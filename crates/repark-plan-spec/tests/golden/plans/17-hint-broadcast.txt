@@ -1,0 +1,27 @@
+SELECT /*+ BROADCAST(b) */ a.k,b.v FROM sql_a a JOIN sql_b b ON a.k=b.k
+
+(Query @0-70/1:0
+  :query (Hint @7-25/1:7
+    :input (Project @0-70/1:0
+      :input (Join @40-70/1:40
+        :left (Alias @40-46/1:40
+          :input (Table @40-44/1:40 :name ["sql_a"] :options [] :time_travel - :streaming false)
+          :name "a"
+          :columns []
+          :qualifier [])
+        :right (Alias @53-59/1:53
+          :input (Table @53-57/1:53 :name ["sql_b"] :options [] :time_travel - :streaming false)
+          :name "b"
+          :columns []
+          :qualifier [])
+        :kind Inner
+        :condition (On
+          :condition (Binary @64-70/1:64
+            :op Eq
+            :left (Column @64-66/1:64 :name ["a" "k"] :plan_id - :metadata false)
+            :right (Column @68-70/1:68 :name ["b" "k"] :plan_id - :metadata false)))
+        :lateral false)
+      :items [(Column @27-29/1:27 :name ["a" "k"] :plan_id - :metadata false)
+        (Column @31-33/1:31 :name ["b" "v"] :plan_id - :metadata false)])
+    :name "BROADCAST"
+    :parameters [(Column @21-21/1:21 :name ["b"] :plan_id - :metadata false)]))

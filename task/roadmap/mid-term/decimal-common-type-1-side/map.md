@@ -15,7 +15,7 @@ Nine side cards from the step 0 of DECIMAL-COMMON-TYPE-1, measured on main `e50e
 - [LEGACY-DECIMAL-TRUNCATE-OVERFLOW-1](legacy-decimal-truncate-overflow-1-card-2026-11-16.md) (S3, not label-blocking, ruled 2026-11-16) — **card:** the legacy truncate flag's overflow answers NULL in Spark and refuses in RePark.
 - [DECIMAL-LITERAL-OVERFLOW-1](decimal-literal-overflow-1-card-2026-11-17.md) (S2, not label-blocking, ruled 2026-11-17) — **card (2026-11-17, from the build):** a string literal's own cast refuses at planning, where Spark answers NULL with ANSI off.
 - [MAP-FILTER-ORDER-1](map-filter-order-1-card-2026-11-17.md) (S2, not label-blocking, ruled 2026-11-17) — **card (2026-11-17, from the build):** a map built in the select list raises on a row a filter removes; the cause is not diagnosed.
-- [FEXPR-DECIMAL-LITERAL-1](fexpr-decimal-literal-1-card-2026-11-17.md) (S1, label-blocking, folded into DOUBLE-DECIMAL-DATAFRAME-1) — **card (2026-11-17, from the build):** `F.expr` types an unsuffixed decimal literal as DOUBLE.
+- [FEXPR-DECIMAL-LITERAL-1](fexpr-decimal-literal-1-card-2026-11-17.md) (S1, label-blocking, folded into DOUBLE-DECIMAL-DATAFRAME-1; the 2026-12-01 re-rating keeps it inside the label, 2 workload cells) — **card (2026-11-17, from the build):** `F.expr` types an unsuffixed decimal literal as DOUBLE.
 - [DECIMAL-CAST-SELECTIVITY-1](decimal-cast-selectivity-1-card-2026-11-17.md) (S2, not label-blocking, ruled 2026-11-17) — **card (2026-11-17, from the build):** DataFusion's filter-selectivity assertion on a cast of a BIGINT column with extreme statistics.
 
 Up: [../map.md](../map.md).

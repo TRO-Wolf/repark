@@ -1,0 +1,183 @@
+cell	rows.boolean
+kind	rows
+question	SELECT true AS t, false AS f, CAST(NULL AS BOOLEAN) AS n
+end
+cell	rows.tiny_small
+kind	rows
+question	SELECT 127Y AS a, -128Y AS b, 32767S AS c, -32768S AS d
+end
+cell	rows.int_long
+kind	rows
+question	SELECT 2147483647 AS a, -2147483648 AS b, 9223372036854775807L AS c, -9223372036854775808L AS d
+end
+cell	rows.double_edges
+kind	rows
+question	SELECT CAST('NaN' AS DOUBLE) AS nan, CAST('Infinity' AS DOUBLE) AS inf, CAST('-Infinity' AS DOUBLE) AS ninf, -0.0D AS nz, 0.0D AS z, 4.9E-324D AS tiny
+end
+cell	rows.float_edges
+kind	rows
+question	SELECT CAST('NaN' AS FLOAT) AS nan, CAST(1.1 AS FLOAT) AS a, CAST(-0.0 AS FLOAT) AS nz, CAST(3.4028235E38 AS FLOAT) AS big, CAST(1.4E-45 AS FLOAT) AS tiny
+end
+cell	rows.decimals
+kind	rows
+question	SELECT 12345678901234567890123456789012345678BD AS big, -0.000001BD AS small, CAST(1.5 AS DECIMAL(3,1)) AS d, CAST(NULL AS DECIMAL(38,18)) AS n
+end
+cell	rows.strings
+kind	rows
+question	SELECT 'plain' AS a, '' AS e, 'tab\\there' AS t, 'quote '' and "double"' AS q, 'unicode ünï' AS u
+end
+cell	rows.collated
+kind	rows
+question	SELECT 'a' COLLATE UTF8_LCASE AS l, 'B' COLLATE UNICODE_CI AS u, 'c' COLLATE UTF8_BINARY AS b
+end
+cell	rows.char_varchar
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+question	SELECT CAST('ab' AS CHAR(4)) AS c, CAST('ab' AS VARCHAR(5)) AS v, CAST(NULL AS CHAR(2)) AS n
+end
+cell	rows.binary
+kind	rows
+question	SELECT X'' AS e, X'00ff10' AS b, CAST(NULL AS BINARY) AS n
+end
+cell	rows.dates
+kind	rows
+question	SELECT DATE '2024-02-29' AS d, DATE '0001-01-01' AS lo, DATE '9999-12-31' AS hi, DATE '1969-12-31' AS neg
+end
+cell	rows.timestamps
+kind	rows
+question	SELECT TIMESTAMP '2024-01-02 03:04:05.123456' AS t, TIMESTAMP '1969-12-31 23:59:59.999999' AS neg, TIMESTAMP '0001-01-01 00:00:00' AS lo
+end
+cell	rows.timestamp_ntz
+kind	rows
+question	SELECT TIMESTAMP_NTZ '2024-01-02 03:04:05.123456' AS t, TIMESTAMP_NTZ '1900-01-01 00:00:00' AS old
+end
+cell	rows.session_zone
+kind	rows
+setting	spark.sql.session.timeZone	Asia/Kolkata
+question	SELECT TIMESTAMP '2024-07-01 12:00:00' AS t, CAST(TIMESTAMP '2024-07-01 12:00:00' AS STRING) AS s
+end
+cell	rows.time
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '12:34:56.789' AS t, TIME '00:00:00' AS m, CAST(NULL AS TIME(3)) AS n
+end
+cell	rows.calendar_interval
+kind	rows
+question	SELECT make_interval(1, 2, 3, 4, 5, 6, 7.5) AS a, make_interval(0, 0, 0, -1) AS b
+end
+cell	rows.year_month
+kind	rows
+question	SELECT INTERVAL '1-2' YEAR TO MONTH AS ym, INTERVAL '3' YEAR AS y, INTERVAL '-5' MONTH AS m
+end
+cell	rows.day_time
+kind	rows
+question	SELECT INTERVAL '1 02:03:04.5' DAY TO SECOND AS ds, INTERVAL '7' DAY AS d, INTERVAL '10:20' HOUR TO MINUTE AS hm, INTERVAL '-30.000001' SECOND AS s
+end
+cell	rows.arrays
+kind	rows
+question	SELECT array(1, NULL, 3) AS a, array() AS e, array(array(1), array()) AS nested
+end
+cell	rows.maps
+kind	rows
+question	SELECT map('k', 1, 'j', NULL) AS m, map() AS e, map(1, array('x')) AS ma
+end
+cell	rows.structs
+kind	rows
+question	SELECT named_struct('a', 1, 'b', 'x', 'c', named_struct('d', CAST(NULL AS DOUBLE))) AS s
+end
+cell	rows.array_of_struct
+kind	rows
+question	SELECT array(named_struct('k', 1, 'v', 'a'), named_struct('k', 2, 'v', CAST(NULL AS STRING))) AS aos
+end
+cell	rows.map_of_struct
+kind	rows
+question	SELECT map('a', named_struct('x', array(1.5D, -0.0D))) AS msa
+end
+cell	rows.struct_of_map
+kind	rows
+question	SELECT named_struct('m', map(DATE '2024-01-01', X'01'), 'l', array(TIMESTAMP '2024-01-01 00:00:00')) AS s
+end
+cell	rows.typed_nulls
+kind	rows
+question	SELECT CAST(NULL AS VOID) AS v, NULL AS n, CAST(NULL AS ARRAY<INT>) AS a, CAST(NULL AS MAP<STRING, INT>) AS m, CAST(NULL AS STRUCT<a: INT>) AS s
+end
+cell	rows.variant_null
+kind	rows
+question	SELECT CAST(NULL AS VARIANT) AS v
+end
+cell	rows.geo_nulls
+kind	rows
+setting	spark.sql.geospatial.enabled	true
+question	SELECT CAST(NULL AS GEOMETRY(4326)) AS g, CAST(NULL AS GEOGRAPHY(4326)) AS h
+end
+cell	rows.order_kept
+kind	rows
+question	SELECT * FROM VALUES (3, 'c'), (1, 'a'), (2, 'b') AS t(k, v) ORDER BY k DESC
+end
+cell	rows.order_free
+kind	rows
+question	SELECT * FROM VALUES (3, 'c'), (1, 'a'), (2, 'b') AS t(k, v)
+end
+cell	rows.order_nulls_last
+kind	rows
+question	SELECT * FROM VALUES (CAST(NULL AS INT)), (2), (1) AS t(k) ORDER BY k NULLS LAST
+end
+cell	rows.aggregate_free
+kind	rows
+question	SELECT k, count(*) AS c FROM VALUES (1), (1), (2) AS t(k) GROUP BY k
+end
+cell	rows.aggregate_sorted
+kind	rows
+question	SELECT k, sum(v) AS s FROM VALUES (1, 1.5BD), (1, 2.25BD), (2, NULL) AS t(k, v) GROUP BY k ORDER BY k
+end
+cell	rows.generate
+kind	rows
+question	SELECT explode(array(3, 1, 2)) AS e
+end
+cell	rows.narrow_arrays
+kind	rows
+question	SELECT array(CAST(1 AS TINYINT), CAST(2 AS TINYINT)) AS b, array(1S) AS s, array(1L) AS l, array(CAST(1.5 AS FLOAT)) AS f
+end
+cell	rows.nested_collated
+kind	rows
+question	SELECT array('a' COLLATE UTF8_LCASE) AS ac, named_struct('s', 'x' COLLATE UNICODE) AS sc
+end
+cell	rows.nested_char
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+question	SELECT array(CAST('a' AS CHAR(2))) AS ac, named_struct('v', CAST('x' AS VARCHAR(3))) AS sv
+end
+cell	rows.nested_intervals
+kind	rows
+question	SELECT array(INTERVAL '1' DAY, INTERVAL '2' DAY) AS d, map('k', INTERVAL '1-1' YEAR TO MONTH) AS ym
+end
+cell	rows.nested_time
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT array(make_interval(0, 1)) AS ci, array(TIME '01:02:03') AS t, array(TIMESTAMP_NTZ '2024-01-01 00:00:00') AS ntz
+end
+cell	rows.complex_keys
+kind	rows
+question	SELECT map(named_struct('a', 1), 'struct key') AS sk, map(array(1, 2), 'array key') AS ak
+end
+cell	rows.decimal_scales
+kind	rows
+question	SELECT CAST(1 AS DECIMAL(1,0)) AS d1, CAST(-99.99 AS DECIMAL(4,2)) AS d4, array(CAST(0.1 AS DECIMAL(38, 37))) AS a
+end
+cell	rows.range
+kind	rows
+question	SELECT id, id * 2 AS twice FROM range(3)
+end
+cell	rows.ansi_off
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST('abc' AS INT) AS bad, 1 / 0 AS div
+end
+cell	rows.cast_refused
+kind	rows
+question	SELECT CAST('abc' AS INT) AS bad
+end
+cell	rows.overflow_refused
+kind	rows
+question	SELECT 2147483647 + 1 AS overflow
+end

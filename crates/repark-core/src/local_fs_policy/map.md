@@ -50,6 +50,6 @@ refusing everything. `native_ctas.rs` is the native door's Iceberg CTAS refusal 
 ## Pointers
 
 - Up: [src map](../map.md)
-- The door pins: `crates/repark-spark/src/tests/pa_local_fs_policy.rs`,
+- The door pins: `crates/repark-spark/tests/unit/pa_local_fs_policy.rs`,
   `crates/repark-sql/tests/pa_local_fs_policy.rs`,
   `python/repark/tests/session/test_pa_local_fs_policy_1.py`

@@ -11,6 +11,7 @@ use datafusion::logical_expr::{ColumnarValue, Expr, ExprSchemable};
 
 pub(crate) mod grammar;
 pub(crate) mod instant;
+pub(crate) mod string_date;
 pub(crate) mod zone;
 
 use zone::SparkZone;

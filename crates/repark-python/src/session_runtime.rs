@@ -36,7 +36,7 @@ pub fn set_runtime_config(
     value: &str,
 ) -> PyResult<()> {
     fenced_span!("py.session", "set_runtime_config", {
-        apply_runtime_config(&session.session, key, value, true).map_err(to_py_err)
+        apply_runtime_or_shadow(&session.session, key, value, true).map_err(to_py_err)
     })
 }
 
@@ -47,7 +47,7 @@ pub fn restore_runtime_config(
     value: &str,
 ) -> PyResult<()> {
     fenced_span!("py.session", "restore_runtime_config", {
-        apply_runtime_config(&session.session, key, value, false).map_err(to_py_err)
+        apply_runtime_or_shadow(&session.session, key, value, false).map_err(to_py_err)
     })
 }
 
@@ -69,6 +69,8 @@ pub fn unset_runtime_config(session: PyRef<'_, PyReparkSession>, key: &str) -> P
         } else if is_self_join_key(key) {
             write_self_join_flag(&session.session, key, None);
             Ok(())
+        } else if let Some(option) = repark_spark::engine_shadow::option_of(key) {
+            write_engine_shadow(&session.session, &option, "").map_err(to_py_err)
         } else if session.session.unset_iceberg_session_write_conf(key) {
             Ok(())
         } else {
@@ -154,6 +156,21 @@ pub fn session_zone_canonical(session: PyRef<'_, PyReparkSession>) -> PyResult<S
         let zone = session.session.session_time_zone();
         Ok(repark_core::canonical_session_zone_id(zone.id()))
     })
+}
+
+fn apply_runtime_or_shadow(
+    session: &ReparkSession,
+    key: &str,
+    value: &str,
+    strict_boolean: bool,
+) -> Result<()> {
+    match repark_spark::engine_shadow::option_of(key) {
+        Some(option) => {
+            repark_core::redaction::register_config_value(value);
+            write_engine_shadow(session, &option, value)
+        }
+        None => apply_runtime_config(session, key, value, strict_boolean),
+    }
 }
 
 fn apply_runtime_config(
@@ -406,6 +423,16 @@ fn write_overwrite_mode(
             repark_core::PARTITION_OVERWRITE_MODE_KEY
         ))),
     }
+}
+
+fn write_engine_shadow(session: &ReparkSession, option: &str, value: &str) -> Result<()> {
+    let state_lock = session.context().state_ref();
+    let mut state = state_lock.write();
+    state
+        .config_mut()
+        .options_mut()
+        .set(option, value)
+        .map_err(|error| Error::IllegalArgument(configuration_message(error)))
 }
 
 fn write_wap_value(session: &ReparkSession, key: &str, value: Option<String>) -> Result<()> {

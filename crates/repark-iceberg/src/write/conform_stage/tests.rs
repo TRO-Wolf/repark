@@ -1,8 +1,13 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use datafusion::arrow::array::{ArrayRef, Int32Array, RecordBatch, StructArray};
+use datafusion::arrow::array::{
+    ArrayRef, Int32Array, RecordBatch, StructArray, TimestampMicrosecondArray,
+};
+use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{DataType, Field, Fields, Schema as ArrowSchema, TimeUnit};
+use datafusion::datasource::MemTable;
+use datafusion::logical_expr::LogicalPlan;
 use datafusion::prelude::SessionContext;
 use iceberg::io::LocalFsStorageFactory;
 use iceberg::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
@@ -16,7 +21,7 @@ use tempfile::TempDir;
 
 use super::{
     StageRequest, StageSite, clear_stage_record, conform_stage, install_stage_record,
-    last_stage_sites, table_targets, zone_partial,
+    last_stage_sites, stores_in_session_zone, table_targets, zone_partial,
 };
 use crate::write::concurrency::WriteConcurrency;
 use crate::write::conform::STORE_FLOAT_DECIMAL_NAME;
@@ -402,4 +407,210 @@ async fn stores_a_float_leaf_by_the_kernel(
         shown.contains("| 1.254999995231628400 "),
         "{site:?}: {shown}"
     );
+}
+
+const EVERY_SITE: [StageSite; 7] = [
+    StageSite::InsertByName,
+    StageSite::InsertOverwrite,
+    StageSite::PartitionOverwrite,
+    StageSite::MergeInsert,
+    StageSite::MergeUpdate,
+    StageSite::PredicateUpdate,
+    StageSite::MicroBatchAppend,
+];
+
+const NEW_YORK_LATE: i64 = 1_718_508_600_000_000;
+
+#[test]
+fn only_a_timestamp_bound_for_a_date_or_text_leaf_stores_in_the_session_zone() {
+    let nanos = DataType::Timestamp(TimeUnit::Nanosecond, None);
+    let utc = DataType::Timestamp(TimeUnit::Microsecond, Some(Arc::from("UTC")));
+    let texts = [
+        DataType::Date32,
+        DataType::Utf8,
+        DataType::LargeUtf8,
+        DataType::Utf8View,
+    ];
+    for source in [instant(), utc, wall(), nanos] {
+        for target in &texts {
+            assert!(stores_in_session_zone(&source, target), "{source} {target}");
+        }
+        for target in [
+            DataType::Int64,
+            DataType::Date64,
+            instant(),
+            wall(),
+            list(DataType::Utf8),
+        ] {
+            assert!(
+                !stores_in_session_zone(&source, &target),
+                "{source} {target}"
+            );
+        }
+    }
+    for source in [
+        DataType::Date32,
+        DataType::Int64,
+        DataType::Utf8,
+        list(instant()),
+    ] {
+        for target in &texts {
+            assert!(
+                !stores_in_session_zone(&source, target),
+                "{source} {target}"
+            );
+        }
+    }
+}
+
+fn zoned_scan(ctx: &SessionContext) {
+    let schema = Arc::new(ArrowSchema::new(vec![
+        Field::new("id", DataType::Int32, true),
+        Field::new("ts", instant(), true),
+        Field::new("w", wall(), true),
+    ]));
+    let batch = RecordBatch::try_new(
+        Arc::clone(&schema),
+        vec![
+            Arc::new(Int32Array::from(vec![1])) as ArrayRef,
+            Arc::new(TimestampMicrosecondArray::from(vec![NEW_YORK_LATE]).with_timezone("+00:00"))
+                as ArrayRef,
+            Arc::new(TimestampMicrosecondArray::from(vec![NEW_YORK_LATE])) as ArrayRef,
+        ],
+    )
+    .expect("batch");
+    let table = MemTable::try_new(schema, vec![vec![batch]]).expect("scan table");
+    ctx.register_table("src", Arc::new(table))
+        .expect("register");
+}
+
+fn text_targets() -> Vec<(String, DataType)> {
+    vec![
+        ("id".to_string(), DataType::Int32),
+        ("d".to_string(), DataType::Date32),
+        ("s".to_string(), DataType::Utf8),
+        ("n".to_string(), DataType::Utf8),
+        ("k".to_string(), DataType::Utf8),
+    ]
+}
+
+fn stage_at(
+    ctx: &SessionContext,
+    plan: LogicalPlan,
+    targets: &[(String, DataType)],
+    site: StageSite,
+) -> LogicalPlan {
+    let request = StageRequest {
+        site,
+        targets,
+        by_name: true,
+        fold: false,
+        gate_op: None,
+        pairing: StructPairing::by_name(false),
+        table: "``",
+    };
+    conform_stage(ctx, plan, &request).expect("stage")
+}
+
+fn planned_types(plan: &LogicalPlan) -> Vec<DataType> {
+    plan.schema()
+        .fields()
+        .iter()
+        .map(|field| field.data_type().clone())
+        .collect()
+}
+
+#[tokio::test]
+async fn a_timestamp_leaf_bound_for_a_date_or_text_column_stages_a_cast_at_every_site() {
+    let ctx = SessionContext::new();
+    zoned_scan(&ctx);
+    let targets = text_targets();
+    for site in EVERY_SITE {
+        let frame = ctx
+            .sql("SELECT id, ts AS d, ts AS s, w AS n, CAST(ts AS DATE) AS k FROM src")
+            .await
+            .expect("frame");
+        let plan = stage_at(&ctx, frame.logical_plan().clone(), &targets, site);
+        assert_eq!(
+            planned_types(&plan),
+            vec![
+                DataType::Int32,
+                DataType::Date32,
+                DataType::Utf8,
+                DataType::Utf8,
+                DataType::Date32
+            ],
+            "{site:?}"
+        );
+        let shown = plan.display_indent().to_string();
+        for cast in [
+            "CAST(d AS Date32) AS d",
+            "CAST(s AS Utf8) AS s",
+            "CAST(n AS Utf8) AS n",
+        ] {
+            assert!(shown.contains(cast), "{site:?} {cast}: {shown}");
+        }
+        assert!(!shown.contains("AS Date32) AS Utf8)"), "{site:?}: {shown}");
+        let batches = ctx
+            .execute_logical_plan(plan)
+            .await
+            .expect("frame")
+            .collect()
+            .await
+            .expect("stores");
+        let instant_source: ArrayRef =
+            Arc::new(TimestampMicrosecondArray::from(vec![NEW_YORK_LATE]).with_timezone("+00:00"));
+        let wall_source: ArrayRef = Arc::new(TimestampMicrosecondArray::from(vec![NEW_YORK_LATE]));
+        let expected = [
+            cast(&instant_source, &DataType::Date32).expect("date"),
+            cast(&instant_source, &DataType::Utf8).expect("text"),
+            cast(&wall_source, &DataType::Utf8).expect("wall text"),
+        ];
+        for (position, want) in expected.iter().enumerate() {
+            assert_eq!(
+                batches[0].column(position + 1).as_ref(),
+                want.as_ref(),
+                "{site:?} {position}"
+            );
+        }
+    }
+}
+
+async fn analyzed_plan(ctx: &SessionContext, sql: &str) -> LogicalPlan {
+    let state = ctx.state();
+    let plan = state.create_logical_plan(sql).await.expect("plan");
+    state
+        .analyzer()
+        .execute_and_check(plan, state.config_options(), |_, _| {})
+        .expect("analyzed")
+}
+
+#[tokio::test]
+async fn a_scalar_arrow_cast_of_a_timestamp_into_a_date_or_text_column_becomes_a_cast() {
+    let ctx = SessionContext::new();
+    zoned_scan(&ctx);
+    let targets = text_targets();
+    for site in [StageSite::MergeUpdate, StageSite::PredicateUpdate] {
+        let plan = analyzed_plan(
+            &ctx,
+            "SELECT id, CASE WHEN id = 1 THEN arrow_cast((ts), 'Date32') END AS d, \
+             arrow_cast((ts), 'Utf8') AS s, arrow_cast((w), 'Utf8') AS n, \
+             arrow_cast((CAST(ts AS DATE)), 'Utf8') AS k FROM src",
+        )
+        .await;
+        let plan = stage_at(&ctx, plan, &targets, site);
+        let shown = plan.display_indent().to_string();
+        for cast in [
+            "THEN CAST(src.ts AS Date32) END AS d",
+            "CAST(src.ts AS Utf8) AS s",
+            "CAST(src.w AS Utf8) AS n",
+        ] {
+            assert!(shown.contains(cast), "{site:?} {cast}: {shown}");
+        }
+        assert_eq!(shown.matches("arrow_cast(").count(), 1, "{site:?}: {shown}");
+        assert!(
+            shown.contains("arrow_cast(CAST(src.ts AS Date32)"),
+            "{site:?}: {shown}"
+        );
+    }
 }

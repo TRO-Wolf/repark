@@ -59,7 +59,7 @@ COVERAGE_ATTESTATION:
     - id: AT-1
       status: ATTACKED
       evidence: Walked the ruling's three refusal conditions and its accept condition against the guard and the pins. Each has a unit row and an end-to-end pin; file_list_view dry and armed each have an end-to-end pin.
-      artifacts: [crates/repark-spark/src/call/remove_orphan_files.rs, crates/repark-spark/src/tests/call_orphan.rs, crates/repark-spark/src/tests/call_orphan_scope.rs]
+      artifacts: [crates/repark-spark/src/call/remove_orphan_files.rs, crates/repark-spark/tests/unit/call_orphan.rs, crates/repark-spark/tests/unit/call_orphan_scope.rs]
     - id: AT-2
       status: ATTACKED
       evidence: Boundaries covered are the root itself against a table directory one level below it, a trailing slash, dot-dot and file-scheme aliases, the name-prefix sibling, the warehouse and slash as parents, a 10-day against a 1-day orphan, and a view that lists a referenced file.
@@ -93,5 +93,5 @@ COVERAGE_ATTESTATION:
     - id: AT-10
       status: ATTACKED
       evidence: The first round's pins went red on 85011ea0 before going green. The own-directory, other-table, three file_list_view and unit-rule pins failed with the old refusal or NotImplemented texts, and the Python pin raised the old AnalysisException. The round-2 pins (C-003 extension, C-005 and C-007 and C-008 extensions, C-010 to C-016) were not run on 85011ea0; each was instead shown red by a one-line mutation of the branch it covers, named in its clause's evidence.
-      artifacts: [crates/repark-spark/src/tests/call_orphan_scope.rs, python/repark/tests/iceberg/test_maintenance_call.py]
+      artifacts: [crates/repark-spark/tests/unit/call_orphan_scope.rs, python/repark/tests/iceberg/test_maintenance_call.py]
 ```

@@ -8,7 +8,7 @@ use datafusion::arrow::datatypes::DataType;
 use datafusion::common::{Result, ScalarValue, plan_err};
 
 use crate::datetime::localize_wall_micros_in_zone;
-use crate::java_datetime::{ParsedPattern, compile_java_pattern, parse_wall_text};
+use crate::java_datetime::{ParsedPattern, compile_exact_java_pattern, parse_wall_text};
 
 pub mod field;
 pub(crate) mod fold;
@@ -319,11 +319,11 @@ pub(crate) fn stamp_parsers(options: &CsvOptions, zone: Tz) -> CsvStampParsers {
         date: options
             .date_format
             .as_deref()
-            .and_then(|pattern| compile_java_pattern(pattern).ok()),
+            .and_then(|pattern| compile_exact_java_pattern(pattern).ok()),
         timestamp: options
             .timestamp_format
             .as_deref()
-            .and_then(|pattern| compile_java_pattern(pattern).ok()),
+            .and_then(|pattern| compile_exact_java_pattern(pattern).ok()),
         zone,
     }
 }

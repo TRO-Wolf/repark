@@ -1,0 +1,35 @@
+SELECT k,count(*) AS n FROM sql_a GROUP BY k HAVING n>1
+
+Query [k#1 AS "k", n#2 AS "n"]
+  Filter `>`(n#2, implicit_cast(1 AS bigint))
+    Aggregate keys [k#1] calls [n#2 (bigint, not null) := count(1)]
+      Scan session.sql_a [k#1 (int, not null)]
+
+(Query
+  :input (Filter
+    :input (Aggregate
+      :input (Scan
+        :table (table
+          :catalog session
+          :name ["sql_a"]
+          :schema [(field "k" int false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "k" int false) (field 0))])
+      :keys [(keep #1 int false)]
+      :grouping plain
+      :aggregates [(aggregate (column #2 "n" long false) (aggregate_call (signature
+              :id (function builtin "count")
+              :arguments [int]
+              :output (value long false)
+              :mode (mode [])
+              :can_fail false) [(lit (int 1))] false - []))])
+    :condition (call (signature
+        :id (function builtin ">")
+        :arguments [long long]
+        :output (value boolean false)
+        :mode (mode [])
+        :can_fail false) [(col #2 long false)
+        (cast (lit (int 1)) long false implicit (mode [(ansi true)]))]))
+  :output [(output #1 "k") (output #2 "n")])

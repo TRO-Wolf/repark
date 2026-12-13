@@ -1,0 +1,338 @@
+cell	spark	outer
+9001	answered	-
+9002	answered	-
+9003	answered	-
+9004	answered	-
+9005	answered	-
+9006	answered	-
+9007	answered	-
+9008	answered	-
+9009	answered	-
+9010	answered	-
+9011	answered	ice.ns.t_9011.k
+9012	answered	-
+9013	answered	-
+9014	answered	ice.ns.t_9014.k
+9015	answered	ice.ns.t_9015.k
+9016	refused INVALID_EXTRACT_BASE_FIELD_TYPE	-
+9017	answered	-
+9018	answered	-
+9019	answered	-
+9020	answered	ice.ns.t_9020.k
+9021	answered	ice.ns.t_9021.k
+9022	answered	ice.ns.t_9022.k
+9023	answered	ice.ns.t_9023.k
+9024	answered	ice.ns.t_9024.k
+9025	answered	ice.ns.t_9025.k
+9026	answered	ice.ns.t_9026.k
+9027	answered	ice.ns.t_9027.k
+9028	answered	ice.ns.t_9028.k
+9029	answered	-
+9030	answered	ice.ns.t_9030.k
+9031	answered	ice.ns.t_9031.k
+9032	answered	ice.ns.t_9032.k
+9033	answered	ice.ns.t_9033.k
+9034	answered	ice.ns.t_9034.k
+9035	answered	ice.ns.t_9035.k
+9036	answered	ice.ns.t_9036.k
+9037	answered	ice.ns.t_9037.k
+9038	answered	ice.ns.t_9038.k
+9039	answered	-
+9040	answered	ice.ns.t_9040.k
+9041	answered	-
+9042	answered	-
+9043	answered	-
+9044	answered	-
+9045	answered	-
+9046	answered	-
+9047	answered	-
+9048	answered	-
+9049	answered	-
+9050	answered	-
+9051	answered	ice.ns.t_9051.k
+9052	answered	-
+9053	answered	-
+9054	answered	ice.ns.t_9054.k
+9055	answered	ice.ns.t_9055.k
+9056	refused INVALID_EXTRACT_BASE_FIELD_TYPE	-
+9057	answered	-
+9058	answered	-
+9059	answered	-
+9060	answered	ice.ns.t_9060.k
+9061	answered	ice.ns.t_9061.k
+9062	answered	ice.ns.t_9062.k
+9063	answered	ice.ns.t_9063.k
+9064	answered	ice.ns.t_9064.k
+9065	answered	ice.ns.t_9065.k
+9066	answered	ice.ns.t_9066.k
+9067	answered	ice.ns.t_9067.k
+9068	answered	ice.ns.t_9068.k
+9069	answered	-
+9070	answered	ice.ns.t_9070.k
+9071	answered	ice.ns.t_9071.k
+9072	answered	ice.ns.t_9072.k
+9073	answered	ice.ns.t_9073.k
+9074	answered	ice.ns.t_9074.k
+9075	answered	ice.ns.t_9075.k
+9076	answered	ice.ns.t_9076.k
+9077	answered	ice.ns.t_9077.k
+9078	answered	ice.ns.t_9078.k
+9079	answered	-
+9080	answered	ice.ns.t_9080.k
+9081	answered	-
+9082	answered	-
+9083	answered	-
+9084	answered	-
+9085	answered	-
+9086	answered	-
+9087	answered	-
+9088	answered	-
+9089	answered	-
+9090	answered	-
+9091	answered	ice.ns.t_9091.v
+9092	answered	-
+9093	answered	-
+9094	answered	ice.ns.t_9094.v
+9095	answered	ice.ns.t_9095.v
+9096	refused INVALID_EXTRACT_BASE_FIELD_TYPE	-
+9097	answered	-
+9098	answered	-
+9099	answered	-
+9100	answered	ice.ns.t_9100.v
+9101	answered	ice.ns.t_9101.v
+9102	answered	ice.ns.t_9102.v
+9103	answered	ice.ns.t_9103.v
+9104	answered	ice.ns.t_9104.v
+9105	answered	ice.ns.t_9105.v
+9106	answered	ice.ns.t_9106.v
+9107	answered	ice.ns.t_9107.v
+9108	answered	ice.ns.t_9108.v
+9109	answered	-
+9110	answered	ice.ns.t_9110.v
+9111	answered	ice.ns.t_9111.v
+9112	answered	ice.ns.t_9112.v
+9113	answered	ice.ns.t_9113.v
+9114	answered	ice.ns.t_9114.v
+9115	answered	ice.ns.t_9115.v
+9116	answered	ice.ns.t_9116.v
+9117	answered	ice.ns.t_9117.v
+9118	answered	ice.ns.t_9118.v
+9119	answered	-
+9120	answered	ice.ns.t_9120.v
+9121	answered	ice.ns.t_9121.k
+9122	answered	ice.ns.t_9122.k
+9123	answered	ice.ns.t_9123.k
+9124	answered	-
+9125	answered	ice.ns.t_9125.k
+9126	answered	ice.ns.t_9126.k
+9127	answered	ice.ns.t_9127.k
+9128	answered	-
+9129	answered	-
+9130	answered	-
+9131	answered	-
+9132	answered	-
+9133	answered	-
+9134	answered	-
+9135	answered	ice.ns.t_9135.k
+9136	answered	-
+9137	answered	ice.ns.t_9137.k
+9138	answered	-
+9139	answered	ice.ns.t_9139.k
+9140	answered	ice.ns.t_9140.k
+9141	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9142	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9143	answered	-
+9144	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9145	answered	-
+9146	answered	-
+9147	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9148	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9149	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9150	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9151	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9152	answered	-
+9153	answered	-
+9154	answered	-
+9155	answered	-
+9156	answered	-
+9157	answered	-
+9158	answered	-
+9159	answered	ice.ns.t_9159.v
+9160	answered	-
+9161	answered	ice.ns.t_9161.v
+9162	answered	-
+9163	answered	ice.ns.t_9163.v
+9164	answered	ice.ns.t_9164.v
+9165	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9166	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9167	answered	-
+9168	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9169	answered	-
+9170	answered	-
+9171	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9172	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9173	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9174	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9175	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9176	answered	-
+9177	answered	ice.ns.t_9177.st
+9178	answered	-
+9179	answered	ice.ns.t_9179.st
+9180	answered	-
+9181	answered	ice.ns.t_9181.st
+9182	answered	ice.ns.t_9182.st
+9183	answered	ice.ns.t_9183.st
+9184	answered	ice.ns.t_9184.st
+9185	answered	ice.ns.t_9185.st
+9186	answered	-
+9187	answered	ice.ns.t_9187.st
+9188	answered	ice.ns.t_9188.st
+9189	answered	ice.ns.t_9189.st
+9190	answered	ice.ns.t_9190.st
+9191	answered	ice.ns.t_9191.st
+9192	answered	ice.ns.t_9192.st
+9193	answered	ice.ns.t_9193.st
+9194	answered	ice.ns.t_9194.st
+9195	answered	ice.ns.t_9195.st
+9196	answered	ice.ns.t_9196.st
+9197	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9198	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9199	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9200	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9201	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9202	answered	ice.ns.t_9202.st
+9203	answered	-
+9204	answered	ice.ns.t_9204.st
+9205	answered	-
+9206	answered	ice.ns.t_9206.st
+9207	answered	ice.ns.t_9207.st
+9208	answered	ice.ns.t_9208.st
+9209	answered	ice.ns.t_9209.st
+9210	answered	ice.ns.t_9210.st
+9211	answered	-
+9212	answered	ice.ns.t_9212.st
+9213	answered	ice.ns.t_9213.st
+9214	answered	ice.ns.t_9214.st
+9215	answered	ice.ns.t_9215.st
+9216	answered	ice.ns.t_9216.st
+9217	answered	ice.ns.t_9217.st
+9218	answered	ice.ns.t_9218.st
+9219	answered	ice.ns.t_9219.st
+9220	answered	ice.ns.t_9220.st
+9221	answered	ice.ns.t_9221.st
+9222	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9223	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9224	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9225	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9226	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9227	answered	ice.ns.t_9227.k
+9228	answered	-
+9229	answered	-
+9230	answered	-
+9231	answered	ice.ns.t_9231.k
+9232	answered	ice.ns.t_9232.k
+9233	answered	ice.ns.t_9233.k
+9234	answered	-
+9235	answered	ice.ns.t_9235.v
+9236	answered	-
+9237	answered	-
+9238	answered	-
+9239	answered	ice.ns.t_9239.v
+9240	answered	ice.ns.t_9240.v
+9241	answered	ice.ns.t_9241.v
+9242	answered	-
+9243	answered	-
+9244	answered	-
+9245	answered	-
+9246	answered	-
+9247	answered	-
+9248	answered	-
+9249	answered	-
+9250	answered	-
+9251	answered	ice.ns.t_9251.v
+9252	answered	-
+9253	answered	-
+9254	answered	-
+9255	answered	ice.ns.t_9255.v
+9256	answered	ice.ns.t_9256.v
+9257	answered	ice.ns.t_9257.v
+9258	answered	-
+9259	answered	ice.ns.t_9259.k
+9260	answered	-
+9261	answered	-
+9262	answered	-
+9263	answered	ice.ns.t_9263.k
+9264	answered	ice.ns.t_9264.k
+9265	answered	ice.ns.t_9265.k
+9266	answered	-
+9267	answered	ice.ns.t_9267.k
+9268	answered	-
+9269	answered	-
+9270	answered	-
+9271	answered	ice.ns.t_9271.k
+9272	answered	ice.ns.t_9272.k
+9273	answered	ice.ns.t_9273.k
+9274	answered	-
+9275	answered	-
+9276	answered	-
+9277	answered	-
+9278	answered	-
+9279	answered	-
+9280	answered	-
+9281	answered	-
+9282	answered	-
+9283	answered	-
+9284	answered	-
+9285	answered	-
+9286	answered	-
+9287	answered	-
+9288	answered	-
+9289	answered	-
+9290	answered	-
+9291	answered	-
+9292	answered	-
+9293	answered	-
+9294	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9295	answered	-
+9296	answered	-
+9297	answered	-
+9298	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9299	answered	-
+9300	answered	-
+9301	answered	ice.ns.t_9301.k
+9302	answered	ice.ns.t_9302.k
+9303	answered	-
+9304	answered	-
+9305	answered	ice.ns.t_9305.k
+9306	answered	ice.ns.t_9306.k
+9307	answered	-
+9308	answered	-
+9309	answered	ice.ns.t_9309.k
+9310	answered	ice.ns.t_9310.k
+9311	answered	-
+9312	answered	-
+9313	answered	ice.ns.t_9313.k
+9314	answered	ice.ns.t_9314.k
+9315	answered	-
+9316	answered	-
+9317	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9318	refused UNRESOLVED_COLUMN.WITH_SUGGESTION	-
+9319	answered	ice.ns.t_9319.m
+9320	answered	ice.ns.t_9320.m
+9321	answered	-
+9322	answered	ice.ns.t_9322.m
+9323	answered	ice.ns.t_9323.m
+9324	answered	-
+9325	answered	ice.ns.t_9325.m
+9326	answered	ice.ns.t_9326.m
+9327	answered	ice.ns.t_9327.m
+9328	answered	ice.ns.t_9328.k
+9329	answered	ice.ns.t_9329.k
+9330	answered	ice.ns.t_9330.k
+9331	answered	ice.ns.t_9331.k
+9332	answered	ice.ns.t_9332.k
+9333	answered	-
+9334	answered	ice.ns.t_9334.k
+9335	answered	ice.ns.t_9335.k
+9336	answered	ice.ns.t_9336.st
+9337	answered	ice.ns.t_9337.st

@@ -1,0 +1,6 @@
+DESCRIBE EXTENDED mem.dsns1.describe_errors id
+
+(Describe @0-45/1:0
+  :target (Table :name ["mem" "dsns1" "describe_errors"] :partition [] :column ["id"])
+  :extended true
+  :json false)

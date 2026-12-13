@@ -1,0 +1,51 @@
+id	spark	settings	recorded_utc	statement	columns
+01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT * FROM l LEFT JOIN r ON l.id = r.k	id int false|a int false|k int true|a int true
+02	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT lid, rid FROM lv_l l JOIN lv_r r USING (k)	lid int false|rid int false
+03	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT a FROM l UNION ALL SELECT a FROM r	a int false
+04	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT a FROM l INTERSECT SELECT a FROM r	a int false
+05	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT a FROM l EXCEPT ALL SELECT a FROM r	a int false
+06	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	WITH c AS (SELECT m FROM d2) SELECT m FROM c	m int false
+07	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT id, sum(v) OVER (PARTITION BY g) AS s FROM base	id int false|s double true
+08	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT avg(v) OVER (ORDER BY id ROWS BETWEEN 10 PRECEDING AND CURRENT ROW) AS w FROM t	w double true
+09	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT id FROM t o WHERE EXISTS (SELECT 1 FROM t i WHERE i.b = o.a)	id int false
+10	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT id FROM t WHERE a IN (SELECT b FROM t)	id int false
+11	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT id, (SELECT max(budget) FROM dept) mb FROM emp	id int false|mb bigint true
+12	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT k,count(*) AS n FROM sql_a GROUP BY k HAVING n>1	k int false|n bigint false
+13	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT x, count(*) AS n FROM q GROUP BY CUBE(x)	x string true|n bigint false
+14	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT id, x FROM explode_cells LATERAL VIEW explode(arr) g AS x	id int false|x int false
+15	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT * FROM VALUES (9, 1.7) AS v(id, c)	id int false|c decimal(2,1) false
+16	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT * FROM bs.ns.t_version VERSION AS OF 'b0'	id int true|v string true
+17	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT /*+ BROADCAST(b) */ a.k,b.v FROM sql_a a JOIN sql_b b ON a.k=b.k	k int false|v string false
+18	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT filter(array(1,2,3), x -> x > 1) AS r	r array<int> false
+19	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT DISTINCT s FROM sc.ns.z ORDER BY ts	refused: UNRESOLVED_COLUMN.WITH_SUGGESTION
+20	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT * FROM mem.ns.conf_partial LIMIT 0	id int true|v string true
+21	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT t.s.a FROM (SELECT named_struct('a', id, 'b', id + 1) AS s FROM nums) t	a bigint false
+22	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT sum(v) FILTER (WHERE k > 0) AS s FROM v_ok	s bigint true
+23	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT CASE WHEN a THEN x ELSE y END AS v FROM rw_physical	v int false
+24	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT id FROM t WHERE c0 BETWEEN c AND c	id int false
+25	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT NOT (s LIKE 'a%') AS v FROM rw_physical	v boolean false
+26	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT * FROM emp e, LATERAL (SELECT e.sal * 2 AS dbl) t	id int false|sal int false|dept_id int false|dbl int false
+27	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT * FROM count_udtf(TABLE(emp))	n int true
+28	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT try_cast(DATE '2020-01-01' AS INT) AS n	refused: DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION
+29	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT id,(-id) & id AS v FROM range(1,4)	id bigint false|v bigint false
+30	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	SELECT name FROM t ORDER BY name COLLATE UNICODE_CI	name string false
+31	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	INSERT INTO hd.dq.refused VALUES (4, "x")	-
+32	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	INSERT INTO ice.ns.t (id, k) VALUES (1, 0)	-
+33	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	INSERT OVERWRITE ice.ns.t SELECT id, v FROM runs	-
+34	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	INSERT INTO mem.ns.oracle REPLACE WHERE i < 2 SELECT 9, 'z'	-
+35	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	INSERT INTO mem.ns.static PARTITION (cat = 'q') SELECT 9, 'z'	-
+36	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	INSERT INTO ice.ns.t BY NAME SELECT v, id FROM runs	-
+37	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:29:44Z	FROM a INSERT OVERWRITE TABLE t SELECT id, 'z'	-
+38	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	INSERT INTO ice.g.pin VALUES (9, DEFAULT)	-
+39	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	DELETE FROM ice.ns.t14 WHERE st.a IS NULL	-
+40	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	UPDATE ice.ns.t93 SET flag = 'upd' WHERE id IN (SELECT id FROM ice.ns.src)	-
+41	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	MERGE INTO ice.szc.d64 AS t USING (SELECT CAST(1 AS BIGINT) AS id, 'm' AS v) AS s ON t.id = s.id WHEN MATCHED AND CAST('-0.0' AS FLOAT) = CAST('0.0' AS FLOAT) THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v) VALUES (s.id, s.v)	-
+42	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	MERGE INTO sc.ns.mu t USING (SELECT 0 AS id) s ON t.id = s.id WHEN NOT MATCHED BY SOURCE AND t.id = 2 THEN UPDATE SET c = map()	-
+43	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:29:44Z	MERGE INTO t USING (SELECT 1 AS id) s ON t.id = s.id WHEN MATCHED THEN DELETE	-
+44	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k AND t.y > 20)	-
+45	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	DELETE FROM ice.ns.t WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k AND t.y > 20)	-
+46	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.su AS T WHERE T.k = ice.ns.t.k AND T.y > 20)	-
+47	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	DELETE FROM ice.ns.t AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t.k AND a.y > 20)	refused: UNRESOLVED_COLUMN.WITH_SUGGESTION
+48	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	UPDATE ice.ns.t0 SET c = src WHERE id = 1	-
+49	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	INSERT INTO audit_temp_cell SELECT 1 AS v	-
+50	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T17:23:05Z	DELETE FROM hd.dq.refused WHERE "s" = 's'	-

@@ -1,0 +1,63 @@
+{
+ "unit": "GROUPBY-CONST-EMPTY-1",
+ "round": 2,
+ "head": "693502e00",
+ "mutants": [
+  {
+   "id": "M1",
+   "change": "remove the eliminate_group_by_constant arm from df_guards.rs::unnest_safe_optimizer_rules",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib df_guard",
+   "killed": true,
+   "red": [
+    "session::tests::df_guard::a_constant_key_count_reuses_its_count_and_answers_from_row_count_statistics",
+    "session::tests::df_guard::a_constant_key_without_a_plain_count_adds_one_under_a_free_alias",
+    "session::tests::df_guard::constant_only_group_keys_over_no_rows_answer_no_row"
+   ],
+   "result": "101 passed, 3 failed"
+  },
+  {
+   "id": "M2",
+   "change": "drop the row-count filter (.filter(rows.gt(lit(0_i64)))) in constant_keys.rs::KeepConstantKeys::rewrite",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib df_guard",
+   "killed": true,
+   "red": [
+    "session::tests::df_guard::a_constant_key_count_reuses_its_count_and_answers_from_row_count_statistics",
+    "session::tests::df_guard::a_constant_key_without_a_plain_count_adds_one_under_a_free_alias",
+    "session::tests::df_guard::constant_only_group_keys_over_no_rows_answer_no_row"
+   ],
+   "result": "101 passed, 3 failed"
+  },
+  {
+   "id": "M3",
+   "change": "force the added count when a reusable one exists (position(counts_rows) -> position(|_| false))",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib df_guard",
+   "killed": true,
+   "red": [
+    "session::tests::df_guard::a_constant_key_count_reuses_its_count_and_answers_from_row_count_statistics"
+   ],
+   "result": "103 passed, 1 failed"
+  },
+  {
+   "id": "M4",
+   "change": "drop the max_passes = 1 branch (max_passes < 2 -> max_passes < 1)",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib df_guard",
+   "killed": true,
+   "red": [
+    "session::tests::df_guard::constant_only_group_keys_over_no_rows_answer_no_row"
+   ],
+   "result": "103 passed, 1 failed"
+  },
+  {
+   "id": "M1-py",
+   "change": "the arm absent: main 862d7155a's package against the pin file",
+   "door": "Python",
+   "command": "pytest python/repark/tests/dataframe/test_groupby_const_empty_1.py",
+   "killed": true,
+   "result": "main 13 failed, 1 passed; head 14 passed; Spark 4.1.2 14 passed"
+  }
+ ]
+}

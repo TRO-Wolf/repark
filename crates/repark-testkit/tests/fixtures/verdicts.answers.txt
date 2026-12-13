@@ -1,0 +1,621 @@
+cell	verdict.statement.01
+request	90b35cf089768ad701438caa78a9224b95875e8a4fda22de049b039632b944d3
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT a FROM t WHERE b > 1
+outcome	answered
+tree	'Project ['a]
+tree	+- 'Filter ('b > 1)
+tree	   +- 'UnresolvedRelation [t], [], false
+digest	4f525c93da6aaa9cf10ae87f9fb4166640b400516e3eb6e8b52e6d07b5189492
+end
+cell	verdict.statement.02
+request	af4ea9ec404474f7a9f66457e3e8d71ef1229635d9c0c829c42a41eba0e63d08
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:36:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT (1
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	PARSE_SYNTAX_ERROR
+sqlstate	42601
+template	Syntax error at or near <error><hint>.
+parameter	error	end of input
+parameter	hint	
+context	position	1	9
+message	[PARSE_SYNTAX_ERROR] Syntax error at or near end of input. SQLSTATE: 42601
+shown	[PARSE_SYNTAX_ERROR] Syntax error at or near end of input. SQLSTATE: 42601; line 1 pos 9
+digest	c063c0b067f1ff44205e0775b0f3d648e53a92f236df93d57e57e14929fb9758
+end
+cell	verdict.statement.03
+request	eaa4dee73af3e5ced0a461491ac01a2ec0bca6d6c5aaae57404a4e5fc9092761
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT * FROM t1 JOIN t2 USING (id)
+outcome	answered
+tree	'Project [*]
+tree	+- 'Join UsingJoin(Inner, [id])
+tree	   :- 'UnresolvedRelation [t1], [], false
+tree	   +- 'UnresolvedRelation [t2], [], false
+digest	2e323807662069b18d358a569944299a55eb68d986ff42f367c1b8b2c18bc62b
+end
+cell	verdict.statement.04
+request	2ee849fdbbfdd7a685dce389f922ef069bd2f8240dbaf82c15a9b5bf880d0128
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	WITH c AS (SELECT 1 AS x) SELECT x FROM c
+outcome	answered
+tree	CTE [c]
+tree	:  +- SubqueryAlias c
+tree	:     +- Project [1 AS x#x]
+tree	:        +- OneRowRelation
+tree	+- 'Project ['x]
+tree	   +- 'UnresolvedRelation [c], [], false
+digest	d6c905f257978f0b2c57ec26234804a3138e74ae43546c12aa19de03dd5a1319
+end
+cell	verdict.statement.05
+request	0744c3df8d9aca08851231c80b0608dfae2e790bf9de4978f38eb21910734a6a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT a, count(*) FROM t GROUP BY a HAVING count(*) > 1 ORDER BY a
+outcome	answered
+tree	'Sort ['a ASC NULLS FIRST], true
+tree	+- 'UnresolvedHaving ('count(1) > 1)
+tree	   +- 'Aggregate ['a], ['a, unresolvedalias('count(1))]
+tree	      +- 'UnresolvedRelation [t], [], false
+digest	4b8db7bf482655156994b88337a171daa77a732a422a9c390a4e2e9c33b2f6eb
+end
+cell	verdict.statement.06
+request	54954f9e9a4012d283383ba35b788ea42494d3125a3518b02ea5d3f9ef7d1055
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	DELETE FROM t WHERE id IN (SELECT id FROM s)
+outcome	answered
+tree	'DeleteFromTable 'id IN (list#x [])
+tree	:  +- 'Project ['id]
+tree	:     +- 'UnresolvedRelation [s], [], false
+tree	+- 'UnresolvedRelation [t], [__required_write_privileges__=DELETE], false
+digest	cc450eba2099ea82638ea8a046facacb605cd8dfdb917de94bd3f27dd1293ec1
+end
+cell	verdict.statement.07
+request	7f3148a3e9fa81d0f0a13936b8ed64a70fd817377bd066d000dbacb9e892e42a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	UPDATE t SET v = v + 1 WHERE k = 2
+outcome	answered
+tree	'UpdateTable [assignment('v, ('v + 1))], ('k = 2)
+tree	+- 'UnresolvedRelation [t], [__required_write_privileges__=UPDATE], false
+digest	328295a8cf10416e65dde2453b8e4826e7e03da3e32131cad580a16aa608c0af
+end
+cell	verdict.statement.08
+request	30f9e4d6f29d02a1c7cb99a12e145524aeed8c136eb47eb10f130ede74e4a70d
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *
+outcome	answered
+tree	'MergeIntoTable ('t.id = 's.id), [updatestaraction(None)], [insertstaraction(None)], false
+tree	:- 'UnresolvedRelation [t], [__required_write_privileges__=UPDATE,INSERT], false
+tree	+- 'UnresolvedRelation [s], [], false
+digest	e68e8af6a9db0b595cf629f0ba4a087b4869685ffb5ea0abad0bc4cb9f7b9f6e
+end
+cell	verdict.statement.09
+request	7458e7a2f8f364db8cc0624644eb4b063165111b6cc1f31ed2528b3cf7ce0245
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	INSERT INTO t VALUES (1, 'a')
+outcome	answered
+tree	'InsertIntoStatement 'UnresolvedRelation [t], [__required_write_privileges__=INSERT], false, false, false, false
+tree	+- LocalRelation [col1#x, col2#x]
+digest	04e209988531071a17cb7b8447f0e42d907c42ae06e41ee8d1c23ec5add4d914
+end
+cell	verdict.statement.10
+request	4745f90f012ec0e965f4c8da5eb50339c9648d41de7b5653dffc75f9c3aa0b3e
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	CREATE TABLE t (a INT, b STRING) USING parquet
+outcome	answered
+tree	'CreateTable [columndefinition(a, IntegerType, true, None, None, None, None, {}), columndefinition(b, StringType, true, None, None, None, None, {})], unresolvedtablespec(Some(parquet), optionlist(), None, None, None, None, false), false
+tree	+- 'UnresolvedIdentifier [t], false
+digest	2c2b4d622eac0d053433fe0afcc35b0877cefef1466617702d9ecccc7be85df2
+end
+cell	verdict.statement.11
+request	482e4a20b04e3dfc81794f4b88d54eef27dc2ba87e10d48157761bfc21f8e2c8
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT 1 +
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	PARSE_SYNTAX_ERROR
+sqlstate	42601
+template	Syntax error at or near <error><hint>.
+parameter	error	end of input
+parameter	hint	
+context	position	1	10
+message	[PARSE_SYNTAX_ERROR] Syntax error at or near end of input. SQLSTATE: 42601
+shown	[PARSE_SYNTAX_ERROR] Syntax error at or near end of input. SQLSTATE: 42601; line 1 pos 10
+digest	21a0667cd82bfc22947edb1c1f3c7006e668d87397f90de8d89f6afff9e056d4
+end
+cell	verdict.statement.12
+request	b40f951a09274e023cf2a6464f3638898cc02bef6c67ca740b15cd3d31cc03a9
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT * FROM t WHERE
+outcome	answered
+tree	'Project [*]
+tree	+- 'SubqueryAlias WHERE
+tree	   +- 'UnresolvedRelation [t], [], false
+digest	45666bbcd823334fc79bde3cb8d038200edebab69f83bef03b7dc9b8bc25c11c
+end
+cell	verdict.statement.13
+request	6c8f56983f24edfc5b5048c30e5d3514c9b9c4dc4b4cf3624f48352322020809
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT CAST(a AS DECIMAL(10, 2)) FROM t
+outcome	answered
+tree	'Project [unresolvedalias(cast('a as decimal(10,2)))]
+tree	+- 'UnresolvedRelation [t], [], false
+digest	5422d31e0570dd74e04277996a96fefc7bb6d633dc166741e374e065368d7cbe
+end
+cell	verdict.statement.14
+request	5a70d0c3f5830be9cc5c04694ae63ca7e7d2db237928e409c96493011a9e0a24
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT x FROM t LATERAL VIEW explode(arr) e AS x
+outcome	answered
+tree	'Project ['x]
+tree	+- 'Generate 'explode('arr), false, e, ['x]
+tree	   +- 'UnresolvedRelation [t], [], false
+digest	382c5ac5cd30ac7cfe3bf2b05d1bbb9aba97dedd620be8f38d7f0e967a127bab
+end
+cell	verdict.statement.15
+request	296e56cc6e74a730450c685050e0a0eb614257ee7fb128de3da80b7b650a5937
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT a FROM t UNION ALL SELECT b FROM s
+outcome	answered
+tree	'Union false, false
+tree	:- 'Project ['a]
+tree	:  +- 'UnresolvedRelation [t], [], false
+tree	+- 'Project ['b]
+tree	   +- 'UnresolvedRelation [s], [], false
+digest	f6ec032736dc609c3de9298c27295edc9db6c1ae8a98aaaca1150d7445b68110
+end
+cell	verdict.statement.16
+request	c74b4a7b62bbb85a4cd377ad4ad66d55e584fd9027a9d68896834b25db6aba1d
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT /*+ BROADCAST(s) */ * FROM t JOIN s ON t.k = s.k
+outcome	answered
+tree	'UnresolvedHint BROADCAST, ['s]
+tree	+- 'Project [*]
+tree	   +- 'Join Inner, ('t.k = 's.k)
+tree	      :- 'UnresolvedRelation [t], [], false
+tree	      +- 'UnresolvedRelation [s], [], false
+digest	6159e43c0a27461851e8e4442bf96a4da76651d65bb570b309182c0b445dbfa7
+end
+cell	verdict.statement.17
+request	97a6a97d3b8f60f44e252fa2ff3002fb4082d7c36064c5bfd9019d26c73ecb04
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT `a``b` FROM t
+outcome	answered
+tree	'Project ['a`b]
+tree	+- 'UnresolvedRelation [t], [], false
+digest	2a713e3530fcf4f13be9f1e02ad4605165668d9ccb91ac6dc528b00c8b1cbc4f
+end
+cell	verdict.statement.18
+request	ab51d2992155c7a7446d1bbe9e19c24a120a35a33583380965831a04f00de65b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT 'unclosed
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	PARSE_SYNTAX_ERROR
+sqlstate	42601
+template	Syntax error at or near <error><hint>.
+parameter	error	'''
+parameter	hint	
+context	position	1	7
+message	[PARSE_SYNTAX_ERROR] Syntax error at or near '''. SQLSTATE: 42601
+shown	[PARSE_SYNTAX_ERROR] Syntax error at or near '''. SQLSTATE: 42601; line 1 pos 7
+digest	5c33f7f26563471c5ed2ea669c60af3866af8886e976db4afc23bdc35933a9bb
+end
+cell	verdict.statement.19
+request	c64400c2a6b3b83903f5846c2c9de83401c46d105d4f362d0f75a8c9ab91fa66
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT a FROM t /* unclosed comment
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNCLOSED_BRACKETED_COMMENT
+sqlstate	42601
+template	Found an unclosed bracketed comment. Please, append */ at the end of the comment.
+message	[UNCLOSED_BRACKETED_COMMENT] Found an unclosed bracketed comment. Please, append */ at the end of the comment. SQLSTATE: 42601
+shown	[UNCLOSED_BRACKETED_COMMENT] Found an unclosed bracketed comment. Please, append */ at the end of the comment. SQLSTATE: 42601; line 16
+digest	66a8d565f58442cfc28ee8bd233c9bc2604f151d87236b2c540b12dbcf6acd7e
+end
+cell	verdict.statement.20
+request	5a49ada77b56144fb01ccf0737ee7605e16851d766205e980ebc5939d175094a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	statement
+question	SELECT row_number() OVER (PARTITION BY a ORDER BY b) FROM t
+outcome	answered
+tree	'Project [unresolvedalias('row_number() windowspecdefinition('a, 'b ASC NULLS FIRST, unspecifiedframe$()))]
+tree	+- 'UnresolvedRelation [t], [], false
+digest	7ea04141cb9fe6ebd32963454a6f5f4592ed03a78309e2fddb28a056d0122422
+end
+cell	verdict.expression.01
+request	10e4a2cd1a6d38a5f079b10d2300c9e3482d830464cc66da673168811edad151
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	a + b * c
+outcome	answered
+tree	('a + ('b * 'c))
+tree	:- 'a
+tree	+- ('b * 'c)
+tree	   :- 'b
+tree	   +- 'c
+digest	38e7f2f7091e7b36d963241d33f7be29354ef708f42d8f28c200b35bd0cbfe5b
+end
+cell	verdict.expression.02
+request	3752408f7b5494cd30502de056e88d88e20bc5503ee0aa89ebbba3e64c6aae64
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	CASE WHEN a > 1 THEN 'x' ELSE 'y' END
+outcome	answered
+tree	CASE WHEN ('a > 1) THEN x ELSE y END
+tree	:- ('a > 1)
+tree	:  :- 'a
+tree	:  +- 1
+tree	:- x
+tree	+- y
+digest	9d66c75bff720f98818d656518862256dbcbb08d08b93f6d97c68031c629d56f
+end
+cell	verdict.expression.03
+request	b6ff42e0a9b45acb6e3b97b9932749398121b4dfa5ebdae48fc68a5efd8f448c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	transform(arr, x -> x + 1)
+outcome	answered
+tree	'transform('arr, lambdafunction((lambda 'x + 1), lambda 'x, false))
+tree	:- 'arr
+tree	+- lambdafunction((lambda 'x + 1), lambda 'x, false)
+tree	   :- (lambda 'x + 1)
+tree	   :  :- lambda 'x
+tree	   :  +- 1
+tree	   +- lambda 'x
+digest	26498491e06d72a4b1e78394f610ba34a07dab0f06b6103d921564df596a6005
+end
+cell	verdict.expression.04
+request	7652af7f98802d7d85a5e7904726a26791058911eae916c92817234a83f591e3
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	a BETWEEN 1 AND 10
+outcome	answered
+tree	'between('a, 1, 10)
+tree	:- 'a
+tree	:- 1
+tree	+- 10
+digest	f38069e6c30b857bf94177be2e0be28cd83260e0297eb2aaae7ea56bd59479da
+end
+cell	verdict.expression.05
+request	bb2c5f359af5aeacf49db2655bed7bf604fe00274d2176a8192e6efc768676ec
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	NOT a LIKE 'x%'
+outcome	answered
+tree	NOT 'a LIKE x%
+tree	+- 'a LIKE x%
+tree	   :- 'a
+tree	   +- x%
+digest	4617656e2e71bb97d114f9b4af0a36043bed6e4935c4b41ea7d31cd4c753002b
+end
+cell	verdict.expression.06
+request	dc16d0e8d7381d3dfd8b4252d01f684ca5229a1c53966e399d6c563877a30ece
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	INTERVAL '1' DAY + d
+outcome	answered
+tree	(INTERVAL '1' DAY + 'd)
+tree	:- INTERVAL '1' DAY
+tree	+- 'd
+digest	37bc78de8f6a6ea914ed6e7806cb1441f69a56a36af839df6d24f52c5a0464a8
+end
+cell	verdict.expression.07
+request	d609fcad66399af00004c8dedab1f87ef759091d3c7feeeaf38f939b3d08a512
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	a +
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	PARSE_SYNTAX_ERROR
+sqlstate	42601
+template	Syntax error at or near <error><hint>.
+parameter	error	end of input
+parameter	hint	
+context	position	1	3
+message	[PARSE_SYNTAX_ERROR] Syntax error at or near end of input. SQLSTATE: 42601
+shown	[PARSE_SYNTAX_ERROR] Syntax error at or near end of input. SQLSTATE: 42601; line 1 pos 3
+digest	9feafe1fc83b642af705bc8bf9f65ba0e41c0ac2b833fda4f9f8e7b28bdbd78f
+end
+cell	verdict.expression.08
+request	703611412acc3fa95a7d5aa7d8a7d4e05b5c602bd5060d6e0143e26ed6126a03
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	struct(1 AS a).a
+outcome	answered
+tree	struct(a, 1 AS a#x)[a]
+tree	:- struct(a, 1 AS a#x)
+tree	:  :- a
+tree	:  +- 1 AS a#x
+tree	:     +- 1
+tree	+- a
+digest	d35f045c1f83d196a153e07c4dc173f09535eb6bb16806f81df1d6a547b9ea46
+end
+cell	verdict.expression.09
+request	34b546e01367ab69708aae2285aea52fc29752454d6f5fe0f88bbcde841172d5
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	count(DISTINCT a) FILTER (WHERE b > 0)
+outcome	answered
+tree	'count(distinct 'a, ('b > 0))
+tree	:- 'a
+tree	+- ('b > 0)
+tree	   :- 'b
+tree	   +- 0
+digest	ceade8be3015b68ebe5b6ff563a35429ba2f8c7027c6073a68abe6ba1ec3529f
+end
+cell	verdict.expression.10
+request	fa9fe5132b7dbe6f46b688d9b9857e134b79cc30a008de2b7ae1faa673bfe9de
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	verdict
+entry	expression
+question	CAST(a AS ARRAY<INT>)
+outcome	answered
+tree	cast('a as array<int>)
+tree	+- 'a
+digest	d794f0299daa9b10a59e34d21857a40efa0520676f3a6570e3c8c4f3e637ecdb
+end

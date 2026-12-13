@@ -9,7 +9,7 @@ audited implementation units. It contains no claim that the proposed capabilitie
 **Retires:** promote this brief to the mid-term roadmap when an intake evaluates it. Freeze and
 archive it when accepted charters and the amended release roadmap account for every proposal and
 open decision below. Link those successors from the archived record. Use the document lifecycle
-in [AGENTS.md](../../../AGENTS.md#markdown-document-lifecycle).
+in [the clerk card](../../../.agents/roles/clerk.md#markdown-document-lifecycle).
 
 The production runtime constraint in §1 is owner-confirmed. The sequence, initial scope, and
 design candidates below are recommendations. Saving this brief does not approve an implementation

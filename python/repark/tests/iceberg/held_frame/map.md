@@ -33,6 +33,27 @@ stay pinned. The parent [../map.md](../map.md) is at its size ceiling, so the pi
   after a dropped column `count` and `explain()` raise `COLUMNS_MISMATCH`; after a drop `TABLE_OR_VIEW_NOT_FOUND`;
   after an insert `count` answers 3 and `explain` prints a plan. 20 are red on main and 14 on the delta 1 head.
   pins: ice-held-frame-snapshot-1/1a-delta-2.
+- `test_ice_held_frame_snapshot_1b.py` — unit 1b (2026-12-02): 204 cells (102 shapes in both ANSI modes) from
+  `_ice_held_frame_snapshot_1b_cells.py`, recorded on Spark 4.1.2 by `_record_ice_held_frame_snapshot_1b.py` into
+  `ice_held_frame_snapshot_1b_spark_oracle.json`. Each of the seven writers (`create`, `createOrReplace`, `replace`,
+  `append`, `overwritePartitions`, `overwrite(<filter>)`, bare `mergeInto`) × `USE`, a shadowing view, a replaced SQL
+  view, a reordered table, a branch (identifier and `branch` option), a moved tag, `TIMESTAMP AS OF`, a re-registered
+  UDF and `caseSensitive`: Spark's own error where Spark refuses, `[UNSUPPORTED_FEATURE.HELD_FRAME_REPLAN]` where it
+  answers, and Spark's answer for a reorder under the by-name writers. Controls answer as Spark: no change, a data-only
+  `INSERT`, a derived `filter`, `localCheckpoint`, `saveAsTable`, `USE` undone, a UDF registered again with the same
+  body, a SQL view created again the same way, `ADD COLUMN` under a SQL view and under `mergeInto`, and a pinned
+  `VERSION AS OF`. pins: ice-held-frame-snapshot-1/1b.
+- `test_ice_held_frame_snapshot_1b_d1.py` — unit 1b delta 1 (2026-12-02): 52 cells (26 shapes, both ANSI modes) from
+  `_ice_held_frame_snapshot_1b_d1_cells.py`, recorded by the same recorder (`d1`) into
+  `ice_held_frame_snapshot_1b_d1_spark_oracle.json`. Refused where Spark answers: a cached, persisted, lazy or
+  `CACHE TABLE`-served frame after `USE`, a shadowing view, `ADD COLUMN` then `INSERT` or a written branch, and a cached
+  text's reorder; a UDF text, a text with a write word in a literal and a `WITH` text after `USE` or a shadowing view;
+  a DataFrame view rebuilt with other rows. Spark's answer: a cached frame after no change, an `INSERT`, a reorder or
+  `ADD COLUMN` alone and a moved tag, a cached text's widened column by name, a `CACHE TABLE` text's reorder, a view
+  rebuilt with the same rows. pins: ice-held-frame-snapshot-1/1b-delta-1. **Delta 2 (owner 2026-12-03):** the cache
+  exception is gone, so those five cached shapes (`SPARK_SERVES_ITS_CACHE_D1`, 10 cells) are a declared divergence:
+  `test_spark_serves_its_cache_and_repark_refuses_as_a_declared_divergence` asserts Spark answered and RePark raises
+  `HELD_FRAME_REPLAN` (card HELD-FRAME-CACHE-SERVE-1). pins: ice-held-frame-snapshot-1/1b-delta-2.
 - `test_ice_held_frame_snapshot_1_cached.py` — unit 2 (2026-11-21): 68 cells (34 shapes in both ANSI modes) on a
   cached Iceberg frame against the recorded Spark answers. A same-session write (`INSERT`, `DELETE`, `MERGE`,
   `overwrite`, `insertInto`, `writeTo().append()`, two inserts) re-fills the cache for the next query, through a

@@ -1,0 +1,403 @@
+cell	grid.c2.del.exists.none.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20001 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20001 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20001 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20001 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20001.k AND q.y > 20)
+read	ice.ns.t_20001
+end
+cell	grid.c2.del.notexists.none.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20029 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20029 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20029 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20029 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20029.k AND q.y > 20)
+read	ice.ns.t_20029
+end
+cell	grid.c2.del.exists.bare.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20005 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20005 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20005 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20005 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t_20005 WHERE t_20005.k = ice.ns.t_20005.k AND t_20005.y > 20)
+read	ice.ns.t_20005
+end
+cell	grid.c2.del.exists.talias.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20013 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20013 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20013 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20013 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t_20013.k AND a.y > 20)
+read	ice.ns.t_20013
+end
+cell	grid.c2.del.in.case.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20065 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20065 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20065 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20065 WHERE k IN (SELECT T_20065.k FROM ice.ns.su AS T_20065 WHERE T_20065.k = ice.ns.t_20065.k AND T_20065.y > 20)
+read	ice.ns.t_20065
+end
+cell	grid.c2.del.notin.sibling.partial
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20110 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20110 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20110 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20110 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = ns.t_20110.k AND q.y > 20) AND EXISTS (SELECT 1 FROM ice.ns.sk AS t_20110 WHERE t_20110.y > 0)
+read	ice.ns.t_20110
+end
+cell	grid.c2.upd.exists.none.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20141 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20141 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20141 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20141 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20141.k AND q.y > 20)
+read	ice.ns.t_20141
+end
+cell	grid.c2.upd.notexists.bare.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20173 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20173 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20173 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20173 SET v = -1 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS t_20173 WHERE t_20173.k = ice.ns.t_20173.k AND t_20173.y > 20)
+read	ice.ns.t_20173
+end
+cell	grid.c2.upd.in.ns2.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20213 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20213 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20213 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+setup	CREATE TABLE ice.ns2.t_20213 (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns2.t_20213 VALUES (1, 10), (2, 25), (5, 60)
+question	UPDATE ice.ns.t_20213 SET v = -1 WHERE k IN (SELECT t_20213.k FROM ice.ns2.t_20213 WHERE t_20213.k = ice.ns.t_20213.k AND t_20213.y > 20)
+read	ice.ns.t_20213
+end
+cell	grid.c2.upd.scalar.none.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20253 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20253 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20253 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20253 SET v = -1 WHERE v >= (SELECT max(q.y) FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20253.k)
+read	ice.ns.t_20253
+end
+cell	grid.c2.x.upper_target
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20309 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20309 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20309 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.T_20309 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t_20309 WHERE t_20309.k = ice.ns.T_20309.k AND t_20309.y > 20)
+read	ice.ns.t_20309
+end
+cell	grid.m2.del.exists.none.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20316 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20316 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20316 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20316 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20316.k AND q.y > 20)
+read	ice.ns.t_20316
+end
+cell	grid.m2.del.notexists.talias.short
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20358 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20358 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20358 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20358 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = a.k AND a.y > 20)
+read	ice.ns.t_20358
+end
+cell	grid.m2.upd.exists.bare.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20460 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20460 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20460 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20460 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t_20460 WHERE t_20460.k = ice.ns.t_20460.k AND t_20460.y > 20)
+read	ice.ns.t_20460
+end
+cell	grid.m2.upd.notin.none.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20540 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20540 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20540 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20540 SET v = -1 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20540.k AND q.y > 20)
+read	ice.ns.t_20540
+end
+cell	grid.m2.x.set_self
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20618 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20618 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20618 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20618 SET b = k IN (SELECT ice.ns.t_20618.k FROM ice.ns.t_20618 WHERE ice.ns.t_20618.id = 1) WHERE id > 0
+read	ice.ns.t_20618
+end
+cell	grid.a2.del.in.bare.full
+kind	table
+setting	spark.sql.ansi.enabled	false
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20640 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20640 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20640 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20640 WHERE k IN (SELECT t_20640.k FROM ice.ns.su AS t_20640 WHERE t_20640.k = ice.ns.t_20640.k AND t_20640.y > 20)
+read	ice.ns.t_20640
+end
+cell	grid.v3.del.exists.case.full
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20656 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '3', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20656 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20656 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20656 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS T_20656 WHERE T_20656.k = ice.ns.t_20656.k AND T_20656.y > 20)
+read	ice.ns.t_20656
+end
+cell	grid.v3.upd.in.bare.short
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20669 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '3', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20669 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20669 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20669 SET v = -1 WHERE k IN (SELECT t_20669.k FROM ice.ns.su AS t_20669 WHERE t_20669.k = t_20669.k AND t_20669.y > 20)
+read	ice.ns.t_20669
+end
+cell	grid.c2x.x2.al_same_name_shadow
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_21003 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_21003 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_21003 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_21003 AS t_21003 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t_21003 WHERE t_21003.k = ice.ns.t_21003.k AND t_21003.y > 20)
+read	ice.ns.t_21003
+end

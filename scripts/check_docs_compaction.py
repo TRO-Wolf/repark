@@ -40,7 +40,11 @@ LEDGER_SUFFIX = "-ledger.md"
 CEILINGS: dict[str, int] = {
     "STATUS.md": 25_000,
     "briefs/next-sequence.md": 6_000,
-    "AGENTS.md": 30_000,
+    "AGENTS.md": 10_000,
+    ".agents/roles/orchestrator.md": 3_000,
+    ".agents/roles/builder.md": 3_000,
+    ".agents/roles/verifier.md": 3_000,
+    ".agents/roles/clerk.md": 3_000,
     ".agents/skills/engineering-method/SKILL.md": 35_000,
     ".agents/skills/sepmo/unit-runbook.md": 5_000,
 }

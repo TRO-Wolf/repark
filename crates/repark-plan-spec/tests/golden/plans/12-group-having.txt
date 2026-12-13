@@ -1,0 +1,24 @@
+SELECT k,count(*) AS n FROM sql_a GROUP BY k HAVING n>1
+
+(Query @0-54/1:0
+  :query (Filter @0-54/1:0
+    :input (Aggregate @0-54/1:0
+      :input (Table @28-32/1:28 :name ["sql_a"] :options [] :time_travel - :streaming false)
+      :grouping [(Column @43-43/1:43 :name ["k"] :plan_id - :metadata false)]
+      :items [(Column @7-7/1:7 :name ["k"] :plan_id - :metadata false)
+        (Alias @9-21/1:9
+          :value (Call @9-16/1:9
+            :name ["count"]
+            :args [(Literal @15-15/1:15 :value (int 1))]
+            :distinct false
+            :filter -
+            :nulls Unspecified
+            :within_group []
+            :scope Any)
+          :names ["n"]
+          :metadata [])])
+    :condition (Binary @52-54/1:52
+      :op Gt
+      :left (Column @52-52/1:52 :name ["n"] :plan_id - :metadata false)
+      :right (Literal @54-54/1:54 :value (int 1)))
+    :clause Having))

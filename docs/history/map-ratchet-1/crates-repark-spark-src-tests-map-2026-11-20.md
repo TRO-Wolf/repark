@@ -368,7 +368,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   `LOCALLY` and `DISTRIBUTED BY PARTITION`, …) with Spark's full `no viable alternative at
   input '<EOF>'` / `','` / `')'` text and a `metadata_file_count` assertion, because every
   earlier head committed the order typed before a trailing comma.
-- [u9_map.rs](../../../crates/repark-spark/src/tests/u9_map.rs) — **WO U9-TYPES-1 (2026-09-25):** `map()` / `MAP()` is an empty
+- [u9_map.rs](../../../crates/repark-spark/tests/unit/u9_map.rs) — **WO U9-TYPES-1 (2026-09-25):** `map()` / `MAP()` is an empty
   map of `Null` keys and values; a `MAP<STRING, INT>` column and a nested map column take
   `map('k', 1)`, `map()`, `NULL` and `SELECT … map()` and read back with lookups; the
   back-quoted `` `map`() `` is the same map, and `UPDATE` plus the three MERGE assigning
@@ -377,17 +377,17 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   missing a field with Spark's exact text and write nothing; a map operand of a comparison,
   `IN`, `ORDER BY` (SELECT, UPDATE and DELETE `WHERE`) and `SELECT DISTINCT` refuse with
   Spark's text.
-- [u9_timestamp_ltz.rs](../../../crates/repark-spark/src/tests/u9_timestamp_ltz.rs) — **WO U9-TYPES-1 (2026-09-25):** a
+- [u9_timestamp_ltz.rs](../../../crates/repark-spark/tests/unit/u9_timestamp_ltz.rs) — **WO U9-TYPES-1 (2026-09-25):** a
   `TIMESTAMP_LTZ` column is `timestamptz` on v2 and v3, in a struct and at ADD COLUMN; it
   writes, filters on a `TIMESTAMP_LTZ '…'` literal and partitions by `days`; the typed literal
   is a zoned instant, double-quoted too (r2); a `timestamp_ltz` identifier keeps its meaning.
-- [u9_void_uuid.rs](../../../crates/repark-spark/src/tests/u9_void_uuid.rs) — **WO U9-TYPES-1 PR2 (2026-09-26):** `VOID` is
+- [u9_void_uuid.rs](../../../crates/repark-spark/tests/unit/u9_void_uuid.rs) — **WO U9-TYPES-1 PR2 (2026-09-26):** `VOID` is
   `unknown` on v3 at CREATE and ADD COLUMN and refuses below v3; `INSERT … VALUES (0, NULL)`
   writes and a value refuses `CANNOT_SAFELY_CAST`; `CAST(NULL AS VOID)` is a typed null.
   A `UUID` column advertises `Utf8` through the catalog provider, reads and writes canonical
   lower-case text, and refuses invalid text; `CAST(x AS UUID)` refuses with Spark's text;
   `ALTER COLUMN u TYPE STRING` keeps `uuid`; DELETE / UPDATE through uuid text.
-- [u9_uuid_void_writes.rs](../../../crates/repark-spark/src/tests/u9_uuid_void_writes.rs) — **WO U9-TYPES-1 round-1 fixer
+- [u9_uuid_void_writes.rs](../../../crates/repark-spark/tests/unit/u9_uuid_void_writes.rs) — **WO U9-TYPES-1 round-1 fixer
   (2026-09-26):** one pin per path. MERGE joins on uuid text (source column and literal),
   inserts and updates an upper-case string that stores lower case, and refuses `nope` with
   `Invalid UUID string: nope`; `INSERT OVERWRITE` (whole table, static `PARTITION (p = 2)`, and
@@ -408,7 +408,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   `UPDATE SET u = s.u`) and `nested_uuid_assignments_type_as_text_like_spark` (the five
   `STRUCT<u: uuid>` assignments, each against Spark's measured rows). Both red before the fix
   (a committed raw-byte row, then the store-assign refusal).
-- [alter_write_order_transform.rs](../../../crates/repark-spark/src/tests/alter_write_order_transform.rs) — **WO U5 PR2b
+- [alter_write_order_transform.rs](../../../crates/repark-spark/tests/unit/alter_write_order_transform.rs) — **WO U5 PR2b
   (2026-09-24):** D-WRITE-ORDERED-TRANSFORM. Seventeen measured `WRITE ORDERED BY` specs land
   the sort order Spark wrote (rendered as `transform source direction nulls`) with `range`;
   `LOCALLY` leaves the distribution unset and `DISTRIBUTED BY PARTITION` sets `hash`. The
@@ -1292,7 +1292,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   JVM lock; cites
   `spark_door_null_keys_never_match_inner_left_semi_anti`).
 - **Sibling test modules:**
-  - [`router.rs`](../../../crates/repark-spark/src/tests/router.rs) — `bug010_multi_statement_refuses_parse_class` pins the Spark
+  - [`router.rs`](../../../crates/repark-spark/tests/unit/router.rs) — `bug010_multi_statement_refuses_parse_class` pins the Spark
     `PARSE_SYNTAX_ERROR` parser class and SQLSTATE `42601`; every accepted trailing-semicolon,
     whitespace, and comment form returns the complete `SELECT 1` batch. WO-C10's shared
     unclosed-comment pins assert the complete parser text, exact near-miss rows, and the two
@@ -1306,7 +1306,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
     `planner_default_set_recognizer_pins_malformed_near_misses` also pins `SETdatafusion…` (no
     word boundary) and a mixed-case key with a `\r`-ended comment before `=`. The underscore
     boundary after `SET` is unobservable: neither key starts with `_`.
-  - [`show_create.rs`](../../../crates/repark-spark/src/tests/show_create.rs) — `show_create_unclosed_bracketed_comments_keep_spark_parse_class`,
+  - [`show_create.rs`](../../../crates/repark-spark/tests/unit/show_create.rs) — `show_create_unclosed_bracketed_comments_keep_spark_parse_class`,
     `show_create_unclosed_before_table_keywords_use_spark_parse_contract`, and
     `show_create_multi_statement_keeps_spark_invalid_statement_class` pin complete parser text.
     pins: wo-c5/C-002, C-003, C-004; wo-c10/C-001
@@ -1346,7 +1346,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   `ctas_custom_location_on_service_managed_catalog_refuses_loud` pins that a CTAS
   `LOCATION` on a service-managed catalog refuses naming the clause, with zero
   catalog writes.
-- [nested_column_ddl.rs](../../../crates/repark-spark/src/tests/nested_column_ddl.rs) — **ICE-NESTED-EVO-1 (2026-09-17):** the Spark
+- [nested_column_ddl.rs](../../../crates/repark-spark/tests/unit/nested_column_ddl.rs) — **ICE-NESTED-EVO-1 (2026-09-17):** the Spark
   door's nested DDL end to end on an in-memory catalog: `CREATE TABLE` with struct,
   array-of-struct and map-of-struct columns answers Spark's `DESCRIBE` types;
   `ADD COLUMN s.c` / `arrs.element.y` / `ADD COLUMNS (m.value.q …)`, `RENAME COLUMN s.a TO a2`
@@ -1396,7 +1396,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   `…_decides_bare_decimal_and_map_values_like_spark` pins bare DECIMAL/NUMERIC/DEC over the
   probe's `DECIMAL(38,18)`/INT struct and the measured map value BIGINT→SMALLINT. The
   missing-table test adds a missing namespace.
-- [create_format_version_one.rs](../../../crates/repark-spark/src/tests/create_format_version_one.rs) — **WO U5 PR2b (2026-09-24):**
+- [create_format_version_one.rs](../../../crates/repark-spark/tests/unit/create_format_version_one.rs) — **WO U5 PR2b (2026-09-24):**
   D-CREATE-V1. `'format-version'='1'` writes the v1 metadata Spark measured: format-version 1,
   no `last-sequence-number` and no snapshot `sequence-number`, the legacy `schema` and
   `partition-spec` keys, a snapshot-log entry and `main` on the seed. DELETE is copy-on-write
@@ -1412,7 +1412,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   committed. The stale `pins: v3-2-create-v3-opt-in/C-007` lines in `ctas.rs` and
   `repark-sql/src/properties/tests.rs` are gone; this row and the D-CREATE-V1 registry row carry
   the citation.
-- [rename_target.rs](../../../crates/repark-spark/src/tests/rename_target.rs) — **WO U5 PR3 (2026-09-25):** D-RENAME-TABLE. A
+- [rename_target.rs](../../../crates/repark-spark/tests/unit/rename_target.rs) — **WO U5 PR3 (2026-09-25):** D-RENAME-TABLE. A
   catalog-qualified `RENAME TO` target is a namespace inside the source catalog: `ice.sales.r3b`,
   `other.sales.rcb`, `nope.rnb` and `x.y.z.w` answer Spark's exact `Cannot rename … Namespace
   does not exist: …` execution error and the source keeps its rows; with nested namespace
@@ -1421,7 +1421,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   targets rename; an existing target answers `[TABLE_OR_VIEW_ALREADY_EXISTS]` with Spark's
   text; a missing source keeps the catalog's `No such namespace`. The three `tests/alter.rs`
   multi-op renames now spell a two-part target.
-- [create_typed_partition.rs](../../../crates/repark-spark/src/tests/create_typed_partition.rs) — **WO U5 PR3 (2026-09-25):**
+- [create_typed_partition.rs](../../../crates/repark-spark/tests/unit/create_typed_partition.rs) — **WO U5 PR3 (2026-09-25):**
   D-X-PARTITIONED-COLDEF. Typed `PARTITIONED BY` columns append after the declared columns with
   the next ids and identity fields (`cat STRING`; `cat, k INT, d DATE`; `NOT NULL` + `COMMENT`
   and a backticked `DECIMAL(10,2)`; no column list), and the seeded table reads back. The mix
@@ -1439,7 +1439,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   fork's lazy lower-case index builds, so the declared/typed twins land with their schemas
   and identity fields (renamed `typed_partition_columns_differing_by_case_serve_under_case_sensitive`);
   the exact-duplicate `COLUMN_ALREADY_EXISTS` leg is unchanged.
-- [column_comment_ddl.rs](../../../crates/repark-spark/src/tests/column_comment_ddl.rs) — **WO U5 PR2a (2026-09-24):** `ALTER
+- [column_comment_ddl.rs](../../../crates/repark-spark/tests/unit/column_comment_ddl.rs) — **WO U5 PR2a (2026-09-24):** `ALTER
   COLUMN … COMMENT` on the Spark door. The docs land as Spark measured: top level, nested
   struct field, empty string, `CHANGE COLUMN`, upper-cased name, double-quoted literal, and a
   map value or list element (no doc in the Iceberg JSON, as in Spark). Bare `CHANGE`/`ALTER` and
@@ -1475,13 +1475,13 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   and the `IF EXISTS` and `PARTITION` wrappers. It also pins the forms that stay on their
   routes (`is_none`). `other_column_comment_statements_answer_the_residual_refusal` pins the
   residual text and its near misses.
-- [column_move.rs](../../../crates/repark-spark/src/tests/column_move.rs) — **ICE-COLUMN-REORDER-1 (2026-09-17):**
+- [column_move.rs](../../../crates/repark-spark/tests/unit/column_move.rs) — **ICE-COLUMN-REORDER-1 (2026-09-17):**
   `alter_column_move_first_and_after_reorder` pins the move end to end over
   `common::setup` (`name FIRST` leads with `name`, `name AFTER id` restores the order).
   **WO-A4 (2026-09-23):** the malformed dotted `AFTER` route maps its complete parser payload through
   `engine_err` without a DataFusion wrapper. **WO-A10 (2026-09-23):** it destructures
   `repark_common::Error::Parse` before comparing the complete text.
-- [identifier_fields.rs](../../../crates/repark-spark/src/tests/identifier_fields.rs) — **WO-IDENTIFIERS (2026-09-21):**
+- [identifier_fields.rs](../../../crates/repark-spark/tests/unit/identifier_fields.rs) — **WO-IDENTIFIERS (2026-09-21):**
   end to end over `common::setup`:
   `set_identifier_fields_records_the_set_without_changing_requiredness` pins identifier ids
   `{id, k}` with `id`/`k` required and `v` optional unchanged;
@@ -1491,7 +1491,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   `must not be nested in m`, map-value and list-element `not a required field` — plus the
   nothing-committed observable on a reloaded table: a mutant that calls `require_column` from
   the SET handler would flip the column to required and fail the nullable pin.
-- [count_fold.rs](../../../crates/repark-spark/src/tests/count_fold.rs) — **ICE-COUNT-FOLD-1 (2026-09-19):** the `count(*)`
+- [count_fold.rs](../../../crates/repark-spark/tests/unit/count_fold.rs) — **ICE-COUNT-FOLD-1 (2026-09-19):** the `count(*)`
   statistics fold over a four-file, twelve-row table on the production session
   (`ReparkSession` with `SparkExtension` + `SparkDialect`, so `SparkIntegralLiteral` runs —
   `common::setup` installs the late `SparkIntegerLiteral` instead and would miss the
@@ -1502,7 +1502,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   `WHERE id < 5` residual, a `LIMIT 5` subquery, a v2 merge-on-read position delete, a v3
   deletion vector. An empty table answers 0. RePark writes no equality deletes, so no
   equality-delete pin exists here.
-- [call_orphan.rs](../../../crates/repark-spark/src/tests/call_orphan.rs) — orphan safety, cutoff, and fallback-root refusal pins.
+- [call_orphan.rs](../../../crates/repark-spark/tests/unit/call_orphan.rs) — orphan safety, cutoff, and fallback-root refusal pins.
   **R5 (2026-09-24):** `call_remove_orphan_files_qualifies_only_a_location_starting_with_slash` pins
   `/tmp/a`, `/var/a`, `/`, `//host/a` and `/tmp/../a/` to `file:` plus the string unchanged
   (the literal leading-`/` rule, including its `//` boundary, with no normalisation) and its
@@ -1544,7 +1544,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   `file:` / `..` / trailing-slash / ANSI aliases, and its parents; the remote and no-policy
   rows and the name-prefix sibling accept. `call_remove_orphan_files_refuses_a_location_arg_at_the_fallback_root`
   keeps the execute-path refusal at the root.
-- [hadoop_rename.rs](../../../crates/repark-spark/src/tests/hadoop_rename.rs) — **PR-B hadoop naming (2026-09-24):** on a config-map
+- [hadoop_rename.rs](../../../crates/repark-spark/tests/unit/hadoop_rename.rs) — **PR-B hadoop naming (2026-09-24):** on a config-map
   `type=hadoop` catalog, `ALTER TABLE … RENAME TO` fails with `Error::NotImplemented` whose text
   is exactly "Cannot rename Hadoop tables", and the table still reads under its old name. The
   near miss: `type=memory` still renames (a two-part `db.u` target since WO U5 PR3, 2026-09-25;
@@ -1562,11 +1562,11 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   `v1`..`vN` metadata names and the version hint; the uuid-names divergence is closed by the
   RP-54 repin (fork #359 F-HADOOP-STAGED-CREATE-1, the staged-create slice out of scope for
   PR-B).
-- [mem_layout.rs](../../../crates/repark-spark/src/tests/mem_layout.rs) — **U1-MEM-LAYOUT-1 (2026-09-23):** CTAS, column-definition CREATE, explicit and namespace location precedence, nested namespaces, legacy fallback, path escape rejection, and file URI normalization.
+- [mem_layout.rs](../../../crates/repark-spark/tests/unit/mem_layout.rs) — **U1-MEM-LAYOUT-1 (2026-09-23):** CTAS, column-definition CREATE, explicit and namespace location precedence, nested namespaces, legacy fallback, path escape rejection, and file URI normalization.
   **Layout-r8 (2026-09-23):** `mem_layout_refuses_path_escape_identifiers` pins the complete
   refusal for a `..` and an `x/y` table, namespace (top level and nested) and catalog name, each
   with a recorded layout root, and names the identifier kind.
-- [call_orphan_ancestor.rs](../../../crates/repark-spark/src/tests/call_orphan_ancestor.rs) — **U1-MEM-LAYOUT-1 layout-r8 (2026-09-23):**
+- [call_orphan_ancestor.rs](../../../crates/repark-spark/tests/unit/call_orphan_ancestor.rs) — **U1-MEM-LAYOUT-1 layout-r8 (2026-09-23):**
   the ancestor metadata probe, on memory (`TempFallbackAllowed`) catalogs. `m1.ns.a` sweeping `<wh>/ns/b/data` or `<wh>/ns/b/data/sub`, where
   `m2.ns.b` (or a second session's `ice.ns.b`) sits at `<wh>/ns/b`, refuses in all three spellings
   and through `file_list_view` with the complete message naming `<wh>/ns/b` in the scan's spelling
@@ -1580,7 +1580,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   `…_scan_with_no_table_above_it_is_swept`). A scan inside a table nested in the swept table's own
   location refuses, in one catalog and across two (`…_same_catalog_scan_of_a_table_nested_in_the_own_location_refuses`,
   `…_other_catalog_scan_of_a_table_nested_in_the_own_location_refuses`).
-- [call_orphan_cotenancy.rs](../../../crates/repark-spark/src/tests/call_orphan_cotenancy.rs) — **U1-MEM-LAYOUT-1 (2026-09-23):** on memory (`TempFallbackAllowed`) catalogs: shared-warehouse catalog refusal, own-history metadata sweep, non-metadata sweep, default sweep, nested namespace guards, own-table location exception, and unreadable metadata refusal with its complete message.
+- [call_orphan_cotenancy.rs](../../../crates/repark-spark/tests/unit/call_orphan_cotenancy.rs) — **U1-MEM-LAYOUT-1 (2026-09-23):** on memory (`TempFallbackAllowed`) catalogs: shared-warehouse catalog refusal, own-history metadata sweep, non-metadata sweep, default sweep, nested namespace guards, own-table location exception, and unreadable metadata refusal with its complete message.
   **Layout-r7 (2026-09-23):** a `data/` scan of a shared `<wh>/ns/t` refuses for two catalogs,
   two sessions and two same-catalog tables on one `LOCATION`, in all three spellings and through
   `file_list_view` (`call_orphan_cotenancy_two_catalogs_data_dir_scan_refuses`,
@@ -1589,7 +1589,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   (`…_lone_table_data_dir_scan_deletes_the_orphan`) and a host table's `data/` with a table nested
   in its root (`…_host_table_data_dir_scan_ignores_a_table_nested_in_its_root`). The fallback-root
   guard passes a path inside the root (`…_fallback_root_guard_passes_a_table_dir_inside_the_root`).
-- [call_orphan_scope.rs](../../../crates/repark-spark/src/tests/call_orphan_scope.rs) — **IPI-30 guard narrowed (2026-09-22, owner
+- [call_orphan_scope.rs](../../../crates/repark-spark/tests/unit/call_orphan_scope.rs) — **IPI-30 guard narrowed (2026-09-22, owner
   ruling Q-55-6):** end-to-end pins on a `ReparkSession` memory catalog whose namespace has
   no `location` and whose tables carry no table `LOCATION`, so each sits under
   `<warehouse>/ns/<table>` after the fixture move. The
@@ -1606,7 +1606,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   listed inside the `older_than` window is kept even when its file is old, and a view path
   outside the scan location (a warehouse file, a `..` escape) is kept. Its helpers are
   `pub(super)` for `call_orphan_view.rs`.
-- [call_orphan_view.rs](../../../crates/repark-spark/src/tests/call_orphan_view.rs) — **IPI-30 view-path sweep (2026-09-23):** the
+- [call_orphan_view.rs](../../../crates/repark-spark/tests/unit/call_orphan_view.rs) — **IPI-30 view-path sweep (2026-09-23):** the
   `file_list_view` branches beyond the scope pins, on `call_orphan_scope.rs`'s helpers. Each
   orphan comes back once, sorted, in the view's own spelling. `gc.enabled = false` and an
   unparsable value refuse with the listing path's string. A view with no `last_modified`
@@ -1649,7 +1649,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   selector/spec text.
   **Verification (2026-09-19):** `timestamp_as_of_is_inclusive_at_a_snapshot_commit_time`
   pins the inclusive `<=` boundary at a commit's exact ms.
-- [time_travel.rs](../../../crates/repark-spark/src/tests/time_travel.rs) — statement-owned pinned-view cleanup and collision pins.
+- [time_travel.rs](../../../crates/repark-spark/tests/unit/time_travel.rs) — statement-owned pinned-view cleanup and collision pins.
 - `collation.rs` pins parse-altitude refusals for expression `COLLATE`, `ORDER BY COLLATE` (two names),
   `CREATE TABLE` column `COLLATE`, `CAST AS STRING COLLATE`, SET/RESET of a collation
   `SQLConf` key (helper + `execute` + parenthesized SET), `execute_passthrough` +
@@ -2366,7 +2366,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   **Fold 2026-09-28 (LTZ-STACKED-SIGN-1 round 2):** `UPDATE … SET c = - -1`
   refuses `CANNOT_SAFELY_CAST` naming `"INT"` to `"TIMESTAMP"`, and the seeded
   row keeps its wall.
-- [ltz_store.rs](../../../crates/repark-spark/src/tests/ltz_store.rs) — **WO LTZ-STORE-INT-1 (2026-09-28):** INT into a
+- [ltz_store.rs](../../../crates/repark-spark/tests/unit/ltz_store.rs) — **WO LTZ-STORE-INT-1 (2026-09-28):** INT into a
   `TIMESTAMP` (LTZ) column refuses on VALUES, SELECT, UPDATE and MERGE — the VALUES text
   equals Spark's recorded `ins_l_int` refusal on the test catalog, and the refused
   statements leave the seeded row intact — while NULL, DATE, TIMESTAMP, TIMESTAMP_NTZ,
@@ -2420,7 +2420,7 @@ Test documentation may retain model provenance; code-quality grade tags stay out
   answer, no-`TABLE` keyword, missing-table `NOT_FOUND`, temp-view ok, path ok,
   and the parse-shape unit test.
 
-- [ice_ddl_clauses_1.rs](../../../crates/repark-spark/src/tests/ice_ddl_clauses_1.rs) — **IPI-26/27 round 1 (2026-09-20):**
+- [ice_ddl_clauses_1.rs](../../../crates/repark-spark/tests/unit/ice_ddl_clauses_1.rs) — **IPI-26/27 round 1 (2026-09-20):**
   the pre-parse rewrite pins. `add_columns_plural_splitter_tracks_angle_brackets_at_depth_zero`
   and `add_columns_plural_splitter_handles_paren_depth_one_and_shift_close` pin the
   `ALTER` comma splitter on `STRUCT`/`MAP`/`ARRAY` defs, `DECIMAL(10, 2)` at paren
@@ -2588,7 +2588,7 @@ above.
   difference between the two spellings, condition, SQLSTATE and the not-created assertion; and
   `create_or_replace_table_still_creates_a_missing_table` is the control that keeps the
   existence check narrow.
-- [ref_branch_on_empty.rs](../../../crates/repark-spark/src/tests/ref_branch_on_empty.rs) — **WO U5 PR2b (2026-09-24):**
+- [ref_branch_on_empty.rs](../../../crates/repark-spark/tests/unit/ref_branch_on_empty.rs) — **WO U5 PR2b (2026-09-24):**
   D-REF-BRANCH-ON-EMPTY. `CREATE BRANCH b1` on a snapshot-less v2 table writes one empty
   `append` with Spark's summary counters, sequence number 1 and no parent, points `b1` at it and
   leaves `main` and the snapshot log absent; the branch and `main` read zero rows and a write to
@@ -2604,7 +2604,7 @@ above.
   snapshot`; every seeded-table form (IF NOT EXISTS, CREATE OR REPLACE, REPLACE, both AS OF
   VERSION forms, `REPLACE BRANCH main WITH SNAPSHOT RETENTION`) commits at the seed snapshot.
   `metadata_file_count` is shared with `v1_ref_writes.rs`.
-- [v1_ref_writes.rs](../../../crates/repark-spark/src/tests/v1_ref_writes.rs) — **WO RP50-A (2026-09-26):** the Spark-door C-060
+- [v1_ref_writes.rs](../../../crates/repark-spark/tests/unit/v1_ref_writes.rs) — **WO RP50-A (2026-09-26):** the Spark-door C-060
   pins (they replace the round-2 C-053 refusal pins). A session WAP branch write on a seeded
   and on an empty format v1 table commits on the branch (the session's plain read follows the
   branch while the conf is set); branch/tag DDL, a branch write, and `fast_forward` commit with

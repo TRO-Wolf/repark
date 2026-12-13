@@ -31,4 +31,6 @@ Reproduction, with `<scratchpad>` the Fable audit scratch folder (not committed)
 
 The seat, and the choice between one small patch to the simplifier with upstream reports and six guards in RePark, which the audit's section 6 raises. Not decided here. CAST-LITERAL-UNWRAP-1 sets aside its own unwrap rule (inventory id SIM-UNWRAP-CAST), a different rule.
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

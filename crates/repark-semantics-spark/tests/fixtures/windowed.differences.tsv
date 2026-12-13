@@ -1,0 +1,164 @@
+cell	shape	kind	field	engine	spark
+a3e.k12	corpus	binding	items	(col 0); (window (aggregate tryavg all (col 1)) (partition) (order asc nulls_first (col 0)) (frame rows unboundedpreceding currentrow))	(col 0); (window (aggregate average all (col 1)) (partition) (order asc nulls_first (col 0)) (frame rows unboundedpreceding currentrow))
+a3e.k13	corpus	binding	items	(window (aggregate tryavg all (col 0)) (partition) (frame rows (unaryminus (lit 1)) currentrow))	(window (aggregate average all (col 0)) (partition) (frame rows (unaryminus (lit 1)) currentrow))
+a3e.k16	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3e.k34	corpus	binding	items	(col 0); (window (aggregate sum all (col 0)) (partition) (order asc nulls_first (col 0)) (frame range (cast (unaryminus (lit 1)) BIGINT) (cast (lit 1) BIGINT)))	
+a3e.k46	corpus	binding	items	(col 0); (window (aggregate sum all (col 0)) (partition) (order asc nulls_first (col 0)) (frame rows (unaryminus (lit 1)) (lit 1)))	
+a3e.k52	corpus	binding	items	(col 0); (window (aggregate sum all (col 0)) (partition) (order asc nulls_first (col 0)) (frame rows (unaryminus (lit 1)) (lit 1)))	
+a3e.k54	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3e.k56	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3e.k57	corpus	error text	condition	not yet: the expression a window in a query with HAVING	UNSUPPORTED_EXPR_FOR_OPERATOR
+a3e.k60	corpus	binding	items	(col 0); (window (aggregate sum all (col 0)) (partition) (order asc nulls_first (col 0)) (frame range (cast (unaryminus (lit 1)) BIGINT) (cast (lit 1) BIGINT)))	
+a3e.k64	corpus	error text	parameters	invalidExprSqls="sum(col1)"	invalidExprSqls="sum(col1)", "avg(col2)"
+a3e.k66	corpus	error text	condition	not yet: the function nosuchfn	UNRESOLVED_ROUTINE
+a3e.k67	corpus	binding	items	(window (rownumber) (partition) (order asc nulls_first (col 0)) (frame rows unboundedpreceding currentrow))	(col 1)
+a3e.k68	corpus	error text	parameters	invalidExprSqls="sum(col1)"	invalidExprSqls="sum(col1)", "avg(col2)"
+a3e.k69	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3e.s1.calls1034	calls	error text	parameters	wf=lead(b, 2, null)	wf=lead(b#x, 2, null)
+a3e.s1.calls1100	calls	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.calls1107	calls	error text	parameters	wf=lead(b, 2, null)	wf=lead(b#x, 2, null)
+a3e.s1.calls1216	calls	error text	parameters	wf=lead(b, 2, null)	wf=lead(b#x, 2, null)
+a3e.s1.calls1243	calls	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.calls1262	calls	error text	parameters	wf=lead(b, 2, null)	wf=lead(b#x, 2, null)
+a3e.s1.calls1268	calls	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.calls1335	calls	error text	parameters	wf=lead(b, 2, null)	wf=lead(b#x, 2, null)
+a3e.s1.calls180	calls	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.calls187	calls	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.calls195	calls	error text	parameters	wf=lead(b, 2, null)	wf=lead(b#x, 2, null)
+a3e.s1.calls231	calls	error text	parameters	wf=lead(b, 2, null)	wf=lead(b#x, 2, null)
+a3e.s1.calls308	calls	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.calls349	calls	error text	parameters	wf=lead(b, 2, null)	wf=lead(b#x, 2, null)
+a3e.s1.calls707	calls	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.calls870	calls	error text	parameters	wf=lead(b, 2, null)	wf=lead(b#x, 2, null)
+a3e.s1.calls961	calls	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.checked1649	checked	error text	condition	not yet: the expression in a frame bound that is no literal	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON
+a3e.s1.checked1650	checked	error text	condition	not yet: the expression in a frame bound that is no literal	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON
+a3e.s1.checked1651	checked	error text	condition	not yet: the expression in a frame bound that is no literal	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON
+a3e.s1.checked1652	checked	error text	condition	not yet: the expression in a frame bound that is no literal	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON
+a3e.s1.checked1653	checked	error text	condition	not yet: the expression in a frame bound that is no literal	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON
+a3e.s1.checked1654	checked	error text	condition	not yet: the expression in a frame bound that is no literal	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON
+a3e.s1.checked1659	checked	error text	condition	not yet: the expression in a frame bound that is no literal	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON
+a3e.s1.checked1660	checked	error text	condition	not yet: the expression in a frame bound that is no literal	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON
+a3e.s1.checked1661	checked	error text	condition	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON	CAST_OVERFLOW
+a3e.s1.checked1662	checked	refuses where Spark answers	outcome	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON	answered
+a3e.s1.checked1673	checked	accepts where Spark refuses	outcome	answered	CAST_OVERFLOW
+a3e.s1.checked1683	checked	binding	items	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (add (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit 1)) currentrow))	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (dateadd (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit 1)) currentrow))
+a3e.s1.checked1684	checked	binding	items	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (add (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit 1)) currentrow))	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (dateadd (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit 1)) currentrow))
+a3e.s1.checked1685	checked	binding	items	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (add (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit INTERVAL '1' DAY)) currentrow))	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (dateadd (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit INTERVAL '1' DAY)) currentrow))
+a3e.s1.checked1686	checked	binding	items	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (add (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit INTERVAL '1' DAY)) currentrow))	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (dateadd (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit INTERVAL '1' DAY)) currentrow))
+a3e.s1.checked1687	checked	binding	items	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (add (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit INTERVAL '1' MONTH)) currentrow))	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (dateadd (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit INTERVAL '1' MONTH)) currentrow))
+a3e.s1.checked1688	checked	binding	items	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (add (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit INTERVAL '1' MONTH)) currentrow))	(window (aggregate sum all (col 0)) (partition) (order asc nulls_first (dateadd (lit DATE '2000-01-01') (col 0))) (frame range (unaryminus (lit INTERVAL '1' MONTH)) currentrow))
+a3e.s1.checked1729	checked	error text	condition	not yet: a window	ARITHMETIC_OVERFLOW
+a3e.s1.checked1730	checked	refuses where Spark answers	outcome	not yet: a window	answered
+a3e.s1.checked1731	checked	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
+a3e.s1.checked1732	checked	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
+a3e.s1.checked1733	checked	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
+a3e.s1.checked1734	checked	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
+a3e.s1.checked1735	checked	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
+a3e.s1.checked1736	checked	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
+a3e.s1.checked1739	checked	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
+a3e.s1.checked1740	checked	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
+a3e.s1.checked1741	checked	binding	aggregates	(aggregate count all (lit 1))	
+a3e.s1.checked1742	checked	binding	aggregates	(aggregate count all (lit 1))	
+a3e.s1.checked1743	checked	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	GROUP_BY_AGGREGATE
+a3e.s1.checked1744	checked	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	GROUP_BY_AGGREGATE
+a3e.s1.checked1745	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.checked1746	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.checked1747	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.checked1748	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.checked1749	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.checked1750	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.clauses1751	clauses	error text	condition	not yet: the function row_number	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1755	clauses	error text	condition	not yet: the function row_number	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1756	clauses	error text	condition	not yet: the function row_number	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1758	clauses	error text	condition	not yet: the non-scalar function row_number	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1759	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1760	clauses	error text	condition	not yet: a call with DISTINCT	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1768	clauses	error text	condition	not yet: the non-scalar function rank	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1769	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1770	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1778	clauses	error text	condition	not yet: the non-scalar function dense_rank	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1779	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1780	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1788	clauses	error text	condition	not yet: the non-scalar function percent_rank	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1789	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1790	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1791	clauses	error text	condition	not yet: the function cume_dist	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1795	clauses	error text	condition	not yet: the function cume_dist	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1796	clauses	error text	condition	not yet: the function cume_dist	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1798	clauses	error text	condition	not yet: the non-scalar function cume_dist	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1799	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1800	clauses	error text	condition	not yet: a call with DISTINCT	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1808	clauses	error text	condition	not yet: the non-scalar function ntile	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1809	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1810	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1813	clauses	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
+a3e.s1.clauses1818	clauses	error text	condition	not yet: the non-scalar function lag	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1819	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1820	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1823	clauses	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
+a3e.s1.clauses1828	clauses	error text	condition	not yet: the non-scalar function lead	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1829	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1830	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1838	clauses	error text	condition	not yet: the non-scalar function nth_value	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1839	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1840	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1890	clauses	error text	condition	not yet: the non-scalar function nth_value	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1892	clauses	error text	condition	not yet: the function nth_value	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1899	clauses	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
+a3e.s1.clauses1903	clauses	error text	parameters	wf=nth_value(a, 1, true)	wf=nth_value(a#x, 1, true)
+a3e.s1.clauses1906	clauses	error text	condition	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX	FAILED_FUNCTION_CALL
+a3e.s1.fixed1222	fixed	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.fixed188	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
+a3e.s1.fixed318	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
+a3e.s1.fixed379	fixed	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.fixed430	fixed	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.fixed48	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
+a3e.s1.fixed560	fixed	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.fixed60	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
+a3e.s1.fixed61	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
+a3e.s1.fixed839	fixed	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
+a3e.s1.fixed917	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
+a3e.s1.functions1	functions	error text	condition	not yet: the function row_number with an argument count of 1	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.functions19	functions	binding	items	(window (lead (lit 1) (lit NULL)) (partition (col 1)) (order asc nulls_first (col 0)) (frame rows (lit 1) (lit 1)))	(window (lead (lit NULL) (lit 1) (lit NULL)) (partition (col 1)) (order asc nulls_first (col 0)) (frame rows (lit 1) (lit 1)))
+a3e.s1.functions9	functions	error text	condition	not yet: the function cume_dist with an argument count of 1	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.places1113	places	error text	parameters	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)", "sum(a)"
+a3e.s1.places115	places	binding	items	(col 0); (window (aggregate sum all (rand)) (partition) (order asc nulls_first (col 0)) (frame range unboundedpreceding currentrow))	(col 0); (window (aggregate sum all (rand (lit 6354681155661789043L))) (partition) (order asc nulls_first (col 0)) (frame range unboundedpreceding currentrow))
+a3e.s1.places182	places	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.places211	places	binding	items	(col 0); (window (rownumber) (partition) (order asc nulls_first (rand)) (frame rows unboundedpreceding currentrow))	(col 0); (window (rownumber) (partition) (order asc nulls_first (rand (lit 3873820811112612718L))) (frame rows unboundedpreceding currentrow))
+a3e.s1.places282	places	error text	parameters	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)", "sum(a)"
+a3e.s1.places289	places	binding	items	(col 0); (window (aggregate sum all (rand)) (partition) (order asc nulls_first (col 0)) (frame range unboundedpreceding currentrow))	(col 0); (window (aggregate sum all (rand (lit -8276163939577797586L))) (partition) (order asc nulls_first (col 0)) (frame range unboundedpreceding currentrow))
+a3e.s1.places427	places	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.places45	places	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.places606	places	binding	items	(col 0); (window (rownumber) (partition) (order asc nulls_first (rand)) (frame rows unboundedpreceding currentrow))	(col 0); (window (rownumber) (partition) (order asc nulls_first (rand (lit 669938979260581596L))) (frame rows unboundedpreceding currentrow))
+a3e.s1.places838	places	binding	items	(col 0); (window (rownumber) (partition) (order asc nulls_first (rand)) (frame rows unboundedpreceding currentrow))	(col 0); (window (rownumber) (partition) (order asc nulls_first (rand (lit 4889268087581101391L))) (frame rows unboundedpreceding currentrow))
+a3e.s1.places988	places	error text	parameters	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)", "sum(a)"
+a3e.s1.ranges1628	ranges	error text	parameters	orderSpec=a ASC NULLS FIRST,b ASC NULLS FIRST; sqlExpr="(ORDER BY a ASC NULLS FIRST, b ASC NULLS FIRST RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)"	orderSpec=a#x ASC NULLS FIRST,b#x ASC NULLS FIRST; sqlExpr="(ORDER BY a ASC NULLS FIRST, b ASC NULLS FIRST RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)"
+a3e.s1.shapes1376	shapes	binding	items	(col 0); (window (lag (col 0) (lit 1) (lit NULL)) (partition) (order asc nulls_first (col 0)) (frame rows (lit -1) (lit -1)))	
+a3e.s1.shapes555	shapes	binding	items	(col 0); (window (lag (col 0) (lit 1) (lit NULL)) (partition) (order asc nulls_first (col 0)) (frame rows (lit -1) (lit -1)))	
+a3e.s1.shapes70	shapes	binding	items	(col 0); (window (lag (col 0) (lit 1) (lit NULL)) (partition) (order asc nulls_first (col 0)) (frame rows (lit -1) (lit -1)))	
+a3e.s1.specs1080	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1185	specs	error text	condition	_LEGACY_ERROR_TEMP_1037	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1196	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1244	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1282	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs131	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1315	specs	error text	condition	_LEGACY_ERROR_TEMP_1037	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1321	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1368	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1374	specs	error text	condition	_LEGACY_ERROR_TEMP_1037	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1422	specs	error text	condition	_LEGACY_ERROR_TEMP_1037	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1456	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1476	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs1505	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs174	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs372	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs381	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs450	specs	error text	condition	_LEGACY_ERROR_TEMP_1037	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs483	specs	error text	condition	_LEGACY_ERROR_TEMP_1037	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs532	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs656	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs68	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs864	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs91	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+a3e.s1.specs966	specs	error text	condition	not yet: the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW

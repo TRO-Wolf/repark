@@ -1,0 +1,200 @@
+cell	edge.validate_utf8.bad.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT validate_utf8(CAST(X'80' AS STRING))
+end
+cell	edge.validate_utf8.bad.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT validate_utf8(CAST(X'80' AS STRING))
+end
+cell	edge.make_interval.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT make_interval(178956971, 0)
+end
+cell	edge.make_interval.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT make_interval(178956971, 0)
+end
+cell	edge.make_dt_interval.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT make_dt_interval(106751992, 0, 0, 0)
+end
+cell	edge.make_dt_interval.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT make_dt_interval(106751992, 0, 0, 0)
+end
+cell	edge.make_ym_interval.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT make_ym_interval(178956971, 0)
+end
+cell	edge.make_ym_interval.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT make_ym_interval(178956971, 0)
+end
+cell	edge.add_months.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT add_months(DATE'2000-01-01', 2147483647)
+end
+cell	edge.add_months.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT add_months(DATE'2000-01-01', 2147483647)
+end
+cell	edge.timestamp_seconds.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT timestamp_seconds(9223372036854775807L)
+end
+cell	edge.timestamp_seconds.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT timestamp_seconds(9223372036854775807L)
+end
+cell	edge.timestamp_millis.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT timestamp_millis(9223372036854775807L)
+end
+cell	edge.timestamp_millis.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT timestamp_millis(9223372036854775807L)
+end
+cell	edge.array_repeat.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT array_repeat(1, 2147483647)
+end
+cell	edge.array_repeat.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT array_repeat(1, 2147483647)
+end
+cell	edge.map.dup.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT map(1, 1, 1, 2)
+end
+cell	edge.map.dup.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT map(1, 1, 1, 2)
+end
+cell	edge.map.nullkey.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT map(CAST(NULL AS INT), 1)
+end
+cell	edge.map.nullkey.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT map(CAST(NULL AS INT), 1)
+end
+cell	edge.from_json.failfast.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT from_json('{', 'a int', map('mode', 'FAILFAST'))
+end
+cell	edge.from_json.failfast.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT from_json('{', 'a int', map('mode', 'FAILFAST'))
+end
+cell	edge.from_csv.failfast.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT from_csv('x', 'a int', map('mode', 'FAILFAST'))
+end
+cell	edge.from_csv.failfast.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT from_csv('x', 'a int', map('mode', 'FAILFAST'))
+end
+cell	edge.repeat.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT length(repeat('ab', 1500000000))
+end
+cell	edge.repeat.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT length(repeat('ab', 1500000000))
+end
+cell	edge.concat_ws.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT length(concat_ws(',', array_repeat(repeat('a', 1000000), 3000)))
+end
+cell	edge.concat_ws.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT length(concat_ws(',', array_repeat(repeat('a', 1000000), 3000)))
+end
+cell	edge.format_number.badformat.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT format_number(1.5, '#.#.#')
+end
+cell	edge.format_number.badformat.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT format_number(1.5, '#.#.#')
+end
+cell	edge.substring_index.mincount.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT substring_index('a', ',', -2147483648)
+end
+cell	edge.substring_index.mincount.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT substring_index('a', ',', -2147483648)
+end
+cell	edge.sum.interval.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT sum(x) FROM VALUES (INTERVAL '178956970' YEAR), (INTERVAL '178956970' YEAR) AS t(x)
+end
+cell	edge.sum.interval.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT sum(x) FROM VALUES (INTERVAL '178956970' YEAR), (INTERVAL '178956970' YEAR) AS t(x)
+end
+cell	edge.avg.interval.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT avg(x) FROM VALUES (INTERVAL '178956970' YEAR), (INTERVAL '178956970' YEAR) AS t(x)
+end
+cell	edge.avg.interval.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT avg(x) FROM VALUES (INTERVAL '178956970' YEAR), (INTERVAL '178956970' YEAR) AS t(x)
+end
+cell	edge.abs.interval.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT abs(INTERVAL '-178956970-8' YEAR TO MONTH)
+end
+cell	edge.abs.interval.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT abs(INTERVAL '-178956970-8' YEAR TO MONTH)
+end
+cell	edge.schema_of_json.bad.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT schema_of_json('{')
+end
+cell	edge.schema_of_json.bad.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT schema_of_json('{')
+end

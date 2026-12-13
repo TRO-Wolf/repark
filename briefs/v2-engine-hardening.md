@@ -15,7 +15,7 @@ to disagree, the design wins and the disagreement is raised, not silently resolv
 
 ## Orchestration (standing rules)
 
-- Delegated work follows [../AGENTS.md](../AGENTS.md) "Delegated work" and "Delegated-agent
+- Delegated work follows [../.agents/roles/orchestrator.md](../.agents/roles/orchestrator.md) "Lanes and merges" and "Delegated-agent
   standing rules" — this brief **references** those rules and never restates or relaxes them. It
   may narrow them for a unit.
 - **Capability-tier choices are tool mechanics**, not project rules: they live in the tool adapters

@@ -44,11 +44,11 @@ COVERAGE_ATTESTATION:
     - id: AT-1
       status: ATTACKED
       evidence: The pin walks the failing AWS shape locally (seed CTAS, then OR REPLACE on the existing service-managed table) and asserts the commit, the row count and the snapshot ops.
-      artifacts: [crates/repark-spark/src/tests/service_managed_ctas.rs]
+      artifacts: [crates/repark-spark/tests/unit/service_managed_ctas.rs]
     - id: AT-2
       status: ATTACKED
       evidence: The no-overwrite store refuses every second write of one path, so any rewrite of any metadata file reds the pin, not only the 00002 key.
-      artifacts: [crates/repark-iceberg/src/catalog/no_overwrite_storage.rs, crates/repark-spark/src/tests/service_managed_ctas.rs]
+      artifacts: [crates/repark-iceberg/src/catalog/no_overwrite_storage.rs, crates/repark-spark/tests/unit/service_managed_ctas.rs]
     - id: AT-3
       status: N/A
       justification: No failure-path contract changes; the wrapper's refusal is a test seam, and the fork fix removes the rewrite rather than adding a refusal.
@@ -61,7 +61,7 @@ COVERAGE_ATTESTATION:
     - id: AT-6
       status: ATTACKED
       evidence: The lock delta is only the six fork crates' source lines; the ops pin ([append, overwrite]) guards the snapshot shape the repin commits.
-      artifacts: [Cargo.lock, crates/repark-spark/src/tests/service_managed_ctas.rs]
+      artifacts: [Cargo.lock, crates/repark-spark/tests/unit/service_managed_ctas.rs]
     - id: AT-7
       status: N/A
       justification: No performance claim; one fewer metadata PUT per replace is the fork's measured effect, not pinned here.
@@ -75,7 +75,7 @@ COVERAGE_ATTESTATION:
     - id: AT-10
       status: ATTACKED
       evidence: M1 holds the old pin and the pin reds before the repin restores green; the refusal is the exact AWS shape (00002-<uuid> second PUT).
-      artifacts: [crates/repark-spark/src/tests/service_managed_ctas.rs]
+      artifacts: [crates/repark-spark/tests/unit/service_managed_ctas.rs]
   complete: true
 ```
 

@@ -9,6 +9,34 @@ of the rule. Closes when the Spark grammar changes (a Spark bump re-records the 
 
 ## Contents
 
+- `string_date.rs` — **DATE-STRING-PARSE-1 (2026-11-28; delta 1, design (e)):** `SparkStringDateCast`, right
+  after `type_coercion` in `registration::analyzer_rules`, sends a `CAST`/`TRY_CAST` from a string column to `DATE`
+  through `../csv/field.rs::spark_string_to_date` as `__repark_string_to_date__` (NULL, `CAST_INVALID_INPUT` with
+  ANSI) or `__repark_try_string_to_date__`, both nullable. The rule changes what a date text parses to; it never
+  changes whether a statement refuses over a constant, nor the empty-overwrite guard's verdict. A string literal
+  (bare or in `__repark_decimal_cast_nullable__`) becomes `__repark_string_to_date__(<literal>)` only where the
+  kernel gives a day chrono holds and Arrow's cast gives another or none; DataFusion's constant evaluator folds it
+  in `simplify_expressions`, before the scan, so filters prune. Every other literal keeps main's Arrow `Cast`, in
+  both ANSI modes: `'x'` keeps main's plan-time refusal and text in every position (a dead or shielded branch
+  included), `DATE '2024-01-01'` keeps main's plan, `'20240615'` keeps main's date. `string_date_cast_parts`
+  names the non-`TRY` call's operand to `repark-spark`'s `insert_overwrite.rs::expr_has_unsafe_cast` (re-exported
+  from `../cast_map.rs`), so an empty-source overwrite of a string-to-`DATE` cast refuses as on main. With ANSI the
+  call's `simplify` refuses `CAST_INVALID_INPUT` for a string literal the kernel and Arrow both reject (a column the
+  optimiser binds to a literal), as DataFusion refuses main's failed literal `Cast`. With ANSI a one-argument
+  `to_date` of a string literal the kernel rejects takes Arrow's value of it as a `Date32` literal (NULL for
+  `'x'`, main's answer). **Delta 2:** `keep_insert_values` walks the input of every `INSERT INTO`/`INSERT
+  OVERWRITE`, through any operator and into `IN`, `EXISTS` and scalar subqueries, and every row of each `VALUES`
+  node it meets keeps main's Arrow cast: DataFusion's planner casts those rows to the target's column types by
+  position (main's own bug, its own unit), so a text main and Spark refuse is never stored. Kept on the Arrow cast:
+  `greatest`/`least` arguments, and without ANSI `CASE` arms, `IN` lists, `UNION` branches,
+  `INTERSECT`/`EXCEPT` keys (Spark widens to `STRING`). **Delta 3 (N1):** `keep_projection` keeps the top
+  projection, where coercion casts a string subquery to `DATE`, of an `IN`/`NOT IN` subquery without ANSI, of
+  `= ANY`/`ALL` in both modes (Spark refuses the syntax) and of a kept scalar subquery (a `greatest`/`least`
+  argument); the call's field keeps its argument's metadata, as a `Cast` does (a `UNION` under `MERGE` with ANSI
+  plans again). A column day chrono cannot hold refuses
+  `DATETIME_OVERFLOW` from `CAST` (`TRY_CAST`: NULL). `local_dates` is `datetime.rs::invoke_local_dates`'s string
+  arm; it keeps a day chrono cannot hold NULL in both ANSI modes (main's answer), and the one-argument `to_date`
+  literal arm sends such a day to Arrow's value as it does a rejected text (delta 2, F2).
 - `grammar.rs` — `parse_timestamp_string`: Spark's `parseTimestampString` byte for byte. Trim
   bytes `<= 0x20` and `0x7F` from both ends; an optional `+` / `-` year sign; segments
   year (4–6 digits), month, day, hour, minute, second (1–2 digits each), fraction (any count,

@@ -127,6 +127,8 @@ def repo(tmp_path: Path) -> Path:
     _write(tmp_path, "AGENTS.md", "# AGENTS\n")
     _write(tmp_path, ".agents/skills/engineering-method/SKILL.md", "# method\n")
     _write(tmp_path, ".agents/skills/sepmo/unit-runbook.md", "# runbook\n")  # PROC-1 CEILINGS key
+    for card in ("orchestrator", "builder", "verifier", "clerk"):
+        _write(tmp_path, f".agents/roles/{card}.md", f"# {card}\n")
     _write(tmp_path, "STATUS.md", _STATUS)
     _write(tmp_path, "briefs/next-sequence.md", _SLATE)
     _write(
@@ -359,7 +361,9 @@ def test_the_tree_is_migrated() -> None:
 def test_the_rule_text_is_in_place() -> None:
     """pins: dl-4-live-doc-compaction-charter/C-008 — each document states the rule once."""
     agents = (_REPO / "AGENTS.md").read_text()
-    assert agents.count("**A live document carries no obituary.**") == 1
+    clerk = (_REPO / ".agents/roles/clerk.md").read_text()
+    assert clerk.count("**A live document carries no obituary.**") == 1
+    assert "**A live document carries no obituary.**" not in agents
     assert "make check-docs-compaction" in agents
     skill = (_REPO / ".agents/skills/compact-context-docs/SKILL.md").read_text()
     assert "**Delete,\n   don't narrate:**" in skill or "Delete, don't narrate" in skill.replace(

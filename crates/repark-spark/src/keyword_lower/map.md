@@ -17,6 +17,13 @@ lowering it calls first.
   token layer into the cast of its text. Nested targets (`ARRAY`, `STRUCT`, `MAP`) stay
   untouched for the R4 refusal. Reached from `lower_expression`,
   `TimestampNsCastLower::post_visit_expr` and `TimestampNsCastProbe`.
+  **NTZ-DELETE-ZONE-SHIFT-1 (2026-12-02):** `delete_with_ntz_casts_lowered` lowers only the
+  `CAST` / `::` / `TRY_CAST` forms (never a typed string) inside a `DELETE`'s `WHERE`, for
+  `spark_ast::try_execute_identity_dml`. That path re-plans the `WHERE` text through raw
+  `ctx.sql`, where a native `CAST(x AS TIMESTAMP_NTZ)` is read as Spark's zoned `TIMESTAMP`
+  cast (`repark-functions` `instant_ts` `spark_ltz_timestamp_cast`) and so matched L plus the
+  zone's offset. Typed strings stay native (they agree and fold); `UPDATE` is not lowered.
+  2 more in-module tests.
 - `ltz_values_cast.rs` — **WO NTZ-STORE-DOORS-1 second re-verify fold (2026-09-29,
   RD3-1):** `mark_values_timestamp_casts` wraps each `VALUES` cell that is a written
   `CAST` / `::` to `TIMESTAMP` (or `TIMESTAMP_LTZ`), through parentheses, in one more

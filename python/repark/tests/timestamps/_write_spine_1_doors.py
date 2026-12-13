@@ -6,7 +6,7 @@ import _write_spine_1_spellings as corpus
 
 RUST_API = corpus.RUST_API
 PYTHON = "python"
-RUST_TEST_FILE = "crates/repark-sql/tests/write_door_native.rs"
+RUST_TEST_FILE = "crates/repark-sql/tests/cross_door/write_door_native.rs"
 RUST_TESTS: dict[str, str] = {
     "D15": "d15_native_insert_with_a_session_write_conf_stores_the_row",
     "D16": "d16_native_insert_overwrite_partition_replaces_the_partition",

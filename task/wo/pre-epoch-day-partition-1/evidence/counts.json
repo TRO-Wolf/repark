@@ -1,0 +1,322 @@
+{
+ "unit": "PRE-EPOCH-DAY-PARTITION-1 with ICE-DECIMAL-WRITE-PRECISION-1",
+ "measured": "2026-12-01",
+ "spark": "4.1.2 with iceberg-spark-runtime-4.1_2.13 1.11.0",
+ "main_package": "2e9623e3 (release-fast)",
+ "head_package": "pkg-head-32cd33a6 (release-fast, fork 4388b8b9)",
+ "grid_b_partition": {
+  "cells": 1296,
+  "classes_head": {
+   "EQUAL": 1084,
+   "REFUSED-WHERE-SPARK-ANSWERS": 104,
+   "BOTH-REFUSED": 76,
+   "SILENT": 32
+  },
+  "classes_main": {
+   "SILENT": 128,
+   "EQUAL": 988,
+   "REFUSED-WHERE-SPARK-ANSWERS": 104,
+   "BOTH-REFUSED": 76
+  },
+  "moved_onto_spark": 96,
+  "moved_off_spark": 0,
+  "changed_between_unlike_classes": 0,
+  "moved_by_family": [
+   {
+    "family": "days/timestamp",
+    "ansi": "off",
+    "from": "SILENT",
+    "to": "EQUAL",
+    "n": 24
+   },
+   {
+    "family": "days/timestamp",
+    "ansi": "on",
+    "from": "SILENT",
+    "to": "EQUAL",
+    "n": 24
+   },
+   {
+    "family": "days/timestamp_ntz",
+    "ansi": "off",
+    "from": "SILENT",
+    "to": "EQUAL",
+    "n": 12
+   },
+   {
+    "family": "days/timestamp_ntz",
+    "ansi": "on",
+    "from": "SILENT",
+    "to": "EQUAL",
+    "n": 12
+   },
+   {
+    "family": "spelling/timestamp",
+    "ansi": "off",
+    "from": "SILENT",
+    "to": "EQUAL",
+    "n": 8
+   },
+   {
+    "family": "spelling/timestamp",
+    "ansi": "on",
+    "from": "SILENT",
+    "to": "EQUAL",
+    "n": 8
+   },
+   {
+    "family": "spelling/timestamp_ntz",
+    "ansi": "off",
+    "from": "SILENT",
+    "to": "EQUAL",
+    "n": 4
+   },
+   {
+    "family": "spelling/timestamp_ntz",
+    "ansi": "on",
+    "from": "SILENT",
+    "to": "EQUAL",
+    "n": 4
+   }
+  ],
+  "old_value_fixture_reads_rf_head": {
+   "EQUAL": 6944,
+   "SILENT": 240,
+   "BOTH-REFUSED": 456,
+   "REFUSED-WHERE-SPARK-ANSWERS": 72
+  },
+  "old_value_fixture_reads_rf_main": {
+   "EQUAL": 6872,
+   "SILENT": 312,
+   "BOTH-REFUSED": 456,
+   "REFUSED-WHERE-SPARK-ANSWERS": 72
+  }
+ },
+ "grid_a_decimal": {
+  "cells": 980,
+  "classes_head": {
+   "BOTH-REFUSED": 550,
+   "EQUAL": 76,
+   "REFUSED-WHERE-SPARK-ANSWERS": 214,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 140
+  },
+  "classes_main": {
+   "BOTH-REFUSED": 406,
+   "EQUAL": 76,
+   "REFUSED-WHERE-SPARK-ANSWERS": 214,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 284
+  },
+  "moved_onto_spark": 0,
+  "moved_off_spark": 0,
+  "changed_between_unlike_classes": 144,
+  "moved_by_family": [
+   {
+    "family": "door",
+    "ansi": "off",
+    "from": "ACCEPTED-WHERE-SPARK-REFUSED",
+    "to": "BOTH-REFUSED",
+    "n": 40
+   },
+   {
+    "family": "door",
+    "ansi": "on",
+    "from": "ACCEPTED-WHERE-SPARK-REFUSED",
+    "to": "BOTH-REFUSED",
+    "n": 40
+   },
+   {
+    "family": "prod",
+    "ansi": "off",
+    "from": "ACCEPTED-WHERE-SPARK-REFUSED",
+    "to": "BOTH-REFUSED",
+    "n": 4
+   },
+   {
+    "family": "prod",
+    "ansi": "on",
+    "from": "ACCEPTED-WHERE-SPARK-REFUSED",
+    "to": "BOTH-REFUSED",
+    "n": 4
+   },
+   {
+    "family": "shape",
+    "ansi": "off",
+    "from": "ACCEPTED-WHERE-SPARK-REFUSED",
+    "to": "BOTH-REFUSED",
+    "n": 22
+   },
+   {
+    "family": "shape",
+    "ansi": "on",
+    "from": "ACCEPTED-WHERE-SPARK-REFUSED",
+    "to": "BOTH-REFUSED",
+    "n": 22
+   },
+   {
+    "family": "width",
+    "ansi": "off",
+    "from": "ACCEPTED-WHERE-SPARK-REFUSED",
+    "to": "BOTH-REFUSED",
+    "n": 6
+   },
+   {
+    "family": "width",
+    "ansi": "on",
+    "from": "ACCEPTED-WHERE-SPARK-REFUSED",
+    "to": "BOTH-REFUSED",
+    "n": 6
+   }
+  ],
+  "old_value_fixture_reads_rf_head": {
+   "EQUAL": 1820,
+   "SILENT": 752,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 320,
+   "BOTH-REFUSED": 32,
+   "REFUSED-WHERE-SPARK-ANSWERS": 16
+  },
+  "old_value_fixture_reads_rf_main": {
+   "EQUAL": 1820,
+   "SILENT": 752,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 320,
+   "BOTH-REFUSED": 32,
+   "REFUSED-WHERE-SPARK-ANSWERS": 16
+  }
+ },
+ "pins": {
+  "file": "python/repark/tests/writes/test_pre_epoch_day_partition_1.py",
+  "spark_cells": 69,
+  "head": "5 passed",
+  "main": "4 of 5 failed; the narrow-decimal control passes"
+ },
+ "facade": {
+  "package": "pkg-head-32cd33a6",
+  "cases": 49806,
+  "skipped": 998,
+  "failed": 4,
+  "allow_listed_seen": "4 of 4",
+  "verdict": "PASS",
+  "wall_s": 1253,
+  "timeout": 900
+ },
+ "scoreboard": {
+  "lanes": "all",
+  "comparable": 16645,
+  "equal_main": 9238,
+  "equal_head": 9238,
+  "moved_on": 0,
+  "moved_off": 0,
+  "changed_unlike": 0
+ },
+ "fork_tests": {
+  "iceberg_lib": "4703 passed, 0 failed, 9 ignored",
+  "iceberg_integration": "all passed, 0 failed",
+  "clippy": "clean (-D warnings, all targets, all features)",
+  "fmt": "clean"
+ },
+ "cost": {
+  "bar": 1.15,
+  "hold": "one measure.sh exclusive hold, six alternating runs per side, cores 32-47",
+  "shapes": {
+   "decimal-10m-none": {
+    "main": [
+     0.55,
+     0.283,
+     0.246,
+     0.223,
+     0.239,
+     0.225
+    ],
+    "head": [
+     0.398,
+     0.308,
+     0.243,
+     0.259,
+     0.231,
+     0.224
+    ],
+    "median_main": 0.2425,
+    "median_head": 0.251,
+    "ratio": 1.035,
+    "min_ratio": 1.004
+   },
+   "decimal-10m-full": {
+    "main": [
+     0.289,
+     0.235,
+     0.28,
+     0.295,
+     0.21,
+     0.226
+    ],
+    "head": [
+     0.636,
+     0.249,
+     0.258,
+     0.248,
+     0.241,
+     0.226
+    ],
+    "median_main": 0.2575,
+    "median_head": 0.2485,
+    "ratio": 0.965,
+    "min_ratio": 1.076
+   },
+   "wide-150": {
+    "main": [
+     1.93,
+     1.654,
+     1.384,
+     1.111,
+     1.316,
+     1.838
+    ],
+    "head": [
+     3.233,
+     1.612,
+     1.312,
+     1.385,
+     1.451,
+     1.135
+    ],
+    "median_main": 1.519,
+    "median_head": 1.4180000000000001,
+    "ratio": 0.934,
+    "min_ratio": 1.022
+   },
+   "days-10m": {
+    "main": [
+     0.839,
+     0.64,
+     0.624,
+     0.607,
+     0.628,
+     0.588
+    ],
+    "head": [
+     0.641,
+     0.65,
+     0.596,
+     0.578,
+     0.62,
+     0.63
+    ],
+    "median_main": 0.626,
+    "median_head": 0.625,
+    "ratio": 0.998,
+    "min_ratio": 0.983
+   }
+  }
+ },
+ "ten_two_eighteen_four_every_precision": {
+  "count": 136,
+  "ten_two": 116,
+  "eighteen_four": 20,
+  "by_family": {
+   "door": 80,
+   "shape": 36,
+   "width": 12,
+   "prod": 8
+  },
+  "spark": "commits all 136"
+ }
+}

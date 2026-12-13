@@ -1,0 +1,42 @@
+{
+ "unit": "GSET-EMPTY-1",
+ "head": "1400761e4",
+ "mutants": [
+  {
+   "id": "M1",
+   "cause": "the guard",
+   "change": "drop .filter(rows.gt(lit(0_i64))) in empty_sets.rs::guard",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib empty_sets",
+   "killed": true,
+   "red": [
+    "session::df_guards::empty_sets::tests::a_set_holding_the_empty_set_answers_no_row_over_an_empty_input",
+    "session::df_guards::empty_sets::tests::every_pass_keeps_one_guard_per_aggregate",
+    "session::df_guards::empty_sets::tests::the_guard_reuses_a_plain_count_and_otherwise_adds_one"
+   ],
+   "result": "4 passed, 3 failed"
+  },
+  {
+   "id": "M2",
+   "cause": "the gate",
+   "change": "SessionExtension::drops_empty_input_sets() defaults to true, so the native door drops the row too",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib empty_sets",
+   "killed": true,
+   "red": [
+    "session::df_guards::empty_sets::tests::the_gate_seats_the_rule_after_the_constant_key_wrapper",
+    "session::df_guards::empty_sets::tests::the_native_door_keeps_the_sql_standard_row"
+   ],
+   "result": "5 passed, 2 failed"
+  },
+  {
+   "id": "M1-py",
+   "cause": "the guard",
+   "change": "the rule absent: main 855555b49's package against the pin file",
+   "door": "Python",
+   "command": "pytest python/repark/tests/dataframe/test_gset_empty_1.py",
+   "killed": true,
+   "result": "main 43 failed, 16 passed; head 59 passed; the 16 are the controls and the native door"
+  }
+ ]
+}

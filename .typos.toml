@@ -12,7 +12,7 @@ extend-exclude = [
   # is excluded rather than "fixed" (phase-3 PR-4; reduced to the facade pin by DL-1).
   "task/census/",
   # Spark-written Iceberg fixture (Avro/Parquet/Puffin). Binary; not prose.
-  "crates/repark-spark/src/tests/fixtures/",
+  "crates/repark-spark/tests/fixtures/",
   "python/repark-parity/fixtures/torture/data/",
   "python/repark/tests/fixtures/ice_page_prune_1/",
   # Recorded MW-6 Critic evidence (oracle logs + disassembly): verbatim, never hand-edited,
@@ -34,6 +34,10 @@ extend-exclude = [
   "python/repark/tests/functions/fnp_math_1_q12_q15_oracle.json",
   "crates/repark-common/src/java_case_dump.txt",
   "docs/corpus/reaudit-cells-2026-11-05.jsonl",
+  "crates/repark-semantics-spark/tests/fixtures/composed.answers.txt",
+  "crates/repark-semantics-spark/tests/fixtures/sorted.answers.txt",
+  "crates/repark-semantics-spark/tests/fixtures/joined.answers.txt",
+  "crates/repark-semantics-spark/tests/fixtures/subqueried.answers.txt",
 ]
 
 [default.extend-identifiers]
@@ -110,3 +114,10 @@ extend-glob = ["ice_tt_resolve_1_spark_oracle.json"]
 
 [type.ttoracle.extend-words]
 vas = "vas"
+
+[type.a5cells]
+extend-glob = ["a5.rows.tsv", "a5.rs"]
+
+[type.a5cells.extend-words]
+abd = "abd"
+nam = "nam"

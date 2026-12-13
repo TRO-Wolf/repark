@@ -217,6 +217,7 @@ pub(crate) async fn apply_wap_read_redirect(
                     qualified.join(".")
                 ))
             })?;
+        let uuid = table.metadata().uuid().as_u128();
         let provider = IcebergStaticTableProvider::try_new_from_table_snapshot(table, snapshot_id)
             .await
             .map_err(iceberg_err)?
@@ -238,7 +239,10 @@ pub(crate) async fn apply_wap_read_redirect(
         let _ = schema.deregister_table(&temp_name);
         pinned.record(format!("{home_catalog}.{home_schema}.{temp_name}"));
         schema
-            .register_table(temp_name.clone(), Arc::new(provider))
+            .register_table(
+                temp_name.clone(),
+                repark_core::time_travel::note_pin(Arc::new(provider), uuid, snapshot_id),
+            )
             .map_err(|error| {
                 DataFusionError::Plan(format!(
                     "failed to register wap-branch temp view \

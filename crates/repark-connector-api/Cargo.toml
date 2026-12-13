@@ -1,0 +1,17 @@
+[package]
+name = "repark-connector-api"
+description = "What a table source or sink offers: catalogs, scans with pushdown, statistics, writers that return commit messages."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+repark-error.workspace = true
+repark-plan-logical.workspace = true
+repark-types.workspace = true

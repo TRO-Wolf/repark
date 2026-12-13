@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use datafusion::arrow::datatypes::{DataType, TimeUnit};
+use datafusion::arrow::datatypes::{DataType, IntervalUnit, TimeUnit};
 use datafusion::error::{DataFusionError, Result};
 use repark_common::spark_error;
 
@@ -168,11 +168,40 @@ pub fn incompatible_paired_message(
 }
 
 #[must_use]
+pub fn unnamed_update_message(
+    pairing: StructPairing,
+    column: &str,
+    (from, to): (&DataType, &DataType),
+) -> Option<String> {
+    let (from, to) = (normalize_for_assignment(from), normalize_for_assignment(to));
+    let pairs = (!ansi_store_assignable(from, to))
+        .then(|| pair_store_value_at(pairing, "``", column, from, to).ok())??;
+    leaf_cast_message("``", &pairs, true)
+}
+
+#[must_use]
 pub fn unassignable_leaf_message(table: &str, pairs: &StorePairs) -> Option<String> {
+    leaf_cast_message(table, pairs, false)
+}
+
+fn leaf_cast_message(table: &str, pairs: &StorePairs, strict: bool) -> Option<String> {
+    use DataType::{Duration, Interval, LargeUtf8, Time32, Time64, Utf8, Utf8View};
+    use IntervalUnit::{DayTime, MonthDayNano, YearMonth};
+    let name = |data_type: &DataType| match data_type {
+        Duration(_) | Interval(DayTime) if strict => Some("INTERVAL DAY TO SECOND".into()),
+        Interval(YearMonth) if strict => Some("INTERVAL YEAR TO MONTH".into()),
+        Interval(MonthDayNano) if strict => Some("INTERVAL".into()),
+        Time32(_) | Time64(_) if strict => Some("TIME(6)".into()),
+        other => spark_leaf_type_name(other)
+            .or_else(|| strict.then(|| without_field_metadata(other).to_string().into())),
+    };
     pairs.leaves().iter().find_map(|leaf| {
         let from = normalize_for_assignment(&leaf.source);
         let to = normalize_for_assignment(&leaf.target);
-        if ansi_store_assignable(from, to) {
+        let named = store_type_name(from, true).is_some() && store_type_name(to, true).is_some();
+        let time_ok = matches!(from, Time32(_) | Time64(_))
+            && matches!(to, Utf8 | LargeUtf8 | Utf8View | Time32(_) | Time64(_));
+        if ansi_store_assignable(from, to) || (strict && (named || time_ok)) {
             return None;
         }
         Some(spark_error::message(
@@ -180,8 +209,8 @@ pub fn unassignable_leaf_message(table: &str, pairs: &StorePairs) -> Option<Stri
             &[
                 ("tableName", table),
                 ("columnName", &leaf.path),
-                ("fromType", &spark_leaf_type_name(from)?),
-                ("toType", &spark_leaf_type_name(to)?),
+                ("fromType", &name(from)?),
+                ("toType", &name(to)?),
             ],
         ))
     })
@@ -474,5 +503,146 @@ mod tests {
             incompatible_update_message("`ice`.`sales`.`t`", "`id`", &list, &DataType::Int64)
                 .is_none()
         );
+    }
+
+    #[test]
+    fn unnamed_update_message_allows_time_to_string_and_named_leaves() {
+        use super::super::struct_pairing::StructPairing;
+        use super::{incompatible_store_message, unnamed_update_message};
+
+        let pairing = StructPairing::by_name(false);
+        let list_of =
+            |element: DataType| DataType::List(Arc::new(Field::new("element", element, true)));
+        let time_ns = DataType::Time64(TimeUnit::Nanosecond);
+        for (source, target) in [
+            (time_ns.clone(), DataType::Utf8),
+            (time_ns.clone(), DataType::LargeUtf8),
+            (time_ns.clone(), DataType::Utf8View),
+            (DataType::Time32(TimeUnit::Second), DataType::Utf8),
+            (time_ns.clone(), DataType::Time64(TimeUnit::Microsecond)),
+            (list_of(time_ns), list_of(DataType::Utf8)),
+            (list_of(DataType::Int32), list_of(DataType::Int64)),
+            (
+                list_of(DataType::Utf8),
+                list_of(DataType::Timestamp(
+                    TimeUnit::Microsecond,
+                    Some("UTC".into()),
+                )),
+            ),
+        ] {
+            assert_eq!(
+                unnamed_update_message(pairing, "`c`", (&source, &target)),
+                None,
+                "{source:?} -> {target:?} must return None"
+            );
+        }
+        let duration = DataType::Duration(TimeUnit::Microsecond);
+        assert!(incompatible_store_message("``", "`c`", &duration, &DataType::Int64).is_none());
+        assert!(
+            incompatible_update_message("``", "`c`", &list_of(DataType::Int32), &DataType::Utf8)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn unnamed_update_message_refuses_unnamed_leaves() {
+        use datafusion::arrow::datatypes::{IntervalUnit, UnionFields, UnionMode};
+
+        use super::super::struct_pairing::StructPairing;
+        use super::unnamed_update_message;
+
+        let pairing = StructPairing::by_name(false);
+        let list_of =
+            |element: DataType| DataType::List(Arc::new(Field::new("element", element, true)));
+        let duration = DataType::Duration(TimeUnit::Microsecond);
+        let cases = [
+            (
+                duration.clone(),
+                DataType::Int64,
+                "`c` \"INTERVAL DAY TO SECOND\" to \"BIGINT\"",
+            ),
+            (
+                DataType::Interval(IntervalUnit::DayTime),
+                DataType::Decimal128(10, 2),
+                "`c` \"INTERVAL DAY TO SECOND\" to \"DECIMAL(10,2)\"",
+            ),
+            (
+                DataType::Interval(IntervalUnit::YearMonth),
+                DataType::Int64,
+                "`c` \"INTERVAL YEAR TO MONTH\" to \"BIGINT\"",
+            ),
+            (
+                DataType::Interval(IntervalUnit::MonthDayNano),
+                DataType::Utf8,
+                "`c` \"INTERVAL\" to \"STRING\"",
+            ),
+            (
+                DataType::Time64(TimeUnit::Nanosecond),
+                DataType::Int64,
+                "`c` \"TIME(6)\" to \"BIGINT\"",
+            ),
+            (
+                DataType::Time32(TimeUnit::Second),
+                DataType::Float64,
+                "`c` \"TIME(6)\" to \"DOUBLE\"",
+            ),
+            (
+                list_of(DataType::Int32),
+                DataType::Utf8,
+                "`c` \"ARRAY<INT>\" to \"STRING\"",
+            ),
+            (
+                list_of(duration.clone()),
+                list_of(DataType::Int64),
+                "`c`.`element` \"INTERVAL DAY TO SECOND\" to \"BIGINT\"",
+            ),
+            (
+                DataType::Int32,
+                list_of(DataType::Int64),
+                "`c` \"INT\" to \"ARRAY<BIGINT>\"",
+            ),
+            (
+                map_of(DataType::Utf8, duration),
+                map_of(DataType::Utf8, DataType::Int64),
+                "`c`.`value` \"INTERVAL DAY TO SECOND\" to \"BIGINT\"",
+            ),
+            (
+                DataType::UInt64,
+                DataType::Date32,
+                "`c` \"UInt64\" to \"DATE\"",
+            ),
+            (
+                DataType::Float16,
+                DataType::Boolean,
+                "`c` \"Float16\" to \"BOOLEAN\"",
+            ),
+            (
+                DataType::FixedSizeBinary(4),
+                DataType::Int64,
+                "`c` \"FixedSizeBinary(4)\" to \"BIGINT\"",
+            ),
+            (
+                DataType::Union(UnionFields::empty(), UnionMode::Sparse),
+                DataType::Utf8,
+                "to \"STRING\"",
+            ),
+            (
+                DataType::RunEndEncoded(
+                    Arc::new(Field::new("run_ends", DataType::Int32, false)),
+                    Arc::new(Field::new("values", DataType::Int32, true)),
+                ),
+                DataType::Int32,
+                "to \"INT\"",
+            ),
+        ];
+        for (source, target, expected) in cases {
+            let text = unnamed_update_message(pairing, "`c`", (&source, &target))
+                .unwrap_or_else(|| panic!("expected refusal for {source:?} -> {target:?}"));
+            assert!(
+                text.contains("[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]")
+                    && text.contains(expected),
+                "{source:?} -> {target:?}: {text}"
+            );
+        }
     }
 }

@@ -1,0 +1,171 @@
+{
+ "unit": "GSET-EMPTY-1",
+ "spark": "4.1.2",
+ "main": "855555b49",
+ "head": "1400761e4",
+ "seat": "crates/repark-core/src/session/df_guards/empty_sets.rs::DropEmptyInputSets",
+ "gate": "SessionExtension::drops_empty_input_sets(): true in repark-spark SparkExtension, false by default",
+ "product_lines": {
+  "added": 129,
+  "removed": 6,
+  "fence": 170
+ },
+ "grid": {
+  "sessions": [
+   "America_New_York-TIMESTAMP_LTZ-true",
+   "UTC-TIMESTAMP_NTZ-true",
+   "America_New_York-TIMESTAMP_LTZ-false",
+   "America_New_York-TIMESTAMP_NTZ-true",
+   "America_New_York-TIMESTAMP_NTZ-false",
+   "UTC-TIMESTAMP_LTZ-true",
+   "UTC-TIMESTAMP_LTZ-false",
+   "UTC-TIMESTAMP_NTZ-false"
+  ],
+  "cells": 5163,
+  "by_door": {
+   "sql": {
+    "cells": 2208,
+    "equal_both": 1038,
+    "on": 940,
+    "off": 0,
+    "unlike_both": 230
+   },
+   "sql_positions": {
+    "cells": 624,
+    "equal_both": 364,
+    "on": 254,
+    "off": 2,
+    "unlike_both": 4,
+    "note": "on 2, off 2 and 2 changed are P.limit.c2.f, an unordered LIMIT 5 whose 5 groups main itself varies across sessions"
+   },
+   "dataframe": {
+    "cells": 1515,
+    "equal_both": 365,
+    "on": 532,
+    "off": 0,
+    "unlike_both": 618
+   },
+   "insert_into": {
+    "cells": 192,
+    "equal_both": 80,
+    "on": 96,
+    "off": 0,
+    "unlike_both": 16
+   },
+   "insert_overwrite": {
+    "cells": 192,
+    "equal_both": 80,
+    "on": 96,
+    "off": 0,
+    "unlike_both": 16
+   },
+   "ctas": {
+    "cells": 192,
+    "equal_both": 80,
+    "on": 96,
+    "off": 0,
+    "unlike_both": 16
+   },
+   "append": {
+    "cells": 192,
+    "equal_both": 80,
+    "on": 96,
+    "off": 0,
+    "unlike_both": 16
+   },
+   "dataframe_append": {
+    "cells": 48,
+    "equal_both": 16,
+    "on": 32,
+    "off": 0,
+    "unlike_both": 0
+   }
+  },
+  "main_gset_cells_now_equal": 2140,
+  "writes_read_back_on_spark": {
+   "cells": 816,
+   "equal_both": 400,
+   "on": 416,
+   "off": 0,
+   "unlike_both": 0
+  },
+  "other_causes_unchanged": {
+   "groupingSets signature": 468,
+   "CUBE(1) ordinal": 166,
+   "CUBE(1) both refuse": 152,
+   "cube(F.lit(1)) refused": 150,
+   "LTZ collect wall time": 96,
+   "grouping('k') over ROLLUP('k')": 32
+  }
+ },
+ "native_door": {
+  "cells": 786,
+  "unchanged": 785,
+  "nondeterministic": {
+   "P.limit.c2.f": "unordered LIMIT 5 over 13 CUBE groups; main's own re-runs change its subset (1 of 4), head 1400761e4 equal to main, head d5a9bbfd2 another subset"
+  },
+  "sql_standard_row_kept": {
+   "sql": 252,
+   "positions": 30,
+   "insert_into": 12,
+   "ctas": 12
+  }
+ },
+ "groupby_const_empty_1_grid": {
+  "cells": 1904,
+  "TARGET_equal": 766,
+  "moved_on": 171,
+  "moved_off": 0,
+  "note": "against main re-run at the same clock; 5 current_date() cells recorded on 2026-11-29 in New York"
+ },
+ "scoreboard": {
+  "cells": 16645,
+  "equal_main": 9223,
+  "equal_head": 9238,
+  "moved_on": 15,
+  "moved_off": 0,
+  "changed_unlike": 0,
+  "lanes_on": {
+   "aggregate-grid": 4,
+   "aggregate-grid-writes": 8,
+   "refute-frames": 3
+  }
+ },
+ "facade": {
+  "cases": 49137,
+  "skipped": 998,
+  "failed": 4,
+  "allow_listed": 4,
+  "verdict": "PASS",
+  "pins_edited": 0
+ },
+ "card_date_cells": {
+  "cells": 27,
+  "head_equals_step0_candidate": 27,
+  "insert_into_from_empty_rollup": "stores no row, as Spark",
+  "insert_overwrite_from_empty_rollup_with_a_date_literal": "refused by the empty-source overwrite guard, prior rows kept; Spark empties the table"
+ },
+ "cost": {
+  "rows": 1000000,
+  "runs_per_side": 3,
+  "reps_per_run": 15,
+  "hold": "measure.sh exclusive, one hold",
+  "ratio": {
+   "ROLLUP": 0.98,
+   "CUBE": 1.12,
+   "GROUPING SETS ((k), ())": 1.09,
+   "ROLLUP ORDER BY LIMIT": 1.02
+  },
+  "plan": "FilterExec rows > 0 and a ProjectionExec above the final aggregate; count(1) AS __repark_group_rows_1 added in Partial and Final when no plain count exists; no DataFusion rule stops firing"
+ },
+ "pins": {
+  "file": "python/repark/tests/dataframe/test_gset_empty_1.py",
+  "oracle": "python/repark/tests/dataframe/gset_empty_1_spark_oracle.json",
+  "cells": 29,
+  "ansi_modes": 2,
+  "native_door": 1,
+  "main": "43 failed, 16 passed",
+  "head": "59 passed"
+ },
+ "final_head": "d5a9bbfd2"
+}

@@ -1,0 +1,66 @@
+{
+ "pin_file": "python/repark/tests/writes/test_pre_epoch_day_partition_1.py",
+ "method": "each mutant is one fork commit on a scratch branch off fork 4388b8b9 and one RePark commit off 32cd33a67 that points the pin at it; a release-fast package is built from it and the pin file runs against it; the PR branches never carry a mutant, and the scratch branches are deleted after",
+ "head": {
+  "result": "5 passed"
+ },
+ "mutants": [
+  {
+   "id": "M1",
+   "key": "truncating transform",
+   "change": "transform/temporal.rs: Day::day_timestamp_micro and day_timestamp_nano restored to main's truncate-then-correct code",
+   "fork": "0122f516",
+   "repark": "24b38ae33",
+   "red": [
+    "test_day_partition_values_and_reads_on_a_head_table",
+    "test_reads_and_delete_find_rows_in_old_value_files",
+    "test_overwrite_and_delete_over_a_pre_epoch_day"
+   ]
+  },
+  {
+   "id": "M2",
+   "key": "projection not widened",
+   "change": "spec/transform_pre_epoch.rs: the day widening applies to timestamp (NTZ) only, as on main",
+   "fork": "8e7c0a00",
+   "repark": "282216bbe",
+   "red": [
+    "test_reads_and_delete_find_rows_in_old_value_files"
+   ]
+  },
+  {
+   "id": "M3",
+   "key": "writer check off",
+   "change": "writer/file_writer/parquet_writer.rs: the check_fixed_length_decimals call removed",
+   "fork": "c9106d26",
+   "repark": "959595c10",
+   "red": [
+    "test_wide_decimal_past_its_precision_is_refused"
+   ]
+  },
+  {
+   "id": "M4",
+   "key": "check on every precision",
+   "change": "writer/file_writer/decimal_precision.rs: MAX_LONG_DECIMAL_PRECISION = 0",
+   "fork": "192744af",
+   "repark": "8b91a4e23",
+   "red": [
+    "test_narrow_decimal_and_precision_maxima_commit",
+    "test_wide_decimal_past_its_precision_is_refused"
+   ],
+   "grid_a": "136 (10,2)/(18,4) cells refuse where the head and Spark commit (116 (10,2), 20 (18,4)): door 80, shape 36, width 12, prod 8"
+  },
+  {
+   "id": "M5",
+   "key": "strict day fix off (extra)",
+   "change": "spec/transform_pre_epoch.rs: fix_strict_day_projection returns the projection unchanged",
+   "fork": "7a60b69b",
+   "repark": "b5f3d6db0",
+   "red": [],
+   "red_fork_unit": [
+    "transform::tests::test_day_strict_projection_excludes_the_old_next_day_value",
+    "expr::visitors::strict_projection::tests::test_strict_projection_negative_day"
+   ],
+   "why_no_repark_pin": "RePark's doors re-filter rows above the Iceberg scan (filter pushdown is Inexact), and its metadata-only DELETE takes numeric, string and boolean literals only, so no RePark door reads the strict day projection for a timestamp literal today; the fork's unit tests carry it"
+  }
+ ]
+}

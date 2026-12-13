@@ -1,11 +1,17 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
+use async_trait::async_trait;
 use datafusion::arrow::array::{BooleanArray, Float32Array, Float64Array, Int64Array, RecordBatch};
-use datafusion::arrow::datatypes::{DataType, Field, Schema};
-use datafusion::datasource::MemTable;
-use datafusion::logical_expr::{cast, lit};
+use datafusion::arrow::datatypes::{DataType, Field, Schema, SchemaRef};
+use datafusion::catalog::{Session, TableProvider};
+use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
+use datafusion::datasource::{MemTable, TableType};
+use datafusion::logical_expr::{
+    Expr, LogicalPlan, TableProviderFilterPushDown, WriteOp, cast, lit,
+};
 use datafusion::optimizer::{AnalyzerRule, OptimizerContext, OptimizerRule};
+use datafusion::physical_plan::ExecutionPlan;
 
 use super::SignedZeroLiterals;
 use crate::ReparkSession;
@@ -577,4 +583,190 @@ async fn an_aliased_constant_operand_folds_like_a_bare_one() {
         .expect("collect");
     let rows: usize = batches.iter().map(RecordBatch::num_rows).sum();
     assert_eq!(rows, 8);
+}
+
+#[derive(Debug)]
+struct InexactTable(MemTable);
+
+#[async_trait]
+impl TableProvider for InexactTable {
+    fn schema(&self) -> SchemaRef {
+        self.0.schema()
+    }
+
+    fn table_type(&self) -> TableType {
+        TableType::Base
+    }
+
+    async fn scan(
+        &self,
+        state: &dyn Session,
+        projection: Option<&Vec<usize>>,
+        filters: &[Expr],
+        limit: Option<usize>,
+    ) -> datafusion::common::Result<Arc<dyn ExecutionPlan>> {
+        self.0.scan(state, projection, filters, limit).await
+    }
+
+    fn supports_filters_pushdown(
+        &self,
+        filters: &[&Expr],
+    ) -> datafusion::common::Result<Vec<TableProviderFilterPushDown>> {
+        Ok(vec![TableProviderFilterPushDown::Inexact; filters.len()])
+    }
+
+    async fn delete_from(
+        &self,
+        state: &dyn Session,
+        filters: Vec<Expr>,
+    ) -> datafusion::common::Result<Arc<dyn ExecutionPlan>> {
+        self.0.delete_from(state, filters).await
+    }
+
+    async fn update(
+        &self,
+        state: &dyn Session,
+        assignments: Vec<(String, Expr)>,
+        filters: Vec<Expr>,
+    ) -> datafusion::common::Result<Arc<dyn ExecutionPlan>> {
+        self.0.update(state, assignments, filters).await
+    }
+}
+
+const NEG_NAN: u64 = 0xfff8_0000_0000_0000;
+
+fn dml_pairs() -> [(Option<f64>, Option<f64>); 7] {
+    [
+        (Some(-0.0), Some(0.0)),
+        (Some(0.0), Some(-0.0)),
+        (Some(f64::NAN), Some(f64::from_bits(NEG_NAN))),
+        (Some(1.5), Some(1.5)),
+        (Some(1.5), Some(-1.0)),
+        (None, Some(0.0)),
+        (Some(-0.0), None),
+    ]
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the seeds are exact in FLOAT"
+)]
+fn dml_session() -> ReparkSession {
+    let session = ReparkSession::builder().build().expect("core session");
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int64, false),
+        Field::new("v", DataType::Float64, true),
+        Field::new("w", DataType::Float64, true),
+        Field::new("a", DataType::Float32, true),
+        Field::new("b", DataType::Float32, true),
+    ]));
+    let narrow = |value: Option<f64>| value.map(|value| value as f32);
+    let batch = RecordBatch::try_new(
+        Arc::clone(&schema),
+        vec![
+            Arc::new(Int64Array::from_iter_values(1..=7)),
+            Arc::new(Float64Array::from_iter(dml_pairs().map(|pair| pair.0))),
+            Arc::new(Float64Array::from_iter(dml_pairs().map(|pair| pair.1))),
+            Arc::new(Float32Array::from_iter(
+                dml_pairs().map(|pair| narrow(pair.0)),
+            )),
+            Arc::new(Float32Array::from_iter(
+                dml_pairs().map(|pair| narrow(pair.1)),
+            )),
+        ],
+    )
+    .expect("dml batch");
+    let table = MemTable::try_new(schema, vec![vec![batch]]).expect("dml table");
+    session
+        .context()
+        .register_table("m", Arc::new(InexactTable(table)))
+        .expect("register dml table");
+    session
+}
+
+async fn run(session: &ReparkSession, sql: &str) {
+    session
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("{sql}: {error}"))
+        .collect()
+        .await
+        .unwrap_or_else(|error| panic!("{sql}: {error}"));
+}
+
+fn dml_predicates(left: &str, right: &str) -> Vec<String> {
+    [(left, right), (right, left)]
+        .into_iter()
+        .flat_map(|(x, y)| {
+            [
+                format!("{x} IN ({y})"),
+                format!("{x} IN ({y}, 5.0)"),
+                format!("{x} IN (5.0, {y})"),
+                format!("NOT ({x} NOT IN ({y}))"),
+            ]
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn update_and_delete_match_a_zero_pair_and_a_nan_pair_through_an_in_list() {
+    let mut checked = 0;
+    for (left, right) in [("v", "w"), ("a", "b")] {
+        for pred in dml_predicates(left, right) {
+            let session = dml_session();
+            run(&session, &format!("DELETE FROM m WHERE {pred}")).await;
+            assert_eq!(ids(&session, "SELECT id FROM m").await, [5, 6, 7], "{pred}");
+            let session = dml_session();
+            run(
+                &session,
+                &format!("UPDATE m SET id = id + 100 WHERE {pred}"),
+            )
+            .await;
+            assert_eq!(
+                ids(&session, "SELECT id FROM m").await,
+                [5, 6, 7, 101, 102, 103, 104],
+                "{pred}"
+            );
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 16);
+}
+
+#[tokio::test]
+async fn the_dml_seat_wraps_the_target_scan_filters_and_a_second_optimize_is_the_identity() {
+    for (sql, op) in [
+        ("DELETE FROM m WHERE v IN (w, 5.0)", WriteOp::Delete),
+        ("UPDATE m SET id = id + 1 WHERE a IN (b)", WriteOp::Update),
+    ] {
+        let session = dml_session();
+        let state = session.context().state();
+        let logical = state.create_logical_plan(sql).await.expect("plan");
+        let optimized = state.optimize(&logical).expect("optimize");
+        assert!(
+            matches!(&optimized, LogicalPlan::Dml(dml) if dml.op == op),
+            "{sql}"
+        );
+        let mut filters = Vec::new();
+        optimized
+            .apply(|node| {
+                if let LogicalPlan::TableScan(scan) = node {
+                    filters.extend(scan.filters.iter().map(ToString::to_string));
+                }
+                Ok(TreeNodeRecursion::Continue)
+            })
+            .expect("walk");
+        assert!(!filters.is_empty(), "{sql}");
+        for filter in &filters {
+            assert_eq!(
+                filter.matches("__repark_normalize_zero__(").count(),
+                2,
+                "{sql}: {filter}"
+            );
+        }
+        let again =
+            OptimizerRule::rewrite(&super::SignedZeroKeys, optimized, &OptimizerContext::new())
+                .expect("re-optimize");
+        assert!(!again.transformed, "{sql}");
+    }
 }

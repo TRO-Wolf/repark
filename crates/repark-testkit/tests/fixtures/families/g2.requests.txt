@@ -1,0 +1,132 @@
+cell	gen2.inline.s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(named_struct('a', 1, 'b', 'x')) AS c0, array(named_struct('a', 1, 'b', CAST(NULL AS STRING))) AS c1, array(named_struct('a', 1, 'b', 'x'), CAST(NULL AS STRUCT<a: INT, b: STRING>)) AS c2, CAST(NULL AS ARRAY<STRUCT<a: INT, b: STRING>>) AS c3, array(named_struct('inner', named_struct('x', 1, 'y', 'a'), 'k', 2)) AS c4, array(named_struct('inner', named_struct('x', 1, 'y', 'a'), 'k', 2), CAST(NULL AS STRUCT<inner: STRUCT<x: INT, y: STRING>, k: INT>)) AS c5, array(named_struct('arr', array(1), 'm', map('k', 1))) AS c6, array(named_struct('arr', array(1), 'm', map('k', 1)), CAST(NULL AS STRUCT<arr: ARRAY<INT>, m: MAP<STRING, INT>>)) AS c7, array(named_struct('m', map('k', 1))) AS c8, array(named_struct('m', map('k', 1)), CAST(NULL AS STRUCT<m: MAP<STRING, INT>>)) AS c9, array(named_struct('a', 'x' COLLATE UTF8_LCASE)) AS c10, array(1) AS c11, named_struct('a', 1) AS c12, map('k', 1) AS c13, 1 AS c14, NULL AS c15
+question	SELECT inline({0}) FROM p
+end
+cell	gen2.inline_outer.s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(named_struct('a', 1, 'b', 'x')) AS c0, array(named_struct('a', 1, 'b', CAST(NULL AS STRING))) AS c1, array(named_struct('a', 1, 'b', 'x'), CAST(NULL AS STRUCT<a: INT, b: STRING>)) AS c2, CAST(NULL AS ARRAY<STRUCT<a: INT, b: STRING>>) AS c3, array(named_struct('inner', named_struct('x', 1, 'y', 'a'), 'k', 2)) AS c4, array(named_struct('inner', named_struct('x', 1, 'y', 'a'), 'k', 2), CAST(NULL AS STRUCT<inner: STRUCT<x: INT, y: STRING>, k: INT>)) AS c5, array(named_struct('arr', array(1), 'm', map('k', 1))) AS c6, array(named_struct('arr', array(1), 'm', map('k', 1)), CAST(NULL AS STRUCT<arr: ARRAY<INT>, m: MAP<STRING, INT>>)) AS c7, array(named_struct('m', map('k', 1))) AS c8, array(named_struct('m', map('k', 1)), CAST(NULL AS STRUCT<m: MAP<STRING, INT>>)) AS c9, array(named_struct('a', 'x' COLLATE UTF8_LCASE)) AS c10, array(1) AS c11, named_struct('a', 1) AS c12, map('k', 1) AS c13, 1 AS c14, NULL AS c15
+question	SELECT inline_outer({0}) FROM p
+end
+cell	gen2.inline.arity0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT inline() FROM p
+end
+cell	gen2.inline_outer.arity0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT inline_outer() FROM p
+end
+cell	gen2.stack.s0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0, '' AS c1
+question	SELECT stack(2, c0, c1, c0, c1) FROM p
+end
+cell	gen2.stack.s1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2, c0, c0, c0) FROM p
+end
+cell	gen2.stack.s2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(3, c0, c0) FROM p
+end
+cell	gen2.stack.s3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2, NULL, c0) FROM p
+end
+cell	gen2.stack.s4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2, c0, NULL) FROM p
+end
+cell	gen2.stack.s5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2, NULL, NULL) FROM p
+end
+cell	gen2.stack.s6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0, CAST(1.1BD AS DECIMAL(2,1)) AS c1, '' AS c2
+question	SELECT stack(2, c0, c1, NULL, c0, NULL, c2) FROM p
+end
+cell	gen2.stack.s7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(0, c0) FROM p
+end
+cell	gen2.stack.s8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(-1, c0) FROM p
+end
+cell	gen2.stack.s9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(CAST(NULL AS INT), c0) FROM p
+end
+cell	gen2.stack.s10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2147483647, c0) FROM p
+end
+cell	gen2.stack.s11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack() FROM p
+end
+cell	gen2.stack.s12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(1) FROM p
+end
+cell	gen2.stack.s13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2L, c0, c0) FROM p
+end
+cell	gen2.stack.s14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack('2', c0, c0) FROM p
+end
+cell	gen2.stack.s15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0, '' AS c1
+question	SELECT stack(c0, c1) FROM p
+end
+cell	gen2.stack.s16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0, '' AS c1
+question	SELECT stack(2, c0, c1) FROM p
+end
+cell	gen2.stack.s17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1
+question	SELECT stack(2, c0, c1) FROM p
+end

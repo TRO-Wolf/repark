@@ -131,7 +131,7 @@ bounding Python allocations.
 - `crates/repark-iceberg/src/write/merge/merge_on_read.rs` — `matched_work_mor` (PP-02).
 - `crates/repark-core/src/session/spill.rs` — the pool and the detector (PA-10).
 - `crates/repark-iceberg/src/catalog/changelog_view.rs` — the changelog view (PA-11).
-- Tests: Rust pins beside U-9's `kill_mid_write.rs` in `crates/repark-spark/src/tests/` (one new
+- Tests: Rust pins beside U-9's `kill_mid_write.rs` in `crates/repark-spark/tests/unit/` (one new
   module), detector unit tests in `repark-core`; the facade cell under
   `python/repark/tests/writes/`; each with its `map.md` row.
 - Docs: the bound table as a new dated file under `docs/perf/` with its `map.md` row; PP-01 and

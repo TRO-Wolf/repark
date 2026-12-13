@@ -5,10 +5,25 @@ use datafusion::error::DataFusionError;
 use datafusion::prelude::DataFrame;
 use repark_common::{Error, Result};
 
-use crate::dialect::{EngineContext, SqlDialect};
+use crate::dialect::{EngineContext, SqlDialect, StatementOrigin};
 use crate::error_map::engine_err_for_sql;
 use crate::session::ReparkSession;
 use crate::session_time_zone::{TimeParserPolicyConfig, parse_time_parser_policy};
+
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Entry<'q> {
+    verbatim_override: Option<bool>,
+    original: Option<&'q str>,
+}
+
+impl Entry<'_> {
+    fn built() -> Self {
+        Self {
+            verbatim_override: Some(false),
+            original: None,
+        }
+    }
+}
 
 impl ReparkSession {
     #[allow(clippy::missing_errors_doc)]
@@ -57,7 +72,28 @@ impl ReparkSession {
             options,
             overwrite_intent,
             source_by_name,
-            None,
+            Entry::default(),
+        )
+        .await
+    }
+
+    #[expect(
+        clippy::missing_errors_doc,
+        reason = "the errors are those of ReparkSession::sql"
+    )]
+    pub async fn sql_from_user(&self, query: &str, original: &str) -> Result<DataFrame> {
+        let dialect = Arc::clone(&self.dialect);
+        let entry = Entry {
+            verbatim_override: None,
+            original: Some(original),
+        };
+        self.sql_with_write_options_inner(
+            &dialect,
+            query,
+            &HashMap::new(),
+            crate::OverwriteIntent::Session,
+            false,
+            entry,
         )
         .await
     }
@@ -71,7 +107,7 @@ impl ReparkSession {
             &HashMap::new(),
             crate::OverwriteIntent::Session,
             false,
-            Some(false),
+            Entry::built(),
         )
         .await
     }
@@ -91,7 +127,7 @@ impl ReparkSession {
             options,
             overwrite_intent,
             source_by_name,
-            Some(false),
+            Entry::built(),
         )
         .await
     }
@@ -103,7 +139,7 @@ impl ReparkSession {
         options: &HashMap<String, String>,
         overwrite_intent: crate::OverwriteIntent,
         source_by_name: bool,
-        verbatim_override: Option<bool>,
+        entry: Entry<'_>,
     ) -> Result<DataFrame> {
         let rewritten = if dialect.owns_minus_all_rewrite() {
             std::borrow::Cow::Borrowed(query)
@@ -125,8 +161,12 @@ impl ReparkSession {
         );
         cx.overwrite_intent = overwrite_intent;
         cx.source_by_name = source_by_name;
-        cx.verbatim_override = verbatim_override;
+        cx.verbatim_override = entry.verbatim_override;
         cx.temp_views = Some(self);
+        if let Some(original) = entry.original {
+            cx.origin = StatementOrigin::User;
+            cx.original_text = Some(original);
+        }
         dialect
             .execute_with_write_options(cx, query, options)
             .await

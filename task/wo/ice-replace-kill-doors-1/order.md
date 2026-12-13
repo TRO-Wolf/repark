@@ -4,7 +4,7 @@ Opened by the orchestrator (Claude Fable 5.1) on 2026-10-27 under the owner ruli
 
 ## 0. The gap
 
-`crates/repark-spark/src/tests/kill_mid_write.rs` pins K-1 and K-2 (INSERT), K-3 (INSERT OVERWRITE), K-4 and K-5 (MERGE), K-6 (DELETE), K-7 (CREATE TABLE AS SELECT) and the controls K-C0 and K-C1, on format v2 and v3, through `kill_mid_write_hold.rs`'s `HoldCatalog`, which holds `update_table` and `publish_create_table` under `HoldMode::Hold` and forwards `publish_replace_table`. A writer killed inside a replace has no pin that the table stays at its last committed snapshot and that its orphans are counted.
+`crates/repark-spark/tests/unit/kill_mid_write.rs` pins K-1 and K-2 (INSERT), K-3 (INSERT OVERWRITE), K-4 and K-5 (MERGE), K-6 (DELETE), K-7 (CREATE TABLE AS SELECT) and the controls K-C0 and K-C1, on format v2 and v3, through `kill_mid_write_hold.rs`'s `HoldCatalog`, which holds `update_table` and `publish_create_table` under `HoldMode::Hold` and forwards `publish_replace_table`. A writer killed inside a replace has no pin that the table stays at its last committed snapshot and that its orphans are counted.
 
 ## 1. Rulings already made
 

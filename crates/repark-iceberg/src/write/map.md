@@ -22,7 +22,7 @@ submap links its files. The pre-condensation record is
 | partition | [partition_spec/map.md](partition_spec/map.md), [partition_spec.rs](partition_spec.rs), [distribution/map.md](distribution/map.md), [distribution.rs](distribution.rs), [fanout_order.rs](fanout_order.rs), [fanout_order_tests.rs](fanout_order_tests.rs), [file_order.rs](file_order.rs), [writer_partitioning.rs](writer_partitioning.rs), [output_spec.rs](output_spec.rs) | partition specs, hash distribution, file order |
 | offsets | [sink_offsets/map.md](sink_offsets/map.md), [sink_offsets.rs](sink_offsets.rs), [sink_offsets_append_fence_tests.rs](sink_offsets_append_fence_tests.rs), [sink_offsets_epoch_tests.rs](sink_offsets_epoch_tests.rs), [sink_offsets_fence_tests.rs](sink_offsets_fence_tests.rs), [sink_offsets_isolation_tests.rs](sink_offsets_isolation_tests.rs), [sink_offsets_probe_tests.rs](sink_offsets_probe_tests.rs), [sink_offsets_scope_tests.rs](sink_offsets_scope_tests.rs), [sink_offsets_tests.rs](sink_offsets_tests.rs), [sink_offsets_walk_tests.rs](sink_offsets_walk_tests.rs) | micro-batch sink offsets and fences |
 | admin | [meta_delete/map.md](meta_delete/map.md), [meta_delete.rs](meta_delete.rs), [snapshot_refs.rs](snapshot_refs.rs), [table_admin.rs](table_admin.rs), [set_location.rs](set_location.rs), [truncate.rs](truncate.rs), [alter.rs](alter.rs), [session_write_conf.rs](session_write_conf.rs), [write_options.rs](write_options.rs), [writer_props.rs](writer_props.rs), [writer_plan.rs](writer_plan.rs), [scan_concurrency.rs](scan_concurrency.rs), [scan_prune.rs](scan_prune.rs) | table admin, refs, ALTER, session confs, scans |
-| misc | [data_format.rs](data_format.rs), [format_version.rs](format_version.rs), [idents.rs](idents.rs), [illegal_argument.rs](illegal_argument.rs), [unsupported.rs](unsupported.rs), [unsupported_tests.rs](unsupported_tests.rs), [encryption.rs](encryption.rs), [encryption_tests.rs](encryption_tests.rs), [sort_order.rs](sort_order.rs), [summary_collision.rs](summary_collision.rs), [update_cast.rs](update_cast.rs), [concurrency.rs](concurrency.rs), [resource_bound.rs](resource_bound.rs) | formats, refusals, encryption, sort, bounds |
+| misc | [data_format.rs](data_format.rs), [format_version.rs](format_version.rs), [idents.rs](idents.rs), [illegal_argument.rs](illegal_argument.rs), [unsupported.rs](unsupported.rs), [unsupported_tests.rs](unsupported_tests.rs), [encryption.rs](encryption.rs), [encryption_tests.rs](encryption_tests.rs), [sort_order.rs](sort_order.rs), [summary_collision.rs](summary_collision.rs), [update_cast.rs](update_cast.rs), [concurrency.rs](concurrency.rs), [resource_bound.rs](resource_bound.rs) | formats, refusals, encryption, sort, bounds (`update_cast.rs`: `unnamed_update_message` pairs any non-assignable `UPDATE` leaf where `store_type_name(..., true)` cannot name either side (skipping pairs where both leaves are already named, such as `ARRAY<STRING>` into `ARRAY<TIMESTAMP>`, to preserve WRITE-SPINE-1 door recording), naming `Duration`/`Interval(DayTime)` as `INTERVAL DAY TO SECOND`, `Interval(YearMonth)` as `INTERVAL YEAR TO MONTH`, `Interval(MonthDayNano)` as `INTERVAL`, `Time32`/`Time64` as `TIME(6)`, `List`/`Map`/`Struct` via `spark_leaf_type_name`, and other Arrow types via `without_field_metadata`, while allowing `TIME` into `STRING` or `TIME`; existing helpers stay non-strict so `INSERT`, `VALUES`, `MERGE`, and ANSI `UPDATE` callers are unchanged, STORE-STRING-ASSIGN-1 `UPDATE` round 3) |
 
 Rules for new files: a new leaf joins the row of its area; a new area is a new row
 with its submap.
@@ -35,6 +35,39 @@ with its submap.
 the pre-cast source type is still in the plan. Error boundary: this tree
 re-exports `repark_common::{Error, Result}` for MERGE/append; the fold lives in
 repark-core's error map.
+
+STRING-CAST-SILENT-1, the store slice (seat S3, 2026-12-01): a text source into a `FLOAT` or
+`DOUBLE` column refuses `INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST` at analysis on the
+append doors (`INSERT INTO … SELECT`, `insertInto`, `writeTo().append()`, `saveAsTable` append),
+in both ANSI modes, through the same matrix call. The Spark door's `spark_float_stringify` turns
+that conform cast into its Java parse before `InsertStoreAssignment` runs, so the pair is judged
+by `InsertTextStore` ([insert_gate.rs](insert_gate.rs)), which the Spark door seats ahead of its
+pre-coercion rewrites. It refuses only a source Spark also types `STRING`: a text table column,
+a text literal, a `CAST(… AS STRING)`, `||` or a listed string function, through projections,
+aliases, filters, sorts, joins, `GROUP BY` keys, views and `UNION` arms that are all text. The
+all-text slice (2026-12-02) adds, at any nesting, a source whose every branch is such a text or
+a bare `NULL`: `CASE`, `coalesce`, `nvl`, `ifnull`, `nvl2`, `IF`, `min`/`max`, a value window
+(`first_value`, `last_value`, `nth_value`, `lag`, `lead`, `min`/`max … OVER`) or a scalar
+subquery. The walk runs before type coercion, so each branch is still as written, except under
+a `SubqueryAlias` or a view: a DataFrame source arrives analyzed, where a number branch may
+already be a cast to text, so a cast branch there is not trusted. A number branch (Spark widens
+to `DOUBLE` with ANSI on), a cast inside a `UNION` arm and a function outside the list keep
+main's store. An explicit `CAST` to a number in the source reaches the
+store as that number and is never judged.
+aliases, filters, sorts, joins, `GROUP BY` keys, views and `UNION` arms that are all text. A
+`CASE`, `coalesce`, other functions, an aggregate, or a cast inside a `UNION` arm is skipped:
+it stores as on main, and Spark refuses it unless a branch is a number with ANSI on (a card
+line). An explicit `CAST` to a number in the source reaches the store as that number and is
+never judged. STORE-STRING-ASSIGN-1 part 2 (seat C, 2026-12-02): a `VALUES` cell counts as
+text when it is a text literal, `NULL` or a text expression of the list above, and `text_origin`
+lends the same walk to the Spark door's `VALUES` seat, which takes a text-into-`FLOAT`/`DOUBLE`
+column only where this walk proves the text, so this rule refuses it.
+
+A door that builds its own store (`INSERT OVERWRITE`, `BY NAME`, `MERGE`, `UPDATE`)
+stores a top-level `TIMESTAMP` into a `DATE` or `STRING` column as a `CAST` that
+[conform_stage.rs](conform_stage.rs) (`leaf_store`, `seam_one_arrow_cast`) places in
+the plan, so the analyzer's session-zone kernels convert it as on `INSERT INTO`, never
+Arrow's UTC cast (STORE-TIMESTAMP-UTC-1, 2026-11-30).
 
 ## I want to...
 

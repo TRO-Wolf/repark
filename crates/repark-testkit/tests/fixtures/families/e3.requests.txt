@@ -1,0 +1,90 @@
+cell	edge.bround.big.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT bround(2147483647, -1)
+end
+cell	edge.bround.big.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT bround(2147483647, -1)
+end
+cell	edge.bround.dec.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT bround(CAST(9.95 AS DECIMAL(3,2)), 1)
+end
+cell	edge.bround.dec.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT bround(CAST(9.95 AS DECIMAL(3,2)), 1)
+end
+cell	edge.bround.big2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT bround(9223372036854775807L, -2)
+end
+cell	edge.bround.big2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT bround(9223372036854775807L, -2)
+end
+cell	edge.map.dup.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT size(map('a', 1, 'a', 2))
+end
+cell	edge.map.dup.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT size(map('a', 1, 'a', 2))
+end
+cell	edge.uuid.0.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT length(uuid())
+end
+cell	edge.uuid.0.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT length(uuid())
+end
+cell	edge.extract.0.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT extract(YEAR FROM TIMESTAMP'9999-12-31 23:59:59')
+end
+cell	edge.extract.0.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT extract(YEAR FROM TIMESTAMP'9999-12-31 23:59:59')
+end
+cell	edge.extract.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT extract(SECOND FROM INTERVAL '106751991 4:0:54.775807' DAY TO SECOND)
+end
+cell	edge.extract.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT extract(SECOND FROM INTERVAL '106751991 4:0:54.775807' DAY TO SECOND)
+end
+cell	edge.named_struct.0.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT named_struct('a', 1).a
+end
+cell	edge.named_struct.0.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT named_struct('a', 1).a
+end
+cell	edge.array.0.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT size(array(1, NULL))
+end
+cell	edge.array.0.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT size(array(1, NULL))
+end

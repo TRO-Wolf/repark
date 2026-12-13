@@ -41,7 +41,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Session behavior scenarios remain in one file-backed test module.",
         "Split by configuration, planning, and execution scenario families.",
     ),
-    "crates/repark-core/tests/declared_sorted.rs": (
+    "crates/repark-core/tests/it/declared_sorted.rs": (
         1348,
         "Declared-order integration cases share one end-to-end battery.",
         "Split by ordering source while preserving public-entry coverage.",
@@ -123,57 +123,57 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Metadata-table parsing and plan construction share one module.",
         "Extract identifier resolution from metadata plan assembly.",
     ),
-    "crates/repark-spark/src/tests/alter.rs": (
-        1181,
-        "Spark ALTER behavior cases share one test module.",
-        "Split property operations from schema-evolution operations.",
-    ),
-    "crates/repark-spark/src/tests/call.rs": (
-        1287,
-        "Spark CALL procedure cases share one test module.",
-        "Split parsing failures from procedure execution scenarios.",
-    ),
-    "crates/repark-spark/src/tests/ctas.rs": (
-        1356,
-        "CTAS behavior and property scenarios share one test module.",
-        "Split format and property cases from query-shape cases.",
-    ),
-    "crates/repark-spark/src/tests/dml.rs": (
-        1072,
-        "Spark DML door scenarios share one integration module.",
-        "Split DELETE, UPDATE, and shared refusal families.",
-    ),
-    "crates/repark-spark/src/tests/insert_overwrite.rs": (
-        1233,
-        "INSERT OVERWRITE modes share one scenario battery.",
-        "Split partitioned from unpartitioned overwrite cases.",
-    ),
-    "crates/repark-spark/src/tests/merge.rs": (
-        1303,
-        "Spark MERGE syntax and execution cases share one module.",
-        "Split matched-action from not-matched-action scenarios.",
-    ),
-    "crates/repark-spark/src/tests/partitioned_merge.rs": (
-        1068,
-        "Partitioned MERGE cases share one integration battery.",
-        "Split partition transforms from delete-file interaction cases.",
-    ),
-    "crates/repark-spark/src/tests/transform_overwrite.rs": (
-        1181,
-        "Transform-partition overwrite cases share one module.",
-        "Split transform families while keeping door-level coverage.",
-    ),
     "crates/repark-spark/src/window_range.rs": (
         1225,
         "Window RANGE validation and rewrite behavior share one module.",
         "Split frame validation from expression lowering.",
+    ),
+    "crates/repark-spark/tests/unit/alter.rs": (
+        1181,
+        "Spark ALTER behavior cases share one test module.",
+        "Split property operations from schema-evolution operations.",
+    ),
+    "crates/repark-spark/tests/unit/call.rs": (
+        1287,
+        "Spark CALL procedure cases share one test module.",
+        "Split parsing failures from procedure execution scenarios.",
+    ),
+    "crates/repark-spark/tests/unit/ctas.rs": (
+        1356,
+        "CTAS behavior and property scenarios share one test module.",
+        "Split format and property cases from query-shape cases.",
+    ),
+    "crates/repark-spark/tests/unit/dml.rs": (
+        1072,
+        "Spark DML door scenarios share one integration module.",
+        "Split DELETE, UPDATE, and shared refusal families.",
+    ),
+    "crates/repark-spark/tests/unit/insert_overwrite.rs": (
+        1233,
+        "INSERT OVERWRITE modes share one scenario battery.",
+        "Split partitioned from unpartitioned overwrite cases.",
+    ),
+    "crates/repark-spark/tests/unit/merge.rs": (
+        1303,
+        "Spark MERGE syntax and execution cases share one module.",
+        "Split matched-action from not-matched-action scenarios.",
+    ),
+    "crates/repark-spark/tests/unit/partitioned_merge.rs": (
+        1068,
+        "Partitioned MERGE cases share one integration battery.",
+        "Split partition transforms from delete-file interaction cases.",
+    ),
+    "crates/repark-spark/tests/unit/transform_overwrite.rs": (
+        1181,
+        "Transform-partition overwrite cases share one module.",
+        "Split transform families while keeping door-level coverage.",
     ),
     "crates/repark-sql/src/tests.rs": (
         1513,
         "Native ANSI-door end-to-end cases remain consolidated.",
         "Split statement families into production-aligned test modules.",
     ),
-    "crates/repark-sql/tests/cross_door.rs": (
+    "crates/repark-sql/tests/cross_door/cross_door.rs": (
         1253,
         "Cross-door parity cases share one integration battery.",
         "Split syntax-equivalence from deliberate-divergence cases.",

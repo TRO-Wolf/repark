@@ -54,6 +54,12 @@ impl ReplanningTempView {
     pub(crate) fn display(&self) -> &str {
         &self.definition.display
     }
+
+    pub(crate) fn same_definition(&self, other: &Self) -> bool {
+        self.definition.home == other.definition.home
+            && self.definition.sql == other.definition.sql
+            && self.schema == other.schema
+    }
 }
 
 pub(crate) fn definition_plan(provider: &dyn TableProvider) -> Option<LogicalPlan> {
@@ -61,6 +67,24 @@ pub(crate) fn definition_plan(provider: &dyn TableProvider) -> Option<LogicalPla
     any.downcast_ref::<ReplanningTempView>()
         .map(|view| view.definition_plan.clone())
         .or_else(|| frame_plan(provider))
+}
+
+pub(crate) struct ShadowDefinition {
+    pub(crate) sql: String,
+    pub(crate) catalog: String,
+    pub(crate) namespace: Vec<String>,
+    pub(crate) plan: LogicalPlan,
+}
+
+pub(crate) fn shadow_definition(provider: &dyn TableProvider) -> Option<ShadowDefinition> {
+    let any: &dyn Any = provider;
+    any.downcast_ref::<ReplanningTempView>()
+        .map(|view| ShadowDefinition {
+            sql: view.definition.sql.clone(),
+            catalog: view.definition.catalog.clone(),
+            namespace: view.definition.namespace.clone().inner(),
+            plan: view.definition_plan.clone(),
+        })
 }
 
 pub(crate) fn replanning_scan(plan: &LogicalPlan) -> bool {

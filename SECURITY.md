@@ -25,9 +25,9 @@ Defense in depth runs in CI (see [.github/workflows/](.github/workflows/)):
 | Typos / TOML hygiene | `typos`, `taplo` |
 | Dependency freshness | Dependabot — grouped PRs (cargo + actions); same-day for advisories |
 
-The dependency-audit gates run today: cargo-audit (`audit.yml`) and cargo-deny over the Cargo
-tree, and pip-audit (`pip-audit.yml`) over the Python packages — `make audit` mirrors all three
-locally. CodeQL is not yet enabled. Lockfiles are checked in for
+The dependency-audit gates run today: cargo-deny (`cargo-deny.yml`, on every pull request and
+weekly) over the Cargo tree, RustSec advisories included, and pip-audit (`pip-audit.yml`) over the
+Python packages — `make audit` runs both locally, with cargo-audit beside them. CodeQL is not yet enabled. Lockfiles are checked in for
 reproducible builds. Tier-1 CI runs with a read-only token and **no secrets**; live-AWS CI (tier 2)
 runs only against merged code via OIDC role assumption — never against unmerged PRs.
 

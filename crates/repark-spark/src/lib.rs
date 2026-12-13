@@ -23,6 +23,7 @@ mod insert_arity;
 mod insert_by_name;
 mod insert_overwrite;
 mod insert_timestamp_ns;
+mod insert_values_source;
 mod keyword_lower;
 mod local_fs_ddl;
 mod merge;
@@ -95,7 +96,7 @@ pub(crate) fn spark_door_case_insensitive(
     !repark_functions::case_sensitive::spark_case_sensitive_from_options(options)
 }
 
-pub use dialect::SparkDialect;
+pub use dialect::{SparkDialect, engine_shadow};
 pub use repark_functions::integer_spark::install_integer_overflow;
 
 pub use catalog_ops::{postgres_read_only_dml_message, reregister_catalog_provider};
@@ -148,9 +149,9 @@ use iceberg::Catalog;
 use repark_core::{CatalogRegistry, LocationPolicy};
 #[cfg(test)]
 use std::{collections::HashMap, sync::Arc};
-
 // The Q13 surface matrix.
 #[cfg(test)]
 mod matrix;
 #[cfg(test)]
+#[path = "../tests/unit/mod.rs"]
 mod tests;

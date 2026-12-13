@@ -74,9 +74,9 @@ path stay in `spark_literals.rs`.
   today's loud failure). `sql_may_have_create_options` guards the borrowed fast
   path in `spark_literals.rs`.
   Pins: the parse-level and near-miss pins in
-  [tests/ice_ddl_clauses_1.rs](../tests/ice_ddl_clauses_1.rs), the end-to-end
+  [tests/ice_ddl_clauses_1.rs](../../tests/unit/ice_ddl_clauses_1.rs), the end-to-end
   cells `D-CREATE-OPTIONS` / `D-CTAS-OPTIONS` in
-  [tests/create_table_options.rs](../tests/create_table_options.rs) and
+  [tests/create_table_options.rs](../../tests/unit/create_table_options.rs) and
   [python/repark/tests/iceberg/test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
   **STRING-LITERAL-ESCAPE-1 (2026-09-29):** pair keys unescape with their own
   quote type (single- and double-quoted arms), matching the quote-aware value

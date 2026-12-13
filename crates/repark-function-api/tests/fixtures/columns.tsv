@@ -1,0 +1,64 @@
+name	type	nullable
+v_n1	[VOID]	null
+v_n2	[VOID]	null
+v_r	[VOID]	notnull
+bo_n1	[BOOLEAN]	null
+bo_n2	[BOOLEAN]	null
+bo_r	[BOOLEAN]	notnull
+ti_n1	[TINYINT]	null
+ti_n2	[TINYINT]	null
+ti_r	[TINYINT]	notnull
+si_n1	[SMALLINT]	null
+si_n2	[SMALLINT]	null
+si_r	[SMALLINT]	notnull
+i_n1	[INT]	null
+i_n2	[INT]	null
+i_r	[INT]	notnull
+bi_n1	[BIGINT]	null
+bi_n2	[BIGINT]	null
+bi_r	[BIGINT]	notnull
+f_n1	[FLOAT]	null
+f_n2	[FLOAT]	null
+f_r	[FLOAT]	notnull
+d_n1	[DOUBLE]	null
+d_n2	[DOUBLE]	null
+d_r	[DOUBLE]	notnull
+dec_n1	[DECIMAL(5,2)]	null
+dec_n2	[DECIMAL(5,2)]	null
+dec_r	[DECIMAL(5,2)]	notnull
+dcl_n1	[DECIMAL(38,10)]	null
+dcl_n2	[DECIMAL(38,10)]	null
+dcl_r	[DECIMAL(38,10)]	notnull
+s_n1	[STRING]	null
+s_n2	[STRING]	null
+s_r	[STRING]	notnull
+bin_n1	[BINARY]	null
+bin_n2	[BINARY]	null
+bin_r	[BINARY]	notnull
+dt_n1	[DATE]	null
+dt_n2	[DATE]	null
+dt_r	[DATE]	notnull
+ts_n1	[TIMESTAMP]	null
+ts_n2	[TIMESTAMP]	null
+ts_r	[TIMESTAMP]	notnull
+tsn_n1	[TIMESTAMP_NTZ]	null
+tsn_n2	[TIMESTAMP_NTZ]	null
+tsn_r	[TIMESTAMP_NTZ]	notnull
+dti_n1	[INTERVAL DAY TO SECOND]	null
+dti_n2	[INTERVAL DAY TO SECOND]	null
+dti_r	[INTERVAL DAY TO SECOND]	notnull
+ymi_n1	[INTERVAL YEAR TO MONTH]	null
+ymi_n2	[INTERVAL YEAR TO MONTH]	null
+ymi_r	[INTERVAL YEAR TO MONTH]	notnull
+ai_n1	array<[INT],null>	null
+ai_n2	array<[INT],null>	null
+ai_r	array<[INT],null>	notnull
+as_n1	array<[STRING],notnull>	null
+as_n2	array<[STRING],notnull>	null
+as_r	array<[STRING],notnull>	notnull
+m_n1	map<[STRING],[INT],null>	null
+m_n2	map<[STRING],[INT],null>	null
+m_r	map<[STRING],[INT],null>	notnull
+st_n1	struct<`a`:[INT]:null,`b`:[STRING]:null>	null
+st_n2	struct<`a`:[INT]:null,`b`:[STRING]:null>	null
+st_r	struct<`a`:[INT]:null,`b`:[STRING]:null>	notnull

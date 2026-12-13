@@ -86,6 +86,14 @@ pub(super) fn lit_timestamp(text: &str) -> PyResult<(PyColumn, String)> {
     ))
 }
 
+pub(super) fn lit_timestamp_micros(micros: i64, text: &str) -> (PyColumn, String) {
+    let instant = ScalarValue::TimestampMicrosecond(Some(micros), Some(Arc::<str>::from("UTC")));
+    (
+        PyColumn::from_expr(lit(instant)),
+        wrap_keyword_literal("TIMESTAMP", text),
+    )
+}
+
 pub(super) fn lit_date(text: &str) -> (PyColumn, String) {
     let inner = PyColumn::from_expr(Expr::Cast(Cast::new(Box::new(lit(text)), DataType::Date32)));
     (inner, wrap_keyword_literal("DATE", text))
@@ -195,6 +203,24 @@ mod tests {
             panic!("expected a microsecond timestamp literal");
         };
         assert_eq!(micros, Some(-1_000_000));
+    }
+
+    #[test]
+    fn lit_timestamp_micros_keeps_the_instant_past_the_nanosecond_range() {
+        for micros in [
+            253_402_257_600_000_000_i64,
+            -11_676_096_000_000_000,
+            -310_391_999_750_000,
+        ] {
+            let (column, sql) = lit_timestamp_micros(micros, "9999-12-31 12:00:00");
+            let Expr::Literal(ScalarValue::TimestampMicrosecond(got, zone), _) = column.expr()
+            else {
+                panic!("expected a microsecond timestamp literal for {micros}");
+            };
+            assert_eq!(got, Some(micros));
+            assert_eq!(zone.as_deref(), Some("UTC"));
+            assert_eq!(sql, "TIMESTAMP '9999-12-31 12:00:00'");
+        }
     }
 
     #[test]

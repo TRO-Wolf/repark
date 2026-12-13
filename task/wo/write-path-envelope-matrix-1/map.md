@@ -7,6 +7,8 @@ the main release wheel built from `fdc61f26` and on the Spark 4.1.2 oracle. The 
 `SELECT * FROM t WHERE P` returns must be exactly the rows each write seat touches. Measurement only;
 no product code; a records-only round with no frontier critic.
 
-- [evidence/](evidence/) — the probe, the raw leg files, the cell table, the summary, the finding lines and the provenance.
+- [evidence/](evidence/) — the probe, the summary, the finding lines and the provenance.
+- The raw leg files and the cell table are test fixtures:
+  [write_path_envelope_matrix_1/](../../../python/repark/tests/parity/data/write_path_envelope_matrix_1/).
 
 Up: [../map.md](../map.md).

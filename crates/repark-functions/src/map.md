@@ -606,36 +606,36 @@ scalars live under [`try_invert/`](try_invert/map.md).
   session has no carrier). Served by the binding's `set_runtime_config` /
   `unset_runtime_config`; read live by the self-join bindings. One inline test module pins
   the defaults, the parser and the unset path.
-- `cast_map.rs` (+ [`cast_map/`](cast_map/map.md)) — **CAST-MAP-SPELL-1 (2026-09-19):**
+- `cast_map.rs` (+ [`cast_map/`](cast_map/map.md)) — re-exports `string_date_cast_parts` (DATE-STRING-PARSE-1). **CAST-MAP-SPELL-1 (2026-09-19):**
   the Spark `CAST` / `TRY_CAST` to any type naming `MAP<…>`, shared by both SQL doors and the
-  DataFrame `.cast`. Stock DataFusion plans no SQL map type, so `cast_map/rewrite.rs` turns
+  DataFrame `.cast`. DataFusion plans no SQL map type, so `cast_map/rewrite.rs` turns
   the call into `__repark_cast_map__(v, '<arrow type>', <try>)` (a bare `map()` operand into
-  `__repark_empty_map_cast__(NULL, …)`) before either door parses. The UDF resolves its
+  `__repark_empty_map_cast__(NULL, …)`) before a door parses. The UDF resolves
   return field from the literal target: a non-map, non-matching source refuses at planning
   with `[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION]`; the field is nullable when the source
-  is or under `try_cast`. Execution reuses Arrow's map / list / struct cast kernels element
+  is or under `try_cast`. Execution uses Arrow's map / list / struct cast kernels element
   by element with `safe = try_cast || !ansi`; an ANSI failure on a string leaf raises
   Spark's `[CAST_INVALID_INPUT]` naming the first malformed value, and other leaf failures
   keep Arrow's message. `schema_name` renders `CAST(<operand> AS MAP<K, V>)`.
-  `contains_map` / `spark_sql_name` serve the DataFrame door's token and display.
-  Registered by `register_all` (Spark door) and by the ANSI door's `on_session_built`.
+  `contains_map` / `spark_sql_name` serve the DataFrame token and display.
+  Registered by `register_all` (Spark door) and the ANSI door's `on_session_built`.
   **Round 3 (2026-09-19):** the cast is a recursive `spark_cast` over map / list / struct
   that hands leaves to `cast_map/leaf.rs` under a `Mode` (ANSI, legacy, `try_cast`) read from
-  the live session config at invoke. Key legality is checked twice: planning refuses a pair
-  illegal in every mode the flag allows (`try_cast` is known then), and invoke refuses the
+  the session config at invoke. Key legality is checked twice: planning refuses a pair
+  illegal in every mode the flag allows (`try_cast` then known), and invoke refuses
   legacy-only pairs under the live mode. A runtime `spark.sql.ansi.enabled` change never
-  reaches a registered UDF, so the mode cannot be fixed at registration. Colliding keys
+  reaches a UDF, so the mode cannot be fixed at registration. Colliding keys
   after a key cast are kept, as Spark stores them.
 - `iceberg_system.rs` — **ICE-SYSTEM-FUNCTIONS-1 (2026-09-20), round 1 of 3:**
-  the Iceberg `bucket(n, col)` / `truncate(w, col)` system functions as scalar
+  the Iceberg `bucket(n, col)` / `truncate(w, col)` functions as scalar
   UDFs under reserved internal names (`__iceberg_system_bucket`,
-  `__iceberg_system_truncate`), registered once from `register_all`. Each invoke
+  `__iceberg_system_truncate`), registered from `register_all`. Each invoke
   binds the width from an Int8/16/32/64 scalar literal in `1..=i32::MAX`, builds
   `Transform::Bucket` / `Transform::Truncate`, and runs the fork's
-  `create_transform_function` over the value array only; the hash, floor and
+  `create_transform_function` over the value array; the hash, floor and
   truncation maths stay in the fork. Zero and in-`u32` over-wide widths refuse
   with the fork `Bucket::new` / `Truncate::new` text; negatives and huge widths
-  reuse the same Java-shaped message; an array width (the old column-first
+  reuse that message; an array width (the old column-first
   order) refuses. `bucket` returns Int32, `truncate` returns the value type, and
   NULL in gives NULL out. `lib.rs` grows by exactly the `mod` line and the
   `register` call (181 of the 182 ceiling). WO-2 slots the temporal and version
@@ -740,7 +740,7 @@ scalars live under [`try_invert/`](try_invert/map.md).
   **AVG-DECIMAL-ROUND-1 (2026-11-17):** `avg`,
   `mean` (own instance; core `Avg` alias gone) and `try_avg` share
   `SparkAvgWithRetract` with an `AvgMode`; `SparkAvgAnsiMode` (in `registration.rs`, after
-  `SparkExprSemantics`) swaps in the null-on-overflow mode when ANSI is off; a float `mean(DISTINCT)` keeps core's. **SUM-DEC-I128WRAP-1 (2026-11-17):** registers `sum`/`try_sum` from [aggregate/](aggregate/map.md); the rule places each `sum`.
+  `SparkExprSemantics`) swaps in the null-on-overflow mode when ANSI is off; a float `mean(DISTINCT)` keeps core's. **SUM-DEC-I128WRAP-1 (2026-11-17):** registers `sum`/`try_sum` from [aggregate/](aggregate/map.md); the rule places each `sum`. Also `mod sum_long` (SUM-BIGINT-ANSI-OVERFLOW-1).
 - `avg_groups.rs` — **PERF-AGG-AVG-1 (2026-09-05):** the
   `GroupsAccumulator` for the Spark `avg` / `try_avg` UDAF, shaped on DataFusion 54.1's
   `AvgGroupsAccumulator`:
@@ -1134,7 +1134,7 @@ scalars live under [`try_invert/`](try_invert/map.md).
   1-arg path with the format ignored. `to_timestamp` 1-arg malformed strings translate to
   `[CAST_INVALID_INPUT]` under ANSI and NULL otherwise. SQL-door double-quoted pattern
   literals stay a run-16c parser seam (cells 129/130).
-  `java_datetime::tests::*`.
+  `java_datetime::tests::*`. **DATETIME-PATTERN-PARSE-1:** the walk, `[ ]` and 1-to-*n* `S`; `compile_exact_java_pattern` for the CSV options: [`java_datetime/`](java_datetime/map.md).
   **TYPES-1 (2026-09-05):** `parse_session_zone` is `pub(crate)` for
   `spark_from_unixtime.rs`.
 - `timestamp_ns_cast.rs` — **ICE-TSNS-FLOOR-DOORS-1 (2026-10-14, R-009):** `store_micros(array,
@@ -1457,7 +1457,7 @@ Validation functions preserve binary-vs-UTF8 representation behavior; `assert_tr
 | Symptom | First check |
 |---|---|
 | `year`/`hour`/`date_trunc` ignore `spark.sql.session.timeZone` | The carrier is not on the session. Only `SparkExtension::configure` installs it; a bare DataFusion context falls back to `UTC`. See `session_time_zone/map.md`. |
-| A `DATE` shifted by a day under a non-UTC session | Check coercion idempotence; `coercion_is_idempotent_so_a_second_analysis_cannot_promote_a_date` and `crates/repark-spark/tests/session_timezone.rs::date_arguments_never_move_with_the_session_zone` pin the contract. |
+| A `DATE` shifted by a day under a non-UTC session | Check coercion idempotence; `coercion_is_idempotent_so_a_second_analysis_cannot_promote_a_date` and `crates/repark-spark/tests/timestamps/session_timezone.rs::date_arguments_never_move_with_the_session_zone` pin the contract. |
 | EVERY IANA zone id fails at query time but `+05:30` works | The `chrono-tz` feature on this crate's `arrow` dependency is gone. It is DECLARED in `Cargo.toml` for exactly this reason — re-declare it there rather than relying on `datafusion`'s feature graph. |
 | `date_trunc` returns the right instant with the wrong-looking wall clock | Expected if the viewer ignores the UTC annotation: ticks are Spark's instant, typed as `timestamp[us, tz=UTC]`. |
 

@@ -29,7 +29,7 @@ from the `.bin` at run time (`expect_bit_exact`: equal length, NaN rows matched 
 every other row by `f64` bit pattern, copied byte-identical from the EX-23 files) — every
 asserted number comes from the golden file, none is hand-computed. Parameters are the recorder's
 spellings, read call-site by call-site in
-[crates/repark-ta/tests/goldens.rs](../../../../crates/repark-ta/tests/goldens.rs) before any file
+[crates/repark-ta/tests/goldens.rs](../../../../crates/repark-ta/tests/it/goldens.rs) before any file
 was written (multi-output `stoch_*`/`stochf_*`/`stochrsi_*` and `sarext` take exactly the
 recorder's parameters; `mavp` runs over the `fixture_periods` column as the recorder does). All
 45 measured bit-identical to their goldens, so none stayed on the backlog, no registry §7 row
@@ -101,7 +101,7 @@ The measurement instrument is the shipped examples' `expect_bit_exact` control o
 --require-execute` on this tree (exit 0). Each script was also run standalone from a temp cwd
 (the gate's own layout) before any commit: exit 0, all 45. Every asserted value is read from the
 `.bin` at run time; parameters are the recorder's spellings from
-[crates/repark-ta/tests/goldens.rs](../../../../crates/repark-ta/tests/goldens.rs). No Spark JVM was
+[crates/repark-ta/tests/goldens.rs](../../../../crates/repark-ta/tests/it/goldens.rs). No Spark JVM was
 started; `python3` on this box cannot import `repark._native`, so the `--require-execute` leg
 runs under `.venv/bin/python`, which resolves `repark` to the sibling checkout at `671a7144` —
 an ancestor of this unit's base `188499a6`; the four commits between them touch docs and a

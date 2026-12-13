@@ -70,7 +70,7 @@ a product file from its `#[cfg(test)] mod … {` to the end; "out-of-line" is ev
 - **`foo.rs` plus `foo/tests.rs`**, declared with `#[cfg(test)] mod tests;` in 80 files. This gives
   the 36 directories that hold one file and one `map.md`. Those maps are not empty: with code
   comments banned, `na_fill/map.md` is where the module's purpose and its `pins:` citation live.
-- **Crate-level `src/tests/` trees** in 11 places, 246 files. `repark-spark/src/tests/` alone is 161
+- **Crate-level `src/tests/` trees** in 11 places, 246 files. `repark-spark/tests/unit/` alone is 161
   files, 85,604 lines and 1,875 tests; 147 of those files run SQL through a session helper. They
   reach crate internals with `use super::super::*`, so they are unit tests by visibility even though
   they read like integration tests.
@@ -162,7 +162,7 @@ Sail and DataFusion have four times RePark's crate count. A split of `repark-spa
    starting with `repark-sql`.
 2. Put option 2 to the owner as a one-line rule question: allow `#[path]` for a `#[cfg(test)]`
    child module and nothing else, or keep the directories. Either answer closes the question.
-3. Pilot option 4 on one statement family (`repark-spark/src/tests/call_*.rs` is a contained set)
+3. Pilot option 4 on one statement family (`repark-spark/tests/unit/call_*.rs` is a contained set)
    before deciding whether to migrate more. It is the only option that changes how tests are
    written, and the only one that moves RePark toward the reference layouts rather than tidying
    within the current one.

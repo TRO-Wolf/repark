@@ -56,7 +56,7 @@ COVERAGE_ATTESTATION:
     - id: AT-1
       status: ATTACKED
       evidence: Every clause is pinned end to end on the Spark door or as a unit pin against recorded Spark values; the three behaviour pins were red before the change with the recorded ascending values.
-      artifacts: [crates/repark-spark/src/tests/v3_fanout_order.rs, crates/repark-iceberg/src/write/fanout_order_tests.rs]
+      artifacts: [crates/repark-spark/tests/unit/v3_fanout_order.rs, crates/repark-iceberg/src/write/fanout_order_tests.rs]
     - id: AT-2
       status: ATTACKED
       evidence: All five supported literal kinds plus null, arity 1 and 2, capacity ladders 16/32/64, reducer ties at shuffle 1/4/7/200, and all three fallbacks are pinned.
@@ -68,14 +68,14 @@ COVERAGE_ATTESTATION:
     - id: AT-4
       status: ATTACKED
       evidence: One commit's file order is deterministic on every path: the rule, the ascending fallback, and the fork's permutation check, which refuses a non-permutation loud.
-      artifacts: [crates/repark-spark/src/tests/v3_fanout_order.rs]
+      artifacts: [crates/repark-spark/tests/unit/v3_fanout_order.rs]
     - id: AT-5
       status: N/A
       justification: No privileged action, credential, deserialization or path handling; partition literals only.
     - id: AT-6
       status: ATTACKED
       evidence: No stored-format change; the manifest entry order moves and first_row_id follows it. The six-run scoreboard replay holds every R-MC cell.
-      artifacts: [crates/repark-spark/src/tests/v3_fanout_order.rs]
+      artifacts: [crates/repark-spark/tests/unit/v3_fanout_order.rs]
     - id: AT-7
       status: N/A
       justification: No performance claim; the order is file-count work per commit.
@@ -86,7 +86,7 @@ COVERAGE_ATTESTATION:
     - id: AT-9
       status: ATTACKED
       evidence: Every fallback returns the input unchanged and is pinned; the sorted-table guard proves the stamp path end to end.
-      artifacts: [crates/repark-iceberg/src/write/fanout_order_tests.rs, crates/repark-spark/src/tests/v3_fanout_order.rs]
+      artifacts: [crates/repark-iceberg/src/write/fanout_order_tests.rs, crates/repark-spark/tests/unit/v3_fanout_order.rs]
     - id: AT-10
       status: ATTACKED
       evidence: M1-M4 break the seed, the tail-byte sign, the sort fallback and the wiring; the named tests red before restore.

@@ -16,8 +16,8 @@ from pathlib import Path
 import pyarrow as pa
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
-_PART_DV_SRC = _REPO_ROOT / "crates/repark-spark/src/tests/fixtures/v3-spark-part-dv"
-_EQ_DV_SRC = _REPO_ROOT / "crates/repark-spark/src/tests/fixtures/v3-spark-eq-dv"
+_PART_DV_SRC = _REPO_ROOT / "crates/repark-spark/tests/fixtures/v3-spark-part-dv"
+_EQ_DV_SRC = _REPO_ROOT / "crates/repark-spark/tests/fixtures/v3-spark-eq-dv"
 _PART_DV_DEST = Path("/tmp/repark-v3e3-partdv/ns/v3part")
 _EQ_DV_DEST = Path("/tmp/repark-v3e3-eqdel/ns/v3eq")
 

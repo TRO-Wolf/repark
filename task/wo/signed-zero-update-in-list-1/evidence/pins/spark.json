@@ -1,0 +1,1698 @@
+[
+ {
+  "id": "delete/in1/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in1_swapped/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after_swapped/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before_swapped/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in_swapped/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/eq/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "update/in1/DOUBLE/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after/DOUBLE/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before/DOUBLE/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in/DOUBLE/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in1_swapped/DOUBLE/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after_swapped/DOUBLE/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before_swapped/DOUBLE/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in_swapped/DOUBLE/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/eq/DOUBLE/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "delete/in1/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in1_swapped/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after_swapped/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before_swapped/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in_swapped/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/eq/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "update/in1/DOUBLE/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after/DOUBLE/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before/DOUBLE/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in/DOUBLE/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in1_swapped/DOUBLE/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after_swapped/DOUBLE/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before_swapped/DOUBLE/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in_swapped/DOUBLE/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/eq/DOUBLE/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "select/in1/DOUBLE/-/ansi=true",
+  "sql": "SELECT id FROM {t} WHERE v IN (w)",
+  "ids": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "select/eq/DOUBLE/-/ansi=true",
+  "sql": "SELECT id FROM {t} WHERE v = w",
+  "ids": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "delete/in1/FLOAT/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after/FLOAT/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before/FLOAT/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in/FLOAT/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in1_swapped/FLOAT/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after_swapped/FLOAT/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before_swapped/FLOAT/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in_swapped/FLOAT/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/eq/FLOAT/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "update/in1/FLOAT/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after/FLOAT/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before/FLOAT/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in/FLOAT/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in1_swapped/FLOAT/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after_swapped/FLOAT/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before_swapped/FLOAT/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in_swapped/FLOAT/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/eq/FLOAT/cow/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "delete/in1/FLOAT/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after/FLOAT/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before/FLOAT/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in/FLOAT/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in1_swapped/FLOAT/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after_swapped/FLOAT/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before_swapped/FLOAT/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in_swapped/FLOAT/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/eq/FLOAT/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "update/in1/FLOAT/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after/FLOAT/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before/FLOAT/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in/FLOAT/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in1_swapped/FLOAT/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after_swapped/FLOAT/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before_swapped/FLOAT/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in_swapped/FLOAT/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/eq/FLOAT/mor/ansi=true",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "select/in1/FLOAT/-/ansi=true",
+  "sql": "SELECT id FROM {t} WHERE v IN (w)",
+  "ids": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "select/eq/FLOAT/-/ansi=true",
+  "sql": "SELECT id FROM {t} WHERE v = w",
+  "ids": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "quirk/delete_neg_zero_lit/DOUBLE/cow/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (-0.0D)",
+  "ids": [
+   2,
+   3
+  ]
+ },
+ {
+  "id": "quirk/delete_neg_zero_lit/DOUBLE/mor/ansi=true",
+  "sql": "DELETE FROM {t} WHERE v IN (-0.0D)",
+  "ids": [
+   2,
+   3
+  ]
+ },
+ {
+  "id": "delete/in1/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in1_swapped/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after_swapped/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before_swapped/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in_swapped/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/eq/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "update/in1/DOUBLE/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after/DOUBLE/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before/DOUBLE/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in/DOUBLE/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in1_swapped/DOUBLE/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after_swapped/DOUBLE/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before_swapped/DOUBLE/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in_swapped/DOUBLE/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/eq/DOUBLE/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "delete/in1/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in1_swapped/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after_swapped/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before_swapped/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in_swapped/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/eq/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "update/in1/DOUBLE/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after/DOUBLE/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before/DOUBLE/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in/DOUBLE/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in1_swapped/DOUBLE/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after_swapped/DOUBLE/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before_swapped/DOUBLE/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in_swapped/DOUBLE/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/eq/DOUBLE/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "select/in1/DOUBLE/-/ansi=false",
+  "sql": "SELECT id FROM {t} WHERE v IN (w)",
+  "ids": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "select/eq/DOUBLE/-/ansi=false",
+  "sql": "SELECT id FROM {t} WHERE v = w",
+  "ids": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "delete/in1/FLOAT/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after/FLOAT/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before/FLOAT/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in/FLOAT/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in1_swapped/FLOAT/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after_swapped/FLOAT/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before_swapped/FLOAT/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in_swapped/FLOAT/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/eq/FLOAT/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "update/in1/FLOAT/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after/FLOAT/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before/FLOAT/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in/FLOAT/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in1_swapped/FLOAT/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after_swapped/FLOAT/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before_swapped/FLOAT/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in_swapped/FLOAT/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/eq/FLOAT/cow/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "delete/in1/FLOAT/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after/FLOAT/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before/FLOAT/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in/FLOAT/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in1_swapped/FLOAT/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_after_swapped/FLOAT/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/in_lit_before_swapped/FLOAT/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/not_not_in_swapped/FLOAT/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "delete/eq/FLOAT/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "update/in1/FLOAT/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after/FLOAT/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (w, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before/FLOAT/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v IN (5.0D, w)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in/FLOAT/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (v NOT IN (w))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in1_swapped/FLOAT/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_after_swapped/FLOAT/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (v, 5.0D)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/in_lit_before_swapped/FLOAT/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE w IN (5.0D, v)",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/not_not_in_swapped/FLOAT/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE NOT (w NOT IN (v))",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "update/eq/FLOAT/mor/ansi=false",
+  "sql": "UPDATE {t} SET id = id + 100 WHERE v = w",
+  "ids": [
+   5,
+   6,
+   7,
+   101,
+   102,
+   103,
+   104
+  ]
+ },
+ {
+  "id": "select/in1/FLOAT/-/ansi=false",
+  "sql": "SELECT id FROM {t} WHERE v IN (w)",
+  "ids": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "select/eq/FLOAT/-/ansi=false",
+  "sql": "SELECT id FROM {t} WHERE v = w",
+  "ids": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "id": "quirk/delete_neg_zero_lit/DOUBLE/cow/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (-0.0D)",
+  "ids": [
+   2,
+   3
+  ]
+ },
+ {
+  "id": "quirk/delete_neg_zero_lit/DOUBLE/mor/ansi=false",
+  "sql": "DELETE FROM {t} WHERE v IN (-0.0D)",
+  "ids": [
+   2,
+   3
+  ]
+ }
+]

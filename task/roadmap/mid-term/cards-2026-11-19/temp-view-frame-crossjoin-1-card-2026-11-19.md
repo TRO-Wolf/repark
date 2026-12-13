@@ -15,4 +15,6 @@
 
 **Main:** the part 2 bar does not record main's answer cell by cell for these join cells. The 74 cells the backed-out fix moved were WRONG on the head before the fix.
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

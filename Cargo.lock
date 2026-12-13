@@ -1307,9 +1307,9 @@ checksum = "1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b"
 
 [[package]]
 name = "bytes"
-version = "1.12.1"
+version = "1.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
+checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "bytes-utils"
@@ -2838,9 +2838,9 @@ dependencies = [
 
 [[package]]
 name = "flate2"
-version = "1.1.10"
+version = "1.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e634e2e0ebac1ee034020da1ca582e17ffe4e0f5e985823721e168928136dcb"
+checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
 dependencies = [
  "crc32fast",
  "miniz_oxide 0.9.1",
@@ -3300,7 +3300,7 @@ dependencies = [
 [[package]]
 name = "iceberg"
 version = "0.9.1"
-source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=b6e578dc4ee5e892edb43bef5e304dc31c370750#b6e578dc4ee5e892edb43bef5e304dc31c370750"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9#bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9"
 dependencies = [
  "anyhow",
  "apache-avro",
@@ -3356,7 +3356,7 @@ dependencies = [
 [[package]]
 name = "iceberg-catalog-glue"
 version = "0.9.1"
-source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=b6e578dc4ee5e892edb43bef5e304dc31c370750#b6e578dc4ee5e892edb43bef5e304dc31c370750"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9#bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3374,7 +3374,7 @@ dependencies = [
 [[package]]
 name = "iceberg-catalog-s3tables"
 version = "0.9.1"
-source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=b6e578dc4ee5e892edb43bef5e304dc31c370750#b6e578dc4ee5e892edb43bef5e304dc31c370750"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9#bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3389,7 +3389,7 @@ dependencies = [
 [[package]]
 name = "iceberg-datafusion"
 version = "0.9.1"
-source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=b6e578dc4ee5e892edb43bef5e304dc31c370750#b6e578dc4ee5e892edb43bef5e304dc31c370750"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9#bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3405,12 +3405,12 @@ dependencies = [
 [[package]]
 name = "iceberg-sketches"
 version = "0.9.1"
-source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=b6e578dc4ee5e892edb43bef5e304dc31c370750#b6e578dc4ee5e892edb43bef5e304dc31c370750"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9#bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9"
 
 [[package]]
 name = "iceberg-storage-opendal"
 version = "0.9.1"
-source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=b6e578dc4ee5e892edb43bef5e304dc31c370750#b6e578dc4ee5e892edb43bef5e304dc31c370750"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9#bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4513,9 +4513,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkg-config"
@@ -5080,9 +5080,9 @@ dependencies = [
 
 [[package]]
 name = "regex"
-version = "1.13.1"
+version = "1.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d"
+checksum = "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857"
 dependencies = [
  "aho-corasick",
  "memchr",
@@ -5092,9 +5092,9 @@ dependencies = [
 
 [[package]]
 name = "regex-automata"
-version = "0.4.18"
+version = "0.4.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2"
+checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
 dependencies = [
  "aho-corasick",
  "memchr",
@@ -5109,21 +5109,55 @@ checksum = "cab834c73d247e67f4fae452806d17d3c7501756d98c8808d7c9c7aa7d18f973"
 
 [[package]]
 name = "regex-syntax"
-version = "0.8.11"
+version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+
+[[package]]
+name = "repark-analyzer"
+version = "1.5.11"
+dependencies = [
+ "repark-conf",
+ "repark-connector-api",
+ "repark-error",
+ "repark-function-api",
+ "repark-parser-spark",
+ "repark-plan-logical",
+ "repark-plan-spec",
+ "repark-testkit",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-bridge-datafusion"
+version = "1.5.11"
+dependencies = [
+ "repark-conf",
+ "repark-connector-api",
+ "repark-error",
+ "repark-function-api",
+ "repark-plan-logical",
+ "repark-types",
+]
 
 [[package]]
 name = "repark-common"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "chrono",
  "thiserror 2.0.21",
 ]
 
 [[package]]
+name = "repark-conf"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+]
+
+[[package]]
 name = "repark-connect"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "async-trait",
@@ -5140,8 +5174,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "repark-connector-api"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-plan-logical",
+ "repark-types",
+]
+
+[[package]]
 name = "repark-core"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "async-trait",
@@ -5176,7 +5219,7 @@ dependencies = [
 
 [[package]]
 name = "repark-distributed"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "async-trait",
@@ -5195,8 +5238,84 @@ dependencies = [
 ]
 
 [[package]]
+name = "repark-error"
+version = "1.5.11"
+
+[[package]]
+name = "repark-fn-aggregate"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-cast"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-datetime"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-nested"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-numeric"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-semi"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-string"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-function-api"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-parser-spark",
+ "repark-types",
+]
+
+[[package]]
 name = "repark-functions"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "chrono",
@@ -5211,7 +5330,7 @@ dependencies = [
 
 [[package]]
 name = "repark-iceberg"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "async-trait",
  "bytes",
@@ -5236,14 +5355,41 @@ dependencies = [
 
 [[package]]
 name = "repark-ml"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
+name = "repark-parser-spark"
+version = "1.5.11"
+dependencies = [
+ "repark-conf",
+ "repark-error",
+ "repark-plan-spec",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-plan-logical"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-plan-spec"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
+ "repark-types",
+]
+
+[[package]]
 name = "repark-python"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "datafusion",
@@ -5262,8 +5408,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "repark-semantics-spark"
+version = "1.5.11"
+dependencies = [
+ "repark-analyzer",
+ "repark-conf",
+ "repark-connector-api",
+ "repark-error",
+ "repark-fn-aggregate",
+ "repark-fn-cast",
+ "repark-fn-datetime",
+ "repark-fn-nested",
+ "repark-fn-numeric",
+ "repark-fn-semi",
+ "repark-fn-string",
+ "repark-function-api",
+ "repark-parser-spark",
+ "repark-plan-logical",
+ "repark-plan-spec",
+ "repark-testkit",
+ "repark-types",
+]
+
+[[package]]
 name = "repark-spark"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "async-trait",
  "chrono",
@@ -5272,11 +5441,26 @@ dependencies = [
  "iceberg",
  "iceberg-datafusion",
  "regex",
+ "repark-analyzer",
  "repark-common",
+ "repark-conf",
+ "repark-connector-api",
  "repark-core",
+ "repark-error",
+ "repark-fn-aggregate",
+ "repark-fn-cast",
+ "repark-fn-datetime",
+ "repark-fn-nested",
+ "repark-fn-numeric",
+ "repark-fn-semi",
+ "repark-fn-string",
+ "repark-function-api",
  "repark-functions",
  "repark-iceberg",
+ "repark-parser-spark",
+ "repark-semantics-spark",
  "repark-ta",
+ "repark-types",
  "serde_json",
  "tempfile",
  "tokio",
@@ -5285,7 +5469,7 @@ dependencies = [
 
 [[package]]
 name = "repark-sql"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "async-trait",
  "datafusion",
@@ -5303,7 +5487,7 @@ dependencies = [
 
 [[package]]
 name = "repark-ta"
-version = "1.5.7"
+version = "1.5.11"
 dependencies = [
  "criterion",
  "datafusion",
@@ -5311,6 +5495,35 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
  "tokio",
+]
+
+[[package]]
+name = "repark-testkit"
+version = "1.5.11"
+dependencies = [
+ "repark-analyzer",
+ "repark-conf",
+ "repark-connector-api",
+ "repark-error",
+ "repark-fn-aggregate",
+ "repark-fn-cast",
+ "repark-fn-datetime",
+ "repark-fn-nested",
+ "repark-fn-numeric",
+ "repark-fn-semi",
+ "repark-fn-string",
+ "repark-function-api",
+ "repark-plan-logical",
+ "repark-plan-spec",
+ "repark-semantics-spark",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-types"
+version = "1.5.11"
+dependencies = [
+ "repark-error",
 ]
 
 [[package]]
@@ -5449,9 +5662,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.46"
+version = "0.23.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+checksum = "4ac0e747c10d93d873fd4c50b26ef47ad92d1bfb48f6922003bb514070f6e88c"
 dependencies = [
  "aws-lc-rs",
  "once_cell",
@@ -5593,9 +5806,9 @@ checksum = "1bc711410fbe7399f390ca1c3b60ad0f53f80e95c5eb935e52268a0e2cd49acc"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -5622,18 +5835,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -5642,9 +5855,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -6053,7 +6266,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -6723,9 +6936,9 @@ checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
 name = "uuid"
-version = "1.29.0"
+version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4a0e2d11620c50695fe12bbbfde96b3477fe606e7284c22d505c12ce51214514"
+checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
  "getrandom 0.4.3",
  "js-sys",

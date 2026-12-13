@@ -1,0 +1,338 @@
+cell	label	statement	spark
+9001		DELETE FROM ice.ns.t_9001 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = k AND q.v > 20)	inner
+9002		DELETE FROM ice.ns.t_9002 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9002 WHERE t_9002.k = k AND t_9002.v > 20)	inner
+9003		DELETE FROM ice.ns.t_9003 WHERE EXISTS (SELECT 1 FROM ice.ns2.t_9003 WHERE t_9003.k = k AND t_9003.v > 20)	inner
+9004		DELETE FROM ice.ns.t_9004 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ns WHERE ns.k = k AND ns.v > 20)	inner
+9005		DELETE FROM ice.ns.t_9005 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = k AND ice.v > 20)	inner
+9006		DELETE FROM ice.ns.t_9006 WHERE EXISTS (SELECT 1 FROM ice.ns.sc_9006 AS q WHERE q.k = k AND q.v > 20)	inner
+9007		DELETE FROM ice.ns.t_9007 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9007 AS q WHERE q.k = k AND q.v > 20)	inner
+9008		DELETE FROM ice.ns.t_9008 WHERE EXISTS (SELECT 1 FROM ice.ns.sm_9008 AS q WHERE q.k = k AND q.v > 20)	inner
+9009		DELETE FROM ice.ns.t_9009 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9009 WHERE t_9009.k = k AND t_9009.v > 20)	inner
+9010		DELETE FROM ice.ns.t_9010 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9010 AS q WHERE q.k = k AND q.v > 20)	inner
+9011		DELETE FROM ice.ns.t_9011 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = t_9011.k AND q.v > 20)	target
+9012		DELETE FROM ice.ns.t_9012 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9012 WHERE t_9012.k = t_9012.k AND t_9012.v > 20)	inner
+9013		DELETE FROM ice.ns.t_9013 WHERE EXISTS (SELECT 1 FROM ice.ns2.t_9013 WHERE t_9013.k = t_9013.k AND t_9013.v > 20)	inner
+9014		DELETE FROM ice.ns.t_9014 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ns WHERE ns.k = t_9014.k AND ns.v > 20)	target
+9015		DELETE FROM ice.ns.t_9015 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = t_9015.k AND ice.v > 20)	target
+9016		DELETE FROM ice.ns.t_9016 WHERE EXISTS (SELECT 1 FROM ice.ns.sc_9016 AS q WHERE q.k = t_9016.k AND q.v > 20)	refuse:INVALID_EXTRACT_BASE_FIELD_TYPE
+9017		DELETE FROM ice.ns.t_9017 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9017 AS q WHERE q.k = t_9017.k AND q.v > 20)	inner
+9018		DELETE FROM ice.ns.t_9018 WHERE EXISTS (SELECT 1 FROM ice.ns.sm_9018 AS q WHERE q.k = t_9018.k AND q.v > 20)	inner
+9019		DELETE FROM ice.ns.t_9019 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9019 WHERE t_9019.k = t_9019.k AND t_9019.v > 20)	inner
+9020		DELETE FROM ice.ns.t_9020 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9020 AS q WHERE q.k = t_9020.k AND q.v > 20)	target
+9021		DELETE FROM ice.ns.t_9021 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ns.t_9021.k AND q.v > 20)	target
+9022		DELETE FROM ice.ns.t_9022 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9022 WHERE t_9022.k = ns.t_9022.k AND t_9022.v > 20)	target
+9023		DELETE FROM ice.ns.t_9023 WHERE EXISTS (SELECT 1 FROM ice.ns2.t_9023 WHERE t_9023.k = ns.t_9023.k AND t_9023.v > 20)	target
+9024		DELETE FROM ice.ns.t_9024 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ns WHERE ns.k = ns.t_9024.k AND ns.v > 20)	target
+9025		DELETE FROM ice.ns.t_9025 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = ns.t_9025.k AND ice.v > 20)	target
+9026		DELETE FROM ice.ns.t_9026 WHERE EXISTS (SELECT 1 FROM ice.ns.sc_9026 AS q WHERE q.k = ns.t_9026.k AND q.v > 20)	target
+9027		DELETE FROM ice.ns.t_9027 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9027 AS q WHERE q.k = ns.t_9027.k AND q.v > 20)	target
+9028		DELETE FROM ice.ns.t_9028 WHERE EXISTS (SELECT 1 FROM ice.ns.sm_9028 AS q WHERE q.k = ns.t_9028.k AND q.v > 20)	target
+9029		DELETE FROM ice.ns.t_9029 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9029 WHERE t_9029.k = ns.t_9029.k AND t_9029.v > 20)	inner
+9030		DELETE FROM ice.ns.t_9030 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9030 AS q WHERE q.k = ns.t_9030.k AND q.v > 20)	target
+9031		DELETE FROM ice.ns.t_9031 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ice.ns.t_9031.k AND q.v > 20)	target
+9032		DELETE FROM ice.ns.t_9032 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9032 WHERE t_9032.k = ice.ns.t_9032.k AND t_9032.v > 20)	target
+9033		DELETE FROM ice.ns.t_9033 WHERE EXISTS (SELECT 1 FROM ice.ns2.t_9033 WHERE t_9033.k = ice.ns.t_9033.k AND t_9033.v > 20)	target
+9034		DELETE FROM ice.ns.t_9034 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ns WHERE ns.k = ice.ns.t_9034.k AND ns.v > 20)	target
+9035		DELETE FROM ice.ns.t_9035 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = ice.ns.t_9035.k AND ice.v > 20)	target
+9036		DELETE FROM ice.ns.t_9036 WHERE EXISTS (SELECT 1 FROM ice.ns.sc_9036 AS q WHERE q.k = ice.ns.t_9036.k AND q.v > 20)	target
+9037		DELETE FROM ice.ns.t_9037 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9037 AS q WHERE q.k = ice.ns.t_9037.k AND q.v > 20)	target
+9038		DELETE FROM ice.ns.t_9038 WHERE EXISTS (SELECT 1 FROM ice.ns.sm_9038 AS q WHERE q.k = ice.ns.t_9038.k AND q.v > 20)	target
+9039		DELETE FROM ice.ns.t_9039 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9039 WHERE t_9039.k = ice.ns.t_9039.k AND t_9039.v > 20)	inner
+9040		DELETE FROM ice.ns.t_9040 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9040 AS q WHERE q.k = ice.ns.t_9040.k AND q.v > 20)	target
+9041		DELETE FROM ice.ns.t_9041 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = k)	inner
+9042		DELETE FROM ice.ns.t_9042 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS t_9042 WHERE t_9042.k = k)	inner
+9043		DELETE FROM ice.ns.t_9043 WHERE NOT EXISTS (SELECT 1 FROM ice.ns2.t_9043 WHERE t_9043.k = k)	inner
+9044		DELETE FROM ice.ns.t_9044 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS ns WHERE ns.k = k)	inner
+9045		DELETE FROM ice.ns.t_9045 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = k)	inner
+9046		DELETE FROM ice.ns.t_9046 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sc_9046 AS q WHERE q.k = k)	inner
+9047		DELETE FROM ice.ns.t_9047 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ss_9047 AS q WHERE q.k = k)	inner
+9048		DELETE FROM ice.ns.t_9048 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sm_9048 AS q WHERE q.k = k)	inner
+9049		DELETE FROM ice.ns.t_9049 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.t_9049 WHERE t_9049.k = k)	inner
+9050		DELETE FROM ice.ns.t_9050 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.t_9050 AS q WHERE q.k = k)	inner
+9051		DELETE FROM ice.ns.t_9051 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = t_9051.k)	target
+9052		DELETE FROM ice.ns.t_9052 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS t_9052 WHERE t_9052.k = t_9052.k)	inner
+9053		DELETE FROM ice.ns.t_9053 WHERE NOT EXISTS (SELECT 1 FROM ice.ns2.t_9053 WHERE t_9053.k = t_9053.k)	inner
+9054		DELETE FROM ice.ns.t_9054 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS ns WHERE ns.k = t_9054.k)	target
+9055		DELETE FROM ice.ns.t_9055 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = t_9055.k)	target
+9056		DELETE FROM ice.ns.t_9056 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sc_9056 AS q WHERE q.k = t_9056.k)	refuse:INVALID_EXTRACT_BASE_FIELD_TYPE
+9057		DELETE FROM ice.ns.t_9057 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ss_9057 AS q WHERE q.k = t_9057.k)	inner
+9058		DELETE FROM ice.ns.t_9058 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sm_9058 AS q WHERE q.k = t_9058.k)	inner
+9059		DELETE FROM ice.ns.t_9059 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.t_9059 WHERE t_9059.k = t_9059.k)	inner
+9060		DELETE FROM ice.ns.t_9060 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.t_9060 AS q WHERE q.k = t_9060.k)	target
+9061		DELETE FROM ice.ns.t_9061 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ns.t_9061.k)	target
+9062		DELETE FROM ice.ns.t_9062 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS t_9062 WHERE t_9062.k = ns.t_9062.k)	target
+9063		DELETE FROM ice.ns.t_9063 WHERE NOT EXISTS (SELECT 1 FROM ice.ns2.t_9063 WHERE t_9063.k = ns.t_9063.k)	target
+9064		DELETE FROM ice.ns.t_9064 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS ns WHERE ns.k = ns.t_9064.k)	target
+9065		DELETE FROM ice.ns.t_9065 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = ns.t_9065.k)	target
+9066		DELETE FROM ice.ns.t_9066 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sc_9066 AS q WHERE q.k = ns.t_9066.k)	target
+9067		DELETE FROM ice.ns.t_9067 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ss_9067 AS q WHERE q.k = ns.t_9067.k)	target
+9068		DELETE FROM ice.ns.t_9068 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sm_9068 AS q WHERE q.k = ns.t_9068.k)	target
+9069		DELETE FROM ice.ns.t_9069 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.t_9069 WHERE t_9069.k = ns.t_9069.k)	inner
+9070		DELETE FROM ice.ns.t_9070 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.t_9070 AS q WHERE q.k = ns.t_9070.k)	target
+9071		DELETE FROM ice.ns.t_9071 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ice.ns.t_9071.k)	target
+9072		DELETE FROM ice.ns.t_9072 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS t_9072 WHERE t_9072.k = ice.ns.t_9072.k)	target
+9073		DELETE FROM ice.ns.t_9073 WHERE NOT EXISTS (SELECT 1 FROM ice.ns2.t_9073 WHERE t_9073.k = ice.ns.t_9073.k)	target
+9074		DELETE FROM ice.ns.t_9074 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS ns WHERE ns.k = ice.ns.t_9074.k)	target
+9075		DELETE FROM ice.ns.t_9075 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = ice.ns.t_9075.k)	target
+9076		DELETE FROM ice.ns.t_9076 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sc_9076 AS q WHERE q.k = ice.ns.t_9076.k)	target
+9077		DELETE FROM ice.ns.t_9077 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ss_9077 AS q WHERE q.k = ice.ns.t_9077.k)	target
+9078		DELETE FROM ice.ns.t_9078 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sm_9078 AS q WHERE q.k = ice.ns.t_9078.k)	target
+9079		DELETE FROM ice.ns.t_9079 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.t_9079 WHERE t_9079.k = ice.ns.t_9079.k)	inner
+9080		DELETE FROM ice.ns.t_9080 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.t_9080 AS q WHERE q.k = ice.ns.t_9080.k)	target
+9081		DELETE FROM ice.ns.t_9081 WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > v)	inner
+9082		DELETE FROM ice.ns.t_9082 WHERE k IN (SELECT t_9082.k FROM ice.ns.sv AS t_9082 WHERE t_9082.v > v)	inner
+9083		DELETE FROM ice.ns.t_9083 WHERE k IN (SELECT t_9083.k FROM ice.ns2.t_9083 WHERE t_9083.v > v)	inner
+9084		DELETE FROM ice.ns.t_9084 WHERE k IN (SELECT ns.k FROM ice.ns.sv AS ns WHERE ns.v > v)	inner
+9085		DELETE FROM ice.ns.t_9085 WHERE k IN (SELECT ice.k FROM ice.ns.sv AS ice WHERE ice.v > v)	inner
+9086		DELETE FROM ice.ns.t_9086 WHERE k IN (SELECT q.k FROM ice.ns.sc_9086 AS q WHERE q.v > v)	inner
+9087		DELETE FROM ice.ns.t_9087 WHERE k IN (SELECT q.k FROM ice.ns.ss_9087 AS q WHERE q.v > v)	inner
+9088		DELETE FROM ice.ns.t_9088 WHERE k IN (SELECT q.k FROM ice.ns.sm_9088 AS q WHERE q.v > v)	inner
+9089		DELETE FROM ice.ns.t_9089 WHERE k IN (SELECT t_9089.k FROM ice.ns.t_9089 WHERE t_9089.v > v)	ambiguous
+9090		DELETE FROM ice.ns.t_9090 WHERE k IN (SELECT q.k FROM ice.ns.t_9090 AS q WHERE q.v > v)	ambiguous
+9091		DELETE FROM ice.ns.t_9091 WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > t_9091.v)	target
+9092		DELETE FROM ice.ns.t_9092 WHERE k IN (SELECT t_9092.k FROM ice.ns.sv AS t_9092 WHERE t_9092.v > t_9092.v)	inner
+9093		DELETE FROM ice.ns.t_9093 WHERE k IN (SELECT t_9093.k FROM ice.ns2.t_9093 WHERE t_9093.v > t_9093.v)	inner
+9094		DELETE FROM ice.ns.t_9094 WHERE k IN (SELECT ns.k FROM ice.ns.sv AS ns WHERE ns.v > t_9094.v)	target
+9095		DELETE FROM ice.ns.t_9095 WHERE k IN (SELECT ice.k FROM ice.ns.sv AS ice WHERE ice.v > t_9095.v)	target
+9096		DELETE FROM ice.ns.t_9096 WHERE k IN (SELECT q.k FROM ice.ns.sc_9096 AS q WHERE q.v > t_9096.v)	refuse:INVALID_EXTRACT_BASE_FIELD_TYPE
+9097		DELETE FROM ice.ns.t_9097 WHERE k IN (SELECT q.k FROM ice.ns.ss_9097 AS q WHERE q.v > t_9097.v)	inner
+9098		DELETE FROM ice.ns.t_9098 WHERE k IN (SELECT q.k FROM ice.ns.sm_9098 AS q WHERE q.v > t_9098.v)	inner
+9099		DELETE FROM ice.ns.t_9099 WHERE k IN (SELECT t_9099.k FROM ice.ns.t_9099 WHERE t_9099.v > t_9099.v)	ambiguous
+9100		DELETE FROM ice.ns.t_9100 WHERE k IN (SELECT q.k FROM ice.ns.t_9100 AS q WHERE q.v > t_9100.v)	ambiguous
+9101		DELETE FROM ice.ns.t_9101 WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > ns.t_9101.v)	target
+9102		DELETE FROM ice.ns.t_9102 WHERE k IN (SELECT t_9102.k FROM ice.ns.sv AS t_9102 WHERE t_9102.v > ns.t_9102.v)	target
+9103		DELETE FROM ice.ns.t_9103 WHERE k IN (SELECT t_9103.k FROM ice.ns2.t_9103 WHERE t_9103.v > ns.t_9103.v)	target
+9104		DELETE FROM ice.ns.t_9104 WHERE k IN (SELECT ns.k FROM ice.ns.sv AS ns WHERE ns.v > ns.t_9104.v)	target
+9105		DELETE FROM ice.ns.t_9105 WHERE k IN (SELECT ice.k FROM ice.ns.sv AS ice WHERE ice.v > ns.t_9105.v)	target
+9106		DELETE FROM ice.ns.t_9106 WHERE k IN (SELECT q.k FROM ice.ns.sc_9106 AS q WHERE q.v > ns.t_9106.v)	target
+9107		DELETE FROM ice.ns.t_9107 WHERE k IN (SELECT q.k FROM ice.ns.ss_9107 AS q WHERE q.v > ns.t_9107.v)	target
+9108		DELETE FROM ice.ns.t_9108 WHERE k IN (SELECT q.k FROM ice.ns.sm_9108 AS q WHERE q.v > ns.t_9108.v)	target
+9109		DELETE FROM ice.ns.t_9109 WHERE k IN (SELECT t_9109.k FROM ice.ns.t_9109 WHERE t_9109.v > ns.t_9109.v)	ambiguous
+9110		DELETE FROM ice.ns.t_9110 WHERE k IN (SELECT q.k FROM ice.ns.t_9110 AS q WHERE q.v > ns.t_9110.v)	ambiguous
+9111		DELETE FROM ice.ns.t_9111 WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > ice.ns.t_9111.v)	target
+9112		DELETE FROM ice.ns.t_9112 WHERE k IN (SELECT t_9112.k FROM ice.ns.sv AS t_9112 WHERE t_9112.v > ice.ns.t_9112.v)	target
+9113		DELETE FROM ice.ns.t_9113 WHERE k IN (SELECT t_9113.k FROM ice.ns2.t_9113 WHERE t_9113.v > ice.ns.t_9113.v)	target
+9114		DELETE FROM ice.ns.t_9114 WHERE k IN (SELECT ns.k FROM ice.ns.sv AS ns WHERE ns.v > ice.ns.t_9114.v)	target
+9115		DELETE FROM ice.ns.t_9115 WHERE k IN (SELECT ice.k FROM ice.ns.sv AS ice WHERE ice.v > ice.ns.t_9115.v)	target
+9116		DELETE FROM ice.ns.t_9116 WHERE k IN (SELECT q.k FROM ice.ns.sc_9116 AS q WHERE q.v > ice.ns.t_9116.v)	target
+9117		DELETE FROM ice.ns.t_9117 WHERE k IN (SELECT q.k FROM ice.ns.ss_9117 AS q WHERE q.v > ice.ns.t_9117.v)	target
+9118		DELETE FROM ice.ns.t_9118 WHERE k IN (SELECT q.k FROM ice.ns.sm_9118 AS q WHERE q.v > ice.ns.t_9118.v)	target
+9119		DELETE FROM ice.ns.t_9119 WHERE k IN (SELECT t_9119.k FROM ice.ns.t_9119 WHERE t_9119.v > ice.ns.t_9119.v)	ambiguous
+9120		DELETE FROM ice.ns.t_9120 WHERE k IN (SELECT q.k FROM ice.ns.t_9120 AS q WHERE q.v > ice.ns.t_9120.v)	ambiguous
+9121		DELETE FROM ice.ns.t_9121 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ICE.NS.T_9121.K AND q.v > 20)	target
+9122		DELETE FROM ice.ns.t_9122 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9122 WHERE t_9122.k = ICE.NS.T_9122.K AND t_9122.v > 20)	target
+9123		DELETE FROM ice.ns.t_9123 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9123 AS q WHERE q.k = ICE.NS.T_9123.K AND q.v > 20)	target
+9124		DELETE FROM ice.ns.t_9124 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9124 WHERE t_9124.k = ICE.NS.T_9124.K AND t_9124.v > 20)	inner
+9125		DELETE FROM ice.ns.t_9125 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = `ice`.`ns`.`t_9125`.`k` AND q.v > 20)	target
+9126		DELETE FROM ice.ns.t_9126 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9126 WHERE t_9126.k = `ice`.`ns`.`t_9126`.`k` AND t_9126.v > 20)	target
+9127		DELETE FROM ice.ns.t_9127 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9127 AS q WHERE q.k = `ice`.`ns`.`t_9127`.`k` AND q.v > 20)	target
+9128		DELETE FROM ice.ns.t_9128 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9128 WHERE t_9128.k = `ice`.`ns`.`t_9128`.`k` AND t_9128.v > 20)	inner
+9129		DELETE FROM ice.ns.t_9129 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = k AND q.v > 20)	inner
+9130		DELETE FROM ice.ns.t_9130 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS a WHERE a.k = k AND a.v > 20)	inner
+9131		DELETE FROM ice.ns.t_9131 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9131 WHERE t_9131.k = k AND t_9131.v > 20)	inner
+9132		DELETE FROM ice.ns.t_9132 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sa_9132 AS q WHERE q.k = k AND q.v > 20)	inner
+9133		DELETE FROM ice.ns.t_9133 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9133 AS q WHERE q.k = k AND q.v > 20)	inner
+9134		DELETE FROM ice.ns.t_9134 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.t_9134 WHERE t_9134.k = k AND t_9134.v > 20)	inner
+9135		DELETE FROM ice.ns.t_9135 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = a.k AND q.v > 20)	target
+9136		DELETE FROM ice.ns.t_9136 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS a WHERE a.k = a.k AND a.v > 20)	inner
+9137		DELETE FROM ice.ns.t_9137 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9137 WHERE t_9137.k = a.k AND t_9137.v > 20)	target
+9138		DELETE FROM ice.ns.t_9138 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sa_9138 AS q WHERE q.k = a.k AND q.v > 20)	inner
+9139		DELETE FROM ice.ns.t_9139 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9139 AS q WHERE q.k = a.k AND q.v > 20)	target
+9140		DELETE FROM ice.ns.t_9140 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.t_9140 WHERE t_9140.k = a.k AND t_9140.v > 20)	target
+9141		DELETE FROM ice.ns.t_9141 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = t_9141.k AND q.v > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9142		DELETE FROM ice.ns.t_9142 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS a WHERE a.k = t_9142.k AND a.v > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9143		DELETE FROM ice.ns.t_9143 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9143 WHERE t_9143.k = t_9143.k AND t_9143.v > 20)	inner
+9144		DELETE FROM ice.ns.t_9144 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sa_9144 AS q WHERE q.k = t_9144.k AND q.v > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9145		DELETE FROM ice.ns.t_9145 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9145 AS q WHERE q.k = t_9145.k AND q.v > 20)	inner
+9146		DELETE FROM ice.ns.t_9146 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.t_9146 WHERE t_9146.k = t_9146.k AND t_9146.v > 20)	inner
+9147		DELETE FROM ice.ns.t_9147 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ice.ns.t_9147.k AND q.v > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9148		DELETE FROM ice.ns.t_9148 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS a WHERE a.k = ice.ns.t_9148.k AND a.v > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9149		DELETE FROM ice.ns.t_9149 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9149 WHERE t_9149.k = ice.ns.t_9149.k AND t_9149.v > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9150		DELETE FROM ice.ns.t_9150 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sa_9150 AS q WHERE q.k = ice.ns.t_9150.k AND q.v > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9151		DELETE FROM ice.ns.t_9151 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9151 AS q WHERE q.k = ice.ns.t_9151.k AND q.v > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9152		DELETE FROM ice.ns.t_9152 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.t_9152 WHERE t_9152.k = ice.ns.t_9152.k AND t_9152.v > 20)	inner
+9153		DELETE FROM ice.ns.t_9153 AS a WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > v)	inner
+9154		DELETE FROM ice.ns.t_9154 AS a WHERE k IN (SELECT a.k FROM ice.ns.sv AS a WHERE a.v > v)	inner
+9155		DELETE FROM ice.ns.t_9155 AS a WHERE k IN (SELECT t_9155.k FROM ice.ns.sv AS t_9155 WHERE t_9155.v > v)	inner
+9156		DELETE FROM ice.ns.t_9156 AS a WHERE k IN (SELECT q.k FROM ice.ns.sa_9156 AS q WHERE q.v > v)	inner
+9157		DELETE FROM ice.ns.t_9157 AS a WHERE k IN (SELECT q.k FROM ice.ns.ss_9157 AS q WHERE q.v > v)	inner
+9158		DELETE FROM ice.ns.t_9158 AS a WHERE k IN (SELECT t_9158.k FROM ice.ns.t_9158 WHERE t_9158.v > v)	ambiguous
+9159		DELETE FROM ice.ns.t_9159 AS a WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > a.v)	target
+9160		DELETE FROM ice.ns.t_9160 AS a WHERE k IN (SELECT a.k FROM ice.ns.sv AS a WHERE a.v > a.v)	inner
+9161		DELETE FROM ice.ns.t_9161 AS a WHERE k IN (SELECT t_9161.k FROM ice.ns.sv AS t_9161 WHERE t_9161.v > a.v)	target
+9162		DELETE FROM ice.ns.t_9162 AS a WHERE k IN (SELECT q.k FROM ice.ns.sa_9162 AS q WHERE q.v > a.v)	inner
+9163		DELETE FROM ice.ns.t_9163 AS a WHERE k IN (SELECT q.k FROM ice.ns.ss_9163 AS q WHERE q.v > a.v)	target
+9164		DELETE FROM ice.ns.t_9164 AS a WHERE k IN (SELECT t_9164.k FROM ice.ns.t_9164 WHERE t_9164.v > a.v)	ambiguous
+9165		DELETE FROM ice.ns.t_9165 AS a WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > t_9165.v)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9166		DELETE FROM ice.ns.t_9166 AS a WHERE k IN (SELECT a.k FROM ice.ns.sv AS a WHERE a.v > t_9166.v)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9167		DELETE FROM ice.ns.t_9167 AS a WHERE k IN (SELECT t_9167.k FROM ice.ns.sv AS t_9167 WHERE t_9167.v > t_9167.v)	inner
+9168		DELETE FROM ice.ns.t_9168 AS a WHERE k IN (SELECT q.k FROM ice.ns.sa_9168 AS q WHERE q.v > t_9168.v)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9169		DELETE FROM ice.ns.t_9169 AS a WHERE k IN (SELECT q.k FROM ice.ns.ss_9169 AS q WHERE q.v > t_9169.v)	inner
+9170		DELETE FROM ice.ns.t_9170 AS a WHERE k IN (SELECT t_9170.k FROM ice.ns.t_9170 WHERE t_9170.v > t_9170.v)	ambiguous
+9171		DELETE FROM ice.ns.t_9171 AS a WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > ice.ns.t_9171.v)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9172		DELETE FROM ice.ns.t_9172 AS a WHERE k IN (SELECT a.k FROM ice.ns.sv AS a WHERE a.v > ice.ns.t_9172.v)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9173		DELETE FROM ice.ns.t_9173 AS a WHERE k IN (SELECT t_9173.k FROM ice.ns.sv AS t_9173 WHERE t_9173.v > ice.ns.t_9173.v)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9174		DELETE FROM ice.ns.t_9174 AS a WHERE k IN (SELECT q.k FROM ice.ns.sa_9174 AS q WHERE q.v > ice.ns.t_9174.v)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9175		DELETE FROM ice.ns.t_9175 AS a WHERE k IN (SELECT q.k FROM ice.ns.ss_9175 AS q WHERE q.v > ice.ns.t_9175.v)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9176		DELETE FROM ice.ns.t_9176 AS a WHERE k IN (SELECT t_9176.k FROM ice.ns.t_9176 WHERE t_9176.v > ice.ns.t_9176.v)	ambiguous
+9177		DELETE FROM ice.ns.t_9177 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = st.x AND q.y > 20)	target
+9178		DELETE FROM ice.ns.t_9178 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = st.x AND st.y > 20)	inner
+9179		DELETE FROM ice.ns.t_9179 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS t_9179 WHERE t_9179.x = st.x AND t_9179.y > 20)	target
+9180		DELETE FROM ice.ns.t_9180 WHERE EXISTS (SELECT 1 FROM ice.ns.cst_9180 AS q WHERE q.x = st.x AND q.y > 20)	inner
+9181		DELETE FROM ice.ns.t_9181 WHERE EXISTS (SELECT 1 FROM ice.ns.ctn_9181 AS q WHERE q.x = st.x AND q.y > 20)	target
+9182		DELETE FROM ice.ns.t_9182 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = t_9182.st.x AND q.y > 20)	target
+9183		DELETE FROM ice.ns.t_9183 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = t_9183.st.x AND st.y > 20)	target
+9184		DELETE FROM ice.ns.t_9184 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS t_9184 WHERE t_9184.x = t_9184.st.x AND t_9184.y > 20)	target
+9185		DELETE FROM ice.ns.t_9185 WHERE EXISTS (SELECT 1 FROM ice.ns.cst_9185 AS q WHERE q.x = t_9185.st.x AND q.y > 20)	target
+9186		DELETE FROM ice.ns.t_9186 WHERE EXISTS (SELECT 1 FROM ice.ns.ctn_9186 AS q WHERE q.x = t_9186.st.x AND q.y > 20)	inner
+9187		DELETE FROM ice.ns.t_9187 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = ice.ns.t_9187.st.x AND q.y > 20)	target
+9188		DELETE FROM ice.ns.t_9188 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = ice.ns.t_9188.st.x AND st.y > 20)	target
+9189		DELETE FROM ice.ns.t_9189 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS t_9189 WHERE t_9189.x = ice.ns.t_9189.st.x AND t_9189.y > 20)	target
+9190		DELETE FROM ice.ns.t_9190 WHERE EXISTS (SELECT 1 FROM ice.ns.cst_9190 AS q WHERE q.x = ice.ns.t_9190.st.x AND q.y > 20)	target
+9191		DELETE FROM ice.ns.t_9191 WHERE EXISTS (SELECT 1 FROM ice.ns.ctn_9191 AS q WHERE q.x = ice.ns.t_9191.st.x AND q.y > 20)	target
+9192		DELETE FROM ice.ns.t_9192 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = a.st.x AND q.y > 20)	target
+9193		DELETE FROM ice.ns.t_9193 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = a.st.x AND st.y > 20)	target
+9194		DELETE FROM ice.ns.t_9194 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS t_9194 WHERE t_9194.x = a.st.x AND t_9194.y > 20)	target
+9195		DELETE FROM ice.ns.t_9195 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.cst_9195 AS q WHERE q.x = a.st.x AND q.y > 20)	target
+9196		DELETE FROM ice.ns.t_9196 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.ctn_9196 AS q WHERE q.x = a.st.x AND q.y > 20)	target
+9197		DELETE FROM ice.ns.t_9197 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = ice.ns.t_9197.st.x AND q.y > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9198		DELETE FROM ice.ns.t_9198 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = ice.ns.t_9198.st.x AND st.y > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9199		DELETE FROM ice.ns.t_9199 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS t_9199 WHERE t_9199.x = ice.ns.t_9199.st.x AND t_9199.y > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9200		DELETE FROM ice.ns.t_9200 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.cst_9200 AS q WHERE q.x = ice.ns.t_9200.st.x AND q.y > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9201		DELETE FROM ice.ns.t_9201 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.ctn_9201 AS q WHERE q.x = ice.ns.t_9201.st.x AND q.y > 20)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9202		DELETE FROM ice.ns.t_9202 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = st.x)	target
+9203		DELETE FROM ice.ns.t_9203 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = st.x)	inner
+9204		DELETE FROM ice.ns.t_9204 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS t_9204 WHERE t_9204.x = st.x)	target
+9205		DELETE FROM ice.ns.t_9205 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.cst_9205 AS q WHERE q.x = st.x)	inner
+9206		DELETE FROM ice.ns.t_9206 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ctn_9206 AS q WHERE q.x = st.x)	target
+9207		DELETE FROM ice.ns.t_9207 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = t_9207.st.x)	target
+9208		DELETE FROM ice.ns.t_9208 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = t_9208.st.x)	target
+9209		DELETE FROM ice.ns.t_9209 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS t_9209 WHERE t_9209.x = t_9209.st.x)	target
+9210		DELETE FROM ice.ns.t_9210 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.cst_9210 AS q WHERE q.x = t_9210.st.x)	target
+9211		DELETE FROM ice.ns.t_9211 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ctn_9211 AS q WHERE q.x = t_9211.st.x)	inner
+9212		DELETE FROM ice.ns.t_9212 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = ice.ns.t_9212.st.x)	target
+9213		DELETE FROM ice.ns.t_9213 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = ice.ns.t_9213.st.x)	target
+9214		DELETE FROM ice.ns.t_9214 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS t_9214 WHERE t_9214.x = ice.ns.t_9214.st.x)	target
+9215		DELETE FROM ice.ns.t_9215 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.cst_9215 AS q WHERE q.x = ice.ns.t_9215.st.x)	target
+9216		DELETE FROM ice.ns.t_9216 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ctn_9216 AS q WHERE q.x = ice.ns.t_9216.st.x)	target
+9217		DELETE FROM ice.ns.t_9217 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = a.st.x)	target
+9218		DELETE FROM ice.ns.t_9218 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = a.st.x)	target
+9219		DELETE FROM ice.ns.t_9219 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS t_9219 WHERE t_9219.x = a.st.x)	target
+9220		DELETE FROM ice.ns.t_9220 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.cst_9220 AS q WHERE q.x = a.st.x)	target
+9221		DELETE FROM ice.ns.t_9221 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ctn_9221 AS q WHERE q.x = a.st.x)	target
+9222		DELETE FROM ice.ns.t_9222 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = ice.ns.t_9222.st.x)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9223		DELETE FROM ice.ns.t_9223 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = ice.ns.t_9223.st.x)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9224		DELETE FROM ice.ns.t_9224 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sx AS t_9224 WHERE t_9224.x = ice.ns.t_9224.st.x)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9225		DELETE FROM ice.ns.t_9225 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.cst_9225 AS q WHERE q.x = ice.ns.t_9225.st.x)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9226		DELETE FROM ice.ns.t_9226 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ctn_9226 AS q WHERE q.x = ice.ns.t_9226.st.x)	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9227		DELETE FROM ice.ns.t_9227 WHERE v >= (SELECT max(q.v) FROM ice.ns.sv AS q WHERE q.k = t_9227.k)	target
+9228		DELETE FROM ice.ns.t_9228 WHERE v >= (SELECT max(t_9228.v) FROM ice.ns.sv AS t_9228 WHERE t_9228.k = t_9228.k)	inner
+9229		DELETE FROM ice.ns.t_9229 WHERE v >= (SELECT max(q.v) FROM ice.ns.ss_9229 AS q WHERE q.k = t_9229.k)	inner
+9230		DELETE FROM ice.ns.t_9230 WHERE v >= (SELECT max(t_9230.v) FROM ice.ns.t_9230 WHERE t_9230.k = t_9230.k)	inner
+9231		DELETE FROM ice.ns.t_9231 WHERE v >= (SELECT max(q.v) FROM ice.ns.sv AS q WHERE q.k = ice.ns.t_9231.k)	target
+9232		DELETE FROM ice.ns.t_9232 WHERE v >= (SELECT max(t_9232.v) FROM ice.ns.sv AS t_9232 WHERE t_9232.k = ice.ns.t_9232.k)	target
+9233		DELETE FROM ice.ns.t_9233 WHERE v >= (SELECT max(q.v) FROM ice.ns.ss_9233 AS q WHERE q.k = ice.ns.t_9233.k)	target
+9234		DELETE FROM ice.ns.t_9234 WHERE v >= (SELECT max(t_9234.v) FROM ice.ns.t_9234 WHERE t_9234.k = ice.ns.t_9234.k)	inner
+9235		DELETE FROM ice.ns.t_9235 WHERE k NOT IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > t_9235.v)	target
+9236		DELETE FROM ice.ns.t_9236 WHERE k NOT IN (SELECT t_9236.k FROM ice.ns.sv AS t_9236 WHERE t_9236.v > t_9236.v)	inner
+9237		DELETE FROM ice.ns.t_9237 WHERE k NOT IN (SELECT q.k FROM ice.ns.ss_9237 AS q WHERE q.v > t_9237.v)	inner
+9238		DELETE FROM ice.ns.t_9238 WHERE k NOT IN (SELECT t_9238.k FROM ice.ns.t_9238 WHERE t_9238.v > t_9238.v)	inner
+9239		DELETE FROM ice.ns.t_9239 WHERE k NOT IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > ice.ns.t_9239.v)	target
+9240		DELETE FROM ice.ns.t_9240 WHERE k NOT IN (SELECT t_9240.k FROM ice.ns.sv AS t_9240 WHERE t_9240.v > ice.ns.t_9240.v)	target
+9241		DELETE FROM ice.ns.t_9241 WHERE k NOT IN (SELECT q.k FROM ice.ns.ss_9241 AS q WHERE q.v > ice.ns.t_9241.v)	target
+9242		DELETE FROM ice.ns.t_9242 WHERE k NOT IN (SELECT t_9242.k FROM ice.ns.t_9242 WHERE t_9242.v > ice.ns.t_9242.v)	inner
+9243		DELETE FROM ice.ns.t_9243 WHERE t_9243.k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > 20)	target
+9244		DELETE FROM ice.ns.t_9244 WHERE t_9244.k IN (SELECT t_9244.k FROM ice.ns.sv AS t_9244 WHERE t_9244.v > 20)	ambiguous
+9245		DELETE FROM ice.ns.t_9245 WHERE t_9245.k IN (SELECT q.k FROM ice.ns.ss_9245 AS q WHERE q.v > 20)	target
+9246		DELETE FROM ice.ns.t_9246 WHERE t_9246.k IN (SELECT t_9246.k FROM ice.ns.t_9246 WHERE t_9246.v > 20)	ambiguous
+9247		DELETE FROM ice.ns.t_9247 WHERE ice.ns.t_9247.k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > 20)	target
+9248		DELETE FROM ice.ns.t_9248 WHERE ice.ns.t_9248.k IN (SELECT t_9248.k FROM ice.ns.sv AS t_9248 WHERE t_9248.v > 20)	ambiguous
+9249		DELETE FROM ice.ns.t_9249 WHERE ice.ns.t_9249.k IN (SELECT q.k FROM ice.ns.ss_9249 AS q WHERE q.v > 20)	target
+9250		DELETE FROM ice.ns.t_9250 WHERE ice.ns.t_9250.k IN (SELECT t_9250.k FROM ice.ns.t_9250 WHERE t_9250.v > 20)	ambiguous
+9251		UPDATE ice.ns.t_9251 SET v = -1 WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > t_9251.v)	target
+9252		UPDATE ice.ns.t_9252 SET v = -1 WHERE k IN (SELECT t_9252.k FROM ice.ns.sv AS t_9252 WHERE t_9252.v > t_9252.v)	inner
+9253		UPDATE ice.ns.t_9253 SET v = -1 WHERE k IN (SELECT q.k FROM ice.ns.ss_9253 AS q WHERE q.v > t_9253.v)	inner
+9254		UPDATE ice.ns.t_9254 SET v = -1 WHERE k IN (SELECT t_9254.k FROM ice.ns.t_9254 WHERE t_9254.v > t_9254.v)	ambiguous
+9255		UPDATE ice.ns.t_9255 SET v = -1 WHERE k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > ice.ns.t_9255.v)	target
+9256		UPDATE ice.ns.t_9256 SET v = -1 WHERE k IN (SELECT t_9256.k FROM ice.ns.sv AS t_9256 WHERE t_9256.v > ice.ns.t_9256.v)	target
+9257		UPDATE ice.ns.t_9257 SET v = -1 WHERE k IN (SELECT q.k FROM ice.ns.ss_9257 AS q WHERE q.v > ice.ns.t_9257.v)	target
+9258		UPDATE ice.ns.t_9258 SET v = -1 WHERE k IN (SELECT t_9258.k FROM ice.ns.t_9258 WHERE t_9258.v > ice.ns.t_9258.v)	ambiguous
+9259		UPDATE ice.ns.t_9259 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = t_9259.k AND q.v > 20)	target
+9260		UPDATE ice.ns.t_9260 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9260 WHERE t_9260.k = t_9260.k AND t_9260.v > 20)	inner
+9261		UPDATE ice.ns.t_9261 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9261 AS q WHERE q.k = t_9261.k AND q.v > 20)	inner
+9262		UPDATE ice.ns.t_9262 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9262 WHERE t_9262.k = t_9262.k AND t_9262.v > 20)	inner
+9263		UPDATE ice.ns.t_9263 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ice.ns.t_9263.k AND q.v > 20)	target
+9264		UPDATE ice.ns.t_9264 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9264 WHERE t_9264.k = ice.ns.t_9264.k AND t_9264.v > 20)	target
+9265		UPDATE ice.ns.t_9265 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9265 AS q WHERE q.k = ice.ns.t_9265.k AND q.v > 20)	target
+9266		UPDATE ice.ns.t_9266 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9266 WHERE t_9266.k = ice.ns.t_9266.k AND t_9266.v > 20)	inner
+9267		UPDATE ice.ns.t_9267 SET v = (SELECT max(q.v) FROM ice.ns.sv AS q WHERE q.k = t_9267.k) WHERE id > 0	target
+9268		UPDATE ice.ns.t_9268 SET v = (SELECT max(t_9268.v) FROM ice.ns.sv AS t_9268 WHERE t_9268.k = t_9268.k) WHERE id > 0	inner
+9269		UPDATE ice.ns.t_9269 SET v = (SELECT max(q.v) FROM ice.ns.ss_9269 AS q WHERE q.k = t_9269.k) WHERE id > 0	inner
+9270		UPDATE ice.ns.t_9270 SET v = (SELECT max(t_9270.v) FROM ice.ns.t_9270 WHERE t_9270.k = t_9270.k) WHERE id > 0	inner
+9271		UPDATE ice.ns.t_9271 SET v = (SELECT max(q.v) FROM ice.ns.sv AS q WHERE q.k = ice.ns.t_9271.k) WHERE id > 0	target
+9272		UPDATE ice.ns.t_9272 SET v = (SELECT max(t_9272.v) FROM ice.ns.sv AS t_9272 WHERE t_9272.k = ice.ns.t_9272.k) WHERE id > 0	target
+9273		UPDATE ice.ns.t_9273 SET v = (SELECT max(q.v) FROM ice.ns.ss_9273 AS q WHERE q.k = ice.ns.t_9273.k) WHERE id > 0	target
+9274		UPDATE ice.ns.t_9274 SET v = (SELECT max(t_9274.v) FROM ice.ns.t_9274 WHERE t_9274.k = ice.ns.t_9274.k) WHERE id > 0	inner
+9275		UPDATE ice.ns.t_9275 SET b = t_9275.k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > 20) WHERE id > 0	target
+9276		UPDATE ice.ns.t_9276 SET b = t_9276.k IN (SELECT t_9276.k FROM ice.ns.sv AS t_9276 WHERE t_9276.v > 20) WHERE id > 0	ambiguous
+9277		UPDATE ice.ns.t_9277 SET b = t_9277.k IN (SELECT q.k FROM ice.ns.ss_9277 AS q WHERE q.v > 20) WHERE id > 0	target
+9278		UPDATE ice.ns.t_9278 SET b = t_9278.k IN (SELECT t_9278.k FROM ice.ns.t_9278 WHERE t_9278.v > 20) WHERE id > 0	ambiguous
+9279		UPDATE ice.ns.t_9279 SET b = ice.ns.t_9279.k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > 20) WHERE id > 0	target
+9280		UPDATE ice.ns.t_9280 SET b = ice.ns.t_9280.k IN (SELECT t_9280.k FROM ice.ns.sv AS t_9280 WHERE t_9280.v > 20) WHERE id > 0	ambiguous
+9281		UPDATE ice.ns.t_9281 SET b = ice.ns.t_9281.k IN (SELECT q.k FROM ice.ns.ss_9281 AS q WHERE q.v > 20) WHERE id > 0	target
+9282		UPDATE ice.ns.t_9282 SET b = ice.ns.t_9282.k IN (SELECT t_9282.k FROM ice.ns.t_9282 WHERE t_9282.v > 20) WHERE id > 0	ambiguous
+9283		UPDATE ice.ns.t_9283 SET v = -1 WHERE t_9283.k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > 20)	target
+9284		UPDATE ice.ns.t_9284 SET v = -1 WHERE t_9284.k IN (SELECT t_9284.k FROM ice.ns.sv AS t_9284 WHERE t_9284.v > 20)	ambiguous
+9285		UPDATE ice.ns.t_9285 SET v = -1 WHERE t_9285.k IN (SELECT q.k FROM ice.ns.ss_9285 AS q WHERE q.v > 20)	target
+9286		UPDATE ice.ns.t_9286 SET v = -1 WHERE t_9286.k IN (SELECT t_9286.k FROM ice.ns.t_9286 WHERE t_9286.v > 20)	ambiguous
+9287		UPDATE ice.ns.t_9287 SET v = -1 WHERE ice.ns.t_9287.k IN (SELECT q.k FROM ice.ns.sv AS q WHERE q.v > 20)	target
+9288		UPDATE ice.ns.t_9288 SET v = -1 WHERE ice.ns.t_9288.k IN (SELECT t_9288.k FROM ice.ns.sv AS t_9288 WHERE t_9288.v > 20)	ambiguous
+9289		UPDATE ice.ns.t_9289 SET v = -1 WHERE ice.ns.t_9289.k IN (SELECT q.k FROM ice.ns.ss_9289 AS q WHERE q.v > 20)	target
+9290		UPDATE ice.ns.t_9290 SET v = -1 WHERE ice.ns.t_9290.k IN (SELECT t_9290.k FROM ice.ns.t_9290 WHERE t_9290.v > 20)	ambiguous
+9291		DELETE FROM ice.ns.t_9291 WHERE t_9291.k > 1	target
+9292		DELETE FROM ice.ns.t_9292 WHERE ice.ns.t_9292.k > 1	target
+9293		DELETE FROM ice.ns.t_9293 AS a WHERE a.k > 1	target
+9294		DELETE FROM ice.ns.t_9294 AS a WHERE ice.ns.t_9294.k > 1	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9295		UPDATE ice.ns.t_9295 SET v = t_9295.v + 1 WHERE t_9295.k > 1	target
+9296		UPDATE ice.ns.t_9296 SET v = ice.ns.t_9296.v + 1 WHERE ice.ns.t_9296.k > 1	target
+9297		UPDATE ice.ns.t_9297 AS a SET v = a.v + 1 WHERE a.k > 1	target
+9298		UPDATE ice.ns.t_9298 AS a SET v = ice.ns.t_9298.v + 1 WHERE ice.ns.t_9298.k > 1	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9299		DELETE FROM ice.ns.t_9299 WHERE EXISTS (WITH t_9299 AS (SELECT * FROM ice.ns.sv) SELECT 1 FROM t_9299 WHERE t_9299.k = t_9299.k AND t_9299.v > 20)	inner
+9300		DELETE FROM ice.ns.t_9300 WHERE NOT EXISTS (WITH t_9300 AS (SELECT * FROM ice.ns.sv) SELECT 1 FROM t_9300 WHERE t_9300.k = t_9300.k)	inner
+9301		DELETE FROM ice.ns.t_9301 WHERE EXISTS (WITH t_9301 AS (SELECT * FROM ice.ns.sv) SELECT 1 FROM t_9301 WHERE t_9301.k = ice.ns.t_9301.k AND t_9301.v > 20)	target
+9302		DELETE FROM ice.ns.t_9302 WHERE NOT EXISTS (WITH t_9302 AS (SELECT * FROM ice.ns.sv) SELECT 1 FROM t_9302 WHERE t_9302.k = ice.ns.t_9302.k)	target
+9303		DELETE FROM ice.ns.t_9303 WHERE EXISTS (SELECT 1 FROM (SELECT * FROM ice.ns.sv) AS t_9303 WHERE t_9303.k = t_9303.k AND t_9303.v > 20)	inner
+9304		DELETE FROM ice.ns.t_9304 WHERE NOT EXISTS (SELECT 1 FROM (SELECT * FROM ice.ns.sv) AS t_9304 WHERE t_9304.k = t_9304.k)	inner
+9305		DELETE FROM ice.ns.t_9305 WHERE EXISTS (SELECT 1 FROM (SELECT * FROM ice.ns.sv) AS t_9305 WHERE t_9305.k = ice.ns.t_9305.k AND t_9305.v > 20)	target
+9306		DELETE FROM ice.ns.t_9306 WHERE NOT EXISTS (SELECT 1 FROM (SELECT * FROM ice.ns.sv) AS t_9306 WHERE t_9306.k = ice.ns.t_9306.k)	target
+9307		DELETE FROM ice.ns.t_9307 WHERE EXISTS (SELECT 1 FROM ice.ns.s1 AS q JOIN ice.ns.sv AS t_9307 ON q.x = t_9307.k WHERE t_9307.k = t_9307.k)	inner
+9308		DELETE FROM ice.ns.t_9308 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS q JOIN ice.ns.sv AS t_9308 ON q.k = t_9308.k WHERE t_9308.k = t_9308.k)	inner
+9309		DELETE FROM ice.ns.t_9309 WHERE EXISTS (SELECT 1 FROM ice.ns.s1 AS q JOIN ice.ns.sv AS t_9309 ON q.x = t_9309.k WHERE t_9309.k = ice.ns.t_9309.k)	target
+9310		DELETE FROM ice.ns.t_9310 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS q JOIN ice.ns.sv AS t_9310 ON q.k = t_9310.k WHERE t_9310.k = ice.ns.t_9310.k)	target
+9311		DELETE FROM ice.ns.t_9311 WHERE EXISTS (SELECT 1 FROM t_9311 WHERE t_9311.k = t_9311.k AND t_9311.v > 20)	inner
+9312		DELETE FROM ice.ns.t_9312 WHERE NOT EXISTS (SELECT 1 FROM t_9312 WHERE t_9312.k = t_9312.k)	inner
+9313		DELETE FROM ice.ns.t_9313 WHERE EXISTS (SELECT 1 FROM t_9313 WHERE t_9313.k = ice.ns.t_9313.k AND t_9313.v > 20)	target
+9314		DELETE FROM ice.ns.t_9314 WHERE NOT EXISTS (SELECT 1 FROM t_9314 WHERE t_9314.k = ice.ns.t_9314.k)	target
+9315		DELETE FROM ice.ns.t_9315 WHERE EXISTS (SELECT 1 FROM ice.ns.s1 AS q WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9315 WHERE t_9315.k = t_9315.k AND t_9315.v > 20))	inner
+9316		DELETE FROM ice.ns.t_9316 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9316 WHERE t_9316.k = t_9316.k))	inner
+9317		DELETE FROM ice.ns.t_9317 WHERE EXISTS (SELECT 1 FROM ice.ns.s1 AS q WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9317 WHERE t_9317.k = ice.ns.t_9317.k AND t_9317.v > 20))	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9318		DELETE FROM ice.ns.t_9318 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9318 WHERE t_9318.k = ice.ns.t_9318.k))	refuse:UNRESOLVED_COLUMN.WITH_SUGGESTION
+9319		DELETE FROM ice.ns.t_9319 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = m['x'] AND q.v > 20)	target
+9320		DELETE FROM ice.ns.t_9320 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9320 WHERE t_9320.k = m['x'] AND t_9320.v > 20)	target
+9321		DELETE FROM ice.ns.t_9321 WHERE EXISTS (SELECT 1 FROM ice.ns.smm AS t_9321 WHERE t_9321.k = m['x'] AND t_9321.v > 20)	inner
+9322		DELETE FROM ice.ns.t_9322 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = t_9322.m['x'] AND q.v > 20)	target
+9323		DELETE FROM ice.ns.t_9323 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9323 WHERE t_9323.k = t_9323.m['x'] AND t_9323.v > 20)	target
+9324		DELETE FROM ice.ns.t_9324 WHERE EXISTS (SELECT 1 FROM ice.ns.smm AS t_9324 WHERE t_9324.k = t_9324.m['x'] AND t_9324.v > 20)	inner
+9325		DELETE FROM ice.ns.t_9325 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ice.ns.t_9325.m['x'] AND q.v > 20)	target
+9326		DELETE FROM ice.ns.t_9326 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9326 WHERE t_9326.k = ice.ns.t_9326.m['x'] AND t_9326.v > 20)	target
+9327		DELETE FROM ice.ns.t_9327 WHERE EXISTS (SELECT 1 FROM ice.ns.smm AS t_9327 WHERE t_9327.k = ice.ns.t_9327.m['x'] AND t_9327.v > 20)	target
+9328		DELETE FROM ice.ns.t_9328 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ice.ns.t_9328.k AND q.v > 20)	target
+9329		DELETE FROM ice.ns.t_9329 WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS t_9329 WHERE t_9329.k = ice.ns.t_9329.k AND t_9329.v > 20)	target
+9330		DELETE FROM ice.ns.t_9330 WHERE EXISTS (SELECT 1 FROM ice.ns2.t_9330 WHERE t_9330.k = ice.ns.t_9330.k AND t_9330.v > 20)	target
+9331		DELETE FROM ice.ns.t_9331 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_9331 AS q WHERE q.k = ice.ns.t_9331.k AND q.v > 20)	target
+9332		DELETE FROM ice.ns.t_9332 WHERE EXISTS (SELECT 1 FROM ice.ns.sm_9332 AS q WHERE q.k = ice.ns.t_9332.k AND q.v > 20)	target
+9333		DELETE FROM ice.ns.t_9333 WHERE EXISTS (SELECT 1 FROM ice.ns.t_9333 WHERE t_9333.k = ice.ns.t_9333.k AND t_9333.v > 20)	inner
+9334		DELETE FROM ice.ns.t_9334 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sv AS t_9334 WHERE t_9334.k = ice.ns.t_9334.k)	target
+9335		DELETE FROM ice.ns.t_9335 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ss_9335 AS q WHERE q.k = ice.ns.t_9335.k)	target
+9336		DELETE FROM ice.ns.t_9336 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS q WHERE q.x = ice.ns.t_9336.st.x AND q.y > 20)	target
+9337		DELETE FROM ice.ns.t_9337 WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = ice.ns.t_9337.st.x AND st.y > 20)	target

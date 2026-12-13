@@ -1,0 +1,979 @@
+cell	printed.type.01
+request	61b7af1a5721032473c5ee9bf9cbf687d89453d6617e382b6677c5c9ab1359d7
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	int
+outcome	answered
+type	int
+printed	int	int	INT	integer
+digest	27e17d9d16d2ca9104448ef8c0cba70f0686866d1ce1cb59c6845189b1abe69d
+end
+cell	printed.type.02
+request	1a98a44f706ffb4ff6b2495aa5e8ecd4eee2b5fe21e2a3ad2dd47e027d13227f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	bigint
+outcome	answered
+type	long
+printed	bigint	bigint	BIGINT	long
+digest	e7182d21dfd57a76c563c70d145d5bd14fa632d95986be1a71f990cd3e7e2a52
+end
+cell	printed.type.03
+request	aca9854bd943f6a0a5d3b303445929efac207a003a51660a069701f8b5f25a2a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	decimal(38,18)
+outcome	answered
+type	(decimal 38 18)
+printed	decimal(38,18)	decimal(38,18)	DECIMAL(38,18)	decimal(38,18)
+digest	e34ef09ed9fb1f104a33109f8ddb26cb1c0f693d509284e8684ddb55de70e3eb
+end
+cell	printed.type.04
+request	a8fd48983f3b3c78f4892c3ff3c757be54c14de9e14c8c75b55b3a70d95565c8
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	decimal
+outcome	answered
+type	(decimal 10 0)
+printed	decimal(10,0)	decimal(10,0)	DECIMAL(10,0)	decimal(10,0)
+digest	acffbd6ee257468f0eae9ef0a5b97a3ce5228117f1aba423d32c39ed117cfc3f
+end
+cell	printed.type.05
+request	68e68853cbf1fb8c175c76f31b20d1088f61b858a72b2163f02a36476e18b097
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	string collate UTF8_LCASE
+outcome	answered
+type	(string "UTF8_LCASE")
+printed	string collate UTF8_LCASE	string collate UTF8_LCASE	STRING COLLATE UTF8_LCASE	string collate UTF8_LCASE
+digest	81939c6be6391e0c66d026af6afbdaad436112e36745451cbefb60d37b41ea2d
+end
+cell	printed.type.06
+request	39c1d0cbb7375e37de34885a89bef4a65f260ea4ee630626fd192b16ace6db37
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	char(10)
+outcome	answered
+type	(char 10)
+printed	char(10)	char(10)	CHAR(10)	char(10)
+digest	65565fab582fc7db77e7db31e1bdca93e166e7b248e4d5dff8907996e0dccad7
+end
+cell	printed.type.07
+request	b4934b53ca5aac29a8609e6100571576d27d0b6c2def388726b13ad54953410f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	varchar(20)
+outcome	answered
+type	(varchar 20)
+printed	varchar(20)	varchar(20)	VARCHAR(20)	varchar(20)
+digest	3af0cb98ac4e0d499e981668f7414c466c6a164f8c17baea80cf7eaeffc22776
+end
+cell	printed.type.08
+request	c7c38b872b363256a2bcd967d6972013bcad70bbddf2d9b24959f55cbb99e85c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	timestamp_ntz
+outcome	answered
+type	timestamp_ntz
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ	timestamp_ntz
+digest	2c76f3c50d95a8f0983c50e362ffafc3793705a692736ae89a9500f104313130
+end
+cell	printed.type.09
+request	b9aa996fd3ec4a2f4af75eacf5a5009077bf209a9d06826b1b10bfa389ef093e
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	time(3)
+outcome	answered
+type	(time 3)
+printed	time(3)	time(3)	TIME(3)	time(3)
+digest	7c78aa57c9b812ab32e2c7b5816b80b9c9b6b97f38835f86ab03c5ff2138b686
+end
+cell	printed.type.10
+request	86d6a099e76ef8e2024f9f0ca924de7621bcdcbc2a2870a44bdff857aec2869a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	interval year to month
+outcome	answered
+type	(year_month year month)
+printed	interval year to month	interval year to month	INTERVAL YEAR TO MONTH	interval year to month
+digest	d31e765a9a1ce22be25475dcfe140ab430c5d6794e4fd694666eab2dcbd20f0a
+end
+cell	printed.type.11
+request	f16fd5eee200f3b73bf169e30c5464fb11133847b9586d08b19007e2b765c349
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	interval day
+outcome	answered
+type	(day_time day day)
+printed	interval day	interval day	INTERVAL DAY	interval day
+digest	91abe59d49328cc8065f9dfbe836b7e7e95f1a000070e0a6f780ec139f857a90
+end
+cell	printed.type.12
+request	9a9f9e17a9fc9cec0e77b495a613e1cd89d24bed6043ea31fd379262d8c41cfc
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	interval hour to second
+outcome	answered
+type	(day_time hour second)
+printed	interval hour to second	interval hour to second	INTERVAL HOUR TO SECOND	interval hour to second
+digest	a801aa687c19ee45863080a5f0fd9a14a9af6974250f8f6b9c9809edfc06c94a
+end
+cell	printed.type.13
+request	4450a60396b39231a5c016445df753875eddce7b76df29676e196740509431c1
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	array<struct<a:int, b:string>>
+outcome	answered
+type	(array (struct (field "a" int true) (field "b" string true)) true)
+printed	array<struct<a:int,b:string>>	array<struct<a:int,b:string>>	ARRAY<STRUCT<a: INT, b: STRING>>	array
+digest	a484a4fc4b5a43e0728f1b7d36a5973785b108cc22c16de57b927ef83122dfb9
+end
+cell	printed.type.14
+request	6bfebaa53219639e7016c956830b3fad260bb9048363a5b16dc8dbca8c70f476
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	map<string, array<int>>
+outcome	answered
+type	(map string (array int true) true)
+printed	map<string,array<int>>	map<string,array<int>>	MAP<STRING, ARRAY<INT>>	map
+digest	78c636ee4f01a07e7e94b0ac8d8af2891553be849e1d91e0cf6c194e72f67db3
+end
+cell	printed.type.15
+request	0dcb9faee4623745eb2a4ba403e3ad787fe188ebf58effa455f8728332779152
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	struct<a: int not null comment 'x', b: map<int, string>>
+outcome	answered
+type	(struct (field "a" int false :metadata [(entry "comment" "x")]) (field "b" (map int string true) true))
+printed	struct<a:int,b:map<int,string>>	struct<a:int,b:map<int,string>>	STRUCT<a: INT NOT NULL COMMENT 'x', b: MAP<INT, STRING>>	struct
+digest	2ef887c3cce06e78d421cb06c66d0fad45f3f3f01e2bff6d39ff3d77bfd4312f
+end
+cell	printed.type.16
+request	43df25a58f948247b91d951d93d692c5fab779b7bd505602de59580193a08fa5
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	binary
+outcome	answered
+type	binary
+printed	binary	binary	BINARY	binary
+digest	2c1eadd7d63aba8a39eace16bb737be4f9bcc8a359bb41e03a5f71dbd6b3cb88
+end
+cell	printed.type.17
+request	93d84073d8e0799b925f9d9a421fccc81d41540bf80e7e41bb0acab71082a03d
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	date
+outcome	answered
+type	date
+printed	date	date	DATE	date
+digest	5a5849bde6d526523175fff4231b922f74a47bcec72a56e08e76619a473b8448
+end
+cell	printed.type.18
+request	748e53838e66bc3a75033b43109e812b8513cbfd9fa918e9ddfa016854b5ea10
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	void
+outcome	answered
+type	null
+printed	void	void	VOID	void
+digest	fe6ba4603a9629f5dc05d9676aca3b7776467dd465625fc24e67c5bc90ea87a3
+end
+cell	printed.type.19
+request	675cb0f2ccd8f22957fa2c2ab0bc392a5d49d66cb3ba73160741dd7ae4ada1dd
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	variant
+outcome	answered
+type	variant
+printed	variant	variant	VARIANT	variant
+digest	8c990815046a2c43be9623c7e2a0699c810129fa32ee291dee764d6165906b35
+end
+cell	printed.type.20
+request	e413ad7a1e3e5c2a93c335ccd06626e8f1d39bc918410c3df2fe84903b5e9143
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.geospatial.enabled	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	geometry(4326)
+outcome	answered
+type	(geometry 4326)
+printed	geometry(4326)	geometry(4326)	GEOMETRY(4326)	geometry(4326)
+digest	163434541f79cdd649808f9e1054a55c2859df9673e496ad43b392262659ebeb
+end
+cell	printed.type.21
+request	7fdf117d4b952754fe53ab6312da79734b8db68e1d3ad88898056abd375f0e16
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.geospatial.enabled	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	geography(4326)
+outcome	answered
+type	(geography 4326)
+printed	geography(4326)	geography(4326)	GEOGRAPHY(4326)	geography(4326)
+digest	beb47dc9520a40ddb5fc0acf7b3d6e867645b724ace2e5418e1e5a68efc1f307
+end
+cell	printed.type.22
+request	760b8c55d74803ef1fb01e5697fb5146394dfb80038af646162572085969820f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	float
+outcome	answered
+type	float
+printed	float	float	FLOAT	float
+digest	ba4c44d25a8e59223b30534fa2d9a673ba2ff93b41beeed611144ce4b4e860e2
+end
+cell	printed.type.23
+request	277162f226411300d0d9294f9d7ffdb85f9682f2eab245ff127d0cea7792f48c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	boolean
+outcome	answered
+type	boolean
+printed	boolean	boolean	BOOLEAN	boolean
+digest	9fbf74cece4449838330ba1c602b86b18827025396f3c3783a61bf3b903bec25
+end
+cell	printed.type.24
+request	d094807714fe8fef0161bd0bcac0d377d2797a580aa167820dc9638e3943ac2f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	smallint
+outcome	answered
+type	short
+printed	smallint	smallint	SMALLINT	short
+digest	f2c7f15dc26a99ed04ebb767790c1d8e628ec04163baf8dab68cecb222f182ae
+end
+cell	printed.type.25
+request	edec5e29f8bce7b3f1d37e5d11194ab405ae10117513f19cc777c45eea0430ab
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	interval
+outcome	answered
+type	calendar_interval
+printed	interval	interval	INTERVAL	interval
+digest	f3395e9878139efeb3a2421a0ef8cd75bbc1545f8b8281aa60d44afa6ad46b67
+end
+cell	printed.type.26
+request	11215fecba1312c93042460ec0f4e7d229ff82e99e73d7d67bb5efda6d1d249b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	bad type
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	PARSE_SYNTAX_ERROR
+sqlstate	42601
+template	Syntax error at or near <error><hint>.
+parameter	error	'type'
+parameter	hint	: extra input 'type'
+context	position	1	4
+message	[PARSE_SYNTAX_ERROR] Syntax error at or near 'type': extra input 'type'. SQLSTATE: 42601
+shown	[PARSE_SYNTAX_ERROR] Syntax error at or near 'type': extra input 'type'. SQLSTATE: 42601; line 1 pos 4
+digest	f6ab95f9839b83be6b217891d88e0b10a357843d85de979d0f85932f0688f76c
+end
+cell	printed.type.27
+request	5ff772fac4416ec49754492eba8a4625b3824921042f054b164079fa119efbb5
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	type
+question	array<int
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	PARSE_SYNTAX_ERROR
+sqlstate	42601
+template	Syntax error at or near <error><hint>.
+parameter	error	'<'
+parameter	hint	
+context	position	1	5
+message	[PARSE_SYNTAX_ERROR] Syntax error at or near '<'. SQLSTATE: 42601
+shown	[PARSE_SYNTAX_ERROR] Syntax error at or near '<'. SQLSTATE: 42601; line 1 pos 5
+digest	94ffe4ee419605465b1d697f21ec71faf8802a64dcbb19a9e121ca489b6cf92c
+end
+cell	printed.literal.01
+request	74dfc7490b17302eda95141c82c7f18ba37aefd9fd28a606b2b41d79aaf6936a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	1Y
+outcome	answered
+value	(byte 1)
+literal	1Y
+printed	tinyint	tinyint	TINYINT	byte
+digest	f93938c076c8a54b2bbfb1ddda8b0daad2b6c5a17a54a63e04e557a3dfe26564
+end
+cell	printed.literal.02
+request	15c723d0681a502445993172be6fb617684e6780551e4203c9b1836737403b6b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	-0.0D
+outcome	answered
+value	(double -0.0)
+literal	-0.0D
+printed	double	double	DOUBLE	double
+digest	843f3ee6ef563707efa552e1499d7aacbe7e22e9862cffd6dc7a50da85609ea9
+end
+cell	printed.literal.03
+request	3f12f3357c0768165110b14b051ab23e948525e57e25696dad05294ac19d40c7
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	CAST('NaN' AS DOUBLE)
+outcome	answered
+value	(double nan:7ff8000000000000)
+literal	CAST('NaN' AS DOUBLE)
+printed	double	double	DOUBLE	double
+digest	c88a22e3a0a5290505cfd67c89eecedcea32906da6ce65fe00a6c2f641acaf1c
+end
+cell	printed.literal.04
+request	13a4532e78841a261991a7b75bbf7e9102073e2ebf548d3bb7bb4c94945b7636
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	1.5F
+outcome	answered
+value	(float 1.5)
+literal	CAST('1.5' AS FLOAT)
+printed	float	float	FLOAT	float
+digest	b4aff6fccd3aed4276d04b3b2aa770998683ebf74210b29f4daa606e213fbb3e
+end
+cell	printed.literal.05
+request	846ee95014cf5bb2cded177163049a5a110b6266c313a59f1d60e514685345eb
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	123.45BD
+outcome	answered
+value	(decimal 5 2 12345)
+literal	123.45BD
+printed	decimal(5,2)	decimal(5,2)	DECIMAL(5,2)	decimal(5,2)
+digest	45bf899f442c23f052cc8c1d07f3e36057049f36ed3d55fdc8ee3d50f9546ce7
+end
+cell	printed.literal.06
+request	5fc93aafc57791bd430bf4953c81a6c50c84ce5b535b55b941daf33d039a7c1c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	'it''s'
+outcome	answered
+value	"it's"
+literal	'it\\'s'
+printed	string	string	STRING	string
+digest	b26140c173859f9fbeda2d72b206877959e0c6fc3ca5854a47df70b2425761ae
+end
+cell	printed.literal.07
+request	02744ef81f9330758bcd37518bcffcc24963331eb64819642b02db7a58fc8869
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	X'0A'
+outcome	answered
+value	(binary "0a")
+literal	X'0A'
+printed	binary	binary	BINARY	binary
+digest	166c0a923e300b4c35c6cd3e61a52215d3f42c966eb2992125156934000f4e70
+end
+cell	printed.literal.08
+request	a83a7ffe717434d7a9be4d70cfbfd3d9f50cf184955d1f9eaf9fa48eab21ea15
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	DATE '2024-01-01'
+outcome	answered
+value	(date 19723)
+literal	DATE '2024-01-01'
+printed	date	date	DATE	date
+digest	943bce734f958d6d7d68b80ed25f4474bf549b035982fe0958a849388ada3397
+end
+cell	printed.literal.09
+request	3b1d76dd20ed01aabea89a4615ac6481577f8e020947527ef0cc0c9194a07cba
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	TIMESTAMP '2024-01-01 12:00:00'
+outcome	answered
+value	(timestamp 1704110400000000)
+literal	TIMESTAMP '2024-01-01 12:00:00'
+printed	timestamp	timestamp	TIMESTAMP	timestamp
+digest	db587cee53fb0d5fe38fb2f3821e3d9393c05d1df98eb6b58054e8e4640fb486
+end
+cell	printed.literal.10
+request	24670fbebb0f5c13368409e4dbaa6c68207ad3c928ae15ebde9d7d1829bb1a32
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	TIMESTAMP_NTZ '2024-01-01 12:00:00'
+outcome	answered
+value	(timestamp_ntz 1704110400000000)
+literal	TIMESTAMP_NTZ '2024-01-01 12:00:00'
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ	timestamp_ntz
+digest	f220a65b36b7dcdc6452d891ea9d4c1f240030ddf7c763a632fd980f11b79c62
+end
+cell	printed.literal.11
+request	c5af01c6b9e94769a72ab0183d67d24715ca3c2bc477cf9b25db600d85c1ac50
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	TIME '23:59:59.999999'
+outcome	answered
+value	(time 6 86399999999000)
+literal	TIME '23:59:59.999999'
+printed	time(6)	time(6)	TIME(6)	time(6)
+digest	13c6bd9c42e81ddc328de11078063d99757a4bb9b23334c663f921db1de96f0b
+end
+cell	printed.literal.12
+request	6a430b8dd46b6ecef80748afcada20cbfb8bb23433ef77bc648d1ae597d6223f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	INTERVAL '1-2' YEAR TO MONTH
+outcome	answered
+value	(year_month year month 14)
+literal	INTERVAL '1-2' YEAR TO MONTH
+printed	interval year to month	interval year to month	INTERVAL YEAR TO MONTH	interval year to month
+digest	1421133fbdeaaa0624f36d4e9bf3af9936edee42360582d1cf438cd2d29e3e16
+end
+cell	printed.literal.13
+request	878e5bee14ec4db510d45ac11b73b7ad6b5732fe64ec2312bab4a1f004d3f63b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	INTERVAL '3 04:05:06' DAY TO SECOND
+outcome	answered
+value	(day_time day second 273906000000)
+literal	INTERVAL '3 04:05:06' DAY TO SECOND
+printed	interval day to second	interval day to second	INTERVAL DAY TO SECOND	interval day to second
+digest	97f1953aaf9633814fd76e0bfe8362f0d4c575f5b0e2c465d6d9815689fae19d
+end
+cell	printed.literal.14
+request	02ae1c3bbd738034fb00e293b7f0fc82137e604a789ec52a460f1b92267c4b24
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	make_interval(1, 1)
+outcome	answered
+value	(calendar_interval 13 0 0)
+literal	INTERVAL '1 years 1 months'
+printed	interval	interval	INTERVAL	interval
+digest	64f277eaf7a738a4de75360b596bacc7f4dbb38f8a36d2858c180a6ea2de5ff1
+end
+cell	printed.literal.15
+request	f2fbe8789aa9ab4beb53418149e11cb63e09fca78036f79945df0495e86e0f32
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	array(1, 2)
+outcome	answered
+value	(array (array int false) [(int 1) (int 2)])
+literal	ARRAY(1, 2)
+printed	array<int>	array<int>	ARRAY<INT>	array
+digest	45c1449e3c26c7be2f212327380d4caedc3907b4965a7568a7f02d65eaf07fc7
+end
+cell	printed.literal.16
+request	26a752a2ea78bb27b0dada69f50dabad8881bcdfcf5a4fd41765f8e3ef99cb3a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	map('a', 1)
+outcome	answered
+value	(map (map string int false) [(entry "a" (int 1))])
+literal	MAP('a', 1)
+printed	map<string,int>	map<string,int>	MAP<STRING, INT>	map
+digest	10c3e698fb413637b4646ad4c0e25f05572c220514038e6549c0d5161610e4e1
+end
+cell	printed.literal.17
+request	4e3685e00788fb47b3b4427bb8168a895fa7aa0c9c6ca55369e4efa7e2da2dd6
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	named_struct('x', 1)
+outcome	answered
+value	(struct (struct (field "x" int false)) [(int 1)])
+literal	NAMED_STRUCT('x', 1)
+printed	struct<x:int>	struct<x:int>	STRUCT<x: INT NOT NULL>	struct
+digest	98eee2ab4e3640fef4bdc12e7bbcdd74e4e31e073074640fec1f414e02357f7e
+end
+cell	printed.literal.18
+request	adc707d2dcd359507df2c9d2783a041b0813851fc0485a48ee45c4e75be20b84
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	'a' COLLATE UTF8_LCASE
+outcome	answered
+value	(string "a" "UTF8_LCASE")
+literal	'a' collate UTF8_LCASE
+printed	string collate UTF8_LCASE	string collate UTF8_LCASE	STRING COLLATE UTF8_LCASE	string collate UTF8_LCASE
+digest	bdd75543c86305d514d47f9dc9d848293e95d12accd317f503ad43f86a89cf6b
+end
+cell	printed.literal.19
+request	9629aa0a3715c8874d841dfcb594d32484776fbde193d99a470776c2ebbd9cb2
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	CAST(NULL AS INT)
+outcome	answered
+value	(null int)
+literal	CAST(NULL AS INT)
+printed	int	int	INT	integer
+digest	35b828c02c083d5b8fbdf7bcd32572ef7b8528dc033229c4c3a495fc5284d715
+end
+cell	printed.literal.20
+request	083fd44c8c5fd593240a47e767377819da37d3af981b5eb09709eed826ae2350
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	NULL
+outcome	answered
+value	(null null)
+literal	NULL
+printed	void	void	VOID	void
+digest	eb460b5086c7f86f33bd03f12c2ff791e1468af59d90568866fcb0ef766f88d3
+end
+cell	printed.literal.21
+request	fc01f4f1917063fbbfa38b523e2f2389e15826586471eaa5818d4121ae80f2c2
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	9223372036854775807L
+outcome	answered
+value	(long 9223372036854775807)
+literal	9223372036854775807L
+printed	bigint	bigint	BIGINT	long
+digest	f85a13b9c0b20f39722a516dbcfea0f6c50619f871ceb0cf85da859b2c564256
+end
+cell	printed.literal.22
+request	fb06065659b1d78c612b6f4edbb188121bdce31acc5da2e37ba9288ebaa8a9bd
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	CAST(1e10 AS FLOAT)
+outcome	answered
+value	(float 10000000000.0)
+literal	CAST('1.0E10' AS FLOAT)
+printed	float	float	FLOAT	float
+digest	37a3409873b830a211964b89b0fac6f867a05854cccdc89b38afebb89986cd9d
+end
+cell	printed.literal.23
+request	31caccb34a5c0b077fe26007da9361c4174a80011c0d747c4bf6cd0c69876807
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	CAST('Infinity' AS FLOAT)
+outcome	answered
+value	(float inf)
+literal	CAST('Infinity' AS FLOAT)
+printed	float	float	FLOAT	float
+digest	4b5c22a09f96588876d152b588836529100204fa575a1e8515d012ae13a63d2a
+end
+cell	printed.literal.24
+request	6be6b75618485a299a5d5f2cfc3884385906d02252e5cf1f73eb3b6e80da3a3f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	true
+outcome	answered
+value	true
+literal	true
+printed	boolean	boolean	BOOLEAN	boolean
+digest	e9e489e687a5e8ca54c18d9d90ae9565132a455206c7fca88b8d7f30034d76fa
+end
+cell	printed.literal.25
+request	ec792cb97073424359e32224f1e84c333e000ada562392299211b729f31bf5ea
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:22:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	printed
+entry	literal
+question	CAST(NULL AS ARRAY<STRING>)
+outcome	answered
+value	(null (array string true))
+literal	NULL
+printed	array<string>	array<string>	ARRAY<STRING>	array
+digest	3c6deabf3cc4fa783c92d0ab87730d16564cebc205fbd00fac66c87ca77599e0
+end

@@ -13,6 +13,8 @@ use repark_functions::collection::SQL_MAP_NAME;
 mod ltz_values_cast;
 mod ntz_cast_lower;
 
+pub(crate) use ntz_cast_lower::delete_with_ntz_casts_lowered;
+
 fn null_expr() -> Expr {
     Expr::Value(ValueWithSpan {
         value: Value::Null,

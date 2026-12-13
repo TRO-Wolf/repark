@@ -1,0 +1,262 @@
+cell	printed.type.01
+kind	printed
+entry	type
+question	int
+end
+cell	printed.type.02
+kind	printed
+entry	type
+question	bigint
+end
+cell	printed.type.03
+kind	printed
+entry	type
+question	decimal(38,18)
+end
+cell	printed.type.04
+kind	printed
+entry	type
+question	decimal
+end
+cell	printed.type.05
+kind	printed
+entry	type
+question	string collate UTF8_LCASE
+end
+cell	printed.type.06
+kind	printed
+entry	type
+question	char(10)
+end
+cell	printed.type.07
+kind	printed
+entry	type
+question	varchar(20)
+end
+cell	printed.type.08
+kind	printed
+entry	type
+question	timestamp_ntz
+end
+cell	printed.type.09
+kind	printed
+entry	type
+question	time(3)
+end
+cell	printed.type.10
+kind	printed
+entry	type
+question	interval year to month
+end
+cell	printed.type.11
+kind	printed
+entry	type
+question	interval day
+end
+cell	printed.type.12
+kind	printed
+entry	type
+question	interval hour to second
+end
+cell	printed.type.13
+kind	printed
+entry	type
+question	array<struct<a:int, b:string>>
+end
+cell	printed.type.14
+kind	printed
+entry	type
+question	map<string, array<int>>
+end
+cell	printed.type.15
+kind	printed
+entry	type
+question	struct<a: int not null comment 'x', b: map<int, string>>
+end
+cell	printed.type.16
+kind	printed
+entry	type
+question	binary
+end
+cell	printed.type.17
+kind	printed
+entry	type
+question	date
+end
+cell	printed.type.18
+kind	printed
+entry	type
+question	void
+end
+cell	printed.type.19
+kind	printed
+entry	type
+question	variant
+end
+cell	printed.type.20
+kind	printed
+entry	type
+setting	spark.sql.geospatial.enabled	true
+question	geometry(4326)
+end
+cell	printed.type.21
+kind	printed
+entry	type
+setting	spark.sql.geospatial.enabled	true
+question	geography(4326)
+end
+cell	printed.type.22
+kind	printed
+entry	type
+question	float
+end
+cell	printed.type.23
+kind	printed
+entry	type
+question	boolean
+end
+cell	printed.type.24
+kind	printed
+entry	type
+question	smallint
+end
+cell	printed.type.25
+kind	printed
+entry	type
+question	interval
+end
+cell	printed.type.26
+kind	printed
+entry	type
+question	bad type
+end
+cell	printed.type.27
+kind	printed
+entry	type
+question	array<int
+end
+cell	printed.literal.01
+kind	printed
+entry	literal
+question	1Y
+end
+cell	printed.literal.02
+kind	printed
+entry	literal
+question	-0.0D
+end
+cell	printed.literal.03
+kind	printed
+entry	literal
+question	CAST('NaN' AS DOUBLE)
+end
+cell	printed.literal.04
+kind	printed
+entry	literal
+question	1.5F
+end
+cell	printed.literal.05
+kind	printed
+entry	literal
+question	123.45BD
+end
+cell	printed.literal.06
+kind	printed
+entry	literal
+question	'it''s'
+end
+cell	printed.literal.07
+kind	printed
+entry	literal
+question	X'0A'
+end
+cell	printed.literal.08
+kind	printed
+entry	literal
+question	DATE '2024-01-01'
+end
+cell	printed.literal.09
+kind	printed
+entry	literal
+question	TIMESTAMP '2024-01-01 12:00:00'
+end
+cell	printed.literal.10
+kind	printed
+entry	literal
+question	TIMESTAMP_NTZ '2024-01-01 12:00:00'
+end
+cell	printed.literal.11
+kind	printed
+entry	literal
+question	TIME '23:59:59.999999'
+end
+cell	printed.literal.12
+kind	printed
+entry	literal
+question	INTERVAL '1-2' YEAR TO MONTH
+end
+cell	printed.literal.13
+kind	printed
+entry	literal
+question	INTERVAL '3 04:05:06' DAY TO SECOND
+end
+cell	printed.literal.14
+kind	printed
+entry	literal
+question	make_interval(1, 1)
+end
+cell	printed.literal.15
+kind	printed
+entry	literal
+question	array(1, 2)
+end
+cell	printed.literal.16
+kind	printed
+entry	literal
+question	map('a', 1)
+end
+cell	printed.literal.17
+kind	printed
+entry	literal
+question	named_struct('x', 1)
+end
+cell	printed.literal.18
+kind	printed
+entry	literal
+question	'a' COLLATE UTF8_LCASE
+end
+cell	printed.literal.19
+kind	printed
+entry	literal
+question	CAST(NULL AS INT)
+end
+cell	printed.literal.20
+kind	printed
+entry	literal
+question	NULL
+end
+cell	printed.literal.21
+kind	printed
+entry	literal
+question	9223372036854775807L
+end
+cell	printed.literal.22
+kind	printed
+entry	literal
+question	CAST(1e10 AS FLOAT)
+end
+cell	printed.literal.23
+kind	printed
+entry	literal
+question	CAST('Infinity' AS FLOAT)
+end
+cell	printed.literal.24
+kind	printed
+entry	literal
+question	true
+end
+cell	printed.literal.25
+kind	printed
+entry	literal
+question	CAST(NULL AS ARRAY<STRING>)
+end

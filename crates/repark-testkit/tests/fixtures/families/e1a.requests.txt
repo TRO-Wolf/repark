@@ -1,0 +1,1020 @@
+cell	edge.unix_micros.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(unix_micros(a0))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0)
+end
+cell	edge.unix_micros.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(unix_micros(a0))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0)
+end
+cell	edge.to_timestamp.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_timestamp(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_timestamp.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_timestamp(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_timestamp.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_timestamp(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.to_timestamp.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_timestamp(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.make_dt_interval.0.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_dt_interval())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.make_dt_interval.0.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_dt_interval())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.make_dt_interval.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_dt_interval(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.make_dt_interval.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_dt_interval(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.make_dt_interval.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_dt_interval(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.make_dt_interval.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_dt_interval(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.make_dt_interval.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_dt_interval(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.make_dt_interval.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_dt_interval(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.make_dt_interval.4.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_dt_interval(a0, a1, a2, a3))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t3(a3)
+end
+cell	edge.make_dt_interval.4.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_dt_interval(a0, a1, a2, a3))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t3(a3)
+end
+cell	edge.typeof.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(typeof(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.typeof.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(typeof(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.unix_timestamp.0.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(unix_timestamp())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.unix_timestamp.0.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(unix_timestamp())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.unix_timestamp.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(unix_timestamp(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.unix_timestamp.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(unix_timestamp(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.unix_timestamp.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(unix_timestamp(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.unix_timestamp.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(unix_timestamp(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.named_struct.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(named_struct('a', a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.named_struct.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(named_struct('a', a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.named_struct.4.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(named_struct('a', a1, 'b', a3))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t3(a3)
+end
+cell	edge.named_struct.4.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(named_struct('a', a1, 'b', a3))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t3(a3)
+end
+cell	edge.array.0.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(array())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.array.0.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(array())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.array.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(array(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.array.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(array(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.array.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(array(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+end
+cell	edge.array.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(array(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+end
+cell	edge.map.0.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(map())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.map.0.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(map())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.map.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(map(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.map.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(map(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.map.4.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(map(a0, a1, a2, a3))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t3(a3)
+end
+cell	edge.map.4.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(map(a0, a1, a2, a3))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t3(a3)
+end
+cell	edge.make_timestamp.6.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_timestamp(a0, a1, a2, a3, a4, a5))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t5(a5)
+end
+cell	edge.make_timestamp.6.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_timestamp(a0, a1, a2, a3, a4, a5))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t5(a5)
+end
+cell	edge.make_timestamp.7.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_timestamp(a0, a1, a2, a3, a4, a5, a6))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t5(a5) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t6(a6)
+end
+cell	edge.make_timestamp.7.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_timestamp(a0, a1, a2, a3, a4, a5, a6))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t5(a5) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t6(a6)
+end
+cell	edge.to_unix_timestamp.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_unix_timestamp(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_unix_timestamp.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_unix_timestamp(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_unix_timestamp.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_unix_timestamp(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.to_unix_timestamp.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_unix_timestamp(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.to_utc_timestamp.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_utc_timestamp(a0, a1))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.to_utc_timestamp.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_utc_timestamp(a0, a1))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.timestamp_micros.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(timestamp_micros(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.timestamp_micros.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(timestamp_micros(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.timestamp_seconds.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(timestamp_seconds(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.timestamp_seconds.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(timestamp_seconds(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.timestamp_millis.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(timestamp_millis(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.timestamp_millis.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(timestamp_millis(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.to_date.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_date(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_date.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_date(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_date.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_date(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.to_date.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_date(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.parse_url.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(parse_url(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.parse_url.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(parse_url(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.parse_url.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(parse_url(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+end
+cell	edge.parse_url.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(parse_url(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+end
+cell	edge.date_part.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(date_part('YEAR', a1))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t1(a1)
+end
+cell	edge.date_part.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(date_part('YEAR', a1))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t1(a1)
+end
+cell	edge.convert_timezone.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(convert_timezone(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(TIMESTAMP_NTZ'0001-01-01 00:00:00' AS TIMESTAMP_NTZ)), (CAST(TIMESTAMP_NTZ'9999-12-31 23:59:59' AS TIMESTAMP_NTZ)), (CAST(NULL AS TIMESTAMP_NTZ))) AS t1(a1)
+end
+cell	edge.convert_timezone.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(convert_timezone(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(TIMESTAMP_NTZ'0001-01-01 00:00:00' AS TIMESTAMP_NTZ)), (CAST(TIMESTAMP_NTZ'9999-12-31 23:59:59' AS TIMESTAMP_NTZ)), (CAST(NULL AS TIMESTAMP_NTZ))) AS t1(a1)
+end
+cell	edge.convert_timezone.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(convert_timezone(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(TIMESTAMP_NTZ'0001-01-01 00:00:00' AS TIMESTAMP_NTZ)), (CAST(TIMESTAMP_NTZ'9999-12-31 23:59:59' AS TIMESTAMP_NTZ)), (CAST(NULL AS TIMESTAMP_NTZ))) AS t2(a2)
+end
+cell	edge.convert_timezone.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(convert_timezone(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(TIMESTAMP_NTZ'0001-01-01 00:00:00' AS TIMESTAMP_NTZ)), (CAST(TIMESTAMP_NTZ'9999-12-31 23:59:59' AS TIMESTAMP_NTZ)), (CAST(NULL AS TIMESTAMP_NTZ))) AS t2(a2)
+end
+cell	edge.from_utc_timestamp.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(from_utc_timestamp(a0, a1))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.from_utc_timestamp.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(from_utc_timestamp(a0, a1))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.hour.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(hour(a0))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0)
+end
+cell	edge.hour.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(hour(a0))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0)
+end
+cell	edge.date_format.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(date_format(a0, a1))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.date_format.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(date_format(a0, a1))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.bround.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(bround(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.bround.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(bround(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.bround.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(bround(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.bround.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(bround(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.length.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(length(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.length.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(length(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.try_to_timestamp.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_to_timestamp(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.try_to_timestamp.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_to_timestamp(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.try_to_timestamp.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_to_timestamp(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.try_to_timestamp.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_to_timestamp(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.try_to_date.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_to_date(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.try_to_date.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_to_date(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.try_to_date.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_to_date(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.try_to_date.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_to_date(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.try_add.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_add(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.try_add.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_add(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.format_string.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(format_string(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.format_string.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(format_string(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.format_string.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(format_string(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.format_string.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(format_string(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.format_string.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(format_string(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+end
+cell	edge.format_string.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(format_string(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+end
+cell	edge.to_timestamp_ntz.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_timestamp_ntz(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_timestamp_ntz.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_timestamp_ntz(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_timestamp_ntz.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_timestamp_ntz(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.to_timestamp_ntz.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_timestamp_ntz(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.regexp_extract_all.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(regexp_extract_all(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.regexp_extract_all.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(regexp_extract_all(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.regexp_extract_all.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(regexp_extract_all(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.regexp_extract_all.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(regexp_extract_all(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.try_to_binary.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_to_binary(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.try_to_binary.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_to_binary(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.try_to_binary.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_to_binary(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.try_to_binary.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_to_binary(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.to_json.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_json(a0))) AS h FROM (VALUES (CAST(named_struct('a', 1) AS STRUCT<a: INT>)), (CAST(NULL AS STRUCT<a: INT>))) AS t0(a0)
+end
+cell	edge.to_json.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_json(a0))) AS h FROM (VALUES (CAST(named_struct('a', 1) AS STRUCT<a: INT>)), (CAST(NULL AS STRUCT<a: INT>))) AS t0(a0)
+end
+cell	edge.split.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(split(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.split.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(split(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.split.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(split(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.split.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(split(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.to_binary.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_binary(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_binary.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_binary(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_binary.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_binary(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.to_binary.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_binary(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.regexp_extract.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(regexp_extract(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.regexp_extract.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(regexp_extract(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.regexp_extract.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(regexp_extract(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.regexp_extract.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(regexp_extract(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.boolean.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(boolean(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.boolean.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(boolean(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.make_timestamp_ntz.6.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_timestamp_ntz(a0, a1, a2, a3, a4, a5))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t5(a5)
+end
+cell	edge.make_timestamp_ntz.6.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_timestamp_ntz(a0, a1, a2, a3, a4, a5))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t5(a5)
+end
+cell	edge.hex.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(hex(a0))) AS h FROM (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t0(a0)
+end
+cell	edge.hex.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(hex(a0))) AS h FROM (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t0(a0)
+end
+cell	edge.regexp_substr.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(regexp_substr(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.regexp_substr.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(regexp_substr(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.from_unixtime.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(from_unixtime(a0))) AS h FROM (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t0(a0)
+end
+cell	edge.from_unixtime.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(from_unixtime(a0))) AS h FROM (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t0(a0)
+end
+cell	edge.from_unixtime.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(from_unixtime(a0, a1))) AS h FROM (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.from_unixtime.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(from_unixtime(a0, a1))) AS h FROM (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.try_divide.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_divide(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.try_divide.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_divide(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.explode.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n FROM (SELECT explode(a0) FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0))
+end
+cell	edge.explode.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n FROM (SELECT explode(a0) FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0))
+end
+cell	edge.sequence.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(sequence(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.sequence.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(sequence(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.sequence.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(sequence(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.sequence.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(sequence(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.abs.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(abs(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.abs.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(abs(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.floor.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(floor(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+end
+cell	edge.floor.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(floor(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+end
+cell	edge.floor.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(floor(a0, a1))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.floor.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(floor(a0, a1))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.log.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(log(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+end
+cell	edge.log.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(log(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+end
+cell	edge.log.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(log(a0, a1))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+end
+cell	edge.log.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(log(a0, a1))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+end
+cell	edge.to_timestamp_ltz.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_timestamp_ltz(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_timestamp_ltz.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_timestamp_ltz(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.to_timestamp_ltz.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(to_timestamp_ltz(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.to_timestamp_ltz.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(to_timestamp_ltz(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.width_bucket.4.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(width_bucket(a0, a1, a2, a3))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t2(a2) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t3(a3)
+end
+cell	edge.width_bucket.4.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(width_bucket(a0, a1, a2, a3))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t2(a2) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t3(a3)
+end
+cell	edge.double.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(double(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.double.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(double(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.try_multiply.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_multiply(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.try_multiply.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_multiply(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.bit_count.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(bit_count(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.bit_count.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(bit_count(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.ceil.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(ceil(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+end
+cell	edge.ceil.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(ceil(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+end
+cell	edge.ceil.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(ceil(a0, a1))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.ceil.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(ceil(a0, a1))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.unix_seconds.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(unix_seconds(a0))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0)
+end
+cell	edge.unix_seconds.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(unix_seconds(a0))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0)
+end
+cell	edge.unix_millis.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(unix_millis(a0))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0)
+end
+cell	edge.unix_millis.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(unix_millis(a0))) AS h FROM (VALUES (CAST(TIMESTAMP'0001-01-01 00:00:00' AS TIMESTAMP)), (CAST(TIMESTAMP'9999-12-31 23:59:59' AS TIMESTAMP)), (CAST(TIMESTAMP'2024-01-01 00:00:00' AS TIMESTAMP)), (CAST(NULL AS TIMESTAMP))) AS t0(a0)
+end
+cell	edge.date_add.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(date_add(a0, a1))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.date_add.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(date_add(a0, a1))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.element_at.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(element_at(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.element_at.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(element_at(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.luhn_check.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(luhn_check(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.luhn_check.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(luhn_check(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+end
+cell	edge.make_date.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_date(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.make_date.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_date(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+end
+cell	edge.struct.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(struct(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.struct.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(struct(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.struct.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(struct(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.struct.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(struct(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.explode_outer.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n FROM (SELECT explode_outer(a0) FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0))
+end
+cell	edge.explode_outer.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n FROM (SELECT explode_outer(a0) FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0))
+end
+cell	edge.try_subtract.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(try_subtract(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.try_subtract.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(try_subtract(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+end
+cell	edge.array_join.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(array_join(a0, a1))) AS h FROM (VALUES (CAST(array('a', 'b') AS ARRAY<STRING>)), (CAST(CAST(array() AS ARRAY<STRING>) AS ARRAY<STRING>)), (CAST(NULL AS ARRAY<STRING>))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.array_join.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(array_join(a0, a1))) AS h FROM (VALUES (CAST(array('a', 'b') AS ARRAY<STRING>)), (CAST(CAST(array() AS ARRAY<STRING>) AS ARRAY<STRING>)), (CAST(NULL AS ARRAY<STRING>))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.array_join.3.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(array_join(a0, a1, a2))) AS h FROM (VALUES (CAST(array('a', 'b') AS ARRAY<STRING>)), (CAST(CAST(array() AS ARRAY<STRING>) AS ARRAY<STRING>)), (CAST(NULL AS ARRAY<STRING>))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+end
+cell	edge.array_join.3.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(array_join(a0, a1, a2))) AS h FROM (VALUES (CAST(array('a', 'b') AS ARRAY<STRING>)), (CAST(CAST(array() AS ARRAY<STRING>) AS ARRAY<STRING>)), (CAST(NULL AS ARRAY<STRING>))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+end
+cell	edge.expm1.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(expm1(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+end
+cell	edge.expm1.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(expm1(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+end
+cell	edge.make_interval.0.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_interval())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.make_interval.0.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_interval())) AS h FROM (VALUES (1)) AS t(x)
+end
+cell	edge.make_interval.1.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_interval(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.make_interval.1.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_interval(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+end
+cell	edge.make_interval.7.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(make_interval(a0, a1, a2, a3, a4, a5, a6))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t5(a5) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t6(a6)
+end
+cell	edge.make_interval.7.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(make_interval(a0, a1, a2, a3, a4, a5, a6))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t5(a5) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t6(a6)
+end
+cell	edge.regexp_count.2.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*) AS n, max(hash(regexp_count(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end
+cell	edge.regexp_count.2.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*) AS n, max(hash(regexp_count(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+end

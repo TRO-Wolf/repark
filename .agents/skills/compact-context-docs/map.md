@@ -5,7 +5,7 @@
 One skill: the truth-up that keeps the context documents lean, current, and single-homed — run
 after a unit lands, and again in scoped form as the **pickup ritual** when the next unit starts.
 It records a **ritual**, not policy — the document classes and lifecycle rules it executes are
-[AGENTS.md](../../../AGENTS.md) "Markdown document lifecycle", and the state it reconciles to is
+[../../roles/clerk.md](../../roles/clerk.md) "Markdown document lifecycle", and the state it reconciles to is
 [STATUS.md](../../../STATUS.md)'s.
 
 ## Contents

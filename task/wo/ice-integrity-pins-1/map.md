@@ -4,7 +4,7 @@ ICE-INTEGRITY-PINS-1 (U-9 of the Iceberg closeout, 2026-10-14): three integrity 
 killed between its data files and its commit; the unknown commit outcome drilled live on Glue
 and S3 Tables; the v1.5.4 wheel and the head reading each other's tables). The sketch is
 documents only. Pin K was built from it on 2026-10-22 as test code
-(`crates/repark-spark/src/tests/kill_mid_write.rs`; the
+(`crates/repark-spark/tests/unit/kill_mid_write.rs`; the
 [unit ledger](../../ledgers/staging/ice-integrity-pins-1-ledger.md)). Pins U and X were built on 2026-10-22: U's
 offline twin (`commit_unknown_doors.rs`, 24 cells), the commit gate, the cross-release runner, the
 local control X-L, and the two live legs under `python/repark/tests/parity/`. Their measured

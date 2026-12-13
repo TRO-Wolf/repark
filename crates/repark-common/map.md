@@ -58,7 +58,7 @@ workspace reserves `repark-core` for the Session crate.)
 - **Known limitations:** must stay dependency-light — pulling in a heavier crate would risk
   reintroducing a cycle. **Name liveness is a harness-level gate, not `audit()`:** each door's
   `matrix.rs` audit runs *inside* a Rust test binary and cannot enumerate cargo test names.
-  `make check-matrix-test-liveness` (`scripts/check_matrix_test_liveness.py`, in `make ci` /
+  `make check-matrix-test-liveness` (`scripts/check_matrix_test_liveness.py`, in `make verify` /
   `make preflight`, dual-wired with the ci.yml rust-test job) diffs every `Tested` cite
   against `cargo test --locked --workspace --lib --tests --bins -- --list`. A row citing a
   dead name reds that gate. `audit()` still catches an unmapped, stale, duplicated or

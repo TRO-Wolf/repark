@@ -9,7 +9,7 @@ reference for later implementation.
 **Retires:** promote this brief to the mid-term roadmap when an intake evaluates it. Freeze and
 archive it when accepted successor charters or recorded decisions account for every proposal
 and open decision below. Link those successors from the archived record. Follow the document
-lifecycle in [AGENTS.md](../../../AGENTS.md#markdown-document-lifecycle).
+lifecycle in [the clerk card](../../../.agents/roles/clerk.md#markdown-document-lifecycle).
 
 The owner requested that these suggestions be documented before further discussion. Recording
 them does not authorize unsafe code, change model permissions, amend the release roadmap, or

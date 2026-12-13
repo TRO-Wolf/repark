@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use datafusion::logical_expr::LogicalPlan;
 use pyo3::prelude::*;
 use pyo3::wrap_pyfunction;
+use repark_spark::view_ddl::frame_settings::replan_match::{Matching, replan_difference};
 
 use crate::dataframe::PyDataFrame;
 use crate::deep_stack::{block_on_grown_sized, frame_drive_segment_cached};
@@ -13,7 +14,33 @@ pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(input_files, module)?)?;
     module.add_function(wrap_pyfunction!(semantic_hash, module)?)?;
     module.add_function(wrap_pyfunction!(same_semantics, module)?)?;
+    module.add_function(wrap_pyfunction!(held_replan_difference, module)?)?;
     Ok(())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+fn held_replan_difference(
+    held: &PyDataFrame,
+    fresh: &PyDataFrame,
+    matching: &str,
+) -> PyResult<Option<&'static str>> {
+    fenced!("plan_introspect.held_replan_difference", {
+        let matching = match matching {
+            "ordered" => Matching::Ordered,
+            "merge" => Matching::Merge,
+            _ => Matching::Named,
+        };
+        let depths = crate::deep_stack::max_depths(&held.depths(), &fresh.depths());
+        let need = crate::deep_stack::clone_need_bytes(depths.plan, depths.expression);
+        Ok(crate::deep_stack::grown_sync(need, || {
+            replan_difference(
+                held.inner().logical_plan(),
+                fresh.inner().logical_plan(),
+                matching,
+            )
+        }))
+    })
 }
 
 #[allow(clippy::missing_errors_doc, clippy::missing_panics_doc)]

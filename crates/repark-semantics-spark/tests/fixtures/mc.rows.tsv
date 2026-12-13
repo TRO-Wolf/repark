@@ -1,0 +1,109 @@
+mc.M01	SELECT id, _spec_id, _partition, _file, _pos, _deleted FROM ice.ns.t2 ORDER BY id	[(1, 0, None, '<wh>/ns/t2/data/00000-0-086c6831-5e5c-493e-9e30-971d95bbcfae-0-00001.parquet', 0, False), (2, 0, None, '<wh>/ns/t2/data/00000-0-086c6831-5e5c-493e-9e30-971d95bbcfae-0-00001.parquet', 1, False), (3, 0, None, '<wh>/ns/t2/data/00000-1-c7d20e17-dd0d-4eba-b879-0025b89dbcce-0-00001.parquet', 0, False)]	id|_spec_id|_partition|_file|_pos|_deleted	int|int|struct<>|string|bigint|boolean	true|true|true|false|false|false	fall:the metadata column _partition	types	-
+mc.M02	SELECT id, _spec_id, _partition, _file, _pos, _deleted, _row_id, _last_updated_sequence_number FROM ice.ns.t3 ORDER BY id	[(1, 0, ('a',), '<wh>/ns/t3/data/cat=a/00000-3-9a49a67d-e460-464d-b535-473c4ef7ea9f-0-00001.parquet', 0, False, 0, 1), (2, 0, ('b',), '<wh>/ns/t3/data/cat=b/00000-3-9a49a67d-e460-464d-b535-473c4ef7ea9f-0-00002.parquet', 0, False, 2, 1), (3, 0, ('a',), '<wh>/ns/t3/data/cat=a/00000-3-9a49a67d-e460-464d-b535-473c4ef7ea9f-0-00001.parquet', 1, True, 1, 1), (3, 0, ('a',), '<wh>/ns/t3/data/cat=a/00000-5-2e11f3c4-d2a3-450e-8f90-ff7480265926-00001.parquet', 0, False, 1, 2), (4, 0, ('b',), '<wh>/ns/t3/data/cat=b/00000-3-9a49a67d-e460-464d-b535-473c4ef7ea9f-0-00002.parquet', 1, True, 3, 1), (5, 0, ('c',), '<wh>/ns/t3/data/cat=c/00000-9-6049e517-7c03-4baf-a977-d6c60b5d3d97-0-00001.parquet', 0, False, 5, 4)]	id|_spec_id|_partition|_file|_pos|_deleted|_row_id|_last_updated_sequence_number	int|int|struct<cat:string>|string|bigint|boolean|bigint|bigint	true|true|true|false|false|false|true|true	fall:the metadata column _partition	types	-
+mc.M03	SELECT id, _row_id FROM ice.ns.t2 ORDER BY id	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _row_id	types	objectName=`_row_id` ;; proposal=`id`, `cat`, `v`
+mc.M04	SELECT id, _last_updated_sequence_number FROM ice.ns.t2 ORDER BY id	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _last_updated_sequence_number	types	objectName=`_last_updated_sequence_number` ;; proposal=`cat`, `id`, `v`
+mc.M05	SELECT * FROM ice.ns.t2 ORDER BY id	[(1, 'a', 10), (2, 'b', 20), (3, 'a', 30)]	id|cat|v	int|string|bigint	true|true|true	rows	star	-
+mc.M06	SELECT * FROM ice.ns.t3 ORDER BY id	[(1, 'a', 10), (2, 'b', 20), (3, 'a', 31), (5, 'c', 50)]	id|cat|v	int|string|bigint	true|true|true	rows	star	-
+mc.M07	SELECT t.* FROM ice.ns.t3 t ORDER BY id	[(1, 'a', 10), (2, 'b', 20), (3, 'a', 31), (5, 'c', 50)]	id|cat|v	int|string|bigint	true|true|true	rows	star	-
+mc.M08	SELECT *, _row_id FROM ice.ns.t3 ORDER BY id	[(1, 'a', 10, 0), (2, 'b', 20, 2), (3, 'a', 31, 1), (5, 'c', 50, 5)]	id|cat|v|_row_id	int|string|bigint|bigint	true|true|true|true	rows	star	-
+mc.M09	SELECT _ROW_ID, _Last_Updated_Sequence_Number FROM ice.ns.t3 ORDER BY id	[(0, 1), (2, 1), (1, 2), (5, 4)]	_ROW_ID|_Last_Updated_Sequence_Number	bigint|bigint	true|true	rows	names	-
+mc.M10	SELECT t3._row_id FROM ice.ns.t3 ORDER BY id	[(0,), (2,), (1,), (5,)]	_row_id	bigint	true	rows	names	-
+mc.M11	SELECT ice.ns.t3._row_id FROM ice.ns.t3 ORDER BY 1	[(0,), (1,), (2,), (5,)]	_row_id	bigint	true	rows	names	-
+mc.M12	SELECT t._row_id, t._file IS NOT NULL AS f FROM ice.ns.t3 t ORDER BY t.id	[(0, True), (2, True), (1, True), (5, True)]	_row_id|f	bigint|boolean	true|false	rows	names	-
+mc.M13	SELECT t3._row_id FROM ice.ns.t3 t ORDER BY 1	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	error:UNRESOLVED_COLUMN.WITH_SUGGESTION	names	objectName=`t3`.`_row_id` ;; proposal=`t`.`id`, `t`.`cat`, `t`.`v`
+mc.M14	SELECT id FROM ice.ns.t3 WHERE _row_id >= 1 ORDER BY id	[(2,), (3,), (5,)]	id	int	true	rows	where	-
+mc.M15	SELECT id FROM ice.ns.t3 ORDER BY _row_id DESC	[(5,), (2,), (3,), (1,)]	id	int	true	rows	order	-
+mc.M16	SELECT _row_id FROM ice.ns.t3 ORDER BY _row_id	[(0,), (1,), (2,), (5,)]	_row_id	bigint	true	rows	order	-
+mc.M17	SELECT cat, min(_row_id) AS m FROM ice.ns.t3 GROUP BY cat ORDER BY m	[('a', 0), ('b', 2), ('c', 5)]	cat|m	string|bigint	true|true	rows	aggregate	-
+mc.M18	SELECT _spec_id, count(*) AS n FROM ice.ns.t3 GROUP BY _spec_id	[(0, 4)]	_spec_id|n	int|bigint	true|false	rows	group	-
+mc.M19	SELECT _partition, count(*) AS n FROM ice.ns.t3 GROUP BY _partition ORDER BY _partition.cat	[(('a',), 2), (('b',), 1), (('c',), 1)]	_partition|n	struct<cat:string>|bigint	true|false	fall:the metadata column _partition	group	-
+mc.M20	SELECT count(DISTINCT _file) AS n FROM ice.ns.t2	[(2,)]	n	bigint	false	rows	aggregate	-
+mc.M21	SELECT DISTINCT _spec_id FROM ice.ns.t3	[(0,)]	_spec_id	int	true	rows	distinct	-
+mc.M22	SELECT DISTINCT _file FROM ice.ns.t2 ORDER BY 1	[('<wh>/ns/t2/data/00000-0-086c6831-5e5c-493e-9e30-971d95bbcfae-0-00001.parquet',), ('<wh>/ns/t2/data/00000-1-c7d20e17-dd0d-4eba-b879-0025b89dbcce-0-00001.parquet',)]	_file	string	false	rows	distinct	-
+mc.M23	SELECT id, _partition.cat FROM ice.ns.t3 ORDER BY id	[(1, 'a'), (2, 'b'), (3, 'a'), (5, 'c')]	id|cat	int|string	true|true	fall:the metadata column _partition	struct	-
+mc.M24	SELECT _partition FROM ice.ns.t2 ORDER BY id	[(None,), (None,), (None,)]	_partition	struct<>	true	fall:the metadata column _partition	struct	-
+mc.M25	SELECT _row_id FROM (SELECT id FROM ice.ns.t3) s	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _row_id	derived	objectName=`_row_id` ;; proposal=`id`
+mc.M26	SELECT _row_id FROM (SELECT * FROM ice.ns.t3) s	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _row_id	derived	objectName=`_row_id` ;; proposal=`id`, `cat`, `v`
+mc.M27	SELECT _row_id FROM (SELECT id, _row_id FROM ice.ns.t3) s ORDER BY 1	[(0,), (1,), (2,), (5,)]	_row_id	bigint	true	rows	derived	-
+mc.M28	SELECT s._row_id FROM (SELECT id FROM ice.ns.t3) s	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	error:UNRESOLVED_COLUMN.WITH_SUGGESTION	derived	objectName=`s`.`_row_id` ;; proposal=`s`.`id`
+mc.M29	WITH c AS (SELECT id, _row_id FROM ice.ns.t3) SELECT * FROM c ORDER BY id	[(1, 0), (2, 2), (3, 1), (5, 5)]	id|_row_id	int|bigint	true|true	rows	cte	-
+mc.M30	WITH c AS (SELECT id FROM ice.ns.t3) SELECT _row_id FROM c	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _row_id	cte	objectName=`_row_id` ;; proposal=`id`
+mc.M31	WITH c AS (SELECT * FROM ice.ns.t3) SELECT _row_id FROM c	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _row_id	cte	objectName=`_row_id` ;; proposal=`id`, `cat`, `v`
+mc.M32	SELECT _row_id FROM vt3	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _row_id	view	objectName=`_row_id` ;; proposal=`id`, `cat`, `v`
+mc.M33	SELECT * FROM vr ORDER BY id	[(1, 0), (2, 2), (3, 1), (5, 5)]	id|_row_id	int|bigint	true|true	rows	view	-
+mc.M34	SELECT _row_id FROM default.pv	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _row_id	view	objectName=`_row_id` ;; proposal=`id`, `cat`, `v`
+mc.M35	SELECT a._row_id AS ra, b._row_id AS rb FROM ice.ns.t3 a JOIN ice.ns.t3 b ON a.id = b.id ORDER BY a.id	[(0, 0), (2, 2), (1, 1), (5, 5)]	ra|rb	bigint|bigint	true|true	rows	join	-
+mc.M36	SELECT _row_id FROM ice.ns.t3 a JOIN ice.ns.t3 b ON a.id = b.id	ERROR AMBIGUOUS_REFERENCE	-	-	-	error:AMBIGUOUS_REFERENCE	join	name=`_row_id` ;; referenceNames=[`a`.`_row_id`, `b`.`_row_id`]
+mc.M37	SELECT a.id FROM ice.ns.t3 a JOIN ice.ns.t2 b ON a._pos = b._pos ORDER BY 1	[(1,), (1,), (2,), (2,), (3,), (3,), (5,), (5,)]	id	int	true	rows	join	-
+mc.M38	SELECT _row_id FROM ice.ns.t3 a JOIN ice.ns.t2 b ON a.id = b.id ORDER BY 1	[(0,), (1,), (2,)]	_row_id	bigint	true	rows	join	-
+mc.M39	SELECT _file FROM ice.ns.t3 a JOIN ice.ns.t2 b ON a.id = b.id	ERROR AMBIGUOUS_REFERENCE	-	-	-	error:AMBIGUOUS_REFERENCE	join	name=`_file` ;; referenceNames=[`a`.`_file`, `b`.`_file`]
+mc.M40	SELECT * FROM ice.ns.t3 a JOIN ice.ns.t3 b ON a.id = b.id WHERE a._row_id IS NOT NULL ORDER BY a.id	[(1, 'a', 10, 1, 'a', 10), (2, 'b', 20, 2, 'b', 20), (3, 'a', 31, 3, 'a', 31), (5, 'c', 50, 5, 'c', 50)]	id|cat|v|id|cat|v	int|string|bigint|int|string|bigint	true|true|true|true|true|true	rows	join	-
+mc.M41	SELECT _spec_id FROM ice.ns.t2 a JOIN ice.ns.t2 b USING (id)	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:a metadata column after a USING or NATURAL join	join	objectName=`_spec_id` ;; proposal=`a`.`id`, `a`.`cat`, `b`.`cat`, `a`.`v`, `b`.`v`
+mc.M42	SELECT id, _row_id, _last_updated_sequence_number FROM ice.ns.t3 VERSION AS OF 1040374968222567241 ORDER BY id	[(1, 0, 1), (2, 2, 1), (3, 1, 1), (4, 3, 1)]	id|_row_id|_last_updated_sequence_number	int|bigint|bigint	true|true|true	fall:a metadata column on a read by snapshot id or timestamp	travel	-
+mc.M43	SELECT id, _row_id, _last_updated_sequence_number FROM ice.ns.t3 VERSION AS OF 'b1' ORDER BY id	[(1, 0, 1), (2, 2, 1), (3, 1, 1), (4, 3, 1)]	id|_row_id|_last_updated_sequence_number	int|bigint|bigint	true|true|true	rows	travel	-
+mc.M44	SELECT id, _row_id, _last_updated_sequence_number FROM ice.ns.t3.branch_b1 ORDER BY id	[(1, 0, 1), (2, 2, 1), (3, 1, 1), (4, 3, 1)]	id|_row_id|_last_updated_sequence_number	int|bigint|bigint	true|true|true	rows	travel	-
+mc.M45	SELECT id, _row_id FROM ice.ns.t2 VERSION AS OF 1765432522870424601 ORDER BY id	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _row_id	travel	objectName=`_row_id` ;; proposal=`id`, `cat`, `v`
+mc.M46	SELECT _file FROM ice.ns.t3.files	ERROR AT RUN IllegalArgumentException	_file	string	false	absent	metatable	-
+mc.M47	SELECT _row_id FROM ice.ns.t3.snapshots	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	absent	metatable	-
+mc.M48	SELECT id, _deleted FROM ice.ns.t3 ORDER BY id	[(1, False), (2, False), (3, True), (3, False), (4, True), (5, False)]	id|_deleted	int|boolean	true|false	fall:the metadata column _deleted	deleted	-
+mc.M49	SELECT count(*) AS n FROM ice.ns.t3 WHERE _deleted	[(2,)]	n	bigint	false	fall:the metadata column _deleted	deleted	-
+mc.M50	SELECT id, _deleted FROM ice.ns.tu ORDER BY id	ERROR AT RUN ValidationException	id|_deleted	int|boolean	true|true	fall:the column _deleted, whose name an Iceberg metadata column reserves	user	-
+mc.M51	SELECT * FROM ice.ns.tu ORDER BY id	ERROR AT RUN ValidationException	id|_deleted	int|boolean	true|true	fall:the column _deleted, whose name an Iceberg metadata column reserves	user	-
+mc.M52	SELECT id, _file FROM ice.ns.tuf ORDER BY id	ERROR AT RUN ValidationException	id|_file	int|string	true|true	fall:the column _file, whose name an Iceberg metadata column reserves	user	-
+mc.M53	SELECT id, _row_id FROM ice.ns.tu3 ORDER BY id	ERROR AT RUN ValidationException	id|_row_id	int|string	true|true	fall:the column _row_id, whose name an Iceberg metadata column reserves	user	-
+mc.M54	SELECT id, _last_updated_sequence_number FROM ice.ns.tu3 ORDER BY id	[(1, 1)]	id|_last_updated_sequence_number	int|bigint	true|true	rows	user	-
+mc.M55	SELECT _row_id + 1 AS r FROM ice.ns.t3 ORDER BY r	[(1,), (2,), (3,), (6,)]	r	bigint	true	rows	expr	-
+mc.M56	SELECT id, _file LIKE '%.parquet' AS f FROM ice.ns.t2 ORDER BY id	[(1, True), (2, True), (3, True)]	id|f	int|boolean	true|false	rows	expr	-
+mc.M57	SELECT count(*) AS n FROM ice.ns.t2 WHERE _file IS NOT NULL	[(3,)]	n	bigint	false	rows	where	-
+mc.M58	SELECT count(_file) AS n FROM ice.ns.t2	[(3,)]	n	bigint	false	rows	aggregate	-
+mc.M59	SELECT id, _spec_id, _partition FROM ice.ns.te ORDER BY id	[(1, 0, ('a', None)), (2, 1, ('b', 0))]	id|_spec_id|_partition	int|int|struct<cat:string,id_bucket_2:int>	true|true|true	fall:the metadata column _partition	evolution	-
+mc.M60	SELECT _metadata FROM ice.ns.t2	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _metadata	other	objectName=`_metadata` ;; proposal=`cat`, `id`, `v`
+mc.M61	SELECT _change_type FROM ice.ns.t3	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _change_type	other	objectName=`_change_type` ;; proposal=`cat`, `id`, `v`
+mc.M62	SELECT id FROM ice.ns.t3 WHERE _row_id IN (SELECT _row_id FROM ice.ns.t3 WHERE id = 1)	[(1,)]	id	int	true	rows	subquery	-
+mc.M63	SELECT id FROM ice.ns.t3 a WHERE EXISTS (SELECT 1 FROM ice.ns.t2 b WHERE b.id = a._row_id + 1) ORDER BY id	[(1,), (2,), (3,)]	id	int	true	rows	subquery	-
+mc.M64	SELECT id, _row_id AS r FROM ice.ns.t3 ORDER BY r	[(1, 0), (3, 1), (2, 2), (5, 5)]	id|r	int|bigint	true|true	rows	order	-
+mc.M65	SELECT cat FROM ice.ns.t3 GROUP BY cat HAVING max(_row_id) > 1 ORDER BY cat	[('b',), ('c',)]	cat	string	true	rows	having	-
+mc.M66	SELECT max(_last_updated_sequence_number) AS m FROM ice.ns.t3	ERROR AT RUN ValidationException	m	bigint	true	fall:an ungrouped min, max or count over a metadata column	aggregate	-
+mc.M67	SELECT cat, _row_id FROM ice.ns.t3 GROUP BY cat	ERROR MISSING_AGGREGATION	-	-	-	error:MISSING_AGGREGATION	group	expression="_row_id" ;; expressionAnyValue="any_value(_row_id)"
+mc.M68	SELECT id AS _row_id FROM ice.ns.t3 ORDER BY _row_id	[(1,), (2,), (3,), (5,)]	_row_id	int	true	rows	order	-
+mc.M69	SELECT _partition.* FROM ice.ns.t3 ORDER BY 1	[('a',), ('a',), ('b',), ('c',)]	cat	string	true	fall:the metadata column _partition	struct	-
+mc.M70	SELECT id FROM ice.ns.t3 ORDER BY _partition.cat, id	[(1,), (3,), (2,), (5,)]	id	int	true	fall:the metadata column _partition	order	-
+mc.M71	SELECT id, _row_id, _last_updated_sequence_number FROM ice.ns.t3 WHERE v >= 20 ORDER BY id	[(2, 2, 1), (3, 1, 2), (5, 5, 4)]	id|_row_id|_last_updated_sequence_number	int|bigint|bigint	true|true|true	rows	where	-
+mc.M72	SELECT t3.*, t3._spec_id FROM ice.ns.t3 ORDER BY id	[(1, 'a', 10, 0), (2, 'b', 20, 0), (3, 'a', 31, 0), (5, 'c', 50, 0)]	id|cat|v|_spec_id	int|string|bigint|int	true|true|true|true	rows	star	-
+mc.M73	SELECT _pos FROM (SELECT * FROM ice.ns.t2) s ORDER BY 1	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:the unresolved metadata column _pos	derived	objectName=`_pos` ;; proposal=`id`, `v`, `cat`
+mc.M74	WITH c AS (SELECT * FROM ice.ns.t3) SELECT c._row_id FROM c	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	error:UNRESOLVED_COLUMN.WITH_SUGGESTION	cte	objectName=`c`.`_row_id` ;; proposal=`c`.`id`, `c`.`cat`, `c`.`v`
+mc.M75	SELECT max(_row_id) AS m FROM ice.ns.t3	ERROR AT RUN ValidationException	m	bigint	true	fall:an ungrouped min, max or count over a metadata column	aggregate	-
+mc.M76	SELECT min(_pos) AS m FROM ice.ns.t2	ERROR AT RUN ValidationException	m	bigint	true	fall:an ungrouped min, max or count over a metadata column	aggregate	-
+mc.M77	SELECT max(_last_updated_sequence_number) AS m FROM ice.ns.t3	[(4,)]	m	bigint	true	fall:an ungrouped min, max or count over a metadata column	pushdown-off	-
+mc.M78	SELECT id, _partition FROM ice.ns.t3 ORDER BY id	[(1, ('a',)), (2, ('b',)), (3, ('a',)), (5, ('c',))]	id|_partition	int|struct<cat:string>	true|true	fall:the metadata column _partition	struct	-
+mc.M79	SELECT count(_row_id) AS n FROM ice.ns.t3	ERROR AT RUN ValidationException	n	bigint	false	fall:an ungrouped min, max or count over a metadata column	aggregate	-
+mc.M80	SELECT id, tu3._row_id FROM ice.ns.tu3 ORDER BY id	ERROR AT RUN ValidationException	id|_row_id	int|string	true|true	fall:the column _row_id, whose name an Iceberg metadata column reserves	user	-
+mc.M81	SELECT id FROM ice.ns.t3 a JOIN ice.ns.t4 b USING (id) WHERE a._pos >= 0	ROWS 2	id	int	true	fall:a metadata column after a USING or NATURAL join	using	-
+mc.M82	SELECT id FROM ice.ns.t3 a JOIN ice.ns.t4 b USING (id) ORDER BY b._row_id	ROWS 2	id	int	true	fall:a metadata column after a USING or NATURAL join	using	-
+mc.M83	SELECT id FROM ice.ns.t3 a NATURAL JOIN ice.ns.t2 b ORDER BY a._file	ROWS 2	id	int	true	fall:a metadata column after a USING or NATURAL join	using	-
+mc.M84	SELECT id FROM ice.ns.t3 a LEFT JOIN ice.ns.t2 b USING (id) WHERE b._file IS NULL	ROWS 1	id	int	true	fall:a metadata column after a USING or NATURAL join	using	-
+mc.M85	SELECT id FROM ice.ns.t3 a JOIN ice.ns.t4 b USING (id) ORDER BY a._pos	ROWS 2	id	int	true	fall:a metadata column after a USING or NATURAL join	using	-
+mc.M86	SELECT a._file FROM ice.ns.t3 a JOIN ice.ns.t2 b USING (id)	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:a metadata column after a USING or NATURAL join	using	objectName=`a`.`_file` ;; proposal=`a`.`id`, `a`.`cat`, `a`.`v`, `b`.`v`, `b`.`cat`
+mc.M87	SELECT cat, min(_row_id) FROM ice.ns.t3 GROUP BY ROLLUP (cat)	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:a metadata column in an aggregate under GROUPING SETS, ROLLUP or CUBE	sets	missingAttributes="_row_id"
+mc.M88	SELECT cat, count(_file) FROM ice.ns.t3 GROUP BY CUBE (cat)	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:a metadata column in an aggregate under GROUPING SETS, ROLLUP or CUBE	sets	missingAttributes="_file"
+mc.M89	SELECT _spec_id, count(*) FROM ice.ns.t3 GROUP BY ROLLUP (_spec_id)	ROWS 2	_spec_id|count(1)	int|bigint	true|false	rows	sets	-
+mc.M90	SELECT cat, max(_pos) FROM ice.ns.t3 GROUP BY GROUPING SETS ((cat))	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:a metadata column in an aggregate under GROUPING SETS, ROLLUP or CUBE	sets	missingAttributes="_pos"
+mc.M91	SELECT cat, max(_pos) FROM ice.ns.t3 GROUP BY cat WITH ROLLUP	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:a metadata column in an aggregate under GROUPING SETS, ROLLUP or CUBE	sets	missingAttributes="_pos"
+mc.M92	SELECT _file FROM ice.ns.t3 GROUP BY GROUPING SETS ((_file), ())	ROWS 5	_file	string	true	rows	sets	-
+mc.M93	SELECT cat, grouping(cat), sum(_pos) FROM ice.ns.t3 GROUP BY CUBE (cat)	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:a metadata column in an aggregate under GROUPING SETS, ROLLUP or CUBE	sets	missingAttributes="_pos"
+mc.M94	SELECT cat, max(p) FROM (SELECT cat, _pos AS p FROM ice.ns.t3) s GROUP BY ROLLUP (cat)	ROWS 4	cat|max(p)	string|bigint	true|true	rows	sets	-
+mc.M95	SELECT min(_row_id) FROM ice.ns.t3 GROUP BY GROUPING SETS ((cat), ())	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:a metadata column in an aggregate under GROUPING SETS, ROLLUP or CUBE	sets	missingAttributes="_row_id"
+mc.M96	SELECT cat, count(DISTINCT _file) FROM ice.ns.t2 GROUP BY ROLLUP (cat)	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:a metadata column in an aggregate under GROUPING SETS, ROLLUP or CUBE	sets	missingAttributes="_file"
+mc.M97	SELECT id FROM ice.ns.t3 GROUP BY id ORDER BY _pos	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:an ungrouped metadata column in ORDER BY or HAVING over an aggregate	above	missingAttributes="_pos"
+mc.M98	SELECT cat FROM ice.ns.t3 GROUP BY cat HAVING _pos > 0	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	fall:an ungrouped metadata column in ORDER BY or HAVING over an aggregate	above	objectName=`_pos` ;; proposal=`cat`
+mc.M99	SELECT cat, count(*) FROM ice.ns.t3 GROUP BY cat ORDER BY _spec_id	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:an ungrouped metadata column in ORDER BY or HAVING over an aggregate	above	missingAttributes="_spec_id"
+mc.M100	SELECT count(*) FROM ice.ns.t3 ORDER BY _pos	ERROR MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	-	-	fall:an ungrouped metadata column in ORDER BY or HAVING over an aggregate	above	missingAttributes="_pos"
+mc.M101	SELECT t2._deleted FROM ice.ns.t2	ROWS 3	_deleted	boolean	false	fall:the metadata column _deleted	deleted	-
+mc.M102	SELECT a._deleted FROM ice.ns.t2 a	ROWS 3	_deleted	boolean	false	fall:the metadata column _deleted	deleted	-
+mc.M103	SELECT d FROM (SELECT _deleted AS d FROM ice.ns.t2) s	ROWS 3	d	boolean	false	fall:the metadata column _deleted	deleted	-
+mc.M104	SELECT id FROM ice.ns.t2 a WHERE EXISTS (SELECT 1 FROM ice.ns.t4 b WHERE a._deleted)	ROWS 0	id	int	true	fall:the metadata column _deleted	deleted	-
+mc.M105	SELECT max(_pos) + 1 FROM ice.ns.t3	ERROR AT RUN Py4JJavaError	(max(_pos) + 1)	bigint	true	fall:an ungrouped min, max or count over a metadata column	aggregate	-
+mc.M106	SELECT abs(max(_pos)) FROM ice.ns.t3	ERROR AT RUN Py4JJavaError	abs(max(_pos))	bigint	true	fall:an ungrouped min, max or count over a metadata column	aggregate	-
+mc.M107	SELECT CASE WHEN count(_row_id) > 0 THEN 1 ELSE 0 END AS c FROM ice.ns.t3	ERROR AT RUN Py4JJavaError	c	int	false	fall:an ungrouped min, max or count over a metadata column	aggregate	-
+mc.M108	SELECT count(_file) FROM ice.ns.t3	ROWS 1	count(_file)	bigint	false	rows	aggregate	-
+mc.M109	SELECT count(DISTINCT _file) FROM ice.ns.t3	ROWS 1	count(DISTINCT _file)	bigint	false	rows	aggregate	-

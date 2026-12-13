@@ -9,7 +9,7 @@ longer accumulates every remaining unit on one branch.
 
 ## Orchestration (standing rules)
 
-These narrow [AGENTS.md](../AGENTS.md) "Delegated-agent standing rules"; they never relax it.
+These narrow the [orchestrator card](../.agents/roles/orchestrator.md) "Delegated-agent standing rules"; they never relax it.
 
 - **SEPMO governs the flow** ([.agents/skills/sepmo/SKILL.md](../.agents/skills/sepmo/SKILL.md)). Severity floor
   **S1**. Every unit runs at least one frontier Actor–Critic cycle; the Critic calls convergence,
@@ -22,7 +22,7 @@ These narrow [AGENTS.md](../AGENTS.md) "Delegated-agent standing rules"; they ne
 - **One ledger per unit**, `task/ledgers/staging/fnp-<n>-<slug>-ledger.md`, linked from that
   directory's `map.md` in the same
   commit. Ledger presence is a gate item.
-- **Disk** — [AGENTS.md "Resource discipline"](../AGENTS.md#resource-discipline--disk-and-artifacts)
+- **Disk** — [DEVELOPMENT.md "Resource discipline"](../DEVELOPMENT.md#resource-discipline--disk-and-artifacts)
   binds every unit: check before the build, re-check at phase boundaries, scoped cleanup, and the
   handoff report.
 - **Closed paths for every unit unless the unit names them writable:** `Cargo.toml [patch]`,

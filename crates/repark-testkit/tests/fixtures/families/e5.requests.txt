@@ -1,0 +1,90 @@
+cell	edge.rank.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT max(r) FROM (SELECT rank() OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.rank.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT max(r) FROM (SELECT rank() OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.dense_rank.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT max(r) FROM (SELECT dense_rank() OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.dense_rank.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT max(r) FROM (SELECT dense_rank() OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.percent_rank.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT max(r) FROM (SELECT percent_rank() OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.percent_rank.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT max(r) FROM (SELECT percent_rank() OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.cume_dist.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT max(r) FROM (SELECT cume_dist() OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.cume_dist.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT max(r) FROM (SELECT cume_dist() OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.ntile.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT max(r) FROM (SELECT ntile(3) OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.ntile.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT max(r) FROM (SELECT ntile(3) OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.ntile.zero.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT max(r) FROM (SELECT ntile(0) OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.ntile.zero.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT max(r) FROM (SELECT ntile(0) OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.lead.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT max(r) FROM (SELECT lead(a, 1, 0) OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.lead.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT max(r) FROM (SELECT lead(a, 1, 0) OVER (ORDER BY a) AS r FROM (VALUES (1), (2), (CAST(NULL AS INT)), (2147483647)) AS t(a))
+end
+cell	edge.exists.plain.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT exists(array(1, NULL), x -> x IS NOT NULL)
+end
+cell	edge.exists.plain.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT exists(array(1, NULL), x -> x IS NOT NULL)
+end
+cell	edge.forall.plain.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT forall(array(1, NULL), x -> x IS NOT NULL)
+end
+cell	edge.forall.plain.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT forall(array(1, NULL), x -> x IS NOT NULL)
+end

@@ -22,6 +22,11 @@ only.
   provenance.
 - [built/](built/) — **1a, built (2026-11-20):** the re-bind and the command scope; its bar, cost and
   evidence. **Unit 2, built (2026-11-21):** the cached cells, a lazy cache that refills after a same-session
-  commit and, from delta 1, keeps its fill across another writer's commit.
+  commit and, from delta 1, keeps its fill across another writer's commit. **Unit 1b, built (2026-12-02):** the loud
+  refusal of a held bare frame's re-plan at `writeTo` and `mergeInto`, with delta 1 the same day for cached frames,
+  UDF texts, write words in literals and rebuilt in-memory views, and delta 2 (2026-12-03) deleting the cache
+  exception under the owner's bar ([built/unit-1b.md](built/unit-1b.md), its
+  measurements in [built/unit-1b-measured.md](built/unit-1b-measured.md)); `evidence/counts.json` and
+  `evidence/mutants.json` hold the grid's counts and the mutant proofs.
 
 Up: [../map.md](../map.md).

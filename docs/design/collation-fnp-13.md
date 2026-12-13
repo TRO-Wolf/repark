@@ -25,7 +25,7 @@ Not measured yet (a unit's first step records them): collation in Parquet/Iceber
 
 ## 3. What RePark does today (G15)
 
-Every compare/order-changing entry point refuses with `UnsupportedOperationException` / `NotImplemented` naming the collation (`crates/repark-spark/src/collation.rs`, `COLLATION_REFUSAL_NEEDLE`; the repark-sql valve; `filter_sql`; facade `_engine_type`): SQL `expr COLLATE`, `ORDER BY … COLLATE`, `CREATE TABLE … STRING COLLATE`, `CAST(… AS STRING COLLATE …)`, `SET spark.sql.collation.*`, `createDataFrame` / `fromJson` `__COLLATIONS` with a non-binary `StringType`, `Column.cast` to a collated string. `StringType(collation=…)` construction and `simpleString` stay. `F.collate` / `F.collation` / `Column.collate` are absent. The pins are listed in the G15 row (Python `test_collation_refuse.py`, Rust `crates/repark-spark/src/tests/collation.rs`, `crates/repark-sql/src/guards/tests.rs`).
+Every compare/order-changing entry point refuses with `UnsupportedOperationException` / `NotImplemented` naming the collation (`crates/repark-spark/src/collation.rs`, `COLLATION_REFUSAL_NEEDLE`; the repark-sql valve; `filter_sql`; facade `_engine_type`): SQL `expr COLLATE`, `ORDER BY … COLLATE`, `CREATE TABLE … STRING COLLATE`, `CAST(… AS STRING COLLATE …)`, `SET spark.sql.collation.*`, `createDataFrame` / `fromJson` `__COLLATIONS` with a non-binary `StringType`, `Column.cast` to a collated string. `StringType(collation=…)` construction and `simpleString` stay. `F.collate` / `F.collation` / `Column.collate` are absent. The pins are listed in the G15 row (Python `test_collation_refuse.py`, Rust `crates/repark-spark/tests/unit/collation.rs`, `crates/repark-sql/src/guards/tests.rs`).
 
 ## 4. Design
 

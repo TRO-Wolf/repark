@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 BANNED = re.compile(r"claude[-_]opus[-_]5[-_.]0\b|\bopus[-_]5[-_.]0\b", re.IGNORECASE)
+CANDIDATE = re.compile(rb"opu(?:s|\xc5\xbf)[-_]5[-_.]0")
 ALLOWED_ID = "claude-opus-5-5"
 
 
@@ -49,7 +50,7 @@ def findings(repo: Path) -> list[str]:
         if not path.is_file() or path.is_symlink():
             continue
         data = path.read_bytes()
-        if b"\0" in data:
+        if b"\0" in data or CANDIDATE.search(data.lower()) is None:
             continue
         for number, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1):
             if BANNED.search(line):

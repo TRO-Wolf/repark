@@ -30,8 +30,8 @@ Work in this repo — by the maintainer and delegated agents — runs under an e
 - **SEPMO** ([.agents/skills/sepmo/SKILL.md](.agents/skills/sepmo/SKILL.md)) governs how work flows: scope audit →
   adversarial Actor–Critic → per-PR delivery → retrospective.
 - **Briefs** ([briefs/](briefs/)) define delegated work units; standing rules live in
-  [AGENTS.md](AGENTS.md) "Delegated-agent standing rules".
-- **map.md**: a map where the architecture needs one (AGENTS.md "Markdown document lifecycle"). Its
+  [.agents/roles/orchestrator.md](.agents/roles/orchestrator.md) "Delegated-agent standing rules".
+- **map.md**: a map where the architecture needs one ([clerk card](.agents/roles/clerk.md) "Markdown document lifecycle"). Its
   links and size are gated (`make check-map-sync`, `make check-map-size`); lockstep with the code
   only warns (`scripts/check_map_md.sh`).
 - **Tests-with-code**: tests land in the same commit as the code being tested — a hard block, per

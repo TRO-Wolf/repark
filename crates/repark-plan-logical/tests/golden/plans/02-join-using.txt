@@ -1,0 +1,40 @@
+SELECT lid, rid FROM lv_l l JOIN lv_r r USING (k)
+
+Query [lid#1 AS "lid", rid#3 AS "rid"]
+  Project [lid#1, rid#3]
+    Join inner on `=`(k#2, k#4)
+      Scan session.lv_l [lid#1 (int, not null), k#2 (int, not null)]
+      Scan session.lv_r [rid#3 (int, not null), k#4 (int, not null)]
+
+(Query
+  :input (Project
+    :input (Join
+      :left (Scan
+        :table (table
+          :catalog session
+          :name ["lv_l"]
+          :schema [(field "lid" int false) (field "k" int false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "lid" int false) (field 0))
+          (read (column #2 "k" int false) (field 1))])
+      :right (Scan
+        :table (table
+          :catalog session
+          :name ["lv_r"]
+          :schema [(field "rid" int false) (field "k" int false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #3 "rid" int false) (field 0))
+          (read (column #4 "k" int false) (field 1))])
+      :kind inner
+      :condition (call (signature
+          :id (function builtin "=")
+          :arguments [int int]
+          :output (value boolean false)
+          :mode (mode [])
+          :can_fail false) [(col #2 int false) (col #4 int false)]))
+    :items [(keep #1 int false) (keep #3 int false)])
+  :output [(output #1 "lid") (output #3 "rid")])

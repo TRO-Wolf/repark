@@ -14,20 +14,15 @@ battery (names under the declared-rename map; the not-yet-ported subset is liste
 
 ## Contents
 
-- `read_postgres.rs` — **C-2d fold 1 (2026-10-07), S3:** the frame is built with `LogicalPlanBuilder::scan`
-  under a name, instead of `read_table`'s `?table?`. A `dbtable` relation is named
-  `<schema>.<table>`, and a `query` is named `jdbc`.
+- `read_postgres.rs` — **C-2d fold 1 (2026-10-07), S3:** the frame uses `LogicalPlanBuilder::scan` under a name (not `read_table`'s `?table?`): `dbtable` as `<schema>.<table>`, `query` as `jdbc`.
   **C-3 fold 1 (2026-10-08):** `PartitionOptions::of` is fallible: a
   `num_partitions` outside Spark's 32-bit `Int` refuses before any connection.
-  **C-3 fold 1 (2026-10-08):** the door builds `PartitionOptions::of`
-  from its integer arguments; bounds given as text in `properties` reach
-  `PostgresTable::partitioned` unparsed, so they are judged after the column's type.
+  **C-3 fold 1 (2026-10-08):** the door builds `PartitionOptions::of` from integer arguments; text bounds in `properties` reach `PostgresTable::partitioned` unparsed, judged after the column type.
   **C-3 (2026-10-07):** `PostgresRead` carries `partition_column`,
   `lower_bound`, `upper_bound`, `num_partitions` and a `predicates` flag in place of the list of
   option names C-2d refused by. The door refuses `predicates` first (still declared), lifts the four
   Spark spellings out of `properties` (`PartitionOptions::with_props`), applies Spark's all-or-none
-  rule, refuses a `query` target with a partition column in Spark's words, all before any
-  connection, and then calls `PostgresTable::partitioned` on the resolved table. `source_error` now
+  rule, refuses a partitioned `query` in Spark's words, all pre-connection, then calls `PostgresTable::partitioned` on the resolved table. `source_error` now
   keeps the `Analysis` and `NumberFormat` classes too. `tests/read_postgres.rs` pins each refusal's
   class and sentence against an unroutable address.
   **C-2d (2026-10-07):** `PostgresRead { url, target, properties,
@@ -37,12 +32,11 @@ battery (names under the declared-rename map; the not-yet-ported subset is liste
   `ScanSource::from_dbtable`, drops a `dbtable` property, sets `url`, and resolves an ad-hoc
   `PostgresSource` on the `ReadPostgres` door whose pool lives as long as the returned frame's
   provider. `source_error(source, error)` keeps `From<ConnectError>`'s class and prefixes the
-  source. Without the `postgres` feature the method refuses ("not compiled into this build").
+  source; without the `postgres` feature it refuses ("not compiled into this build").
   `note_postgres_catalog_names` fills the session's read-only set.
 - `zone_localiser.rs` — **C-2d (2026-10-07):** `SessionZoneLocaliser` holds the session's
   `runtime_zone` handle. Under `postgres` it implements `repark_connect::WallClockLocaliser`. The
-  zone is read at scan time and canonicalised through `canonical_session_zone_id`, as `orc_scan.rs`
-  and `text_scan.rs` do; `zone_label()` reports that canonical id. `localise` takes each wall
+  zone is read at scan time, canonicalised via `canonical_session_zone_id` (as `orc_scan.rs`/`text_scan.rs`); `zone_label()` reports it. `localise` takes each wall
   clock's offset from `repark_common::zone_horizon::offsets_at_wall` (the proxy year;
   ZONE-HORIZON-RENDER-1, 2026-10-08, replaced the inline `proxy_year` call with the shared helper),
   so a wall clock after 2099 is placed by the final rule, as RePark's `TIMESTAMP` literal
@@ -52,9 +46,7 @@ battery (names under the declared-rename map; the not-yet-ported subset is liste
   not fire.  Pins: [zone_localiser/map.md](zone_localiser/map.md).
   **C-4 fold 3 item 2 (2026-10-11):** `zone_of` is `pub(crate)` so the text renderer
   parses the session zone through the same canonicalisation.
-  **C-4 fold 3 S3 (2026-10-11):** `localise_at`, `unlocalise`, `place` and
-  `unplace` take the column name and carry it into the `UnrepresentableValue`
-  refusal; the read-path `localise` keeps the empty name (it has no column).
+  **C-4 fold 3 S3 (2026-10-11):** `localise_at`/`unlocalise`/`place`/`unplace` take the column name into the `UnrepresentableValue` refusal; read-path `localise` keeps the empty name (no column).
 - `write_postgres.rs` — **C-4 step 2 (2026-10-09):** `execute_postgres_write` is the one Postgres
   sink driver both SQL doors and the `df.write.jdbc` binding call. It builds a fresh pool from
   mounted specs (`ReparkToml` door) or URL properties (`ReadPostgres` door, partition keys lifted
@@ -114,6 +106,7 @@ battery (names under the declared-rename map; the not-yet-ported subset is liste
   **ICE-SESSION-WRITE-CONF-1 (2026-09-19):** the funnel also merges the session write conf (`session_write_conf_from_ctx`) into the statement options, so the session codec and snapshot properties ride `EngineContext` to every door.
   **STRING-LITERAL-ESCAPE-1 re-verify fold (2026-09-30):** the funnel takes `verbatim_override: Option<bool>` and fills `EngineContext::verbatim_override`; `sql_built` passes `Some(false)`, `sql_with` passes `None`.
   **TEXT-WRITE-TIMESTAMP-ZONE-1 verifier fold (2026-09-29):** `ReparkSession::set_time_parser_policy` (runtime `LEGACY`/`CORRECTED`/`EXCEPTION` setter; lazily installs the policy carrier, so no builder install exists; invalid values refuse with `INVALID_CONF_VALUE.OUT_OF_RANGE_OF_OPTIONS`).
+  **B1b-1:** `sql_from_user` is the one user-origin entry; `Entry` carries the verbatim override and the original text.
 - `writer_layout.rs` — **U7 PR1 (2026-09-24), round 2:** `ReparkSession::plan_table_write`, the one entry the Python binding calls, so `repark-python` keeps no `repark-iceberg` edge (the module is public and re-exports the kernel's `WriterAction`, `WriterLayout`, `WriterRefusal`, `WriterStatement`, `missing_column_message`, `missing_column_name` and `save_target_names_table`). It probes `table_exists` for a qualified name, runs `repark_iceberg::write::plan_writer`, and when the plan asks, splits the catalog-qualified name and runs `check_layout_matches_catalog_table` before returning the statement.
 - `temp_views.rs` — **IPI-40 PR6 (2026-09-24):** implements `dialect::TempViewSession` for `ReparkSession` via the inherent `create_or_replace_temp_view_from`, `resolve_temp_view_home_ref`, `temp_view_home`, `list_temp_view_names` and `drop_temp_view`. **TEMP-VIEW-SESSION-SETTINGS-1 part 2 (2026-11-18):** registration takes the config's `extension::FrameViewSeat` if set (else `into_view`) with a weak live reader (delta 2) that waits at most `LIVE_READ_WAIT` for the state lock (delta 3); `register_collected_memtable` plans as the frame (seat 3A).
   **SPARK-DOOR-TEMP-VIEW-TARGET-1 (2026-10-29, fix rounds 1 and 2):** the name rule (`SqlDialect::temp_view_name_rule`) is read at the lookup choke points, and the key folds at creation and lookup under the rule in force (`temp_view_key`); the case-twin fallback is removed (TARGET-1 C-011, C-013, C-019, C-020). `temp_view_target_ref` answers the `[catalog, schema, table]` a CREATE registers under. **SPARK-DOOR-TEMP-VIEW-DDL-1 fix round 3 (2026-11-02):** `resolve_temp_view_home_ref` never fails open: a plain raw token that the segment parser rejects is looked up as one segment, any other unparsable name returns an analysis error, and an empty name still answers no view (DDL-1 C-031, C-032).
@@ -224,6 +217,9 @@ battery (names under the declared-rename map; the not-yet-ported subset is liste
   **TRY-CAST-NONNULL-FIELD-1 (2026-11-24):** `df_guards.rs` registers `__repark_nullable_field__` (`stack::nullable_field_udf`); `df_guards/skipping_limit.rs` wraps `SanityCheckPlan` with `TryCastSafeSanityCheck` (`stack::repair_inlined_try_cast_plan`, same name and rule count).
   **U11-EDGE-1 (2026-09-26):** `df_guards.rs` declares `df_guards/case_bind.rs` (`frame_names`).
   **ATTR-ID-1 S1/S2b/S4/SJ-1 (2026-09-30..10-02):** `df_guards.rs` declares `attr_id.rs`, `attr_lineage.rs`, `frame_lineage.rs`, `self_join.rs` (`df_guards/map.md`); `StripAttributeIds` runs first in `unnest_safe_optimizer_rules`.
+  **GROUPBY-CONST-EMPTY-1 (2026-11-29):** `unnest_safe_optimizer_rules` wraps `eliminate_group_by_constant` in `df_guards/constant_keys.rs` (`df_guards/map.md`).
+  **GSET-EMPTY-1 (2026-11-30):** when the extension's `drops_empty_input_sets()` is `true`, it seats `df_guards/empty_sets.rs` right after that wrapper.
+  **DML-COMMON-EXPR-1, DML-STRUCT-FIELD-1:** `KeepDmlExpressions` wraps `common_sub_expression_eliminate`, `extract_leaf_expressions`, `push_down_leaf_projections` and skips a `DELETE`/`UPDATE` plan: its provider cannot read `__common_expr_<n>` or `__datafusion_extracted_<n>`. Cards in `task/roadmap/mid-term/cards-2026-11-30/`.
 - `tests/df_guard.rs` — DF 54.1 guard pins (split from `tests.rs`): Guard 1 (scalar-subquery default), Guard 2 (six leaf-pushdown pins, eighth `LEFT JOIN` extraction-collision decline, ninth `BoomOnProjection`), and the optimizer rule-order pin (`StripAttributeIds`, subquery, signed-zero, cast-shield, `repark_scalar_subquery_nullability` / `repark_strip_scalar_nullable`).
 - `spill.rs` — **S-1:** FairSpillPool install + runtime `SET datafusion.runtime.memory_limit`
   intercept (R1). DataFusion 54.1 has no in-place resize (`pool_size` lives outside the mutex),

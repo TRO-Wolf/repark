@@ -2,7 +2,7 @@
 
 Dated ratchet history (2026-08 to 2026-10) is being moved out of this map: each baseline table holds its current value, and `git log -- scripts/map.md` and the merged pull requests record each change.
 
-`build_api_freeze.py` writes the frozen-surface register (API-FREEZE). It reads the answered API-review packet and the tree (the `check_example_coverage.py` enumerator for public Python names and their required parameters, `repark_common::surfaces::ALL` plus both door matrices, the conf-key constants, `repark.errors.__all__`, the two `pyproject.toml`/`Cargo.toml` packaging facts) and writes `docs/design/v1-0-api-freeze.json`. `--write` regenerates; bare invocation checks the tree against the checked-in file. The register is pinned by `python/repark-parity/tests/test_api_freeze.py`, so `make py-test` is the gate; regenerate in the same commit as any intended additive change.
+`build_api_freeze.py` writes the frozen-surface register (API-FREEZE). It reads the answered API-review packet and the tree (the `check_example_coverage.py` enumerator for public Python names and their required parameters, `repark_common::surfaces::ALL` plus both door matrices, the conf-key constants, `repark.errors.__all__`, the two `pyproject.toml`/`Cargo.toml` packaging facts) and writes `docs/design/v1-0-api-freeze.json`. `--write` regenerates; bare invocation checks the tree against the checked-in file. The register is pinned by `python/repark-parity/tests/test_api_freeze.py`, so `make py-test` is the gate; regenerate in the same commit as any intended additive change. Each source text is parsed once (CI speed packet 2).
 
 ## Purpose
 
@@ -21,31 +21,22 @@ repark-parity slice.
 
 - [dev/](dev/map.md) — **C-0 (2026-10-02):** disposable Postgres Compose file and
   `pg_disposable.sh` (`up` / `down` / `url` / `reap`) for the live-database cells.
-- `coordinator/` — the tick-driven lane coordinator (2026-09-22, moved in from the campaign's
-  scratch tooling and renamed from `xorch`): a bash driver that waits for free and wakes a model
-  for one bounded tick at a time, one lane per systemd unit; engines for Grok, Muse, GLM and Codex;
-  `gate.sh`, `review.sh`, `pr.sh`, `verdict.sh` helpers; the handbook every tick starts with; the lessons ledger.
-  Operator tooling, not a CI gate. See [coordinator/map.md](coordinator/map.md).
-- `aws_acceptance_cleanup.py` — **AWS-EPHEMERAL-RUNS-1 step 2 (2026-10-24):** removes the scratch tables of
-  finished `aws-acceptance` runs. `--run-prefix testing_r<digits>a<digits>_<acc|u|x>_` takes one run's one leg (tables and the leg's
-  `u12s3path_r<digits>a<digits>_<leg>_` S3 path-write objects), `--older-than-hours N` takes every run-and-leg prefix whose
-  newest table is older than N hours (tables only); any other prefix, the bench table `ice_read_perf_bench`
-  (it has no run shape) and every name without the `testing_r<digits>a<digits>_` shape are refused; a placeholder or unset
-  warehouse is refused before a client exists. Glue tables go in batches of 100, then the
-  objects below each table's location, only when the location is strictly under
-  `<warehouse>/testing_repark_acceptance/`; S3 Tables tables go one by one in the scratch namespace. Dry run
-  unless `--execute`. `boto3` is imported inside `boto3_client` only, because `uv.lock` carries no `boto3`; each job
-  installs it at an exact version (ledger C-014), and `main(argv, clients)` takes a client factory for tests. Wired into `aws-acceptance.yml`: each leg job runs it last with `--run-prefix`, and the `backstop` job runs it with `--older-than-hours 24`. Tests: `python/repark-parity/tests/test_aws_acceptance_cleanup.py`.
+- `coordinator/` — the tick-driven lane coordinator (2026-09-22; ex-`xorch`, from the campaign's scratch tooling): a bash driver that waits free, wakes a model per bounded tick, one lane per systemd unit; engines for Grok, Muse, GLM and Codex; `gate.sh`/`review.sh`/`pr.sh`/`verdict.sh` helpers; handbook; lessons ledger. Operator tooling, not a CI gate. See [coordinator/map.md](coordinator/map.md).
+- `aws_acceptance_cleanup.py` — **AWS-EPHEMERAL-RUNS-1 (2026-10-24), CI speed packet 1 (2026-12-07):** removes
+  finished `aws-acceptance` runs' scratch tables and objects; dry run unless `--execute`. `--run-prefix <prefix>`:
+  the leg's entries, then every object one listing finds under the prefix (the flat matrix drops entries during
+  the run), except directories a kept entry or any other entry claims, then its `u12s3path_` objects.
+  `--older-than-hours N`: prefixes with older newest table; unclaimed objects of wholly older prefixes only reported (count/bytes/oldest/newest) unless `--orphans delete` (nothing deleted over `--orphan-limit` 25,000; docs/tier2-aws.md §3). Steps independent; zoneless times new; only run shape + strict `s3://bucket[/prefix]` pass. Prefixes `acc|u|x|fm|cf|sa` (AWSSTALE1). Tests: `…/tests/test_aws_acceptance_cleanup*.py`.
+- `aws_acceptance_published_wheel.py` — **CI speed packet 1, decision 3a:** `fetch-published` refuses a version
+  that is not X.Y.Z or the workspace version, or a missing SHA-256, downloads that wheel from PyPI, and accepts
+  it only with that hash, `Name` `repark`, version and the runner's tags. Tests: `…/tests/test_aws_acceptance_published_wheel.py`.
 - `sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker packet
   assembler. `build --unit --role --base --brief` writes Markdown (stable prefix
   first) and a JSON sidecar; `check` validates the schema, every stable-prefix
   rule, sidecar `authority.constraints == STABLE_RULES` (order and text), the
   adapter trailer, a re-render of the dynamic section, `bash -n` on each gate
   command, and prefix-negating phrases; `diff` prints the dynamic section only.
-  Field extractors live in `sepmo_packet_extract.py` (so the assembler stays
-  under the default Python ceiling). The banned-trailer literals the checker
-  scans for are assembled at runtime, so the tree never carries them (the
-  pre-push hook forbids them). Fixtures under
+  Field extractors in `sepmo_packet_extract.py` (assembler under the default Python ceiling). Banned-trailer literals assembled at runtime, so the tree never carries them (the pre-push hook forbids them). Fixtures under
   `python/repark-parity/tests/fixtures/sepmo_packets/`. Not a CI gate.
   Invocation: `python3 scripts/sepmo_packet.py build …` or
   `make sepmo-packet ARGS='check <packet>'`.
@@ -105,9 +96,9 @@ repark-parity slice.
   tracked `map.md` at all. Wired into `make check-map-sync`, `.pre-commit-config.yaml`
   (`map-sync-guard`), the hook `make install-hooks` writes and ci.yml's guards job (owner-granted
   wiring, 2026-08-23) — measured n=5 **median 0.08 s** over 143 maps. The
-  document-lifecycle rules it serves are [../AGENTS.md](../AGENTS.md) "Markdown document lifecycle".
+  document-lifecycle rules it serves are [../.agents/roles/clerk.md](../.agents/roles/clerk.md) "Markdown document lifecycle".
 - `check_map_size.py` — the **size ratchet** (MAP-GOVERNANCE-1): a `map.md` stays within 200 lines and 16 KiB. An over-ceiling map has a ceiling row in `EXCEPTIONS`: growth past it fails, shrinkage passes; `--update-baselines` (the release clerk sweep) lowers rows, raises one only by main's growth since the row was set (never above merge base), and refuses other growth or new violators. On `main` it reds on any run. `EXEMPT` and `EXEMPT_PATTERNS` name lifecycle inventories. RP-64 (2026-11-01) and DOUBLE-DECIMAL-STORE-ROUND-1 cut rows by `--update-baselines`. In `make ci`. Proofs: `python/repark-parity/tests/test_map_governance_1.py`, `test_map_governance_1_lifecycle.py`.
-- `check_ledger_grammar.py` — the ledger **grammar** guard (DL-2; pin binding moved to sidecars by MAP-GOVERNANCE-1), over the live bins `task/ledgers/staging/` and `completed/`; the archive is read for clause ids and its sidecars for bindings. Three rules, shape only (the meanings stay in `.agents/skills/sepmo/`). **(A)** every clause row (`| C-NNN |`) has a unique id, exactly one verdict cell (`PROVEN` / `OPEN` / `REJECTED`) and an evidence cell. **(B)** a clause is bound by its unit's sidecar `task/ledgers/<bin>/<unit>-pins.md`, which counts only beside its own `<unit>-ledger.md`: one line `C-NNN: <path>[::<name>], ...`, or `C-NNN: none (records)`, which the gate counts and lists. A path is a tracked test file or a file under `scripts/`; a `::name` is a fn, type, module, constant or class that file defines, so a renamed or deleted test goes red. A `pins: <unit>/C-NNN` citation in a source file under `crates/`, `python/` or `scripts/` still binds; one in a `map.md` does not. Every `PROVEN` clause of a staging or completed ledger must be bound at least once; the measured floor per ledger is in `EXCEPTIONS` and ratchets down only. A staging or completed ledger whose first 40 lines carry `**Path:**` valued `READING` outside a code span is a reading unit: rule B does not apply to it. **(C)** the `COVERAGE_ATTESTATION:` block lists `AT-1`..`AT-10` once each, `ATTACKED` with artifacts or `N/A` with a justification, and is required once a governed ledger has no `OPEN` clause; `FINDING:` records carry the ref 05 fields. Two sub-rules were measured and declined (an `OPEN` row carries a `?`; a quantified clause names its enumeration). Exit 0 / 1 / 2. Wired as `make check-ledger-grammar` in the `make ci` chain and as ci.yml's `ledger grammar guard` step. Proofs: `python/repark-parity/tests/test_dl_2_ledger_grammar.py`, `test_map_governance_1.py`.
+- `check_ledger_grammar.py` — the ledger **grammar** guard (DL-2; pin binding moved to sidecars by MAP-GOVERNANCE-1), over the live bins `task/ledgers/staging/` and `completed/`; the archive is read for clause ids and its sidecars for bindings. Three rules, shape only (the meanings stay in `.agents/skills/sepmo/`). **(A)** every clause row (`| C-NNN |`) has a unique id, exactly one verdict cell (`PROVEN` / `OPEN` / `REJECTED`) and an evidence cell. **(B)** a clause is bound by its unit's sidecar `task/ledgers/<bin>/<unit>-pins.md`, which counts only beside its own `<unit>-ledger.md`: one line `C-NNN: <path>[::<name>], ...`, or `C-NNN: none (records)`, which the gate counts and lists. A path is a tracked test file or a file under `scripts/`; a `::name` is a fn, type, module, constant or class that file defines, so a renamed or deleted test goes red. A `pins: <unit>/C-NNN` citation in a source file under `crates/`, `python/` or `scripts/` still binds; one in a `map.md` does not. Every `PROVEN` clause of a staging or completed ledger must be bound at least once; the measured floor per ledger is in `EXCEPTIONS` and ratchets down only. A staging or completed ledger whose first 40 lines carry `**Path:**` valued `READING` outside a code span is a reading unit: rule B does not apply to it. **(C)** the `COVERAGE_ATTESTATION:` block lists `AT-1`..`AT-10` once each, `ATTACKED` with artifacts or `N/A` with a justification, and is required once a governed ledger has no `OPEN` clause; `FINDING:` records carry the ref 05 fields. Two sub-rules were measured and declined (an `OPEN` row carries a `?`; a quantified clause names its enumeration). One parse per Python text; citations read only `.rs`, `.py` and `.sh` files (CI speed packet 2). Exit 0 / 1 / 2. Wired as `make check-ledger-grammar` in the `make ci` chain and as ci.yml's `ledger grammar guard` step. Proofs: `python/repark-parity/tests/test_dl_2_ledger_grammar.py`, `test_map_governance_1.py`.
 - `migrate_pins_to_sidecars.py` — the one-time, idempotent mover (MAP-GOVERNANCE-1) of `pins:` citations out of maps into each ledger's sidecar `task/ledgers/<bin>/<unit>-pins.md`. A clause binds the union of its citing entries' bindable files and the files its own row names; a row-named test binds by name, and a name that two files define is a hand candidate. `--report hand-candidates` lists the rest; `--check` writes nothing. Proofs: `python/repark-parity/tests/test_map_governance_1.py`, `test_map_governance_1_union.py`.
 - `migrate_pins_text.py` — the map-text half of the migration (MAP-GOVERNANCE-1, split out in fix round 11 for the size ceiling): a map's entries, the cut of a `pins:` citation with its separators, and the disclaimer sentences. Imported by the migration; not run on its own.
 - `doc_blocks.py` — the **block grammar** of the two live documents (DL-4, 2026-08-25;
@@ -134,14 +125,15 @@ repark-parity slice.
   scanned for a 5.0 Opus model id in any spelling (hyphens, underscores or a dot between the
   digits, any case); a hit fails with `path:line`. The allowed id is `claude-opus-5-5`; prose such as
   "Opus 5.0" with a space is not an id and passes. A self-test assembles the banned spellings at
-  run time so the script never contains one, and fails closed if the pattern misses any.
+  run time so the script never contains one, and fails closed if the pattern misses any. A
+  file whose lowered bytes lack `opu(s|ſ)[-_]5[-_.]0`, a necessary condition of a hit, is skipped (CI speed packet 2).
   Dual-wired through `make check-model-ban` in `make ci` and a raw guard step in ci.yml.
   Provocations: `python/repark-parity/tests/test_model_ban.py`.
-- `check_docs_compaction.py` (AGENTS.md ceiling 30,000 B, fixed by the owner ruling of 2026-11-19; when within about 200 B, a clerk trims it first) — the **live-document gate** (DL-4, `make check-docs-compaction`, in
+- `check_docs_compaction.py` (AGENTS.md ceiling 10,000 B and each `.agents/roles/` card 3,000 B, from the outline the owner approved on 2026-12-06; when within about 200 B, a clerk trims it first) — the **live-document gate** (DL-4, `make check-docs-compaction`, in
   `make ci`, `make install-hooks`, `.pre-commit-config.yaml` and `ci.yml`'s guards job (wired under a
   one-time owner grant, 2026-08-25) at n=5 median 0.05 s: no closed campaign still in STATUS, no
   merged unit still on the slate, every workstream bullet inside a `ws` block, and the byte
-  ceilings (`CEILINGS`: STATUS.md, the slate, AGENTS.md, engineering-method, the SEPMO
+  ceilings (`CEILINGS`: STATUS.md, the slate, AGENTS.md, the role cards, engineering-method, the SEPMO
   unit-runbook; (a)–(c) still only the two live documents; (d) every key). Seeds and ratchets
   are dated in git history. Raised only in the PR that needs it. Tests:
   `python/repark-parity/tests/test_dl_4_live_doc_compaction.py`,
@@ -163,82 +155,80 @@ repark-parity slice.
   is its own finding; (3) `docs:` evidence cells under `task/ledgers/**` follow the same
   rule with repo-root-relative paths, table cells only, never prose. One line per broken
   link `path:line: <link> -> <reason>`, exit 1; the counts of files and links checked print
-  on exit 0. The rules above are the REVIEW-1 rules (2026-09-10). The allowlist `scripts/docs_links_allowlist.txt` holds one `path:link` entry per line, keyed without the line number so an unrelated edit never reds the gate; a `#` header is tolerated, a malformed entry fails closed (exit 2), and the list ratchets down: an entry that matched no finding is itself a failure. **Dual-wired since RF-8 (O-1,
-  2026-09-10):** `make check-docs-links` in `make ci` AND the `docs link guard
-  (check_docs_links)` step in ci.yml's `guards` job, seated after `check_docs_compaction` the way
-  `make ci` runs it — the DOCS-LINKS-1 card's Home named the Makefile only, which is why the
-  ci.yml half arrived later as an orchestrator step. Not wired to the pre-commit hook. History exemption (LEDGER-LIFECYCLE-MOVE-1, 2026-11-01): a `does not exist` finding in a file under `docs/history/` is dropped when its target is under `task/ledgers/` or `task/roadmap/`, the two trees `move` and `archive` relocate; every other finding in history still reds. Proofs:
+  on exit 0 (rules of REVIEW-1, 2026-09-10). The allowlist `scripts/docs_links_allowlist.txt` holds one `path:link` entry per line, keyed without the line number so an unrelated edit never reds the gate; a `#` header is tolerated, a malformed entry fails closed (exit 2), and the list ratchets down: an entry that matched no finding is itself a failure. **Dual-wired since RF-8 (O-1,
+  2026-09-10)** with the `docs link guard (check_docs_links)` step in ci.yml's `guards` job,
+  after `check_docs_compaction`. Not wired to the pre-commit hook. A target resolves lexically
+  with one cached symlink check per prefix; a symlink, a NUL, an absolute target or a walk above
+  the root falls back to `Path.resolve()` (CI speed packet 2). History exemption (LEDGER-LIFECYCLE-MOVE-1, 2026-11-01): a `does not exist` finding in a file under `docs/history/` is dropped when its target is under `task/ledgers/` or `task/roadmap/`, the two trees `move` and `archive` relocate; every other finding in history still reds. Proofs:
   `python/repark-parity/tests/test_dl_6_docs_links.py`.
-- `ledger_lifecycle.py` — the ledger **lifecycle** script (DL-1): a ledger's state is its directory (`task/ledgers/staging/` → `completed/` → `archive/yyyy-mm/yyyy-mm-dd-<name>.md`), and moving one is a repository-wide link rewrite, so the two are one operation. `archive` files `completed/` (or the paths given) under a date read from `main`'s first-parent history, never the clock; a ledger not yet on `main` is left for the next pickup when unnamed and refused when named. `move PATH BIN` is the agent's `staging` → `completed` step and the roadmap promotions (`mid-term`, `epic-term`). Both `move` and `archive` carry the unit's `<unit>-pins.md` sidecar with its ledger (no map row is made for a sidecar; `archive` files it under the ledger's own date and month), and they move each excepted `check_map_size.py` row by exactly the link growth or shrinkage the plan causes. Both also run `compact`, which takes merged units off the slate and closed campaigns out of STATUS into `docs/history/`. The rewrite is resolution-based: a link changes only if it resolved to the moved file, and the moved file's map row travels whole into a live bin's map or condensed to one line in an archive month map. The source row is cut wherever it sits in the bin map, past `## Pointers` included, and pasted in order; one masked row-form scan (`- [<basename>](`, outside fences and HTML comments) serves the `## Contents` section and then the tail, and a rowless source gets one synthesised row. The masking lives in the sibling `ledger_lifecycle_masking.py`: it blanks code spans first (backtick runs, CommonMark), then fences (the three-space rule `check_docs_links.py` shares, by marker character and length; a backtick fence whose info string holds a backtick is no fence) and HTML comments (a fence inside a comment is comment text), and keeps every character position, so each masked line keeps its length and the splices land exactly. `docs/history/` is never rewritten: each frozen file that links to a moved file is named `left frozen` with its link count, and a `move` or `archive` of a source under it is refused (exit 2, nothing written) (LEDGER-LIFECYCLE-MOVE-1, 2026-11-01; merged 2026-11-02 (PR #1231)). Nothing is written unless every rewritten link resolves, and the result is staged as one change. `check` is the gate: an out-of-bin `*-ledger.md`, an archive name whose prefix disagrees with its month directory, a dead `-ledger.md` link in any tracked markdown outside `docs/history/`, and a `completed/` or `archive/` file other than a map or a `-pins.md` sidecar changed since the base beyond a link repair or a prepended errata (the frozen and immutable rules). It refuses to pass closed without a base commit. Exit 0 / 1 / 2. Wired as `make check-ledgers` (in `make ci`), ci.yml's `ledger lifecycle guard` step and `make ledger-archive`. Proofs: `python/repark-parity/tests/test_dl_1_ledger_lifecycle.py`, `test_map_governance_1_lifecycle.py`.
+- `ledger_lifecycle.py` — the ledger **lifecycle** script (DL-1): a ledger's state is its directory (`task/ledgers/staging/` → `completed/` → `archive/yyyy-mm/yyyy-mm-dd-<name>.md`), and moving one is a repository-wide link rewrite, so the two are one operation. `archive` files `completed/` (or the paths given) under a date read from `main`'s first-parent history, never the clock; a ledger not yet on `main` is left for the next pickup when unnamed and refused when named. `move PATH BIN` is the agent's `staging` → `completed` step and the roadmap promotions (`mid-term`, `epic-term`). Both `move` and `archive` carry the unit's `<unit>-pins.md` sidecar with its ledger (no map row is made for a sidecar; `archive` files it under the ledger's own date and month), and they move each excepted `check_map_size.py` row by exactly the link growth or shrinkage the plan causes. Both also run `compact`, which takes merged units off the slate and closed campaigns out of STATUS into `docs/history/`. The rewrite is resolution-based: a link changes only if it resolved to the moved file, and the moved file's map row travels whole into a live bin's map or condensed to one line in an archive month map. The source row is cut wherever it sits in the bin map, past `## Pointers` included, and pasted in order; one masked row-form scan (`- [<basename>](`, outside fences and HTML comments) serves the `## Contents` section and then the tail, and a rowless source gets one synthesised row. The masking lives in the sibling `ledger_lifecycle_masking.py` (spans, then fences, then comments; every position kept, so the splices land exactly). `docs/history/` is never rewritten: each frozen file that links to a moved file is named `left frozen` with its link count, and a `move` or `archive` of a source under it is refused (exit 2, nothing written) (LEDGER-LIFECYCLE-MOVE-1, 2026-11-01; merged 2026-11-02 (PR #1231)). Nothing is written unless every rewritten link resolves, and the result is staged as one change. `check` is the gate: an out-of-bin `*-ledger.md`, an archive name whose prefix disagrees with its month directory, a dead `-ledger.md` link in any tracked markdown outside `docs/history/`, and a `completed/` or `archive/` file other than a map or a `-pins.md` sidecar changed since the base beyond a link repair or a prepended errata (the frozen and immutable rules). It refuses to pass closed without a base commit. `check` masks only a file whose text or directory names `-ledger.md` or that holds a `str.splitlines` break other than `\n` and `\r` (CI speed packet 2). Exit 0 / 1 / 2. Wired as `make check-ledgers` (in `make ci`), ci.yml's `ledger lifecycle guard` step and `make ledger-archive`. Proofs: `python/repark-parity/tests/test_dl_1_ledger_lifecycle.py`, `test_map_governance_1_lifecycle.py`.
 - `ledger_lifecycle_masking.py` — the **markdown masking** of `ledger_lifecycle.py` (LEDGER-LIFECYCLE-MOVE-1,
-  fix rounds 4 and 5, 2026-11-02): the code-span, fence and HTML-comment masking that the move's row scan and link
+  fix rounds 4 and 5, 2026-11-02): the masking (CommonMark code spans; fences by marker and length under the three-space rule `check_docs_links.py` shares, a backtick fence whose info string holds a backtick being no fence; HTML comments, a fence inside one being comment text) that the move's row scan and link
   rewrite read, split out as a sibling so `ledger_lifecycle.py` stays under the line ceiling of
   `check_lib_py.py`. The parent loads it by path, as it loads `sync_map_md` and `doc_blocks`, so the script
-  runs from any directory. Every masked line keeps its length. A code span may cross a newline within one paragraph; an open run ends as literal text at a blank line, at a block opener (a fence, an ATX heading, a top-level list item at column 0 to 3, a column-0 comment opener) and at the end of the file. Proofs:
+  runs from any directory. Every masked line keeps its length; span blanking jumps between backticks (CI speed packet 2). A code span may cross a newline within one paragraph; an open run ends as literal text at a blank line, at a block opener (a fence, an ATX heading, a top-level list item at column 0 to 3, a column-0 comment opener) and at the end of the file. Proofs:
   `python/repark-parity/tests/test_dl_1_ledger_lifecycle.py`.
-- `check_workflows_parse.py` — every GitHub Actions workflow must be parseable YAML. zizmor
-  SKIPS files it cannot parse (exits 0 with "no auditable inputs"), so a broken workflow would
-  pass the blocking lint gate while GitHub silently never runs it. Wired as a prerequisite of
-  `make workflows-lint`.
-- `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard. The `.sh`
-  runs `cargo metadata --format-version 1 --no-deps --locked` and pipes it to the `.py`, which
-  holds three tables and is the **SSOT** for all three: the **tier map** (`TIERS`), the crate
-  **roles** (`ROLES` — foundation / table service / engine / capability / door / bindings /
-  runtime, the last added for `repark-distributed`), and
-  the explicit **allowed-edge table** (`ALLOWED_EDGES`: every internal edge, the dependency
-  KINDS it may take, and why it exists; F-Y10-1 added `repark-sql → repark-functions` `normal`;
-  IPI-51 PR6 slice 3 promoted `repark-spark → repark-common` `dev` → `normal` (product code
-  renders through `repark_common::spark_error`); C-2d fold 1 added `repark-functions →
-  repark-common` `normal` (the shared zone horizon).
-  Prose points here and never restates them. Four rules,
-  in order: (1) the declared policy must itself obey the structural rules — a forbidden edge
-  cannot be legalized by writing it down; (2) every observed `repark-*` edge must be DECLARED,
-  with its kind (`normal` / `optional` / `dev` / `build`) permitted for that pair — a new
-  same-tier edge reds until it is declared with a reason, and a stale row whose edge is gone
-  reds too; (3) the structural rules over roles — no door → door edge outside `dev`, nothing may
-  depend on the bindings adapter, the foundation crate depends on nothing internal, a capability
-  crate never depends on a door; (4) layering — no PRODUCT edge (`normal`/`optional`) may point
-  at a strictly higher tier, same-tier edges ALLOWED. Kinds are what let the cross-door
-  `repark-sql → repark-spark` test edge be permitted as `dev` while the same edge as `normal`
-  is the forbidden door→door product edge. Third-party crates are out of scope (internal = any
-  Cargo workspace member — membership, not the `repark-` name, is the test); a new workspace
-  member missing from `TIERS`/`ROLES` fails the guard; mapped crates that have not landed yet are
-  simply not inspected — and since 2026-10-01 the table carries the layout of record ahead of
-  the code: `repark-connect`, `repark-cdc`, `repark-io` (tier 1), `repark-spark-dialect` and
-  `repark-crawler` (tier 3) are pre-declared with their edges from
-  `task/roadmap/epic-term/crate-layout-1-8-2026-10-01.md` (CL-8), so each arrives onto an
-  enforced layout. A pre-declared row is still audited: the declaration audit rejected the
-  first draft's tier-1 → `repark-core` edges as layering inversions. NOTE the binding's deliberate **non-edges** (no `repark-sql`, no
-  `repark-iceberg`) are still enforced by review, not here — this guard bans edges and never
-  asks for an undeclared one. A declared row is a different matter once BOTH of its crates are
-  workspace members: the drift rule then reports it as a stale policy row if no dependency
-  backs it, because the table describes the workspace.
-  **C-1 (2026-10-05, ruling R-14) and C-2d (2026-10-07):** `repark-connect` left `ALLOWED_EDGES` at C-1, while nothing
-  called it (its `TIERS` and `ROLES` entries stayed); C-2d restored the `repark-core → repark-connect` row
-  (`normal`, reason as in the source) with the dependency, and the gate reads the edge as real.
-  Wired into `make check-crate-dag` (in the `make ci` chain),
-  `.pre-commit-config.yaml`, and the hook installed by `make install-hooks`.
-  **Dual-wired:** the `crate-DAG layering guard` step in the ci.yml `guards` job mirrors the
-  Makefile target — change one, change the other.
+- `check_workflows_parse.py` — every workflow must parse as YAML, since zizmor skips an
+  unparsable file and exits 0. Wired as a prerequisite of `make workflows-lint`.
+- `ci_path_filter.py` — the path classifier both CI `changes` jobs run ([rules](../.github/workflows/map.md));
+  its `engine` row reads the engine crates, which the old rows skip unless
+  `BUILT_BY_SHIPPING_CRATES` names them. Its guard `check_ci_path_filter.py` fails when a shipping
+  crate depends on an engine crate the old rows skip, or an engine crate's outside read skips the
+  engine job. Tests: `test_ci_path_filter.py`.
+  **B1b-1:** `BUILT_BY_SHIPPING_CRATES` lists the engine crates `repark-spark` builds.
+- `run_doctests.py` runs `cargo test --doc` (engine crates excluded) only when a shipping crate
+  holds a doctest, naming the file; `facade_shards.py` checks the shard table.
+- `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard; the `.sh`
+  pipes `crate_metadata.py`'s output to the `.py`, the **SSOT** for crate structure: `TIERS`,
+  `ROLES`, the engine ring map `ENGINE_RINGS` and `ALLOWED_EDGES` (every internal edge, its kinds,
+  why). A forbidden edge is not legalized by writing it down; every
+  observed edge is declared with a permitted kind, a stale row reds; no door → door product
+  edge, nothing depends on the bindings, the foundation depends on nothing, a capability never
+  depends on a door; no product edge points at a higher tier. **Engine rings (unit F0):**
+  a product edge goes to a lower ring, or the same ring when declared; only rings 2 and 3 and
+  `repark-testkit` may depend on `repark-plan-spec` (rule 1); the kit is a `dev` dependency
+  only; an engine to shipping crate edge fails unless declared (none is);
+  rule 12: the longest non-`dev` engine chain is ten crates at most; no engine crate name has a
+  `BANNED_NAME_PARTS` part. A ring row with no workspace member fails, so `--engine-packages
+  [crate …]` (`-p` arguments) and `--engine-excludes` are the one list the Makefile, CI and gates
+  read. Rows for crates not in the workspace are audited, not inspected; `repark-iceberg`'s
+  catalog half speaks `datafusion::error::Result` by choice; the binding's non-edges are review's.
+  A1 added the analyzer's and dialect's `dev` edges. Tests: `test_engine_gates.py`.
+  **B1b-1:** the `SHADOWED` rows declare `repark-spark`'s shadow edges.
+- `crate_metadata.py` — prints the `cargo metadata --no-deps` JSON `check_crate_dag.py` reads, from
+  the manifests with stdlib `tomllib` (members, renames, inheritance, kinds, `optional`, `[target]`
+  tables, in cargo's order); equal to cargo's on main and 11 seeds, so no toolchain is needed (CI speed packet 2).
+  The pair is `make check-crate-dag` (`make ci`, pre-commit, the `make install-hooks` hook);
+  **dual-wired** with the ci.yml `crate-DAG layering guard` step.
 
-- `check_manifest.sh` + `check_manifest.py` — the **structural-manifest** guard (FD-3), which
-  makes [`../repo-manifest.toml`](../repo-manifest.toml) true instead of decorative. Pure text
-  (no cargo, no network): it reads `Cargo.toml`, the `Makefile`, `STATUS.md`, the declared
-  documents and the crate-root `map.md` files. Nine rules — inventory both ways (every Cargo
-  member is declared; every `delivered` component is a member at that exact path), delivered
-  components exist (`<path>/Cargo.toml`), `planned` paths must NOT exist (planned ≠ delivered),
-  layers are recognized **and equal the tier name `check_crate_dag.py` assigns** (imported, not
-  copied — the manifest mirrors the dependency-policy SSOT and can never override it), every
-  delivered crate is covered by `TIERS` + `ROLES`, the `[project.gates]` commands name live
-  `make` targets, every `[documentation]` path exists, `STATUS.md` states the manifest's
-  phase/release words (`## Current milestone` / `## Release state`), and each delivered
-  component's crate-root `map.md` exists at the declared path, names the component in its
-  heading and names its layer as `tier N`. That last rule is the **only** `map.md` automation in
-  the repository and it **checks** a hand-written file — it never generates, scaffolds or
-  rewrites one. Wired into `make check-manifest` (in the `make ci` chain),
-  `.pre-commit-config.yaml`, and the hook installed by `make install-hooks`. **Dual-wired:** the
-  `repo-manifest guard (check_manifest)` step in the ci.yml `guards` job mirrors the Makefile
-  target.
+- `check_manifest.sh` + `check_manifest.py` — the **structural-manifest** guard (FD-3): makes
+  [`../repo-manifest.toml`](../repo-manifest.toml) true. Pure text, no cargo. It checks the
+  inventory both ways against `Cargo.toml`, `delivered` paths exist and `planned` ones do not,
+  each layer equals the tier or ring name `check_crate_dag.py` assigns (imported, never copied),
+  the gate commands are live `make` targets, the declared documents exist, `STATUS.md` states the
+  phase words, and each delivered crate's `map.md` names the crate in its heading and its layer as
+  `tier N` (an engine crate: `ring N` or `beside the rings`). It checks hand-written maps and never
+  writes one. `make check-manifest` (`make ci`, pre-commit); **dual-wired** with its `guards` step.
+- **Engine rule gates (unit F0, rules 4, 6, 7, 9 and 12):** each is `make check-engine-*` in
+  `make ci` and a `guards` step; tests `test_engine_gates.py`. `engine_rust_scan.py` reads Rust
+  for them: it blanks comments and every literal (lifetimes kept), so a literal is never code;
+  it finds each `#[cfg(test)]` item (to its `;` or `}`; a file-level `#![cfg(test)]` takes the
+  file) and each file a `#[cfg(test)] mod x;` item declares (`#[path]` read), with its children;
+  `cfg(any(test, …))` is not a test item.
+  - `check_engine_datafusion.py` — below the bridge, no `datafusion*` package is reachable from a
+    crate's declared dependencies or its `Cargo.lock` entry over the lockfile's graph (every kind
+    and feature, no toolchain), and no file under `src/`, `tests/`, `benches/` names
+    `datafusion` in any case outside a literal; test code is read too.
+  - `check_engine_match_arms.py` — each `lib.rs` denies or forbids `clippy::wildcard_enum_match_arm`
+    at crate level outside a test item; no attribute anywhere, tests included, allows, expects or
+    warns it or `clippy::restriction`; no enum in the two plan crates is `#[non_exhaustive]`.
+  - `check_engine_state.py` — product code under `src/` (test items and files left out): no
+    `thread_local!`, `lazy_static!`, `static mut`, `static` whose type is in its `INTERIOR` table
+    or `Atomic*`, nor an `env::var` family read (`env!` passes). `engine_state_allow.tsv` holds one
+    `path<TAB>rule<TAB>reason` row per exception; it is empty, and a row matching nothing fails.
+  - `check_engine_size.py` — non-blank lines under `src/` outside test code (string lines count):
+    ring 1 at most 12,000, any crate 40,000; a ring 1 trait has at most ten methods (a `fn(…)`
+    type, a literal or a test item adds none). It prints each count against its limits.
 - `check_lib_rs.sh` + `check_lib_rs.py` — the lib.rs thinness guard. No inline
   `#[cfg(test)] mod {…}` (file-backed only; same-line `#[cfg(test)] mod … {` also fails);
   non-test line ceilings with an EXCEPTIONS-with-reason table in the `.py` (SSOT; ratchet down
@@ -257,8 +247,8 @@ repark-parity slice.
   every slate reds on the crate's arrival), `repark-ta` — the verbatim-ported kernel root's `TaError`
   contract + flat re-export surface, and `repark-core` — the metadata-columns module decl +
   three-line re-export (ice-metadata-cols-1, IPI-20, measured 154; the root sat exactly at
-  the 150 default), and `repark-spark` — `mod insert_arity;` (IPI-51 PR9, measured 151,
-  ceiling 152; the root sat exactly at the 150 default).
+  the 150 default), and `repark-spark` — `mod insert_arity;` (IPI-51 PR9, measured 151;
+  ceiling now 157 in EXCEPTIONS; the root sat exactly at the 150 default).
   **Stale EXCEPTIONS keys fail closed** (WC 2026-08-11): a crate-name key whose
   `crates/<key>/src/lib.rs` is missing is an ERROR (G-8 mold; keys are crate names, not
   paths). Dual-wired: `make check-lib-rs` (in `make ci`) AND a ci.yml
@@ -383,7 +373,7 @@ repark-parity slice.
   (G-8 companion to `check_lib_rs`). DML-A (2026-08-30): `merge/mod.rs` 2131 → 2086.
   RP-2 (2026-08-27): `call.rs` ratcheted 1404 → 1111 — the
   argument bag moved to `crates/repark-spark/src/call_args.rs` along the row's stated seam.
-  RP-3 (2026-08-30): `crates/repark-spark/src/tests/call.rs` ratcheted 1407 → 1361 after the
+  RP-3 (2026-08-30): `crates/repark-spark/tests/unit/call.rs` ratcheted 1407 → 1361 after the
   R114 public-API replacement dropped the private DV-walker tests. The scan covers every
   `*.rs` under `crates/**`; the default
   and every exact exception baseline live only in the script. Each exception carries its debt
@@ -399,23 +389,20 @@ repark-parity slice.
   `make check-rust-file-size`, the ci.yml guards job, and both pre-commit surfaces.
 
 - `check_parity_live_dual_wire.sh` + `check_parity_live_dual_wire.py` — the **parity-live dual-wire**
-  guard (G-6). Compares `make parity-live` and `.github/workflows/parity-live.yml` to **each
-  other** on load-bearing tokens (`uv sync` flag/extra set, `--no-install-package repark`,
-  maturin pin + `develop`, `uv run --locked --no-sync` + pytest path, `REPARK_PARITY_LIVE` /
-  `SPARK_LOCAL_IP`). No third hand-maintained expected-flags list. Fail-closed on a parse miss.
-  Scope is this one pair only (a one-line extensibility comment lives in the `.py`; there is no
-  multi-pair framework). Dual-wired: `make check-parity-live-dual-wire` (in `make ci`) AND the
-  ci.yml `guards`-job step. **PYC-4:** this file stays a `dataclass` (the script is invoked as
-  bare `python3` from make, no wheel venv); `field` is a nested-def pragma.
+  guard (G-6): `make parity-live` against `parity-live.yml` (`uv sync` flags/extras, maturin pin,
+  `--profile ci`, `uv run` flags before `pytest` only, pytest flags (no `-n`/`-k`/`-x`), shards, env
+  pins, the Ivy warm step, the native module in the source tree); fail-closed on a parse miss.
+  [parity_live_shards.tsv](parity_live_shards.tsv): each `LIVE_MARKERS` module is in one shard,
+  split by seconds; a `group` (`io-udf-oracles`) stays together. `--shard <id>` feeds both runners,
+  `--rebalance` re-splits, `--warm-ivy` gets the pinned jar (mirrors as `central`; SHA-256, offline re-check).
+  Dual-wired: `make check-parity-live-dual-wire` (in `make ci`) AND the ci.yml `guards`-job step.
+  **PYC-4:** stays a `dataclass` (bare `python3`); `field` is a nested-def pragma.
 
-- `check_matrix_test_liveness.sh` + `check_matrix_test_liveness.py` — the **surface-matrix
-  test-name liveness** guard (H-2 G8). Diffs every `Row::Tested { test }` in
-  `crates/repark-spark/src/matrix.rs` and `crates/repark-sql/src/matrix.rs` against
-  `cargo test --locked --workspace --lib --tests --bins -- --list`. A dead cite reds the
-  gate. Fail-closed on a parse miss, a missing matrix file, zero extracted cites, zero
-  listed names, or a non-zero cargo exit. Dual-wired: `make check-matrix-test-liveness`
-  (in `make ci` / `make preflight`) AND the ci.yml `rust-test` job step (not the guards
-  job — the check needs compiled test binaries).
+- `check_matrix_test_liveness.sh` + `.py` — the **surface-matrix test-name liveness** guard
+  (H-2 G8): every `Row::Tested { test }` in both door `matrix.rs` files is in `cargo test
+  --locked --workspace` (minus the engine crates) `--lib --tests --bins -- --list`; fail-closed.
+  Dual-wired: `make check-matrix-test-liveness` (`make verify`) AND the ci.yml `rust-test` step;
+  `--workspace` keeps nextest's features, so it reuses its binaries.
 
 Not re-homed (the port is complete — each returns only with a concrete driver):
 `test_lock_gate.sh` (uv lock-gate detector self-test — a lock-gate change that needs it),
@@ -470,13 +457,13 @@ Not re-homed (the port is complete — each returns only with a concrete driver)
 | `ERROR: dependency kind not permitted …` | The edge exists in the policy but not in this kind (the classic case: a `dev`-only cross-door edge promoted to `normal`) |
 | `ERROR: forbidden edge …` / `the policy DECLARES a forbidden edge` | A structural rule fired (door→door, anything→bindings, foundation→internal, capability→door). The second form means the *table* was edited to legalize it — the rule fires on the declaration too |
 | `ERROR: stale policy row …` | An `ALLOWED_EDGES` row survives an edge that was removed; delete the row |
-| `… is not in the tier map` | A new `repark-*` crate was added; classify it in `check_crate_dag.py` `TIERS` (and `ROLES`) |
+| `… is not in the tier map or the ring map` | A new `repark-*` crate was added; classify it in `check_crate_dag.py` `TIERS` (and `ROLES`), or `ENGINE_RINGS` for an engine crate |
 | `manifest: … is not declared in repo-manifest.toml` | A new Cargo member landed; add its `[components.<name>]` entry (path, layer, status) |
 | `manifest: … declared delivered, but …` / `declared planned, but … exists` | The manifest and the tree disagree about what exists; fix whichever is stale — a component is delivered exactly when its code is there |
 | `manifest: … layer … disagrees with the dependency-policy SSOT` | `repo-manifest.toml` mirrors `check_crate_dag.py`; change the tier map there, then the mirror |
 | `manifest: … map.md never names its layer` | Say the crate's tier in its crate-root `map.md` (hand-written — the guard never writes one) |
 | `manifest: … STATUS.md … does not state …` | STATUS.md is the status SSOT; the phase moved in one file and not the other |
-| `crate-dag inspected zero internal crates/edges` | `cargo metadata` returned nothing internal — wrong manifest path or a broken workspace (a single-crate workspace with zero edges is fine) |
+| `crate-dag inspected zero internal crates/edges` | `crate_metadata.py` returned nothing internal — wrong manifest path or a broken workspace (a single-crate workspace with zero edges is fine) |
 | `lib-rs: … inline #[cfg(test)] mod` | Move the test body to a file-backed module (`src/<name>.rs` + `#[cfg(test)] mod <name>;`) |
 | `lib-rs: … lines (ceiling …)` | Extract production code into a named module, or add an `EXCEPTIONS` entry with a reason (ratchet down only) |
 | `lib-py: … lines (default …)` / `grew to …` | Split the module, make the edit line-neutral, or obtain owner approval for an exact-baseline exception amendment |

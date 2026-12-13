@@ -1,0 +1,15 @@
+[package]
+name = "repark-types"
+description = "Logical types, schemas with nullability and Iceberg field ids, scalar values, and the mapping to Arrow."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+repark-error.workspace = true

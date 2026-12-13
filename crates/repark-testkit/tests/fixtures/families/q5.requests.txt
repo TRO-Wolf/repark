@@ -1,0 +1,300 @@
+cell	d1.coll.0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws(',', {0}) FROM p
+end
+cell	d1.coll.1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws(',', {0}, c7) FROM p
+end
+cell	d1.coll.2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws(',', c0, {0}) FROM p
+end
+cell	d1.coll.3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws(',', c6, {0}) FROM p
+end
+cell	d1.coll.4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws({0}, c8) FROM p
+end
+cell	d1.coll.5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws({0}, c0) FROM p
+end
+cell	d1.coll.6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_join({0}, ',') FROM p
+end
+cell	d1.coll.7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_join({0}, ',', 'x') FROM p
+end
+cell	d1.coll.8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT element_at({0}, 1) FROM p
+end
+cell	d1.coll.9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT get({0}, 0) FROM p
+end
+cell	d1.coll.10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_max({0}) FROM p
+end
+cell	d1.coll.11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_min({0}) FROM p
+end
+cell	d1.coll.12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT reverse({0}) FROM p
+end
+cell	d1.coll.13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_distinct({0}) FROM p
+end
+cell	d1.coll.14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT sort_array({0}) FROM p
+end
+cell	d1.coll.15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_compact({0}) FROM p
+end
+cell	d1.coll.16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT slice({0}, 1, 1) FROM p
+end
+cell	d1.coll.17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_append({0}, 'y') FROM p
+end
+cell	d1.coll.18
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_union({0}, c8) FROM p
+end
+cell	d1.coll.19
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_contains({0}, 'x') FROM p
+end
+cell	d1.coll.20
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_position({0}, 'x') FROM p
+end
+cell	d1.coll.21
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT map_keys({0}) FROM p
+end
+cell	d1.coll.22
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT map_values({0}) FROM p
+end
+cell	d1.coll.23
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT split({0}, ',') FROM p
+end
+cell	d1.coll.24
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT split_part({0}, ',', 1) FROM p
+end
+cell	d1.coll.25
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT upper({0}) FROM p
+end
+cell	d1.coll.26
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT lower({0}) FROM p
+end
+cell	d1.coll.27
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT initcap({0}) FROM p
+end
+cell	d1.coll.28
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT trim({0}) FROM p
+end
+cell	d1.coll.29
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT lpad({0}, 3) FROM p
+end
+cell	d1.coll.30
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT rpad({0}, 3, 'z') FROM p
+end
+cell	d1.coll.31
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT repeat({0}, 2) FROM p
+end
+cell	d1.coll.32
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT substring({0}, 1) FROM p
+end
+cell	d1.coll.33
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT left({0}, 1) FROM p
+end
+cell	d1.coll.34
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT right({0}, 1) FROM p
+end
+cell	d1.coll.35
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT replace({0}, 'a') FROM p
+end
+cell	d1.coll.36
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT translate({0}, 'a', 'b') FROM p
+end
+cell	d1.coll.37
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT regexp_replace({0}, 'a', 'b') FROM p
+end
+cell	d1.coll.38
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT regexp_extract({0}, 'a', 0) FROM p
+end
+cell	d1.coll.39
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT format_string('%s', {0}) FROM p
+end
+cell	d1.coll.40
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT elt(1, {0}, c7) FROM p
+end
+cell	d1.coll.41
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT coalesce({0}, c7) FROM p
+end
+cell	d1.coll.42
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT nvl({0}, c4) FROM p
+end
+cell	d1.coll.43
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT greatest({0}, c4) FROM p
+end
+cell	d1.coll.44
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT to_json({0}) FROM p
+end
+cell	d1.coll.45
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT collect_list({0}) FROM p
+end
+cell	d1.coll.46
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT first({0}) FROM p
+end
+cell	d1.coll.47
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT max({0}) FROM p
+end
+cell	d1.coll.48
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT mask({0}) FROM p
+end
+cell	d1.coll.49
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT overlay({0}, c7, 1) FROM p
+end

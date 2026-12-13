@@ -68,11 +68,11 @@ for Q8-style delegation and operator introspection once the conf is set.
 
 | Claim | Pin |
 |---|---|
-| WITH conf: bare `SHOW TABLES` plans/executes and lists a door-created table (ANSI door) | `crates/repark-sql/tests/introspection.rs::show_tables_and_describe_delegate_through_the_ansi_door` |
-| WITH conf: `information_schema.tables` enumerates a door-created Iceberg table (ANSI door) | `crates/repark-sql/tests/introspection.rs::information_schema_enumerates_an_iceberg_catalog_through_the_ansi_door` |
+| WITH conf: bare `SHOW TABLES` plans/executes and lists a door-created table (ANSI door) | `crates/repark-sql/tests/ansi/introspection.rs::show_tables_and_describe_delegate_through_the_ansi_door` |
+| WITH conf: `information_schema.tables` enumerates a door-created Iceberg table (ANSI door) | `crates/repark-sql/tests/ansi/introspection.rs::information_schema_enumerates_an_iceberg_catalog_through_the_ansi_door` |
 | WITH conf: same enumeration on the bare core session (no door) | `crates/repark-core/src/session/tests.rs::information_schema_enumerates_a_registered_iceberg_catalog_through_the_session` |
 | WITHOUT conf: bare `SHOW TABLES` refuses naming `information_schema` (core) | `crates/repark-core/src/session/tests.rs::show_tables_still_refuses_without_the_information_schema_conf` |
-| WITHOUT conf: same refusal through the ANSI door | `crates/repark-sql/tests/introspection.rs::introspection_still_refuses_without_the_information_schema_conf` |
+| WITHOUT conf: same refusal through the ANSI door | `crates/repark-sql/tests/ansi/introspection.rs::introspection_still_refuses_without_the_information_schema_conf` |
 
 Operator debug pointer: `crates/repark-core/src/map.md` ("SHOW TABLES / DESCRIBE refuses unless
 information_schema is enabled") — set the conf on the builder; nothing else enables it.
@@ -107,8 +107,8 @@ information_schema is enabled") — set the conf on the builder; nothing else en
 
 | Claim | Pin |
 |---|---|
-| Spark door: genuine multi-statement refuses as parse class (`PARSE_SYNTAX_ERROR` / `42601`); SHOW CREATE TABLE followed by another statement uses `INVALID_STATEMENT_OR_CLAUSE` / `42601` | `crates/repark-spark/src/tests/router.rs::bug010_multi_statement_refuses_parse_class`; `crates/repark-spark/src/tests/show_create.rs::show_create_multi_statement_keeps_spark_invalid_statement_class` |
-| Spark door: trailing `;` / whitespace / comments after one statement allowed | `crates/repark-spark/src/tests/router.rs::bug010_trailing_semicolon_whitespace_comments_allowed` |
+| Spark door: genuine multi-statement refuses as parse class (`PARSE_SYNTAX_ERROR` / `42601`); SHOW CREATE TABLE followed by another statement uses `INVALID_STATEMENT_OR_CLAUSE` / `42601` | `crates/repark-spark/tests/unit/router.rs::bug010_multi_statement_refuses_parse_class`; `crates/repark-spark/tests/unit/show_create.rs::show_create_multi_statement_keeps_spark_invalid_statement_class` |
+| Spark door: trailing `;` / whitespace / comments after one statement allowed | `crates/repark-spark/tests/unit/router.rs::bug010_trailing_semicolon_whitespace_comments_allowed` |
 | ANSI door: two statements refuse with `[PARSE_SYNTAX_ERROR]` and "multiple SQL statements" | `crates/repark-sql/src/guards/tests.rs::two_statements_refuse_with_parse_syntax_error_class` |
 | ANSI door: trailing noise after one statement allowed | `crates/repark-sql/src/guards/tests.rs::single_statement_with_trailing_noise_is_allowed` |
 | ANSI door: `;` inside literals/comments is not a separator | `crates/repark-sql/src/guards/tests.rs::semicolon_inside_literal_or_comment_is_not_multi_statement` |
@@ -123,7 +123,7 @@ Implementation homes (for navigators, not additional guarantees): Spark
 
 | Claim | Pin |
 |---|---|
-| Spark door (Rust session): bare `INSERT` applies when the returned frame is dropped uncollected; follow-up SELECT sees the row | `crates/repark-spark/tests/dml_sessions.rs::session_sql_bare_dml_applies_eagerly` |
+| Spark door (Rust session): bare `INSERT` applies when the returned frame is dropped uncollected; follow-up SELECT sees the row | `crates/repark-spark/tests/writes/dml_sessions.rs::session_sql_bare_dml_applies_eagerly` |
 | Facade: bare `INSERT` applies without collect (value + Arrow type on `to_arrow`) | `python/repark/tests/sql/test_sql_dml_eager.py::test_bare_sql_insert_applies_without_collect` |
 | Facade: bare `DELETE` / `UPDATE` same | `test_bare_sql_delete_applies_without_collect`, `test_bare_sql_update_applies_without_collect` |
 | Facade: collect of the returned frame does not double-apply | `python/repark/tests/sql/test_sql_dml_eager.py::test_bare_sql_insert_applies_exactly_once_when_collected` |
@@ -174,7 +174,7 @@ through a door):
 |---|---|
 | After product CTAS, `tableExists` is true; subsequent MERGE / SELECT see the table | `python/repark/tests/parity/test_catalog_flow.py::test_silver_publish_flow` |
 | Product CREATE TABLE via `sql()` is visible to a later `listTables` / field-shape listing (fixture creates then lists) | `python/repark/tests/session/test_catalog_surface.py` fixture + `test_list_tables_field_shape_and_temps` |
-| WITH information_schema conf: a door-created table enumerates in `information_schema` / bare `SHOW TABLES` on the **same** session (product DDL path invalidates the DF name directory) | `crates/repark-sql/tests/introspection.rs::information_schema_enumerates_an_iceberg_catalog_through_the_ansi_door`, `show_tables_and_describe_delegate_through_the_ansi_door` |
+| WITH information_schema conf: a door-created table enumerates in `information_schema` / bare `SHOW TABLES` on the **same** session (product DDL path invalidates the DF name directory) | `crates/repark-sql/tests/ansi/introspection.rs::information_schema_enumerates_an_iceberg_catalog_through_the_ansi_door`, `show_tables_and_describe_delegate_through_the_ansi_door` |
 
 Product DDL (CREATE/DROP TABLE, CTAS, schema DDL, …) invalidates the **touched namespace** on
 the DataFusion provider (`invalidate_catalog_namespaces` / Spark

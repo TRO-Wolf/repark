@@ -1,0 +1,18 @@
+INSERT INTO hd.dq.refused VALUES (4, "x")
+
+Insert hd.dq.refused append values [col1#1, col2#2]
+  Values [col1#1 (int, not null), col2#2 (string, not null)] rows [(4, 'x')]
+
+(Insert
+  :table (table
+    :catalog (named "hd")
+    :name ["dq" "refused"]
+    :schema [(field "id" int true :id 1) (field "s" string true :id 2)]
+    :metadata []
+    :snapshot -
+    :selector current)
+  :source (Values
+    :columns [(column #1 "col1" int false) (column #2 "col2" string false)]
+    :rows [[(lit (int 4)) (lit "x")]])
+  :values [#1 #2]
+  :mode append)

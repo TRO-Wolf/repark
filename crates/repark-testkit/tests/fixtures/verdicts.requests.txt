@@ -1,0 +1,150 @@
+cell	verdict.statement.01
+kind	verdict
+entry	statement
+question	SELECT a FROM t WHERE b > 1
+end
+cell	verdict.statement.02
+kind	verdict
+entry	statement
+question	SELECT (1
+end
+cell	verdict.statement.03
+kind	verdict
+entry	statement
+question	SELECT * FROM t1 JOIN t2 USING (id)
+end
+cell	verdict.statement.04
+kind	verdict
+entry	statement
+question	WITH c AS (SELECT 1 AS x) SELECT x FROM c
+end
+cell	verdict.statement.05
+kind	verdict
+entry	statement
+question	SELECT a, count(*) FROM t GROUP BY a HAVING count(*) > 1 ORDER BY a
+end
+cell	verdict.statement.06
+kind	verdict
+entry	statement
+question	DELETE FROM t WHERE id IN (SELECT id FROM s)
+end
+cell	verdict.statement.07
+kind	verdict
+entry	statement
+question	UPDATE t SET v = v + 1 WHERE k = 2
+end
+cell	verdict.statement.08
+kind	verdict
+entry	statement
+question	MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *
+end
+cell	verdict.statement.09
+kind	verdict
+entry	statement
+question	INSERT INTO t VALUES (1, 'a')
+end
+cell	verdict.statement.10
+kind	verdict
+entry	statement
+question	CREATE TABLE t (a INT, b STRING) USING parquet
+end
+cell	verdict.statement.11
+kind	verdict
+entry	statement
+question	SELECT 1 +
+end
+cell	verdict.statement.12
+kind	verdict
+entry	statement
+question	SELECT * FROM t WHERE
+end
+cell	verdict.statement.13
+kind	verdict
+entry	statement
+question	SELECT CAST(a AS DECIMAL(10, 2)) FROM t
+end
+cell	verdict.statement.14
+kind	verdict
+entry	statement
+question	SELECT x FROM t LATERAL VIEW explode(arr) e AS x
+end
+cell	verdict.statement.15
+kind	verdict
+entry	statement
+question	SELECT a FROM t UNION ALL SELECT b FROM s
+end
+cell	verdict.statement.16
+kind	verdict
+entry	statement
+question	SELECT /*+ BROADCAST(s) */ * FROM t JOIN s ON t.k = s.k
+end
+cell	verdict.statement.17
+kind	verdict
+entry	statement
+question	SELECT `a``b` FROM t
+end
+cell	verdict.statement.18
+kind	verdict
+entry	statement
+question	SELECT 'unclosed
+end
+cell	verdict.statement.19
+kind	verdict
+entry	statement
+question	SELECT a FROM t /* unclosed comment
+end
+cell	verdict.statement.20
+kind	verdict
+entry	statement
+question	SELECT row_number() OVER (PARTITION BY a ORDER BY b) FROM t
+end
+cell	verdict.expression.01
+kind	verdict
+entry	expression
+question	a + b * c
+end
+cell	verdict.expression.02
+kind	verdict
+entry	expression
+question	CASE WHEN a > 1 THEN 'x' ELSE 'y' END
+end
+cell	verdict.expression.03
+kind	verdict
+entry	expression
+question	transform(arr, x -> x + 1)
+end
+cell	verdict.expression.04
+kind	verdict
+entry	expression
+question	a BETWEEN 1 AND 10
+end
+cell	verdict.expression.05
+kind	verdict
+entry	expression
+question	NOT a LIKE 'x%'
+end
+cell	verdict.expression.06
+kind	verdict
+entry	expression
+question	INTERVAL '1' DAY + d
+end
+cell	verdict.expression.07
+kind	verdict
+entry	expression
+question	a +
+end
+cell	verdict.expression.08
+kind	verdict
+entry	expression
+question	struct(1 AS a).a
+end
+cell	verdict.expression.09
+kind	verdict
+entry	expression
+question	count(DISTINCT a) FILTER (WHERE b > 0)
+end
+cell	verdict.expression.10
+kind	verdict
+entry	expression
+question	CAST(a AS ARRAY<INT>)
+end

@@ -1,0 +1,1558 @@
+cell	edge.sort_array.1.ansi
+request	6a4410b9eeeaea7d5e837a37d94876bb144604b01117351583d74efce60d869d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:06:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sort_array(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 42)
+literal	NAMED_STRUCT('n', 4L, 'h', 42)
+digest	009fbbcdaaa3ca63b5e79b67789061f77597fa6eed9c1f15aa51e9d322c4f980
+end
+cell	edge.sort_array.1.legacy
+request	a46113be4558865c70dd844aae412740de08d2d08054b6a2e3c3da02bf72d1f6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sort_array(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 42)
+literal	NAMED_STRUCT('n', 4L, 'h', 42)
+digest	5c553d75ba8d9ea174505211659c6af89802ea697bde92ccd3a2f07cbcfabbd8
+end
+cell	edge.sort_array.2.ansi
+request	875fd892a22f2370ba1ad45f9bb025f8cc90a925afba129d9b05400ccf0b36b6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sort_array(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: the input <inputName> should be a foldable <inputType> expression; however, got <inputExpr>.
+parameter	inputExpr	"a1"
+parameter	inputName	`ascendingOrder`
+parameter	inputType	"BOOLEAN"
+parameter	sqlExpr	"sort_array(a0, a1)"
+context	fragment	31	48	1	31
+fragment	sort_array(a0, a1)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(sort_array(a0, a1))) AS h FROM (VALUES (CAST(array...\n                               ^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "sort_array(a0, a1)" due to data type mismatch: the input `ascendingOrder` should be a foldable "BOOLEAN" expression; however, got "a1". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "sort_array(a0, a1)" due to data type mismatch: the input `ascendingOrder` should be a foldable "BOOLEAN" expression; however, got "a1". SQLSTATE: 42K09; line 1 pos 31
+digest	b702a854488b8a6ae1bde9153344c7b9047616e87497aeb3ffdc5d769ee9ef0d
+end
+cell	edge.sort_array.2.legacy
+request	e68682d0458c8243ec00955de51a3002b7ca506d8fb0cb350833335cad3b3fb1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sort_array(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: the input <inputName> should be a foldable <inputType> expression; however, got <inputExpr>.
+parameter	inputExpr	"a1"
+parameter	inputName	`ascendingOrder`
+parameter	inputType	"BOOLEAN"
+parameter	sqlExpr	"sort_array(a0, a1)"
+context	fragment	31	48	1	31
+fragment	sort_array(a0, a1)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(sort_array(a0, a1))) AS h FROM (VALUES (CAST(array...\n                               ^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "sort_array(a0, a1)" due to data type mismatch: the input `ascendingOrder` should be a foldable "BOOLEAN" expression; however, got "a1". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "sort_array(a0, a1)" due to data type mismatch: the input `ascendingOrder` should be a foldable "BOOLEAN" expression; however, got "a1". SQLSTATE: 42K09; line 1 pos 31
+digest	3ad0664a125fe66a7fee70034f95b81b49e652c5e188f1c90ce164c2427ab9bc
+end
+cell	edge.right.2.ansi
+request	1d0f47b973549182a91765954ecdab4efdbbc91d1fcbdde25e71e50543538166
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(right(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 91)	(int 2026966916)
+literal	NAMED_STRUCT('n', 91L, 'h', 2026966916)
+digest	c77255d10acfa64b91f785c31c4d49ad2c99ff8a90b6c5f01c7479604feccfc1
+end
+cell	edge.right.2.legacy
+request	8dee11e5cc27b731d3fc5a0ceb64a2c8183ad4d8eee5af3590ba23c3a5123e82
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(right(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 91)	(int 2026966916)
+literal	NAMED_STRUCT('n', 91L, 'h', 2026966916)
+digest	103839b5d74a14f03487cf01c2a6bf04e0773ae13871df3dc0f933579cdc7186
+end
+cell	edge.left.2.ansi
+request	9c0f9242ef165a0435da142bb3787259f48b1ee8a0e7dfc6185307a790068be8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(left(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 91)	(int 1740243784)
+literal	NAMED_STRUCT('n', 91L, 'h', 1740243784)
+digest	9bddd24549d384b9e154c2d803d77559b9c1eccf1230baad37fdfd7509f1d812
+end
+cell	edge.left.2.legacy
+request	3b2c677cb7c86c1dee8c0644d3e1de2c44c2afc92900d4a57d8b173f29aeff19
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(left(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 91)	(int 1740243784)
+literal	NAMED_STRUCT('n', 91L, 'h', 1740243784)
+digest	f87feac17ab4426dcf5b48634e64ed732b37dacdc20714693165cc602352d4ce
+end
+cell	edge.initcap.1.ansi
+request	e94018f1f830378911483350ba33853b3791234b995f6693c624b5aaf1c55956
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(initcap(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1999529514)
+literal	NAMED_STRUCT('n', 13L, 'h', 1999529514)
+digest	004dc4771703e4a6a3d6b5fef7cf4c4c935cd4406bea6ae6180bfd2fdbabfaa5
+end
+cell	edge.initcap.1.legacy
+request	c7740546ba69879c1f836235d2ea2b3d01efb49240a6dfb4451530b7b3e27060
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(initcap(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1999529514)
+literal	NAMED_STRUCT('n', 13L, 'h', 1999529514)
+digest	174d05bf51a1d4034272e1bd4293b8675aed4837d5a98caeba51df776b4c2488
+end
+cell	edge.tanh.1.ansi
+request	74e595c43e26715eead20fa3ffc523c4ba90fbddecdaf0550905e830796b0fb7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(tanh(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1776627649)
+literal	NAMED_STRUCT('n', 9L, 'h', 1776627649)
+digest	f13e84ce169a7a225235e53054aa8463ad775445c4cd2e626fbb21cb5a0f42d6
+end
+cell	edge.tanh.1.legacy
+request	17f7311c5beb8477765a63c248b224980d299e5117d37aac22f38a364c3ee0d2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(tanh(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1776627649)
+literal	NAMED_STRUCT('n', 9L, 'h', 1776627649)
+digest	86dc2314bbbeafca88b8771fa861a4336adda93223f8d8117d9e7dbd4ddfeef9
+end
+cell	edge.sinh.1.ansi
+request	7e3af550e620d469ff87240f59a7e3a6f8dd6b032484631456419c583025d806
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sinh(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 833680482)
+literal	NAMED_STRUCT('n', 9L, 'h', 833680482)
+digest	415697fbc4488a975b82ba638fed905c107541933fd5c9d8abd555036152f9a7
+end
+cell	edge.sinh.1.legacy
+request	50361140099ad123744b6be3f82aa5350fefed51616d2bec56ee76bd88326cfe
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sinh(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 833680482)
+literal	NAMED_STRUCT('n', 9L, 'h', 833680482)
+digest	c5a7621134c53aaa0d0600eb81025aea79fec8a0f18da9f776b3ce4b27e09e87
+end
+cell	edge.cosh.1.ansi
+request	2be43d3bccdf2630efec7eeeb3a9cfa19920c4b5265ec5a954fa9d275a91fa6e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(cosh(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1572127480)
+literal	NAMED_STRUCT('n', 9L, 'h', 1572127480)
+digest	72100e1b93e0276763f20ca3edba26e9a4597a76a7de82356032d22f561af674
+end
+cell	edge.cosh.1.legacy
+request	505b6dec4d67e162748a2d7c3d238b386c449562eab886691b6825bac1b0b0c7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(cosh(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1572127480)
+literal	NAMED_STRUCT('n', 9L, 'h', 1572127480)
+digest	d27c61addcd84760bd3883936a9a86c931eb1b039105dce8267534083f6f7bbb
+end
+cell	edge.asinh.1.ansi
+request	ee71551ed436a9b85091ec06b33a40439bd2f90258aadbcecb8fda36cf2a4d42
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(asinh(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 2026929579)
+literal	NAMED_STRUCT('n', 9L, 'h', 2026929579)
+digest	c6853701eeeae2070d3bdbb7454b30d3c0aa8ba42dfb692ec1122c8f5eeeb2b8
+end
+cell	edge.asinh.1.legacy
+request	5a56dc2c338d5c90d6c2efe48e54cfb5ccf449186b9b408f7bdbd9e10fc77098
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(asinh(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 2026929579)
+literal	NAMED_STRUCT('n', 9L, 'h', 2026929579)
+digest	c32846d35a0cba597990bdf93970f5ffc3f858028968d7587250ee8fcec3de60
+end
+cell	edge.dayofmonth.1.ansi
+request	145ecbd0f14bab655e136373b0272cce7e2ce530dbbd82f14ff3bc7e9a4e8513
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(dayofmonth(a0))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 972445202)
+literal	NAMED_STRUCT('n', 4L, 'h', 972445202)
+digest	caff3a41ab88f7bb772f35f75aaef9172395f905df9b041a323d44bcbbf6e5bf
+end
+cell	edge.dayofmonth.1.legacy
+request	617a9ea4647783545e878aa860da10d699d4a0f3a4ba957de7ea44af0cef50cb
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(dayofmonth(a0))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 972445202)
+literal	NAMED_STRUCT('n', 4L, 'h', 972445202)
+digest	d3fba627f8f1165b0386fd650ec6e355e659a45cf09f616e7b9a2120adcebad7
+end
+cell	edge.month.1.ansi
+request	5b9d6f12c15f9b6bf45454b41761a212dbb3a5045570eca9885221fa5d44667d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(month(a0))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 1765031574)
+literal	NAMED_STRUCT('n', 4L, 'h', 1765031574)
+digest	41017ea176190ddbdbac387f2bdb36432ae4dfb559691e89e96341281fcddc24
+end
+cell	edge.month.1.legacy
+request	61d251f74f16bc34fd0a9548250951c7ea753f9385d156e07f7dae43023965ae
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(month(a0))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 1765031574)
+literal	NAMED_STRUCT('n', 4L, 'h', 1765031574)
+digest	141a52b97d2808ee23c61ab2d948f0de02f1994d630807f4e31517c4200c0ca0
+end
+cell	edge.upper.1.ansi
+request	002ea94c2621ca100b9f2874ad3d8a11c8dab96c01b9a62b74a13d24400a5cb4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(upper(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	4517f6e4c328f973f59b10691226c3ada62480ccb2df5360f3571b0ee1d18763
+end
+cell	edge.upper.1.legacy
+request	5ee730badd16b08cee353bca05e057db8b7a88ea7382238f550eb3d82a255661
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(upper(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	1c741b113a99ad9f73a7af0c938e046356fc16246741443525b250d83def333d
+end
+cell	edge.lower.1.ansi
+request	352fdb2d398e24e15399858619e56d3d2d568e6c14ceaf28b8d525781e212e9c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(lower(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	2557a9648f79a8522bad5ed6cbddd4a72c30f78f505a6ceb877419eb29ffdcbe
+end
+cell	edge.lower.1.legacy
+request	3051f5f53e167db25171aae2da7a1b5484bbe49486841c33c9bc566a18d0c056
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(lower(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	c91ecc9a50b0a4bbb73606c212454b64d9c1f198981e9d49cf610f8525731513
+end
+cell	edge.sqrt.1.ansi
+request	77a99e1bf142d6bcbe8c15f03d8ccff916339dbd1b70e7babcb3aba2e13ceecf
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sqrt(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 833680482)
+literal	NAMED_STRUCT('n', 9L, 'h', 833680482)
+digest	8ef9df99219e0c81f3c97a2dc2cf3a0e05a3af61059a5a8aede52f0f9a88522f
+end
+cell	edge.sqrt.1.legacy
+request	ab1fc5e67565bd698873094766a2a93a570dd0504ddc3dfc452e97d1dd75d6fc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sqrt(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 833680482)
+literal	NAMED_STRUCT('n', 9L, 'h', 833680482)
+digest	1897c058778f24312c9a825f985d1b3445abbc1ccd6c025a363c327f97dba253
+end
+cell	edge.pow.2.ansi
+request	2ced116b33822c12cc3687acf68c4bfb2253ef8e5bada8f846a43796a54c1926
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(pow(a0, a1))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 81)	(int 981445189)
+literal	NAMED_STRUCT('n', 81L, 'h', 981445189)
+digest	36d30e35eb0a2368d8d28951218a9e05376d0533a360ac118bc05068680c2ad0
+end
+cell	edge.pow.2.legacy
+request	66b52c40bc1ced7a8cb350bce65197ac7b1d188076548eab8fc4ad3505da0c45
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(pow(a0, a1))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 81)	(int 981445189)
+literal	NAMED_STRUCT('n', 81L, 'h', 981445189)
+digest	9fbdda854ef15bae67da503b6fd28e8d51a79c9d94ea55309706750e2344e54b
+end
+cell	edge.round.1.ansi
+request	457d93f9c22a195c12828af3f55e5d82b5f78a93ac814e1803a454938f5b1d63
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(round(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 7)	(int 933211791)
+literal	NAMED_STRUCT('n', 7L, 'h', 933211791)
+digest	eb3baee9fb5434afb4e5b233fd6ff8193d8126899b273abecebbcac04de21e8c
+end
+cell	edge.round.1.legacy
+request	a68e0f3f4429d62e551803234ff25776087b513f1eed60aad4c3433c5963237f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(round(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 7)	(int 933211791)
+literal	NAMED_STRUCT('n', 7L, 'h', 933211791)
+digest	22f79f86b4d94cedf70682782e3b004fca9ddf958c45c059e00ba07a2b0364ea
+end
+cell	edge.round.2.ansi
+request	f616fda4494e9bb772952d415d9196e4acff758db496cf479e505ab1f8482d5c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(round(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: the input <inputName> should be a foldable <inputType> expression; however, got <inputExpr>.
+parameter	inputExpr	"a1"
+parameter	inputName	`scale`
+parameter	inputType	"INT"
+parameter	sqlExpr	"round(a0, a1)"
+context	fragment	31	43	1	31
+fragment	round(a0, a1)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(round(a0, a1))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "round(a0, a1)" due to data type mismatch: the input `scale` should be a foldable "INT" expression; however, got "a1". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "round(a0, a1)" due to data type mismatch: the input `scale` should be a foldable "INT" expression; however, got "a1". SQLSTATE: 42K09; line 1 pos 31
+digest	d0cad144ed7c5c528adb7f7aa4c713804e7e1c1ec075ab9f57679cf69d22afaf
+end
+cell	edge.round.2.legacy
+request	551821404871eab8e51d39f8427ef46d74086d155bd910ac98df48fb21b82f5b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(round(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: the input <inputName> should be a foldable <inputType> expression; however, got <inputExpr>.
+parameter	inputExpr	"a1"
+parameter	inputName	`scale`
+parameter	inputType	"INT"
+parameter	sqlExpr	"round(a0, a1)"
+context	fragment	31	43	1	31
+fragment	round(a0, a1)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(round(a0, a1))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "round(a0, a1)" due to data type mismatch: the input `scale` should be a foldable "INT" expression; however, got "a1". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "round(a0, a1)" due to data type mismatch: the input `scale` should be a foldable "INT" expression; however, got "a1". SQLSTATE: 42K09; line 1 pos 31
+digest	2a69a087360a7c21262e1f833a66d5631296bb71f2f48e0072254ea8a140327f
+end
+cell	edge.greatest.2.ansi
+request	2095dce08f339e1cbcc7ccf74f31822c0ec1c28d8da116e86223175844acbd1c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(greatest(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 54)	(int 1951874743)
+literal	NAMED_STRUCT('n', 54L, 'h', 1951874743)
+digest	bd50499fd2b10561b6377285fe8670471b4e7e345ed72480d8db4ba22eb9c5df
+end
+cell	edge.greatest.2.legacy
+request	65a73d1e14db01ea981348da3f92806bde3306fee336b5a0991e0c389e0f9b1f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(greatest(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 54)	(int 1951874743)
+literal	NAMED_STRUCT('n', 54L, 'h', 1951874743)
+digest	d57d65ad9ac6ccc4a02ad83cd124b9d97364f39f7fd9d369c2d6323633a11786
+end
+cell	edge.least.2.ansi
+request	0150cc0eed462c45b016c552458c75b378e7cb2fc03a06ee2599ce2b1b45c011
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(least(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 54)	(int 1951874743)
+literal	NAMED_STRUCT('n', 54L, 'h', 1951874743)
+digest	a1da46f3aab789b1b452171018d9a2f26eb902db10be73ece7fcf19b78d6831a
+end
+cell	edge.least.2.legacy
+request	038650f2b2b49c4999ca4141ffdc48da6060ca1accb3861a695177e305edf237
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(least(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 54)	(int 1951874743)
+literal	NAMED_STRUCT('n', 54L, 'h', 1951874743)
+digest	5bd73bcc2fba2a7090774d908a5a5152bccc88dba68d9ce195962440993d18e3
+end
+cell	edge.ifnull.2.ansi
+request	1d787db2aa9d10fc2a42d3bfbd6a5bb211762bbf48b5fb075bc69ad14d332289
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(ifnull(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 54)	(int 1951874743)
+literal	NAMED_STRUCT('n', 54L, 'h', 1951874743)
+digest	7813360b5f219d457b3ea2cbd6de59ec95326acb8207486b9062fdae9d1f6cd8
+end
+cell	edge.ifnull.2.legacy
+request	468f50d9f21a99973c15799f5d8376f0f16bbae75bf84d6b4fc3efde73e5cb06
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(ifnull(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 54)	(int 1951874743)
+literal	NAMED_STRUCT('n', 54L, 'h', 1951874743)
+digest	eb5259746ffac9e0fdcc5d80533eda480e0d9fcb92fdc6ca9450f9b8d60f9bb3
+end
+cell	edge.nullif.2.ansi
+request	d4f7edfceb68dfdd01b58c4b41e1b7f22fd40f4eda17b52df4c19e47bdba5487
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(nullif(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 54)	(int 933211791)
+literal	NAMED_STRUCT('n', 54L, 'h', 933211791)
+digest	ccab9d47ce4815cdcf0c28d4bc63d1c2d5d1b6a3bce03c1d2cf709d2d574fb1f
+end
+cell	edge.nullif.2.legacy
+request	38623fe72fb96b7a175aa7a886e020a1ceb677b2d2c3a63db7e0461aa6d31217
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(nullif(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 54)	(int 933211791)
+literal	NAMED_STRUCT('n', 54L, 'h', 933211791)
+digest	177262d9e4af6a985ec041a1cdd0fefacbce6624ca2ab64f3be776e44b69ba6f
+end
+cell	edge.isnan.1.ansi
+request	34e02b64fdce1bde7d261971fe73c610771e288c8bacbfe5fdca3dc921f87d54
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(isnan(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 933211791)
+literal	NAMED_STRUCT('n', 9L, 'h', 933211791)
+digest	3e93adbbdadf653eefde69506fff6c664dc1c83551ec6b802f8d9f456aee9856
+end
+cell	edge.isnan.1.legacy
+request	ce9bae9a36a819d793662989c301f234248aa9d79c3d547c97f678e5ab2c3a59
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(isnan(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 933211791)
+literal	NAMED_STRUCT('n', 9L, 'h', 933211791)
+digest	9d876d0eb22f78bae32bbb354098747b0a243b286c85f6fcc5ea75eaf363a602
+end
+cell	edge.cos.1.ansi
+request	3e5afd49ea916e818dad8fc42b4a85d235fae6a4b8bc230cce0d938cd507ab40
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(cos(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 42)
+literal	NAMED_STRUCT('n', 9L, 'h', 42)
+digest	0d12f6614c275b5c9d4902d5ee493fe008284117eae242207e9fabef991d88a1
+end
+cell	edge.cos.1.legacy
+request	73e1010ce922a3a963102c042e60792838b5e6f25b039104f97740692596ada2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(cos(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 42)
+literal	NAMED_STRUCT('n', 9L, 'h', 42)
+digest	c5293bac35b0f28cc6b95c6ac13b7ea3d6f4ab31af28c8e17726f3c95421ffc0
+end
+cell	edge.sin.1.ansi
+request	f081cebb401c080ca63a3523757d407c9667d13a649c5a340dae67495b8e5503
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sin(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 2089030558)
+literal	NAMED_STRUCT('n', 9L, 'h', 2089030558)
+digest	6ed89985ff61e15781cd4e8d9a4e9ae354d3a69443ed402485d1bd4f7e64dd87
+end
+cell	edge.sin.1.legacy
+request	605de8c37918e42a5d56565d3f138c378fa418b8d65a3251275ff55ea3cf2229
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sin(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 2089030558)
+literal	NAMED_STRUCT('n', 9L, 'h', 2089030558)
+digest	a427d55d3f9f8f6c5831d3f6ffe2f419ee0da13085192643ddfc5a7e8651055e
+end
+cell	edge.tan.1.ansi
+request	81051b2125332027b67de99a7f317c47154e17d972e442336583cea2c07a55a0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(tan(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 2010768405)
+literal	NAMED_STRUCT('n', 9L, 'h', 2010768405)
+digest	4ea2eded2d2f78bd9432125f1ddf1a579cd59159240330607d57bfa4e289dbe2
+end
+cell	edge.tan.1.legacy
+request	497b09c61aa09e2e09195b3201ac0507bf54739db45f77ce5c5a13205401a6ca
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(tan(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 2010768405)
+literal	NAMED_STRUCT('n', 9L, 'h', 2010768405)
+digest	e387b83e1f62b0f97a66730d6b99fdf6a7be385e16663f2356081a2a5011fc36
+end
+cell	edge.acos.1.ansi
+request	12104f3316ce47c13faf05d296aa6d63993ecec510f4f01784fb8335871f9744
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(acos(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1579578118)
+literal	NAMED_STRUCT('n', 9L, 'h', 1579578118)
+digest	1489ec8304c37de7f0f4a111d6e753f08d2b18f7ce28f7dfa1217dc089215780
+end
+cell	edge.acos.1.legacy
+request	10fd0b0cd1c231bd8ef5f95c2c339a3b2067df3e80010f729716fb6393fbe14b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(acos(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1579578118)
+literal	NAMED_STRUCT('n', 9L, 'h', 1579578118)
+digest	bf8004973c15ea2b4f3175bdc94e42fe4ec6ace836d6a9b880cd739e459844c2
+end
+cell	edge.asin.1.ansi
+request	6a86e919a68f59d48fb9f13b7857ef68447e70be033291ce2da23157d2398146
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(asin(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 282703231)
+literal	NAMED_STRUCT('n', 9L, 'h', 282703231)
+digest	2d9af23b3e2987ffa2a4b878476cfeaa8343361847015fadae4dc359d4647004
+end
+cell	edge.asin.1.legacy
+request	018d8e3177498931ba13ed63bb3dc98fce1f47bc10fb14a0af7d6f2f29296169
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(asin(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 282703231)
+literal	NAMED_STRUCT('n', 9L, 'h', 282703231)
+digest	c0b32c27223db3c971bc7030255a1195cc02e2968faadcdcc2350ce726daff03
+end
+cell	edge.atan.1.ansi
+request	b02082d977aad3eeb49bdec40baea9175dc1ab6e3498bfa7fd1f010aeaf51fc0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(atan(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 282703231)
+literal	NAMED_STRUCT('n', 9L, 'h', 282703231)
+digest	ace2b92f964e137fda50fb3c87311f9ca018a272550048514d0ebedd5608a71c
+end
+cell	edge.atan.1.legacy
+request	70d4a0c4a364a77a53b68a442b2842e96dc64a9ced080f782ce505a855627bb6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(atan(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 282703231)
+literal	NAMED_STRUCT('n', 9L, 'h', 282703231)
+digest	d6e5b122ca2de6a428aa4f78be5c42a4002bd9a14c1a7b3b134ded4473375247
+end
+cell	edge.cbrt.1.ansi
+request	9d6987fef8a15c27694a21f30981be38838cb3b7d8b35a6103d5c3d21aa12ef8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(cbrt(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1814546309)
+literal	NAMED_STRUCT('n', 9L, 'h', 1814546309)
+digest	ca26074e096934779dc2538c3adb1f637df3563875a1acfb1f496d2ee0444688
+end
+cell	edge.cbrt.1.legacy
+request	c040325a46b4bb529c10e0af437c03db37117599c4bc3ee9613f6e62510276bd
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(cbrt(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1814546309)
+literal	NAMED_STRUCT('n', 9L, 'h', 1814546309)
+digest	e0b856fe6c79c226383273a8dc3749e7b6fd8aa71237d44d7b69317a663b048c
+end
+cell	edge.degrees.1.ansi
+request	ac8f0814a5990f3dce0bf6d8befe263afd9a95e185647f4dfd90e13981960336
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(degrees(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 908766446)
+literal	NAMED_STRUCT('n', 9L, 'h', 908766446)
+digest	f9d9a95fcb983711fdc9068a93ca18341427e4d76a222e1fc8b8033c583eb922
+end
+cell	edge.degrees.1.legacy
+request	22dbd0347074bd3e0b70d4ecc286a47ac80784db586a266acbd85c43b40a11d6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(degrees(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 908766446)
+literal	NAMED_STRUCT('n', 9L, 'h', 908766446)
+digest	cb4d86ef14715a0f917b8a45f0743755ca8b1f40c5e18e50150525437874373c
+end
+cell	edge.radians.1.ansi
+request	bb0f457eeaa919293e1c82efb997f8fb04f22c8890f753e7441062512321d28a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(radians(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1914063289)
+literal	NAMED_STRUCT('n', 9L, 'h', 1914063289)
+digest	266b2c96ecdabb7bb2f8cc55b109e0d486b426a7b0945e2de13352ecc3df71ad
+end
+cell	edge.radians.1.legacy
+request	6eb7deab5dcdbe030f0886a87b2e6d14c5c1b1f27e4fdaba47ad3e83bc51c72b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(radians(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 1914063289)
+literal	NAMED_STRUCT('n', 9L, 'h', 1914063289)
+digest	ebf4a33007bfeba34a442727962b994e3bc8347baa15fb020747fce96795ba57
+end
+cell	edge.log10.1.ansi
+request	118b02ccbe0485d1ecf322ed7a8b2949672bd71d0d3a349947fdcbc3134b14e3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(log10(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 833680482)
+literal	NAMED_STRUCT('n', 9L, 'h', 833680482)
+digest	db7d97335ce7b7a7cd0bd8aced61871df32a408ac0a578bbc6a200b880426183
+end
+cell	edge.log10.1.legacy
+request	1bd7d71ada26340f5fd0d4104433fe75bbc81d2ece54f63d3447580a27537ab1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(log10(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 833680482)
+literal	NAMED_STRUCT('n', 9L, 'h', 833680482)
+digest	ba7039c9bdd5881d34eaa09c1848875d1b0d37492f7cf60e12038fe9fd43c9b1
+end
+cell	edge.log2.1.ansi
+request	5e8bd59273ac1bde1b1a63f45634631570ea9353a6a9ec89ad60d7754825ce1b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(log2(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 833680482)
+literal	NAMED_STRUCT('n', 9L, 'h', 833680482)
+digest	0f319eaa17f4def1f671305170ee2c9aa37ebb4a742df0cb380f2eeaf0a2468d
+end
+cell	edge.log2.1.legacy
+request	36ab014bacd2b202c4650bf45643d235249c95088a8892d02b4666c6cdc44b5d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(log2(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 833680482)
+literal	NAMED_STRUCT('n', 9L, 'h', 833680482)
+digest	d62dd7d2810748dbefe1a828fd1c1189ea7da495de5c9bf8dc54a77c5229d9f4
+end
+cell	edge.sign.1.ansi
+request	90112f22a1806e041367651c7013fed8076f73a490877602bb820e54ef8fc3f2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sign(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 332927831)
+literal	NAMED_STRUCT('n', 9L, 'h', 332927831)
+digest	1eb521ab7b4d55a258b539771111a722613a9554b4374e3797c98a2b2e8582a2
+end
+cell	edge.sign.1.legacy
+request	c5561139fe747ba3a0e4a38be91c12b083ba8b539ab197e236eed07ef10538f9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:07:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sign(a0))) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 9)	(int 332927831)
+literal	NAMED_STRUCT('n', 9L, 'h', 332927831)
+digest	0d0835429559bed3030488fe26e6bce10385611d2d3feba44a5f1b3ed815b6ca
+end

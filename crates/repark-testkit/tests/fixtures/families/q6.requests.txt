@@ -1,0 +1,60 @@
+cell	fn.rand.seed
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT rand(7) FROM p
+end
+cell	fn.randn.seed
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT randn(7) FROM p
+end
+cell	fn.uniform.seed
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT uniform(1.5D, 2.5D, 7) FROM p
+end
+cell	d1.alias.regexp
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT regexp({0}, 'a') FROM p
+end
+cell	d1.alias.regexp2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT regexp(c0, {0}) FROM p
+end
+cell	d1.alias.regexp_like
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT regexp_like({0}, 'a') FROM p
+end
+cell	d1.alias.position
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT position({0}, c0) FROM p
+end
+cell	d1.alias.position3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT position({0}, c0, 2) FROM p
+end
+cell	d1.alias.locate
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT locate({0}, c0) FROM p
+end
+cell	d1.alias.position_b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT position(c0, {0}) FROM p
+end

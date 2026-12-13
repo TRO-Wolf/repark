@@ -1,0 +1,1014 @@
+{
+ "decimal.10_2.column_none": {
+  "ok": true,
+  "rows": [
+   [
+    [
+     2
+    ]
+   ],
+   [
+    [
+     2
+    ]
+   ]
+  ]
+ },
+ "decimal.10_2.counts": {
+  "ok": true,
+  "rows": [
+   [
+    [
+     2
+    ]
+   ],
+   [
+    [
+     2
+    ]
+   ]
+  ]
+ },
+ "decimal.10_2.none": {
+  "ok": true,
+  "rows": [
+   [
+    [
+     2
+    ]
+   ],
+   [
+    [
+     2
+    ]
+   ]
+  ]
+ },
+ "decimal.18_4.column_none": {
+  "ok": true,
+  "rows": [
+   [
+    [
+     2
+    ]
+   ],
+   [
+    [
+     2
+    ]
+   ]
+  ]
+ },
+ "decimal.18_4.counts": {
+  "ok": true,
+  "rows": [
+   [
+    [
+     2
+    ]
+   ],
+   [
+    [
+     2
+    ]
+   ]
+  ]
+ },
+ "decimal.18_4.none": {
+  "ok": true,
+  "rows": [
+   [
+    [
+     2
+    ]
+   ],
+   [
+    [
+     2
+    ]
+   ]
+  ]
+ },
+ "decimal.38_0.column_101": {
+  "error": "[NUMERIC_VALUE_OUT_OF_RANGE.WITHOUT_SUGGESTION]  The 100000000000000000000000000000000000000 rounded half up from 100000000000000000000000000000000000000 cannot be represented as Decimal(38, 0). SQLST",
+  "ok": false
+ },
+ "decimal.38_0.column_none": {
+  "error": "[NUMERIC_VALUE_OUT_OF_RANGE.WITHOUT_SUGGESTION]  The 100000000000000000000000000000000000000 rounded half up from 100000000000000000000000000000000000000 cannot be represented as Decimal(38, 0). SQLST",
+  "ok": false
+ },
+ "decimal.38_0.counts": {
+  "error": "[NUMERIC_VALUE_OUT_OF_RANGE.WITHOUT_SUGGESTION]  The 100000000000000000000000000000000000000 rounded half up from 100000000000000000000000000000000000000 cannot be represented as Decimal(38, 0). SQLST",
+  "ok": false
+ },
+ "decimal.38_0.none": {
+  "error": "[NUMERIC_VALUE_OUT_OF_RANGE.WITHOUT_SUGGESTION]  The 100000000000000000000000000000000000000 rounded half up from 100000000000000000000000000000000000000 cannot be represented as Decimal(38, 0). SQLST",
+  "ok": false
+ },
+ "decimal.38_38.column_none": {
+  "error": "[NUMERIC_VALUE_OUT_OF_RANGE.WITHOUT_SUGGESTION]  The 1.00000000000000000000000000000000000000 rounded half up from 1.00000000000000000000000000000000000000 cannot be represented as Decimal(38, 38). SQ",
+  "ok": false
+ },
+ "decimal.38_38.counts": {
+  "error": "[NUMERIC_VALUE_OUT_OF_RANGE.WITHOUT_SUGGESTION]  The 1.00000000000000000000000000000000000000 rounded half up from 1.00000000000000000000000000000000000000 cannot be represented as Decimal(38, 38). SQ",
+  "ok": false
+ },
+ "decimal.38_38.none": {
+  "error": "[NUMERIC_VALUE_OUT_OF_RANGE.WITHOUT_SUGGESTION]  The 1.00000000000000000000000000000000000000 rounded half up from 1.00000000000000000000000000000000000000 cannot be represented as Decimal(38, 38). SQ",
+  "ok": false
+ },
+ "decimal_max.10_2": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    "99999999.99"
+   ],
+   [
+    2,
+    "-99999999.99"
+   ]
+  ]
+ },
+ "decimal_max.19_4": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    "999999999999999.9999"
+   ],
+   [
+    2,
+    "-999999999999999.9999"
+   ]
+  ]
+ },
+ "decimal_max.38_0": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    "99999999999999999999999999999999999999"
+   ],
+   [
+    2,
+    "-99999999999999999999999999999999999999"
+   ]
+  ]
+ },
+ "decimal_max.38_38": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    "0.99999999999999999999999999999999999999"
+   ],
+   [
+    2,
+    "-0.99999999999999999999999999999999999999"
+   ]
+  ]
+ },
+ "delete_old.ntz": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "delete_old.ts": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "dml.delete_day": {
+  "ok": true,
+  "rows": [
+   [
+    3,
+    "1969-12-31 12:00:00"
+   ]
+  ]
+ },
+ "dml.delete_from_next_midnight": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    "1969-12-30 12:00:00"
+   ],
+   [
+    2,
+    "1969-12-30 23:59:59.5"
+   ]
+  ]
+ },
+ "dml.insert_overwrite_dynamic": {
+  "ok": true,
+  "rows": [
+   [
+    3,
+    "1969-12-31 12:00:00"
+   ],
+   [
+    9,
+    "1969-12-30 06:00:00"
+   ]
+  ]
+ },
+ "dml.overwrite_partitions": {
+  "ok": true,
+  "rows": [
+   [
+    3,
+    "1969-12-31 12:00:00"
+   ],
+   [
+    9,
+    "1969-12-30 06:00:00"
+   ]
+  ]
+ },
+ "partition.ntz": {
+  "ok": true,
+  "rows": [
+   [
+    "1968-12-31",
+    1
+   ],
+   [
+    "1969-12-30",
+    4
+   ],
+   [
+    "1969-12-31",
+    2
+   ],
+   [
+    "1970-01-02",
+    1
+   ]
+  ]
+ },
+ "partition.ts": {
+  "ok": true,
+  "rows": [
+   [
+    "1968-12-31",
+    1
+   ],
+   [
+    "1969-12-30",
+    4
+   ],
+   [
+    "1969-12-31",
+    2
+   ],
+   [
+    "1970-01-02",
+    1
+   ]
+  ]
+ },
+ "read_head.ntz.between_day": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ]
+  ]
+ },
+ "read_head.ntz.castdate": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ]
+  ]
+ },
+ "read_head.ntz.eq_frac000001": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "read_head.ntz.eq_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ]
+  ]
+ },
+ "read_head.ntz.ge_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_head.ntz.ge_next_midnight": {
+  "ok": true,
+  "rows": [
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_head.ntz.gt_frac4": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_head.ntz.in_two": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ]
+  ]
+ },
+ "read_head.ntz.le_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_head.ntz.lt_next_midnight": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_head.ntz.ne_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_head.ts.between_day": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ]
+  ]
+ },
+ "read_head.ts.castdate": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ]
+  ]
+ },
+ "read_head.ts.eq_frac000001": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "read_head.ts.eq_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ]
+  ]
+ },
+ "read_head.ts.ge_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_head.ts.ge_next_midnight": {
+  "ok": true,
+  "rows": [
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_head.ts.gt_frac4": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_head.ts.in_two": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ]
+  ]
+ },
+ "read_head.ts.le_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_head.ts.lt_next_midnight": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_head.ts.ne_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_old.ntz.between_day": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ]
+  ]
+ },
+ "read_old.ntz.castdate": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ]
+  ]
+ },
+ "read_old.ntz.eq_frac000001": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "read_old.ntz.eq_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ]
+  ]
+ },
+ "read_old.ntz.ge_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_old.ntz.ge_next_midnight": {
+  "ok": true,
+  "rows": [
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_old.ntz.gt_frac4": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_old.ntz.in_two": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ]
+  ]
+ },
+ "read_old.ntz.le_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_old.ntz.lt_next_midnight": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_old.ntz.ne_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_old.ts.between_day": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ]
+  ]
+ },
+ "read_old.ts.castdate": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ]
+  ]
+ },
+ "read_old.ts.eq_frac000001": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "read_old.ts.eq_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ]
+  ]
+ },
+ "read_old.ts.ge_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_old.ts.ge_next_midnight": {
+  "ok": true,
+  "rows": [
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_old.ts.gt_frac4": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ]
+  ]
+ },
+ "read_old.ts.in_two": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ]
+  ]
+ },
+ "read_old.ts.le_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_old.ts.lt_next_midnight": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    8
+   ]
+  ]
+ },
+ "read_old.ts.ne_frac5": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    4
+   ],
+   [
+    5
+   ],
+   [
+    6
+   ],
+   [
+    7
+   ],
+   [
+    8
+   ]
+  ]
+ }
+}

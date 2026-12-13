@@ -1,0 +1,490 @@
+cell	gen2.inline.s
+request	a0b565d97a8b249300f93441502c675f21cbc38c64df51114b544d73f7384c71
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:00:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(named_struct('a', 1, 'b', 'x')) AS c0, array(named_struct('a', 1, 'b', CAST(NULL AS STRING))) AS c1, array(named_struct('a', 1, 'b', 'x'), CAST(NULL AS STRUCT<a: INT, b: STRING>)) AS c2, CAST(NULL AS ARRAY<STRUCT<a: INT, b: STRING>>) AS c3, array(named_struct('inner', named_struct('x', 1, 'y', 'a'), 'k', 2)) AS c4, array(named_struct('inner', named_struct('x', 1, 'y', 'a'), 'k', 2), CAST(NULL AS STRUCT<inner: STRUCT<x: INT, y: STRING>, k: INT>)) AS c5, array(named_struct('arr', array(1), 'm', map('k', 1))) AS c6, array(named_struct('arr', array(1), 'm', map('k', 1)), CAST(NULL AS STRUCT<arr: ARRAY<INT>, m: MAP<STRING, INT>>)) AS c7, array(named_struct('m', map('k', 1))) AS c8, array(named_struct('m', map('k', 1)), CAST(NULL AS STRUCT<m: MAP<STRING, INT>>)) AS c9, array(named_struct('a', 'x' COLLATE UTF8_LCASE)) AS c10, array(1) AS c11, named_struct('a', 1) AS c12, map('k', 1) AS c13, 1 AS c14, NULL AS c15
+question	SELECT inline({0}) FROM p
+outcome	answered
+column	(field "c0" (array (struct (field "a" int false) (field "b" string false)) false) false)
+column	(field "c1" (array (struct (field "a" int false) (field "b" string true)) false) false)
+column	(field "c2" (array (struct (field "a" int true) (field "b" string true)) true) false)
+column	(field "c3" (array (struct (field "a" int true) (field "b" string true)) true) true)
+column	(field "c4" (array (struct (field "inner" (struct (field "x" int false) (field "y" string false)) false) (field "k" int false)) false) false)
+column	(field "c5" (array (struct (field "inner" (struct (field "x" int true) (field "y" string true)) true) (field "k" int true)) true) false)
+column	(field "c6" (array (struct (field "arr" (array int false) false) (field "m" (map string int false) false)) false) false)
+column	(field "c7" (array (struct (field "arr" (array int true) true) (field "m" (map string int true) true)) true) false)
+column	(field "c8" (array (struct (field "m" (map string int false) false)) false) false)
+column	(field "c9" (array (struct (field "m" (map string int true) true)) true) false)
+column	(field "c10" (array (struct (field "a" (string "UTF8_LCASE") false)) false) false)
+column	(field "c11" (array int false) false)
+column	(field "c12" (struct (field "a" int false)) false)
+column	(field "c13" (map string int false) false)
+column	(field "c14" int false)
+column	(field "c15" null true)
+tuple	0	both	typed	(col 16)	int	false	a
+tuple	1	both	typed	(col 16)	int	false	a
+tuple	2	both	typed	(col 16)	int	true	a
+tuple	3	both	typed	(col 16)	int	true	a
+tuple	4	both	typed	(col 16)	(struct (field "x" int false) (field "y" string false))	false	inner
+tuple	5	both	typed	(col 16)	(struct (field "x" int true) (field "y" string true))	true	inner
+tuple	6	both	typed	(col 16)	(array int false)	false	arr
+tuple	7	both	typed	(col 16)	(array int true)	true	arr
+tuple	8	both	typed	(col 16)	(map string int false)	false	m
+tuple	9	both	typed	(col 16)	(map string int true)	true	m
+tuple	10	both	typed	(col 16)	(string "UTF8_LCASE")	false	a
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c11)"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c12)"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="MAP<STRING, INT>"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c13)"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="INT"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c14)"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="VOID"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c15)"
+digest	7a17ce7f0758c19f6c9ab6dfd75b1d077e47d0a4ba81fa3ae1dc3c14508eb540
+end
+cell	gen2.inline_outer.s
+request	77305ad5db54d135dc38a8b884afcc8e365e1d05f43fe3b50486c4c12a6cf26c
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(named_struct('a', 1, 'b', 'x')) AS c0, array(named_struct('a', 1, 'b', CAST(NULL AS STRING))) AS c1, array(named_struct('a', 1, 'b', 'x'), CAST(NULL AS STRUCT<a: INT, b: STRING>)) AS c2, CAST(NULL AS ARRAY<STRUCT<a: INT, b: STRING>>) AS c3, array(named_struct('inner', named_struct('x', 1, 'y', 'a'), 'k', 2)) AS c4, array(named_struct('inner', named_struct('x', 1, 'y', 'a'), 'k', 2), CAST(NULL AS STRUCT<inner: STRUCT<x: INT, y: STRING>, k: INT>)) AS c5, array(named_struct('arr', array(1), 'm', map('k', 1))) AS c6, array(named_struct('arr', array(1), 'm', map('k', 1)), CAST(NULL AS STRUCT<arr: ARRAY<INT>, m: MAP<STRING, INT>>)) AS c7, array(named_struct('m', map('k', 1))) AS c8, array(named_struct('m', map('k', 1)), CAST(NULL AS STRUCT<m: MAP<STRING, INT>>)) AS c9, array(named_struct('a', 'x' COLLATE UTF8_LCASE)) AS c10, array(1) AS c11, named_struct('a', 1) AS c12, map('k', 1) AS c13, 1 AS c14, NULL AS c15
+question	SELECT inline_outer({0}) FROM p
+outcome	answered
+column	(field "c0" (array (struct (field "a" int false) (field "b" string false)) false) false)
+column	(field "c1" (array (struct (field "a" int false) (field "b" string true)) false) false)
+column	(field "c2" (array (struct (field "a" int true) (field "b" string true)) true) false)
+column	(field "c3" (array (struct (field "a" int true) (field "b" string true)) true) true)
+column	(field "c4" (array (struct (field "inner" (struct (field "x" int false) (field "y" string false)) false) (field "k" int false)) false) false)
+column	(field "c5" (array (struct (field "inner" (struct (field "x" int true) (field "y" string true)) true) (field "k" int true)) true) false)
+column	(field "c6" (array (struct (field "arr" (array int false) false) (field "m" (map string int false) false)) false) false)
+column	(field "c7" (array (struct (field "arr" (array int true) true) (field "m" (map string int true) true)) true) false)
+column	(field "c8" (array (struct (field "m" (map string int false) false)) false) false)
+column	(field "c9" (array (struct (field "m" (map string int true) true)) true) false)
+column	(field "c10" (array (struct (field "a" (string "UTF8_LCASE") false)) false) false)
+column	(field "c11" (array int false) false)
+column	(field "c12" (struct (field "a" int false)) false)
+column	(field "c13" (map string int false) false)
+column	(field "c14" int false)
+column	(field "c15" null true)
+tuple	0	both	typed	(col 16)	int	true	a
+tuple	1	both	typed	(col 16)	int	true	a
+tuple	2	both	typed	(col 16)	int	true	a
+tuple	3	both	typed	(col 16)	int	true	a
+tuple	4	both	typed	(col 16)	(struct (field "x" int false) (field "y" string false))	true	inner
+tuple	5	both	typed	(col 16)	(struct (field "x" int true) (field "y" string true))	true	inner
+tuple	6	both	typed	(col 16)	(array int false)	true	arr
+tuple	7	both	typed	(col 16)	(array int true)	true	arr
+tuple	8	both	typed	(col 16)	(map string int false)	true	m
+tuple	9	both	typed	(col 16)	(map string int true)	true	m
+tuple	10	both	typed	(col 16)	(string "UTF8_LCASE")	true	a
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c11)"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c12)"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="MAP<STRING, INT>"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c13)"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="INT"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c14)"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="VOID"	paramIndex=first	requiredType="ARRAY<STRUCT>"	sqlExpr="inline(c15)"
+digest	103c1c70fbcbaa0ad6e7d83c4036398b432ecf367779c878e82af8ed51c1366c
+end
+cell	gen2.inline.arity0
+request	b364bad8f975c0e4a97976cf984dacad3bf86794dfebb0eb34e93bcd637a2902
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT inline() FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	REQUIRED_PARAMETER_NOT_FOUND	index=0	parameterName=`input`	routineName=`inline`
+digest	7c9b3528d549b2ed98b3246b00ba2b362a64b25bb47d4e7986911ce7102beb3e
+end
+cell	gen2.inline_outer.arity0
+request	f413bb0fdb6a06d97ebe7a7be3de18370732145f24e232e74151ea5ff4fcb735
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT inline_outer() FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	REQUIRED_PARAMETER_NOT_FOUND	index=0	parameterName=`input`	routineName=`inline_outer`
+digest	db8b68ce718585859c51af2a34ac8a827d26eaf2b7e70a3c363d66b5f7f43883
+end
+cell	gen2.stack.s0
+request	1ccff1273ede7dfeba2ff9ddfb8d6259f826d016372a3cba902082a14462d0e4
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0, '' AS c1
+question	SELECT stack(2, c0, c1, c0, c1) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" string false)
+tuple	0	both	typed	(col 2)	int	true	col0
+tuple	1	both	typed	(col 2)	int	true	col0
+digest	907a9aadcad69736617075090dcdc75bb6b64adbdc38620ba4b7353a7857c83a
+end
+cell	gen2.stack.s1
+request	8c03cf7f9ca1488204967aa81da3f7f29522b04f246496823d63c32b4315034c
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2, c0, c0, c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(col 1)	int	true	col0
+digest	fde1ebe4d3de0d921e70bb8314912ca8dfe655f6e5e2ea333f1cc1581e05514a
+end
+cell	gen2.stack.s2
+request	8503c66cdd6345d74f49b96e81145368bec71b2e75ef44d9ee8bbabdc70019f8
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(3, c0, c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(col 1)	int	true	col0
+digest	6a73b39c78f17103623a876f47b4d2d96e38bb82fe7831eb250201c6232f8b1d
+end
+cell	gen2.stack.s3
+request	7f973e2f141a30124faaaa019d6258592b41cbc89ae1e27e5e9ff47da15bc694
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2, NULL, c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(col 1)	int	true	col0
+digest	d227f7d76815590674ca6a22e619d3b8496c61a13248ea0d11104c29caf39a6e
+end
+cell	gen2.stack.s4
+request	5df54e0aeceae7bee83cd9c6ae50f13c29a2ba88f56cb01f1a5702add343fdef
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2, c0, NULL) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(col 1)	int	true	col0
+digest	ca956723a7bd3f1674f627ebeb299a3c4ca4dd9195e63839efd28d1661070df8
+end
+cell	gen2.stack.s5
+request	4770435b46e59d97e0f094949cc2a67a35d4e2a0fa411749aceeb6c48686c9ac
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2, NULL, NULL) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(col 1)	null	true	col0
+digest	a34619d0787bfcd5083be951e0f293128ed779bd6de5b3e839c735897fb9445e
+end
+cell	gen2.stack.s6
+request	7802e3267293bbc19ae2401ec65fba8e00ac04c6957971bd9b355b43d00a54a9
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0, CAST(1.1BD AS DECIMAL(2,1)) AS c1, '' AS c2
+question	SELECT stack(2, c0, c1, NULL, c0, NULL, c2) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" (decimal 2 1) false)
+column	(field "c2" string false)
+tuple	0	both	typed	(col 3)	int	true	col0
+tuple	1	both	typed	(col 3)	int	true	col0
+tuple	2	both	typed	(col 3)	int	true	col0
+digest	ac48806602e5d512a5b658caf4c3d194bd69eb079998d1e350668950e4023562
+end
+cell	gen2.stack.s7
+request	1aa3f6a94a21fb4e8f9ad4b9b2502bd8cc33d53ac588f1289e169e060ae53d68
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(0, c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0	exprName=`n`	sqlExpr="stack(0, c0)"	valueRange=(0, 2147483647]
+digest	8741ce52f275cf6e4737d2048f3550379a363a38c5917b2335fea33211500f99
+end
+cell	gen2.stack.s8
+request	0d8df949b4c37b11787732fde47763d56d604ddd9b76499d0de4e45ef18873de
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(-1, c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-1	exprName=`n`	sqlExpr="stack(-1, c0)"	valueRange=(0, 2147483647]
+digest	3b437b5f6cce10d3904e6f2311f607b678a45935ba388a0883a62fe90a157e82
+end
+cell	gen2.stack.s9
+request	2748bd8b3a33b558468194f166a87e4c308eda828f3781bbbd6aaaf86a3028af
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(CAST(NULL AS INT), c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0	exprName=`n`	sqlExpr="stack(CAST(NULL AS INT), c0)"	valueRange=(0, 2147483647]
+digest	2fc9fc1124f5714d91fb7ed6f4bc729f6ceb0ec28ea05b46e3b62a1eca1ed4cb
+end
+cell	gen2.stack.s10
+request	5fc9872e206cdbbaa4babaf75fb6cec9c40ed6f7dc59d8cec2b20e8fa725a800
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2147483647, c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(col 1)	int	true	col0
+digest	f67d1456396c1110397d985be687e5ed0ea51f5d40f17b6b0f712358b1278ea1
+end
+cell	gen2.stack.s11
+request	13cbd48be30b29a4c3b0bee9a0fe665ea95ccbca3dac91e474d321314f61ae14
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack() FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	WRONG_NUM_ARGS.WITHOUT_SUGGESTION	actualNum=0	docroot=https://spark.apache.org/docs/latest	expectedNum=> 1	functionName=`stack`
+digest	2b080beb054bf20812f65a2b0e21403acd35ed360ccf8da7f594c88dde743773
+end
+cell	gen2.stack.s12
+request	27a71a07bd9516890741c99ab7329387005ca57035860b0dac3eb80e9316e6c4
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(1) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	WRONG_NUM_ARGS.WITHOUT_SUGGESTION	actualNum=1	docroot=https://spark.apache.org/docs/latest	expectedNum=> 1	functionName=`stack`
+digest	bb884ada45dd2d3c71591cfdcb9e1596458faa812adb6197f39fc2eef33dac80
+end
+cell	gen2.stack.s13
+request	adeb4f0e05adbad0567002444a645cda998fbf5b9da1bc6d655dbbd72edc03bc
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack(2L, c0, c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="BIGINT"	paramIndex=first	requiredType="INT"	sqlExpr="stack(2, c0, c0)"
+digest	26a2a82b3babc470c40c753c1c919ceec3503f988dfe8405de4ce44972eeaa46
+end
+cell	gen2.stack.s14
+request	5dac17750a837e12c1e8b0d32e6c6a30a90d287935b2fc440e6920a6bb3f7233
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT stack('2', c0, c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="STRING"	paramIndex=first	requiredType="INT"	sqlExpr="stack(2, c0, c0)"
+digest	7c03030e092717f91bef971541a6eaf4c065c0bcc81a0cbbaced381d60788433
+end
+cell	gen2.stack.s15
+request	ce5385b7567e5b92333af99551bb76ea5ff2065734f9d43781f88d3bcd6b497b
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0, '' AS c1
+question	SELECT stack(c0, c1) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" string false)
+tuple	0	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`n`	inputType="INT"	sqlExpr="stack(c0, c1)"
+tuple	1	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`n`	inputType="INT"	sqlExpr="stack(c0, c1)"
+digest	4433834afff74a5fd3a361c8b28cb0b61a4512690da52c7fdfe014f84dfee7ca
+end
+cell	gen2.stack.s16
+request	f3f90dc94bffe192f2ecb3f55a265bff76ee77e4762ff923d56278efb843aa74
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0, '' AS c1
+question	SELECT stack(2, c0, c1) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" string false)
+tuple	0	both	refused	DATATYPE_MISMATCH.STACK_COLUMN_DIFF_TYPES	columnIndex=0	leftParamIndex=1	leftType="INT"	rightParamIndex=2	rightType="STRING"	sqlExpr="stack(2, c0, c1)"
+tuple	1	both	refused	DATATYPE_MISMATCH.STACK_COLUMN_DIFF_TYPES	columnIndex=0	leftParamIndex=1	leftType="INT"	rightParamIndex=2	rightType="STRING"	sqlExpr="stack(2, c0, c1)"
+digest	2850abdad20b585dd7e299aa3704827e0a667b3487f09b217fbac807861474f5
+end
+cell	gen2.stack.s17
+request	c77e6c303b8dd41757714bb1c99aa8951f7f5623b0a75da546610fda4a567c97
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T15:01:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1
+question	SELECT stack(2, c0, c1) FROM p
+outcome	answered
+column	(field "c0" (array int false) false)
+column	(field "c1" (array int true) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.STACK_COLUMN_DIFF_TYPES	columnIndex=0	leftParamIndex=1	leftType="ARRAY<INT>"	rightParamIndex=2	rightType="ARRAY<INT>"	sqlExpr="stack(2, c0, c1)"
+tuple	1	both	refused	DATATYPE_MISMATCH.STACK_COLUMN_DIFF_TYPES	columnIndex=0	leftParamIndex=1	leftType="ARRAY<INT>"	rightParamIndex=2	rightType="ARRAY<INT>"	sqlExpr="stack(2, c0, c1)"
+digest	00f663613c0ab85c0b8bba82473664e3d680335826513d360dbea52823789e95
+end

@@ -1,0 +1,30 @@
+cell	f2.round.del.0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT round({0}, '2') FROM p
+end
+cell	f2.round.del.1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT round({0}, '2') FROM p
+end
+cell	f2.bround.del.0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT bround({0}, '2') FROM p
+end
+cell	f2.bround.del.1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT bround({0}, '2') FROM p
+end
+cell	f2.ntile.null
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT ntile(CAST(NULL AS INT)) OVER (ORDER BY c0) FROM p
+end

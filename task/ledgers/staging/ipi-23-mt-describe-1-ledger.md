@@ -346,11 +346,11 @@ row ran at the r8fix head):
 | `test_perf_describe_1.py` | DataFrame `describe()`/`summary()` aggregate | different API — grep-hit, not this path | green (file) |
 | `python/dbt-repark/tests/test_statement_surface.py:186,233,286` | `DESCRIBE EXTENDED` three-part shape; `ALTER TABLE … RENAME` "No such namespace" | DESCRIBE-EXTENDED shape green; the RENAME row is ALTER, not DESCRIBE — confirmed non-hit by running | green (file) |
 | `python/repark-parity/tests/test_cap_1_source_file_line_cap.py` | facade line-cap incl. the describe row | unchanged | green |
-| `crates/repark-spark/src/tests/describe_view_routing.rs` | FaultCatalog DESCRIBE probes | load/view failure contract | green (`cargo test -p repark-spark --lib`, 1701 passed) |
-| `crates/repark-spark/src/tests/describe_table.rs:330,365` | missing table; unregistered catalog | unchanged | green (same run) |
-| `crates/repark-spark/src/tests/describe_show.rs` | `DESCRIBE NAMESPACE` | different statement | green (same run) |
+| `crates/repark-spark/tests/unit/describe_view_routing.rs` | FaultCatalog DESCRIBE probes | load/view failure contract | green (`cargo test -p repark-spark --lib`, 1701 passed) |
+| `crates/repark-spark/tests/unit/describe_table.rs:330,365` | missing table; unregistered catalog | unchanged | green (same run) |
+| `crates/repark-spark/tests/unit/describe_show.rs` | `DESCRIBE NAMESPACE` | different statement | green (same run) |
 | `crates/repark-spark/src/describe_show/metadata_table.rs` | intercept unit tests | written-name + real-table-wins | green (same run) |
-| `crates/repark-spark/src/tests/{truncate,replace_table,purge,use_ddl,catalog_ops,call_orphan_scope}.rs` | `[TABLE_OR_VIEW_NOT_FOUND]` via the shared helper | unchanged text | green (same run) |
+| `crates/repark-spark/tests/unit/{truncate,replace_table,purge,use_ddl,catalog_ops,call_orphan_scope}.rs` | `[TABLE_OR_VIEW_NOT_FOUND]` via the shared helper | unchanged text | green (same run) |
 | `crates/repark-sql/tests/introspection.rs:141` | ANSI `DESCRIBE ice.sales.orders` | ANSI door delegates to DataFusion — no `describe_show`/`DescribeTable` symbol in repark-sql; disjoint path | non-hit (code-verified) |
 
 **V-002 class sweep** (a refusal pin that accepts a wrong class, condition,

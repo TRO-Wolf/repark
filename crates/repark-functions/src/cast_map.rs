@@ -28,6 +28,7 @@ pub use string_integral::{
     insert_string_integral_before_coercion, narrow_cast_parts, string_integral_cast_parts,
 };
 
+pub use crate::spark_string_timestamp::string_date::string_date_cast_parts;
 pub use repark_common::udf_names::CAST_MAP_NAME;
 pub const EMPTY_MAP_CAST_NAME: &str = "__repark_empty_map_cast__";
 

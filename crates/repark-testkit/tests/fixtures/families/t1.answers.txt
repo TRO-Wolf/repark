@@ -1,0 +1,1520 @@
+cell	t1.ok_s_mi
+request	b45552fd58bd2c9b2f5c3f378ce16573443287ac95c87109cc6dd1aac46cfbdc
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S99MI') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'S99MI' string))	(decimal 2 0)	false	to_number(c0, S99MI)
+digest	a9b5564875b92d3710f16c419ef9ded824c1f30ade10fb4e3df7073114acaedd
+end
+cell	t1.ok_mi_s
+request	32b44a477cb0a851215238d1cde0dd48c45312dabb28bf91c98cf9c26b84209b
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI99S') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'MI99S' string))	(decimal 2 0)	false	to_number(c0, MI99S)
+digest	4cd3124240ae8f0b1c795f7dabf313ee26920f0811b9f9de3fd5aba0099f40c8
+end
+cell	t1.ok_s_pr
+request	e8b71a2f8914f024b826285e349c1a7126bad224fce665db1a6939edc1082d07
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S99PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'S99PR' string))	(decimal 2 0)	false	to_number(c0, S99PR)
+digest	c54e366aea9496d69d7149fac97910a15aa5f450010507e9acdc62c07f5a8af3
+end
+cell	t1.ok_mi_pr
+request	ee382278da94282f7ae6a5788a2964e6365d3a17dd30afe511b8f9e4a3f77169
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI99PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'MI99PR' string))	(decimal 2 0)	false	to_number(c0, MI99PR)
+digest	3f7fa3b1b8e7a6a9ddaa02053c1889463860d1f88e79fc081012aea44a083f86
+end
+cell	t1.ok_s_dollar_mi
+request	44bf56180cf800f2bb78e538544a9263979b6b15439cfe2c8007303ed0491436
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S$99.99MI') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'S$99.99MI' string))	(decimal 4 2)	false	to_number(c0, S$99.99MI)
+digest	6d2a48fdcfdce1853955932b5d3a5316bfdc2d7f35fd077a2692bee72c9097a8
+end
+cell	t1.ok_mi_dollar_s
+request	87cd1d4c64309a679bec106c15a6fa4a7cfbfc370f50a7acd8f093afc56bbeeb
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI$99.99S') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'MI$99.99S' string))	(decimal 4 2)	false	to_number(c0, MI$99.99S)
+digest	e5ff7cbd21d5337e25a1588be138286970bacbb507856cf4feb1c2beac6d05fb
+end
+cell	t1.ok_s_dollar_pr
+request	482502f6c6117b3f11ba53aa8d23010b3c8f289c4d6bcdd8f305cb941e9ef0ea
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S$99.99PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'S$99.99PR' string))	(decimal 4 2)	false	to_number(c0, S$99.99PR)
+digest	957d2336969c2b0b8a2c56caab9f687e395659c20cf38fac3d822283f52192bf
+end
+cell	t1.ok_mi_dollar_pr
+request	528fee5683a9551a43057c974d31c319aecebceca5da7ff8ce4fb391c5f45261
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI$99.99PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'MI$99.99PR' string))	(decimal 4 2)	false	to_number(c0, MI$99.99PR)
+digest	3b47531b8f7c8e504fd0ecd8c5f04c0896cab4d191ba7d1b2b07dfa886baaf77
+end
+cell	t1.ok_dollar_s
+request	7f5060cc1127f3e171b1d541f90b06f4dfd48fb8692bf1bf8b4cd9ea88203522
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$99S') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '$99S' string))	(decimal 2 0)	false	to_number(c0, $99S)
+digest	e82bf2ba49b1a850e8caf1008acbb3aa09c8707b8aa50e710aab295c11a388c1
+end
+cell	t1.ok_dollar_mi
+request	5982ecd422630685dd9aba05537df7920e66e0b0a668f7b0691e5d987cf95f2a
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$99MI') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '$99MI' string))	(decimal 2 0)	false	to_number(c0, $99MI)
+digest	5499318763dd19046b925d8b491e7c21f6d3d42465596b9a4d814e0bf75e870f
+end
+cell	t1.ok_dollar_pr
+request	1ca87a6cc9c7fa1f57105cf6f9d03d91e2814e5135c3d15da1e52667883cf88f
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$99PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '$99PR' string))	(decimal 2 0)	false	to_number(c0, $99PR)
+digest	21745e65e1d443863ce2dc2bdf2a20488eed5684992fcceb4cd17b05e7c02d9f
+end
+cell	t1.ok_s_dollar
+request	9a8006ec7e0e79c4632bb61d2d15ff66ae21521919908c1ed1154f50d5e4c863
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S$99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'S$99' string))	(decimal 2 0)	false	to_number(c0, S$99)
+digest	e9c554bf545ad94460c33c660e0c4074db9887b4e9156d6b85e01680ee6ba1ce
+end
+cell	t1.ok_mi_dollar
+request	1e4785d04bb9c6b4b0ffe8e411eea0f3c8f0ecaf43f7f8b2fc907f5e1b73f854
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI$99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'MI$99' string))	(decimal 2 0)	false	to_number(c0, MI$99)
+digest	2b3ee3d0c8ba4c18d29f9948da8ec9119ed3ff049a0e88501ecd526b900a4b70
+end
+cell	t1.ok_s_dollar_dot_pr
+request	667c93c10077f8daa9b6dfdd6829f6ea6383095eb368b142cd3c89745b60fec0
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S$.99PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'S$.99PR' string))	(decimal 2 2)	false	to_number(c0, S$.99PR)
+digest	a5c0b26d7262b21741a94f4bd60f915ecf01c87a6cdf4d65b1e32d6e61508623
+end
+cell	t1.ok_dollar_dot
+request	b2a7c1aab94103ba2c8dee9d13b79a8f3bc43b98c2b0a5f09361eda7a733b80e
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$.99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '$.99' string))	(decimal 2 2)	false	to_number(c0, $.99)
+digest	c9c1d2dc027cb9c032db76185adff79dc6b3e471e913d53dc6fb6c7797c55ef9
+end
+cell	t1.ok_trail_dot
+request	cd50fc982dc6c736bd33736b25257103b4d2c9acf2b1a08283aae29a8197e636
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '99.' string))	(decimal 2 0)	false	to_number(c0, 99.)
+digest	acce14e27c22730eb0eb776a4bc38ff3f034720741acb26a27df5e0b7735bc2a
+end
+cell	t1.ok_trail_d
+request	3a6d33d025bd0336d2ebf154c2a410ef0a23dc29cdea91ea22e438a913a97075
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99D') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '99D' string))	(decimal 2 0)	false	to_number(c0, 99D)
+digest	6596687eeace12d4bab24158b60df3ce0950d4735aeed032291daa684279905e
+end
+cell	t1.ok_lead_d
+request	19f2a68c9c734e052b165c26ee17c131a64e5c5e81bff0274824439315d01d9d
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'D99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'D99' string))	(decimal 2 2)	false	to_number(c0, D99)
+digest	bfaf16501aeb7341c7ed5288e1d02bc8c433ed1658865ae14439679db9fa4599
+end
+cell	t1.ok_dot_s
+request	f842a7fe13a7f4df88a645f6999fd1c4cc22253555dfbbb8fe3f812a416bb6bf
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.S') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '99.S' string))	(decimal 2 0)	false	to_number(c0, 99.S)
+digest	921d6b03630dca76bb36ba0d30617aba6d20128aa3ab6ac5febbfe59f348482f
+end
+cell	t1.ok_dot_mi
+request	442eefa8b7172dcb8b2f2059957d8b0582042c5c0758d2001c6e3150431bb40b
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.MI') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '99.MI' string))	(decimal 2 0)	false	to_number(c0, 99.MI)
+digest	d36b1ca5f1ae0aa52aa69d0c49a00d0795d0e4f878ef11476e54724bb4805bb0
+end
+cell	t1.ok_dot_pr
+request	3b259294233d0fe828c64fe4165fde5a79cd3a37477c6f5a01e406f56b7650d0
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '99.PR' string))	(decimal 2 0)	false	to_number(c0, 99.PR)
+digest	84848db70465b33dad09c21abc4ba96055bc97122968972908bd45aef507477d
+end
+cell	t1.ok_frac_pr
+request	b7e1ee9f31b51014ca9c6450fe36f2639ebd927805fe5cbda7cca2e857b6cd12
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.99PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '.99PR' string))	(decimal 2 2)	false	to_number(c0, .99PR)
+digest	7684aeedcaa1a7b2251ddf5b79dc6eeb90e8b8f94612093831c4567ad8123c30
+end
+cell	t1.ok_mixed_cg
+request	4f2ee16ce49b747c7b43bed8a79844eb8f928fec55da859984392b49acee8607
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9,9G9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '9,9G9' string))	(decimal 3 0)	false	to_number(c0, 9,9G9)
+digest	851c9463dd42eecd1a711b931c4f430f69eeaa9110a975a97bd3e5d709bb46b6
+end
+cell	t1.ok_mixed_gc
+request	43216079769654b34dde35525e1607efc08bb3ab13e8ad0f1102c5f8d08ff71c
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9G9,9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '9G9,9' string))	(decimal 3 0)	false	to_number(c0, 9G9,9)
+digest	bb3d916e8d90f6857c05c17ff364565f432a9289886cb0fc8156e61529fb711b
+end
+cell	t1.ok_lower_all
+request	47b233f8fd8fdb894192d2eaa4937bf9cb87c88dea4b33ef87d8882e6ff42151
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 's$9g999d99mi') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 's$9g999d99mi' string))	(decimal 6 2)	false	to_number(c0, s$9g999d99mi)
+digest	fc7ac4c41ca7d50c2c2ec8bf2a4ffff3c9fd681e8ff250fbccf76c9f6b137cae
+end
+cell	t1.ok_lower_pr
+request	5ee642fe317f47806ac979d5d1eaa4c0180c9f2ba41e7c76345bbf68c9008b20
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:17:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'mi99pr') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'mi99pr' string))	(decimal 2 0)	false	to_number(c0, mi99pr)
+digest	6d0c72c1aa6e841665f511ffa976428548f35dc3f9b8ca8e0543952d7206944b
+end
+cell	t1.ok_mixed_case
+request	77744d54ec4fdd2ce30d898e92c89096c5bd5e6e06cd75fa02b01bfe76ccc45a
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'Mi99d9s') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'Mi99d9s' string))	(decimal 3 1)	false	to_number(c0, Mi99d9s)
+digest	7dee8f0b1ada7375e6adf4ed50689ee6a875e958647ef700f8abe76fbcf89fba
+end
+cell	t1.ok_prec_38_19
+request	95399aca778eb2e175e16945e4214881db5f65c5818865edec911790fa9384ac
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '0000000000000000000.9999999999999999999') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '0000000000000000000.9999999999999999999' string))	(decimal 38 19)	false	to_number(c0, 0000000000000000000.9999999999999999999)
+digest	6396ec0b1b11ec0bcdc052b0dddcd22599bb37fbb3bbd468837b8ff54812f5b4
+end
+cell	t1.ok_prec_38_38
+request	d9fed7da5aea0d722c851d4a12afab2f61a390133622cc312ad0f64ffff55670
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.99999999999999999999999999999999999999') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit '.99999999999999999999999999999999999999' string))	(decimal 38 38)	false	to_number(c0, .99999999999999999999999999999999999999)
+digest	9c6dc8f00cd045f19bc581737aab678a66ed10d0b452bd151d877859a3fcee6e
+end
+cell	t1.ok_uni_long_s
+request	91a80791fd601b80f0702b2f5fa314fb22b5e4d4f83449b7114dca403993a5c9
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'ſ9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'ſ9' string))	(decimal 1 0)	false	to_number(c0, ſ9)
+digest	4a766c1c39b581a83916960bfd252e4adbdad74ba573f50af94873e92dbed3ef
+end
+cell	t1.ok_uni_dotless_i
+request	7103bebe52caa4a2830f51d522234327cb98190f8e61ec83466861879025d396
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'mı9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(ToNumber (col 0) (lit 'mı9' string))	(decimal 1 0)	false	to_number(c0, mı9)
+digest	d325175b6e39010c2c500fa12ad43415acf342f787576e5e0a5d289d6c77782b
+end
+cell	t1.try_ok_s_mi
+request	e946e89322bf42a44ec5c968dea350a7e0638a2a62d31756f09d8f3afd8db48f
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, 'S99MI') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(TryToNumber (col 0) (lit 'S99MI' string))	(decimal 2 0)	true	try_to_number(c0, S99MI)
+digest	6a54f5e9f9dc6a7854220791a3b7ceb6fec97bd291763be3f822cde137ef3a25
+end
+cell	t1.try_ok_s_pr
+request	47e23dee4398d576bde0be7bb66ff52ae99070ff6b7b902940bb222ee356bd85
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, 'S99PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(TryToNumber (col 0) (lit 'S99PR' string))	(decimal 2 0)	true	try_to_number(c0, S99PR)
+digest	ce419d31be18dcd9ec16466dcf15512416f0ba5006dbecc9c09fe613fc816ddb
+end
+cell	t1.try_ok_mi_pr
+request	ef9e1acff4ddfdc54c1f3e12e8554b25058028660af8f9880ee9827e5869c0df
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, 'MI99PR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(TryToNumber (col 0) (lit 'MI99PR' string))	(decimal 2 0)	true	try_to_number(c0, MI99PR)
+digest	7a128ce08580b270488d3f70ae788b33cf7f195d953ab30c5fa71506702889cb
+end
+cell	t1.try_ok_lower_pr
+request	9946b2594d841d8c79801c33aa5cdc05d66f98a33344c1af4d5233c3c1d9c8c6
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, 's99pr') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	typed	(TryToNumber (col 0) (lit 's99pr' string))	(decimal 2 0)	true	try_to_number(c0, s99pr)
+digest	9dacfbc1cbb1e04d8e156c848a60f3b1ce6152d3aad84d4728d91cae25e8b830
+end
+cell	t1.bad_cur_trail
+request	c760957d7e4dcdf3c228ba7b9cb68cbc8de91b687ef8a0eb46d96234a78a1af5
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='99$'
+digest	0d6d05505896dd7f488ff0e15b044c745056a5595624d8c18d7d2cef12d415ed
+end
+cell	t1.bad_cur_trail_dec
+request	74e4e84bcd2ab813cf10c538f2349d248cb20c1f5f87d91c2154d40457ac4f05
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.99$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='99.99$'
+digest	93b35417f0f1713f1a0cdea05929f8529437edfc6ed5346f5e9862ab15bb8b41
+end
+cell	t1.bad_cur_mid
+request	38a27df6280a7261ee6c5bf4ef3277119b6af27d869f4335730fa9796cc01a56
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9$9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='9$9'
+digest	0533f50ce1920acbd5e8efbacec522ec7c493037521b05714c05972ce5f868b3
+end
+cell	t1.bad_cur_after_frac
+request	fc149d9a5ffd21bd18321b4d09c363609e621ef4b5af55b022a272a7ccef6f97
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.99$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='.99$'
+digest	3d1233c4bcff70a8a47befca7f1311b53a745c38c299bc88dd63eaf963c3ea28
+end
+cell	t1.bad_cur_after_dot
+request	9bf9b8dc0de2736cc7b0950859a9ef3c7bac5011e01f68bbaa0428c8b29481d7
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='99.$'
+digest	714b823619cde01d32cf98526a7b8515650ec0a5abb100a1bd6dad3ae97622a1
+end
+cell	t1.bad_cur_after_s
+request	797d43b11a918a0949a25fb025a840c8f39874144a4bb315b37051c30e73c6cf
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99S$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='99S$'
+digest	ebe261d7e84f93aa4db6e4783ade3c2c8a2148267795237d824a137b5acace9e
+end
+cell	t1.bad_cur_after_pr
+request	d2f20db5383259561c83548eefe64ce2b293a89b8a2ccdc81c354fbcde2462b9
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99PR$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='99PR$'
+digest	f4c3207cde435ebf67256369e71dcf9053443815df810cadfc2f566d08b65f9d
+end
+cell	t1.bad_cur_after_lead_dot
+request	10618b351bd7925e36019090ca12601f2307b1ede0390aa652aa1f348388c675
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.$99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DEC	format='.$99'
+digest	19b088da354211657ada1bba475f5d83ffc2d7dbcc7bc73232204d404f717cd6
+end
+cell	t1.bad_cur_after_lead_d
+request	a20de6f4eb03eccc03b7a3ec01b8762bf631a338d07e50e1a89b3a6ef5de5186
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'D$99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DEC	format='D$99'
+digest	9fb7208e4c0473cc3c3dee94f94f1b69b486394d264679ddd16dbb15e0e528f2
+end
+cell	t1.bad_dollar_s
+request	6eda707d2d80867054f957ac2164641fdb0e26a53ddf762051e405a9fb3d4f66
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$S99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='$S99'	token=digit sequence
+digest	73f4e0bbd6a38241be88bda451b33c31bd47024ede8f623e0f9dc4911dd29e09
+end
+cell	t1.bad_dollar_mi
+request	14aa3ebace314bf0a119fa5d0d773e7873cecf2146dbe75a33f7aa1d81fbbf14
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$MI99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='$MI99'	token=digit sequence
+digest	61c875e7094da1a0c7b4f7760453306ff6f39a49f6db90daab04675dce04ae7d
+end
+cell	t1.bad_dollar_pr
+request	b18a6126cf4eebfda560e2596421fef2000d032e3e8d2b4f8fc94525c51945ab
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$PR99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='$PR99'	token=digit sequence
+digest	23a160995a8cca6b1b329693aff962937c9612f6db7657c0bda6c5c82aaa07d4
+end
+cell	t1.bad_sep_only_comma
+request	a945daab9127b2cdca478af32472dc1e5248cce7f7e5fa0bc625292b6a7ff3a4
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, ',') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CONT_THOUSANDS_SEPS	format=','
+digest	df6743360e8830a7bb99068eac1fc5cdc9c2c2cf7c725b9026a0dcea3be02619
+end
+cell	t1.bad_sep_only_g
+request	78a8fd803c4861349c64588e5147e592feaae8ee272e31566e1126071aba1381
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'G') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CONT_THOUSANDS_SEPS	format='G'
+digest	de123fb8264d6799b92e0c3b8cea7a8c4cba1c2011e449dec3baa95f01e34a1d
+end
+cell	t1.bad_sep_dot_comma
+request	fda09f498e1f685eda21e49fd3516c83b6ce5cbadaf28d1da6f1ac04f1ae4099
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.,') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.THOUSANDS_SEPS_MUST_BEFORE_DEC	format='.,'
+digest	9602850fd93eb99aa6c21e85d6758f114c10ef3c15e2fe19d7b47f379ffb4915
+end
+cell	t1.bad_sep_lead_before_dot
+request	cb333526f3f5d89828d7edd4f2767dac0e71c788bb00db903d143753020d3d0e
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, ',.9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CONT_THOUSANDS_SEPS	format=',.9'
+digest	8553e2fce22cb6dfe2b868bc0f336b6a3a5555963feeff5f6e3f5df7c397f7a3
+end
+cell	t1.bad_sep_trail_before_dot
+request	f7bc8e77aa3a455731a0b6da2bc89d81d1c17e0c1c5c4b4be356aff4fd5a6e86
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9,.9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CONT_THOUSANDS_SEPS	format='9,.9'
+digest	6455742d4ad284fefa58a302b713ea29280e3b6b234ba840184cda35910eb748
+end
+cell	t1.bad_sep_after_dec
+request	28626db08186bc476110ee4f4844d415ebd6f999bed1c236c6067907fb56e827
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9.9,9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.THOUSANDS_SEPS_MUST_BEFORE_DEC	format='9.9,9'
+digest	9d65ecacb5deb0d84d8dd2ed2506d39cd640786789ecf5ed0d66960ee7a710ab
+end
+cell	t1.bad_sep_after_dec_g
+request	de2db576c1e50ddc4a2cf50e00e51eab99b150faa0ab132537efdcc56673814f
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9.9G9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.THOUSANDS_SEPS_MUST_BEFORE_DEC	format='9.9G9'
+digest	60f4461fd94b872bec40e9d3549e9441771e562b64b34d325819e8bd0ba01105
+end
+cell	t1.bad_sep_after_dec_lead
+request	418f87e5eb792876419f3cfdb824a6b34e676e16c3fdd2fa3551a2b11efc4d35
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9.,9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.THOUSANDS_SEPS_MUST_BEFORE_DEC	format='9.,9'
+digest	8e61a8d8950484a4027766c202263e9fa1c87fb9a9eb3b000acfc1f33aa36282
+end
+cell	t1.bad_dup_pr
+request	614a9f569525cb013fe1c474f15cf634bccd08385f89035c0387a58fde4498c6
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99PRPR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.WRONG_NUM_TOKEN	format='99PRPR'	token=PR
+digest	cf6fb813b14e3227cffecea0fd3a01716d84cf0ddaf0885580c080cfe79fa60e
+end
+cell	t1.bad_dup_mi
+request	9751b7b840468b80825e3c91cea30ed0e29c6501cb392f8563bd8917bd9fb83f
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI99MI') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.WRONG_NUM_TOKEN	format='MI99MI'	token=MI
+digest	6b1eeba4db72142f6d83cbf1d34b34e3b188e5cdfe22a1b75be4e1e8c37bc2ec
+end
+cell	t1.bad_dup_dollar_wrap
+request	662c47bfe6af40f53c1dd688e9af6f4a83a1b6a729664b86169817e92d04e9b2
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$99$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.WRONG_NUM_TOKEN	format='$99$'	token=$
+digest	1aae8e8c4e155ca21dcbbde4b3a20dd2fe127bf1d68048ac7bc8f981dff8afb8
+end
+cell	t1.bad_pr_lead
+request	18d3686ed58168992fe37b491b8412dbf2dca98e0eab09a182aac4f8b66d2cdd
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'PR99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='PR99'	token=digit sequence
+digest	c7ea9b70a6b006d4b387789b72b8573e6aa41feb8c220f4f6d054d74461444fe
+end
+cell	t1.bad_s_mid
+request	66d1b3b1b95b2ae2acd3fcd2d7f702ce7de65e000aea358e86f99c32125a517f
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9S9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='9S9'	token=digit sequence
+digest	93f950befb76ec709f7620c62551b73c9d408cbcee921b55f0e963bb0c5ce5a1
+end
+cell	t1.bad_mi_mid
+request	e954e84ff07944657240d5387bc38bd99d6cd9da0b2c17aeff0c8877171beaaa
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9MI9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='9MI9'	token=digit sequence
+digest	0670c71d594e4ea431fa262615e5b920cec2d03dab4c77bc2e61c3d0b8ad1c8d
+end
+cell	t1.bad_pr_mid
+request	40979d049030ea66090857ba12d7a4b9ff6a9a89bfa5cabddb0aaaeabd5f8990
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9PR9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='9PR9'	token=digit sequence
+digest	dad390ae69f1b22cb9f420151c515ce2cdfa05788ca1e6abe5df57903e0aac89
+end
+cell	t1.bad_smi_lead
+request	ea4240b8aefe2283dffc68590798322229b4d2482e4d82e425846b7a25fc0ab2
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'SMI99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='SMI99'	token=digit sequence
+digest	8b463011fda5bfac706fc535f31fff7e0571c75f3efd28fa882c54978d060f95
+end
+cell	t1.bad_smi_trail
+request	64945e264bfb3a4d5ac171d3ba39c9dc421e648f565b1d5367cdf4db0258540c
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99SMI') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='99SMI'	token=MI
+digest	1ede23f1b183f685f813487ebf0f79037320ef18cb46f0b0f71f805a8bd21cf4
+end
+cell	t1.bad_spr_trail
+request	49119b1dac86583bc888c8f09fa6bce5a0cd22618aa26cd9956f766c8420ab3a
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99SPR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='99SPR'	token=PR
+digest	9f188fb1a7803fe8a93db62a3303939404bef1f29b006202b774f08d3592386c
+end
+cell	t1.bad_prs_trail
+request	63a5a266047a316bf9af13c3610b29d2bc4320be180ec7c26876cc4bfb2d7672
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99PRS') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='99PRS'	token=S
+digest	070852587cf4bc0686b73aa131d803f7d40fb2b8d5f1186a86dcaa3db107f36c
+end
+cell	t1.bad_mipr_trail
+request	1defc5e41b875a570a883473fb06a602055c4892cc6f1d4cd49819e14c24ba9e
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99MIPR') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='99MIPR'	token=PR
+digest	93fed27355a73738132d3d7d2d16fa501164e621186e03ae10fbc50181cca61a
+end
+cell	t1.bad_prmi_trail
+request	2f1ec7e91f3ee4eac114b4159168362d8458eb7ca5dd1afd85fee1dbc871fa2b
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99PRMI') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='99PRMI'	token=MI
+digest	8e1e7b7e775a1734dcf3ef9f5be603ce31fdd4d19d5f6d89409bdcbb0836b79b
+end
+cell	t1.bad_char_x
+request	3b085a538a2b049e372fe9c610570da806ed6d573cf5a8f914c3088bfd1c7eb0
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99X') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='99X'	token=character 'X''
+digest	b652ce89915cc4291126a7bcca50ff4eea103fc1879a26eaa340000bce42fa5c
+end
+cell	t1.bad_char_l
+request	d27a9d85a00e1e75b0e0b5de94e3665f6a4f6a332344b00681b919c9decbb52e
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'L99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='L99'	token=character 'L''
+digest	0e2a0b2967c112ce34fe65bc30ecb6f65ec57036c7b8a7f2a0a2d9f8d9d40300
+end
+cell	t1.bad_char_m
+request	019d74fe3f797d0a5080feefa3406be7c63fe5939b2f11018cd7c7616a80d192
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'M9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='M9'	token=character 'M''
+digest	1a89d7bc7915aa89068a506f40e4706c2157ebce3c2c6fffdbf134394817bd2d
+end
+cell	t1.bad_char_space
+request	7aba7324f8943efc6ed94b1bcd014becf8eb3ef3191a0c989a9d3154448af17e
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, ' 99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format=' 99'	token=character ' ''
+digest	e366b84f244d364b42a43d725e73e3545e28244741019d81adab9dc4450476ab
+end
+cell	t1.bad_uni_sharp_s
+request	4abbccb7ad2ba129ccd5aa2b39883bb8e9e27305d7cb419632bc5a875a3a83ad
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'ß9') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.WRONG_NUM_TOKEN	format='SS9'	token=S
+digest	556ccd0a12462cef652a25cc0d065171d7c57b4303fd14f7c3f747b80294db22
+end
+cell	t1.bad_prec_39_frac
+request	dd9a1296f73a0b2d3f26d83a4b17fb64ed44e69f22be32a17693c3caa343172f
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.999999999999999999999999999999999999999') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION	maxPrecision=38	precision=39
+digest	754ed7313bec39bb90e53ea1db03432d10f0b3ee0c677d16a7a43c06ba4ff627
+end
+cell	t1.bad_prec_39_grp
+request	f3a096ec1cf482063eb4cb4cbedd8726ca9421340191523c84c679c8903161a0
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9,99999999999999999999999999999999999999') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION	maxPrecision=38	precision=39
+digest	f5158887b24645a20ba391c4a91d369dae1cb3f1b84f9204e7468e52ae8e0c6e
+end
+cell	t1.bad_prec_39_cur
+request	6cf763b6ddd9f44a935e6d734981e58ae1a7ae2336b589c6688711f65c854d2f
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '999999999999999999999999999999999999999$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='999999999999999999999999999999999999999$'
+digest	53e7092b918f970eed90522f407b489bd8f13427c00c65923142e25eebc5bf27
+end
+cell	t1.try_bad_cur_trail
+request	787fd2ab584f233ba8622b1c82134d2fef51d4e8b416157001ddd37e9a57b0fd
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, '99$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='99$'
+digest	ab074c66db72a956c6af13bba205dc384e37e24504e8b7ffa337afdca6f8f0b1
+end
+cell	t1.try_bad_cur_trail_dec
+request	4873480af0680e293ca02be3ba8e60c425949158c2e0c4cf326587ea11972858
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, '99.99$') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.CUR_MUST_BEFORE_DIGIT	format='99.99$'
+digest	078d1f6cc8c63bdbae4e78f28900b98c314912de95a489e3c9676aa343975a74
+end
+cell	t1.try_bad_dollar_s
+request	4fe598c2fbd0f184d2d527ff9c73f588f383a5ae5efd8983e0b8913b360b72eb
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, '$S99') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	INVALID_FORMAT.UNEXPECTED_TOKEN	format='$S99'	token=digit sequence
+digest	a6829bc7662cb49e5ab3493be36eef7f4f91968664a12d475dd5919536962846
+end
+cell	t1.try_bad_prec_39
+request	689bb1ae304d11c2f842e2c13b56eb0903c14a9fc25c0cf7e124fcb534dc40d6
+spark	4.1.2
+recorder	1
+recorded	2026-12-11T19:18:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, '999999999999999999999999999999999999999') FROM p
+outcome	answered
+column	(field "c0" string false)
+tuple	0	both	refused	DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION	maxPrecision=38	precision=39
+digest	206b85a5eab7baecc467a6debc6324f4a5432361b55a0874640587ab8f884f36
+end

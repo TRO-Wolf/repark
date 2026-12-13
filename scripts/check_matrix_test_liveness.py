@@ -10,10 +10,6 @@ Matching: exact listed name, or the listed name is the cited string's last `::`
 component (integration-test binaries list the function name; some matrix rows
 prefix `binary::name` or `crate tests/file.rs::name`).
 
-Dual-wired: `make check-matrix-test-liveness` (in `make ci` / `make preflight`) AND
-the `matrix test-name liveness` step in ci.yml's rust-test job. Change one, change
-the other.
-
 SSOT is this script. Prose points here. Doc-tests are out of scope (`--lib --tests
 --bins`): matrix rows cite executable tests, never rustdoc examples.
 """
@@ -25,6 +21,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import check_crate_dag
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -43,6 +41,7 @@ CARGO_LIST_CMD: tuple[str, ...] = (
     "test",
     "--locked",
     "--workspace",
+    *check_crate_dag.engine_exclude_arguments(),
     "--lib",
     "--tests",
     "--bins",

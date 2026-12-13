@@ -1,0 +1,324 @@
+cell	d1.window.0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag() OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead() OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag({0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead({0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag({0}, 2) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag({0}, 1, {0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead({0}, 1, {0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag({0}, 1, NULL) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead({0}, 1, NULL) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag({0}, 1, c0) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead(c0, 1, {0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag(c1, 1, {0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag(c0, {0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead(c0, {0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag(c0, 1L) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead(c0, 1L) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag(c0, NULL) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead(c0, NULL) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.18
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag(c0, 1.0) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.19
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead(c0, 1.0) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.20
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag(c0, '1') OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.21
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead(c0, '1') OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.22
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag(c0, 1.5D) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.23
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag(c0, -1) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.24
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lead(c0, 0) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.25
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT lag(c0, 2147483647) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.26
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile({0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.27
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile(2) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.28
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile(2L) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.29
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile('2') OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.30
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile(NULL) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.31
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile(-1) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.32
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile(0) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.33
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile(1.5) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.34
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile(2.5D) OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.35
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT ntile() OVER (ORDER BY c0) FROM p
+end
+cell	d1.window.36
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT first({0}, true) FROM p
+end
+cell	d1.window.37
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT first(c0, {0}) FROM p
+end
+cell	d1.window.38
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT first(c0, 'true') FROM p
+end
+cell	d1.window.39
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT first(c0, NULL) FROM p
+end
+cell	d1.window.40
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT first(c0, 1) FROM p
+end
+cell	d1.window.41
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT last(c0, {0}) FROM p
+end
+cell	d1.window.42
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT last(c0, false) FROM p
+end
+cell	d1.window.43
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT last(c0, NULL) FROM p
+end
+cell	d1.window.44
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT any_value(c0, {0}) FROM p
+end
+cell	d1.window.45
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT any_value(c0, true) FROM p
+end
+cell	d1.window.46
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT first_value(c0, {0}) FROM p
+end
+cell	d1.window.47
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT last_value(c0, true) FROM p
+end
+cell	d1.window.48
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT approx_count_distinct(c0, {0}) FROM p
+end
+cell	d1.window.49
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT approx_count_distinct(c0, 0.05) FROM p
+end
+cell	d1.window.50
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT approx_count_distinct(c0, 0.05D) FROM p
+end
+cell	d1.window.51
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT approx_count_distinct(c0, '0.05') FROM p
+end
+cell	d1.window.52
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT approx_count_distinct(c0, NULL) FROM p
+end
+cell	d1.window.53
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1.5 AS DECIMAL(2,1)) AS c3, array(1) AS c4, 1.5D AS c5, 1L AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7, true AS c8, map('a', 1) AS c9
+question	SELECT approx_count_distinct(c0, 1) FROM p
+end

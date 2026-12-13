@@ -47,9 +47,11 @@ def _prepare_processes(directory: Path) -> dict[str, str]:
     (directory / "pytest.py").write_text(
         _PRELUDE
         + "Path('target_pid').write_text(str(os.getpid()))\n"
-        + "Path('phase').write_text('first')\n"
+        + "Path('phase.next').write_text('first')\n"
+        + "os.replace('phase.next', 'phase')\n"
         + "time.sleep(float(os.environ['TEST_DURATION']) / 2)\n"
-        + "Path('phase').write_text('second')\n"
+        + "Path('phase.next').write_text('second')\n"
+        + "os.replace('phase.next', 'phase')\n"
         + "time.sleep(float(os.environ['TEST_DURATION']) / 2)\n"
         + "sys.exit(int(os.environ['TEST_EXIT']))\n",
         encoding="utf-8",

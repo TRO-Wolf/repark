@@ -1,0 +1,4 @@
+# occ-disjoint-merge-flake-1 pin binding: one line per clause, read and verified by scripts/check_ledger_grammar.py rule B.
+
+C-001: crates/repark-iceberg/src/write/merge/tests/occ_scoped.rs::disjoint_key_merges_on_an_unpartitioned_table_still_conflict_on_true
+C-006: python/repark/tests/writes/test_ice_occ_scoped_1.py::test_disjoint_key_merges_refuse_like_spark, python/repark/tests/writes/test_ice_occ_scoped_1.py::test_range_scoped_merges_match_spark, python/repark/tests/writes/test_ice_occ_scoped_1.py::test_a_merge_started_after_a_commit_commits_in_series, python/repark/tests/writes/test_ice_occ_scoped_1.py::test_serial_outcome_check_rejects_a_lost_update, python/repark/tests/writes/test_ice_occ_scoped_1.py::test_serial_outcome_check_rejects_a_duplicate_row, python/repark/tests/writes/test_ice_occ_scoped_1.py::test_serial_outcome_check_rejects_a_loser_that_reported_no_error

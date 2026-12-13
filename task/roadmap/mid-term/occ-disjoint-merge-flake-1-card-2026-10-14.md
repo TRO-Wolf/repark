@@ -72,7 +72,7 @@ at 19:39 UTC (run 39157964851) and `[3-serializable-dataframe]` at 20:35 UTC (ru
 facade shard 2: 1 failed, 5739 passed in 149 s). All four sightings are the DataFrame door.
 
 The owner authorised the unit the same day. Its ledger is
-[occ-disjoint-merge-flake-1-ledger.md](../../ledgers/staging/occ-disjoint-merge-flake-1-ledger.md);
+[occ-disjoint-merge-flake-1-ledger.md](../../ledgers/completed/occ-disjoint-merge-flake-1-ledger.md);
 the tables and the `path:line` reading live there.
 
 **Answer to the open question: legitimate ordering, not a product race.**

@@ -110,6 +110,7 @@ fn install_spark_session_conf(
     );
     let wap = crate::wap::wap_from_config_map(session.conf);
     config = crate::wap::with_wap_session_config(config, wap);
+    config = crate::dialect::engine_shadow::install(config, session.conf)?;
     let timestamp_type =
         repark_functions::timestamp_type::spark_timestamp_type_from_config_map(session.conf)?;
     config = repark_functions::timestamp_type::with_spark_timestamp_type(config, timestamp_type);
@@ -164,6 +165,10 @@ impl SessionExtension for SparkExtension {
         }
     }
 
+    fn drops_empty_input_sets(&self) -> bool {
+        true
+    }
+
     fn configure_analyzer_rules(
         &self,
         rules: Vec<Arc<dyn AnalyzerRule + Send + Sync>>,
@@ -182,6 +187,11 @@ impl SessionExtension for SparkExtension {
                 rules,
             )?;
         let rules = crate::values_marker::insert_values_typing_first(rules)?;
+        let rules = repark_iceberg::write::insert_gate::insert_text_store_before(
+            rules,
+            "spark_timestamp_unit_widen",
+            crate::view_ddl::temp_view::definition_plan,
+        )?;
         Ok(repark_functions::generator::with_alias_mark_first(rules))
     }
 

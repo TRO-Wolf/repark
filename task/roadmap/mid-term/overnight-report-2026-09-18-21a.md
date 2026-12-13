@@ -101,7 +101,7 @@ The OOM freeze wiped `/tmp`, and the campaign directory came back from an earlie
 3. **The rating's V2-20a premise was wrong** (see §1). The registry rows in #692 now carry Spark's measured refusals, so nobody
    "fixes" a shape Spark itself refuses.
 4. **Test hygiene:** three tests use fixed `/tmp` paths and collide across concurrent lanes: `test_torture_v3_dv`
-   (`/tmp/repark-torture-v3dv`), `crates/repark-spark/src/tests/call_register.rs` (`/tmp/repark-v3-1-spark-mor`, in-process
+   (`/tmp/repark-torture-v3dv`), `crates/repark-spark/tests/unit/call_register.rs` (`/tmp/repark-v3-1-spark-mor`, in-process
    lock only), and the q14 `current_date` pin, which fails locally between 20:00 and 24:00 EDT (session UTC vs local date).
    **Recommendation:** a small hygiene unit (tmp_path everywhere, and compare `current_date` against the session zone).
 5. **The freeze itself:** about nine concurrent cargo invocations across three runs took 101 GB. This run contributed up to six

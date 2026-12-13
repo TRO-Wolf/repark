@@ -9,13 +9,13 @@ C-006: crates/repark-common/src/redaction/tests.rs::prop_key_is_secret_is_unchan
 C-007: crates/repark-core/src/named_sources/tests.rs::sources_listing_masks_a_password_inside_a_url_shaped_value
 C-008: crates/repark-core/src/config_file/tests/wiring.rs::file_dump_masks_a_password_inside_a_catalog_uri, crates/repark-core/src/session/tests/conf_dump_redaction.rs::conf_dump_masks_url_userinfo_while_the_endpoint_resolves_raw
 C-009: none (records)
-C-010: crates/repark-spark/src/tests/describe_show.rs::describe_namespace_extended_masks_url_userinfo_spark_would_show, crates/repark-spark/src/tests/describe_show.rs::describe_namespace_extended_redaction_truth_table
+C-010: crates/repark-spark/tests/unit/describe_show.rs::describe_namespace_extended_masks_url_userinfo_spark_would_show, crates/repark-spark/tests/unit/describe_show.rs::describe_namespace_extended_redaction_truth_table
 C-011: python/repark/tests/io/test_source_url_redaction_1.py::test_config_dump_never_carries_the_password, python/repark/tests/io/test_source_url_redaction_1.py::test_set_listings_never_carry_the_password, python/repark/tests/sql/test_sql_set_door_1.py
 C-012: python/repark/tests/io/test_source_url_redaction_1.py::test_config_dump_never_carries_the_password, python/repark/tests/io/test_source_url_redaction_1.py::test_sources_rows_never_carry_the_password
 C-013: python/repark/tests/io/test_source_url_redaction_1.py
 C-014: none (records)
 C-015: crates/repark-common/src/redaction/tests.rs::userinfo_is_read_only_inside_the_authority
-C-016: crates/repark-spark/src/tests/property_display_redaction.rs
+C-016: crates/repark-spark/tests/unit/property_display_redaction.rs
 C-017: crates/repark-core/src/config_file/tests/wiring.rs::typed_knob_refusals_mask_a_password_in_the_echoed_value, python/repark/tests/io/test_source_url_redaction_1.py::test_knob_refusals_never_carry_the_password, python/repark/tests/io/test_source_url_redaction_1.py::test_set_redaction_matches_the_spark_4_1_2_default_regexes, python/repark/tests/session/test_production_file_size.py
 C-018: crates/repark-iceberg/src/catalog/tests/memory_props_span.rs::memory_catalog_span_masks_a_password_in_the_warehouse, scripts/check_crate_dag.py
 C-019: python/repark/tests/io/test_source_url_redaction_1.py::test_knob_refusals_never_carry_the_password, python/repark/tests/io/test_source_url_redaction_1.py::test_set_redaction_matches_the_spark_4_1_2_default_regexes, python/repark/tests/sql/test_sql_set_door_1.py
@@ -28,7 +28,7 @@ C-025: crates/repark-common/src/redaction/tests.rs::the_wider_secret_parameter_n
 C-026: crates/repark-common/src/redaction/tests.rs::json_and_yaml_secret_values_are_masked
 C-027: crates/repark-common/src/redaction/tests.rs::the_column_predicate_keeps_the_pre_widening_rule, crates/repark-common/src/redaction/tests.rs::the_key_rule_covers_azure_account_keys_authorization_and_pats
 C-028: none (records)
-C-029: crates/repark-spark/src/tests/describe_show.rs::describe_namespace_masks_comment_location_and_owner_credentials
+C-029: crates/repark-spark/tests/unit/describe_show.rs::describe_namespace_masks_comment_location_and_owner_credentials
 C-030: none (records)
 C-031: none (records)
 C-032: python/repark-parity/tests/torture/test_torture_secrets.py, python/repark/tests/session/test_a3_secrets_redaction.py, python/repark/tests/session/test_production_file_size.py
@@ -40,8 +40,8 @@ C-037: none (records)
 C-038: none (records)
 C-039: none (records)
 C-040: python/repark/tests/io/test_source_url_redaction_1.py::test_get_database_returns_the_stored_location_and_comment
-C-041: crates/repark-common/src/redaction/tests.rs::storage_locations_without_a_password_are_shown_as_is, crates/repark-spark/src/tests/property_display_redaction.rs::a_credential_free_storage_location_is_shown_as_spark_shows_it
-C-042: crates/repark-spark/src/tests/describe_show.rs::describe_namespace_extended_redaction_truth_table, crates/repark-spark/src/tests/property_display_redaction.rs::a_credential_free_storage_location_is_shown_as_spark_shows_it
+C-041: crates/repark-common/src/redaction/tests.rs::storage_locations_without_a_password_are_shown_as_is, crates/repark-spark/tests/unit/property_display_redaction.rs::a_credential_free_storage_location_is_shown_as_spark_shows_it
+C-042: crates/repark-spark/tests/unit/describe_show.rs::describe_namespace_extended_redaction_truth_table, crates/repark-spark/tests/unit/property_display_redaction.rs::a_credential_free_storage_location_is_shown_as_spark_shows_it
 C-043: crates/repark-common/src/redaction/tests.rs::oracle_tns_descriptors_mask_the_password
 C-044: crates/repark-common/src/redaction/tests.rs::a_user_colon_authority_runs_past_a_parameter_looking_password_tail, crates/repark-common/src/redaction/tests.rs::the_key_value_leg_never_fires_inside_a_userinfo
 C-045: crates/repark-common/src/redaction/tests.rs::oracle_and_bare_logins_fail_closed

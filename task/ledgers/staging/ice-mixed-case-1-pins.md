@@ -10,7 +10,7 @@ C-007: python/repark/tests/iceberg/test_ice_mixed_case_1.py
 C-008: python/repark/tests/iceberg/test_ice_mixed_case_1.py
 C-009: python/repark/tests/iceberg/test_ice_mixed_case_1.py
 C-010: python/repark/tests/iceberg/test_ice_mixed_case_1.py
-C-011: crates/repark-sql/tests/cross_door.rs::cross_door_identifier_case_folding_agrees_unquoted_and_diverges_quoted
+C-011: crates/repark-sql/tests/cross_door/cross_door.rs::cross_door_identifier_case_folding_agrees_unquoted_and_diverges_quoted
 C-012: python/repark-parity/tests/test_cap_1_source_file_line_cap.py, scripts/check_rust_file_size.py
 C-013: crates/repark-core/src/column_resolution/tests.rs::v01_select_alias_of_the_same_name_folds_the_aliased_column, python/repark/tests/iceberg/test_ice_mixed_case_1.py::test_measured_query_cells_answer_spark
 C-014: crates/repark-core/src/column_resolution/tests.rs::v02_every_relation_folds_not_only_the_first_miss, crates/repark-core/src/column_resolution/tests.rs::v02_outer_spelling_is_not_rewritten_into_an_inner_scope, python/repark/tests/iceberg/test_ice_mixed_case_1.py::test_measured_query_cells_answer_spark

@@ -13,6 +13,7 @@ use datafusion::logical_expr::{
 use super::sum_decimal::{
     Carrier, DecimalSum, DecimalSumDistinct, DecimalSumGroups, Place, SumCheck,
 };
+use super::sum_long::{EXACT, LongSum, LongSumDistinct, LongSumGroups};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum SumMode {
@@ -89,6 +90,10 @@ fn decimal_arm(input: &DataType, result: &DataType) -> Option<(u8, u8, i8)> {
 }
 
 impl SparkSum {
+    fn long(&self, result: &DataType) -> bool {
+        self.mode == SumMode::Ansi && result == &DataType::Int64
+    }
+
     fn arm(&self, args: &AccumulatorArgs) -> Option<(u8, SumCheck)> {
         let input = args.expr_fields.first()?.data_type();
         let (input_precision, precision, scale) = decimal_arm(input, args.return_type())?;
@@ -103,6 +108,13 @@ impl SparkSum {
         args: &AccumulatorArgs,
         place: Place,
     ) -> Option<Box<dyn Accumulator>> {
+        if self.long(args.return_type()) {
+            return Some(if args.is_distinct {
+                Box::new(LongSumDistinct::default())
+            } else {
+                Box::new(LongSum::default())
+            });
+        }
         let (input_precision, check) = self.arm(args)?;
         Some(if args.is_distinct {
             Box::new(DecimalSumDistinct::new(check, place))
@@ -141,6 +153,10 @@ impl AggregateUDFImpl for SparkSum {
     }
 
     fn state_fields(&self, args: StateFieldsArgs) -> Result<Vec<FieldRef>> {
+        if self.long(args.return_field.data_type()) && !args.is_distinct {
+            let name = format_state_name(args.name, "sum");
+            return Ok(vec![Field::new(name, EXACT, true).into()]);
+        }
         let Some(input) = args.input_fields.first() else {
             return self.inner.state_fields(args);
         };
@@ -169,7 +185,7 @@ impl AggregateUDFImpl for SparkSum {
     }
 
     fn groups_accumulator_supported(&self, args: AccumulatorArgs) -> bool {
-        if self.arm(&args).is_some() {
+        if self.long(args.return_type()) || self.arm(&args).is_some() {
             return !args.is_distinct;
         }
         self.inner.groups_accumulator_supported(args)
@@ -179,6 +195,9 @@ impl AggregateUDFImpl for SparkSum {
         &self,
         args: AccumulatorArgs,
     ) -> Result<Box<dyn GroupsAccumulator>> {
+        if self.long(args.return_type()) && !args.is_distinct {
+            return Ok(Box::new(LongSumGroups::new()));
+        }
         match self.arm(&args) {
             Some((input_precision, check)) if !args.is_distinct => {
                 Ok(Box::new(DecimalSumGroups::new(input_precision, check)))

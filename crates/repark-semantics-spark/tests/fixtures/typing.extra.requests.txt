@@ -1,0 +1,669 @@
+cell	time.add
+kind	typing
+entry	binary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT {0} + {1} FROM p
+end
+cell	time.subtract
+kind	typing
+entry	binary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT {0} - {1} FROM p
+end
+cell	time.eq
+kind	typing
+entry	binary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT {0} = {1} FROM p
+end
+cell	time.lt
+kind	typing
+entry	binary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT {0} < {1} FROM p
+end
+cell	time.coalesce
+kind	typing
+entry	binary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT coalesce({0}, {1}) FROM p
+end
+cell	time.cast_time_0
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT CAST({0} AS TIME(0)) FROM p
+end
+cell	time.cast_time_6
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT CAST({0} AS TIME(6)) FROM p
+end
+cell	time.try_time_6
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT TRY_CAST({0} AS TIME(6)) FROM p
+end
+cell	time.cast_string
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT CAST({0} AS STRING) FROM p
+end
+cell	time.cast_timestamp
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT CAST({0} AS TIMESTAMP) FROM p
+end
+cell	time.cast_bigint
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT CAST({0} AS BIGINT) FROM p
+end
+cell	time.cast_tinyint
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT CAST({0} AS TINYINT) FROM p
+end
+cell	time.cast_decimal
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT CAST({0} AS DECIMAL(10,2)) FROM p
+end
+cell	time.cast_date
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT CAST({0} AS DATE) FROM p
+end
+cell	time.cast_variant
+kind	typing
+entry	unary
+setting	spark.sql.timeType.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, CAST(TIME'00:00:00' AS TIME(0)) AS c1, TIME'00:00:00' AS c2, 0 AS c3, '' AS c4, DATE'2000-01-01' AS c5, TIMESTAMP'2000-01-01 00:00:00' AS c6, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c7, INTERVAL '1 1:1:1' DAY TO SECOND AS c8, INTERVAL '1' HOUR AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10
+question	SELECT CAST({0} AS VARIANT) FROM p
+end
+cell	name.000
+kind	columns
+question	SELECT 1.5
+end
+cell	name.001
+kind	columns
+question	SELECT 1e10
+end
+cell	name.002
+kind	columns
+question	SELECT 1.5D
+end
+cell	name.003
+kind	columns
+question	SELECT 1.5F
+end
+cell	name.004
+kind	columns
+question	SELECT 1.5BD
+end
+cell	name.005
+kind	columns
+question	SELECT 10L
+end
+cell	name.006
+kind	columns
+question	SELECT 10S
+end
+cell	name.007
+kind	columns
+question	SELECT 10Y
+end
+cell	name.008
+kind	columns
+question	SELECT -0.0D
+end
+cell	name.009
+kind	columns
+question	SELECT 1E-7D
+end
+cell	name.010
+kind	columns
+question	SELECT CAST('NaN' AS DOUBLE)
+end
+cell	name.011
+kind	columns
+question	SELECT TIMESTAMP'2020-01-01 10:00:00'
+end
+cell	name.012
+kind	columns
+question	SELECT TIMESTAMP_NTZ'2020-01-01 10:00:00.123456'
+end
+cell	name.013
+kind	columns
+question	SELECT TIMESTAMP'2020-01-01 10:00:00.5'
+end
+cell	name.014
+kind	columns
+question	SELECT current_date()
+end
+cell	name.015
+kind	columns
+question	SELECT current_timestamp()
+end
+cell	name.016
+kind	columns
+question	SELECT current_date
+end
+cell	name.017
+kind	columns
+question	SELECT current_timestamp
+end
+cell	name.018
+kind	columns
+question	SELECT now()
+end
+cell	name.019
+kind	columns
+question	SELECT current_user()
+end
+cell	name.020
+kind	columns
+question	SELECT CAST(1 AS STRING)
+end
+cell	name.021
+kind	columns
+question	SELECT CAST(1 AS INT)
+end
+cell	name.022
+kind	columns
+question	SELECT 1 + 2
+end
+cell	name.023
+kind	columns
+question	SELECT CASE WHEN true THEN 1 END
+end
+cell	name.024
+kind	columns
+question	SELECT CASE 1 WHEN 1 THEN 'a' ELSE 'b' END
+end
+cell	name.025
+kind	columns
+question	SELECT 1 IN (1, 2)
+end
+cell	name.026
+kind	columns
+question	SELECT 1 BETWEEN 0 AND 2
+end
+cell	name.027
+kind	columns
+question	SELECT 'a' LIKE 'a%'
+end
+cell	name.028
+kind	columns
+question	SELECT 'a' LIKE 'a!%' ESCAPE '!'
+end
+cell	name.029
+kind	columns
+question	SELECT 'a' NOT LIKE 'b'
+end
+cell	name.030
+kind	columns
+question	SELECT -1
+end
+cell	name.031
+kind	columns
+question	SELECT - 1
+end
+cell	name.032
+kind	columns
+question	SELECT +1
+end
+cell	name.033
+kind	columns
+question	SELECT 1::STRING
+end
+cell	name.034
+kind	columns
+question	SELECT TRY_CAST('1' AS INT)
+end
+cell	name.035
+kind	columns
+question	SELECT 1 NOT IN (2)
+end
+cell	name.036
+kind	columns
+question	SELECT NOT true
+end
+cell	name.037
+kind	columns
+question	SELECT 2 <> 1
+end
+cell	name.038
+kind	columns
+question	SELECT 2 != 1
+end
+cell	name.039
+kind	columns
+question	SELECT 1 IS NULL
+end
+cell	name.040
+kind	columns
+question	SELECT 1 IS TRUE
+end
+cell	edge.000.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(300 AS TINYINT)
+end
+cell	edge.000.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(300 AS TINYINT)
+end
+cell	edge.001.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(2147483648L AS INT)
+end
+cell	edge.001.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(2147483648L AS INT)
+end
+cell	edge.002.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST('x' AS INT)
+end
+cell	edge.002.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST('x' AS INT)
+end
+cell	edge.003.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(' 7 ' AS INT)
+end
+cell	edge.003.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(' 7 ' AS INT)
+end
+cell	edge.004.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(3.9 AS INT)
+end
+cell	edge.004.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(3.9 AS INT)
+end
+cell	edge.005.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(1e40D AS FLOAT)
+end
+cell	edge.005.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(1e40D AS FLOAT)
+end
+cell	edge.006.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(12345.678 AS DECIMAL(5,2))
+end
+cell	edge.006.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(12345.678 AS DECIMAL(5,2))
+end
+cell	edge.007.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST('2020-13-01' AS DATE)
+end
+cell	edge.007.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST('2020-13-01' AS DATE)
+end
+cell	edge.008.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(1e20D AS BIGINT)
+end
+cell	edge.008.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(1e20D AS BIGINT)
+end
+cell	edge.009.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST('abc' AS BOOLEAN)
+end
+cell	edge.009.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST('abc' AS BOOLEAN)
+end
+cell	edge.010.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(CAST('NaN' AS DOUBLE) AS INT)
+end
+cell	edge.010.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(CAST('NaN' AS DOUBLE) AS INT)
+end
+cell	edge.011.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(DATE'2020-01-01' AS INT)
+end
+cell	edge.011.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(DATE'2020-01-01' AS INT)
+end
+cell	edge.012.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(TIMESTAMP'2020-01-01 00:00:00' AS BIGINT)
+end
+cell	edge.012.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(TIMESTAMP'2020-01-01 00:00:00' AS BIGINT)
+end
+cell	edge.013.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(9223372036854775807L AS DOUBLE)
+end
+cell	edge.013.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(9223372036854775807L AS DOUBLE)
+end
+cell	edge.014.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(1.5 AS DECIMAL(1,0))
+end
+cell	edge.014.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(1.5 AS DECIMAL(1,0))
+end
+cell	edge.015.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(INTERVAL '100' YEAR AS TINYINT)
+end
+cell	edge.015.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(INTERVAL '100' YEAR AS TINYINT)
+end
+cell	edge.016.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST('1' AS INTERVAL DAY)
+end
+cell	edge.016.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST('1' AS INTERVAL DAY)
+end
+cell	edge.017.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(X'FF' AS STRING)
+end
+cell	edge.017.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(X'FF' AS STRING)
+end
+cell	edge.018.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT TRY_CAST(300 AS TINYINT)
+end
+cell	edge.018.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT TRY_CAST(300 AS TINYINT)
+end
+cell	edge.019.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT TRY_CAST('x' AS INT)
+end
+cell	edge.019.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT TRY_CAST('x' AS INT)
+end
+cell	edge.020.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 2147483647 + 1
+end
+cell	edge.020.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 2147483647 + 1
+end
+cell	edge.021.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT -(-2147483648)
+end
+cell	edge.021.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT -(-2147483648)
+end
+cell	edge.022.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 1 / 0
+end
+cell	edge.022.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 1 / 0
+end
+cell	edge.023.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 1 div 0
+end
+cell	edge.023.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 1 div 0
+end
+cell	edge.024.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 1 % 0
+end
+cell	edge.024.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 1 % 0
+end
+cell	edge.025.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 1.0 / 0
+end
+cell	edge.025.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 1.0 / 0
+end
+cell	edge.026.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(99999999999999999999999999999999999999 AS DECIMAL(38,0)) * 10
+end
+cell	edge.026.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(99999999999999999999999999999999999999 AS DECIMAL(38,0)) * 10
+end
+cell	edge.027.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 9223372036854775807L * 2
+end
+cell	edge.027.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 9223372036854775807L * 2
+end
+cell	edge.028.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT DATE'9999-12-31' + 1
+end
+cell	edge.028.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT DATE'9999-12-31' + 1
+end
+cell	edge.029.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT INTERVAL '178956970' YEAR * 100
+end
+cell	edge.029.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT INTERVAL '178956970' YEAR * 100
+end
+cell	edge.030.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(1 AS TINYINT) + CAST(127 AS TINYINT)
+end
+cell	edge.030.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(1 AS TINYINT) + CAST(127 AS TINYINT)
+end
+cell	edge.031.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 'a' + 1
+end
+cell	edge.031.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 'a' + 1
+end
+cell	edge.032.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT '1' + 1
+end
+cell	edge.032.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT '1' + 1
+end
+cell	edge.033.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 1 = 'x'
+end
+cell	edge.033.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 1 = 'x'
+end
+cell	edge.034.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 1 < 'x'
+end
+cell	edge.034.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 1 < 'x'
+end
+cell	edge.035.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(0 AS DECIMAL(38,38)) + 1
+end
+cell	edge.035.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(0 AS DECIMAL(38,38)) + 1
+end
+cell	edge.036.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 5 & 3
+end
+cell	edge.036.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 5 & 3
+end
+cell	edge.037.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT 1 << 40
+end
+cell	edge.037.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT 1 << 40
+end
+cell	edge.038.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(10 AS DECIMAL(2,0)) * CAST(10 AS DECIMAL(2,0))
+end
+cell	edge.038.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(10 AS DECIMAL(2,0)) * CAST(10 AS DECIMAL(2,0))
+end
+cell	edge.039.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT TIMESTAMP'9999-12-31 00:00:00' + INTERVAL '10' DAY
+end
+cell	edge.039.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT TIMESTAMP'9999-12-31 00:00:00' + INTERVAL '10' DAY
+end

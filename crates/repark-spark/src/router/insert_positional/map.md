@@ -1,8 +1,8 @@
 # map — repark-spark/src/router/insert_positional
 
 U8 WRITE-SQL PR1 (2026-09-24): the two INSERT intercepts that `../insert_positional.rs`
-declares. Pins: [../../tests/replace_where.rs](../../tests/replace_where.rs),
-[../../tests/partition_append.rs](../../tests/partition_append.rs).
+declares. Pins: [../../../tests/unit/replace_where.rs](../../../tests/unit/replace_where.rs),
+[../../../tests/unit/partition_append.rs](../../../tests/unit/partition_append.rs).
 
 ## Purpose
 

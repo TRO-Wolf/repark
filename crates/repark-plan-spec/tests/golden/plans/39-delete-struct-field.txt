@@ -1,0 +1,7 @@
+DELETE FROM ice.ns.t14 WHERE st.a IS NULL
+
+(Delete @0-40/1:0
+  :target (Table @12-21/1:12 :name ["ice" "ns" "t14"] :options [] :time_travel - :streaming false)
+  :condition (Unary @29-40/1:29
+    :op IsNull
+    :operand (Column @29-32/1:29 :name ["st" "a"] :plan_id - :metadata false)))

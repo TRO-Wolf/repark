@@ -1,0 +1,113 @@
+#history	1341047963896029553	1796903970876000	791404143396588734	1796903972716000	2513939019716302002	1796903975341000	226627592957662810	1796903977369000	1886873627224297715	1796903979460000
+D01	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D01	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D01	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D01	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D01	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D01	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D02	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D02	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D02	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D02	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D02	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D02	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-300000-01-01'	error|ArithmeticException|	err:ArithmeticException
+D03	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-10'	ok|timestamp 9223372022400000000@S4|id:int,label:string,extra:int	9223372022400000000
+D03	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-10'	ok|timestamp 9223372022400000000@S4|id:int,label:string,extra:int	9223372022400000000
+D03	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-10'	ok|timestamp 9223372002600000000@S4|id:int,label:string,extra:int	9223372002600000000
+D03	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-10'	ok|timestamp 9223372002600000000@S4|id:int,label:string,extra:int	9223372002600000000
+D03	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-10'	error|ArithmeticException|	err:ArithmeticException
+D03	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-10'	error|ArithmeticException|	err:ArithmeticException
+D04	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-09'	ok|timestamp 9223371936000000000@S4|id:int,label:string,extra:int	9223371936000000000
+D04	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-09'	ok|timestamp 9223371936000000000@S4|id:int,label:string,extra:int	9223371936000000000
+D04	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-09'	ok|timestamp 9223371916200000000@S4|id:int,label:string,extra:int	9223371916200000000
+D04	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-09'	ok|timestamp 9223371916200000000@S4|id:int,label:string,extra:int	9223371916200000000
+D04	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-09'	ok|timestamp 9223371964800000000@S4|id:int,label:string,extra:int	9223371964800000000
+D04	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-09'	ok|timestamp 9223371964800000000@S4|id:int,label:string,extra:int	9223371964800000000
+D05	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-11'	error|ArithmeticException|	err:ArithmeticException
+D05	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-11'	error|ArithmeticException|	err:ArithmeticException
+D05	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-11'	error|ArithmeticException|	err:ArithmeticException
+D05	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-11'	error|ArithmeticException|	err:ArithmeticException
+D05	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-11'	error|ArithmeticException|	err:ArithmeticException
+D05	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '294247-01-11'	error|ArithmeticException|	err:ArithmeticException
+D06	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-22'	error|IllegalArgumentException|	-9223372022400000000
+D06	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-22'	error|IllegalArgumentException|	-9223372022400000000
+D06	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-22'	error|ArithmeticException|	err:ArithmeticException
+D06	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-22'	error|ArithmeticException|	err:ArithmeticException
+D06	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-22'	error|IllegalArgumentException|	-9223371993600000000
+D06	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-22'	error|IllegalArgumentException|	-9223371993600000000
+D07	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-23'	error|IllegalArgumentException|	-9223371936000000000
+D07	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-23'	error|IllegalArgumentException|	-9223371936000000000
+D07	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-23'	error|IllegalArgumentException|	-9223371955800000000
+D07	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-23'	error|IllegalArgumentException|	-9223371955800000000
+D07	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-23'	error|IllegalArgumentException|	-9223371907200000000
+D07	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-23'	error|IllegalArgumentException|	-9223371907200000000
+D08	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-21'	error|ArithmeticException|	err:ArithmeticException
+D08	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-21'	error|ArithmeticException|	err:ArithmeticException
+D08	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-21'	error|ArithmeticException|	err:ArithmeticException
+D08	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-21'	error|ArithmeticException|	err:ArithmeticException
+D08	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-21'	error|ArithmeticException|	err:ArithmeticException
+D08	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '-290308-12-21'	error|ArithmeticException|	err:ArithmeticException
+N01	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-10 04:00:54.775807'	ok|timestamp 9223372036854775807@S4|id:int,label:string,extra:int	9223372036854775807
+N01	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-10 04:00:54.775807'	ok|timestamp 9223372036854775807@S4|id:int,label:string,extra:int	9223372036854775807
+N01	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-10 04:00:54.775807'	ok|timestamp 9223372017054775807@S4|id:int,label:string,extra:int	9223372017054775807
+N01	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-10 04:00:54.775807'	ok|timestamp 9223372017054775807@S4|id:int,label:string,extra:int	9223372017054775807
+N01	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-10 04:00:54.775807'	error|ArithmeticException|	err:ArithmeticException
+N01	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-10 04:00:54.775807'	error|ArithmeticException|	err:ArithmeticException
+N02	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775807'	ok|timestamp 9223372008054775807@S4|id:int,label:string,extra:int	9223372008054775807
+N02	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775807'	ok|timestamp 9223372008054775807@S4|id:int,label:string,extra:int	9223372008054775807
+N02	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775807'	ok|timestamp 9223371988254775807@S4|id:int,label:string,extra:int	9223371988254775807
+N02	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775807'	ok|timestamp 9223371988254775807@S4|id:int,label:string,extra:int	9223371988254775807
+N02	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775807'	ok|timestamp 9223372036854775807@S4|id:int,label:string,extra:int	9223372036854775807
+N02	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775807'	ok|timestamp 9223372036854775807@S4|id:int,label:string,extra:int	9223372036854775807
+N03	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775808'	ok|timestamp 9223372008054775808@S4|id:int,label:string,extra:int	9223372008054775808
+N03	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775808'	ok|timestamp 9223372008054775808@S4|id:int,label:string,extra:int	9223372008054775808
+N03	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775808'	ok|timestamp 9223371988254775808@S4|id:int,label:string,extra:int	9223371988254775808
+N03	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775808'	ok|timestamp 9223371988254775808@S4|id:int,label:string,extra:int	9223371988254775808
+N03	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775808'	error|ArithmeticException|	err:ArithmeticException
+N03	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '294247-01-09 20:00:54.775808'	error|ArithmeticException|	err:ArithmeticException
+N04	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-21 19:59:05.224192'	error|IllegalArgumentException|	-9223372036854775808
+N04	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-21 19:59:05.224192'	error|IllegalArgumentException|	-9223372036854775808
+N04	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-21 19:59:05.224192'	error|ArithmeticException|	err:ArithmeticException
+N04	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-21 19:59:05.224192'	error|ArithmeticException|	err:ArithmeticException
+N04	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-21 19:59:05.224192'	error|IllegalArgumentException|	-9223372008054775808
+N04	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-21 19:59:05.224192'	error|IllegalArgumentException|	-9223372008054775808
+N05	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224192'	error|IllegalArgumentException|	-9223372017054775808
+N05	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224192'	error|IllegalArgumentException|	-9223372017054775808
+N05	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224192'	error|IllegalArgumentException|	-9223372036854775808
+N05	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224192'	error|IllegalArgumentException|	-9223372036854775808
+N05	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224192'	error|IllegalArgumentException|	-9223371988254775808
+N05	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224192'	error|IllegalArgumentException|	-9223371988254775808
+N06	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224191'	error|IllegalArgumentException|	-9223372017054775809
+N06	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224191'	error|IllegalArgumentException|	-9223372017054775809
+N06	+05:30	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224191'	error|ArithmeticException|	err:ArithmeticException
+N06	+05:30	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224191'	error|ArithmeticException|	err:ArithmeticException
+N06	-08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224191'	error|IllegalArgumentException|	-9223371988254775809
+N06	-08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '-290308-12-22 01:29:05.224191'	error|IllegalArgumentException|	-9223371988254775809
+A01	UTC	true	SELECT * FROM ice.ns.t	ok|current@S4|id:int,label:string,extra:int	-
+A01	UTC	false	SELECT * FROM ice.ns.t	ok|current@S4|id:int,label:string,extra:int	-
+A02	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 11:59:39.460000'	ok|timestamp 1796903979460000@S4|id:int,label:string,extra:int	1796903979460000
+A02	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 11:59:39.460000'	ok|timestamp 1796903979460000@S4|id:int,label:string,extra:int	1796903979460000
+A03	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 11:59:39.460001'	ok|timestamp 1796903979460001@S4|id:int,label:string,extra:int	1796903979460001
+A03	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 11:59:39.460001'	ok|timestamp 1796903979460001@S4|id:int,label:string,extra:int	1796903979460001
+A04	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796903980	ok|timestamp 1796903980000000@S4|id:int,label:string,extra:int	1796903980000000
+A04	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796903980	ok|timestamp 1796903980000000@S4|id:int,label:string,extra:int	1796903980000000
+A05	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 'ahead'	ok|branch ahead@S5|id:int,label:string,extra:int	-
+A05	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 'ahead'	ok|branch ahead@S5|id:int,label:string,extra:int	-
+A06	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 1886873627224297715	ok|snapshot@S5|id:int,label:string,extra:int	-
+A06	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 1886873627224297715	ok|snapshot@S5|id:int,label:string,extra:int	-
+A07	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF '4242'	error|IllegalArgumentException|	-
+A07	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF '4242'	error|IllegalArgumentException|	-
+A08	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 4242	error|IllegalArgumentException|	-
+A08	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 4242	error|IllegalArgumentException|	-
+A09	UTC	true	SELECT * FROM ice.ns.t.branch_ahead	ok|branch ahead@S5|id:int,label:string,extra:int	-
+A09	UTC	false	SELECT * FROM ice.ns.t.branch_ahead	ok|branch ahead@S5|id:int,label:string,extra:int	-
+A10	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF '5151'	error|IllegalArgumentException|	-
+A10	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF '5151'	error|IllegalArgumentException|	-
+A11	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 5151	error|IllegalArgumentException|	-
+A11	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 5151	error|IllegalArgumentException|	-
+A12	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF '+791404143396588734'	error|IllegalArgumentException|	-
+A12	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF '+791404143396588734'	error|IllegalArgumentException|	-
+A13	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF '+77'	ok|tag +77@S1|id:int,data:string	-
+A13	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF '+77'	ok|tag +77@S1|id:int,data:string	-
+A14	UTC	true	SELECT * FROM ice.ns.t.branch_5151	ok|branch 5151@S2|id:int,label:string,extra:int	-
+A14	UTC	false	SELECT * FROM ice.ns.t.branch_5151	ok|branch 5151@S2|id:int,label:string,extra:int	-

@@ -1,0 +1,204 @@
+{
+ "unit": "DML-STRUCT-FIELD-1",
+ "measured": "2026-12-03",
+ "spark": "Spark 4.1.2 + Iceberg 1.11.0, local hadoop catalog, UTC",
+ "base_package": {
+  "name": "pkg-head-f9a044bd",
+  "built_from": "f9a044bd7",
+  "is": "#1477's head (DML-COMMON-EXPR-1)",
+  "product_tree": {
+   "crates": "ac274079f",
+   "python/repark/src": "06f8c9dc9"
+  },
+  "profile": "release-fast"
+ },
+ "branch_package": {
+  "name": "pkg-cand-0f84e856",
+  "built_from": "0f84e8569",
+  "product_tree": {
+   "crates": "e573f3dae",
+   "python/repark/src": "06f8c9dc9"
+  },
+  "profile": "release-fast"
+ },
+ "product_lines": {
+  "file": "crates/repark-core/src/session/df_guards.rs",
+  "added": 4,
+  "removed": 2
+ },
+ "struct_grid": {
+  "cells": 4398,
+  "per_mode": 2199,
+  "classes": {
+   "cand ansi=false": {
+    "EQUAL": 1894,
+    "ACCEPTED-WHERE-SPARK-REFUSED": 7,
+    "REFUSED-WHERE-SPARK-ANSWERS": 266,
+    "BOTH-REFUSED": 32
+   },
+   "cand ansi=true": {
+    "EQUAL": 1865,
+    "ACCEPTED-WHERE-SPARK-REFUSED": 36,
+    "REFUSED-WHERE-SPARK-ANSWERS": 264,
+    "BOTH-REFUSED": 34
+   },
+   "head ansi=false": {
+    "EQUAL": 1642,
+    "REFUSED-WHERE-SPARK-ANSWERS": 518,
+    "ACCEPTED-WHERE-SPARK-REFUSED": 7,
+    "BOTH-REFUSED": 32
+   },
+   "head ansi=true": {
+    "EQUAL": 1613,
+    "REFUSED-WHERE-SPARK-ANSWERS": 516,
+    "ACCEPTED-WHERE-SPARK-REFUSED": 36,
+    "BOTH-REFUSED": 34
+   }
+  },
+  "moved_off": 0,
+  "moved_on": 504,
+  "new_wrote_or_partial_write": 0,
+  "refused_to_stored_value": 0,
+  "accepted_where_spark_refused": {
+   "head": 43,
+   "cand": 43
+  },
+  "extraction_cells_504": {
+   "cells": 504,
+   "cand": {
+    "EQUAL": 504
+   }
+  },
+  "nested_assignment_336": {
+   "cells": 336,
+   "head": {
+    "REFUSED-WHERE-SPARK-ANSWERS": 335,
+    "BOTH-REFUSED": 1
+   },
+   "cand": {
+    "REFUSED-WHERE-SPARK-ANSWERS/other": 335,
+    "BOTH-REFUSED/other": 1
+   },
+   "cand_errors": {
+    "datafusion engine error: Arrow error: Invalid argument error: arguments need to have the s": 184,
+    "datafusion engine error: Arrow error: Invalid argument error: column types must match sche": 152
+   }
+  },
+  "class_changes_by": {
+   "verb": {
+    "del REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 252,
+    "upd REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 252
+   },
+   "family": {
+    "struct:between REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 56,
+    "struct:case REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 56,
+    "struct:case_noelse REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "struct:if REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 56,
+    "struct:in REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 56,
+    "struct:isnotnull REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "struct:isnull REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 56,
+    "struct:map REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 56,
+    "struct:map_missing REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "struct:nested_bnull REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "struct:notbetween REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 56
+   },
+   "layout_name": {
+    "p-cow-v2 REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "p-cow-v3 REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "p-mor-v2 REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "p-mor-v3 REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "u-cow-v2 REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 308,
+    "u-cow-v3 REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "u-mor-v2 REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28,
+    "u-mor-v3 REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 28
+   }
+  },
+  "select_merge_dataframe_cells": 1998,
+  "select_merge_dataframe_changed": 0,
+  "changed_outside_504_and_336": 0
+ },
+ "struct_map_subscript_dml_1_cells": {
+  "cells": 20,
+  "spark_live_same_as_corpus": 20,
+  "branch_same_as_spark": 20,
+  "base_refused_table_unchanged": 20,
+  "main_refused_table_unchanged": 20
+ },
+ "dml_common_expr_grid": {
+  "cells": 4856,
+  "moved_off": 0,
+  "moved_on": 0,
+  "changed_unlike": 0,
+  "class_differs_from_head": 0
+ },
+ "signed_zero_grid": {
+  "cells": 4584,
+  "class_differs_from_head": 0,
+  "moved_off": 0,
+  "moved_on": 0,
+  "note": "g03099 hit a setup error left by a timed-out round; re-run alone it is EQUAL, as on the head"
+ },
+ "ntz_delete_grid": {
+  "cells": 1804,
+  "differs_from_head": 0
+ },
+ "insert_corpora": {
+  "cells": 2116,
+  "moved": 0
+ },
+ "scoreboard": {
+  "comparable": 16645,
+  "equal": 9238,
+  "moved_off": 0,
+  "moved_on": 0,
+  "changed_unlike": 0,
+  "flaky": 0
+ },
+ "pins": {
+  "python": "python/repark/tests/writes/test_dml_struct_field_1.py: 44 tests, 436 assertions, all measured on Spark 4.1.2; 44 pass on the branch, 16 red on the base",
+  "rust": "2 new tests in session/tests/df_guard.rs"
+ },
+ "facade": {
+  "cases": 50705,
+  "skipped": 994,
+  "failed": 4,
+  "allow_listed_seen": "4 of 4",
+  "verdict": "PASS"
+ },
+ "cost": {
+  "rows": 1000000,
+  "runs_per_side": 6,
+  "hold": "one measure.sh exclusive hold",
+  "gated_ratio_branch_over_base": {
+   "2_delete_scalar": {
+    "cow": 0.958,
+    "mor": 1.028
+   },
+   "4_update_scalar": {
+    "cow": 0.988,
+    "mor": 1.004
+   },
+   "5_delete_one": {
+    "cow": 1.012,
+    "mor": 0.985
+   }
+  },
+  "bar": 1.15,
+  "struct_over_scalar_twin_on_branch": {
+   "1_delete_struct": {
+    "cow": 1.013,
+    "mor": 0.983
+   },
+   "3_update_struct": {
+    "cow": 1.004,
+    "mor": 1.04
+   }
+  },
+  "base_refuses_struct_shapes": true
+ },
+ "extra_card_line_probe": {
+  "sign_cells_refused_unresolved_routine": 60,
+  "array_element_field_in_merge_refused": 24,
+  "same_on_base_and_branch": true
+ }
+}

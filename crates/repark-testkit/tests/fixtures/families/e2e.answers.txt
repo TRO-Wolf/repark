@@ -1,0 +1,1602 @@
+cell	edge.arrays_zip.1.ansi
+request	1762d1760039f87900518fcaddb0790fe091da223c0625c2c9887b1b40519f3c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(arrays_zip(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 42)
+literal	NAMED_STRUCT('n', 4L, 'h', 42)
+digest	2f5338301f8beccf0742125f39c53b48a04514fd33c339915686a2bd0670ae19
+end
+cell	edge.arrays_zip.1.legacy
+request	38dc7b4b865fbf21428a9b115da50cab73e51a8717058a81277dddef8b8b368e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(arrays_zip(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 42)
+literal	NAMED_STRUCT('n', 4L, 'h', 42)
+digest	0a976dfcd8d0b5c1dd7f22d9d11a60987d9e3be3cf8fe38871e5d14ff457d323
+end
+cell	edge.arrays_zip.2.ansi
+request	fe1b315908b9347aa5554eebff55ca4e7b49136795d68d8b40d5bff9c4310963
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(arrays_zip(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array('a', 'b') AS ARRAY<STRING>)), (CAST(CAST(array() AS ARRAY<STRING>) AS ARRAY<STRING>)), (CAST(NULL AS ARRAY<STRING>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 12)	(int 190734147)
+literal	NAMED_STRUCT('n', 12L, 'h', 190734147)
+digest	1643d8e6b004a8fd9ceb5933a5b2c2c57b6076b2c79795087bd3b1a4f7225437
+end
+cell	edge.arrays_zip.2.legacy
+request	bd8dd7822e2c10eb10f48a4501474bcd5a683c69af779bd0c65159b251dd6048
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(arrays_zip(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array('a', 'b') AS ARRAY<STRING>)), (CAST(CAST(array() AS ARRAY<STRING>) AS ARRAY<STRING>)), (CAST(NULL AS ARRAY<STRING>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 12)	(int 190734147)
+literal	NAMED_STRUCT('n', 12L, 'h', 190734147)
+digest	d0cafb5626c8b5a9b7b867f1210b161658a7d74d79c1394420bfee501dc7efd1
+end
+cell	edge.str_to_map.1.ansi
+request	f7acffa2dd270fce6ff3d746e9add255281a10f6ba1be5d53b63406d1891371d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(str_to_map(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(str_to_map(a0, ,, :))"
+context	fragment	26	45	1	26
+fragment	hash(str_to_map(a0))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(str_to_map(a0))) AS h FROM (VALUES (CAST('' AS ...\n                          ^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, ,, :))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, ,, :))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	af44d749226cd81a5f9ad9c6acbe1ddef5a11d05cabd78e224159645fe744102
+end
+cell	edge.str_to_map.1.legacy
+request	3425f0ab396c568beefdc9151d58550f2638f3ed422cd58f48f64bacad661220
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(str_to_map(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(str_to_map(a0, ,, :))"
+context	fragment	26	45	1	26
+fragment	hash(str_to_map(a0))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(str_to_map(a0))) AS h FROM (VALUES (CAST('' AS ...\n                          ^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, ,, :))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, ,, :))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	aeb5772be2d764e9e8354b1d0d478889c5fe58e4f5a14d71d12506f925bfaeb8
+end
+cell	edge.str_to_map.2.ansi
+request	5d8ec149acb636489690a81c7fb96821703114f381bb978634adf82b088b69c2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(str_to_map(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(str_to_map(a0, a1, :))"
+context	fragment	26	49	1	26
+fragment	hash(str_to_map(a0, a1))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(str_to_map(a0, a1))) AS h FROM (VALUES (CAST('' AS ...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, a1, :))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, a1, :))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	ac412da26162e0011d4904b38d03673783f562093125217ba422a6e8008877c9
+end
+cell	edge.str_to_map.2.legacy
+request	e64793ac7af567cb1bd87a84fa04325bb63d825e66d70eb2f0a24210de9c76f8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(str_to_map(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(str_to_map(a0, a1, :))"
+context	fragment	26	49	1	26
+fragment	hash(str_to_map(a0, a1))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(str_to_map(a0, a1))) AS h FROM (VALUES (CAST('' AS ...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, a1, :))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, a1, :))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	7b2718a0944feb53e7fe10b292fffd48500d671dcd9b9983920ce4ae0f96e3eb
+end
+cell	edge.str_to_map.3.ansi
+request	e22e0c698e9e981396e842924054eb1a23dd0e8f32994df0834b45baad55d2cc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(str_to_map(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(str_to_map(a0, a1, a2))"
+context	fragment	26	53	1	26
+fragment	hash(str_to_map(a0, a1, a2))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(str_to_map(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS ...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, a1, a2))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, a1, a2))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	82807022ca1f9c0efe4ad5365b07e212b927994dcf93d1e53c78a0ab2d555de6
+end
+cell	edge.str_to_map.3.legacy
+request	b0ec336a89191a6c7723e58e7b6b626870b2d2c2758d200faa51151d36fec8f9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(str_to_map(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(str_to_map(a0, a1, a2))"
+context	fragment	26	53	1	26
+fragment	hash(str_to_map(a0, a1, a2))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(str_to_map(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS ...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, a1, a2))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(str_to_map(a0, a1, a2))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	8064dcee90ae098cd766755464c819eb42a3e8fab4fc911e241a5721d2734e0c
+end
+cell	edge.validate_utf8.1.ansi
+request	31f64f867b739ab698cdf6d0a43b830575538c7364f49dc9edec6ddcec23aa4d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:19Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(validate_utf8(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	45e967f000dacedf239fd211570ff23385ed3f145b9cce190f0216c1c95c9edc
+end
+cell	edge.validate_utf8.1.legacy
+request	5c7b45bf5be9d7455b509d54894230f5a508ccef5a1f2fbe394bfe33554d28e9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:19Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(validate_utf8(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	31cefd954f639b584a02f80a36f9411b69d777f9c3c8247e59c4e62bfaf52706
+end
+cell	edge.make_valid_utf8.1.ansi
+request	1bc4576735c13fbb6544715cde27a0c6095f2c1ca6691735d7d3d95aece9fb05
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:19Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(make_valid_utf8(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	5c02d62456b4a23deecd909bf86f946c07cffaff82fe27d20a3229d9aee7fe6d
+end
+cell	edge.make_valid_utf8.1.legacy
+request	8eff5c1338b1fefffe53fcc626c63b686d80a8b7da15e31ff398016417566c6f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:19Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(make_valid_utf8(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	836f22b1a1308012d888dcf0cffdee9faa80dce8d86f6258b54568b1630488fc
+end
+cell	edge.try_validate_utf8.1.ansi
+request	69353b716b387fd7131e675371a3e4b49eca531b9af8177c5deb2b0eeb2560a1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_validate_utf8(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	dc2793b66a434ce5e3fe72575df90c753a40c4c04b6e58e24a3089b2b9402240
+end
+cell	edge.try_validate_utf8.1.legacy
+request	27a32aadee398ea098a19bdd4d79d0c869952e802b3be656d3faa9bae42a530b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_validate_utf8(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	31c3caac6653e121517ec9d59717e048246f1c11b845e351870d7823755abb6f
+end
+cell	edge.randn.0.ansi
+request	a68b335eec1e447bfd583fabc9a63de2762976e3d11a6b36db307298c7ea1746
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(randn())) AS h FROM (VALUES (1)) AS t(x)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
+sqlstate	42845
+template	Non-deterministic expression <sqlExpr> should not appear in the arguments of an aggregate function.
+parameter	sqlExpr	"max(hash(randn()))"
+context	fragment	26	38	1	26
+fragment	hash(randn())
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(randn())) AS h FROM (VALUES (1)) AS t(x)...\n                          ^^^^^^^^^^^^^\n
+message	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(randn()))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845
+shown	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(randn()))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845; line 1 pos 26
+digest	9f67953b7b9fdbc9dd8057970c4b7a1abdb07524e658085164943f50890e5582
+end
+cell	edge.randn.0.legacy
+request	3372ed8b947aa0f75839c3c555bbd1b01ea031c816b7ddc8684c09cd61b1b512
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(randn())) AS h FROM (VALUES (1)) AS t(x)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
+sqlstate	42845
+template	Non-deterministic expression <sqlExpr> should not appear in the arguments of an aggregate function.
+parameter	sqlExpr	"max(hash(randn()))"
+context	fragment	26	38	1	26
+fragment	hash(randn())
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(randn())) AS h FROM (VALUES (1)) AS t(x)...\n                          ^^^^^^^^^^^^^\n
+message	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(randn()))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845
+shown	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(randn()))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845; line 1 pos 26
+digest	cc04619ae7339df99ec77c76e8eb91980994b75e0a3fb279128c219e670490c4
+end
+cell	edge.randn.1.ansi
+request	3db57898f161889d370f2d2c9a6cc0bb30b49cf25491eccadbfbf4479a288659
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(randn(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	SEED_EXPRESSION_IS_UNFOLDABLE
+sqlstate	42K08
+template	The seed expression <seedExpr> of the expression <exprWithSeed> must be foldable.
+parameter	exprWithSeed	"randn(a0)"
+parameter	seedExpr	"a0"
+context	fragment	31	39	1	31
+fragment	randn(a0)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(randn(a0))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^\n
+message	[SEED_EXPRESSION_IS_UNFOLDABLE] The seed expression "a0" of the expression "randn(a0)" must be foldable. SQLSTATE: 42K08
+shown	[SEED_EXPRESSION_IS_UNFOLDABLE] The seed expression "a0" of the expression "randn(a0)" must be foldable. SQLSTATE: 42K08; line 1 pos 31
+digest	8adaf7e208f301e5a43d10c697b65621e6714fad9efc629803ee36869cd8656a
+end
+cell	edge.randn.1.legacy
+request	fbfc7f1aeb2d54a893343635eaf6736105cce590d7a90c3766e908efcbdc8790
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(randn(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	SEED_EXPRESSION_IS_UNFOLDABLE
+sqlstate	42K08
+template	The seed expression <seedExpr> of the expression <exprWithSeed> must be foldable.
+parameter	exprWithSeed	"randn(a0)"
+parameter	seedExpr	"a0"
+context	fragment	31	39	1	31
+fragment	randn(a0)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(randn(a0))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^\n
+message	[SEED_EXPRESSION_IS_UNFOLDABLE] The seed expression "a0" of the expression "randn(a0)" must be foldable. SQLSTATE: 42K08
+shown	[SEED_EXPRESSION_IS_UNFOLDABLE] The seed expression "a0" of the expression "randn(a0)" must be foldable. SQLSTATE: 42K08; line 1 pos 31
+digest	9a1e90cb1b4cc0eeb30c74c0a5f365a11cee1cb4204693b55d28a8b3239e4d11
+end
+cell	edge.inline_outer.1.ansi
+request	f6396fa5aa2a434d47423c346d405423f694c9f4e2194804ce751fa0f9997caa
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT inline_outer(array(named_struct('a', 1))) FROM (VALUES (1)) AS t(x))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 1)
+literal	NAMED_STRUCT('n', 1L)
+digest	43de6b99a2516eea3f5fda208c7608a32b31259badfefc989d4df53d1a4e279e
+end
+cell	edge.inline_outer.1.legacy
+request	e98b0391162c0d4e586437b554a1ba7cfc08f7ec33f2873b5898d502230a72bd
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT inline_outer(array(named_struct('a', 1))) FROM (VALUES (1)) AS t(x))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 1)
+literal	NAMED_STRUCT('n', 1L)
+digest	eba8d811968a546a2a7fe39781775ea9206865bd3cdfb8ea594189a11096c26a
+end
+cell	edge.schema_of_json.1.ansi
+request	459bd71b9b1ecd08587917cc8b31947f5e29f89b23c88a14f3c751fa7bac7344
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(schema_of_json('1'))) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int 213127844)
+literal	NAMED_STRUCT('n', 1L, 'h', 213127844)
+digest	0102a1e442433820ed0cfc2d4c3546c04fac12c3db34cc7c9cf6145f9e465a63
+end
+cell	edge.schema_of_json.1.legacy
+request	364209342044827f419eaa2e1a0260c4d7f23f75ef0feab2447a47491d9492f7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(schema_of_json('1'))) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int 213127844)
+literal	NAMED_STRUCT('n', 1L, 'h', 213127844)
+digest	cd4d36943fe4c51335d01a70cdbf7d1d58713e476662796c1b63844c9ccac1ab
+end
+cell	edge.schema_of_xml.1.ansi
+request	6b490e85a7fed4354bf4fc48552ae83bc9d0de1037f4b259f111dd6b4a35681f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(schema_of_xml('<a>1</a>'))) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int 1277774026)
+literal	NAMED_STRUCT('n', 1L, 'h', 1277774026)
+digest	3fb260b065b83260ef3be360d0f8c30e665196a4ae6e7cadc665c4ad52f06acf
+end
+cell	edge.schema_of_xml.1.legacy
+request	14aedd9dee1e083c23b465ceae249c3ee3e1bb199e08033aea5e96d0eb5d0ac3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(schema_of_xml('<a>1</a>'))) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int 1277774026)
+literal	NAMED_STRUCT('n', 1L, 'h', 1277774026)
+digest	66d8069c45216dcb7d15b1d802753cee2ebf22a61104138010560110b01fbd40
+end
+cell	edge.to_csv.1.ansi
+request	1e2f254887b419e9ceff7bc416c85a1c5e019a094b9fa4935510a63c228a4ae3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(to_csv(a0))) AS h FROM (VALUES (CAST(named_struct('a', 1) AS STRUCT<a: INT>)), (CAST(NULL AS STRUCT<a: INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 2)	(int 1625004744)
+literal	NAMED_STRUCT('n', 2L, 'h', 1625004744)
+digest	f8ca3a896d6940449cc1ce6612f5bbe851166e85b049ca15f83bd1ef6e902083
+end
+cell	edge.to_csv.1.legacy
+request	c3fb898c9580dfbb5e69ab5c6f1394c6c6351c83926327a70fd479f640bf8f32
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(to_csv(a0))) AS h FROM (VALUES (CAST(named_struct('a', 1) AS STRUCT<a: INT>)), (CAST(NULL AS STRUCT<a: INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 2)	(int 1625004744)
+literal	NAMED_STRUCT('n', 2L, 'h', 1625004744)
+digest	8fef71ae021e02fb59af25b48dbb8fc690c3c4b734a6f207449e432afe17296d
+end
+cell	edge.to_xml.1.ansi
+request	fd913fdbac3c1474c535f92a38d6e456ff5ee881ac332be73be02f068701447a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(to_xml(a0))) AS h FROM (VALUES (CAST(named_struct('a', 1) AS STRUCT<a: INT>)), (CAST(NULL AS STRUCT<a: INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 2)	(int 467384389)
+literal	NAMED_STRUCT('n', 2L, 'h', 467384389)
+digest	521d1e5122ba8b28bf35df69af8173caaab24e24ee22e09be1cf1bdf7cadcfde
+end
+cell	edge.to_xml.1.legacy
+request	ff00cc4b1f7c39b981fb1735c294f38de4afe2ac97550c34b35ec5c3d9e3421b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(to_xml(a0))) AS h FROM (VALUES (CAST(named_struct('a', 1) AS STRUCT<a: INT>)), (CAST(NULL AS STRUCT<a: INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 2)	(int 467384389)
+literal	NAMED_STRUCT('n', 2L, 'h', 467384389)
+digest	ebeb0634cb05c7538a12a6909588f37cb0743e2b202a777fe3232530deca64d4
+end
+cell	edge.json_tuple.2.ansi
+request	eea43584470f2d56a520761a370b8a971e10d3b594b5f9e5a34b7447902940b8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT json_tuple(a0, 'a') FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 13)
+literal	NAMED_STRUCT('n', 13L)
+digest	a82e87ca4c32e5be059dadfd9ce7f4f3166cb66c0506fa8d08d23a7d070c2608
+end
+cell	edge.json_tuple.2.legacy
+request	6c5c9844387bf88bb69cc469638d869d8c82183c955a63ae1f4bb17aaf9df560
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT json_tuple(a0, 'a') FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 13)
+literal	NAMED_STRUCT('n', 13L)
+digest	33e380029b3d74fe4bead715b877f35046d78ac9e99f796736231d92d4103f75
+end
+cell	edge.stack.2.ansi
+request	23f1308eb669e788d8f7d73511face2f7f9d0eef17afb41165a54ffcbed53071
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT stack(1, a1) FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 9)
+literal	NAMED_STRUCT('n', 9L)
+digest	812df228fa66cad867bc2fb30299929fd3afdd65d76a3245fa824f3ad9489eb6
+end
+cell	edge.stack.2.legacy
+request	ff73630e66a89bd7d7e4c6bd56fc379c9c032b10806d13541518e09cd5adee36
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT stack(1, a1) FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 9)
+literal	NAMED_STRUCT('n', 9L)
+digest	ee8d5833629a0762cda46a9051268156653a82f968936cd764d9d68554331e47
+end
+cell	edge.map_from_arrays.2.ansi
+request	f069f7bcb639efc74cf65e563c8b243e89819f27db7220b6bfbd60220ba37ba2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(map_from_arrays(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(map_from_arrays(a0, a1))"
+context	fragment	26	54	1	26
+fragment	hash(map_from_arrays(a0, a1))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(map_from_arrays(a0, a1))) AS h FROM (VALUES (CAST(array(...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_from_arrays(a0, a1))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_from_arrays(a0, a1))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	391347369f504193f2fb605c1d58d5c296df4f4d047af7c4197f75defe6a2de4
+end
+cell	edge.map_from_arrays.2.legacy
+request	245fc009df1d1d66ece561d44f5148ebe43c2d46883fc0994dec362b8c9e557b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(map_from_arrays(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(map_from_arrays(a0, a1))"
+context	fragment	26	54	1	26
+fragment	hash(map_from_arrays(a0, a1))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(map_from_arrays(a0, a1))) AS h FROM (VALUES (CAST(array(...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_from_arrays(a0, a1))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_from_arrays(a0, a1))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	7552219d3f7dd2567235fcd4d0c779ffbf6db3b2fa53c78e881d6cab0d926c23
+end
+cell	edge.map_from_entries.1.ansi
+request	e637978f6543466bc88042d978ab6da5403b2e600dc8f1e5645668851d1fc33e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(map_from_entries(array(named_struct('a', 1, 'b', 2))))) AS h FROM (VALUES (1)) AS t(x)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(map_from_entries(array(named_struct(a, 1, b, 2))))"
+context	fragment	26	84	1	26
+fragment	hash(map_from_entries(array(named_struct('a', 1, 'b', 2))))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(map_from_entries(array(named_struct('a', 1, 'b', 2))))) AS h FROM (VALUES (1)) AS t(x)...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_from_entries(array(named_struct(a, 1, b, 2))))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_from_entries(array(named_struct(a, 1, b, 2))))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	368001695a9f80f0d36cdf0fe9ebfcc00cd18b8e7893cb7cf621d4c66bf7a879
+end
+cell	edge.map_from_entries.1.legacy
+request	9c0eefe8d6799f37962383401bab71a275c44a177d4e6c91c35c376170349140
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(map_from_entries(array(named_struct('a', 1, 'b', 2))))) AS h FROM (VALUES (1)) AS t(x)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(map_from_entries(array(named_struct(a, 1, b, 2))))"
+context	fragment	26	84	1	26
+fragment	hash(map_from_entries(array(named_struct('a', 1, 'b', 2))))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(map_from_entries(array(named_struct('a', 1, 'b', 2))))) AS h FROM (VALUES (1)) AS t(x)...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_from_entries(array(named_struct(a, 1, b, 2))))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_from_entries(array(named_struct(a, 1, b, 2))))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	a5f70e6ea2cc4865e271d10ec518adb7803ce3965619b27d1034487eac0eab44
+end
+cell	edge.map_concat.2.ansi
+request	82f216c9fb6a5535e7633f2451db9a32c4604906339f866a2d934b5b006093e5
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(map_concat(a0, a1))) AS h FROM (VALUES (CAST(map('a', 1) AS MAP<STRING, INT>)), (CAST(CAST(map() AS MAP<STRING, INT>) AS MAP<STRING, INT>)), (CAST(NULL AS MAP<STRING, INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(map('a', 1) AS MAP<STRING, INT>)), (CAST(CAST(map() AS MAP<STRING, INT>) AS MAP<STRING, INT>)), (CAST(NULL AS MAP<STRING, INT>))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(map_concat(a0, a1))"
+context	fragment	26	49	1	26
+fragment	hash(map_concat(a0, a1))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(map_concat(a0, a1))) AS h FROM (VALUES (CAST(map('a...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_concat(a0, a1))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_concat(a0, a1))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	7dc74987d1ad25f40ded41e85f093fdad9ae96958df26782098ea14b481c1e80
+end
+cell	edge.map_concat.2.legacy
+request	e58b6aa24f858997583e954085ac08103bdb020424ad533d7bf25144b9cf4ec0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(map_concat(a0, a1))) AS h FROM (VALUES (CAST(map('a', 1) AS MAP<STRING, INT>)), (CAST(CAST(map() AS MAP<STRING, INT>) AS MAP<STRING, INT>)), (CAST(NULL AS MAP<STRING, INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(map('a', 1) AS MAP<STRING, INT>)), (CAST(CAST(map() AS MAP<STRING, INT>) AS MAP<STRING, INT>)), (CAST(NULL AS MAP<STRING, INT>))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.HASH_MAP_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to the function <functionName> cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true".
+parameter	functionName	`hash`
+parameter	sqlExpr	"hash(map_concat(a0, a1))"
+context	fragment	26	49	1	26
+fragment	hash(map_concat(a0, a1))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(map_concat(a0, a1))) AS h FROM (VALUES (CAST(map('a...\n                          ^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_concat(a0, a1))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.HASH_MAP_TYPE] Cannot resolve "hash(map_concat(a0, a1))" due to data type mismatch: Input to the function `hash` cannot contain elements of the "MAP" type. In Spark, same maps may have different hashcode, thus hash expressions are prohibited on "MAP" elements. To restore previous behavior set "spark.sql.legacy.allowHashOnMapType" to "true". SQLSTATE: 42K09; line 1 pos 26
+digest	41efb7e50ebe5f6e2075db402b57905a1b0cf21e8decc9ac1e952b15eb4260ea
+end
+cell	edge.map_entries.1.ansi
+request	1eecb54d6163eca6d51264e36c43dcfe937efd83b00c338442bf2805d35749ef
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(map_entries(a0))) AS h FROM (VALUES (CAST(map('a', 1) AS MAP<STRING, INT>)), (CAST(CAST(map() AS MAP<STRING, INT>) AS MAP<STRING, INT>)), (CAST(NULL AS MAP<STRING, INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 3)	(int 532252686)
+literal	NAMED_STRUCT('n', 3L, 'h', 532252686)
+digest	a742a4f50e648c440734971cef731b33908727a20de55ca7e19504b8b303b606
+end
+cell	edge.map_entries.1.legacy
+request	446d7fcca1417194f6586bc60f5860fc36ecc31d45846cee0d7bdf2f59c1ef67
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(map_entries(a0))) AS h FROM (VALUES (CAST(map('a', 1) AS MAP<STRING, INT>)), (CAST(CAST(map() AS MAP<STRING, INT>) AS MAP<STRING, INT>)), (CAST(NULL AS MAP<STRING, INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 3)	(int 532252686)
+literal	NAMED_STRUCT('n', 3L, 'h', 532252686)
+digest	1dfa42f4af006bb5c1d062f41ee7b2d38d6a8fee7629fe37891b1cde6fe1644c
+end
+cell	edge.bit_get.2.ansi
+request	04b3f781c0fb4548cad1bbf500b667aff1c89e930f5f9861027f35160d29054b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(bit_get(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	INVALID_PARAMETER_VALUE.BIT_POSITION_RANGE
+sqlstate	22023
+template	The value of parameter(s) <parameter> in <functionName> is invalid: expects an integer value in [0, <upper>), but got <invalidValue>.
+parameter	functionName	`bit_get`
+parameter	invalidValue	-1
+parameter	parameter	`pos`
+parameter	upper	32
+message	[INVALID_PARAMETER_VALUE.BIT_POSITION_RANGE] The value of parameter(s) `pos` in `bit_get` is invalid: expects an integer value in [0, 32), but got -1. SQLSTATE: 22023
+shown	[INVALID_PARAMETER_VALUE.BIT_POSITION_RANGE] The value of parameter(s) `pos` in `bit_get` is invalid: expects an integer value in [0, 32), but got -1. SQLSTATE: 22023
+digest	69030accc52f41c2a22a8044f4122407ca04c89b139b03fdcdf2b362f38a5066
+end
+cell	edge.bit_get.2.legacy
+request	b77e42cfe148f037d93f87a9f16c25c610203400a44ef9cc0afd9a46a2c47fd1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(bit_get(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	INVALID_PARAMETER_VALUE.BIT_POSITION_RANGE
+sqlstate	22023
+template	The value of parameter(s) <parameter> in <functionName> is invalid: expects an integer value in [0, <upper>), but got <invalidValue>.
+parameter	functionName	`bit_get`
+parameter	invalidValue	-1
+parameter	parameter	`pos`
+parameter	upper	32
+message	[INVALID_PARAMETER_VALUE.BIT_POSITION_RANGE] The value of parameter(s) `pos` in `bit_get` is invalid: expects an integer value in [0, 32), but got -1. SQLSTATE: 22023
+shown	[INVALID_PARAMETER_VALUE.BIT_POSITION_RANGE] The value of parameter(s) `pos` in `bit_get` is invalid: expects an integer value in [0, 32), but got -1. SQLSTATE: 22023
+digest	5655620545379bb8dc1544733447ce9101c4544bec5f12a50e60d088d60895bd
+end
+cell	edge.shiftright.2.ansi
+request	c8a45058349df772584c1b74a670069ec6d77e3cb6c2836ab0326a99e35845e0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(shiftright(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 49)	(int 1796998381)
+literal	NAMED_STRUCT('n', 49L, 'h', 1796998381)
+digest	4282f50d0ec48837c04281ccea291d95806bbf8a20a48aa000ac83efd17b389c
+end
+cell	edge.shiftright.2.legacy
+request	0247f9f8be2f652eca9d71dfc703707505d2d23b3d6ee5dcfb154d23082709c6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(shiftright(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 49)	(int 1796998381)
+literal	NAMED_STRUCT('n', 49L, 'h', 1796998381)
+digest	b3345e0e1aec6fe14ccf5569c1c4e236faae7a520a32c4d9404fd9a92d19f500
+end
+cell	edge.shiftrightunsigned.2.ansi
+request	78923b7f9f9d7a420d7025a72a9e98ea4886e79ccf32bf4234c6c46f53ed443d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(shiftrightunsigned(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 49)	(int 1796998381)
+literal	NAMED_STRUCT('n', 49L, 'h', 1796998381)
+digest	54464b741735a3d53dfc936864192f0a01ee789d56609720f7f475753315696b
+end
+cell	edge.shiftrightunsigned.2.legacy
+request	441f6e9bae8fc5342d06a0425a3518074b1d1b16ef76289797b107f113d055ea
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(shiftrightunsigned(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 49)	(int 1796998381)
+literal	NAMED_STRUCT('n', 49L, 'h', 1796998381)
+digest	0331c9e4e0866ba3e3c366febeefa4237e950da79cfc47688e2b8516f56b63b1
+end
+cell	edge.date_diff.2.ansi
+request	7cbd64be5d001b781a17e8de4a8ce46decd209524fd886db259499f312f8fe22
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(date_diff(a0, a1))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0) CROSS JOIN (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 2105181876)
+literal	NAMED_STRUCT('n', 16L, 'h', 2105181876)
+digest	102b52b0cfd07acbcf55fec3f99dd8a4f2f4b0d90ca71cc2a513ef45fc568b47
+end
+cell	edge.date_diff.2.legacy
+request	97731c7b576efb5ee33d958fa8eb204814d59c352248d353edbd234b0047c8ba
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(date_diff(a0, a1))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0) CROSS JOIN (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 2105181876)
+literal	NAMED_STRUCT('n', 16L, 'h', 2105181876)
+digest	eaedefcc8b0c253f6b7d04acb6a0bbbe90e2a824ea440c100e6eba1de8a6e6ac
+end
+cell	edge.dateadd.2.ansi
+request	a24ab0c50caa4c71cfe0af512c51a223ba5139585c7123130c02832715d7e3fd
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(dateadd(a0, a1))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 28)	(int 2105269326)
+literal	NAMED_STRUCT('n', 28L, 'h', 2105269326)
+digest	e5e3a3d44a0fb82f7005d53876615985575445e3c5f504f723a86f41b62bbfa5
+end
+cell	edge.dateadd.2.legacy
+request	7a821331ef49bda6a87f43138b8c7d831199f59a8de205b7a446aa40ae6957d7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(dateadd(a0, a1))) AS h FROM (VALUES (CAST(DATE'0001-01-01' AS DATE)), (CAST(DATE'9999-12-31' AS DATE)), (CAST(DATE'2024-02-29' AS DATE)), (CAST(NULL AS DATE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 28)	(int 2105269326)
+literal	NAMED_STRUCT('n', 28L, 'h', 2105269326)
+digest	9e678bf01ce0a745847b7ff0033bfaffdc15ebbc4bb0edbc3c56d5863d755c8c
+end
+cell	edge.curdate.0.ansi
+request	0f193c6290191eec33b3dc8bb99f8224568c3a2bc5688e0766e5ae482bce5d31
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(curdate())) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int -250701427)
+literal	NAMED_STRUCT('n', 1L, 'h', -250701427)
+digest	0204d59fed11fd7093f0aafd26ea5c3f499736e27393b01f9a9c1d61e22c9b26
+end
+cell	edge.curdate.0.legacy
+request	156ccf12803cecf58bf1d4f584a4bd36b4e0cd6b5819806c9fe35c9cbbcb7597
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(curdate())) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int -250701427)
+literal	NAMED_STRUCT('n', 1L, 'h', -250701427)
+digest	377a8a0bb5ffd4b0bae29b620aad8ae471bd8e5281d5fb7ce645f7d3576547b3
+end
+cell	edge.localtimestamp.0.ansi
+request	d2427f7510706daef6a9b53c60f8394640f71d00e4bd39e8f509fe6d9ad55a62
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(localtimestamp())) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int 1934831704)
+literal	NAMED_STRUCT('n', 1L, 'h', 1934831704)
+digest	1b231592d4c7c7d64a04c9b68642d9ee7d61c3988c1ef953747887e0ef6679bb
+end
+cell	edge.localtimestamp.0.legacy
+request	adf1facd861ebed11e188f256f4da911f0f32b78f9dcf6d021b7dbdaafce83cc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(localtimestamp())) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int 1829311756)
+literal	NAMED_STRUCT('n', 1L, 'h', 1829311756)
+digest	b7216fe8e134e3cc9d76bd3c42fac9b287b734ac56d255d2dc70e4d39d744292
+end
+cell	edge.char.1.ansi
+request	88e3102ed482c062497b5a383d790e4cd495ea67165dcfb8447ab921c1dfcadc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(char(a0))) AS h FROM (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 6)	(int 1533202516)
+literal	NAMED_STRUCT('n', 6L, 'h', 1533202516)
+digest	d01d385925c9850f57b3d980bdcd02f6a0d7000f2888ff46059616b7f50c626d
+end
+cell	edge.char.1.legacy
+request	ed5d85abf94230211c63fa5c561dcf8d2e58a4403057365e96584df63e918ad7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(char(a0))) AS h FROM (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 6)	(int 1533202516)
+literal	NAMED_STRUCT('n', 6L, 'h', 1533202516)
+digest	6804844e6f6c673aebda14af1a697a33c6d8cc618d4209d539bc4b9670ef44a8
+end
+cell	edge.quote.1.ansi
+request	7df09df48e8c7d69aae19d134b452e5108ae3ae86c0169069c22c8f5da6ac950
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(quote(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1267120752)
+literal	NAMED_STRUCT('n', 13L, 'h', 1267120752)
+digest	68a1ef1702dc1eb04532f8e73c626e1a7cf37f73ab28990de5550ff3b6d7a198
+end
+cell	edge.quote.1.legacy
+request	b6f6bf0a1edff17714107d4773a6cf392d639d049830f0b65ff5f57c8172657b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(quote(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1267120752)
+literal	NAMED_STRUCT('n', 13L, 'h', 1267120752)
+digest	a6d0d17203c125a2bee9421f1f6bb1b6543e63edf3c328458f9da08900fe0580
+end
+cell	edge.sentences.1.ansi
+request	387eff0fd37cfcabda0b199062650a25eb13eeace500d33d4a18ec8759e7e19e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sentences(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	b07fbe61b02d4d12ec0123edd49a09e372456b5af6f6b7db26d82c8b08669868
+end
+cell	edge.sentences.1.legacy
+request	7817eaaaaf57aa9a2d57145282169c4e7d24e0bb964b2dff6331ebbd0b600658
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(sentences(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	33d3e1d8d2b2d6e4d2513d654bf5a20d8a4223015bd05db8b4a51ae7e2d6366d
+end
+cell	edge.array_insert.3.ansi
+request	414023c818c7bab7c48dbfb4efa8ffadb616e2116f38b2a4d048d0d0658c32ee
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_insert(a0, a1, a2))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	INVALID_INDEX_OF_ZERO
+sqlstate	22003
+template	The index 0 is invalid. An index shall be either < 0 or > 0 (the first element has index 1).
+context	fragment	31	54	1	31
+fragment	array_insert(a0, a1, a2)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(array_insert(a0, a1, a2))) AS h FROM (VALUES (CAST(array...\n                               ^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_INDEX_OF_ZERO] The index 0 is invalid. An index shall be either < 0 or > 0 (the first element has index 1). SQLSTATE: 22003
+shown	[INVALID_INDEX_OF_ZERO] The index 0 is invalid. An index shall be either < 0 or > 0 (the first element has index 1). SQLSTATE: 22003\n== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(array_insert(a0, a1, a2))) AS h FROM (VALUES (CAST(array...\n                               ^^^^^^^^^^^^^^^^^^^^^^^^\n
+digest	18bcc1325e97557cafd81724d0e3dc6ec11d54851928b0dfacd2f27f5652c32c
+end
+cell	edge.array_insert.3.legacy
+request	55463851e025c1a69f079af60c35cd8f6352270a11e5fee04aefc32698e69c42
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_insert(a0, a1, a2))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	INVALID_INDEX_OF_ZERO
+sqlstate	22003
+template	The index 0 is invalid. An index shall be either < 0 or > 0 (the first element has index 1).
+context	fragment	31	54	1	31
+fragment	array_insert(a0, a1, a2)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(array_insert(a0, a1, a2))) AS h FROM (VALUES (CAST(array...\n                               ^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_INDEX_OF_ZERO] The index 0 is invalid. An index shall be either < 0 or > 0 (the first element has index 1). SQLSTATE: 22003
+shown	[INVALID_INDEX_OF_ZERO] The index 0 is invalid. An index shall be either < 0 or > 0 (the first element has index 1). SQLSTATE: 22003\n== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(array_insert(a0, a1, a2))) AS h FROM (VALUES (CAST(array...\n                               ^^^^^^^^^^^^^^^^^^^^^^^^\n
+digest	0a1b6ab1c5305424d4452d8f2c814352bf1ffc3a92ab549ea5a145c7c9ee1417
+end
+cell	edge.mean.1.ansi
+request	a2a0d014ed3cfd43527d3f05dedcdaeff633922d4e0d341a564b828bf905dd59
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(mean(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 287975682)
+literal	NAMED_STRUCT('h', 287975682)
+digest	c0b5a3edabf350cb33de012c7ac0af609a9d6cb5c529b7aac368add639e373e3
+end
+cell	edge.mean.1.legacy
+request	da040951a2dd57303b1bfaafeb5ea14510135b43405c9fb864eaae5ba7226d80
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(mean(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 287975682)
+literal	NAMED_STRUCT('h', 287975682)
+digest	befc5587024b0892730d643215e713ed3ca0a0c466d629c6f9c15edb5ab199ab
+end
+cell	edge.std.1.ansi
+request	e59d3ba7723065400fc57c65cebee79c1416d2d98fbde43a71ba24e5e9d99577
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(std(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -912974671)
+literal	NAMED_STRUCT('h', -912974671)
+digest	13c07119ed1b6ec1099ecf01a985dc621d82f12731669efe335fd69d66ab298d
+end
+cell	edge.std.1.legacy
+request	525531adfda6f9f495d2faf10745035b92c6a87ca92d55ed72da7e56cfdb86d7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(std(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -912974671)
+literal	NAMED_STRUCT('h', -912974671)
+digest	c6ed2d7d0583731cafac7569a80ac385b09cce65da7a9f375152538f0cfb29b9
+end

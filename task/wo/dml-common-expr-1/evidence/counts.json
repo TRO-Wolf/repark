@@ -1,0 +1,163 @@
+{
+ "unit": "DML-COMMON-EXPR-1",
+ "measured": "2026-12-02",
+ "spark": "Spark 4.1.2 + Iceberg 1.11.0, local hadoop catalog, UTC",
+ "main_package": {
+  "name": "pkg-main-50739c60",
+  "product_tree": {
+   "crates": "9e3395be",
+   "python/repark/src": "06f8c9dc"
+  },
+  "equals_main": "e016bbb79",
+  "profile": "release-fast"
+ },
+ "head_package": {
+  "name": "pkg-head-9e2e04a8",
+  "built_from": "9e2e04a82",
+  "profile": "release-fast"
+ },
+ "grid": {
+  "cells": 4856,
+  "per_mode": 2428,
+  "moved_off": 0,
+  "moved_on": 958,
+  "changed_still_unlike": 70,
+  "unit_cells_per_mode": 522,
+  "unit_per_mode": {
+   "EQUAL": 479,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 35,
+   "SILENT_ZERO_PRUNE": 8
+  },
+  "changed_outside_unit": 0,
+  "select_merge_cells": 2472,
+  "select_merge_changed": 0,
+  "head_per_mode": {
+   "EQUAL": 2230,
+   "SILENT": 30,
+   "REFUSED-WHERE-SPARK-ANSWERS": 22,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 44,
+   "BOTH-REFUSED": 102
+  },
+  "main_per_mode": {
+   "EQUAL": 1751,
+   "SILENT": 22,
+   "REFUSED-WHERE-SPARK-ANSWERS": 509,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 9,
+   "BOTH-REFUSED": 137
+  },
+  "by_verb_per_mode": {
+   "delete": {
+    "RWSA->EQUAL": 121,
+    "BR->AWSR": 35,
+    "RWSA->SILENT": 4
+   },
+   "update": {
+    "RWSA->EQUAL": 156,
+    "RWSA->SILENT": 4
+   },
+   "update_set": {
+    "RWSA->EQUAL": 202
+   }
+  },
+  "by_family_per_mode": {
+   "betweenfn": {
+    "RWSA->EQUAL": 155,
+    "BR->AWSR": 31
+   },
+   "boolret": {
+    "RWSA->EQUAL": 162
+   },
+   "fable12": {
+    "RWSA->EQUAL": 74,
+    "BR->AWSR": 4
+   },
+   "notbetween": {
+    "RWSA->EQUAL": 24
+   },
+   "signedzero": {
+    "RWSA->EQUAL": 64,
+    "RWSA->SILENT": 8
+   }
+  },
+  "owner_word_cells_per_mode": 43
+ },
+ "signed_zero_grid": {
+  "cells": 4584,
+  "recorded_main": "9fee03371",
+  "moved_off": 0,
+  "moved_on": 560,
+  "silent_to_equal_from_later_main_fixes": 448,
+  "common_expr_refusal_to_equal": 112,
+  "common_expr_refusal_to_silent_zero_prune": 16
+ },
+ "ntz_delete_grid": {
+  "cells": 1804,
+  "moved_off": 0,
+  "moved_on_vs_recorded_main_af531fab": 884,
+  "still_silent": 40
+ },
+ "insert_corpora": {
+  "cells": 2116,
+  "moved": 0,
+  "new_refusals": 0,
+  "lost_refusals": 0
+ },
+ "facade": {
+  "cases": 50661,
+  "skipped": 994,
+  "failed": 5,
+  "allow_listed": 4,
+  "new": "tests/writes/test_cast_overflow_insert_1.py::test_sql_doors_replay_spark[upd], fixed in 802d18818 (stale RePark override; head answers as Spark)",
+  "rerun_two_files_at_802d18818": {
+   "cases": 56,
+   "failed": 0,
+   "verdict": "PASS"
+  }
+ },
+ "scoreboard": {
+  "comparable": 16645,
+  "equal_main": 9238,
+  "equal_head": 9238,
+  "moved_on": 0,
+  "moved_off": 0,
+  "changed_unlike": 0,
+  "flaky": 0
+ },
+ "cost": {
+  "rows": 1000000,
+  "runs_per_side": 6,
+  "bar": 1.15,
+  "ratios": {
+   "delete_year_or": {
+    "cow": 1.015,
+    "mor": 1.027
+   },
+   "update_year_or": {
+    "cow": 0.991,
+    "mor": 1.007
+   },
+   "delete_one_plain": {
+    "cow": 1.1,
+    "mor": 1.046
+   }
+  },
+  "head_seconds_main_refuses": {
+   "delete_case": {
+    "cow": 0.333,
+    "mor": 0.197
+   },
+   "update_case": {
+    "cow": 0.346,
+    "mor": 0.217
+   },
+   "delete_one_case": {
+    "cow": 0.193,
+    "mor": 0.073
+   }
+  }
+ },
+ "pins": {
+  "python": "30 cases: 30 pass on head, 16 fail on main",
+  "rust": "2 new tests in session/tests/df_guard.rs"
+ }
+}

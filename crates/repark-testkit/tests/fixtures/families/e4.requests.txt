@@ -1,0 +1,200 @@
+cell	edge.int.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT int('x')
+end
+cell	edge.int.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT int('x')
+end
+cell	edge.tinyint.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT tinyint(1000)
+end
+cell	edge.tinyint.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT tinyint(1000)
+end
+cell	edge.smallint.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT smallint(100000)
+end
+cell	edge.smallint.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT smallint(100000)
+end
+cell	edge.bigint.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT bigint('x')
+end
+cell	edge.bigint.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT bigint('x')
+end
+cell	edge.float.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT float('x')
+end
+cell	edge.float.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT float('x')
+end
+cell	edge.double.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT double('x')
+end
+cell	edge.double.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT double('x')
+end
+cell	edge.decimal.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT decimal('x')
+end
+cell	edge.decimal.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT decimal('x')
+end
+cell	edge.boolean.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT boolean('x')
+end
+cell	edge.boolean.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT boolean('x')
+end
+cell	edge.date.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT date('x')
+end
+cell	edge.date.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT date('x')
+end
+cell	edge.timestamp.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT timestamp('x')
+end
+cell	edge.timestamp.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT timestamp('x')
+end
+cell	edge.binary.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT length(binary('x'))
+end
+cell	edge.binary.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT length(binary('x'))
+end
+cell	edge.string.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT string(1.5D)
+end
+cell	edge.string.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT string(1.5D)
+end
+cell	edge.int.ok.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT int(1)
+end
+cell	edge.int.ok.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT int(1)
+end
+cell	edge.tinyint.ok.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT tinyint(1)
+end
+cell	edge.tinyint.ok.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT tinyint(1)
+end
+cell	edge.time_diff.t.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT time_diff('nonsense', TIME'01:00:00', TIME'02:00:00')
+end
+cell	edge.time_diff.t.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.timeType.enabled	true
+question	SELECT time_diff('nonsense', TIME'01:00:00', TIME'02:00:00')
+end
+cell	edge.time_trunc.t.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT time_trunc('nonsense', TIME'01:00:00')
+end
+cell	edge.time_trunc.t.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.timeType.enabled	true
+question	SELECT time_trunc('nonsense', TIME'01:00:00')
+end
+cell	edge.make_time.t.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT make_time(25, 0, 0)
+end
+cell	edge.make_time.t.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.timeType.enabled	true
+question	SELECT make_time(25, 0, 0)
+end
+cell	edge.to_time.t.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT to_time('x')
+end
+cell	edge.to_time.t.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.timeType.enabled	true
+question	SELECT to_time('x')
+end
+cell	edge.try_to_time.t.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT try_to_time('x', 'qqq')
+end
+cell	edge.try_to_time.t.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.timeType.enabled	true
+question	SELECT try_to_time('x', 'qqq')
+end

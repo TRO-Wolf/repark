@@ -100,7 +100,7 @@ def test_main_age_mode_deletes_old_tables_of_every_leg_and_never_path_objects(
     }
     assert removed == {f"{_WH_ROOT}/testing_r12a1_acc_a/f1", f"{_WH_ROOT}/testing_r12a1_u_a/f2"}
     names = [call["name"] for call in _deleted(factory.clients["s3tables"], "delete_table")]
-    assert names == ["testing_r12a1_acc_t", "testing_r12a1_u_t"]
+    assert sorted(names) == ["testing_r12a1_acc_t", "testing_r12a1_u_t"]
 
 
 def test_main_exits_two_on_a_bad_prefix_or_a_placeholder_warehouse_without_a_client(

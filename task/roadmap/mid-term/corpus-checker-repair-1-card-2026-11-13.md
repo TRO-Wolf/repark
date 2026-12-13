@@ -16,7 +16,7 @@ The repaired readers:
   - the codec-by-name skip (472 rows);
   - only `path_select` was read; `path_insert` (1910) and the catalog heads (42 `catalog_select` and 42 `catalog_show_tables`, half on each door) were not.
 - **`staged_publish_cleanup.rs`, in repark-spark and repark-sql:** 9 rows skipped per door, 18 in all (6 `kill_before_publish` and 3 `metadata_rename` each). The refusal branch read neither the class column nor the Spark column.
-- **`crates/repark-spark/src/tests/map_key_alter.rs`:** a silent `return` when the nested cells file is absent. **`subscript_dot_access.rs`** had the same return.
+- **`crates/repark-spark/tests/unit/map_key_alter.rs`:** a silent `return` when the nested cells file is absent. **`subscript_dot_access.rs`** had the same return.
 - **`python/repark/tests/sql/test_dq_identifiers_config_refuse_1.py`:** a missing re-audit file gave `[]` and then a `pytest.skip`.
 
 Findings, not repaired here; each wants its own card or unit:

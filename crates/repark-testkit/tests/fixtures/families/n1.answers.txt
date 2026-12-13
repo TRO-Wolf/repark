@@ -1,0 +1,2411 @@
+cell	fn2.percentile_approx.x2
+request	c185262af6ed123db6cee35af36b892932f8eb59fc943b9fba02bddd2b86d6f7
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, CAST(0 AS FLOAT) AS c4, 0D AS c5, CAST(0BD AS DECIMAL(1,0)) AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, '' COLLATE UTF8_LCASE AS c9, X'' AS c10, DATE'2000-01-01' AS c11, TIMESTAMP'2000-01-01 00:00:00' AS c12, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c13, CAST('1 day' AS INTERVAL) AS c14, INTERVAL '1-1' YEAR TO MONTH AS c15, INTERVAL '1' DAY AS c16, parse_json('1') AS c17, array(0) AS c18, map('', 0) AS c19
+question	SELECT percentile_approx({0}, 0.5) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" float false)
+column	(field "c5" double false)
+column	(field "c6" (decimal 1 0) false)
+column	(field "c7" (decimal 38 18) false)
+column	(field "c8" string false)
+column	(field "c9" (string "UTF8_LCASE") false)
+column	(field "c10" binary false)
+column	(field "c11" date false)
+column	(field "c12" timestamp false)
+column	(field "c13" timestamp_ntz false)
+column	(field "c14" calendar_interval true)
+column	(field "c15" (year_month year month) false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" variant false)
+column	(field "c18" (array int false) false)
+column	(field "c19" (map string int false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_approx(c0, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_approx(c0, 0.5, 10000)
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c1, 0.5, 10000)"
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	byte	true	percentile_approx(c2, 0.5, 10000)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	byte	true	percentile_approx(c2, 0.5, 10000)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	int	true	percentile_approx(c3, 0.5, 10000)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	int	true	percentile_approx(c3, 0.5, 10000)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	float	true	percentile_approx(c4, 0.5, 10000)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	float	true	percentile_approx(c4, 0.5, 10000)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_approx(c5, 0.5, 10000)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_approx(c5, 0.5, 10000)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 1 0)	true	percentile_approx(c6, 0.5, 10000)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 1 0)	true	percentile_approx(c6, 0.5, 10000)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 38 18)	true	percentile_approx(c7, 0.5, 10000)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 38 18)	true	percentile_approx(c7, 0.5, 10000)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_approx(c8, 0.5, 10000)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_approx(c8, 0.5, 10000)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_approx(c9, 0.5, 10000)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_approx(c9, 0.5, 10000)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="BINARY"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c10, 0.5, 10000)"
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	date	true	percentile_approx(c11, 0.5, 10000)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	date	true	percentile_approx(c11, 0.5, 10000)
+tuple	12	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	timestamp	true	percentile_approx(c12, 0.5, 10000)
+tuple	12	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	timestamp	true	percentile_approx(c12, 0.5, 10000)
+tuple	13	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	timestamp_ntz	true	percentile_approx(c13, 0.5, 10000)
+tuple	13	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	timestamp_ntz	true	percentile_approx(c13, 0.5, 10000)
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="INTERVAL"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c14, 0.5, 10000)"
+tuple	15	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(year_month year month)	true	percentile_approx(c15, 0.5, 10000)
+tuple	15	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(year_month year month)	true	percentile_approx(c15, 0.5, 10000)
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(day_time day day)	true	percentile_approx(c16, 0.5, 10000)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(day_time day day)	true	percentile_approx(c16, 0.5, 10000)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="VARIANT"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c17, 0.5, 10000)"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c18, 0.5, 10000)"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="MAP<STRING, INT>"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c19, 0.5, 10000)"
+digest	43e528765130f938990079c4565a5626cad8be2192a8925b6214c6f0a60da348
+end
+cell	fn2.percentile_approx.x3
+request	7fd6cf28e3601c815a62e1cad44f962d324fd1cd94f8e48180641ff444696f65
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, 0D AS c3, CAST(0.0BD AS DECIMAL(38,18)) AS c4, '' AS c5, DATE'2000-01-01' AS c6, INTERVAL '1-1' YEAR TO MONTH AS c7, INTERVAL '1' DAY AS c8, array(0) AS c9
+question	SELECT percentile_approx({0}, 0.5, 100) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" int false)
+column	(field "c3" double false)
+column	(field "c4" (decimal 38 18) false)
+column	(field "c5" string false)
+column	(field "c6" date false)
+column	(field "c7" (year_month year month) false)
+column	(field "c8" (day_time day day) false)
+column	(field "c9" (array int false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_approx(c0, 0.5, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_approx(c0, 0.5, 100)
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c1, 0.5, 100)"
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	int	true	percentile_approx(c2, 0.5, 100)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	int	true	percentile_approx(c2, 0.5, 100)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_approx(c3, 0.5, 100)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_approx(c3, 0.5, 100)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 38 18)	true	percentile_approx(c4, 0.5, 100)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 38 18)	true	percentile_approx(c4, 0.5, 100)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_approx(c5, 0.5, 100)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_approx(c5, 0.5, 100)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	date	true	percentile_approx(c6, 0.5, 100)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	date	true	percentile_approx(c6, 0.5, 100)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(year_month year month)	true	percentile_approx(c7, 0.5, 100)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(year_month year month)	true	percentile_approx(c7, 0.5, 100)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(day_time day day)	true	percentile_approx(c8, 0.5, 100)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(day_time day day)	true	percentile_approx(c8, 0.5, 100)
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c9, 0.5, 100)"
+digest	dfe93e33616cd9d640d13aa83a23c1fb37b8c4fe0ff179e0ea9cce2ce6a17bf3
+end
+cell	fn2.percentile_approx.xa
+request	57109ec488c4adda3d9f1ee43d3ebce4f988a1968a36abf9ed07fc6b9fada82c
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, 0D AS c3, CAST(0.0BD AS DECIMAL(38,18)) AS c4, '' AS c5, DATE'2000-01-01' AS c6, INTERVAL '1-1' YEAR TO MONTH AS c7, INTERVAL '1' DAY AS c8, array(0) AS c9
+question	SELECT percentile_approx({0}, array(0.25, 0.75)) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" int false)
+column	(field "c3" double false)
+column	(field "c4" (decimal 38 18) false)
+column	(field "c5" string false)
+column	(field "c6" date false)
+column	(field "c7" (year_month year month) false)
+column	(field "c8" (day_time day day) false)
+column	(field "c9" (array int false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array double false)	true	percentile_approx(c0, array(0.25, 0.75), 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array double false)	true	percentile_approx(c0, array(0.25, 0.75), 10000)
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c1, array(0.25, 0.75), 10000)"
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array int false)	true	percentile_approx(c2, array(0.25, 0.75), 10000)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array int false)	true	percentile_approx(c2, array(0.25, 0.75), 10000)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array double false)	true	percentile_approx(c3, array(0.25, 0.75), 10000)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array double false)	true	percentile_approx(c3, array(0.25, 0.75), 10000)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c4, array(0.25, 0.75), 10000)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c4, array(0.25, 0.75), 10000)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array double false)	true	percentile_approx(c5, array(0.25, 0.75), 10000)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array double false)	true	percentile_approx(c5, array(0.25, 0.75), 10000)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array date false)	true	percentile_approx(c6, array(0.25, 0.75), 10000)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array date false)	true	percentile_approx(c6, array(0.25, 0.75), 10000)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (year_month year month) false)	true	percentile_approx(c7, array(0.25, 0.75), 10000)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (year_month year month) false)	true	percentile_approx(c7, array(0.25, 0.75), 10000)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (day_time day day) false)	true	percentile_approx(c8, array(0.25, 0.75), 10000)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (day_time day day) false)	true	percentile_approx(c8, array(0.25, 0.75), 10000)
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c9, array(0.25, 0.75), 10000)"
+digest	1f4f44f4dda2c4ac941cb6b76203c7669a101eae6a666b98b8122edbdf2539b3
+end
+cell	fn2.approx_percentile.x2
+request	adad59ca181a1b9f173aad81d89fbbbd9089814172131d59f825280e4d2520c1
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, '' AS c3, array(0) AS c4
+question	SELECT approx_percentile({0}, 0.5) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" int false)
+column	(field "c3" string false)
+column	(field "c4" (array int false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	approx_percentile(c0, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	approx_percentile(c0, 0.5, 10000)
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="approx_percentile(c1, 0.5, 10000)"
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	int	true	approx_percentile(c2, 0.5, 10000)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	int	true	approx_percentile(c2, 0.5, 10000)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	approx_percentile(c3, 0.5, 10000)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	approx_percentile(c3, 0.5, 10000)
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="approx_percentile(c4, 0.5, 10000)"
+digest	a04896de022655413d92b00bd5fedd7a89d72cbb1bcb9f7b91996c04d8853af5
+end
+cell	fn2.percentile_approx.p
+request	e7b5b8ae9b7806a2253a00a2959b0bc6f8e0d6537391f3d250563dadf7f17277
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, 0D AS c3, CAST(0.0BD AS DECIMAL(38,18)) AS c4, '' AS c5, '' COLLATE UTF8_LCASE AS c6, X'' AS c7, DATE'2000-01-01' AS c8, INTERVAL '1-1' YEAR TO MONTH AS c9, parse_json('1') AS c10, array(0) AS c11, array(CAST(NULL AS INT)) AS c12, array('') AS c13, named_struct('a', 0) AS c14
+question	SELECT percentile_approx(c2, {0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" int false)
+column	(field "c3" double false)
+column	(field "c4" (decimal 38 18) false)
+column	(field "c5" string false)
+column	(field "c6" (string "UTF8_LCASE") false)
+column	(field "c7" binary false)
+column	(field "c8" date false)
+column	(field "c9" (year_month year month) false)
+column	(field "c10" variant false)
+column	(field "c11" (array int false) false)
+column	(field "c12" (array int true) false)
+column	(field "c13" (array string false) false)
+column	(field "c14" (struct (field "a" int false)) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_approx(c2, c0, 10000)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c2, c1, 10000)"
+tuple	2	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c2"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_approx(c2, c2, 10000)"
+tuple	3	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c3"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_approx(c2, c3, 10000)"
+tuple	4	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c4"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_approx(c2, c4, 10000)"
+tuple	5	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c5"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_approx(c2, c5, 10000)"
+tuple	6	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c6"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_approx(c2, c6, 10000)"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="BINARY"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c2, c7, 10000)"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="DATE"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c2, c8, 10000)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c2, c9, 10000)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="VARIANT"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c2, c10, 10000)"
+tuple	11	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c11"	inputName=`percentage`	inputType="ARRAY<DOUBLE>"	sqlExpr="percentile_approx(c2, c11, 10000)"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="ARRAY<INT>"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c2, c12, 10000)"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="ARRAY<STRING>"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c2, c13, 10000)"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c2, c14, 10000)"
+digest	bb9487fdaf24f2a20486805ad0dbabc841218f85d0771733c77a3f8387171c66
+end
+cell	fn2.percentile_approx.a
+request	f45d07eda175445e68cd64d4fc65a66710505d93e5a88bacc423faf2f19d0881
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, X'' AS c9, DATE'2000-01-01' AS c10, INTERVAL '1-1' YEAR TO MONTH AS c11, array(0) AS c12
+question	SELECT percentile_approx(c3, 0.5, {0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 38 18) false)
+column	(field "c8" string false)
+column	(field "c9" binary false)
+column	(field "c10" date false)
+column	(field "c11" (year_month year month) false)
+column	(field "c12" (array int false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`accuracy`	inputType="INT"	sqlExpr="percentile_approx(c3, 0.5, c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c3, 0.5, c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c2"	inputName=`accuracy`	inputType="TINYINT"	sqlExpr="percentile_approx(c3, 0.5, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c3"	inputName=`accuracy`	inputType="INT"	sqlExpr="percentile_approx(c3, 0.5, c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c4"	inputName=`accuracy`	inputType="BIGINT"	sqlExpr="percentile_approx(c3, 0.5, c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="FLOAT"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c3, 0.5, c5)"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="DOUBLE"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c3, 0.5, c6)"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="DECIMAL(38,18)"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c3, 0.5, c7)"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="STRING"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c3, 0.5, c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="BINARY"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c3, 0.5, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DATE"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c3, 0.5, c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c3, 0.5, c11)"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="ARRAY<INT>"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c3, 0.5, c12)"
+digest	42e7f6f3097eb2e5282efb91956e7bda4cd577fc62aad6c58abd1373a2a1c862
+end
+cell	fn2.percentile_approx.pl0
+request	3ea56afe1d3c0c550acb5d17e5f1782fbec3a88e4fc72aef54ecb85f9be8c3a8
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5D) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0.5, 10000)
+digest	e6baa8f8be2dfe913c68524693969170d76b1536e8bb60b1a12d2fb07a82e86c
+end
+cell	fn2.percentile_approx.pd0
+request	783d1b46b75b818b610b4aeeda88d7f209c0e70d428eb1b1fb8ec74b8a3618de
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 0.5D, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0.5, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0.5, 100)
+digest	543f247a15c68966973612074c19d2561688f5ee4dc036a69141989cbac8a62c
+end
+cell	fn2.percentile_approx.pl1
+request	539d59e5b4886cab9e4ff249107e62e7c5be3e3afc213d2f54ae5410b0f7158c
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0.5, 10000)
+digest	8f56d3db4a2a167aaa92fded255b744c75fc6f51e0cf7d1242962d3f23214cd9
+end
+cell	fn2.percentile_approx.pd1
+request	23eec927cc5b0cac35f00c56db8c8e54e4d4c0ad88ab16d11cdeb3878eb6c205
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 0.5, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0.5, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0.5, 100)
+digest	fda18ad89c6e2a0d590c1e2f02333c0e717f0919b6551cdf79da3710f9489c5d
+end
+cell	fn2.percentile_approx.pl2
+request	0805b41aa584c405544423960699fbcf80f3219ef6977b763add4333c8ec1e6a
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 1, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 1, 10000)
+digest	a16abc9fca2517b0c7e95a873217ac8f5261115f52d554fa8e123b45b0229f46
+end
+cell	fn2.percentile_approx.pd2
+request	85a2951f26f01635060d6da561b5861316235bcc212735673e3af3ae8fcd68fb
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 1, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 1, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 1, 100)
+digest	e9c38a16d464b5802a1bcc3c83765dc8eccdabbc311c2a0248d7288c9df2f030
+end
+cell	fn2.percentile_approx.pl3
+request	d729e843dd6ea3d6ea298df86ff069aaaa397dd0d2b0c5f9b666b38e206839b5
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0, 10000)
+digest	d25ba40ed2b638ba19046c355518034fddf68faa487863f89697cffbb913f213
+end
+cell	fn2.percentile_approx.pd3
+request	8d4e721ef9d90b7a6da1c6b54f1911341b9f35517d3c88796be396bc81d06f8b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 0, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0, 100)
+digest	d325d3e59ec7eefb76ef8d79595d3621312aa86f98fdcbfaa89b92daf39066e8
+end
+cell	fn2.percentile_approx.pl4
+request	f540fd39dd30dcc6859f29deb127f9fd20b16d8e49aebf310e155781a8a471ca
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_approx(c0, 1.5, 10000)"	valueRange=[0.0, 1.0]
+digest	745486da44b0cf782e95effd59477dc56f93d8a5c1af83d931bd0e1d29b547e5
+end
+cell	fn2.percentile_approx.pd4
+request	5617776742f501d517c8a5170eb2c6afb491de772a331d183bb16184288de9c9
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 1.5, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_approx(c0, 1.5, 100)"	valueRange=[0.0, 1.0]
+digest	c18c6d0870fa03d066d4be0fbacd4b32dfc84e21b20801f1f2012c702c01a9d8
+end
+cell	fn2.percentile_approx.pl5
+request	285b4d5f2b867339750fe3b5ad86e06f116a23bf2e7434c2b7cf35effb0db12f
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, -0.1) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-0.1D	exprName=percentage	sqlExpr="percentile_approx(c0, -0.1, 10000)"	valueRange=[0.0, 1.0]
+digest	223a5ed73b7020e9327bbac76f30a8d5f77b45e82170e4304bba8e6c80f27d90
+end
+cell	fn2.percentile_approx.pd5
+request	f08006e712cc150b47dbb89318d90c33ac9f93ead936092e343001159e569975
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, -0.1, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-0.1D	exprName=percentage	sqlExpr="percentile_approx(c0, -0.1, 100)"	valueRange=[0.0, 1.0]
+digest	6ec5df2a9320f297267fda58258419ed9e6dfe398026e24465a2b34445a956e2
+end
+cell	fn2.percentile_approx.pl6
+request	f7e7fbfeb5375db27143687c4c6b5ea693e05debabdf2052e6cb757c70a82b3b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, '0.5') FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0.5, 10000)
+digest	e184d6839bec379dc022c663ca1aaa6638feb95a02aa9ebe1f603393efc88fea
+end
+cell	fn2.percentile_approx.pd6
+request	d7960bfbbd634e57e18feb7674ca888d0e4737c7c2ec3787a820986d9f527bb4
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, '0.5', 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0.5, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0.5, 100)
+digest	e77caffd3a4b0def28824289d8d35fc6f8ba3bb0d9859b58886ebdf8145c418a
+end
+cell	fn2.percentile_approx.pl7
+request	dec8f2538a6be7207aa7d7aa433e3a3e3ede3b1c77790fbedb94bca66886b019
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, NULL) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_approx(c0, NULL, 10000)"
+digest	12f9bd88438123ee958743a5f3ad4fcba50ef7e9ad5860c79e9806448057333c
+end
+cell	fn2.percentile_approx.pd7
+request	7dd76b80f0db3fe7ee7fa38c451da133e328b316bd91faa868c11b006640fc86
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, NULL, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_approx(c0, NULL, 100)"
+digest	db7b043cce53077decdf4eed81b00dbe9b733667ca8cf81b7080ff75f8957d00
+end
+cell	fn2.percentile_approx.pl8
+request	b77fe807a751f09bdf2e1210f1a685335f4f1908c469f8f57f5e410608221e7f
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, CAST(NULL AS DOUBLE)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_approx(c0, CAST(NULL AS DOUBLE), 10000)"
+digest	93061ef30427213a1ac7f536b85de634faf93b76e720aa9a6d392b36904ab9d6
+end
+cell	fn2.percentile_approx.pd8
+request	f59edbb158226883f224864b34ba4d8804f93187323b65be7d9225cb2de082ac
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, CAST(NULL AS DOUBLE), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_approx(c0, CAST(NULL AS DOUBLE), 100)"
+digest	2f2bced7c35488b5d3380a6d032fb1d9d37295b1242699e3f52931dabb0eedf5
+end
+cell	fn2.percentile_approx.pl9
+request	863783f444776ae6bf4b2283f3d3511c3d799e17d97d6bdecdcbdd14856cfe32
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(0.5D)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array int false)	true	percentile_approx(c0, array(0.5), 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array int false)	true	percentile_approx(c0, array(0.5), 10000)
+digest	1c2f527187ba4c5ce3c66e0dc358318ec88545c2f5917bb6929c66aba06caf64
+end
+cell	fn2.percentile_approx.pd9
+request	5ab5b1ca60fc7ecf2b392d4a4444e3d6dd83621125ab8c8437464beb68be130f
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(0.5D), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c0, array(0.5), 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c0, array(0.5), 100)
+digest	1ce0a489c1e7df2e9f0b186c6b0a07f420e6a4b7aada362f08b13c0ec9846354
+end
+cell	fn2.percentile_approx.pl10
+request	5f2e396fceb8e6b329b346ae357f71fed4cade62cd4ea53fd3837d6219aa21a1
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(0.25, 0.75)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array int false)	true	percentile_approx(c0, array(0.25, 0.75), 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array int false)	true	percentile_approx(c0, array(0.25, 0.75), 10000)
+digest	5588287c1702f1d0e191d361ce6a2cd85b5a653420b77d1c9d05c88029baa709
+end
+cell	fn2.percentile_approx.pd10
+request	97bbf39d4b399e0b59eeed3cdf05c780db86273d7b9df24b42de9dacb936fa60
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(0.25, 0.75), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c0, array(0.25, 0.75), 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c0, array(0.25, 0.75), 100)
+digest	aa0ea99371dc17dc33bb9496a91549727cbd8c33db5db748e40f93d75ca285c9
+end
+cell	fn2.percentile_approx.pl11
+request	98051b787c788597fc036f4592c79be2cb46ca357e23c215eab8287d0eca509d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(0.5D, NULL)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array int false)	true	percentile_approx(c0, array(0.5, NULL), 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array int false)	true	percentile_approx(c0, array(0.5, NULL), 10000)
+digest	900589f919638a1ea0a10c19c4fdb997ad8712a8a98a5b3b074ec5ffe4f06da7
+end
+cell	fn2.percentile_approx.pd11
+request	3f706ab45d382b167b4346c5a5f623149b55c762521961743c47ce17a0cb0b12
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(0.5D, NULL), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c0, array(0.5, NULL), 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c0, array(0.5, NULL), 100)
+digest	30772ba7c7f70c67bcc2801ba12118e70c8ad482605a185423e1dfe97f1f04e9
+end
+cell	fn2.percentile_approx.pl12
+request	711fea2378bbe768fb22a43209236d448718ca6c9104d3ebdf1a81ae30d78898
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(1.5D)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_approx(c0, array(1.5), 10000)"	valueRange=[0.0, 1.0]
+digest	8d346873f816c6f25e537c980c6fc4bb946b3c137113c784b504d9e41cf0c53c
+end
+cell	fn2.percentile_approx.pd12
+request	2283d3aea73a4827807ad1d0e3156ae29b2966abc35554921c4de91a858e9861
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(1.5D), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_approx(c0, array(1.5), 100)"	valueRange=[0.0, 1.0]
+digest	799fe24dbf62943dc523ab1c715186a23a345393f05c61df85afd81665a0f669
+end
+cell	fn2.percentile_approx.pl13
+request	6bce73480546b0a1a3f4bc2e956e5d6faac3dbe4b532500aa605cad170405300
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(0.5D, -0.5D)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0.5D,-0.5D	exprName=percentage	sqlExpr="percentile_approx(c0, array(0.5, -0.5), 10000)"	valueRange=[0.0, 1.0]
+digest	1f79516eb07d186cc6822902ec44d41fa7d0be5af008ca3b7e2f8d68957d598a
+end
+cell	fn2.percentile_approx.pd13
+request	bd507c06d9041751afde78092090bcc32f62ab95cf2c8409ab64913097f32722
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(0.5D, -0.5D), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0.5D,-0.5D	exprName=percentage	sqlExpr="percentile_approx(c0, array(0.5, -0.5), 100)"	valueRange=[0.0, 1.0]
+digest	76ab9c13292ee02e7a370a1745f214a98a9cc7ef1571f5f6970015cd741eeed7
+end
+cell	fn2.percentile_approx.pl14
+request	febc88dfc09a929ef6316a300dfba5b61debe246cd665c413695f3e4944586f0
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, true) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="true"	inputType="BOOLEAN"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c0, true, 10000)"
+digest	a68868598fdaa634bd53c1160f4e58bb12dd731de80846dbabf04abd47096eda
+end
+cell	fn2.percentile_approx.pd14
+request	b7774011e0708840043b7385748485cacef0b37ae82bdc9d38f4411d27a712da
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, true, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="true"	inputType="BOOLEAN"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c0, true, 100)"
+digest	5a47654bd820905bfe7c70736fdebccf6770515435083e3cfca7525d3bc6408c
+end
+cell	fn2.percentile_approx.pl15
+request	b5dc974145a1ac32a1209de9d306893b373ebaba355cdada0a300edcc8e3305a
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1L) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 1, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 1, 10000)
+digest	1431875893b4c81937a8836e623a4a2e9ae2b1d0897a9e61a5cc1ed2e90cad6c
+end
+cell	fn2.percentile_approx.pd15
+request	69152bab297d31bf412119980d56cf9c59a94fc53fc99c21ecf35b9df7a0fc4e
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 1L, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 1, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 1, 100)
+digest	4e6a564dc9e2f2994b039adda3d23edc9b5fbc9fde7ea0d43e933c43e50a5f49
+end
+cell	fn2.percentile_approx.pl16
+request	1f7924a383710a2ee556c4839b93bcf9ff60aa79a51ac31dd30f73dd335f0cc1
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5F) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0.5, 10000)
+digest	9edc537f2d41cfb1d0e9d81e175ef79e2ddf530ec6f40179aa44556b0a720050
+end
+cell	fn2.percentile_approx.pd16
+request	cd63068f3a211361a4be69fa35fd08d69dadaff547a5cb99473abb3df3a6840e
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 0.5F, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0.5, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 0.5, 100)
+digest	1c472e6a7cb1c5f5ccd7f60c96dc340c03c0470f40e53d34a330dd4974a0258e
+end
+cell	fn2.percentile_approx.pl17
+request	cb690a07440a8577c39e28e71fa8b06c29a4cdf9e583eb082ce40365c82e4e93
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.0BD) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 1.0, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 1.0, 10000)
+digest	1d8e255d4aef23f70ee83681502947ba5f809abcae2ae49dae4d37e23498962a
+end
+cell	fn2.percentile_approx.pd17
+request	1a8012f2476fa0b61d7ef8cee00db8395e4db8a1e84f8bdb9e822e3ebd5b6799
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 1.0BD, 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 1.0, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0, 1.0, 100)
+digest	619744509270501acc6d4e85f56ee70f0eb20e4c0b6f751b33b05306b432a4ea
+end
+cell	fn2.percentile_approx.pl18
+request	5b3cf026589d0afa7d02d0a2ce1df94641613340f0b8aa992ffe58325ce0d48f
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, CAST(NULL AS ARRAY<DOUBLE>)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_approx(c0, NULL, 10000)"
+digest	5b930d6697dc285bea679d0f2bef066d4f968ceafe468bdfeea1d1b65e8a5cf6
+end
+cell	fn2.percentile_approx.pd18
+request	7d939584459fc967ff717db33afe520de4d8982d066fa32557ddbb587b3aecb2
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, CAST(NULL AS ARRAY<DOUBLE>), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_approx(c0, NULL, 100)"
+digest	f9c50edf457a8aec6b1c29f61b60f143c1954be17a5b260d1e8af86f76e427e9
+end
+cell	fn2.percentile_approx.pl19
+request	b5a2763131f7b6744fc68d927e92016f5c45b542130ced54750e556dd9306772
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(1)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array int false)	true	percentile_approx(c0, array(1), 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array int false)	true	percentile_approx(c0, array(1), 10000)
+digest	13eb106e9889cfb82a6613fde40e415a40f5b26af199363d2b5c4f9645400bad
+end
+cell	fn2.percentile_approx.pd19
+request	8e8d01dd14ef36ef9be30dcd49415e64b561a834e5269cd6f36301bc0cdb058d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(1), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c0, array(1), 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(array (decimal 38 18) false)	true	percentile_approx(c0, array(1), 100)
+digest	b37015ee990d8db215346d9f227e30659f46aaf331cebcc7f8cbc76985a4c909
+end
+cell	fn2.percentile_approx.pl20
+request	ee2eb07a5b5adad6a618d64bc36d53056f75c78b6c8f98c65cccad8ac676bc6b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array('0.5')) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="array(0.5)"	inputType="ARRAY<STRING>"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c0, array(0.5), 10000)"
+digest	2c61216b02174516cf4e4bf9608aa5b09d33574fa37d8257bb57b77f3a1cafec
+end
+cell	fn2.percentile_approx.pd20
+request	9185cbfac50ed22432b0e5f4540cd45507742757a87f707f3e9cde311365d37d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array('0.5'), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="array(0.5)"	inputType="ARRAY<STRING>"	paramIndex=second	requiredType=("DOUBLE" or "ARRAY<DOUBLE>")	sqlExpr="percentile_approx(c0, array(0.5), 100)"
+digest	69f874c657fa8b9a211c80d5a87dac9f88a8840494fa88f0951ce5709f184964
+end
+cell	fn2.percentile_approx.pl21
+request	f1672c00ed505bac54536e1ca0dd4f24e4d68b450a3fc5bdbfae67c27b3e7add
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(1.5D, NULL)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D,0.0D	exprName=percentage	sqlExpr="percentile_approx(c0, array(1.5, NULL), 10000)"	valueRange=[0.0, 1.0]
+digest	913dfe190cc545d2d26ca8eb417ad658f6fbc2bc4b1a332f592bfd6faa9a44b5
+end
+cell	fn2.percentile_approx.pd21
+request	d4c6e912e908cc76e2bccea00cf4f92a83f135a72669e5c0c80c5da22305c57f
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(1.5D, NULL), 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D,0.0D	exprName=percentage	sqlExpr="percentile_approx(c0, array(1.5, NULL), 100)"	valueRange=[0.0, 1.0]
+digest	d33990d6c6075a07d99428048029c8de87635e6851465f80b657d6c987dcfed6
+end
+cell	fn2.percentile_approx.pl22
+request	abf5d2fd6724d3810b4c40ae39b1bc656527b57b46e3f0e4567a016cdfccdf4c
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, ' 0.5 ') FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0,  0.5 , 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0,  0.5 , 10000)
+digest	88eadb4c6862e61f2374b842ab25617ec146f6009d556c721ed91c940048b165
+end
+cell	fn2.percentile_approx.pd22
+request	f4b3689c731d729f5e3e8ffb35e1955ed9c4e9dbaa2c8d0324833bc73edf9830
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, ' 0.5 ', 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0,  0.5 , 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (decimal 38 18) (attribute)))))	(decimal 38 18)	true	percentile_approx(c0,  0.5 , 100)
+digest	9151e56fcc05a6e3d295550a9afda142d967345ff67cbb80551d987852e00cb3
+end
+cell	fn2.percentile_approx.pl23
+request	a3a6010e26e07c5cccb6f3f269cdc73f35413bdef4117a16644e95b1c6cc8e8d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 'x') FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='x'	sourceType="STRING"	targetType="DOUBLE"
+tuple	0	legacy	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_approx(c0, x, 10000)"
+digest	3a09f1bd000e7ca4b57b50c23e5b4848e3a01e2f9e3e48ad1e3a92220b9d9742
+end
+cell	fn2.percentile_approx.pd23
+request	8b6106f41a0a4a08b9fa6edbc4b7c02696067f3357c323d1ff9df1c3ff3c9337
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 'x', 100) FROM p
+outcome	answered
+column	(field "c0" (decimal 38 18) false)
+tuple	0	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='x'	sourceType="STRING"	targetType="DOUBLE"
+tuple	0	legacy	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_approx(c0, x, 100)"
+digest	cb0c955ebb455e66336e2c9f38087d83e1e3ad6ddd5fc22ff242d255261b2cc4
+end
+cell	fn2.percentile_approx.al0
+request	113757ec64247e2ed15f42a0b94266d3541333cd625c360b8a5291094265e44f
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0.5, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0.5, 100)
+digest	448d842b8ca04520e8e1f7bca527fc0cb4140a42465f88e623ccd156b0e85ca9
+end
+cell	fn2.percentile_approx.ap0
+request	dc87573f3d589d91cbea5d5589c832423877a3060f7b476c20c6ed1432c78fd2
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_approx(c0, 1.5, 100)"	valueRange=[0.0, 1.0]
+digest	b1e7ce57f527d97615dc5056d79bac318ce2056330bce7c50a07ea32dc4979eb
+end
+cell	fn2.percentile_approx.al1
+request	e95b985c8d6490a3bfe2754731859bec572cfaea40f9cdcc67178213dadd7671
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100L) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0.5, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0.5, 100)
+digest	f8696b014232cbe82225c347c004dc74bfaaf09d5b44a0bb51466b85e0db3a40
+end
+cell	fn2.percentile_approx.ap1
+request	1d0892cf70497eeffa3363eab9508c33fc6560164393278b50b2bd7a12b75b16
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100L) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_approx(c0, 1.5, 100)"	valueRange=[0.0, 1.0]
+digest	4691f016156f8bcc7cc8bc3921cfd372943e57e9c74a138340a0a4dbe5aad48a
+end
+cell	fn2.percentile_approx.al2
+request	c9200976432692b542b1c6f9bc22da5add048c2d80e71edfb112a7e24719ac4c
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100S) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0.5, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0.5, 100)
+digest	49d272db94754536ca32d3832cb74416ab1bb3024d9e6b996d45731736f726a9
+end
+cell	fn2.percentile_approx.ap2
+request	4529bf4225bcd39df776708a3865f715ae55603df5f991894c8313ddf6acbf4b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100S) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_approx(c0, 1.5, 100)"	valueRange=[0.0, 1.0]
+digest	452176a20749320e6455abf1fa13fd2695f346bfdf35b3d90f6d585a1772f4c6
+end
+cell	fn2.percentile_approx.al3
+request	5d970ad54e46022afeeb746fa1069a4cde9978ecf1baaa5ea00447e860e76414
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100Y) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0.5, 100)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0.5, 100)
+digest	d322a618957e18f390cc506c81fe1a7cfc7c9042c5393751a6775dd955a7b938
+end
+cell	fn2.percentile_approx.ap3
+request	797856dc3bb6d1ef37a8bd65b0a2eb4e432482a47ca9c929aa91206825b8fa28
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100Y) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_approx(c0, 1.5, 100)"	valueRange=[0.0, 1.0]
+digest	8039df909166fe1098ab7a16e40409cd135ebb0cece0d8f47ae1a9ed5070709b
+end
+cell	fn2.percentile_approx.al4
+request	6c02645353e0ad6fd98f3798923703a13f4175d38ebf4dfc264e414a3b600a7d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0L	exprName=accuracy	sqlExpr="percentile_approx(c0, 0.5, 0)"	valueRange=(0, 2147483647]
+digest	460dfbed83d103abaa96d01e2436ca6b6e4750a24ba62ec5d8ead7df0d9582fa
+end
+cell	fn2.percentile_approx.ap4
+request	7a5b04015ecd082fb4292dc0effa91f73e8a2d25a20372437b7c4f06a8262b41
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0L	exprName=accuracy	sqlExpr="percentile_approx(c0, 1.5, 0)"	valueRange=(0, 2147483647]
+digest	17f9878c74a615172185848be6c7aefe495c499075cc8238713f1cf9a1d83f22
+end
+cell	fn2.percentile_approx.al5
+request	6a325de9a66c31a3bba3f88012f5e6cf806756e96f28a514b2eef7c058b40116
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, -1) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-1L	exprName=accuracy	sqlExpr="percentile_approx(c0, 0.5, -1)"	valueRange=(0, 2147483647]
+digest	ab13286f647a10c0fc653aa62def33f1b0d53335879022cde961f8ff7fed99e5
+end
+cell	fn2.percentile_approx.ap5
+request	37a032c8a0228cec2a8c51db799ac7a14ed58acadd5a9af03a9e40368de14088
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, -1) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-1L	exprName=accuracy	sqlExpr="percentile_approx(c0, 1.5, -1)"	valueRange=(0, 2147483647]
+digest	608d10007e5664a65c42b6e674815b7e9a4e1f55f979ae6df0271abf2d3406c2
+end
+cell	fn2.percentile_approx.al6
+request	602490d95d148b637518d505005eae6061d4eaca24447df19eaa3d55817fe98d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 2147483647) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(c0, 0.5, 2147483647)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(c0, 0.5, 2147483647)
+digest	b8cd51ba353f6995960502736b2b8d0d3b66a50a103e65dbd138c64e9c26efe3
+end
+cell	fn2.percentile_approx.ap6
+request	92aba0396e80dbdaa7bbb7348d9d191d310ee7912002642c1fb139244656caa2
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 2147483647) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_approx(c0, 1.5, 2147483647)"	valueRange=[0.0, 1.0]
+digest	afa004c522ef7e634a1eff21d8a4a8cc87b9296a1d688a02687caf04f7f119c4
+end
+cell	fn2.percentile_approx.al7
+request	444399422703eedfa8796a836ca263fe06fa239b4efd2f537555e8c61d281507
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 2147483648L) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=2147483648L	exprName=accuracy	sqlExpr="percentile_approx(c0, 0.5, 2147483648)"	valueRange=(0, 2147483647]
+digest	24b00f6edc84ba2d34818f7abdc22dad669d500e0c3bdf7acd26d5a921960890
+end
+cell	fn2.percentile_approx.ap7
+request	1740a31388ff9e37e5de19bc00445143ad06a2c47ebaa6a6c8f1e2217bf377bb
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 2147483648L) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=2147483648L	exprName=accuracy	sqlExpr="percentile_approx(c0, 1.5, 2147483648)"	valueRange=(0, 2147483647]
+digest	d7cf2b1fd0edc4c232939cefb94a95b76500fbdea1595f6f949a979aa6519bf4
+end
+cell	fn2.percentile_approx.al8
+request	adb2021f0a32446d03e1ac8c92bc1aad912ee70e0986f5d013fddc916b51272b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, NULL) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=accuracy	sqlExpr="percentile_approx(c0, 0.5, NULL)"
+digest	eb811df7577880c0751fb92e472053b3d0c4b8856bc50cfb76bbbc93ab6c4e3c
+end
+cell	fn2.percentile_approx.ap8
+request	dbbd26967bc43b29988dd643e326fc6619611d106d4d600c8939718d06c88638
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, NULL) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=accuracy	sqlExpr="percentile_approx(c0, 1.5, NULL)"
+digest	17b3dc9cd8965b96c62b5f90821742c926160f1059afc59fe9f17857b5ccacd9
+end
+cell	fn2.percentile_approx.al9
+request	2c8cca6218b9c7dc5ac1fc33112cc28133752b0687b87b5cd241715f24e62fba
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, CAST(NULL AS INT)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=accuracy	sqlExpr="percentile_approx(c0, 0.5, CAST(NULL AS INT))"
+digest	b2ac9169da201af1111b09ceef53d32ee2fb2ba4e7cd795df4eb7866d69a85d4
+end
+cell	fn2.percentile_approx.ap9
+request	017fb6f8ee6d9dc9b06cf424e4a52f5d422bc228133f40692a024c31140bb5d5
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, CAST(NULL AS INT)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=accuracy	sqlExpr="percentile_approx(c0, 1.5, CAST(NULL AS INT))"
+digest	561ca1055b60cc8fbcfd625312160d009aca00eafca2f80c196f704d201908ee
+end
+cell	fn2.percentile_approx.al10
+request	95c216e67d610f692a115ee45d932c763381878e3656709f5c39b86db7b69e8b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100.0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="100.0"	inputType="DECIMAL(4,1)"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c0, 0.5, 100.0)"
+digest	79808f2cd85d7f6fe63ad7a451821c814b5a1fc7bdc53c3a97805eb398392193
+end
+cell	fn2.percentile_approx.ap10
+request	59f32e196ca4b80b559f28d4c7334f6973014cc8f43a0a5b43efb1386f4ad7df
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100.0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="100.0"	inputType="DECIMAL(4,1)"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c0, 1.5, 100.0)"
+digest	577b532d9d0617149b5d3b2d9818f18ee59d6039af74e50d3462b80bbfdf5711
+end
+cell	fn2.percentile_approx.al11
+request	b400cbc5ddc3353c55a429ec38d424bb0439784c6dd64dc99782c6761203182d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, '100') FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="100"	inputType="STRING"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c0, 0.5, 100)"
+digest	79b84894d3e0e3a442de627da266432ce00d6386d2121a4ffd1e7dc68582e30d
+end
+cell	fn2.percentile_approx.ap11
+request	f73515aaa71aff91a65c85f1d86d7bdc600fd4d84dfb99957b9c89c648058ee3
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, '100') FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="100"	inputType="STRING"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c0, 1.5, 100)"
+digest	7e820f1e977d7beb4f309d67aafacc2ca020f339c1bc76bbf668df99bab23684
+end
+cell	fn2.percentile_approx.al12
+request	3f02fd25abb12a1e16a07125398b95c136e96c4e0938d998f440a4163e8d47fd
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 1.5D) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="1.5"	inputType="DOUBLE"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c0, 0.5, 1.5)"
+digest	de8c0bf094d490279207f4aa236ca2e0b99c3582353bc79370fb05e645587005
+end
+cell	fn2.percentile_approx.ap12
+request	4dab7dab161c0755f9e3d88769717a0022df2a219a21932a3cb8ed1b8a1b04da
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 1.5D) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="1.5"	inputType="DOUBLE"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c0, 1.5, 1.5)"
+digest	b15ee10a52650ba323c487c82d64777ddd4a21fb7a1f84f818a0c2a8dc2777b2
+end
+cell	fn2.percentile_approx.al13
+request	10d86118ada871170f23d539590d5f78efacf1d402d7eb1805f47006b8cdc66d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, true) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="true"	inputType="BOOLEAN"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c0, 0.5, true)"
+digest	e9c5d4f2afd72065489f198e9007b4eb32b781d440e1b34cd1f0cdd33ae34ce1
+end
+cell	fn2.percentile_approx.ap13
+request	8aecfc27c605738bb71fada030262509fcac26b749826748f4b8bd4592b39ed2
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, true) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="true"	inputType="BOOLEAN"	paramIndex=third	requiredType="INTEGRAL"	sqlExpr="percentile_approx(c0, 1.5, true)"
+digest	6cce287f236eff9891effb39e7c35cc482d6baf9c903949d2ec334b8fa3f310b
+end
+cell	fn2.percentile_approx.xl0
+request	62448682462d1c53905e19882907343ed09ba09d768aa4f18e820506dfd96dc7
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(1, 0.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(1, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(1, 0.5, 10000)
+digest	3075af894b0afb2de3e57972741dc3d5bc9ba191e373f847a70e5f1c9c4dfd9a
+end
+cell	fn2.percentile_approx.xl1
+request	833f0b33c546a637d68ff7626854f8fb5886e2a9818484cf81afaa33911bc322
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(NULL, 0.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	percentile_approx(NULL, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	percentile_approx(NULL, 0.5, 10000)
+digest	35f745671320fe4badc632cbcd5de721c90a19082e354360835a32d385cf884c
+end
+cell	fn2.percentile_approx.xl2
+request	55c9e0beda29c138de5210f920dfb46473fb21c35e950c7d7a04df5db6aaf3cd
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(1.5D, 0.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	percentile_approx(1.5, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	percentile_approx(1.5, 0.5, 10000)
+digest	686d35e933bd8fb89fc7cab4fba51086b9cd7a57c3a6f9b1ae1499206d91c3e0
+end
+cell	fn2.percentile_approx.xl3
+request	2c90c882753944227d025e3884c3308ab896be2f7495637856369c5b4ba07c9d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx('1', 0.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	percentile_approx(1, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	percentile_approx(1, 0.5, 10000)
+digest	21d32e0535e3effe8d24289654d400c8d89003a2f0251e57c4ca4d35b219bb6a
+end
+cell	fn2.percentile_approx.xl4
+request	efb6035c04a9db8137c1a58cd86834b34203d5f6180b408d7cf81a5b9584934d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(CAST(NULL AS INT), 0.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	int	true	percentile_approx(CAST(NULL AS INT), 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	int	true	percentile_approx(CAST(NULL AS INT), 0.5, 10000)
+digest	9ad7d3fea4990c879db182c89e303ea91158cc7fe303e75cbb89f3188ca77774
+end
+cell	fn2.percentile_approx.xl5
+request	53bf9c0e8290e1025b88a47f2571229edf7468b5b22e73f53349701640e74d04
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(INTERVAL '1' DAY, 0.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(day_time day day)	true	percentile_approx(INTERVAL '1' DAY, 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(day_time day day)	true	percentile_approx(INTERVAL '1' DAY, 0.5, 10000)
+digest	b58c6c24d8e30a5f3917050a52e3dc7cbd22761922d1bca3b3f13dcf84d58a9c
+end
+cell	fn2.percentile_approx.xl6
+request	b9b9ed4dcc935d0e8974c8fcdbeda7ed6efaa04fbbd96e99513f4734c724d53b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(DATE'2000-01-01', 0.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	date	true	percentile_approx(DATE '2000-01-01', 0.5, 10000)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	date	true	percentile_approx(DATE '2000-01-01', 0.5, 10000)
+digest	e81fc3aaa2b5c228c70893770855ecadf849bcc5fbd9c518b9e656264f5dea7b
+end
+cell	fn2.percentile_approx.w
+request	e5f5a387240c93d49e2163b08f0724b1360893733d3d6d816b805332548b98e7
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 0 AS c1, 0D AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' AS c4, DATE'2000-01-01' AS c5, INTERVAL '1-1' YEAR TO MONTH AS c6, array(0) AS c7
+question	SELECT percentile_approx({0}, 0.5) OVER (ORDER BY c1) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" int false)
+column	(field "c2" double false)
+column	(field "c3" (decimal 38 18) false)
+column	(field "c4" string false)
+column	(field "c5" date false)
+column	(field "c6" (year_month year month) false)
+column	(field "c7" (array int false) false)
+tuple	0	both	typed	(attribute)	double	true	percentile_approx(c0, 0.5, 10000) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	1	both	typed	(attribute)	int	true	percentile_approx(c1, 0.5, 10000) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	2	both	typed	(attribute)	double	true	percentile_approx(c2, 0.5, 10000) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	3	both	typed	(attribute)	(decimal 38 18)	true	percentile_approx(c3, 0.5, 10000) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	4	both	typed	(attribute)	double	true	percentile_approx(c4, 0.5, 10000) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	5	both	typed	(attribute)	date	true	percentile_approx(c5, 0.5, 10000) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	6	both	typed	(attribute)	(year_month year month)	true	percentile_approx(c6, 0.5, 10000) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="percentile_approx(c7, 0.5, 10000)"
+digest	61f2dd478bd83d9081b0ec2eeab1295282d1473f308c3321f87287653b81bc41
+end
+cell	fn2.try_sum.x
+request	cb0d96df641a51e2b34ce2e4dfa1e604ddec57890eef836e22b79305a5a906d2
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, CAST(0 AS FLOAT) AS c4, 0D AS c5, CAST(0BD AS DECIMAL(1,0)) AS c6, CAST(0BD AS DECIMAL(38,0)) AS c7, CAST(0.0BD AS DECIMAL(38,18)) AS c8, CAST(0.0BD AS DECIMAL(38,38)) AS c9, '' AS c10, '' COLLATE UTF8_LCASE AS c11, X'' AS c12, DATE'2000-01-01' AS c13, CAST('1 day' AS INTERVAL) AS c14, INTERVAL '1-1' YEAR TO MONTH AS c15, INTERVAL '1' DAY AS c16, parse_json('1') AS c17, array(0) AS c18
+question	SELECT try_sum({0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" float false)
+column	(field "c5" double false)
+column	(field "c6" (decimal 1 0) false)
+column	(field "c7" (decimal 38 0) false)
+column	(field "c8" (decimal 38 18) false)
+column	(field "c9" (decimal 38 38) false)
+column	(field "c10" string false)
+column	(field "c11" (string "UTF8_LCASE") false)
+column	(field "c12" binary false)
+column	(field "c13" date false)
+column	(field "c14" calendar_interval true)
+column	(field "c15" (year_month year month) false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" variant false)
+column	(field "c18" (array int false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_sum(c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_sum(c0)
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_sum(c1)"
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	long	true	try_sum(c2)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	long	true	try_sum(c2)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	long	true	try_sum(c3)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	long	true	try_sum(c3)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_sum(c4)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_sum(c4)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_sum(c5)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_sum(c5)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 11 0)	true	try_sum(c6)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 11 0)	true	try_sum(c6)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 38 0)	true	try_sum(c7)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 38 0)	true	try_sum(c7)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 38 18)	true	try_sum(c8)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 38 18)	true	try_sum(c8)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 38 38)	true	try_sum(c9)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 38 38)	true	try_sum(c9)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_sum(c10)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_sum(c10)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_sum(c11)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_sum(c11)
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="BINARY"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_sum(c12)"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="DATE"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_sum(c13)"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="INTERVAL"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_sum(c14)"
+tuple	15	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(year_month year month)	true	try_sum(c15)
+tuple	15	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(year_month year month)	true	try_sum(c15)
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(day_time day day)	true	try_sum(c16)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(day_time day day)	true	try_sum(c16)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="VARIANT"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_sum(c17)"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_sum(c18)"
+digest	f97989cf5390c34e404ddc1755fbe1acabc065d269ec1ac05c5405ff7cc868a7
+end
+cell	fn2.try_sum.w
+request	17669967878da2564274db9e47ba6b354f548a4607eb9df8c988275e33186cd5
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 0 AS c1, 0D AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' AS c4, DATE'2000-01-01' AS c5, INTERVAL '1-1' YEAR TO MONTH AS c6, array(0) AS c7
+question	SELECT try_sum({0}) OVER (ORDER BY c1) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" int false)
+column	(field "c2" double false)
+column	(field "c3" (decimal 38 18) false)
+column	(field "c4" string false)
+column	(field "c5" date false)
+column	(field "c6" (year_month year month) false)
+column	(field "c7" (array int false) false)
+tuple	0	both	typed	(attribute)	double	true	try_sum(c0) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	1	both	typed	(attribute)	long	true	try_sum(c1) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	2	both	typed	(attribute)	double	true	try_sum(c2) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	3	both	typed	(attribute)	(decimal 38 18)	true	try_sum(c3) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	4	both	typed	(attribute)	double	true	try_sum(c4) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="DATE"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_sum(c5)"
+tuple	6	both	typed	(attribute)	(year_month year month)	true	try_sum(c6) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_sum(c7)"
+digest	ce2d54eb97006d687bf0af83b64b6f246474739eae7b165bf06ead3da128eff0
+end
+cell	fn2.try_sum.l0
+request	4bdcdf42b9ba285acc2d4ef2280ecd89766df8c83dc4365567eb6b08a626e93b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(1) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	long	true	try_sum(1)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	long	true	try_sum(1)
+digest	fc6560a5df4ac829fda1807d7cbbe41bdc8ad6937e30a8c3c25b58539575c9ad
+end
+cell	fn2.try_sum.l1
+request	d71ddb27d716dc5e76a8892650f7846fd77fe004af3b9910ea731f582f38d8ea
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(NULL) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	try_sum(NULL)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	try_sum(NULL)
+digest	537fac301aa59b988b12fc162980e7037b1440ffed51aa391db88760eb4883b6
+end
+cell	fn2.try_sum.l2
+request	d933d25e958b5544ea86ac87d328ab1c9e98a8c3dbb6aee6529cba67fb9f9fc8
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum('1') FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	try_sum(1)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	try_sum(1)
+digest	7b53775f2c04ce1a8a3e09945863b12ceb7b71f96302930b98b8491383d7bfc0
+end
+cell	fn2.try_sum.l3
+request	8b06b10ac03ba6d0753d6366d5e224a47208372dbfe52596c47babd8fadd9eb1
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(1.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(decimal 12 1)	true	try_sum(1.5)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(decimal 12 1)	true	try_sum(1.5)
+digest	b6231720b14d79be8fccd25592a32dafcca5b4b098b1e409da7056b0f55fc201
+end
+cell	fn2.try_sum.l4
+request	01564d506789c8559b9786f54074115985e9308b0e89769a2e4dcfdbd0acd39c
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(CAST(NULL AS INT)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	long	true	try_sum(CAST(NULL AS INT))
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	long	true	try_sum(CAST(NULL AS INT))
+digest	a7b71dbdb8d41fb41b5187749119ff16d1c946f837b90b1e32126b2791c2524c
+end
+cell	fn2.try_sum.l5
+request	cf0d928af8437e5d28f780efc1b4e23c407fb3c03beb666eca8545e86d19eb00
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(INTERVAL '1' DAY) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(day_time day day)	true	try_sum(INTERVAL '1' DAY)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(day_time day day)	true	try_sum(INTERVAL '1' DAY)
+digest	1865d31a73d912240f4861cce758e030a4f0968342c66613ffd9d6106b68ed96
+end
+cell	fn2.try_sum.l6
+request	7503f018272fa4068357822b6a6d294dc19f872a62c0e2579210fe6affd5a942
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(array(1)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="array(1)"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_sum(array(1))"
+digest	144065d5147abcb8409d8fe2826806e9098225ef4ddc6bc49b2295f044c6d09a
+end
+cell	fn2.try_avg.x
+request	108c723be5ce13ea73d8dfae1c6db3fb9c9df6bcc35fc5bd3ab91093173332d6
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, CAST(0 AS FLOAT) AS c4, 0D AS c5, CAST(0BD AS DECIMAL(1,0)) AS c6, CAST(0BD AS DECIMAL(38,0)) AS c7, CAST(0.0BD AS DECIMAL(38,18)) AS c8, CAST(0.0BD AS DECIMAL(38,38)) AS c9, '' AS c10, '' COLLATE UTF8_LCASE AS c11, X'' AS c12, DATE'2000-01-01' AS c13, CAST('1 day' AS INTERVAL) AS c14, INTERVAL '1-1' YEAR TO MONTH AS c15, INTERVAL '1' DAY AS c16, parse_json('1') AS c17, array(0) AS c18
+question	SELECT try_avg({0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" float false)
+column	(field "c5" double false)
+column	(field "c6" (decimal 1 0) false)
+column	(field "c7" (decimal 38 0) false)
+column	(field "c8" (decimal 38 18) false)
+column	(field "c9" (decimal 38 38) false)
+column	(field "c10" string false)
+column	(field "c11" (string "UTF8_LCASE") false)
+column	(field "c12" binary false)
+column	(field "c13" date false)
+column	(field "c14" calendar_interval true)
+column	(field "c15" (year_month year month) false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" variant false)
+column	(field "c18" (array int false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_avg(c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_avg(c0)
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_avg(c1)"
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_avg(c2)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_avg(c2)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_avg(c3)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_avg(c3)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_avg(c4)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_avg(c4)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_avg(c5)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_avg(c5)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 5 4)	true	try_avg(c6)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 5 4)	true	try_avg(c6)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 38 4)	true	try_avg(c7)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 38 4)	true	try_avg(c7)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 38 22)	true	try_avg(c8)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 38 22)	true	try_avg(c8)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(decimal 38 38)	true	try_avg(c9)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(decimal 38 38)	true	try_avg(c9)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_avg(c10)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_avg(c10)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	try_avg(c11)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	try_avg(c11)
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="BINARY"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_avg(c12)"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="DATE"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_avg(c13)"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="INTERVAL"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_avg(c14)"
+tuple	15	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(year_month year month)	true	try_avg(c15)
+tuple	15	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(year_month year month)	true	try_avg(c15)
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(day_time day second)	true	try_avg(c16)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(day_time day second)	true	try_avg(c16)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="VARIANT"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_avg(c17)"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_avg(c18)"
+digest	51f5c14bd83b67bb7ae45f470d24cc205bfdc6fc7f3cfa4adfd875a6f3469eb5
+end
+cell	fn2.try_avg.w
+request	ad26cc2ac4e0aa86b6212a9fb44f85c9ccbaa4c0880705dd78c072fb812299d1
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 0 AS c1, 0D AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' AS c4, DATE'2000-01-01' AS c5, INTERVAL '1-1' YEAR TO MONTH AS c6, array(0) AS c7
+question	SELECT try_avg({0}) OVER (ORDER BY c1) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" int false)
+column	(field "c2" double false)
+column	(field "c3" (decimal 38 18) false)
+column	(field "c4" string false)
+column	(field "c5" date false)
+column	(field "c6" (year_month year month) false)
+column	(field "c7" (array int false) false)
+tuple	0	both	typed	(attribute)	double	true	try_avg(c0) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	1	both	typed	(attribute)	double	true	try_avg(c1) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	2	both	typed	(attribute)	double	true	try_avg(c2) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	3	both	typed	(attribute)	(decimal 38 22)	true	try_avg(c3) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	4	both	typed	(attribute)	double	true	try_avg(c4) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="DATE"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_avg(c5)"
+tuple	6	both	typed	(attribute)	(year_month year month)	true	try_avg(c6) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_avg(c7)"
+digest	f2fded9e643ac89e8bd18235fcc748d4225059c4aef9a7c87280e95dfd483f1f
+end
+cell	fn2.try_avg.l0
+request	5b90c6dafaacb6f3ead0c7757cf9f7475281f7b381118ca48eaadce52d1f5d20
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(1) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	try_avg(1)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	try_avg(1)
+digest	f863d91a9a2ebb06c4bedc0db2f083241cb75c9959e62f793cf96dc4458c9b5c
+end
+cell	fn2.try_avg.l1
+request	8d86543e1afde5aa14b3379cd6d646b76e13418a9535cf7558d6f692eddaa51a
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(NULL) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	try_avg(NULL)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	try_avg(NULL)
+digest	cc44a06743b469491f9b66c2574434ee914f7c00926e1f8c4a25bc7162407789
+end
+cell	fn2.try_avg.l2
+request	e9da342e9f16b494153d3f114a15beeccfb54d565e6a8bbb09ff835817521754
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg('1') FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	try_avg(1)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	try_avg(1)
+digest	26ea54a0dfe080c71b12179e7484d635813a92419ed91614db25d85770eb06d9
+end
+cell	fn2.try_avg.l3
+request	1256f902cf5edc8a3dbb1d926e26ace8ca574da93cffcbaf204af967b95e0568
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(1.5) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(decimal 6 5)	true	try_avg(1.5)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(decimal 6 5)	true	try_avg(1.5)
+digest	a0a3979a234869d2ded532b8e4a657c5f160601c1ae537e0d5983df4ac493fef
+end
+cell	fn2.try_avg.l4
+request	2f9bee08c6f763431d2be3ac0a55b67eebb06dbec676fa5f9655d55873c7fde0
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(CAST(NULL AS INT)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	try_avg(CAST(NULL AS INT))
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	try_avg(CAST(NULL AS INT))
+digest	17d82b45b4c74b15d80b56acc600816ed2dbb09a07751652768e93878e5ed906
+end
+cell	fn2.try_avg.l5
+request	43384d8331cbecc7da3fef10aef5797faba2e5b015fef9437ce2d83c104f66a4
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(INTERVAL '1' DAY) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(day_time day second)	true	try_avg(INTERVAL '1' DAY)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(day_time day second)	true	try_avg(INTERVAL '1' DAY)
+digest	1bbfa2cba119d0c0fd9ecc04d2b09f75e6d46d44fe4d7745c847041a75312271
+end
+cell	fn2.try_avg.l6
+request	b405475409ce41b7647b02bd28bef19c45c88154efc70f21ff35c45e914b1585
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:55:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(array(1)) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="array(1)"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="NUMERIC" or "ANSI INTERVAL"	sqlExpr="try_avg(array(1))"
+digest	0f457e64d260f5e2181dea7579d2eae97aa8ee04230b819ca21a26518feef117
+end

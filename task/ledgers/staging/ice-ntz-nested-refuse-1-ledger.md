@@ -892,7 +892,7 @@ Lines deleted, per file (`grep -cE '^\s*(///|//!|//)'` before and after; the fil
 |---|---|---|
 | `crates/repark-spark/tests/ntz_nested_refuse_casts.rs` | 63 | 10 |
 | `crates/repark-spark/tests/ntz_nested_refuse.rs` | 37 | 8 |
-| `crates/repark-spark/src/tests/ntz_nested_refuse_routes.rs` | 22 | 6 |
+| `crates/repark-spark/tests/unit/ntz_nested_refuse_routes.rs` | 22 | 6 |
 | `crates/repark-spark/src/router/nested_ns.rs` (unit tests) | 19 | 4 |
 | `crates/repark-spark/tests/timestamp_ns_wall_doors.rs` | 7 | 1 |
 | `crates/repark-spark/tests/timestamp_ns_nested_shapes.rs` | 5 | 1 |

@@ -30,4 +30,8 @@ Reproduction, with `<scratchpad>` the Fable sweep scratch folder (not committed)
 
 The seat. COALESCE-ANSI-WIDEN-1 names the same common-type seat for bare `coalesce` and `array` over STRING beside DATE, BINARY and DECIMAL, a different set of positions. NVL-TYPE-COERCION-2 and DECIMAL-COMMON-TYPE-1 name the seat too.
 
+Promoted text refused on the overwrite doors (S2, the owner 2026-12-01) is recorded on
+[COALESCE-ANSI-WIDEN-1](../coalesce-ansi-widen-1-card-2026-10-02.md), section "Promoted text on the overwrite
+doors", the card the owner named the widening card.
+
 Up: [map.md](map.md).

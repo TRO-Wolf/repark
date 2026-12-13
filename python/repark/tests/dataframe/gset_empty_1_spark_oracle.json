@@ -1,0 +1,440 @@
+{
+ "spark": "4.1.2",
+ "recorded": "2026-11-30",
+ "session": {
+  "spark.sql.session.timeZone": "America/New_York",
+  "spark.sql.ansi.enabled": [
+   "true",
+   "false"
+  ]
+ },
+ "setup": [
+  "CREATE NAMESPACE IF NOT EXISTS ice.g",
+  "CREATE TABLE ice.g.e (id INT, k STRING, x DOUBLE) USING iceberg",
+  "CREATE TABLE ice.g.f (id INT, k STRING, x DOUBLE) USING iceberg",
+  "INSERT INTO ice.g.f VALUES (1, 'a', 1.5), (2, 'b', 2.5), (NULL, 'c', 4.0)"
+ ],
+ "cells": {
+  "rollup": {
+   "kind": "sql",
+   "sql": "SELECT id, count(*) FROM ice.g.e GROUP BY ROLLUP(id)"
+  },
+  "rollup_two_keys": {
+   "kind": "sql",
+   "sql": "SELECT id, k, sum(x) FROM ice.g.e GROUP BY ROLLUP(id, k)"
+  },
+  "cube": {
+   "kind": "sql",
+   "sql": "SELECT id, k, count(*), max(x) FROM ice.g.e GROUP BY CUBE(id, k)"
+  },
+  "sets_with_empty": {
+   "kind": "sql",
+   "sql": "SELECT id, count(*) FROM ice.g.e GROUP BY GROUPING SETS ((id), ())"
+  },
+  "sets_empty_only": {
+   "kind": "sql",
+   "sql": "SELECT count(*), sum(x) FROM ice.g.e GROUP BY GROUPING SETS (())"
+  },
+  "rollup_constant": {
+   "kind": "sql",
+   "sql": "SELECT count(*) FROM ice.g.e GROUP BY ROLLUP('k')"
+  },
+  "rollup_where_none": {
+   "kind": "sql",
+   "sql": "SELECT id, count(*) FROM ice.g.f WHERE id > 5 GROUP BY ROLLUP(id)"
+  },
+  "rollup_limit_zero": {
+   "kind": "sql",
+   "sql": "SELECT id, count(*) FROM (SELECT * FROM ice.g.f LIMIT 0) GROUP BY ROLLUP(id)"
+  },
+  "grouping": {
+   "kind": "sql",
+   "sql": "SELECT id, grouping(id), count(*) FROM ice.g.e GROUP BY ROLLUP(id)"
+  },
+  "having": {
+   "kind": "sql",
+   "sql": "SELECT id, count(*) FROM ice.g.e GROUP BY ROLLUP(id) HAVING count(*) >= 0"
+  },
+  "order_by": {
+   "kind": "sql",
+   "sql": "SELECT id, count(*) AS n FROM ice.g.e GROUP BY ROLLUP(id) ORDER BY n DESC"
+  },
+  "not_exists": {
+   "kind": "sql",
+   "sql": "SELECT id FROM ice.g.f WHERE NOT EXISTS (SELECT 1 FROM ice.g.e GROUP BY ROLLUP(id))"
+  },
+  "scalar_subquery": {
+   "kind": "sql",
+   "sql": "SELECT id, (SELECT count(*) FROM ice.g.e GROUP BY ROLLUP(id)) AS c FROM ice.g.f"
+  },
+  "union_all": {
+   "kind": "sql",
+   "sql": "SELECT count(*) AS n FROM ice.g.e GROUP BY ROLLUP(id) UNION ALL SELECT 7"
+  },
+  "cte_cross_join": {
+   "kind": "sql",
+   "sql": "WITH g AS (SELECT id, count(*) AS n FROM ice.g.e GROUP BY ROLLUP(id)) SELECT f.id, g.n FROM ice.g.f AS f CROSS JOIN g"
+  },
+  "divide_by_the_count": {
+   "kind": "sql",
+   "sql": "SELECT * FROM (SELECT id, count(*) AS n FROM ice.g.e GROUP BY ROLLUP(id)) WHERE 10 / n > 1"
+  },
+  "control_sets_without_empty": {
+   "kind": "sql",
+   "sql": "SELECT id, k, count(*) FROM ice.g.e GROUP BY GROUPING SETS ((id), (k))"
+  },
+  "control_key_and_rollup": {
+   "kind": "sql",
+   "sql": "SELECT k, id, count(*) FROM ice.g.e GROUP BY k, ROLLUP(id)"
+  },
+  "control_global": {
+   "kind": "sql",
+   "sql": "SELECT count(*), sum(x) FROM ice.g.e"
+  },
+  "control_non_empty_rollup": {
+   "kind": "sql",
+   "sql": "SELECT id, grouping(id), count(*) FROM ice.g.f GROUP BY ROLLUP(id)"
+  },
+  "control_non_empty_sets": {
+   "kind": "sql",
+   "sql": "SELECT id, count(*) FROM ice.g.f GROUP BY GROUPING SETS ((id), ())"
+  },
+  "df_rollup": {
+   "kind": "df",
+   "table": "ice.g.e",
+   "where": null,
+   "op": "rollup",
+   "keys": [
+    "id"
+   ],
+   "agg": null
+  },
+  "df_cube": {
+   "kind": "df",
+   "table": "ice.g.e",
+   "where": null,
+   "op": "cube",
+   "keys": [
+    "id",
+    "k"
+   ],
+   "agg": [
+    "sum",
+    "x"
+   ]
+  },
+  "df_rollup_where_none": {
+   "kind": "df",
+   "table": "ice.g.f",
+   "where": "id > 5",
+   "op": "rollup",
+   "keys": [
+    "id"
+   ],
+   "agg": [
+    "max",
+    "x"
+   ]
+  },
+  "df_control_non_empty_rollup": {
+   "kind": "df",
+   "table": "ice.g.f",
+   "where": null,
+   "op": "rollup",
+   "keys": [
+    "id"
+   ],
+   "agg": null
+  },
+  "df_control_global": {
+   "kind": "df",
+   "table": "ice.g.e",
+   "where": null,
+   "op": "groupBy",
+   "keys": [],
+   "agg": null
+  },
+  "insert_into": {
+   "kind": "write",
+   "create": "CREATE TABLE ice.g.w_insert (id INT, n BIGINT) USING iceberg",
+   "write": "INSERT INTO ice.g.w_insert SELECT id, count(*) FROM ice.g.e GROUP BY ROLLUP(id)",
+   "read": "SELECT * FROM ice.g.w_insert"
+  },
+  "ctas": {
+   "kind": "write",
+   "create": null,
+   "write": "CREATE TABLE ice.g.w_ctas USING iceberg AS SELECT id, k, count(*) AS n FROM ice.g.e GROUP BY CUBE(id, k)",
+   "read": "SELECT * FROM ice.g.w_ctas"
+  },
+  "df_append": {
+   "kind": "write",
+   "create": "CREATE TABLE ice.g.w_append (id INT, count BIGINT) USING iceberg",
+   "append": {
+    "table": "ice.g.e",
+    "where": null,
+    "op": "rollup",
+    "keys": [
+     "id"
+    ],
+    "agg": null
+   },
+   "target": "ice.g.w_append",
+   "read": "SELECT * FROM ice.g.w_append"
+  }
+ },
+ "answers": {
+  "true": {
+   "rollup": [],
+   "rollup_two_keys": [],
+   "cube": [],
+   "sets_with_empty": [],
+   "sets_empty_only": [],
+   "rollup_constant": [],
+   "rollup_where_none": [],
+   "rollup_limit_zero": [],
+   "grouping": [],
+   "having": [],
+   "order_by": [],
+   "not_exists": [
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     null
+    ]
+   ],
+   "scalar_subquery": [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     null
+    ],
+    [
+     null,
+     null
+    ]
+   ],
+   "union_all": [
+    [
+     7
+    ]
+   ],
+   "cte_cross_join": [],
+   "divide_by_the_count": [],
+   "control_sets_without_empty": [],
+   "control_key_and_rollup": [],
+   "control_global": [
+    [
+     0,
+     null
+    ]
+   ],
+   "control_non_empty_rollup": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     null,
+     0,
+     1
+    ],
+    [
+     null,
+     1,
+     3
+    ]
+   ],
+   "control_non_empty_sets": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     null,
+     1
+    ],
+    [
+     null,
+     3
+    ]
+   ],
+   "df_rollup": [],
+   "df_cube": [],
+   "df_rollup_where_none": [],
+   "df_control_non_empty_rollup": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     null,
+     1
+    ],
+    [
+     null,
+     3
+    ]
+   ],
+   "df_control_global": [
+    [
+     0
+    ]
+   ],
+   "insert_into": [],
+   "ctas": [],
+   "df_append": []
+  },
+  "false": {
+   "rollup": [],
+   "rollup_two_keys": [],
+   "cube": [],
+   "sets_with_empty": [],
+   "sets_empty_only": [],
+   "rollup_constant": [],
+   "rollup_where_none": [],
+   "rollup_limit_zero": [],
+   "grouping": [],
+   "having": [],
+   "order_by": [],
+   "not_exists": [
+    [
+     1
+    ],
+    [
+     2
+    ],
+    [
+     null
+    ]
+   ],
+   "scalar_subquery": [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     null
+    ],
+    [
+     null,
+     null
+    ]
+   ],
+   "union_all": [
+    [
+     7
+    ]
+   ],
+   "cte_cross_join": [],
+   "divide_by_the_count": [],
+   "control_sets_without_empty": [],
+   "control_key_and_rollup": [],
+   "control_global": [
+    [
+     0,
+     null
+    ]
+   ],
+   "control_non_empty_rollup": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     null,
+     0,
+     1
+    ],
+    [
+     null,
+     1,
+     3
+    ]
+   ],
+   "control_non_empty_sets": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     null,
+     1
+    ],
+    [
+     null,
+     3
+    ]
+   ],
+   "df_rollup": [],
+   "df_cube": [],
+   "df_rollup_where_none": [],
+   "df_control_non_empty_rollup": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     null,
+     1
+    ],
+    [
+     null,
+     3
+    ]
+   ],
+   "df_control_global": [
+    [
+     0
+    ]
+   ],
+   "insert_into": [],
+   "ctas": [],
+   "df_append": []
+  }
+ },
+ "native_door": {
+  "sql": "SELECT count(*) FROM (VALUES (1)) AS v(id) WHERE id > 5 GROUP BY ROLLUP(id)",
+  "spark": [],
+  "kept": [
+   [
+    0
+   ]
+  ]
+ }
+}

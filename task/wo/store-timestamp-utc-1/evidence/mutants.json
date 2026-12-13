@@ -1,0 +1,39 @@
+{
+ "unit": "STORE-TIMESTAMP-UTC-1",
+ "head": "e4371b9f8",
+ "mutants": [
+  {
+   "id": "M1",
+   "cause": "leaf_store: a TIMESTAMP leaf bound for DATE or text is staged as CAST",
+   "change": "drop the stores_in_session_zone arm of conform_stage.rs::leaf_store",
+   "door": "Rust",
+   "command": "cargo test -p repark-iceberg --lib conform_stage::tests",
+   "killed": true,
+   "red": [
+    "write::conform_stage::tests::a_timestamp_leaf_bound_for_a_date_or_text_column_stages_a_cast_at_every_site"
+   ],
+   "result": "11 passed, 1 failed"
+  },
+  {
+   "id": "M2",
+   "cause": "seam_one_arrow_cast: the scalar arrow_cast(<timestamp>, 'Date32' | 'Utf8') of MERGE UPDATE and UPDATE becomes CAST",
+   "change": "drop the stores_in_session_zone arm of conform_stage.rs::seam_one_arrow_cast",
+   "door": "Rust",
+   "command": "cargo test -p repark-iceberg --lib conform_stage::tests",
+   "killed": true,
+   "red": [
+    "write::conform_stage::tests::a_scalar_arrow_cast_of_a_timestamp_into_a_date_or_text_column_becomes_a_cast"
+   ],
+   "result": "11 passed, 1 failed"
+  },
+  {
+   "id": "M1+M2-py",
+   "cause": "both arms",
+   "change": "both arms absent: main 9a01c613e's package against the pin file",
+   "door": "Python",
+   "command": "pytest python/repark/tests/writes/test_store_timestamp_utc_1.py",
+   "killed": true,
+   "result": "main 362 failed, 276 passed; head 638 passed. The 362 are the 356 moved store cells and the 6 card lines whose text form main writes as ISO-8601; the 276 are the cells main already stores as Spark does (controls and zone-neutral cells), the 6 INSERT INTO card lines and the 2 fixture checks"
+  }
+ ]
+}

@@ -42,6 +42,11 @@ v1 crate-root re-export lists.
   subscriber carrying both v1 capture layers (catalog span-field capture + merge span-name
   recorder), installed once via a tolerant `Once`; accessors used by `catalog/tests/catalog.rs` and
   `write/merge/tests/streaming_scan.rs`.
+- `tests/ref_retention_grid.rs` + `tests/ref_retention_grid.json` — the crate's first integration test
+  (RETAIN1, 2026-12-12; pins `REF-RETENTION-DROPPED-ON-APPEND-1`): a grid over the 21 write doors Spark was
+  measured on, x format versions 2 and 3, x three placements — 126 cells. Each cell asserts the moved branch
+  keeps Spark's `min-snapshots-to-keep`, `max-snapshot-age-ms` and `max-ref-age-ms`, every other ref is
+  unchanged, and the `snapshot-log` / `metadata-log` deltas are Spark's.
 - `src/catalog/`, `src/microbatch/`, `src/write/` — see [src/map.md](src/map.md) and the per-module maps.
 
 ## I want to...
@@ -83,7 +88,7 @@ v1 crate-root re-export lists.
 - **Known limitations:** the merge-on-read unpartitioned multi-spec edge is guarded loud (a fork
   fast-path defect); credential handling lives inside the fork. Two fork-coupled gaps are carried
   deliberately, and **both are re-verified at every fork repin**
-  ([../../AGENTS.md](../../AGENTS.md) "Version-pin contract"):
+  ([../../DEVELOPMENT.md](../../DEVELOPMENT.md) "Version-pin contract"):
   - **`NamespaceScopedCatalog` (in `src/catalog/provider.rs`) both-sides trait-wrapping audit
     (G17) is CLOSED.** At fork pin `fb0cacfa` (RP-6, 2026-09-01; unchanged from RP-5's
     `00cdde0`, RP-4's `33be9a0`, RP-3's `d408da42`, RP-2's `ce92a7bf`, and RP-1's
@@ -120,7 +125,7 @@ v1 crate-root re-export lists.
     fork's metadata-table `scan` honors `projection` (empty projection included) and
     `table_names` lists catalog entries only (`$`-twins are not enumerated). Engine
     `catalog/metadata_projection.rs` is deleted. Pins
-    `crates/repark-spark/src/tests/metadata_tables.rs::metadata_tables_are_hidden_from_enumeration_but_stay_queryable_through_the_spark_door`
+    `crates/repark-spark/tests/unit/metadata_tables.rs::metadata_tables_are_hidden_from_enumeration_but_stay_queryable_through_the_spark_door`
     and `::metadata_table_projection_honor_all_types` now pin the fork.
   - **`IcebergSchemaProvider` name-directory population is still lazy at pin `fb0cacfa`
     (RP-6 re-verified 2026-09-01; first measured at `5e7b2e4`).** `try_new`

@@ -84,7 +84,7 @@ COVERAGE_ATTESTATION:
     - id: AT-1
       status: ATTACKED
       evidence: Every clause comes from the 102-probe Spark measurement or the scoreboard record. The eight cells replay EQUAL, and the probe matrix moves from 52 divergences to 26 with none new.
-      artifacts: [python/repark/tests/writes/test_ice_write_refusals_1.py, crates/repark-spark/src/tests/accept_any_refusals.rs]
+      artifacts: [python/repark/tests/writes/test_ice_write_refusals_1.py, crates/repark-spark/tests/unit/accept_any_refusals.rs]
     - id: AT-2
       status: ATTACKED
       evidence: Literal, mixed, short, extra, renamed, case-changed, column-list, VALUES-alias, overwrite, TABLE-keyword and view-star sources are exercised, with and without the property and the conf. MERGE runs with star, explicit, insert-only, update-only, delete-only and reordered clauses. Round 2 adds mixed-case, quoted, UNION-arm, reference and literal names; the three DataFrame writers; repeated names, exact and case-folded; the BY NAME overwrite; a failing table load and a missing table; REPLACE INTO; and the PARTITION shapes (measured, listed in R-3). Round 3 adds 84 expression and star shapes (`target/probe-u6-r2fix/`), the critic's h1..h9, and empty overwrites.
@@ -118,7 +118,7 @@ COVERAGE_ATTESTATION:
     - id: AT-10
       status: ATTACKED
       evidence: Eighteen mutations, each red on a named pin (table above). Every new branch has a nameable input.
-      artifacts: [crates/repark-spark/src/tests/accept_any_refusals.rs, crates/repark-iceberg/src/write/schema_evolution/tests.rs]
+      artifacts: [crates/repark-spark/tests/unit/accept_any_refusals.rs, crates/repark-iceberg/src/write/schema_evolution/tests.rs]
   complete: true
 ```
 

@@ -34,7 +34,7 @@ from repark.spark.dataframe.writer_s3 import is_s3_url
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 MOTOPY = REPO_ROOT / "target" / "u12" / "moto-venv" / "bin" / "python"
-ORACLE_PATH = REPO_ROOT / "task" / "ledgers" / "staging" / "u12-probes" / "u12-spark.json"
+ORACLE_PATH = Path(__file__).resolve().parent / "fixtures" / "u12-spark.json"
 BUCKET = "u12cell"
 ROWS = [(1, "a"), (2, "b"), (3, "a")]
 ROWS2 = [(10, "x"), (11, "y")]

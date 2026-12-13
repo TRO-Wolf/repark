@@ -17,8 +17,8 @@ lifecycle design (option A).
 
 | Item | Artifact | Role |
 |---|---|---|
-| **1 — 4 Rust MERGE pins** | [`crates/repark-spark/src/tests/merge.rs`](../../../../crates/repark-spark/src/tests/merge.rs) | G3 pins deferred by G-4's file ban |
-| map lockstep | [`crates/repark-spark/src/tests/map.md`](../../../../crates/repark-spark/src/tests/map.md) | documents the four new pin names |
+| **1 — 4 Rust MERGE pins** | [`crates/repark-spark/src/tests/merge.rs`](../../../../crates/repark-spark/tests/unit/merge.rs) | G3 pins deferred by G-4's file ban |
+| map lockstep | [`crates/repark-spark/src/tests/map.md`](../../../../crates/repark-spark/tests/unit/map.md) | documents the four new pin names |
 | **4 — NIT: GAV pin CP-8** | [`python/repark/tests/test_merge_differential_parity.py`](../../../../python/repark/tests/writes/test_merge_differential_parity.py) | Spark-minor derived from pinned pyspark |
 | **4 — NIT: dead knob** | same + `_record_merge_differential_goldens.py` | `spark_needs_cow_props` removed |
 | **4 — NIT: re-derive recipe** | module docstring + record driver + this ledger | full parity-live sync line quoted |

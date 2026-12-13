@@ -1,0 +1,5 @@
+ALTER TABLE t ALTER COLUMN id TYPE BIGINT
+
+(AlterTable @0-40/1:0
+  :name ["t"]
+  :action (AlterColumns :changes [(AlterColumn :column ["id"] :change (Type :data_type long))]))

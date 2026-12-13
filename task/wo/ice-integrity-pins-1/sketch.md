@@ -146,7 +146,7 @@ equality). It proves nothing about the real v1.5.4 wheel or about delete files; 
 
 ## 3. Pin K: kill between the data files and the commit
 
-**Built 2026-10-22 (pin K, local).** `crates/repark-spark/src/tests/kill_mid_write.rs` and
+**Built 2026-10-22 (pin K, local).** `crates/repark-spark/tests/unit/kill_mid_write.rs` and
 `kill_mid_write_hold.rs`: the 18 cells of §3.3 green, 20 of 20 runs, four mutations red
 ([the unit ledger](../../ledgers/staging/ice-integrity-pins-1-ledger.md)). Premises corrected on
 main `18626942` and fork `d80a2884`: the fork lines moved (`Transaction::commit` `:373`,
@@ -210,7 +210,7 @@ commit request has not reached Glue or S3 Tables.
 
 | Option | Mechanism | Precision | Product hook | Cost | Verdict |
 |---|---|---|---|---|---|
-| **K-A** test catalog decorator and a re-run child | The Rust test re-runs its own binary as a child (an environment key selects the child arm). The child wraps the memory catalog in `HoldCatalog`, a test-only `Catalog` that forwards every call; its `update_table` writes a marker file holding the attempted snapshot ids and then waits forever. The child registers it as a session catalog (`register_iceberg_catalog`, the helper at `crates/repark-spark/src/tests/describe_view_routing.rs:255`) and runs the statement through the Spark door. The parent waits for the marker, kills the child (`SIGKILL`), and reopens from a fresh catalog. | exact | none (test code only) | one test file of about 250 lines; 18 children (§3.3), estimated 20 to 40 s (unmeasured) | **chosen for the Rust pin** |
+| **K-A** test catalog decorator and a re-run child | The Rust test re-runs its own binary as a child (an environment key selects the child arm). The child wraps the memory catalog in `HoldCatalog`, a test-only `Catalog` that forwards every call; its `update_table` writes a marker file holding the attempted snapshot ids and then waits forever. The child registers it as a session catalog (`register_iceberg_catalog`, the helper at `crates/repark-spark/tests/unit/describe_view_routing.rs:255`) and runs the statement through the Spark door. The parent waits for the marker, kills the child (`SIGKILL`), and reopens from a fresh catalog. | exact | none (test code only) | one test file of about 250 lines; 18 children (§3.3), estimated 20 to 40 s (unmeasured) | **chosen for the Rust pin** |
 | **K-B** the catalog endpoint gate holds the commit request | The child's session points its catalog at the gate of §4.2. The gate holds `UpdateTable` (Glue) or `UpdateTableMetadataLocation` (S3 Tables) unanswered and unforwarded, and tells the parent. The parent kills the child; the gate then closes the connection without forwarding. | exact: the request is held, the metadata file is written | none | shares the gate with pin U | **chosen for the live leg** |
 | K-C kill on file observation | M1: poll the table directory, kill at a trigger file | a race of milliseconds between the manifest list and the metadata file; M1 reached both sides | none | none | rejected as a pin |
 | K-D stop at a system call | `strace --inject` or an `LD_PRELOAD` shim stops the child at the first rename onto `*.metadata.json` | exact on a local file system only | none, but a C shim or `strace` on the runner | medium; Linux only; breaks if the storage layer stops renaming | rejected |
@@ -260,7 +260,7 @@ S3 Tables maintenance may commit in between (§7).
 
 ### 3.4 Where the pins live
 
-- `crates/repark-spark/src/tests/kill_mid_write.rs` (new): `HoldCatalog`, the child arm, the 18
+- `crates/repark-spark/tests/unit/kill_mid_write.rs` (new): `HoldCatalog`, the child arm, the 18
   cells; `#[cfg(unix)]`. It joins the existing library test binary beside
   `describe_view_routing.rs`, whose `register_catalog` it reuses, so it adds no test binary.
   If T-1 has moved `crates/repark-spark/src/tests/` into one `tests/it` binary by then, it
@@ -273,7 +273,7 @@ S3 Tables maintenance may commit in between (§7).
 ## 4. Pin U: the unknown commit outcome, live
 
 **Built 2026-10-22 (pin U, legs pending #1070).**
-- The offline twin is `crates/repark-spark/src/tests/commit_unknown_doors.rs` with
+- The offline twin is `crates/repark-spark/tests/unit/commit_unknown_doors.rs` with
   `commit_unknown_gate.rs`: the 24 cells of §4.5, green, and red under five mutants.
 - The live leg is `python/repark/tests/parity/test_aws_acceptance_commit_unknown.py`, with its
   gate in `_acceptance_commit_gate.py`, its signer in `_acceptance_sigv4.py` and its resolver in
@@ -392,7 +392,7 @@ pins (PR-5A) cover it, named here and not run. Count: (5 + 2) × 3 doors × 2 fo
 
 - `python/repark/tests/test_aws_acceptance_commit_unknown.py` (new): the live leg, with the gate
   of §3.4.
-- `crates/repark-spark/src/tests/commit_unknown_doors.rs` (new): the offline twin. A test
+- `crates/repark-spark/tests/unit/commit_unknown_doors.rs` (new): the offline twin. A test
   `GateCatalog` on the memory catalog forwards and answers unknown, or answers unknown without
   forwarding, and fails `load_table` for the status-check window or not: U-1 to U-4, three doors,
   v2 and v3, 24 cells, asserting the same answers (the class through `engine_err`, the id present
@@ -492,8 +492,8 @@ refusal through `classify_v3_create_outcome`, as the acceptance legs already do.
 | `python/repark/tests/_acceptance_cross_release_runner.py` | the runner of leg X | helper, not collected |
 | `python/repark/tests/previous_release_requirements.txt` | hash-pinned 1.5.4 | read by the workflow |
 | `python/repark/tests/test_acceptance_commit_gate.py` | the gate against a loopback fake endpoint with dummy keys (M3's shape): commit detection on both catalogs, the scratch-namespace refusal, every script (forward, reset, hold), SigV4 against fixed test vectors | every pull request, no AWS |
-| `crates/repark-spark/src/tests/kill_mid_write.rs` | pin K, 18 cells (§3.4) | every pull request |
-| `crates/repark-spark/src/tests/commit_unknown_doors.rs` | U's offline twin, 24 cells (§4.5) | every pull request |
+| `crates/repark-spark/tests/unit/kill_mid_write.rs` | pin K, 18 cells (§3.4) | every pull request |
+| `crates/repark-spark/tests/unit/commit_unknown_doors.rs` | U's offline twin, 24 cells (§4.5) | every pull request |
 
 Markers: each leg module carries the same module-level
 `pytestmark = pytest.mark.skipif(os.environ.get("REPARK_AWS_ACCEPTANCE") != "1", …)` as

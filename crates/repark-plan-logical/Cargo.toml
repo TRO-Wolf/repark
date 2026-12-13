@@ -1,0 +1,17 @@
+[package]
+name = "repark-plan-logical"
+description = "The bound plan: column ids, typed expressions with nullability, resolved functions, a validator and EXPLAIN."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+repark-error.workspace = true
+repark-function-api.workspace = true
+repark-types.workspace = true
