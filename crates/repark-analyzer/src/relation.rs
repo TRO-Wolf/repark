@@ -363,7 +363,7 @@ impl Binder<'_> {
         })
     }
 
-    fn condition(
+    pub(crate) fn condition(
         &mut self,
         condition: &Expr,
         stack: &ScopeStack,

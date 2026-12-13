@@ -46,7 +46,7 @@ types, the stored form; `PLAN_LOGICAL_BLESS=1` rewrites; `tests/fixtures/spark_o
   ids of its immediate outer scope that it uses); `LATERAL` is the dependent join. An outer reference states its
   depth: 1 is the scope that holds the subquery. Lowering will produce the semi, anti, single and mark kinds.
 - **Row changes:** a target `Scan` with exactly one `RowId` column; conditions and assignments over ids; an
-  assignment is (field ordinal, struct path, value); merge clauses in order, each seeing what its kind may see.
+  assignment is (field ordinal, struct path, value, null check): its store conversion is a store `Cast` in the value, and the null check (Spark's `AssertNotNull`) is set where a nullable value meets a NOT NULL field; merge clauses in order, each seeing what its kind may see.
   Copy-on-write or merge-on-read is chosen when the row change is lowered (S3), by the bridge's write entry in S2.
 - **Insertion:** one source id per target field in table order; a static partition value is a source column; a
   replace condition is over a scan of the target. **Output:** the `Query` root, duplicate names allowed.
@@ -76,7 +76,7 @@ Expressions are positional: `(col #ID T N)`, `(outer #ID DEPTH T N)`, `(var #ID 
 `(call SIGNATURE [ARGS])`, `(cast E T N KIND MODE)`, `(case [(when C V)] ELSE|- T N)`, `(get_field E ORD T N)`,
 `(get_element E KEY MODE T N)`, `(lambda [COLUMNS] BODY)`, `(subquery scalar|exists|(in [E])|(quantified E SIG
 any|all) PLAN [IDS] T N)`. Types, values, signatures and modes use their crates' forms. One generic writer serves
-the printer and the depth measure, so the validator and the reader count the same groups.
+the printer and the depth measure, so the validator and the reader count the same groups. An assignment's null check is a `(checked)` group after its value, written only when set; `EXPLAIN` prints `not null` before the value.
 
 **The nesting bound.** `repark_error::stack::PLAN_NESTING_LIMIT` (4,096 groups of the stored text). `nesting`
 measures it (64 groups on the caller's stack, deeper on a sized one); the validator, `explain` and `to_text`
@@ -86,9 +86,9 @@ refuse past it with invariant 10, the reader refuses at the tokenizer. Nodes clo
 **Validator checks** (`validate`, `REPARK_PLAN_INVALID` naming the invariant, the operator path and the id):
 2 a second producer, a reference no input shows; 3 a type or nullability unlike what is shown, call arguments
 unlike the signature (`equals_ignore_compatible_nullability`), a non-boolean condition, store and set-operation
-types; a cast of any kind (explicit, try, store, implicit) stored not null over an input that may be null; a `TRY` cast over a not-null input keeps the not null the dialect gives (Spark types it so when the cast cannot fail); a set operation's first input fits its output (`equals_ignore_compatible_nullability`, names compared), a later input of `UNION` fits its output by position: same structure and field count, each nullability no wider than the output's, field names not compared (`by_position`); the later input of `INTERSECT` and `EXCEPT` with nullability ignored (`equals_ignore_nullability`), because their rows come from the first side (VAL1). 4 an outer reference at the wrong depth, a correlation list unlike the uses; 5 a target without exactly one
+types; a nullable assigned value into a NOT NULL field without its null check; a cast of any kind (explicit, try, store, implicit) stored not null over an input that may be null; a `TRY` cast over a not-null input keeps the not null the dialect gives (Spark types it so when the cast cannot fail); a set operation's first input fits its output (`equals_ignore_compatible_nullability`, names compared), a later input of `UNION` fits its output by position: same structure and field count, each nullability no wider than the output's, field names not compared (`by_position`); the later input of `INTERSECT` and `EXCEPT` with nullability ignored (`equals_ignore_nullability`), because their rows come from the first side (VAL1). 4 an outer reference at the wrong depth, a correlation list unlike the uses; 5 a target without exactly one
 row identifier, an output or insertion naming one, overlapping assignments, a merge action that does not fit its
-clause, an inserted row that misses a field; 6 a scan or assignment of a field the table lacks or types
+clause, an inserted row that misses a field, a null check that no nullable value needs; 6 a scan or assignment of a field the table lacks or types
 differently; 8 an output naming an id its input does not show; 10 the bound. Invariants 1, 7 and 9 hold by
 construction: no reference holds a label, the lint and `check-engine-match-arms`, review. The two lambda-scope tests are in `validate/tests.rs`.
 

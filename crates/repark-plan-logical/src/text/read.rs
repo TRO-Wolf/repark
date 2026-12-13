@@ -657,8 +657,18 @@ fn assignments(r: &mut Reader) -> Result<Vec<Assignment>, Error> {
         let field = u32::read(r)?;
         let path = list(r, u32::read)?;
         let value = expr(r)?;
+        let null_check = r.peek_tag().as_deref() == Some("checked");
+        if null_check {
+            r.open("checked")?;
+            r.close()?;
+        }
         r.close()?;
-        Ok(Assignment { field, path, value })
+        Ok(Assignment {
+            field,
+            path,
+            value,
+            null_check,
+        })
     })
 }
 

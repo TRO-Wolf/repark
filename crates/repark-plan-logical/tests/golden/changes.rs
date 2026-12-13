@@ -156,6 +156,7 @@ fn s40(ids: &mut Ids) -> Statement {
         field: 1,
         path: Vec::new(),
         value: lit_text("upd"),
+        null_check: false,
     }];
     Statement::Update(Update {
         target,
@@ -181,6 +182,7 @@ fn s41(ids: &mut Ids) -> Statement {
                 field: 1,
                 path: Vec::new(),
                 value: seen(&source, sv),
+                null_check: false,
             }]),
         },
         MergeClause {
@@ -191,11 +193,13 @@ fn s41(ids: &mut Ids) -> Statement {
                     field: 0,
                     path: Vec::new(),
                     value: seen(&source, sid),
+                    null_check: false,
                 },
                 Assignment {
                     field: 1,
                     path: Vec::new(),
                     value: seen(&source, sv),
+                    null_check: false,
                 },
             ]),
         },
@@ -232,6 +236,7 @@ fn s42(ids: &mut Ids) -> Statement {
             field: 1,
             path: Vec::new(),
             value: stored,
+            null_check: false,
         }]),
     }];
     Statement::Merge(Box::new(Merge {
@@ -313,6 +318,7 @@ fn s48(ids: &mut Ids) -> Statement {
         field: 1,
         path: Vec::new(),
         value: col(&target, 2).reference(),
+        null_check: false,
     }];
     Statement::Update(Update {
         target,

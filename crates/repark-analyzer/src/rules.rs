@@ -731,6 +731,45 @@ pub trait GeneratorRules {
     fn refuse(&self, refusal: &GeneratorRefusal<'_>) -> Error;
 }
 
+pub enum AssignmentFault<'r> {
+    Multiple {
+        column: &'r [String],
+        values: Vec<String>,
+    },
+    Conflicting {
+        column: &'r [String],
+        assignments: Vec<String>,
+    },
+    Missing {
+        column: &'r str,
+    },
+    Nested {
+        assignments: Vec<String>,
+    },
+}
+
+pub enum ChangeRefusal<'r> {
+    Unsafe {
+        column: &'r [String],
+        from: &'r DataType,
+        to: &'r DataType,
+    },
+    Assignments {
+        written: &'r [String],
+        faults: &'r [AssignmentFault<'r>],
+    },
+    Unresolved {
+        name: &'r str,
+        candidates: &'r [String],
+    },
+}
+
+pub trait ChangeRules {
+    fn store(&self, from: &DataType, to: &DataType, mode: &Mode) -> Option<Mode>;
+
+    fn refuse(&self, refusal: &ChangeRefusal<'_>) -> Error;
+}
+
 pub trait Dialect {
     fn joins(&self) -> &dyn JoinRules;
 
@@ -753,6 +792,8 @@ pub trait Dialect {
     fn subqueries(&self) -> &dyn SubqueryRules;
 
     fn generators(&self) -> &dyn GeneratorRules;
+
+    fn changes(&self) -> &dyn ChangeRules;
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, crate::Unsupported>;
 }

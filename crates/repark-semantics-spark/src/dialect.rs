@@ -63,6 +63,10 @@ impl Dialect for Spark {
         &SPARK_GENERATORS
     }
 
+    fn changes(&self) -> &dyn repark_analyzer::ChangeRules {
+        &crate::changes::SPARK_CHANGES
+    }
+
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {
         crate::settings::rules(settings)
     }

@@ -36,6 +36,7 @@ pub struct Assignment {
     pub field: u32,
     pub path: Vec<u32>,
     pub value: Expr,
+    pub null_check: bool,
 }
 
 pub struct Delete {
@@ -191,7 +192,12 @@ repark_error::deep_struct!(Insert {
     values,
     mode
 });
-repark_error::deep_struct!(Assignment { field, path, value });
+repark_error::deep_struct!(Assignment {
+    field,
+    path,
+    value,
+    null_check
+});
 repark_error::deep_struct!(Delete { target, condition });
 repark_error::deep_struct!(Update {
     target,

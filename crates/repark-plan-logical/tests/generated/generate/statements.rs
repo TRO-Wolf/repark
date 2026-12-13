@@ -34,6 +34,7 @@ impl Gen {
                 field: u32::try_from(index).unwrap(),
                 path,
                 value,
+                null_check: false,
             });
         }
         values

@@ -1,7 +1,8 @@
 use std::collections::BTreeMap;
 
 use repark_connector_api::{
-    Context, Relation, RelationName, TableDescription, ViewDescription, ViewKind,
+    Capabilities, Capability, Context, Relation, RelationName, RowIdentifier, RowMode,
+    TableDescription, ViewDescription, ViewKind,
 };
 use repark_plan_logical::{CatalogRef, ColumnId, Expr, Node, Plan, Statement, walk};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style, iceberg_metadata};
@@ -164,6 +165,15 @@ fn spark_world(statement: &str) -> World {
             schema,
         );
         table.metadata = Schema::new(iceberg_metadata());
+        table.row_id = Some(RowIdentifier {
+            columns: vec![0, 1],
+        });
+        table.capabilities = Capabilities::new([
+            Capability::Read,
+            Capability::Delete(RowMode::CopyOnWrite),
+            Capability::Update(RowMode::CopyOnWrite),
+        ])
+        .unwrap();
         catalog.table(table, 0).unwrap();
     }
     World {
@@ -220,6 +230,15 @@ fn outer_columns(statement: &Statement) -> String {
     columns.join(",")
 }
 
+fn target_of(statement: &Statement) -> String {
+    let targets = statement.targets();
+    let [target] = targets.as_slice() else {
+        return "no single target".to_string();
+    };
+    let rows = target.row_ids().count();
+    format!("{}:{rows}", target.table.name.join("."))
+}
+
 #[test]
 fn the_337_cells_bind_in_full_or_stop_at_their_subquery() {
     let lookup = every_function();
@@ -238,12 +257,26 @@ fn the_337_cells_bind_in_full_or_stop_at_their_subquery() {
             "{}",
             cell.id
         );
-        let (select, outer) = select_forms(&cell.statement);
+        let (_, outer) = select_forms(&cell.statement);
+        let select = cell.statement.clone();
         let world = spark_world(&cell.statement);
+        let wanted_target = format!("ns.t_{}:1", cell.id);
         match bind(&world, &select, false, &lookup) {
             Ok(bound) if spark_condition.is_none() => {
                 let engine = outer_columns(&bound);
-                if engine == *columns {
+                let kind = bound.kind().name();
+                let expected = if select.starts_with("DELETE") {
+                    "Delete"
+                } else {
+                    "Update"
+                };
+                if target_of(&bound) != wanted_target || kind != expected {
+                    off.push(format!(
+                        "{}: {kind} of {} : {select}",
+                        cell.id,
+                        target_of(&bound)
+                    ));
+                } else if engine == *columns {
                     compared += 1;
                 } else {
                     off.push(format!(

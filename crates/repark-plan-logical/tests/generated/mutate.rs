@@ -271,6 +271,7 @@ pub fn row_change(statement: &mut Statement, g: &mut Gen) -> bool {
                 field: first.field,
                 path: first.path.clone(),
                 value: first.value.clone(),
+                null_check: false,
             };
             update.assignments.push(copy);
             true

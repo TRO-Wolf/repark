@@ -348,10 +348,20 @@ impl<'a> Check<'a> {
             }
             targets.push(target);
             self.expr(&assignment.value, sees)?;
+            let nullable = assignment.value.nullable();
+            if assignment.null_check && (!nullable || field.nullable()) {
+                return Err(self.fail(
+                    Invariant::RowChange,
+                    format!(
+                        "field {} checks for null a value that needs no check",
+                        assignment.field
+                    ),
+                ));
+            }
             self.stores(
                 &field,
                 &assignment.value.data_type(),
-                assignment.value.nullable(),
+                nullable && !assignment.null_check,
                 "an assigned value",
             )?;
         }

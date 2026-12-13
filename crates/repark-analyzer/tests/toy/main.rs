@@ -175,6 +175,23 @@ impl Operators for ToyOperators {
 
 struct ToyGenerators;
 
+struct ToyChanges;
+
+impl repark_analyzer::ChangeRules for ToyChanges {
+    fn store(
+        &self,
+        _from: &repark_types::DataType,
+        _to: &repark_types::DataType,
+        _mode: &Mode,
+    ) -> Option<Mode> {
+        None
+    }
+
+    fn refuse(&self, _refusal: &repark_analyzer::ChangeRefusal<'_>) -> Error {
+        Error::internal("the toy dialect changes no row")
+    }
+}
+
 impl repark_analyzer::GeneratorRules for ToyGenerators {
     fn table_function(&self, _name: &str) -> Option<repark_analyzer::TableFunction> {
         None
@@ -256,6 +273,10 @@ impl Dialect for Toy {
 
     fn generators(&self) -> &dyn repark_analyzer::GeneratorRules {
         &ToyGenerators
+    }
+
+    fn changes(&self) -> &dyn repark_analyzer::ChangeRules {
+        &ToyChanges
     }
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {

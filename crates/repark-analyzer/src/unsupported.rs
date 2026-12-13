@@ -7,6 +7,7 @@ use repark_plan_spec::Origin;
 pub enum Unsupported {
     Statement(&'static str),
     RowChange(&'static str),
+    ChangeForm(&'static str),
     Relation(&'static str),
     Join,
     LateralSubquery,
@@ -68,6 +69,7 @@ impl Unsupported {
         match self {
             Unsupported::Statement(kind) => format!("the statement {kind}"),
             Unsupported::RowChange(kind) => format!("the row change {kind}"),
+            Unsupported::ChangeForm(form) => (*form).to_string(),
             Unsupported::Relation(kind) => format!("the relation {kind}"),
             Unsupported::Join => "a join".to_string(),
             Unsupported::LateralSubquery => "a LATERAL subquery".to_string(),
@@ -158,6 +160,7 @@ impl Unsupported {
         match self {
             Unsupported::Statement(_) => "S5",
             Unsupported::RowChange(_)
+            | Unsupported::ChangeForm(_)
             | Unsupported::MetadataColumn(_)
             | Unsupported::MetadataTravel
             | Unsupported::MetadataAggregate
