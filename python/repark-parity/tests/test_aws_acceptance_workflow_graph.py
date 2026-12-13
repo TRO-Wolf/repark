@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+from pathlib import Path
 from typing import Any
 
 import pytest
 from test_ice_read_perf_bench_workflow import _job_block, _run_script, _steps, _text
-from workflow_expr import evaluate, job_runs
+from workflow_expr import evaluate, interpolate, job_runs
 
 LEGS = ("acceptance-dbt", "integrity-u", "integrity-x")
 SPARK_JOBS = (*LEGS, "flat-matrix")
@@ -21,6 +24,14 @@ DIGEST = "0123456789abcdef" * 4
 PINNED = {"published_version": RELEASE, "published_sha256": DIGEST}
 SWEEP = "ORPHAN_SWEEP: ${{ vars.AWS_ACCEPTANCE_ORPHAN_SWEEP || 'report' }}"
 IVY_KEY = "ivy-${{ runner.os }}-${{ hashFiles('python/repark/tests/_oracle_pins.py') }}"
+STALE_GROUP = "aws-acceptance-stale-append"
+REPO = Path(__file__).resolve().parents[3]
+PARITY = "python/repark/tests/parity"
+DISPATCH_LEGS = {
+    "flat-matrix": ("fm", f"{PARITY}/test_aws_acceptance_flat_matrix.py"),
+    "ctas-failure": ("cf", f"{PARITY}/test_aws_acceptance_ctas_failure.py"),
+    "stale-append": ("sa", f"{PARITY}/test_aws_acceptance_stale_append.py"),
+}
 
 
 def _jobs(text: str) -> list[str]:
@@ -168,6 +179,17 @@ SCENARIOS: list[tuple[str, dict[str, Any], set[str], str, str | None]] = [
         for catalog in ("glue", "s3tables")
         for version, group in (("", "all"), (RELEASE, "pilot"))
     ],
+    *[
+        (
+            "workflow_dispatch",
+            {"leg": "stale-append", "catalog": catalog, **PINNED, "published_version": version},
+            {"fetch-published" if version else "build", "flat-matrix", "flat-matrix-cleanup"},
+            STALE_GROUP,
+            "fetch-published" if version else "build",
+        )
+        for catalog in ("glue", "s3tables")
+        for version in ("", RELEASE)
+    ],
 ]
 
 
@@ -228,6 +250,14 @@ def test_every_leg_that_runs_downloads_the_wheel_and_no_build_runs_twice() -> No
             {"build", "flat-matrix-cleanup"},
         ),
         ("workflow_dispatch", {"leg": "ctas-failure"}, frozenset(), True, {"flat-matrix-cleanup"}),
+        (
+            "workflow_dispatch",
+            {"leg": "stale-append"},
+            frozenset({"build"}),
+            False,
+            {"build", "flat-matrix-cleanup"},
+        ),
+        ("workflow_dispatch", {"leg": "stale-append"}, frozenset(), True, {"flat-matrix-cleanup"}),
         ("schedule", {}, frozenset(), True, {"backstop"}),
     ],
 )
@@ -250,6 +280,7 @@ def test_the_full_matrix_runs_its_shards_longest_first_at_the_chosen_parallelism
         ("flat-matrix", "all", LONGEST_FIRST),
         ("flat-matrix", "J3b", ["J3b"]),
         ("ctas-failure", "pilot", ["pilot"]),
+        ("stale-append", "all", ["all"]),
     ):
         overrides = {"leg": leg, "group": group, "parallel": parallel}
         context = _context("workflow_dispatch", _values("workflow_dispatch", overrides), {})
@@ -424,3 +455,52 @@ def test_the_backstop_takes_the_sweep_mode_from_the_owner_variable_only(
     assert (
         "--orphan-limit" not in text and "AWS_ACCEPTANCE_ORPHAN_SWEEP" not in text.split("jobs:")[0]
     )
+
+
+@pytest.mark.parametrize("leg", sorted(DISPATCH_LEGS))
+def test_each_dispatch_leg_runs_its_own_module_under_its_own_run_prefix(
+    leg: str, tmp_path: Path
+) -> None:
+    letter, module = DISPATCH_LEGS[leg]
+    text = _text()
+    block = _job_block(text, "flat-matrix")
+    context = _context("workflow_dispatch", _values("workflow_dispatch", {"leg": leg}), {})
+    context["github"] |= {"run_id": "77", "run_attempt": "1"}
+    assert evaluate(_line(block, "REPARK_ACCEPT_LEG"), context) == letter
+    (cleanup,) = [
+        step
+        for step in _steps(_job_block(text, "flat-matrix-cleanup"))
+        if "aws_acceptance_cleanup.py" in step
+    ]
+    assert interpolate(_line(cleanup, "RUN_PREFIX"), context) == f"testing_r77a1_{letter}_"
+    (run,) = [step for step in _steps(block) if "--basetemp=" in step]
+    script = _run_script(run) or ""
+    stub = 'uv() { printf "%s\\n" "$@"; }'
+    shell = subprocess.run(
+        ["bash", "-c", f"{stub}\n{script}"],
+        env={"PATH": os.environ["PATH"], "LEG": leg, "RUNNER_TEMP": str(tmp_path)},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert module in shell.stdout.splitlines(), shell.stdout
+    assert (REPO / module).is_file()
+
+
+def test_the_stale_append_summary_runs_only_on_its_leg_and_after_a_failed_step() -> None:
+    steps = _steps(_job_block(_text(), "flat-matrix"))
+    (summary,) = [step for step in steps if step.startswith("name: stale-append summary table")]
+    (upload,) = [step for step in steps if "uses: actions/upload-artifact@" in step]
+    assert steps.index(summary) < steps.index(upload)
+    failed = {"success": False, "failure": True, "cancelled": False}
+    for leg in DISPATCH_LEGS:
+        context = _context("workflow_dispatch", _values("workflow_dispatch", {"leg": leg}), {})
+        assert job_runs(_line(summary, "if"), context, failed) is (leg == "stale-append"), leg
+    script = _run_script(summary) or ""
+    assert "${{" not in script
+    assert 'summary="${RUNNER_TEMP}/flat-matrix/stale_append.md"' in script
+    source = (REPO / DISPATCH_LEGS["stale-append"][1]).read_text(encoding="utf-8")
+    assert 'SUMMARY_NAME = "stale_append.md"' in source
+    assert 'RECORDS_NAME = "stale_append.jsonl"' in source
+    assert _line(upload, "path") == "${{ runner.temp }}/flat-matrix/*.jsonl"
+    assert _line(upload, "if") == "${{ always() }}"

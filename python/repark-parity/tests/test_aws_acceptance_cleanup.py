@@ -35,6 +35,15 @@ def test_a_well_formed_run_and_leg_prefix_is_accepted(prefix: str) -> None:
     assert cleanup.validate_run_prefix(prefix) == prefix
 
 
+def test_the_stale_append_leg_prefix_is_accepted_and_selects_only_its_own_tables() -> None:
+    prefix = "testing_r43100789993a1_sa_"
+    assert cleanup.validate_run_prefix(prefix) == prefix
+    assert cleanup.run_prefix_of(f"{prefix}glue_5_v2_sql_r") == prefix
+    tables = [_table(f"{prefix}glue_5_v2_sql_r"), _table("testing_r43100789993a1_cf_g5_glue_c1")]
+    chosen = cleanup.select_by_prefix(tables, prefix)
+    assert [table.name for table in chosen] == [f"{prefix}glue_5_v2_sql_r"]
+
+
 @pytest.mark.parametrize(
     "prefix",
     [
