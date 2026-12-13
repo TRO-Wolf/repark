@@ -3,15 +3,20 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, NamedTuple
+from types import SimpleNamespace
+from typing import Any, NamedTuple, NoReturn
 
 import pytest
 from _acceptance import (
     ACCEPTANCE_NAMESPACE,
     GLUE_WAREHOUSE,
+    LEG_ENV,
+    RUN_ATTEMPT_ENV,
+    RUN_ID_ENV,
     S3TABLES_CATALOG,
     SILVER_CATALOG,
     assert_glue_scratch_namespace_location,
@@ -32,7 +37,8 @@ LOCAL_ENV = "REPARK_STALE_APPEND_LOCAL"
 LOCAL = os.environ.get(LOCAL_ENV) == "1"
 LIVE_AWS = os.environ.get("REPARK_AWS_ACCEPTANCE") == "1"
 LOCAL_CATALOG = "stale_local"
-KINDS: tuple[str, ...] = ("local",) if LOCAL else ("glue", "s3tables")
+CATALOG_KINDS: tuple[str, ...] = ("local", "glue", "s3tables")
+KINDS: tuple[str, ...] = CATALOG_KINDS[:1] if LOCAL else CATALOG_KINDS[1:]
 ENGINES = ("repark", "spark")
 RECORDS_NAME = "stale_append.jsonl"
 SUMMARY_NAME = "stale_append.md"
@@ -72,12 +78,24 @@ HEAD_CHARS = 300
 TABLE_HEAD_CHARS = 120
 PY4J_PREAMBLE = "An error occurred while calling"
 MASKS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"arn:aws[a-z-]*:([a-z0-9-]+):[^\s'\"]*"), r"<\1-arn>"),
+    (
+        re.compile(r"arn(?::|%3A)aws[a-z-]*(?::|%3A)([a-z0-9-]+)(?::|%3A)[^\s'\"]*", re.IGNORECASE),
+        r"<\1-arn>",
+    ),
     (re.compile(r"assumed-role/[^\s'\"]+"), "assumed-role/<role>"),
     (re.compile(r"\bAROA[A-Z0-9]{12,}(?::[^\s'\"]+)?"), "<role-id>"),
     (
-        re.compile(r"(?<![\w.-])[a-z0-9][a-z0-9.-]*(\.s3[.-](?:[a-z0-9-]+\.)*amazonaws\.com)"),
+        re.compile(
+            r"(?<![\w.-])[a-z0-9][a-z0-9.-]*(\.s3(?:express)?[.-](?:[a-z0-9-]+\.)*amazonaws\.com)"
+        ),
         r"<bucket>\1",
+    ),
+    (re.compile(r"(\bbucket(?:[_-]?name)?\s*=\s*)[^\s&'\",;)]+", re.IGNORECASE), r"\1<bucket>"),
+    (
+        re.compile(
+            r"(\\?[\"']bucket(?:[_-]?name)?\\?[\"']\s*:\s*\\?[\"'])[^\"'\\]*", re.IGNORECASE
+        ),
+        r"\1<bucket>",
     ),
     (
         re.compile(r"(?<![\w.-])(s3[.-](?:[a-z0-9-]+\.)*amazonaws\.com)/[^/\s'\"]+"),
@@ -323,6 +341,14 @@ def not_run(reason: str) -> dict[str, Any]:
     }
 
 
+def skipped(sides: SparkSides, table: str, reason: str) -> dict[str, Any]:
+    return {
+        "foreign_delete": not_run(reason),
+        "append": not_run(reason),
+        "after": observe(sides.maker, table),
+    }
+
+
 def run_engine(
     engine: str,
     open_reader: Callable[[], Any],
@@ -333,11 +359,12 @@ def run_engine(
     table, short = table_names(target, cell, engine)
     record: dict[str, Any] = {"table": short, "setup": make_history(sides.maker, table, cell)}
     if not record["setup"]["ok"]:
-        record["foreign_delete"] = not_run("the history did not commit")
-        record["append"] = not_run("the history did not commit")
-        record["after"] = observe(sides.maker, table)
-        return record
-    session = open_reader()
+        return {**record, **skipped(sides, table, "the history did not commit")}
+    try:
+        session = open_reader()
+    except Exception as failure:
+        record["open_error"] = failure_fields(failure)
+        return {**record, **skipped(sides, table, "the session did not open")}
     if engine == "repark" and target.kind == "local":
         record["registered"] = probe(lambda: register_local(session, target, short))
     record["load"] = session_read(session, table)
@@ -691,12 +718,79 @@ MASK_FORMS: tuple[str, ...] = (
     f"Access Denied (Service: S3, Status Code: 403, Request ID: R1) (Bucket: {MASK_BUCKET})",
     f"s3://{MASK_BUCKET}/silver/t and s3a://{MASK_BUCKET}/silver/t",
     f"account {MASK_ACCOUNT} owns the catalog",
+    "GET https://s3tables.us-east-1.amazonaws.com/iceberg/v1/arn%3Aaws%3As3tables%3Aus-east-1"
+    f"%3A{MASK_ACCOUNT}%3Abucket%2F{MASK_BUCKET}/namespaces failed",
+    f"GET /iceberg/v1/arn%3aaws%3as3tables%3aus-east-1%3a{MASK_ACCOUNT}%3abucket%2f{MASK_BUCKET}",
+    f"PUT https://{MASK_BUCKET}--use1-az4--x-s3.s3express-use1-az4.us-east-1.amazonaws.com/k",
+    f"NoSuchBucket: The specified bucket does not exist BucketName={MASK_BUCKET}",
+    f'response {{"bucket": "{MASK_BUCKET}", "key": "silver/t"}}',
+    f'response {{\\"bucketName\\":\\"{MASK_BUCKET}\\"}}',
 )
-MASKED_NAMES = (MASK_ACCOUNT, MASK_ROLE, MASK_ROLE_SESSION, MASK_ROLE_ID, MASK_BUCKET, "arn:")
+MASKED_NAMES = (
+    MASK_ACCOUNT,
+    MASK_ROLE,
+    MASK_ROLE_SESSION,
+    MASK_ROLE_ID,
+    MASK_BUCKET,
+    "arn:",
+    "arn%3",
+)
+MASK_TABLE_BUCKET_ARN = f"arn:aws:s3tables:us-east-1:{MASK_ACCOUNT}:bucket/{MASK_BUCKET}"
+OTHER_FAILURES: tuple[tuple[str, str], ...] = (
+    (
+        "glue:GetTable",
+        f"AccessDeniedException: User: arn:aws:sts::{MASK_ACCOUNT}:assumed-role/{MASK_ROLE}/"
+        f"{MASK_ROLE_SESSION} is not authorized to perform: glue:GetTable on resource: "
+        f"arn:aws:glue:us-east-1:{MASK_ACCOUNT}:table/scratch/t1",
+    ),
+    (
+        "s3tables:GetTable",
+        f"Forbidden: User: arn:aws:sts::{MASK_ACCOUNT}:assumed-role/{MASK_ROLE}/"
+        f"{MASK_ROLE_SESSION} is not authorized to perform: s3tables:GetTable on resource: "
+        f"{MASK_TABLE_BUCKET_ARN}/table/t1",
+    ),
+    (
+        METADATA_LOCATION_ACTION,
+        f"ThrottlingException: Rate exceeded calling {METADATA_LOCATION_ACTION} on "
+        f"{MASK_TABLE_BUCKET_ARN}/table/t1",
+    ),
+)
 
 
-def deny_metadata_location() -> None:
-    raise PermissionError(MASK_FORMS[0])
+class FakeSpark:
+    def __init__(self) -> None:
+        self.statements: list[str] = []
+        self.catalog = SimpleNamespace(refreshTable=lambda table: None)
+
+    def sql(self, statement: str) -> SimpleNamespace:
+        self.statements.append(statement)
+        return SimpleNamespace(collect=list)
+
+
+def raise_failure(text: str) -> NoReturn:
+    raise PermissionError(text)
+
+
+def refuse_session(target: Target) -> NoReturn:
+    raise RuntimeError(MASK_FORMS[0])
+
+
+@pytest.mark.parametrize("kind", CATALOG_KINDS)
+def test_every_table_this_module_creates_starts_with_the_run_prefix(
+    kind: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv(RUN_ID_ENV, "49115128185")
+    monkeypatch.setenv(RUN_ATTEMPT_ENV, "2")
+    monkeypatch.setenv(LEG_ENV, "sa")
+    monkeypatch.setenv("TABLE_BUCKET_ARN", MASK_TABLE_BUCKET_ARN)
+    target = make_target(kind, tmp_path)
+    names = [visibility_table(target)]
+    names.extend(table_names(target, cell, engine) for cell in CELLS for engine in ENGINES)
+    prefix = run_table_prefix()
+    for full, short in names:
+        assert short.startswith(prefix), (kind, short, prefix)
+        assert full.split(".") == [target.catalog, ACCEPTANCE_NAMESPACE, short], full
+    assert len({short for _, short in names}) == 1 + len(CELLS) * len(ENGINES), names
 
 
 @pytest.mark.parametrize("text", MASK_FORMS)
@@ -713,7 +807,7 @@ def test_every_recorded_text_is_masked() -> None:
 
 
 def test_a_missing_metadata_location_permission_is_its_own_outcome() -> None:
-    observed = probe(deny_metadata_location)
+    observed = probe(lambda: raise_failure(MASK_FORMS[0]))
     assert observed == {
         "value": None,
         "error": None,
@@ -721,3 +815,45 @@ def test_a_missing_metadata_location_permission_is_its_own_outcome() -> None:
         "needs": METADATA_LOCATION_ACTION,
     }
     assert probe_text(observed) == NOT_PERMITTED
+
+
+@pytest.mark.parametrize(("action", "text"), OTHER_FAILURES)
+def test_another_denial_or_a_throttle_keeps_its_masked_text(action: str, text: str) -> None:
+    observed = probe(lambda: raise_failure(text))
+    assert observed == {"value": None, "error": error_head(PermissionError(text))}
+    assert action in observed["error"], observed
+    assert [name for name in MASKED_NAMES if name in observed["error"]] == [], observed
+    assert probe_text(observed) != NOT_PERMITTED
+    assert rows_text(observed) == f"error: {observed['error']}"
+
+
+def test_a_repark_session_that_fails_to_open_keeps_the_spark_control(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(sys.modules[__name__], "repark_session", refuse_session)
+    sides = SparkSides(FakeSpark(), FakeSpark(), FakeSpark())
+    target = make_target("glue", None)
+    cell = CELLS[0]
+    fields = run_cell(target, cell, sides)
+    assert "cell_error" not in fields, fields
+    repark_arm, spark_arm = fields["repark"], fields["spark"]
+    assert repark_arm["table"] == table_names(target, cell, "repark")[1]
+    assert repark_arm["setup"]["ok"] is True
+    assert repark_arm["open_error"]["error_class"] == "RuntimeError"
+    assert repark_arm["foreign_delete"]["outcome"] == NOT_RUN
+    assert repark_arm["append"]["outcome"] == NOT_RUN
+    spark_table = table_names(target, cell, "spark")[0]
+    assert sides.deleter.statements == [FOREIGN_DELETE.format(table=spark_table)]
+    assert spark_arm["foreign_delete"]["outcome"] == COMMITTED
+    assert spark_arm["append"]["outcome"] == COMMITTED
+    assert f"INSERT INTO {spark_table} VALUES {values_sql(APPENDED)}" in sides.control.statements
+    records = tmp_path / RECORDS_NAME
+    write_record(records, fields)
+    [recorded] = read_records(records)
+    assert recorded["repark"]["setup"]["ok"] is True
+    assert recorded["spark"]["append"]["outcome"] == COMMITTED
+    line = records.read_text(encoding="utf-8")
+    assert [name for name in MASKED_NAMES if name in line] == [], line
+    summary = (tmp_path / SUMMARY_NAME).read_text(encoding="utf-8")
+    assert f"| glue | {cell.name} | spark | COMMITTED | COMMITTED |" in summary, summary
+    assert f"| glue | {cell.name} | repark | {NOT_RUN} | {NOT_RUN} |" in summary, summary
