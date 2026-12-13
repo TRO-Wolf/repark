@@ -20,7 +20,8 @@ when the first grammar-derived code lands. Sail's parser may be read as a refere
 - **The lexer:** tokens, identifiers and their quoting, string and numeric literals, comments, and the keyword
   table with Spark's reserved and non-reserved sets.
 - **The parser,** by entry point: a statement, an expression, a data type, and a table or multi-part identifier.
-  These are the entries Spark's own parser interface has.
+  These are the entries Spark's own parser interface has. `parse_measured` also returns the deepest nesting the parser reached
+  (`Measured`), which the analyzer's stack budget reads (unit B1b-1; card B1B1-C2 of the analyzer's contract).
 - **The parser options.** The settings that change what Spark's grammar accepts (ANSI, reserved keywords,
   double-quoted identifiers, escaped string literals, the legacy precedence of set operations), taken from the
   settings snapshot as one explicit value.

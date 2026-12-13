@@ -15,79 +15,23 @@ modules, which live here because `lib.rs` is at its re-export ceiling.
 
 ## Contents
 
-- `door_tag.rs` — **WRITE-SPINE-1 step 3a round 2 (2026-10-24, orchestrator ruling on Q2, Q4 and
-  Q5):** the runtime door record. `WriteDoorRecord` (a `Mutex<Vec<WriteDoor>>`, a poisoned lock
-  is read through) is a `SessionConfig` extension `SparkExtension` installs per session
-  (`with_write_door_record`). `clear` runs at the start of `execute_in_session`, the one entry
-  of every Spark statement; `record` adds a door once, in the order the statement takes it;
-  `enter` also emits the `tracing` tag; `last_write_doors` (re-exported as
-  `repark_spark::write_door::last_write_doors`) reads the set. A session without the
-  extension records nothing. The branch points: D5 and D3 at the `REPLACE WHERE` and `BY NAME`
-  intercepts, D6 at the CTAS arm, and in `execute_insert_routed` D3 on the schema-evolution
-  `BY NAME` route, D4 before `execute_insert_overwrite`, D2 on the owned append, on a statement
-  with write options and on the session-write-conf append, D1 on the plain route; a Postgres
-  target returns before any record. D10 is recorded in `spark_ast.rs` just before
-  `execute_predicate_dml` runs an `UPDATE`, and (round 3, ruling Q9) when the planned
-  statement is a `Dml` `Update` the fork provider runs (`record_planned_update`, called by
-  `spark_ast.rs` after planning; an `UPDATE` with no `WHERE` takes it); D7, D8 and D9 in `../merge/nested_assign.rs`. A
-  `CALL` procedure that runs SQL through `router::execute` clears and records as its own
-  statement. Pins: `../../tests/write_door_record.rs`.
+- `door_tag.rs` — **WRITE-SPINE-1 step 3a round 2 (2026-10-24, orchestrator ruling on Q2, Q4 and Q5):** the runtime door record. `WriteDoorRecord` (`Mutex<Vec<WriteDoor>>`, poisoned lock read through), a `SessionConfig` extension `SparkExtension` installs per session (`with_write_door_record`): `clear` at the start of `execute_in_session` (the one entry of every Spark statement), `record` adds a door once in taken order, `enter` also emits the `tracing` tag, `last_write_doors` (re-exported as `repark_spark::write_door::last_write_doors`) reads the set; no extension, nothing recorded. Branch points: D5/D3 at the `REPLACE WHERE`/`BY NAME` intercepts, D6 at the CTAS arm, in `execute_insert_routed` D3 on the schema-evolution `BY NAME` route, D4 before `execute_insert_overwrite`, D2 on the owned append, a statement with write options and the session-write-conf append, D1 on the plain route (Postgres returns before any record). D10 in `spark_ast.rs` just before `execute_predicate_dml` runs an `UPDATE`, and (round 3, ruling Q9) when the planned statement is a `Dml` `Update` the fork provider runs (`record_planned_update`, called by `spark_ast.rs` after planning; an `UPDATE` with no `WHERE` takes it); D7/D8/D9 in `../merge/nested_assign.rs`. A `CALL` procedure running SQL through `router::execute` clears and records as its own statement. Pins: `../../tests/write_door_record.rs`.
 
-- `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), delete-format check reverted by RP-61 (2026-10-28):** `execute_delete` and `execute_update` no longer run a delete-format check: `refuse_unreadable_delete_format`, `repark_writer_takes` and the fork-parse arm are removed, and the file is the pre-guard state on `3d24ad40`. The target resolution stays, because the encryption guard in `catalog_ops.rs` and the BUG-001 valve use it. An inherited or explicit Avro or ORC delete format now writes its position-delete files in that format on the RePark route and on the fork route, and the fork reads them back. The native door (`repark.sql()`) is a separate path, carded as NATIVE-DOOR-DELETE-FORMAT-1.
-- `delete_update.rs` — **ENC-1 round 2 (2026-10-09):** the DELETE/UPDATE doors moved out
-  of `../router.rs` (pure move; it sat at its 1000-line ceiling) so the encrypted-write
-  refusal fits: each door runs the house valves first, then refuses a target carrying
-  `encryption.key-id`, before the meta-delete door, predicate DML or provider delegation.
-  ObjectName-only target extraction (aliases would under-refuse BUG-001).
-  **C-4 merge (2026-10-10):** `execute_update` also carries the Postgres upsert check
-  from the deleted `update.rs` after the P11 refusal, so an unpopulated read-only set
-  names the `CONNECT-DECL-pg-write-upsert` row.
-  pins: enc-1/C-005, c-4/C-013
-- `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert`
-  runs after U6's by-name routing check in `execute_insert_routed`. It aliases a later
-  projection item whose DataFusion name repeats an earlier one (`__repark_col_<n>`; a cast
-  keeps its input's name) in every top-level `SELECT` of the source, because a positional
-  write never reads the names, then hands the statement to the PARTITION rewrite.
-  `PreparedInsert.owned_append` tells the router to commit through the owned append. Round 3
-  (2026-09-25): it hands the raw source to the PARTITION rewrite for arity naming. Round 4
-  (2026-09-25, critic r3 V-003): beside a `*` it also aliases every column-named item (a
-  column, a cast of one, or an alias), because the expansion's names are unknown before
-  planning; a `SELECT *, CAST(id AS STRING)` no longer leaks DataFusion's `Projections require
-  unique expression names`. Its two children are in [insert_positional/](insert_positional/map.md).
-  **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally`, beside the shared
-  rewrite and used only by the Postgres route: it aliases every UNNAMED projection
-  item by position (two different expressions can share one display name, which no
-  expression-text key can see), keeping the collision rule for named items. The shared
-  Iceberg path is untouched.
-  **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** after that rewrite (`rewrite_positional_insert`)
-  it runs `void_type::refuse_insert_source_types` on the prepared statement, so every
-  positional INSERT door — append, owned append, OVERWRITE and VALUES — refuses a `-NULL`
-  into a DATE, BOOLEAN or timestamp column and a STRING into FLOAT/DOUBLE with Spark's text.
-  `router.rs` stays at its 1000-line ceiling.
-  **Fold 2026-09-29 (re-verify RT-1..RT-3, narrowing):** the gate judges `-NULL` only; STRING sources store
-  as on base.
+- `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), delete-format check reverted by RP-61 (2026-10-28):** `execute_delete`/`execute_update` run no delete-format check (`refuse_unreadable_delete_format`, `repark_writer_takes`, fork-parse arm removed; pre-guard state on `3d24ad40`); target resolution stays for the encryption guard in `catalog_ops.rs` and the BUG-001 valve. Inherited/explicit Avro/ORC delete formats write their position-delete files in that format on both routes, fork-readable. Native door (`repark.sql()`) separate, carded NATIVE-DOOR-DELETE-FORMAT-1.
+- `delete_update.rs` — **ENC-1 round 2 (2026-10-09):** DELETE/UPDATE doors moved out of `../router.rs` (pure move; 1000-line ceiling) for the encrypted-write refusal: house valves first, then refuse a target carrying `encryption.key-id`, before meta-delete door/predicate DML/provider delegation; ObjectName-only extraction (aliases would under-refuse BUG-001). **C-4 merge (2026-10-10):** `execute_update` also carries the deleted `update.rs`'s Postgres upsert check after the P11 refusal, so an unpopulated read-only set names `CONNECT-DECL-pg-write-upsert`. pins: enc-1/C-005, c-4/C-013
+- `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert` (after U6's by-name routing check in `execute_insert_routed`) aliases a later item whose DataFusion name repeats an earlier one (`__repark_col_<n>`; a cast keeps its input's name) in every top-level `SELECT` (positional writes never read names), then hands the statement to the PARTITION rewrite; `PreparedInsert.owned_append` commits through the owned append. Round 3 (2026-09-25): raw source to PARTITION for arity naming. Round 4 (2026-09-25, critic r3 V-003): beside a `*`, also aliases every column-named item (column/cast of one/alias; expansion names unknown before planning), so `SELECT *, CAST(id AS STRING)` no longer leaks `Projections require unique expression names`. Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally` (Postgres route only, beside the shared rewrite) aliases every UNNAMED item by position (expressions can share a display name no expression-text key sees), keeping the named-item collision rule; shared Iceberg path untouched. **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** after `rewrite_positional_insert`, `void_type::refuse_insert_source_types` on the prepared statement refuses, on every positional INSERT door (append, owned append, OVERWRITE, VALUES), a `-NULL` into DATE/BOOLEAN/timestamp and STRING into FLOAT/DOUBLE with Spark's text; `router.rs` at its 1000-line ceiling. **Fold 2026-09-29 (re-verify RT-1..RT-3, narrowing):** gate judges `-NULL` only; STRING stores as on base.
 
 - `tests.rs` — `#[cfg(test)] mod tests;` in `../router.rs`.
   **MW-6:** the CALL dispatch covers all supported procedures, including `register_table`.
-- `comment_on_table.rs` — **IPI-26/27 round 2 (2026-09-20):** the
-  `COMMENT ON TABLE t IS 'lit'` / `IS NULL` intercept. The parser is a
-  `DatabricksDialect` reader for `COMMENT ON TABLE <3-part> IS <literal|NULL>`;
-  `COMMENT ON COLUMN` is not the shape and passes through. Execute sets or
-  unsets the `comment` property with no reregister, like `SET TBLPROPERTIES`
-  (cell `D-COMMENT-ON`). Unit pins are inline; door pins are
-  [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
-- `hive_change_column.rs` — **IPI-26/27 round 2 (2026-09-20); rename refusal
-  (2026-09-21):** the two-name Hive `ALTER TABLE t CHANGE [COLUMN] old new TYPE
-  [COMMENT 'lit']` intercept. The type parses with `SparkSqlDialect` and maps at
-  execute time, so non-primitive targets refuse with the session timestamp type
-  applied. Parse refuses the rename form (`old` != `new`) right after the new
-  name with `[PARSE_SYNTAX_ERROR]` / SQLSTATE 42601, as Spark does; execute then
-  applies only `UpdateColumnType` plus an optional `UpdateColumnDoc` against the
-  old name (cell `D-X-CHANGE-COLUMN-TYPE`). Unit pins are inline; door pins are
-  [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py)
-  and
-  [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py)
-  beside the `COMMENT ON` pins.
+- `shadow.rs` — seam: `execute_in_session` (plumbing)/`execute_said` read the setting once, run `../router.rs::execute_on_old_route`; `bind`+dir records the new front's outcome, old answer/error stand.
+- `shadow/adapter.rs` — `repark_connector_api::Catalog` over the old route's plan scans/temp-view home, loads no catalog; finds by scan, `$` form or pinned read.
+- `shadow/bind.rs` — parse/describe/`analyze_reached`/outcome; panics caught; carries the travel clause.
+- `shadow/functions.rs` — process function lookup: the dialect's + seven families' declarations.
+- `shadow/record.rs` — record format incl. its `X` line.
+- `shadow/types.rs` — Arrow to engine types.
+- `shadow/tests.rs` — mode as a user writes it, any case: builder conf, running session, env default (child).
+- `comment_on_table.rs` — **IPI-26/27 round 2 (2026-09-20):** `COMMENT ON TABLE t IS 'lit'`/`IS NULL` intercept (`DatabricksDialect` reader for `COMMENT ON TABLE <3-part> IS <literal|NULL>`; `COMMENT ON COLUMN` passes through). Execute sets/unsets `comment` with no reregister, like `SET TBLPROPERTIES` (cell `D-COMMENT-ON`). Pins inline; door: [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
+- `hive_change_column.rs` — **IPI-26/27 round 2 (2026-09-20); rename refusal (2026-09-21):** two-name Hive `ALTER TABLE t CHANGE [COLUMN] old new TYPE [COMMENT 'lit']` intercept. Type parses with `SparkSqlDialect`, maps at execute (non-primitive targets refuse with the session timestamp type applied). Parse refuses the rename form (`old` != `new`) after the new name with `[PARSE_SYNTAX_ERROR]`/SQLSTATE 42601, as Spark does; execute applies only `UpdateColumnType` plus an optional `UpdateColumnDoc` on the old name (cell `D-X-CHANGE-COLUMN-TYPE`). Pins inline; door: [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py) and [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py) beside the `COMMENT ON` pins.
 - `table_props_ddl.rs` — **IPI-26/27 round 4 (2026-09-21, cell `D-SET-LOCATION`):**
   the `ALTER TABLE <cat.ns.tbl> SET LOCATION '<literal>'` intercept (the statement does
   not survive sqlparser). The parser is a `DatabricksDialect` reader that claims only

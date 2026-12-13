@@ -481,7 +481,7 @@ fn ref_twin_refusal(provider: &IcebergStaticTableProvider) -> Option<DataFusionE
     None
 }
 
-fn ref_selector_name(parts: &[String]) -> Result<Option<TimeTravelSpec>> {
+pub(crate) fn ref_selector_name(parts: &[String]) -> Result<Option<TimeTravelSpec>> {
     if parts.len() < 4 {
         return Ok(None);
     }

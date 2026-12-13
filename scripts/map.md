@@ -21,19 +21,12 @@ repark-parity slice.
 
 - [dev/](dev/map.md) — **C-0 (2026-10-02):** disposable Postgres Compose file and
   `pg_disposable.sh` (`up` / `down` / `url` / `reap`) for the live-database cells.
-- `coordinator/` — the tick-driven lane coordinator (2026-09-22, moved in from the campaign's
-  scratch tooling and renamed from `xorch`): a bash driver that waits for free and wakes a model
-  for one bounded tick at a time, one lane per systemd unit; engines for Grok, Muse, GLM and Codex;
-  `gate.sh`, `review.sh`, `pr.sh`, `verdict.sh` helpers; the handbook every tick starts with; the lessons ledger.
-  Operator tooling, not a CI gate. See [coordinator/map.md](coordinator/map.md).
+- `coordinator/` — the tick-driven lane coordinator (2026-09-22; ex-`xorch`, from the campaign's scratch tooling): a bash driver that waits free, wakes a model per bounded tick, one lane per systemd unit; engines for Grok, Muse, GLM and Codex; `gate.sh`/`review.sh`/`pr.sh`/`verdict.sh` helpers; handbook; lessons ledger. Operator tooling, not a CI gate. See [coordinator/map.md](coordinator/map.md).
 - `aws_acceptance_cleanup.py` — **AWS-EPHEMERAL-RUNS-1 (2026-10-24), CI speed packet 1 (2026-12-07):** removes
   finished `aws-acceptance` runs' scratch tables and objects; dry run unless `--execute`. `--run-prefix <prefix>`:
   the leg's entries, then every object one listing finds under the prefix (the flat matrix drops entries during
   the run), except directories a kept entry or any other entry claims, then its `u12s3path_` objects.
-  `--older-than-hours N`: prefixes whose newest table is older; unclaimed objects of wholly older prefixes are
-  only reported (count, bytes, oldest, newest) unless `--orphans delete`, which deletes nothing over
-  `--orphan-limit` (25,000; docs/tier2-aws.md §3). Each step runs whatever the others did; zoneless times count as
-  new; only the run shape and a strict `s3://bucket[/prefix]` warehouse pass. Tests: `…/tests/test_aws_acceptance_cleanup*.py`.
+  `--older-than-hours N`: prefixes with older newest table; unclaimed objects of wholly older prefixes only reported (count/bytes/oldest/newest) unless `--orphans delete` (nothing deleted over `--orphan-limit` 25,000; docs/tier2-aws.md §3). Steps independent; zoneless times new; only run shape + strict `s3://bucket[/prefix]` pass. Tests: `…/tests/test_aws_acceptance_cleanup*.py`.
 - `aws_acceptance_published_wheel.py` — **CI speed packet 1, decision 3a:** `fetch-published` refuses a version
   that is not X.Y.Z or the workspace version, or a missing SHA-256, downloads that wheel from PyPI, and accepts
   it only with that hash, `Name` `repark`, version and the runner's tags. Tests: `…/tests/test_aws_acceptance_published_wheel.py`.
@@ -43,10 +36,7 @@ repark-parity slice.
   rule, sidecar `authority.constraints == STABLE_RULES` (order and text), the
   adapter trailer, a re-render of the dynamic section, `bash -n` on each gate
   command, and prefix-negating phrases; `diff` prints the dynamic section only.
-  Field extractors live in `sepmo_packet_extract.py` (so the assembler stays
-  under the default Python ceiling). The banned-trailer literals the checker
-  scans for are assembled at runtime, so the tree never carries them (the
-  pre-push hook forbids them). Fixtures under
+  Field extractors in `sepmo_packet_extract.py` (assembler under the default Python ceiling). Banned-trailer literals assembled at runtime, so the tree never carries them (the pre-push hook forbids them). Fixtures under
   `python/repark-parity/tests/fixtures/sepmo_packets/`. Not a CI gate.
   Invocation: `python3 scripts/sepmo_packet.py build …` or
   `make sepmo-packet ARGS='check <packet>'`.
@@ -185,6 +175,7 @@ repark-parity slice.
   `BUILT_BY_SHIPPING_CRATES` names them. Its guard `check_ci_path_filter.py` fails when a shipping
   crate depends on an engine crate the old rows skip, or an engine crate's outside read skips the
   engine job. Tests: `test_ci_path_filter.py`.
+  **B1b-1:** `BUILT_BY_SHIPPING_CRATES` lists the engine crates `repark-spark` builds.
 - `run_doctests.py` runs `cargo test --doc` (engine crates excluded) only when a shipping crate
   holds a doctest, naming the file; `facade_shards.py` checks the shard table.
 - `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard; the `.sh`
@@ -203,6 +194,7 @@ repark-parity slice.
   read. Rows for crates not in the workspace are audited, not inspected; `repark-iceberg`'s
   catalog half speaks `datafusion::error::Result` by choice; the binding's non-edges are review's.
   A1 added the analyzer's and dialect's `dev` edges. Tests: `test_engine_gates.py`.
+  **B1b-1:** the `SHADOWED` rows declare `repark-spark`'s shadow edges.
 - `crate_metadata.py` — prints the `cargo metadata --no-deps` JSON `check_crate_dag.py` reads, from
   the manifests with stdlib `tomllib` (members, renames, inheritance, kinds, `optional`, `[target]`
   tables, in cargo's order); equal to cargo's on main and 11 seeds, so no toolchain is needed (CI speed packet 2).

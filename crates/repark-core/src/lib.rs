@@ -72,7 +72,7 @@ pub use session_time_zone::{
 };
 
 pub use backend::{ExecutionBackend, SingleNodeBackend};
-pub use dialect::{DataFusionDialect, EngineContext, SqlDialect, TempViewSession};
+pub use dialect::{DataFusionDialect, EngineContext, SqlDialect, StatementOrigin, TempViewSession};
 pub use extension::{SessionBuildConf, SessionExtension};
 pub use idents::{spark_numeric_literal, spark_target_grammar_message};
 pub use parallel_window::parallel_single_partition_active;

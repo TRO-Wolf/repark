@@ -37,6 +37,21 @@ async-trait.workspace = true
 # alternative as a Java regex (after `*` → `.*`), so `filter_pattern_matches` needs a real engine.
 regex.workspace = true
 tracing.workspace = true
+repark-analyzer.workspace = true
+repark-conf.workspace = true
+repark-connector-api.workspace = true
+repark-error.workspace = true
+repark-fn-aggregate.workspace = true
+repark-fn-cast.workspace = true
+repark-fn-datetime.workspace = true
+repark-fn-nested.workspace = true
+repark-fn-numeric.workspace = true
+repark-fn-semi.workspace = true
+repark-fn-string.workspace = true
+repark-function-api.workspace = true
+repark-parser-spark.workspace = true
+repark-semantics-spark.workspace = true
+repark-types.workspace = true
 
 [dev-dependencies]
 # The ported v1 lib-root battery streams fork scans (`try_collect`) and builds timestamp

@@ -47,7 +47,7 @@ the standard library's boxed `Future`.
 |---|---|
 | `Identifier`, `RelationName`, `quoted` | namespace and name; a name with its `CatalogRef`; Spark's `toSQLId` |
 | `TableDescription`, `ViewDescription`, `ViewKind`, `Relation` | the descriptions; `check`, `same_table`, `supports`, `table_ref`, `scan`, `scan_all`, `row_id_type` |
-| `Version`, `TimeTravel` | the version read (selector, snapshot; `answers`); what a reference asked for (Spark's two forms) |
+| `Version`, `TimeTravel` | the version read (selector, snapshot; `answers`); what a reference asked for (Spark's two forms); `Version::answering(&TimeTravel)` is the version a time-travel description answers (selector `Version`/`Timestamp`, no snapshot) |
 | `PartitionField`, `SortField`, `Transform`, `RowIdentifier` | as declared, a source by its ordinal path; the row identifier names metadata columns |
 | `Capability`, `RowMode`, `RowChange`, `Capabilities` | the closed set |
 | `Catalog`, `Request`, `Answer`, `Pending` | loading |
@@ -84,3 +84,4 @@ a DataFrame view over an Iceberg table reads the snapshot current when its query
 
 **Files.** `name.rs`, `describe.rs`, `capability.rs`, `check.rs`, `load.rs`, `lookup.rs`, `loaded.rs`, `scan.rs`,
 `stored.rs`, each with `x/tests.rs`; `tests/generated/` (2,500 generated relations: scans, stored forms, damage).
+`describe/tests.rs::a_version_built_for_a_travel_answers_that_travel_and_no_other` pins `Version::answering`.

@@ -5,7 +5,7 @@ use repark_error::Error;
 use repark_error::stack::{PLAN_NESTING_LIMIT, with_depth};
 use repark_function_api::{Coercion, FunctionLookup, Mode};
 use repark_plan_logical::{Ids, OutputColumn, Query, Statement as Bound, nesting};
-use repark_plan_spec::{Origin, Relation, Statement, StatementKind};
+use repark_plan_spec::{Origin, Relation, Statement, StatementKind, Visit, Walk};
 
 use crate::lookup::Lookup;
 use crate::reach::reach;
@@ -180,6 +180,31 @@ pub fn analyze(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Erro
     with_depth(PLAN_NESTING_LIMIT, || analyze_here(statement, inputs))?
 }
 
+pub fn analyze_reached(
+    statement: &Statement,
+    inputs: &Inputs<'_>,
+    reached: usize,
+) -> Result<Bound, Error> {
+    with_depth(budget(statement, inputs.views, reached), || {
+        analyze_here(statement, inputs)
+    })?
+}
+
+pub(crate) fn budget(statement: &Statement, views: &ViewBodies, reached: usize) -> usize {
+    if !views.bodies.is_empty() {
+        return PLAN_NESTING_LIMIT;
+    }
+    let mut ctes = 0usize;
+    statement.walk(&mut |visit| {
+        if let Visit::Cte(_) = visit {
+            ctes = ctes.saturating_add(1);
+        }
+    });
+    reached
+        .saturating_mul(ctes.saturating_add(1))
+        .min(PLAN_NESTING_LIMIT)
+}
+
 fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Error> {
     if let Some(changed) = changed(statement, inputs) {
         return changed;
@@ -352,3 +377,6 @@ fn check_plan(binder: &Binder<'_>, statement: &Bound) -> bool {
     });
     allowed
 }
+
+#[cfg(test)]
+mod tests;

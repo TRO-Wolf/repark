@@ -69,6 +69,24 @@ pub(crate) fn definition_plan(provider: &dyn TableProvider) -> Option<LogicalPla
         .or_else(|| frame_plan(provider))
 }
 
+pub(crate) struct ShadowDefinition {
+    pub(crate) sql: String,
+    pub(crate) catalog: String,
+    pub(crate) namespace: Vec<String>,
+    pub(crate) plan: LogicalPlan,
+}
+
+pub(crate) fn shadow_definition(provider: &dyn TableProvider) -> Option<ShadowDefinition> {
+    let any: &dyn Any = provider;
+    any.downcast_ref::<ReplanningTempView>()
+        .map(|view| ShadowDefinition {
+            sql: view.definition.sql.clone(),
+            catalog: view.definition.catalog.clone(),
+            namespace: view.definition.namespace.clone().inner(),
+            plan: view.definition_plan.clone(),
+        })
+}
+
 pub(crate) fn replanning_scan(plan: &LogicalPlan) -> bool {
     temp_view_scan(plan)
         .and_then(|scan| source_as_provider(&scan.source).ok())

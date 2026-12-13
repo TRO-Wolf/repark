@@ -96,7 +96,7 @@ pub(crate) fn spark_door_case_insensitive(
     !repark_functions::case_sensitive::spark_case_sensitive_from_options(options)
 }
 
-pub use dialect::SparkDialect;
+pub use dialect::{SparkDialect, engine_shadow};
 pub use repark_functions::integer_spark::install_integer_overflow;
 
 pub use catalog_ops::{postgres_read_only_dml_message, reregister_catalog_provider};

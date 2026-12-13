@@ -10,7 +10,7 @@ links its files. The pre-condensation record is
 
 | area | files | charter |
 |---|---|---|
-| manifest | [lib.rs](lib.rs), [matrix.rs](matrix.rs) | crate manifest; the shipped-vs-absent surface matrix; `lib.rs` re-exports `note_cache_view`, the const-cast guard's process-wide cache count, for `repark-python` (INSERT-OVERWRITE-CONST-CAST-1 delta 2) |
+| manifest | [lib.rs](lib.rs), [matrix.rs](matrix.rs) | crate manifest; the shipped-vs-absent surface matrix; `lib.rs` re-exports `note_cache_view`, the const-cast guard's process-wide cache count, for `repark-python` (INSERT-OVERWRITE-CONST-CAST-1 delta 2); also re-exports `engine_shadow` (B1b-1) |
 | router | [router/map.md](router/map.md), [router.rs](router.rs), [spark_ast.rs](spark_ast.rs), [view_dispatch.rs](view_dispatch.rs), [write_door.rs](write_door.rs) | statement routing (runs `minus_all_as_except_all` post-normalizers), AST execution, write-door tags |
 | normalize | [normalize/map.md](normalize/map.md), [normalize.rs](normalize.rs) | parse normalization, DML valves |
 | dialect | [dialect/map.md](dialect/map.md), [dialect.rs](dialect.rs) | session and executing-parse dialects |
@@ -27,7 +27,7 @@ links its files. The pre-condensation record is
 | strings | [spark_rewrites/map.md](spark_rewrites/map.md), [collation.rs](collation.rs), [sort_order_parse.rs](sort_order_parse.rs) | string rewrites, collation, sort parse; `collation.rs` follows Spark backslash/raw/backtick/nested-comment boundaries and terminates `SELECT ({sql}\n)` before `)` (FILTER-STRING-ESCAPED-QUOTE-1, 2026-11-24) |
 | time | [time_travel/map.md](time_travel/map.md), [time_travel.rs](time_travel.rs), [time_window.rs](time_window.rs), [window_range.rs](window_range.rs) | time travel, window frames; `time_travel.rs` and `wap.rs` record each static provider's table UUID and snapshot through `repark_core::time_travel::note_pin` (ICE-HELD-FRAME-SNAPSHOT-1 1b) |
 | values | [values_marker/map.md](values_marker/map.md), [values_marker.rs](values_marker.rs) | VALUES markers |
-| extension | [extension/map.md](extension/map.md), [extension.rs](extension.rs), [format_version.rs](format_version.rs), [metadata_tables.rs](metadata_tables.rs) | session extension (pre-coercion Spark analyzer rules incl. `spark_extract_date_part`; installs `with_partition_column_type_inference` and `with_partition_pruning_ansi` for PARQUET-PARTITION-DISCOVERY-1; `drops_empty_input_sets()` is `true`, GSET-EMPTY-1; seats `repark_insert_text_store` before `spark_timestamp_unit_widen`, STRING-CAST-SILENT-1), format versions, metadata tables |
+| extension | [extension/map.md](extension/map.md), [extension.rs](extension.rs), [format_version.rs](format_version.rs), [metadata_tables.rs](metadata_tables.rs) | session extension (pre-coercion Spark analyzer rules incl. `spark_extract_date_part`; installs `with_partition_column_type_inference` and `with_partition_pruning_ansi` for PARQUET-PARTITION-DISCOVERY-1; `drops_empty_input_sets()` is `true`, GSET-EMPTY-1; seats `repark_insert_text_store` before `spark_timestamp_unit_widen`, STRING-CAST-SILENT-1; installs the engine shadow setting), format versions, metadata tables |
 | tests | [map.md](../tests/unit/map.md) | lib-root unit battery, by production module |
 
 Rules for new files: a new leaf joins the row of its area; a new area is a new row

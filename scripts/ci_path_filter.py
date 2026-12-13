@@ -33,7 +33,28 @@ RUST_BUILD: tuple[str, ...] = (
     ".cargo/config.toml",
 )
 
-BUILT_BY_SHIPPING_CRATES: frozenset[str] = frozenset()
+BUILT_BY_SHIPPING_CRATES: frozenset[str] = frozenset(
+    (
+        "repark-analyzer",
+        "repark-conf",
+        "repark-connector-api",
+        "repark-error",
+        "repark-fn-aggregate",
+        "repark-fn-cast",
+        "repark-fn-datetime",
+        "repark-fn-nested",
+        "repark-fn-numeric",
+        "repark-fn-semi",
+        "repark-fn-string",
+        "repark-function-api",
+        "repark-parser-spark",
+        "repark-plan-logical",
+        "repark-plan-spec",
+        "repark-semantics-spark",
+        "repark-testkit",
+        "repark-types",
+    )
+)
 
 ENGINE_CRATES: tuple[str, ...] = tuple(
     f"crates/{name}/**" for name in check_crate_dag.engine_packages()

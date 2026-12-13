@@ -18,7 +18,8 @@ come with planning and execution in stages S3 to S5 and are not part of this con
   (how many parts, which part is the namespace).
 - **The table description.** The schema with field ids; partitioning and sort order as declared by the table;
   properties; the version it was read at; and the table's capabilities: which row-level changes it supports and
-  in which mode, time travel, branches and tags.
+  in which mode, time travel, branches and tags. `Version::answering` gives the version a description of a time-travel read answers
+  (unit B1b-1).
 - **The view description.** A view's definition and the settings it was created under.
 - **The loading trait.** How a catalog is asked for a description. This does input and output.
 - **The analyzer's lookup.** A trait over descriptions already loaded: name parts in, description out. It does

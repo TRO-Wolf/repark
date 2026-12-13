@@ -18,7 +18,7 @@ change, made before the code that needs it.
 | `src/lexer.rs`, `src/lexer/letters.rs` | `tokenize`, `Lexed`; the letter ranges measured on Spark's JVM. |
 | `src/options.rs` | `LexOptions`, `StringLiterals`, `ParseOptions` (every setting the grammar reads, the session zone, the statement's start instant, `SuppliedRules`), built from a settings snapshot. |
 | `src/value.rs` | `string_value`, `identifier_value`. |
-| `src/parse.rs` | The nine entry points (`parse_ddl` is Spark's `DataType.fromDDL`), `DEPTH_LIMIT`, the parser's cursor, spans and deferred errors. |
+| `src/parse.rs` | The nine entry points (`parse_ddl` is Spark's `DataType.fromDDL`), `DEPTH_LIMIT`, the parser's cursor, spans and deferred errors; `parse_measured` returns the statement and the deepest nesting the parser reached (`Measured`). |
 | `src/parse/expression.rs`, `call.rs` | Boolean, predicate and value expressions; primaries, parentheses, lambdas, calls. |
 | `src/parse/special.rs`, `postfix.rs`, `window.rs` | `CASE`, `CAST`, `TRIM` and the other special forms; `COLLATE`, `::`, `:`, `[ ]`, `.`; window specs and sort items. |
 | `src/parse/literal.rs`, `interval.rs`, `interval/legacy.rs`, `datetime.rs`, `zoned.rs` | Constants, typed and interval literals, Spark's date, time and interval string readers (`legacy.rs`: the pre-3.0 day-time reader); `zoned.rs` folds the datetime literals that read the clock or a zone's rules. |

@@ -84,6 +84,10 @@ class _SpyInner:
         self._recorded.append(text)
         return self._inner.sql_built(text)
 
+    def sql_from_user(self, text: str, original: str) -> Any:
+        self._recorded.append(text)
+        return self._inner.sql_from_user(text, original)
+
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
 

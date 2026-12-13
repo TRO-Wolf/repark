@@ -39,6 +39,8 @@ battery is under `tests/unit/` (navigation
   JSON output and bed manifest), a `[[bench]] ice_read_perf` (`harness = false`) and a
   `[[test]] ice_read_perf_pins` whose root is `benches/ice_read_perf/pins.rs`, so the bench's
   modules are unit-tested without a `#[path]` and without a second target on one file.
+  **B1b-1:** product edges to the new front (the analyzer, parser-spark, semantics-spark,
+  connector-api, conf, types, error, function-api and `fn-*` crates), for the shadow (decision 1, ruling Q1).
 - [src/map.md](src/map.md) — module-by-module navigation.
 - [benches/map.md](benches/map.md) — the Iceberg read-performance bench bed (ICE-READ-PERF-0).
 - [tests/map.md](tests/map.md) — integration tests using Session + SparkExtension + SparkDialect.
@@ -71,7 +73,7 @@ battery is under `tests/unit/` (navigation
   once at build via `SparkExtension`.
 - **Allowed internal deps:** `repark-core`, `repark-iceberg`, `repark-functions`, `repark-ta` (feature
   `datafusion`), `repark-common` (condition catalogue + surface matrix) — same-tier edges to
-  functions / ta are legal.
+  functions / ta are legal, and the new-front crates above (B1b-1) for the shadow.
 - **Failure model:** `DataFusionError` propagation + targeted loud refusals for unsupported / wrong-form
   statements; folds to the session taxonomy in core.
 - **Extension points:** add / adjust a Spark-ism normalizer (`normalize.rs`); change what the

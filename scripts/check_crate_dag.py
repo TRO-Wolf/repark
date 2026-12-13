@@ -163,6 +163,10 @@ BOUND = "builds or reads the bound plan, where every column is an id"
 FUNCTIONS = "reads what a function declares: type rule, nulls, determinism, can-fail"
 CONNECTORS = "reads catalogs and tables through the connector contract"
 BRIDGED = "the bridge translates this crate's values for DataFusion during the migration"
+SHADOWED = (
+    "the Spark door binds each user statement on the new front beside the old route (engine "
+    "unit B1b-1)"
+)
 KIT = "the test kit's plan builders, matchers and Spark recorder speak this crate's types"
 DECLARES = "declares its functions in the shape repark-function-api defines"
 ASSEMBLED = (
@@ -235,6 +239,21 @@ ALLOWED_EDGES: dict[tuple[str, str], tuple[frozenset[str], str]] = {
         "raise sites render through, plus `repark_common::surfaces`, the dialect-neutral "
         "registry this door's `matrix.rs` audit compiles against",
     ),
+    ("repark-spark", "repark-parser-spark"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-analyzer"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-semantics-spark"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-connector-api"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-conf"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-types"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-error"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-function-api"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-fn-numeric"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-fn-string"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-fn-datetime"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-fn-nested"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-fn-semi"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-fn-cast"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-fn-aggregate"): (NORMAL, SHADOWED),
     ("repark-sql", "repark-core"): (
         frozenset({"normal"}),
         "the frozen `SqlDialect` / `EngineContext` seam this door implements, plus "
