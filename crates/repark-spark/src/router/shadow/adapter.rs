@@ -104,6 +104,10 @@ impl Scans {
     }
 
     fn scanned(&self, parts: &[String]) -> Option<SchemaRef> {
+        self.source(parts).map(|source| source.schema())
+    }
+
+    pub(super) fn source(&self, parts: &[String]) -> Option<Arc<dyn TableSource>> {
         let reference = match parts {
             [table] => TableReference::bare(table.as_str()),
             [schema, table] => TableReference::partial(schema.as_str(), table.as_str()),
@@ -120,7 +124,7 @@ impl Scans {
                     && known.schema.eq_ignore_ascii_case(&resolved.schema)
                     && known.table.eq_ignore_ascii_case(&resolved.table)
             })
-            .map(|(_, source)| source.schema())
+            .map(|(_, source)| Arc::clone(source))
     }
 
     fn derived(&self, parts: &[String]) -> Option<SchemaRef> {

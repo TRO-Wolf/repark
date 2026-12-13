@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 use datafusion::error::Result as DfResult;
 use datafusion::prelude::{DataFrame, SessionContext};
 use repark_analyzer::{Inputs, ViewBodies, Written, analyze_reached, refers, refers_in, travel_of};
+use repark_bridge_datafusion::{Outcome, Statement};
 use repark_conf::{Settings, Snapshot};
 use repark_connector_api::{
     Answer, Context, Descriptions, Reference, Relation, RelationName, Request, TableDescription,
@@ -16,6 +17,7 @@ use repark_semantics_spark::Spark;
 
 use super::Said;
 use super::adapter::{Adapter, Held, NOT_DESCRIBED, Scans, Temporary, table, temporary};
+use super::bridge::{self, Sources};
 use super::record::{self, Column, Described, Head};
 use super::{functions, types};
 
@@ -33,7 +35,8 @@ pub(crate) struct Seen<'a> {
     pub(crate) old: Duration,
 }
 
-struct World {
+pub(super) struct World {
+    pub(super) scans: Scans,
     context: Context,
     descriptions: Descriptions,
     views: ViewBodies,
@@ -56,6 +59,7 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
         old: seen.old,
         answered: seen.result.is_ok(),
         examine: None,
+        bridge: None,
     };
     if seen.said.origin == StatementOrigin::Plumbing {
         return record::block(&head, &[], &[], started.elapsed());
@@ -79,9 +83,20 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
     let world = gather(seen, &measured).await;
     let bound = guarded(|| world.bind(&measured, text, seen.result, head.kind));
     let columns = match bound {
-        Some(Ok(columns)) => {
+        Some(Ok((columns, bound))) => {
             head.outcome = "bound".to_string();
             head.stop = "-";
+            if let Some(bound) = bound {
+                let sources = Sources {
+                    scans: &world.scans,
+                    temp_views: seen.temp_views,
+                };
+                head.bridge = Some(
+                    guarded(|| bridge::run(seen.ctx, &sources, &bound)).unwrap_or_else(|| {
+                        bridge::lines(&Outcome::Error("a panic in the bridge".to_string()), 0)
+                    }),
+                );
+            }
             columns
         }
         Some(Err(error)) => {
@@ -150,7 +165,7 @@ struct Gathering<'a> {
     relations: Vec<Described>,
 }
 
-async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
+pub(super) async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
     let (defaults, case_sensitive, ansi) = {
         let state = seen.ctx.state_ref();
         let state = state.read();
@@ -213,6 +228,7 @@ async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
     };
     descriptions.load(&adapter, gathering.requests).await;
     World {
+        scans: gathering.scans,
         context,
         descriptions,
         views: gathering.views,
@@ -361,13 +377,13 @@ impl Gathering<'_> {
 }
 
 impl World {
-    fn bind(
+    pub(super) fn bind(
         &self,
         measured: &Measured,
         text: &str,
         result: &DfResult<DataFrame>,
         kind: &str,
-    ) -> Result<Vec<Column>, Error> {
+    ) -> Result<(Vec<Column>, Option<Statement>), Error> {
         let functions = functions::declared().map_err(Error::internal)?;
         let inputs = Inputs {
             relations: &self.descriptions,
@@ -381,12 +397,12 @@ impl World {
         };
         let bound = analyze_reached(&measured.statement, &inputs, measured.depth)?;
         let (Ok(frame), "Query") = (result, kind) else {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), None));
         };
         let output = bound.output();
         let old = frame.schema().fields();
         let count = output.len().max(old.len());
-        Ok((0..count)
+        let columns = (0..count)
             .map(|at| {
                 let new = output.get(at);
                 let held = old.get(at);
@@ -410,7 +426,8 @@ impl World {
                     }),
                 }
             })
-            .collect())
+            .collect();
+        Ok((columns, Some(bound)))
     }
 }
 

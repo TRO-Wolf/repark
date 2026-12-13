@@ -189,7 +189,8 @@ async fn every_record_block_holds_every_field() {
         for line in &block[1..] {
             match line[0].as_str() {
                 "O" => assert_eq!(line.len(), 6, "{line:?}"),
-                "R" | "X" => assert_eq!(line.len(), 3, "{line:?}"),
+                "R" | "X" | "B" => assert_eq!(line.len(), 3, "{line:?}"),
+                "D" => assert_eq!(line.len(), 8, "{line:?}"),
                 other => panic!("an unknown line {other}: {line:?}"),
             }
         }
@@ -197,7 +198,8 @@ async fn every_record_block_holds_every_field() {
     let first = &found[0];
     assert_eq!(&first[0][3..6], ["Query", "bound", "-"]);
     assert_eq!(first[0][9], "ok");
-    assert_eq!(first.len(), 3, "{first:?}");
+    assert_eq!(first.len(), 4, "{first:?}");
+    assert_eq!(first[3][..2], ["B", "bridged"]);
     assert_eq!(&first[1][1..2], ["a"]);
     assert_eq!(&first[1][4..6], ["int", "0"]);
     assert_eq!(first[2], ["O", "b", "string", "0", "string", "0"]);
@@ -590,6 +592,7 @@ fn an_internal_error_block_holds_its_message_and_the_text() {
             "the message\twith a tab".to_string(),
             "SELECT\n1".to_string(),
         )),
+        bridge: None,
     };
     let block = record::block(&head, &[], &[], std::time::Duration::ZERO);
     let lines: Vec<&str> = block.lines().collect();

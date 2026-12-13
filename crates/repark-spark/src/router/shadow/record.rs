@@ -20,6 +20,7 @@ pub(super) struct Head {
     pub(super) old: Duration,
     pub(super) answered: bool,
     pub(super) examine: Option<(String, String)>,
+    pub(super) bridge: Option<String>,
 }
 
 pub(super) struct Column {
@@ -101,6 +102,9 @@ pub(super) fn block(
     }
     if let Some((message, text)) = &head.examine {
         let _ = writeln!(out, "X\t{}\t{}", escape(message), escape(text));
+    }
+    if let Some(bridge) = &head.bridge {
+        out.push_str(bridge);
     }
     out.push_str(".\n");
     out

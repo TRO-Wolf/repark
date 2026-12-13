@@ -241,6 +241,7 @@ ALLOWED_EDGES: dict[tuple[str, str], tuple[frozenset[str], str]] = {
     ),
     ("repark-spark", "repark-parser-spark"): (NORMAL, SHADOWED),
     ("repark-spark", "repark-analyzer"): (NORMAL, SHADOWED),
+    ("repark-spark", "repark-bridge-datafusion"): (NORMAL, SHADOWED),
     ("repark-spark", "repark-semantics-spark"): (NORMAL, SHADOWED),
     ("repark-spark", "repark-connector-api"): (NORMAL, SHADOWED),
     ("repark-spark", "repark-conf"): (NORMAL, SHADOWED),

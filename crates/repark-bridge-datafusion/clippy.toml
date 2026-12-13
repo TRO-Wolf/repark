@@ -1,0 +1,51 @@
+doc-valid-idents = [
+  "..",
+  "DataFusion",
+  "PySpark",
+  "PyO3",
+  "SparkSession",
+  "ReparkSession",
+  "GlueCatalog",
+  "S3TablesCatalog",
+  "CatalogProvider",
+  "SchemaProvider",
+  "SessionContext",
+  "TableProvider",
+  "PostgreSQL",
+  "OpenDAL",
+  "ExecutionBackend",
+  "RecordBatch",
+  "MERGE",
+  "BigQuery",
+  "TokenizerError",
+]
+
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+disallowed-methods = [
+  { path = "datafusion::prelude::col", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
+  { path = "datafusion::logical_expr::col", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
+  { path = "datafusion::prelude::Column::from", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
+  { path = "datafusion::prelude::Column::from_qualified_name", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
+  { path = "datafusion::prelude::Column::from_qualified_name_ignore_case", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
+  { path = "datafusion::common::TableReference::parse_str", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
+  { path = "datafusion::common::utils::parse_identifiers_normalized", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
+  { path = "datafusion::prelude::SessionContext::sql", reason = "the bridge hands DataFusion a plan, never text" },
+  { path = "datafusion::execution::FunctionRegistry::udf", reason = "the bridge calls a function by its id through the table filled once per session, never by its registered name (unit A0, question 4)" },
+  { path = "datafusion::execution::FunctionRegistry::udaf", reason = "the bridge calls a function by its id through the table filled once per session, never by its registered name (unit A0, question 4)" },
+  { path = "datafusion::execution::FunctionRegistry::udwf", reason = "the bridge calls a function by its id through the table filled once per session, never by its registered name (unit A0, question 4)" },
+  { path = "std::option::Option::unwrap", reason = "no Option::unwrap in production — use ? / ok_or_else / with_context" },
+  { path = "std::option::Option::expect", reason = "no Option::expect in production — use ? / ok_or_else / with_context" },
+  { path = "std::result::Result::unwrap", reason = "no Result::unwrap in production — use ? / map_err / with_context" },
+  { path = "std::result::Result::expect", reason = "no Result::expect in production — use ? / map_err / with_context" },
+  { path = "core::option::Option::unwrap", reason = "no Option::unwrap in production — use ? / ok_or_else / with_context" },
+  { path = "core::option::Option::expect", reason = "no Option::expect in production — use ? / ok_or_else / with_context" },
+  { path = "core::result::Result::unwrap", reason = "no Result::unwrap in production — use ? / map_err / with_context" },
+  { path = "core::result::Result::expect", reason = "no Result::expect in production — use ? / map_err / with_context" },
+
+  { path = "tokio::spawn", reason = "no detached task spawn in production — a spawned task survives caller cancellation; track it (abortable handle) or #[expect] with the lifecycle stated" },
+  { path = "tokio::task::spawn", reason = "no detached task spawn in production — a spawned task survives caller cancellation; track it (abortable handle) or #[expect] with the lifecycle stated" },
+  { path = "tokio::task::spawn_blocking", reason = "no ad-hoc spawn_blocking in production — unbounded blocking-pool work is not cancel-safe; bound it and #[expect] with the lifecycle stated" },
+]
