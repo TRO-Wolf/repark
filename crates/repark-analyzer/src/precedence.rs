@@ -263,9 +263,7 @@ fn fault(binder: &Binder<'_>, expr: &Expr) -> Option<Fault> {
         || between
         || binder.is_zip(single)
         || *distinct
-        || filter.is_some()
         || !matches!(nulls, NullTreatment::Unspecified)
-        || !within_group.is_empty()
         || !matches!(scope, CallScope::Any)
         || args
             .iter()
@@ -273,8 +271,17 @@ fn fault(binder: &Binder<'_>, expr: &Expr) -> Option<Fault> {
     if special || args.len() > MAX_ARGUMENTS {
         return None;
     }
-    let positional = vec![Written::Positional; args.len()];
     let functions = binder.inputs.functions;
+    if filter.is_some() || !within_group.is_empty() {
+        if !functions.candidates(&single.to_lowercase()).is_empty() {
+            return None;
+        }
+        if binder.inputs.dialect.precedence().registered(single) {
+            return spanned(expr).map(Fault::Unheld);
+        }
+        return Some(Fault::Unknown(single.clone(), expr.origin.clone()));
+    }
+    let positional = vec![Written::Positional; args.len()];
     if functions.resolve(single, &positional).is_ok() {
         return None;
     }

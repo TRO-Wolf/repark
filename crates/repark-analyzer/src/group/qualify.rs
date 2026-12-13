@@ -25,6 +25,19 @@ pub(crate) fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
             Shape::Call { arguments, .. } | Shape::Subquery(Subqueried::In(arguments, _)) => {
                 pending.extend(arguments.iter_mut());
             }
+            Shape::Filtered {
+                aggregate,
+                condition,
+            } => {
+                pending.push(aggregate);
+                pending.push(condition);
+            }
+            Shape::WithinGroup {
+                aggregate, order, ..
+            } => {
+                pending.push(aggregate);
+                pending.extend(order.iter_mut().map(|item| &mut item.value));
+            }
             Shape::Case {
                 branches,
                 otherwise,

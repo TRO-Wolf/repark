@@ -1,4 +1,4 @@
-use repark_analyzer::{CastForm, FieldName, OutputNames, Shape, Subqueried};
+use repark_analyzer::{CastForm, FieldName, OrderStyle, OutputNames, Shape, Subqueried};
 use repark_error::stack::{Depth, descend};
 use repark_function_api::{FunctionId, Origin};
 use repark_types::{DecimalValue, Scalar};
@@ -171,11 +171,98 @@ fn is_extract(function: &FunctionId) -> bool {
     matches!(function.origin(), Origin::Builtin) && function.name() == "extract"
 }
 
+fn spelled_only(function: &FunctionId, arguments: &[Shape]) -> bool {
+    matches!(function.origin(), Origin::Builtin)
+        && match function.name() {
+            "current_time" => arguments.is_empty(),
+            "try_to_time" => true,
+            _ => false,
+        }
+}
+
 fn named(shape: &Shape) -> bool {
     matches!(
         shape,
         Shape::Column(_) | Shape::Path(_) | Shape::Alias(_) | Shape::Outer(_)
     )
+}
+
+fn printed_within_group(
+    aggregate: &Shape,
+    order: &[repark_analyzer::ShapedOrder],
+    style: OrderStyle,
+    sql: bool,
+    depth: Depth,
+) -> Option<String> {
+    let mut keys = Vec::with_capacity(order.len());
+    for item in order {
+        let value = printed(&item.value, sql, depth)?;
+        let formatted = match style {
+            OrderStyle::Full => {
+                let direction = if item.ascending { "ASC" } else { "DESC" };
+                let nulls = if item.nulls_first {
+                    "NULLS FIRST"
+                } else {
+                    "NULLS LAST"
+                };
+                format!("{value} {direction} {nulls}")
+            }
+            OrderStyle::Direction => {
+                if item.ascending {
+                    value
+                } else {
+                    format!("{value} DESC")
+                }
+            }
+            OrderStyle::Inverted => {
+                if item.ascending {
+                    format!("{value} DESC")
+                } else {
+                    value
+                }
+            }
+        };
+        keys.push(formatted);
+    }
+    Some(format!(
+        "{} WITHIN GROUP (ORDER BY {})",
+        printed(aggregate, sql, depth)?,
+        keys.join(", ")
+    ))
+}
+
+fn printed_filtered(
+    aggregate: &Shape,
+    condition: &Shape,
+    sql: bool,
+    depth: Depth,
+) -> Option<String> {
+    Some(format!(
+        "{} FILTER (WHERE {})",
+        printed(aggregate, sql, depth)?,
+        printed(condition, sql, depth)?
+    ))
+}
+
+fn printed_case(
+    branches: &[(Shape, Shape)],
+    otherwise: Option<&Shape>,
+    sql: bool,
+    depth: Depth,
+) -> Option<String> {
+    let mut out = String::from("CASE");
+    for (condition, value) in branches {
+        out.push_str(" WHEN ");
+        out.push_str(&printed(condition, sql, depth)?);
+        out.push_str(" THEN ");
+        out.push_str(&printed(value, sql, depth)?);
+    }
+    if let Some(value) = otherwise {
+        out.push_str(" ELSE ");
+        out.push_str(&printed(value, sql, depth)?);
+    }
+    out.push_str(" END");
+    Some(out)
 }
 
 fn printed(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
@@ -211,6 +298,7 @@ fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
             arguments,
             spelled: None,
         } => match arguments.as_slice() {
+            _ if spelled_only(function, arguments) => None,
             [input] if written_cast(function) => printed(input, sql, depth),
             [unit, input] if is_extract(function) => Some(format!(
                 "extract({} FROM {})",
@@ -219,6 +307,16 @@ fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
             )),
             _ => call(function.name(), arguments, sql, depth),
         },
+        Shape::Filtered {
+            aggregate,
+            condition,
+        } => printed_filtered(aggregate, condition, sql, depth),
+        Shape::WithinGroup {
+            aggregate,
+            order,
+            style,
+            ..
+        } => printed_within_group(aggregate, order, *style, sql, depth),
         Shape::Cast {
             input,
             target,
@@ -245,21 +343,7 @@ fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
         Shape::Case {
             branches,
             otherwise,
-        } => {
-            let mut out = String::from("CASE");
-            for (condition, value) in branches {
-                out.push_str(" WHEN ");
-                out.push_str(&printed(condition, sql, depth)?);
-                out.push_str(" THEN ");
-                out.push_str(&printed(value, sql, depth)?);
-            }
-            if let Some(value) = otherwise {
-                out.push_str(" ELSE ");
-                out.push_str(&printed(value, sql, depth)?);
-            }
-            out.push_str(" END");
-            Some(out)
-        }
+        } => printed_case(branches, otherwise.as_deref(), sql, depth),
         Shape::Collate { input, collation } => Some(format!(
             "collate({}, {collation})",
             printed(input, sql, depth)?
@@ -310,6 +394,8 @@ impl OutputNames for SparkOutputNames {
             | Shape::Element { .. }
             | Shape::Literal(_)
             | Shape::Call { .. }
+            | Shape::Filtered { .. }
+            | Shape::WithinGroup { .. }
             | Shape::Cast { .. }
             | Shape::Case { .. }
             | Shape::Collate { .. }
@@ -444,6 +530,24 @@ pub struct Spelling {
 }
 
 pub const SPELLINGS: &[Spelling] = &[
+    Spelling {
+        function: "current_time",
+        arity: 0,
+        template: "current_time(6)",
+        cells: &["fn.current_time.0:0"],
+    },
+    Spelling {
+        function: "try_to_time",
+        arity: 1,
+        template: "try_to_time(to_time(\u{1}0\u{1}))",
+        cells: &["time.try_to_time.0:4"],
+    },
+    Spelling {
+        function: "try_to_time",
+        arity: 2,
+        template: "try_to_time(to_time(\u{1}0\u{1}, \u{1}1\u{1}))",
+        cells: &["time.try_to_time.1:4"],
+    },
     Spelling {
         function: "if",
         arity: 3,

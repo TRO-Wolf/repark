@@ -291,6 +291,28 @@ fn time_tables() -> Vec<(&'static str, Vec<Field>)> {
     ]
 }
 
+fn time_call_views() -> Vec<(&'static str, &'static str, Vec<Field>)> {
+    let time6 = DataType::time(6).unwrap();
+    vec![
+        (
+            "v_ct",
+            "SELECT current_time(), try_to_time(s), try_to_time(s, 'HH:mm:ss'), to_time(s), to_time(s, 'HH:mm:ss') FROM (SELECT '01:02:03' AS s)",
+            vec![
+                col("current_time(6)", time6.clone(), false),
+                col("try_to_time(to_time(s))", time6.clone(), true),
+                col("try_to_time(to_time(s, HH:mm:ss))", time6.clone(), true),
+                col("to_time(s)", time6.clone(), true),
+                col("to_time(s, HH:mm:ss)", time6.clone(), true),
+            ],
+        ),
+        (
+            "v_ct0",
+            "SELECT current_time() FROM (SELECT '01:02:03' AS s)",
+            vec![col("current_time(6)", time6, false)],
+        ),
+    ]
+}
+
 pub(super) fn world() -> World {
     let mut catalog = MemoryCatalog::new();
     catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
@@ -350,6 +372,16 @@ pub(super) fn world() -> World {
         ]),
     );
     catalog.temporary(Relation::View(n_view)).unwrap();
+    for (name, text, columns) in time_call_views() {
+        let view = ViewDescription::new(
+            RelationName::session(&[], name),
+            ViewKind::Temporary,
+            text,
+            ("ice", &["ns"]),
+            Schema::new(columns),
+        );
+        catalog.temporary(Relation::View(view)).unwrap();
+    }
     World {
         catalog,
         context: Context::spark(&["ice"]).using("ice", &["ns"]),
@@ -530,7 +562,7 @@ fn every_names2_cell_binds_refuses_or_falls_back_as_wanted() {
         mismatched.len(),
         mismatched.join("\n")
     );
-    assert_eq!(count, 1740);
+    assert_eq!(count, 1912);
 }
 
 #[test]
@@ -909,4 +941,43 @@ fn unmodelled_shapes_still_fall_back_by_name() {
         assert!(is_not_yet(&err), "{sql}: {}", err.message());
         assert_eq!(err.parameter("construct"), Some(construct), "{sql}");
     }
+}
+
+#[test]
+fn time_calls_without_their_spelling_have_no_name() {
+    use repark_analyzer::{OutputNames, Shape};
+    use repark_function_api::FunctionId;
+    use repark_semantics_spark::SparkOutputNames;
+
+    let call = |name: &str, arguments: Vec<Shape>| Shape::Call {
+        function: FunctionId::builtin(name).unwrap(),
+        arguments,
+        spelled: None,
+    };
+    let column = || Shape::Column("s".to_string());
+    let unspelled = [
+        call("current_time", Vec::new()),
+        call("try_to_time", vec![column()]),
+        call("try_to_time", vec![column(), column()]),
+        Shape::Filtered {
+            aggregate: Box::new(call("max", vec![call("current_time", Vec::new())])),
+            condition: Box::new(column()),
+        },
+        call("hour", vec![call("try_to_time", vec![column()])]),
+    ];
+    for shape in &unspelled {
+        assert_eq!(SparkOutputNames.name(shape), None);
+        assert_eq!(SparkOutputNames.sql(shape), None);
+    }
+    assert_eq!(
+        SparkOutputNames.name(&call("to_time", vec![column()])),
+        Some("to_time(s)".to_string())
+    );
+    assert_eq!(
+        SparkOutputNames.name(&call(
+            "current_time",
+            vec![Shape::Literal(repark_types::Scalar::Integer(3))]
+        )),
+        Some("current_time(3)".to_string())
+    );
 }

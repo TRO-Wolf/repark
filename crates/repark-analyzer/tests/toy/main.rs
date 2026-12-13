@@ -106,6 +106,8 @@ impl OutputNames for ToyOutput {
             | Shape::Element { .. }
             | Shape::Literal(_)
             | Shape::Call { .. }
+            | Shape::Filtered { .. }
+            | Shape::WithinGroup { .. }
             | Shape::Cast { .. }
             | Shape::Case { .. }
             | Shape::Collate { .. }

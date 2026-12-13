@@ -5,7 +5,7 @@ use repark_plan_logical::FrameUnit;
 use repark_plan_spec::{BinaryOp, Expr, LikeKind, UnaryOp};
 use repark_types::{DataType, Scalar};
 
-use crate::output::Shape;
+use crate::output::{CollationOrigin, Shape};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Interpretation {
@@ -196,6 +196,17 @@ pub trait TypeRules {
         strengths: &[Strength],
         types: &[DataType],
     ) -> Result<Vec<Option<DataType>>, Error>;
+
+    fn collated_origins(
+        &self,
+        site: Collating<'_>,
+        strengths: &[Strength],
+        origins: &[Option<CollationOrigin>],
+        types: &[DataType],
+    ) -> Result<Vec<Option<DataType>>, Error> {
+        let _ = origins;
+        self.collated(site, strengths, types)
+    }
 
     fn inline_column(&self, types: &[DataType], name: &str, mode: &Mode)
     -> Result<DataType, Error>;
@@ -417,6 +428,53 @@ pub enum HavingSource {
     Input,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WithinGroupRole {
+    OrderKeys,
+    OrderedInput,
+    Mode,
+}
+
+pub enum AggregateFilterRefusal<'a> {
+    UnsupportedSyntax {
+        name: &'a str,
+        syntax: &'a str,
+    },
+    NonDeterministic {
+        filter_sql: &'a str,
+    },
+    NotBoolean {
+        filter_sql: &'a str,
+    },
+    ContainsAggregate {
+        filter_sql: &'a str,
+        agg_sql: &'a str,
+    },
+    ContainsWindow {
+        filter_sql: &'a str,
+        window_sql: &'a str,
+    },
+}
+
+pub enum WithinGroupRefusal<'a> {
+    DistinctUnsupported {
+        name: &'a str,
+    },
+    Missing {
+        name: &'a str,
+    },
+    WrongNumOrderings {
+        name: &'a str,
+        expected: usize,
+        actual: usize,
+    },
+    DistinctMismatch {
+        name: &'a str,
+        arg_sql: &'a str,
+        order_sqls: &'a [String],
+    },
+}
+
 pub trait AggregateRules {
     fn sources(&self) -> &[GroupSource];
 
@@ -440,6 +498,46 @@ pub trait AggregateRules {
 
     fn canonical(&self) -> &'static Canonical {
         &Canonical::LITERAL
+    }
+
+    fn within_group_role(&self, _canonical: &str) -> Option<WithinGroupRole> {
+        None
+    }
+
+    fn syntax_name(&self, _written: &str, canonical: &str) -> String {
+        canonical.to_string()
+    }
+
+    fn within_group_name(&self, _written: &str, canonical: &str) -> String {
+        canonical.to_string()
+    }
+
+    fn filter_refusal(&self, refusal: &AggregateFilterRefusal<'_>) -> Error {
+        let construct = match refusal {
+            AggregateFilterRefusal::UnsupportedSyntax { syntax, .. } => {
+                format!("a call with {syntax}")
+            }
+            AggregateFilterRefusal::NonDeterministic { .. }
+            | AggregateFilterRefusal::NotBoolean { .. }
+            | AggregateFilterRefusal::ContainsAggregate { .. }
+            | AggregateFilterRefusal::ContainsWindow { .. } => "a call with FILTER".to_string(),
+        };
+        Error::new(
+            Condition::ReparkNotSupportedYet,
+            [("construct", construct), ("unit", "A3".to_string())],
+        )
+        .unwrap_or_else(Error::from)
+    }
+
+    fn within_group_refusal(&self, _refusal: &WithinGroupRefusal<'_>) -> Error {
+        Error::new(
+            Condition::ReparkNotSupportedYet,
+            [
+                ("construct", "a call with WITHIN GROUP".to_string()),
+                ("unit", "A3".to_string()),
+            ],
+        )
+        .unwrap_or_else(Error::from)
     }
 }
 

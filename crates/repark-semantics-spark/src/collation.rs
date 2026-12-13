@@ -1,4 +1,4 @@
-use repark_analyzer::{Collating, Operand, Strength};
+use repark_analyzer::{Collating, CollationOrigin, Operand, Strength};
 use repark_error::stack::{Depth, descend};
 use repark_error::{Condition, Error};
 use repark_function_api::{Origin, quoted_type};
@@ -445,6 +445,123 @@ fn applies(site: Collating<'_>) -> bool {
                 && COLLATING.iter().any(|row| row.function == function.name())
         }
     }
+}
+
+fn has_non_utf8_binary(data_type: &DataType) -> bool {
+    let mut pending = vec![data_type];
+    while let Some(current) = pending.pop() {
+        match current {
+            DataType::String(collation) if *collation != Collation::utf8_binary() => return true,
+            DataType::Array { element, .. } => pending.push(element),
+            DataType::Map { key, value, .. } => {
+                pending.push(key);
+                pending.push(value);
+            }
+            DataType::Struct(fields) => {
+                pending.extend(fields.iter().map(repark_types::Field::data_type));
+            }
+            DataType::String(_)
+            | DataType::Null
+            | DataType::Boolean
+            | DataType::Byte
+            | DataType::Short
+            | DataType::Integer
+            | DataType::Long
+            | DataType::Float
+            | DataType::Double
+            | DataType::Decimal(_)
+            | DataType::Char(_)
+            | DataType::Varchar(_)
+            | DataType::Binary
+            | DataType::Date
+            | DataType::Timestamp
+            | DataType::TimestampNtz
+            | DataType::Time(_)
+            | DataType::CalendarInterval
+            | DataType::YearMonthInterval(_)
+            | DataType::DayTimeInterval(_)
+            | DataType::Variant
+            | DataType::Geometry(_)
+            | DataType::Geography(_) => {}
+        }
+    }
+    false
+}
+
+pub fn collated_with_origins(
+    site: Collating<'_>,
+    strengths: &[Strength],
+    origins: &[Option<CollationOrigin>],
+    types: &[DataType],
+) -> Result<Vec<Option<DataType>>, Error> {
+    let none = vec![None; types.len()];
+    if !applies(site) {
+        return Ok(none);
+    }
+    if matches!(site, Collating::Case) && types.iter().any(|found| !holds_string(found)) {
+        return Ok(none);
+    }
+    if !types.iter().any(has_non_utf8_binary) {
+        return Ok(none);
+    }
+    let mut winner: Option<CollationOrigin> = None;
+    for (at, data_type) in types.iter().enumerate() {
+        let Some(collation) = collation_of(data_type) else {
+            continue;
+        };
+        let origin = origins.get(at).copied().flatten().unwrap_or_else(|| {
+            match strengths.get(at).copied().unwrap_or(Strength::Default) {
+                Strength::Default => CollationOrigin::Default(collation),
+                Strength::Implicit => CollationOrigin::Implicit(collation),
+                Strength::Explicit => CollationOrigin::Explicit(collation),
+            }
+        });
+        winner = Some(match winner {
+            Some(prev) => prev.merge(origin),
+            None => origin,
+        });
+    }
+    let target = match winner {
+        None => return Ok(none),
+        Some(CollationOrigin::Conflict(left, right)) => {
+            let listed = format!(
+                "{}, {}",
+                quoted_type(&DataType::String(left).sql()),
+                quoted_type(&DataType::String(right).sql())
+            );
+            return Err(error(
+                Condition::CollationMismatchExplicit,
+                &[("explicitTypes", listed)],
+            ));
+        }
+        Some(CollationOrigin::Indeterminate) => {
+            if conflicts(types) {
+                return Ok(none);
+            }
+            return Err(error(
+                Condition::ReparkNotSupportedYet,
+                &[
+                    (
+                        "construct",
+                        "a string of indeterminate collation".to_string(),
+                    ),
+                    ("unit", "FWG1".to_string()),
+                ],
+            ));
+        }
+        Some(
+            CollationOrigin::Explicit(collation)
+            | CollationOrigin::Implicit(collation)
+            | CollationOrigin::Default(collation),
+        ) => collation,
+    };
+    Ok(types
+        .iter()
+        .map(|data_type| match collation_of(data_type) {
+            Some(found) if found != target => Some(with_collation(data_type, target)),
+            Some(_) | None => None,
+        })
+        .collect())
 }
 
 pub fn collated(

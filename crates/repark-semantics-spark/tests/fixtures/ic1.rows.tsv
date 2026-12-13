@@ -220,7 +220,7 @@ ic1.K13	SELECT col1.items[0]\nFROM VALUES (NAMED_STRUCT('items', ARRAY(1, 2, 3))
 ic1.K14	SELECT 'a' AS col1 FROM VALUES (NAMED_STRUCT('a', 1)) t (col1) GROUP BY col1 HAVING col1.a > 0 ORDER BY col1.a	ok(1)	col1	string	spark	corpus.ns.k60022	nullable=N; ansi off: same
 ic1.K15	SELECT * FROM (VALUES (1, named_struct('a', TIMESTAMP '2026-01-02 03:04:05'))) AS q(a, b)	ok(1)	a|b	int|struct<a:timestamp>	spark	corpus.ns.k69721	nullable=NN; ansi off: same
 ic1.K16	SELECT * FROM (VALUES (1, map('a', TIMESTAMP '2026-01-02 03:04:05'))) AS q(a, b)	ok(1)	a|b	int|map<string,timestamp>	spark	corpus.map.k451	nullable=NN; ansi off: same
-ic1.K17	SELECT mode(col) FROM VALUES (map(1, 'a')) AS tab(col)	ok(1)	mode(col)	map<int,string>	not yet: the function mode, which the function lookup does not hold	corpus.map.k3569	nullable=Y; ansi off: same
+ic1.K17	SELECT mode(col) FROM VALUES (map(1, 'a')) AS tab(col)	ok(1)	mode(col)	map<int,string>	spark	corpus.map.k3569	nullable=Y; ansi off: same
 ic1.K18	SELECT count(*)\nFROM VALUES (Map(1, Map(1,2), 2, Map(2, 3, 1, 2))), (Map(2, Map(1, 2, 2,3), 1, Map(1, 2))), (Map(1, Map(1,2), 2, Map(2, 4))) as t(a)\nGROUP BY a	ok(2)	count(1)	bigint	spark	corpus.map.k11534	nullable=N; ansi off: same
 ic1.K19	SELECT * FROM VALUES (map('a', 1)), (map()) AS t(m)	ok(2)	m	map<string,int>	spark	corpus.map.k25918	nullable=N; ansi off: same
 ic1.K20	SELECT map('a', 1, 'b', 2) AS col1, col1\nFROM values(map('a', 1, 'b', 2))\nORDER BY col1['a']	ok(1)	col1|col1	map<string,int>|map<string,int>	spark	corpus.map.k46956	nullable=NN; ansi off: same

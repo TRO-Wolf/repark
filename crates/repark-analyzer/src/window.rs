@@ -43,7 +43,7 @@ struct Called<'e> {
     single: &'e str,
     arguments: Vec<&'e Expr>,
     distinct: bool,
-    filter: bool,
+    filter: Option<&'e Expr>,
     ignore: bool,
 }
 
@@ -350,7 +350,7 @@ impl Binder<'_> {
         let called = self.window_ordered(called, stack)?;
         let declaration = self.declared_any(origin, called.single, called.arguments.len())?;
         let canonical = declaration.id().name().to_string();
-        self.window_clauses(origin, declaration, &canonical, &called)?;
+        self.window_clauses(origin, declaration, &canonical, &called, stack)?;
         let spec = self.spec_of(spec, origin)?;
         let WindowSpec::Inline {
             partition_by,
@@ -458,17 +458,18 @@ impl Binder<'_> {
             single,
             arguments: args.iter().collect(),
             distinct: *distinct,
-            filter: filter.is_some(),
+            filter: filter.as_deref(),
             ignore: matches!(nulls, NullTreatment::Ignore),
         })
     }
 
     fn window_clauses(
-        &self,
+        &mut self,
         origin: &Origin,
         declaration: &Declaration,
         canonical: &str,
         called: &Called<'_>,
+        stack: &ScopeStack,
     ) -> Result<(), Error> {
         let name = || canonical.to_string();
         let ignored = match declaration.kind() {
@@ -478,10 +479,18 @@ impl Binder<'_> {
         };
         let refusal = match declaration.kind() {
             Kind::Aggregate(_) if called.ignore && !ignored => WindowRefusal::NullsClause(name()),
-            Kind::Aggregate(_) if called.filter => WindowRefusal::Filter,
+            Kind::Aggregate(_) if called.filter.is_some() => {
+                if let Some(condition) = called.filter {
+                    let outer = self.misplaced.replace(Misplaced::Nested);
+                    let checked = self.check_window_aggregate_filter(condition, stack);
+                    self.misplaced = outer;
+                    checked?;
+                }
+                WindowRefusal::Filter
+            }
             Kind::Aggregate(_) => return Ok(()),
             _ if called.distinct => WindowRefusal::DistinctClause(name()),
-            _ if called.filter => WindowRefusal::FilterClause(name()),
+            _ if called.filter.is_some() => WindowRefusal::FilterClause(name()),
             _ if called.ignore && !ignored => WindowRefusal::NullsClause(name()),
             Kind::Window(_) | Kind::Scalar | Kind::Generator(_) => return Ok(()),
         };
@@ -650,8 +659,14 @@ impl Binder<'_> {
             }
             None => (called.single, called.arguments.clone()),
         };
+        let clauses = crate::group::CallClauses {
+            args: &arguments,
+            distinct: called.distinct,
+            filter: None,
+            within_group: &[],
+        };
         let (call, shape, data_type, nullable) =
-            self.aggregate_bound(origin, single, &arguments, called.distinct, stack, true)?;
+            self.aggregate_bound(origin, single, &clauses, stack, true)?;
         Ok(Applied {
             function: WindowFunction::Aggregate(Box::new(call)),
             shape,

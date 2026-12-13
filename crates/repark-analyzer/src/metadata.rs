@@ -276,6 +276,7 @@ impl Binder<'_> {
                     .arguments
                     .iter()
                     .chain(definition.call.filter.iter())
+                    .chain(definition.call.order.iter().map(|key| &key.value))
             })
             .collect();
         while let Some(expr) = pending.pop() {

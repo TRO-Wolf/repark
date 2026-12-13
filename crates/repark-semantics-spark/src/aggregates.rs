@@ -1,5 +1,6 @@
 use repark_analyzer::{
-    AggregateRules, Canonical, Domain, GroupSource, HavingSource, Misplaced, Offending, Unsupported,
+    AggregateFilterRefusal, AggregateRules, Canonical, Domain, GroupSource, HavingSource,
+    Misplaced, Offending, Unsupported, WithinGroupRefusal, WithinGroupRole,
 };
 use repark_conf::{Flag, Snapshot};
 use repark_error::Error;
@@ -33,6 +34,8 @@ pub struct AggregateTable {
     pub having: Cited<&'static [HavingSource]>,
     pub spelled: Cited<(&'static [&'static str], &'static [&'static str])>,
     pub canonical: Cited<&'static Canonical>,
+    pub ordered: Cited<&'static [(&'static str, WithinGroupRole)]>,
+    pub syntax_aliases: Cited<&'static [&'static str]>,
 }
 
 pub static SPARK_CANONICAL: Canonical = Canonical {
@@ -146,6 +149,37 @@ pub static SPARK_AGGREGATES: AggregateTable = AggregateTable {
             "cn.N051", "cn.N053", "cn.N057", "cn.N058", "cn.N070", "cn.N073", "cn.N094", "cn.N108",
             "cn.N126", "cn.N214", "cn.N216",
         ],
+    },
+    ordered: Cited {
+        rule: &[
+            ("percentile_cont", WithinGroupRole::OrderedInput),
+            ("percentile_disc", WithinGroupRole::OrderedInput),
+            ("mode", WithinGroupRole::Mode),
+            ("listagg", WithinGroupRole::OrderKeys),
+        ],
+        cells: &[
+            "fwg1.N096",
+            "fwg1.N124",
+            "fwg1.N134",
+            "fwg1.N156",
+            "fwg1.N162",
+        ],
+    },
+    syntax_aliases: Cited {
+        rule: &[
+            "mean",
+            "std",
+            "stddev_samp",
+            "var_samp",
+            "every",
+            "any",
+            "some",
+            "first_value",
+            "last_value",
+            "approx_percentile",
+            "string_agg",
+        ],
+        cells: &["fwg1.N077", "fwg1.N185", "fwg1.N188"],
     },
 };
 
@@ -281,5 +315,113 @@ impl AggregateRules for AggregateTable {
             count
         };
         Some((name, shown))
+    }
+
+    fn within_group_role(&self, canonical: &str) -> Option<WithinGroupRole> {
+        self.ordered
+            .rule
+            .iter()
+            .find(|(name, _)| *name == canonical)
+            .map(|(_, role)| *role)
+    }
+
+    fn syntax_name(&self, written: &str, canonical: &str) -> String {
+        let lower = written.to_ascii_lowercase();
+        if self.syntax_aliases.rule.contains(&lower.as_str())
+            || crate::output::SYNONYMS
+                .iter()
+                .any(|row| row.written.eq_ignore_ascii_case(&lower))
+        {
+            return lower;
+        }
+        canonical.to_string()
+    }
+
+    fn within_group_name(&self, _written: &str, canonical: &str) -> String {
+        canonical.to_string()
+    }
+
+    fn filter_refusal(&self, refusal: &AggregateFilterRefusal<'_>) -> Error {
+        match refusal {
+            AggregateFilterRefusal::UnsupportedSyntax { name, syntax } => spark_error(
+                "INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX",
+                &[
+                    ("prettyName", quoted_id(name)),
+                    ("syntax", (*syntax).to_string()),
+                ],
+            ),
+            AggregateFilterRefusal::NonDeterministic { filter_sql } => spark_error(
+                "INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+                &[("filterExpr", format!("\"{filter_sql}\""))],
+            ),
+            AggregateFilterRefusal::NotBoolean { filter_sql } => spark_error(
+                "INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+                &[("filterExpr", format!("\"{filter_sql}\""))],
+            ),
+            AggregateFilterRefusal::ContainsAggregate {
+                filter_sql,
+                agg_sql,
+            } => spark_error(
+                "INVALID_AGGREGATE_FILTER.CONTAINS_AGGREGATE",
+                &[
+                    ("filterExpr", format!("\"{filter_sql}\"")),
+                    ("aggExpr", format!("\"{agg_sql}\"")),
+                ],
+            ),
+            AggregateFilterRefusal::ContainsWindow {
+                filter_sql,
+                window_sql,
+            } => spark_error(
+                "INVALID_AGGREGATE_FILTER.CONTAINS_WINDOW_FUNCTION",
+                &[
+                    ("filterExpr", format!("\"{filter_sql}\"")),
+                    ("windowExpr", format!("\"{window_sql}\"")),
+                ],
+            ),
+        }
+    }
+
+    fn within_group_refusal(&self, refusal: &WithinGroupRefusal<'_>) -> Error {
+        match refusal {
+            WithinGroupRefusal::DistinctUnsupported { name } => spark_error(
+                "INVALID_WITHIN_GROUP_EXPRESSION.DISTINCT_UNSUPPORTED",
+                &[("funcName", quoted_id(name))],
+            ),
+            WithinGroupRefusal::Missing { name } => spark_error(
+                "INVALID_WITHIN_GROUP_EXPRESSION.WITHIN_GROUP_MISSING",
+                &[("funcName", quoted_id(name))],
+            ),
+            WithinGroupRefusal::WrongNumOrderings {
+                name,
+                expected,
+                actual,
+            } => spark_error(
+                "INVALID_WITHIN_GROUP_EXPRESSION.WRONG_NUM_ORDERINGS",
+                &[
+                    ("funcName", quoted_id(name)),
+                    ("expectedNum", expected.to_string()),
+                    ("actualNum", actual.to_string()),
+                ],
+            ),
+            WithinGroupRefusal::DistinctMismatch {
+                name,
+                arg_sql,
+                order_sqls,
+            } => {
+                let ordering = order_sqls
+                    .iter()
+                    .map(|sql| format!("\"{sql}\""))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                spark_error(
+                    "INVALID_WITHIN_GROUP_EXPRESSION.MISMATCH_WITH_DISTINCT_INPUT",
+                    &[
+                        ("funcName", quoted_id(name)),
+                        ("funcArg", format!("\"{arg_sql}\"")),
+                        ("orderingExpr", ordering),
+                    ],
+                )
+            }
+        }
     }
 }

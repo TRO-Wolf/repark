@@ -868,3 +868,89 @@ names2.N867	SELECT * FROM VALUES (TIME'01:02:03', TIMESTAMP'2020-01-01 00:00:00'
 names2.N868	SELECT * FROM VALUES (TIME'01:02:03', TIMESTAMP'2020-01-01 00:00:00'), (NULL, TIMESTAMP'2020-01-01 00:00:00')	ok	col1|col2	time(6)|timestamp	spark	mic1.early_ts.tt	time=true; nullable=YN; ansi off: same
 names2.N869	SELECT * FROM VALUES (TIME'01:02:03', NULL), (NULL, DATE'2020-01-01')	ok	col1|col2	time(6)|date	spark	mic1.early_other_row.tf	time=false; nullable=YY; ansi off: same
 names2.N870	SELECT * FROM VALUES (TIME'01:02:03', NULL), (NULL, DATE'2020-01-01')	ok	col1|col2	time(6)|date	spark	mic1.early_other_row.tt	time=true; nullable=YY; ansi off: same
+names2.N871	SELECT current_time() FROM n	ok	current_time(6)	time(6)	spark	c6.ct0.tf	time=false; nullable=N; ansi off: same
+names2.N872	SELECT current_time() FROM n	ok	current_time(6)	time(6)	spark	c6.ct0.tt	time=true; nullable=N; ansi off: same
+names2.N873	SELECT current_time(0) FROM n	ok	current_time(0)	time(0)	not yet: current_time with a precision, which has no cells yet	c6.ctp0.tf	time=false; nullable=N; ansi off: same
+names2.N874	SELECT current_time(0) FROM n	ok	current_time(0)	time(0)	not yet: current_time with a precision, which has no cells yet	c6.ctp0.tt	time=true; nullable=N; ansi off: same
+names2.N875	SELECT current_time(1) FROM n	ok	current_time(1)	time(1)	not yet: current_time with a precision, which has no cells yet	c6.ctp1.tf	time=false; nullable=N; ansi off: same
+names2.N876	SELECT current_time(1) FROM n	ok	current_time(1)	time(1)	not yet: current_time with a precision, which has no cells yet	c6.ctp1.tt	time=true; nullable=N; ansi off: same
+names2.N877	SELECT current_time(2) FROM n	ok	current_time(2)	time(2)	not yet: current_time with a precision, which has no cells yet	c6.ctp2.tf	time=false; nullable=N; ansi off: same
+names2.N878	SELECT current_time(2) FROM n	ok	current_time(2)	time(2)	not yet: current_time with a precision, which has no cells yet	c6.ctp2.tt	time=true; nullable=N; ansi off: same
+names2.N879	SELECT current_time(3) FROM n	ok	current_time(3)	time(3)	not yet: current_time with a precision, which has no cells yet	c6.ctp3.tf	time=false; nullable=N; ansi off: same
+names2.N880	SELECT current_time(3) FROM n	ok	current_time(3)	time(3)	not yet: current_time with a precision, which has no cells yet	c6.ctp3.tt	time=true; nullable=N; ansi off: same
+names2.N881	SELECT current_time(4) FROM n	ok	current_time(4)	time(4)	not yet: current_time with a precision, which has no cells yet	c6.ctp4.tf	time=false; nullable=N; ansi off: same
+names2.N882	SELECT current_time(4) FROM n	ok	current_time(4)	time(4)	not yet: current_time with a precision, which has no cells yet	c6.ctp4.tt	time=true; nullable=N; ansi off: same
+names2.N883	SELECT current_time(5) FROM n	ok	current_time(5)	time(5)	not yet: current_time with a precision, which has no cells yet	c6.ctp5.tf	time=false; nullable=N; ansi off: same
+names2.N884	SELECT current_time(5) FROM n	ok	current_time(5)	time(5)	not yet: current_time with a precision, which has no cells yet	c6.ctp5.tt	time=true; nullable=N; ansi off: same
+names2.N885	SELECT current_time(6) FROM n	ok	current_time(6)	time(6)	not yet: current_time with a precision, which has no cells yet	c6.ctp6.tf	time=false; nullable=N; ansi off: same
+names2.N886	SELECT current_time(6) FROM n	ok	current_time(6)	time(6)	not yet: current_time with a precision, which has no cells yet	c6.ctp6.tt	time=true; nullable=N; ansi off: same
+names2.N887	SELECT CURRENT_TIME FROM n	ok	current_time(6)	time(6)	spark	c6.ctkw.tf	time=false; nullable=N; ansi off: same
+names2.N888	SELECT CURRENT_TIME FROM n	ok	current_time(6)	time(6)	spark	c6.ctkw.tt	time=true; nullable=N; ansi off: same
+names2.N889	SELECT current_time FROM n	ok	current_time(6)	time(6)	spark	c6.ctlow.tf	time=false; nullable=N; ansi off: same
+names2.N890	SELECT current_time FROM n	ok	current_time(6)	time(6)	spark	c6.ctlow.tt	time=true; nullable=N; ansi off: same
+names2.N891	SELECT CURRENT_TIME() FROM n	ok	current_time(6)	time(6)	spark	c6.ctup.tf	time=false; nullable=N; ansi off: same
+names2.N892	SELECT CURRENT_TIME() FROM n	ok	current_time(6)	time(6)	spark	c6.ctup.tt	time=true; nullable=N; ansi off: same
+names2.N893	SELECT try_to_time(s) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.tt1.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N894	SELECT try_to_time(s) FROM n	ok	try_to_time(to_time(s))	time(6)	spark	c6.tt1.tt	time=true; nullable=Y; ansi off: same
+names2.N895	SELECT try_to_time(s, 'HH:mm:ss') FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.tt2.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N896	SELECT try_to_time(s, 'HH:mm:ss') FROM n	ok	try_to_time(to_time(s, HH:mm:ss))	time(6)	spark	c6.tt2.tt	time=true; nullable=Y; ansi off: same
+names2.N897	SELECT to_time(s) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.to1.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N898	SELECT to_time(s) FROM n	ok	to_time(s)	time(6)	spark	c6.to1.tt	time=true; nullable=Y; ansi off: same
+names2.N899	SELECT to_time(s, 'HH:mm:ss') FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.to2.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N900	SELECT to_time(s, 'HH:mm:ss') FROM n	ok	to_time(s, HH:mm:ss)	time(6)	spark	c6.to2.tt	time=true; nullable=Y; ansi off: same
+names2.N901	SELECT TRY_TO_TIME(s) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.ttup.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N902	SELECT TRY_TO_TIME(s) FROM n	ok	try_to_time(to_time(s))	time(6)	spark	c6.ttup.tt	time=true; nullable=Y; ansi off: same
+names2.N903	SELECT try_to_time(s, NULL) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.tonull.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N904	SELECT try_to_time(s, NULL) FROM n	ok	try_to_time(to_time(s, NULL))	string	spark	c6.tonull.tt	time=true; nullable=Y; ansi off: same
+names2.N905	SELECT current_time() AS c, try_to_time(s) AS d, to_time(s) AS e FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.alias.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N906	SELECT current_time() AS c, try_to_time(s) AS d, to_time(s) AS e FROM n	ok	c|d|e	time(6)|time(6)|time(6)	spark	c6.alias.tt	time=true; nullable=NYY; ansi off: same
+names2.N907	SELECT current_time(3) AS c FROM n	ok	c	time(3)	not yet: current_time with a precision, which has no cells yet	c6.aliasp.tf	time=false; nullable=N; ansi off: same
+names2.N908	SELECT current_time(3) AS c FROM n	ok	c	time(3)	not yet: current_time with a precision, which has no cells yet	c6.aliasp.tt	time=true; nullable=N; ansi off: same
+names2.N909	SELECT hour(current_time()) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.hour_ct.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N910	SELECT hour(current_time()) FROM n	ok	hour(current_time(6))	int	spark	c6.hour_ct.tt	time=true; nullable=Y; ansi off: same
+names2.N911	SELECT hour(try_to_time(s)) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.hour_tt.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N912	SELECT hour(try_to_time(s)) FROM n	ok	hour(try_to_time(to_time(s)))	int	spark	c6.hour_tt.tt	time=true; nullable=Y; ansi off: same
+names2.N913	SELECT minute(to_time(s, 'HH:mm:ss')) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.min_to2.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N914	SELECT minute(to_time(s, 'HH:mm:ss')) FROM n	ok	minute(to_time(s, HH:mm:ss))	int	spark	c6.min_to2.tt	time=true; nullable=Y; ansi off: same
+names2.N915	SELECT hour(current_time(2)) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	not yet: current_time with a precision, which has no cells yet	c6.hour_ctp.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N916	SELECT hour(current_time(2)) FROM n	ok	hour(current_time(2))	int	not yet: current_time with a precision, which has no cells yet	c6.hour_ctp.tt	time=true; nullable=Y; ansi off: same
+names2.N917	SELECT CAST(try_to_time(s) AS STRING) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.cast_tt.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N918	SELECT CAST(try_to_time(s) AS STRING) FROM n	ok	CAST(try_to_time(to_time(s)) AS STRING)	string	spark	c6.cast_tt.tt	time=true; nullable=Y; ansi off: same
+names2.N919	SELECT CAST(current_time() AS STRING) FROM n	ok	CAST(current_time(6) AS STRING)	string	spark	c6.cast_ct.tf	time=false; nullable=N; ansi off: same
+names2.N920	SELECT CAST(current_time() AS STRING) FROM n	ok	CAST(current_time(6) AS STRING)	string	spark	c6.cast_ct.tt	time=true; nullable=N; ansi off: same
+names2.N921	SELECT CAST(to_time(s) AS STRING) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.cast_to.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N922	SELECT CAST(to_time(s) AS STRING) FROM n	ok	CAST(to_time(s) AS STRING)	string	spark	c6.cast_to.tt	time=true; nullable=Y; ansi off: same
+names2.N923	SELECT CAST(try_to_time(s, 'HH:mm:ss') AS STRING) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.cast_tt2.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N924	SELECT CAST(try_to_time(s, 'HH:mm:ss') AS STRING) FROM n	ok	CAST(try_to_time(to_time(s, HH:mm:ss)) AS STRING)	string	spark	c6.cast_tt2.tt	time=true; nullable=Y; ansi off: same
+names2.N925	SELECT current_time() IS NULL FROM n	ok	(current_time(6) IS NULL)	boolean	spark	c6.isnull_ct.tf	time=false; nullable=N; ansi off: same
+names2.N926	SELECT current_time() IS NULL FROM n	ok	(current_time(6) IS NULL)	boolean	spark	c6.isnull_ct.tt	time=true; nullable=N; ansi off: same
+names2.N927	SELECT coalesce(try_to_time(s), current_time()) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.coalesce.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N928	SELECT coalesce(try_to_time(s), current_time()) FROM n	ok	coalesce(try_to_time(to_time(s)), current_time(6))	time(6)	spark	c6.coalesce.tt	time=true; nullable=N; ansi off: same
+names2.N929	SELECT max(current_time()) FROM n	ok	max(current_time(6))	time(6)	spark	c6.max_ct.tf	time=false; nullable=Y; ansi off: same
+names2.N930	SELECT max(current_time()) FROM n	ok	max(current_time(6))	time(6)	spark	c6.max_ct.tt	time=true; nullable=Y; ansi off: same
+names2.N931	SELECT max(try_to_time(s)) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.max_tt.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N932	SELECT max(try_to_time(s)) FROM n	ok	max(try_to_time(to_time(s)))	time(6)	spark	c6.max_tt.tt	time=true; nullable=Y; ansi off: same
+names2.N933	SELECT min(to_time(s, 'HH:mm:ss')) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.minagg_to2.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N934	SELECT min(to_time(s, 'HH:mm:ss')) FROM n	ok	min(to_time(s, HH:mm:ss))	time(6)	spark	c6.minagg_to2.tt	time=true; nullable=Y; ansi off: same
+names2.N935	SELECT count(try_to_time(s, 'HH:mm:ss')) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.cnt_tt2.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N936	SELECT count(try_to_time(s, 'HH:mm:ss')) FROM n	ok	count(try_to_time(to_time(s, HH:mm:ss)))	bigint	spark	c6.cnt_tt2.tt	time=true; nullable=N; ansi off: same
+names2.N937	SELECT max(current_time(3)) FROM n	ok	max(current_time(3))	time(3)	not yet: current_time with a precision, which has no cells yet	c6.max_ctp.tf	time=false; nullable=Y; ansi off: same
+names2.N938	SELECT max(current_time(3)) FROM n	ok	max(current_time(3))	time(3)	not yet: current_time with a precision, which has no cells yet	c6.max_ctp.tt	time=true; nullable=Y; ansi off: same
+names2.N939	SELECT max(i) AS p, current_time() FROM n	ok	p|current_time(6)	int|time(6)	spark	c6.sib_ct.tf	time=false; nullable=YN; ansi off: same
+names2.N940	SELECT max(i) AS p, current_time() FROM n	ok	p|current_time(6)	int|time(6)	spark	c6.sib_ct.tt	time=true; nullable=YN; ansi off: same
+names2.N941	SELECT try_to_time(s) FROM n GROUP BY s	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.grp_tt.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N942	SELECT try_to_time(s) FROM n GROUP BY s	ok	try_to_time(to_time(s))	time(6)	spark	c6.grp_tt.tt	time=true; nullable=Y; ansi off: same
+names2.N943	SELECT try_to_time(s), count(*) FROM n GROUP BY try_to_time(s)	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.grpby_tt.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N944	SELECT try_to_time(s), count(*) FROM n GROUP BY try_to_time(s)	ok	try_to_time(to_time(s))|count(1)	time(6)|bigint	spark	c6.grpby_tt.tt	time=true; nullable=YN; ansi off: same
+names2.N945	SELECT * FROM (SELECT current_time(), try_to_time(s) FROM n)	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.sub.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N946	SELECT * FROM (SELECT current_time(), try_to_time(s) FROM n)	ok	current_time(6)|try_to_time(to_time(s))	time(6)|time(6)	spark	c6.sub.tt	time=true; nullable=NY; ansi off: same
+names2.N947	WITH w AS (SELECT current_time(), try_to_time(s, 'HH:mm:ss'), to_time(s) FROM n) SELECT * FROM w	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.cte.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N948	WITH w AS (SELECT current_time(), try_to_time(s, 'HH:mm:ss'), to_time(s) FROM n) SELECT * FROM w	ok	current_time(6)|try_to_time(to_time(s, HH:mm:ss))|to_time(s)	time(6)|time(6)|time(6)	spark	c6.cte.tt	time=true; nullable=NYY; ansi off: same
+names2.N949	SELECT abs(current_time()) FROM n	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	error	c6.abs_ct.tf	time=false; DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE {"inputSql": "\"current_time(6)\"", "inputType": "\"TIME(6)\"", "paramIndex": "first", "requiredType": "(\"NUMERIC\" or \"INTERVAL DAY TO SECOND\" or \"INTERVAL YEAR TO MONTH\")", "sqlExpr": "\"abs(current_time(6))\""}; ansi off: same
+names2.N950	SELECT abs(current_time()) FROM n	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	error	c6.abs_ct.tt	time=true; DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE {"inputSql": "\"current_time(6)\"", "inputType": "\"TIME(6)\"", "paramIndex": "first", "requiredType": "(\"NUMERIC\" or \"INTERVAL DAY TO SECOND\" or \"INTERVAL YEAR TO MONTH\")", "sqlExpr": "\"abs(current_time(6))\""}; ansi off: same
+names2.N951	SELECT abs(try_to_time(s)) FROM n	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.abs_tt.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N952	SELECT abs(try_to_time(s)) FROM n	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	error	c6.abs_tt.tt	time=true; DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE {"inputSql": "\"try_to_time(to_time(s))\"", "inputType": "\"TIME(6)\"", "paramIndex": "first", "requiredType": "(\"NUMERIC\" or \"INTERVAL DAY TO SECOND\" or \"INTERVAL YEAR TO MONTH\")", "sqlExpr": "\"abs(try_to_time(to_time(s)))\""}; ansi off: same
+names2.N953	SELECT * FROM v_ct	ERROR UNSUPPORTED_TIME_TYPE	-	-	error	c6.view_all.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N954	SELECT * FROM v_ct	ok	current_time(6)|try_to_time(to_time(s))|try_to_time(to_time(s, HH:mm:ss))|to_time(s)|to_time(s, HH:mm:ss)	time(6)|time(6)|time(6)|time(6)|time(6)	spark	c6.view_all.tt	time=true; nullable=NYYYY; ansi off: same
+names2.N955	SELECT * FROM v_ct0	ERROR UNSUPPORTED_TIME_TYPE	-	-	not yet: a relation with a TIME column with the TIME type off	c6.view_ct.tf	time=false; UNSUPPORTED_TIME_TYPE {}; ansi off: same
+names2.N956	SELECT * FROM v_ct0	ok	current_time(6)	time(6)	spark	c6.view_ct.tt	time=true; nullable=N; ansi off: same

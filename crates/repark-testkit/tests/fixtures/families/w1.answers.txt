@@ -1,0 +1,1028 @@
+cell	w1.listagg.col
+request	1e2fe68a6cce917662ca2bb8bef3c5e21c8a9ada06c76270c008cd56860f633e
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT listagg({0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c0, NULL)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c0, NULL)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c1, NULL)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c1, NULL)
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c2, NULL)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c2, NULL)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c3, NULL)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c3, NULL)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c4, NULL)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c4, NULL)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c5, NULL)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c5, NULL)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c6, NULL)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c6, NULL)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c7, NULL)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c7, NULL)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c8, NULL)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c8, NULL)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c9, NULL)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c9, NULL)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c10, NULL)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c10, NULL)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c11, NULL)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c11, NULL)
+tuple	12	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(string "UTF8_LCASE")	true	listagg(c12, NULL)
+tuple	12	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(string "UTF8_LCASE")	true	listagg(c12, NULL)
+tuple	13	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	binary	true	listagg(c13, NULL)
+tuple	13	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	binary	true	listagg(c13, NULL)
+tuple	14	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c14, NULL)
+tuple	14	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c14, NULL)
+tuple	15	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c15, NULL)
+tuple	15	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c15, NULL)
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c16, NULL)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c16, NULL)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="listagg(c17, NULL)"
+tuple	18	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c18, NULL)
+tuple	18	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c18, NULL)
+tuple	19	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	binary	true	listagg(c19, NULL)
+tuple	19	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	binary	true	listagg(c19, NULL)
+tuple	20	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c20, NULL)
+tuple	20	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c20, NULL)
+digest	919eb06fe1fe82b7e49af560063a464d74971cd4ad5f54c0d2d52cd93b6c3b49
+end
+cell	w1.listagg.col_comma
+request	376063bc73164e5c6661ece7e918618b693c3d457fa43757aaff2e3b018e127f
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT listagg({0}, ',') FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c0, ,)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c0, ,)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c1, ,)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c1, ,)
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c2, ,)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c2, ,)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c3, ,)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c3, ,)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c4, ,)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c4, ,)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c5, ,)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c5, ,)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c6, ,)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c6, ,)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c7, ,)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c7, ,)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c8, ,)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c8, ,)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c9, ,)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c9, ,)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c10, ,)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c10, ,)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c11, ,)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c11, ,)
+tuple	12	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("STRING COLLATE UTF8_LCASE" or "STRING")	functionName=`listagg`	sqlExpr="listagg(c12, ,)"
+tuple	13	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("BINARY" or "STRING")	functionName=`listagg`	sqlExpr="listagg(c13, ,)"
+tuple	14	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c14, ,)
+tuple	14	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c14, ,)
+tuple	15	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c15, ,)
+tuple	15	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c15, ,)
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c16, ,)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c16, ,)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="listagg(c17, ,)"
+tuple	18	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c18, ,)
+tuple	18	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c18, ,)
+tuple	19	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("BINARY" or "STRING")	functionName=`listagg`	sqlExpr="listagg(c19, ,)"
+tuple	20	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	listagg(c20, ,)
+tuple	20	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	listagg(c20, ,)
+digest	ddf5a3d664b08ac591bc2ddce2d9704d52f53e8d6c6fdd6f935a25ed65f1c1cb
+end
+cell	w1.listagg.delim_str
+request	05b47617abd474119dc90d9a491000a2ffd97a4dddf60514bae77f046f0350d5
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT listagg(c11, {0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`delimiter`	inputType="VOID"	sqlExpr="listagg(c11, c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c1"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c2"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c3"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c4"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c5"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c5)"
+tuple	6	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c6"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c6)"
+tuple	7	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c7"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c7)"
+tuple	8	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c8"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c9"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c10"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c11"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c11)"
+tuple	12	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c12"	inputName=`delimiter`	inputType="STRING COLLATE UTF8_LCASE"	sqlExpr="listagg(c11, c12)"
+tuple	13	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c13"	inputName=`delimiter`	inputType="BINARY"	sqlExpr="listagg(c11, c13)"
+tuple	14	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c14"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c14)"
+tuple	15	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c15"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c15)"
+tuple	16	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c16"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c16)"
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="ARRAY<INT>"	paramIndex=second	requiredType=("STRING" or "BINARY" or "VOID")	sqlExpr="listagg(c11, c17)"
+tuple	18	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c18"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c18)"
+tuple	19	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c19"	inputName=`delimiter`	inputType="BINARY"	sqlExpr="listagg(c11, c19)"
+tuple	20	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c20"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c11, c20)"
+digest	e324ffab7206ef13a9c20a70e0074c3a5f74045218a8adc86c5bfa048f621408
+end
+cell	w1.listagg.delim_bin
+request	dd597108cedb03b13a7692a5f7db9cf12a07311af4cda95632dd7a5793f90e94
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT listagg(c13, {0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`delimiter`	inputType="VOID"	sqlExpr="listagg(c13, c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c1"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c2"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c3"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c4"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c5"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c5)"
+tuple	6	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c6"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c6)"
+tuple	7	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c7"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c7)"
+tuple	8	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c8"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c9"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c10"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c11"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c11)"
+tuple	12	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c12"	inputName=`delimiter`	inputType="STRING COLLATE UTF8_LCASE"	sqlExpr="listagg(c13, c12)"
+tuple	13	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c13"	inputName=`delimiter`	inputType="BINARY"	sqlExpr="listagg(c13, c13)"
+tuple	14	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c14"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c14)"
+tuple	15	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c15"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c15)"
+tuple	16	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c16"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c16)"
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="ARRAY<INT>"	paramIndex=second	requiredType=("STRING" or "BINARY" or "VOID")	sqlExpr="listagg(c13, c17)"
+tuple	18	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c18"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c18)"
+tuple	19	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c19"	inputName=`delimiter`	inputType="BINARY"	sqlExpr="listagg(c13, c19)"
+tuple	20	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c20"	inputName=`delimiter`	inputType="STRING"	sqlExpr="listagg(c13, c20)"
+digest	9245aeb7abfbdb5f364cd90470a97e539dcbe3dbab3191a1a7234378c6c740a7
+end
+cell	w1.listagg.l0
+request	550cfb34f6e069c6af064b751ec3f56139c713b990025cb248efbd3826995444
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS c0, X'' AS c1
+question	SELECT listagg(c0, NULL) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" binary false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	string	true	listagg(c0, NULL)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	string	true	listagg(c0, NULL)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	string	true	listagg(c0, NULL)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	string	true	listagg(c0, NULL)
+digest	36dfb058b186a4bc3744946162776fd474af3617826ae3dd17a743a25a80d349
+end
+cell	w1.listagg.l1
+request	2dc310c142784a61c3150b7013d78921aa51f8cb45a68a14711c10219aad6e43
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS c0, X'' AS c1
+question	SELECT listagg(c1, NULL) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" binary false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	binary	true	listagg(c1, NULL)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	binary	true	listagg(c1, NULL)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	binary	true	listagg(c1, NULL)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	binary	true	listagg(c1, NULL)
+digest	d241496d3b9d6b20e53b90653ece0d9fe21158923ca60accef7f0e1912020ccb
+end
+cell	w1.listagg.l2
+request	33ba6479ddd4e2c30b2eba0ef802168a322dfb51dc049d06b397edc1f0ad7358
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS c0, X'' AS c1
+question	SELECT listagg(NULL, ',') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" binary false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	string	true	listagg(NULL, ,)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	string	true	listagg(NULL, ,)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	string	true	listagg(NULL, ,)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	string	true	listagg(NULL, ,)
+digest	2abb7acf832d6a989f0c268320319b0cd673d538b9f9b9d8ce57e618ccf621f2
+end
+cell	w1.listagg.l3
+request	a0c3858dd53ffa60dff5d4fb4be5150ab21da091de36f1bf6f611bf2d22f53e0
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS c0, X'' AS c1
+question	SELECT listagg(c0, 1) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" binary false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	string	true	listagg(c0, 1)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	string	true	listagg(c0, 1)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	string	true	listagg(c0, 1)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	string	true	listagg(c0, 1)
+digest	ef017553295139db63dd3b0ee2c7cb5418e21ec45eb094d5debf4b433ac920fc
+end
+cell	w1.listagg.l4
+request	cf4b5a4bb0cebb4ee53ead641c1d798271fc68d89050927c59600b16bf626529
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS c0, X'' AS c1
+question	SELECT listagg(c0, CAST(NULL AS INT)) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" binary false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	string	true	listagg(c0, CAST(NULL AS INT))
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	string	true	listagg(c0, CAST(NULL AS INT))
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	string	true	listagg(c0, CAST(NULL AS INT))
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	string	true	listagg(c0, CAST(NULL AS INT))
+digest	7d51461908fb0ad49e26532daffc5899971ff1bc716ed4bf41f45f4ef9b04538
+end
+cell	w1.listagg.l5
+request	e9999cbed0dae50b928f55a297fe33c8d03167a021126248e6165469a12cb5d7
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS c0, X'' AS c1
+question	SELECT listagg(c1, CAST(NULL AS STRING)) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" binary false)
+tuple	0	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("BINARY" or "STRING")	functionName=`listagg`	sqlExpr="listagg(c1, CAST(NULL AS STRING))"
+tuple	1	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("BINARY" or "STRING")	functionName=`listagg`	sqlExpr="listagg(c1, CAST(NULL AS STRING))"
+digest	c936bc95650fa1a59bac7745654fa37b167b589b1802dfc9a3ad4030b95058d7
+end
+cell	w1.listagg.l6
+request	8db74afb2261364ab8796bc85cb11620d9695edaff6109a756cec89d9b814a05
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS c0, X'' AS c1
+question	SELECT listagg(c1, CAST(NULL AS BINARY)) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" binary false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	binary	true	listagg(c1, CAST(NULL AS BINARY))
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	binary	true	listagg(c1, CAST(NULL AS BINARY))
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast string (attribute)))))	binary	true	listagg(c1, CAST(NULL AS BINARY))
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi string (attribute)))))	binary	true	listagg(c1, CAST(NULL AS BINARY))
+digest	b9227908980f34a16c4244441f6861254302d938d493c5429954a07e93aa88db
+end
+cell	w1.string_agg.col
+request	6f4c6389d57f062c018c153e611e29d9dbb4c128e7201c1c0b4d219a1e081074
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT string_agg({0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c0, NULL)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c0, NULL)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c1, NULL)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c1, NULL)
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c2, NULL)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c2, NULL)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c3, NULL)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c3, NULL)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c4, NULL)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c4, NULL)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c5, NULL)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c5, NULL)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c6, NULL)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c6, NULL)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c7, NULL)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c7, NULL)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c8, NULL)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c8, NULL)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c9, NULL)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c9, NULL)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c10, NULL)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c10, NULL)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c11, NULL)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c11, NULL)
+tuple	12	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(string "UTF8_LCASE")	true	string_agg(c12, NULL)
+tuple	12	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(string "UTF8_LCASE")	true	string_agg(c12, NULL)
+tuple	13	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	binary	true	string_agg(c13, NULL)
+tuple	13	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	binary	true	string_agg(c13, NULL)
+tuple	14	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c14, NULL)
+tuple	14	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c14, NULL)
+tuple	15	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c15, NULL)
+tuple	15	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c15, NULL)
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c16, NULL)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c16, NULL)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="string_agg(c17, NULL)"
+tuple	18	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c18, NULL)
+tuple	18	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c18, NULL)
+tuple	19	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	binary	true	string_agg(c19, NULL)
+tuple	19	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	binary	true	string_agg(c19, NULL)
+tuple	20	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c20, NULL)
+tuple	20	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c20, NULL)
+digest	095558428ae15069166865ac33c824af98adb51f724aa02f7da9df6c2f19cc88
+end
+cell	w1.string_agg.col_comma
+request	4907e59bc4e424e25de58ab31f28830b1498ec8646ab76fea4e005d6e751d3d0
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT string_agg({0}, ',') FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c0, ,)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c0, ,)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c1, ,)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c1, ,)
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c2, ,)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c2, ,)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c3, ,)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c3, ,)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c4, ,)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c4, ,)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c5, ,)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c5, ,)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c6, ,)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c6, ,)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c7, ,)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c7, ,)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c8, ,)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c8, ,)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c9, ,)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c9, ,)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c10, ,)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c10, ,)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c11, ,)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c11, ,)
+tuple	12	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("STRING COLLATE UTF8_LCASE" or "STRING")	functionName=`string_agg`	sqlExpr="string_agg(c12, ,)"
+tuple	13	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("BINARY" or "STRING")	functionName=`string_agg`	sqlExpr="string_agg(c13, ,)"
+tuple	14	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c14, ,)
+tuple	14	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c14, ,)
+tuple	15	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c15, ,)
+tuple	15	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c15, ,)
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c16, ,)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c16, ,)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="string_agg(c17, ,)"
+tuple	18	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c18, ,)
+tuple	18	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c18, ,)
+tuple	19	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("BINARY" or "STRING")	functionName=`string_agg`	sqlExpr="string_agg(c19, ,)"
+tuple	20	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	string	true	string_agg(c20, ,)
+tuple	20	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	string	true	string_agg(c20, ,)
+digest	8f10059592d78b6ff741624c3f08821cdbd25204173c5de96d8b1135dfba230e
+end
+cell	w1.percentile_cont.col
+request	9523d87351960df001d5b3d278effda79f008e51ec507300318618120bb47dd3
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT percentile_cont(0.5D) WITHIN GROUP (ORDER BY {0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c0)
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_cont(c1, 0.5)"
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c2)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c2)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c3)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c3)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c4)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c4)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c5)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c5)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c6)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c6)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c7)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c7)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c8)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c8)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c9)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c9)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c10)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c10)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c11)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c11)
+tuple	12	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c12)
+tuple	12	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c12)
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="BINARY"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_cont(c13, 0.5)"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DATE"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_cont(c14, 0.5)"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="TIMESTAMP"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_cont(c15, 0.5)"
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(day_time day second)	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c16)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(day_time day second)	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c16)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_cont(c17, 0.5)"
+tuple	18	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c18)
+tuple	18	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c18)
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_cont(c19, 0.5)"
+tuple	20	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(year_month year month)	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c20)
+tuple	20	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(year_month year month)	true	percentile_cont(0.5) WITHIN GROUP (ORDER BY c20)
+digest	91da7195f36ce77039a9b91eaf78f8e7d4bf23e6637686d43403ec2f2edb14ff
+end
+cell	w1.percentile_cont.pct
+request	32eb11ad235936972eb5b24d41f4721557b736d5f3fd5d90b57c2906dc4a57f0
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT percentile_cont({0}) WITHIN GROUP (ORDER BY c3) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_cont(c3, c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c2"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c3"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c4"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c5"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c5)"
+tuple	6	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c6"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c6)"
+tuple	7	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c7"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c7)"
+tuple	8	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c8"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c9"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c10"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c11"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c11)"
+tuple	12	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c12"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c12)"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="BINARY"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_cont(c3, c13)"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DATE"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_cont(c3, c14)"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="TIMESTAMP"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_cont(c3, c15)"
+tuple	16	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c16"	inputType="INTERVAL DAY"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_cont(c3, c16)"
+tuple	17	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c17"	inputName=`percentage`	inputType="ARRAY<DOUBLE>"	sqlExpr="percentile_cont(c3, c17)"
+tuple	18	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c18"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_cont(c3, c18)"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_cont(c3, c19)"
+tuple	20	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c20"	inputType="INTERVAL MONTH"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_cont(c3, c20)"
+digest	93a0be121f6a587fe6144832b4648e876696d214b1fc50e597c8c7196f53b2b6
+end
+cell	w1.percentile_cont.l0
+request	67f05f056d8cf63d9ba91fccc61d3539e845473a875a5f52856df8a4330453ae
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_cont(NULL) WITHIN GROUP (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_cont(c0, NULL)"
+digest	2cd7f5a9cecc06a85f380439f50aec3a3bc775f9120f7f19830f86f5eb47ff4a
+end
+cell	w1.percentile_cont.l1
+request	9c5e6ca2b4e9674f5d5d2db11c8b11666b16aed978bc3d1c7a6e132d7dbfe7e2
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_cont(1.5D) WITHIN GROUP (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_cont(c0, 1.5)"	valueRange=[0.0, 1.0]
+digest	c5890cfdadd3f0adfd11d10176f2307d2a7b17b9c79618c092470c51fe68cc98
+end
+cell	w1.percentile_cont.l2
+request	650f385b49544718e9a4116b9e394098706a3b691cffcb691f8348c05eb2f163
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_cont(-0.1D) WITHIN GROUP (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-0.1D	exprName=percentage	sqlExpr="percentile_cont(c0, -0.1)"	valueRange=[0.0, 1.0]
+digest	05cd84c10dde3873c5e7292abf1295ec7d1cb1cadcaf50e7a432befd5e30db52
+end
+cell	w1.percentile_cont.l3
+request	f8fe11ee8c2261c6e68455965bcec8b2431865284c3d11a5871869f91b051202
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_cont(0.0D) WITHIN GROUP (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	percentile_cont(0.0) WITHIN GROUP (ORDER BY c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	percentile_cont(0.0) WITHIN GROUP (ORDER BY c0)
+digest	b0bd36578d5846db29ec1f5045cd15a5a1d9a4d0b4a9a96042285ea2a863ee36
+end
+cell	w1.percentile_cont.l4
+request	a4f44ae019537f7bd0076e4ae5b26fd7f7c2a5d5ae5d04b0cfe893a2aad840ae
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_cont(1.0D) WITHIN GROUP (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	double	true	percentile_cont(1.0) WITHIN GROUP (ORDER BY c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	double	true	percentile_cont(1.0) WITHIN GROUP (ORDER BY c0)
+digest	3f001bf8ed66ae851ec9922448d72ffbb54e7348e24287b5bb6b9ae08a51f100
+end
+cell	w1.percentile_cont.l5
+request	1e518c1eb099e1869cfaedc9866c4bd4007d74f107e449084a5140897f9f81d0
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_cont(array(0.25D, 0.75D)) WITHIN GROUP (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array double false)	true	percentile_cont(array(0.25, 0.75)) WITHIN GROUP (ORDER BY c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array double false)	true	percentile_cont(array(0.25, 0.75)) WITHIN GROUP (ORDER BY c0)
+digest	c70a8c14c304f89c4322013367c6bad98768672f7b932c82ae5b09f9af3fbfac
+end
+cell	w1.percentile_disc.col
+request	902f4c6ce0ac4ac281ea025d738569f39e8e2367aefa6d71ab51619bbde5fa02
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT percentile_disc(0.5D) WITHIN GROUP (ORDER BY {0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c0)
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_disc(c1, 0.5)"
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c2)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c2)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c3)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c3)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c4)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c4)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c5)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c5)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c6)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c6)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c7)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c7)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c8)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c8)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c9)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c9)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c10)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c10)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c11)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c11)
+tuple	12	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c12)
+tuple	12	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c12)
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="BINARY"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_disc(c13, 0.5)"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DATE"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_disc(c14, 0.5)"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="TIMESTAMP"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_disc(c15, 0.5)"
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(day_time day second)	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c16)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(day_time day second)	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c16)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_disc(c17, 0.5)"
+tuple	18	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c18)
+tuple	18	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	double	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c18)
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=first	requiredType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH")	sqlExpr="percentile_disc(c19, 0.5)"
+tuple	20	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(year_month year month)	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c20)
+tuple	20	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(year_month year month)	true	percentile_disc(0.5) WITHIN GROUP (ORDER BY c20)
+digest	783f833aec85d311f933881164a9f84ee17a969bcc0abc7ce9942467ba2ccfe5
+end
+cell	w1.percentile_disc.pct
+request	e81d91aa60deb06abe1144b4882ced70d5a7f16bb515d90709090b8cfd89dc80
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19, INTERVAL '1' MONTH AS c20
+question	SELECT percentile_disc({0}) WITHIN GROUP (ORDER BY c3) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 1 0) false)
+column	(field "c8" (decimal 10 2) false)
+column	(field "c9" (decimal 38 18) false)
+column	(field "c10" (decimal 38 38) false)
+column	(field "c11" string false)
+column	(field "c12" (string "UTF8_LCASE") false)
+column	(field "c13" binary false)
+column	(field "c14" date false)
+column	(field "c15" timestamp false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" (array int false) false)
+column	(field "c18" int true)
+column	(field "c19" binary true)
+column	(field "c20" (year_month month month) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_disc(c3, c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c2"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c3"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c4"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c5"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c5)"
+tuple	6	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c6"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c6)"
+tuple	7	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c7"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c7)"
+tuple	8	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c8"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c9"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c10"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c11"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c11)"
+tuple	12	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c12"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c12)"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="BINARY"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_disc(c3, c13)"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DATE"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_disc(c3, c14)"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="TIMESTAMP"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_disc(c3, c15)"
+tuple	16	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c16"	inputType="INTERVAL DAY"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_disc(c3, c16)"
+tuple	17	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c17"	inputName=`percentage`	inputType="ARRAY<DOUBLE>"	sqlExpr="percentile_disc(c3, c17)"
+tuple	18	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c18"	inputName=`percentage`	inputType="DOUBLE"	sqlExpr="percentile_disc(c3, c18)"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_disc(c3, c19)"
+tuple	20	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c20"	inputType="INTERVAL MONTH"	paramIndex=second	requiredType="DOUBLE"	sqlExpr="percentile_disc(c3, c20)"
+digest	d81b9206ede892eb2c4d13a4218d2806a5edd1ea6968307e703d1d136c262305
+end
+cell	w1.percentile_disc.l0
+request	f5afe35c394c9cbb747ae61effb71d8af7a81a7a1504a3f7da23cfeeb5c38f6c
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_disc(NULL) WITHIN GROUP (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=percentage	sqlExpr="percentile_disc(c0, NULL)"
+digest	aafefc47e11f80a9e49f7eebb52c79f016beab20733c28f847be12dc135c62c0
+end
+cell	w1.percentile_disc.l1
+request	ab3486d9d20b37a6946035141019f90342d90f235ad4478e484b33e5547ee41d
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_disc(1.5D) WITHIN GROUP (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1.5D	exprName=percentage	sqlExpr="percentile_disc(c0, 1.5)"	valueRange=[0.0, 1.0]
+digest	0e718249d0940d22367d3af6e2af2ab97c1588ad1adb61c16531aa33dac32c84
+end
+cell	w1.percentile_disc.l2
+request	6b7913f6957cd0e088595643ed669e26b8b402112a99d270ef38503dd1ae31b9
+spark	4.1.2
+recorder	1
+recorded	2026-12-12T14:46:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_disc(array(0.25D, 0.75D)) WITHIN GROUP (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array double false)	true	percentile_disc(array(0.25, 0.75)) WITHIN GROUP (ORDER BY c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array double false)	true	percentile_disc(array(0.25, 0.75)) WITHIN GROUP (ORDER BY c0)
+digest	0d5b10e9ba4546e56cfdc43d396308367a6fcf6a40dee5219bfb4ee64b5fa2b2
+end

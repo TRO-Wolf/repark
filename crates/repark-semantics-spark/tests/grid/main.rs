@@ -5,6 +5,7 @@ mod corpus;
 mod correlated;
 mod depth;
 mod dml;
+mod fwg1;
 mod gen2;
 mod generated;
 mod ic1;

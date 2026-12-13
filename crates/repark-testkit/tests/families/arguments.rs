@@ -1,11 +1,62 @@
+use repark_error::Error;
 use repark_error::text::read_value;
+use repark_function_api::{
+    Argument, Coercion, Conversion, Declaration, FunctionLookup, Kind, Mode, Output, Refusal,
+    RuleInput, Slot, WithinGroup, Written,
+};
 use repark_types::{
     DataType, DayTimeField, DayTimeRange, DayTimeValue, DecimalType, DecimalValue, Field, Scalar,
     TimePrecision, TimeValue, YearMonthField, YearMonthRange, YearMonthValue,
 };
 
+use crate::assembled::Assembled;
 use crate::cells::{Written_, written};
 use crate::printing::java_double;
+
+pub fn resolve_call<'a>(
+    lookup: &'a Assembled,
+    name: &str,
+    count: usize,
+) -> Result<(&'a Declaration, Vec<Slot>), Error> {
+    if count == 2
+        && let Some(first) = lookup.candidates(&name.to_lowercase()).first()
+        && matches!(
+            first.kind(),
+            Kind::Aggregate(shape) if shape.within_group == WithinGroup::Required
+        )
+    {
+        let resolved = lookup.resolve(name, &[Written::Positional])?;
+        return Ok((resolved.declaration, vec![Slot::Given(0), Slot::Given(1)]));
+    }
+    let positional = vec![Written::Positional; count];
+    let resolved = lookup.resolve(name, &positional)?;
+    Ok((resolved.declaration, resolved.slots))
+}
+
+pub fn bind_declaration(
+    declaration: &Declaration,
+    arguments: &[Argument],
+    mode: &Mode,
+    restricted: &Mode,
+    coercion: &dyn Coercion,
+) -> Result<(Output, Vec<Conversion>), Refusal> {
+    let input = RuleInput {
+        arguments,
+        mode: restricted,
+        coercion,
+    };
+    if declaration.signature_for(arguments.len()).is_some() {
+        let signature = declaration.bind(arguments, mode, coercion)?;
+        let conversions = declaration
+            .rule()
+            .resolve(&input)
+            .map(|bound| bound.conversions)
+            .unwrap_or_default();
+        return Ok((signature.output().clone(), conversions));
+    }
+    let bound = declaration.rule().resolve(&input)?;
+    Ok((bound.output, bound.conversions))
+}
 
 const MICROS: [i64; 4] = [86_400_000_000, 3_600_000_000, 60_000_000, 1_000_000];
 const UNITS: [&str; 4] = ["DAY", "HOUR", "MINUTE", "SECOND"];
@@ -13,6 +64,10 @@ const UNITS: [&str; 4] = ["DAY", "HOUR", "MINUTE", "SECOND"];
 pub fn split_call(question: &str) -> Option<(String, Vec<String>)> {
     let body = question.strip_prefix("SELECT ")?.strip_suffix(" FROM p")?;
     let body = body.split(" OVER (").next()?;
+    let (body, order_key) = match body.split_once(" WITHIN GROUP (ORDER BY ") {
+        Some((head, rest)) => (head, Some(rest.strip_suffix(')')?.trim().to_string())),
+        None => (body, None),
+    };
     let open = body.find('(')?;
     let name = body[..open].trim().to_string();
     let inner = body[open + 1..].strip_suffix(')')?;
@@ -43,6 +98,9 @@ pub fn split_call(question: &str) -> Option<(String, Vec<String>)> {
     }
     if !current.trim().is_empty() {
         parts.push(current.trim().to_string());
+    }
+    if let Some(key) = order_key {
+        parts.insert(0, key);
     }
     Some((name, parts))
 }

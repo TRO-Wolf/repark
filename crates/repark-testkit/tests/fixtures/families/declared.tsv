@@ -198,6 +198,7 @@ left	left	string	scalar	2	-
 len	length	string	scalar	1	-
 length	length	string	scalar	1	-
 levenshtein	levenshtein	string	scalar	2,3	-
+listagg	listagg	aggregate	aggregate	1,2	-
 ln	ln	numeric	scalar	1	-
 localtimestamp	localtimestamp	datetime	scalar	0	-
 locate	locate	string	scalar	2,3	-
@@ -236,6 +237,7 @@ min	min	aggregate	aggregate	1	-
 min_by	min_by	aggregate	aggregate	2	-
 minute	minute	datetime	scalar	1	-
 mod	mod	numeric	scalar	2	-
+mode	mode	aggregate	aggregate	0,1,2	-
 month	month	datetime	scalar	1	-
 monthname	monthname	datetime	scalar	1	-
 months_between	months_between	datetime	scalar	2,3	-
@@ -251,6 +253,8 @@ overlay	overlay	string	scalar	3,4	-
 parse_url	parse_url	semi	scalar	2,3	-
 percent_rank	percent_rank	aggregate	window	0	-
 percentile_approx	percentile_approx	aggregate	aggregate	2,3	-
+percentile_cont	percentile_cont	aggregate	aggregate	1	-
+percentile_disc	percentile_disc	aggregate	aggregate	1	-
 pi	pi	numeric	scalar	0	-
 pmod	pmod	numeric	scalar	2	-
 posexplode	posexplode	nested	generator	1	-
@@ -330,6 +334,7 @@ stddev	stddev	aggregate	aggregate	1	-
 stddev_pop	stddev_pop	aggregate	aggregate	1	-
 stddev_samp	stddev	aggregate	aggregate	1	-
 string	string	cast	scalar	1	-
+string_agg	listagg	aggregate	aggregate	1,2	-
 substr	substring	string	scalar	2,3	-
 substring	substring	string	scalar	2,3	-
 substring_index	substring_index	string	scalar	3	-

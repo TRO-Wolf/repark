@@ -6,13 +6,13 @@ use repark_error::Error;
 use repark_error::text::print_value;
 use repark_function_api::{
     Argument, CallText, Coercion, Conversion, Declaration, FunctionLookup, Mode, Output, Refusal,
-    RuleInput, Setting, Slot, TimestampKind, Written,
+    RuleInput, Setting, Slot, TimestampKind,
 };
 use repark_semantics_spark::Spark;
 use repark_testkit::stored::{Answer, AnswerSet, Typed, Typing};
 use repark_types::{DataType, Scalar};
 
-use crate::arguments::split_call;
+use crate::arguments::{bind_declaration, resolve_call, split_call};
 use crate::assembled::{Assembled, FAMILIES, family};
 use crate::known::known;
 use crate::literals::number;
@@ -20,7 +20,7 @@ use crate::literals::number;
 pub const SETS: &[&str] = &[
     "b1a", "b1b", "b2", "b3", "b4", "b5", "b6", "b7", "p2a", "p2b", "p3a", "p3b", "p4a", "p4b",
     "q1", "q2", "q3", "q4", "q5", "q6", "q7", "v2", "f2", "f3", "n1", "n2", "l1", "g2", "k1", "k2",
-    "t1",
+    "t1", "w1",
 ];
 
 pub fn sets() -> Vec<AnswerSet> {
@@ -446,16 +446,14 @@ fn refused(declaration: &Declaration, name: &str, refusal: &Refusal, texts: Vec<
 }
 
 pub fn ours(lookup: &Assembled, name: &str, call: &Call, ansi: bool, ntz: bool) -> Option<Ours> {
-    let positional = vec![Written::Positional; call.arguments.len()];
-    let resolved = match lookup.resolve(name, &positional) {
-        Ok(resolved) => resolved,
+    let (declaration, slots) = match resolve_call(lookup, name, call.arguments.len()) {
+        Ok(found) => found,
         Err(error) if error.condition() == repark_error::Condition::ReparkNotSupportedYet => {
             return None;
         }
         Err(error) => return Some(Ours::Refused(error)),
     };
-    let declaration: &Declaration = resolved.declaration;
-    let (mut arguments, texts, strengths) = slotted(&resolved.slots, call);
+    let (mut arguments, texts, strengths) = slotted(&slots, call);
     let rules = Spark
         .rules(&snapshot(ansi))
         .expect("rules for the snapshot");
@@ -497,17 +495,8 @@ pub fn ours(lookup: &Assembled, name: &str, call: &Call, ansi: bool, ntz: bool) 
     let coercion = rules.coercion.as_ref();
     let restricted = declaration.mode_for(&mode);
     with_lambdas(declaration, &mut arguments, &restricted, coercion);
-    match declaration.bind(&arguments, &mode, coercion) {
-        Ok(signature) => {
-            let conversions = declaration
-                .rule()
-                .resolve(&RuleInput {
-                    arguments: &arguments,
-                    mode: &restricted,
-                    coercion,
-                })
-                .map(|bound| bound.conversions)
-                .unwrap_or_default();
+    match bind_declaration(declaration, &arguments, &mode, &restricted, coercion) {
+        Ok((output, conversions)) => {
             for (index, conversion) in conversions.iter().enumerate() {
                 if let Some(text) = conversion_chain(conversion)
                     && let Some(chain) = chains.get_mut(index)
@@ -516,7 +505,7 @@ pub fn ours(lookup: &Assembled, name: &str, call: &Call, ansi: bool, ntz: bool) 
                 }
             }
             Some(Ours::Bound {
-                output: signature.output().clone(),
+                output,
                 conversions: chains,
             })
         }
