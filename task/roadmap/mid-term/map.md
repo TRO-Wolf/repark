@@ -1,7 +1,7 @@
 # map — task/roadmap/mid-term/
 
 ## Purpose
-Evaluated intakes awaiting an owner charter. A document here names a unit list and the measurements behind it; it leaves when the owner charters it (a brief under `briefs/`) or declines it (a dated ruling in the intake, then the archive).
+Evaluated intakes awaiting an owner charter. A document here names its unit list and measurements; it leaves when chartered (a brief under `briefs/`) or declined (a dated ruling in the intake, then archived).
 
 ## Contents
 - [GROUPBY-CONST-EMPTY-1](groupby-const-empty-1-card-2026-11-29.md) (S1) — **card (2026-11-29, built):** an all-constant `GROUP BY` with an aggregate answered one row over an empty input and stored it; Spark answers none. Seat `df_guards/constant_keys.rs` (variant B).
@@ -40,10 +40,10 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   (2026-09-16, 1.6, ruling Q-17c-1):** sub-minute fixed session offsets (`+05:30:30`) carried as seconds east of UTC
   in a typed zone instead of an Arrow `Tz` string; closes the dated declaration SET-ANSI-RUNTIME-4. No 1.5 code.
 - [PLAN-DEPTH-1](plan-depth-1-card-2026-09-30.md) — **card PLAN-DEPTH-1
-  (2026-09-30, mid-term, ruling OD-3):** `count()` over 200 or more chained `DataFrame.filter`
+  (2026-09-30, mid-term, ruling OD-3):** `count()` over 200+ chained `DataFrame.filter`
   calls segfaults (stack overflow); verifier finding RC5-5, S3, pre-existing. Covered by #892
-  (DEEP-FILTER-CHAIN-CRASH-1); closes when #892 merges, after re-running the repro with string
-  and Column filters under both `caseSensitive` settings on main.
+  (DEEP-FILTER-CHAIN-CRASH-1), closing on merge after re-running the repro with string/Column
+  filters under both `caseSensitive` settings on main.
 - [SQL-LAMBDA-SCOPE-1](sql-lambda-scope-1-card-2026-09-30.md) — **card SQL-LAMBDA-SCOPE-1
   (2026-09-30, mid-term, ruling OD-3):** the `spark.sql` door scopes higher-order-function
   lambdas to the wrong rows (`exists` predicates answer `[2]`/`[1]`/`[1,5]`/`[5]` where Spark
@@ -145,7 +145,6 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   on moto):** an s3a `mode("overwrite")` text write deletes the destination's existing objects
   BEFORE the COPY, so a failed overwrite leaves the destination empty; Spark's commit protocol
   keeps the old data until commit; same on `3d4f2030` and on base.
-- [COALESCE-SHUFFLE-FLAKE-1](coalesce-shuffle-flake-1-card-2026-10-01.md) — **card (2026-10-01, #888 re-verify 7):**
 - [COALESCE-SHUFFLE-FLAKE-1](coalesce-shuffle-flake-1-card-2026-10-01.md) — **card (2026-10-01, owner backlog, #888 re-verify 7):**
   an attack3 coalesce/shuffle wrong-result flake, reproduced on base; evidence
   `/tmp/oc-worker/direct/wo/reverify7-nvl/` (evidence location, retained).
@@ -173,12 +172,9 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   MERGE-UPDATE-TS-WIDENING-1 (2026-10-01, owner backlog, #894 re-verify 2, pre-existing on base):** MERGE and UPDATE refuse the STRING-plus-TIMESTAMP widening
   Spark stores.
 - [fexpr-timestamp-zone-1-card-2026-10-01.md](fexpr-timestamp-zone-1-card-2026-10-01.md) — **card
-  FEXPR-TIMESTAMP-ZONE-1 (2026-10-01, overnight owner-items backlog, #888 re-verify
-  10):** `F.expr` TIMESTAMP literals resolved in UTC; fixed by #1420 (2026-11-24). Open: `F.expr`
-  still types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2 proposed). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [NTZ-LTZ-WIDENING-1](ntz-ltz-widening-1-card-2026-11-27.md) (S1).
   FEXPR-TIMESTAMP-ZONE-1 (2026-10-01, owner backlog, #888 re-verify
   10):** `F.expr` TIMESTAMP literals resolved in UTC; fixed #1420 (2026-11-24). Open: `F.expr`
-  types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [DATE strings](date-string-parse-1-card-2026-11-28.md) (S1; delta 3 2026-11-30).
+  types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [DATE strings](date-string-parse-1-card-2026-11-28.md) (S1; delta 3 2026-11-30); [NTZ-LTZ-WIDENING-1](ntz-ltz-widening-1-card-2026-11-27.md) (S1).
 - [datetime-pattern-parse-1-card-2026-11-28.md](datetime-pattern-parse-1-card-2026-11-28.md) — **card DATETIME-PATTERN-PARSE-1 (2026-11-28, S1):** Java-pattern fraction runs, `[ ]` sections, `try_to_date`; NTZ-session excepted.
 - [in-subquery-date-string-1-card-2026-11-30.md](in-subquery-date-string-1-card-2026-11-30.md) — **card IN-SUBQUERY-DATE-STRING-1 (2026-11-30, S1):** ANSI off: `DATE IN` subquery compares dates; Spark compares texts.
 - [ml-cv-fold-test-strength-1-card-2026-10-01.md](ml-cv-fold-test-strength-1-card-2026-10-01.md) — **card
