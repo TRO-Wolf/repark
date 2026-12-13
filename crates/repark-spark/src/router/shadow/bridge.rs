@@ -24,16 +24,15 @@ pub(super) struct Sources<'a> {
 
 impl Tables for Sources<'_> {
     fn source(&self, catalog: Option<&str>, name: &[String]) -> Option<Arc<dyn TableSource>> {
-        let parts: Vec<String> = match catalog {
-            Some(catalog) => std::iter::once(catalog.to_string())
+        let parts: Vec<String> = if let Some(catalog) = catalog {
+            std::iter::once(catalog.to_string())
                 .chain(name.iter().cloned())
-                .collect(),
-            None => {
-                let [single] = name else {
-                    return None;
-                };
-                self.temp_views?.resolve_temp_view_home_ref(single).ok()??
-            }
+                .collect()
+        } else {
+            let [single] = name else {
+                return None;
+            };
+            self.temp_views?.resolve_temp_view_home_ref(single).ok()??
         };
         self.scans.source(&parts)
     }
