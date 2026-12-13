@@ -1,9 +1,12 @@
 use repark_analyzer::{
     Branches, CastForm, Collating, CollationOrigin, Operand, SetOperation, Strength, TypeRules,
+    Unsupported,
 };
 use repark_error::stack::{Depth, descend};
 use repark_error::{Condition, Error};
-use repark_function_api::{Argument, Expect, FunctionId, Mode, Origin, ordinal, quoted_type};
+use repark_function_api::{
+    Argument, Bound, Expect, FunctionId, Mode, Origin, Refusal, RuleInput, ordinal, quoted_type,
+};
 use repark_types::DataType;
 
 use crate::casts::{Context, can_cast, force_nullable, nullable};
@@ -151,7 +154,7 @@ fn time_refused() -> Error {
 
 fn is_time_extract_field(field: &str) -> bool {
     matches!(
-        field.to_ascii_uppercase().as_str(),
+        field.to_uppercase().as_str(),
         "HOUR"
             | "H"
             | "HOURS"
@@ -191,8 +194,27 @@ fn is_disabled_time_call(function: &FunctionId, arguments: &[Argument], mode: &M
         "+" | "-" => {
             crate::operators::is_time_arithmetic(function.name(), arguments, ansi_of(mode))
         }
+        "try_add" => crate::operators::is_time_arithmetic("+", arguments, ansi_of(mode)),
+        "try_subtract" => crate::operators::is_time_arithmetic("-", arguments, ansi_of(mode)),
         _ => false,
     }
+}
+
+fn is_time_null_call(function: &FunctionId, arguments: &[Argument]) -> bool {
+    matches!(function.origin(), Origin::Builtin)
+        && matches!(
+            function.name(),
+            "make_timestamp"
+                | "try_make_timestamp"
+                | "make_timestamp_ltz"
+                | "try_make_timestamp_ltz"
+                | "make_timestamp_ntz"
+                | "try_make_timestamp_ntz"
+        )
+        && matches!(
+            arguments,
+            [_, time] | [_, time, _] if matches!(time.data_type, DataType::Null)
+        )
 }
 
 fn type_list(types: &[DataType]) -> String {
@@ -453,6 +475,17 @@ impl TypeRules for SparkTypes {
         crate::operators::fails(function.name(), types, ansi_of(mode))
     }
 
+    fn try_temporal(
+        &self,
+        function: &FunctionId,
+        input: &RuleInput<'_>,
+    ) -> Option<Result<Bound, Refusal>> {
+        if !matches!(function.origin(), Origin::Builtin) {
+            return None;
+        }
+        crate::operators::try_temporal(function.name(), input)
+    }
+
     fn spelled(&self, function: &FunctionId, types: &[DataType], mode: &Mode) -> Option<String> {
         if !matches!(function.origin(), Origin::Builtin) {
             return None;
@@ -591,6 +624,11 @@ impl TypeRules for SparkTypes {
     ) -> Result<(), Error> {
         if !self.time && is_disabled_time_call(function, arguments, mode) {
             return Err(time_refused());
+        }
+        if !self.time && is_time_null_call(function, arguments) {
+            return Err(crate::relations::not_yet(
+                &Unsupported::TimeExpressionDisabled,
+            ));
         }
         Ok(())
     }

@@ -128,6 +128,17 @@ fn classify(answer: &Typed, found: &Ours, display: &str, problem: &str) -> Verdi
     Some((verdict.0, verdict.1, verdict.2))
 }
 
+fn spelled_display(key: &str, arity: usize, fallback: String) -> String {
+    repark_semantics_spark::SPELLINGS
+        .iter()
+        .find(|row| row.function == key && row.arity == arity)
+        .and_then(|row| {
+            let head = row.template.strip_prefix('(').unwrap_or(row.template);
+            head.split('(').next().map(str::to_string)
+        })
+        .unwrap_or(fallback)
+}
+
 fn verdict(
     lookup: &Assembled,
     name: &str,
@@ -145,6 +156,7 @@ fn verdict(
         conversions.clear();
     }
     let (display, key) = shown_and_key(lookup, name);
+    let display = spelled_display(&key, call.arguments.len(), display);
     if let Ours::Refused(error) = &found {
         if error.condition() == Condition::InternalError {
             judged.crashes.push(format!("{name}: {}", error.message()));
@@ -165,7 +177,15 @@ fn verdict(
     let problem = judge(answer, &found, call, &display, &written, &key)?;
     if key != written
         && let Some(primary) = ours(lookup, &key, call, ansi, false)
-        && judge(answer, &primary, call, &key, &key, &key).is_none()
+        && judge(
+            answer,
+            &primary,
+            call,
+            &spelled_display(&key, call.arguments.len(), key.clone()),
+            &key,
+            &key,
+        )
+        .is_none()
     {
         return None;
     }

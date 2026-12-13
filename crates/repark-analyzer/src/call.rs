@@ -537,7 +537,10 @@ impl<'a> Binder<'a> {
             arguments: shapes,
             spelled,
         };
-        let bound_rule = match declaration.rule().resolve(&input) {
+        let resolved = rules
+            .try_temporal(declaration.id(), &input)
+            .unwrap_or_else(|| declaration.rule().resolve(&input));
+        let bound_rule = match resolved {
             Ok(found) => found,
             Err(refusal) if self.folds_later(&refusal, &bound) => {
                 let what = Unsupported::Expression("a foldable argument that is not a literal");
