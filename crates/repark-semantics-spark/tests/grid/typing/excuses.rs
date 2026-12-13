@@ -227,13 +227,6 @@ pub const EXCUSES: &[(&str, &str, usize)] = &[
         "not yet: the function current_time, which the function lookup does not hold",
         18,
     ),
-    ("tdef.", "not yet: the output name of a call", 4),
-    ("tdef.", "not yet: the output name of a literal", 18),
-    (
-        "tdef.",
-        "not yet: the output name of an expression in an error",
-        14,
-    ),
     (
         "time.",
         "not yet: coalesce, whose rule here is a test's own",

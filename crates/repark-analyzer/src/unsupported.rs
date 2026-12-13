@@ -62,6 +62,8 @@ pub enum Unsupported {
     CharColumn,
     Condition(&'static str),
     Nesting,
+    TimeExpressionDisabled,
+    TimeRelation,
 }
 
 impl Unsupported {
@@ -158,6 +160,12 @@ impl Unsupported {
             Unsupported::Condition(name) => {
                 format!("the error {name}, which the condition table does not hold")
             }
+            Unsupported::TimeExpressionDisabled => {
+                "a TIME expression with the TIME type off".to_string()
+            }
+            Unsupported::TimeRelation => {
+                "a relation with a TIME column with the TIME type off".to_string()
+            }
         }
     }
 
@@ -219,7 +227,9 @@ impl Unsupported {
             | Unsupported::ColumnAliases
             | Unsupported::SessionVariable(_)
             | Unsupported::Setting(_)
-            | Unsupported::CharColumn => "A2",
+            | Unsupported::CharColumn
+            | Unsupported::TimeExpressionDisabled
+            | Unsupported::TimeRelation => "A2",
             Unsupported::DataFrameReference => "B3",
         }
     }

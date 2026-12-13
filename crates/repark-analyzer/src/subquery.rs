@@ -503,7 +503,13 @@ impl Binder<'_> {
         let declaration = self.declared(origin, name, 2)?;
         let resolved = match self.call_typed(origin, declaration, vec![value, column], None) {
             Ok(found) => found,
-            Err(error) if error.condition() == repark_error::Condition::ReparkNotSupportedYet => {
+            Err(error)
+                if matches!(
+                    error.condition(),
+                    repark_error::Condition::ReparkNotSupportedYet
+                        | repark_error::Condition::UnsupportedTimeType
+                ) =>
+            {
                 return Err(error);
             }
             Err(error) => return Ok(Err(error)),

@@ -28,6 +28,8 @@ Up: [../../map.md](../../map.md).
 | `tests/grid/tn1.rs` | the TN1 grid: checks each of the 223 cells of `tests/fixtures/tn1.rows.tsv` as wanted in both ANSI modes, and 11 tests of the `to_number` and `try_to_number` calls. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 | `tests/grid/a5.rs` | the A5 precedence grid: checks each of the 461 cells of `tests/fixtures/a5.rows.tsv` in both ANSI modes against Spark's error or its fall-back by name, and the named tests of which error wins and of the proposal rule. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 | `tests/grid/ic1.rs` | the IC1 grid: checks each of the 226 cells of `tests/fixtures/ic1.rows.tsv` in both ANSI modes against Spark, and the named test that no cell binds where Spark refuses at analysis. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
+| `tests/grid/names2.rs` | the NAMES2 grid over `tests/fixtures/names2.rows.tsv` in both ANSI modes and both TIME settings. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
+| `tests/grid/names2_time.rs` | the named tests of the TIME gate: cast sites, call gate, backstop, error order, inline tables, relations, `lag`/`lead` defaults, row changes. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 
 **Binding grid, unit A1, 2026-12-07.** The grid is `tests/fixtures/binding.requests.txt` and
 `binding.answers.txt`: 3,140 cells of Spark 4.1.2 with Iceberg 1.11.0, recorded by the recorder's `binding`

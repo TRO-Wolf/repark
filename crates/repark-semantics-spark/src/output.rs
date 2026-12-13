@@ -33,10 +33,17 @@ fn decimal(value: DecimalValue) -> Option<String> {
     let unscaled = value.unscaled();
     let digits = unscaled.unsigned_abs().to_string();
     let adjusted = i64::try_from(digits.len()).ok()? - 1 - i64::try_from(scale).ok()?;
-    if adjusted < PLAIN_EXPONENT {
-        return None;
-    }
     let sign = if unscaled < 0 { "-" } else { "" };
+    if adjusted < PLAIN_EXPONENT {
+        let mut chars = digits.chars();
+        let first = chars.next()?;
+        let rest = chars.as_str();
+        return Some(if rest.is_empty() {
+            format!("{sign}{first}E{adjusted}")
+        } else {
+            format!("{sign}{first}.{rest}E{adjusted}")
+        });
+    }
     if scale == 0 {
         return Some(format!("{sign}{digits}"));
     }
@@ -69,7 +76,8 @@ fn literal(value: &Scalar) -> Option<String> {
         | Scalar::YearMonthInterval(_)
         | Scalar::DayTimeInterval(_)
         | Scalar::Timestamp(_)
-        | Scalar::TimestampNtz(_) => Some(value.sql()),
+        | Scalar::TimestampNtz(_)
+        | Scalar::Time(_) => Some(value.sql()),
         Scalar::Double(_) => {
             let sql = value.sql();
             written_number(&sql, "DOUBLE").or_else(|| {
@@ -81,7 +89,6 @@ fn literal(value: &Scalar) -> Option<String> {
         }
         Scalar::Float(_) => written_number(&value.sql(), "FLOAT"),
         Scalar::Char(_)
-        | Scalar::Time(_)
         | Scalar::CalendarInterval(_)
         | Scalar::Array(_)
         | Scalar::Map(_)
@@ -160,6 +167,10 @@ fn written_cast(function: &FunctionId) -> bool {
     matches!(function.origin(), Origin::Builtin) && CAST_FUNCTIONS.contains(&function.name())
 }
 
+fn is_extract(function: &FunctionId) -> bool {
+    matches!(function.origin(), Origin::Builtin) && function.name() == "extract"
+}
+
 fn named(shape: &Shape) -> bool {
     matches!(
         shape,
@@ -201,6 +212,11 @@ fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
             spelled: None,
         } => match arguments.as_slice() {
             [input] if written_cast(function) => printed(input, sql, depth),
+            [unit, input] if is_extract(function) => Some(format!(
+                "extract({} FROM {})",
+                printed(unit, sql, depth)?,
+                printed(input, sql, depth)?
+            )),
             _ => call(function.name(), arguments, sql, depth),
         },
         Shape::Cast {

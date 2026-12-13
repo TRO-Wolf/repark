@@ -693,6 +693,38 @@ impl Binder<'_> {
         found
     }
 
+    fn has_evaluated_late(&self, expr: &Bound) -> bool {
+        let relations = self.inputs.dialect.relations();
+        let mut pending = vec![expr];
+        while let Some(current) = pending.pop() {
+            if let Bound::Call(call) = current
+                && relations.evaluated_late(call.signature.id().name())
+            {
+                return true;
+            }
+            pending.extend(current.children());
+        }
+        false
+    }
+
+    fn check_inline_constructors(
+        &self,
+        bound: &[Vec<(Bound, &Origin, Shape)>],
+    ) -> Result<(), Error> {
+        if let Some(table_constructor) = bound
+            .iter()
+            .flatten()
+            .find_map(|(value, _, _)| first_constructor(value))
+        {
+            for (value, place, _) in bound.iter().flatten() {
+                if let Some(name) = check_inline_value(value, table_constructor, 0) {
+                    return Err(self.place(inline_eval_refused(name), place));
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn inline(
         &mut self,
         origin: &Origin,
@@ -737,6 +769,10 @@ impl Binder<'_> {
                 }
             }
         }
+        let evaluated_early = bound
+            .iter()
+            .flatten()
+            .all(|(value, _, _)| !self.has_evaluated_late(value));
         let mut columns = Vec::with_capacity(width);
         let mut items = Vec::with_capacity(width);
         let mode = self.mode.clone();
@@ -759,8 +795,16 @@ impl Binder<'_> {
                     .equals_ignore_compatible_nullability(&common)
                 {
                     value
+                } else if evaluated_early {
+                    Bound::Cast(repark_plan_logical::Cast {
+                        nullable: value.nullable(),
+                        input: Box::new(value),
+                        data_type: common.clone(),
+                        kind: repark_plan_logical::CastKind::Implicit,
+                        mode: self.cast_mode(),
+                    })
                 } else {
-                    self.implicit(value, common.clone(), false)
+                    self.implicit(origin, value, common.clone(), false)?
                 };
                 row[position].0 = fitted;
             }
@@ -773,17 +817,7 @@ impl Binder<'_> {
             });
             columns.push(column);
         }
-        if let Some(table_constructor) = bound
-            .iter()
-            .flatten()
-            .find_map(|(value, _, _)| first_constructor(value))
-        {
-            for (value, place, _) in bound.iter().flatten() {
-                if let Some(name) = check_inline_value(value, table_constructor, 0) {
-                    return Err(self.place(inline_eval_refused(name), place));
-                }
-            }
-        }
+        self.check_inline_constructors(&bound)?;
         let rows = bound
             .into_iter()
             .map(|row| row.into_iter().map(|(value, _, _)| value).collect())

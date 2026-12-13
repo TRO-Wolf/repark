@@ -218,6 +218,27 @@ pub trait TypeRules {
     fn set_merged(&self, operation: SetOperation, left: &DataType, right: &DataType) -> DataType;
 
     fn set_resolved(&self, operation: SetOperation, types: &[DataType]) -> bool;
+
+    fn implicit_cast(&self, _to: &DataType) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn check_call(
+        &self,
+        _function: &FunctionId,
+        _arguments: &[Argument],
+        _mode: &Mode,
+    ) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn allow_cast(&self, _to: &DataType) -> bool {
+        true
+    }
+
+    fn allow_call(&self, _function: &FunctionId, _arguments: &[Argument], _mode: &Mode) -> bool {
+        true
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -804,6 +825,10 @@ pub trait Precedence {
     }
 
     fn eager(&self, _condition: Condition) -> bool {
+        false
+    }
+
+    fn direct_time_call(&self, _name: &str) -> bool {
         false
     }
 

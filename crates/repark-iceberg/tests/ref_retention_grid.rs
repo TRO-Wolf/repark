@@ -78,7 +78,8 @@ struct Fixture {
 
 #[derive(Deserialize)]
 struct Cell {
-    cell: String,
+    #[serde(rename = "cell")]
+    id: String,
     door: String,
     format_version: u8,
     mode: String,
@@ -274,7 +275,7 @@ async fn prepared(cell: &Cell) -> Grid {
             retention,
         )
         .await
-        .unwrap_or_else(|error| panic!("{}: create ref {name}: {error}", cell.cell));
+        .unwrap_or_else(|error| panic!("{}: create ref {name}: {error}", cell.id));
     }
     if WAP_DOORS.contains(&cell.door.as_str()) {
         let table = load(&grid).await;
@@ -439,7 +440,7 @@ async fn run_door(cell: &Cell, grid: &Grid) {
                 "INSERT INTO t SELECT * FROM src",
                 NEW_ROW,
             )
-            .await
+            .await;
         }
         "branch_sqlvalues" | "wap_branch" => run_sql(grid, &Commit::Branch, NEW_VALUES, &[]).await,
         "branch_delete" => {
@@ -489,7 +490,7 @@ fn ref_mismatches(
     after: &Value,
     out: &mut Vec<String>,
 ) {
-    let id = &cell.cell;
+    let id = &cell.id;
     for (name, want) in &cell.refs {
         let was = &before["refs"][name.as_str()];
         let now = &after["refs"][name.as_str()];
@@ -530,7 +531,7 @@ fn ref_mismatches(
 }
 
 fn mismatches(fields: &[String], cell: &Cell, before: &Value, after: &Value) -> Vec<String> {
-    let id = &cell.cell;
+    let id = &cell.id;
     let mut out = Vec::new();
     let wanted: BTreeSet<String> = cell.refs.keys().cloned().collect();
     if ref_names(after) != wanted {

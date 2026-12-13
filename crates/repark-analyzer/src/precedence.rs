@@ -1,4 +1,5 @@
-use repark_error::{Error, QueryContext};
+use repark_conf::keys::TIME_TYPE_ENABLED;
+use repark_error::{Condition, Error, QueryContext};
 use repark_function_api::{MAX_ARGUMENTS, Written};
 use repark_plan_spec::{
     CallScope, Expr, ExprKind, FilterClause, JoinCondition, NullTreatment, Origin, Relation,
@@ -17,12 +18,70 @@ struct Place {
     node: usize,
     span: Span,
     seat: Seat,
+    unaliased_project: bool,
 }
 
 enum Fault {
     Unknown(String, Origin),
     Count(String, usize, Origin),
     Unheld(Span),
+}
+
+pub(crate) fn stand_in_children(expr: &Expr) -> Option<Vec<&Expr>> {
+    match &expr.kind {
+        ExprKind::Unary { operand, .. } | ExprKind::Cast { value: operand, .. } => {
+            Some(vec![operand.as_ref()])
+        }
+        ExprKind::Binary { left, right, .. }
+        | ExprKind::Like {
+            value: left,
+            pattern: right,
+            ..
+        } => Some(vec![left.as_ref(), right.as_ref()]),
+        ExprKind::InList { value, list } => {
+            let mut out = vec![value.as_ref()];
+            out.extend(list.iter());
+            Some(out)
+        }
+        ExprKind::Case {
+            branches,
+            otherwise,
+        } => {
+            let mut out = Vec::with_capacity(branches.len() * 2 + 1);
+            for branch in branches {
+                out.push(&branch.condition);
+                out.push(&branch.result);
+            }
+            if let Some(found) = otherwise {
+                out.push(found.as_ref());
+            }
+            Some(out)
+        }
+        ExprKind::Column { .. }
+        | ExprKind::Regex { .. }
+        | ExprKind::Star { .. }
+        | ExprKind::Literal { .. }
+        | ExprKind::Parameter { .. }
+        | ExprKind::InSubquery { .. }
+        | ExprKind::Exists { .. }
+        | ExprKind::ScalarSubquery { .. }
+        | ExprKind::LikeMulti { .. }
+        | ExprKind::Call { .. }
+        | ExprKind::NamedArgument { .. }
+        | ExprKind::Alias { .. }
+        | ExprKind::Lambda { .. }
+        | ExprKind::LambdaVariable { .. }
+        | ExprKind::Window { .. }
+        | ExprKind::Extract { .. }
+        | ExprKind::UpdateField { .. }
+        | ExprKind::GroupingSet { .. }
+        | ExprKind::TableArgument { .. }
+        | ExprKind::Collate { .. }
+        | ExprKind::SemiStructured { .. }
+        | ExprKind::InlineFunction { .. }
+        | ExprKind::PipeExpression { .. }
+        | ExprKind::PipeOrdinal { .. } => None,
+    }
 }
 
 pub(crate) fn span_of(error: &Error) -> Option<Span> {
@@ -32,9 +91,18 @@ pub(crate) fn span_of(error: &Error) -> Option<Span> {
     }
 }
 
-fn direct(relation: &Relation) -> Vec<(&Expr, Seat)> {
+fn direct(relation: &Relation) -> Vec<(&Expr, Seat, bool)> {
     if let RelationKind::Project { items, .. } = &relation.kind {
-        return items.iter().map(|item| (item, Seat::Other)).collect();
+        return items
+            .iter()
+            .map(|item| {
+                (
+                    item,
+                    Seat::Other,
+                    !matches!(item.kind, ExprKind::Alias { .. }),
+                )
+            })
+            .collect();
     }
     if let RelationKind::Filter {
         condition, clause, ..
@@ -44,28 +112,28 @@ fn direct(relation: &Relation) -> Vec<(&Expr, Seat)> {
             FilterClause::Having => Seat::Having,
             FilterClause::Where | FilterClause::Qualify => Seat::Other,
         };
-        return vec![(condition, seat)];
+        return vec![(condition, seat, false)];
     }
     if let RelationKind::Join {
         condition: JoinCondition::On { condition },
         ..
     } = &relation.kind
     {
-        return vec![(condition, Seat::Other)];
+        return vec![(condition, Seat::Other, false)];
     }
     if let RelationKind::Aggregate {
         grouping, items, ..
     } = &relation.kind
     {
-        let items = items.iter().map(|item| (item, Seat::Items));
+        let items = items.iter().map(|item| (item, Seat::Items, false));
         return items
-            .chain(grouping.iter().map(|key| (key, Seat::Grouping)))
+            .chain(grouping.iter().map(|key| (key, Seat::Grouping, false)))
             .collect();
     }
     if let RelationKind::Sort { order, .. } = &relation.kind {
         return order
             .iter()
-            .map(|item| (&item.value, Seat::Order))
+            .map(|item| (&item.value, Seat::Order, false))
             .collect();
     }
     Vec::new()
@@ -112,15 +180,21 @@ fn places(query: &Relation, binder: &Binder<'_>) -> Vec<Place> {
     query.walk(&mut |visit| {
         if let Visit::Relation(relation) = visit {
             let node = std::ptr::from_ref(relation) as usize;
-            for (expr, seat) in direct(relation) {
+            for (expr, seat, unaliased_project) in direct(relation) {
                 if let Some(span) = spanned(expr) {
-                    found.push(Place { node, span, seat });
+                    found.push(Place {
+                        node,
+                        span,
+                        seat,
+                        unaliased_project,
+                    });
                 }
                 if seat == Seat::Having {
                     found.extend(aggregated(binder, expr).into_iter().map(|span| Place {
                         node,
                         span,
                         seat: Seat::HavingAggregate,
+                        unaliased_project: false,
                     }));
                 }
             }
@@ -279,6 +353,30 @@ fn miscounted(statement: &Statement, inputs: &Inputs<'_>) -> Option<(Span, Error
     Some((call, not_supported_yet(&what, &origin, inputs.text)))
 }
 
+fn is_cross_node_time_expr(
+    query: &Relation,
+    places: &[Place],
+    at: Span,
+    precedence: &dyn crate::rules::Precedence,
+) -> bool {
+    let mut found = false;
+    query.walk(&mut |visit| {
+        if let Visit::Expr(expr) = visit
+            && spanned(expr) == Some(at)
+        {
+            let call = matches!(
+                &expr.kind,
+                ExprKind::Call { name, .. }
+                    if matches!(name.parts(), Some([single]) if precedence.direct_time_call(single))
+            );
+            let cast = matches!(expr.kind, ExprKind::Cast { .. })
+                && !innermost(places, at).is_some_and(|place| place.unaliased_project);
+            found |= call || matches!(expr.kind, ExprKind::Extract { .. }) || cast;
+        }
+    });
+    found
+}
+
 pub(crate) fn winner(
     statement: &Statement,
     query: &Relation,
@@ -298,6 +396,9 @@ pub(crate) fn winner(
     let mut standing = vec![Standing::Call(seat(&places, call))];
     let beats = |next: &Error, at: Span, standing: &[Standing]| {
         let condition = next.condition();
+        if condition == Condition::UnsupportedTimeType {
+            return false;
+        }
         precedence.eager(condition)
             && !apart(statement, at, call)
             && !standing
@@ -353,7 +454,13 @@ fn ranked(statement: &Statement, query: &Relation, inputs: &Inputs<'_>, error: E
     let Some(first) = span_of(&error) else {
         return error;
     };
-    if !late && !unheld.contains(&first) && !precedence.deferred(error.condition()) {
+    let time_retry = !late
+        && !unheld.contains(&first)
+        && !precedence.deferred(error.condition())
+        && precedence.eager(Condition::UnsupportedTimeType)
+        && !inputs.settings.get(&TIME_TYPE_ENABLED)
+        && error.condition().name().starts_with("DATATYPE_MISMATCH.");
+    if !late && !unheld.contains(&first) && !precedence.deferred(error.condition()) && !time_retry {
         return error;
     }
     let places = places(query, &binder);
@@ -372,14 +479,17 @@ fn ranked(statement: &Statement, query: &Relation, inputs: &Inputs<'_>, error: E
         let Some(at) = span_of(&next) else {
             break;
         };
-        if stand_ins.contains(&at) || home(&places, at) != Some(node) {
+        let condition = next.condition();
+        let cross_time = condition == Condition::UnsupportedTimeType
+            && is_cross_node_time_expr(query, &places, at, precedence);
+        if stand_ins.contains(&at) || (home(&places, at) != Some(node) && !cross_time) {
             break;
         }
         if unheld.contains(&at) {
             stand_ins.push(at);
             continue;
         }
-        let condition = next.condition();
+        let holds_stood = stand_ins.iter().any(|stood| holds(at, *stood));
         let yields = stand_ins
             .iter()
             .filter(|stood| !unheld.contains(stood))
@@ -389,16 +499,25 @@ fn ranked(statement: &Statement, query: &Relation, inputs: &Inputs<'_>, error: E
             });
         let wins = if late {
             precedence.deferred(condition)
+        } else if time_retry {
+            condition == Condition::UnsupportedTimeType && !holds_stood && !yields
         } else {
-            precedence.eager(condition) && !yields
+            precedence.eager(condition)
+                && !yields
+                && !(condition == Condition::UnsupportedTimeType && holds_stood)
         };
         if wins {
             return next;
         }
         let again = if late {
             precedence.late(condition)
+        } else if time_retry {
+            condition.name().starts_with("DATATYPE_MISMATCH.")
+                || precedence.deferred(condition)
+                || (condition == Condition::UnsupportedTimeType && holds_stood)
         } else {
             precedence.deferred(condition)
+                || (condition == Condition::UnsupportedTimeType && holds_stood)
         };
         if !again {
             break;

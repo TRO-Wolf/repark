@@ -300,6 +300,15 @@ pub fn fails(name: &str, types: &[DataType], ansi: bool) -> Option<bool> {
 }
 
 #[must_use]
+pub(crate) fn is_time_arithmetic(name: &str, arguments: &[Argument], ansi: bool) -> bool {
+    let Some(row) = table::row(name) else {
+        return false;
+    };
+    let mut all: Vec<steps::Side> = arguments.iter().map(steps::Side::of).collect();
+    datetime::is_time_arithmetic(row, &mut all, ansi)
+}
+
+#[must_use]
 pub fn spelled(name: &str, types: &[DataType], ansi: bool) -> Option<String> {
     let row = table::row(name)?;
     let mut all: Vec<steps::Side> = types
