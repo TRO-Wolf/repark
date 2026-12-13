@@ -1,7 +1,11 @@
+use std::borrow::Cow;
+
 use repark_error::{Condition, Error};
 
-use crate::rules::{Identifiers, Interpretation, NameRules, OnFailure, QualifierMatch};
-use crate::scope::{Access, Entry, ScopeColumn, ScopeStack};
+use crate::rules::{
+    Identifiers, Interpretation, LongQualifiers, NameRules, OnFailure, QualifierMatch,
+};
+use crate::scope::{Access, Entry, Scope, ScopeColumn, ScopeStack};
 
 pub(crate) struct Candidate<'s> {
     pub depth: usize,
@@ -24,7 +28,7 @@ pub(crate) struct Lookup<'r> {
     pub soft: bool,
 }
 
-impl Lookup<'_> {
+impl<'r> Lookup<'r> {
     pub(crate) fn same(&self, written: &str, declared: &str) -> bool {
         self.identifiers
             .same(written, declared, self.case_sensitive)
@@ -52,6 +56,28 @@ impl Lookup<'_> {
                 .any(|qualifier| self.matches(written, qualifier))
     }
 
+    fn order(&self, scope: &Scope, parts: usize) -> Cow<'r, [Interpretation]> {
+        let LongQualifiers::EveryLength { beyond } = self.names.long_qualifiers() else {
+            return Cow::Borrowed(self.names.order());
+        };
+        let long = scope
+            .entries
+            .iter()
+            .flat_map(|entry| &entry.qualifiers)
+            .any(|qualifier| qualifier.len() > beyond);
+        if !long {
+            return Cow::Borrowed(self.names.order());
+        }
+        let lengths = (1..parts).rev();
+        lengths
+            .clone()
+            .map(Interpretation::Qualified)
+            .chain([Interpretation::Bare])
+            .chain(lengths.map(Interpretation::HiddenQualified))
+            .chain([Interpretation::HiddenBare])
+            .collect()
+    }
+
     pub(crate) fn find<'s, T>(
         &self,
         stack: &'s ScopeStack,
@@ -62,7 +88,7 @@ impl Lookup<'_> {
             let Some(scope) = stack.level(depth) else {
                 break;
             };
-            for interpretation in self.names.order() {
+            for interpretation in self.order(scope, parts.len()).iter() {
                 let (at, wanted) = match interpretation {
                     Interpretation::Qualified(count) => (*count, Access::Visible),
                     Interpretation::Bare => (0, Access::Visible),

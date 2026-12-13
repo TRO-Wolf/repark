@@ -189,6 +189,11 @@ impl Precedence for SparkPrecedence {
         names
     }
 
+    fn star_columns(&self, mut names: Vec<String>) -> Vec<String> {
+        names.sort_by_key(|name| units(name));
+        names
+    }
+
     fn late(&self, condition: Condition) -> bool {
         condition == Condition::NestedAggregateFunction
     }

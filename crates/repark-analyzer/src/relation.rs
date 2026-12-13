@@ -14,7 +14,8 @@ use repark_types::DataType;
 use crate::analyze::Binder;
 use crate::reach::reach;
 use crate::rules::{
-    Dialect, Interpretation, LimitClause, Naming, RelationKind as Named, RelationSource,
+    Dialect, Interpretation, LimitClause, LongQualifiers, Naming, RelationKind as Named,
+    RelationSource,
 };
 use crate::scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 use crate::unsupported::Unsupported;
@@ -491,11 +492,12 @@ impl Binder<'_> {
             })
             .max()
             .unwrap_or(0);
-        if entry
-            .0
-            .qualifiers
-            .iter()
-            .any(|qualifier| qualifier.len() > longest)
+        if rules.long_qualifiers() == LongQualifiers::Refuse
+            && entry
+                .0
+                .qualifiers
+                .iter()
+                .any(|qualifier| qualifier.len() > longest)
         {
             return Err(self.refuse(&Unsupported::LongQualifier, origin));
         }

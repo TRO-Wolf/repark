@@ -186,10 +186,16 @@ impl Binder<'_> {
         if reach && let Some(items) = self.outer_star(item, qualifier)? {
             return Ok(items);
         }
-        let columns: Vec<String> = scope
+        let names: Vec<String> = scope
             .columns()
             .filter(|(_, column)| column.expanded())
-            .map(|(_, column)| quoted(&column.name))
+            .map(|(_, column)| column.name.clone())
+            .collect();
+        let precedence = self.inputs.dialect.precedence();
+        let columns: Vec<String> = precedence
+            .star_columns(names)
+            .iter()
+            .map(|name| quoted(name))
             .collect();
         Err(self.place(
             error(
