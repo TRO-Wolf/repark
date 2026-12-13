@@ -5,32 +5,31 @@
 > [docs/adr/](docs/adr/); the contract is [AGENTS.md](AGENTS.md) (with [CLAUDE.md](CLAUDE.md) and
 > [.agents/](.agents/map.md) as thin adapters). A current-state fact changes **here**; other files point here.
 
-_Last updated: 2026-12-12._
+_Last updated: 2026-12-13._
 
 ## Now
 
-As of 2026-12-12. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+As of 2026-12-13. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
 
 | Number | Today |
 |---|---|
-| Open label blockers | 4: the gates G5, G6, G8 and G10 |
-| Gates met | 6 of 10 (G1, G2, G3, G4, G7, G9). G9 closed with #1485 and #1486 (2026-12-06). G5 and G6 passed on v1.5.9's commit (2026-12-06) and run again on the next release commit. G8 has never run live: it waits on the owner's AWS scratch profile |
+| Open label blockers | 2: the gates G8 and G10 |
+| Gates met | 8 of 10 (G1 to G7, G9). G9 closed with #1485 and #1486 (2026-12-06). G5 and G6 passed on v1.5.11's release commit, both catalogs (2026-12-12; G5 32 tests each, G6 886). G8 has never run live: it waits on the owner's AWS scratch profile |
 | Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`; 0 cells moved since main `af531fab0`) |
 | Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
 | Spark-door scoreboard, cells equal to Spark | 9,238 of 16,645, 55.5 % (main `a93d0bedc`, 2026-12-10, [scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-10-a93d0bed.md)) |
 | Iceberg parity matrix, cells Spark answers that are equal | 704 of 710, 99.2 % (main `a93d0bedc`, 2026-12-10, [skill](.agents/skills/ice-parity-matrix/SKILL.md)) |
 | Own query engine, corpus statements bound | 21,496 of 70,201, 30.6 %, with stand-in tables; 14.9 % with an empty catalog (main `d99bd5696`, 2026-12-11); binding only, on no route |
 
-- **Shipped:** v1.5.10 ([Release state](#release-state)).
-- **Being cut:** v1.5.11, a dependency patch: `serde_json` 1.0.157 for RUSTSEC-2026-0649 and -0650 (#1515) and five patch bumps (#1579) (owner, 2026-12-12).
+- **Shipped:** v1.5.11, a dependency patch: `serde_json` 1.0.157 for RUSTSEC-2026-0649 and -0650 (#1515) and five patch bumps (#1579) ([Release state](#release-state)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** twelve fixes, #1458 to #1486, each in the [v1.5.8](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md) or [v1.5.9](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md) notes. The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
 - **Own query engine** (owner, 2026-12-06): next is B1, the shadow bridge for queries (owner, 2026-12-12).
-- **Next:** v1.5.11; G5 and G6 on its release commit; G8 once the owner's AWS scratch profile exists; then the label PR (G10) (owner, 2026-12-12).
+- **Next:** G8 once the owner's AWS scratch profile exists; then the label PR (G10) (owner, 2026-12-12).
 
 ## Release state
 
-**v1.5.11 (prepared 2026-12-12, not tagged):** a dependency patch for two `serde_json` advisories. [Notes](task/roadmap/mid-term/v1-5-11-release-notes-2026-12-12.md), [record](task/roadmap/mid-term/v1-5-11-qualification-record.md).
+**v1.5.11 (2026-12-12):** a dependency patch for two `serde_json` advisories. [Notes](task/roadmap/mid-term/v1-5-11-release-notes-2026-12-12.md). Tagged `v1.5.11` at `369d45a3`; on PyPI with five wheels since 2026-12-12. G5 and G6 passed on it with the published wheel, both catalogs. [Record](task/roadmap/mid-term/v1-5-11-qualification-record.md).
 
 **v1.5.10 (2026-12-07):** the refusal that stops a `DELETE` from emptying a table (#1498). [Notes](task/roadmap/mid-term/v1-5-10-release-notes-2026-12-07.md). Tagged `v1.5.10` at `a1252dd8`; on PyPI with five wheels since 2026-12-09. [Record](task/roadmap/mid-term/v1-5-10-qualification-record.md).
 
@@ -160,7 +159,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.11:** none. **For the format-v2 label:**
+**For the next tag:** none. **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).
