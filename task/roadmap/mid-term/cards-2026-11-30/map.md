@@ -25,5 +25,6 @@ Cards filed on 2026-11-30 to 2026-12-06 under the owner's rulings of those days.
 - [DML-ALIASED-TARGET-FULL-NAME-1](dml-aliased-target-full-name-1-card-2026-12-06.md) (S2, not label-blocking) — **card (2026-12-06):** an aliased target named in full at the top level of a `WHERE` writes where Spark refuses `UNRESOLVED_COLUMN`.
 - [DML-NESTED-TARGET-PATH-CAPTURE-1](dml-nested-target-path-capture-1-card-2026-12-06.md) (not rated; proposed S1, not label-blocking) — **card (2026-12-06):** a struct path or map subscript of the target, named in full inside a subquery whose alias repeats the column's or the table's name, is bound inside the subquery; `EXISTS` empties the table. The same on v1.5.9 and after #1498.
 - [UPDATE-IN-LIST-LITERAL-TYPE-1](update-in-list-literal-type-1-card-2026-12-06.md) (S2, not label-blocking) — **card (2026-12-06):** `UPDATE ... SET k = -1 WHERE id IN (1, 2, 3)` on a `BIGINT` column fails with an Arrow type error where Spark answers; on v1.5.8 and v1.5.9.
+- [DML-SUBQUERY-UDF-1](dml-subquery-udf-1-card-2026-12-03.md) (S2) — **closed unmerged 2026-12-13 (PR #1484); branch `fix/dml-subquery-where-1` kept; the own engine's DML stage takes it:** `DELETE` and `UPDATE` with a subquery or a Python UDF in `WHERE` are refused where Spark answers.
 
 Up: [../map.md](../map.md).
