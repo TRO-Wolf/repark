@@ -364,6 +364,7 @@ python/repark/tests/parity/test_parity_live_fnp8.py	4	0.0
 python/repark/tests/parity/test_parity_live_fnp9.py	1	0.0
 python/repark/tests/parity/test_pr_245_revalidation.py	1	0.0
 python/repark/tests/parity/test_pyspark_compat_smoke.py	1	0.0
+python/repark/tests/parity/test_stale_append_harness.py	5	0
 python/repark/tests/parity/test_v3_acceptance_local.py	2	0.3
 python/repark/tests/perf/test_cache_persist.py	1	0.4
 python/repark/tests/perf/test_dynflatten_bed_gate.py	1	0.0
