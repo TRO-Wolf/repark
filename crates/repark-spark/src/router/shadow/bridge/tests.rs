@@ -4,11 +4,12 @@ use datafusion::execution::session_state::SessionStateBuilder;
 use datafusion::logical_expr::{JoinType, LogicalPlanBuilder};
 use datafusion::prelude::SessionContext;
 use repark_bridge_datafusion::{
-    ColumnId, Functions, NAMINGS, Naming, Outcome, REMOVED_ANALYZER_RULES, Stage, analyzer,
+    Class, ColumnId, Functions, NAMINGS, Naming, Outcome, REMOVED_ANALYZER_RULES, Stage, analyzer,
     joins_by_name, kept_analyzer_rules,
 };
 
 mod fixture;
+mod relations;
 mod rules;
 mod shapes;
 
@@ -143,6 +144,7 @@ async fn a_type_datafusion_changes_is_recorded_as_drift() {
             .iter()
             .map(|drift| (
                 drift.stage,
+                drift.class,
                 drift.name.as_str(),
                 drift.expected.clone(),
                 drift.found.clone()
@@ -150,12 +152,72 @@ async fn a_type_datafusion_changes_is_recorded_as_drift() {
             .collect::<Vec<_>>(),
         [(
             Stage::Optimize,
+            Class::Narrowed,
             "b",
             ("bigint".to_string(), true),
             ("bigint".to_string(), false)
         )]
     );
     assert_eq!(seen.rows, expect(&["7"]));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_drift_of_each_class_is_recorded_with_its_class_and_stage() {
+    let fx = fixture().await;
+    for (sql, class, stage, rule, expected, found) in [
+        (
+            "SELECT CAST(' 7' AS BIGINT) AS b",
+            Class::Narrowed,
+            Stage::Optimize,
+            "optimize_projections",
+            ("bigint", true),
+            ("bigint", false),
+        ),
+        (
+            "SELECT CAST(TIMESTAMP_NTZ '2000-01-01 00:00:00' AS TIMESTAMP) AS b",
+            Class::Widened,
+            Stage::Analyze,
+            "spark_ltz_timestamp_cast",
+            ("timestamp", false),
+            ("timestamp", true),
+        ),
+        (
+            "SELECT make_timestamp_ntz(2000, 1, 1, 0, 0, 0) AS b",
+            Class::Widened,
+            Stage::Analyze,
+            repark_bridge_datafusion::TRANSLATION,
+            ("timestamp_ntz", false),
+            ("timestamp_ntz", true),
+        ),
+        (
+            "SELECT named_struct('x', 1, 'y', 2) AS b",
+            Class::Retyped,
+            Stage::Analyze,
+            "spark_nullability",
+            ("struct<x:int,y:int>", false),
+            ("struct<x:int,y:int>", false),
+        ),
+    ] {
+        let seen = bridged(&fx, sql, Naming::Hash).await;
+        let Outcome::Drift(drift) = &seen.outcome else {
+            panic!("{sql}: no drift recorded: {:?}", seen.outcome);
+        };
+        assert_eq!(
+            drift
+                .iter()
+                .map(|one| (
+                    one.class,
+                    one.stage,
+                    one.rule.as_deref(),
+                    one.name.as_str(),
+                    (one.expected.0.as_str(), one.expected.1),
+                    (one.found.0.as_str(), one.found.1),
+                ))
+                .collect::<Vec<_>>(),
+            [(class, stage, Some(rule), "b", expected, found)],
+            "{sql}"
+        );
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

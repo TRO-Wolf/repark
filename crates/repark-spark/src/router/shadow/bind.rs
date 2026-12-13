@@ -17,7 +17,7 @@ use repark_semantics_spark::Spark;
 
 use super::Said;
 use super::adapter::{Adapter, Held, NOT_DESCRIBED, Scans, Temporary, table, temporary};
-use super::bridge::{self, Sources};
+use super::bridge::{self, Session, Sources};
 use super::record::{self, Column, Described, Head};
 use super::{functions, types};
 
@@ -37,6 +37,7 @@ pub(crate) struct Seen<'a> {
 
 pub(super) struct World {
     pub(super) scans: Scans,
+    pub(super) session: Vec<(String, Session)>,
     context: Context,
     descriptions: Descriptions,
     views: ViewBodies,
@@ -89,6 +90,7 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
             if let Some(bound) = bound {
                 let sources = Sources {
                     scans: &world.scans,
+                    session: &world.session,
                     temp_views: seen.temp_views,
                 };
                 head.bridge = Some(
@@ -158,6 +160,7 @@ struct Gathering<'a> {
     scans: Scans,
     missing: bool,
     temporaries: Vec<Relation>,
+    session: Vec<(String, Session)>,
     looked: Vec<String>,
     views: ViewBodies,
     described: Vec<(Request, Answer)>,
@@ -200,6 +203,7 @@ pub(super) async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
         scans: Scans::of(defaults, seen.result),
         missing: missing(seen.result),
         temporaries: Vec::new(),
+        session: Vec::new(),
         looked: Vec::new(),
         views: ViewBodies::new(),
         described: Vec::new(),
@@ -229,6 +233,7 @@ pub(super) async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
     descriptions.load(&adapter, gathering.requests).await;
     World {
         scans: gathering.scans,
+        session: gathering.session,
         context,
         descriptions,
         views: gathering.views,
@@ -265,7 +270,9 @@ impl Gathering<'_> {
         {
             self.looked.push(name.clone());
             match temporary(self.seen.ctx, self.seen.temp_views, name).await {
-                Some(Temporary::Table(schema)) => {
+                Some(Temporary::Table(provider)) => {
+                    let schema = provider.schema();
+                    self.session.push((name.clone(), Session::of(provider)));
                     match types::schema(schema.fields().iter().map(AsRef::as_ref)) {
                         Ok(columns) => {
                             self.temporaries.push(Relation::Table(TableDescription::new(
@@ -284,6 +291,8 @@ impl Gathering<'_> {
                     namespace,
                     schema,
                 }) => {
+                    self.session
+                        .push((name.clone(), Session::SqlView { inlined: true }));
                     let created: Vec<&str> = namespace.iter().map(String::as_str).collect();
                     match types::schema(schema.fields().iter().map(AsRef::as_ref)) {
                         Ok(columns) => {

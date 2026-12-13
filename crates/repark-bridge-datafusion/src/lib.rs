@@ -11,7 +11,7 @@ mod rules;
 mod translate;
 mod types;
 
-pub use check::{Drift, Stage, joins_by_name};
+pub use check::{Class, Drift, Stage, joins_by_name};
 pub use functions::Functions;
 pub use names::{NAMINGS, Naming};
 pub use rename::{Rename, rename_batch};
@@ -19,4 +19,4 @@ pub use repark_plan_logical::{ColumnId, Statement};
 pub use rules::{REMOVED_ANALYZER_RULES, analyzer, kept_analyzer_rules, planning_state};
 pub use translate::Tables;
 
-pub use planning::{Outcome, Planned, Report, bridge, bridge_named};
+pub use planning::{ANALYSIS, Outcome, Planned, Report, TRANSLATION, bridge, bridge_named};

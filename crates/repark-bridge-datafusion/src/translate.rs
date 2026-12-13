@@ -20,6 +20,10 @@ const DEPTH: usize = 512;
 
 pub trait Tables {
     fn source(&self, catalog: Option<&str>, name: &[String]) -> Option<Arc<dyn TableSource>>;
+
+    fn falls_back(&self, _catalog: Option<&str>, _name: &[String]) -> Option<String> {
+        None
+    }
 }
 
 pub(crate) enum Stop {
@@ -169,6 +173,9 @@ impl<'a> Translator<'a> {
             CatalogRef::Named(catalog) => Some(catalog.as_str()),
             CatalogRef::Session => None,
         };
+        if let Some(construct) = self.tables.falls_back(catalog, &table.name) {
+            return Err(Stop::not(construct));
+        }
         let source = self
             .tables
             .source(catalog, &table.name)

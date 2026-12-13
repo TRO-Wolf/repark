@@ -8,14 +8,14 @@ use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions};
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::{Expr, LogicalPlan};
-use repark_bridge_datafusion::{Functions, Naming, Outcome, Statement, bridge_named, rename_batch};
+use repark_bridge_datafusion::{Functions, Naming, Outcome, Statement, rename_batch};
 use repark_core::{ReparkSession, SqlDialect, StatementOrigin, TempViewSession};
 use repark_parser_spark::{ParseOptions, parse_measured};
 use tempfile::TempDir;
 
 use crate::router::shadow::Said;
 use crate::router::shadow::bind::{Seen, World, gather};
-use crate::router::shadow::bridge::Sources;
+use crate::router::shadow::bridge::{self, Sources};
 use crate::write_options::StatementWriteOptions;
 use crate::{SparkDialect, SparkExtension};
 
@@ -165,9 +165,10 @@ pub(super) async fn bridged_with(
     let temp_views: &dyn TempViewSession = &fx.session;
     let sources = Sources {
         scans: &world.scans,
+        session: &world.session,
         temp_views: Some(temp_views),
     };
-    let report = bridge_named(&statement, state, functions, &sources, naming);
+    let report = bridge::report(&sources, &statement, state, functions, naming);
     let Some(planned) = report.planned else {
         return Bridged {
             outcome: report.outcome,

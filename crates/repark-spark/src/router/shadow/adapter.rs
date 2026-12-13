@@ -43,7 +43,7 @@ pub(super) struct Held {
 }
 
 pub(super) enum Temporary {
-    Table(SchemaRef),
+    Table(Arc<dyn TableProvider>),
     View {
         text: String,
         catalog: String,
@@ -180,9 +180,16 @@ pub(super) async fn temporary(
                 namespace: view.namespace,
                 schema: provider.schema(),
             },
-            None => Temporary::Table(provider.schema()),
+            None => Temporary::Table(provider),
         },
     )
+}
+
+pub(super) fn sql_view(provider: &dyn TableProvider) -> bool {
+    crate::view_ddl::temp_view::shadow_definition(provider).is_some()
+        || provider
+            .get_logical_plan()
+            .is_some_and(|plan| crate::view_ddl::temp_view::replanning_scan(plan.as_ref()))
 }
 
 pub(super) fn table(request: &Request, held: &Held) -> Result<Answer, String> {

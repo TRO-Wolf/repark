@@ -13,6 +13,10 @@ use crate::translate::{Stop, Tables, Translator};
 
 const MESSAGE_WIDTH: usize = 200;
 
+pub const TRANSLATION: &str = "translation";
+
+pub const ANALYSIS: &str = "analysis";
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Bridged,
@@ -98,17 +102,40 @@ pub fn bridge_named(
         output: &output,
         renamed: rename == Rename::Planned,
     };
-    let analyzed = match analyzer(state).execute_and_check(plan, state.config_options(), |_, _| {})
-    {
+    let rules = analyzer(state);
+    let translated = plan.clone();
+    let analyzed = match rules.execute_and_check(plan, state.config_options(), |_, _| {}) {
         Ok(analyzed) => analyzed,
         Err(error) => return Report::only(Outcome::Error(condition(&error, naming, &translator))),
     };
     let mut drift = check.drift(&analyzed, Stage::Analyze);
+    if !drift.is_empty() {
+        check.blame(&mut drift, &translated, TRANSLATION, |observe| {
+            let _ = rules.execute_and_check(
+                translated.clone(),
+                state.config_options(),
+                |plan, rule| {
+                    observe(plan, rule.name());
+                },
+            );
+        });
+    }
+    let before = analyzed.clone();
     let optimized = match state.optimizer().optimize(analyzed, state, |_, _| {}) {
         Ok(optimized) => optimized,
         Err(error) => return Report::only(Outcome::Error(condition(&error, naming, &translator))),
     };
-    drift.extend(check.drift(&optimized, Stage::Optimize));
+    let mut later = check.later(&drift, &optimized, Stage::Optimize);
+    if !later.is_empty() {
+        check.blame(&mut later, &before, ANALYSIS, |observe| {
+            let _ = state
+                .optimizer()
+                .optimize(before.clone(), state, |plan, rule| {
+                    observe(plan, rule.name());
+                });
+        });
+    }
+    drift.extend(later);
     Report {
         outcome: if drift.is_empty() {
             Outcome::Bridged

@@ -24,14 +24,53 @@ impl Stage {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Class {
+    Narrowed,
+    Widened,
+    Retyped,
+}
+
+impl Class {
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Class::Narrowed => "narrowed",
+            Class::Widened => "widened",
+            Class::Retyped => "retyped",
+        }
+    }
+
+    fn of(typed: bool, nullable: bool) -> Class {
+        match (typed, nullable) {
+            (false, _) => Class::Retyped,
+            (true, true) => Class::Widened,
+            (true, false) => Class::Narrowed,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Drift {
     pub stage: Stage,
+    pub class: Class,
+    pub rule: Option<String>,
     pub id: Option<u64>,
     pub name: String,
     pub expected: (String, bool),
     pub found: (String, bool),
 }
+
+impl Drift {
+    fn same_change(&self, other: &Drift) -> bool {
+        self.id == other.id
+            && self.name == other.name
+            && self.expected == other.expected
+            && self.found == other.found
+    }
+}
+
+pub(crate) type Observe<'o> = &'o mut dyn FnMut(&LogicalPlan, &str);
 
 pub(crate) struct Check<'a> {
     pub(crate) naming: Naming,
@@ -53,8 +92,46 @@ impl Check<'_> {
             self.walk(root, stage, &mut found);
         }
         let mut all: Vec<Drift> = found.into_values().collect();
-        all.extend(self.output_drift(plan, stage));
+        for shown in self.output_drift(plan, stage) {
+            if !all.iter().any(|known| known.same_change(&shown)) {
+                all.push(shown);
+            }
+        }
         all
+    }
+
+    pub(crate) fn blame(
+        &self,
+        drift: &mut [Drift],
+        input: &LogicalPlan,
+        before: &str,
+        run: impl FnOnce(Observe<'_>),
+    ) {
+        self.name_rule(drift, input, before);
+        run(&mut |plan, rule| self.name_rule(drift, plan, rule));
+    }
+
+    fn name_rule(&self, drift: &mut [Drift], plan: &LogicalPlan, rule: &str) {
+        let Some(stage) = drift
+            .iter()
+            .find(|known| known.rule.is_none())
+            .map(|known| known.stage)
+        else {
+            return;
+        };
+        let now = self.drift(plan, stage);
+        for known in drift.iter_mut().filter(|known| known.rule.is_none()) {
+            if now.iter().any(|seen| seen.same_change(known)) {
+                known.rule = Some(rule.to_string());
+            }
+        }
+    }
+
+    pub(crate) fn later(&self, earlier: &[Drift], plan: &LogicalPlan, stage: Stage) -> Vec<Drift> {
+        self.drift(plan, stage)
+            .into_iter()
+            .filter(|found| !earlier.iter().any(|known| known.same_change(found)))
+            .collect()
     }
 
     fn walk(&self, plan: &LogicalPlan, stage: Stage, found: &mut BTreeMap<(u64, bool), Drift>) {
@@ -78,6 +155,8 @@ impl Check<'_> {
                     .entry((id, field.is_nullable()))
                     .or_insert_with(|| Drift {
                         stage,
+                        class: Class::of(typed, field.is_nullable()),
+                        rule: None,
                         id: Some(id),
                         name: self.labels.get(&id).cloned().unwrap_or_default(),
                         expected: (
@@ -108,6 +187,8 @@ impl Check<'_> {
             let Some(field) = schema.fields().get(at) else {
                 all.push(Drift {
                     stage,
+                    class: Class::Retyped,
+                    rule: None,
                     id: Some(shown.column.id.get()),
                     name: shown.name.to_string(),
                     expected: (
@@ -118,13 +199,14 @@ impl Check<'_> {
                 });
                 continue;
             };
-            if types::same(field.data_type(), shown.column.data_type)
-                && field.is_nullable() == shown.column.nullable
-            {
+            let typed = types::same(field.data_type(), shown.column.data_type);
+            if typed && field.is_nullable() == shown.column.nullable {
                 continue;
             }
             all.push(Drift {
                 stage,
+                class: Class::of(typed, field.is_nullable()),
+                rule: None,
                 id: Some(shown.column.id.get()),
                 name: shown.name.to_string(),
                 expected: (

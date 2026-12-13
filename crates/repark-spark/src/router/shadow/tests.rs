@@ -190,7 +190,7 @@ async fn every_record_block_holds_every_field() {
             match line[0].as_str() {
                 "O" => assert_eq!(line.len(), 6, "{line:?}"),
                 "R" | "X" | "B" => assert_eq!(line.len(), 3, "{line:?}"),
-                "D" => assert_eq!(line.len(), 8, "{line:?}"),
+                "D" => assert_eq!(line.len(), 10, "{line:?}"),
                 other => panic!("an unknown line {other}: {line:?}"),
             }
         }

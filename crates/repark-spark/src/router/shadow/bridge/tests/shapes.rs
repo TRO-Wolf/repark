@@ -219,7 +219,7 @@ pub(super) async fn changes_nothing(dir: &Path) {
         [
             "B\tbridged",
             "B\tdrift 1",
-            "D\toptimize\t#1\tb\tbigint\t1\tbigint",
+            "D\toptimize\tnarrowed\toptimize_projections\t#1\tb\tbigint\t1\tbigint",
             "B\tnot bridged Window",
         ],
         "{record}"

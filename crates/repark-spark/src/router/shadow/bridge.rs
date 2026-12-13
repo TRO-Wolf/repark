@@ -2,24 +2,65 @@ use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
+use datafusion::catalog::TableProvider;
+use datafusion::datasource::provider_as_source;
+use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::TableSource;
 use datafusion::prelude::SessionContext;
-use repark_bridge_datafusion::{Functions, Outcome, Statement, Tables, bridge};
+use repark_bridge_datafusion::{
+    Functions, Naming, Outcome, Report, Statement, Tables, bridge_named,
+};
 use repark_core::TempViewSession;
 
-use super::adapter::Scans;
+use super::adapter::{Scans, sql_view};
 use super::record::escape;
 
 const SESSIONS: usize = 8;
+
+pub(super) const SQL_TEMPORARY_VIEW: &str = "SQL temporary view";
 
 #[cfg(test)]
 mod tests;
 
 static FUNCTIONS: Mutex<Vec<(String, Arc<Functions>)>> = Mutex::new(Vec::new());
 
+pub(super) enum Session {
+    SqlView { inlined: bool },
+    Source(Arc<dyn TableSource>),
+}
+
+impl Session {
+    pub(super) fn of(provider: Arc<dyn TableProvider>) -> Session {
+        if sql_view(provider.as_ref()) {
+            Session::SqlView { inlined: false }
+        } else {
+            Session::Source(provider_as_source(provider))
+        }
+    }
+}
+
 pub(super) struct Sources<'a> {
     pub(super) scans: &'a Scans,
+    pub(super) session: &'a [(String, Session)],
     pub(super) temp_views: Option<&'a dyn TempViewSession>,
+}
+
+impl Sources<'_> {
+    fn held(&self, catalog: Option<&str>, name: &[String]) -> Option<&Session> {
+        let (None, [single]) = (catalog, name) else {
+            return None;
+        };
+        self.session
+            .iter()
+            .find(|(known, _)| known.eq_ignore_ascii_case(single))
+            .map(|(_, held)| held)
+    }
+
+    fn inlines_a_view(&self) -> bool {
+        self.session
+            .iter()
+            .any(|(_, held)| matches!(held, Session::SqlView { inlined: true }))
+    }
 }
 
 impl Tables for Sources<'_> {
@@ -32,9 +73,19 @@ impl Tables for Sources<'_> {
             let [single] = name else {
                 return None;
             };
+            match self.held(catalog, name) {
+                Some(Session::Source(source)) => return Some(Arc::clone(source)),
+                Some(Session::SqlView { .. }) => return None,
+                None => {}
+            }
             self.temp_views?.resolve_temp_view_home_ref(single).ok()??
         };
         self.scans.source(&parts)
+    }
+
+    fn falls_back(&self, catalog: Option<&str>, name: &[String]) -> Option<String> {
+        matches!(self.held(catalog, name), Some(Session::SqlView { .. }))
+            .then(|| SQL_TEMPORARY_VIEW.to_string())
     }
 }
 
@@ -52,13 +103,29 @@ fn functions(ctx: &SessionContext) -> Arc<Functions> {
     made
 }
 
+pub(super) fn report(
+    sources: &Sources<'_>,
+    bound: &Statement,
+    state: &SessionState,
+    functions: &Functions,
+    naming: Naming,
+) -> Report {
+    if sources.inlines_a_view() {
+        return Report {
+            outcome: Outcome::NotBridged(SQL_TEMPORARY_VIEW.to_string()),
+            planned: None,
+        };
+    }
+    bridge_named(bound, state, functions, sources, naming)
+}
+
 pub(super) fn run(ctx: &SessionContext, sources: &Sources<'_>, bound: &Statement) -> String {
     let started = Instant::now();
     let functions = functions(ctx);
     let report = {
         let state = ctx.state_ref();
         let state = state.read();
-        bridge(bound, &state, &functions, sources)
+        report(sources, bound, &state, &functions, Naming::Hash)
     };
     lines(&report.outcome, started.elapsed().as_micros())
 }
@@ -69,8 +136,10 @@ pub(super) fn lines(outcome: &Outcome, micros: u128) -> String {
         for drift in found {
             let _ = writeln!(
                 out,
-                "D\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                "D\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
                 drift.stage.name(),
+                drift.class.name(),
+                escape(drift.rule.as_deref().unwrap_or("-")),
                 drift
                     .id
                     .map_or_else(|| "-".to_string(), |id| format!("#{id}")),
