@@ -10,7 +10,7 @@ use repark_types::{Collation, DataType, Field, Scalar};
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
-use crate::output::Shape;
+use crate::output::{CollationOrigin, Shape, expr_collation_origin};
 use crate::rules::{Collating, Replaced, Rewrite, Strength};
 use crate::scope::ScopeStack;
 use crate::unsupported::Unsupported;
@@ -180,6 +180,48 @@ pub(crate) fn argument(expr: &Bound) -> Argument {
 }
 
 impl<'a> Binder<'a> {
+    fn stand_in_call(
+        &mut self,
+        clauses: &crate::group::CallClauses<'_>,
+        stack: &ScopeStack,
+    ) -> Result<Typed, Error> {
+        for arg in clauses.args {
+            self.expr(arg, stack)?;
+        }
+        for item in clauses.within_group {
+            self.expr(&item.value, stack)?;
+        }
+        if let Some(condition) = clauses.filter {
+            self.expr(condition, stack)?;
+        }
+        let null = Scalar::Null(DataType::Null);
+        Ok(Typed {
+            expr: Bound::Literal(null.clone()),
+            shape: Shape::Literal(null),
+        })
+    }
+
+    fn grouping_call(
+        &mut self,
+        origin: &Origin,
+        single: &str,
+        which: crate::group::grouping::Which,
+        has_clause: bool,
+        clauses: &crate::group::CallClauses<'_>,
+        stack: &ScopeStack,
+    ) -> Result<Typed, Error> {
+        if has_clause {
+            let canonical = match which {
+                crate::group::grouping::Which::Bit => "grouping",
+                crate::group::grouping::Which::Id | crate::group::grouping::Which::Literal => {
+                    "grouping_id"
+                }
+            };
+            return self.refuse_clause_on_non_aggregate(origin, single, canonical, clauses, stack);
+        }
+        self.ask(origin, which, clauses.args, stack)
+    }
+
     pub(crate) fn written_call(&mut self, expr: &Expr, stack: &ScopeStack) -> Result<Typed, Error> {
         let ExprKind::Call {
             name,
@@ -193,56 +235,70 @@ impl<'a> Binder<'a> {
         else {
             return Err(Error::internal("a call was expected"));
         };
+        let arguments: Vec<&Expr> = args.iter().collect();
+        let clauses = crate::group::CallClauses {
+            args: &arguments,
+            distinct: *distinct,
+            filter: filter.as_deref(),
+            within_group,
+        };
         if let Some(span) = expr.origin.span()
             && self.stand_ins.contains(&(span.start, span.stop))
         {
-            for arg in args {
-                self.expr(arg, stack)?;
-            }
-            let null = Scalar::Null(DataType::Null);
-            return Ok(Typed {
-                expr: Bound::Literal(null.clone()),
-                shape: Shape::Literal(null),
-            });
+            return self.stand_in_call(&clauses, stack);
         }
-        if let Some(row) = crate::structure::constructor(name, scope) {
-            return self.structure(&expr.origin, args, row, stack);
-        }
-        let single = match name.parts() {
+        let single_name = match name.parts() {
             Some([single]) => Some(single.as_str()),
             Some(_) | None => None,
         };
-        let aggregate = single.is_some_and(|single| self.is_aggregate(single, args.len()));
-        let form = if *distinct && !aggregate {
-            Some("DISTINCT")
-        } else if filter.is_some() {
-            Some("FILTER")
-        } else if !matches!(nulls, NullTreatment::Unspecified) {
-            Some("IGNORE or RESPECT NULLS")
-        } else if !within_group.is_empty() {
-            Some("WITHIN GROUP")
-        } else if matches!(scope, CallScope::Internal) {
-            Some("an internal function")
-        } else {
-            None
-        };
-        if let Some(form) = form {
-            return Err(self.refuse(&Unsupported::CallForm(form), &expr.origin));
+        let is_agg = single_name.is_some_and(|single| self.is_aggregate(single, args.len()));
+        let has_clause = filter.is_some() || !within_group.is_empty();
+        if *distinct && !is_agg && !has_clause {
+            return Err(self.refuse(&Unsupported::CallForm("DISTINCT"), &expr.origin));
+        }
+        if !matches!(nulls, NullTreatment::Unspecified) {
+            return Err(self.refuse(
+                &Unsupported::CallForm("IGNORE or RESPECT NULLS"),
+                &expr.origin,
+            ));
+        }
+        if let Some(row) = crate::structure::constructor(name, scope) {
+            if has_clause {
+                return self.refuse_clause_on_non_aggregate(
+                    &expr.origin,
+                    "struct",
+                    "struct",
+                    &clauses,
+                    stack,
+                );
+            }
+            return self.structure(&expr.origin, args, row, stack);
+        }
+        if matches!(scope, CallScope::Internal) {
+            return Err(self.refuse(&Unsupported::CallForm("an internal function"), &expr.origin));
         }
         let Some([single]) = name.parts() else {
             return Err(self.refuse(&Unsupported::CallForm("a qualified name"), &expr.origin));
         };
         if let Some(which) = crate::group::grouping::which(single) {
-            let arguments: Vec<&Expr> = args.iter().collect();
-            return self.ask(&expr.origin, which, &arguments, stack);
+            return self.grouping_call(&expr.origin, single, which, has_clause, &clauses, stack);
         }
         if matches!(scope, CallScope::Any) && self.inputs.dialect.operators().grammar_only(single) {
             let unknown = Unsupported::UnknownFunction(single.clone());
             return Err(self.refuse(&unknown, &expr.origin));
         }
-        let arguments: Vec<&Expr> = args.iter().collect();
-        if aggregate {
-            return self.aggregate(&expr.origin, single, &arguments, *distinct, stack);
+        if is_agg {
+            return self.aggregate(&expr.origin, single, &clauses, stack);
+        }
+        if has_clause {
+            let declaration = self.declared_any(&expr.origin, single, args.len())?;
+            return self.refuse_clause_on_non_aggregate(
+                &expr.origin,
+                single,
+                declaration.id().name(),
+                &clauses,
+                stack,
+            );
         }
         if let Some(form) = self.inputs.dialect.operators().between()
             && arguments.len() == 3
@@ -408,11 +464,18 @@ impl<'a> Binder<'a> {
         &mut self,
         origin: &Origin,
         declaration: &Declaration,
-        mut given: Vec<Typed>,
+        given: Vec<Typed>,
         written: Option<&str>,
     ) -> Result<Typed, Error> {
-        let output = self.inputs.dialect.output();
-        let spoken = written.and_then(|name| output.spoken(name, given.len()));
+        self.call_typed_with(origin, declaration, given, written, None)
+    }
+
+    fn append_defaults(
+        &self,
+        origin: &Origin,
+        declaration: &Declaration,
+        given: &mut Vec<Typed>,
+    ) -> Result<(), Error> {
         let defaults = defaulted(declaration, given.len());
         let text_default = defaults
             .iter()
@@ -424,6 +487,24 @@ impl<'a> Binder<'a> {
             return Err(self.refuse(&Unsupported::CallForm("default arguments"), origin));
         }
         given.extend(defaults);
+        Ok(())
+    }
+
+    pub(crate) fn call_typed_with(
+        &mut self,
+        origin: &Origin,
+        declaration: &Declaration,
+        mut given: Vec<Typed>,
+        written: Option<&str>,
+        error_override: Option<(&str, String)>,
+    ) -> Result<Typed, Error> {
+        let (error_name, override_spelled) = match error_override {
+            Some((name, spelled)) => (Some(name), Some(spelled)),
+            None => (None, None),
+        };
+        let spoken =
+            written.and_then(|name| self.inputs.dialect.output().spoken(name, given.len()));
+        self.append_defaults(origin, declaration, &mut given)?;
         let (bound, shapes) = match self.prepared(origin, declaration, given)? {
             Prepared::Done(typed) => return Ok(*typed),
             Prepared::Arguments(bound, shapes) => (bound, shapes),
@@ -447,7 +528,8 @@ impl<'a> Binder<'a> {
             coercion: self.coercion(),
         };
         let texts: Vec<Option<String>> = shapes.iter().map(|shape| self.sql_of(shape)).collect();
-        let spelled = spoken
+        let spelled = override_spelled
+            .or(spoken)
             .or_else(|| rules.spelled(declaration.id(), &types, &self.cast_mode()))
             .or_else(|| displayed(declaration, types.len()));
         let shape = Shape::Call {
@@ -461,7 +543,16 @@ impl<'a> Binder<'a> {
                 let what = Unsupported::Expression("a foldable argument that is not a literal");
                 return Err(self.refuse(&what, origin));
             }
-            Err(refusal) => return Err(self.refused(declaration, &shape, texts, refusal, origin)),
+            Err(refusal) => {
+                return Err(self.refused_as(
+                    declaration,
+                    error_name,
+                    &shape,
+                    texts,
+                    refusal,
+                    origin,
+                ));
+            }
         };
         if bound_rule.conversions.len() != bound.len() {
             return Err(Error::internal(
@@ -542,9 +633,17 @@ impl<'a> Binder<'a> {
             .zip(&bound)
             .map(|(shape, expr)| shape.strength(expr))
             .collect();
-        let targets = rules
-            .collated(site, &strengths, &types)
-            .map_err(|error| self.place(error, origin))?;
+        let targets = if shapes.iter().any(Shape::has_within_group) {
+            let origins: Vec<Option<CollationOrigin>> = shapes
+                .iter()
+                .zip(&bound)
+                .map(|(shape, expr)| expr_collation_origin(shape, expr))
+                .collect();
+            rules.collated_origins(site, &strengths, &origins, &types)
+        } else {
+            rules.collated(site, &strengths, &types)
+        }
+        .map_err(|error| self.place(error, origin))?;
         let mut out = Vec::with_capacity(bound.len());
         for ((expr, target), shape) in bound
             .into_iter()
@@ -591,15 +690,29 @@ impl<'a> Binder<'a> {
     }
 
     fn folds_later(&self, refusal: &Refusal, bound: &[Bound]) -> bool {
-        refusal.condition == Condition::DatatypeMismatchNonFoldableInput
-            && bound
-                .iter()
-                .any(|expr| !matches!(expr, Bound::Literal(_)) && self.may_fold(expr))
+        matches!(
+            refusal.condition,
+            Condition::DatatypeMismatchNonFoldableInput | Condition::NonFoldableArgument
+        ) && bound
+            .iter()
+            .any(|expr| !matches!(expr, Bound::Literal(_)) && self.may_fold(expr))
     }
 
     pub(crate) fn refused(
         &self,
         declaration: &Declaration,
+        shape: &Shape,
+        texts: Vec<Option<String>>,
+        refusal: Refusal,
+        origin: &Origin,
+    ) -> Error {
+        self.refused_as(declaration, None, shape, texts, refusal, origin)
+    }
+
+    fn refused_as(
+        &self,
+        declaration: &Declaration,
+        function_name: Option<&str>,
         shape: &Shape,
         texts: Vec<Option<String>>,
         mut refusal: Refusal,
@@ -631,7 +744,7 @@ impl<'a> Binder<'a> {
         }
         let (display, style) = declaration.display();
         let call = CallText {
-            function: display.to_string(),
+            function: function_name.unwrap_or(display).to_string(),
             style,
             arguments: texts,
         };

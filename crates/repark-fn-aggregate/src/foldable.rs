@@ -7,16 +7,16 @@ use repark_types::{DataType, Scalar};
 use crate::build::each;
 use crate::rules::not_yet;
 
-const SLOT: char = '\u{1}';
+pub(crate) const SLOT: char = '\u{1}';
 const ACCURACY: &str = "10000";
 
-enum Read<T> {
+pub(crate) enum Read<T> {
     Null,
     Value(T),
     Unread,
 }
 
-fn sql_text(name: &str, count: usize, defaults: &[&str]) -> Fill {
+pub(crate) fn sql_text(name: &str, count: usize, defaults: &[&str]) -> Fill {
     Fill::Text(format!("\"{}\"", call_sql(name, count, defaults)))
 }
 
@@ -34,7 +34,7 @@ fn call_sql(name: &str, count: usize, defaults: &[&str]) -> String {
     format!("{name}({})", parts.join(", "))
 }
 
-fn shown(mut refusal: Refusal, text: &Fill) -> Refusal {
+pub(crate) fn shown(mut refusal: Refusal, text: &Fill) -> Refusal {
     for (_, fill) in &mut refusal.parameters {
         if matches!(fill, Fill::Call) {
             *fill = text.clone();
@@ -43,7 +43,7 @@ fn shown(mut refusal: Refusal, text: &Fill) -> Refusal {
     refusal
 }
 
-fn out_of_range(name: &str, range: &str, value: String) -> Refusal {
+pub(crate) fn out_of_range(name: &str, range: &str, value: String) -> Refusal {
     Refusal::new(
         Condition::DatatypeMismatchValueOutOfRange,
         vec![
@@ -55,7 +55,7 @@ fn out_of_range(name: &str, range: &str, value: String) -> Refusal {
     )
 }
 
-fn unexpected_null(name: &str) -> Refusal {
+pub(crate) fn unexpected_null(name: &str) -> Refusal {
     Refusal::new(
         Condition::DatatypeMismatchUnexpectedNull,
         vec![
@@ -133,7 +133,7 @@ fn fraction(scalar: &Scalar) -> Option<f64> {
     plain.then_some(value)
 }
 
-fn fractions(scalar: Option<&Scalar>) -> Read<Vec<f64>> {
+pub(crate) fn fractions(scalar: Option<&Scalar>) -> Read<Vec<f64>> {
     match scalar {
         Some(Scalar::Null(_)) => Read::Null,
         Some(Scalar::Array(array)) => {
@@ -155,7 +155,7 @@ fn fractions(scalar: Option<&Scalar>) -> Read<Vec<f64>> {
     }
 }
 
-fn converted(bound: &Bound, input: &RuleInput<'_>, at: usize) -> DataType {
+pub(crate) fn converted(bound: &Bound, input: &RuleInput<'_>, at: usize) -> DataType {
     match bound.conversions.get(at) {
         Some(Conversion::Cast(cast)) => cast.data_type.clone(),
         Some(Conversion::Keep) | None => input
@@ -187,7 +187,7 @@ fn checked(input: &RuleInput<'_>, expected: Vec<Expect>, text: &Fill) -> Result<
     .map_err(|refusal| shown(refusal, text))
 }
 
-fn java_double(value: f64) -> String {
+pub(crate) fn java_double(value: f64) -> String {
     let text = format!("{value:?}");
     if text.contains('.') {
         format!("{text}D")

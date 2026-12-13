@@ -114,6 +114,12 @@ pub const KNOWN_PARAMETER: &[(&str, &str, Holds, &str)] = &[
         "Spark's message counts the constructor that takes the evaluation mode, which SQL cannot call; Spark and the declaration take one argument",
     ),
     (
+        "mode",
+        "expectedNum",
+        mode_zero_against_all,
+        "Spark's Mode expression builder reports only its zero-argument WITHIN GROUP overload; SQL and the declaration also accept one or two arguments",
+    ),
+    (
         "approx_percentile",
         "sqlExpr",
         written_alias,
@@ -123,6 +129,10 @@ pub const KNOWN_PARAMETER: &[(&str, &str, Holds, &str)] = &[
 
 fn one_against_two(mine: &str, spark: &str, declared: &str) -> bool {
     mine == "1" && spark == "[1, 2]" && declared == "1"
+}
+
+fn mode_zero_against_all(mine: &str, spark: &str, declared: &str) -> bool {
+    mine == "[0, 1, 2]" && spark == "0" && declared == "[0, 1, 2]"
 }
 
 fn written_alias(mine: &str, spark: &str, _declared: &str) -> bool {

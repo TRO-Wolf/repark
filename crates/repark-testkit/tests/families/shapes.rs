@@ -26,10 +26,13 @@ fn accepted(name: &str) -> BTreeMap<(String, String), bool> {
 
 fn declared(declaration: &Declaration, form: &str) -> Option<bool> {
     let kind = declaration.kind();
-    if form == "plain"
-        || form == "respect_nulls"
-        || (form == "over" && matches!(kind, Kind::Window(_)))
-    {
+    if form == "plain" {
+        return Some(!matches!(
+            kind,
+            Kind::Aggregate(shape) if shape.within_group == WithinGroup::Required
+        ));
+    }
+    if form == "respect_nulls" || (form == "over" && matches!(kind, Kind::Window(_))) {
         return Some(true);
     }
     match (kind, form) {

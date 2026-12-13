@@ -306,7 +306,7 @@ fn every_sk1_cell_binds_refuses_or_falls_back_as_wanted() {
         .iter()
         .filter(|(_, f)| f.starts_with("not yet:"))
         .count();
-    assert_eq!((count, bound, refused, fallen), (150, 88, 49, 13));
+    assert_eq!((count, bound, refused, fallen), (150, 89, 49, 12));
 }
 
 #[test]
@@ -559,7 +559,10 @@ fn aggregate_clauses_bind_and_filter_falls_back_by_name() {
         &["143", "144", "145", "146", "147", "148", "149", "150"],
     );
     let filter = all.iter().find(|(c, _)| c.id == "sk1.N144").unwrap();
-    assert_eq!(filter.1, "not yet: a call with FILTER");
+    assert_eq!(
+        filter.1,
+        "bound;N;binary;theta_sketch_agg(i, 12) FILTER (WHERE (g = 1))"
+    );
 }
 
 #[test]

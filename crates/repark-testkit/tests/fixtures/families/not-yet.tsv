@@ -55,7 +55,6 @@ b2	levenshtein	24
 b2	locate	60
 b2	map_concat	376
 b2	map_from_entries	98
-b2	mode	98
 b2	nullifzero	98
 b2	raise_error	3
 b2	randn	6

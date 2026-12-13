@@ -4,6 +4,7 @@
 mod build;
 mod foldable;
 mod offset;
+mod ordered;
 mod regression;
 mod rules;
 mod sketch;
@@ -19,6 +20,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .chain(table::more_entries())
         .chain(table::family_entries())
         .chain(table::sketch_entries())
+        .chain(ordered::ordered_entries())
     {
         all.push(entry.declare()?);
     }

@@ -1,14 +1,12 @@
 use std::collections::BTreeMap;
 
-use repark_analyzer::{Dialect, Shape};
-use repark_function_api::{
-    CallStyle, Declaration, FunctionLookup, Kind, Mode, Output, Setting, Slot, Written,
-};
+use repark_analyzer::{Dialect, OrderStyle, Shape, ShapedOrder};
+use repark_function_api::{CallStyle, Declaration, Kind, Mode, Output, Setting, Slot, WithinGroup};
 use repark_semantics_spark::Spark;
 use repark_testkit::stored::Typed;
 use repark_types::{DataType, Scalar};
 
-use crate::arguments::split_call;
+use crate::arguments::{resolve_call, split_call};
 use crate::assembled::Assembled;
 use crate::cells::{Call, Ours, call_for, ours, sets, shown_and_key, snapshot, written};
 
@@ -62,7 +60,6 @@ const OPEN: &[(&str, usize, &str)] = &[
     ("chr", 80, ALIAS),
     ("concat_ws", 32, COLLATED),
     ("convert_timezone", 200, EXPRESSION),
-    ("current_time", 2, UNDECLARED),
     ("date_part", 410, DATEPART),
     ("datediff", 142, ALIAS),
     ("dayofmonth", 50, ALIAS),
@@ -116,7 +113,6 @@ const OPEN: &[(&str, usize, &str)] = &[
     ("try_multiply", 6, NULL_TEXT),
     ("try_parse_url", 20, NULL_TEXT),
     ("try_subtract", 6, NULL_TEXT),
-    ("try_to_time", 12, NULL_TEXT),
     ("unix_timestamp", 48, EXPRESSION),
     ("upper", 158, ALIAS),
     ("zip_with", 6, LAMBDA),
@@ -145,12 +141,10 @@ fn whole_name(
     conversions: &[Vec<String>],
     ansi: bool,
 ) -> Option<String> {
-    let positional = vec![Written::Positional; call.arguments.len()];
-    let resolved = lookup.resolve(name, &positional).ok()?;
-    let declaration = resolved.declaration;
+    let (declaration, slots) = resolve_call(lookup, name, call.arguments.len()).ok()?;
     let mut types: Vec<DataType> = Vec::new();
     let mut arguments: Vec<Shape> = Vec::new();
-    for (at, slot) in resolved.slots.iter().enumerate() {
+    for (at, slot) in slots.iter().enumerate() {
         match slot {
             Slot::Given(index) => {
                 types.push(call.arguments.get(*index)?.data_type.clone());
@@ -169,6 +163,30 @@ fn whole_name(
                 arguments.push(Shape::Literal(value.clone()));
             }
         }
+    }
+    if matches!(
+        declaration.kind(),
+        Kind::Aggregate(shape) if shape.within_group == WithinGroup::Required
+    ) && arguments.len() == 2
+    {
+        let mut iter = arguments.into_iter();
+        let col = iter.next()?;
+        let pct = iter.next()?;
+        let aggregate = Shape::Call {
+            function: declaration.id().clone(),
+            arguments: vec![pct],
+            spelled: None,
+        };
+        return Spark.output().name(&Shape::WithinGroup {
+            aggregate: Box::new(aggregate),
+            order: vec![ShapedOrder {
+                value: col,
+                ascending: true,
+                nulls_first: true,
+            }],
+            style: OrderStyle::Direction,
+            collation: None,
+        });
     }
     let rules = Spark.rules(&snapshot(ansi)).ok()?;
     let cast_mode = Mode::new(vec![Setting::Ansi(ansi)]).ok()?;

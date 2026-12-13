@@ -423,7 +423,7 @@ fn every_fl1_cell_binds_refuses_or_falls_back_as_wanted() {
     assert!(wrong.is_empty(), "{wrong:#?}");
     let bound = all.iter().filter(|(_, f)| f.starts_with("bound;")).count();
     let refused = all.iter().filter(|(_, f)| f.starts_with("error;")).count();
-    assert_eq!((count, bound, refused), (142, 82, 28));
+    assert_eq!((count, bound, refused), (142, 84, 28));
 }
 
 #[test]
@@ -453,7 +453,7 @@ fn every_bound_family_call_carries_sparks_argument_casts() {
         }
     }
     assert!(off.is_empty(), "{off:#?}");
-    assert_eq!(compared, 92);
+    assert_eq!(compared, 97);
 }
 
 #[test]

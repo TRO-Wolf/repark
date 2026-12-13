@@ -10,10 +10,9 @@ a3c.k127	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTIN
 a3c.k129	corpus	binding	filters		
 a3c.k137	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
 a3c.k142	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k148	corpus	error text	condition	not yet: a call with DISTINCT	INVALID_WITHIN_GROUP_EXPRESSION.MISMATCH_WITH_DISTINCT_INPUT
+a3c.k148	corpus	error text	condition	not yet: the error INVALID_WITHIN_GROUP_EXPRESSION.MISMATCH_WITH_DISTINCT_INPUT	INVALID_WITHIN_GROUP_EXPRESSION.MISMATCH_WITH_DISTINCT_INPUT
 a3c.k150	corpus	binding	filters		
 a3c.k151	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k157	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
 a3c.k158	corpus	binding	aggregates	(aggregate tryavg all (col 1))	(aggregate average all (col 1))
 a3c.k162	corpus	binding	keys	(order asc nulls_first (aggregateexpression (max (col 1)))); (order asc nulls_first (rand)); (group (col 0))	(order asc nulls_first (aggregateexpression (max (col 1)))); (order asc nulls_first (attribute _nondeterministic)); (group (col 0))
 a3c.k168	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
@@ -26,7 +25,6 @@ a3c.k186	corpus	refuses where Spark answers	outcome	not yet: the expression Pipe
 a3c.k189	corpus	binding	filters		
 a3c.k194	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k2	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
-a3c.k200	corpus	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.k204	corpus	binding	filters		
 a3c.k208	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k212	corpus	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
@@ -40,7 +38,6 @@ a3c.k231	corpus	binding	filters
 a3c.k233	corpus	binding	filters		
 a3c.k234	corpus	binding	filters		
 a3c.k241	corpus	binding	filters		
-a3c.k242	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
 a3c.k245	corpus	binding	filters		
 a3c.k248	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k250	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
@@ -62,7 +59,6 @@ a3c.k302	corpus	binding	filters
 a3c.k303	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
 a3c.k31	corpus	binding	filters		
 a3c.k311	corpus	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
-a3c.k312	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
 a3c.k315	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k322	corpus	refuses where Spark answers	outcome	not yet: the expression an extraction from a value that is no column	answered
 a3c.k326	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
@@ -91,7 +87,6 @@ a3c.k377	corpus	error text	condition	not yet: the expression a window in a query
 a3c.k390	corpus	binding	filters		
 a3c.k393	corpus	binding	filters		
 a3c.k394	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
-a3c.k396	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
 a3c.k399	corpus	error text	condition	not yet: the expression an extraction from a value that is no column	INVALID_EXTRACT_BASE_FIELD_TYPE
 a3c.k4	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 a3c.k400	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
@@ -143,31 +138,18 @@ a3c.s1.above1072	above	refuses where Spark answers	outcome	not yet: SORT BY, DIS
 a3c.s1.above1272	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
 a3c.s1.above146	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
 a3c.s1.above148	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
-a3c.s1.calls1056	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3c.s1.calls1147	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
-a3c.s1.calls143	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
-a3c.s1.calls221	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3c.s1.calls443	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
-a3c.s1.calls505	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
-a3c.s1.calls506	calls	error text	condition	not yet: a call with WITHIN GROUP	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 a3c.s1.calls605	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
-a3c.s1.calls655	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3c.s1.calls745	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
-a3c.s1.checks1063	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks1132	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks1210	checks	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
-a3c.s1.checks1220	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks154	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks263	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks319	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks390	checks	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
 a3c.s1.checks499	checks	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
 a3c.s1.checks565	checks	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
 a3c.s1.checks581	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
-a3c.s1.checks773	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks839	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks963	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
-a3c.s1.checks982	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.having1122	having	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having476	having	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having645	having	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION

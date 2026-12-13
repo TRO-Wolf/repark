@@ -611,7 +611,7 @@ fn every_sk2_cell_binds_refuses_or_falls_back_as_wanted() {
         .iter()
         .filter(|(_, f)| f.starts_with("not yet:"))
         .count();
-    assert_eq!((count, bound, refused, fallen), (264, 128, 54, 82));
+    assert_eq!((count, bound, refused, fallen), (264, 129, 54, 81));
 }
 
 #[test]

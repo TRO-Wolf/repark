@@ -2,9 +2,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
+use repark_analyzer::WithinGroupRole;
 use repark_plan_logical::{
-    AggregateDef, ColumnId, Expr, Grouping, Plan, Project, ProjectItem, SetKind, Statement,
-    SubqueryKind,
+    AggregateDef, Cast, CastKind, ColumnId, Expr, Grouping, Plan, Project, ProjectItem, SetKind,
+    Statement, SubqueryKind,
 };
 use repark_testkit::stored::{Answer, AnswerSet};
 use repark_types::DataType;
@@ -164,24 +165,64 @@ pub fn headed(head: &str, parts: Vec<String>) -> String {
     format!("({})", all.join(" "))
 }
 
+fn is_collation_cast(cast: &Cast) -> bool {
+    cast.kind == CastKind::Explicit
+        && cast.nullable == cast.input.nullable()
+        && matches!(
+            (cast.input.data_type(), &cast.data_type),
+            (DataType::String(from), DataType::String(to)) if from != *to
+        )
+}
+
 pub fn call_parts(
     definition: &AggregateDef,
     columns: &[ColumnId],
     seen: &Seen,
 ) -> (String, Vec<String>) {
     let name = definition.call.signature.id().name();
-    let shown = if SPARK_AGGREGATES.spelled.rule.1.contains(&name) {
+    let role = SPARK_AGGREGATES
+        .ordered
+        .rule
+        .iter()
+        .find(|(known, _)| *known == name)
+        .map(|(_, role)| *role);
+    let shown = if SPARK_AGGREGATES.spelled.rule.1.contains(&name)
+        || matches!(role, Some(WithinGroupRole::Mode))
+    {
         1
     } else {
         usize::MAX
     };
-    let parts = definition
-        .call
-        .arguments
-        .iter()
-        .take(shown)
-        .map(|argument| render(argument, columns, seen))
-        .collect();
+    let mut parts = Vec::new();
+    if matches!(
+        role,
+        Some(WithinGroupRole::OrderedInput | WithinGroupRole::Mode)
+    ) {
+        parts.extend(
+            definition
+                .call
+                .order
+                .iter()
+                .map(|key| render(&key.value, columns, seen)),
+        );
+    }
+    parts.extend(
+        definition
+            .call
+            .arguments
+            .iter()
+            .take(shown)
+            .map(|argument| render(argument, columns, seen)),
+    );
+    if matches!(role, Some(WithinGroupRole::OrderKeys)) {
+        parts.extend(
+            definition
+                .call
+                .order
+                .iter()
+                .map(|key| headed("SortOrder", vec![render(&key.value, columns, seen)])),
+        );
+    }
     (name.to_string(), parts)
 }
 
@@ -219,6 +260,9 @@ pub fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
                 parts.push("(lit -1)".to_string());
             }
             headed(name, parts)
+        }
+        Expr::Cast(cast) if is_collation_cast(cast) => {
+            format!("(Collate {} (ResolvedCollation))", inner(&cast.input))
         }
         Expr::Cast(cast) if seen.targets => {
             format!("(Cast {} {})", inner(&cast.input), cast.data_type.sql())

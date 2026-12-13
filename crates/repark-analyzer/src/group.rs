@@ -1,13 +1,12 @@
 use repark_error::{Condition, Error};
 use repark_function_api::Determinism;
 use repark_plan_logical::{
-    Aggregate, AggregateCall, AggregateDef, ColumnId, Expr as Bound, Filter, Grouping, Plan,
-    Project, ProjectItem, Reference, Sort, SubqueryKind, WindowCall, WindowDef, WindowFunction,
+    Aggregate, AggregateDef, ColumnId, Expr as Bound, Filter, Grouping, Plan, Project, ProjectItem,
+    Reference, Sort, SubqueryKind, WindowCall, WindowDef, WindowFunction,
 };
 use repark_plan_spec::{
     Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, SortItem, Visit, Walk,
 };
-use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
@@ -19,12 +18,14 @@ use crate::unsupported::Unsupported;
 
 mod above;
 mod canon;
+mod clauses;
 pub(crate) mod grouping;
 mod lateral;
 mod qualify;
 mod sets;
 
 pub(crate) use above::{Above, Lift, hides_key};
+pub(crate) use clauses::CallClauses;
 pub(crate) use lateral::Slot;
 pub(crate) use qualify::qualified;
 
@@ -127,6 +128,12 @@ fn regroup_window(
             for argument in &mut aggregate.arguments {
                 regroup(argument, keys, made)?;
             }
+            if let Some(filter) = &mut aggregate.filter {
+                regroup(filter, keys, made)?;
+            }
+            for key in &mut aggregate.order {
+                regroup(&mut key.value, keys, made)?;
+            }
         }
         WindowFunction::Window(function) => {
             for argument in &mut function.arguments {
@@ -225,8 +232,7 @@ impl Binder<'_> {
         &mut self,
         origin: &Origin,
         name: &str,
-        args: &[&Expr],
-        distinct: bool,
+        clauses: &CallClauses<'_>,
         stack: &ScopeStack,
     ) -> Result<Typed, Error> {
         let Some(mut defs) = self.collected.take() else {
@@ -242,7 +248,7 @@ impl Binder<'_> {
             }
             return Err(match self.misplaced {
                 Some(place) => {
-                    let offending = self.offending(origin, name, args, distinct, stack);
+                    let offending = self.offending(origin, name, clauses, stack);
                     let rules = self.inputs.dialect.aggregates();
                     self.place(rules.misplaced(place, &offending), origin)
                 }
@@ -251,7 +257,7 @@ impl Binder<'_> {
         };
         let outer = self.misplaced.replace(Misplaced::Nested);
         let outer_windows = self.windows.take();
-        let bound = self.aggregate_bound(origin, name, args, distinct, stack, false);
+        let bound = self.aggregate_bound(origin, name, clauses, stack, false);
         self.windows = outer_windows;
         self.misplaced = outer;
         let result = bound.map(|(call, shape, data_type, nullable)| {
@@ -275,95 +281,6 @@ impl Binder<'_> {
         });
         self.collected = Some(defs);
         result
-    }
-
-    pub(crate) fn aggregate_bound(
-        &mut self,
-        origin: &Origin,
-        name: &str,
-        args: &[&Expr],
-        distinct: bool,
-        stack: &ScopeStack,
-        windowed: bool,
-    ) -> Result<(AggregateCall, Shape, DataType, bool), Error> {
-        let declaration = self.declared_any(origin, name, args.len())?;
-        let input = self.aggregate_input.take();
-        let outer = if input.is_some() {
-            self.fallbacks.take()
-        } else {
-            None
-        };
-        let used = input.as_ref().unwrap_or(stack);
-        let mut given = Vec::with_capacity(args.len());
-        let mut failed = None;
-        for arg in args {
-            match self.expr(arg, used) {
-                Ok(typed) => given.push(typed),
-                Err(error) => {
-                    failed = Some(error);
-                    break;
-                }
-            }
-        }
-        if input.is_some() {
-            self.fallbacks = outer;
-        }
-        self.aggregate_input = input;
-        if let Some(error) = failed {
-            return Err(error);
-        }
-        let typed = self.call_typed(origin, declaration, given, None)?;
-        let (data_type, nullable) = (typed.expr.data_type(), typed.expr.nullable());
-        let Bound::Call(call) = typed.expr else {
-            return Err(self.refuse(&Unsupported::Aggregate, origin));
-        };
-        let count = if let Shape::Call { arguments, .. } = &typed.shape {
-            arguments.len()
-        } else {
-            args.len()
-        };
-        let shape = match (
-            self.inputs.dialect.aggregates().spelled(name, count),
-            typed.shape,
-        ) {
-            (
-                Some((shown, count)),
-                Shape::Call {
-                    function,
-                    arguments,
-                    ..
-                },
-            ) => Shape::Call {
-                function,
-                arguments,
-                spelled: Some(crate::call::template(&shown, count)),
-            },
-            (_, shape) => shape,
-        };
-        let shape = if distinct {
-            crate::call::distinct_shape(shape)
-        } else {
-            shape
-        };
-        if !windowed && call.arguments.iter().any(|argument| self.per_row(argument)) {
-            let offending = Offending {
-                sql: self.sql_of(&shape),
-                ..Offending::default()
-            };
-            let rules = self.inputs.dialect.aggregates();
-            return Err(self.place(
-                rules.misplaced(Misplaced::Nondeterministic, &offending),
-                origin,
-            ));
-        }
-        let call = AggregateCall {
-            signature: call.signature,
-            arguments: call.arguments,
-            distinct,
-            filter: None,
-            order: Vec::new(),
-        };
-        Ok((call, shape, data_type, nullable))
     }
 
     pub(crate) fn grouped<'q>(
@@ -718,11 +635,10 @@ impl Binder<'_> {
         &mut self,
         origin: &Origin,
         name: &str,
-        args: &[&Expr],
-        distinct: bool,
+        clauses: &CallClauses<'_>,
         stack: &ScopeStack,
     ) -> Offending {
-        match self.aggregate_bound(origin, name, args, distinct, stack, false) {
+        match self.aggregate_bound(origin, name, clauses, stack, false) {
             Ok((_, shape, _, _)) => Offending {
                 sql: self.sql_of(&shape),
                 qualified: self.sql_of(&qualified(&shape, stack)),

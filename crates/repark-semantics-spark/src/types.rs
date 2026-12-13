@@ -1,4 +1,6 @@
-use repark_analyzer::{Branches, CastForm, Collating, Operand, SetOperation, Strength, TypeRules};
+use repark_analyzer::{
+    Branches, CastForm, Collating, CollationOrigin, Operand, SetOperation, Strength, TypeRules,
+};
 use repark_error::stack::{Depth, descend};
 use repark_error::{Condition, Error};
 use repark_function_api::{Argument, Expect, FunctionId, Mode, Origin, ordinal, quoted_type};
@@ -599,6 +601,16 @@ impl TypeRules for SparkTypes {
 
     fn allow_call(&self, function: &FunctionId, arguments: &[Argument], mode: &Mode) -> bool {
         self.time || !is_disabled_time_call(function, arguments, mode)
+    }
+
+    fn collated_origins(
+        &self,
+        site: Collating<'_>,
+        strengths: &[Strength],
+        origins: &[Option<CollationOrigin>],
+        types: &[DataType],
+    ) -> Result<Vec<Option<DataType>>, Error> {
+        crate::collation::collated_with_origins(site, strengths, origins, types)
     }
 }
 
