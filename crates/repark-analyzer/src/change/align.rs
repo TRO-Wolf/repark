@@ -151,8 +151,7 @@ impl Binder<'_> {
                 .collect();
             let [column] = found.as_slice() else {
                 if found.is_empty() {
-                    let mut names: Vec<String> = columns.iter().map(|c| quoted(&c.name)).collect();
-                    names.sort();
+                    let names: Vec<String> = columns.iter().map(|c| c.name.clone()).collect();
                     let rules = self.inputs.dialect.changes();
                     let refusal = rules.refuse(&ChangeRefusal::Unresolved {
                         name: &quoted(field.name()),

@@ -1,3 +1,4 @@
+mod a5;
 mod aggregated;
 mod composed;
 mod corpus;

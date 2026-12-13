@@ -16,6 +16,7 @@ mod lateral;
 mod lookup;
 mod metadata;
 mod output;
+mod precedence;
 mod prepass;
 mod reach;
 mod relation;
@@ -40,10 +41,11 @@ pub use rules::{
     FieldName, FixedFrame, FrameCheck, FrameFault, GeneratorPlace, GeneratorRefusal,
     GeneratorRules, GroupSource, HavingSource, Identifiers, Interpretation, JoinRules, JoinSide,
     KeyKind, LimitClause, LimitValue, Misplaced, NameRules, Naming, Offending, OnFailure, Operand,
-    Operators, OutputNames, QualifierMatch, RelationKind, RelationRules, RelationSource, Replaced,
-    Rewrite, Rules, SetOperation, SetOperator, SortRules, SortSource, StarTarget, Step, Strength,
-    SubqueryForm, SubqueryPlace, SubqueryRefusal, SubqueryRules, TableFunction, TypeRules,
-    UsingKey, WindowArgument, WindowName, WindowPlace, WindowRefusal, WindowRules,
+    Operators, OutputNames, Precedence, QualifierMatch, RelationKind, RelationRules,
+    RelationSource, Replaced, Rewrite, Rules, Seat, SetOperation, SetOperator, SortRules,
+    SortSource, Standing, StarTarget, Step, Strength, SubqueryForm, SubqueryPlace, SubqueryRefusal,
+    SubqueryRules, TableFunction, TypeRules, Unranked, UsingKey, WindowArgument, WindowName,
+    WindowPlace, WindowRefusal, WindowRules,
 };
 pub use scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 pub use unsupported::{Unsupported, not_supported_yet};

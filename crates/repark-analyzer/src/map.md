@@ -5,18 +5,18 @@ Up: [../map.md](../map.md).
 | File | Holds |
 |---|---|
 | `lib.rs` | the modules and the public names |
-| `analyze.rs` | `Inputs`, `ViewBodies`, `analyze` and the binder's state (`windows`, `lateral`, `expression`, `own_where`, `own_items`: the `WHERE` and select list of each side of a `LATERAL` subquery or subquery expression); nesting is refused by name (`Unsupported::Nesting`) from `Binder::enter`, `Binder::stacks` and `repark_plan_logical::nesting`; `changed` routes `DELETE`, `UPDATE` and `MERGE` to `change.rs` (`INSERT` and multi-insert stay `Unsupported::RowChange`) |
+| `analyze.rs` | `Inputs`, `ViewBodies`, `analyze` and the binder's state (`windows`, `lateral`, `expression`, `own_where`, `own_items`: the `WHERE` and select list of each side of a `LATERAL` subquery or subquery expression); nesting is refused by name (`Unsupported::Nesting`) from `Binder::enter`, `Binder::stacks` and `repark_plan_logical::nesting`; `changed` routes `DELETE`, `UPDATE` and `MERGE` to `change.rs` (`INSERT` and multi-insert stay `Unsupported::RowChange`); `stand_ins` holds the spans a retry binds as NULL, and a failed query or row change goes through `precedence.rs` |
 | `reach.rs` | the structural check: `reach`; `first_unsupported` gives the first construct in walk order that falls back Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `relation.rs` | the query, `FROM` and alias lists (`Selected`, reused by `sort.rs`); LATERAL VIEW and table functions go to `generate.rs`, a join marked LATERAL to `lateral_join` (`lateral.rs`); `listed` and `source_where` turn `reaching` on for `own_items` and `own_where` entries |
 | `derived.rs` | derived tables, common table expressions, column alias lists; `derived_entry` is also the scope entry of a `LATERAL` subquery's output |
 | `inline.rs` | inline tables: `inline` and `inline_entry`; `limited` binds a row-count clause; `foldable` and `may_fold` test an expression Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `setop.rs` | set operations Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `sort.rs` | binds `ORDER BY` and `SELECT DISTINCT` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
-| `group.rs` | the grouped binder: GROUP BY and aggregate calls; `qualified` in `group/qualify.rs`; `group/sets.rs`, `group/grouping.rs`, `group/lateral.rs` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
+| `group.rs` | the grouped binder: GROUP BY and aggregate calls, a stand-in misplaced aggregate binds as NULL; `qualified` in `group/qualify.rs`; `group/sets.rs`, `group/grouping.rs`, `group/lateral.rs` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `group/sets.rs` | grouping sets (unit GS1): `Grouping::Sets`, `spark_grouping_id`; tests in `group/sets/tests.rs` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `group/grouping.rs` | grouping functions (unit GRP1): `Asks` on the binder, and `answer` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `group/qualify.rs` | `qualified` (a shape's columns printed with their qualifier), re-exported as `group::qualified`; its helper `qualifier_of` |
-| `group/above.rs` | HAVING above an aggregate, and the `Above` scope that `sort.rs` also reads for ORDER BY: the lookup order (`above`), the lift of hidden columns into the projection (`lifted`, `lift`), HAVING's cast to BOOLEAN (`having`). `lifted` asks `metadata.rs` before the missing-aggregation refusal. |
+| `group/above.rs` | HAVING above an aggregate, and the `Above` scope that `sort.rs` also reads for ORDER BY: the lookup order (`above`), the lift of hidden columns into the projection (`lifted`, `lift`), HAVING's cast to BOOLEAN (`having`), the proposal of an unresolved column over an aggregate's output (`output_proposal`). `lifted` asks `metadata.rs` before the missing-aggregation refusal. |
 | `group/lateral.rs` | the lateral column alias of a grouped select list: each item leaves a `Slot`; `lateral_read` reads an earlier alias after every other lookup (an input column wins); `chain` defines each placeholder in a projection above the aggregate, one per level of the chain, and `above` builds that projection |
 | `group/canon.rs` | the canonical form of a bound expression (Spark's `Expression.canonicalized`) and the three verdicts SAME, UNSURE and DIFFERENT that a grouped query's matchers use; tests in `group/canon/tests.rs` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `join.rs` | joins INNER, LEFT, RIGHT, FULL, CROSS, LEFT SEMI, LEFT ANTI and comma form; USING and NATURAL; outer_only and own_where ON conditions Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
@@ -29,16 +29,17 @@ Up: [../map.md](../map.md).
 | `change.rs` | row changes (unit A6): `Binder::delete`, `update` and `merge`; the target is a catalog table with a row identifier and the capability for the change, and its scan gains one `RowId` read; each `MERGE` clause sees what its kind may see; the names it falls back by Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `change/align.rs` | row-change assignments (unit A6): pairs aligned in table order, each value stored through `ChangeRules::store` as a store cast, with `null_check` where a nullable value meets a NOT NULL field; the faults `Multiple`, `Conflicting`, `Missing` and `Nested`; `SET *` and `INSERT *` match by name Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `between.rs` | `BETWEEN`, bound as `lower(v, a) AND upper(v, b)` |
-| `call.rs` | calls through the function lookup; `declared`; `call_typed`; `argument` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
+| `call.rs` | calls through the function lookup; `declared`; `call_typed`; `argument`; a call whose span is a stand-in binds its arguments and stands as NULL Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `structure.rs` | the `struct(...)` call and the row constructor, bound as `named_struct` (`constructor`, `structure`); `arrays_zip` (`zipped`) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `lambda.rs` | binds a call that holds a lambda (`Binder::lambdas`, `ExprKind::LambdaVariable`) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `star.rs` | items and stars; qualified_columns, outer_star, in_expression, qualified_star_hidden Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `lookup.rs` | the walk of the order over the scope stack; a soft lookup (sort keys under a dialect whose sort rule falls through) turns an ambiguous match or a failed field step into not found; a `Qualified` column answers only the qualified interpretations |
 | `scope.rs` | the scope stack; see the crate map's scope paragraph |
-| `rules.rs` | the rule interfaces: AggregateRules, GroupSource, Misplaced, JoinRules, WindowRules, SubqueryRules, GeneratorRules, ChangeRules (`ChangeRefusal` and `AssignmentFault` are its types) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
+| `rules.rs` | the rule interfaces: AggregateRules, GroupSource, Misplaced, JoinRules, WindowRules, SubqueryRules, GeneratorRules, ChangeRules (`ChangeRefusal` and `AssignmentFault` are its types), Precedence (`Unranked` is the neutral dialect's; `Dialect::precedence` defaults to it) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
+| `precedence.rs` | which error a statement reports when it is wrong in more than one way: `winner` (queries), `changed` (MERGE), `called`, `span_of`; the stand-in retry runs here, and the dialect's order is its `Precedence` trait Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `output.rs` | `Shape`: `Shape::Lambda { body, arity }`, `Shape::Variable` and `Shape::Outer` (an outer column: its path is its entry's first qualifier and the name as written) |
 | `prepass.rs` | the pre-pass; see below. `Written.time_travel` carries the clause so a loader asks for the version the binder will ask for. |
-| `unsupported.rs` | the one fallback: the variant set from PartitionOrder to Correlated Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
+| `unsupported.rs` | the one fallback: the variant set from PartitionOrder to Correlated, with `ArgumentCount` (a name whose argument count no declaration takes) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 
 **The pre-pass and loading.** `refers(statement)` lists relation names and function names in the order
 written, each with its origin. The caller makes `connector_api::Reference`s, runs `Descriptions::requests`,

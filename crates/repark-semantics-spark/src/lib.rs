@@ -16,6 +16,7 @@ mod joins;
 mod names;
 mod operators;
 mod output;
+mod precedence;
 mod relations;
 mod settings;
 mod sorts;
@@ -46,6 +47,7 @@ pub use operators::{
 pub use output::{
     OUTPUT_CELLS, SPELLINGS, SYNONYMS, SparkOutputNames, Spelling, Synonym, SynonymForm,
 };
+pub use precedence::{SPARK_PRECEDENCE, SparkPrecedence};
 pub use relations::{RelationTable, SPARK_RELATIONS, spark_error};
 pub use settings::{Modelled, SETTINGS, SettingRow};
 pub use sorts::{ORDER_BY_ORDINAL, SPARK_SORTS, SortTable, Unsortable};

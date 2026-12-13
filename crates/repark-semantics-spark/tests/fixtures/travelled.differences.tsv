@@ -9,10 +9,6 @@ R04	UTC	false	error|PARSE_SYNTAX_ERROR|error='VERSION';hint=	error|PARSE_SYNTAX_
 R04	UTC	true	error|PARSE_SYNTAX_ERROR|error='VERSION';hint=	error|PARSE_SYNTAX_ERROR|error='AS';hint=
 R07	UTC	false	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
 R07	UTC	true	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
-S01	UTC	false	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`ice`.`ns`.`t`.`id`, `ice`.`ns`.`t`.`data`	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`data`, `id`
-S01	UTC	true	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`ice`.`ns`.`t`.`id`, `ice`.`ns`.`t`.`data`	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`data`, `id`
-S02	UTC	false	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`ice`.`ns`.`t`.`id`, `ice`.`ns`.`t`.`label`, `ice`.`ns`.`t`.`extra`	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`id`, `extra`, `label`
-S02	UTC	true	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`ice`.`ns`.`t`.`id`, `ice`.`ns`.`t`.`label`, `ice`.`ns`.`t`.`extra`	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`id`, `extra`, `label`
 S04	UTC	false	ok|timestamp 1796896132952000@S3|id:int,data:string,extra:int	ok|timestamp @S3|id:int,data:string,extra:int
 S04	UTC	true	ok|timestamp 1796896132952000@S3|id:int,data:string,extra:int	ok|timestamp @S3|id:int,data:string,extra:int
 T01	+08:00	false	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|

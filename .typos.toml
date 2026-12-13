@@ -114,3 +114,10 @@ extend-glob = ["ice_tt_resolve_1_spark_oracle.json"]
 
 [type.ttoracle.extend-words]
 vas = "vas"
+
+[type.a5cells]
+extend-glob = ["a5.rows.tsv", "a5.rs"]
+
+[type.a5cells.extend-words]
+abd = "abd"
+nam = "nam"

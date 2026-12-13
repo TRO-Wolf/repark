@@ -75,7 +75,7 @@ pub fn refusal_parameters(
             "UNRESOLVED_COLUMN.WITH_SUGGESTION",
             vec![
                 ("objectName", (*name).to_string()),
-                ("proposal", candidates.join(", ")),
+                ("proposal", crate::precedence::by_name(candidates)),
             ],
         ),
     }

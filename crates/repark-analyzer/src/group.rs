@@ -230,6 +230,16 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<Typed, Error> {
         let Some(mut defs) = self.collected.take() else {
+            if self.misplaced.is_some()
+                && let Some(span) = origin.span()
+                && self.stand_ins.contains(&(span.start, span.stop))
+            {
+                let null = repark_types::Scalar::Null(repark_types::DataType::Null);
+                return Ok(Typed {
+                    expr: Bound::Literal(null.clone()),
+                    shape: crate::output::Shape::Literal(null),
+                });
+            }
             return Err(match self.misplaced {
                 Some(place) => {
                     let offending = self.offending(origin, name, args, distinct, stack);

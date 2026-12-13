@@ -119,9 +119,9 @@ a3e.s1.fixed60	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, n
 a3e.s1.fixed61	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
 a3e.s1.fixed839	fixed	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
 a3e.s1.fixed917	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
-a3e.s1.functions1	functions	error text	condition	not yet: the function row_number	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.functions1	functions	error text	condition	not yet: the function row_number with an argument count of 1	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 a3e.s1.functions19	functions	binding	items	(window (lead (lit 1) (lit NULL)) (partition (col 1)) (order asc nulls_first (col 0)) (frame rows (lit 1) (lit 1)))	(window (lead (lit NULL) (lit 1) (lit NULL)) (partition (col 1)) (order asc nulls_first (col 0)) (frame rows (lit 1) (lit 1)))
-a3e.s1.functions9	functions	error text	condition	not yet: the function cume_dist	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.functions9	functions	error text	condition	not yet: the function cume_dist with an argument count of 1	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 a3e.s1.places1113	places	error text	parameters	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)", "sum(a)"
 a3e.s1.places115	places	binding	items	(col 0); (window (aggregate sum all (rand)) (partition) (order asc nulls_first (col 0)) (frame range unboundedpreceding currentrow))	(col 0); (window (aggregate sum all (rand (lit 6354681155661789043L))) (partition) (order asc nulls_first (col 0)) (frame range unboundedpreceding currentrow))
 a3e.s1.places182	places	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
