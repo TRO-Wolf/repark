@@ -169,23 +169,23 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   facade region walker expands CTE references on the column-list door; VT4-2 (quoted-case CTE name)
   and VT4-3 (`PARTITION (p)` / `PARTITION (p='v')` doors).
 - [merge-update-ts-widening-1-card-2026-10-01.md](merge-update-ts-widening-1-card-2026-10-01.md) — **card
-  MERGE-UPDATE-TS-WIDENING-1 (2026-10-01, owner backlog, #894 re-verify 2, pre-existing on base):** MERGE and UPDATE refuse the STRING-plus-TIMESTAMP widening that
+  MERGE-UPDATE-TS-WIDENING-1 (2026-10-01, owner backlog, #894 re-verify 2, pre-existing on base):** MERGE and UPDATE refuse the STRING-plus-TIMESTAMP widening
   Spark stores.
 - [fexpr-timestamp-zone-1-card-2026-10-01.md](fexpr-timestamp-zone-1-card-2026-10-01.md) — **card
   FEXPR-TIMESTAMP-ZONE-1 (2026-10-01, owner backlog, #888 re-verify
-  10):** `F.expr` TIMESTAMP literals resolved in UTC; fixed by #1420 (2026-11-24). Open: `F.expr`
-  still types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2 proposed). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [DATE strings](date-string-parse-1-card-2026-11-28.md) (S1; delta 3 2026-11-30).
-- [datetime-pattern-parse-1-card-2026-11-28.md](datetime-pattern-parse-1-card-2026-11-28.md) — **card DATETIME-PATTERN-PARSE-1 (2026-11-28, S1):** Java-pattern fraction runs, `[ ]` sections, `try_to_date`; NTZ-session family excepted.
-- [in-subquery-date-string-1-card-2026-11-30.md](in-subquery-date-string-1-card-2026-11-30.md) — **card IN-SUBQUERY-DATE-STRING-1 (2026-11-30, S1):** ANSI off: `DATE IN` string subquery compares dates; Spark compares texts.
+  10):** `F.expr` TIMESTAMP literals resolved in UTC; fixed #1420 (2026-11-24). Open: `F.expr`
+  types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [DATE strings](date-string-parse-1-card-2026-11-28.md) (S1; delta 3 2026-11-30).
+- [datetime-pattern-parse-1-card-2026-11-28.md](datetime-pattern-parse-1-card-2026-11-28.md) — **card DATETIME-PATTERN-PARSE-1 (2026-11-28, S1):** Java-pattern fraction runs, `[ ]` sections, `try_to_date`; NTZ-session excepted.
+- [in-subquery-date-string-1-card-2026-11-30.md](in-subquery-date-string-1-card-2026-11-30.md) — **card IN-SUBQUERY-DATE-STRING-1 (2026-11-30, S1):** ANSI off: `DATE IN` subquery compares dates; Spark compares texts.
 - [ml-cv-fold-test-strength-1-card-2026-10-01.md](ml-cv-fold-test-strength-1-card-2026-10-01.md) — **card
   ML-CV-FOLD-TEST-STRENGTH-1 (2026-10-01, owner backlog, VE4-2):**
   `test_ml_boost_oracle.py::test_cross_validator_materializes_fold_labels` cannot tell folds that
-  ignore the materialized view from folds that use it, because the fold-count query reads the view anyway.
+  ignore the materialized view from folds using it, because the fold-count query reads the view.
 - [unpivot-perf-flake-1-card-2026-10-01.md](unpivot-perf-flake-1-card-2026-10-01.md) — **card
   UNPIVOT-PERF-FLAKE-1 (2026-10-01, owner backlog, CI flake):**
   `python/repark/tests/perf/test_perf_unpivot_1.py::test_stack_is_linear_in_columns` is timing-based
-  and fails on shared CI runners with no product cause (hit #891 at exponent 1.224 and #892 at
-  1.120); needs a noise-robust bound.
+  and fails on CI runners with no product cause (hit #891 at exponent 1.224 and #892 at
+  1.120); needs noise-robust bound.
 - [spark-string-ts-functions-1-card-2026-10-01.md](spark-string-ts-functions-1-card-2026-10-01.md) — **card
   SPARK-STRING-TS-FUNCTIONS-1 (2026-10-01, owner backlog, #894 fold 4):**
   RePark registers no Spark `string()`, `timestamp()` or `current_user()` function
