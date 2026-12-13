@@ -506,6 +506,7 @@ python/repark/tests/sql/test_try_cast_nonnull_field_1.py	3	1.7
 python/repark/tests/timestamps/test_cast_ts_string_1.py	3	1.2
 python/repark/tests/timestamps/test_current_date_session_zone_1.py	0	1.3
 python/repark/tests/timestamps/test_date_part_session_zone_1.py	5	5.8
+python/repark/tests/timestamps/test_date_string_parse_1.py	5	0
 python/repark/tests/timestamps/test_datetime_pattern_parse_1.py	0	2.7
 python/repark/tests/timestamps/test_extract_field_aliases_1.py	6	318.1
 python/repark/tests/timestamps/test_ice_ntz_nested_refuse_1.py	4	6.0

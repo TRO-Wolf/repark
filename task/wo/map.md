@@ -77,6 +77,7 @@ Full rows as of 2026-11-20, 2026-11-27 and 2026-12-02 are in [docs/history/task-
 - [gset-empty-1/](gset-empty-1/) — **GSET-EMPTY-1 (S1, 2026-11-30):** merged (#1455) ([evidence/](gset-empty-1/evidence/)).
 - [store-timestamp-utc-1/](store-timestamp-utc-1/) — **STORE-TIMESTAMP-UTC-1 (S1, 2026-11-30):** merged (#1457) ([evidence/](store-timestamp-utc-1/evidence/)).
 - [timestamp-ltz-explicit-cast-1/](timestamp-ltz-explicit-cast-1/) — S1.
+- [date-string-parse-1/](date-string-parse-1/) — S1; machine counts in `evidence/counts.json` (delta 1, design (e): `delta1_design_e`; delta 2: `delta2`), mutants in `evidence/mutants.json`.
 - [file-extension-filter-1/](file-extension-filter-1/) — **FILE-EXTENSION-FILTER-1 (S1, 2026-11-25):** merged (#1437) ([evidence/](file-extension-filter-1/evidence/)).
 - [csv-json-partition-discovery-1/](csv-json-partition-discovery-1/) — **CSV-JSON-PARTITION-DISCOVERY-1 (S1, 2026-11-26):** merged ([evidence/](csv-json-partition-discovery-1/evidence/)).
 - [try-cast-nonnull-field-1/](try-cast-nonnull-field-1/) — **TRY-CAST-NONNULL-FIELD-1 (S2, 2026-11-24):** merged ([evidence/](try-cast-nonnull-field-1/evidence/)).
