@@ -2,7 +2,7 @@
 
 Dated ratchet history (2026-08 to 2026-10) is being moved out of this map: each baseline table holds its current value, and `git log -- scripts/map.md` and the merged pull requests record each change.
 
-`build_api_freeze.py` writes the frozen-surface register (API-FREEZE). It reads the answered API-review packet and the tree (the `check_example_coverage.py` enumerator for public Python names and their required parameters, `repark_common::surfaces::ALL` plus both door matrices, the conf-key constants, `repark.errors.__all__`, the two `pyproject.toml`/`Cargo.toml` packaging facts) and writes `docs/design/v1-0-api-freeze.json`. `--write` regenerates; bare invocation checks the tree against the checked-in file. The register is pinned by `python/repark-parity/tests/test_api_freeze.py`, so `make py-test` is the gate; regenerate in the same commit as any intended additive change. Each source text is parsed once (CI speed packet 2).
+`build_api_freeze.py` writes the frozen-surface register (API-FREEZE). It reads the answered API-review packet and the tree (the `check_example_coverage.py` enumerator for public Python names and their required parameters, `repark_common::surfaces::ALL` plus both door matrices, the conf-key constants, `repark.errors.__all__`, the two `pyproject.toml`/`Cargo.toml` packaging facts) and writes `docs/design/v1-0-api-freeze.json`. `--write` regenerates; bare invocation checks. The register is pinned by `python/repark-parity/tests/test_api_freeze.py`, so `make py-test` is the gate; regenerate with any intended additive change. Each source text is parsed once (CI speed packet 2).
 
 ## Purpose
 
@@ -21,7 +21,7 @@ repark-parity slice.
 
 - [dev/](dev/map.md) — **C-0 (2026-10-02):** disposable Postgres Compose file and
   `pg_disposable.sh` (`up` / `down` / `url` / `reap`) for the live-database cells.
-- `coordinator/` — the tick-driven lane coordinator (2026-09-22; ex-`xorch`, from the campaign's scratch tooling): a bash driver that waits free, wakes a model per bounded tick, one lane per systemd unit; engines for Grok, Muse, GLM and Codex; `gate.sh`/`review.sh`/`pr.sh`/`verdict.sh` helpers; handbook; lessons ledger. Operator tooling, not a CI gate. See [coordinator/map.md](coordinator/map.md).
+- `coordinator/` — the tick-driven lane coordinator (2026-09-22; ex-`xorch`, from the campaign's scratch tooling): a bash driver that waits free, wakes a model per bounded tick, one lane per systemd unit; engines for Grok, Muse, GLM and Codex; `gate.sh`/`review.sh`/`pr.sh`/`verdict.sh` helpers; handbook; lessons ledger. See [coordinator/map.md](coordinator/map.md).
 - `aws_acceptance_cleanup.py` — **AWS-EPHEMERAL-RUNS-1 (2026-10-24), CI speed packet 1 (2026-12-07):** removes
   finished `aws-acceptance` runs' scratch tables and objects; dry run unless `--execute`. `--run-prefix <prefix>`:
   the leg's entries, then every object one listing finds under the prefix (the flat matrix drops entries during
@@ -176,6 +176,7 @@ repark-parity slice.
   crate depends on an engine crate the old rows skip, or an engine crate's outside read skips the
   engine job. Tests: `test_ci_path_filter.py`.
   **B1b-1:** `BUILT_BY_SHIPPING_CRATES` lists the engine crates `repark-spark` builds.
+  **B1b-2a:** `repark-bridge-datafusion` joins that set.
 - `run_doctests.py` runs `cargo test --doc` (engine crates excluded) only when a shipping crate
   holds a doctest, naming the file; `facade_shards.py` checks the shard table.
 - `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard; the `.sh`
@@ -195,6 +196,7 @@ repark-parity slice.
   catalog half speaks `datafusion::error::Result` by choice; the binding's non-edges are review's.
   A1 added the analyzer's and dialect's `dev` edges. Tests: `test_engine_gates.py`.
   **B1b-1:** the `SHADOWED` rows declare `repark-spark`'s shadow edges.
+  **B1b-2a:** it declares `repark-spark -> repark-bridge-datafusion` (`SHADOWED`).
 - `crate_metadata.py` — prints the `cargo metadata --no-deps` JSON `check_crate_dag.py` reads, from
   the manifests with stdlib `tomllib` (members, renames, inheritance, kinds, `optional`, `[target]`
   tables, in cargo's order); equal to cargo's on main and 11 seeds, so no toolchain is needed (CI speed packet 2).

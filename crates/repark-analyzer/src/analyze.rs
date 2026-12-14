@@ -5,7 +5,7 @@ use repark_error::Error;
 use repark_error::stack::{PLAN_NESTING_LIMIT, with_depth};
 use repark_function_api::{Coercion, FunctionLookup, Mode};
 use repark_plan_logical::{Ids, OutputColumn, Query, Statement as Bound, nesting};
-use repark_plan_spec::{Origin, Relation, Statement, StatementKind, Visit, Walk};
+use repark_plan_spec::{Origin, Relation, RelationKind, Statement, StatementKind, Visit, Walk};
 
 use crate::lookup::Lookup;
 use crate::reach::reach;
@@ -195,12 +195,21 @@ pub(crate) fn budget(statement: &Statement, views: &ViewBodies, reached: usize) 
         return PLAN_NESTING_LIMIT;
     }
     let mut ctes = 0usize;
+    let mut links = 0usize;
     statement.walk(&mut |visit| {
         if let Visit::Cte(_) = visit {
             ctes = ctes.saturating_add(1);
         }
+        if let Visit::Relation(Relation {
+            kind: RelationKind::SetOperation { .. },
+            ..
+        }) = visit
+        {
+            links = links.saturating_add(1);
+        }
     });
     reached
+        .saturating_add(links)
         .saturating_mul(ctes.saturating_add(1))
         .min(PLAN_NESTING_LIMIT)
 }

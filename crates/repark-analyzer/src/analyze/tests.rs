@@ -52,3 +52,15 @@ fn a_view_body_forces_the_hop() {
         PLAN_NESTING_LIMIT
     );
 }
+
+#[test]
+fn a_set_operation_chain_adds_a_level_for_each_link() {
+    let chain = vec!["SELECT 1 AS v"; 40].join(" UNION ALL ");
+    let measured = parse_measured(&chain, &ParseOptions::default()).unwrap();
+    let spent = budget(&measured.statement, &ViewBodies::new(), measured.depth);
+    assert_eq!(spent, measured.depth + 39);
+    let text = format!("WITH a AS ({chain}) SELECT v FROM a");
+    let measured = parse_measured(&text, &ParseOptions::default()).unwrap();
+    let spent = budget(&measured.statement, &ViewBodies::new(), measured.depth);
+    assert_eq!(spent, (measured.depth + 39) * 2);
+}

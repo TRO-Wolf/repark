@@ -81,6 +81,36 @@ fn a_statement_at_the_parser_depth_limit_is_analyzed_on_a_small_thread() {
     assert!(printed > count);
 }
 
+fn union(count: usize) -> String {
+    vec!["SELECT b AS v FROM ice.ns.t"; count].join(" UNION ALL ")
+}
+
+#[test]
+fn a_set_operation_chain_at_the_parser_depth_limit_binds_from_a_small_thread() {
+    let (count, measured) = with_depth(PLAN_NESTING_LIMIT, || {
+        (2..=DEPTH_LIMIT).rev().find_map(|count| {
+            parse_measured(&union(count), &ParseOptions::default())
+                .ok()
+                .map(|measured| (count, measured))
+        })
+    })
+    .unwrap()
+    .unwrap();
+    assert!(count > DEPTH_LIMIT - 40, "the parser took {count} inputs");
+    let text = union(count);
+    let outcome = std::thread::Builder::new()
+        .stack_size(2 << 20)
+        .spawn(move || {
+            let functions = MemoryFunctions::new(vec![not()]).unwrap();
+            let bound = bind_reached(&functions, &measured.statement, &text, measured.depth);
+            bound.map(|statement| statement.to_text().map(|stored| stored.len()))
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+    assert!(outcome.unwrap().unwrap() > count);
+}
+
 struct Watched {
     catalog: MemoryCatalog,
     threads: Mutex<Vec<ThreadId>>,

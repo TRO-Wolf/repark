@@ -10,6 +10,7 @@ use crate::write_options::StatementWriteOptions;
 
 mod adapter;
 mod bind;
+mod bridge;
 mod functions;
 mod record;
 mod types;

@@ -131,6 +131,41 @@ fn a_node_walk_moves_once_past_the_callers_levels() {
     assert!(hop_stack() >= HOP_LEVELS * 6 * 1024);
 }
 
+fn name_here() -> (std::thread::ThreadId, Option<String>) {
+    let current = std::thread::current();
+    (current.id(), current.name().map(str::to_string))
+}
+
+fn started_names() -> (bool, Option<String>, Option<String>) {
+    let caller = std::thread::current().id();
+    let (deep, deep_name) = with_depth(PLAN_NESTING_LIMIT, name_here).expect("run");
+    let (hop, hop_name) = super::moved(|_| name_here());
+    (deep != caller && hop != caller, deep_name, hop_name)
+}
+
+fn on_thread_named(name: Option<&str>) -> (bool, Option<String>, Option<String>) {
+    let builder = std::thread::Builder::new();
+    let builder = match name {
+        Some(name) => builder.name(name.to_string()),
+        None => builder,
+    };
+    builder
+        .spawn(started_names)
+        .expect("spawn")
+        .join()
+        .expect("the names were read")
+}
+
+#[test]
+fn a_started_thread_carries_its_callers_name_and_an_unnamed_callers_stay_unnamed() {
+    let named = Some("a caller".to_string());
+    assert_eq!(
+        on_thread_named(Some("a caller")),
+        (true, named.clone(), named)
+    );
+    assert_eq!(on_thread_named(None), (true, None, None));
+}
+
 struct Nest(usize);
 
 impl std::fmt::Debug for Nest {

@@ -17,7 +17,7 @@ measured them are `repark-semantics-spark`'s ([its notes](../repark-semantics-sp
 
 Tests: `tests/toy/` (a made-up dialect whose `ChangeRules` stores nothing, the pre-pass, the
 fallback names, a statement at the parser's depth limit on a 2 MiB thread), `tests/toy/relations.rs` (the made-up dialect's relation rules and their tests).
-`tests/toy/deep.rs` also pins the depth `analyze_reached` hands `with_depth` (inline at 64 or less, a hop past it), seen through the thread the relation lookup runs on; its 1,000-deep statement hops and binds.
+`tests/toy/deep.rs` also pins the depth `analyze_reached` hands `with_depth` (inline at 64 or less, a hop past it), seen through the thread the relation lookup runs on; its 1,000-deep statement hops and binds, and a set-operation chain at the parser depth limit binds from a 2 MiB thread.
 
 **The scope.** `ScopeStack` of `Scope`s, innermost last; a `Scope` is the `Entry`s one clause sees, in `FROM`
 order; an `Entry` holds every qualifier the relation answers to (the dialect's `qualifiers`), its columns

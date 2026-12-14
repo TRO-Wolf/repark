@@ -47,6 +47,7 @@ caller's stack when it is 64 or less.
   A `REPARK_` condition would have changed the existing assertion `repark_conditions_are_named_as_repark_own`.
   A panic inside the work resumes in the caller.
 - **No state.** Both paths run the same closure, and the thread is joined before `with_depth` returns.
+  `with_depth` and `moved` give each thread they start the name of the thread that starts it, when it has one.
 - **What a release build changes.** Frames are smaller, often by a factor of five to ten. The budget and the
   limit are set for a debug build, so a release build only gains margin.
 

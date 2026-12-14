@@ -38,6 +38,7 @@ async-trait.workspace = true
 regex.workspace = true
 tracing.workspace = true
 repark-analyzer.workspace = true
+repark-bridge-datafusion.workspace = true
 repark-conf.workspace = true
 repark-connector-api.workspace = true
 repark-error.workspace = true

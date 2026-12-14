@@ -43,7 +43,7 @@ pub(super) struct Held {
 }
 
 pub(super) enum Temporary {
-    Table(SchemaRef),
+    Table(Arc<dyn TableProvider>),
     View {
         text: String,
         catalog: String,
@@ -104,6 +104,15 @@ impl Scans {
     }
 
     fn scanned(&self, parts: &[String]) -> Option<SchemaRef> {
+        self.exact(parts).map(|source| source.schema())
+    }
+
+    pub(super) fn source(&self, parts: &[String]) -> Option<Arc<dyn TableSource>> {
+        self.exact(parts)
+            .or_else(|| self.exact(&dollar_form(parts)?))
+    }
+
+    fn exact(&self, parts: &[String]) -> Option<Arc<dyn TableSource>> {
         let reference = match parts {
             [table] => TableReference::bare(table.as_str()),
             [schema, table] => TableReference::partial(schema.as_str(), table.as_str()),
@@ -120,16 +129,11 @@ impl Scans {
                     && known.schema.eq_ignore_ascii_case(&resolved.schema)
                     && known.table.eq_ignore_ascii_case(&resolved.table)
             })
-            .map(|(_, source)| source.schema())
+            .map(|(_, source)| Arc::clone(source))
     }
 
     fn derived(&self, parts: &[String]) -> Option<SchemaRef> {
-        let [base @ .., table, derived] = parts else {
-            return None;
-        };
-        let mut joined = base.to_vec();
-        joined.push(format!("{table}${derived}"));
-        self.scanned(&joined)
+        self.scanned(&dollar_form(parts)?)
     }
 
     pub(super) fn pinned(&self, snapshot: Option<i64>) -> Result<SchemaRef, String> {
@@ -157,6 +161,15 @@ impl Scans {
     }
 }
 
+fn dollar_form(parts: &[String]) -> Option<Vec<String>> {
+    let [base @ .., table, derived] = parts else {
+        return None;
+    };
+    let mut joined = base.to_vec();
+    joined.push(format!("{table}${derived}"));
+    Some(joined)
+}
+
 pub(super) async fn temporary(
     ctx: &SessionContext,
     temp_views: Option<&dyn TempViewSession>,
@@ -176,9 +189,16 @@ pub(super) async fn temporary(
                 namespace: view.namespace,
                 schema: provider.schema(),
             },
-            None => Temporary::Table(provider.schema()),
+            None => Temporary::Table(provider),
         },
     )
+}
+
+pub(super) fn sql_view(provider: &dyn TableProvider) -> bool {
+    crate::view_ddl::temp_view::shadow_definition(provider).is_some()
+        || provider
+            .get_logical_plan()
+            .is_some_and(|plan| crate::view_ddl::temp_view::replanning_scan(plan.as_ref()))
 }
 
 pub(super) fn table(request: &Request, held: &Held) -> Result<Answer, String> {

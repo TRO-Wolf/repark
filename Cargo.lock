@@ -5132,6 +5132,7 @@ dependencies = [
 name = "repark-bridge-datafusion"
 version = "1.5.11"
 dependencies = [
+ "datafusion",
  "repark-conf",
  "repark-connector-api",
  "repark-error",
@@ -5442,6 +5443,7 @@ dependencies = [
  "iceberg-datafusion",
  "regex",
  "repark-analyzer",
+ "repark-bridge-datafusion",
  "repark-common",
  "repark-conf",
  "repark-connector-api",

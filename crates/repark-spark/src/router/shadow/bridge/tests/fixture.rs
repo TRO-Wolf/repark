@@ -1,0 +1,271 @@
+use std::collections::HashSet;
+use std::sync::Arc;
+use std::time::Duration;
+
+use datafusion::arrow::array::{Int32Array, RecordBatch, StringArray};
+use datafusion::arrow::datatypes::{DataType, Field, Schema};
+use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions};
+use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
+use datafusion::execution::session_state::SessionState;
+use datafusion::logical_expr::{Expr, LogicalPlan};
+use repark_bridge_datafusion::{Functions, Naming, Outcome, Statement, rename_batch};
+use repark_core::{ReparkSession, SqlDialect, StatementOrigin, TempViewSession};
+use repark_parser_spark::{ParseOptions, parse_measured};
+use tempfile::TempDir;
+
+use crate::router::shadow::Said;
+use crate::router::shadow::bind::{Seen, World, gather};
+use crate::router::shadow::bridge::{self, Sources};
+use crate::write_options::StatementWriteOptions;
+use crate::{SparkDialect, SparkExtension};
+
+pub(super) struct Fixture {
+    pub(super) session: ReparkSession,
+    _warehouse: TempDir,
+}
+
+pub(super) struct Bridged {
+    pub(super) outcome: Outcome,
+    pub(super) rows: Vec<String>,
+    pub(super) names: Vec<String>,
+    pub(super) foreign: Vec<String>,
+    pub(super) plan: Option<LogicalPlan>,
+}
+
+fn batch(k: Vec<Option<i32>>, v: Vec<Option<&str>>) -> RecordBatch {
+    RecordBatch::try_new(
+        Arc::new(Schema::new(vec![
+            Field::new("k", DataType::Int32, true),
+            Field::new("v", DataType::Utf8, true),
+        ])),
+        vec![
+            Arc::new(Int32Array::from(k)),
+            Arc::new(StringArray::from(v)),
+        ],
+    )
+    .expect("batch")
+}
+
+pub(super) fn named_like_ids(first: &str, second: &str) -> RecordBatch {
+    RecordBatch::try_new(
+        Arc::new(Schema::new(vec![
+            Field::new(first, DataType::Int32, false),
+            Field::new(second, DataType::Int32, false),
+        ])),
+        vec![
+            Arc::new(Int32Array::from(vec![10])),
+            Arc::new(Int32Array::from(vec![20])),
+        ],
+    )
+    .expect("batch")
+}
+
+pub(super) const T_ROWS: &str = "(1, 1, named_struct('x', 1, 'y', 7)), (2, 2, named_struct('x', 2, 'y', 7)), (3, NULL, named_struct('x', CAST(NULL AS INT), 'y', 7)), (4, 4, named_struct('x', 4, 'y', 7)), (5, 5, named_struct('x', 5, 'y', 7)), (6, -1, named_struct('x', -1, 'y', 7))";
+
+pub(super) async fn fixture() -> Fixture {
+    let warehouse = TempDir::new().expect("warehouse");
+    let session = ReparkSession::builder()
+        .with_extension(Arc::new(SparkExtension))
+        .with_sql_dialect(Arc::new(SparkDialect) as Arc<dyn SqlDialect>)
+        .config("spark.sql.catalog.ice.type", "hadoop")
+        .config(
+            "spark.sql.catalog.ice.warehouse",
+            warehouse.path().to_str().expect("utf-8 warehouse"),
+        )
+        .build()
+        .expect("spark session");
+    session
+        .register_configured_catalogs()
+        .await
+        .expect("configured catalogs");
+    for sql in [
+        "CREATE NAMESPACE IF NOT EXISTS ice.ns".to_string(),
+        "CREATE TABLE ice.ns.t (id INT, k INT, st STRUCT<x: INT, y: INT>) USING iceberg"
+            .to_string(),
+        format!("INSERT INTO ice.ns.t VALUES {T_ROWS}"),
+        "CREATE TABLE ice.ns.sx (x INT, y INT) USING iceberg".to_string(),
+        "INSERT INTO ice.ns.sx VALUES (1, 10), (2, 25), (5, 60)".to_string(),
+    ] {
+        session
+            .sql(&sql)
+            .await
+            .unwrap_or_else(|error| panic!("{sql}: {error}"))
+            .collect()
+            .await
+            .unwrap_or_else(|error| panic!("{sql}: {error}"));
+    }
+    let l = batch(
+        vec![Some(1), Some(2), Some(2), Some(3), None],
+        vec![Some("a"), Some("b"), Some("c"), None, Some("e")],
+    );
+    let r = batch(
+        vec![Some(2), Some(3), Some(4), None],
+        vec![Some("b"), Some("x"), Some("y"), Some("e")],
+    );
+    session
+        .create_or_replace_temp_view("l", vec![l])
+        .expect("l");
+    session
+        .create_or_replace_temp_view("r", vec![r])
+        .expect("r");
+    Fixture {
+        session,
+        _warehouse: warehouse,
+    }
+}
+
+pub(super) async fn bound(fx: &Fixture, sql: &str) -> (World, Statement) {
+    let ctx = fx.session.context();
+    let catalogs = fx.session.catalogs_snapshot();
+    let temp_views: &dyn TempViewSession = &fx.session;
+    let read_only: HashSet<String> = HashSet::new();
+    let options = StatementWriteOptions::empty();
+    let result = Box::pin(crate::router::execute_on_old_route(
+        ctx,
+        &catalogs,
+        sql,
+        &read_only,
+        &options,
+        Some(temp_views),
+    ))
+    .await;
+    assert!(
+        result.is_ok(),
+        "the old route answers {sql}: {:?}",
+        result.err()
+    );
+    let measured = parse_measured(sql, &ParseOptions::default()).expect("parses");
+    let seen = Seen {
+        ctx,
+        catalogs: &catalogs,
+        temp_views: Some(temp_views),
+        said: Said {
+            origin: StatementOrigin::User,
+            original: Some(sql),
+        },
+        sql,
+        result: &result,
+        old: Duration::ZERO,
+    };
+    let world = gather(&seen, &measured).await;
+    let (_, statement) = world
+        .bind(&measured, sql, &result, "Query")
+        .unwrap_or_else(|error| panic!("{sql} binds: {error}"));
+    (world, statement.expect("a bound query"))
+}
+
+pub(super) async fn bridged_with(
+    fx: &Fixture,
+    sql: &str,
+    naming: Naming,
+    state: &SessionState,
+    functions: &Functions,
+) -> Bridged {
+    let (world, statement) = bound(fx, sql).await;
+    let temp_views: &dyn TempViewSession = &fx.session;
+    let sources = Sources {
+        scans: &world.scans,
+        session: &world.session,
+        temp_views: Some(temp_views),
+    };
+    let report = bridge::report(&sources, &statement, state, functions, naming, |report| {
+        report
+    });
+    let Some(planned) = report.planned else {
+        return Bridged {
+            outcome: report.outcome,
+            rows: Vec::new(),
+            names: Vec::new(),
+            foreign: Vec::new(),
+            plan: None,
+        };
+    };
+    let physical = state
+        .query_planner()
+        .create_physical_plan(&planned.plan, state)
+        .await
+        .unwrap_or_else(|error| panic!("{sql} plans: {error}"));
+    let batches = datafusion::physical_plan::collect(physical, state.task_ctx())
+        .await
+        .unwrap_or_else(|error| panic!("{sql} runs: {error}"));
+    let batches: Vec<RecordBatch> = batches
+        .iter()
+        .map(|batch| rename_batch(batch, &planned.rename).expect("renamed"))
+        .collect();
+    let names = batches.first().map_or_else(Vec::new, |batch| {
+        batch
+            .schema()
+            .fields()
+            .iter()
+            .map(|field| field.name().clone())
+            .collect()
+    });
+    Bridged {
+        outcome: report.outcome,
+        rows: rows(&batches),
+        names,
+        foreign: foreign(naming, &planned.plan),
+        plan: Some(planned.plan),
+    }
+}
+
+pub(super) async fn bridged(fx: &Fixture, sql: &str, naming: Naming) -> Bridged {
+    let state = fx.session.context().state();
+    let functions = Functions::of(&state);
+    bridged_with(fx, sql, naming, &state, &functions).await
+}
+
+pub(super) fn rows(batches: &[RecordBatch]) -> Vec<String> {
+    let options = FormatOptions::default().with_null("NULL");
+    let mut out = Vec::new();
+    for batch in batches {
+        let formatters: Vec<ArrayFormatter<'_>> = batch
+            .columns()
+            .iter()
+            .map(|array| ArrayFormatter::try_new(array.as_ref(), &options).expect("formatter"))
+            .collect();
+        for row in 0..batch.num_rows() {
+            out.push(
+                formatters
+                    .iter()
+                    .map(|formatter| formatter.value(row).to_string())
+                    .collect::<Vec<_>>()
+                    .join("|"),
+            );
+        }
+    }
+    out.sort();
+    out
+}
+
+pub(super) fn foreign(naming: Naming, plan: &LogicalPlan) -> Vec<String> {
+    let mut found = Vec::new();
+    let _ = plan.apply_with_subqueries(|node| {
+        node.apply_expressions(|expr| {
+            expr.apply(|part| {
+                if let Expr::Column(column) = part {
+                    let by_relation = column
+                        .relation
+                        .as_ref()
+                        .is_some_and(|relation| naming.parse_relation(relation.table()).is_some());
+                    if naming.parse(&column.name).is_none()
+                        && !by_relation
+                        && !column.name.starts_with("__")
+                    {
+                        found.push(column.flat_name());
+                    }
+                }
+                Ok(TreeNodeRecursion::Continue)
+            })
+        })
+    });
+    found.sort();
+    found.dedup();
+    found
+}
+
+pub(super) fn expect(rows: &[&str]) -> Vec<String> {
+    let mut out: Vec<String> = rows.iter().map(|row| (*row).to_string()).collect();
+    out.sort();
+    out
+}

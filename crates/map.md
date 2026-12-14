@@ -64,7 +64,7 @@ depends on a crate above and no crate above depends on one of them; their rings 
 | [repark-analyzer](repark-analyzer/map.md) | 3 analysis | A1 |
 | [repark-semantics-spark](repark-semantics-spark/map.md) | 3 analysis | A1 |
 | [repark-testkit](repark-testkit/map.md) | beside the rings | F6 |
-| [repark-bridge-datafusion](repark-bridge-datafusion/map.md) | beside the rings | B1 |
+| [repark-bridge-datafusion](repark-bridge-datafusion/map.md) | beside the rings | B1b-2a |
 | [repark-fn-numeric](repark-fn-numeric/map.md) | 5 execution | FN1 |
 | [repark-fn-string](repark-fn-string/map.md) | 5 execution | FN1 |
 | [repark-fn-datetime](repark-fn-datetime/map.md) | 5 execution | FN1 |

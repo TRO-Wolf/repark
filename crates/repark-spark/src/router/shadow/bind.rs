@@ -1,9 +1,12 @@
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::{AssertUnwindSafe, catch_unwind, set_hook, take_hook};
+use std::sync::Once;
+use std::thread::{Builder, scope};
 use std::time::{Duration, Instant};
 
 use datafusion::error::Result as DfResult;
 use datafusion::prelude::{DataFrame, SessionContext};
 use repark_analyzer::{Inputs, ViewBodies, Written, analyze_reached, refers, refers_in, travel_of};
+use repark_bridge_datafusion::{Outcome, Statement};
 use repark_conf::{Settings, Snapshot};
 use repark_connector_api::{
     Answer, Context, Descriptions, Reference, Relation, RelationName, Request, TableDescription,
@@ -16,12 +19,17 @@ use repark_semantics_spark::Spark;
 
 use super::Said;
 use super::adapter::{Adapter, Held, NOT_DESCRIBED, Scans, Temporary, table, temporary};
+use super::bridge::{self, Session, Sources};
 use super::record::{self, Column, Described, Head};
 use super::{functions, types};
 
 const VIEW_LEVELS: usize = 6;
 const CONSTRUCT_WIDTH: usize = 160;
 const PANIC: &str = "a panic in the new front";
+const SHADOW_THREAD: &str = "repark-shadow";
+const SHADOW_STACK: usize = 128 * 1024 * 1024;
+
+static QUIET: Once = Once::new();
 
 pub(crate) struct Seen<'a> {
     pub(crate) ctx: &'a SessionContext,
@@ -33,7 +41,9 @@ pub(crate) struct Seen<'a> {
     pub(crate) old: Duration,
 }
 
-struct World {
+pub(super) struct World {
+    pub(super) scans: Scans,
+    pub(super) session: Vec<(String, Session)>,
     context: Context,
     descriptions: Descriptions,
     views: ViewBodies,
@@ -41,8 +51,37 @@ struct World {
     relations: Vec<Described>,
 }
 
-fn guarded<T>(work: impl FnOnce() -> T) -> Option<T> {
-    catch_unwind(AssertUnwindSafe(work)).ok()
+fn quiet() {
+    QUIET.call_once(wrap);
+}
+
+fn wrap() {
+    let wrapped = take_hook();
+    set_hook(Box::new(move |info| {
+        if std::thread::current().name() != Some(SHADOW_THREAD) {
+            wrapped(info);
+        }
+    }));
+}
+
+fn guarded<T: Send>(work: impl FnOnce() -> T + Send) -> Result<Option<T>, Error> {
+    on_thread(SHADOW_STACK, work)
+}
+
+fn on_thread<T: Send>(size: usize, work: impl FnOnce() -> T + Send) -> Result<Option<T>, Error> {
+    quiet();
+    scope(|scope| {
+        Builder::new()
+            .name(SHADOW_THREAD.to_string())
+            .stack_size(size)
+            .spawn_scoped(scope, || catch_unwind(AssertUnwindSafe(work)).ok())
+            .map(|handle| handle.join().ok().flatten())
+            .map_err(|error| {
+                Error::internal(format!(
+                    "the shadow's thread of {size} bytes could not be started: {error}"
+                ))
+            })
+    })
 }
 
 pub(super) async fn shadow(seen: &Seen<'_>) -> String {
@@ -56,19 +95,20 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
         old: seen.old,
         answered: seen.result.is_ok(),
         examine: None,
+        bridge: None,
     };
     if seen.said.origin == StatementOrigin::Plumbing {
         return record::block(&head, &[], &[], started.elapsed());
     }
     let text = seen.said.original.unwrap_or(seen.sql);
     let measured = match guarded(|| parse_measured(text, &ParseOptions::default())) {
-        Some(Ok(measured)) => measured,
-        Some(Err(error)) => {
+        Ok(Some(Ok(measured))) => measured,
+        Ok(Some(Err(error))) | Err(error) => {
             (head.outcome, head.stop) = classify(&error, "parse");
             head.examine = examine(&error, text);
             return record::block(&head, &[], &[], started.elapsed());
         }
-        None => {
+        Ok(None) => {
             (head.outcome, head.stop) = ("not yet a panic".to_string(), "panic");
             head.examine = Some((PANIC.to_string(), text.to_string()));
             return record::block(&head, &[], &[], started.elapsed());
@@ -79,17 +119,31 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
     let world = gather(seen, &measured).await;
     let bound = guarded(|| world.bind(&measured, text, seen.result, head.kind));
     let columns = match bound {
-        Some(Ok(columns)) => {
+        Ok(Some(Ok((columns, bound)))) => {
             head.outcome = "bound".to_string();
             head.stop = "-";
+            if let Some(bound) = bound {
+                let sources = Sources {
+                    scans: &world.scans,
+                    session: &world.session,
+                    temp_views: seen.temp_views,
+                };
+                head.bridge = Some(match guarded(|| bridge::run(seen.ctx, &sources, &bound)) {
+                    Ok(Some(lines)) => lines,
+                    Ok(None) => {
+                        bridge::lines(&Outcome::Error("a panic in the bridge".to_string()), 0)
+                    }
+                    Err(error) => bridge::lines(&Outcome::Error(error.message()), 0),
+                });
+            }
             columns
         }
-        Some(Err(error)) => {
+        Ok(Some(Err(error))) | Err(error) => {
             (head.outcome, head.stop) = classify(&error, "analyze");
             head.examine = examine(&error, text);
             Vec::new()
         }
-        None => {
+        Ok(None) => {
             (head.outcome, head.stop) = ("not yet a panic".to_string(), "panic");
             head.examine = Some((PANIC.to_string(), text.to_string()));
             Vec::new()
@@ -143,6 +197,7 @@ struct Gathering<'a> {
     scans: Scans,
     missing: bool,
     temporaries: Vec<Relation>,
+    session: Vec<(String, Session)>,
     looked: Vec<String>,
     views: ViewBodies,
     described: Vec<(Request, Answer)>,
@@ -150,7 +205,7 @@ struct Gathering<'a> {
     relations: Vec<Described>,
 }
 
-async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
+pub(super) async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
     let (defaults, case_sensitive, ansi) = {
         let state = seen.ctx.state_ref();
         let state = state.read();
@@ -185,6 +240,7 @@ async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
         scans: Scans::of(defaults, seen.result),
         missing: missing(seen.result),
         temporaries: Vec::new(),
+        session: Vec::new(),
         looked: Vec::new(),
         views: ViewBodies::new(),
         described: Vec::new(),
@@ -213,6 +269,8 @@ async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
     };
     descriptions.load(&adapter, gathering.requests).await;
     World {
+        scans: gathering.scans,
+        session: gathering.session,
         context,
         descriptions,
         views: gathering.views,
@@ -249,7 +307,9 @@ impl Gathering<'_> {
         {
             self.looked.push(name.clone());
             match temporary(self.seen.ctx, self.seen.temp_views, name).await {
-                Some(Temporary::Table(schema)) => {
+                Some(Temporary::Table(provider)) => {
+                    let schema = provider.schema();
+                    self.session.push((name.clone(), Session::of(provider)));
                     match types::schema(schema.fields().iter().map(AsRef::as_ref)) {
                         Ok(columns) => {
                             self.temporaries.push(Relation::Table(TableDescription::new(
@@ -268,6 +328,8 @@ impl Gathering<'_> {
                     namespace,
                     schema,
                 }) => {
+                    self.session
+                        .push((name.clone(), Session::SqlView { inlined: true }));
                     let created: Vec<&str> = namespace.iter().map(String::as_str).collect();
                     match types::schema(schema.fields().iter().map(AsRef::as_ref)) {
                         Ok(columns) => {
@@ -344,7 +406,9 @@ impl Gathering<'_> {
         if level >= VIEW_LEVELS {
             return None;
         }
-        let body = guarded(|| parse_query(&view.text, &ParseOptions::default()))?.ok()?;
+        let body = guarded(|| parse_query(&view.text, &ParseOptions::default()))
+            .ok()??
+            .ok()?;
         let written = parts_of(&refers_in(&body).relations);
         for listed in &written {
             if let [name] = listed.parts.as_slice()
@@ -361,13 +425,13 @@ impl Gathering<'_> {
 }
 
 impl World {
-    fn bind(
+    pub(super) fn bind(
         &self,
         measured: &Measured,
         text: &str,
         result: &DfResult<DataFrame>,
         kind: &str,
-    ) -> Result<Vec<Column>, Error> {
+    ) -> Result<(Vec<Column>, Option<Statement>), Error> {
         let functions = functions::declared().map_err(Error::internal)?;
         let inputs = Inputs {
             relations: &self.descriptions,
@@ -381,12 +445,12 @@ impl World {
         };
         let bound = analyze_reached(&measured.statement, &inputs, measured.depth)?;
         let (Ok(frame), "Query") = (result, kind) else {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), None));
         };
         let output = bound.output();
         let old = frame.schema().fields();
         let count = output.len().max(old.len());
-        Ok((0..count)
+        let columns = (0..count)
             .map(|at| {
                 let new = output.get(at);
                 let held = old.get(at);
@@ -410,7 +474,8 @@ impl World {
                     }),
                 }
             })
-            .collect())
+            .collect();
+        Ok((columns, Some(bound)))
     }
 }
 
@@ -421,3 +486,6 @@ fn snapshot(case_sensitive: bool, ansi: bool) -> Snapshot {
     let _ = settings.set("spark.sql.ansi.enabled", flag(ansi));
     settings.snapshot()
 }
+
+#[cfg(test)]
+mod tests;

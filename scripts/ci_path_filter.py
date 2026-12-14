@@ -36,6 +36,7 @@ RUST_BUILD: tuple[str, ...] = (
 BUILT_BY_SHIPPING_CRATES: frozenset[str] = frozenset(
     (
         "repark-analyzer",
+        "repark-bridge-datafusion",
         "repark-conf",
         "repark-connector-api",
         "repark-error",
