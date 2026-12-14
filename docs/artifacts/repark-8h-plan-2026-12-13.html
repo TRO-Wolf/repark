@@ -96,7 +96,7 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
     <div class="num"><span class="lbl">Own engine</span><b>30.96%</b><span>21,737 of 70,201 corpus statements on main 07ae86db9. Was 30.77%; FWG1 added 137. The datetime round adds 110 more (31.12%) when it merges.</span></div>
     <div class="num"><span class="lbl">Spark door</span><b>55.5%</b><span>9,238 of 16,645, re-measured today at d066188d9, moved 0. Nothing merged since touches the old route.</span></div>
     <div class="num"><span class="lbl">Iceberg matrix</span><b>99.2%</b><span>704 of 710, re-measured today at d066188d9, moved 0.</span></div>
-    <div class="num"><span class="lbl">Facade through the engine</span><b>93.05%</b><span>147,488 of 158,509 user SELECTs bind in the shadow at QUAL1. Was 88.01%; the B1 bar of 89.6% is cleared.</span></div>
+    <div class="num"><span class="lbl">Facade through the engine</span><b>93.05%</b><span>147,488 of 158,509 user SELECT statements bind in the shadow at QUAL1. Was 88.01%; the B1 bar of 89.6% is cleared.</span></div>
   </div>
   <div class="scroll">
   <table>
@@ -108,7 +108,7 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
     <tr><td>DTX1, DTA1, DTT1</td><td>built in two sessions and measured at Spark's defaults: corpus +110 at the default (0 lost), newly bound 218 of 220 exact, the two an invalid stand-in being re-asked. Fix 1 running: <code>rules.rs</code> is 5 lines over the file-size limit (split, no exception), and the seeds. Then check, contract, maps, merge.</td><td>in the notes</td></tr>
   </table>
   </div>
-  <p><b>For you to decide:</b> the extension-type cast unit (8,402 facade SELECTs) casts to <code>TIMESTAMP_NS</code> and <code>TIMESTAMPTZ_NS</code>, which Spark refuses. Binding them means giving the engine types Spark does not have; its oracle is RePark's own type-planner rule, not Spark. I did not write its brief. My lean: build the B1b-2 bridge first, since the bar is cleared, and add the two nanosecond types to <code>repark-types</code> when the cast unit runs, because the execution stages need them for Iceberg v3. The old-PR triage and the held Glue and S3 Tables measurement are still waiting.</p>
+  <p><b>For you to decide:</b> the extension-type cast unit (8,402 facade SELECT statements) casts to <code>TIMESTAMP_NS</code> and <code>TIMESTAMPTZ_NS</code>, which Spark refuses. Binding them means giving the engine types Spark does not have; its oracle is RePark's own type-planner rule, not Spark. I did not write its brief. My lean: build the B1b-2 bridge first, since the bar is cleared, and add the two nanosecond types to <code>repark-types</code> when the cast unit runs, because the execution stages need them for Iceberg v3. The old-PR triage and the held Glue and S3 Tables measurement are still waiting.</p>
 </section>
 
 <section>
@@ -117,7 +117,7 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
     <div class="num"><span class="lbl">Own engine</span><b>30.77%</b><span>21,600 of 70,201 corpus statements bind, with stand-in tables. Measured on main at 01:31Z today; was 30.6%.</span></div>
     <div class="num"><span class="lbl">Spark door</span><b>55.5%</b><span>Measured 10 December. Re-measured in hour two of this plan.</span></div>
     <div class="num"><span class="lbl">Iceberg matrix</span><b>99.2%</b><span>Measured 10 December. Re-measured in hour two; no change expected.</span></div>
-    <div class="num"><span class="lbl">Facade through the engine</span><b>88.01%</b><span>137,884 of 156,672 user SELECTs in the facade suite bind in the shadow. B1's bar line is 89.6%.</span></div>
+    <div class="num"><span class="lbl">Facade through the engine</span><b>88.01%</b><span>137,884 of 156,672 user SELECT statements in the facade suite bind in the shadow. B1's bar line is 89.6%.</span></div>
   </div>
   <p>On main since yesterday: A6, A5, IC1 and NAMES2, and v1.5.11 is fully closed. Open right now: RETAIN1 (PR #1593, lint fix in test), B1b-1 (merged with main, green, two map lines owed), FWG1 (finish round running), and the datetime units DTX1, DTA1 and DTT1, all three measured with the TIME setting on and owed a round at Spark's defaults.</p>
 </section>
@@ -126,7 +126,7 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
   <h2>What each queued unit is worth</h2>
   <div class="scroll">
   <table>
-    <tr><th>Unit</th><th>State</th><th class="r">Corpus statements</th><th class="r">Facade SELECTs</th></tr>
+    <tr><th>Unit</th><th>State</th><th class="r">Corpus statements</th><th class="r">Facade SELECT statements</th></tr>
     <tr><td>FWG1 <small>FILTER and WITHIN GROUP</small></td><td>finish round running</td><td class="r">+137</td><td class="r">98</td></tr>
     <tr><td>DTX1 <small>extract fields</small></td><td>built, needs TIME-default round</td><td class="r">+59</td><td class="r">up to 769</td></tr>
     <tr><td>DTA1 <small>try arithmetic over dates and intervals</small></td><td>built, needs TIME-default round</td><td class="r">+46</td><td class="r">not measured</td></tr>

@@ -92,7 +92,7 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
     <div class="num"><span class="lbl">Own engine</span><b>31.12%</b><span>21,847 of 70,201 corpus statements bind on main 472f93bd3. B1b-2a does not change binding, so this figure holds through the window.</span></div>
     <div class="num"><span class="lbl">Spark door</span><b>55.50%</b><span>9,238 of 16,645 at the last full measurement (13 December). #1449 and #1447 merged since; re-measured on main in hour two.</span></div>
     <div class="num"><span class="lbl">Iceberg matrix</span><b>99.2%</b><span>704 of 710, measured 13 December. Nothing in this window touches it.</span></div>
-    <div class="num"><span class="lbl">Bridged cleanly</span><b>72%</b><span>105,512 of the 146,372 facade SELECTs the engine binds also plan through DataFusion with every type kept. Measured on the unmerged B1b-2a head.</span></div>
+    <div class="num"><span class="lbl">Bridged cleanly</span><b>72%</b><span>105,512 of the 146,372 facade SELECT statements the engine binds also plan through DataFusion with every type kept. Measured on the unmerged B1b-2a head.</span></div>
   </div>
 </section>
 
@@ -111,7 +111,7 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
   <h2>The baseline the bridge would merge with</h2>
   <div class="scroll">
   <table>
-    <tr><th>Facade, 146,372 bound SELECTs</th><th class="r">Count</th><th>Where it goes</th></tr>
+    <tr><th>Facade, 146,372 bound SELECT statements</th><th class="r">Count</th><th>Where it goes</th></tr>
     <tr><td>Bridged with every type kept</td><td class="r">105,512</td><td>stays</td></tr>
     <tr><td>Not bridged: Iceberg metadata tables <small>the seam passes a four-part name the lookup does not take</small></td><td class="r">7,463</td><td>round 4 of B1b-2a, in this window</td></tr>
     <tr><td>Not bridged: SQL temporary views, windows, subqueries and other later kinds</td><td class="r">12,429</td><td>B1b-2b; temporary views fall back by design</td></tr>
@@ -270,7 +270,7 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
   <ul class="plain">
     <li>B1b-2b (subqueries, windows, generators, <code>CASE</code>, lambdas) and B1c. B1b-2b follows the errors unit if you say yes to answer 4.</li>
     <li>The second and third lowering units: the bridge's type mapping, and the analyzer rules.</li>
-    <li>Extension-type casts (8,402 facade SELECTs). It still needs your word on adding the two nanosecond timestamp types to <code>repark-types</code>.</li>
+    <li>Extension-type casts (8,402 facade SELECT statements). It still needs your word on adding the two nanosecond timestamp types to <code>repark-types</code>.</li>
     <li>The batch of small facade stops: <code>describe</code>, <code>extract</code>, <code>nullif</code>, <code>map_concat</code>, <code>current_catalog</code>, <code>make_array</code>, <code>to_char</code>.</li>
     <li>The nine other open PRs. #1505 stays parked and #1470 is kept for the label close.</li>
   </ul>
