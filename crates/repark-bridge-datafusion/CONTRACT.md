@@ -34,8 +34,12 @@ This crate is a migration aid. It is deleted when DataFusion is.
    that run after a plan is handed over (unit A0 counted 49). On the new route the analyzer emits those calls
    itself, by function id, and the bridge runs DataFusion with a reduced rule list: without its type coercion,
    without the rules that change a type, and without the rules whose work the analyzer has done. After
-   DataFusion plans, the type and nullability of every id are compared with the bound plan's, and a difference
-   fails loudly. The bridge does not adapt.
+   DataFusion analyzes, and again after it optimizes, the type and nullability of every id are compared with the
+   bound plan's. A difference is recorded as drift, with its class (narrowed, widened or retyped), the stage and
+   the rule after which it first shows. The bridge does not adapt. One kind of difference is recorded and not
+   counted: a column the optimizer proves cannot be null (narrowed, at optimize). Spark's optimizer narrows the
+   same way, and the schema a Spark user sees comes from the analyzed plan (owner, 2026-12-14). Every other
+   difference counts. On the new route, a counted difference stops the statement before it runs.
 4. **A row change is handed over as a plan,** never as text that is parsed again. The Iceberg write path gets
    one entry per verb that takes the source as a plan and the conditions and assignments as expressions over
    ids; the conflict filter and the pruning predicate are made from those expressions, not from text.
@@ -44,11 +48,14 @@ This crate is a migration aid. It is deleted when DataFusion is.
 6. **Fallback is decided before any write.** The route for a statement is chosen during analysis.
 7. **The fallback list only shrinks.** The route table's list of constructs that fall back may not grow, and a
    statement kind moves from one route to another by one line (rule 10).
-8. **A statement on the old route is untouched.** Shadow mode compares; it cannot change an answer.
+8. **A statement on the old route is untouched.** Shadow mode compares; it cannot change an answer, and it prints
+   nothing. Its work runs on a thread of its own name; a panic there is caught, recorded, and kept off the user's
+   stderr, and a panic anywhere else prints as it did before.
 9. **An id never passes through an API that parses names.** DataFusion's `col()` and its qualified-name readers
    fold case and split at dots. The bridge builds a column from its exact name only, and the names a user gave
    a table's columns stay below the first projection over the scan, qualified by a relation id, so that a user
-   column named like an id cannot meet one.
+   column named like an id cannot meet one. The crate's `clippy.toml` lists those calls under
+   `disallowed-methods`, and `make engine-clippy` holds it.
 10. **What cannot be stated over ids is lowered before the hand-over.** A `USING` or `NATURAL` join reaches the
     bridge as an equi-join and a projection. A set operation's output ids are mapped by the bridge, because
     DataFusion keeps the left input's.
@@ -59,11 +66,41 @@ This crate is a migration aid. It is deleted when DataFusion is.
     The attribute ids the DataFrame door already writes into field metadata are a different scheme and are
     kept apart from id names.
 
+## The baseline
+
+Counted drift, bridge errors and plans that are not bridged may only fall (owner, 2026-12-14). They were measured
+at B1b-2a on three sources: the facade suite, the grid of generated statements, and the corpus. Each bridge error
+condition, each drift class, stage and rule, and each kind that is not bridged has its own row in
+[`docs/engine/bridge-baseline.tsv`](../../docs/engine/bridge-baseline.tsv). In that file:
+
+- an error's text has its numbers written `N` and its quoted text written `<n>`; text of 90 characters or more is
+  cut at the last space in its first 90;
+- a drift row counts the ids it names, so one record with several drifting ids adds to several rows.
+
+A unit that touches the bridge measures the same rows, and it may not raise a grid or corpus row. Those two sources
+give the same numbers on every run. The facade's raw counts move between runs, because some facade shapes repeat a
+different number of times in each run. So a facade row may rise only when every statement behind the rise is one
+of those shapes, and the unit's hand-back must name them. A unit that lowers a row writes the lower number into the
+file. B1c compares rows only for statements that bridge with no counted drift.
+
+| At B1b-2a | Facade | Grid | Corpus |
+|---|---:|---:|---:|
+| Plans recorded | 152,366 | 7,242 | 21,847 |
+| Bridged | 116,790 | 2,675 | 13,587 |
+| Not bridged | 12,063 | 3,841 | 2,924 |
+| Drift with a counted record | 15,325 | 211 | 2,635 |
+| Drift, only narrowed at optimize (not counted) | 4,015 | 263 | 2,126 |
+| Bridge errors | 4,173 | 252 | 575 |
+
+The facade column was measured at B1b-2a's fourth round. Its last round changed only the thread the shadow's work
+runs on, and it moved no grid row.
+
 ## What it may depend on
 
 In F0: `repark-plan-logical`, `repark-function-api`, `repark-connector-api`, `repark-types`, `repark-conf` and
 `repark-error`. Its edges to DataFusion and to today's session crates are declared in unit B1, after the five
-probes of unit A0 have said what the bridge can rely on, and they are the owner's to approve.
+probes of unit A0 have said what the bridge can rely on, and they are the owner's to approve. B1b-2a declared
+`datafusion` (owner, 2026-12-12); the lockfile changed only in the member lists.
 
 ## What it must not contain
 
@@ -82,7 +119,10 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   rule list, the second half of invariants 3 and 4, and invariants 9 to 12.
 - **B1:** the whole facade suite passes with `SELECT` on the new route in a CI job of its own. The fallback
   list is written down. The cost on the workload replay is measured; a slowdown outside today's noise holds the
-  switch.
+  switch. **B1b-2a (2026-12-14):** the relational core bridges in the shadow; no plan aborts the process (a plan
+  deeper than the bound is recorded as not bridged); Iceberg metadata tables reach the bridge by their derived
+  name; a panic in the shadow's work prints nothing. B1b-2b (subqueries, dependent joins, windows, generators,
+  `CASE`, lambdas, element access and the remaining functions) and B1c follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.
 - **B3:** the fragment tests of the facade suite on the new route.
