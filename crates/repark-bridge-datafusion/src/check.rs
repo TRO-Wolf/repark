@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
+use datafusion::common::TableReference;
 use datafusion::common::tree_node::TreeNodeRecursion;
 use datafusion::logical_expr::{JoinConstraint, LogicalPlan};
 use repark_plan_logical::OutputShown;
@@ -78,6 +79,7 @@ pub(crate) struct Check<'a> {
     pub(crate) labels: &'a HashMap<u64, String>,
     pub(crate) output: &'a [OutputShown<'a>],
     pub(crate) renamed: bool,
+    pub(crate) union_inputs: &'a HashMap<(usize, u64), u64>,
 }
 
 impl Check<'_> {
@@ -137,10 +139,7 @@ impl Check<'_> {
     fn walk(&self, plan: &LogicalPlan, stage: Stage, found: &mut BTreeMap<(u64, bool), Drift>) {
         let _ = plan.apply_with_subqueries(|node| {
             for (qualifier, field) in node.schema().iter() {
-                if qualifier.is_some() {
-                    continue;
-                }
-                let Some(id) = self.naming.parse(field.name()) else {
+                let Some(id) = self.id_of(qualifier, field.name()) else {
                     continue;
                 };
                 let Some(expected) = self.expected.get(&id) else {
@@ -168,6 +167,15 @@ impl Check<'_> {
             }
             Ok(TreeNodeRecursion::Continue)
         });
+    }
+
+    fn id_of(&self, qualifier: Option<&TableReference>, name: &str) -> Option<u64> {
+        let id = self.naming.parse(name)?;
+        let Some(relation) = qualifier else {
+            return Some(id);
+        };
+        let index = self.naming.parse_relation(relation.table())?;
+        self.union_inputs.get(&(index, id)).copied()
     }
 
     fn output_drift(&self, plan: &LogicalPlan, stage: Stage) -> Vec<Drift> {

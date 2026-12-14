@@ -66,6 +66,7 @@ pub(crate) struct Translator<'a> {
     pub(crate) expected: HashMap<u64, Expected>,
     pub(crate) labels: HashMap<u64, String>,
     pub(crate) relations: Vec<String>,
+    pub(crate) union_inputs: HashMap<(usize, u64), u64>,
 }
 
 impl<'a> Translator<'a> {
@@ -77,6 +78,7 @@ impl<'a> Translator<'a> {
             expected: HashMap::new(),
             labels: HashMap::new(),
             relations: Vec::new(),
+            union_inputs: HashMap::new(),
         }
     }
 
@@ -369,24 +371,60 @@ impl<'a> Translator<'a> {
         inputs: Vec<LogicalPlan>,
         shown: &[Vec<Shown<'_>>],
     ) -> Step<Vec<LogicalPlan>> {
-        let relation = self.naming.relation(self.relations.len());
-        self.relations.push(UNION_INPUT.to_string());
         let mut mapped = Vec::with_capacity(inputs.len());
         for (input, columns) in inputs.into_iter().zip(shown) {
             if columns.len() != node.columns.len() {
                 return Err(Stop::not("SetOperation of a different width".to_string()));
             }
-            let items: Vec<Built> = columns
-                .iter()
-                .zip(&node.columns)
-                .map(|(one, column)| {
-                    self.naming
-                        .column(one.id)
-                        .alias_qualified(Some(relation.clone()), self.naming.id(column.id))
-                })
-                .collect();
-            mapped.push(LogicalPlanBuilder::from(input).project(items)?.build()?);
+            let index = self.relations.len();
+            let relation = self.naming.relation(index);
+            self.relations.push(UNION_INPUT.to_string());
+            let (below, sources) = self.sources(input, columns);
+            let mut items = Vec::with_capacity(columns.len());
+            for ((one, column), source) in columns.iter().zip(&node.columns).zip(sources) {
+                self.union_inputs
+                    .insert((index, column.id.get()), one.id.get());
+                items.push(
+                    source.alias_qualified(Some(relation.clone()), self.naming.id(column.id)),
+                );
+            }
+            mapped.push(LogicalPlanBuilder::from(below).project(items)?.build()?);
         }
         Ok(mapped)
+    }
+
+    fn sources(&self, input: LogicalPlan, columns: &[Shown<'_>]) -> (LogicalPlan, Vec<Built>) {
+        let LogicalPlan::Projection(projection) = input else {
+            let built = columns
+                .iter()
+                .map(|one| self.naming.column(one.id))
+                .collect();
+            return (input, built);
+        };
+        let named: HashMap<String, &Built> = projection
+            .schema
+            .iter()
+            .zip(&projection.expr)
+            .filter(|((qualifier, _), _)| qualifier.is_none())
+            .map(|((_, field), expr)| (field.name().clone(), expr))
+            .collect();
+        let found: Option<Vec<Built>> = columns
+            .iter()
+            .map(|one| {
+                named
+                    .get(&self.naming.id(one.id))
+                    .map(|expr| (*expr).clone().unalias())
+            })
+            .collect();
+        match found {
+            Some(built) => (Arc::unwrap_or_clone(projection.input), built),
+            None => {
+                let built = columns
+                    .iter()
+                    .map(|one| self.naming.column(one.id))
+                    .collect();
+                (LogicalPlan::Projection(projection), built)
+            }
+        }
     }
 }

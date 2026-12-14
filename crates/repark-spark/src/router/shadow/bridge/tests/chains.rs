@@ -1,6 +1,6 @@
 use super::fixture::{Answer, answers_as_spark, fixture};
 
-const CHAINS: [Answer; 15] = [
+const CHAINS: [Answer; 16] = [
     Answer {
         sql: "SELECT k FROM l UNION ALL SELECT k FROM r UNION ALL SELECT k FROM l",
         outcome: "bridged",
@@ -112,6 +112,13 @@ const CHAINS: [Answer; 15] = [
         names: &["a"],
         types: &["string"],
         spark: &["a", "a", "b", "c"],
+    },
+    Answer {
+        sql: "SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT CAST(NULL AS STRUCT<b: INT, a: INT>) AS s",
+        outcome: "drift retyped/analyze/spark_nullability",
+        names: &["s"],
+        types: &["struct<a:int,b:int>"],
+        spark: &["NULL", "{a: 1, b: 2}"],
     },
 ];
 

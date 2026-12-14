@@ -134,6 +134,7 @@ fn planned(
         labels: &translator.labels,
         output: &output,
         renamed: rename == Rename::Planned,
+        union_inputs: &translator.union_inputs,
     };
     let rules = analyzer(state);
     let translated = plan.clone();
