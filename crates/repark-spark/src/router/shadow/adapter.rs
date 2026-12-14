@@ -104,10 +104,15 @@ impl Scans {
     }
 
     fn scanned(&self, parts: &[String]) -> Option<SchemaRef> {
-        self.source(parts).map(|source| source.schema())
+        self.exact(parts).map(|source| source.schema())
     }
 
     pub(super) fn source(&self, parts: &[String]) -> Option<Arc<dyn TableSource>> {
+        self.exact(parts)
+            .or_else(|| self.exact(&dollar_form(parts)?))
+    }
+
+    fn exact(&self, parts: &[String]) -> Option<Arc<dyn TableSource>> {
         let reference = match parts {
             [table] => TableReference::bare(table.as_str()),
             [schema, table] => TableReference::partial(schema.as_str(), table.as_str()),
@@ -128,12 +133,7 @@ impl Scans {
     }
 
     fn derived(&self, parts: &[String]) -> Option<SchemaRef> {
-        let [base @ .., table, derived] = parts else {
-            return None;
-        };
-        let mut joined = base.to_vec();
-        joined.push(format!("{table}${derived}"));
-        self.scanned(&joined)
+        self.scanned(&dollar_form(parts)?)
     }
 
     pub(super) fn pinned(&self, snapshot: Option<i64>) -> Result<SchemaRef, String> {
@@ -159,6 +159,15 @@ impl Scans {
             _ => Err("the old route's plan holds pinned reads of more than one shape".to_string()),
         }
     }
+}
+
+fn dollar_form(parts: &[String]) -> Option<Vec<String>> {
+    let [base @ .., table, derived] = parts else {
+        return None;
+    };
+    let mut joined = base.to_vec();
+    joined.push(format!("{table}${derived}"));
+    Some(joined)
 }
 
 pub(super) async fn temporary(
