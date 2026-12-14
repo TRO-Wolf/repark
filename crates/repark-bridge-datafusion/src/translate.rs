@@ -323,7 +323,7 @@ impl<'a> Translator<'a> {
     ) -> Step<LogicalPlan> {
         let union = node.kind == SetKind::Union;
         let inputs = if union {
-            self.to_outputs(node, inputs, shown)?
+            self.outputs_of(node, inputs, shown)?
         } else {
             inputs
         };
@@ -365,7 +365,7 @@ impl<'a> Translator<'a> {
         Ok(LogicalPlanBuilder::from(combined).project(fresh)?.build()?)
     }
 
-    fn to_outputs(
+    fn outputs_of(
         &mut self,
         node: &SetOperation,
         inputs: Vec<LogicalPlan>,
@@ -416,15 +416,13 @@ impl<'a> Translator<'a> {
                     .map(|expr| (*expr).clone().unalias())
             })
             .collect();
-        match found {
-            Some(built) => (Arc::unwrap_or_clone(projection.input), built),
-            None => {
-                let built = columns
-                    .iter()
-                    .map(|one| self.naming.column(one.id))
-                    .collect();
-                (LogicalPlan::Projection(projection), built)
-            }
+        if let Some(built) = found {
+            return (Arc::unwrap_or_clone(projection.input), built);
         }
+        let built = columns
+            .iter()
+            .map(|one| self.naming.column(one.id))
+            .collect();
+        (LogicalPlan::Projection(projection), built)
     }
 }
