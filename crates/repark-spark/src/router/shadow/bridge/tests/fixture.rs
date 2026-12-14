@@ -159,6 +159,85 @@ pub(super) async fn bound(fx: &Fixture, sql: &str) -> (World, Statement) {
     (world, statement.expect("a bound query"))
 }
 
+pub(super) struct Refused {
+    pub(super) old: String,
+    pub(super) outcome: String,
+    pub(super) answer: Option<Ran>,
+}
+
+pub(super) async fn refused(fx: &Fixture, sql: &str) -> Refused {
+    let ctx = fx.session.context();
+    let catalogs = fx.session.catalogs_snapshot();
+    let temp_views: &dyn TempViewSession = &fx.session;
+    let read_only: HashSet<String> = HashSet::new();
+    let options = StatementWriteOptions::empty();
+    let old = |text: &'static str| {
+        Box::pin(crate::router::execute_on_old_route(
+            ctx,
+            &catalogs,
+            text,
+            &read_only,
+            &options,
+            Some(temp_views),
+        ))
+    };
+    let result = Box::pin(crate::router::execute_on_old_route(
+        ctx,
+        &catalogs,
+        sql,
+        &read_only,
+        &options,
+        Some(temp_views),
+    ))
+    .await;
+    let Err(error) = &result else {
+        panic!("the old route answers {sql}");
+    };
+    let stand_in = old("SELECT 1").await;
+    let measured = parse_measured(sql, &ParseOptions::default()).expect("parses");
+    let seen = Seen {
+        ctx,
+        catalogs: &catalogs,
+        temp_views: Some(temp_views),
+        said: Said {
+            origin: StatementOrigin::User,
+            original: Some(sql),
+        },
+        sql,
+        result: &result,
+        old: Duration::ZERO,
+    };
+    let world = gather(&seen, &measured).await;
+    let (_, statement) = world
+        .bind(&measured, sql, &stand_in, "Query")
+        .unwrap_or_else(|error| panic!("{sql} binds: {error}"));
+    let statement = statement.expect("a bound query");
+    let state = ctx.state();
+    let functions = Functions::of(&state);
+    let sources = Sources {
+        scans: &world.scans,
+        session: &world.session,
+        temp_views: Some(temp_views),
+    };
+    let report = bridge::report(
+        &sources,
+        &statement,
+        &state,
+        &functions,
+        Naming::Hash,
+        |report| report,
+    );
+    let answer = match &report.planned {
+        Some(planned) => Some(ran(&state, planned).await),
+        None => None,
+    };
+    Refused {
+        old: error.to_string(),
+        outcome: summary(&report.outcome),
+        answer,
+    }
+}
+
 async fn reported(
     fx: &Fixture,
     sql: &str,

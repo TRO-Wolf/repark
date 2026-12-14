@@ -78,6 +78,9 @@ impl Translator<'_> {
             Handle::Pairs { map, list } => {
                 pairs(&map, &list, arguments).ok_or_else(|| Stop::not(function_name(id)))
             }
+            Handle::Reversed(udf) => {
+                reversed(&udf, arguments).ok_or_else(|| Stop::not(function_name(id)))
+            }
         }
     }
 
@@ -198,6 +201,22 @@ fn pairs(map: &Arc<ScalarUDF>, list: &Arc<ScalarUDF>, arguments: Vec<Built>) -> 
     Some(Built::ScalarFunction(ScalarFunction::new_udf(
         Arc::clone(map),
         vec![listed(keys), listed(values)],
+    )))
+}
+
+fn reversed(udf: &Arc<ScalarUDF>, arguments: Vec<Built>) -> Option<Built> {
+    let mut arguments = arguments.into_iter();
+    let first = arguments.next()?;
+    let second = arguments.next()?;
+    let from_start = arguments
+        .next()
+        .is_none_or(|third| matches!(third, Built::Literal(ScalarValue::Int32(Some(1)), _)));
+    if !from_start || arguments.next().is_some() {
+        return None;
+    }
+    Some(Built::ScalarFunction(ScalarFunction::new_udf(
+        Arc::clone(udf),
+        vec![second, first],
     )))
 }
 
