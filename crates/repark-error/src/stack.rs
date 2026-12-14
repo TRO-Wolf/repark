@@ -52,6 +52,14 @@ pub fn exhausted(size: usize) -> ! {
     handle_alloc_error(Layout::from_size_align(size, 4096).unwrap_or_else(|_| Layout::new::<u8>()))
 }
 
+fn named(size: usize) -> std::thread::Builder {
+    let builder = std::thread::Builder::new().stack_size(size);
+    match std::thread::current().name() {
+        Some(name) => builder.name(name.to_string()),
+        None => builder,
+    }
+}
+
 #[must_use]
 pub fn hop_stack() -> usize {
     HOP_LEVELS.saturating_mul(NODE_BUDGET).saturating_add(BASE)
@@ -60,9 +68,7 @@ pub fn hop_stack() -> usize {
 pub fn moved<T: Send>(work: impl FnOnce(Depth) -> T + Send) -> T {
     let size = hop_stack();
     std::thread::scope(|scope| {
-        let started = std::thread::Builder::new()
-            .stack_size(size)
-            .spawn_scoped(scope, move || work(Depth(HOP_LEVELS)));
+        let started = named(size).spawn_scoped(scope, move || work(Depth(HOP_LEVELS)));
         match started {
             Ok(handle) => match handle.join() {
                 Ok(value) => value,
@@ -112,14 +118,11 @@ pub fn with_depth<T: Send>(depth: usize, work: impl FnOnce() -> T + Send) -> Res
     }
     let size = stack_for(depth);
     std::thread::scope(|scope| {
-        let handle = std::thread::Builder::new()
-            .stack_size(size)
-            .spawn_scoped(scope, work)
-            .map_err(|error| {
-                Error::internal(format!(
-                    "a stack of {size} bytes for work {depth} levels deep could not be started: {error}"
-                ))
-            })?;
+        let handle = named(size).spawn_scoped(scope, work).map_err(|error| {
+            Error::internal(format!(
+                "a stack of {size} bytes for work {depth} levels deep could not be started: {error}"
+            ))
+        })?;
         match handle.join() {
             Ok(value) => Ok(value),
             Err(payload) => std::panic::resume_unwind(payload),

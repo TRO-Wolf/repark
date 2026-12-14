@@ -1,4 +1,6 @@
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::{AssertUnwindSafe, catch_unwind, set_hook, take_hook};
+use std::sync::Once;
+use std::thread::{Builder, scope};
 use std::time::{Duration, Instant};
 
 use datafusion::error::Result as DfResult;
@@ -24,6 +26,10 @@ use super::{functions, types};
 const VIEW_LEVELS: usize = 6;
 const CONSTRUCT_WIDTH: usize = 160;
 const PANIC: &str = "a panic in the new front";
+const SHADOW_THREAD: &str = "repark-shadow";
+const SHADOW_STACK: usize = 128 * 1024 * 1024;
+
+static QUIET: Once = Once::new();
 
 pub(crate) struct Seen<'a> {
     pub(crate) ctx: &'a SessionContext,
@@ -45,8 +51,37 @@ pub(super) struct World {
     relations: Vec<Described>,
 }
 
-fn guarded<T>(work: impl FnOnce() -> T) -> Option<T> {
-    catch_unwind(AssertUnwindSafe(work)).ok()
+fn quiet() {
+    QUIET.call_once(wrap);
+}
+
+fn wrap() {
+    let wrapped = take_hook();
+    set_hook(Box::new(move |info| {
+        if std::thread::current().name() != Some(SHADOW_THREAD) {
+            wrapped(info);
+        }
+    }));
+}
+
+fn guarded<T: Send>(work: impl FnOnce() -> T + Send) -> Result<Option<T>, Error> {
+    on_thread(SHADOW_STACK, work)
+}
+
+fn on_thread<T: Send>(size: usize, work: impl FnOnce() -> T + Send) -> Result<Option<T>, Error> {
+    quiet();
+    scope(|scope| {
+        Builder::new()
+            .name(SHADOW_THREAD.to_string())
+            .stack_size(size)
+            .spawn_scoped(scope, || catch_unwind(AssertUnwindSafe(work)).ok())
+            .map(|handle| handle.join().ok().flatten())
+            .map_err(|error| {
+                Error::internal(format!(
+                    "the shadow's thread of {size} bytes could not be started: {error}"
+                ))
+            })
+    })
 }
 
 pub(super) async fn shadow(seen: &Seen<'_>) -> String {
@@ -67,13 +102,13 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
     }
     let text = seen.said.original.unwrap_or(seen.sql);
     let measured = match guarded(|| parse_measured(text, &ParseOptions::default())) {
-        Some(Ok(measured)) => measured,
-        Some(Err(error)) => {
+        Ok(Some(Ok(measured))) => measured,
+        Ok(Some(Err(error))) | Err(error) => {
             (head.outcome, head.stop) = classify(&error, "parse");
             head.examine = examine(&error, text);
             return record::block(&head, &[], &[], started.elapsed());
         }
-        None => {
+        Ok(None) => {
             (head.outcome, head.stop) = ("not yet a panic".to_string(), "panic");
             head.examine = Some((PANIC.to_string(), text.to_string()));
             return record::block(&head, &[], &[], started.elapsed());
@@ -84,7 +119,7 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
     let world = gather(seen, &measured).await;
     let bound = guarded(|| world.bind(&measured, text, seen.result, head.kind));
     let columns = match bound {
-        Some(Ok((columns, bound))) => {
+        Ok(Some(Ok((columns, bound)))) => {
             head.outcome = "bound".to_string();
             head.stop = "-";
             if let Some(bound) = bound {
@@ -93,20 +128,22 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
                     session: &world.session,
                     temp_views: seen.temp_views,
                 };
-                head.bridge = Some(
-                    guarded(|| bridge::run(seen.ctx, &sources, &bound)).unwrap_or_else(|| {
+                head.bridge = Some(match guarded(|| bridge::run(seen.ctx, &sources, &bound)) {
+                    Ok(Some(lines)) => lines,
+                    Ok(None) => {
                         bridge::lines(&Outcome::Error("a panic in the bridge".to_string()), 0)
-                    }),
-                );
+                    }
+                    Err(error) => bridge::lines(&Outcome::Error(error.message()), 0),
+                });
             }
             columns
         }
-        Some(Err(error)) => {
+        Ok(Some(Err(error))) | Err(error) => {
             (head.outcome, head.stop) = classify(&error, "analyze");
             head.examine = examine(&error, text);
             Vec::new()
         }
-        None => {
+        Ok(None) => {
             (head.outcome, head.stop) = ("not yet a panic".to_string(), "panic");
             head.examine = Some((PANIC.to_string(), text.to_string()));
             Vec::new()
@@ -369,7 +406,9 @@ impl Gathering<'_> {
         if level >= VIEW_LEVELS {
             return None;
         }
-        let body = guarded(|| parse_query(&view.text, &ParseOptions::default()))?.ok()?;
+        let body = guarded(|| parse_query(&view.text, &ParseOptions::default()))
+            .ok()??
+            .ok()?;
         let written = parts_of(&refers_in(&body).relations);
         for listed in &written {
             if let [name] = listed.parts.as_slice()
@@ -447,3 +486,6 @@ fn snapshot(case_sensitive: bool, ansi: bool) -> Snapshot {
     let _ = settings.set("spark.sql.ansi.enabled", flag(ansi));
     settings.snapshot()
 }
+
+#[cfg(test)]
+mod tests;
