@@ -18,8 +18,6 @@ use crate::types;
 
 pub(crate) const DEPTH: usize = 512;
 
-const UNION_INPUT: &str = "union";
-
 pub trait Tables: Sync {
     fn source(&self, catalog: Option<&str>, name: &[String]) -> Option<Arc<dyn TableSource>>;
 
@@ -66,7 +64,7 @@ pub(crate) struct Translator<'a> {
     pub(crate) expected: HashMap<u64, Expected>,
     pub(crate) labels: HashMap<u64, String>,
     pub(crate) relations: Vec<String>,
-    pub(crate) union_inputs: HashMap<(usize, u64), u64>,
+    pub(crate) union_inputs: HashMap<u64, Vec<u64>>,
 }
 
 impl<'a> Translator<'a> {
@@ -376,17 +374,14 @@ impl<'a> Translator<'a> {
             if columns.len() != node.columns.len() {
                 return Err(Stop::not("SetOperation of a different width".to_string()));
             }
-            let index = self.relations.len();
-            let relation = self.naming.relation(index);
-            self.relations.push(UNION_INPUT.to_string());
             let (below, sources) = self.sources(input, columns);
             let mut items = Vec::with_capacity(columns.len());
             for ((one, column), source) in columns.iter().zip(&node.columns).zip(sources) {
                 self.union_inputs
-                    .insert((index, column.id.get()), one.id.get());
-                items.push(
-                    source.alias_qualified(Some(relation.clone()), self.naming.id(column.id)),
-                );
+                    .entry(column.id.get())
+                    .or_default()
+                    .push(one.id.get());
+                items.push(source.alias(self.naming.id(column.id)));
             }
             mapped.push(LogicalPlanBuilder::from(below).project(items)?.build()?);
         }

@@ -15,6 +15,7 @@ mod maps;
 mod relations;
 mod rules;
 mod shapes;
+mod unions;
 
 use fixture::{bridged, bridged_with, expect, fixture, named_like_ids};
 

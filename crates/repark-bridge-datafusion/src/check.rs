@@ -1,8 +1,9 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
-use datafusion::common::TableReference;
-use datafusion::common::tree_node::TreeNodeRecursion;
-use datafusion::logical_expr::{JoinConstraint, LogicalPlan};
+use datafusion::arrow::datatypes::Field;
+use datafusion::common::Result as Visited;
+use datafusion::common::tree_node::{TreeNodeRecursion, TreeNodeVisitor};
+use datafusion::logical_expr::{JoinConstraint, LogicalPlan, Union};
 use repark_plan_logical::OutputShown;
 
 use crate::names::Naming;
@@ -79,7 +80,7 @@ pub(crate) struct Check<'a> {
     pub(crate) labels: &'a HashMap<u64, String>,
     pub(crate) output: &'a [OutputShown<'a>],
     pub(crate) renamed: bool,
-    pub(crate) union_inputs: &'a HashMap<(usize, u64), u64>,
+    pub(crate) union_inputs: &'a HashMap<u64, Vec<u64>>,
 }
 
 impl Check<'_> {
@@ -137,45 +138,68 @@ impl Check<'_> {
     }
 
     fn walk(&self, plan: &LogicalPlan, stage: Stage, found: &mut BTreeMap<(u64, bool), Drift>) {
+        let mut defined = HashSet::new();
         let _ = plan.apply_with_subqueries(|node| {
-            for (qualifier, field) in node.schema().iter() {
-                let Some(id) = self.id_of(qualifier, field.name()) else {
-                    continue;
-                };
-                let Some(expected) = self.expected.get(&id) else {
-                    continue;
-                };
-                let typed = types::same(field.data_type(), &expected.data_type);
-                let nulled = expected.nullable.contains(&field.is_nullable());
-                if typed && nulled {
-                    continue;
-                }
-                found
-                    .entry((id, field.is_nullable()))
-                    .or_insert_with(|| Drift {
-                        stage,
-                        class: Class::of(typed, field.is_nullable()),
-                        rule: None,
-                        id: Some(id),
-                        name: self.labels.get(&id).cloned().unwrap_or_default(),
-                        expected: (
-                            expected.data_type.catalog_string(),
-                            expected.nullable.contains(&true),
-                        ),
-                        found: (types::shown(field.data_type()), field.is_nullable()),
-                    });
+            if let LogicalPlan::Union(union) = node {
+                defined.extend(self.ids(union));
             }
             Ok(TreeNodeRecursion::Continue)
         });
+        let mut walker = Walker {
+            check: self,
+            stage,
+            defined,
+            found,
+            frames: Vec::new(),
+        };
+        let _ = plan.visit_with_subqueries(&mut walker);
     }
 
-    fn id_of(&self, qualifier: Option<&TableReference>, name: &str) -> Option<u64> {
-        let id = self.naming.parse(name)?;
-        let Some(relation) = qualifier else {
-            return Some(id);
-        };
-        let index = self.naming.parse_relation(relation.table())?;
-        self.union_inputs.get(&(index, id)).copied()
+    fn ids<'u>(&self, union: &'u Union) -> impl Iterator<Item = u64> + 'u {
+        let naming = self.naming;
+        union
+            .schema
+            .fields()
+            .iter()
+            .filter_map(move |field| naming.parse(field.name()))
+    }
+
+    fn differs(&self, id: u64, field: &Field, stage: Stage) -> Option<Drift> {
+        let expected = self.expected.get(&id)?;
+        let typed = types::same(field.data_type(), &expected.data_type);
+        if typed && expected.nullable.contains(&field.is_nullable()) {
+            return None;
+        }
+        Some(Drift {
+            stage,
+            class: Class::of(typed, field.is_nullable()),
+            rule: None,
+            id: Some(id),
+            name: self.labels.get(&id).cloned().unwrap_or_default(),
+            expected: (
+                expected.data_type.catalog_string(),
+                expected.nullable.contains(&true),
+            ),
+            found: (types::shown(field.data_type()), field.is_nullable()),
+        })
+    }
+
+    fn any_input_holds(&self, output: u64, field: &Field) -> bool {
+        let mut seen = HashSet::from([output]);
+        let mut next = vec![output];
+        let (mut typed, mut nulled) = (false, false);
+        while let Some(id) = next.pop() {
+            if let Some(expected) = self.expected.get(&id) {
+                typed |= types::same(field.data_type(), &expected.data_type);
+                nulled |= expected.nullable.contains(&field.is_nullable());
+            }
+            for input in self.union_inputs.get(&id).into_iter().flatten() {
+                if seen.insert(*input) {
+                    next.push(*input);
+                }
+            }
+        }
+        typed && nulled
     }
 
     fn output_drift(&self, plan: &LogicalPlan, stage: Stage) -> Vec<Drift> {
@@ -241,4 +265,114 @@ pub fn joins_by_name(plan: &LogicalPlan) -> bool {
         Ok(TreeNodeRecursion::Continue)
     });
     found
+}
+
+struct Outputs {
+    inputs: Vec<(u64, Vec<u64>)>,
+    exact: bool,
+}
+
+struct Frame {
+    inside: HashMap<u64, Option<u64>>,
+    union: Option<Outputs>,
+    children: usize,
+}
+
+struct Walker<'w, 'a> {
+    check: &'w Check<'a>,
+    stage: Stage,
+    defined: HashSet<u64>,
+    found: &'w mut BTreeMap<(u64, bool), Drift>,
+    frames: Vec<Frame>,
+}
+
+impl Walker<'_, '_> {
+    fn inside(&mut self) -> HashMap<u64, Option<u64>> {
+        let Some(parent) = self.frames.last_mut() else {
+            return HashMap::new();
+        };
+        let mut inside = parent.inside.clone();
+        if let Some(union) = &parent.union {
+            let at = parent.children;
+            parent.children += 1;
+            for (output, inputs) in &union.inputs {
+                let input = inputs.get(at).copied().filter(|_| union.exact);
+                inside.insert(*output, input);
+            }
+        }
+        inside
+    }
+
+    fn outputs(&self, union: &Union) -> Outputs {
+        let inputs: Vec<(u64, Vec<u64>)> = self
+            .check
+            .ids(union)
+            .map(|output| {
+                let all = self.check.union_inputs.get(&output).cloned();
+                (output, all.unwrap_or_default())
+            })
+            .collect();
+        let exact = self.stage == Stage::Analyze
+            && inputs
+                .iter()
+                .all(|(_, all)| all.len() == union.inputs.len());
+        Outputs { inputs, exact }
+    }
+
+    fn target(&self, id: u64, inside: &HashMap<u64, Option<u64>>) -> (u64, bool) {
+        match inside.get(&id) {
+            Some(Some(input)) => (*input, false),
+            Some(None) => (id, true),
+            None => {
+                let gone = self.check.union_inputs.contains_key(&id) && !self.defined.contains(&id);
+                (id, gone)
+            }
+        }
+    }
+
+    fn field(&mut self, id: u64, field: &Field, inside: &HashMap<u64, Option<u64>>) {
+        let (target, any) = self.target(id, inside);
+        let Some(drift) = self.check.differs(target, field, self.stage) else {
+            return;
+        };
+        if any && self.check.any_input_holds(target, field) {
+            return;
+        }
+        self.found
+            .entry((target, field.is_nullable()))
+            .or_insert(drift);
+    }
+}
+
+impl<'n> TreeNodeVisitor<'n> for Walker<'_, '_> {
+    type Node = LogicalPlan;
+
+    fn f_down(&mut self, node: &'n LogicalPlan) -> Visited<TreeNodeRecursion> {
+        let inside = self.inside();
+        for (qualifier, field) in node.schema().iter() {
+            if qualifier.is_some() {
+                continue;
+            }
+            let Some(id) = self.check.naming.parse(field.name()) else {
+                continue;
+            };
+            self.field(id, field, &inside);
+        }
+        let union = if let LogicalPlan::Union(union) = node {
+            Some(self.outputs(union))
+        } else {
+            None
+        };
+        self.frames.push(Frame {
+            inside,
+            union,
+            children: 0,
+        });
+        Ok(TreeNodeRecursion::Continue)
+    }
+
+    fn f_up(&mut self, _node: &'n LogicalPlan) -> Visited<TreeNodeRecursion> {
+        self.frames.pop();
+        Ok(TreeNodeRecursion::Continue)
+    }
 }
