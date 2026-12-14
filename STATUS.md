@@ -5,11 +5,11 @@
 > [docs/adr/](docs/adr/); the contract is [AGENTS.md](AGENTS.md) (with [CLAUDE.md](CLAUDE.md) and
 > [.agents/](.agents/map.md) as thin adapters). A current-state fact changes **here**; other files point here.
 
-_Last updated: 2026-12-14._
+_Last updated: 2026-12-15._
 
 ## Now
 
-As of 2026-12-14. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+As of 2026-12-15. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
 
 | Number | Today |
 |---|---|
@@ -24,7 +24,7 @@ As of 2026-12-14. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 - **Shipped:** v1.5.11, a dependency patch: `serde_json` 1.0.157 for RUSTSEC-2026-0649 and -0650 (#1515) and five patch bumps (#1579) ([Release state](#release-state)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** twelve fixes, #1458 to #1486, each in the [v1.5.8](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md) or [v1.5.9](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md) notes. The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
-- **Own query engine** (owner, 2026-12-06): the shadow binds each user statement beside the old route (B1b-1, #1594); the bridge's core (B1b-2a) is in review.
+- **Own query engine** (owner, 2026-12-06): the shadow binds each statement (B1b-1, #1594) and bridges each bound `SELECT` to DataFusion (B1b-2a, #1602; BERR1, #1603); slice 1 of B1b-2b is in check. [Drift step 0](docs/engine/drift-step-0-2026-12-14.md): Spark agrees with the bound plan.
 - **AWS:** a stale session's append commits on Glue and S3 Tables, as Spark's does (run 49199007538); the refusal is Hadoop's alone ([card](task/roadmap/mid-term/cards-2026-12-11/stale-hadoop-append-no-rebase-1-card-2026-12-11.md)).
 - **Next:** G8 once the owner's AWS scratch profile exists; then the label PR (G10) (owner, 2026-12-12).
 
@@ -38,9 +38,7 @@ As of 2026-12-14. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 
 **v1.5.8 (2026-12-03):** 26 data-safety fixes since 1.5.7, every label-blocking card then rated among them, listed in the [notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md). Tagged `v1.5.8` at `602eb6f7`; on PyPI with five wheels. Qualification: [record](task/roadmap/mid-term/v1-5-8-qualification-record.md).
 
-**v1.5.7 (2026-11-22):** the data-safety fixes for 1.5.6, listed in the [notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md). Tagged `v1.5.7` at `450a0dfe`; on PyPI with five wheels. Qualification: [record](task/roadmap/mid-term/v1-5-7-qualification-record.md).
-
-**v1.5.6 (2026-11-08):** the empty-DML guard (EMPTY-DML-SHARED-GUARD-1, #1277) and the rest of the cycle, in the [notes](task/roadmap/mid-term/v1-5-6-release-notes-2026-11-08.md). Tagged `v1.5.6` at `ae60c359`; on PyPI with five wheels. [Record](task/roadmap/mid-term/v1-5-6-qualification-record.md).
+**v1.5.7 (2026-11-22) and v1.5.6 (2026-11-08):** data-safety fixes, and the empty-DML guard (#1277). Notes: [1.5.7](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md), [1.5.6](task/roadmap/mid-term/v1-5-6-release-notes-2026-11-08.md). Tagged at `450a0dfe` and `ae60c359`; on PyPI with five wheels. Records: [1.5.7](task/roadmap/mid-term/v1-5-7-qualification-record.md), [1.5.6](task/roadmap/mid-term/v1-5-6-qualification-record.md).
 
 **v1.5.1 to v1.5.5 (09-29 to 10-13):** S3 path writes, the frame door, the Postgres write core and more, each in its notes; v1.5.5 re-tagged at `7fb5f6b2` (#1127). Notes: [1.5.5](task/roadmap/mid-term/v1-5-5-release-notes-2026-10-13.md), [1.5.1](task/roadmap/mid-term/v1-5-1-release-notes-2026-09-29.md), [1.5.2](task/roadmap/mid-term/v1-5-2-release-notes-2026-10-03.md), [1.5.3](task/roadmap/mid-term/v1-5-3-release-notes-2026-10-07.md), [1.5.4](task/roadmap/mid-term/v1-5-4-release-notes-2026-10-10.md).
 
