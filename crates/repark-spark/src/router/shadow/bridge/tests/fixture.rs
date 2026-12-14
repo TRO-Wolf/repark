@@ -1,4 +1,6 @@
+use std::any::Any;
 use std::collections::HashSet;
+use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -8,7 +10,10 @@ use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions};
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::{Expr, LogicalPlan};
-use repark_bridge_datafusion::{Functions, NAMINGS, Naming, Outcome, Statement, rename_batch};
+use futures::FutureExt;
+use repark_bridge_datafusion::{
+    Functions, NAMINGS, Naming, Outcome, Planned, Report, Statement, rename_batch,
+};
 use repark_core::{ReparkSession, SqlDialect, StatementOrigin, TempViewSession};
 use repark_parser_spark::{ParseOptions, parse_measured};
 use tempfile::TempDir;
@@ -154,13 +159,13 @@ pub(super) async fn bound(fx: &Fixture, sql: &str) -> (World, Statement) {
     (world, statement.expect("a bound query"))
 }
 
-pub(super) async fn bridged_with(
+async fn reported(
     fx: &Fixture,
     sql: &str,
     naming: Naming,
     state: &SessionState,
     functions: &Functions,
-) -> Bridged {
+) -> Report {
     let (world, statement) = bound(fx, sql).await;
     let temp_views: &dyn TempViewSession = &fx.session;
     let sources = Sources {
@@ -168,9 +173,74 @@ pub(super) async fn bridged_with(
         session: &world.session,
         temp_views: Some(temp_views),
     };
-    let report = bridge::report(&sources, &statement, state, functions, naming, |report| {
+    bridge::report(&sources, &statement, state, functions, naming, |report| {
         report
-    });
+    })
+}
+
+pub(super) type Ran = Result<(Vec<String>, Vec<String>), String>;
+
+pub(super) struct Attempt {
+    pub(super) outcome: String,
+    pub(super) answer: Option<Ran>,
+    pub(super) foreign: Vec<String>,
+}
+
+fn panicked(payload: &(dyn Any + Send)) -> String {
+    let text = payload
+        .downcast_ref::<String>()
+        .cloned()
+        .or_else(|| {
+            payload
+                .downcast_ref::<&str>()
+                .map(|text| (*text).to_string())
+        })
+        .unwrap_or_default();
+    format!("panic: {text}")
+}
+
+pub(super) async fn attempt(fx: &Fixture, sql: &str, naming: Naming) -> Attempt {
+    let state = fx.session.context().state();
+    let functions = Functions::of(&state);
+    let report = match AssertUnwindSafe(reported(fx, sql, naming, &state, &functions))
+        .catch_unwind()
+        .await
+    {
+        Ok(report) => report,
+        Err(payload) => {
+            return Attempt {
+                outcome: panicked(payload.as_ref()),
+                answer: None,
+                foreign: Vec::new(),
+            };
+        }
+    };
+    let Some(planned) = &report.planned else {
+        return Attempt {
+            outcome: summary(&report.outcome),
+            answer: None,
+            foreign: Vec::new(),
+        };
+    };
+    let answer = AssertUnwindSafe(ran(&state, planned))
+        .catch_unwind()
+        .await
+        .unwrap_or_else(|payload| Err(panicked(payload.as_ref())));
+    Attempt {
+        outcome: summary(&report.outcome),
+        answer: Some(answer),
+        foreign: foreign(naming, &planned.plan),
+    }
+}
+
+pub(super) async fn bridged_with(
+    fx: &Fixture,
+    sql: &str,
+    naming: Naming,
+    state: &SessionState,
+    functions: &Functions,
+) -> Bridged {
+    let report = reported(fx, sql, naming, state, functions).await;
     let Some(planned) = report.planned else {
         return Bridged {
             outcome: report.outcome,
@@ -180,14 +250,27 @@ pub(super) async fn bridged_with(
             plan: None,
         };
     };
+    let (rows, names) = ran(state, &planned)
+        .await
+        .unwrap_or_else(|error| panic!("{sql} {error}"));
+    Bridged {
+        outcome: report.outcome,
+        rows,
+        names,
+        foreign: foreign(naming, &planned.plan),
+        plan: Some(planned.plan),
+    }
+}
+
+pub(super) async fn ran(state: &SessionState, planned: &Planned) -> Ran {
     let physical = state
         .query_planner()
         .create_physical_plan(&planned.plan, state)
         .await
-        .unwrap_or_else(|error| panic!("{sql} plans: {error}"));
+        .map_err(|error| format!("plans: {error}"))?;
     let batches = datafusion::physical_plan::collect(physical, state.task_ctx())
         .await
-        .unwrap_or_else(|error| panic!("{sql} runs: {error}"));
+        .map_err(|error| format!("runs: {error}"))?;
     let batches: Vec<RecordBatch> = batches
         .iter()
         .map(|batch| rename_batch(batch, &planned.rename).expect("renamed"))
@@ -200,13 +283,7 @@ pub(super) async fn bridged_with(
             .map(|field| field.name().clone())
             .collect()
     });
-    Bridged {
-        outcome: report.outcome,
-        rows: rows(&batches),
-        names,
-        foreign: foreign(naming, &planned.plan),
-        plan: Some(planned.plan),
-    }
+    Ok((rows(&batches), names))
 }
 
 pub(super) async fn bridged(fx: &Fixture, sql: &str, naming: Naming) -> Bridged {
@@ -332,6 +409,44 @@ pub(super) async fn answers_as_spark(fx: &Fixture, answers: &[Answer]) {
             );
         }
     }
+}
+
+pub(super) async fn mismatches(fx: &Fixture, answers: &[Answer]) -> Vec<String> {
+    let mut found = Vec::new();
+    for answer in answers {
+        let types = shown_types(fx, answer.sql).await;
+        if types != answer.types {
+            found.push(format!("{}: types {types:?}", answer.sql));
+        }
+        for naming in NAMINGS {
+            let seen = attempt(fx, answer.sql, naming).await;
+            if seen.outcome != answer.outcome {
+                found.push(format!(
+                    "{naming:?} {}: outcome {}",
+                    answer.sql, seen.outcome
+                ));
+            }
+            match seen.answer {
+                None => {}
+                Some(Err(error)) => found.push(format!("{naming:?} {}: {error}", answer.sql)),
+                Some(Ok((rows, names))) => {
+                    if rows != expect(answer.spark) {
+                        found.push(format!("{naming:?} {}: rows {rows:?}", answer.sql));
+                    }
+                    if names != answer.names {
+                        found.push(format!("{naming:?} {}: names {names:?}", answer.sql));
+                    }
+                }
+            }
+            if !seen.foreign.is_empty() {
+                found.push(format!(
+                    "{naming:?} {}: foreign {:?}",
+                    answer.sql, seen.foreign
+                ));
+            }
+        }
+    }
+    found
 }
 
 pub(super) fn expect(rows: &[&str]) -> Vec<String> {

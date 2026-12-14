@@ -1,12 +1,16 @@
 use std::sync::Arc;
 
 use datafusion::common::ScalarValue;
-use datafusion::logical_expr::expr::{AggregateFunction, InList, Like, ScalarFunction};
+use datafusion::logical_expr::expr::{
+    AggregateFunction, Case as Choice, InList, Like, ScalarFunction,
+};
 use datafusion::logical_expr::{
     BinaryExpr, Cast as CastTo, Expr as Built, ScalarUDF, SortExpr, TryCast,
 };
 use repark_function_api::FunctionId;
-use repark_plan_logical::{AggregateCall, Call, Cast, CastKind, Expr, FieldAccess, SortKey};
+use repark_plan_logical::{
+    AggregateCall, Call, Case, Cast, CastKind, ElementAccess, Expr, FieldAccess, SortKey,
+};
 use repark_types::DataType;
 
 use crate::functions::{Handle, Shape};
@@ -30,12 +34,11 @@ impl Translator<'_> {
             Expr::Call(call) => self.call(call, depth),
             Expr::Cast(cast) => self.cast(cast, depth),
             Expr::Field(access) => self.field(access, depth),
-            Expr::Outer(_)
-            | Expr::Variable(_)
-            | Expr::Case(_)
-            | Expr::Element(_)
-            | Expr::Lambda(_)
-            | Expr::Subquery(_) => Err(Stop::not(kind_name(value))),
+            Expr::Case(case) => self.case(case, depth),
+            Expr::Element(access) => self.element(access, depth),
+            Expr::Outer(_) | Expr::Variable(_) | Expr::Lambda(_) | Expr::Subquery(_) => {
+                Err(Stop::not(kind_name(value)))
+            }
         }
     }
 
@@ -109,6 +112,39 @@ impl Translator<'_> {
         Ok(Built::ScalarFunction(ScalarFunction::new_udf(
             udf,
             vec![input, Built::Literal(ScalarValue::Utf8(Some(name)), None)],
+        )))
+    }
+
+    fn case(&mut self, case: &Case, depth: usize) -> Step<Built> {
+        let mut branches = Vec::with_capacity(case.branches.len());
+        for branch in &case.branches {
+            let condition = self.expr(&branch.condition, depth)?;
+            let value = self.expr(&branch.value, depth)?;
+            branches.push((Box::new(condition), Box::new(value)));
+        }
+        let otherwise = match &case.otherwise {
+            Some(value) => Some(Box::new(self.expr(value, depth)?)),
+            None => None,
+        };
+        Ok(Built::Case(Choice::new(None, branches, otherwise)))
+    }
+
+    fn element(&mut self, access: &ElementAccess, depth: usize) -> Step<Built> {
+        let input_type = access.input.data_type();
+        let udf = if matches!(input_type, DataType::Array { .. }) {
+            self.functions.item()
+        } else if matches!(input_type, DataType::Map { .. }) {
+            self.functions.field()
+        } else {
+            None
+        }
+        .cloned()
+        .ok_or_else(|| Stop::not("Element".to_string()))?;
+        let input = self.expr(&access.input, depth)?;
+        let key = self.expr(&access.key, depth)?;
+        Ok(Built::ScalarFunction(ScalarFunction::new_udf(
+            udf,
+            vec![input, key],
         )))
     }
 

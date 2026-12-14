@@ -7,6 +7,8 @@ use repark_function_api::FunctionId;
 
 const FIELD: &str = "get_field";
 
+const ITEM: &str = "array_element";
+
 const MAP: &str = "map";
 
 const LIST: &str = "make_array";
@@ -72,6 +74,7 @@ pub struct Functions {
     aggregate: HashMap<FunctionId, Arc<AggregateUDF>>,
     window: HashMap<FunctionId, Arc<WindowUDF>>,
     field: Option<Arc<ScalarUDF>>,
+    item: Option<Arc<ScalarUDF>>,
 }
 
 impl Functions {
@@ -115,7 +118,8 @@ impl Functions {
             scalar,
             aggregate: handles(state.aggregate_functions()),
             window: handles(state.window_functions()),
-            field: state.scalar_functions().get(FIELD).cloned(),
+            field: registered.get(FIELD).cloned(),
+            item: registered.get(ITEM).cloned(),
         }
     }
 
@@ -129,6 +133,10 @@ impl Functions {
 
     pub(crate) fn field(&self) -> Option<&Arc<ScalarUDF>> {
         self.field.as_ref()
+    }
+
+    pub(crate) fn item(&self) -> Option<&Arc<ScalarUDF>> {
+        self.item.as_ref()
     }
 
     #[must_use]
