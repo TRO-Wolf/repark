@@ -4,8 +4,8 @@ import ast
 import inspect
 import json
 import re
+from collections.abc import Iterator
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any, NoReturn
 
 import pytest
@@ -146,6 +146,70 @@ SEND_HELPERS = frozenset({"assert_glue_scratch_namespace_location", "register_ta
 LEG_FILE = Path(leg.__file__)
 MEASURE_ROOT = run_catalog.__name__
 MEASURE_TEST = leg.test_stale_append_cells.__name__
+UNDEFINED: list[str] = []
+FORMS: dict[str, dict[str, bool]] = {
+    "aws": {"LIVE_AWS": True, "LOCAL": False},
+    "local": {"LIVE_AWS": False, "LOCAL": True},
+}
+DRIVES: tuple[tuple[str, str], ...] = (
+    *((kind, "aws") for kind in CATALOG_KINDS),
+    ("local", "local"),
+)
+OUTSIDE_CALLS: dict[str, frozenset[str]] = {
+    "<module>": frozenset(
+        {"Cell", "frozenset", "os.environ.get", "pytest.mark.skipif", "re.compile"}
+    ),
+    "hadoop_config": frozenset({"str"}),
+    "make_target": frozenset(
+        {
+            *("Target", "hadoop_config", "os.environ.get", "pytest.skip"),
+            *("glue_catalog_config", "s3tables_catalog_config", "s3tables_spark_catalog_config"),
+        }
+    ),
+    "local_spark": frozenset(
+        {
+            *("SparkSession.builder.master", "SparkSession.builder.master().appName"),
+            *("builder.config", "builder.getOrCreate", "config.items", "os.environ.get"),
+            "session.sparkContext.setLogLevel",
+        }
+    ),
+    "spark_sides": frozenset(
+        {"SparkSides", "config.items", "session.conf.set", "spark.newSession"}
+    ),
+    "warehouse": frozenset({"pytest.fixture", "tmp_path_factory.mktemp"}),
+    "spark": frozenset(
+        {
+            *("_spark_session_for_catalog", "assert_real_buckets_configured", "hadoop_config"),
+            *("glue_catalog_config", "s3tables_spark_catalog_config", "local_spark"),
+            *("os.environ.get", "pytest.fixture", "pytest.importorskip"),
+        }
+    ),
+    "records_path": frozenset({"pytest.fixture", "tmp_path_factory.getbasetemp"}),
+    MEASURE_TEST: frozenset(
+        {
+            *("pytest.mark.parametrize", "pytest.mark.timeout", "print"),
+            *("make_target", "spark_sides", "run_catalog", "read_records", "summary_markdown"),
+            *("record.get", "visibility.get"),
+            *("(record.get(engine) or {}).get", "(record.get(engine) or {}).get().get"),
+        }
+    ),
+}
+
+
+class Closed:
+    def __init__(self, **fields: Any) -> None:
+        vars(self).update(fields)
+
+    def __getattr__(self, name: str) -> NoReturn:
+        UNDEFINED.append(f"{type(self).__name__}.{name}")
+        raise AttributeError(name)
+
+
+@pytest.fixture(autouse=True)
+def closed_fakes() -> Iterator[None]:
+    UNDEFINED.clear()
+    yield
+    assert UNDEFINED == [], UNDEFINED
 
 
 def caller_line() -> int:
@@ -157,11 +221,11 @@ def caller_line() -> int:
     return frame.f_lineno if frame else 0
 
 
-def fake_frame() -> SimpleNamespace:
-    return SimpleNamespace(collect=lambda: [FAKE_ROW])
+def fake_frame() -> Closed:
+    return Closed(collect=lambda: [FAKE_ROW])
 
 
-class FakeSpark:
+class FakeSpark(Closed):
     def __init__(self, refuse: str = "") -> None:
         self.refuse = refuse
         self.statements: list[str] = []
@@ -169,8 +233,8 @@ class FakeSpark:
         self.namespaces: list[str] = []
         self.lines: set[int] = set()
         self.stopped = False
-        self.catalog = SimpleNamespace(refreshTable=self.refresh_table, getDatabase=self.database)
-        self.read = SimpleNamespace(table=self.read_table)
+        self.catalog = Closed(refreshTable=self.refresh_table, getDatabase=self.database)
+        self.read = Closed(table=self.read_table)
         self.table = self.read_table
         self.createDataFrame = self.data_frame
 
@@ -178,7 +242,7 @@ class FakeSpark:
         sent.append(name)
         self.lines.add(caller_line())
 
-    def sql(self, statement: str) -> SimpleNamespace:
+    def sql(self, statement: str) -> Closed:
         self.record(self.statements, statement)
         if self.refuse and statement.startswith(self.refuse):
             raise RuntimeError(f"refused: {statement}")
@@ -187,26 +251,26 @@ class FakeSpark:
     def refresh_table(self, table: str) -> None:
         self.record(self.tables, table)
 
-    def read_table(self, table: str) -> SimpleNamespace:
+    def read_table(self, table: str) -> Closed:
         self.record(self.tables, table)
         return fake_frame()
 
-    def database(self, name: str) -> SimpleNamespace:
+    def database(self, name: str) -> Closed:
         self.record(self.namespaces, name)
-        return SimpleNamespace(locationUri=acceptance_namespace_location(GLUE_WAREHOUSE))
+        return Closed(locationUri=acceptance_namespace_location(GLUE_WAREHOUSE))
 
-    def data_frame(self, rows: list[Any], schema: str) -> SimpleNamespace:
-        return SimpleNamespace(writeTo=self.write_to)
+    def data_frame(self, rows: list[Any], schema: str) -> Closed:
+        return Closed(writeTo=self.write_to)
 
-    def write_to(self, table: str) -> SimpleNamespace:
+    def write_to(self, table: str) -> Closed:
         self.record(self.tables, table)
-        return SimpleNamespace(append=list)
+        return Closed(append=list)
 
     def stop(self) -> None:
         self.stopped = True
 
 
-class FakeReparkBuilder:
+class FakeReparkBuilder(Closed):
     def __init__(self, refuse: str = "") -> None:
         self.refuse = refuse
         self.sessions: list[FakeSpark] = []
@@ -227,7 +291,7 @@ class FakeReparkBuilder:
 
 def fake_repark(monkeypatch: pytest.MonkeyPatch, refuse: str = "") -> FakeReparkBuilder:
     builder = FakeReparkBuilder(refuse)
-    monkeypatch.setattr(leg, "ReparkSession", SimpleNamespace(builder=builder))
+    monkeypatch.setattr(leg, "ReparkSession", Closed(builder=builder))
     return builder
 
 
@@ -320,8 +384,10 @@ def recorded_errors(value: Any) -> list[Any]:
 
 
 def drive_fakes(
-    kind: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    kind: str, form: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> tuple[Target, list[dict[str, Any]], dict[str, list[FakeSpark]]]:
+    for name, value in FORMS[form].items():
+        monkeypatch.setattr(leg, name, value)
     target = scratch_target(kind, monkeypatch, tmp_path)
     for cell in CELLS:
         short = table_names(target, cell, "repark")[1]
@@ -330,6 +396,7 @@ def drive_fakes(
         (metadata / "v1.metadata.json").write_text("{}", encoding="utf-8")
     builder, sides = fake_repark(monkeypatch), fake_sides()
     written = run_catalog(target, sides, tmp_path / RECORDS_NAME)
+    assert UNDEFINED == [], (kind, form, UNDEFINED)
     arms = {
         "repark": builder.sessions,
         "maker": [sides.maker],
@@ -348,7 +415,10 @@ def module_units(path: Path) -> tuple[ast.Module, dict[str, ast.FunctionDef | as
 
 
 def referenced(node: ast.AST, units: dict[str, ast.FunctionDef | ast.ClassDef]) -> set[str]:
-    return {item.id for item in ast.walk(node) if isinstance(item, ast.Name) and item.id in units}
+    names = [item for item in ast.walk(node) if isinstance(item, ast.Name)]
+    bound = {item.arg for item in ast.walk(node) if isinstance(item, ast.arg)}
+    bound.update(item.id for item in names if not isinstance(item.ctx, ast.Load))
+    return {item.id for item in names if item.id in units} - bound
 
 
 def driven_units(units: dict[str, ast.FunctionDef | ast.ClassDef], root: str) -> set[str]:
@@ -375,6 +445,28 @@ def send_lines(node: ast.AST) -> set[int]:
     }
 
 
+def call_key(node: ast.expr) -> str:
+    parts: list[str] = []
+    while isinstance(node, ast.Call | ast.Attribute):
+        if isinstance(node, ast.Call):
+            parts.append("()")
+            node = node.func
+        else:
+            parts.append(f".{node.attr}")
+            node = node.value
+    head = node.id if isinstance(node, ast.Name) else f"({ast.unparse(node)})"
+    return head + "".join(reversed(parts))
+
+
+def call_keys(nodes: list[ast.AST]) -> set[str]:
+    return {
+        call_key(item.func)
+        for node in nodes
+        for item in ast.walk(node)
+        if isinstance(item, ast.Call)
+    }
+
+
 def scratch_target(kind: str, monkeypatch: pytest.MonkeyPatch, warehouse: Path) -> Target:
     monkeypatch.setenv(RUN_ID_ENV, "49115128185")
     monkeypatch.setenv(RUN_ATTEMPT_ENV, "2")
@@ -391,11 +483,11 @@ def refuse_session(target: Target) -> NoReturn:
     raise RuntimeError(MASK_FORMS[0])
 
 
-@pytest.mark.parametrize("kind", CATALOG_KINDS)
+@pytest.mark.parametrize(("kind", "form"), DRIVES)
 def test_every_table_the_module_sends_sits_under_the_run_prefix(
-    kind: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    kind: str, form: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    target, written, arms = drive_fakes(kind, monkeypatch, tmp_path)
+    target, written, arms = drive_fakes(kind, form, monkeypatch, tmp_path)
     assert [fields["cell"] for fields in written] == [VISIBILITY, *(cell.name for cell in CELLS)]
     assert len(read_records(tmp_path / RECORDS_NAME)) == len(written)
     assert recorded_errors(written) == [], written
@@ -425,14 +517,23 @@ def test_every_send_sits_in_a_function_the_fakes_drive(
     outside["<harness>"] = send_lines(harness_tree)
     assert {name: sorted(lines) for name, lines in outside.items() if lines} == {}
     ran: set[int] = set()
-    for kind in CATALOG_KINDS:
-        (tmp_path / kind).mkdir()
-        arms = drive_fakes(kind, monkeypatch, tmp_path / kind)[2]
+    for kind, form in DRIVES:
+        (tmp_path / f"{kind}-{form}").mkdir()
+        arms = drive_fakes(kind, form, monkeypatch, tmp_path / f"{kind}-{form}")[2]
         ran.update(
             line for sessions in arms.values() for session in sessions for line in session.lines
         )
     sites = {line for name in driven for line in send_lines(units[name])}
     assert sorted(sites - ran) == [], sorted(ran)
+
+
+def test_code_the_fakes_do_not_drive_makes_only_the_listed_calls() -> None:
+    tree, units = module_units(LEG_FILE)
+    driven = driven_units(units, MEASURE_ROOT)
+    found = {name: call_keys([node]) for name, node in units.items() if name not in driven}
+    found["<module>"] = call_keys([node for node in tree.body if node not in units.values()])
+    extra = {name: keys - OUTSIDE_CALLS.get(name, frozenset()) for name, keys in found.items()}
+    assert {name: sorted(keys) for name, keys in extra.items() if keys} == {}
 
 
 @pytest.mark.parametrize(
