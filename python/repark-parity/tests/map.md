@@ -4,8 +4,7 @@ Dated CAP-1 mirror history is being moved out of this map: the size gates' exact
 
 ## Purpose
 
-Unit tests for the parity comparison core **and the dataset generators** (no Spark, no
-JVM, no repark required). See [../map.md](../map.md).
+Unit tests for the parity comparison core **and the dataset generators**. See [../map.md](../map.md).
 
 Docstrings here are one line each: `check_docstring_presence` (D101/D102/D103/D105/D107)
 requires one, and nothing may say more. Reasons live in this map, not in the source.
@@ -18,9 +17,8 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
 ## Contents
 
 - [cast/](cast/map.md) — **PERF-CAST-1 step 1 (2026-09-12):** the CAST-cost
-  golden CSV pin (nine shape×count rows), the 2500-cast standalone regression
-  budget (1.5× the measured median), and the strict-xfail linear-from-50 pin
-  on CAST-over-aggregate planning. Needs the native module.
+  golden CSV pin, the 2500-cast budget (1.5× the measured median),
+  and the strict-xfail pin on CAST-over-aggregate planning. Needs the native module.
 - [eager_own/](eager_own/map.md) — **EAGER-OWN-1 steps 0+1 (2026-09-13):** the
   bare-`eager()` retention harness — a subprocess worker running N bare
   `eager()` calls on a deterministic TA `withColumns` fixture while recording
@@ -447,7 +445,7 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   closed. The review-held enforcement boundary and the semantic-precedence pointer bullet stay
   exact and unique in `AGENTS.md`. The attribution-blind density gate stays absent. CAP-1's
   exact-baseline Rust and Python source gates remain wired.
-- `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph.
+- `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph. **B1b-2a:** bridge files classify as `ALL`; skipping them in the shipping jobs classifies by the engine job.
 - `test_run_doctests.py`, `test_facade_shards.py`, `test_engine_gates.py` — **packet 4, unit F0:** doctest guard, shard table, engine gates pass on the tree, fail seeded.
 - `test_model_ban.py` — provocations for `scripts/check_model_ban.py`, the 2026-10-17 Opus 5.0
   ban gate: the live tree is clean, every banned spelling is caught, the allowed id and prose
