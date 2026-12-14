@@ -8,7 +8,7 @@ use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions};
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::{Expr, LogicalPlan};
-use repark_bridge_datafusion::{Functions, Naming, Outcome, Statement, rename_batch};
+use repark_bridge_datafusion::{Functions, NAMINGS, Naming, Outcome, Statement, rename_batch};
 use repark_core::{ReparkSession, SqlDialect, StatementOrigin, TempViewSession};
 use repark_parser_spark::{ParseOptions, parse_measured};
 use tempfile::TempDir;
@@ -262,6 +262,76 @@ pub(super) fn foreign(naming: Naming, plan: &LogicalPlan) -> Vec<String> {
     found.sort();
     found.dedup();
     found
+}
+
+pub(super) struct Answer {
+    pub(super) sql: &'static str,
+    pub(super) outcome: &'static str,
+    pub(super) names: &'static [&'static str],
+    pub(super) types: &'static [&'static str],
+    pub(super) spark: &'static [&'static str],
+}
+
+pub(super) fn summary(outcome: &Outcome) -> String {
+    let Outcome::Drift(found) = outcome else {
+        return outcome.text();
+    };
+    let classes: Vec<String> = found
+        .iter()
+        .map(|one| {
+            format!(
+                "{}/{}/{}",
+                one.class.name(),
+                one.stage.name(),
+                one.rule.as_deref().unwrap_or("-")
+            )
+        })
+        .collect();
+    format!("drift {}", classes.join(" "))
+}
+
+pub(super) async fn shown_types(fx: &Fixture, sql: &str) -> Vec<String> {
+    let (_, statement) = bound(fx, sql).await;
+    let Statement::Query(query) = &statement else {
+        panic!("{sql} is not a query");
+    };
+    query
+        .input
+        .shows()
+        .iter()
+        .map(|shown| shown.data_type.simple_string())
+        .collect()
+}
+
+pub(super) async fn answers_as_spark(fx: &Fixture, answers: &[Answer]) {
+    for answer in answers {
+        assert_eq!(
+            shown_types(fx, answer.sql).await,
+            answer.types,
+            "{}",
+            answer.sql
+        );
+        for naming in NAMINGS {
+            let seen = bridged(fx, answer.sql, naming).await;
+            assert_eq!(
+                summary(&seen.outcome),
+                answer.outcome,
+                "{naming:?} {}",
+                answer.sql
+            );
+            if seen.plan.is_none() {
+                continue;
+            }
+            assert_eq!(seen.rows, expect(answer.spark), "{naming:?} {}", answer.sql);
+            assert_eq!(seen.names, answer.names, "{naming:?} {}", answer.sql);
+            assert!(
+                seen.foreign.is_empty(),
+                "{naming:?} {}: {:?}",
+                answer.sql,
+                seen.foreign
+            );
+        }
+    }
 }
 
 pub(super) fn expect(rows: &[&str]) -> Vec<String> {

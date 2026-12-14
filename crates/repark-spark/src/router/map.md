@@ -4,18 +4,18 @@ CC-3 (2026-08-30): comments condensed; banners removed; truncated comments compl
 
 ## Purpose
 
-File-backed tests for the statement router (`../router.rs`): the TRUNCATE missing-table
-class pin (`TABLE_OR_VIEW_NOT_FOUND`; DML-C), passthrough, the BUG-010 ordering pin,
+Tests for the statement router (`../router.rs`): the TRUNCATE missing-table
+pin (`TABLE_OR_VIEW_NOT_FOUND`; DML-C), passthrough, the BUG-010 pin,
 and the P11 read-only threading pin.
-Location translation: byte equality, owned and borrowed buffers.
+Location translation: owned/borrowed byte equality.
 Lib-root battery: `../tests/`
 (`crate::tests`; see [map.md](../../tests/unit/map.md)).
-**IPI-26/27 round 2 (2026-09-20):** the directory also holds pre-parse intercept
-modules (`lib.rs` re-export ceiling).
+**IPI-26/27 round 2 (2026-09-20):** also holds pre-parse intercept modules
+(`lib.rs` ceiling).
 
 ## Contents
 
-- `door_tag.rs` — **WRITE-SPINE-1 step 3a round 2 (2026-10-24, orchestrator ruling on Q2, Q4 and Q5):** `WriteDoorRecord` (`Mutex<Vec<WriteDoor>>`, poisoned lock read through); `SparkExtension` installs it per session (`with_write_door_record`): `clear` at `execute_in_session`, `record` adds a door once, `enter` emits the `tracing` tag, `last_write_doors` (re-exported as `repark_spark::write_door::last_write_doors`) reads the set; no extension, nothing recorded. Branch points: D5/D3 at the `REPLACE WHERE`/`BY NAME` intercepts, D6 at the CTAS arm, D3 in `execute_insert_routed`, D4 before `execute_insert_overwrite`, D2 on the owned append, D1 on the plain route. D10 in `spark_ast.rs` before `execute_predicate_dml` runs an `UPDATE`, and (round 3, ruling Q9) for a planned `Dml` `Update` (`record_planned_update`); D7/D8/D9 in `../merge/nested_assign.rs`. A `CALL` through `router::execute` clears and records. Pins: `../../tests/write_door_record.rs`.
+- `door_tag.rs` — **WRITE-SPINE-1 step 3a round 2 (2026-10-24, orchestrator ruling on Q2, Q4 and Q5):** `WriteDoorRecord` (`Mutex<Vec<WriteDoor>>`); `SparkExtension` installs per session (`with_write_door_record`): `clear` at `execute_in_session`, `record` adds once, `enter` emits `tracing`, `last_write_doors` (re-exported as `repark_spark::write_door::last_write_doors`) reads it. Branch points: D5/D3 at `REPLACE WHERE`/`BY NAME`, D6 at the CTAS arm, D3 in `execute_insert_routed`, D4 before `execute_insert_overwrite`, D2 on the owned append, D1 on the plain route. D10 in `spark_ast.rs` before `execute_predicate_dml` on `UPDATE`, and (round 3, Q9) for planned `Dml` `Update` (`record_planned_update`); D7/D8/D9 in `../merge/nested_assign.rs`. A `CALL` via `router::execute` clears/records. Pins: `../../tests/write_door_record.rs`.
 
 - `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), delete-format check reverted by RP-61 (2026-10-28):** `execute_delete`/`execute_update` run no delete-format check (`refuse_unreadable_delete_format`, `repark_writer_takes`, fork-parse arm removed; pre-guard state on `3d24ad40`); target resolution stays for the encryption guard in `catalog_ops.rs` and the BUG-001 valve. Native door (`repark.sql()`) separate, carded NATIVE-DOOR-DELETE-FORMAT-1.
 - `delete_update.rs` — **ENC-1 round 2 (2026-10-09):** DELETE/UPDATE doors moved out of `../router.rs` (1000-line ceiling) for the encrypted-write refusal: house valves first, then refuse a target carrying `encryption.key-id`; ObjectName-only extraction (BUG-001). **C-4 merge (2026-10-10):** `execute_update` also carries the deleted `update.rs`'s Postgres upsert check after the P11 refusal (`CONNECT-DECL-pg-write-upsert`). pins: enc-1/C-005, c-4/C-013
@@ -28,7 +28,7 @@ modules (`lib.rs` re-export ceiling).
 - `shadow/bind.rs` — parse/describe/`analyze_reached`/outcome; panics caught; carries the travel clause. B1b-2a: calls the bridge after a bound `SELECT`; `analyze_reached` counts set-operation links; each guarded step runs on a scoped thread named `repark-shadow`, and a hook installed once keeps that thread's panics silent.
 - `shadow/bind/tests.rs` — B1b-2a pins: a panic in the shadow's work prints nothing, a panic elsewhere still reaches the wrapped hook, and an unstartable shadow thread is an error.
 - `shadow/bridge.rs` — runs the bridge after a bound `SELECT` the old route answered; relations from the old scans and the temporary-view home, the function table cached per session; writes the `B` and `D` lines.
-- `shadow/bridge/tests.rs` with `shadow/bridge/tests/` (`deep.rs`, `fixture.rs`, `relations.rs`, `rules.rs`, `shapes.rs`) — the bridge's named tests: shapes, rules, relations and deep statements on a 2 MiB thread.
+- `shadow/bridge/tests.rs` with `shadow/bridge/tests/` (`chains.rs`, `deep.rs`, `fixture.rs`, `maps.rs`, `relations.rs`, `rules.rs`, `shapes.rs`, `unions.rs`) — the bridge's named tests: shapes, rules, relations, deep statements on a 2 MiB thread, `map` calls, and set-operation chains/unions under filters, expressions, limits, aggregates, joins and order.
 - `shadow/functions.rs` — process function lookup: the dialect's + seven families' declarations.
 - `shadow/record.rs` — record format incl. its `X` line. B1b-2a adds the `B` outcome and `D` drift lines.
 - `shadow/types.rs` — Arrow to engine types.

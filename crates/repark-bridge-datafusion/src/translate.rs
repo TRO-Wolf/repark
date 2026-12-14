@@ -64,6 +64,7 @@ pub(crate) struct Translator<'a> {
     pub(crate) expected: HashMap<u64, Expected>,
     pub(crate) labels: HashMap<u64, String>,
     pub(crate) relations: Vec<String>,
+    pub(crate) union_inputs: HashMap<u64, Vec<u64>>,
 }
 
 impl<'a> Translator<'a> {
@@ -75,6 +76,7 @@ impl<'a> Translator<'a> {
             expected: HashMap::new(),
             labels: HashMap::new(),
             relations: Vec::new(),
+            union_inputs: HashMap::new(),
         }
     }
 
@@ -91,7 +93,7 @@ impl<'a> Translator<'a> {
             built.push(translated);
             inputs.push(shows);
         }
-        let translated = self.node(plan, built, depth)?;
+        let translated = self.node(plan, built, &inputs, depth)?;
         for column in plan.produced() {
             self.labels.insert(column.id.get(), column.label.clone());
         }
@@ -109,7 +111,13 @@ impl<'a> Translator<'a> {
         Ok((translated, shows))
     }
 
-    fn node(&mut self, plan: &Plan, inputs: Vec<LogicalPlan>, depth: usize) -> Step<LogicalPlan> {
+    fn node(
+        &mut self,
+        plan: &Plan,
+        inputs: Vec<LogicalPlan>,
+        shown: &[Vec<Shown<'_>>],
+        depth: usize,
+    ) -> Step<LogicalPlan> {
         let mut inputs = inputs.into_iter();
         let missing = || Stop::not(plan.kind().name().to_string());
         Ok(match plan {
@@ -156,7 +164,7 @@ impl<'a> Translator<'a> {
             }
             Plan::SetOperation(node) => {
                 let all: Vec<LogicalPlan> = inputs.collect();
-                self.set_operation(node, all)?
+                self.set_operation(node, all, shown)?
             }
             Plan::DependentJoin(_) | Plan::Window(_) | Plan::Generate(_) => {
                 return Err(Stop::not(plan.kind().name().to_string()));
@@ -309,7 +317,14 @@ impl<'a> Translator<'a> {
         &mut self,
         node: &SetOperation,
         inputs: Vec<LogicalPlan>,
+        shown: &[Vec<Shown<'_>>],
     ) -> Step<LogicalPlan> {
+        let union = node.kind == SetKind::Union;
+        let inputs = if union {
+            self.outputs_of(node, inputs, shown)?
+        } else {
+            inputs
+        };
         let mut inputs = inputs.into_iter();
         let mut combined = inputs
             .next()
@@ -330,6 +345,9 @@ impl<'a> Translator<'a> {
                 }
             };
         }
+        if union {
+            return Ok(combined);
+        }
         if combined.schema().fields().len() != node.columns.len() {
             return Err(Stop::not("SetOperation of a different width".to_string()));
         }
@@ -343,5 +361,63 @@ impl<'a> Translator<'a> {
             })
             .collect();
         Ok(LogicalPlanBuilder::from(combined).project(fresh)?.build()?)
+    }
+
+    fn outputs_of(
+        &mut self,
+        node: &SetOperation,
+        inputs: Vec<LogicalPlan>,
+        shown: &[Vec<Shown<'_>>],
+    ) -> Step<Vec<LogicalPlan>> {
+        let mut mapped = Vec::with_capacity(inputs.len());
+        for (input, columns) in inputs.into_iter().zip(shown) {
+            if columns.len() != node.columns.len() {
+                return Err(Stop::not("SetOperation of a different width".to_string()));
+            }
+            let (below, sources) = self.sources(input, columns);
+            let mut items = Vec::with_capacity(columns.len());
+            for ((one, column), source) in columns.iter().zip(&node.columns).zip(sources) {
+                self.union_inputs
+                    .entry(column.id.get())
+                    .or_default()
+                    .push(one.id.get());
+                items.push(source.alias(self.naming.id(column.id)));
+            }
+            mapped.push(LogicalPlanBuilder::from(below).project(items)?.build()?);
+        }
+        Ok(mapped)
+    }
+
+    fn sources(&self, input: LogicalPlan, columns: &[Shown<'_>]) -> (LogicalPlan, Vec<Built>) {
+        let LogicalPlan::Projection(projection) = input else {
+            let built = columns
+                .iter()
+                .map(|one| self.naming.column(one.id))
+                .collect();
+            return (input, built);
+        };
+        let named: HashMap<String, &Built> = projection
+            .schema
+            .iter()
+            .zip(&projection.expr)
+            .filter(|((qualifier, _), _)| qualifier.is_none())
+            .map(|((_, field), expr)| (field.name().clone(), expr))
+            .collect();
+        let found: Option<Vec<Built>> = columns
+            .iter()
+            .map(|one| {
+                named
+                    .get(&self.naming.id(one.id))
+                    .map(|expr| (*expr).clone().unalias())
+            })
+            .collect();
+        if let Some(built) = found {
+            return (Arc::unwrap_or_clone(projection.input), built);
+        }
+        let built = columns
+            .iter()
+            .map(|one| self.naming.column(one.id))
+            .collect();
+        (LogicalPlan::Projection(projection), built)
     }
 }

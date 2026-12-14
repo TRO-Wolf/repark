@@ -7,6 +7,10 @@ use repark_function_api::FunctionId;
 
 const FIELD: &str = "get_field";
 
+const MAP: &str = "map";
+
+const LIST: &str = "make_array";
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Shape {
     Binary(Operator),
@@ -56,6 +60,10 @@ const CASE_INSENSITIVE_LIKE: &str = "ilike";
 pub(crate) enum Handle {
     Shape(Shape),
     Scalar(Arc<ScalarUDF>),
+    Pairs {
+        map: Arc<ScalarUDF>,
+        list: Arc<ScalarUDF>,
+    },
 }
 
 #[derive(Debug, Default)]
@@ -88,6 +96,20 @@ impl Functions {
             if let Ok(id) = FunctionId::builtin(name) {
                 scalar.insert(id, Handle::Shape(*shape));
             }
+        }
+        let registered = state.scalar_functions();
+        if let (Ok(id), Some(map), Some(list)) = (
+            FunctionId::builtin(MAP),
+            registered.get(MAP),
+            registered.get(LIST),
+        ) {
+            scalar.insert(
+                id,
+                Handle::Pairs {
+                    map: Arc::clone(map),
+                    list: Arc::clone(list),
+                },
+            );
         }
         Functions {
             scalar,

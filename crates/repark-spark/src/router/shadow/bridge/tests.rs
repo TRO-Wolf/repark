@@ -8,11 +8,14 @@ use repark_bridge_datafusion::{
     joins_by_name, kept_analyzer_rules,
 };
 
+mod chains;
 mod deep;
 mod fixture;
+mod maps;
 mod relations;
 mod rules;
 mod shapes;
+mod unions;
 
 use fixture::{bridged, bridged_with, expect, fixture, named_like_ids};
 
