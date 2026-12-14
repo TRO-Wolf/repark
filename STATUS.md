@@ -5,11 +5,11 @@
 > [docs/adr/](docs/adr/); the contract is [AGENTS.md](AGENTS.md) (with [CLAUDE.md](CLAUDE.md) and
 > [.agents/](.agents/map.md) as thin adapters). A current-state fact changes **here**; other files point here.
 
-_Last updated: 2026-12-13._
+_Last updated: 2026-12-14._
 
 ## Now
 
-As of 2026-12-13. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+As of 2026-12-14. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
 
 | Number | Today |
 |---|---|
@@ -17,14 +17,15 @@ As of 2026-12-13. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 | Gates met | 8 of 10 (G1 to G7, G9). G9 closed with #1485 and #1486 (2026-12-06). G5 and G6 passed on v1.5.11's release commit, both catalogs (2026-12-12; G5 32 tests each, G6 886). G8 has never run live: it waits on the owner's AWS scratch profile |
 | Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`; 0 cells moved since main `af531fab0`) |
 | Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
-| Spark-door scoreboard, cells equal to Spark | 9,238 of 16,645, 55.5 % (main `a93d0bedc`, 2026-12-10, [scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-10-a93d0bed.md)) |
+| Spark-door scoreboard, cells equal to Spark | 9,408 of 16,645, 56.5 % (the product of main `472f93bd3`, 2026-12-13, [scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md); 170 moved on since 2026-12-10, 0 off) |
 | Iceberg parity matrix, cells Spark answers that are equal | 704 of 710, 99.2 % (main `a93d0bedc`, 2026-12-10, [skill](.agents/skills/ice-parity-matrix/SKILL.md)) |
-| Own query engine, corpus statements bound | 21,496 of 70,201, 30.6 %, with stand-in tables; 14.9 % with an empty catalog (main `d99bd5696`, 2026-12-11); binding only, on no route |
+| Own query engine, corpus statements bound | 21,847 of 70,201, 31.1 %, with stand-in tables; 15.1 % with an empty catalog (main `472f93bd3`, 2026-12-14); binding only, on no route |
 
 - **Shipped:** v1.5.11, a dependency patch: `serde_json` 1.0.157 for RUSTSEC-2026-0649 and -0650 (#1515) and five patch bumps (#1579) ([Release state](#release-state)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** twelve fixes, #1458 to #1486, each in the [v1.5.8](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md) or [v1.5.9](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md) notes. The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
-- **Own query engine** (owner, 2026-12-06): next is B1, the shadow bridge for queries (owner, 2026-12-12).
+- **Own query engine** (owner, 2026-12-06): the shadow binds each user statement beside the old route (B1b-1, #1594); the bridge's core (B1b-2a) is in review.
+- **AWS:** a stale session's append commits on Glue and S3 Tables, as Spark's does (run 49199007538); the refusal is Hadoop's alone ([card](task/roadmap/mid-term/cards-2026-12-11/stale-hadoop-append-no-rebase-1-card-2026-12-11.md)).
 - **Next:** G8 once the owner's AWS scratch profile exists; then the label PR (G10) (owner, 2026-12-12).
 
 ## Release state
@@ -41,13 +42,11 @@ As of 2026-12-13. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 
 **v1.5.6 (2026-11-08):** the empty-DML guard (EMPTY-DML-SHARED-GUARD-1, #1277) and the rest of the cycle, in the [notes](task/roadmap/mid-term/v1-5-6-release-notes-2026-11-08.md). Tagged `v1.5.6` at `ae60c359`; on PyPI with five wheels. [Record](task/roadmap/mid-term/v1-5-6-qualification-record.md).
 
-**v1.5.5 (2026-10-13):** R-008, the frame door (R-019), `current_date` in the session zone, the Postgres write core and routing; matrix 705/132/5/0. Re-tagged `v1.5.5` at `7fb5f6b2` (#1127) with U-1, U-3, U-5, U-6, U-7. [Notes](task/roadmap/mid-term/v1-5-5-release-notes-2026-10-13.md).
-
-**v1.5.1 to v1.5.4 (2026-09-29 to 2026-10-10):** S3 path writes (U12), CASESENS-1, INTDIV-1; TA-CHAIN-1, POLARS-IS-DUPLICATED-1; credential redaction, ATTR-ID-1, TA slices; R-007, ENC-1, the pyarrow floor. Notes: [1.5.1](task/roadmap/mid-term/v1-5-1-release-notes-2026-09-29.md), [1.5.2](task/roadmap/mid-term/v1-5-2-release-notes-2026-10-03.md), [1.5.3](task/roadmap/mid-term/v1-5-3-release-notes-2026-10-07.md), [1.5.4](task/roadmap/mid-term/v1-5-4-release-notes-2026-10-10.md).
+**v1.5.1 to v1.5.5 (09-29 to 10-13):** S3 path writes, the frame door, the Postgres write core and more, each in its notes; v1.5.5 re-tagged at `7fb5f6b2` (#1127). Notes: [1.5.5](task/roadmap/mid-term/v1-5-5-release-notes-2026-10-13.md), [1.5.1](task/roadmap/mid-term/v1-5-1-release-notes-2026-09-29.md), [1.5.2](task/roadmap/mid-term/v1-5-2-release-notes-2026-10-03.md), [1.5.3](task/roadmap/mid-term/v1-5-3-release-notes-2026-10-07.md), [1.5.4](task/roadmap/mid-term/v1-5-4-release-notes-2026-10-10.md).
 
 **v1.5.0 (2026-09-27) — the Spark–Iceberg parity minor:** the gate is met on the 842-cell matrix, **705 EQUAL / 132 SPARK-CANNOT / 5 REFUSED-REGISTERED / 0 DIFFERENT** (fresh-build rerun, main `f7422565`), with dated owner carve-outs C-1 to C-5. [Notes](task/roadmap/mid-term/v1-5-0-release-notes-draft-2026-09-27.md).
 
-**History:** v1.4.0 to v1.4.2 (09-12 to 09-15: [maintenance](docs/guide/maintenance-policy.md), the five-leg wheel set, DECIMAL-CACHE-1); v1.3.0 (09-11, Never-OOM, [spill matrix](docs/perf/spill-coverage-matrix-2026-09-11.md)); v1.1.1 (09-06, RDF-SCHEMA-EVO-1, WRITE-DISTRIBUTION-2, CSV-INFER-PERF-1); v1.1.0 (09-06, the first minor); v1.0.1 (09-04); **v1.0.0 (2026-09-03, the first stable tag)**, the format-v3 north star at its gate ([all twenty §3 rows](task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md) ✅ or dated DECLARED); the API freeze binds from there, additive within the major ([v1-0-api-freeze.json](docs/design/v1-0-api-freeze.json)); v0.1.0–v0.6.0 (2026-08-15 → 08-31). Release mechanics: [docs/release.md](docs/release.md).
+**History:** v1.4.0 to v1.4.2 (09-12 to 09-15: [maintenance](docs/guide/maintenance-policy.md), the five-leg wheel set, DECIMAL-CACHE-1); v1.3.0 (09-11, Never-OOM, [spill matrix](docs/perf/spill-coverage-matrix-2026-09-11.md)); v1.1.0 and v1.1.1 (09-06, the first minor and three fixes); v1.0.1 (09-04); **v1.0.0 (2026-09-03, the first stable tag)**, the format-v3 north star at its gate ([all twenty §3 rows](task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md) ✅ or dated DECLARED); the API freeze binds from there, additive within the major ([v1-0-api-freeze.json](docs/design/v1-0-api-freeze.json)); v0.1.0–v0.6.0 (2026-08-15 → 08-31). Release mechanics: [docs/release.md](docs/release.md).
 
 ## Iceberg maturity (2026-10-27)
 
