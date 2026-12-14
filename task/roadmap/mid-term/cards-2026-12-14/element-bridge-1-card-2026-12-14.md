@@ -17,6 +17,13 @@ settings.
    ... Int64Type`. Spark and today's route answer 1 and 3. This call path is older than B1b-2b1.
 3. **A `VALUES` row of an array or map literal** fails in the bridged plan with `column types must match schema
    types`.
+4. **`array_agg(x)[i]`, latent.** Today's route plans this access through DataFusion's special case for an
+   aggregate's element, `nth_value(x, i)`, and refuses it (`nth_value not supported for n: 0`). The bridge sends
+   every array access to `array_element`, so it would reach a different implementation from today's route for the
+   same access. The binder refuses `array_agg` today, so no plan records this yet. When `array_agg` binds, the
+   bridge should either follow the `nth_value` special case or record the access `not bridged`. Spark answers
+   `array_agg(k)[0]` over the single row `k = 1` with 1. `collect_list(v)[0]` reaches `array_element` on both
+   routes. Found by the independent check of B1b-2b1.
 
 ## Already recorded elsewhere
 
