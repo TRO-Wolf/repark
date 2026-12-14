@@ -1,6 +1,10 @@
+use std::sync::Arc;
+
 use datafusion::common::ScalarValue;
 use datafusion::logical_expr::expr::{AggregateFunction, InList, Like, ScalarFunction};
-use datafusion::logical_expr::{BinaryExpr, Cast as CastTo, Expr as Built, SortExpr, TryCast};
+use datafusion::logical_expr::{
+    BinaryExpr, Cast as CastTo, Expr as Built, ScalarUDF, SortExpr, TryCast,
+};
 use repark_function_api::FunctionId;
 use repark_plan_logical::{AggregateCall, Call, Cast, CastKind, Expr, FieldAccess, SortKey};
 use repark_types::DataType;
@@ -67,6 +71,9 @@ impl Translator<'_> {
             }
             Handle::Shape(shape) => {
                 shaped(shape, arguments).ok_or_else(|| Stop::not(function_name(id)))
+            }
+            Handle::Pairs { map, list } => {
+                pairs(&map, &list, arguments).ok_or_else(|| Stop::not(function_name(id)))
             }
         }
     }
@@ -136,6 +143,26 @@ impl Translator<'_> {
             })
             .collect()
     }
+}
+
+fn pairs(map: &Arc<ScalarUDF>, list: &Arc<ScalarUDF>, arguments: Vec<Built>) -> Option<Built> {
+    if !arguments.len().is_multiple_of(2) {
+        return None;
+    }
+    let mut keys = Vec::with_capacity(arguments.len() / 2);
+    let mut values = Vec::with_capacity(arguments.len() / 2);
+    for (at, argument) in arguments.into_iter().enumerate() {
+        if at.is_multiple_of(2) {
+            keys.push(argument);
+        } else {
+            values.push(argument);
+        }
+    }
+    let listed = |items| Built::ScalarFunction(ScalarFunction::new_udf(Arc::clone(list), items));
+    Some(Built::ScalarFunction(ScalarFunction::new_udf(
+        Arc::clone(map),
+        vec![listed(keys), listed(values)],
+    )))
 }
 
 fn shaped(shape: Shape, arguments: Vec<Built>) -> Option<Built> {

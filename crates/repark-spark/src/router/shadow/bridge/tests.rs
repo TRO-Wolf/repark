@@ -10,6 +10,7 @@ use repark_bridge_datafusion::{
 
 mod deep;
 mod fixture;
+mod maps;
 mod relations;
 mod rules;
 mod shapes;
