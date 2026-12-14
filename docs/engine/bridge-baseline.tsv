@@ -1,16 +1,16 @@
 section	row	counted	facade	grid	corpus
-total	bridge error	total	147	61	222
-total	bridged	total	116293	2744	13719
-total	drift, a counted record	total	17176	305	2818
-total	drift, only narrowed at optimize	total	3910	263	2134
-total	not bridged	total	12348	3869	2954
+total	bridge error	total	155	63	230
+total	bridged	total	117461	2886	13971
+total	drift, a counted record	total	17917	330	2856
+total	drift, only narrowed at optimize	total	4598	286	2179
+total	not bridged	total	10320	3677	2611
 bridge error	Arrow error: Arithmetic overflow: Overflow happened on: N * N	counted	0	2	0
 bridge error	Arrow error: Cast error: Can't cast value N to type IntN	counted	12	6	4
 bridge error	Arrow error: Cast error: Can't cast value NeN to type IntN	counted	0	2	0
 bridge error	Arrow error: Cast error: Can't cast value inf to type IntN	counted	0	2	2
 bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of DateN type	counted	6	6	8
 bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of DecimalN(N, N) type	counted	0	2	1
-bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of IntN type	counted	35	7	6
+bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of IntN type	counted	35	9	8
 bridge error	Arrow error: Cast error: Cannot cast to DecimalN(N, N). Overflowing on -inf	counted	0	0	1
 bridge error	Arrow error: Cast error: Cannot cast to DecimalN(N, N). Overflowing on NaN	counted	0	0	1
 bridge error	Arrow error: Cast error: Cannot cast to DecimalN(N, N). Overflowing on inf	counted	0	0	1
@@ -35,7 +35,7 @@ bridge error	Error during planning: Function '<n>' requires String, but received
 bridge error	Error during planning: Internal error: Function '<n>' failed to match any signature,	counted	6	0	20
 bridge error	Error during planning: UNION queries have different number of columns: left has N columns	counted	0	0	0
 bridge error	Error during planning: [INCOMPATIBLE_COLUMN_CHANGES_AFTER_VIEW_WITH_PLAN_CREATION] View	counted	2	0	0
-bridge error	Error during planning: [INCOMPATIBLE_COLUMN_TYPE] UNION can only be performed on tables	counted	0	0	30
+bridge error	Error during planning: [INCOMPATIBLE_COLUMN_TYPE] UNION can only be performed on tables	counted	0	0	31
 bridge error	Error during planning: [INTERNAL_ERROR] Cannot infer a CSV schema from an empty document.	counted	0	0	2
 bridge error	Error during planning: [INVALID_FORMAT.ESC_AT_THE_END] The format is invalid: '<n>'. The	counted	0	0	1
 bridge error	Error during planning: array_repeat requested N elements, which exceeds conf `<n>` = N.	counted	0	0	1
@@ -45,7 +45,7 @@ bridge error	Execution error: Expected list, large_list or fixed_size_list, got 
 bridge error	Execution error: Expected list, large_list or fixed_size_list, got Null	counted	0	0	0
 bridge error	Execution error: Expected list, large_list or fixed_size_list, got Struct([Field { name:	counted	0	0	0
 bridge error	Execution error: Expected list, large_list or fixed_size_list, got UtfN	counted	0	0	0
-bridge error	Execution error: [CAST_INVALID_INPUT] The value '<n>' of the type "<n>" cannot be cast to	counted	5	6	17
+bridge error	Execution error: [CAST_INVALID_INPUT] The value '<n>' of the type "<n>" cannot be cast to	counted	5	6	19
 bridge error	Execution error: [PARSE_SYNTAX_ERROR] unsupported data type "<n>"	counted	0	0	1
 bridge error	Execution error: map function requires N arguments, got N	counted	0	0	0
 bridge error	Internal error: Assertion failed: compatible: Failed due to a difference in schemas:	counted	40	0	6
@@ -58,41 +58,41 @@ bridge error	This feature is not implemented: Unsupported CAST from Boolean to D
 bridge error	This feature is not implemented: Unsupported CAST from DecimalN(N, N) to	counted	0	0	2
 bridge error	This feature is not implemented: Unsupported CAST from IntN to Interval(YearMonth)	counted	0	0	2
 bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN) to	counted	6	3	3
-bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": IntN)	counted	0	5	1
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": IntN)	counted	7	5	2
 bridge error	This feature is not implemented: Unsupported CAST from UtfN to Duration(µs)	counted	0	0	1
 bridge error	a panic in the bridge	counted	9	2	7
 drift	narrowed/analyze/spark_decimal_precision	counted	0	1	0
 drift	narrowed/analyze/spark_ltz_timestamp_cast	counted	491	0	115
-drift	narrowed/analyze/translation	counted	8936	708	1255
+drift	narrowed/analyze/translation	counted	12623	708	1262
 drift	narrowed/optimize/eliminate_duplicated_expr	uncounted	1	0	2
-drift	narrowed/optimize/optimize_projections	uncounted	26730	286	13503
+drift	narrowed/optimize/optimize_projections	uncounted	27461	317	13558
 drift	retyped/analyze/spark_decimal_rewrite	counted	0	0	29
 drift	retyped/analyze/spark_integer_overflow	counted	144	10	14
-drift	retyped/analyze/spark_ltz_timestamp_cast	counted	438	9	49
-drift	retyped/analyze/spark_nullability	counted	6745	48	195
-drift	retyped/analyze/spark_timestamp_unit_widen	counted	511	0	0
-drift	retyped/analyze/translation	counted	7984	135	346
-drift	retyped/optimize/extract_leaf_expressions	counted	0	10	7
-drift	retyped/optimize/optimize_projections	counted	199	12	63
-drift	retyped/optimize/optimize_unions	counted	3	0	0
+drift	retyped/analyze/spark_ltz_timestamp_cast	counted	438	9	50
+drift	retyped/analyze/spark_nullability	counted	6187	61	207
+drift	retyped/analyze/spark_timestamp_unit_widen	counted	601	0	0
+drift	retyped/analyze/translation	counted	10889	281	494
+drift	retyped/optimize/extract_leaf_expressions	counted	0	10	8
+drift	retyped/optimize/optimize_projections	counted	199	15	67
+drift	retyped/optimize/optimize_unions	counted	3	3	3
 drift	widened/analyze/spark_decimal_precision	counted	12	6	6
 drift	widened/analyze/spark_decimal_rewrite	counted	576	0	299
-drift	widened/analyze/spark_ltz_timestamp_cast	counted	91	1	538
+drift	widened/analyze/spark_ltz_timestamp_cast	counted	119	3	540
 drift	widened/analyze/spark_string_integral_cast	counted	0	0	8
-drift	widened/analyze/translation	counted	4127	159	2871
+drift	widened/analyze/translation	counted	4549	175	2891
 drift	widened/optimize/optimize_projections	counted	0	0	2
 not bridged	Aggregate of grouping sets	counted	339	11	85
-not bridged	Case	counted	1021	42	216
+not bridged	Case	counted	0	0	0
 not bridged	DependentJoin	counted	21	13	114
-not bridged	Element	counted	1450	160	135
-not bridged	Generate	counted	443	426	280
+not bridged	Element	counted	0	0	0
+not bridged	Generate	counted	446	431	286
 not bridged	Lambda	counted	508	34	138
-not bridged	SQL temporary view	counted	4628	1613	0
+not bridged	SQL temporary view	counted	5017	1617	0
 not bridged	Scan of a metadata column	counted	0	0	156
 not bridged	Scan of a relation the caller did not give	counted	82	0	0
 not bridged	Scan of a selected version	counted	145	0	0
 not bridged	SetOperation of a different width	counted	0	0	4
-not bridged	Subquery	counted	1067	659	582
+not bridged	Subquery	counted	1117	660	583
 not bridged	Window	counted	1438	837	109
 not bridged	a plan deeper than 512	counted	5	4	4
 not bridged	function <<	counted	0	0	4
@@ -116,7 +116,7 @@ not bridged	function double	counted	0	0	63
 not bridged	function e	counted	0	0	1
 not bridged	function endswith	counted	0	0	15
 not bridged	function equal_null	counted	0	0	2
-not bridged	function extract	counted	1085	2	110
+not bridged	function extract	counted	1086	2	110
 not bridged	function first	counted	0	0	1
 not bridged	function float	counted	0	0	17
 not bridged	function from_xml	counted	0	0	11
@@ -141,7 +141,7 @@ not bridged	function kll_sketch_get_rank_float	counted	0	0	1
 not bridged	function kurtosis	counted	0	0	2
 not bridged	function last	counted	0	0	1
 not bridged	function listagg	counted	4	0	29
-not bridged	function locate	counted	0	1	7
+not bridged	function locate	counted	0	1	8
 not bridged	function map_contains_key	counted	0	0	5
 not bridged	function mode	counted	0	0	18
 not bridged	function monthname	counted	0	0	4
@@ -182,3 +182,5 @@ not bridged	literal time(6)	counted	23	2	68
 bridge error	Arrow error: Cast error: Cannot cast string '	counted	0	0	1
 bridge error	Arrow error: Invalid argument error: Found unmasked nulls for non-nullable StructArray	counted	2	0	1
 bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": Null)	counted	8	1	1
+bridge error	This feature is not implemented: Unsupported CAST from List(Struct("<n>": IntN), field:	counted	0	0	1
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>":	counted	1	0	1
