@@ -1,0 +1,273 @@
+<title>RePark Eight-Hour Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: one reading column; a to-scale strip of the lane seat, then two seats side by side by the clock */
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #586874;
+  --line: #d5dde2;
+  --accent: #0b6e73;
+  --accent-soft: #dcefee;
+  --builder: #0b6e73;
+  --critic: #b06a12;
+  --clerk: #6a5fa8;
+  --mine: #3c4b57;
+  --ask-bg: #fff6e3;
+  --ask-line: #e0b860;
+  --on-mark: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+    --accent: #4fc3c4; --accent-soft: #173a3d; --builder: #2f9ea1; --critic: #d0923d; --clerk: #9085d6;
+    --mine: #a9b8c3; --ask-bg: #2c2513; --ask-line: #8a6d2a; --on-mark: #0f171c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+  --accent: #4fc3c4; --accent-soft: #173a3d; --builder: #2f9ea1; --critic: #d0923d; --clerk: #9085d6;
+  --mine: #a9b8c3; --ask-bg: #2c2513; --ask-line: #8a6d2a; --on-mark: #0f171c; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 1rem; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.lede { font-size: 1.04rem; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.num { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.num b { font-family: var(--display); font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num span { font-size: 0.86rem; color: var(--muted); }
+.num .lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+ol.goals, ul.plain { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 7px; max-width: 70ch; }
+.ask { background: var(--ask-bg); border: 1px solid var(--ask-line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.ask p { max-width: 72ch; }
+.strip { display: flex; height: 34px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.strip div { min-width: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.68rem; color: var(--on-mark); white-space: nowrap; overflow: hidden; border-right: 1px solid var(--bg); }
+.strip div:last-child { border-right: 0; }
+.b { background: var(--builder); } .c { background: var(--critic); } .k { background: var(--clerk); }
+.ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td.t { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-family: var(--mono); font-size: 0.7rem; padding: 1px 6px; border-radius: 3px; color: var(--on-mark); margin-right: 6px; }
+td small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 0 4px; border-radius: 3px; }
+.outs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.out { border-top: 3px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.out.mid { border-top-color: var(--accent); }
+.out p { font-size: 0.92rem; }
+footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<main>
+<header>
+  <div class="meta">RePark orchestrator · window 01:45Z to 09:45Z, Sunday 13 December 2026 · one lane at a time · result added 09:45Z</div>
+  <h1>Eight hours: clear the stack, then spend the lane where the numbers are</h1>
+  <p class="lede">The four units still waiting to merge add 287 statements between them. One unit that has not started adds up to 7,534 on the facade. This plan merges what is ready, then builds that unit before the three datetime units, and folds those three into one round.</p>
+</header>
+
+<section>
+  <div class="ask">
+    <h2>Result at 09:45Z: the middle outcome, and the facade bar is cleared</h2>
+    <p>Four units merged on main, each with main's tree equal to the reviewed tree and every CI check green: RETAIN1 (#1593), B1b-1 (#1594), FWG1 (#1595) and QUAL1 (#1596). FWG1 took a third fix round and a third check; QUAL1 passed its first check. The datetime round is built; one short fix session is running.</p>
+  </div>
+  <div class="nums">
+    <div class="num"><span class="lbl">Own engine</span><b>30.96%</b><span>21,737 of 70,201 corpus statements on main 07ae86db9. Was 30.77%; FWG1 added 137. The datetime round adds 110 more (31.12%) when it merges.</span></div>
+    <div class="num"><span class="lbl">Spark door</span><b>55.5%</b><span>9,238 of 16,645, re-measured today at d066188d9, moved 0. Nothing merged since touches the old route.</span></div>
+    <div class="num"><span class="lbl">Iceberg matrix</span><b>99.2%</b><span>704 of 710, re-measured today at d066188d9, moved 0.</span></div>
+    <div class="num"><span class="lbl">Facade through the engine</span><b>93.05%</b><span>147,488 of 158,509 user SELECTs bind in the shadow at QUAL1. Was 88.01%; the B1 bar of 89.6% is cleared.</span></div>
+  </div>
+  <div class="scroll">
+  <table>
+    <tr><th>Unit</th><th>Outcome</th><th>Cards</th></tr>
+    <tr><td>RETAIN1</td><td>merged #1593: a write keeps the retention values of the branch it moves</td><td>none</td></tr>
+    <tr><td>B1b-1</td><td>merged #1594: the shadow binds each user statement beside the old route</td><td>B1B1-C1 to C3</td></tr>
+    <tr><td>FWG1</td><td>merged #1595: <code>FILTER</code> and <code>WITHIN GROUP</code> bind as Spark binds them; <code>current_time()</code> and <code>try_to_time</code> carry Spark's names everywhere</td><td>FWG1-C1 to C8</td></tr>
+    <tr><td>QUAL1</td><td>merged #1596: names of four or more parts bind as Spark binds them; the 7,462 four-part stop is 0</td><td>QUAL1-C1 to C7</td></tr>
+    <tr><td>DTX1, DTA1, DTT1</td><td>built in two sessions and measured at Spark's defaults: corpus +110 at the default (0 lost), newly bound 218 of 220 exact, the two an invalid stand-in being re-asked. Fix 1 running: <code>rules.rs</code> is 5 lines over the file-size limit (split, no exception), and the seeds. Then check, contract, maps, merge.</td><td>in the notes</td></tr>
+  </table>
+  </div>
+  <p><b>For you to decide:</b> the extension-type cast unit (8,402 facade SELECTs) casts to <code>TIMESTAMP_NS</code> and <code>TIMESTAMPTZ_NS</code>, which Spark refuses. Binding them means giving the engine types Spark does not have; its oracle is RePark's own type-planner rule, not Spark. I did not write its brief. My lean: build the B1b-2 bridge first, since the bar is cleared, and add the two nanosecond types to <code>repark-types</code> when the cast unit runs, because the execution stages need them for Iceberg v3. The old-PR triage and the held Glue and S3 Tables measurement are still waiting.</p>
+</section>
+
+<section>
+  <h2>Where things stand</h2>
+  <div class="nums">
+    <div class="num"><span class="lbl">Own engine</span><b>30.77%</b><span>21,600 of 70,201 corpus statements bind, with stand-in tables. Measured on main at 01:31Z today; was 30.6%.</span></div>
+    <div class="num"><span class="lbl">Spark door</span><b>55.5%</b><span>Measured 10 December. Re-measured in hour two of this plan.</span></div>
+    <div class="num"><span class="lbl">Iceberg matrix</span><b>99.2%</b><span>Measured 10 December. Re-measured in hour two; no change expected.</span></div>
+    <div class="num"><span class="lbl">Facade through the engine</span><b>88.01%</b><span>137,884 of 156,672 user SELECTs in the facade suite bind in the shadow. B1's bar line is 89.6%.</span></div>
+  </div>
+  <p>On main since yesterday: A6, A5, IC1 and NAMES2, and v1.5.11 is fully closed. Open right now: RETAIN1 (PR #1593, lint fix in test), B1b-1 (merged with main, green, two map lines owed), FWG1 (finish round running), and the datetime units DTX1, DTA1 and DTT1, all three measured with the TIME setting on and owed a round at Spark's defaults.</p>
+</section>
+
+<section>
+  <h2>What each queued unit is worth</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Unit</th><th>State</th><th class="r">Corpus statements</th><th class="r">Facade SELECTs</th></tr>
+    <tr><td>FWG1 <small>FILTER and WITHIN GROUP</small></td><td>finish round running</td><td class="r">+137</td><td class="r">98</td></tr>
+    <tr><td>DTX1 <small>extract fields</small></td><td>built, needs TIME-default round</td><td class="r">+59</td><td class="r">up to 769</td></tr>
+    <tr><td>DTA1 <small>try arithmetic over dates and intervals</small></td><td>built, needs TIME-default round</td><td class="r">+46</td><td class="r">not measured</td></tr>
+    <tr><td>DTT1 <small>timestamps from DATE and TIME</small></td><td>built, needs TIME-default round</td><td class="r">+45</td><td class="r">not measured</td></tr>
+    <tr><td><b>Four-part names</b> <small>new unit, I call it QUAL1: <code>c.n.t.snapshots</code>, <code>c.n.t.branch_x</code></small></td><td>not started; step 0 is mine</td><td class="r">not measured</td><td class="r"><b>7,534</b></td></tr>
+    <tr><td><b>Extension-type casts</b> <small>new unit</small></td><td>not started</td><td class="r">not measured</td><td class="r"><b>8,402</b></td></tr>
+  </table>
+  </div>
+  <p>The datetime counts were taken with the TIME setting on, so the default-settings round will lower them a little. The whole stack moves the own-engine figure by about 0.4 points. QUAL1 alone would take the facade figure to 92.8% if every statement binds, and with the cast unit to 98.2%. B1b-1 already describes the four-part names to the engine (7,462 of them); the analyzer stops only because the name is longer than its lookup order, so QUAL1 looks like one unit. Step 0 confirms that before any build.</p>
+</section>
+
+<section>
+  <div class="ask">
+    <h2>Two changes to the approved order: approved 01:42Z</h2>
+    <p><b>1. QUAL1 before the datetime units.</b> You approved draining the stack first. I recommend FWG1 and B1b-1 merge, then QUAL1 builds from main, then datetime. QUAL1 is worth about 26 times the three datetime units on the facade, and it is the stop between the engine and the B1b-2 bridge. The cost is that the datetime lanes wait about three more hours; they need one more merge of main either way.</p>
+    <p><b>2. Datetime as one round.</b> DTT1's lane already holds DTX1 and DTA1. I recommend one lane, two builder sessions, one check, one clerk run and one PR for all three, in place of three of each. That is about 3.5 hours of lane time against about 7. The cost is one squash commit for three units; the cards and contract rows stay per unit.</p>
+    <p>The owner said yes to both at 01:42Z ("That sounds good to me"). The plan below runs as written.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The lane seat, to scale</h2>
+  <div class="strip" role="img" aria-label="Lane seat blocks from 01:45Z to 09:45Z">
+    <div class="b" style="flex:45">FWG1</div>
+    <div class="k" style="flex:20"></div>
+    <div class="c" style="flex:55">check</div>
+    <div class="k" style="flex:20"></div>
+    <div class="b" style="flex:90">QUAL1 build</div>
+    <div class="c" style="flex:50">check</div>
+    <div class="k" style="flex:20"></div>
+    <div class="b" style="flex:90">datetime build</div>
+    <div class="c" style="flex:60">check</div>
+    <div class="k" style="flex:20"></div>
+  </div>
+  <div class="ticks"><span>01:45</span><span>03:45</span><span>05:45</span><span>07:45</span><span>09:35</span></div>
+  <div class="legend">
+    <span><i class="b"></i>Builder, Opus 5.5 xhigh</span>
+    <span><i class="c"></i>Independent check, Opus 5.5 high</span>
+    <span><i class="k"></i>Map clerk, Ember 1.1 xhigh</span>
+  </div>
+  <p>The strip has no slack. Recent checks rarely pass first time: NAMES2 took three, IC1 two, B1b-1 two fix rounds. A fix round costs about 100 minutes (builder, then re-check) and takes the lane at once. Whatever slips, slips off the end: datetime moves to the next window first.</p>
+</section>
+
+<section>
+  <h2>Hour by hour</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Clock (Z)</th><th>Lane seat</th><th>My seat, alongside</th></tr>
+    <tr>
+      <td class="t">01:45 – 02:30</td>
+      <td><span class="tag b">build</span>FWG1 finish round (running)</td>
+      <td>RETAIN1: push the lint fix to #1593, wait for CI, merge, check main's tree equals the reviewed tree.</td>
+    </tr>
+    <tr>
+      <td class="t">02:30 – 02:50</td>
+      <td><span class="tag k">clerk</span>B1b-1's two map lines</td>
+      <td>Build a package from main. Start the Spark-door scoreboard and the Iceberg matrix on it.</td>
+    </tr>
+    <tr>
+      <td class="t">02:50 – 03:45</td>
+      <td><span class="tag c">check</span>FWG1 on its merged head</td>
+      <td>B1b-1: squash, PR, merge on green. Report the three percentages. QUAL1 step 0: split the 7,534 by form, ask Spark for each form's answer at default settings, write the rule and the brief.<small>If step 0 shows two units, branch reads go first and metadata tables second.</small></td>
+    </tr>
+    <tr>
+      <td class="t">03:45 – 04:05</td>
+      <td><span class="tag k">clerk</span>FWG1 maps</td>
+      <td>FWG1 contract text, then squash, PR and merge after the clerk.</td>
+    </tr>
+    <tr>
+      <td class="t">04:05 – 05:35</td>
+      <td><span class="tag b">build</span>QUAL1 from main</td>
+      <td>Step 0 for extension-type casts: which types, which casts, Spark's answers. Its brief is ready for the next window. Delete the merged units' lanes and build trees (452 GB free now).</td>
+    </tr>
+    <tr>
+      <td class="t">05:35 – 06:25</td>
+      <td><span class="tag c">check</span>QUAL1</td>
+      <td>QUAL1 contract text. Adapt the datetime brief: merge main, cells at Spark's defaults, live check of every newly bound statement.</td>
+    </tr>
+    <tr>
+      <td class="t">06:25 – 06:45</td>
+      <td><span class="tag k">clerk</span>QUAL1 maps</td>
+      <td>QUAL1 squash, PR, merge. Re-run the facade shadow on main for the new figure against 89.6%.</td>
+    </tr>
+    <tr>
+      <td class="t">06:45 – 08:15</td>
+      <td><span class="tag b">build</span>Datetime round, two sessions<small>Session 1: merge main, DTX1 and DTA1 cells. Session 2: DTT1 cells, corpus, seeds, gates.</small></td>
+      <td>Measure only: why 43,669 corpus statements stop at "table not described" even with stand-ins. That bucket is 62% of the corpus and I have not measured what would open it.</td>
+    </tr>
+    <tr>
+      <td class="t">08:15 – 09:15</td>
+      <td><span class="tag c">check</span>Datetime, all three units</td>
+      <td>Datetime contract text. Own-engine figure re-measured on main.</td>
+    </tr>
+    <tr>
+      <td class="t">09:15 – 09:45</td>
+      <td><span class="tag k">clerk</span>Datetime maps</td>
+      <td>Datetime PR and merge if the check is clean. Closing report with the three percentages and the facade figure.</td>
+    </tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>What you get at 09:45Z</h2>
+  <div class="outs">
+    <div class="out">
+      <h3>Two fix rounds</h3>
+      <p>RETAIN1, B1b-1 and FWG1 on main. QUAL1 built and in check. All three percentages re-measured. Cast unit brief ready.</p>
+    </div>
+    <div class="out mid">
+      <h3>One fix round (my estimate)</h3>
+      <p>The above, plus QUAL1 on main and the facade figure past 89.6%, which opens the B1b-2 bridge. Datetime built, check pending.</p>
+    </div>
+    <div class="out">
+      <h3>No fix rounds</h3>
+      <p>The above, plus datetime on main. Nothing left stacked; every later unit starts from main.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Rules that hold through the window</h2>
+  <ul class="plain">
+    <li>One lane at a time: a builder, a check or a clerk, never two. Neon stays off. Every Opus lane is Opus 5.5.</li>
+    <li>Every unit is measured against Spark at its default settings, and every statement it newly binds is run through live Spark before merge.</li>
+    <li>A check that finds a wrong bind stops the merge. The fix round goes next.</li>
+    <li>Map files are written by the Ember clerk only. Contract text is mine.</li>
+    <li>RETAIN1 is the only write-path merge, on your word of 01:27Z. No other write path, no lockfile change beyond its pin lines, no release, no AWS run.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Not in this window</h2>
+  <ul class="plain">
+    <li>Building the extension-type cast unit (8,402). Its step 0 and brief are done here; the build opens the next window.</li>
+    <li>The B1b-2 bridge. It starts after the facade figure is re-measured past the bar.</li>
+    <li>The stale-append measurement on Glue and S3 Tables. You approved one AWS run for it; I am holding it until the lane work is quiet.</li>
+    <li>The fifteen older open PRs. Untouched, waiting for a separate triage.</li>
+    <li>Gates G8 and G10.</li>
+  </ul>
+</section>
+
+<footer>Times are estimates from this campaign's recent rounds: builder 60 to 100 minutes, check 40 to 60, clerk about 20, CI 8 minutes for an engine PR and 22 for a full Rust PR. Corpus figures are from each unit's audit against its base; facade figures are from B1b-1's shadow measurement.</footer>
+</main>

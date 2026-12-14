@@ -5,7 +5,7 @@
 **Date:** 2026-12-11. **Filed by:** the records clerk (`claude-haiku-5-5`).
 **Source:** the 2026-12-11 MOR append measurement, file `ready.md`, finding 2, cells 5-*, and its retry rows, file `retry.jsonl`. The package built from `main` at `a93d0bedc`; Spark 4.1.2 with the Iceberg 1.11.0 runtime; a local hadoop catalog.
 
-**Status:** filed 2026-12-11; not dispatched. Before a fix, the same append is measured on Glue and S3 Tables (owner, 2026-12-12), because only the local hadoop catalog was measured. It extends the 2026-11-22 append in [HADOOP-FACADE-FRESH-SESSION-1](../hadoop-facade-fresh-session-1-card-2026-11-02.md) (the same failure on `SET TBLPROPERTIES`) and the declared ICE-HADOOP-VN-1.
+**Status:** filed 2026-12-11; not dispatched. Measured on Glue and S3 Tables on 2026-12-14 (owner, 2026-12-12): the append commits there as Spark's does, so the refusal is the Hadoop catalog's alone ([below](#measured-on-glue-and-s3-tables-2026-12-14)). It extends the 2026-11-22 append in [HADOOP-FACADE-FRESH-SESSION-1](../hadoop-facade-fresh-session-1-card-2026-11-02.md) (the same failure on `SET TBLPROPERTIES`) and the declared ICE-HADOOP-VN-1.
 
 **Severity: S2.** RePark refuses an append that Spark commits. No wrong rows and no lost rows were measured; the refusal leaves orphan files.
 
@@ -34,9 +34,24 @@ Control: a Spark session loads the table through its caching catalog `hc`, delet
 
 ## What is not known
 
-- Glue, S3 Tables and REST were not measured. Their commit path differs, so this case may answer otherwise there.
+- REST was not measured. Glue and S3 Tables were, on 2026-12-14 (below).
 - Concurrency beyond this case was not measured: parallel commits, and whether RePark's stale reads persist after a foreign commit.
 - Unknown commit outcomes were not covered.
 - The measurement shows the behaviour only. It does not design a fix.
+
+## Measured on Glue and S3 Tables (2026-12-14)
+
+Run 49199007538 (aws-acceptance `leg=stale-append`, main `c69324a2e`, PR #1600). In each of the 8 cells (Glue and S3
+Tables; format v2 and v3; SQL and DataFrame), a RePark session opened after Spark's history loads the table, a second
+Spark session deletes id 4, and the same RePark session appends. RePark's append commits, and the table after it equals
+Spark's control in every cell: the same 6 rows, count 6. On Glue both sides have 5 snapshots and 6 metadata files. On
+S3 Tables both sides read the snapshot and metadata-file counts as `not permitted`, because the run's role lacks
+`s3tables:GetTableMetadataLocation`.
+
+The same run measured one more shape, `0-visibility`, on both catalogs. A RePark session opened before Spark creates and
+fills a table answers `table ... not found` when it reads that table by name. After `REFRESH TABLE`, the same session
+reads the row, and a new session reads it too. The run has no Spark control for this shape (a Spark session opened
+before another engine creates the table). It resembles HADOOP-FACADE-FRESH-SESSION-1 on the managed catalogs. It is
+not rated.
 
 Up: [map.md](map.md).

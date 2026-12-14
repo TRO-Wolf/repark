@@ -1,0 +1,280 @@
+<title>RePark Ten-Hour Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: one reading column; decisions first, then a to-scale strip of the lane seat and the two seats by the clock */
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #586874;
+  --line: #d5dde2;
+  --accent: #0b6e73;
+  --accent-soft: #dcefee;
+  --builder: #0b6e73;
+  --critic: #b06a12;
+  --clerk: #6a5fa8;
+  --mine: #3c4b57;
+  --ask-bg: #fff6e3;
+  --ask-line: #e0b860;
+  --on-mark: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+    --accent: #4fc3c4; --accent-soft: #173a3d; --builder: #2f9ea1; --critic: #d0923d; --clerk: #9085d6;
+    --mine: #a9b8c3; --ask-bg: #2c2513; --ask-line: #8a6d2a; --on-mark: #0f171c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+  --accent: #4fc3c4; --accent-soft: #173a3d; --builder: #2f9ea1; --critic: #d0923d; --clerk: #9085d6;
+  --mine: #a9b8c3; --ask-bg: #2c2513; --ask-line: #8a6d2a; --on-mark: #0f171c; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 1rem; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.lede { font-size: 1.04rem; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.num { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.num b { font-family: var(--display); font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num span { font-size: 0.86rem; color: var(--muted); }
+.num .lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+ol.goals, ul.plain { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 7px; max-width: 70ch; }
+.ask { background: var(--ask-bg); border: 1px solid var(--ask-line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask p { max-width: 72ch; }
+.strip { display: flex; height: 34px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.strip div { min-width: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.68rem; color: var(--on-mark); white-space: nowrap; overflow: hidden; border-right: 1px solid var(--bg); }
+.strip div:last-child { border-right: 0; }
+.b { background: var(--builder); } .c { background: var(--critic); } .k { background: var(--clerk); } .m { background: var(--mine); }
+.ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td.t { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-family: var(--mono); font-size: 0.7rem; padding: 1px 6px; border-radius: 3px; color: var(--on-mark); margin-right: 6px; }
+td small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 0 4px; border-radius: 3px; }
+.outs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.out { border-top: 3px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.out.mid { border-top-color: var(--accent); }
+.out p { font-size: 0.92rem; }
+footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<main>
+<header>
+  <div class="meta">RePark orchestrator · window 02:00Z to 12:00Z, Monday 14 December 2026 · one lane at a time · drawn 01:37Z</div>
+  <h1>Ten hours: close the AWS fix, merge the bridge's core, start bringing its counts to zero</h1>
+  <p class="lede">Two units are stopped on your word and nothing is running. This plan needs four answers before it starts. With them it lands the AWS stale-append fix and its one approved run, merges the bridge's relational core (B1b-2a), refreshes PR #1444, and builds the first unit that lowers the bridge's error count.</p>
+</header>
+
+<section>
+  <div class="nums">
+    <div class="num"><span class="lbl">Own engine</span><b>31.12%</b><span>21,847 of 70,201 corpus statements bind on main 472f93bd3. B1b-2a does not change binding, so this figure holds through the window.</span></div>
+    <div class="num"><span class="lbl">Spark door</span><b>55.50%</b><span>9,238 of 16,645 at the last full measurement (13 December). #1449 and #1447 merged since; re-measured on main in hour two.</span></div>
+    <div class="num"><span class="lbl">Iceberg matrix</span><b>99.2%</b><span>704 of 710, measured 13 December. Nothing in this window touches it.</span></div>
+    <div class="num"><span class="lbl">Bridged cleanly</span><b>72%</b><span>105,512 of the 146,372 facade SELECTs the engine binds also plan through DataFusion with every type kept. Measured on the unmerged B1b-2a head.</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="ask">
+    <h2>Four answers the plan needs. "Go" takes all four as recommended.</h2>
+    <p><b>1. The merge bar for B1b-2a.</b> The brief set 0 drift and 0 bridge errors. The facade shows 16,043 statements with drift and 4,925 errors. I recommend merging without waiting for 0: the bridge runs in the shadow only, so nothing a user sees can change. Two short rounds first, then an independent check. Today's counts go into the contract as a baseline that may only fall, and later units bring them to 0 before B1c compares rows. The other choice keeps 0 and 0 for the merge, and the bridge stays on one growing lane for four or more rounds.</p>
+    <p><b>2. Narrowing by DataFusion's optimizer.</b> 61% of the drift records are the optimizer working out that a column cannot be null. Spark's optimizer does the same, and a Spark user's schema comes from the plan before optimization. I recommend these are recorded and not counted. Anything changed during analysis, any type change, and anything made nullable still counts. I write the new text of contract invariant 3.</p>
+    <p><b>3. The AWS stale-append fix: A or B.</b> I recommend A, as before: one last round (test fakes that fail on any method they do not know, and the fake tests run in AWS mode), then one check where only wrong code at the head blocks. B merges the current head now and cards the two test gaps. A costs about 100 minutes of lane time. Either way your one approved run follows the merge.</p>
+    <p><b>4. One change to the approved order.</b> You approved B1b-2a, #1444, B1b-2b, B1c. I recommend that after #1444 the lane goes to the first unit that lowers the bridge's counts, before B1b-2b. B1b-2b adds node kinds to the same translator, and its measurements would carry the core's 4,925 errors along.</p>
+    <p>If you keep the 0 and 0 bar in answer 1, rounds 3 onward stay on the B1b-2a lane, no bridge code merges in this window, and #1444 moves up to follow the AWS merge.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The baseline the bridge would merge with</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Facade, 146,372 bound SELECTs</th><th class="r">Count</th><th>Where it goes</th></tr>
+    <tr><td>Bridged with every type kept</td><td class="r">105,512</td><td>stays</td></tr>
+    <tr><td>Not bridged: Iceberg metadata tables <small>the seam passes a four-part name the lookup does not take</small></td><td class="r">7,463</td><td>round 4 of B1b-2a, in this window</td></tr>
+    <tr><td>Not bridged: SQL temporary views, windows, subqueries and other later kinds</td><td class="r">12,429</td><td>B1b-2b; temporary views fall back by design</td></tr>
+    <tr><td>Bridge errors <small>2,181 element access on a map; about 2,200 chains of three or more set operations; 209 map arity</small></td><td class="r">4,925</td><td>first lowering unit, built in this window</td></tr>
+    <tr><td>Drift from the optimizer's narrowing <small>26,968 records</small></td><td class="r">61% of records</td><td>answer 2: recorded, not counted</td></tr>
+    <tr><td>Drift from the bridge's own type mapping <small>11,839 records: nanosecond timestamps, set-operation nullability, a few functions</small></td><td class="r">27% of records</td><td>second lowering unit, next window</td></tr>
+    <tr><td>Drift from RePark's analyzer rules in the bridge's list <small>5,623 records, mostly struct-field nullability</small></td><td class="r">13% of records</td><td>third lowering unit; each shape checked against live Spark first, and any rule removal is yours</td></tr>
+  </table>
+  </div>
+  <p>One defect blocks the merge whatever you answer: a very deep plan overflows the stack and kills the process. Round 3 fixes it and proves it by finishing the corpus count that the overflow cut short at 994 plans. Binding is unchanged by the branch: the corpus audit shows 0 refusals changed and 0 bound statements lost, and the facade binds 93.46% on the head and on main's second run.</p>
+</section>
+
+<section>
+  <h2>The lane seat, to scale</h2>
+  <div class="strip" role="img" aria-label="Lane seat blocks from 02:00Z to 12:00Z">
+    <div class="b" style="flex:60">AWS fix</div>
+    <div class="c" style="flex:40">check</div>
+    <div class="k" style="flex:25"></div>
+    <div class="b" style="flex:140">B1b-2a rounds 3 and 4</div>
+    <div class="c" style="flex:45">check</div>
+    <div class="b" style="flex:45">fix</div>
+    <div class="k" style="flex:25"></div>
+    <div class="b" style="flex:70">#1444</div>
+    <div class="c" style="flex:40">check</div>
+    <div class="k" style="flex:20"></div>
+    <div class="b" style="flex:75">errors unit</div>
+    <div class="m" style="flex:15"></div>
+  </div>
+  <div class="ticks"><span>02:00</span><span>04:00</span><span>06:00</span><span>08:00</span><span>10:00</span><span>12:00</span></div>
+  <div class="legend">
+    <span><i class="b"></i>Builder, Opus 5.5 xhigh</span>
+    <span><i class="c"></i>Independent check, Opus 5.5 high, a fresh agent each time</span>
+    <span><i class="k"></i>Map clerk, Ember 1.1 xhigh</span>
+    <span><i class="m"></i>Closing report</span>
+  </div>
+  <p>The strip allows one fix round, on B1b-2a. Rounds 1 and 2 of B1b-2a each ran past their budget, so rounds 3 and 4 each carry one product change and a 120-turn cap. Whatever slips, slips off the end: the errors unit moves to the next window first, then #1444's merge.</p>
+</section>
+
+<section>
+  <h2>Hour by hour</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Clock (Z)</th><th>Lane seat</th><th>My seat, alongside</th></tr>
+    <tr>
+      <td class="t">02:00 – 03:00</td>
+      <td><span class="tag b">build</span>AWS fix, round 6 (answer 3 = A)<small>Fakes that fail on any unknown method; fake tests in AWS mode.</small></td>
+      <td>Briefs for B1b-2a rounds 3 and 4. Draft the contract text: the baseline table, the rule that counts only fall, invariant 3.</td>
+    </tr>
+    <tr>
+      <td class="t">03:00 – 03:40</td>
+      <td><span class="tag c">check</span>AWS fix<small>Only wrong code at the head blocks. A test escape becomes a card.</small></td>
+      <td>Spark-door scoreboard on main, so the 55.50% takes in #1449 and #1447. Machine time only, no agent.</td>
+    </tr>
+    <tr>
+      <td class="t">03:40 – 04:05</td>
+      <td><span class="tag k">clerk</span>AWS fix maps</td>
+      <td>Cards for the AWS fix. Then PR, CI, merge, and check that main's tree equals the reviewed tree.</td>
+    </tr>
+    <tr>
+      <td class="t">04:05 – 05:15</td>
+      <td><span class="tag b">build</span>B1b-2a round 3: the depth guard<small>A plan too deep is recorded as not bridged. The corpus count runs to its end.</small></td>
+      <td>Dispatch the one approved run, <code>leg=stale-append</code>, about 04:30Z. Read its records and write the card text. Set up #1444's lane: merge main in a scratch clone, list the conflicts, write the brief.</td>
+    </tr>
+    <tr>
+      <td class="t">05:15 – 06:25</td>
+      <td><span class="tag b">build</span>B1b-2a round 4: Iceberg metadata tables reach the bridge<small>Then the facade, the grid, seeds and every gate at the final head.</small></td>
+      <td>Step 0 of the errors unit: split the 4,925 errors by cause, three example statements each from the grid, and ask live Spark 4.1.2 for each shape's answer.</td>
+    </tr>
+    <tr>
+      <td class="t">06:25 – 07:10</td>
+      <td><span class="tag c">check</span>B1b-2a, the whole unit</td>
+      <td>Measure only: the struct-field and timestamp shapes behind the analyzer-rule drift, on live Spark. That is the evidence for any later question about the rule list. Watch the nightly wheels (06:53Z) and parity-live (07:22Z).</td>
+    </tr>
+    <tr>
+      <td class="t">07:10 – 07:55</td>
+      <td><span class="tag b">build</span>B1b-2a fix round</td>
+      <td>Final contract text and squash body for B1b-2a. Brief for the errors unit.</td>
+    </tr>
+    <tr>
+      <td class="t">07:55 – 08:20</td>
+      <td><span class="tag k">clerk</span>B1b-2a maps<small>Two map files, from the builder's notes; the clerk writes its own text.</small></td>
+      <td>Open the B1b-2a PR as soon as the maps land.</td>
+    </tr>
+    <tr>
+      <td class="t">08:20 – 09:30</td>
+      <td><span class="tag b">build</span>#1444 refresh<small>Merge main, gates, scoreboard against main, facade.</small></td>
+      <td>B1b-2a: CI (about 22 minutes), merge, tree check, clippy on the merged head. Watch the nightly AWS acceptance (08:46Z); the 13 December one failed on a connection reset.</td>
+    </tr>
+    <tr>
+      <td class="t">09:30 – 10:10</td>
+      <td><span class="tag c">check</span>#1444</td>
+      <td>Delete the merged units' lanes and build trees. 325 GB is free now; the alert is at 200.</td>
+    </tr>
+    <tr>
+      <td class="t">10:10 – 10:30</td>
+      <td><span class="tag k">clerk</span>#1444 maps</td>
+      <td>#1444: push, CI, merge on green if 0 cells moved off Spark.</td>
+    </tr>
+    <tr>
+      <td class="t">10:30 – 11:45</td>
+      <td><span class="tag b">build</span>Errors unit, from main<small>Chains of three or more set operations, and element access on a map: about 4,400 of the 4,925.</small></td>
+      <td>Text for one records PR: STATUS.md, the scoreboard, the AWS card, the copies of this page and the eight-hour page. Its clerk run opens the next window.</td>
+    </tr>
+    <tr>
+      <td class="t">11:45 – 12:00</td>
+      <td>empty</td>
+      <td>Closing report: the three percentages, what merged, what is stopped and why, and the decisions waiting for you.</td>
+    </tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>What you get at 12:00Z</h2>
+  <div class="outs">
+    <div class="out">
+      <h3>Two or more fix rounds</h3>
+      <p>The AWS fix on main and its run's result on the card. B1b-2a on main with its baseline in the contract. #1444 built, its check pending.</p>
+    </div>
+    <div class="out mid">
+      <h3>One fix round (my estimate)</h3>
+      <p>The above, plus #1444 on main, the Spark-door figure re-measured, and the errors unit built with its check opening the next window.</p>
+    </div>
+    <div class="out">
+      <h3>No fix rounds</h3>
+      <p>The above, plus the errors unit checked, and the records PR open.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Where I stop and wait for you</h2>
+  <ul class="plain">
+    <li>The AWS check finds wrong code at the head. The merge and the run wait.</li>
+    <li>The AWS run fails for a reason in the harness. You approved one run; there is no second without your word.</li>
+    <li>B1b-2a merges only if the corpus count finishes with no process killed, the facade passes with the same four allow-listed failures, the replay moves 0 cells, the corpus audit is 0 and 0, <code>INTERNAL_ERROR</code> is 0, no count rises above the baseline, and the check passes. If any of these fails after the fix round, it stays unmerged and the lane goes to #1444.</li>
+    <li>A check finds the same kind of defect a second time on any unit. That unit stops and comes to you; the lane takes the next item.</li>
+    <li>#1444 moves any cell off Spark.</li>
+    <li>A fix for drift would remove or change a rule in the list you approved on 12 December. I measure against live Spark and bring you the question.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Rules that hold through the window</h2>
+  <ul class="plain">
+    <li>One lane at a time: a builder, a check or a clerk, never two. Every Opus lane is Opus 5.5. Neon stays off.</li>
+    <li>One product change per builder round.</li>
+    <li>Map files are written by the Ember clerk only. Contract text and cards are mine.</li>
+    <li>Every merge is a squash pinned to the reviewed head, followed by a check that main's tree equals the reviewed tree, and clippy on the merged head.</li>
+    <li>One AWS run, the one you approved. No write-path merge, no release, no lockfile change beyond B1b-2a's two approved member lines, no ceiling or exception raised.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Not in this window</h2>
+  <ul class="plain">
+    <li>B1b-2b (subqueries, windows, generators, <code>CASE</code>, lambdas) and B1c. B1b-2b follows the errors unit if you say yes to answer 4.</li>
+    <li>The second and third lowering units: the bridge's type mapping, and the analyzer rules.</li>
+    <li>Extension-type casts (8,402 facade SELECTs). It still needs your word on adding the two nanosecond timestamp types to <code>repark-types</code>.</li>
+    <li>The batch of small facade stops: <code>describe</code>, <code>extract</code>, <code>nullif</code>, <code>map_concat</code>, <code>current_catalog</code>, <code>make_array</code>, <code>to_char</code>.</li>
+    <li>The nine other open PRs. #1505 stays parked and #1470 is kept for the label close.</li>
+  </ul>
+</section>
+
+<footer>Times are estimates from this campaign's recent rounds: builder 60 to 75 minutes with a 23-minute facade run inside, check 40 to 45, clerk 20 to 25, CI 8 minutes for an engine PR and 22 for a full Rust PR. Bridge counts are from the facade shadow run on B1b-2a's unmerged head 1e23c143f; the split by source is by drift record, not by statement. The facade's own run-to-run spread is about 1,900 statements, measured by running main's package twice.</footer>
+</main>
