@@ -1,9 +1,9 @@
 section	row	counted	facade	grid	corpus
-total	bridge error	total	155	63	230
-total	bridged	total	117461	2886	13971
-total	drift, a counted record	total	17917	330	2856
-total	drift, only narrowed at optimize	total	4598	286	2179
-total	not bridged	total	10320	3677	2611
+total	bridge error	total	155	63	233
+total	bridged	total	117819	2894	14048
+total	drift, a counted record	total	18389	330	2904
+total	drift, only narrowed at optimize	total	4599	286	2181
+total	not bridged	total	9236	3669	2481
 bridge error	Arrow error: Arithmetic overflow: Overflow happened on: N * N	counted	0	2	0
 bridge error	Arrow error: Cast error: Can't cast value N to type IntN	counted	12	6	4
 bridge error	Arrow error: Cast error: Can't cast value NeN to type IntN	counted	0	2	0
@@ -18,7 +18,7 @@ bridge error	Arrow error: Cast error: Cannot cast value '<n>' to value of Boolea
 bridge error	Arrow error: Cast error: value of N is out of range IntN	counted	0	2	0
 bridge error	Arrow error: Invalid argument error: -N.N is too small to store in a DecimalN of	counted	0	0	1
 bridge error	Arrow error: Invalid argument error: Encountered non UTF-N data: incomplete utf-N byte	counted	1	0	1
-bridge error	Arrow error: Invalid argument error: Encountered non UTF-N data: invalid utf-N sequence	counted	0	2	8
+bridge error	Arrow error: Invalid argument error: Encountered non UTF-N data: invalid utf-N sequence	counted	0	2	11
 bridge error	Arrow error: Invalid argument error: N is too large to store in a DecimalN of precision	counted	0	2	2
 bridge error	Arrow error: Invalid argument error: N.N is too large to store in a DecimalN of precision	counted	2	2	6
 bridge error	Arrow error: Parser error: Invalid input syntax for type interval: "<n>"	counted	0	2	8
@@ -63,15 +63,15 @@ bridge error	This feature is not implemented: Unsupported CAST from UtfN to Dura
 bridge error	a panic in the bridge	counted	9	2	7
 drift	narrowed/analyze/spark_decimal_precision	counted	0	1	0
 drift	narrowed/analyze/spark_ltz_timestamp_cast	counted	491	0	115
-drift	narrowed/analyze/translation	counted	12623	708	1262
+drift	narrowed/analyze/translation	counted	7251	708	1288
 drift	narrowed/optimize/eliminate_duplicated_expr	uncounted	1	0	2
-drift	narrowed/optimize/optimize_projections	uncounted	27461	317	13558
-drift	retyped/analyze/spark_decimal_rewrite	counted	0	0	29
+drift	narrowed/optimize/optimize_projections	uncounted	27426	317	13560
+drift	retyped/analyze/spark_decimal_rewrite	counted	0	0	35
 drift	retyped/analyze/spark_integer_overflow	counted	144	10	14
 drift	retyped/analyze/spark_ltz_timestamp_cast	counted	438	9	50
 drift	retyped/analyze/spark_nullability	counted	6187	61	207
 drift	retyped/analyze/spark_timestamp_unit_widen	counted	601	0	0
-drift	retyped/analyze/translation	counted	10889	281	494
+drift	retyped/analyze/translation	counted	10034	281	521
 drift	retyped/optimize/extract_leaf_expressions	counted	0	10	8
 drift	retyped/optimize/optimize_projections	counted	199	15	67
 drift	retyped/optimize/optimize_unions	counted	3	3	3
@@ -79,7 +79,7 @@ drift	widened/analyze/spark_decimal_precision	counted	12	6	6
 drift	widened/analyze/spark_decimal_rewrite	counted	576	0	299
 drift	widened/analyze/spark_ltz_timestamp_cast	counted	119	3	540
 drift	widened/analyze/spark_string_integral_cast	counted	0	0	8
-drift	widened/analyze/translation	counted	4549	175	2891
+drift	widened/analyze/translation	counted	5481	175	2910
 drift	widened/optimize/optimize_projections	counted	0	0	2
 not bridged	Aggregate of grouping sets	counted	339	11	85
 not bridged	Case	counted	0	0	0
@@ -116,8 +116,8 @@ not bridged	function double	counted	0	0	63
 not bridged	function e	counted	0	0	1
 not bridged	function endswith	counted	0	0	15
 not bridged	function equal_null	counted	0	0	2
-not bridged	function extract	counted	1086	2	110
-not bridged	function first	counted	0	0	1
+not bridged	function extract	counted	0	0	0
+not bridged	function first	counted	0	0	0
 not bridged	function float	counted	0	0	17
 not bridged	function from_xml	counted	0	0	11
 not bridged	function get	counted	0	0	8
@@ -139,9 +139,9 @@ not bridged	function kll_sketch_get_n_float	counted	0	0	1
 not bridged	function kll_sketch_get_quantile_bigint	counted	0	0	2
 not bridged	function kll_sketch_get_rank_float	counted	0	0	1
 not bridged	function kurtosis	counted	0	0	2
-not bridged	function last	counted	0	0	1
-not bridged	function listagg	counted	4	0	29
-not bridged	function locate	counted	0	1	8
+not bridged	function last	counted	0	0	0
+not bridged	function listagg	counted	0	0	0
+not bridged	function locate	counted	0	0	3
 not bridged	function map_contains_key	counted	0	0	5
 not bridged	function mode	counted	0	0	18
 not bridged	function monthname	counted	0	0	4
@@ -162,22 +162,22 @@ not bridged	function theta_union_agg	counted	0	0	1
 not bridged	function timestamp	counted	0	0	25
 not bridged	function to_csv	counted	0	0	4
 not bridged	function to_xml	counted	0	0	1
-not bridged	function variance	counted	0	5	4
+not bridged	function variance	counted	0	0	0
 not bridged	function zeroifnull	counted	0	0	5
 not bridged	function ~	counted	0	0	1
-not bridged	literal interval day	counted	31	32	68
+not bridged	literal interval day	counted	32	32	69
 not bridged	literal interval day to hour	counted	0	0	4
 not bridged	literal interval day to minute	counted	0	0	9
-not bridged	literal interval day to second	counted	0	0	41
-not bridged	literal interval hour	counted	15	2	27
+not bridged	literal interval day to second	counted	0	0	51
+not bridged	literal interval hour	counted	16	2	28
 not bridged	literal interval hour to minute	counted	0	0	3
 not bridged	literal interval hour to second	counted	0	0	6
-not bridged	literal interval minute	counted	4	0	9
+not bridged	literal interval minute	counted	5	0	10
 not bridged	literal interval minute to second	counted	0	0	4
-not bridged	literal interval month	counted	10	4	42
-not bridged	literal interval second	counted	20	0	40
-not bridged	literal interval year	counted	5	22	41
-not bridged	literal interval year to month	counted	0	0	38
+not bridged	literal interval month	counted	11	4	43
+not bridged	literal interval second	counted	21	0	41
+not bridged	literal interval year	counted	6	22	42
+not bridged	literal interval year to month	counted	0	0	42
 not bridged	literal time(6)	counted	23	2	68
 bridge error	Arrow error: Cast error: Cannot cast string '	counted	0	0	1
 bridge error	Arrow error: Invalid argument error: Found unmasked nulls for non-nullable StructArray	counted	2	0	1
