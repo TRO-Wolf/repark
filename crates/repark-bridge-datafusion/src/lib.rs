@@ -2,6 +2,7 @@
 #![allow(clippy::missing_errors_doc, clippy::missing_panics_doc)]
 
 mod check;
+mod depth;
 mod exprs;
 mod functions;
 mod names;
@@ -19,4 +20,6 @@ pub use repark_plan_logical::{ColumnId, Statement};
 pub use rules::{REMOVED_ANALYZER_RULES, analyzer, kept_analyzer_rules, planning_state};
 pub use translate::Tables;
 
-pub use planning::{ANALYSIS, Outcome, Planned, Report, TRANSLATION, bridge, bridge_named};
+pub use planning::{
+    ANALYSIS, Outcome, Planned, Report, TRANSLATION, bridge, bridge_named, bridge_then,
+};

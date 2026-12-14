@@ -168,7 +168,9 @@ pub(super) async fn bridged_with(
         session: &world.session,
         temp_views: Some(temp_views),
     };
-    let report = bridge::report(&sources, &statement, state, functions, naming);
+    let report = bridge::report(&sources, &statement, state, functions, naming, |report| {
+        report
+    });
     let Some(planned) = report.planned else {
         return Bridged {
             outcome: report.outcome,

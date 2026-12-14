@@ -8,7 +8,7 @@ use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::TableSource;
 use datafusion::prelude::SessionContext;
 use repark_bridge_datafusion::{
-    Functions, Naming, Outcome, Report, Statement, Tables, bridge_named,
+    Functions, Naming, Outcome, Report, Statement, Tables, bridge_then,
 };
 use repark_core::TempViewSession;
 
@@ -103,31 +103,31 @@ fn functions(ctx: &SessionContext) -> Arc<Functions> {
     made
 }
 
-pub(super) fn report(
+pub(super) fn report<T: Send>(
     sources: &Sources<'_>,
     bound: &Statement,
     state: &SessionState,
     functions: &Functions,
     naming: Naming,
-) -> Report {
+    then: impl Fn(Report) -> T + Sync,
+) -> T {
     if sources.inlines_a_view() {
-        return Report {
+        return then(Report {
             outcome: Outcome::NotBridged(SQL_TEMPORARY_VIEW.to_string()),
             planned: None,
-        };
+        });
     }
-    bridge_named(bound, state, functions, sources, naming)
+    bridge_then(bound, state, functions, sources, naming, then)
 }
 
 pub(super) fn run(ctx: &SessionContext, sources: &Sources<'_>, bound: &Statement) -> String {
     let started = Instant::now();
     let functions = functions(ctx);
-    let report = {
-        let state = ctx.state_ref();
-        let state = state.read();
-        report(sources, bound, &state, &functions, Naming::Hash)
-    };
-    lines(&report.outcome, started.elapsed().as_micros())
+    let state = ctx.state_ref();
+    let state = state.read();
+    report(sources, bound, &state, &functions, Naming::Hash, |report| {
+        lines(&report.outcome, started.elapsed().as_micros())
+    })
 }
 
 pub(super) fn lines(outcome: &Outcome, micros: u128) -> String {

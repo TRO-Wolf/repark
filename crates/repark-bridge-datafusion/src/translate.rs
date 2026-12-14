@@ -16,9 +16,9 @@ use crate::functions::Functions;
 use crate::names::Naming;
 use crate::types;
 
-const DEPTH: usize = 512;
+pub(crate) const DEPTH: usize = 512;
 
-pub trait Tables {
+pub trait Tables: Sync {
     fn source(&self, catalog: Option<&str>, name: &[String]) -> Option<Arc<dyn TableSource>>;
 
     fn falls_back(&self, _catalog: Option<&str>, _name: &[String]) -> Option<String> {

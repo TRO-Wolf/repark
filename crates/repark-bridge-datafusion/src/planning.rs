@@ -1,9 +1,11 @@
 use datafusion::common::DataFusionError;
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::LogicalPlan;
-use repark_plan_logical::{Node, PlanKind, Statement, walk};
+use repark_error::stack::with_depth;
+use repark_plan_logical::{Node, PlanKind, Query, Statement, walk};
 
 use crate::check::{Check, Drift, Stage, joins_by_name};
+use crate::depth::reached;
 use crate::exprs;
 use crate::functions::Functions;
 use crate::names::Naming;
@@ -74,12 +76,43 @@ pub fn bridge_named(
     tables: &dyn Tables,
     naming: Naming,
 ) -> Report {
+    bridge_then(statement, state, functions, tables, naming, |report| report)
+}
+
+pub fn bridge_then<T: Send>(
+    statement: &Statement,
+    state: &SessionState,
+    functions: &Functions,
+    tables: &dyn Tables,
+    naming: Naming,
+    then: impl Fn(Report) -> T + Sync,
+) -> T {
     let Statement::Query(query) = statement else {
-        return Report::only(Outcome::NotBridged(statement.kind().name().to_string()));
+        return then(Report::only(Outcome::NotBridged(
+            statement.kind().name().to_string(),
+        )));
     };
     if let Some(kind) = first_later_kind(statement) {
-        return Report::only(Outcome::NotBridged(kind));
+        return then(Report::only(Outcome::NotBridged(kind)));
     }
+    let depth = match reached(&query.input) {
+        Ok(depth) => depth,
+        Err(what) => return then(Report::only(Outcome::NotBridged(what))),
+    };
+    let planned = with_depth(depth, || {
+        then(planned(query, statement, state, functions, tables, naming))
+    });
+    planned.unwrap_or_else(|error| then(Report::only(Outcome::Error(error.to_string()))))
+}
+
+fn planned(
+    query: &Query,
+    statement: &Statement,
+    state: &SessionState,
+    functions: &Functions,
+    tables: &dyn Tables,
+    naming: Naming,
+) -> Report {
     let mut translator = Translator::new(naming, functions, tables);
     let translated = translator
         .plan(&query.input, 0)
