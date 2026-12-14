@@ -18,6 +18,7 @@ use datafusion::logical_expr::{
     ColumnarValue, ScalarFunctionArgs, ScalarUDF, ScalarUDFImpl, Signature, Volatility,
 };
 
+pub(crate) mod ntz_ltz_widen;
 mod session_wall;
 pub mod spark_date_part;
 
@@ -391,7 +392,7 @@ fn invoke_local_micros(
 /// Read date-like args as `Date32` on the calendar Spark uses.
 pub(crate) fn invoke_local_dates(array: &ArrayRef, options: &ConfigOptions) -> Result<ArrayRef> {
     if !is_instant(array.data_type()) {
-        return Ok(cast(array.as_ref(), &DataType::Date32)?);
+        return crate::spark_string_timestamp::string_date::local_dates(array, options);
     }
     let zone = extraction_time_zone(options)?;
     let micros = cast(array.as_ref(), &DataType::Timestamp(TIMESTAMP_UNIT, None))?;
@@ -816,14 +817,13 @@ impl ScalarUDFImpl for DateTrunc {
     }
 
     fn coerce_types(&self, arg_types: &[DataType]) -> Result<Vec<DataType>> {
-        let [format, timestamp] = arg_types else {
+        let [_, timestamp] = arg_types else {
             return Err(DataFusionError::Plan(format!(
                 "'date_trunc' expects (format, timestamp), got {} argument(s)",
                 arg_types.len()
             )));
         };
-        let _ = format;
-        let timestamp = coerce_to_timestamp_micros(timestamp).ok_or_else(|| {
+        let timestamp = ntz_ltz_widen::date_trunc_input(timestamp).ok_or_else(|| {
             DataFusionError::Plan(format!(
                 "'date_trunc' cannot accept a timestamp of type {timestamp}"
             ))

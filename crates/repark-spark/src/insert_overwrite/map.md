@@ -24,7 +24,8 @@ conformance it calls before staging.
   closed, with the two unit pins moved alongside.
   **STRING-CAST-LENIENT-1 (2026-11-22) + ANSI-OFF-NARROWING-OVERFLOW-1 (2026-11-23):** `expr_has_unsafe_cast` judges
   `__repark_string_to_*__` (`string_integral_cast_parts`) and `__repark_narrow_to_*__` (`narrow_cast_parts`) as the
-  `CAST(x AS T)` they replaced, so a laundered empty overwrite still refuses.
+  `CAST(x AS T)` they replaced, so a laundered empty overwrite still refuses. **DATE-STRING-PARSE-1 delta 1
+  (2026-11-29):** the same for `__repark_string_to_date__` (`string_date_cast_parts`, not the `TRY` form).
 
 - `const_cast.rs` — **INSERT-OVERWRITE-CONST-CAST-1, narrow fix (2026-11-25):** `refuse_constant_cast`, run once by the
   overwrite doors before they wipe, replace or commit (the empty whole-table arm after the W03 check, the partition path,

@@ -221,10 +221,10 @@ ROWS: list[CastRow] = [
         family="malformed_string_temporal",
         sql="SELECT CAST(a AS DATE) AS n FROM (VALUES ('not-a-date')) AS t(a)",
         spark_error_needle="CAST_INVALID_INPUT",
-        repark_error_needle="Cast error",
+        repark_error_needle="CAST_INVALID_INPUT",
         note=(
             "ANSI ON equality: malformed string→DATE raises on both engines "
-            f"(Spark DateTimeException / CAST_INVALID_INPUT; repark Arrow Cast error). {FIX_G6}."
+            f"(Spark DateTimeException / CAST_INVALID_INPUT; repark CAST_INVALID_INPUT). {FIX_G6}."
         ),
     ),
     CastRow(

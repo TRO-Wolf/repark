@@ -37,7 +37,7 @@ its files. The pre-condensation record is
 | metadata | [metadata_columns.rs](metadata_columns.rs), [metadata_columns_deleted.rs](metadata_columns_deleted.rs), [metadata_columns_reserved.rs](metadata_columns_reserved.rs), [metadata_columns_scope.rs](metadata_columns_scope.rs), [metadata_tables.rs](metadata_tables.rs) | metadata columns and tables |
 | maintenance | [run_maintenance.rs](run_maintenance.rs), [apply_partitioning.rs](apply_partitioning.rs), [plan_partitioning.rs](plan_partitioning.rs), [purge.rs](purge.rs) | maintenance CALLs, partition planning, PURGE |
 | joins | [join_condition_refusals.rs](join_condition_refusals.rs), [join_null_keys.rs](join_null_keys.rs), [lambda_door.rs](lambda_door.rs), [list_null_compound.rs](list_null_compound.rs) | join conditions, lambdas, null compounds |
-| guards | [accept_any_naming.rs](accept_any_naming.rs), [accept_any_refusals.rs](accept_any_refusals.rs), [accept_any_routing.rs](accept_any_routing.rs), [enc_1.rs](enc_1.rs), [enc_1_fold.rs](enc_1_fold.rs), [mem_layout.rs](mem_layout.rs), [normalize.rs](normalize.rs), [parquet_dictionary.rs](parquet_dictionary.rs) | accept-any schema, encryption refusal, layout |
+| guards | [accept_any_naming.rs](accept_any_naming.rs), [accept_any_refusals.rs](accept_any_refusals.rs), [accept_any_routing.rs](accept_any_routing.rs), [enc_1.rs](enc_1.rs), [enc_1_fold.rs](enc_1_fold.rs), [mem_layout.rs](mem_layout.rs), [normalize.rs](normalize.rs), [parquet_dictionary.rs](parquet_dictionary.rs) | accept-any schema, encryption refusal, layout; `normalize.rs` also pins the string-to-`DATE` call as a fallible cast (DATE-STRING-PARSE-1) |
 
 Rules for new files: a new test joins the row of its area; a new area is a new row.
 
