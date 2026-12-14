@@ -24,9 +24,13 @@ replaces it whole, with its own provenance here.
 
 Committed: [the 2026-11-21 baseline](scoreboards/2026-11-21-dac2af61.md),
 [main `9df269acb` on 2026-11-27](scoreboards/2026-11-27-9df269ac.md),
-[main `a93d0bedc` on 2026-12-10](scoreboards/2026-12-10-a93d0bed.md), and their comparisons:
-[2026-11-21 to 2026-11-27](reports/2026-11-27-dac2af61-to-9df269ac.md) and
-[2026-11-27 to 2026-12-10](reports/2026-12-10-9df269ac-to-a93d0bed.md).
+[main `a93d0bedc` on 2026-12-10](scoreboards/2026-12-10-a93d0bed.md) and
+[revision `fa9be10e` on 2026-12-13](scoreboards/2026-12-13-fa9be10e.md)
+(product of main `472f93bd3`; 9,408 of 16,645 equal, 56.52%), and their comparisons:
+[2026-11-21 to 2026-11-27](reports/2026-11-27-dac2af61-to-9df269ac.md),
+[2026-11-27 to 2026-12-10](reports/2026-12-10-9df269ac-to-a93d0bed.md) and
+[2026-12-10 to 2026-12-13](reports/2026-12-13-a93d0bed-to-fa9be10e.md)
+(170 cells moved onto Spark, 0 off).
 
 ## Provenance and the rules applied when it was stored (2026-11-27)
 
