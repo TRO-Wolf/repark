@@ -17,7 +17,8 @@ This crate is a migration aid. It is deleted when DataFusion is.
   gives them when two outputs share a name, which DataFusion refuses inside a plan and Spark returns.
 - **The call path to today's functions,** by function id, until each function family has its own home: a table
   from function id to a handle of today's implementation, filled once per session. No call goes through a
-  registered name.
+  registered name. `map(k1, v1, ...)` is called as today's SQL planner calls it,
+  `map(make_array(keys), make_array(values))`, through the `map` and `make_array` handles.
 - **The rule list.** Which of DataFusion's analyzer and optimizer rules run on the new route.
 - **The route table.** A tracked file that lists each statement kind as old, shadow or new, the constructs that
   still fall back, and the date by which each kind's old route is deleted.
@@ -58,7 +59,13 @@ This crate is a migration aid. It is deleted when DataFusion is.
    `disallowed-methods`, and `make engine-clippy` holds it.
 10. **What cannot be stated over ids is lowered before the hand-over.** A `USING` or `NATURAL` join reaches the
     bridge as an equi-join and a projection. A set operation's output ids are mapped by the bridge, because
-    DataFusion keeps the left input's.
+    DataFusion keeps the left input's. Each input of a `UNION` takes the output ids, unqualified, before the inputs
+    are combined (a projection input in place, as `type_coercion` does on today's route), so every input of a
+    DataFusion union carries the union's names, as DataFusion's union rules assume. The check reads an input's
+    column against that input's bound column, and, once the optimizer may have reshaped the union, against the
+    union node's own field, which is itself read against the bound output; a drift the analyze stage recorded is
+    not recorded again. `INTERSECT` and `EXCEPT`, which DataFusion builds as joins, are projected to the output ids
+    after the join.
 11. **An error names what the user wrote.** An error DataFusion raises on the new route is mapped back to the
     user's names and to Spark's condition before a user sees it; an id in a user-visible message is a defect.
 12. **A SQL temporary view is bound by the new front,** at each reference, from its stored text and the
@@ -68,8 +75,9 @@ This crate is a migration aid. It is deleted when DataFusion is.
 
 ## The baseline
 
-Counted drift, bridge errors and plans that are not bridged may only fall (owner, 2026-12-14). They were measured
-at B1b-2a on three sources: the facade suite, the grid of generated statements, and the corpus. Each bridge error
+Counted drift, bridge errors and plans that are not bridged may only fall (owner, 2026-12-14), except by plans that
+move toward bridged (owner, 2026-12-14, for a unit that bridges more). They were first measured at B1b-2a on three
+sources: the facade suite, the grid of generated statements, and the corpus. Each bridge error
 condition, each drift class, stage and rule, and each kind that is not bridged has its own row in
 [`docs/engine/bridge-baseline.tsv`](../../docs/engine/bridge-baseline.tsv). In that file:
 
@@ -77,23 +85,36 @@ condition, each drift class, stage and rule, and each kind that is not bridged h
   cut at the last space in its first 90;
 - a drift row counts the ids it names, so one record with several drifting ids adds to several rows.
 
-A unit that touches the bridge measures the same rows, and it may not raise a grid or corpus row. Those two sources
-give the same numbers on every run. The facade's raw counts move between runs, because some facade shapes repeat a
-different number of times in each run. So a facade row may rise only when every statement behind the rise is one
-of those shapes, and the unit's hand-back must name them. A unit that lowers a row writes the lower number into the
-file. B1c compares rows only for statements that bridge with no counted drift.
+Each plan has a rank: not bridged 0, a bridge error 1, counted drift 2, drift only narrowed at optimize 3, bridged 4.
+A unit that touches the bridge measures the same rows at its base and at its head, and no plan may lower its rank. A
+fixed error or a newly bridged kind sends DataFusion plans it never planned before, and some land in a drift row or a
+new error row. So a row may rise only by plans that raised their rank in that unit, and the hand-back names each row
+that rose and by how much. The grid and the corpus give the same numbers on every run and number every statement, so
+both are checked statement by statement. The facade's raw counts move between runs, because some facade shapes repeat
+a different number of times in each run. So a facade row may rise only by statements of the kinds the unit fixes or
+adds, or by those shapes, and the hand-back names them. A unit writes its head's number into the file for each row
+that fell, each row that rose by plans that raised their rank, and each new row; a facade row that rose only by
+repeat-count shapes keeps its number. B1c compares rows only for statements that bridge with no counted drift.
 
-| At B1b-2a | Facade | Grid | Corpus |
+One exception names its unit (owner, 2026-12-14). Fixing a bridge error can let translation reach a construct the
+error stopped it before, so a plan can fall from a bridge error to `not bridged`. For BERR1 (the map call and the
+set-operation chain), measured together with B1b-2b1 against main, such a plan is allowed when its outcome at main is
+an error of those families and it lands on `not bridged <K>` where its bound tree at main already held a K node, or on
+another bridge error whose failing DataFusion site the hand-back names and a card records. Each such plan is listed
+statement by statement. A plan at counted drift or above at main gets no exception. The exception holds for the unit
+it names and for no other.
+
+| At BERR1 | Facade | Grid | Corpus |
 |---|---:|---:|---:|
-| Plans recorded | 152,366 | 7,242 | 21,847 |
-| Bridged | 116,790 | 2,675 | 13,587 |
-| Not bridged | 12,063 | 3,841 | 2,924 |
-| Drift with a counted record | 15,325 | 211 | 2,635 |
-| Drift, only narrowed at optimize (not counted) | 4,015 | 263 | 2,126 |
-| Bridge errors | 4,173 | 252 | 575 |
+| Plans recorded | 149,862 | 7,242 | 21,847 |
+| Bridged | 116,293 | 2,744 | 13,719 |
+| Not bridged | 12,332 | 3,869 | 2,954 |
+| Drift with a counted record | 17,176 | 305 | 2,818 |
+| Drift, only narrowed at optimize (not counted) | 3,910 | 263 | 2,134 |
+| Bridge errors | 151 | 61 | 222 |
 
-The facade column was measured at B1b-2a's fourth round. Its last round changed only the thread the shadow's work
-runs on, and it moved no grid row.
+B1b-2a's numbers are in the file's history. A facade row that moved only by repeat-count shapes keeps its earlier
+number in the file, so the file's facade totals differ from this run's by those rows.
 
 ## What it may depend on
 
