@@ -18,6 +18,8 @@ use crate::types;
 
 pub(crate) const DEPTH: usize = 512;
 
+const UNION_INPUT: &str = "union";
+
 pub trait Tables: Sync {
     fn source(&self, catalog: Option<&str>, name: &[String]) -> Option<Arc<dyn TableSource>>;
 
@@ -91,7 +93,7 @@ impl<'a> Translator<'a> {
             built.push(translated);
             inputs.push(shows);
         }
-        let translated = self.node(plan, built, depth)?;
+        let translated = self.node(plan, built, &inputs, depth)?;
         for column in plan.produced() {
             self.labels.insert(column.id.get(), column.label.clone());
         }
@@ -109,7 +111,13 @@ impl<'a> Translator<'a> {
         Ok((translated, shows))
     }
 
-    fn node(&mut self, plan: &Plan, inputs: Vec<LogicalPlan>, depth: usize) -> Step<LogicalPlan> {
+    fn node(
+        &mut self,
+        plan: &Plan,
+        inputs: Vec<LogicalPlan>,
+        shown: &[Vec<Shown<'_>>],
+        depth: usize,
+    ) -> Step<LogicalPlan> {
         let mut inputs = inputs.into_iter();
         let missing = || Stop::not(plan.kind().name().to_string());
         Ok(match plan {
@@ -156,7 +164,7 @@ impl<'a> Translator<'a> {
             }
             Plan::SetOperation(node) => {
                 let all: Vec<LogicalPlan> = inputs.collect();
-                self.set_operation(node, all)?
+                self.set_operation(node, all, shown)?
             }
             Plan::DependentJoin(_) | Plan::Window(_) | Plan::Generate(_) => {
                 return Err(Stop::not(plan.kind().name().to_string()));
@@ -309,7 +317,14 @@ impl<'a> Translator<'a> {
         &mut self,
         node: &SetOperation,
         inputs: Vec<LogicalPlan>,
+        shown: &[Vec<Shown<'_>>],
     ) -> Step<LogicalPlan> {
+        let union = node.kind == SetKind::Union;
+        let inputs = if union {
+            self.to_outputs(node, inputs, shown)?
+        } else {
+            inputs
+        };
         let mut inputs = inputs.into_iter();
         let mut combined = inputs
             .next()
@@ -330,6 +345,9 @@ impl<'a> Translator<'a> {
                 }
             };
         }
+        if union {
+            return Ok(combined);
+        }
         if combined.schema().fields().len() != node.columns.len() {
             return Err(Stop::not("SetOperation of a different width".to_string()));
         }
@@ -343,5 +361,32 @@ impl<'a> Translator<'a> {
             })
             .collect();
         Ok(LogicalPlanBuilder::from(combined).project(fresh)?.build()?)
+    }
+
+    fn to_outputs(
+        &mut self,
+        node: &SetOperation,
+        inputs: Vec<LogicalPlan>,
+        shown: &[Vec<Shown<'_>>],
+    ) -> Step<Vec<LogicalPlan>> {
+        let relation = self.naming.relation(self.relations.len());
+        self.relations.push(UNION_INPUT.to_string());
+        let mut mapped = Vec::with_capacity(inputs.len());
+        for (input, columns) in inputs.into_iter().zip(shown) {
+            if columns.len() != node.columns.len() {
+                return Err(Stop::not("SetOperation of a different width".to_string()));
+            }
+            let items: Vec<Built> = columns
+                .iter()
+                .zip(&node.columns)
+                .map(|(one, column)| {
+                    self.naming
+                        .column(one.id)
+                        .alias_qualified(Some(relation.clone()), self.naming.id(column.id))
+                })
+                .collect();
+            mapped.push(LogicalPlanBuilder::from(input).project(items)?.build()?);
+        }
+        Ok(mapped)
     }
 }
