@@ -1,20 +1,20 @@
 section	row	counted	facade	grid	corpus
-total	bridge error	total	4173	252	575
-total	bridged	total	116790	2675	13587
-total	drift, a counted record	total	15325	211	2635
-total	drift, only narrowed at optimize	total	4015	263	2126
-total	not bridged	total	12063	3841	2924
+total	bridge error	total	152	61	222
+total	bridged	total	116971	2740	13713
+total	drift, a counted record	total	17713	305	2818
+total	drift, only narrowed at optimize	total	4139	267	2140
+total	not bridged	total	12648	3869	2954
 bridge error	Arrow error: Arithmetic overflow: Overflow happened on: N * N	counted	0	2	0
-bridge error	Arrow error: Cast error: Can't cast value N to type IntN	counted	4	6	2
+bridge error	Arrow error: Cast error: Can't cast value N to type IntN	counted	12	6	4
 bridge error	Arrow error: Cast error: Can't cast value NeN to type IntN	counted	0	2	0
 bridge error	Arrow error: Cast error: Can't cast value inf to type IntN	counted	0	2	2
 bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of DateN type	counted	6	6	8
 bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of DecimalN(N, N) type	counted	0	2	1
-bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of IntN type	counted	25	5	1
+bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of IntN type	counted	40	7	6
 bridge error	Arrow error: Cast error: Cannot cast to DecimalN(N, N). Overflowing on -inf	counted	0	0	1
 bridge error	Arrow error: Cast error: Cannot cast to DecimalN(N, N). Overflowing on NaN	counted	0	0	1
 bridge error	Arrow error: Cast error: Cannot cast to DecimalN(N, N). Overflowing on inf	counted	0	0	1
-bridge error	Arrow error: Cast error: Cannot cast value '<n>' to value of Boolean type	counted	0	4	2
+bridge error	Arrow error: Cast error: Cannot cast value '<n>' to value of Boolean type	counted	2	4	3
 bridge error	Arrow error: Cast error: value of N is out of range IntN	counted	0	2	0
 bridge error	Arrow error: Invalid argument error: -N.N is too small to store in a DecimalN of	counted	0	0	1
 bridge error	Arrow error: Invalid argument error: Encountered non UTF-N data: incomplete utf-N byte	counted	1	0	1
@@ -23,75 +23,75 @@ bridge error	Arrow error: Invalid argument error: N is too large to store in a D
 bridge error	Arrow error: Invalid argument error: N.N is too large to store in a DecimalN of precision	counted	2	2	6
 bridge error	Arrow error: Parser error: Invalid input syntax for type interval: "<n>"	counted	0	2	8
 bridge error	Error during planning: '<n>' cannot compute a Spark decimal result type	counted	0	0	1
-bridge error	Error during planning: '<n>' does not support zero arguments. No function matches the	counted	10	0	12
+bridge error	Error during planning: '<n>' does not support zero arguments. No function matches the	counted	0	0	0
 bridge error	Error during planning: Aggregate requires at least one grouping or aggregate expression.	counted	0	0	3
 bridge error	Error during planning: Cannot coerce arithmetic expression Duration(µs) / DecimalN(N, N)	counted	0	0	1
 bridge error	Error during planning: Cannot coerce arithmetic expression IntN * Duration(µs) to valid	counted	0	0	1
 bridge error	Error during planning: Cannot get result type for decimal operation DecimalN(N, N) *	counted	3	0	1
 bridge error	Error during planning: DECIMAL-DOUBLE-UNION-COERCION-N: a multi-row VALUES mixing a	counted	4	2	2
-bridge error	Error during planning: Execution error: Function '<n>' user-defined coercion failed with:	counted	0	0	4
+bridge error	Error during planning: Execution error: Function '<n>' user-defined coercion failed with:	counted	0	0	7
 bridge error	Error during planning: Function '<n>' expects N arguments but received N. No function	counted	2	1	30
 bridge error	Error during planning: Function '<n>' requires String, but received Binary (DataType:	counted	0	0	2
 bridge error	Error during planning: Internal error: Function '<n>' failed to match any signature,	counted	6	0	20
-bridge error	Error during planning: UNION queries have different number of columns: left has N columns	counted	8	0	8
+bridge error	Error during planning: UNION queries have different number of columns: left has N columns	counted	0	0	0
 bridge error	Error during planning: [INCOMPATIBLE_COLUMN_CHANGES_AFTER_VIEW_WITH_PLAN_CREATION] View	counted	2	0	0
-bridge error	Error during planning: [INCOMPATIBLE_COLUMN_TYPE] UNION can only be performed on tables	counted	0	0	29
+bridge error	Error during planning: [INCOMPATIBLE_COLUMN_TYPE] UNION can only be performed on tables	counted	0	0	30
 bridge error	Error during planning: [INTERNAL_ERROR] Cannot infer a CSV schema from an empty document.	counted	0	0	2
 bridge error	Error during planning: [INVALID_FORMAT.ESC_AT_THE_END] The format is invalid: '<n>'. The	counted	0	0	1
 bridge error	Error during planning: array_repeat requested N elements, which exceeds conf `<n>` = N.	counted	0	0	1
 bridge error	Error during planning: join condition should not be empty	counted	0	0	17
 bridge error	Error during planning: sequence requested N elements, which exceeds conf `<n>` = N. Raise	counted	0	0	1
-bridge error	Execution error: Expected list, large_list or fixed_size_list, got IntN	counted	10	0	7
-bridge error	Execution error: Expected list, large_list or fixed_size_list, got Null	counted	2	0	1
-bridge error	Execution error: Expected list, large_list or fixed_size_list, got Struct([Field { name:	counted	10	1	3
-bridge error	Execution error: Expected list, large_list or fixed_size_list, got UtfN	counted	2412	32	107
+bridge error	Execution error: Expected list, large_list or fixed_size_list, got IntN	counted	0	0	0
+bridge error	Execution error: Expected list, large_list or fixed_size_list, got Null	counted	0	0	0
+bridge error	Execution error: Expected list, large_list or fixed_size_list, got Struct([Field { name:	counted	0	0	0
+bridge error	Execution error: Expected list, large_list or fixed_size_list, got UtfN	counted	0	0	0
 bridge error	Execution error: [CAST_INVALID_INPUT] The value '<n>' of the type "<n>" cannot be cast to	counted	5	6	17
 bridge error	Execution error: [PARSE_SYNTAX_ERROR] unsupported data type "<n>"	counted	0	0	1
-bridge error	Execution error: map function requires N arguments, got N	counted	211	4	28
+bridge error	Execution error: map function requires N arguments, got N	counted	0	0	0
 bridge error	Internal error: Assertion failed: compatible: Failed due to a difference in schemas:	counted	40	0	6
 bridge error	Internal error: The scalar  should be casted to string type during the type coercion..	counted	0	0	2
-bridge error	Schema error: No field named "<n>". Did you mean '<n>'?.	counted	1224	159	204
-bridge error	Schema error: No field named "<n>". Did you mean '<n>'b'?.	counted	2	0	1
-bridge error	Schema error: No field named "<n>". Valid fields are "<n>", "<n>", "<n>".	counted	18	0	0
-bridge error	Schema error: No field named "<n>". Valid fields are "<n>".	counted	160	0	0
+bridge error	Schema error: No field named "<n>". Did you mean '<n>'?.	counted	0	0	0
+bridge error	Schema error: No field named "<n>". Did you mean '<n>'b'?.	counted	2	0	0
+bridge error	Schema error: No field named "<n>". Valid fields are "<n>", "<n>", "<n>".	counted	0	0	0
+bridge error	Schema error: No field named "<n>". Valid fields are "<n>".	counted	0	0	0
 bridge error	This feature is not implemented: Unsupported CAST from Boolean to DecimalN(N, N)	counted	0	0	4
 bridge error	This feature is not implemented: Unsupported CAST from DecimalN(N, N) to	counted	0	0	2
 bridge error	This feature is not implemented: Unsupported CAST from IntN to Interval(YearMonth)	counted	0	0	2
 bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN) to	counted	6	3	3
-bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": IntN)	counted	0	4	0
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": IntN)	counted	0	5	1
 bridge error	This feature is not implemented: Unsupported CAST from UtfN to Duration(µs)	counted	0	0	1
-bridge error	a panic in the bridge	counted	0	1	5
+bridge error	a panic in the bridge	counted	9	2	7
 drift	narrowed/analyze/spark_decimal_precision	counted	0	1	0
 drift	narrowed/analyze/spark_ltz_timestamp_cast	counted	491	0	115
-drift	narrowed/analyze/translation	counted	1148	47	545
+drift	narrowed/analyze/translation	counted	7138	708	1255
 drift	narrowed/optimize/eliminate_duplicated_expr	uncounted	1	0	2
-drift	narrowed/optimize/optimize_projections	uncounted	26884	296	13510
+drift	narrowed/optimize/optimize_projections	uncounted	27854	359	13586
 drift	retyped/analyze/spark_decimal_rewrite	counted	0	0	29
 drift	retyped/analyze/spark_integer_overflow	counted	144	10	14
-drift	retyped/analyze/spark_ltz_timestamp_cast	counted	438	9	46
-drift	retyped/analyze/spark_nullability	counted	6040	45	137
-drift	retyped/analyze/spark_timestamp_unit_widen	counted	495	0	0
-drift	retyped/analyze/translation	counted	8221	138	308
+drift	retyped/analyze/spark_ltz_timestamp_cast	counted	488	9	49
+drift	retyped/analyze/spark_nullability	counted	7207	48	195
+drift	retyped/analyze/spark_timestamp_unit_widen	counted	511	0	0
+drift	retyped/analyze/translation	counted	8220	135	346
 drift	retyped/optimize/extract_leaf_expressions	counted	0	10	7
-drift	retyped/optimize/optimize_projections	counted	411	25	70
-drift	retyped/optimize/optimize_unions	counted	3	5	1
+drift	retyped/optimize/optimize_projections	counted	426	27	78
+drift	retyped/optimize/optimize_unions	counted	3	0	0
 drift	widened/analyze/spark_decimal_precision	counted	12	6	6
 drift	widened/analyze/spark_decimal_rewrite	counted	576	0	299
-drift	widened/analyze/spark_ltz_timestamp_cast	counted	110	1	538
-drift	widened/analyze/spark_string_integral_cast	counted	0	0	4
-drift	widened/analyze/translation	counted	4315	171	2864
+drift	widened/analyze/spark_ltz_timestamp_cast	counted	111	1	538
+drift	widened/analyze/spark_string_integral_cast	counted	0	0	8
+drift	widened/analyze/translation	counted	4267	159	2871
 drift	widened/optimize/optimize_projections	counted	0	0	2
 not bridged	Aggregate of grouping sets	counted	339	11	85
 not bridged	Case	counted	1021	42	216
 not bridged	DependentJoin	counted	21	13	114
-not bridged	Element	counted	1169	132	103
+not bridged	Element	counted	1750	160	135
 not bridged	Generate	counted	443	426	280
 not bridged	Lambda	counted	508	34	138
 not bridged	SQL temporary view	counted	4628	1613	0
 not bridged	Scan of a metadata column	counted	0	0	156
 not bridged	Scan of a relation the caller did not give	counted	82	0	0
 not bridged	Scan of a selected version	counted	145	0	0
-not bridged	SetOperation of a different width	counted	0	0	6
+not bridged	SetOperation of a different width	counted	0	0	4
 not bridged	Subquery	counted	1067	659	582
 not bridged	Window	counted	1438	837	109
 not bridged	a plan deeper than 512	counted	5	4	4
@@ -175,7 +175,11 @@ not bridged	literal interval hour to second	counted	0	0	6
 not bridged	literal interval minute	counted	4	0	9
 not bridged	literal interval minute to second	counted	0	0	4
 not bridged	literal interval month	counted	10	4	42
-not bridged	literal interval second	counted	16	0	40
+not bridged	literal interval second	counted	20	0	40
 not bridged	literal interval year	counted	5	22	41
 not bridged	literal interval year to month	counted	0	0	38
 not bridged	literal time(6)	counted	23	2	68
+bridge error	Arrow error: Cast error: Cannot cast string '	counted	0	0	1
+bridge error	Arrow error: Invalid argument error: Found unmasked nulls for non-nullable StructArray	counted	2	0	1
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": Null)	counted	8	1	1
+drift	narrowed/optimize/optimize_unions	uncounted	455	22	31
