@@ -195,6 +195,44 @@ const ORDERS: [Answer; 3] = [
     },
 ];
 
+const RECORDED: [Answer; 5] = [
+    Answer {
+        sql: "SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('a', 3, 'b', 4) AS s",
+        outcome: "drift retyped/analyze/spark_nullability retyped/analyze/translation retyped/analyze/translation",
+        names: &["s"],
+        types: &["struct<a:int,b:int>"],
+        spark: &["{a: 1, b: 2}", "{a: 3, b: 4}"],
+    },
+    Answer {
+        sql: "SELECT named_struct('a', 1, 'b', 'x') AS s UNION SELECT named_struct('a', 3, 'b', 'y') AS s",
+        outcome: "drift retyped/analyze/spark_nullability retyped/analyze/translation retyped/analyze/translation",
+        names: &["s"],
+        types: &["struct<a:int,b:string>"],
+        spark: &["{a: 1, b: x}", "{a: 3, b: y}"],
+    },
+    Answer {
+        sql: "SELECT 1 AS id, named_struct('k', 'v') AS meta UNION ALL SELECT 2, named_struct('k', 'w')",
+        outcome: "drift retyped/analyze/spark_nullability retyped/analyze/translation retyped/analyze/translation",
+        names: &["id", "meta"],
+        types: &["int", "struct<k:string>"],
+        spark: &["1|{k: v}", "2|{k: w}"],
+    },
+    Answer {
+        sql: "SELECT CAST('1' AS INT) AS a UNION ALL SELECT CAST('2' AS INT) AS a UNION ALL SELECT CAST(NULL AS INT) AS a",
+        outcome: "drift narrowed/analyze/translation",
+        names: &["a"],
+        types: &["int"],
+        spark: &["1", "2", "NULL"],
+    },
+    Answer {
+        sql: "SELECT CAST('2024-01-01' AS DATE) AS a UNION ALL SELECT CAST('1970-01-01' AS DATE) AS a UNION ALL SELECT CAST(NULL AS DATE) AS a",
+        outcome: "drift narrowed/analyze/translation narrowed/analyze/translation narrowed/analyze/translation",
+        names: &["a"],
+        types: &["date"],
+        spark: &["1970-01-01", "2024-01-01", "NULL"],
+    },
+];
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_filter_above_a_union_chain_plans_and_answers_as_spark() {
     let fx = fixture().await;
@@ -229,4 +267,10 @@ async fn a_join_above_a_union_chain_plans_and_answers_as_spark() {
 async fn an_order_above_a_union_chain_plans_and_answers_as_spark() {
     let fx = fixture().await;
     answers_as_spark(&fx, &ORDERS).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_retype_recorded_at_analyze_below_a_union_is_recorded_once() {
+    let fx = fixture().await;
+    answers_as_spark(&fx, &RECORDED).await;
 }

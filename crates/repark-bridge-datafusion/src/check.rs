@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::sync::Arc;
 
-use datafusion::arrow::datatypes::Field;
+use datafusion::arrow::datatypes::{Field, FieldRef};
 use datafusion::common::Result as Visited;
 use datafusion::common::tree_node::{TreeNodeRecursion, TreeNodeVisitor};
 use datafusion::logical_expr::{JoinConstraint, LogicalPlan, Union};
@@ -268,12 +269,18 @@ pub fn joins_by_name(plan: &LogicalPlan) -> bool {
 }
 
 struct Outputs {
-    inputs: Vec<(u64, Vec<u64>)>,
+    inputs: Vec<(u64, Vec<u64>, FieldRef)>,
     exact: bool,
 }
 
+#[derive(Clone)]
+enum Below {
+    Input(u64),
+    Output(FieldRef),
+}
+
 struct Frame {
-    inside: HashMap<u64, Option<u64>>,
+    inside: HashMap<u64, Below>,
     union: Option<Outputs>,
     children: usize,
 }
@@ -287,7 +294,7 @@ struct Walker<'w, 'a> {
 }
 
 impl Walker<'_, '_> {
-    fn inside(&mut self) -> HashMap<u64, Option<u64>> {
+    fn inside(&mut self) -> HashMap<u64, Below> {
         let Some(parent) = self.frames.last_mut() else {
             return HashMap::new();
         };
@@ -295,34 +302,37 @@ impl Walker<'_, '_> {
         if let Some(union) = &parent.union {
             let at = parent.children;
             parent.children += 1;
-            for (output, inputs) in &union.inputs {
+            for (output, inputs, own) in &union.inputs {
                 let input = inputs.get(at).copied().filter(|_| union.exact);
-                inside.insert(*output, input);
+                let below = input.map_or_else(|| Below::Output(Arc::clone(own)), Below::Input);
+                inside.insert(*output, below);
             }
         }
         inside
     }
 
     fn outputs(&self, union: &Union) -> Outputs {
-        let inputs: Vec<(u64, Vec<u64>)> = self
-            .check
-            .ids(union)
-            .map(|output| {
+        let inputs: Vec<(u64, Vec<u64>, FieldRef)> = union
+            .schema
+            .fields()
+            .iter()
+            .filter_map(|own| {
+                let output = self.check.naming.parse(own.name())?;
                 let all = self.check.union_inputs.get(&output).cloned();
-                (output, all.unwrap_or_default())
+                Some((output, all.unwrap_or_default(), Arc::clone(own)))
             })
             .collect();
         let exact = self.stage == Stage::Analyze
             && inputs
                 .iter()
-                .all(|(_, all)| all.len() == union.inputs.len());
+                .all(|(_, all, _)| all.len() == union.inputs.len());
         Outputs { inputs, exact }
     }
 
-    fn target(&self, id: u64, inside: &HashMap<u64, Option<u64>>) -> (u64, bool) {
+    fn target(&self, id: u64, inside: &HashMap<u64, Below>) -> (u64, bool) {
         match inside.get(&id) {
-            Some(Some(input)) => (*input, false),
-            Some(None) => (id, true),
+            Some(Below::Input(input)) => (*input, false),
+            Some(Below::Output(_)) => (id, true),
             None => {
                 let gone = self.check.union_inputs.contains_key(&id) && !self.defined.contains(&id);
                 (id, gone)
@@ -330,12 +340,24 @@ impl Walker<'_, '_> {
         }
     }
 
-    fn field(&mut self, id: u64, field: &Field, inside: &HashMap<u64, Option<u64>>) {
+    fn union_holds(&self, below: Option<&Below>, field: &Field) -> bool {
+        let Some(Below::Output(own)) = below else {
+            return false;
+        };
+        self.stage == Stage::Optimize
+            && field.data_type() == own.data_type()
+            && (own.is_nullable() || !field.is_nullable())
+    }
+
+    fn field(&mut self, id: u64, field: &Field, inside: &HashMap<u64, Below>) {
         let (target, any) = self.target(id, inside);
         let Some(drift) = self.check.differs(target, field, self.stage) else {
             return;
         };
-        if any && self.check.any_input_holds(target, field) {
+        if any
+            && (self.union_holds(inside.get(&id), field)
+                || self.check.any_input_holds(target, field))
+        {
             return;
         }
         self.found
@@ -376,3 +398,7 @@ impl<'n> TreeNodeVisitor<'n> for Walker<'_, '_> {
         Ok(TreeNodeRecursion::Continue)
     }
 }
+
+#[cfg(test)]
+#[path = "check_tests.rs"]
+mod tests;
