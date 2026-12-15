@@ -237,45 +237,49 @@ fn trimmed(data_type: &DataType) -> bool {
     matches!(data_type, DataType::String(collation) if collation.name().ends_with("_RTRIM"))
 }
 
+fn accepted(from: &DataType, at: usize) -> bool {
+    match from {
+        DataType::String(collation) if at == 0 => {
+            matches!(collation.name().as_str(), "UTF8_BINARY" | "UTF8_LCASE")
+        }
+        DataType::String(_) => !trimmed(from),
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Byte
+        | DataType::Short
+        | DataType::Integer
+        | DataType::Long
+        | DataType::Float
+        | DataType::Double
+        | DataType::Decimal(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::Timestamp
+        | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Array { .. }
+        | DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => false,
+    }
+}
+
 fn matched(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     let ansi = ansi(input);
     let mut conversions = Vec::with_capacity(input.arguments.len());
     let mut nullable = false;
     for (at, argument) in input.arguments.iter().enumerate() {
         let from = &argument.data_type;
-        let accepted = match from {
-            DataType::String(collation) if at == 0 => {
-                matches!(collation.name().as_str(), "UTF8_BINARY" | "UTF8_LCASE")
-            }
-            DataType::String(_) => !trimmed(from),
-            DataType::Null
-            | DataType::Boolean
-            | DataType::Byte
-            | DataType::Short
-            | DataType::Integer
-            | DataType::Long
-            | DataType::Float
-            | DataType::Double
-            | DataType::Decimal(_)
-            | DataType::Char(_)
-            | DataType::Varchar(_)
-            | DataType::Binary
-            | DataType::Date
-            | DataType::Timestamp
-            | DataType::TimestampNtz
-            | DataType::TimestampNs
-            | DataType::TimestampTzNs
-            | DataType::Time(_)
-            | DataType::CalendarInterval
-            | DataType::YearMonthInterval(_)
-            | DataType::DayTimeInterval(_)
-            | DataType::Array { .. }
-            | DataType::Map { .. }
-            | DataType::Struct(_)
-            | DataType::Variant
-            | DataType::Geometry(_)
-            | DataType::Geography(_) => false,
-        };
+        let accepted = accepted(from, at);
         let conversion = match from {
             DataType::String(_) if accepted => Conversion::Keep,
             DataType::String(_) => {

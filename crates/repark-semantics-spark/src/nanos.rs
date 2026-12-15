@@ -26,8 +26,8 @@ pub(crate) fn cast(
 #[must_use]
 pub fn nullable(from: &DataType, to: &DataType, input: bool) -> Option<bool> {
     match (from, to) {
-        (DataType::Null, DataType::TimestampNs | DataType::TimestampTzNs) => Some(input),
-        (DataType::TimestampNs, DataType::TimestampNs)
+        (DataType::Null, DataType::TimestampNs | DataType::TimestampTzNs)
+        | (DataType::TimestampNs, DataType::TimestampNs)
         | (DataType::TimestampTzNs, DataType::TimestampTzNs)
         | (DataType::TimestampNs | DataType::TimestampTzNs, DataType::Timestamp) => Some(input),
         (
