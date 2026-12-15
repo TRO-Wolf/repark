@@ -4,7 +4,9 @@ use std::sync::Arc;
 use datafusion::common::ScalarValue;
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::planner::{ExprPlanner, PlannerResult};
-use datafusion::logical_expr::{AggregateUDF, Expr, Operator, ScalarUDF, WindowUDF};
+use datafusion::logical_expr::{
+    AggregateUDF, Expr, Operator, ScalarUDF, WindowFunctionDefinition, WindowUDF,
+};
 use repark_function_api::FunctionId;
 
 const FIELD: &str = "get_field";
@@ -18,6 +20,10 @@ const LIST: &str = "make_array";
 const EXTRACT: &str = "extract";
 
 const LOCATE: &str = "locate";
+
+const WINDOWED: [&str; 3] = ["first_value", "last_value", "nth_value"];
+
+const FLAGGED: [(&str, usize); 3] = [("first", 1), ("last", 1), ("nth_value", 2)];
 
 const SPELLED: [(&str, &str); 4] = [
     ("variance", "var_samp"),
@@ -82,11 +88,18 @@ pub(crate) enum Handle {
     Reversed(Arc<ScalarUDF>),
 }
 
+#[derive(Clone, Debug)]
+pub(crate) struct Windowed {
+    pub(crate) definition: WindowFunctionDefinition,
+    pub(crate) flag: Option<usize>,
+}
+
 #[derive(Debug, Default)]
 pub struct Functions {
     scalar: HashMap<FunctionId, Handle>,
     aggregate: HashMap<FunctionId, Arc<AggregateUDF>>,
     window: HashMap<FunctionId, Arc<WindowUDF>>,
+    windowed: HashMap<FunctionId, Windowed>,
     field: Option<Arc<ScalarUDF>>,
     item: Option<Arc<ScalarUDF>>,
 }
@@ -154,10 +167,13 @@ impl Functions {
                 aggregate.insert(id, Arc::clone(udaf));
             }
         }
+        let window = handles(state.window_functions());
+        let windowed = windowed(state, &aggregate, &window);
         Functions {
             scalar,
             aggregate,
-            window: handles(state.window_functions()),
+            window,
+            windowed,
             field: registered.get(FIELD).cloned(),
             item: registered.get(ITEM).cloned(),
         }
@@ -179,6 +195,10 @@ impl Functions {
         self.item.as_ref()
     }
 
+    pub(crate) fn windowed(&self, id: &FunctionId) -> Option<&Windowed> {
+        self.windowed.get(id)
+    }
+
     #[must_use]
     pub fn counts(&self) -> (usize, usize, usize) {
         (self.scalar.len(), self.aggregate.len(), self.window.len())
@@ -188,6 +208,44 @@ impl Functions {
     pub fn window(&self, id: &FunctionId) -> Option<&Arc<WindowUDF>> {
         self.window.get(id)
     }
+}
+
+fn windowed(
+    state: &SessionState,
+    aggregate: &HashMap<FunctionId, Arc<AggregateUDF>>,
+    window: &HashMap<FunctionId, Arc<WindowUDF>>,
+) -> HashMap<FunctionId, Windowed> {
+    let mut definitions: HashMap<FunctionId, WindowFunctionDefinition> = window
+        .iter()
+        .map(|(id, udwf)| {
+            (
+                id.clone(),
+                WindowFunctionDefinition::WindowUDF(Arc::clone(udwf)),
+            )
+        })
+        .collect();
+    for (id, udaf) in aggregate {
+        let definition = if WINDOWED.contains(&udaf.name()) {
+            match state.window_functions().get(udaf.name()) {
+                Some(udwf) => WindowFunctionDefinition::WindowUDF(Arc::clone(udwf)),
+                None => continue,
+            }
+        } else {
+            WindowFunctionDefinition::AggregateUDF(Arc::clone(udaf))
+        };
+        definitions.insert(id.clone(), definition);
+    }
+    let flags: HashMap<FunctionId, usize> = FLAGGED
+        .iter()
+        .filter_map(|(name, at)| FunctionId::builtin(name).ok().map(|id| (id, *at)))
+        .collect();
+    definitions
+        .into_iter()
+        .map(|(id, definition)| {
+            let flag = flags.get(&id).copied();
+            (id, Windowed { definition, flag })
+        })
+        .collect()
 }
 
 type Plan = fn(&dyn ExprPlanner, Vec<Expr>) -> datafusion::common::Result<PlannerResult<Vec<Expr>>>;

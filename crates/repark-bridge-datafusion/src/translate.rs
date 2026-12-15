@@ -166,7 +166,10 @@ impl<'a> Translator<'a> {
                 let all: Vec<LogicalPlan> = inputs.collect();
                 self.set_operation(node, all, shown)?
             }
-            Plan::DependentJoin(_) | Plan::Window(_) | Plan::Generate(_) => {
+            Plan::Window(node) => {
+                self.window_node(node, inputs.next().ok_or_else(missing)?, depth)?
+            }
+            Plan::DependentJoin(_) | Plan::Generate(_) => {
                 return Err(Stop::not(plan.kind().name().to_string()));
             }
         })

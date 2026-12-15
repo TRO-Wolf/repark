@@ -11,6 +11,7 @@ mod rename;
 mod rules;
 mod translate;
 mod types;
+mod window;
 
 pub use check::{Class, Drift, Stage, joins_by_name};
 pub use functions::Functions;

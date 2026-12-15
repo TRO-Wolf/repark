@@ -133,7 +133,7 @@ async fn a_case_beside_a_later_kind_records_that_kind() {
     for (sql, kind) in [
         (
             "SELECT CASE WHEN k > 1 THEN 1 END AS c, row_number() OVER (ORDER BY k) AS rn FROM l",
-            "not bridged Window",
+            "bridged",
         ),
         (
             "SELECT CASE WHEN k > 1 THEN (SELECT max(r.k) FROM r) END AS c FROM l",

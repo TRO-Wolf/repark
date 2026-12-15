@@ -191,10 +191,11 @@ fn first_later_kind(statement: &Statement) -> Option<String> {
         }
         found = match node {
             Node::Plan(plan) => match plan.kind() {
-                PlanKind::DependentJoin | PlanKind::Window | PlanKind::Generate => {
+                PlanKind::DependentJoin | PlanKind::Generate => {
                     Some(plan.kind().name().to_string())
                 }
-                PlanKind::Scan
+                PlanKind::Window
+                | PlanKind::Scan
                 | PlanKind::Values
                 | PlanKind::Project
                 | PlanKind::Filter
