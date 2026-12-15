@@ -63,9 +63,13 @@ impl Translator<'_> {
                 };
                 let arguments = self.arguments(&aggregate.arguments, depth)?;
                 let arguments = match &windowed.definition {
-                    WindowFunctionDefinition::AggregateUDF(udaf) => {
-                        casts::widen(udaf, &aggregate.signature, &aggregate.arguments, arguments)?
-                    }
+                    WindowFunctionDefinition::AggregateUDF(udaf) => casts::widen(
+                        udaf,
+                        &aggregate.signature,
+                        &aggregate.arguments,
+                        aggregate.distinct,
+                        arguments,
+                    )?,
                     WindowFunctionDefinition::WindowUDF(_) => arguments,
                 };
                 (arguments, aggregate.distinct, filter)

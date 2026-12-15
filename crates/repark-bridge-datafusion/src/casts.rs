@@ -13,10 +13,11 @@ use crate::types;
 
 const LISTED: &str = "array";
 
-pub(crate) const WIDENED: [(&str, DataType, DataType); 23] = [
+pub(crate) const WIDENED: [(&str, DataType, DataType); 24] = [
     ("sum", DataType::Byte, DataType::Long),
     ("sum", DataType::Short, DataType::Long),
     ("sum", DataType::Integer, DataType::Long),
+    ("sum", DataType::Float, DataType::Double),
     ("avg", DataType::Byte, DataType::Double),
     ("avg", DataType::Short, DataType::Double),
     ("avg", DataType::Integer, DataType::Double),
@@ -49,13 +50,31 @@ pub(crate) fn widened(id: &FunctionId, from: &DataType) -> Option<DataType> {
         .map(|(_, _, to)| to.clone())
 }
 
+fn exact(from: &DataType, to: &DataType) -> bool {
+    matches!(
+        (from, to),
+        (
+            DataType::Byte | DataType::Short | DataType::Integer,
+            DataType::Long | DataType::Double
+        ) | (DataType::Float, DataType::Double)
+    )
+}
+
+fn inexact(id: &FunctionId, from: &DataType) -> bool {
+    widened(id, from).is_some_and(|to| !exact(from, &to))
+}
+
 pub(crate) fn widen(
     udaf: &AggregateUDF,
     signature: &ResolvedSignature,
     bound: &[Expr],
+    distinct: bool,
     arguments: Vec<Built>,
 ) -> Step<Vec<Built>> {
     let id = signature.id();
+    if distinct && bound.iter().any(|value| inexact(id, &value.data_type())) {
+        return Ok(arguments);
+    }
     let mut cast = false;
     let mut fed = Vec::with_capacity(arguments.len());
     let mut built = Vec::with_capacity(arguments.len());

@@ -52,6 +52,63 @@ pub(super) const SUMS: [Answer; 7] = [
     },
 ];
 
+pub(super) const FLOAT_SUMS: [Answer; 6] = [
+    Answer {
+        sql: "SELECT sum(b) AS s FROM VALUES (CAST(1.5 AS FLOAT)), (CAST(2 AS FLOAT)) AS t(b)",
+        outcome: "bridged",
+        names: &["s"],
+        types: &["double"],
+        spark: &["3.5"],
+    },
+    Answer {
+        sql: "SELECT sum(b) AS s FROM VALUES (CAST(0.1 AS FLOAT)), (CAST(0.2 AS FLOAT)), (CAST(NULL AS FLOAT)) AS t(b)",
+        outcome: "bridged",
+        names: &["s"],
+        types: &["double"],
+        spark: &["0.30000000447034836"],
+    },
+    Answer {
+        sql: "SELECT sum(b) AS s FROM VALUES (CAST(NULL AS FLOAT)), (CAST(NULL AS FLOAT)) AS t(b)",
+        outcome: "bridged",
+        names: &["s"],
+        types: &["double"],
+        spark: &["NULL"],
+    },
+    Answer {
+        sql: "SELECT sum(DISTINCT b) AS s FROM VALUES (CAST(0.1 AS FLOAT)), (CAST(0.1 AS FLOAT)), (CAST(0.2 AS FLOAT)) AS t(b)",
+        outcome: "bridged",
+        names: &["s"],
+        types: &["double"],
+        spark: &["0.30000000447034836"],
+    },
+    Answer {
+        sql: "SELECT g, sum(b) AS s FROM VALUES (1, CAST(3.4028235E38 AS FLOAT)), (1, CAST(3.4028235E38 AS FLOAT)), (2, CAST(0.5 AS FLOAT)) AS t(g, b) GROUP BY g",
+        outcome: "bridged",
+        names: &["g", "s"],
+        types: &["int", "double"],
+        spark: &["1|6.805646932770577e38", "2|0.5"],
+    },
+    Answer {
+        sql: "SELECT sum(b) OVER (ORDER BY b) AS s FROM VALUES (CAST(0.5 AS FLOAT)), (CAST(0.25 AS FLOAT)), (CAST(0.1 AS FLOAT)) AS t(b)",
+        outcome: "bridged",
+        names: &["s"],
+        types: &["double"],
+        spark: &[
+            "0.10000000149011612",
+            "0.3500000014901161",
+            "0.8500000014901161",
+        ],
+    },
+];
+
+pub(super) const DISTINCT_BIGINT: [&str; 5] = [
+    "SELECT avg(DISTINCT b) AS a FROM VALUES (9007199254740993L), (9007199254740992L), (0L) AS t(b)",
+    "SELECT regr_avgx(DISTINCT y, x) AS a FROM VALUES (1, 9007199254740993L), (1, 9007199254740992L), (1, 0L) AS t(y, x)",
+    "SELECT regr_avgy(DISTINCT y, x) AS a FROM VALUES (9007199254740993L, 1), (9007199254740992L, 1), (0L, 1) AS t(y, x)",
+    "SELECT regr_count(DISTINCT y, x) AS c FROM VALUES (9007199254740993L, 1), (9007199254740992L, 1) AS t(y, x)",
+    "SELECT regr_avgy(DISTINCT y, x) AS a FROM VALUES (1, 9007199254740993L), (2, 9007199254740992L) AS t(y, x)",
+];
+
 pub(super) const GROUPED: [Answer; 3] = [
     Answer {
         sql: "SELECT g, sum(b) AS s FROM VALUES (1, 2147483647), (1, 1), (2, CAST(NULL AS INT)) AS t(g, b) GROUP BY g",
