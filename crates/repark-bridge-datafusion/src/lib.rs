@@ -3,6 +3,8 @@
 
 mod casts;
 mod check;
+mod combine;
+mod declared;
 mod depth;
 mod exprs;
 mod functions;

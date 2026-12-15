@@ -3,14 +3,14 @@ use super::fixture::{Answer, answers_as_spark, fixture, mismatches};
 const PAIRS: [Answer; 9] = [
     Answer {
         sql: "SELECT map('a', 1) AS m",
-        outcome: "drift retyped/analyze/spark_nullability",
+        outcome: "bridged",
         names: &["m"],
         types: &["map<string,int>"],
         spark: &["{a: 1}"],
     },
     Answer {
         sql: "SELECT map('a', 1, 'b', 2) AS m",
-        outcome: "drift retyped/analyze/spark_nullability",
+        outcome: "bridged",
         names: &["m"],
         types: &["map<string,int>"],
         spark: &["{a: 1, b: 2}"],
@@ -30,21 +30,21 @@ const PAIRS: [Answer; 9] = [
     },
     Answer {
         sql: "SELECT map() AS m",
-        outcome: "drift retyped/analyze/spark_nullability",
+        outcome: "bridged",
         names: &["m"],
         types: &["map<void,void>"],
         spark: &["{}"],
     },
     Answer {
         sql: "SELECT map(named_struct('k', 1, 'j', 2), 7, named_struct('k', 3, 'j', 2), 8) AS m",
-        outcome: "drift retyped/analyze/spark_nullability",
+        outcome: "bridged",
         names: &["m"],
         types: &["map<struct<k:int,j:int>,int>"],
         spark: &["{{k: 1, j: 2}: 7, {k: 3, j: 2}: 8}"],
     },
     Answer {
         sql: "SELECT map('k', DATE '2026-01-02') AS m",
-        outcome: "drift retyped/analyze/spark_nullability",
+        outcome: "bridged",
         names: &["m"],
         types: &["map<string,date>"],
         spark: &["{k: 2026-01-02}"],
@@ -82,14 +82,14 @@ const READ_BACK: [Answer; 3] = [
     },
     Answer {
         sql: "SELECT m[named_struct('k', 3, 'j', 2)] AS v FROM (SELECT map(named_struct('k', 1, 'j', 2), 7, named_struct('k', 3, 'j', 2), 8) AS m)",
-        outcome: "drift retyped/analyze/spark_nullability narrowed/optimize/optimize_projections",
+        outcome: "drift narrowed/optimize/optimize_projections",
         names: &["v"],
         types: &["int"],
         spark: &["8"],
     },
     Answer {
         sql: "SELECT MAP('key', 1) AS col1 FROM VALUES ('a') t (col1) GROUP BY col1 ORDER BY col1['key']",
-        outcome: "drift retyped/analyze/spark_nullability",
+        outcome: "bridged",
         names: &["col1"],
         types: &["map<string,int>"],
         spark: &["{key: 1}"],

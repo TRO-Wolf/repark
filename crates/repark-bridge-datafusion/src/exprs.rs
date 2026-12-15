@@ -5,15 +5,17 @@ use datafusion::logical_expr::expr::{
     AggregateFunction, Case as Choice, InList, Like, ScalarFunction,
 };
 use datafusion::logical_expr::{
-    BinaryExpr, Cast as CastTo, Expr as Built, ScalarUDF, SortExpr, TryCast,
+    BinaryExpr, Cast as CastTo, Expr as Built, Operator, ScalarUDF, SortExpr, TryCast,
 };
-use repark_function_api::FunctionId;
+use repark_function_api::{FunctionId, Output};
 use repark_plan_logical::{
     AggregateCall, Call, Case, Cast, CastKind, ElementAccess, Expr, FieldAccess, SortKey,
 };
 use repark_types::DataType;
 
 use crate::casts;
+use crate::combine;
+use crate::declared;
 use crate::functions::{Handle, Shape};
 use crate::translate::{Step, Stop, Translator};
 use crate::types;
@@ -57,10 +59,11 @@ impl Translator<'_> {
             .scalar(id)
             .cloned()
             .ok_or_else(|| Stop::not(function_name(id)))?;
-        let mut arguments = self.arguments(&call.arguments, depth)?;
+        let arguments = self.arguments(&call.arguments, depth)?;
+        let mut arguments = self.joined(call, &handle, arguments);
         match handle {
             Handle::Scalar(udf) => Ok(Built::ScalarFunction(ScalarFunction::new_udf(
-                udf,
+                declared::declared(call, udf),
                 casts::elements(call, arguments)?,
             ))),
             Handle::Shape(Shape::In) => {
@@ -78,11 +81,34 @@ impl Translator<'_> {
                 shaped(shape, arguments).ok_or_else(|| Stop::not(function_name(id)))
             }
             Handle::Pairs { map, list } => {
-                pairs(&map, &list, arguments).ok_or_else(|| Stop::not(function_name(id)))
+                let (keys, values) = declared::listed(call, &list);
+                pairs(&declared::declared(call, map), &keys, &values, arguments)
+                    .ok_or_else(|| Stop::not(function_name(id)))
             }
             Handle::Reversed(udf) => {
                 reversed(&udf, arguments).ok_or_else(|| Stop::not(function_name(id)))
             }
+        }
+    }
+
+    fn joined(&self, call: &Call, handle: &Handle, arguments: Vec<Built>) -> Vec<Built> {
+        if let Handle::Shape(shape) = handle {
+            return if compares(*shape) {
+                combine::aligned(arguments, &self.scope, None)
+            } else {
+                arguments
+            };
+        }
+        match casts::combined(call.signature.id()) {
+            Some(true) => {
+                let bound = match call.signature.output() {
+                    Output::Value { data_type, .. } => types::arrow(data_type),
+                    Output::Columns(_) => None,
+                };
+                combine::aligned(arguments, &self.scope, bound.as_ref())
+            }
+            Some(false) => combine::aligned(arguments, &self.scope, None),
+            None => arguments,
         }
     }
 
@@ -121,16 +147,23 @@ impl Translator<'_> {
     }
 
     fn case(&mut self, case: &Case, depth: usize) -> Step<Built> {
-        let mut branches = Vec::with_capacity(case.branches.len());
+        let mut conditions = Vec::with_capacity(case.branches.len());
+        let mut values = Vec::with_capacity(case.branches.len() + 1);
         for branch in &case.branches {
-            let condition = self.expr(&branch.condition, depth)?;
-            let value = self.expr(&branch.value, depth)?;
-            branches.push((Box::new(condition), Box::new(value)));
+            conditions.push(Box::new(self.expr(&branch.condition, depth)?));
+            values.push(self.expr(&branch.value, depth)?);
         }
-        let otherwise = match &case.otherwise {
-            Some(value) => Some(Box::new(self.expr(value, depth)?)),
-            None => None,
-        };
+        if let Some(value) = &case.otherwise {
+            values.push(self.expr(value, depth)?);
+        }
+        let bound = types::arrow(&case.data_type);
+        let mut values = combine::aligned(values, &self.scope, bound.as_ref()).into_iter();
+        let branches = conditions
+            .into_iter()
+            .zip(values.by_ref())
+            .map(|(condition, value)| (condition, Box::new(value)))
+            .collect();
+        let otherwise = values.next().map(Box::new);
         Ok(Built::Case(Choice::new(None, branches, otherwise)))
     }
 
@@ -193,7 +226,12 @@ impl Translator<'_> {
     }
 }
 
-fn pairs(map: &Arc<ScalarUDF>, list: &Arc<ScalarUDF>, arguments: Vec<Built>) -> Option<Built> {
+fn pairs(
+    map: &Arc<ScalarUDF>,
+    keys_list: &Arc<ScalarUDF>,
+    values_list: &Arc<ScalarUDF>,
+    arguments: Vec<Built>,
+) -> Option<Built> {
     if !arguments.len().is_multiple_of(2) {
         return None;
     }
@@ -206,10 +244,12 @@ fn pairs(map: &Arc<ScalarUDF>, list: &Arc<ScalarUDF>, arguments: Vec<Built>) -> 
             values.push(argument);
         }
     }
-    let listed = |items| Built::ScalarFunction(ScalarFunction::new_udf(Arc::clone(list), items));
+    let listed = |list: &Arc<ScalarUDF>, items| {
+        Built::ScalarFunction(ScalarFunction::new_udf(Arc::clone(list), items))
+    };
     Some(Built::ScalarFunction(ScalarFunction::new_udf(
         Arc::clone(map),
-        vec![listed(keys), listed(values)],
+        vec![listed(keys_list, keys), listed(values_list, values)],
     )))
 }
 
@@ -227,6 +267,21 @@ fn reversed(udf: &Arc<ScalarUDF>, arguments: Vec<Built>) -> Option<Built> {
         Arc::clone(udf),
         vec![second, first],
     )))
+}
+
+fn compares(shape: Shape) -> bool {
+    matches!(
+        shape,
+        Shape::In
+            | Shape::Binary(
+                Operator::Eq
+                    | Operator::IsNotDistinctFrom
+                    | Operator::Lt
+                    | Operator::LtEq
+                    | Operator::Gt
+                    | Operator::GtEq
+            )
+    )
 }
 
 fn shaped(shape: Shape, arguments: Vec<Built>) -> Option<Built> {

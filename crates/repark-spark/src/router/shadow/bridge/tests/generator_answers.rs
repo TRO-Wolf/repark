@@ -167,7 +167,7 @@ pub(super) const EXPLODES: [Answer; 12] = [
     },
     Answer {
         sql: "SELECT explode(array(1, 2)) AS x",
-        outcome: "drift widened/analyze/translation",
+        outcome: "bridged",
         names: &["x"],
         types: &["int"],
         spark: &["1", "2"],
@@ -206,7 +206,7 @@ pub(super) const EXPLODES: [Answer; 12] = [
 pub(super) const OTHERS: [Answer; 6] = [
     Answer {
         sql: "SELECT inline(array(named_struct('a', 1, 'b', 'x'), named_struct('a', 2, 'b', CAST(NULL AS STRING))))",
-        outcome: "drift widened/analyze/translation",
+        outcome: "bridged",
         names: &["a", "b"],
         types: &["int", "string"],
         spark: &["1|x", "2|NULL"],

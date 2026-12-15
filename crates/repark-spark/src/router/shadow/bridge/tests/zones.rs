@@ -278,7 +278,7 @@ async fn ansi_and_case_are_read_at_each_statement_as_spark_reads_them() {
     assert_eq!(answer(&fx, add).await, Ok(expect(&["-2147483648"])));
     let departs = refused(&fx, field).await;
     assert!(departs.old.contains("Field A not found"), "{}", departs.old);
-    assert_eq!(departs.outcome, "drift widened/analyze/translation");
+    assert_eq!(departs.outcome, "bridged");
     assert_eq!(
         departs.answer.map(|ran| ran.map(|(rows, _)| rows)),
         Some(Ok(expect(&["1"])))

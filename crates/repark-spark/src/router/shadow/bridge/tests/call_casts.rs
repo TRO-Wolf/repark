@@ -154,20 +154,21 @@ async fn a_struct_whose_field_today_marks_nullable_keeps_its_outcome() {
     let sql = "SELECT * FROM VALUES (named_struct('a', array(1))), (named_struct('a', array(CAST(NULL AS INT)))) AS t(s)";
     let seen = attempt(&fx, sql, Naming::Hash).await;
     assert_eq!(seen.outcome, "bridged");
-    let Some(Err(error)) = seen.answer else {
-        panic!("{sql} answers");
-    };
-    assert!(
-        error.contains("column types must match schema types"),
-        "{error}"
+    assert_eq!(
+        seen.answer,
+        Some(Ok((
+            expect(&["{a: [1]}", "{a: [NULL]}"]),
+            vec!["s".to_string()]
+        ))),
+        "{sql}"
     );
     let sql = "SELECT inline(array(named_struct('x', 1), NULL))";
     let seen = attempt(&fx, sql, Naming::Hash).await;
-    assert!(
-        seen.outcome
-            .starts_with("panic: assertion `left == right` failed: Arrays with inconsistent types"),
-        "{}",
-        seen.outcome
+    assert_eq!(seen.outcome, "bridged");
+    assert_eq!(
+        seen.answer,
+        Some(Ok((expect(&["1", "NULL"]), vec!["x".to_string()]))),
+        "{sql}"
     );
 }
 

@@ -40,6 +40,30 @@ pub(crate) const WIDENED: [(&str, DataType, DataType); 24] = [
     ("regr_avgy", DataType::Float, DataType::Double),
 ];
 
+pub(crate) const COMBINED: [(&str, bool); 11] = [
+    ("coalesce", true),
+    ("nvl", true),
+    ("if", true),
+    ("nullif", false),
+    ("greatest", true),
+    ("least", true),
+    ("concat", true),
+    ("array_union", true),
+    ("array_intersect", false),
+    ("array_except", false),
+    ("map_concat", true),
+];
+
+pub(crate) fn combined(id: &FunctionId) -> Option<bool> {
+    if id.origin() != Origin::Builtin {
+        return None;
+    }
+    COMBINED
+        .iter()
+        .find(|(name, _)| *name == id.name())
+        .map(|(_, merged)| *merged)
+}
+
 pub(crate) fn widened(id: &FunctionId, from: &DataType) -> Option<DataType> {
     if id.origin() != Origin::Builtin {
         return None;
