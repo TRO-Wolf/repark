@@ -1,8 +1,8 @@
 section	row	counted	facade	grid	corpus
-total	bridge error	total	155	66	239
-total	bridged	total	118217	3196	14366
-total	drift, a counted record	total	18178	376	2996
-total	drift, only narrowed at optimize	total	4623	296	2191
+total	bridge error	total	134	54	229
+total	bridged	total	129577	3254	14717
+total	drift, a counted record	total	11450	327	2653
+total	drift, only narrowed at optimize	total	4627	299	2193
 total	not bridged	total	7104	3308	2055
 bridge error	Arrow error: Arithmetic overflow: Overflow happened on: N * N	counted	0	2	0
 bridge error	Arrow error: Cast error: Can't cast value N to type IntN	counted	12	6	4
@@ -29,7 +29,7 @@ bridge error	Error during planning: Cannot coerce arithmetic expression Duration
 bridge error	Error during planning: Cannot coerce arithmetic expression IntN * Duration(µs) to valid	counted	0	0	1
 bridge error	Error during planning: Cannot get result type for decimal operation DecimalN(N, N) *	counted	3	0	1
 bridge error	Error during planning: DECIMAL-DOUBLE-UNION-COERCION-N: a multi-row VALUES mixing a	counted	4	2	2
-bridge error	Error during planning: Execution error: Function '<n>' user-defined coercion failed with:	counted	0	0	7
+bridge error	Error during planning: Execution error: Function '<n>' user-defined coercion failed with:	counted	0	0	4
 bridge error	Error during planning: Function '<n>' expects N arguments but received N. No function	counted	2	1	30
 bridge error	Error during planning: Function '<n>' requires String, but received Binary (DataType:	counted	0	0	2
 bridge error	Error during planning: Internal error: Function '<n>' failed to match any signature,	counted	6	0	20
@@ -57,29 +57,29 @@ bridge error	Schema error: No field named "<n>". Valid fields are "<n>".	counted
 bridge error	This feature is not implemented: Unsupported CAST from Boolean to DecimalN(N, N)	counted	0	0	4
 bridge error	This feature is not implemented: Unsupported CAST from DecimalN(N, N) to	counted	0	0	2
 bridge error	This feature is not implemented: Unsupported CAST from IntN to Interval(YearMonth)	counted	0	0	2
-bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN) to	counted	6	3	3
-bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": IntN)	counted	7	5	2
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN) to	counted	0	0	0
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": IntN)	counted	0	0	0
 bridge error	This feature is not implemented: Unsupported CAST from UtfN to Duration(µs)	counted	0	0	1
-bridge error	a panic in the bridge	counted	9	4	6
+bridge error	a panic in the bridge	counted	9	1	5
 drift	narrowed/analyze/spark_decimal_precision	counted	0	1	0
 drift	narrowed/analyze/spark_ltz_timestamp_cast	counted	491	0	115
 drift	narrowed/analyze/translation	counted	7251	708	1288
 drift	narrowed/optimize/eliminate_duplicated_expr	uncounted	1	0	7
-drift	narrowed/optimize/optimize_projections	uncounted	27486	327	13571
+drift	narrowed/optimize/optimize_projections	uncounted	27472	327	13570
 drift	retyped/analyze/spark_decimal_rewrite	counted	0	0	35
-drift	retyped/analyze/spark_integer_overflow	counted	144	10	14
+drift	retyped/analyze/spark_integer_overflow	counted	144	0	0
 drift	retyped/analyze/spark_ltz_timestamp_cast	counted	438	9	50
-drift	retyped/analyze/spark_nullability	counted	6187	61	207
+drift	retyped/analyze/spark_nullability	counted	74	10	6
 drift	retyped/analyze/spark_timestamp_unit_widen	counted	601	0	0
-drift	retyped/analyze/translation	counted	10833	336	566
-drift	retyped/optimize/extract_leaf_expressions	counted	0	10	8
-drift	retyped/optimize/optimize_projections	counted	199	15	68
-drift	retyped/optimize/optimize_unions	counted	3	3	3
+drift	retyped/analyze/translation	counted	7011	82	177
+drift	retyped/optimize/extract_leaf_expressions	counted	0	0	0
+drift	retyped/optimize/optimize_projections	counted	50	0	39
+drift	retyped/optimize/optimize_unions	counted	3	0	0
 drift	widened/analyze/spark_decimal_precision	counted	12	6	6
 drift	widened/analyze/spark_decimal_rewrite	counted	576	0	299
 drift	widened/analyze/spark_ltz_timestamp_cast	counted	119	3	540
 drift	widened/analyze/spark_string_integral_cast	counted	0	0	8
-drift	widened/analyze/translation	counted	5579	207	3029
+drift	widened/analyze/translation	counted	7544	361	3088
 drift	widened/optimize/optimize_projections	counted	0	0	2
 not bridged	Aggregate of grouping sets	counted	0	0	0
 not bridged	Case	counted	0	0	0
@@ -181,10 +181,13 @@ not bridged	literal interval year to month	counted	0	0	42
 not bridged	literal time(6)	counted	23	2	68
 bridge error	Arrow error: Cast error: Cannot cast string '	counted	0	0	1
 bridge error	Arrow error: Invalid argument error: Found unmasked nulls for non-nullable StructArray	counted	2	0	1
-bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": Null)	counted	8	1	1
-bridge error	This feature is not implemented: Unsupported CAST from List(Struct("<n>": IntN), field:	counted	0	0	1
-bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>":	counted	1	0	1
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": Null)	counted	0	0	0
+bridge error	This feature is not implemented: Unsupported CAST from List(Struct("<n>": IntN), field:	counted	0	0	0
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>":	counted	0	0	0
 bridge error	Error during planning: Projections require unique expression names but the expression	counted	0	0	3
 bridge error	External error: Positive number of partitions required	counted	0	0	2
 not bridged	Aggregate of grouping sets in another key order	counted	0	0	6
 not bridged	Window range frame over date	counted	8	4	2
+bridge error	This feature is not implemented: Unsupported CAST from List(non-null Struct("<n>":	counted	0	0	1
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": non-null IntN,	counted	1	0	1
+drift	retyped/analyze/spark_map_rewrite	counted	75	0	4
