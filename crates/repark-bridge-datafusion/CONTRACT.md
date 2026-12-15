@@ -18,7 +18,12 @@ This crate is a migration aid. It is deleted when DataFusion is.
 - **The call path to today's functions,** by function id, until each function family has its own home: a table
   from function id to a handle of today's implementation, filled once per session. No call goes through a
   registered name. `map(k1, v1, ...)` is called as today's SQL planner calls it,
-  `map(make_array(keys), make_array(values))`, through the `map` and `make_array` handles.
+  `map(make_array(keys), make_array(values))`, through the `map` and `make_array` handles. Element access is
+  called as today's SQL planner calls it, an array item through the `array_element` handle and a map value through
+  `get_field`, and the kept analyzer rules give both today's meaning. `extract` and `locate` are called through the
+  handles the session's expression planners build for `EXTRACT` and `POSITION`. `variance`, `first`, `last` and
+  `listagg` are called through the aggregates today's planner resolves for `var_samp`, `first_value`, `last_value`
+  and `string_agg`.
 - **The rule list.** Which of DataFusion's analyzer and optimizer rules run on the new route.
 - **The route table.** A tracked file that lists each statement kind as old, shadow or new, the constructs that
   still fall back, and the date by which each kind's old route is deleted.
@@ -89,7 +94,9 @@ Each plan has a rank: not bridged 0, a bridge error 1, counted drift 2, drift on
 A unit that touches the bridge measures the same rows at its base and at its head, and no plan may lower its rank. A
 fixed error or a newly bridged kind sends DataFusion plans it never planned before, and some land in a drift row or a
 new error row. So a row may rise only by plans that raised their rank in that unit, and the hand-back names each row
-that rose and by how much. The grid and the corpus give the same numbers on every run and number every statement, so
+that rose and by how much. A plan that stays not bridged may move from a kind the unit bridges to the next kind
+its bound tree holds; that kind's row rises, and the hand-back lists each such plan by statement (owner, 2026-12-15).
+The grid and the corpus give the same numbers on every run and number every statement, so
 both are checked statement by statement. The facade's raw counts move between runs, because some facade shapes repeat
 a different number of times in each run. So a facade row may rise only by statements of the kinds the unit fixes or
 adds, or by those shapes, and the hand-back names them. A unit writes its head's number into the file for each row
@@ -104,17 +111,17 @@ another bridge error whose failing DataFusion site the hand-back names and a car
 statement by statement. A plan at counted drift or above at main gets no exception. The exception holds for the unit
 it names and for no other.
 
-| At BERR1 | Facade | Grid | Corpus |
+| At B1b-2b1 | Facade | Grid | Corpus |
 |---|---:|---:|---:|
-| Plans recorded | 149,862 | 7,242 | 21,847 |
-| Bridged | 116,293 | 2,744 | 13,719 |
-| Not bridged | 12,332 | 3,869 | 2,954 |
-| Drift with a counted record | 17,176 | 305 | 2,818 |
-| Drift, only narrowed at optimize (not counted) | 3,910 | 263 | 2,134 |
-| Bridge errors | 151 | 61 | 222 |
+| Plans recorded | 150,033 | 7,242 | 21,847 |
+| Bridged | 117,819 | 2,894 | 14,048 |
+| Not bridged | 9,017 | 3,669 | 2,481 |
+| Drift with a counted record | 18,389 | 330 | 2,904 |
+| Drift, only narrowed at optimize (not counted) | 4,599 | 286 | 2,181 |
+| Bridge errors | 209 | 63 | 233 |
 
-B1b-2a's numbers are in the file's history. A facade row that moved only by repeat-count shapes keeps its earlier
-number in the file, so the file's facade totals differ from this run's by those rows.
+BERR1's and B1b-2a's numbers are in the file's history. A facade row that moved only by repeat-count shapes keeps
+its earlier number in the file, so the file's facade totals differ from this run's by those rows.
 
 ## What it may depend on
 
@@ -142,8 +149,12 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   list is written down. The cost on the workload replay is measured; a slowdown outside today's noise holds the
   switch. **B1b-2a (2026-12-14):** the relational core bridges in the shadow; no plan aborts the process (a plan
   deeper than the bound is recorded as not bridged); Iceberg metadata tables reach the bridge by their derived
-  name; a panic in the shadow's work prints nothing. B1b-2b (subqueries, dependent joins, windows, generators,
-  `CASE`, lambdas, element access and the remaining functions) and B1c follow.
+  name; a panic in the shadow's work prints nothing. **B1b-2b1 (2026-12-14):** `CASE`, element access and the
+  functions today's route reaches under another name or argument shape bridge in the shadow. Where today's meaning
+  departs from Spark's (an index out of range under ANSI, a NULL map key, `extract` of seconds), the departure is
+  pinned with both answers, not built in the bridge. The 64 function ids today's route refuses stay
+  `not bridged function <name>`. The rest of B1b-2b (windows, grouping sets, generators, subqueries, dependent
+  joins and lambdas) and B1c follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.
 - **B3:** the fragment tests of the facade suite on the new route.
