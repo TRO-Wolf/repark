@@ -43,7 +43,8 @@ PARITY_LIVE_SHARDS ?= 0 1 2 3
 CLIPPY_LINTS := -D warnings -A clippy::disallowed_methods
 PANIC_BAN_LINTS := -D clippy::disallowed_methods -D clippy::unwrap_used -D clippy::expect_used \
 	-D clippy::panic -D clippy::todo -D clippy::unimplemented -D clippy::unreachable
-ENGINE_PACKAGES = $(or $(shell python3 scripts/check_crate_dag.py --engine-packages $(CRATE)),$(error scripts/check_crate_dag.py --engine-packages printed nothing))
+ENGINE_SET ?=
+ENGINE_PACKAGES = $(or $(shell python3 scripts/check_crate_dag.py --engine-packages $(ENGINE_SET:%=--%) $(CRATE)),$(error scripts/check_crate_dag.py --engine-packages printed nothing))
 ENGINE_EXCLUDES = $(or $(shell python3 scripts/check_crate_dag.py --engine-excludes),$(error scripts/check_crate_dag.py --engine-excludes printed nothing))
 
 .PHONY: help

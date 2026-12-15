@@ -1,6 +1,6 @@
 # map — repository root
 
-CC-3 (2026-08-30): AGENTS.md house-style clause and rustfmt.toml comment now state one-line comments; `// === name ===` markers stay. Compaction ceiling restored to 32000.
+CC-3 (2026-08-30): AGENTS.md house-style clause and rustfmt.toml comment state one-line comments; `// === name ===` markers stay. Compaction ceiling restored to 32000.
 
 ## Purpose
 
@@ -33,14 +33,14 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
 
 - `Cargo.toml` — **C-2d (2026-10-07):** `[workspace.dependencies]` gains `repark-connect`
   (path, default features off, like every internal crate). pins: c-2/C-096
-- `Cargo.toml` — **also the version SSOT (release PR, 2026-08-14):** `[workspace.package] version` (1.5.11) is the single release version; maturin injects it into the wheel (pyproject `dynamic`); bump here, nowhere else (internal deps are path-only — no version requirements to chase). With `Cargo.lock`, `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `deny.toml`,
+- `Cargo.toml` — **also the version SSOT (release PR, 2026-08-14):** `[workspace.package] version` (1.5.11) is the single release version; maturin injects it into the wheel (pyproject `dynamic`); bump here only (internal deps path-only — no version reqs to chase). With `Cargo.lock`, `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `deny.toml`,
   `.cargo/` — Rust workspace + tooling. `[workspace.dependencies]` is the single version table
   (the four Ballista crates and, since the BALLISTA-M2-A seed of 2026-09-11, `datafusion-proto` are
   pinned `=54.1.0` and consumed only behind `repark-distributed`'s `cluster` feature);
   workspace lints (`unsafe_code = "forbid"`) and the clippy `disallowed-methods` panic/spawn bans
   are in force. **IO-ORC-1 (2026-09-16):** `orc-rust 0.8.0` (`default-features = false`, sync
   reader) in `[workspace.dependencies]` for the read-only ORC scan (owner ruling Q-15B-1),
-  plus the codec crates the scan decodes with (DEFLATE/zlib, LZ4, LZO, Snappy, Zstandard).
+  plus codec crates scan decodes with (DEFLATE/zlib, LZ4, LZO, Snappy, Zstandard).
   **ICE-READ-PERF-0 (2026-09-19):** `bytes = "1"` — already in the lock under the fork's
   storage traits — is declared for `repark-iceberg`'s counting `Storage`; no new package.
   **ICE-MIXED-CASE-1 run 22b (2026-09-18, Q-22b-MC-1):** `stacker 0.1.25` — already in the lock
@@ -146,7 +146,8 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   joins `ci` by `check-docs-compaction`; rules: [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
   (2026-12-07):** `py-test` runs the parity harness under `pytest-xdist -n 4`, like ci.yml's
   `Python` job. **Engine F0:** `engine-check` = fmt, clippy, nextest over the engine crates
-  (`CRATE=` for one); the old Rust targets exclude them. **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
+  (`CRATE=` for one; `ENGINE_SET=bridge` or
+  `ENGINE_SET=without-bridge` for the two CI sets); the old Rust targets exclude them. **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
   --workspace` (profile in [.config/nextest.toml](.config/nextest.toml)) and then
   `scripts/run_doctests.py`; `NEXTEST_VERSION` is the one pin,
   installed on demand. `rust-test-cluster` stays on `cargo test`.

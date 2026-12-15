@@ -7,10 +7,11 @@ import tomllib
 from collections import deque
 from pathlib import Path
 
+import check_crate_dag
 import crate_metadata
 import engine_rust_scan
 
-BRIDGE = "repark-bridge-datafusion"
+BRIDGE = check_crate_dag.BRIDGE
 BANNED_PREFIX = "datafusion"
 SCANNED_DIRECTORIES: tuple[str, ...] = ("src", "tests", "benches")
 WORD = re.compile(BANNED_PREFIX, re.IGNORECASE)

@@ -1,58 +1,58 @@
 # map — python/repark-parity/tests
 
-Dated CAP-1 mirror history is being moved out of this map: the size gates' exact-baseline rows hold current values, and `git log -- python/repark-parity/tests/map.md` holds the record of each change.
+Dated CAP-1 mirror history is moving out: size gates' exact-baseline rows hold current values; `git log -- python/repark-parity/tests/map.md` holds each change's record.
 
 ## Purpose
 
 Unit tests for the parity comparison core **and the dataset generators**. See [../map.md](../map.md).
 
-Docstrings here are one line each: `check_docstring_presence` (D101/D102/D103/D105/D107)
-requires one, and nothing may say more. Reasons live in this map, not in the source.
+Docstrings here are one line: `check_docstring_presence` (D101/D102/D103/D105/D107)
+requires one, nothing may say more. Reasons live in this map, not source.
 
-**PERF-DYNFLATTEN-1 round 4:** `test_dynflatten_bed.py` pins the isolation shapes
-(`*_nonull`, `cartesian_legs_only`, `cartesian_tags_only`) as flagged and separate from the
-headline set, and pins the ranking contract: candidates are ranked by isolated cost and queued
-only above 3x the measured noise floor, so a wide floor queues nothing.
+**PERF-DYNFLATTEN-1 round 4:** `test_dynflatten_bed.py` pins isolation shapes
+(`*_nonull`, `cartesian_legs_only`, `cartesian_tags_only`) as flagged/separate from
+headline set, ranking contract: candidates ranked by isolated cost, queued
+only above 3x measured noise floor—wide floor queues nothing.
 
 ## Contents
 
-- [cast/](cast/map.md) — **PERF-CAST-1 step 1 (2026-09-12):** the CAST-cost
-  golden CSV pin, the 2500-cast budget (1.5× the measured median),
-  and the strict-xfail pin on CAST-over-aggregate planning. Needs the native module.
+- [cast/](cast/map.md) — **PERF-CAST-1 step 1 (2026-09-12):** CAST-cost
+  golden CSV pin, 2500-cast budget (1.5× measured median),
+  strict-xfail pin on CAST-over-aggregate planning. Needs native module.
 - [eager_own/](eager_own/map.md) — **EAGER-OWN-1 steps 0+1 (2026-09-13):** the
-  bare-`eager()` retention harness — a subprocess worker running N bare
-  `eager()` calls on a deterministic TA `withColumns` fixture while recording
-  wall / VmRSS / VmHWM and `__repark_cache_*` registration counts, an
-  always-on small pin (2,000 rows × 3), and the `REPARK_EAGER_OWN_BENCH=1`-gated
-  million-row × 10 pin. Both pins assert the post-fix owned shape — zero
-  registrations after each call, post-loop, post-gc and post-clearCache — and
+  bare-`eager()` retention harness — subprocess worker running N bare
+  `eager()` calls on deterministic TA `withColumns` fixture, recording
+  wall/VmRSS/VmHWM and `__repark_cache_*` counts; always-on small pin
+  (2,000 rows × 3), `REPARK_EAGER_OWN_BENCH=1`-gated million-row × 10 pin.
+  Both assert post-fix owned shape—zero registrations after each call,
+  post-loop, post-gc, post-clearCache—and
   wrote `docs/perf/eager-own-1-2026-09-13/{base,after}.json`.
-  Needs the native module.
-- [live_db/](live_db/map.md) — **C-0 (2026-10-02):** the `pg_live` fixture (unique
-  schema, publication and slot names, explicit cleanup) and the five cdc S0 pins
-  (`xfail(strict=True)` until the 1.7 producer). Cells skip when `REPARK_PG_URL`
-  is unset. No native module.
+  Needs native module.
+- [live_db/](live_db/map.md) — **C-0 (2026-10-02):** `pg_live` fixture (unique
+  schema/publication/slot names, explicit cleanup), five cdc S0 pins
+  (`xfail(strict=True)` until 1.7 producer). Cells skip if `REPARK_PG_URL`
+  unset. No native module.
 - [live_spark/](live_spark/map.md) — **MB-0 (2026-10-06):** the streaming oracle
   for 1.7. The recorder `mb0_streaming_oracle.py`, its 24 cells on Spark 4.1.2 +
-  Iceberg 1.11.0 (`mb0_streaming_oracle.json`) and their SHA-256. It is run by hand
-  through the managed interpreter, is not collected by pytest, and needs no native
+  Iceberg 1.11.0 (`mb0_streaming_oracle.json`) and their SHA-256. Run by hand
+  via managed interpreter, not collected by pytest, needs no native
   module. **D-M2 (2026-10-06):** the Postgres JDBC oracle for 1.6. The recorder
   `c2_jdbc_oracle.py`, its 58 cells on Spark 4.1.2 + Postgres 16.15 through
-  pgjdbc 42.7.13 (`c2_jdbc_oracle.json`) and their SHA-256. It needs `psql`
-  and `DM2_PG_URL`, and is likewise run by hand, never collected.
+  pgjdbc 42.7.13 (`c2_jdbc_oracle.json`) and their SHA-256. Needs `psql`,
+  `DM2_PG_URL`; likewise hand-run, never collected.
   **FOREACH-WRAP-1 (2026-10-07):** the user-callback oracle. The recorder
   `fw1_callback_oracle.py`, its 3 cells on Spark 4.1.2 (`fw1_callback_oracle.json`)
   and their SHA-256; run by hand, never collected.
-- [spill/](spill/map.md) — **NEVEROOM-1 steps 1–3 (2026-09-10/11):** the spill-coverage
-  matrix harness, the full-tier run, and the CI golden: the subprocess-per-cell runner
-  with an address-space cap, the in-engine `range()` generators sized to the limit
-  multiple, the `EXPLAIN ANALYZE` spill-bytes probe reused from `bench/spill/`, the
-  three-outcome classifier (`spilled` / `completed` / `refused`, with `KILLED`
-  failing the matrix), the worker subprocess entry, the nine-operator × three-multiple
-  roster (`matrix_cells.py` `FULL_CELLS`), the full-tier driver (`matrix_run.py`,
-  resumable JSONL → folded CSV), the CI-tier cells (`sort`, `hash_aggregate`,
-  `hash_join` at 2× the 64 MB limit), `ci_golden.csv`, and the committed-CSV pin.
-  Needs the native module: run through `make py-test-spill-matrix`. Ledger:
+- [spill/](spill/map.md) — **NEVEROOM-1 steps 1–3 (2026-09-10/11):** spill-coverage
+  matrix harness, full-tier run, CI golden: subprocess-per-cell runner
+  with address-space cap, in-engine `range()` generators sized to limit
+  multiple, `EXPLAIN ANALYZE` spill-bytes probe reused from `bench/spill/`,
+  three-outcome classifier (`spilled`/`completed`/`refused`, `KILLED`
+  fails matrix), worker subprocess entry, nine-operator × three-multiple
+  roster (`matrix_cells.py` `FULL_CELLS`), full-tier driver (`matrix_run.py`,
+  resumable JSONL → folded CSV), CI-tier cells (`sort`, `hash_aggregate`,
+  `hash_join` at 2× 64 MB limit), `ci_golden.csv`, committed-CSV pin.
+  Needs native module: run via `make py-test-spill-matrix`. Ledger:
   [../../../task/ledgers/staging/neveroom-1-ledger.md](../../../task/ledgers/archive/2026-09/2026-09-11-neveroom-1-ledger.md).
 - [torture/](torture/map.md) — **TORTURE-1 steps 1–4:** the both-door torture
   suite (all eight families — `nested`, `inference`, `extreme_types`, `smartcsv`,
@@ -61,7 +61,7 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   schemas, per-column inferred types, byte-identical CLI determinism for the file
   families, the manifest reuse rule, the `flag_secret_columns` option pins, and the
   CI-tier 60-second workload pin). Divergent cells are strict xfails naming their
-  registry rows. Needs the native module: run through `make py-test-torture`. Ledger:
+  registry rows. Needs native module: run via `make py-test-torture`. Ledger:
   [../../../task/ledgers/staging/torture-1-ledger.md](../../../task/ledgers/archive/2026-09/2026-09-11-torture-1-ledger.md).
 - `test_sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker
   packet pins: schema validity, prefix byte-identity across five briefs,
@@ -445,7 +445,7 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   closed. The review-held enforcement boundary and the semantic-precedence pointer bullet stay
   exact and unique in `AGENTS.md`. The attribution-blind density gate stays absent. CAP-1's
   exact-baseline Rust and Python source gates remain wired.
-- `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph. **B1b-2a:** bridge files classify as `ALL`; skipping them in the shipping jobs classifies by the engine job.
+- `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph. **B1b-2a:** bridge files classify as `ALL`; skipping them in the shipping jobs classifies by the engine job. **CI engine split (2026-12-15):** real job graph gates both engine jobs (every result); either failing/cancelled/skipped fails it; both engine and warm jobs run `make engine-*` with their `ENGINE_SET`/cache keys, no crate names; `--engine-packages --bridge`/`--without-bridge` split exactly; either beside a crate exits 2.
 - `test_run_doctests.py`, `test_facade_shards.py`, `test_engine_gates.py` — **packet 4, unit F0:** doctest guard, shard table, engine gates pass on the tree, fail seeded.
 - `test_model_ban.py` — provocations for `scripts/check_model_ban.py`, the 2026-10-17 Opus 5.0
   ban gate: the live tree is clean, every banned spelling is caught, the allowed id and prose

@@ -23,6 +23,8 @@ ships, with no DataFusion dependency at the end (owner, 2026-12-06). Each engine
 
 - Rings and edges: `scripts/check_crate_dag.py` (`ENGINE_RINGS`, `ALLOWED_EDGES`); prose here never restates
   them. `python3 scripts/check_crate_dag.py --engine-packages` prints the engine crates for cargo.
+  `--engine-packages --bridge` and `--engine-packages --without-bridge` print CI's two
+  engine-job sets (`make engine-* ENGINE_SET=bridge`/`without-bridge`).
 - The four rule gates of unit F0 and what each does about string literals and `#[cfg(test)]` modules:
   [scripts/map.md](../../scripts/map.md).
 - The engine CI job and the path filter: [.github/workflows/map.md](../../.github/workflows/map.md).

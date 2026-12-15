@@ -141,9 +141,39 @@ jobs:
         with:
           tool: cargo-nextest@0.9.143
       - name: clippy
-        run: make engine-clippy
+        run: make engine-clippy ENGINE_SET=without-bridge
       - name: test
-        run: make engine-test
+        run: make engine-test ENGINE_SET=without-bridge
+
+  warm-engine-bridge:
+    name: Warm engine bridge cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          prefix-key: "v1-engine-bridge-r196"
+          shared-key: "engine-bridge"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a
+        with:
+          tool: cargo-nextest@0.9.143
+      - name: clippy
+        run: make engine-clippy ENGINE_SET=bridge
+      - name: test
+        run: make engine-test ENGINE_SET=bridge
 
   warm-wheel:
     name: Warm wheel cache
