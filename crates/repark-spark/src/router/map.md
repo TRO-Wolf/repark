@@ -15,26 +15,29 @@ Lib-root battery: `../tests/`
 
 ## Contents
 
-- `door_tag.rs` — **WRITE-SPINE-1 step 3a round 2 (2026-10-24, orchestrator ruling on Q2, Q4 and Q5):** `WriteDoorRecord` (`Mutex<Vec<WriteDoor>>`); `SparkExtension` (`with_write_door_record`): `clear` at `execute_in_session`, `record`, `enter` emits `tracing`, `last_write_doors` (re-exported as `repark_spark::write_door::last_write_doors`). Points: D5/D3 `REPLACE WHERE`/`BY NAME`, D6 CTAS, D3 `execute_insert_routed`, D4 before `execute_insert_overwrite`, D2 owned append, D1 plain route. D10 `spark_ast.rs` before `execute_predicate_dml` on `UPDATE`; round 3 Q9 planned `Dml` `Update` (`record_planned_update`); D7/D8/D9 `../merge/nested_assign.rs`. `CALL` via `router::execute` clears/records. Pins: `../../tests/write_door_record.rs`.
+- `door_tag.rs` — **WRITE-SPINE-1 step 3a round 2 (2026-10-24, orchestrator ruling on Q2, Q4 and Q5):** `WriteDoorRecord` (`Mutex<Vec<WriteDoor>>`); `SparkExtension` (`with_write_door_record`): `clear` at `execute_in_session`, `record`, `enter` emits `tracing`, `last_write_doors` (re-exported as `repark_spark::write_door::last_write_doors`). Points: D5/D3 `REPLACE WHERE`/`BY NAME`, D6 CTAS, D3 `execute_insert_routed`, D4 before `execute_insert_overwrite`, D2 owned append, D1 plain route. D10 `spark_ast.rs` before `execute_predicate_dml` on `UPDATE`; round 3 Q9 `Dml` `Update` (`record_planned_update`); D7/D8/D9 `../merge/nested_assign.rs`. `CALL` via `router::execute` clears/records. Pins: `../../tests/write_door_record.rs`.
 
-- `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), check reverted by RP-61 (2026-10-28):** `execute_delete`/`execute_update`: no delete-format check (`refuse_unreadable_delete_format`, `repark_writer_takes`, fork-parse removed; pre-guard `3d24ad40`); target resolution for encryption guard `catalog_ops.rs` (BUG-001). Native door (`repark.sql()`) separate, carded NATIVE-DOOR-DELETE-FORMAT-1.
-- `delete_update.rs` — **ENC-1 round 2 (2026-10-09):** DELETE/UPDATE out of `../router.rs` (1000-line ceiling): house valves, refuse target with `encryption.key-id`; ObjectName-only (BUG-001). **C-4 merge (2026-10-10):** `execute_update` carries deleted `update.rs` Postgres upsert check after P11 refusal (`CONNECT-DECL-pg-write-upsert`). pins: enc-1/C-005, c-4/C-013
-- `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert` (after U6 by-name check in `execute_insert_routed`) aliases repeats (`__repark_col_<n>`) in `SELECT` (PARTITION); `PreparedInsert.owned_append`. Round 3 (2026-09-25): raw source to PARTITION. Round 4 (2026-09-25, critic r3 V-003): beside `*`, aliases column-named (`SELECT *, CAST(id AS STRING)` no `Projections require unique expression names`). Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally` (Postgres only) aliases UNNAMED by position; Iceberg untouched. **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** after `rewrite_positional_insert`, `void_type::refuse_insert_source_types` refuses positional INSERT `-NULL` into DATE/BOOLEAN/timestamp, STRING into FLOAT/DOUBLE; `router.rs` 1000-line ceiling. **Fold 2026-09-29 (re-verify RT-1..RT-3, narrowing):** `-NULL` only; STRING as base.
+- `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), check reverted by RP-61 (2026-10-28):** `execute_delete`/`execute_update`: no delete-format check (`refuse_unreadable_delete_format`, `repark_writer_takes`, pre-guard `3d24ad40`); target resolution for encryption guard `catalog_ops.rs` (BUG-001). Native door (`repark.sql()`) carded NATIVE-DOOR-DELETE-FORMAT-1.
+- `delete_update.rs` — **ENC-1 round 2 (2026-10-09):** DELETE/UPDATE out of `../router.rs` (1000-line ceiling): refuse target with `encryption.key-id`; ObjectName-only (BUG-001). **C-4 merge (2026-10-10):** `execute_update` carries deleted `update.rs` Postgres upsert check after P11 refusal (`CONNECT-DECL-pg-write-upsert`). pins: enc-1/C-005, c-4/C-013
+- `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert` (after U6 check in `execute_insert_routed`) aliases repeats (`__repark_col_<n>`) in `SELECT` (PARTITION); `PreparedInsert.owned_append`. Round 3 (2026-09-25): raw source to PARTITION. Round 4 (2026-09-25, critic r3 V-003): beside `*`, aliases column-named (`SELECT *, CAST(id AS STRING)` no `Projections require unique expression names`). Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally` (Postgres only) aliases UNNAMED by position; Iceberg untouched. **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** after `rewrite_positional_insert`, `void_type::refuse_insert_source_types` refuses positional INSERT `-NULL` into DATE/BOOLEAN/timestamp, STRING into FLOAT/DOUBLE; `router.rs` 1000-line ceiling. **Fold 2026-09-29 (re-verify RT-1..RT-3, narrowing):** `-NULL` only; STRING as base.
 
 - `tests.rs` — `#[cfg(test)] mod tests;` in `../router.rs`.
   **MW-6:** CALL dispatch covers all supported procedures, incl. `register_table`.
 - `shadow.rs` — seam: `execute_in_session` (plumbing)/`execute_said` read the setting once, run `../router.rs::execute_on_old_route`; `bind`+dir records the new front's outcome, old answer/error stand.
 - `shadow/adapter.rs` — `repark_connector_api::Catalog` over the old route's plan scans/temp-view home, loads no catalog; finds by scan, `$` form or pinned read; QUAL1: a `$` metadata table other than `position_deletes` gets Spark's hidden `_file`, `_pos`, `_spec_id`, `_partition` (struct<>), `_deleted`. B1b-2a: `Scans::source` also tries the derived `table$kind` form for a scan.
-- `shadow/bind.rs` — parse/describe/`analyze_reached`/outcome; panics caught; carries the travel clause. B1b-2a: calls the bridge after a bound `SELECT`; `analyze_reached` counts set-operation links; guarded steps run on scoped `repark-shadow` thread; installed hook silences its panics. SESS1: one reading per statement (parse/bind); unreadable records named `not yet`.
+- `shadow/bind.rs` — parse/describe/`analyze_reached`/outcome; panics caught; carries the travel clause. B1b-2a: calls the bridge after a bound `SELECT`; `analyze_reached` counts set-operation links; guarded steps run on scoped `repark-shadow` thread; installed hook silences its panics. SESS1: one reading per statement (parse/bind); unreadable records named `not yet`. NS1: `Binding` holds unlike nanos outputs: `not yet an output unlike today's route over a nanosecond timestamp`.
 - `shadow/bind/tests.rs` — B1b-2a pins: a panic in the shadow's work prints nothing, a panic elsewhere still reaches the wrapped hook, and an unstartable shadow thread is an error.
 - `shadow/bridge.rs` — runs the bridge after a bound `SELECT` the old route answered; relations from the old scans and the temporary-view home, the function table cached per session; writes the `B` and `D` lines.
-- `shadow/bridge/tests.rs` (`cases.rs`,`chains.rs`,`deep.rs`,`elements.rs`,`fixture.rs`,`functions.rs`,`maps.rs`,`relations.rs`,`rules.rs`,`shapes.rs`,`unions.rs`,`windows.rs`,`window_answers.rs`,`generators.rs`,`generator_answers.rs`,`grouping_sets.rs`,`grouping_answers.rs`,`call_casts.rs`,`call_cast_answers.rs`,`zones.rs`) — call casts (`VALUES`, DISTINCT, float `sum`). `fixture.rs` parses via `bind::parsed` (`read` unwraps settings); `zones.rs` zones vs Spark.
+- `shadow/bridge/tests.rs` (`cases.rs`,`chains.rs`,`deep.rs`,`elements.rs`,`fixture.rs`,`functions.rs`,`maps.rs`,`relations.rs`,`rules.rs`,`shapes.rs`,`unions.rs`,`windows.rs`,`window_answers.rs`,`generators.rs`,`generator_answers.rs`,`grouping_sets.rs`,`grouping_answers.rs`,`call_casts.rs`,`call_cast_answers.rs`,`nanos.rs`,`nanos_steps.rs`,`nanos_unlike.rs`,`zones.rs`) — call casts (`VALUES`, DISTINCT, float `sum`). `fixture.rs` parses via `bind::parsed` (`read` unwraps settings); `zones.rs` zones vs Spark. `fixture.rs` gains `fixture_with(settings)`.
+- `shadow/bridge/tests/nanos.rs` — NS1: bound shapes vs today's route (name/type/nullability/rows/outcome; ORDER BY/WHERE/LIMIT ±); both-type Iceberg v3 table + DataFrame view in session zone; held reads panic/return reason.
+- `shadow/bridge/tests/nanos_steps.rs` — NS1: nanos windows/generators/grouping/widened calls/`array` stay `not yet`; nanos window/generator, named inline table match today; unlike twin held, plain twin differs in `id` nullability; shares `steps_fixture`.
+- `shadow/bridge/tests/nanos_unlike.rs` — NS1 fix 2/3: unlike nanos statements (mixed inline, nested, name-only, today's-side, subquery-only) record `not yet` in UTC/Asia/Kolkata; equal/plain twins bind and bridge.
 - `shadow/functions.rs` — process function lookup: the dialect's + seven families' declarations.
 - `shadow/record.rs` — record format incl. its `X` line. B1b-2a adds the `B` outcome and `D` drift lines.
 - `shadow/settings.rs` — SESS1: per-statement settings (zone, ANSI, case) from old-route carriers; parse options plus region rules; far years via proxy/400-year cycles, never UTC-clamped; unreadable `Unread`.
 - `shadow/settings/tests.rs` — SESS1 pins: zone/ANSI/case readings, parse options, region instants vs Spark, far years; unreadable zone (`ROC`, `America/Coyhaique`) records `not yet`.
 - `shadow/settings/tests/regions.rs`, `shadow/settings/tests/spark_offsets.tsv` — listed-region offsets at 24 instants vs live Spark; 590 regions, 13 `SystemV/*` ruleless.
-- `shadow/types.rs` — Arrow to engine types.
+- `shadow/types.rs` — Arrow to engine types. NS1: Arrow nanos → engine nanos type; `holds_nanos` finds it at any depth.
 - `shadow/tests.rs` — mode as a user writes it, any case: builder conf, running session, env default (child).
 - `comment_on_table.rs` — **IPI-26/27 round 2 (2026-09-20):** `COMMENT ON TABLE t IS 'lit'`/`IS NULL` intercept (`DatabricksDialect`: `COMMENT ON TABLE <3-part> IS <literal|NULL>`; `COMMENT ON COLUMN` passes). Sets/unsets `comment` like `SET TBLPROPERTIES` (cell `D-COMMENT-ON`). Pins inline; door: [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
 - `hive_change_column.rs` — **IPI-26/27 round 2 (2026-09-20); rename refusal (2026-09-21):** two-name Hive `ALTER TABLE t CHANGE [COLUMN] old new TYPE [COMMENT 'lit']` intercept. Type parses with `SparkSqlDialect`, maps at execute (non-primitive targets refuse with the session timestamp type applied). Parse refuses the rename form (`old` != `new`) after the new name with `[PARSE_SYNTAX_ERROR]`/SQLSTATE 42601, as Spark does; execute applies only `UpdateColumnType` plus an optional `UpdateColumnDoc` on the old name (cell `D-X-CHANGE-COLUMN-TYPE`). Pins inline; door: [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py) and [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py) beside the `COMMENT ON` pins.
@@ -74,22 +77,22 @@ Lib-root battery: `../tests/`
 - `nested_ns.rs` — **ICE-TSNS-MERGE-WALL-1, the split (2026-10-09):**
   `refuse_nested_supply` is the one call that hands an `INSERT` (plain, `OVERWRITE`,
   `BY NAME`, `REPLACE WHERE`), `UPDATE` or `MERGE` statement and its Iceberg target to
-  `repark_iceberg::write::nested_ns_gate::refuse_nested_ns_supply`. It costs one catalog load
-  of the target. `insert_positional/replace_where.rs` gained the two accessors it reads.
+  `repark_iceberg::write::nested_ns_gate::refuse_nested_ns_supply`.
+  `insert_positional/replace_where.rs` gained the two accessors it reads.
   **Where the call sits (split fold 1, 2026-10-10):** in `router::execute_calibrated`, on the
   statement as the caller wrote it, before the metadata-table, changes, write-to-branch, WAP
   and time-travel rewrites. The first split called it at the top of `execute_inner`, which
   runs after `write_to_branch::apply_write_to_branch`; that function points a branch or WAP
   append at a temporary provider (`datafusion.public.<name>`), so the gate saw a target that
-  was not an Iceberg table and ten routes stored the UTC wall. **Why no routed write can go
+  was not an Iceberg table. **Why no routed write can go
   around it:** every public entry of this module ends in `execute_in_session`, which either
   answers a temporary-view statement or calls `execute_calibrated`; `execute_inner` has two
   callers, the `CREATE VIEW` arm of `execute_calibrated` and `execute_time_travelled`, which
   only `execute_calibrated` calls after the gate. What re-enters with a statement of its own
-  (the maintenance and partitioning `CALL`s) re-enters by the public `execute`, so it passes
-  the gate again; a DataFrame writer enters by the public entry with the real name.
+  (`CALL`s) re-enter by public `execute`, so it passes
+  the gate again.
   **The target:** the written name, and also the name with a `branch_<x>` reference removed
-  (`split_write_ref_parts`, the function the branch rewrite uses), so `t.branch_x` and
+  (`split_write_ref_parts`), so `t.branch_x` and
   `t.branch_main` decide on `t`; a `tag_<x>` reference is left to the door's own refusal.
   A session WAP setting does not change the written name.
   **A statement that carries a write (split fold 2, 2026-10-10):** the parsed statement is
@@ -103,15 +106,14 @@ Lib-root battery: `../tests/`
   procedural block), and each INSERT, UPDATE and MERGE found is decided as if written alone.
   `EXECUTE` carries a name only; its statement was decided at `PREPARE`.
   **A statement it cannot parse:** the function applies the two rewrites `execute_inner`
-  applies before parsing (map casts and system functions, `WITH SCHEMA EVOLUTION`). If the
-  statement still does not parse: one `EXPLAIN` layer is peeled by its tokens
-  (`explained_statement`; the parser rejects a nested EXPLAIN, and the engine runs a doubled
+  applies before parsing. If the
+  statement still does not parse: one `EXPLAIN` layer is peeled
+  (`explained_statement`; a doubled
   `EXPLAIN ANALYZE`), a peeled layer without ANALYZE answers Ok, one with it is decided on
   what remains; otherwise every `INSERT`, `UPDATE` or `MERGE` keyword in the statement gives
   a written target (`write_to_branch::written_targets`), and a table with such a leaf
-  refuses (`NestedWrite::Unreadable`). The cost: a malformed write aimed at such a table
-  reports the nested refusal, not the parser's error.
-  A target that is not an Iceberg table passes through to the door, which answers as before.
+  refuses (`NestedWrite::Unreadable`). A malformed write
+  reports the nested refusal.
   **REPARK-SQL-UPDATE-SUBQUERY-WHERE-1, owner ruling 135 (a) (2026-10-17):** the walk over the
   parsed statement, `executed_writes`, moved unchanged to
   `repark_iceberg::write::statement_writes`, which `repark.sql()` also calls; this file calls it
@@ -155,7 +157,7 @@ Lib-root battery: `../tests/`
   its output is followed back out and one in its `WHERE` is not. Round 2 read every subquery
   expression whole and followed its outer references as columns.)* Read whole, fail closed:
   every group and aggregate expression of an aggregate (owner ruling 2, 2026-10-21: kept), and
-  any other node (`plan_has`, the round-1 walk). A column that resolves in no input reads every input whole.
+  any other node (`plan_has`, the round-1 walk).
   **A `LATERAL` subquery (fix round 3, 2026-10-21, ledger C-033):** DataFusion 54 plans a
   lateral factor as a join whose right side is a `Subquery` node, and the lateral's projection
   names the left side's column as an outer reference (`Expr::OuterReferenceColumn`). Each entry
@@ -164,15 +166,15 @@ Lib-root battery: `../tests/`
   it, as a column, so `LATERAL (SELECT a.c AS s)` reads the expression that produces `a.c` and
   a sibling column of `a` is not read. Fail closed: an outer reference that resolves in no scope
   refuses, and a node read whole inside a scope that holds an outer reference reads every
-  enclosing scope whole as well. Round 2 followed the column into the subquery and dropped the
+  enclosing scope whole as well. Round 2 dropped the
   reference, so a container cast of an instant through `LATERAL (SELECT a.c AS s)` stored the
   UTC wall (verifier round 2, S1-1).
-  Neither walk descends a scan source's own logical plan (round 1's frame-view branch, removed
+  Neither walk descends a scan source's logical plan (round 1's frame-view branch, removed
   in fix round 2, ledger C-024): DataFusion 54's `LogicalPlanBuilder::scan` replaces a scan
   whose source carries a plan (a catalog view's `ViewTable`, a frame's `into_view()`) with that
-  plan before the router sees it, and every planner path builds scans through it. The file's
+  plan before the router sees it. The file's
   `#[cfg(test)]` module pins the fail-closed read of a column that resolves in no input on a
-  synthetic plan (no planner builds one), and, from fix round 3, the two fail-closed arms of
+  synthetic plan, and, from fix round 3, the two fail-closed arms of
   the lateral walk on synthetic plans: an outer reference no enclosing join resolves, and an
   unmodelled node (`DISTINCT ON`) inside the right side of a join that holds an outer reference
   (no measured lateral that RePark can execute reaches either: a scalar subquery of the outer
@@ -184,7 +186,7 @@ Lib-root battery: `../tests/`
   aliases shadow.
   A `PREPARE` that holds a parameter is read as `Scope::Unreadable`, so every supply of the
   column refuses. **Why the container cast:** the planner's cast of a whole
-  struct, array or map converts a zoned leaf with UTC even in a bare `SELECT`
+  struct, array or map converts a zoned leaf with UTC
   (`CAST(array(<instant>) AS ARRAY<TIMESTAMP_NTZ>)[0]` is `1767323045123456` in New York; Spark
   `1767305045123456`), and its planned type is naive; the leaf `CAST(<value> AS TIMESTAMP_NTZ)`
   is lowered to the session-aware cast function, never to a planner cast, so it still passes.
@@ -196,9 +198,9 @@ Lib-root battery: `../tests/`
   and MERGE store the wall. The round-0 text said the door "converts with UTC"; the measured
   mechanism is the offset. **Why a parameter refuses:** `EXECUTE` binds the argument after the
   decision and casts an instant to the declared type through its UTC wall (`STRING`,
-  `TIMESTAMP_NTZ`), so no declared type proves a wall. **Why plan and not read the AST:** a
-  column, a view, a by-name frame and a scalar subquery have no type in the AST; the router's own
-  planner gives the type the write sees.
+  `TIMESTAMP_NTZ`). **Why plan and not read the AST:** a
+  column/view/frame/subquery has no AST type; the router's
+  planner gives the write's type.
   **Fix round 4 (2026-10-21, ledger C-047):** the `///` lines the unit had put on this file's
   four unit tests (`a_column_that_resolves_in_no_input_reads_every_input_whole`,
   `an_outer_reference_no_enclosing_join_resolves_fails_closed`,
@@ -210,8 +212,8 @@ Lib-root battery: `../tests/`
   WRITE-NTZ-TO-LTZ-NESTED-1):** outside UTC (the same zone flag as R-011, `PREPARE` included),
   `refuse_naive_into_instant` refuses a write whose value carries a nested `TIMESTAMP_NTZ` leaf
   into a nested `TIMESTAMP` leaf of the target column (`naive_into_instant`, struct fields by
-  name then position, list elements, map entries), on the doors whose store conversion reads the
-  wall as UTC: an `INSERT OVERWRITE` or `INSERT … BY NAME` (the sink's `conform` cast; the
+  name then position, list elements, map entries), on doors reading the wall as
+  UTC: an `INSERT OVERWRITE` or `INSERT … BY NAME` (the sink's `conform` cast; the
   DataFrame `insertInto(overwrite=True)` and `overwritePartitions` reach it as `INSERT
   OVERWRITE`), a MERGE `INSERT`, and a MERGE or plain `UPDATE` assignment whose path stops above
   the leaf (the `arrow_cast` text of `update_cast.rs`). A positional `INSERT`, `REPLACE WHERE`,
@@ -219,7 +221,7 @@ Lib-root battery: `../tests/`
   session zone and store as before; a plain `UPDATE` value whose lineage holds a
   `TIMESTAMP_NTZ` cast (`shifts_in_an_update`) stores as before too. The value's type is planned
   as R-011 plans it (`column_type` for an `INSERT` source or a MERGE `*`, one projection for
-  assignments); a feed the router cannot type is not refused.
+  assignments).
   **ZONE-SEAM-1 fix round 1 (2026-10-22, verifier round 1, S1-1):** `refuse_insert` hands the
   INSERT's `PARTITION` clause itself to the gate (`InsertSupply.partition`), not a flag, so the
   gate resolves the static columns against the loaded table and names the source position; the
@@ -264,8 +266,8 @@ Lib-root battery: `../tests/`
   **GATE-RETIRE-1 (2026-10-25, GR-9, ledger C-005):** the container-cast arm is retained. The seam
   rewrites only same-position container casts, so an arity mismatch or a cross-position whole-struct
   cast reaches this file as a native cast, and the arm refuses it in New York. The arm is read twice:
-  `proven_naive` (the supply walk, the UPDATE and MERGE value path) and `naive_columns` (the two INSERT
-  pins fail without it). The arm's retirement folds into WRITE-SPINE-1 step 4.
+  `proven_naive` (the supply walk, the UPDATE and MERGE value path) and `naive_columns`
+  ). The arm's retirement folds into WRITE-SPINE-1 step 4.
 ## Pointers
 
 - Up: [../map.md](../map.md)
