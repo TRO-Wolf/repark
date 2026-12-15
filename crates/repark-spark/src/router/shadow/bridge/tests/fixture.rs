@@ -238,7 +238,7 @@ pub(super) async fn refused(fx: &Fixture, sql: &str) -> Refused {
     }
 }
 
-async fn reported(
+pub(super) async fn reported(
     fx: &Fixture,
     sql: &str,
     naming: Naming,

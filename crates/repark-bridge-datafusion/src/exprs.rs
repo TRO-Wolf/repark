@@ -161,7 +161,13 @@ impl Translator<'_> {
             .cloned()
             .ok_or_else(|| Stop::not(function_name(id)))?;
         let arguments = self.arguments(&call.arguments, depth)?;
-        let arguments = casts::widen(&udaf, &call.signature, &call.arguments, arguments)?;
+        let arguments = casts::widen(
+            &udaf,
+            &call.signature,
+            &call.arguments,
+            call.distinct,
+            arguments,
+        )?;
         let filter = match &call.filter {
             Some(condition) => Some(Box::new(self.expr(condition, depth)?)),
             None => None,

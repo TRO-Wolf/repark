@@ -1,9 +1,12 @@
-use repark_bridge_datafusion::{Naming, Outcome};
+use repark_bridge_datafusion::{Functions, Naming, Outcome};
 
 use super::call_cast_answers::{
-    AVGS, GROUPED, LISTS, MIXED_ARROW_TYPES, ONE_ARROW_TYPE, REGRS, SUMS,
+    AVGS, DISTINCT_BIGINT, FLOAT_SUMS, GROUPED, LISTS, MIXED_ARROW_TYPES, ONE_ARROW_TYPE, REGRS,
+    SUMS,
 };
-use super::fixture::{answers_as_spark, attempt, bridged, expect, fixture, refused};
+use super::fixture::{
+    Fixture, answers_as_spark, attempt, bridged, expect, fixture, refused, reported, summary,
+};
 
 fn records(outcome: &Outcome) -> Vec<String> {
     let Outcome::Drift(found) = outcome else {
@@ -25,6 +28,45 @@ fn records(outcome: &Outcome) -> Vec<String> {
             )
         })
         .collect()
+}
+
+async fn planned(fx: &Fixture, sql: &str) -> (String, String) {
+    let state = fx.session.context().state();
+    let functions = Functions::of(&state);
+    let report = reported(fx, sql, Naming::Hash, &state, &functions).await;
+    let plan = report
+        .planned
+        .map(|planned| planned.plan.display_indent().to_string())
+        .unwrap_or_default();
+    (summary(&report.outcome), plan)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn sum_over_float_answers_as_spark() {
+    answers_as_spark(&fixture().await, &FLOAT_SUMS).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_distinct_call_over_bigint_is_built_uncast_and_keeps_its_record() {
+    let fx = fixture().await;
+    for sql in DISTINCT_BIGINT {
+        let (outcome, plan) = planned(&fx, sql).await;
+        assert_eq!(outcome, "bridged", "{sql}");
+        assert!(plan.contains("(DISTINCT "), "{sql} {plan}");
+        assert!(!plan.contains("AS Float64)"), "{sql} {plan}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_distinct_avg_over_int_keeps_its_cast() {
+    let fx = fixture().await;
+    let sql = "SELECT avg(DISTINCT b) AS a FROM VALUES (1), (1), (4) AS t(b)";
+    let (outcome, plan) = planned(&fx, sql).await;
+    assert_eq!(outcome, "bridged", "{sql}");
+    assert!(
+        plan.contains("avg(DISTINCT ") && plan.contains("CAST(#1 AS Float64)"),
+        "{plan}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
