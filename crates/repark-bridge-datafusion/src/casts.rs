@@ -60,16 +60,13 @@ pub(crate) fn widen(
     let mut built = Vec::with_capacity(arguments.len());
     for (argument, value) in arguments.into_iter().zip(bound) {
         let from = value.data_type();
-        match widened(id, &from).as_ref().and_then(types::arrow) {
-            Some(target) => {
-                cast = true;
-                fed.push(Some(target.clone()));
-                built.push(Built::Cast(CastTo::new(Box::new(argument), target)));
-            }
-            None => {
-                fed.push(types::arrow(&from));
-                built.push(argument);
-            }
+        if let Some(target) = widened(id, &from).as_ref().and_then(types::arrow) {
+            cast = true;
+            fed.push(Some(target.clone()));
+            built.push(Built::Cast(CastTo::new(Box::new(argument), target)));
+        } else {
+            fed.push(types::arrow(&from));
+            built.push(argument);
         }
     }
     if !cast {

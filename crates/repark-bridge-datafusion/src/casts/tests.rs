@@ -35,11 +35,11 @@ fn signature(name: &str, argument: DataType, result: DataType) -> ResolvedSignat
 fn called(
     udaf: &AggregateUDF,
     name: &str,
-    value: Scalar,
+    value: &Scalar,
     result: DataType,
 ) -> Result<Vec<Built>, String> {
     let bound = vec![Expr::literal(value.clone())];
-    let argument = lit(crate::types::scalar(&value).unwrap());
+    let argument = lit(crate::types::scalar(value).unwrap());
     let signature = signature(name, value.data_type(), result);
     widen(udaf, &signature, &bound, vec![argument]).map_err(|stop| match stop {
         Stop::Not(kind) => kind,
@@ -73,11 +73,9 @@ fn the_table_holds_only_the_rows_the_unit_names() {
 fn every_row_widens_a_number_to_a_type_that_holds_each_of_its_values() {
     for (name, from, to) in WIDENED {
         assert!(NUMBERS.contains(&from), "{name} from {from:?}");
-        let holds = match to {
-            DataType::Long => matches!(from, DataType::Byte | DataType::Short | DataType::Integer),
-            DataType::Double => NUMBERS.contains(&from),
-            _ => false,
-        };
+        let holds = (to == DataType::Long
+            && matches!(from, DataType::Byte | DataType::Short | DataType::Integer))
+            || (to == DataType::Double && NUMBERS.contains(&from));
         assert!(holds, "{name} from {from:?} to {to:?}");
     }
 }
@@ -131,10 +129,10 @@ fn a_cell_is_represented_when_only_its_nested_nullability_differs() {
 #[test]
 fn a_widened_argument_is_cast_when_today_returns_the_bound_type() {
     let sum = sum_udaf();
-    let built = called(&sum, "sum", Scalar::Integer(1), DataType::Long).unwrap();
+    let built = called(&sum, "sum", &Scalar::Integer(1), DataType::Long).unwrap();
     assert_eq!(cast_to(&built), Some(ArrowType::Int64));
     let avg = avg_udaf();
-    let built = called(&avg, "avg", Scalar::Short(1), DataType::Double).unwrap();
+    let built = called(&avg, "avg", &Scalar::Short(1), DataType::Double).unwrap();
     assert_eq!(cast_to(&built), Some(ArrowType::Float64));
 }
 
@@ -142,12 +140,12 @@ fn a_widened_argument_is_cast_when_today_returns_the_bound_type() {
 fn a_widened_argument_whose_result_is_not_the_bound_type_is_not_bridged() {
     let sum = sum_udaf();
     assert_eq!(
-        called(&sum, "sum", Scalar::Integer(1), DataType::Integer),
+        called(&sum, "sum", &Scalar::Integer(1), DataType::Integer),
         Err("function sum of a widened argument".to_string())
     );
     let avg = avg_udaf();
     assert_eq!(
-        called(&avg, "avg", Scalar::Integer(1), DataType::Float),
+        called(&avg, "avg", &Scalar::Integer(1), DataType::Float),
         Err("function avg of a widened argument".to_string())
     );
 }
@@ -155,8 +153,8 @@ fn a_widened_argument_whose_result_is_not_the_bound_type_is_not_bridged() {
 #[test]
 fn an_argument_without_a_row_passes_as_bound() {
     let sum = sum_udaf();
-    let built = called(&sum, "sum", Scalar::Long(1), DataType::Long).unwrap();
+    let built = called(&sum, "sum", &Scalar::Long(1), DataType::Long).unwrap();
     assert!(matches!(built.as_slice(), [Built::Literal(_, _)]));
-    let built = called(&sum, "sum", Scalar::Double(1.0), DataType::Double).unwrap();
+    let built = called(&sum, "sum", &Scalar::Double(1.0), DataType::Double).unwrap();
     assert!(matches!(built.as_slice(), [Built::Literal(_, _)]));
 }
