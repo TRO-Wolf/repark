@@ -22,6 +22,7 @@ mod grouping_answers;
 mod grouping_sets;
 mod maps;
 mod nanos;
+mod nanos_steps;
 mod relations;
 mod rules;
 mod shapes;

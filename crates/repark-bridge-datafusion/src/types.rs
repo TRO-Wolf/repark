@@ -237,10 +237,36 @@ pub(crate) fn of_lists(data_type: &DataType) -> bool {
     let DataType::Array { element, .. } = data_type else {
         return false;
     };
-    if matches!(**element, DataType::Array { .. }) {
-        return of_lists(element);
+    match &**element {
+        DataType::Array { .. } => of_lists(element),
+        DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs => false,
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Byte
+        | DataType::Short
+        | DataType::Integer
+        | DataType::Long
+        | DataType::Float
+        | DataType::Double
+        | DataType::Decimal(_)
+        | DataType::String(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::Timestamp
+        | DataType::TimestampNtz
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => true,
     }
-    !matches!(**element, DataType::Map { .. } | DataType::Struct(_))
 }
 
 pub(crate) fn same(found: &ArrowType, expected: &DataType) -> bool {

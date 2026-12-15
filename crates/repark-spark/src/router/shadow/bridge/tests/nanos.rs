@@ -165,7 +165,7 @@ fn wide() -> RecordBatch {
     RecordBatch::try_new(Arc::new(Schema::new(fields)), columns).expect("wide batch")
 }
 
-async fn nanos_fixture() -> Fixture {
+pub(super) async fn nanos_fixture() -> Fixture {
     let fx = fixture_with(&[("repark.sql.allowCreateFormatVersion3", "true")]).await;
     fx.session
         .create_or_replace_temp_view("n", vec![nanos()])
@@ -280,7 +280,7 @@ async fn today(fx: &Fixture, sql: &str) -> Today {
     Today { answer, bound }
 }
 
-async fn proven(fx: &Fixture, sql: &str, found: &mut Vec<String>) {
+pub(super) async fn proven(fx: &Fixture, sql: &str, found: &mut Vec<String>) {
     let seen = today(fx, sql).await;
     let answer = match seen.answer {
         Ok(answer) => answer,
@@ -341,7 +341,7 @@ async fn proven(fx: &Fixture, sql: &str, found: &mut Vec<String>) {
     }
 }
 
-async fn not_yet(fx: &Fixture, sql: &str, reason: &str, found: &mut Vec<String>) {
+pub(super) async fn not_yet(fx: &Fixture, sql: &str, reason: &str, found: &mut Vec<String>) {
     let seen = today(fx, sql).await;
     let want = format!("{reason} over a nanosecond timestamp");
     match seen.bound {
