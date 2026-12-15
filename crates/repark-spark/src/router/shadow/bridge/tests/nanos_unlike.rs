@@ -68,6 +68,23 @@ const RENAMED: [(&str, &str, &str); 4] = [
     ("SELECT k AS v FROM l", "SELECT k AS w FROM l", "bound"),
 ];
 
+const TODAY_ONLY: (&str, &str) = ("SELECT k AS id, k AS ns FROM l", "SELECT id, ns FROM n");
+
+const INSIDE: [(&str, &str); 3] = [
+    (
+        "SELECT count(*) FROM l WHERE EXISTS (SELECT 1 FROM n WHERE n.id = l.k)",
+        "SELECT count(*) FROM l WHERE EXISTS (SELECT 1 FROM r WHERE r.k = l.k)",
+    ),
+    (
+        "SELECT count(*) FROM l WHERE k IN (SELECT id FROM n)",
+        "SELECT count(*) FROM l WHERE k IN (SELECT k FROM r)",
+    ),
+    (
+        "SELECT count(*) FROM l WHERE k < (SELECT max(id) FROM n)",
+        "SELECT count(*) FROM l WHERE k < (SELECT max(k) FROM r)",
+    ),
+];
+
 struct Record {
     outcome: String,
     stop: String,
@@ -240,6 +257,40 @@ async fn a_nanosecond_output_named_unlike_today_is_held_by_its_name_alone() {
         let seen = record_beside(&fx, sql, answered).await;
         if seen.outcome != outcome || !equal_sides(&seen) {
             found.push(format!("{} beside {answered}", listed(&seen, sql)));
+        }
+    }
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_nanosecond_column_only_on_todays_side_holds_an_output_unlike_today() {
+    let fx = steps_fixture().await;
+    let (sql, answered) = TODAY_ONLY;
+    let seen = record_beside(&fx, sql, answered).await;
+    let expected = [
+        ["id", "int", "1", "int", "1"],
+        ["ns", "timestamp_ns", "1", "int", "1"],
+    ];
+    assert!(
+        held(&seen) && seen.outputs == expected,
+        "{} beside {answered}",
+        listed(&seen, sql)
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_nanosecond_column_only_inside_a_subquery_holds_an_output_unlike_today() {
+    let fx = steps_fixture().await;
+    let counted = [["count(1)", "bigint", "0", "bigint", "0"]];
+    let mut found = Vec::new();
+    for (sql, twin) in INSIDE {
+        let seen = record(&fx, sql).await;
+        if !held(&seen) || seen.outputs != counted {
+            found.push(listed(&seen, sql));
+        }
+        let seen = record(&fx, twin).await;
+        if seen.outcome != "bound" || seen.outputs != counted {
+            found.push(listed(&seen, twin));
         }
     }
     assert!(found.is_empty(), "{}", found.join("\n"));

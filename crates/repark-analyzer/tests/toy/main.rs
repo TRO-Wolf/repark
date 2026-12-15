@@ -1,4 +1,5 @@
 mod deep;
+mod nanos;
 mod relations;
 mod types;
 
@@ -145,7 +146,7 @@ impl Operators for ToyOperators {
     }
 
     fn in_list(&self) -> Option<&'static str> {
-        None
+        Some("in")
     }
 
     fn like(&self, _kind: &LikeKind) -> Option<&'static str> {
