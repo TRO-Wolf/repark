@@ -5,8 +5,11 @@ use datafusion::arrow::datatypes::{DataType as ArrowType, Field, FieldRef, Field
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::{Result, ScalarValue};
 use datafusion::logical_expr::{ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDF};
+use repark_function_api::{FunctionId, Mode, Output, ResolvedSignature};
+use repark_plan_logical::Call;
+use repark_types::DataType;
 
-use super::{Declared, flagged};
+use super::{Declared, flagged, listed};
 
 fn field(name: &str, data_type: ArrowType, nullable: bool) -> FieldRef {
     Arc::new(Field::new(name, data_type, nullable))
@@ -217,4 +220,32 @@ fn make_array_and_map_run_with_the_bound_flags() {
     )
     .expect("runs");
     assert_eq!(array.data_type(), &map(ArrowType::Int32, true));
+}
+
+#[test]
+fn a_map_value_list_takes_the_value_flag_and_never_the_keys() {
+    let call = Call {
+        signature: ResolvedSignature::new(
+            FunctionId::builtin("map").unwrap(),
+            vec![DataType::Integer, DataType::Integer],
+            Output::Value {
+                data_type: DataType::map(DataType::Integer, DataType::Integer, true),
+                nullable: false,
+            },
+            Mode::new(Vec::new()).unwrap(),
+            false,
+        )
+        .unwrap(),
+        arguments: Vec::new(),
+    };
+    let (keys, values) = listed(
+        &call,
+        &datafusion::functions_nested::make_array::make_array_udf(),
+    );
+    let item = || ColumnarValue::Array(Arc::new(Int32Array::from(vec![Some(1), None])));
+    let fields = vec![field("", ArrowType::Int32, true)];
+    let array = run(&values, vec![item()], fields.clone()).expect("a null value runs");
+    assert_eq!(array.data_type(), &list(ArrowType::Int32, true));
+    let refused = run(&keys, vec![item()], fields);
+    assert!(refused.is_err(), "{refused:?}");
 }

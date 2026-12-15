@@ -1,6 +1,6 @@
 use super::fixture::Answer;
 
-pub(super) const NESTED: [Answer; 35] = [
+pub(super) const NESTED: [Answer; 39] = [
     Answer {
         sql: "SELECT named_struct('a', 1, 'b', 'x') AS s",
         outcome: "bridged",
@@ -191,6 +191,34 @@ pub(super) const NESTED: [Answer; 35] = [
         names: &["m"],
         types: &["map<string,int> NOT NULL"],
         spark: &["{a: NULL, b: 1}"],
+    },
+    Answer {
+        sql: "SELECT map(1, CAST(NULL AS INT)) AS m",
+        outcome: "bridged",
+        names: &["m"],
+        types: &["map<int,int> NOT NULL"],
+        spark: &["{1: NULL}"],
+    },
+    Answer {
+        sql: "SELECT map(1, 1, 2, CAST(NULL AS INT)) AS m",
+        outcome: "bridged",
+        names: &["m"],
+        types: &["map<int,int> NOT NULL"],
+        spark: &["{1: 1, 2: NULL}"],
+    },
+    Answer {
+        sql: "SELECT map('a', 'x', 'b', CAST(NULL AS STRING)) AS m",
+        outcome: "bridged",
+        names: &["m"],
+        types: &["map<string,string> NOT NULL"],
+        spark: &["{a: x, b: NULL}"],
+    },
+    Answer {
+        sql: "SELECT map(1, 1, 2, 2) AS m",
+        outcome: "bridged",
+        names: &["m"],
+        types: &["map<int,int NOT NULL> NOT NULL"],
+        spark: &["{1: 1, 2: 2}"],
     },
     Answer {
         sql: "SELECT map('k', named_struct('x', 1)) AS m",
