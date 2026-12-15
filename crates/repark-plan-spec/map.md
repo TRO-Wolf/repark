@@ -53,7 +53,7 @@ required `origin` and no `Default`. Everything else is a field.
   text; `OPTIONS` values stay expressions, as Spark 4 keeps them). Parser settings are not in the tree.
 - A construct beyond Spark is a variant of an `Extension*` enum: `WrittenType::Extension(ExtensionType)` for
   `TIMESTAMP_NS` and `TIMESTAMPTZ_NS`, nestable through `WrittenType::array`, `map` and `structure`, which keep a
-  type with no extension inside as `WrittenType::Spark`, so every type has one form.
+  type with no extension inside as `WrittenType::Spark`, so every type has one form. `ExtensionType::data_type` maps each written extension name to its engine type (NS1).
 - Literals are `repark_types::Scalar` (the parser converts `DATE '..'` with the session zone, as Spark does). Their
   equality is `Scalar::equals_exact`, which ignores Iceberg field ids in a literal's type; the print keeps them.
 - Simple `CASE x WHEN v` is a searched `Case` over `x = v`; a frame bound is a signed `Value`; an ordinal, `ALL`

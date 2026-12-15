@@ -64,6 +64,7 @@ pub enum Unsupported {
     Nesting,
     TimeExpressionDisabled,
     TimeRelation,
+    Nanosecond(&'static str),
 }
 
 impl Unsupported {
@@ -166,6 +167,7 @@ impl Unsupported {
             Unsupported::TimeRelation => {
                 "a relation with a TIME column with the TIME type off".to_string()
             }
+            Unsupported::Nanosecond(what) => format!("{what} over a nanosecond timestamp"),
         }
     }
 
@@ -231,6 +233,7 @@ impl Unsupported {
             | Unsupported::TimeExpressionDisabled
             | Unsupported::TimeRelation => "A2",
             Unsupported::DataFrameReference => "B3",
+            Unsupported::Nanosecond(_) => "NS1",
         }
     }
 }

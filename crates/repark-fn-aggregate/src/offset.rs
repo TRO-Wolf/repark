@@ -96,6 +96,8 @@ fn checked_offset(input: &RuleInput<'_>, lag: bool, name: &str) -> Result<Conver
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)

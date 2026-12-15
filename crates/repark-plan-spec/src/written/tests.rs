@@ -55,3 +55,15 @@ fn a_struct_holding_an_extension_refuses_a_field_id() {
         WrittenType::Spark(DataType::Struct(_))
     ));
 }
+
+#[test]
+fn each_extension_type_names_its_nanosecond_type() {
+    assert_eq!(
+        ExtensionType::TimestampNs.data_type(),
+        repark_types::DataType::TimestampNs
+    );
+    assert_eq!(
+        ExtensionType::TimestampTzNs.data_type(),
+        repark_types::DataType::TimestampTzNs
+    );
+}

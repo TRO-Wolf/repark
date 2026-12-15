@@ -25,6 +25,8 @@ fn type_tag(value: &DataType) -> &'static str {
         DataType::Date => "Date",
         DataType::Timestamp => "Timestamp",
         DataType::TimestampNtz => "TimestampNtz",
+        DataType::TimestampNs => "TimestampNs",
+        DataType::TimestampTzNs => "TimestampTzNs",
         DataType::Time(_) => "Time",
         DataType::CalendarInterval => "CalendarInterval",
         DataType::YearMonthInterval(_) => "YearMonthInterval",

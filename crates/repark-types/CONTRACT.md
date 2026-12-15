@@ -12,7 +12,8 @@ memory. Schemas, scalar values and the table that maps each logical type to an A
 - **The data type.** Every type of Spark 4.1.2, with the facts Spark keeps on it: decimal precision and scale;
   `char` and `varchar` length; the two timestamp types; the year-month and day-time interval types **with their
   start and end fields**; array element nullability; map value nullability; struct fields in order. The list is
-  taken from Spark by measurement, not from memory.
+  taken from Spark by measurement, not from memory. Beside them, RePark's two nanosecond timestamp types,
+  `TIMESTAMP_NS` (wall clock) and `TIMESTAMPTZ_NS` (instant), which Spark refuses (owner, 2026-12-15).
 - **Fields and schemas.** A field has a name, a type, nullability, metadata and an optional Iceberg field id. A
   schema is an ordered list of fields.
 - **Scalar values.** A typed literal for every type, valid for its type by construction.
@@ -38,7 +39,8 @@ memory. Schemas, scalar values and the table that maps each logical type to an A
 3. **The mapping loses nothing.** A schema mapped to Arrow and back is equal to the original, field ids and the
    facts Arrow cannot hold included. The conversion is unit F2b; until it lands this crate names the metadata
    keys and holds no conversion.
-4. **The printed forms are Spark's.** For every type, the three forms equal what Spark 4.1.2 prints.
+4. **The printed forms are Spark's.** For every type, the three forms equal what Spark 4.1.2 prints. The two
+   nanosecond types, which Spark does not have, print RePark's forms.
 5. **A scalar value is valid.** A decimal fits its precision; a `char` value has its length; an interval value
    is inside its fields. An invalid one cannot be constructed.
 6. **Equality is stated.** There are four comparisons of values and each is named for what it answers: Spark's

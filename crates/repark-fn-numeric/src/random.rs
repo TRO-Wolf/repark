@@ -39,6 +39,8 @@ pub(crate) fn seeded(input: &RuleInput<'_>, index: usize) -> Result<Conversion, 
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -78,6 +80,8 @@ fn rank(data_type: &DataType) -> Option<u8> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -187,6 +191,8 @@ pub(crate) fn rand_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
@@ -251,6 +257,8 @@ fn raised_message(input: &RuleInput<'_>, at: usize) -> Result<(), Refusal> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::YearMonthInterval(_)
         | DataType::DayTimeInterval(_)
@@ -311,6 +319,8 @@ pub(crate) fn assert_true_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> 
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)

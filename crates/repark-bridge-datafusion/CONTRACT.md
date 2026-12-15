@@ -40,7 +40,9 @@ This crate is a migration aid. It is deleted when DataFusion is.
   cast for any row, and a row is added only with that evidence; a cast Spark's plan shows is the analyzer's work.
   `VALUES` is built with `values_with_schema` against the bound schema, and the `array` call casts list arguments
   to the bound element's form only when their Arrow types differ; both change only Arrow field names and nested
-  nullability flags. The bridge never asks DataFusion to choose a type.
+  nullability flags. The bridge never asks DataFusion to choose a type. The two nanosecond timestamp types map to
+  the Arrow types today's route uses, and the bridge holds no nanosecond rule: no `WIDENED` row and no
+  array-element cast names a nanosecond type.
 - **The rule list.** Which of DataFusion's analyzer and optimizer rules run on the new route.
 - **The route table.** A tracked file that lists each statement kind as old, shadow or new, the constructs that
   still fall back, and the date by which each kind's old route is deleted.
@@ -134,19 +136,19 @@ another bridge error whose failing DataFusion site the hand-back names and a car
 statement by statement. A plan at counted drift or above at main gets no exception. The exception holds for the unit
 it names and for no other.
 
-| At SESS1 | Facade | Grid | Corpus |
+| At NS1 | Facade | Grid | Corpus |
 |---|---:|---:|---:|
-| Plans recorded | 144,312 | 7,242 | 21,847 |
-| Bridged | 117,382 | 3,196 | 14,366 |
-| Not bridged | 6,304 | 3,308 | 2,055 |
-| Drift with a counted record | 16,077 | 376 | 2,996 |
-| Drift, only narrowed at optimize (not counted) | 4,358 | 296 | 2,191 |
-| Bridge errors | 191 | 66 | 239 |
+| Plans recorded | 155,774 | 7,242 | 21,847 |
+| Bridged | 126,622 | 3,196 | 14,366 |
+| Not bridged | 6,702 | 3,308 | 2,055 |
+| Drift with a counted record | 17,657 | 376 | 2,996 |
+| Drift, only narrowed at optimize (not counted) | 4,623 | 296 | 2,191 |
+| Bridge errors | 170 | 66 | 239 |
 
-The numbers of PHYS1, B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row that moved only
-by repeat-count shapes keeps its earlier number in the file, so the file's facade totals differ from this run's by
-those rows. SESS1's facade run is smaller than PHYS1's only in the repeat counts of three such shapes; no plan
-changed rank on any source.
+The numbers of SESS1, PHYS1, B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row that moved
+only by repeat-count shapes keeps its earlier number in the file, so the file's facade totals differ from this run's
+by those rows. NS1's facade run differs from SESS1's in plan count by such shapes; among the same-count shapes, 555
+plans rose and none fell.
 
 ## What it may depend on
 
@@ -189,8 +191,14 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   files on purpose), and no plan lowers its rank. **SESS1 (2026-12-15):** the shadow parses and binds with the
   session's time zone, ANSI mode and case sensitivity, read at each statement; every listed region's offset equals
   live Spark's at 24 instants from the year 1000 to 2800, a zone the settings cannot hold records `not yet`, the
-  user's answer is unchanged with the shadow off and on, and no plan changes rank. The rest of B1b-2b (subqueries,
-  dependent joins and lambdas) and B1c follow.
+  user's answer is unchanged with the shadow off and on, and no plan changes rank. **NS1 (2026-12-15):** the
+  engine's data type holds RePark's two nanosecond timestamp types, whose oracle is today's route, not Spark (Spark
+  refuses both). A statement over a nanosecond value binds only where a named test proves its shape equal to today's
+  route, and records `not yet` wherever its bound output differs from today's route in a column's name, type or
+  nullability; the shadow compares names exactly as today's frame shows them. In the eight nanosecond test files,
+  3,817 statements bind that did not; 966 that bound with a microsecond description no longer do (the owner's
+  standing rule); no plan lowers its rank. The rest of B1b-2b (subqueries, dependent joins and lambdas) and B1c
+  follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.
 - **B3:** the fragment tests of the facade suite on the new route.

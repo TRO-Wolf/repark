@@ -3,7 +3,7 @@ use repark_function_api::{Argument, Bound, FunctionId, Mode, Refusal, RuleInput}
 use repark_types::DataType;
 
 use super::SetOperation;
-use crate::output::CollationOrigin;
+use crate::output::{CollationOrigin, Shape};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CastForm {
@@ -35,6 +35,26 @@ pub struct Branches<'a> {
     pub condition_sql: &'a [String],
     pub values: &'a [DataType],
     pub sql: &'a str,
+}
+
+pub enum Nanos<'a> {
+    Read,
+    Literal,
+    Cast {
+        from: DataType,
+        to: &'a DataType,
+        implicit: bool,
+    },
+    Call {
+        function: &'a FunctionId,
+        arguments: Vec<DataType>,
+        result: DataType,
+    },
+    Case {
+        arguments: Vec<DataType>,
+        result: DataType,
+    },
+    Kind(&'static str),
 }
 
 pub trait TypeRules {
@@ -139,5 +159,13 @@ pub trait TypeRules {
 
     fn allow_call(&self, _function: &FunctionId, _arguments: &[Argument], _mode: &Mode) -> bool {
         true
+    }
+
+    fn nanos(&self, _site: &Nanos<'_>) -> Option<&'static str> {
+        Some("a value")
+    }
+
+    fn nanos_name(&self, _shape: &Shape) -> Option<&'static str> {
+        Some("the output name of an expression")
     }
 }

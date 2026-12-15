@@ -48,6 +48,8 @@ fn write_leaf(data_type: &DataType, w: &mut Writer) {
         DataType::Date => w.atom("date"),
         DataType::Timestamp => w.atom("timestamp"),
         DataType::TimestampNtz => w.atom("timestamp_ntz"),
+        DataType::TimestampNs => w.atom("timestamp_nanos"),
+        DataType::TimestampTzNs => w.atom("timestamp_tz_nanos"),
         DataType::CalendarInterval => w.atom("calendar_interval"),
         DataType::Variant => w.atom("variant"),
         DataType::Decimal(decimal) => {
@@ -186,6 +188,8 @@ fn leaf_word(r: &Reader, word: &str) -> Result<DataType, Error> {
         "date" => DataType::Date,
         "timestamp" => DataType::Timestamp,
         "timestamp_ntz" => DataType::TimestampNtz,
+        "timestamp_nanos" => DataType::TimestampNs,
+        "timestamp_tz_nanos" => DataType::TimestampTzNs,
         "calendar_interval" => DataType::CalendarInterval,
         "variant" => DataType::Variant,
         "string" => DataType::string(),

@@ -75,6 +75,8 @@ fn reach(data_type: &DataType) -> (bool, bool, bool, bool) {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::YearMonthInterval(_)
             | DataType::DayTimeInterval(_)

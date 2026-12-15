@@ -98,6 +98,8 @@ fn is_approx_top_k_item(data_type: &DataType) -> bool {
         | DataType::Timestamp
         | DataType::TimestampNtz => true,
         DataType::Null
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Char(_)
         | DataType::Varchar(_)
         | DataType::Binary

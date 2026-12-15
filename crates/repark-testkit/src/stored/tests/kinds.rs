@@ -24,6 +24,8 @@ fn variant(data_type: &DataType) -> &'static str {
         DataType::Date => "date",
         DataType::Timestamp => "timestamp",
         DataType::TimestampNtz => "timestamp_ntz",
+        DataType::TimestampNs => "timestamp_ns",
+        DataType::TimestampTzNs => "timestamptz_ns",
         DataType::Time(_) => "time",
         DataType::CalendarInterval => "calendar_interval",
         DataType::YearMonthInterval(_) => "year_month",
@@ -75,6 +77,8 @@ fn collect(data_type: &DataType, nested: bool, seen: &mut BTreeSet<String>) {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)

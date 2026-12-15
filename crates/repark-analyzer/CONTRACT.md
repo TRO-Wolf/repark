@@ -47,7 +47,8 @@ tables and uses the same machinery.
    reach. Nothing later re-reads a row-change condition as text.
 7. **Fallback is decided here and early.** While the old route exists, a statement the new front cannot bind
    yet is reported as "not supported yet" during analysis, before any file is written. It is never discovered
-   half way through a write.
+   half way through a write. A statement over a nanosecond value binds only where the dialect proves each node;
+   every other node, and every refusal of such a statement, is not yet.
 8. **No Spark constant in this crate.** A rule that could differ between dialects is behind a rule interface.
 9. **No speed and no meaning rewrites.** The analyzer resolves and types. Rewrites that give a construct its
    meaning are the lowering stage's; rewrites for speed are the optimizer's.

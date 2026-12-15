@@ -574,7 +574,7 @@ fn an_encoded_column_is_described_by_its_logical_type() {
         .collect();
     assert_eq!(
         shown,
-        ["array<bigint>", "array<bigint>", "string", "timestamp"]
+        ["array<bigint>", "array<bigint>", "string", "timestamptz_ns"]
     );
 }
 
