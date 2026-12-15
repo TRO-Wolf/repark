@@ -10,11 +10,10 @@ use datafusion::arrow::datatypes::{DataType, Field, Schema, TimeUnit};
 use datafusion::dataframe::DataFrame;
 use repark_bridge_datafusion::NAMINGS;
 use repark_core::{StatementOrigin, TempViewSession};
-use repark_parser_spark::{ParseOptions, parse_measured};
 
 use super::fixture::{Fixture, bridged, fixture_with, rows, summary};
 use crate::router::shadow::Said;
-use crate::router::shadow::bind::{Seen, gather};
+use crate::router::shadow::bind::{Seen, gather, parsed};
 use crate::write_options::StatementWriteOptions;
 
 const TICKS: [Option<i64>; 3] = [Some(1_767_323_045_123_456_789), Some(-1), None];
@@ -254,7 +253,6 @@ async fn today(fx: &Fixture, sql: &str) -> Today {
     ))
     .await;
     let answer = answered(&result).await;
-    let measured = parse_measured(sql, &ParseOptions::default()).expect("parses");
     let seen = Seen {
         ctx,
         catalogs: &catalogs,
@@ -267,7 +265,12 @@ async fn today(fx: &Fixture, sql: &str) -> Today {
         result: &result,
         old: Duration::ZERO,
     };
-    let world = gather(&seen, &measured).await;
+    let (settings, reading) =
+        parsed(&seen, sql).unwrap_or_else(|unread| panic!("{sql}: {}", unread.outcome()));
+    let Ok(Some(Ok(measured))) = reading else {
+        panic!("{sql} parses");
+    };
+    let world = gather(&seen, &measured, settings).await;
     let bound = world
         .bind(&measured, sql, &result, "Query")
         .map(|(columns, _)| {

@@ -14,3 +14,4 @@ pub use declaration::{
 };
 pub use session::Settings;
 pub use snapshot::Snapshot;
+pub use zone::region_ids;
