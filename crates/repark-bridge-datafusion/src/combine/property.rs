@@ -70,37 +70,39 @@ fn fields_of(field: &FieldRef, fixed: bool) -> Vec<FieldRef> {
 }
 
 fn variants(data_type: &ArrowType) -> Vec<ArrowType> {
-    match data_type {
-        ArrowType::List(item) => fields_of(item, false)
+    if let ArrowType::List(item) = data_type {
+        return fields_of(item, false)
             .into_iter()
             .map(ArrowType::List)
-            .collect(),
-        ArrowType::Map(entries, sorted) => fields_of(entries, true)
+            .collect();
+    }
+    if let ArrowType::Map(entries, sorted) = data_type {
+        return fields_of(entries, true)
             .into_iter()
             .map(|entries| ArrowType::Map(entries, *sorted))
-            .collect(),
-        ArrowType::Struct(fields) => {
-            let keyed = fields.len() == 2 && fields[0].name() == "key";
-            let mut out: Vec<Vec<FieldRef>> = vec![Vec::new()];
-            for (at, field) in fields.iter().enumerate() {
-                let options = fields_of(field, keyed && at == 0);
-                out = out
-                    .into_iter()
-                    .flat_map(|prefix| {
-                        options.iter().map(move |one| {
-                            let mut next = prefix.clone();
-                            next.push(Arc::clone(one));
-                            next
-                        })
-                    })
-                    .collect();
-            }
-            out.into_iter()
-                .map(|fields| ArrowType::Struct(Fields::from(fields)))
-                .collect()
-        }
-        _ => vec![data_type.clone()],
+            .collect();
     }
+    let ArrowType::Struct(fields) = data_type else {
+        return vec![data_type.clone()];
+    };
+    let keyed = fields.len() == 2 && fields[0].name() == "key";
+    let mut out: Vec<Vec<FieldRef>> = vec![Vec::new()];
+    for (at, field) in fields.iter().enumerate() {
+        let options = fields_of(field, keyed && at == 0);
+        out = out
+            .into_iter()
+            .flat_map(|prefix| {
+                options.iter().map(move |one| {
+                    let mut next = prefix.clone();
+                    next.push(Arc::clone(one));
+                    next
+                })
+            })
+            .collect();
+    }
+    out.into_iter()
+        .map(|fields| ArrowType::Struct(Fields::from(fields)))
+        .collect()
 }
 
 fn flags(data_type: &ArrowType, out: &mut Vec<bool>) {
@@ -108,11 +110,12 @@ fn flags(data_type: &ArrowType, out: &mut Vec<bool>) {
         out.push(one.is_nullable());
         flags(one.data_type(), out);
     };
-    match data_type {
-        ArrowType::List(item) => field(item),
-        ArrowType::Map(entries, _) => field(entries),
-        ArrowType::Struct(fields) => fields.iter().for_each(field),
-        _ => {}
+    if let ArrowType::List(item) = data_type {
+        field(item);
+    } else if let ArrowType::Map(entries, _) = data_type {
+        field(entries);
+    } else if let ArrowType::Struct(fields) = data_type {
+        fields.iter().for_each(field);
     }
 }
 
@@ -131,13 +134,14 @@ fn skeleton(data_type: &ArrowType) -> ArrowType {
                 .with_nullable(true),
         )
     };
-    match data_type {
-        ArrowType::List(item) => ArrowType::List(field(item)),
-        ArrowType::Map(entries, sorted) => ArrowType::Map(field(entries), *sorted),
-        ArrowType::Struct(fields) => {
-            ArrowType::Struct(fields.iter().map(field).collect::<Fields>())
-        }
-        _ => data_type.clone(),
+    if let ArrowType::List(item) = data_type {
+        ArrowType::List(field(item))
+    } else if let ArrowType::Map(entries, sorted) = data_type {
+        ArrowType::Map(field(entries), *sorted)
+    } else if let ArrowType::Struct(fields) = data_type {
+        ArrowType::Struct(fields.iter().map(field).collect::<Fields>())
+    } else {
+        data_type.clone()
     }
 }
 

@@ -67,16 +67,14 @@ pub(crate) fn targets(
             .iter()
             .enumerate()
             .find_map(|(at, group)| loosened(group, seen).map(|wider| (at, wider)));
-        member_of.push(Some(match joined {
-            Some((at, wider)) => {
-                groups[at] = wider;
-                at
-            }
-            None => {
-                groups.push(seen.clone());
-                groups.len() - 1
-            }
-        }));
+        let at = if let Some((at, wider)) = joined {
+            groups[at] = wider;
+            at
+        } else {
+            groups.push(seen.clone());
+            groups.len() - 1
+        };
+        member_of.push(Some(at));
     }
     if let Some(bound) = bound {
         for group in &mut groups {
