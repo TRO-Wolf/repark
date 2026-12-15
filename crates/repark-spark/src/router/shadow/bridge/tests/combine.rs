@@ -329,9 +329,9 @@ async fn constructors_combined_at_a_case_or_a_union_keep_mains_top_level_flag() 
 }
 
 const OUTSIDE: [&str; 3] = [
-    "SELECT arrays_zip(array(1), array(k)) AS z FROM l",
-    "SELECT map_from_arrays(array(1), array(k)) AS m FROM l",
-    "SELECT arrays_overlap(array(1), array(k)) AS e FROM l",
+    "SELECT arrays_zip(array(coalesce(k, 0)), array(k)) AS z FROM l",
+    "SELECT map_from_arrays(array(coalesce(k, 0)), array(k)) AS m FROM l",
+    "SELECT arrays_overlap(array(coalesce(k, 0)), array(k)) AS e FROM l",
 ];
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

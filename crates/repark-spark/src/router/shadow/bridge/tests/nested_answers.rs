@@ -1,6 +1,6 @@
 use super::fixture::Answer;
 
-pub(super) const NESTED: [Answer; 33] = [
+pub(super) const NESTED: [Answer; 35] = [
     Answer {
         sql: "SELECT named_struct('a', 1, 'b', 'x') AS s",
         outcome: "bridged",
@@ -156,6 +156,20 @@ pub(super) const NESTED: [Answer; 33] = [
         names: &["m"],
         types: &["map<string,int> NOT NULL"],
         spark: &["{a: 1}", "{a: 2}", "{a: 2}", "{a: 3}", "{a: NULL}"],
+    },
+    Answer {
+        sql: "SELECT map('a', v) AS m FROM l",
+        outcome: "bridged",
+        names: &["m"],
+        types: &["map<string,string> NOT NULL"],
+        spark: &["{a: NULL}", "{a: a}", "{a: b}", "{a: c}", "{a: e}"],
+    },
+    Answer {
+        sql: "SELECT map(1, k) AS m FROM l",
+        outcome: "bridged",
+        names: &["m"],
+        types: &["map<int,int> NOT NULL"],
+        spark: &["{1: 1}", "{1: 2}", "{1: 2}", "{1: 3}", "{1: NULL}"],
     },
     Answer {
         sql: "SELECT map('a', NULL) AS m",

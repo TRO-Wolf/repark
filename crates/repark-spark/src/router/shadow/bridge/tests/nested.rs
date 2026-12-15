@@ -12,12 +12,16 @@ use super::nested_answers::NESTED;
 use crate::dialect::engine_shadow::{SHADOW_DIR_KEY, SHADOW_KEY};
 use crate::{SparkDialect, SparkExtension};
 
-const TODAY: [(&str, &str); 4] = [
+const TODAY: [(&str, &str); 5] = [
     (
         "SELECT named_struct('a', 1, 'b', 'x') AS s",
         "struct<a:int,b:string> NOT NULL",
     ),
     ("SELECT array(1, 2, 3) AS a", "array<int> NOT NULL"),
+    (
+        "SELECT named_struct('a', coalesce(k, 0), 'b', k) AS s FROM VALUES (1), (NULL) AS t(k)",
+        "struct<a:int,b:int> NOT NULL",
+    ),
     ("SELECT map('a', 1) AS m", "map<string,int> NOT NULL"),
     (
         "SELECT array(named_struct('b', 2, 'a', 1)) AS a",
