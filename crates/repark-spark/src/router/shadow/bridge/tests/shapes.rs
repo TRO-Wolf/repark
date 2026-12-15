@@ -50,7 +50,7 @@ const SHAPES: [Shape; 14] = [
         sql: "SELECT k, v, row_number() OVER (PARTITION BY k ORDER BY v) AS rn FROM l",
         names: &["k", "v", "rn"],
         spark: &["1|a|1", "2|b|1", "2|c|2", "3|NULL|1", "NULL|e|1"],
-        later: Some("not bridged Window"),
+        later: None,
     },
     Shape {
         sql: "SELECT k, v FROM l ORDER BY v DESC NULLS LAST LIMIT 3",
@@ -129,7 +129,7 @@ async fn a0_shapes_bridge_to_sparks_answers_in_three_id_forms() {
             answered += 1;
         }
     }
-    assert_eq!((answered, later), (24, 18));
+    assert_eq!((answered, later), (27, 15));
 }
 
 pub(super) fn set_ids(statement: &Statement) -> Option<(Vec<u64>, Vec<u64>)> {
@@ -220,7 +220,7 @@ pub(super) async fn changes_nothing(dir: &Path) {
             "B\tbridged",
             "B\tdrift 1",
             "D\toptimize\tnarrowed\toptimize_projections\t#1\tb\tbigint\t1\tbigint",
-            "B\tnot bridged Window",
+            "B\tnot bridged SQL temporary view",
         ],
         "{record}"
     );

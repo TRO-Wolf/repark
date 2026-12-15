@@ -23,7 +23,15 @@ This crate is a migration aid. It is deleted when DataFusion is.
   `get_field`, and the kept analyzer rules give both today's meaning. `extract` and `locate` are called through the
   handles the session's expression planners build for `EXTRACT` and `POSITION`. `variance`, `first`, `last` and
   `listagg` are called through the aggregates today's planner resolves for `var_samp`, `first_value`, `last_value`
-  and `string_agg`.
+  and `string_agg`. A window call reaches the handle today's SQL planner picks for its name: the aggregate, except
+  `first_value`, `last_value` and `nth_value`, which reach the window function; the bound IGNORE NULLS flag is
+  DataFusion's null treatment. Partition keys, order keys and the frame pass as bound, with each frame offset in
+  DataFusion's form. A generator reaches today's implementation by function id: `range` through today's table
+  function, the others through today's placeholder, the `_outer` one when the bound outer flag is set; today's
+  generator rules rewrite the placeholder at the `Generate` before its parent is built. Grouping sets pass as bound,
+  and the bound grouping id is DataFusion's `__grouping_id` masked to the key bits, as today's `grouping_id` reads
+  it. What would need Spark's meaning stays not bridged under its own kind: a RANGE frame over a date, the outer
+  form of `json_tuple` and `stack`, and grouping sets whose first keys are not in key order.
 - **The rule list.** Which of DataFusion's analyzer and optimizer rules run on the new route.
 - **The route table.** A tracked file that lists each statement kind as old, shadow or new, the constructs that
   still fall back, and the date by which each kind's old route is deleted.
@@ -111,17 +119,17 @@ another bridge error whose failing DataFusion site the hand-back names and a car
 statement by statement. A plan at counted drift or above at main gets no exception. The exception holds for the unit
 it names and for no other.
 
-| At B1b-2b1 | Facade | Grid | Corpus |
+| At B1b-2b2 | Facade | Grid | Corpus |
 |---|---:|---:|---:|
-| Plans recorded | 150,033 | 7,242 | 21,847 |
-| Bridged | 117,819 | 2,894 | 14,048 |
-| Not bridged | 9,017 | 3,669 | 2,481 |
-| Drift with a counted record | 18,389 | 330 | 2,904 |
-| Drift, only narrowed at optimize (not counted) | 4,599 | 286 | 2,181 |
-| Bridge errors | 209 | 63 | 233 |
+| Plans recorded | 148,324 | 7,242 | 21,847 |
+| Bridged | 118,217 | 3,196 | 14,366 |
+| Not bridged | 7,100 | 3,308 | 2,055 |
+| Drift with a counted record | 18,178 | 376 | 2,995 |
+| Drift, only narrowed at optimize (not counted) | 4,623 | 296 | 2,191 |
+| Bridge errors | 206 | 66 | 240 |
 
-BERR1's and B1b-2a's numbers are in the file's history. A facade row that moved only by repeat-count shapes keeps
-its earlier number in the file, so the file's facade totals differ from this run's by those rows.
+The numbers of B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row that moved only by repeat-count
+shapes keeps its earlier number in the file, so the file's facade totals differ from this run's by those rows.
 
 ## What it may depend on
 
@@ -153,7 +161,11 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   functions today's route reaches under another name or argument shape bridge in the shadow. Where today's meaning
   departs from Spark's (an index out of range under ANSI, a NULL map key, `extract` of seconds), the departure is
   pinned with both answers, not built in the bridge. The 64 function ids today's route refuses stay
-  `not bridged function <name>`. The rest of B1b-2b (windows, grouping sets, generators, subqueries, dependent
+  `not bridged function <name>`. **B1b-2b2 (2026-12-15):** windows, generators and grouping sets bridge in the
+  shadow, with Spark's rows for every shape the unit pins. Where today's route refuses a shape (a `LATERAL VIEW`, a
+  multi-alias generator, a generator as a table function, `WITH ROLLUP` with `grouping_id`), the bridge answers as
+  Spark; where today's meaning departs from Spark's (a RANGE frame that counts a NULL key, `last_value(x, true)`),
+  the departure is pinned with the answers, not built in the bridge. The rest of B1b-2b (subqueries, dependent
   joins and lambdas) and B1c follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.

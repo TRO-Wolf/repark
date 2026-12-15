@@ -42,7 +42,7 @@ impl Translator<'_> {
         }
     }
 
-    fn arguments(&mut self, arguments: &[Expr], depth: usize) -> Step<Vec<Built>> {
+    pub(crate) fn arguments(&mut self, arguments: &[Expr], depth: usize) -> Step<Vec<Built>> {
         arguments
             .iter()
             .map(|argument| self.expr(argument, depth))

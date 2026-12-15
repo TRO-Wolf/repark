@@ -14,11 +14,17 @@ mod deep;
 mod elements;
 mod fixture;
 mod functions;
+mod generator_answers;
+mod generators;
+mod grouping_answers;
+mod grouping_sets;
 mod maps;
 mod relations;
 mod rules;
 mod shapes;
 mod unions;
+mod window_answers;
+mod windows;
 
 use fixture::{bridged, bridged_with, expect, fixture, named_like_ids};
 
