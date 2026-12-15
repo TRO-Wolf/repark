@@ -1,0 +1,291 @@
+<title>RePark Plan, 14–15 December</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #586874;
+  --line: #d5dde2;
+  --accent: #0b6e73;
+  --accent-soft: #dcefee;
+  --builder: #0b6e73;
+  --critic: #b06a12;
+  --clerk: #6a5fa8;
+  --mine: #3c4b57;
+  --ask-bg: #fff6e3;
+  --ask-line: #e0b860;
+  --on-mark: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+    --accent: #4fc3c4; --accent-soft: #173a3d; --builder: #2f9ea1; --critic: #d0923d; --clerk: #9085d6;
+    --mine: #a9b8c3; --ask-bg: #2c2513; --ask-line: #8a6d2a; --on-mark: #0f171c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+  --accent: #4fc3c4; --accent-soft: #173a3d; --builder: #2f9ea1; --critic: #d0923d; --clerk: #9085d6;
+  --mine: #a9b8c3; --ask-bg: #2c2513; --ask-line: #8a6d2a; --on-mark: #0f171c; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 1rem; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.lede { font-size: 1.04rem; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.num { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.num b { font-family: var(--display); font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num span { font-size: 0.86rem; color: var(--muted); }
+.num .lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+ol.goals, ul.plain { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 7px; max-width: 70ch; }
+.ask { background: var(--ask-bg); border: 1px solid var(--ask-line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask p { max-width: 72ch; }
+.strip { display: flex; height: 34px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.strip div { min-width: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.68rem; color: var(--on-mark); white-space: nowrap; overflow: hidden; border-right: 1px solid var(--bg); }
+.strip div:last-child { border-right: 0; }
+.b { background: var(--builder); } .c { background: var(--critic); } .k { background: var(--clerk); } .m { background: var(--mine); }
+.ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td.t { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-family: var(--mono); font-size: 0.7rem; padding: 1px 6px; border-radius: 3px; color: var(--on-mark); margin-right: 6px; }
+td small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 0 4px; border-radius: 3px; }
+.outs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.out { border-top: 3px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.out.mid { border-top-color: var(--accent); }
+.out p { font-size: 0.92rem; }
+footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<main>
+<header>
+  <div class="meta">RePark orchestrator · proposed window 16:30Z Monday 14 to 02:30Z Tuesday 15 December 2026 · one lane at a time · drawn 15:41Z</div>
+  <h1>Ten hours: bring the bridge's errors down, then teach it CASE, element access and the missing functions</h1>
+  <div class="ask"><p><b>Question at 17:40Z: BERR1 is held for your word.</b> Both fixes work and pass every gate, but fixing them lets translation reach constructs the old errors stopped it before. So 32 corpus, 28 grid and 581 facade plans go from a map error to <code>not bridged Element</code>, and 4 facade plans go from a union-width error to <code>not bridged literal interval second</code>. Under your rank rule that blocks the merge. My recommendation: build slice 1 round 1 on top of BERR1, so element access is bridged, and measure the stack against main. Then rule A only for what is left, with guards: each such plan listed by statement, a base outcome in a family the unit fixes, and a landing only on a kind its bound tree already held at base. The other options are to merge the stack as one unit, or to hold BERR1's map fix (B). Nothing merges until you answer. The independent check of BERR1 is running now. <b>Answered 17:38Z: option 1.</b></p></div>
+  <div class="ask"><p><b>Change at 15:55Z, after your Go.</b> #1444 stays parked. Its own record says you parked it on 28 November behind TIMESTAMP-NTZ-STRING-PARSE-1, which has not been built, and three stored values are wrong at its head where main stores Spark's. A refresh cannot make it mergeable; I missed this when I recommended it. Following answer 3's fallback, slice 1 takes its time. The errors unit's builder started at 15:47Z.</p></div>
+  <p class="lede">Nothing is running, and main is green at <code>8120f044e</code> (B1b-2a). The plan builds the errors unit that the last window moved here, refreshes PR #1444, and builds the first third of B1b-2b. Before it starts, it needs three answers.</p>
+</header>
+
+<section>
+  <div class="nums">
+    <div class="num"><span class="lbl">Own engine</span><b>31.12%</b><span>21,847 of 70,201 corpus statements bind. Bridge work does not change binding, so this holds through the window.</span></div>
+    <div class="num"><span class="lbl">Spark door</span><b>56.5%</b><span>9,408 of 16,645 on main <code>472f93bd3</code>. #1444 is the only item here that can move it.</span></div>
+    <div class="num"><span class="lbl">Iceberg matrix</span><b>99.2%</b><span>704 of 710. Nothing in this window touches it.</span></div>
+    <div class="num"><span class="lbl">Bridged cleanly</span><b>76.7%</b><span>116,790 of 152,366 facade plans. At most 81.5% if every plan this window reaches lands clean. Drift will take part of that.</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="ask">
+    <h2>Three answers the plan needs. "Go" takes all three as recommended.</h2>
+    <p><b>1. How the baseline rule treats a unit that bridges more.</b> The rule you set says counted drift, bridge errors and plans not bridged may only fall, row by row. A unit that fixes an error or bridges a new kind sends plans to DataFusion that never reached it before. Some of those plans will land in a drift row or a new error row, and that row rises. Read strictly, the rule would block the errors unit and every B1b-2b slice.</p>
+    <p>I recommend that a plan may only move toward bridged. A plan that was not bridged may land anywhere. An error may become drift or bridged. Drift may become bridged. A row may rise only by plans that moved that way, and the hand-back names each such row and its count. On the grid and the corpus, where every statement has a fixed number, this is checked statement by statement. On the facade, where shapes repeat a different number of times in each run, a row may rise only by statements of the kinds the unit fixes or adds. Any plan that moves away from bridged blocks the merge. I write the contract text.</p>
+    <p><b>2. Build B1b-2b as three slices.</b> B1b-2a was one slice, and it needed five rounds. I recommend three units, each merged on its own baseline:</p>
+    <ul class="plain">
+      <li><b>Slice 1, expressions, in this window:</b> <code>CASE</code>, element access, <code>extract</code> and the other missing functions, by function id. 3,283 facade plans not bridged today.</li>
+      <li><b>Slice 2, next window:</b> windows, grouping sets and generators. 2,220 plans.</li>
+      <li><b>Slice 3, after slice 2:</b> subqueries, dependent joins and lambdas. 1,596 plans.</li>
+    </ul>
+    <p>The other 4,964 plans that are not bridged stay as they are. 4,628 of them are SQL temporary views, which wait for the new front by design.</p>
+    <p><b>3. #1444 after the errors unit.</b> I recommend yes, as the last plan ordered: the errors unit first, then #1444's merge. It is a Spark-door fix for a silent wrong answer (S1), open since 28 November and now 144 commits behind main. It merges only if no scoreboard cell moves off Spark. If you say no, it stays parked and slice 1 gets that time.</p>
+  </div>
+</section>
+
+<section>
+  <h2>What each unit takes on</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Unit</th><th class="r">Facade</th><th class="r">Grid</th><th class="r">Corpus</th><th>Done when</th></tr>
+    <tr><td>Errors unit: Spark's <code>map(k1, v1, ...)</code> reaches DataFusion's two-list <code>map</code><small>the bridge's call for the <code>map</code> function id builds the key list and the value list</small></td><td class="r">2,655</td><td class="r">37</td><td class="r">158</td><td rowspan="2">Those error rows fall and no plan moves away from bridged. The named tests answer as live Spark 4.1.2 does.</td></tr>
+    <tr><td>Errors unit: chains of three or more set-operation inputs lose a column name<small>the bridge maps the output ids of each nested set operation (contract invariant 10)</small></td><td class="r">1,404</td><td class="r">159</td><td class="r">205</td></tr>
+    <tr><td>#1444 refresh<small>merge main, gates, the scoreboard against main, the facade</small></td><td class="r">–</td><td class="r">–</td><td class="r">–</td><td>0 scoreboard cells move off Spark. CI green.</td></tr>
+    <tr><td>B1b-2b slice 1, round 1: <code>CASE</code> and element access</td><td class="r">2,190</td><td class="r">174</td><td class="r">319</td><td rowspan="2">Each kind's not-bridged row falls. New drift and error rows follow answer 1. A construct that needs Spark meaning inside the bridge stays not bridged and is named; the bridge holds no semantics (invariant 5).</td></tr>
+    <tr><td>B1b-2b slice 1, round 2: <code>extract</code> and the other missing functions, by function id<small>70 function rows. <code>extract</code> is 1,085 of the facade's 1,093.</small></td><td class="r">1,093</td><td class="r">8</td><td class="r">731</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>The drift is almost all about nulls</h2>
+  <p>Counted drift is the largest bucket left: 15,325 facade plans. I split the corpus's drift by column. 4,787 of the 4,987 counted drifting columns (96%) keep their type and change only whether the column can be null. 200 change type. 3,702 of the nullability changes go one way: DataFusion calls a column nullable that the bound plan says can never be null.</p>
+  <p>In this window I measure only. For each of the grid's 211 plans with counted drift, I ask live Spark 4.1.2 whether the column can be null. That tells us which side is right, the bound plan or DataFusion, and so where a drift unit would build. No lane is used. Any change to the rule list you approved on 12 December comes to you as a question with that evidence.</p>
+</section>
+
+<section>
+  <h2>The lane seat, to scale</h2>
+  <div class="strip" role="img" aria-label="Lane seat blocks from 16:30Z to 02:30Z">
+    <div class="m" style="flex:15"></div>
+    <div class="b" style="flex:75">errors unit</div>
+    <div class="c" style="flex:45">check</div>
+    <div class="b" style="flex:45">fix</div>
+    <div class="k" style="flex:25"></div>
+    <div class="b" style="flex:70">#1444</div>
+    <div class="c" style="flex:40">check</div>
+    <div class="k" style="flex:20"></div>
+    <div class="b" style="flex:75">slice 1, round 1</div>
+    <div class="b" style="flex:75">round 2</div>
+    <div class="c" style="flex:45">check</div>
+    <div class="b" style="flex:50">fix</div>
+    <div class="m" style="flex:20"></div>
+  </div>
+  <div class="ticks"><span>16:30</span><span>18:30</span><span>20:30</span><span>22:30</span><span>00:30</span><span>02:30</span></div>
+  <div class="legend">
+    <span><i class="b"></i>Builder, Opus 5.5 xhigh</span>
+    <span><i class="c"></i>Independent check, Opus 5.5 high, a fresh agent each time</span>
+    <span><i class="k"></i>Map clerk, Ember 1.1 xhigh</span>
+    <span><i class="m"></i>Mine: lane set-up, closing report</span>
+  </div>
+  <p>The strip allows one fix round on the errors unit and one on slice 1. If the errors unit's check passes first time, every later row moves 45 minutes earlier, and slice 1's maps and merge fit inside the window. Whatever slips, slips off the end: slice 1's merge moves to the next window first, then #1444's.</p>
+</section>
+
+<section>
+  <h2>Hour by hour</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Clock (Z)</th><th>Lane seat</th><th>My seat, alongside</th></tr>
+    <tr>
+      <td class="t">16:30 – 16:45</td>
+      <td>empty</td>
+      <td>Set up the lane from main <code>8120f044e</code>. Brief for the errors unit, with its step 0 split taken from the merged baseline.</td>
+    </tr>
+    <tr>
+      <td class="t">16:45 – 18:00</td>
+      <td><span class="tag b">build</span>Errors unit<small>One change: the <code>map</code> call, then the set-operation output ids. Facade, grid and corpus measured at the head.</small></td>
+      <td>Drift measurement: the grid's 211 plans with counted drift on live Spark 4.1.2. For each drifting column, does Spark say it can be null?</td>
+    </tr>
+    <tr>
+      <td class="t">18:00 – 18:45</td>
+      <td><span class="tag c">check</span>Errors unit</td>
+      <td>Merge main into #1444 in a scratch clone (144 commits), list the conflicts, write its brief.</td>
+    </tr>
+    <tr>
+      <td class="t">18:45 – 19:30</td>
+      <td><span class="tag b">build</span>Errors unit, fix round, if the check needs one</td>
+      <td>Contract text for answer 1. Squash text for the errors unit.</td>
+    </tr>
+    <tr>
+      <td class="t">19:30 – 19:55</td>
+      <td><span class="tag k">clerk</span>Errors unit maps</td>
+      <td>Open the PR as soon as the maps land.</td>
+    </tr>
+    <tr>
+      <td class="t">19:55 – 21:05</td>
+      <td><span class="tag b">build</span>#1444 refresh<small>Merge main, gates, the scoreboard against main, the facade.</small></td>
+      <td>Errors unit: CI (about 22 minutes), merge, check that main's tree equals the reviewed tree, clippy on the merged head.</td>
+    </tr>
+    <tr>
+      <td class="t">21:05 – 21:45</td>
+      <td><span class="tag c">check</span>#1444</td>
+      <td>Step 0 for slice 1: three grid statements for each kind, and live Spark 4.1.2's answer to each. Brief for slice 1.</td>
+    </tr>
+    <tr>
+      <td class="t">21:45 – 22:05</td>
+      <td><span class="tag k">clerk</span>#1444 maps</td>
+      <td>#1444: push, CI, merge on green if no cell moves off Spark.</td>
+    </tr>
+    <tr>
+      <td class="t">22:05 – 23:20</td>
+      <td><span class="tag b">build</span>Slice 1, round 1: <code>CASE</code> and element access</td>
+      <td>Delete the merged units' lanes and build trees. 301 GB is free now; the alert is at 200.</td>
+    </tr>
+    <tr>
+      <td class="t">23:20 – 00:35</td>
+      <td><span class="tag b">build</span>Slice 1, round 2: <code>extract</code> and the other missing functions<small>Then the facade, the grid, the corpus, seeded defects and every gate at the head.</small></td>
+      <td>Text for one records PR: STATUS.md, a copy of the closing report and a copy of this page.</td>
+    </tr>
+    <tr>
+      <td class="t">00:35 – 01:20</td>
+      <td><span class="tag c">check</span>Slice 1, the whole unit</td>
+      <td>Contract text for slice 1: the exit test and the new baseline rows. Squash text.</td>
+    </tr>
+    <tr>
+      <td class="t">01:20 – 02:10</td>
+      <td><span class="tag b">build</span>Slice 1, fix round</td>
+      <td>Write up the drift measurement, and any question for you about the rule list.</td>
+    </tr>
+    <tr>
+      <td class="t">02:10 – 02:30</td>
+      <td>empty</td>
+      <td>Closing report: the three percentages, what merged, what stopped and why, and the decisions waiting for you.</td>
+    </tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>What you get at 02:30Z</h2>
+  <div class="outs">
+    <div class="out">
+      <h3>Two or more fix rounds</h3>
+      <p>The errors unit on main with its lower rows in the baseline file. #1444 built and checked, or moved to the next window. Slice 1 partly built.</p>
+    </div>
+    <div class="out mid">
+      <h3>One fix round per unit (my estimate)</h3>
+      <p>The errors unit and #1444 on main. Slice 1 built, checked and fixed; its maps and merge open the next window. The drift measurement written up.</p>
+    </div>
+    <div class="out">
+      <h3>No fix rounds</h3>
+      <p>All three on main, and the records PR open.</p>
+    </div>
+  </div>
+  <p>Last window landed three of its five items: B1b-2a took two rounds more than planned. The times per round are kept, and the riskiest unit is placed last, so a slip costs the least.</p>
+</section>
+
+<section>
+  <h2>Where I stop and wait for you</h2>
+  <ul class="plain">
+    <li>The errors unit merges only if: its two error causes fall; no plan moves away from bridged; the facade passes with the same four allow-listed failures; the replay moves 0 cells; <code>INTERNAL_ERROR</code> is 0; and the check passes. If any of these still fails after the fix round, it stays unmerged and the lane goes to #1444.</li>
+    <li>A check finds the same kind of defect a second time on any unit. That unit stops and comes to you; the lane takes the next item.</li>
+    <li>#1444 moves any cell off Spark.</li>
+    <li>A slice 1 construct can only be bridged by giving it Spark's meaning inside the bridge. It stays not bridged, and the hand-back names it.</li>
+    <li>A fix for drift would remove or change a rule in the list you approved on 12 December. I measure against live Spark and bring you the question.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Rules that hold through the window</h2>
+  <ul class="plain">
+    <li>One lane at a time: a builder, a check or a clerk, never two. Every Opus lane is Opus 5.5. Neon stays off.</li>
+    <li>One product change per builder round.</li>
+    <li>Only the Ember clerk writes map files. Contract text and cards are mine.</li>
+    <li>Every merge is a squash pinned to the reviewed head. After it, I check that main's tree equals the reviewed tree and run clippy on the merged head.</li>
+    <li>No AWS run, no write-path merge, no release, no lockfile change, no ceiling or exception raised.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Not in this window</h2>
+  <ul class="plain">
+    <li>B1b-2b slices 2 and 3, and B1c.</li>
+    <li>A unit that lowers drift. It waits for the measurement above.</li>
+    <li>Extension-type casts. They still need your word on adding the two nanosecond timestamp types to <code>repark-types</code>.</li>
+    <li>The five items from the closing report that are yours to rate. Nothing in this plan waits on them.</li>
+    <li>G8, which waits on your AWS scratch profile, and the label PR (G10) after it.</li>
+    <li>The other open PRs. #1505 stays parked and #1470 is kept for the label close.</li>
+  </ul>
+</section>
+
+<footer>Times come from this campaign's recent rounds: builder 60 to 75 minutes with a 23-minute facade run inside, check 40 to 45, clerk 20 to 25, CI about 22 minutes for a Rust PR. Unit sizes are from <code>docs/engine/bridge-baseline.tsv</code> at main <code>8120f044e</code>. The errors unit's facade counts add the error rows of each cause. The drift split is from B1b-2a's final corpus run, counted by drifting column. Counts are not statements: one plan can drift in several columns. "At most 81.5%" adds both error causes and slice 1's plans to today's bridged count.</footer>
+</main>

@@ -17,6 +17,7 @@ ships, with no DataFusion dependency at the end (owner, 2026-12-06). Each engine
   outline, and the owner's rulings of 2026-12-06 and 2026-12-07 with the two points not yet ruled.
 - [bridge-baseline.tsv](bridge-baseline.tsv) — the bridge's counted rows, measured at BERR1's head, on
   the facade suite, the grid and the corpus; they only fall, per [CONTRACT.md](../../crates/repark-bridge-datafusion/CONTRACT.md), "The baseline".
+- [drift-step-0-2026-12-14.md](drift-step-0-2026-12-14.md) — counted grid drift put to Spark 4.1.2: on judged lines the bound plan matches Spark throughout, DataFusion never.
 
 ## Where the rules live
 
