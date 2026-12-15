@@ -1,9 +1,9 @@
 use datafusion::arrow::datatypes::DataType as ArrowType;
-use datafusion::common::ScalarValue;
+use datafusion::common::{Column, ScalarValue};
 use datafusion::functions_aggregate::average::avg_udaf;
 use datafusion::functions_aggregate::sum::sum_udaf;
 use datafusion::functions_nested::expr_fn::make_array;
-use datafusion::logical_expr::{AggregateUDF, Cast as CastTo, Expr as Built, col, lit};
+use datafusion::logical_expr::{AggregateUDF, Cast as CastTo, Expr as Built, lit};
 use repark_function_api::{FunctionId, Mode, Origin, Output, ResolvedSignature};
 use repark_plan_logical::{Call, CastKind, Expr};
 use repark_types::{DataType, DecimalType, Field, Scalar};
@@ -257,7 +257,10 @@ fn a_list_of_another_logical_type_among_mixed_arrow_types_is_not_bridged() {
 
 #[test]
 fn lists_whose_arrow_type_needs_the_input_schema_reach_the_array_call_uncast() {
-    let built = vec![make_array(vec![col("k")]), built_null(&ints(false))];
+    let built = vec![
+        make_array(vec![Built::Column(Column::new_unqualified("k"))]),
+        built_null(&ints(false)),
+    ];
     assert_eq!(
         listed(vec![bound_list(1), bound_null(ints(false))], built.clone()),
         Ok(built)
