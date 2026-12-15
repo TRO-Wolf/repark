@@ -1,8 +1,8 @@
 # map — scripts/
 
-Dated ratchet history (2026-08 to 2026-10) is being moved out of this map: each baseline table holds its current value, and `git log -- scripts/map.md` and the merged pull requests record each change.
+Dated ratchet history (2026-08 to 2026-10) is moving out: baseline tables hold current values; `git log -- scripts/map.md` and merged pull requests record changes.
 
-`build_api_freeze.py` writes the frozen-surface register (API-FREEZE). It reads the answered API-review packet and the tree (the `check_example_coverage.py` enumerator for public Python names and their required parameters, `repark_common::surfaces::ALL` plus both door matrices, the conf-key constants, `repark.errors.__all__`, the two `pyproject.toml`/`Cargo.toml` packaging facts) and writes `docs/design/v1-0-api-freeze.json`. `--write` regenerates; bare invocation checks. The register is pinned by `python/repark-parity/tests/test_api_freeze.py`, so `make py-test` is the gate; regenerate with any intended additive change. Each source text is parsed once (CI speed packet 2).
+`build_api_freeze.py` writes the frozen-surface register (API-FREEZE). It reads the answered API-review packet and tree (`check_example_coverage.py` enumerator for public Python names/required parameters, `repark_common::surfaces::ALL` plus both door matrices, conf-key constants, `repark.errors.__all__`, two `pyproject.toml`/`Cargo.toml` packaging facts) and writes `docs/design/v1-0-api-freeze.json`. `--write` regenerates; bare invocation checks. Pinned by `python/repark-parity/tests/test_api_freeze.py`, so `make py-test` gates; regenerate for intended additive changes. Each source parsed once (CI speed packet 2).
 
 ## Purpose
 
@@ -32,11 +32,11 @@ repark-parity slice.
   it only with that hash, `Name` `repark`, version and the runner's tags. Tests: `…/tests/test_aws_acceptance_published_wheel.py`.
 - `sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker packet
   assembler. `build --unit --role --base --brief` writes Markdown (stable prefix
-  first) and a JSON sidecar; `check` validates the schema, every stable-prefix
-  rule, sidecar `authority.constraints == STABLE_RULES` (order and text), the
-  adapter trailer, a re-render of the dynamic section, `bash -n` on each gate
-  command, and prefix-negating phrases; `diff` prints the dynamic section only.
-  Field extractors in `sepmo_packet_extract.py` (assembler under the default Python ceiling). Banned-trailer literals assembled at runtime, so the tree never carries them (the pre-push hook forbids them). Fixtures under
+  first) and JSON sidecar; `check` validates schema, stable-prefix rules,
+  sidecar `authority.constraints == STABLE_RULES` (order/text), adapter
+  trailer, re-rendered dynamic section, `bash -n` per gate command, and
+  prefix-negating phrases; `diff` prints dynamic section only.
+  Field extractors in `sepmo_packet_extract.py` (assembler under default Python ceiling). Banned-trailer literals assembled at runtime, so tree never carries them (pre-push hook forbids them). Fixtures under
   `python/repark-parity/tests/fixtures/sepmo_packets/`. Not a CI gate.
   Invocation: `python3 scripts/sepmo_packet.py build …` or
   `make sepmo-packet ARGS='check <packet>'`.
@@ -47,14 +47,14 @@ repark-parity slice.
   hand-back keys, trailer and prefix-negation scans. Loaded as a sibling of
   `sepmo_packet.py`.
 - `sepmo_usage.py` — **SEPMO-E0E1 (2026-09-06, round 3):** local-only usage collector.
-  `collect <run-dir>` emits one normalized JSON record; `index <dir>` writes the inventory
-  table (or `--jsonl`). Muse tokens come from the session store via `runs.tsv` column 6
-  (env `SEPMO_MUSE_SESSIONS_ROOT` / `SEPMO_MUSE_RUNS_TSV` for tests). Grok reads
-  `cache_read_input_tokens` and `modelUsage`. A minority of unparsed JSONL lines, or an
-  `exit` file with no `run.terminal.completed`, emits a degraded record (`truncated: true`,
+  `collect <run-dir>` emits one normalized JSON record; `index <dir>` writes inventory
+  table (or `--jsonl`). Muse tokens: session store `runs.tsv` column 6
+  (env `SEPMO_MUSE_SESSIONS_ROOT`/`SEPMO_MUSE_RUNS_TSV` for tests). Grok reads
+  `cache_read_input_tokens`, `modelUsage`. Minority unparsed JSONL, or an
+  `exit` file lacking `run.terminal.completed`, emits degraded record (`truncated: true`,
   `missing_reason` on `steps`/`tool_calls`); session-store tokens stay valid. Majority-bad
-  JSONL and a non-run directory still fail loudly. Any argument containing `://` is refused
-  on the raw path. Null, never zero, when an adapter does not report a field. No network.
+  JSONL/non-run directory fail loudly. Any argument with `://` refused
+  on raw path. Null, never zero, when adapter misses a field. No network.
   Invocation: `python3 scripts/sepmo_usage.py collect <run-dir>` or
   `make sepmo-usage ARGS='collect <run-dir>'` (not a CI gate).
 - `bump_fork_pin.sh` — bumps the iceberg-rust fork `[patch.crates-io]` pin: rewrites all five
@@ -65,18 +65,18 @@ repark-parity slice.
 - `sync_map_md.py` — the map.md **content** guard, companion to the `check_map_md.sh` warning
   and the SSOT for its rules.
   Over every tracked `map.md` (`git ls-files`, so untracked build trees are never walked):
-  (1) **link validity** — every relative markdown link resolves to an existing file or directory
-  (`http(s)`/`mailto` links and bare `#anchors` are out of scope, nothing local can check them;
-  an ABSOLUTE target like `/docs/foo.md` is a finding of its own, since resolving it would mean
-  asking the machine's filesystem root; only inline `[text](target)` links are parsed, so
-  reference-style links get no checking);
+  (1) **link validity** — relative markdown links resolve to existing file/directory
+  (`http(s)`/`mailto`/bare `#anchors` out of scope, nothing local checks them;
+  ABSOLUTE target like `/docs/foo.md` is its own finding—resolving it asks machine
+  filesystem root; only inline `[text](target)` parsed,
+  reference-style unchecked);
   (2) **coverage**, behind `--strict` — every mappable tracked file in the map's own directory
   (`.rs` `.py` `.sh` `.md` `.toml`, minus `map.md` itself, lockfiles and dotfiles) is mentioned in
-  the map by name. Measured before arming (2026-08-22): link validity **2** findings, both
-  path-depth typos fixed in the arming commit; coverage **24** pre-existing unmentioned files — a
-  FLOOR, not an exact debt, because a name counts as mentioned wherever it appears as a whole
-  token — so the coverage rule is deliberately NOT armed: it lives behind `--strict` and is run by
-  hand (`python3 scripts/sync_map_md.py --check --strict`);
+  the map by name. Measured pre-arming (2026-08-22): link validity **2** findings, both
+  path-depth typos fixed in arming commit; coverage **24** pre-existing unmentioned files —
+  FLOOR, not exact debt (name counts mentioned wherever it appears as whole token) — so
+  coverage rule NOT armed: behind `--strict`,
+  run by hand (`python3 scripts/sync_map_md.py --check --strict`);
   (3) **duplicate rows**, unconditional — two list rows whose FIRST link carries the same target
   are a finding (the shape a `merge=union` resolution leaves behind when two branches edited the
   same row; a single row that mentions the same file twice is not a duplicate), which `--fix`
@@ -174,7 +174,7 @@ repark-parity slice.
   its `engine` row reads the engine crates, which the old rows skip unless
   `BUILT_BY_SHIPPING_CRATES` names them. Its guard `check_ci_path_filter.py` fails when a shipping
   crate depends on an engine crate the old rows skip, or an engine crate's outside read skips the
-  engine job. Tests: `test_ci_path_filter.py`.
+  engine jobs. Tests: `test_ci_path_filter.py`.
   **B1b-1:** `BUILT_BY_SHIPPING_CRATES` lists the engine crates `repark-spark` builds.
   **B1b-2a:** `repark-bridge-datafusion` joins that set.
 - `run_doctests.py` runs `cargo test --doc` (engine crates excluded) only when a shipping crate
@@ -190,9 +190,11 @@ repark-parity slice.
   `repark-testkit` may depend on `repark-plan-spec` (rule 1); the kit is a `dev` dependency
   only; an engine to shipping crate edge fails unless declared (none is);
   rule 12: the longest non-`dev` engine chain is ten crates at most; no engine crate name has a
-  `BANNED_NAME_PARTS` part. A ring row with no workspace member fails, so `--engine-packages
-  [crate …]` (`-p` arguments) and `--engine-excludes` are the one list the Makefile, CI and gates
-  read. Rows for crates not in the workspace are audited, not inspected; `repark-iceberg`'s
+  `BANNED_NAME_PARTS` part. A ring row with no workspace member fails, so `--engine-packages [crate …]`, `--engine-packages --bridge` and
+  `--engine-packages --without-bridge`, plus `--engine-excludes`, are the one list the
+  Makefile, CI and gates read; `BRIDGE` names the bridge crate once
+  (`check_engine_datafusion.py` imports it); a set flag beside a crate name exits 2.
+  Rows for crates not in the workspace are audited, not inspected; `repark-iceberg`'s
   catalog half speaks `datafusion::error::Result` by choice; the binding's non-edges are review's.
   A1 added the analyzer's and dialect's `dev` edges. Tests: `test_engine_gates.py`.
   **B1b-1:** the `SHADOWED` rows declare `repark-spark`'s shadow edges.
@@ -220,7 +222,7 @@ repark-parity slice.
   - `check_engine_datafusion.py` — below the bridge, no `datafusion*` package is reachable from a
     crate's declared dependencies or its `Cargo.lock` entry over the lockfile's graph (every kind
     and feature, no toolchain), and no file under `src/`, `tests/`, `benches/` names
-    `datafusion` in any case outside a literal; test code is read too.
+    `datafusion` in any case outside a literal; test code is read too. The bridge's name is `check_crate_dag.BRIDGE`.
   - `check_engine_match_arms.py` — each `lib.rs` denies or forbids `clippy::wildcard_enum_match_arm`
     at crate level outside a test item; no attribute anywhere, tests included, allows, expects or
     warns it or `clippy::restriction`; no enum in the two plan crates is `#[non_exhaustive]`.
