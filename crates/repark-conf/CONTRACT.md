@@ -18,6 +18,8 @@ set. A query takes an immutable snapshot when it starts and reads nothing else u
   engine does not declare is stored and returned as Spark does, and is never interpreted.
 - **The snapshot.** An immutable, cheaply cloned, serializable copy of every declared setting's value at the
   moment a query starts.
+- **The region zone ids** a session may name (`region_ids`), the same list the zone check reads. It holds no zone
+  rules.
 
 ## What must always hold
 

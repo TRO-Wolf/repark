@@ -27,6 +27,7 @@ mod shapes;
 mod unions;
 mod window_answers;
 mod windows;
+mod zones;
 
 use fixture::{bridged, bridged_with, expect, fixture, named_like_ids};
 

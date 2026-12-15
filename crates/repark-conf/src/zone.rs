@@ -11,6 +11,10 @@ pub(crate) fn is_valid(value: &str) -> bool {
     SHORT_IDS.contains(&normalized.as_str()) || is_zone_id(&normalized)
 }
 
+pub fn region_ids() -> impl Iterator<Item = &'static str> {
+    REGION_IDS.lines().filter(|region| !region.is_empty())
+}
+
 fn widen_single_hour(value: &str) -> String {
     let bytes = value.as_bytes();
     let found = (0..bytes.len()).find(|&at| {

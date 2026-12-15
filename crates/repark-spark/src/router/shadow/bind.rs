@@ -7,7 +7,8 @@ use datafusion::error::Result as DfResult;
 use datafusion::prelude::{DataFrame, SessionContext};
 use repark_analyzer::{Inputs, ViewBodies, Written, analyze_reached, refers, refers_in, travel_of};
 use repark_bridge_datafusion::{Outcome, Statement};
-use repark_conf::{Settings, Snapshot};
+use repark_conf::Snapshot;
+use repark_conf::keys::CASE_SENSITIVE;
 use repark_connector_api::{
     Answer, Context, Descriptions, Reference, Relation, RelationName, Request, TableDescription,
     TimeTravel, ViewDescription, ViewKind, relation_request,
@@ -21,7 +22,7 @@ use super::Said;
 use super::adapter::{Adapter, Held, NOT_DESCRIBED, Scans, Temporary, table, temporary};
 use super::bridge::{self, Session, Sources};
 use super::record::{self, Column, Described, Head};
-use super::{functions, types};
+use super::{functions, settings, types};
 
 const VIEW_LEVELS: usize = 6;
 const CONSTRUCT_WIDTH: usize = 160;
@@ -101,7 +102,14 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
         return record::block(&head, &[], &[], started.elapsed());
     }
     let text = seen.said.original.unwrap_or(seen.sql);
-    let measured = match guarded(|| parse_measured(text, &ParseOptions::default())) {
+    let (settings, parsed) = match parsed(seen, text) {
+        Ok(read) => read,
+        Err(unread) => {
+            (head.outcome, head.stop) = (unread.outcome(), "settings");
+            return record::block(&head, &[], &[], started.elapsed());
+        }
+    };
+    let measured = match parsed {
         Ok(Some(Ok(measured))) => measured,
         Ok(Some(Err(error))) | Err(error) => {
             (head.outcome, head.stop) = classify(&error, "parse");
@@ -116,7 +124,7 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
     };
     head.kind = measured.statement.kind.tag();
     head.depth = Some(measured.depth);
-    let world = gather(seen, &measured).await;
+    let world = gather(seen, &measured, settings).await;
     let bound = guarded(|| world.bind(&measured, text, seen.result, head.kind));
     let columns = match bound {
         Ok(Some(Ok((columns, bound)))) => {
@@ -150,6 +158,15 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
         }
     };
     record::block(&head, &columns, &world.relations, started.elapsed())
+}
+
+pub(super) type Parsed = Result<Option<Result<Measured, Error>>, Error>;
+
+pub(super) fn parsed(seen: &Seen<'_>, text: &str) -> Result<(Snapshot, Parsed), settings::Unread> {
+    let settings = settings::of_session(seen.ctx)?;
+    let options = settings::parse_options(&settings);
+    let measured = guarded(|| parse_measured(text, &options));
+    Ok((settings, measured))
 }
 
 fn classify(error: &Error, stage: &'static str) -> (String, &'static str) {
@@ -205,20 +222,17 @@ struct Gathering<'a> {
     relations: Vec<Described>,
 }
 
-pub(super) async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
-    let (defaults, case_sensitive, ansi) = {
+pub(super) async fn gather(seen: &Seen<'_>, measured: &Measured, settings: Snapshot) -> World {
+    let defaults = {
         let state = seen.ctx.state_ref();
         let state = state.read();
         let options = state.config().options();
         (
-            (
-                options.catalog.default_catalog.clone(),
-                options.catalog.default_schema.clone(),
-            ),
-            !crate::spark_door_case_insensitive(options),
-            repark_functions::ansi::spark_ansi_enabled_from_options(options),
+            options.catalog.default_catalog.clone(),
+            options.catalog.default_schema.clone(),
         )
     };
+    let case_sensitive = settings.get(&CASE_SENSITIVE);
     let catalogs: Vec<String> = seen
         .catalogs
         .catalog_names()
@@ -236,7 +250,7 @@ pub(super) async fn gather(seen: &Seen<'_>, measured: &Measured) -> World {
         .with_case_sensitive(case_sensitive);
     let mut gathering = Gathering {
         seen,
-        settings: snapshot(case_sensitive, ansi),
+        settings,
         scans: Scans::of(defaults, seen.result),
         missing: missing(seen.result),
         temporaries: Vec::new(),
@@ -477,14 +491,6 @@ impl World {
             .collect();
         Ok((columns, Some(bound)))
     }
-}
-
-fn snapshot(case_sensitive: bool, ansi: bool) -> Snapshot {
-    let mut settings = Settings::new();
-    let flag = |on: bool| if on { "true" } else { "false" };
-    let _ = settings.set("spark.sql.caseSensitive", flag(case_sensitive));
-    let _ = settings.set("spark.sql.ansi.enabled", flag(ansi));
-    settings.snapshot()
 }
 
 #[cfg(test)]

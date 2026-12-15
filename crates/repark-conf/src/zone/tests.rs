@@ -1,4 +1,4 @@
-use super::{REGION_IDS, SHORT_IDS, is_valid, widen_single_hour, widen_single_minute};
+use super::{REGION_IDS, SHORT_IDS, is_valid, region_ids, widen_single_hour, widen_single_minute};
 
 #[test]
 fn single_digit_hours_and_minutes_are_widened_as_spark_widens_them() {
@@ -55,4 +55,12 @@ fn a_region_must_be_one_the_measured_jvm_knows() {
     for short in SHORT_IDS {
         assert!(is_valid(short), "{short}");
     }
+}
+
+#[test]
+fn the_region_ids_are_every_region_the_check_accepts() {
+    let listed: Vec<&str> = region_ids().collect();
+    assert_eq!(listed, REGION_IDS.lines().collect::<Vec<_>>());
+    assert!(listed.contains(&"Asia/Tokyo") && listed.contains(&"America/Los_Angeles"));
+    assert!(listed.iter().all(|region| is_valid(region)));
 }

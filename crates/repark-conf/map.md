@@ -16,7 +16,7 @@ change, made before the code that needs it.
 | `src/declaration.rs` | `Declared` and `Setting`; the kinds `Flag`, `Int`, `Choice`, `Zone`, `Text`, `Prefix`; Spark's parsing and refusals. |
 | `src/keys.rs` | The declarations: every key RePark reads, and `DECLARED`, `PREFIXES`, `declaration`. |
 | `src/choices.rs` | The options of the three choice settings, in Spark's order. |
-| `src/zone.rs`, `src/zone_ids.txt` | Spark's time-zone check; the 603 region IDs of the measured JVM (Zulu 17.0.15). |
+| `src/zone.rs`, `src/zone_ids.txt` | Spark's time-zone check; the 603 region IDs of the measured JVM (Zulu 17.0.15); `region_ids` lists the check's region ids for a caller that supplies zone rules (the shadow). |
 | `src/session.rs` | `Settings`: `from_builder`, `set`, `unset`, `get`, `snapshot`. |
 | `src/snapshot.rs` | `Snapshot`: typed reads, prefixes, the text form and its reader. |
 | `tests/settings.rs`, `tests/fixtures/settings.txt` | The measured settings: 63 settings over 62 keys, an unknown key, a key in other letter case, 40 time zones. |
