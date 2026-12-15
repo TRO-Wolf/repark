@@ -15,7 +15,7 @@ ships, with no DataFusion dependency at the end (owner, 2026-12-06). Each engine
 - [build-plan.md](build-plan.md) — stages S0 to S2 unit by unit: how the work is run, the merge classes, the
   thirty units with their exit tests and classes, the two-seat order, the stop rules, the later stages in
   outline, and the owner's rulings of 2026-12-06 and 2026-12-07 with the two points not yet ruled.
-- [bridge-baseline.tsv](bridge-baseline.tsv) — the bridge's counted rows, measured at BERR1's head, on
+- [bridge-baseline.tsv](bridge-baseline.tsv) — the bridge's counted rows, measured at B1b-2b1's head, on
   the facade suite, the grid and the corpus; they only fall, per [CONTRACT.md](../../crates/repark-bridge-datafusion/CONTRACT.md), "The baseline".
 - [drift-step-0-2026-12-14.md](drift-step-0-2026-12-14.md) — counted grid drift put to Spark 4.1.2: on judged lines the bound plan matches Spark throughout, DataFusion never.
 

@@ -1,15 +1,30 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use datafusion::common::ScalarValue;
 use datafusion::execution::session_state::SessionState;
-use datafusion::logical_expr::{AggregateUDF, Operator, ScalarUDF, WindowUDF};
+use datafusion::logical_expr::planner::{ExprPlanner, PlannerResult};
+use datafusion::logical_expr::{AggregateUDF, Expr, Operator, ScalarUDF, WindowUDF};
 use repark_function_api::FunctionId;
 
 const FIELD: &str = "get_field";
 
+const ITEM: &str = "array_element";
+
 const MAP: &str = "map";
 
 const LIST: &str = "make_array";
+
+const EXTRACT: &str = "extract";
+
+const LOCATE: &str = "locate";
+
+const SPELLED: [(&str, &str); 4] = [
+    ("variance", "var_samp"),
+    ("first", "first_value"),
+    ("last", "last_value"),
+    ("listagg", "string_agg"),
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Shape {
@@ -64,6 +79,7 @@ pub(crate) enum Handle {
         map: Arc<ScalarUDF>,
         list: Arc<ScalarUDF>,
     },
+    Reversed(Arc<ScalarUDF>),
 }
 
 #[derive(Debug, Default)]
@@ -72,6 +88,7 @@ pub struct Functions {
     aggregate: HashMap<FunctionId, Arc<AggregateUDF>>,
     window: HashMap<FunctionId, Arc<WindowUDF>>,
     field: Option<Arc<ScalarUDF>>,
+    item: Option<Arc<ScalarUDF>>,
 }
 
 impl Functions {
@@ -111,11 +128,38 @@ impl Functions {
                 },
             );
         }
+        let planners = state.expr_planners();
+        if let (Ok(id), Some(udf)) = (
+            FunctionId::builtin(EXTRACT),
+            planned(planners, |planner, arguments| {
+                planner.plan_extract(arguments)
+            }),
+        ) {
+            scalar.insert(id, Handle::Scalar(udf));
+        }
+        if let (Ok(id), Some(udf)) = (
+            FunctionId::builtin(LOCATE),
+            planned(planners, |planner, arguments| {
+                planner.plan_position(arguments)
+            }),
+        ) {
+            scalar.insert(id, Handle::Reversed(udf));
+        }
+        let mut aggregate = handles(state.aggregate_functions());
+        for (name, spelled) in SPELLED {
+            if let (Ok(id), Some(udaf)) = (
+                FunctionId::builtin(name),
+                state.aggregate_functions().get(spelled),
+            ) {
+                aggregate.insert(id, Arc::clone(udaf));
+            }
+        }
         Functions {
             scalar,
-            aggregate: handles(state.aggregate_functions()),
+            aggregate,
             window: handles(state.window_functions()),
-            field: state.scalar_functions().get(FIELD).cloned(),
+            field: registered.get(FIELD).cloned(),
+            item: registered.get(ITEM).cloned(),
         }
     }
 
@@ -131,6 +175,10 @@ impl Functions {
         self.field.as_ref()
     }
 
+    pub(crate) fn item(&self) -> Option<&Arc<ScalarUDF>> {
+        self.item.as_ref()
+    }
+
     #[must_use]
     pub fn counts(&self) -> (usize, usize, usize) {
         (self.scalar.len(), self.aggregate.len(), self.window.len())
@@ -140,6 +188,23 @@ impl Functions {
     pub fn window(&self, id: &FunctionId) -> Option<&Arc<WindowUDF>> {
         self.window.get(id)
     }
+}
+
+type Plan = fn(&dyn ExprPlanner, Vec<Expr>) -> datafusion::common::Result<PlannerResult<Vec<Expr>>>;
+
+fn planned(planners: &[Arc<dyn ExprPlanner>], plan: Plan) -> Option<Arc<ScalarUDF>> {
+    let mut arguments = vec![
+        Expr::Literal(ScalarValue::Utf8(None), None),
+        Expr::Literal(ScalarValue::Utf8(None), None),
+    ];
+    for planner in planners {
+        match plan(planner.as_ref(), arguments).ok()? {
+            PlannerResult::Planned(Expr::ScalarFunction(call)) => return Some(call.func),
+            PlannerResult::Planned(_) => return None,
+            PlannerResult::Original(back) => arguments = back,
+        }
+    }
+    None
 }
 
 fn handles<T>(registered: &HashMap<String, Arc<T>>) -> HashMap<FunctionId, Arc<T>> {

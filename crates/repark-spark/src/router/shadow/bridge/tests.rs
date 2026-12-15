@@ -8,9 +8,12 @@ use repark_bridge_datafusion::{
     joins_by_name, kept_analyzer_rules,
 };
 
+mod cases;
 mod chains;
 mod deep;
+mod elements;
 mod fixture;
+mod functions;
 mod maps;
 mod relations;
 mod rules;

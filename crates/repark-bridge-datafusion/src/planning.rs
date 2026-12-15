@@ -205,10 +205,11 @@ fn first_later_kind(statement: &Statement) -> Option<String> {
                 | PlanKind::SetOperation => None,
             },
             Node::Expr(value) => match value {
-                repark_plan_logical::Expr::Subquery(_)
-                | repark_plan_logical::Expr::Case(_)
-                | repark_plan_logical::Expr::Lambda(_) => Some(exprs::kind_name(value)),
+                repark_plan_logical::Expr::Subquery(_) | repark_plan_logical::Expr::Lambda(_) => {
+                    Some(exprs::kind_name(value))
+                }
                 repark_plan_logical::Expr::Column(_)
+                | repark_plan_logical::Expr::Case(_)
                 | repark_plan_logical::Expr::Outer(_)
                 | repark_plan_logical::Expr::Variable(_)
                 | repark_plan_logical::Expr::Literal(_)

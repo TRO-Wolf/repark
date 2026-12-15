@@ -1,4 +1,4 @@
-use super::fixture::{Answer, answers_as_spark, fixture};
+use super::fixture::{Answer, answers_as_spark, fixture, mismatches};
 
 const PAIRS: [Answer; 9] = [
     Answer {
@@ -75,21 +75,21 @@ const PAIRS: [Answer; 9] = [
 const READ_BACK: [Answer; 3] = [
     Answer {
         sql: "SELECT c0['k'] AS v FROM (SELECT CAST(map('k', DATE '2026-01-02') AS MAP<STRING, DATE>) AS c0) q0",
-        outcome: "not bridged Element",
+        outcome: "drift narrowed/optimize/optimize_projections",
         names: &["v"],
         types: &["date"],
         spark: &["2026-01-02"],
     },
     Answer {
         sql: "SELECT m[named_struct('k', 3, 'j', 2)] AS v FROM (SELECT map(named_struct('k', 1, 'j', 2), 7, named_struct('k', 3, 'j', 2), 8) AS m)",
-        outcome: "not bridged Element",
+        outcome: "drift retyped/analyze/spark_nullability narrowed/optimize/optimize_projections",
         names: &["v"],
         types: &["int"],
         spark: &["8"],
     },
     Answer {
         sql: "SELECT MAP('key', 1) AS col1 FROM VALUES ('a') t (col1) GROUP BY col1 ORDER BY col1['key']",
-        outcome: "not bridged Element",
+        outcome: "drift retyped/analyze/spark_nullability",
         names: &["col1"],
         types: &["map<string,int>"],
         spark: &["{key: 1}"],
@@ -103,7 +103,8 @@ async fn a_map_call_reaches_todays_map_with_its_key_and_value_lists() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_map_read_back_by_key_stops_at_the_element_access_not_at_the_map() {
+async fn a_map_read_back_by_key_reaches_todays_lookup_through_the_element_access() {
     let fx = fixture().await;
-    answers_as_spark(&fx, &READ_BACK).await;
+    let found = mismatches(&fx, &READ_BACK).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
 }
