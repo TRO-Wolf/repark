@@ -189,3 +189,36 @@ pub(super) const LISTS: [Answer; 3] = [
         spark: &["NULL", "[1]", "[]"],
     },
 ];
+
+pub(super) const ONE_ARROW_TYPE: [(&str, &str, &[&str]); 3] = [
+    (
+        "SELECT array_contains(array(array(1), array(2)), array(2)) AS v",
+        "widened|analyze|translation|v|boolean false|boolean true",
+        &["true"],
+    ),
+    (
+        "SELECT explode(array(array(1, 2), array(3))) AS x",
+        "retyped|analyze|translation|x|array<int> false|array<int> true",
+        &["[1, 2]", "[3]"],
+    ),
+    (
+        "SELECT array(array(CAST(TIMESTAMP '2026-01-02 03:04:05.123456+00:00' AS TIMESTAMP_NTZ))) AS v",
+        "retyped|analyze|spark_ltz_timestamp_cast|v|array<array<timestamp_ntz>> false|array<array<timestamp>> false",
+        &["[[2026-01-02T03:04:05.123456Z]]"],
+    ),
+];
+
+pub(super) const MIXED_ARROW_TYPES: [(&str, &str, &[&str], &str); 2] = [
+    (
+        "SELECT explode(array(array(1), NULL, array()))",
+        "bridged",
+        &["NULL", "[1]", "[]"],
+        "col",
+    ),
+    (
+        "select array_compact(array(array(1, 2, 3, null), null, array(4, null, 6)))",
+        "drift retyped/analyze/translation retyped/optimize/optimize_projections",
+        &["[[1, 2, 3, NULL], [4, NULL, 6]]"],
+        "array_compact(array(array(1, 2, 3, NULL), NULL, array(4, NULL, 6)))",
+    ),
+];

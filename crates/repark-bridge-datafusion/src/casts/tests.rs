@@ -1,14 +1,16 @@
 use datafusion::arrow::datatypes::DataType as ArrowType;
+use datafusion::common::ScalarValue;
 use datafusion::functions_aggregate::average::avg_udaf;
 use datafusion::functions_aggregate::sum::sum_udaf;
-use datafusion::logical_expr::{AggregateUDF, Expr as Built, lit};
+use datafusion::functions_nested::expr_fn::make_array;
+use datafusion::logical_expr::{AggregateUDF, Cast as CastTo, Expr as Built, col, lit};
 use repark_function_api::{FunctionId, Mode, Origin, Output, ResolvedSignature};
-use repark_plan_logical::Expr;
+use repark_plan_logical::{Call, CastKind, Expr};
 use repark_types::{DataType, DecimalType, Field, Scalar};
 
-use super::{WIDENED, widen, widened};
+use super::{WIDENED, elements, widen, widened};
 use crate::translate::Stop;
-use crate::types::represented;
+use crate::types::{arrow, represented};
 
 const NUMBERS: [DataType; 5] = [
     DataType::Byte,
@@ -42,6 +44,54 @@ fn called(
     let argument = lit(crate::types::scalar(value).unwrap());
     let signature = signature(name, value.data_type(), result);
     widen(udaf, &signature, &bound, vec![argument]).map_err(|stop| match stop {
+        Stop::Not(kind) => kind,
+        Stop::Fail(error) => format!("error {error}"),
+    })
+}
+
+fn ints(contains_null: bool) -> DataType {
+    DataType::array(DataType::Integer, contains_null)
+}
+
+fn bound_list(value: i32) -> Expr {
+    Expr::call(
+        signature("array", DataType::Integer, ints(false)),
+        vec![Expr::literal(Scalar::Integer(value))],
+    )
+}
+
+fn bound_null(data_type: DataType) -> Expr {
+    Expr::literal(Scalar::Null(DataType::Null)).cast(
+        data_type,
+        true,
+        CastKind::Implicit,
+        Mode::new(Vec::new()).unwrap(),
+    )
+}
+
+fn built_null(data_type: &DataType) -> Built {
+    Built::Cast(CastTo::new(
+        Box::new(lit(ScalarValue::Null)),
+        arrow(data_type).unwrap(),
+    ))
+}
+
+fn listed(bound: Vec<Expr>, built: Vec<Built>) -> Result<Vec<Built>, String> {
+    let call = Call {
+        signature: ResolvedSignature::new(
+            FunctionId::builtin("array").unwrap(),
+            bound.iter().map(Expr::data_type).collect(),
+            Output::Value {
+                data_type: DataType::array(ints(false), false),
+                nullable: false,
+            },
+            Mode::new(Vec::new()).unwrap(),
+            false,
+        )
+        .unwrap(),
+        arguments: bound,
+    };
+    elements(&call, built).map_err(|stop| match stop {
         Stop::Not(kind) => kind,
         Stop::Fail(error) => format!("error {error}"),
     })
@@ -157,4 +207,59 @@ fn an_argument_without_a_row_passes_as_bound() {
     assert!(matches!(built.as_slice(), [Built::Literal(_, _)]));
     let built = called(&sum, "sum", &Scalar::Double(1.0), DataType::Double).unwrap();
     assert!(matches!(built.as_slice(), [Built::Literal(_, _)]));
+}
+
+#[test]
+fn lists_of_one_arrow_type_reach_the_array_call_uncast() {
+    let built = vec![make_array(vec![lit(1)]), make_array(vec![lit(2)])];
+    assert_eq!(
+        listed(vec![bound_list(1), bound_list(2)], built.clone()),
+        Ok(built)
+    );
+    let built = vec![make_array(vec![lit(1)]), lit(ScalarValue::Null)];
+    assert_eq!(
+        listed(
+            vec![bound_list(1), Expr::literal(Scalar::Null(DataType::Null))],
+            built.clone()
+        ),
+        Ok(built)
+    );
+}
+
+#[test]
+fn lists_of_mixed_arrow_types_are_each_cast_to_the_bound_element() {
+    let target = arrow(&ints(false)).unwrap();
+    let first = make_array(vec![lit(1)]);
+    let second = built_null(&ints(false));
+    assert_eq!(
+        listed(
+            vec![bound_list(1), bound_null(ints(false))],
+            vec![first.clone(), second.clone()]
+        ),
+        Ok(vec![
+            Built::Cast(CastTo::new(Box::new(first), target.clone())),
+            Built::Cast(CastTo::new(Box::new(second), target)),
+        ])
+    );
+}
+
+#[test]
+fn a_list_of_another_logical_type_among_mixed_arrow_types_is_not_bridged() {
+    let longs = DataType::array(DataType::Long, true);
+    assert_eq!(
+        listed(
+            vec![bound_list(1), bound_null(longs.clone())],
+            vec![make_array(vec![lit(1)]), built_null(&longs)]
+        ),
+        Err("function array of an element of another type".to_string())
+    );
+}
+
+#[test]
+fn lists_whose_arrow_type_needs_the_input_schema_reach_the_array_call_uncast() {
+    let built = vec![make_array(vec![col("k")]), built_null(&ints(false))];
+    assert_eq!(
+        listed(vec![bound_list(1), bound_null(ints(false))], built.clone()),
+        Ok(built)
+    );
 }

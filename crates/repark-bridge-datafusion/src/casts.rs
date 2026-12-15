@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
-use datafusion::arrow::datatypes::Field as ArrowField;
-use datafusion::logical_expr::{AggregateUDF, Cast as CastTo, Expr as Built};
+use datafusion::arrow::datatypes::{DataType as ArrowType, Field as ArrowField};
+use datafusion::common::DFSchema;
+use datafusion::logical_expr::{AggregateUDF, Cast as CastTo, Expr as Built, ExprSchemable};
 use repark_function_api::{FunctionId, Origin, Output, ResolvedSignature};
 use repark_plan_logical::{Call, Expr};
 use repark_types::DataType;
@@ -103,6 +104,9 @@ pub(crate) fn elements(call: &Call, arguments: Vec<Built>) -> Step<Vec<Built>> {
     let Some(target) = types::arrow(element) else {
         return Ok(arguments);
     };
+    if !mixed(&arguments) {
+        return Ok(arguments);
+    }
     let mut built = Vec::with_capacity(arguments.len());
     for (argument, value) in arguments.into_iter().zip(&call.arguments) {
         let from = value.data_type();
@@ -119,6 +123,20 @@ pub(crate) fn elements(call: &Call, arguments: Vec<Built>) -> Step<Vec<Built>> {
         built.push(Built::Cast(CastTo::new(Box::new(argument), target.clone())));
     }
     Ok(built)
+}
+
+fn mixed(arguments: &[Built]) -> bool {
+    let empty = DFSchema::empty();
+    let mut found = Vec::with_capacity(arguments.len());
+    for argument in arguments {
+        let Ok(data_type) = argument.get_type(&empty) else {
+            return false;
+        };
+        if data_type != ArrowType::Null {
+            found.push(data_type);
+        }
+    }
+    found.windows(2).any(|pair| pair[0] != pair[1])
 }
 
 #[cfg(test)]

@@ -1,7 +1,31 @@
-use repark_bridge_datafusion::Naming;
+use repark_bridge_datafusion::{Naming, Outcome};
 
-use super::call_cast_answers::{AVGS, GROUPED, LISTS, REGRS, SUMS};
-use super::fixture::{answers_as_spark, attempt, bridged, fixture, refused};
+use super::call_cast_answers::{
+    AVGS, GROUPED, LISTS, MIXED_ARROW_TYPES, ONE_ARROW_TYPE, REGRS, SUMS,
+};
+use super::fixture::{answers_as_spark, attempt, bridged, expect, fixture, refused};
+
+fn records(outcome: &Outcome) -> Vec<String> {
+    let Outcome::Drift(found) = outcome else {
+        return vec![outcome.text()];
+    };
+    found
+        .iter()
+        .map(|one| {
+            format!(
+                "{}|{}|{}|{}|{} {}|{} {}",
+                one.class.name(),
+                one.stage.name(),
+                one.rule.as_deref().unwrap_or("-"),
+                one.name,
+                one.expected.0,
+                one.expected.1,
+                one.found.0,
+                one.found.1
+            )
+        })
+        .collect()
+}
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn sum_over_each_narrow_integer_type_answers_as_spark() {
@@ -102,5 +126,44 @@ async fn a_struct_whose_field_today_marks_nullable_keeps_its_outcome() {
             .starts_with("panic: assertion `left == right` failed: Arrays with inconsistent types"),
         "{}",
         seen.outcome
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_array_of_lists_of_one_arrow_type_keeps_the_record_it_had_uncast() {
+    let fx = fixture().await;
+    for (sql, record, rows) in ONE_ARROW_TYPE {
+        let seen = bridged(&fx, sql, Naming::Hash).await;
+        assert_eq!(records(&seen.outcome), [record], "{sql}");
+        assert_eq!(seen.rows, expect(rows), "{sql}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_array_of_lists_of_mixed_arrow_types_is_cast_and_answers_as_spark() {
+    let fx = fixture().await;
+    for (sql, outcome, rows, name) in MIXED_ARROW_TYPES {
+        let seen = attempt(&fx, sql, Naming::Hash).await;
+        assert_eq!(seen.outcome, outcome, "{sql}");
+        assert_eq!(
+            seen.answer,
+            Some(Ok((expect(rows), vec![name.to_string()]))),
+            "{sql}"
+        );
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_array_of_lists_over_a_column_is_built_uncast_and_keeps_its_run_failure() {
+    let fx = fixture().await;
+    let sql = "SELECT explode(array(array(k), NULL, array())) FROM l";
+    let seen = attempt(&fx, sql, Naming::Hash).await;
+    assert_eq!(seen.outcome, "bridged");
+    let Some(Err(error)) = seen.answer else {
+        panic!("{sql} answers");
+    };
+    assert!(
+        error.contains("Arrays with inconsistent types passed to MutableArrayData"),
+        "{error}"
     );
 }
