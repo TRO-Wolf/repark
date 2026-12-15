@@ -56,6 +56,9 @@ pub(crate) fn targets(
     found: &[Option<ArrowType>],
     bound: Option<&ArrowType>,
 ) -> Vec<Option<ArrowType>> {
+    if bound.is_some_and(declared::nanos) || found.iter().flatten().any(declared::nanos) {
+        return vec![None; found.len()];
+    }
     let mut groups: Vec<ArrowType> = Vec::new();
     let mut member_of = Vec::with_capacity(found.len());
     for seen in found {

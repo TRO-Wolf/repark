@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use datafusion::arrow::array::{Array, ArrayRef};
 use datafusion::arrow::compute::{CastOptions, cast_with_options};
-use datafusion::arrow::datatypes::{DataType as ArrowType, FieldRef, Fields};
+use datafusion::arrow::datatypes::{DataType as ArrowType, FieldRef, Fields, TimeUnit};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::{Result, ScalarValue};
 use datafusion::logical_expr::interval_arithmetic::Interval;
@@ -31,7 +31,7 @@ pub(crate) fn declared(call: &Call, udf: Arc<ScalarUDF>) -> Arc<ScalarUDF> {
     let Output::Value { data_type, .. } = call.signature.output() else {
         return udf;
     };
-    let Some(bound) = types::arrow(data_type) else {
+    let Some(bound) = types::arrow(data_type).filter(|bound| !nanos(bound)) else {
         return udf;
     };
     Arc::new(ScalarUDF::new_from_impl(Declared { inner: udf, bound }))
@@ -45,7 +45,8 @@ pub(crate) fn listed(call: &Call, list: &Arc<ScalarUDF>) -> (Arc<ScalarUDF>, Arc
     let Output::Value { data_type, .. } = call.signature.output() else {
         return plain();
     };
-    let Some(ArrowType::Map(entries, _)) = types::arrow(data_type) else {
+    let Some(ArrowType::Map(entries, _)) = types::arrow(data_type).filter(|bound| !nanos(bound))
+    else {
         return plain();
     };
     let ArrowType::Struct(pair) = entries.data_type() else {
@@ -164,6 +165,33 @@ fn nested(found: &FieldRef, bound: &FieldRef) -> Option<FieldRef> {
             .with_data_type(data_type)
             .with_nullable(bound.is_nullable()),
     ))
+}
+
+pub(crate) fn nanos(data_type: &ArrowType) -> bool {
+    let mut pending = vec![data_type];
+    while let Some(current) = pending.pop() {
+        if matches!(current, ArrowType::Timestamp(TimeUnit::Nanosecond, _)) {
+            return true;
+        }
+        if let ArrowType::List(item)
+        | ArrowType::LargeList(item)
+        | ArrowType::ListView(item)
+        | ArrowType::LargeListView(item)
+        | ArrowType::FixedSizeList(item, _)
+        | ArrowType::Map(item, _) = current
+        {
+            pending.push(item.data_type());
+        } else if let ArrowType::Struct(fields) = current {
+            pending.extend(fields.iter().map(|field| field.data_type()));
+        } else if let ArrowType::Union(fields, _) = current {
+            pending.extend(fields.iter().map(|(_, field)| field.data_type()));
+        } else if let ArrowType::Dictionary(_, values) = current {
+            pending.push(values);
+        } else if let ArrowType::RunEndEncoded(_, values) = current {
+            pending.push(values.data_type());
+        }
+    }
+    false
 }
 
 pub(crate) fn composite(data_type: &ArrowType) -> bool {

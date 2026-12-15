@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use datafusion::arrow::datatypes::{DataType as ArrowType, Field, Fields};
+use datafusion::arrow::array::{Array, ArrayRef, StructArray, TimestampNanosecondArray};
+use datafusion::arrow::datatypes::{DataType as ArrowType, Field, Fields, TimeUnit};
 use datafusion::common::{DFSchema, ScalarValue};
 use datafusion::logical_expr::Expr as Built;
 
@@ -183,4 +184,110 @@ fn aligned_members_carry_a_cast_and_the_rest_are_unchanged() {
     );
     assert!(matches!(&built[1], Built::Literal(..)));
     assert!(matches!(&built[2], Built::Literal(..)));
+}
+
+fn stamped(leaf: ArrowType, nullable: bool) -> ArrowType {
+    ArrowType::Struct(Fields::from(vec![Field::new("a", leaf, nullable)]))
+}
+
+fn nanos() -> [ArrowType; 2] {
+    [
+        ArrowType::Timestamp(TimeUnit::Nanosecond, None),
+        ArrowType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into())),
+    ]
+}
+
+fn stamped_literal(leaf: &ArrowType, nullable: bool) -> Built {
+    let value: ArrayRef =
+        Arc::new(TimestampNanosecondArray::from(vec![Some(1)]).with_data_type(leaf.clone()));
+    Built::Literal(
+        ScalarValue::try_from_array(
+            &StructArray::from(vec![(
+                Arc::new(Field::new("a", value.data_type().clone(), nullable)),
+                value,
+            )]),
+            0,
+        )
+        .expect("struct"),
+        None,
+    )
+}
+
+fn uncast(built: &[Built]) -> bool {
+    built
+        .iter()
+        .all(|member| matches!(member, Built::Literal(..)))
+}
+
+#[test]
+fn a_set_operation_column_holding_a_nanosecond_type_is_never_cast() {
+    for leaf in nanos() {
+        let found = vec![
+            vec![Some(stamped(leaf.clone(), false)), Some(pair(false, false))],
+            vec![Some(stamped(leaf.clone(), true)), Some(pair(true, false))],
+        ];
+        for bound in [
+            [None, None],
+            [Some(stamped(leaf.clone(), true)), Some(pair(true, false))],
+        ] {
+            assert_eq!(
+                columns(&found, &bound),
+                [vec![None, Some(pair(true, false))], vec![None, None]],
+                "{leaf:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn case_branches_holding_a_nanosecond_type_are_never_cast() {
+    let schema = DFSchema::empty();
+    for leaf in nanos() {
+        let members = vec![stamped_literal(&leaf, false), stamped_literal(&leaf, true)];
+        let built = aligned(members, &schema, Some(&stamped(leaf.clone(), true)));
+        assert!(uncast(&built), "{built:?}");
+    }
+}
+
+#[test]
+fn comparison_and_in_operands_holding_a_nanosecond_type_are_never_cast() {
+    let schema = DFSchema::empty();
+    for leaf in nanos() {
+        let members = vec![
+            stamped_literal(&leaf, false),
+            stamped_literal(&leaf, true),
+            stamped_literal(&leaf, false),
+        ];
+        let built = aligned(members, &schema, None);
+        assert!(uncast(&built), "{built:?}");
+    }
+}
+
+#[test]
+fn combined_table_arguments_holding_a_nanosecond_type_are_never_cast() {
+    for leaf in nanos() {
+        let shapes = [
+            [stamped(leaf.clone(), false), stamped(leaf.clone(), true)],
+            [
+                listed(stamped(leaf.clone(), false), false),
+                listed(stamped(leaf.clone(), true), true),
+            ],
+            [listed(leaf.clone(), false), listed(leaf.clone(), true)],
+        ];
+        for [one, other] in shapes {
+            let found = [Some(one), Some(other.clone())];
+            assert_eq!(targets(&found, None), [None, None], "{found:?}");
+            assert_eq!(targets(&found, Some(&other)), [None, None], "{found:?}");
+        }
+        assert_eq!(
+            targets(&[Some(ArrowType::Int32)], Some(&stamped(leaf, true))),
+            [None]
+        );
+    }
+    let micros = ArrowType::Timestamp(TimeUnit::Microsecond, Some("UTC".into()));
+    let found = [
+        Some(stamped(micros.clone(), false)),
+        Some(stamped(micros.clone(), true)),
+    ];
+    assert_eq!(targets(&found, None), [Some(stamped(micros, true)), None]);
 }

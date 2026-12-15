@@ -7,9 +7,9 @@ use datafusion::common::{Result, ScalarValue};
 use datafusion::logical_expr::{ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDF};
 use repark_function_api::{FunctionId, Mode, Output, ResolvedSignature};
 use repark_plan_logical::Call;
-use repark_types::DataType;
+use repark_types::{DataType, Field as BoundField};
 
-use super::{Declared, flagged, listed};
+use super::{Declared, declared as wrapped, flagged, listed};
 
 fn field(name: &str, data_type: ArrowType, nullable: bool) -> FieldRef {
     Arc::new(Field::new(name, data_type, nullable))
@@ -222,14 +222,13 @@ fn make_array_and_map_run_with_the_bound_flags() {
     assert_eq!(array.data_type(), &map(ArrowType::Int32, true));
 }
 
-#[test]
-fn a_map_value_list_takes_the_value_flag_and_never_the_keys() {
-    let call = Call {
+fn bound_call(name: &str, data_type: DataType) -> Call {
+    Call {
         signature: ResolvedSignature::new(
-            FunctionId::builtin("map").unwrap(),
-            vec![DataType::Integer, DataType::Integer],
+            FunctionId::builtin(name).unwrap(),
+            Vec::new(),
             Output::Value {
-                data_type: DataType::map(DataType::Integer, DataType::Integer, true),
+                data_type,
                 nullable: false,
             },
             Mode::new(Vec::new()).unwrap(),
@@ -237,7 +236,15 @@ fn a_map_value_list_takes_the_value_flag_and_never_the_keys() {
         )
         .unwrap(),
         arguments: Vec::new(),
-    };
+    }
+}
+
+#[test]
+fn a_map_value_list_takes_the_value_flag_and_never_the_keys() {
+    let call = bound_call(
+        "map",
+        DataType::map(DataType::Integer, DataType::Integer, true),
+    );
     let (keys, values) = listed(
         &call,
         &datafusion::functions_nested::make_array::make_array_udf(),
@@ -248,4 +255,37 @@ fn a_map_value_list_takes_the_value_flag_and_never_the_keys() {
     assert_eq!(array.data_type(), &list(ArrowType::Int32, true));
     let refused = run(&keys, vec![item()], fields);
     assert!(refused.is_err(), "{refused:?}");
+}
+
+#[test]
+fn a_constructor_over_a_nanosecond_type_keeps_todays_handle() {
+    let today = datafusion::functions_nested::make_array::make_array_udf();
+    for leaf in [
+        DataType::TimestampNs,
+        DataType::TimestampTzNs,
+        DataType::Timestamp,
+    ] {
+        let wraps = !leaf.holds_nanos();
+        let shapes = [
+            (
+                "named_struct",
+                DataType::Struct(vec![BoundField::new("a", leaf.clone(), false)]),
+            ),
+            ("array", DataType::array(leaf.clone(), false)),
+            (
+                "array",
+                DataType::array(DataType::array(leaf.clone(), false), false),
+            ),
+            ("map", DataType::map(DataType::Integer, leaf.clone(), false)),
+        ];
+        for (name, data_type) in shapes {
+            let call = bound_call(name, data_type.clone());
+            let kept = wrapped(&call, Arc::clone(&today));
+            assert_eq!(!Arc::ptr_eq(&kept, &today), wraps, "{data_type:?}");
+        }
+        let call = bound_call("map", DataType::map(DataType::Integer, leaf.clone(), false));
+        let (keys, values) = listed(&call, &today);
+        assert_eq!(!Arc::ptr_eq(&keys, &today), wraps, "{leaf:?}");
+        assert_eq!(!Arc::ptr_eq(&values, &today), wraps, "{leaf:?}");
+    }
 }
