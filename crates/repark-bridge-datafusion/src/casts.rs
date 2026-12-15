@@ -1,0 +1,128 @@
+use std::sync::Arc;
+
+use datafusion::arrow::datatypes::Field as ArrowField;
+use datafusion::logical_expr::{AggregateUDF, Cast as CastTo, Expr as Built};
+use repark_function_api::{FunctionId, Origin, Output, ResolvedSignature};
+use repark_plan_logical::{Call, Expr};
+use repark_types::DataType;
+
+use crate::exprs::function_name;
+use crate::translate::{Step, Stop};
+use crate::types;
+
+const LISTED: &str = "array";
+
+pub(crate) const WIDENED: [(&str, DataType, DataType); 23] = [
+    ("sum", DataType::Byte, DataType::Long),
+    ("sum", DataType::Short, DataType::Long),
+    ("sum", DataType::Integer, DataType::Long),
+    ("avg", DataType::Byte, DataType::Double),
+    ("avg", DataType::Short, DataType::Double),
+    ("avg", DataType::Integer, DataType::Double),
+    ("avg", DataType::Long, DataType::Double),
+    ("avg", DataType::Float, DataType::Double),
+    ("regr_count", DataType::Byte, DataType::Double),
+    ("regr_count", DataType::Short, DataType::Double),
+    ("regr_count", DataType::Integer, DataType::Double),
+    ("regr_count", DataType::Long, DataType::Double),
+    ("regr_count", DataType::Float, DataType::Double),
+    ("regr_avgx", DataType::Byte, DataType::Double),
+    ("regr_avgx", DataType::Short, DataType::Double),
+    ("regr_avgx", DataType::Integer, DataType::Double),
+    ("regr_avgx", DataType::Long, DataType::Double),
+    ("regr_avgx", DataType::Float, DataType::Double),
+    ("regr_avgy", DataType::Byte, DataType::Double),
+    ("regr_avgy", DataType::Short, DataType::Double),
+    ("regr_avgy", DataType::Integer, DataType::Double),
+    ("regr_avgy", DataType::Long, DataType::Double),
+    ("regr_avgy", DataType::Float, DataType::Double),
+];
+
+pub(crate) fn widened(id: &FunctionId, from: &DataType) -> Option<DataType> {
+    if id.origin() != Origin::Builtin {
+        return None;
+    }
+    WIDENED
+        .iter()
+        .find(|(name, seen, _)| *name == id.name() && seen == from)
+        .map(|(_, _, to)| to.clone())
+}
+
+pub(crate) fn widen(
+    udaf: &AggregateUDF,
+    signature: &ResolvedSignature,
+    bound: &[Expr],
+    arguments: Vec<Built>,
+) -> Step<Vec<Built>> {
+    let id = signature.id();
+    let mut cast = false;
+    let mut fed = Vec::with_capacity(arguments.len());
+    let mut built = Vec::with_capacity(arguments.len());
+    for (argument, value) in arguments.into_iter().zip(bound) {
+        let from = value.data_type();
+        match widened(id, &from).as_ref().and_then(types::arrow) {
+            Some(target) => {
+                cast = true;
+                fed.push(Some(target.clone()));
+                built.push(Built::Cast(CastTo::new(Box::new(argument), target)));
+            }
+            None => {
+                fed.push(types::arrow(&from));
+                built.push(argument);
+            }
+        }
+    }
+    if !cast {
+        return Ok(built);
+    }
+    let refused = || Stop::not(format!("{} of a widened argument", function_name(id)));
+    let Output::Value { data_type, .. } = signature.output() else {
+        return Err(refused());
+    };
+    let fields = fed
+        .into_iter()
+        .map(|seen| seen.map(|data_type| Arc::new(ArrowField::new("", data_type, true))))
+        .collect::<Option<Vec<_>>>()
+        .ok_or_else(refused)?;
+    let returned = udaf.return_field(&fields).map_err(|_| refused())?;
+    if !types::same(returned.data_type(), data_type) {
+        return Err(refused());
+    }
+    Ok(built)
+}
+
+pub(crate) fn elements(call: &Call, arguments: Vec<Built>) -> Step<Vec<Built>> {
+    let id = call.signature.id();
+    let Output::Value {
+        data_type: DataType::Array { element, .. },
+        ..
+    } = call.signature.output()
+    else {
+        return Ok(arguments);
+    };
+    if id.origin() != Origin::Builtin || id.name() != LISTED || !types::of_lists(element) {
+        return Ok(arguments);
+    }
+    let Some(target) = types::arrow(element) else {
+        return Ok(arguments);
+    };
+    let mut built = Vec::with_capacity(arguments.len());
+    for (argument, value) in arguments.into_iter().zip(&call.arguments) {
+        let from = value.data_type();
+        if from == DataType::Null {
+            built.push(argument);
+            continue;
+        }
+        if !types::represented(&from, element) {
+            return Err(Stop::not(format!(
+                "{} of an element of another type",
+                function_name(id)
+            )));
+        }
+        built.push(Built::Cast(CastTo::new(Box::new(argument), target.clone())));
+    }
+    Ok(built)
+}
+
+#[cfg(test)]
+mod tests;

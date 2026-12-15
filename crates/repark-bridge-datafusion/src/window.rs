@@ -5,13 +5,14 @@ use datafusion::common::ScalarValue;
 use datafusion::logical_expr::expr::{NullTreatment, WindowFunction, WindowFunctionParams};
 use datafusion::logical_expr::{
     Expr as Built, LogicalPlan, LogicalPlanBuilder, SortExpr, WindowFrame, WindowFrameBound,
-    WindowFrameUnits,
+    WindowFrameUnits, WindowFunctionDefinition,
 };
 use repark_plan_logical::{
     Expr, Frame, FrameBound, FrameUnit, SortKey, Window, WindowCall, WindowFunction as Function,
 };
 use repark_types::DataType;
 
+use crate::casts;
 use crate::exprs::function_name;
 use crate::functions::{Handle, Shape};
 use crate::translate::{Step, Stop, Translator};
@@ -60,11 +61,14 @@ impl Translator<'_> {
                     Some(condition) => Some(Box::new(self.expr(condition, depth)?)),
                     None => None,
                 };
-                (
-                    self.arguments(&aggregate.arguments, depth)?,
-                    aggregate.distinct,
-                    filter,
-                )
+                let arguments = self.arguments(&aggregate.arguments, depth)?;
+                let arguments = match &windowed.definition {
+                    WindowFunctionDefinition::AggregateUDF(udaf) => {
+                        casts::widen(udaf, &aggregate.signature, &aggregate.arguments, arguments)?
+                    }
+                    WindowFunctionDefinition::WindowUDF(_) => arguments,
+                };
+                (arguments, aggregate.distinct, filter)
             }
             Function::Window(called) => (self.arguments(&called.arguments, depth)?, false, None),
         };

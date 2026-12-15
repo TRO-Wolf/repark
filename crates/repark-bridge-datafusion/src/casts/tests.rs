@@ -1,0 +1,161 @@
+use datafusion::arrow::datatypes::DataType as ArrowType;
+use datafusion::functions_aggregate::average::avg_udaf;
+use datafusion::functions_aggregate::sum::sum_udaf;
+use datafusion::logical_expr::{AggregateUDF, Expr as Built, lit};
+use repark_function_api::{FunctionId, Mode, Origin, Output, ResolvedSignature};
+use repark_plan_logical::Expr;
+use repark_types::{DataType, DecimalType, Field, Scalar};
+
+use super::{WIDENED, widen, widened};
+use crate::translate::Stop;
+use crate::types::represented;
+
+const NUMBERS: [DataType; 5] = [
+    DataType::Byte,
+    DataType::Short,
+    DataType::Integer,
+    DataType::Long,
+    DataType::Float,
+];
+
+fn signature(name: &str, argument: DataType, result: DataType) -> ResolvedSignature {
+    ResolvedSignature::new(
+        FunctionId::builtin(name).unwrap(),
+        vec![argument],
+        Output::Value {
+            data_type: result,
+            nullable: true,
+        },
+        Mode::new(Vec::new()).unwrap(),
+        false,
+    )
+    .unwrap()
+}
+
+fn called(
+    udaf: &AggregateUDF,
+    name: &str,
+    value: Scalar,
+    result: DataType,
+) -> Result<Vec<Built>, String> {
+    let bound = vec![Expr::literal(value.clone())];
+    let argument = lit(crate::types::scalar(&value).unwrap());
+    let signature = signature(name, value.data_type(), result);
+    widen(udaf, &signature, &bound, vec![argument]).map_err(|stop| match stop {
+        Stop::Not(kind) => kind,
+        Stop::Fail(error) => format!("error {error}"),
+    })
+}
+
+fn cast_to(built: &[Built]) -> Option<ArrowType> {
+    match built {
+        [Built::Cast(cast)] => Some(cast.field.data_type().clone()),
+        _ => None,
+    }
+}
+
+#[test]
+fn the_table_holds_only_the_rows_the_unit_names() {
+    let mut expected = vec![
+        ("sum", DataType::Byte, DataType::Long),
+        ("sum", DataType::Short, DataType::Long),
+        ("sum", DataType::Integer, DataType::Long),
+    ];
+    for name in ["avg", "regr_count", "regr_avgx", "regr_avgy"] {
+        for from in NUMBERS {
+            expected.push((name, from, DataType::Double));
+        }
+    }
+    assert_eq!(WIDENED.to_vec(), expected);
+}
+
+#[test]
+fn every_row_widens_a_number_to_a_type_that_holds_each_of_its_values() {
+    for (name, from, to) in WIDENED {
+        assert!(NUMBERS.contains(&from), "{name} from {from:?}");
+        let holds = match to {
+            DataType::Long => matches!(from, DataType::Byte | DataType::Short | DataType::Integer),
+            DataType::Double => NUMBERS.contains(&from),
+            _ => false,
+        };
+        assert!(holds, "{name} from {from:?} to {to:?}");
+    }
+}
+
+#[test]
+fn a_row_is_found_by_builtin_function_id_and_bound_argument_type() {
+    let sum = FunctionId::builtin("sum").unwrap();
+    assert_eq!(widened(&sum, &DataType::Integer), Some(DataType::Long));
+    assert_eq!(widened(&sum, &DataType::Long), None);
+    assert_eq!(widened(&sum, &DataType::Float), None);
+    assert_eq!(widened(&sum, &DataType::string()), None);
+    let avg = FunctionId::builtin("avg").unwrap();
+    assert_eq!(widened(&avg, &DataType::Float), Some(DataType::Double));
+    assert_eq!(widened(&avg, &DataType::Double), None);
+    let decimal = DataType::Decimal(DecimalType::new(10, 2).unwrap());
+    assert_eq!(widened(&avg, &decimal), None);
+    let other = FunctionId::builtin("try_sum").unwrap();
+    assert_eq!(widened(&other, &DataType::Integer), None);
+    let own = FunctionId::new(Origin::Session(1), "sum").unwrap();
+    assert_eq!(widened(&own, &DataType::Integer), None);
+}
+
+#[test]
+fn a_cell_is_represented_when_only_its_nested_nullability_differs() {
+    let list = |contains_null| DataType::array(DataType::Integer, contains_null);
+    assert!(represented(&list(false), &list(true)));
+    let pair = |nullable| {
+        DataType::Struct(vec![
+            Field::new("x", DataType::Integer, nullable),
+            Field::new(
+                "y",
+                DataType::map(DataType::string(), list(nullable), nullable),
+                true,
+            ),
+        ])
+    };
+    assert!(represented(&pair(false), &pair(true)));
+    assert!(!represented(
+        &list(true),
+        &DataType::array(DataType::Long, true)
+    ));
+    let renamed = DataType::Struct(vec![Field::new("z", DataType::Integer, true)]);
+    assert!(!represented(
+        &renamed,
+        &DataType::Struct(vec![Field::new("x", DataType::Integer, true)])
+    ));
+    assert!(!represented(&DataType::Integer, &DataType::Long));
+}
+
+#[test]
+fn a_widened_argument_is_cast_when_today_returns_the_bound_type() {
+    let sum = sum_udaf();
+    let built = called(&sum, "sum", Scalar::Integer(1), DataType::Long).unwrap();
+    assert_eq!(cast_to(&built), Some(ArrowType::Int64));
+    let avg = avg_udaf();
+    let built = called(&avg, "avg", Scalar::Short(1), DataType::Double).unwrap();
+    assert_eq!(cast_to(&built), Some(ArrowType::Float64));
+}
+
+#[test]
+fn a_widened_argument_whose_result_is_not_the_bound_type_is_not_bridged() {
+    let sum = sum_udaf();
+    assert_eq!(
+        called(&sum, "sum", Scalar::Integer(1), DataType::Integer),
+        Err("function sum of a widened argument".to_string())
+    );
+    let avg = avg_udaf();
+    assert_eq!(
+        called(&avg, "avg", Scalar::Integer(1), DataType::Float),
+        Err("function avg of a widened argument".to_string())
+    );
+}
+
+#[test]
+fn an_argument_without_a_row_passes_as_bound() {
+    let sum = sum_udaf();
+    let built = called(&sum, "sum", Scalar::Long(1), DataType::Long).unwrap();
+    assert!(matches!(built.as_slice(), [Built::Literal(_, _)]));
+    let built = called(&sum, "sum", Scalar::Double(1.0), DataType::Double).unwrap();
+    assert!(matches!(built.as_slice(), [Built::Literal(_, _)]));
+}
