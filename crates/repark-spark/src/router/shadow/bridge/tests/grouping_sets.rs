@@ -1,4 +1,4 @@
-use super::fixture::{fixture, mismatches};
+use super::fixture::{Answer, fixture, mismatches};
 use super::grouping_answers::{IDS, SETS, s};
 use super::windows::{Pinned, pinned};
 
@@ -75,34 +75,27 @@ const ORDER: [Pinned; 1] = [Pinned {
     bridged: Err("not bridged Aggregate of grouping sets in another key order"),
 }];
 
-const COERCION: [Pinned; 2] = [
-    Pinned {
+const WIDENED: [Answer; 2] = [
+    Answer {
         sql: "SELECT c1, sum(c2), grouping(c1) FROM (VALUES ('x', 10, 0), ('y', 20, 0)) AS t (c1, c2, c3) GROUP BY GROUPING SETS (c1)",
         outcome: "drift widened/analyze/translation",
-        spark: Ok(&["x|10|0", "y|20|0"]),
-        today: Ok(&["x|10|0", "y|20|0"]),
-        bridged: Err("SUM not supported for Int32"),
+        names: &["c1", "sum(c2)", "grouping(c1)"],
+        types: &["string", "bigint", "tinyint"],
+        spark: &["x|10|0", "y|20|0"],
     },
-    Pinned {
+    Answer {
         sql: "SELECT k1, k2, avg(v) FROM (VALUES (1,1,1),(2,2,2)) AS t(k1,k2,v) GROUP BY GROUPING SETS ((k1),(k1,k2),(k2,k1))",
         outcome: "drift widened/analyze/translation",
-        spark: Ok(&[
+        names: &["k1", "k2", "avg(v)"],
+        types: &["int", "int", "double"],
+        spark: &[
             "1|1|1.0",
             "1|1|1.0",
             "1|NULL|1.0",
             "2|2|2.0",
             "2|2|2.0",
             "2|NULL|2.0",
-        ]),
-        today: Ok(&[
-            "1|1|1.0",
-            "1|1|1.0",
-            "1|NULL|1.0",
-            "2|2|2.0",
-            "2|2|2.0",
-            "2|NULL|2.0",
-        ]),
-        bridged: Err("AvgGroupsAccumulator for (Int32 --> Float64)"),
+        ],
     },
 ];
 
@@ -135,8 +128,8 @@ async fn sets_whose_first_keys_are_not_in_key_order_stay_not_bridged() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn an_int_sum_or_avg_over_grouping_sets_fails_where_the_bridge_skips_type_coercion() {
+async fn an_int_sum_or_avg_over_grouping_sets_widens_its_argument_with_sparks_answers() {
     let fx = fixture().await;
-    let found = pinned(&fx, &COERCION).await;
+    let found = mismatches(&fx, &WIDENED).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }

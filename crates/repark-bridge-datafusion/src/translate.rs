@@ -4,8 +4,8 @@ use std::sync::Arc;
 use datafusion::common::{Column, DFSchema, DataFusionError};
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::{
-    EmptyRelation, Expr as Built, JoinType, LogicalPlan, LogicalPlanBuilder, TableSource,
-    Values as DataFusionValues,
+    EmptyRelation, Expr as Built, ExprSchemable, JoinType, LogicalPlan, LogicalPlanBuilder,
+    TableSource, Values as DataFusionValues,
 };
 use repark_plan_logical::{
     Aggregate, CatalogRef, Grouping, Join, JoinKind, Plan, ProjectItem, Scan, ScanSource, Selector,
@@ -252,15 +252,32 @@ impl<'a> Translator<'a> {
         let mut rows = Vec::with_capacity(values.rows.len());
         for row in &values.rows {
             let mut built = Vec::with_capacity(row.len());
-            for value in row {
+            for (value, column) in row.iter().zip(&values.columns) {
+                if !types::represented(&value.data_type(), &column.data_type) {
+                    return Err(Stop::not("Values of a cell of another type".to_string()));
+                }
                 built.push(self.expr(value, depth)?);
             }
             rows.push(built);
         }
-        Ok(LogicalPlan::Values(DataFusionValues {
-            schema,
-            values: rows,
-        }))
+        let tightened = rows.iter().any(|row| {
+            row.iter().zip(schema.fields()).any(|(cell, field)| {
+                cell.get_type(schema.as_ref())
+                    .map_or(true, |seen| types::tightens(&seen, field.data_type()))
+            })
+        });
+        let cast = if tightened {
+            None
+        } else {
+            LogicalPlanBuilder::values_with_schema(rows.clone(), &schema)
+                .and_then(LogicalPlanBuilder::build)
+                .ok()
+        };
+        let values = match cast {
+            Some(LogicalPlan::Values(cast)) => cast.values,
+            _ => rows,
+        };
+        Ok(LogicalPlan::Values(DataFusionValues { schema, values }))
     }
 
     pub(crate) fn items(&mut self, items: &[ProjectItem], depth: usize) -> Step<Vec<Built>> {

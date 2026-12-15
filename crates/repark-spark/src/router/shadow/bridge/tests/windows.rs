@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use repark_bridge_datafusion::NAMINGS;
 use repark_core::TempViewSession;
 
-use super::fixture::{Fixture, attempt, expect, fixture, mismatches, refused, rows};
+use super::fixture::{Answer, Fixture, attempt, expect, fixture, mismatches, refused, rows};
 use super::window_answers::{AGGREGATES, FRAMES, OFFSETS, PLACES, RANKING, VALUES, w};
 use crate::write_options::StatementWriteOptions;
 
@@ -99,18 +99,20 @@ const SPELLINGS: [Pinned; 3] = [
     },
 ];
 
-const COERCION: [Pinned; 3] = [
-    Pinned {
+const WIDENED: [Answer; 3] = [
+    Answer {
         sql: concat!("SELECT i, sum(o) OVER (PARTITION BY g) AS s FROM ", w!()),
         outcome: "bridged",
-        spark: Ok(&["1|9", "2|9", "3|9", "4|9", "5|4", "6|4", "7|4", "8|5"]),
-        today: Ok(&["1|9", "2|9", "3|9", "4|9", "5|4", "6|4", "7|4", "8|5"]),
-        bridged: Err("SUM not supported for Int32"),
+        names: &["i", "s"],
+        types: &["int", "bigint"],
+        spark: &["1|9", "2|9", "3|9", "4|9", "5|4", "6|4", "7|4", "8|5"],
     },
-    Pinned {
+    Answer {
         sql: concat!("SELECT i, avg(o) OVER () AS av FROM ", w!()),
         outcome: "bridged",
-        spark: Ok(&[
+        names: &["i", "av"],
+        types: &["int", "double"],
+        spark: &[
             "1|2.5714285714285716",
             "2|2.5714285714285716",
             "3|2.5714285714285716",
@@ -119,23 +121,14 @@ const COERCION: [Pinned; 3] = [
             "6|2.5714285714285716",
             "7|2.5714285714285716",
             "8|2.5714285714285716",
-        ]),
-        today: Ok(&[
-            "1|2.5714285714285716",
-            "2|2.5714285714285716",
-            "3|2.5714285714285716",
-            "4|2.5714285714285716",
-            "5|2.5714285714285716",
-            "6|2.5714285714285716",
-            "7|2.5714285714285716",
-            "8|2.5714285714285716",
-        ]),
-        bridged: Err("AvgAccumulator for (Int32 --> Float64)"),
+        ],
     },
-    Pinned {
+    Answer {
         sql: concat!("SELECT i, avg(b) OVER (PARTITION BY g) AS av FROM ", w!()),
         outcome: "bridged",
-        spark: Ok(&[
+        names: &["i", "av"],
+        types: &["int", "double"],
+        spark: &[
             "1|26.666666666666668",
             "2|26.666666666666668",
             "3|26.666666666666668",
@@ -144,18 +137,7 @@ const COERCION: [Pinned; 3] = [
             "6|6.0",
             "7|6.0",
             "8|9.0",
-        ]),
-        today: Ok(&[
-            "1|26.666666666666668",
-            "2|26.666666666666668",
-            "3|26.666666666666668",
-            "4|26.666666666666668",
-            "5|6.0",
-            "6|6.0",
-            "7|6.0",
-            "8|9.0",
-        ]),
-        bridged: Err("AvgAccumulator for (Int64 --> Float64)"),
+        ],
     },
 ];
 
@@ -300,9 +282,9 @@ async fn a_spelling_todays_route_refuses_or_reads_apart_reaches_the_handle_of_th
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn an_aggregate_over_an_int_or_bigint_input_fails_where_the_bridge_skips_type_coercion() {
+async fn an_int_or_bigint_sum_or_avg_over_a_window_widens_its_argument_with_sparks_answers() {
     let fx = fixture().await;
-    let found = pinned(&fx, &COERCION).await;
+    let found = mismatches(&fx, &WIDENED).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 

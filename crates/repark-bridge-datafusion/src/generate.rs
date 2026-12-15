@@ -28,7 +28,7 @@ impl Translator<'_> {
             let arguments = self.arguments(&node.call.arguments, depth)?;
             let provider = table
                 .create_table_provider_with_args(TableFunctionArgs::new(&arguments, self.state))?;
-            return self.table_rows(node, input, &provider_as_source(provider), id.name());
+            return self.table_rows(node, &input, &provider_as_source(provider), id.name());
         }
         let handle = if node.outer {
             self.functions
@@ -96,10 +96,13 @@ impl Translator<'_> {
     fn table_rows(
         &mut self,
         node: &Generate,
-        input: LogicalPlan,
+        input: &LogicalPlan,
         source: &Arc<dyn TableSource>,
         name: &str,
     ) -> Step<LogicalPlan> {
+        if !one_empty_row(input) {
+            return Err(Stop::not(format!("Generate {name} over rows")));
+        }
         let fields = source.schema();
         if fields.fields().len() != node.columns.len() {
             return Err(Stop::not(format!("Generate {name} of a different width")));
@@ -115,13 +118,11 @@ impl Translator<'_> {
                     .alias(self.naming.id(column.id))
             })
             .collect();
-        let rows = LogicalPlanBuilder::scan(relation, Arc::clone(source), None)?
-            .project(items)?
-            .build()?;
-        if one_empty_row(&input) {
-            return Ok(rows);
-        }
-        Ok(LogicalPlanBuilder::from(input).cross_join(rows)?.build()?)
+        Ok(
+            LogicalPlanBuilder::scan(relation, Arc::clone(source), None)?
+                .project(items)?
+                .build()?,
+        )
     }
 }
 
@@ -132,3 +133,6 @@ fn one_empty_row(plan: &LogicalPlan) -> bool {
             if empty.produce_one_row && empty.schema.fields().is_empty()
     )
 }
+
+#[cfg(test)]
+mod tests;

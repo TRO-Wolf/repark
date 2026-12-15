@@ -116,6 +116,30 @@ const NESTED: [Answer; 6] = [
     },
 ];
 
+const LISTS_AND_SUMS: [Answer; 3] = [
+    Answer {
+        sql: "SELECT 'a' AS col1 FROM VALUES (ARRAY(1)) t (col1) GROUP BY col1 HAVING col1[0] > 0",
+        outcome: "bridged",
+        names: &["col1"],
+        types: &["string"],
+        spark: &["a"],
+    },
+    Answer {
+        sql: "SELECT sum(CASE WHEN v IS NULL THEN 1 ELSE 0 END) AS nulls FROM l",
+        outcome: "bridged",
+        names: &["nulls"],
+        types: &["bigint"],
+        spark: &["1"],
+    },
+    Answer {
+        sql: "SELECT a, sum(b) FROM VALUES (1, 1), (1, 2), (2, -1) AS p(a, b) GROUP BY a HAVING sum(b) > 0 ORDER BY CASE WHEN sum(b) > 1 THEN 0 ELSE 1 END",
+        outcome: "bridged",
+        names: &["a", "sum(b)"],
+        types: &["int", "bigint"],
+        spark: &["1|3"],
+    },
+];
+
 struct Departure {
     sql: &'static str,
     outcome: &'static str,
@@ -123,7 +147,7 @@ struct Departure {
     bridged: Result<&'static [&'static str], &'static str>,
 }
 
-const DEPARTURES: [Departure; 13] = [
+const DEPARTURES: [Departure; 10] = [
     Departure {
         sql: "SELECT k, a[3] AS v FROM (SELECT k, array(k, k + 1, k + 2) AS a FROM l) q",
         outcome: "bridged",
@@ -165,24 +189,6 @@ const DEPARTURES: [Departure; 13] = [
         outcome: "drift retyped/analyze/translation",
         spark: Ok(&["1|3"]),
         bridged: Err("could not cast array of type Int32"),
-    },
-    Departure {
-        sql: "SELECT 'a' AS col1 FROM VALUES (ARRAY(1)) t (col1) GROUP BY col1 HAVING col1[0] > 0",
-        outcome: "bridged",
-        spark: Ok(&["a"]),
-        bridged: Err("column types must match schema types"),
-    },
-    Departure {
-        sql: "SELECT sum(CASE WHEN v IS NULL THEN 1 ELSE 0 END) AS nulls FROM l",
-        outcome: "bridged",
-        spark: Ok(&["1"]),
-        bridged: Err("SUM not supported for Int32"),
-    },
-    Departure {
-        sql: "SELECT a, sum(b) FROM VALUES (1, 1), (1, 2), (2, -1) AS p(a, b) GROUP BY a HAVING sum(b) > 0 ORDER BY CASE WHEN sum(b) > 1 THEN 0 ELSE 1 END",
-        outcome: "bridged",
-        spark: Ok(&["1|3"]),
-        bridged: Err("SUM not supported for Int32"),
     },
     Departure {
         sql: "SELECT v, m[v] AS w FROM (SELECT v, map('a', 1, 'b', 2) AS m FROM l) q",
@@ -251,6 +257,13 @@ async fn a_map_lookup_reaches_todays_get_field_with_sparks_answers() {
 async fn a_field_below_an_element_and_a_chain_of_elements_answer_as_spark() {
     let fx = fixture().await;
     let found = mismatches(&fx, &NESTED).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_values_list_column_and_an_int_sum_bridge_with_sparks_answers() {
+    let fx = fixture().await;
+    let found = mismatches(&fx, &LISTS_AND_SUMS).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
