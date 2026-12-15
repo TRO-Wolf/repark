@@ -2,8 +2,9 @@ use std::collections::BTreeMap;
 use std::str::FromStr;
 use std::sync::{Arc, OnceLock};
 
-use chrono::{DateTime, LocalResult, Offset, TimeZone, Utc};
 use datafusion::arrow::array::timezone::Tz;
+use datafusion::arrow::datatypes::TimestampSecondType;
+use datafusion::arrow::temporal_conversions::as_datetime_with_timezone;
 use datafusion::common::config::ConfigOptions;
 use datafusion::prelude::SessionContext;
 use repark_conf::keys::{ANSI_ENABLED, CASE_SENSITIVE, SESSION_TIME_ZONE};
@@ -16,6 +17,7 @@ use repark_parser_spark::{ParseOptions, SuppliedRules};
 use repark_types::{LocalOffsets, RegionRules, ZoneRules};
 
 const SECONDS_PER_DAY: i64 = 86_400;
+const FARTHEST_SECOND: i64 = 8_000_000_000_000;
 
 static RULES: OnceLock<SuppliedRules> = OnceLock::new();
 
@@ -27,14 +29,17 @@ struct Regions(BTreeMap<&'static str, Region>);
 
 impl Region {
     fn offset(&self, epoch_second: i64) -> i32 {
-        let earliest = DateTime::<Utc>::MIN_UTC.timestamp();
-        let latest = DateTime::<Utc>::MAX_UTC.timestamp();
-        DateTime::from_timestamp(epoch_second.clamp(earliest, latest), 0).map_or(0, |at| {
-            self.0
-                .offset_from_utc_datetime(&at.naive_utc())
-                .fix()
-                .local_minus_utc()
-        })
+        let second = epoch_second.clamp(-FARTHEST_SECOND, FARTHEST_SECOND);
+        as_datetime_with_timezone::<TimestampSecondType>(second, self.0)
+            .and_then(|at| {
+                i32::try_from(
+                    at.naive_local()
+                        .signed_duration_since(at.naive_utc())
+                        .num_seconds(),
+                )
+                .ok()
+            })
+            .unwrap_or(0)
     }
 }
 
@@ -44,26 +49,21 @@ impl RegionRules for Region {
     }
 
     fn local_offsets(&self, local_second: i64) -> LocalOffsets {
-        let Some(local) = DateTime::from_timestamp(local_second, 0) else {
-            return LocalOffsets::Single(self.offset(local_second));
-        };
-        match self.0.offset_from_local_datetime(&local.naive_utc()) {
-            LocalResult::Single(offset) => LocalOffsets::Single(offset.fix().local_minus_utc()),
-            LocalResult::Ambiguous(one, other) => {
-                let (one, other) = (one.fix().local_minus_utc(), other.fix().local_minus_utc());
-                LocalOffsets::Overlap {
-                    before: one.max(other),
-                    after: one.min(other),
-                }
-            }
-            LocalResult::None => {
-                let early = self.offset(local_second.saturating_sub(SECONDS_PER_DAY));
-                let late = self.offset(local_second.saturating_add(SECONDS_PER_DAY));
-                LocalOffsets::Gap {
-                    before: self.offset(local_second.saturating_sub(i64::from(late))),
-                    after: self.offset(local_second.saturating_sub(i64::from(early))),
-                }
-            }
+        let early = self.offset(local_second.saturating_sub(SECONDS_PER_DAY));
+        let late = self.offset(local_second.saturating_add(SECONDS_PER_DAY));
+        let holds =
+            |offset: i32| self.offset(local_second.saturating_sub(i64::from(offset))) == offset;
+        match (holds(early), holds(late)) {
+            (true, true) if early != late => LocalOffsets::Overlap {
+                before: early,
+                after: late,
+            },
+            (true, true | false) => LocalOffsets::Single(early),
+            (false, true) => LocalOffsets::Single(late),
+            (false, false) => LocalOffsets::Gap {
+                before: early,
+                after: late,
+            },
         }
     }
 }
