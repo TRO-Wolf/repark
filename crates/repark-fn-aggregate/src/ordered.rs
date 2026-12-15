@@ -46,6 +46,8 @@ fn percentile_expect(data_type: &DataType) -> Expect {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -82,6 +84,8 @@ fn percentile_output(measured: &DataType, percentage_type: &DataType) -> Result<
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::Array { .. }
@@ -109,6 +113,8 @@ fn percentile_output(measured: &DataType, percentage_type: &DataType) -> Result<
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)

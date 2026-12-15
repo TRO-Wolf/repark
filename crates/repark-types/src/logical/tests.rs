@@ -107,3 +107,22 @@ fn spatial_srids_follow_the_measured_sets() {
     assert!(GeographySrid::code(3857).is_err());
     assert_eq!(GeometrySrid::any().get(), None);
 }
+
+#[test]
+fn the_nanosecond_types_keep_their_names_their_zone_meaning_and_their_stored_form() {
+    assert_eq!(DataType::TimestampNs.catalog_string(), "timestamp_ns");
+    assert_eq!(DataType::TimestampTzNs.catalog_string(), "timestamptz_ns");
+    assert_eq!(DataType::TimestampNs.sql(), "TIMESTAMP_NS");
+    assert_eq!(DataType::TimestampTzNs.sql(), "TIMESTAMPTZ_NS");
+    assert_ne!(DataType::TimestampNs, DataType::TimestampTzNs);
+    assert_ne!(DataType::TimestampNs, DataType::TimestampNtz);
+    assert_ne!(DataType::TimestampTzNs, DataType::Timestamp);
+    for data_type in [DataType::TimestampNs, DataType::TimestampTzNs] {
+        let text = repark_error::text::print_value(&data_type).expect("a stored text");
+        let read: DataType = repark_error::text::read_value(&text).expect("reads");
+        assert_eq!(read, data_type, "{text}");
+    }
+    assert!(DataType::array(DataType::TimestampTzNs, true).holds_nanos());
+    assert!(DataType::TimestampNs.is_nanos());
+    assert!(!DataType::array(DataType::Timestamp, true).holds_nanos());
+}

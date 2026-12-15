@@ -1,7 +1,7 @@
 section	row	counted	facade	grid	corpus
 total	bridge error	total	134	54	229
-total	bridged	total	129577	3254	14717
-total	drift, a counted record	total	11450	327	2653
+total	bridged	total	137982	3254	14717
+total	drift, a counted record	total	10929	327	2653
 total	drift, only narrowed at optimize	total	4627	299	2193
 total	not bridged	total	7104	3308	2055
 bridge error	Arrow error: Arithmetic overflow: Overflow happened on: N * N	counted	0	2	0
@@ -71,7 +71,7 @@ drift	retyped/analyze/spark_integer_overflow	counted	144	0	0
 drift	retyped/analyze/spark_ltz_timestamp_cast	counted	438	9	50
 drift	retyped/analyze/spark_nullability	counted	74	10	6
 drift	retyped/analyze/spark_timestamp_unit_widen	counted	601	0	0
-drift	retyped/analyze/translation	counted	7011	82	177
+drift	retyped/analyze/translation	counted	1310	82	177
 drift	retyped/optimize/extract_leaf_expressions	counted	0	0	0
 drift	retyped/optimize/optimize_projections	counted	50	0	39
 drift	retyped/optimize/optimize_unions	counted	3	0	0

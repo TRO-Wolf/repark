@@ -26,6 +26,10 @@ pub(crate) fn arrow(data_type: &DataType) -> Option<ArrowType> {
         DataType::Date => ArrowType::Date32,
         DataType::Timestamp => ArrowType::Timestamp(TimeUnit::Microsecond, Some(Arc::from(ZONE))),
         DataType::TimestampNtz => ArrowType::Timestamp(TimeUnit::Microsecond, None),
+        DataType::TimestampNs => ArrowType::Timestamp(TimeUnit::Nanosecond, None),
+        DataType::TimestampTzNs => {
+            ArrowType::Timestamp(TimeUnit::Nanosecond, Some(Arc::from(ZONE)))
+        }
         DataType::CalendarInterval => ArrowType::Interval(IntervalUnit::MonthDayNano),
         DataType::YearMonthInterval(_) => ArrowType::Interval(IntervalUnit::YearMonth),
         DataType::DayTimeInterval(_) => ArrowType::Duration(TimeUnit::Microsecond),
@@ -86,6 +90,8 @@ pub(crate) fn logical(data_type: &ArrowType) -> Option<DataType> {
         ArrowType::Date32 => DataType::Date,
         ArrowType::Timestamp(TimeUnit::Microsecond, None) => DataType::TimestampNtz,
         ArrowType::Timestamp(TimeUnit::Microsecond, Some(_)) => DataType::Timestamp,
+        ArrowType::Timestamp(TimeUnit::Nanosecond, None) => DataType::TimestampNs,
+        ArrowType::Timestamp(TimeUnit::Nanosecond, Some(_)) => DataType::TimestampTzNs,
         ArrowType::Interval(IntervalUnit::MonthDayNano) => DataType::CalendarInterval,
         ArrowType::Interval(IntervalUnit::YearMonth) => {
             DataType::year_month(YearMonthField::Year, YearMonthField::Month).ok()?
@@ -127,10 +133,7 @@ pub(crate) fn logical(data_type: &ArrowType) -> Option<DataType> {
         | ArrowType::Date64
         | ArrowType::Time32(_)
         | ArrowType::Time64(_)
-        | ArrowType::Timestamp(
-            TimeUnit::Second | TimeUnit::Millisecond | TimeUnit::Nanosecond,
-            _,
-        )
+        | ArrowType::Timestamp(TimeUnit::Second | TimeUnit::Millisecond, _)
         | ArrowType::Duration(TimeUnit::Second | TimeUnit::Millisecond | TimeUnit::Nanosecond)
         | ArrowType::Interval(IntervalUnit::DayTime)
         | ArrowType::FixedSizeBinary(_)
@@ -182,6 +185,8 @@ pub(crate) fn plain(data_type: &DataType) -> DataType {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::Variant
@@ -232,10 +237,36 @@ pub(crate) fn of_lists(data_type: &DataType) -> bool {
     let DataType::Array { element, .. } = data_type else {
         return false;
     };
-    if matches!(**element, DataType::Array { .. }) {
-        return of_lists(element);
+    match &**element {
+        DataType::Array { .. } => of_lists(element),
+        DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs => false,
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Byte
+        | DataType::Short
+        | DataType::Integer
+        | DataType::Long
+        | DataType::Float
+        | DataType::Double
+        | DataType::Decimal(_)
+        | DataType::String(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::Timestamp
+        | DataType::TimestampNtz
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => true,
     }
-    !matches!(**element, DataType::Map { .. } | DataType::Struct(_))
 }
 
 pub(crate) fn same(found: &ArrowType, expected: &DataType) -> bool {

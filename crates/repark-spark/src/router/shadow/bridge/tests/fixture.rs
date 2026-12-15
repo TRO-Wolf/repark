@@ -68,17 +68,23 @@ pub(super) fn named_like_ids(first: &str, second: &str) -> RecordBatch {
 pub(super) const T_ROWS: &str = "(1, 1, named_struct('x', 1, 'y', 7)), (2, 2, named_struct('x', 2, 'y', 7)), (3, NULL, named_struct('x', CAST(NULL AS INT), 'y', 7)), (4, 4, named_struct('x', 4, 'y', 7)), (5, 5, named_struct('x', 5, 'y', 7)), (6, -1, named_struct('x', -1, 'y', 7))";
 
 pub(super) async fn fixture() -> Fixture {
+    fixture_with(&[]).await
+}
+
+pub(super) async fn fixture_with(settings: &[(&str, &str)]) -> Fixture {
     let warehouse = TempDir::new().expect("warehouse");
-    let session = ReparkSession::builder()
+    let mut builder = ReparkSession::builder()
         .with_extension(Arc::new(SparkExtension))
         .with_sql_dialect(Arc::new(SparkDialect) as Arc<dyn SqlDialect>)
         .config("spark.sql.catalog.ice.type", "hadoop")
         .config(
             "spark.sql.catalog.ice.warehouse",
             warehouse.path().to_str().expect("utf-8 warehouse"),
-        )
-        .build()
-        .expect("spark session");
+        );
+    for (key, value) in settings {
+        builder = builder.config(*key, *value);
+    }
+    let session = builder.build().expect("spark session");
     session
         .register_configured_catalogs()
         .await
@@ -154,8 +160,9 @@ pub(super) async fn bound(fx: &Fixture, sql: &str) -> (World, Statement) {
     let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);
     let world = gather(&seen, &measured, settings).await;
-    let (_, statement) = world
+    let statement = world
         .bind(&measured, sql, &result, "Query")
+        .and_then(|(_, held)| held)
         .unwrap_or_else(|error| panic!("{sql} binds: {error}"));
     (world, statement.expect("a bound query"))
 }
@@ -192,6 +199,7 @@ pub(super) async fn binding(fx: &Fixture, sql: &str) -> Result<(), String> {
     let world = gather(&seen, &measured, settings).await;
     world
         .bind(&measured, sql, &result, "Query")
+        .and_then(|(_, held)| held)
         .map(|_| ())
         .map_err(|error| error.to_string())
 }
@@ -258,8 +266,9 @@ pub(super) async fn refused(fx: &Fixture, sql: &str) -> Refused {
     let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);
     let world = gather(&seen, &measured, settings).await;
-    let (_, statement) = world
+    let statement = world
         .bind(&measured, sql, &stand_in, "Query")
+        .and_then(|(_, held)| held)
         .unwrap_or_else(|error| panic!("{sql} binds: {error}"));
     let statement = statement.expect("a bound query");
     let state = ctx.state();

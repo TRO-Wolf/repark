@@ -16,6 +16,14 @@ repark_error::deep_leaf!(ExtensionType);
 
 impl ExtensionType {
     #[must_use]
+    pub fn data_type(self) -> DataType {
+        match self {
+            Self::TimestampNs => DataType::TimestampNs,
+            Self::TimestampTzNs => DataType::TimestampTzNs,
+        }
+    }
+
+    #[must_use]
     pub fn word(self) -> &'static str {
         match self {
             Self::TimestampNs => "timestamp_ns",

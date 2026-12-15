@@ -33,6 +33,8 @@ pub enum DataType {
     Date,
     Timestamp,
     TimestampNtz,
+    TimestampNs,
+    TimestampTzNs,
     Time(TimePrecision),
     CalendarInterval,
     YearMonthInterval(YearMonthRange),
@@ -97,6 +99,16 @@ impl DataType {
 
     pub fn day_time(start: DayTimeField, end: DayTimeField) -> Result<Self, Error> {
         DayTimeRange::new(start, end).map(Self::DayTimeInterval)
+    }
+
+    #[must_use]
+    pub fn is_nanos(&self) -> bool {
+        matches!(self, Self::TimestampNs | Self::TimestampTzNs)
+    }
+
+    #[must_use]
+    pub fn holds_nanos(&self) -> bool {
+        self.distinct_parts().into_iter().any(DataType::is_nanos)
     }
 }
 

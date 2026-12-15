@@ -36,6 +36,8 @@ impl DataType {
             | Self::Date
             | Self::Timestamp
             | Self::TimestampNtz
+            | Self::TimestampNs
+            | Self::TimestampTzNs
             | Self::Time(_)
             | Self::CalendarInterval
             | Self::YearMonthInterval(_)
@@ -80,6 +82,8 @@ impl DataType {
             | Self::Date
             | Self::Timestamp
             | Self::TimestampNtz
+            | Self::TimestampNs
+            | Self::TimestampTzNs
             | Self::Time(_)
             | Self::CalendarInterval
             | Self::YearMonthInterval(_)
@@ -116,6 +120,8 @@ impl DataType {
             | Self::Date
             | Self::Timestamp
             | Self::TimestampNtz
+            | Self::TimestampNs
+            | Self::TimestampTzNs
             | Self::Time(_)
             | Self::CalendarInterval
             | Self::YearMonthInterval(_)
@@ -174,6 +180,8 @@ impl Clone for DataType {
             Self::Date => Self::Date,
             Self::Timestamp => Self::Timestamp,
             Self::TimestampNtz => Self::TimestampNtz,
+            Self::TimestampNs => Self::TimestampNs,
+            Self::TimestampTzNs => Self::TimestampTzNs,
             Self::Time(p) => Self::Time(*p),
             Self::CalendarInterval => Self::CalendarInterval,
             Self::YearMonthInterval(r) => Self::YearMonthInterval(*r),
@@ -224,6 +232,8 @@ impl Drop for DataType {
             | Self::Date
             | Self::Timestamp
             | Self::TimestampNtz
+            | Self::TimestampNs
+            | Self::TimestampTzNs
             | Self::Time(_)
             | Self::CalendarInterval
             | Self::YearMonthInterval(_)

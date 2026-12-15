@@ -37,13 +37,14 @@ postfix, `LIKE`, `IN`, function form, a kernel's spelling), casts (a cast of a n
 
 | File | Holds |
 |---|---|
-| `src/class.rs` | `Class` (26 classes a row names), `class_of`; numeric precedence |
+| `src/class.rs` | `Class` (28 classes a row names), `class_of`; numeric precedence; NS1 classes `TimestampNs`/`TimestampTzNs` |
+| `src/nanos.rs` | RePark's nanos rules (not Spark's; Spark 4.1.2 refuses both): cast table (target-then-input nullability), NULL coercion, floor cast to `TIMESTAMP`, proven `coalesce` only, `CASE`, `unnamed` output names; tests in `nanos/tests.rs`. |
 | `src/casts.rs` | `CAST_ROWS` (from, to, when, legacy, ansi, cells), first match, nested recursion with Spark's nullability; `NULL_ROWS` (added nullability); `up_cast`; `FAIL_ROWS`, `can_fail` |
 | `src/settings.rs` | `SETTINGS`; the `Rules` a snapshot gives, or the setting refused by name |
 | `src/common.rs` | tightest and wider common types (ANSI, legacy) in one walk visiting each node pair once (`common/tests.rs` counts visits), decimal widening/bounding, nested merge |
 | `src/coercion.rs` | `SparkCoercion` (function-api's `Coercion`): the implicit conversion to an `Expect` per mode; `EXPECTS`, the site of a function that converts nothing but a NULL; unit NAMES2: arrays coerce by Spark's element-nullability rule |
 | `src/collation.rs` | `COLLATING` (comparisons, `IN`, `concat`, `CASE`); explicit wins, then one implicit; two explicit is `COLLATION_MISMATCH.EXPLICIT`, two implicit `INDETERMINATE_COLLATION_IN_EXPRESSION`; `COLLATE`'s type; unit FWG1: `collated_with_origins` merges `CollationOrigin` left to right (`Conflict` -> `COLLATION_MISMATCH.EXPLICIT`, `Indeterminate` fall-back) |
-| `src/types.rs` | `SparkTypes` (the analyzer's `TypeRules`): written type, cast, CASE, element key, chained casts, spelled names, `COLLATE`, collation; NAMES2 TIME gate (`implicit_cast`/`check_call`, backstop `allow_cast`/`allow_call`); FWG1 `collated_origins`; DTX1/DTA1/DTT1: `Locale.ROOT` extract gate, `try_add`/`try_subtract` as `+`/`-`, TIME promotion, `make_timestamp*` NULL-Time fallback |
+| `src/types.rs` | `SparkTypes` (the analyzer's `TypeRules`): written type, cast, CASE, element key, chained casts, spelled names, `COLLATE`, collation; NAMES2 TIME gate (`implicit_cast`/`check_call`, backstop `allow_cast`/`allow_call`); FWG1 `collated_origins`; DTX1/DTA1/DTT1: `Locale.ROOT` extract gate, `try_add`/`try_subtract` as `+`/`-`, TIME promotion, `make_timestamp*` NULL-Time fallback; NS1: `cast` asks `nanos` first for a cast holding a nanosecond type |
 | `src/operators.rs`, `src/operators/` | The operator table and its rule files; DTA1: `try_temporal` routes temporal `try_add`/`try_subtract`/`try_multiply`/`try_divide` through `+`/`-`/`*`/`/`, always nullable; `chained` delegates likewise: [src/operators/map.md](src/operators/map.md). |
 | `src/output.rs` | names/error text of calls, casts, `CASE`; `SPELLINGS`/`CAST_FUNCTIONS`; NAMES2 literals/`extract` FROM; FWG1 `FILTER (WHERE ...)`/`WITHIN GROUP`, `current_time`/`try_to_time` spellings, `spelled_only`; DTT1: 2/3-argument `make_timestamp_ltz` spellings as `make_timestamp(...)`, `try_make_timestamp_ntz`/2 wrapped Rules: [CONTRACT.md](CONTRACT.md#per-file-rules). |
 | `src/fields.rs` | the field name Spark gives a `struct` or `arrays_zip` argument Rules: [CONTRACT.md](CONTRACT.md#per-file-rules). |

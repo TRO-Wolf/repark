@@ -34,7 +34,9 @@ stored into what, what a result column is called, and which error is reported wh
    those; this crate answers its questions.
 5. **Spark is the only authority.** DataFusion's coercion, another engine's rule, or what seems reasonable is
    not a source for a row. Where RePark deliberately differs from Spark, the row says so and points at the
-   recorded divergence.
+   recorded divergence. The nanosecond rules are RePark's, not Spark's (owner, 2026-12-15): they live in their own
+   module, their oracle is RePark's own route, and a shape binds only where a named test proves it equal to that
+   route.
 6. **A table is data a reviewer can read.** A rule is a row, not a branch buried in a function, wherever the
    rule is regular enough to be one.
 

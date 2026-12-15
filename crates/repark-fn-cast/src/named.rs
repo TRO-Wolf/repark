@@ -313,6 +313,8 @@ fn class_of(data_type: &DataType) -> Option<Class> {
         DataType::Char(_)
         | DataType::Varchar(_)
         | DataType::Time(_)
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Geometry(_)
         | DataType::Geography(_) => return None,
     })

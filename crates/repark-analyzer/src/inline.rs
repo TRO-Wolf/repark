@@ -14,9 +14,11 @@ use crate::analyze::Binder;
 use crate::derived::entry_of;
 use crate::output::Shape;
 use crate::relation::{From, Output, OutputItem, stack_of};
-use crate::rules::{LimitClause, LimitValue, Naming, RelationKind as Named};
+use crate::rules::{LimitClause, LimitValue, Naming, Nanos, RelationKind as Named};
 use crate::scope::ScopeStack;
 use crate::unsupported::Unsupported;
+
+const UNNAMED_NANOS: &str = "the output name of an inline table column";
 
 enum Constancy {
     Constant,
@@ -114,6 +116,8 @@ fn safe_leaf_cast(from: &DataType, to: &DataType) -> bool {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
@@ -222,6 +226,8 @@ fn binary_collations(data_type: &DataType) -> bool {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
@@ -785,6 +791,12 @@ impl Binder<'_> {
                 .types()
                 .inline_column(&types, label, &mode)
                 .map_err(|error| self.place(error, origin))?;
+            if names.is_empty()
+                && common.holds_nanos()
+                && let Some(what) = self.types().nanos(&Nanos::Kind(UNNAMED_NANOS))
+            {
+                return Err(self.refuse(&Unsupported::Nanosecond(what), origin));
+            }
             let mut nullable = false;
             for row in &mut bound {
                 let value =

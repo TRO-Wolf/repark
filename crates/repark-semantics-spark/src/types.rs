@@ -1,6 +1,6 @@
 use repark_analyzer::{
-    Branches, CastForm, Collating, CollationOrigin, Operand, SetOperation, Strength, TypeRules,
-    Unsupported,
+    Branches, CastForm, Collating, CollationOrigin, Nanos, Operand, SetOperation, Shape, Strength,
+    TypeRules, Unsupported,
 };
 use repark_error::stack::{Depth, descend};
 use repark_error::{Condition, Error};
@@ -125,6 +125,8 @@ fn holds(data_type: &DataType, found: fn(&DataType) -> bool) -> bool {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
@@ -266,6 +268,8 @@ fn written_at(written: &DataType, depth: Depth) -> DataType {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -315,6 +319,9 @@ impl TypeRules for SparkTypes {
         }
         if !self.time && has_time(to) {
             return Err(time_refused());
+        }
+        if let Some(answer) = crate::nanos::cast(input, to, form) {
+            return answer;
         }
         let ansi = ansi_of(mode);
         let context = match form {
@@ -404,6 +411,8 @@ impl TypeRules for SparkTypes {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
@@ -639,6 +648,14 @@ impl TypeRules for SparkTypes {
 
     fn allow_call(&self, function: &FunctionId, arguments: &[Argument], mode: &Mode) -> bool {
         self.time || !is_disabled_time_call(function, arguments, mode)
+    }
+
+    fn nanos(&self, site: &Nanos<'_>) -> Option<&'static str> {
+        crate::nanos::refused(site)
+    }
+
+    fn nanos_name(&self, shape: &Shape) -> Option<&'static str> {
+        crate::nanos::unnamed(shape)
     }
 
     fn collated_origins(

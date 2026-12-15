@@ -214,7 +214,9 @@ pub fn wider_for_string(left: &DataType, right: &DataType) -> Option<DataType> {
                 Class::Byte | Class::Short | Class::Int | Class::Long => Some(DataType::Long),
                 Class::Float | Class::Double | Class::Decimal => Some(DataType::Double),
                 Class::Null => Some(if is_string(left) { left } else { right }.clone()),
-                Class::YearMonth | Class::DayTime => None,
+                Class::YearMonth | Class::DayTime | Class::TimestampNs | Class::TimestampTzNs => {
+                    None
+                }
                 Class::Boolean
                 | Class::String
                 | Class::Char

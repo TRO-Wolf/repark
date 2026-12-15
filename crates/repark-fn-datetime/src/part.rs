@@ -150,6 +150,8 @@ fn interval_part(part: Part, data_type: &DataType) -> Option<Result<DataType, Re
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::Array { .. }
         | DataType::Map { .. }

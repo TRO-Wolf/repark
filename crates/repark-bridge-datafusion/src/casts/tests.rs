@@ -375,3 +375,80 @@ fn the_combined_table_answers_its_rows_and_no_other_function() {
         assert_eq!(combined(&id), None, "{name}");
     }
 }
+
+#[test]
+fn no_row_widens_to_or_from_a_nanosecond_type() {
+    assert!(
+        WIDENED
+            .iter()
+            .all(|(_, from, to)| !from.holds_nanos() && !to.holds_nanos())
+    );
+    for (name, _, _) in WIDENED {
+        let id = FunctionId::builtin(name).unwrap();
+        for nanos in [DataType::TimestampNs, DataType::TimestampTzNs] {
+            assert_eq!(widened(&id, &nanos), None, "{name}");
+            assert!(!exact(&nanos, &DataType::Long) && !exact(&nanos, &DataType::Double));
+        }
+    }
+}
+
+#[test]
+fn a_nanosecond_argument_reaches_a_widened_call_uncast() {
+    for nanos in [DataType::TimestampNs, DataType::TimestampTzNs] {
+        for (udaf, name) in [
+            (sum_udaf(), "sum"),
+            (avg_udaf(), "avg"),
+            (regr_avgy_udaf(), "regr_avgy"),
+        ] {
+            let built = called(&udaf, name, &Scalar::Null(nanos.clone()), DataType::Double);
+            assert!(built.as_ref().is_ok_and(|built| uncast(built)), "{name}");
+        }
+    }
+}
+
+fn lists_of(element: &DataType, built: Vec<Built>) -> Result<Vec<Built>, String> {
+    let list = DataType::array(element.clone(), false);
+    let call = Call {
+        signature: ResolvedSignature::new(
+            FunctionId::builtin("array").unwrap(),
+            vec![list.clone(), list.clone()],
+            Output::Value {
+                data_type: DataType::array(list.clone(), false),
+                nullable: false,
+            },
+            Mode::new(Vec::new()).unwrap(),
+            false,
+        )
+        .unwrap(),
+        arguments: vec![bound_null(list.clone()), bound_null(list)],
+    };
+    elements(&call, built).map_err(|stop| match stop {
+        Stop::Not(kind) => kind,
+        Stop::Fail(error) => format!("error {error}"),
+    })
+}
+
+#[test]
+fn lists_of_nanosecond_values_reach_the_array_call_uncast_where_microseconds_are_cast() {
+    let micros = DataType::Timestamp;
+    let first = make_array(vec![lit(ScalarValue::TimestampMicrosecond(
+        Some(1),
+        Some("UTC".into()),
+    ))]);
+    let second = built_null(&DataType::array(micros.clone(), false));
+    let cast = lists_of(&micros, vec![first, second]).unwrap();
+    assert!(
+        cast.iter()
+            .all(|argument| matches!(argument, Built::Cast(_)))
+    );
+    for (nanos, zone) in [
+        (DataType::TimestampNs, None),
+        (DataType::TimestampTzNs, Some("UTC".into())),
+    ] {
+        let built = vec![
+            make_array(vec![lit(ScalarValue::TimestampNanosecond(Some(1), zone))]),
+            built_null(&DataType::array(nanos.clone(), false)),
+        ];
+        assert_eq!(lists_of(&nanos, built.clone()), Ok(built), "{nanos:?}");
+    }
+}

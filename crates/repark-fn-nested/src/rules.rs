@@ -108,6 +108,8 @@ fn columns_of(collection: &DataType, position: bool) -> Option<Vec<Column>> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -207,6 +209,8 @@ fn element_of(data_type: &DataType) -> Option<(&DataType, bool)> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -359,6 +363,8 @@ pub(crate) fn map_entries_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> 
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -870,6 +876,8 @@ pub(crate) fn sort_array_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)

@@ -13,15 +13,15 @@ change, made before the code that needs it.
 | Path | What it holds |
 |---|---|
 | `src/lib.rs` | The module list and the public re-exports. |
-| `src/logical.rs`, `src/logical/tree.rs` | `DataType` and its checked parameters; its `Clone`, `Drop`, `Debug` and `nesting`, all without recursion. |
+| `src/logical.rs`, `src/logical/tree.rs` | `DataType` and its checked parameters; its `Clone`, `Drop`, `Debug` and `nesting`, all without recursion. NS1 adds `TimestampNs`/`TimestampTzNs` (`TIMESTAMP_NS`/`TIMESTAMPTZ_NS`), named by `is_nanos`/`holds_nanos`. |
 | `src/collate.rs`, `src/collate/` | `Collation`: the 145 base names of `collations()`, Spark's name reading (linear), the canonical name, decided equality; `suggest.rs` Spark's proposals. |
 | `src/columns.rs`, `src/columns/tree.rs` | `Field` with its optional Iceberg `FieldId`, `Schema`, `Metadata`; metadata values without recursion. `Field::with_metadata` is fallible: a `comment` that is not a string or `null` is refused with `REPARK_SCALAR_TYPE_MISMATCH` (Spark throws a JVM `ClassCastException` from `StructField.sql`); `with_metadata_of(&field)` copies a checked field's metadata. |
-| `src/print.rs` | The printers `type_name`, `simple_string`, `catalog_string`, `sql`, by an explicit stack. |
+| `src/print.rs` | The printers `type_name`, `simple_string`, `catalog_string`, `sql`, by an explicit stack. NS1: `timestamp_ns`/`timestamptz_ns` (simple/catalog), `TIMESTAMP_NS`/`TIMESTAMPTZ_NS` (SQL). |
 | `src/zone.rs` | Zone rules as an interface (unit P2b): `ZoneRules`, `RegionRules`, `LocalOffsets`, `Zone`, `Resolved`, `ZoneName`, `SHORT_ZONE_IDS`. |
 | `src/compare.rs`, `src/compare/`, `src/fold.rs` | The named comparisons of types; `metadata.rs` Spark's `Metadata.equals`; Java's and `UTF8_LCASE`'s case rules. |
 | `src/literal.rs`, `src/literal/` | `Scalar` and its checked values, `Scalar::minimum_decimal` the decimal of an integral literal's digits; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` and `same/` the four comparisons ([src/literal/map.md](src/literal/map.md)), `tree.rs` `Literal.sql`, `Clone`, `Drop`. |
 | `src/failure.rs`, `src/keys.rs` | The `repark_error::Error` builders and `MAX_NESTING`; the field metadata keys. |
-| `src/stored.rs`, `src/stored/` | The stored forms (unit T1): `kind.rs` types and fields, `meta.rs` metadata, `value.rs` scalars; `tests/` the generator and the hostile texts. |
+| `src/stored.rs`, `src/stored/` | The stored forms (unit T1): `kind.rs` types and fields, `meta.rs` metadata, `value.rs` scalars; `tests/` the generator and the hostile texts. NS1 atoms `timestamp_nanos`/`timestamp_tz_nanos`, apart from the plan extension words. |
 | `tests/cells/`, `tests/fixtures/` | Tests driven by Spark 4.1.2 cells. Unit tests sit beside each module. |
 | `tests/cells/third_review.rs` | The third review's finding tests: maps keyed by a nested float, a top-level float key stored normalized, a map keyed by a map or a `VARIANT` refused, a nested map's value nullability checked against its slot, a `comment` that is not a string refused when the field is built. |
 | `tests/fixtures/map_keys.requests.txt`, `map_keys.answers.txt` | 348 Spark 4.1.2 cells (recorder): 244 grouping cells (two maps holding a float in their key or value, at 15 positions, `DOUBLE` and `FLOAT`, eight value pairs each; two-entry maps in other orders) and 104 build cells (`map(k1, 1, k2, 2)` and `map(k1, 1)` with top-level, array, struct and array-of-struct float keys, under `mapKeyDedupPolicy` `EXCEPTION` and `LAST_WIN`). |

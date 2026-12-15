@@ -545,6 +545,9 @@ impl Binder<'_> {
                 access: Access::Visible,
             })
             .collect();
+        if columns.iter().any(|column| column.data_type.holds_nanos()) {
+            self.nanos = crate::nanos::Reached::Yes;
+        }
         self.hide(table, &scan, &mut columns);
         let entry = Entry {
             qualifiers: Vec::new(),
