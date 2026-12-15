@@ -43,6 +43,8 @@ fn type_of(data_type: &ArrowType, depth: usize) -> Result<DataType, String> {
         ArrowType::Utf8 | ArrowType::LargeUtf8 | ArrowType::Utf8View => DataType::string(),
         ArrowType::Binary | ArrowType::LargeBinary | ArrowType::BinaryView => DataType::Binary,
         ArrowType::Date32 | ArrowType::Date64 => DataType::Date,
+        ArrowType::Timestamp(TimeUnit::Nanosecond, None) => DataType::TimestampNs,
+        ArrowType::Timestamp(TimeUnit::Nanosecond, Some(_)) => DataType::TimestampTzNs,
         ArrowType::Timestamp(_, None) => DataType::TimestampNtz,
         ArrowType::Timestamp(_, Some(_)) => DataType::Timestamp,
         ArrowType::Decimal128(precision, scale) | ArrowType::Decimal256(precision, scale) => {

@@ -203,6 +203,8 @@ fn leaf_equal(a: &DataType, b: &DataType) -> bool {
         | (DataType::Date, DataType::Date)
         | (DataType::Timestamp, DataType::Timestamp)
         | (DataType::TimestampNtz, DataType::TimestampNtz)
+        | (DataType::TimestampNs, DataType::TimestampNs)
+        | (DataType::TimestampTzNs, DataType::TimestampTzNs)
         | (DataType::CalendarInterval, DataType::CalendarInterval)
         | (DataType::Variant, DataType::Variant) => true,
         (
@@ -222,6 +224,8 @@ fn leaf_equal(a: &DataType, b: &DataType) -> bool {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)

@@ -48,6 +48,8 @@ fn string_of(data_type: &DataType) -> Option<repark_types::Collation> {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
@@ -114,6 +116,8 @@ fn joined_part(input: &RuleInput<'_>, at: usize, text: &DataType) -> Result<Conv
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -291,6 +295,8 @@ pub(crate) fn raised_message(input: &RuleInput<'_>, at: usize) -> Result<(), Ref
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::YearMonthInterval(_)
         | DataType::DayTimeInterval(_)

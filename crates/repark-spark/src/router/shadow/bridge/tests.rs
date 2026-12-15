@@ -15,6 +15,7 @@ mod elements;
 mod fixture;
 mod functions;
 mod maps;
+mod nanos;
 mod relations;
 mod rules;
 mod shapes;

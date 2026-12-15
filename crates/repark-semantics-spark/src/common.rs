@@ -59,6 +59,8 @@ pub fn decimal_of(data_type: &DataType) -> Option<DecimalType> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -134,6 +136,8 @@ pub fn wider_than(wide: DecimalType, other: &DataType) -> bool {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -252,6 +256,8 @@ fn for_decimal(left: &DataType, right: &DataType) -> Option<DataType> {
             | Class::Date
             | Class::Timestamp
             | Class::TimestampNtz
+            | Class::TimestampNs
+            | Class::TimestampTzNs
             | Class::Time
             | Class::CalendarInterval
             | Class::YearMonth
@@ -292,7 +298,7 @@ fn promote_string(left: &DataType, right: &DataType, ansi: bool) -> Option<DataT
             Class::Byte | Class::Short | Class::Int | Class::Long => Some(DataType::Long),
             Class::Float | Class::Double | Class::Decimal => Some(DataType::Double),
             Class::Null => Some(string.clone()),
-            Class::YearMonth | Class::DayTime => None,
+            Class::YearMonth | Class::DayTime | Class::TimestampNs | Class::TimestampTzNs => None,
             Class::Boolean
             | Class::String
             | Class::Char
@@ -481,6 +487,8 @@ pub fn has_string(data_type: &DataType) -> bool {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)

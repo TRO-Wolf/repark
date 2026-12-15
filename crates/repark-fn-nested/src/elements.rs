@@ -169,6 +169,8 @@ fn index_conversion(item: &repark_function_api::Argument) -> Option<Conversion> 
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -227,6 +229,8 @@ fn element_of(input: &RuleInput<'_>, try_form: bool) -> Result<Bound, Refusal> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -394,6 +398,8 @@ pub(crate) fn array_join_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)

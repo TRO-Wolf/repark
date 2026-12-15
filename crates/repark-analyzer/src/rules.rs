@@ -9,7 +9,7 @@ use crate::output::Shape;
 
 mod types;
 
-pub use types::{Branches, CastForm, Collating, Operand, Strength, TypeRules};
+pub use types::{Branches, CastForm, Collating, Nanos, Operand, Strength, TypeRules};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Interpretation {

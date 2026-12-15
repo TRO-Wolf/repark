@@ -80,6 +80,8 @@ fn leaf_simple(data_type: &DataType) -> String {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -111,6 +113,8 @@ fn leaf_sql(data_type: &DataType) -> String {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -200,6 +204,8 @@ fn expand<'a>(data_type: &'a DataType, form: Form, out: &mut Vec<Piece<'a>>) {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -252,6 +258,8 @@ impl DataType {
             Self::Date => "date".to_string(),
             Self::Timestamp => "timestamp".to_string(),
             Self::TimestampNtz => "timestamp_ntz".to_string(),
+            Self::TimestampNs => "timestamp_ns".to_string(),
+            Self::TimestampTzNs => "timestamptz_ns".to_string(),
             Self::Time(p) => format!("time({})", p.get()),
             Self::CalendarInterval => "interval".to_string(),
             Self::YearMonthInterval(r) => year_month_name(*r),

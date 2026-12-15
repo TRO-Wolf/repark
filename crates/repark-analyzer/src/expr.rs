@@ -58,6 +58,8 @@ pub(crate) fn holds_char(data_type: &DataType) -> bool {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
@@ -220,12 +222,12 @@ impl Binder<'_> {
         mode: &CastMode,
         stack: &ScopeStack,
     ) -> Result<Typed, Error> {
-        let WrittenType::Spark(written) = to else {
+        if let WrittenType::Nested(_) = to {
             return Err(self.refuse(
                 &Unsupported::Expression("a cast to an extension type"),
                 origin,
             ));
-        };
+        }
         let (form, kind) = match mode {
             CastMode::Default => (CastForm::Cast, CastKind::Explicit),
             CastMode::Try => (CastForm::Try, CastKind::Try),
@@ -236,10 +238,21 @@ impl Binder<'_> {
             }
         };
         let input = self.expr(value, stack)?;
+        let target = match to {
+            WrittenType::Spark(written) => self
+                .types()
+                .written(written)
+                .map_err(|error| self.place(error, origin))?,
+            WrittenType::Extension(extension) => extension.data_type(),
+            WrittenType::Nested(_) => {
+                return Err(self.refuse(
+                    &Unsupported::Expression("a cast to an extension type"),
+                    origin,
+                ));
+            }
+        };
+        self.nanos |= target.holds_nanos();
         let types = self.types();
-        let target = types
-            .written(written)
-            .map_err(|error| self.place(error, origin))?;
         let shape = Shape::Cast {
             input: Box::new(input.shape),
             target: target.clone(),
@@ -855,6 +868,8 @@ impl Binder<'_> {
                     | DataType::Date
                     | DataType::Timestamp
                     | DataType::TimestampNtz
+                    | DataType::TimestampNs
+                    | DataType::TimestampTzNs
                     | DataType::Time(_)
                     | DataType::CalendarInterval
                     | DataType::YearMonthInterval(_)

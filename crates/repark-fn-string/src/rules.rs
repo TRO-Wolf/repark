@@ -43,6 +43,8 @@ pub(crate) fn mixed_collations(input: &RuleInput<'_>, strings: usize) -> Option<
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
@@ -492,6 +494,8 @@ fn padded(input: &RuleInput<'_>, name: &str) -> Result<Bound, Refusal> {
             | DataType::Date
             | DataType::Timestamp
             | DataType::TimestampNtz
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Time(_)
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
@@ -758,6 +762,8 @@ fn random_seed(input: &RuleInput<'_>) -> Result<Conversion, Refusal> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)

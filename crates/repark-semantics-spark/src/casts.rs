@@ -237,6 +237,8 @@ fn variant_target(data_type: &DataType, structs_and_maps: bool) -> bool {
             | DataType::CalendarInterval
             | DataType::YearMonthInterval(_)
             | DataType::DayTimeInterval(_)
+            | DataType::TimestampNs
+            | DataType::TimestampTzNs
             | DataType::Geometry(_)
             | DataType::Geography(_) => false,
         };
@@ -381,6 +383,8 @@ fn decimal_fits(from: &DataType, to: DecimalType) -> bool {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -424,6 +428,8 @@ pub fn force_nullable(from: &DataType, to: &DataType) -> bool {
                 | DataType::Date
                 | DataType::Timestamp
                 | DataType::TimestampNtz
+                | DataType::TimestampNs
+                | DataType::TimestampTzNs
                 | DataType::Time(_)
                 | DataType::CalendarInterval
                 | DataType::YearMonthInterval(_)
@@ -465,6 +471,8 @@ fn tighter(decimal: DecimalType, other: &DataType) -> bool {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)
@@ -771,6 +779,8 @@ fn unit(data_type: &DataType) -> Option<(i128, i128)> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::Array { .. }
@@ -803,6 +813,8 @@ fn whole_range(data_type: &DataType) -> Option<i128> {
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::YearMonthInterval(_)

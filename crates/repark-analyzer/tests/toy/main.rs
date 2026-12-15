@@ -515,3 +515,31 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
         assert!(error.context().is_some(), "{text}");
     }
 }
+
+#[test]
+fn a_nanosecond_cast_reaches_the_dialect_and_stays_unbound_as_not_yet() {
+    for text in [
+        "SELECT CAST(NULL AS timestamp_ns) AS v",
+        "SELECT CAST(k AS timestamptz_ns) AS v FROM ice.ns.t",
+        "SELECT CAST(k AS timestamp_ns) + 1 AS v FROM ice.ns.t",
+    ] {
+        let error = toy(text).expect_err(text);
+        assert_eq!(
+            error.condition(),
+            Condition::ReparkNotSupportedYet,
+            "{text}"
+        );
+        assert!(
+            !error.message().contains("extension type"),
+            "{text}: {}",
+            error.message()
+        );
+    }
+    let error =
+        toy("SELECT CAST(k AS array<timestamp_ns>) AS v FROM ice.ns.t").expect_err("nested");
+    assert!(
+        error.message().contains("a cast to an extension type"),
+        "{}",
+        error.message()
+    );
+}

@@ -84,6 +84,7 @@ pub(crate) struct Binder<'a> {
     pub table_arguments: bool,
     pub metadata: crate::metadata::Metadata,
     pub stand_ins: Vec<(usize, usize)>,
+    pub nanos: bool,
 }
 
 impl<'a> Binder<'a> {
@@ -127,6 +128,7 @@ impl<'a> Binder<'a> {
             table_arguments: false,
             metadata: crate::metadata::Metadata::default(),
             stand_ins: Vec::new(),
+            nanos: false,
         })
     }
 
@@ -234,7 +236,8 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
     let mut binder = Binder::new(inputs, &statement.origin)?;
     let output = binder
         .query(query, &[])
-        .map_err(|error| crate::precedence::winner(statement, query, inputs, error))?;
+        .map_err(|error| crate::precedence::winner(statement, query, inputs, error))
+        .map_err(|error| crate::nanos::refused(&binder, error, &statement.origin))?;
     let bound = Bound::Query(Query {
         input: output.plan,
         columns: output
@@ -252,6 +255,7 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
     if !check_plan(&binder, &bound) {
         return Err(binder.refuse(&Unsupported::TimeExpressionDisabled, &statement.origin));
     }
+    crate::nanos::fence(&binder, &bound, &statement.origin)?;
     Ok(bound)
 }
 
@@ -299,14 +303,16 @@ fn bound_change(
     run: impl FnOnce(&mut Binder<'_>) -> Result<Bound, Error>,
 ) -> Result<Bound, Error> {
     let mut binder = Binder::new(inputs, origin)?;
-    let bound =
-        run(&mut binder).map_err(|error| crate::precedence::changed(statement, inputs, error))?;
+    let bound = run(&mut binder)
+        .map_err(|error| crate::precedence::changed(statement, inputs, error))
+        .map_err(|error| crate::nanos::refused(&binder, error, origin))?;
     if nesting(&bound).is_err() {
         return Err(binder.refuse(&Unsupported::Nesting, origin));
     }
     if !check_plan(&binder, &bound) {
         return Err(binder.refuse(&Unsupported::TimeExpressionDisabled, origin));
     }
+    crate::nanos::fence(&binder, &bound, origin)?;
     Ok(bound)
 }
 

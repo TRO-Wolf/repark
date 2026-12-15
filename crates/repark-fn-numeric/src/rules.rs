@@ -242,6 +242,8 @@ pub(crate) fn width_bucket_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal>
         | DataType::Date
         | DataType::Timestamp
         | DataType::TimestampNtz
+        | DataType::TimestampNs
+        | DataType::TimestampTzNs
         | DataType::Time(_)
         | DataType::CalendarInterval
         | DataType::Array { .. }
