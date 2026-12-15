@@ -91,14 +91,14 @@ fn a_nullable_column_below_a_union_whose_field_is_not_nullable_is_recorded() {
     );
 }
 
-fn utc() -> Option<Arc<str>> {
-    Some(Arc::from("UTC"))
+fn utc() -> Arc<str> {
+    Arc::from("UTC")
 }
 
 #[test]
 fn the_nanosecond_types_map_to_the_arrow_types_of_todays_route() {
     let wall = ArrowType::Timestamp(TimeUnit::Nanosecond, None);
-    let instant = ArrowType::Timestamp(TimeUnit::Nanosecond, utc());
+    let instant = ArrowType::Timestamp(TimeUnit::Nanosecond, Some(utc()));
     assert_eq!(
         crate::types::arrow(&DataType::TimestampNs),
         Some(wall.clone())
@@ -120,7 +120,7 @@ fn the_nanosecond_types_map_to_the_arrow_types_of_todays_route() {
     ));
     assert_eq!(
         crate::types::scalar(&repark_types::Scalar::Null(DataType::TimestampTzNs)),
-        Some(ScalarValue::TimestampNanosecond(None, utc()))
+        Some(ScalarValue::TimestampNanosecond(None, Some(utc())))
     );
     assert_eq!(
         crate::types::scalar(&repark_types::Scalar::Null(DataType::TimestampNs)),

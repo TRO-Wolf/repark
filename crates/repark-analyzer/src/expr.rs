@@ -251,7 +251,9 @@ impl Binder<'_> {
                 ));
             }
         };
-        self.nanos |= target.holds_nanos();
+        if target.holds_nanos() {
+            self.nanos = crate::nanos::Reached::Yes;
+        }
         let types = self.types();
         let shape = Shape::Cast {
             input: Box::new(input.shape),

@@ -1,13 +1,20 @@
 use repark_error::{Condition, Error};
 use repark_plan_logical::{CastKind, Expr, Node, Plan, SetKind, Statement as Bound, walk};
 use repark_plan_spec::Origin;
+use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::rules::Nanos;
 use crate::unsupported::Unsupported;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Reached {
+    No,
+    Yes,
+}
+
 pub(crate) fn refused(binder: &Binder<'_>, error: Error, origin: &Origin) -> Error {
-    if !binder.nanos || error.condition() == Condition::ReparkNotSupportedYet {
+    if binder.nanos == Reached::No || error.condition() == Condition::ReparkNotSupportedYet {
         return error;
     }
     binder.refuse(&Unsupported::Nanosecond("a refusal"), origin)
@@ -53,7 +60,7 @@ fn site(node: Node<'_>) -> Option<Nanos<'_>> {
 fn expr_site(expr: &Expr) -> Option<Nanos<'_>> {
     let result = expr.data_type();
     let arguments: Vec<_> = expr.children().into_iter().map(Expr::data_type).collect();
-    if !result.holds_nanos() && !arguments.iter().any(|one| one.holds_nanos()) {
+    if !result.holds_nanos() && !arguments.iter().any(DataType::holds_nanos) {
         return None;
     }
     Some(match expr {

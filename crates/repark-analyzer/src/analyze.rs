@@ -84,7 +84,7 @@ pub(crate) struct Binder<'a> {
     pub table_arguments: bool,
     pub metadata: crate::metadata::Metadata,
     pub stand_ins: Vec<(usize, usize)>,
-    pub nanos: bool,
+    pub nanos: crate::nanos::Reached,
 }
 
 impl<'a> Binder<'a> {
@@ -128,7 +128,7 @@ impl<'a> Binder<'a> {
             table_arguments: false,
             metadata: crate::metadata::Metadata::default(),
             stand_ins: Vec::new(),
-            nanos: false,
+            nanos: crate::nanos::Reached::No,
         })
     }
 

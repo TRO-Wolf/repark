@@ -116,17 +116,16 @@ impl Binder<'_> {
             | ExprKind::PipeOrdinal { .. } => (item, None),
         };
         let typed = self.expr(value, stack)?;
-        let name = match alias {
-            Some(name) => self.output_name(&Shape::Alias(name.clone()), &item.origin)?,
-            None => {
-                if crate::nanos::involves(&typed.expr) && !self.types().nanos_named(&typed.shape) {
-                    return Err(self.refuse(
-                        &Unsupported::Nanosecond("the output name of an expression"),
-                        &item.origin,
-                    ));
-                }
-                self.output_name(&typed.shape, &item.origin)?
+        let name = if let Some(name) = alias {
+            self.output_name(&Shape::Alias(name.clone()), &item.origin)?
+        } else {
+            if crate::nanos::involves(&typed.expr) && !self.types().nanos_named(&typed.shape) {
+                return Err(self.refuse(
+                    &Unsupported::Nanosecond("the output name of an expression"),
+                    &item.origin,
+                ));
             }
+            self.output_name(&typed.shape, &item.origin)?
         };
         Ok((typed, name))
     }
