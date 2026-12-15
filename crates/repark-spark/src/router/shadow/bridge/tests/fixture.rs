@@ -160,8 +160,9 @@ pub(super) async fn bound(fx: &Fixture, sql: &str) -> (World, Statement) {
     let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);
     let world = gather(&seen, &measured, settings).await;
-    let (_, statement) = world
+    let statement = world
         .bind(&measured, sql, &result, "Query")
+        .and_then(|(_, held)| held)
         .unwrap_or_else(|error| panic!("{sql} binds: {error}"));
     (world, statement.expect("a bound query"))
 }
@@ -198,6 +199,7 @@ pub(super) async fn binding(fx: &Fixture, sql: &str) -> Result<(), String> {
     let world = gather(&seen, &measured, settings).await;
     world
         .bind(&measured, sql, &result, "Query")
+        .and_then(|(_, held)| held)
         .map(|_| ())
         .map_err(|error| error.to_string())
 }
@@ -264,8 +266,9 @@ pub(super) async fn refused(fx: &Fixture, sql: &str) -> Refused {
     let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);
     let world = gather(&seen, &measured, settings).await;
-    let (_, statement) = world
+    let statement = world
         .bind(&measured, sql, &stand_in, "Query")
+        .and_then(|(_, held)| held)
         .unwrap_or_else(|error| panic!("{sql} binds: {error}"));
     let statement = statement.expect("a bound query");
     let state = ctx.state();

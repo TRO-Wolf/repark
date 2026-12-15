@@ -273,7 +273,8 @@ async fn today(fx: &Fixture, sql: &str) -> Today {
     let world = gather(&seen, &measured, settings).await;
     let bound = world
         .bind(&measured, sql, &result, "Query")
-        .map(|(columns, _)| {
+        .and_then(|(columns, held)| held.map(|_| columns))
+        .map(|columns| {
             columns
                 .into_iter()
                 .map(|column| (column.name, column.old, column.new))

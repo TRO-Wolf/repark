@@ -45,6 +45,32 @@ pub(crate) fn involves(expr: &Expr) -> bool {
     false
 }
 
+#[must_use]
+pub fn over_nanos(bound: &Bound) -> bool {
+    let mut found = bound
+        .output()
+        .iter()
+        .any(|shown| shown.column.data_type.holds_nanos());
+    walk(bound, &mut |node: Node<'_>| {
+        found = found || node_holds(node);
+    });
+    found
+}
+
+fn node_holds(node: Node<'_>) -> bool {
+    match node {
+        Node::Scan(scan) => scan
+            .columns
+            .iter()
+            .any(|scanned| scanned.column.data_type.holds_nanos()),
+        Node::Expr(expr) => holds(expr),
+        Node::Plan(plan) => plan
+            .shows_from(Vec::new())
+            .iter()
+            .any(|shown| shown.data_type.holds_nanos()),
+    }
+}
+
 fn holds(expr: &Expr) -> bool {
     expr.data_type().holds_nanos()
 }

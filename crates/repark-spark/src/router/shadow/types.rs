@@ -17,6 +17,31 @@ pub(super) fn logical(data_type: &ArrowType) -> Option<DataType> {
     type_of(data_type, 0).ok()
 }
 
+pub(super) fn holds_nanos(data_type: &ArrowType) -> bool {
+    let mut pending = vec![data_type];
+    while let Some(current) = pending.pop() {
+        match current {
+            ArrowType::Timestamp(TimeUnit::Nanosecond, _) => return true,
+            ArrowType::List(element)
+            | ArrowType::LargeList(element)
+            | ArrowType::ListView(element)
+            | ArrowType::LargeListView(element)
+            | ArrowType::FixedSizeList(element, _) => pending.push(element.data_type()),
+            ArrowType::Map(entries, _) => pending.push(entries.data_type()),
+            ArrowType::Struct(fields) => {
+                pending.extend(fields.iter().map(|field| field.data_type()));
+            }
+            ArrowType::Union(fields, _) => {
+                pending.extend(fields.iter().map(|(_, field)| field.data_type()));
+            }
+            ArrowType::Dictionary(_, values) => pending.push(values),
+            ArrowType::RunEndEncoded(_, values) => pending.push(values.data_type()),
+            _ => {}
+        }
+    }
+    false
+}
+
 fn field_of(field: &ArrowField, depth: usize) -> Result<Field, String> {
     type_of(field.data_type(), depth)
         .map(|data_type| Field::new(field.name().clone(), data_type, field.is_nullable()))

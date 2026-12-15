@@ -32,6 +32,7 @@ mod unsupported;
 mod window;
 
 pub use analyze::{Inputs, ViewBodies, analyze, analyze_reached};
+pub use nanos::over_nanos;
 pub use output::{CollationOrigin, OrderStyle, Shape, ShapeKind, ShapedOrder, Subqueried};
 pub use prepass::{Refers, Written, refers, refers_in};
 pub use relation::travel_of;

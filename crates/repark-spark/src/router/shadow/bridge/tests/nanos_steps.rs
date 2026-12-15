@@ -155,7 +155,7 @@ fn arrays() -> RecordBatch {
     .expect("arrays")
 }
 
-async fn steps_fixture() -> Fixture {
+pub(super) async fn steps_fixture() -> Fixture {
     let fx = nanos_fixture().await;
     fx.session
         .create_or_replace_temp_view("arr", vec![arrays()])
@@ -231,14 +231,16 @@ async fn an_unnamed_or_mixed_inline_table_of_nanosecond_values_stays_not_yet() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn an_inline_table_beside_a_nanosecond_column_differs_from_today_only_as_its_twin_does() {
+async fn an_inline_table_beside_a_nanosecond_column_is_not_yet_where_its_twin_differs_from_today() {
     let fx = steps_fixture().await;
     for (sql, twin) in INLINE_TWINS {
-        let found = differences(&fx, sql).await;
+        let mut found = Vec::new();
+        not_yet(&fx, sql, "an output unlike today's route", &mut found).await;
+        assert!(found.is_empty(), "{found:?}");
+        let found = differences(&fx, twin).await;
         assert!(
-            found.iter().all(|line| line.contains(" id today ")),
-            "{found:?}"
+            !found.is_empty() && found.iter().all(|line| line.contains(" id today ")),
+            "{twin}: {found:?}"
         );
-        assert_eq!(found, differences(&fx, twin).await, "{sql}");
     }
 }

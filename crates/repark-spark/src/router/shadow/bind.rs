@@ -5,7 +5,10 @@ use std::time::{Duration, Instant};
 
 use datafusion::error::Result as DfResult;
 use datafusion::prelude::{DataFrame, SessionContext};
-use repark_analyzer::{Inputs, ViewBodies, Written, analyze_reached, refers, refers_in, travel_of};
+use repark_analyzer::{
+    Inputs, Unsupported, ViewBodies, Written, analyze_reached, not_supported_yet, over_nanos,
+    refers, refers_in, travel_of,
+};
 use repark_bridge_datafusion::{Outcome, Statement};
 use repark_conf::Snapshot;
 use repark_conf::keys::CASE_SENSITIVE;
@@ -29,8 +32,11 @@ const CONSTRUCT_WIDTH: usize = 160;
 const PANIC: &str = "a panic in the new front";
 const SHADOW_THREAD: &str = "repark-shadow";
 const SHADOW_STACK: usize = 128 * 1024 * 1024;
+const UNLIKE_TODAY: &str = "an output unlike today's route";
 
 static QUIET: Once = Once::new();
+
+pub(super) type Binding = (Vec<Column>, Result<Option<Statement>, Error>);
 
 pub(crate) struct Seen<'a> {
     pub(crate) ctx: &'a SessionContext,
@@ -127,7 +133,11 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
     let world = gather(seen, &measured, settings).await;
     let bound = guarded(|| world.bind(&measured, text, seen.result, head.kind));
     let columns = match bound {
-        Ok(Some(Ok((columns, bound)))) => {
+        Ok(Some(Ok((columns, Err(refusal))))) => {
+            (head.outcome, head.stop) = classify(&refusal, "analyze");
+            columns
+        }
+        Ok(Some(Ok((columns, Ok(bound))))) => {
             head.outcome = "bound".to_string();
             head.stop = "-";
             if let Some(bound) = bound {
@@ -445,7 +455,7 @@ impl World {
         text: &str,
         result: &DfResult<DataFrame>,
         kind: &str,
-    ) -> Result<(Vec<Column>, Option<Statement>), Error> {
+    ) -> Result<Binding, Error> {
         let functions = functions::declared().map_err(Error::internal)?;
         let inputs = Inputs {
             relations: &self.descriptions,
@@ -459,12 +469,12 @@ impl World {
         };
         let bound = analyze_reached(&measured.statement, &inputs, measured.depth)?;
         let (Ok(frame), "Query") = (result, kind) else {
-            return Ok((Vec::new(), None));
+            return Ok((Vec::new(), Ok(None)));
         };
         let output = bound.output();
         let old = frame.schema().fields();
         let count = output.len().max(old.len());
-        let columns = (0..count)
+        let columns: Vec<Column> = (0..count)
             .map(|at| {
                 let new = output.get(at);
                 let held = old.get(at);
@@ -489,7 +499,25 @@ impl World {
                 }
             })
             .collect();
-        Ok((columns, Some(bound)))
+        let unlike = output
+            .iter()
+            .map(|shown| shown.name)
+            .ne(old.iter().map(|field| field.name().as_str()))
+            || columns.iter().any(|column| column.old != column.new);
+        if unlike
+            && (old
+                .iter()
+                .any(|field| types::holds_nanos(field.data_type()))
+                || over_nanos(&bound))
+        {
+            let refusal = not_supported_yet(
+                &Unsupported::Nanosecond(UNLIKE_TODAY),
+                &measured.statement.origin,
+                Some(text),
+            );
+            return Ok((columns, Err(refusal)));
+        }
+        Ok((columns, Ok(Some(bound))))
     }
 }
 
