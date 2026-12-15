@@ -24,10 +24,6 @@ fn local_second(day: i64, hour: i64, minute: i64) -> i64 {
     day * 86_400 + hour * 3_600 + minute * 60
 }
 
-fn days(year: i64, month: i64, day: i64) -> i64 {
-    days_from_civil(year, month, day)
-}
-
 fn instant(zone: &str, local: i64) -> i64 {
     let rules = zone_rules();
     let name = ZoneName::read(zone).expect("a zone name");
@@ -57,135 +53,75 @@ fn settings_of(options: &ConfigOptions) -> Snapshot {
     of_options(options).expect("the session's settings")
 }
 
+const SPARK_INSTANTS: [(&str, [i64; 5], i64); 30] = [
+    ("Asia/Tokyo", [2020, 1, 1, 0, 0], 1_577_804_400),
+    ("America/Los_Angeles", [2020, 1, 1, 0, 0], 1_577_865_600),
+    ("America/Los_Angeles", [2020, 7, 1, 12, 0], 1_593_630_000),
+    ("America/Los_Angeles", [2020, 3, 8, 2, 30], 1_583_663_400),
+    ("America/Los_Angeles", [2020, 11, 1, 1, 30], 1_604_219_400),
+    ("America/Los_Angeles", [2050, 7, 1, 12, 0], 2_540_314_800),
+    ("America/Los_Angeles", [1900, 1, 1, 0, 0], -2_208_960_000),
+    ("Asia/Tokyo", [1900, 1, 1, 0, 0], -2_209_021_200),
+    ("Europe/Paris", [2020, 1, 1, 0, 0], 1_577_833_200),
+    ("GMT+8", [2020, 3, 8, 2, 30], 1_583_605_800),
+    ("+05:30", [2020, 11, 1, 1, 30], 1_604_174_400),
+    ("PST", [2020, 1, 1, 0, 0], 1_577_865_600),
+    ("America/New_York", [2095, 7, 15, 12, 0], 3_961_584_000),
+    ("America/New_York", [2100, 7, 1, 12, 0], 4_118_140_800),
+    ("America/New_York", [2100, 7, 15, 12, 0], 4_119_350_400),
+    ("America/New_York", [2100, 3, 14, 2, 30], 4_108_692_600),
+    ("America/New_York", [2100, 11, 7, 1, 30], 4_129_248_600),
+    ("America/New_York", [2800, 7, 15, 12, 0], 26_209_238_400),
+    ("America/New_York", [1000, 7, 15, 12, 0], -30_593_315_038),
+    (
+        "America/New_York",
+        [260_000, 7, 1, 12, 0],
+        8_142_656_083_200,
+    ),
+    (
+        "America/New_York",
+        [260_000, 1, 1, 12, 0],
+        8_142_640_362_000,
+    ),
+    ("Australia/Lord_Howe", [2100, 1, 15, 12, 0], 4_103_658_000),
+    ("Australia/Lord_Howe", [2100, 7, 15, 12, 0], 4_119_298_200),
+    (
+        "Australia/Lord_Howe",
+        [260_000, 1, 1, 12, 0],
+        8_142_640_304_400,
+    ),
+    (
+        "America/New_York",
+        [290_000, 7, 1, 12, 0],
+        9_089_364_643_200,
+    ),
+    (
+        "America/New_York",
+        [290_000, 1, 1, 12, 0],
+        9_089_348_922_000,
+    ),
+    (
+        "America/New_York",
+        [-270_000, 7, 1, 12, 0],
+        -8_582_528_473_438,
+    ),
+    (
+        "Australia/Lord_Howe",
+        [-270_000, 7, 1, 12, 0],
+        -8_582_528_529_380,
+    ),
+    ("Europe/Paris", [2100, 7, 15, 12, 0], 4_119_328_800),
+    ("Africa/Cairo", [2100, 7, 15, 12, 0], 4_119_325_200),
+];
+
 #[test]
 fn a_region_resolves_local_times_as_spark_does() {
-    let cases = [
-        ("Asia/Tokyo", days(2020, 1, 1), 0, 0, 1_577_804_400),
-        ("America/Los_Angeles", days(2020, 1, 1), 0, 0, 1_577_865_600),
-        (
-            "America/Los_Angeles",
-            days(2020, 7, 1),
-            12,
-            0,
-            1_593_630_000,
-        ),
-        (
-            "America/Los_Angeles",
-            days(2020, 3, 8),
-            2,
-            30,
-            1_583_663_400,
-        ),
-        (
-            "America/Los_Angeles",
-            days(2020, 11, 1),
-            1,
-            30,
-            1_604_219_400,
-        ),
-        (
-            "America/Los_Angeles",
-            days(2050, 7, 1),
-            12,
-            0,
-            2_540_314_800,
-        ),
-        (
-            "America/Los_Angeles",
-            days(1900, 1, 1),
-            0,
-            0,
-            -2_208_960_000,
-        ),
-        ("Asia/Tokyo", days(1900, 1, 1), 0, 0, -2_209_021_200),
-        ("Europe/Paris", days(2020, 1, 1), 0, 0, 1_577_833_200),
-        ("GMT+8", days(2020, 3, 8), 2, 30, 1_583_605_800),
-        ("+05:30", days(2020, 11, 1), 1, 30, 1_604_174_400),
-        ("PST", days(2020, 1, 1), 0, 0, 1_577_865_600),
-        ("America/New_York", days(2095, 7, 15), 12, 0, 3_961_584_000),
-        ("America/New_York", days(2100, 7, 1), 12, 0, 4_118_140_800),
-        ("America/New_York", days(2100, 7, 15), 12, 0, 4_119_350_400),
-        ("America/New_York", days(2100, 3, 14), 2, 30, 4_108_692_600),
-        ("America/New_York", days(2100, 11, 7), 1, 30, 4_129_248_600),
-        ("America/New_York", days(2800, 7, 15), 12, 0, 26_209_238_400),
-        (
-            "America/New_York",
-            days(1000, 7, 15),
-            12,
-            0,
-            -30_593_315_038,
-        ),
-        (
-            "America/New_York",
-            days(260_000, 7, 1),
-            12,
-            0,
-            8_142_656_083_200,
-        ),
-        (
-            "America/New_York",
-            days(260_000, 1, 1),
-            12,
-            0,
-            8_142_640_362_000,
-        ),
-        (
-            "Australia/Lord_Howe",
-            days(2100, 1, 15),
-            12,
-            0,
-            4_103_658_000,
-        ),
-        (
-            "Australia/Lord_Howe",
-            days(2100, 7, 15),
-            12,
-            0,
-            4_119_298_200,
-        ),
-        (
-            "Australia/Lord_Howe",
-            days(260_000, 1, 1),
-            12,
-            0,
-            8_142_640_304_400,
-        ),
-        (
-            "America/New_York",
-            days(290_000, 7, 1),
-            12,
-            0,
-            9_089_364_643_200,
-        ),
-        (
-            "America/New_York",
-            days(290_000, 1, 1),
-            12,
-            0,
-            9_089_348_922_000,
-        ),
-        (
-            "America/New_York",
-            days(-270_000, 7, 1),
-            12,
-            0,
-            -8_582_528_473_438,
-        ),
-        (
-            "Australia/Lord_Howe",
-            days(-270_000, 7, 1),
-            12,
-            0,
-            -8_582_528_529_380,
-        ),
-        ("Europe/Paris", days(2100, 7, 15), 12, 0, 4_119_328_800),
-        ("Africa/Cairo", days(2100, 7, 15), 12, 0, 4_119_325_200),
-    ];
-    for (zone, day, hour, minute, spark) in cases {
+    for (zone, [year, month, day, hour, minute], spark) in SPARK_INSTANTS {
+        let local = local_second(days_from_civil(year, month, day), hour, minute);
         assert_eq!(
-            instant(zone, local_second(day, hour, minute)),
+            instant(zone, local),
             spark,
-            "{zone} {day} {hour}:{minute}"
+            "{zone} {year}-{month}-{day} {hour}:{minute}"
         );
     }
 }
