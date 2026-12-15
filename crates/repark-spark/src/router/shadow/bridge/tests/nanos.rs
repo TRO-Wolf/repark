@@ -93,9 +93,11 @@ async fn nanos_fixture() -> Fixture {
     fx
 }
 
+type BoundColumn = (String, Option<(String, bool)>, Option<(String, bool)>);
+
 struct Today {
     rows: Vec<String>,
-    bound: Result<Vec<(String, Option<(String, bool)>, Option<(String, bool)>)>, String>,
+    bound: Result<Vec<BoundColumn>, String>,
 }
 
 async fn today(fx: &Fixture, sql: &str) -> Today {
