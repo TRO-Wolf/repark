@@ -13,6 +13,7 @@ use repark_plan_logical::{
 };
 use repark_types::DataType;
 
+use crate::casts;
 use crate::functions::{Handle, Shape};
 use crate::translate::{Step, Stop, Translator};
 use crate::types;
@@ -42,7 +43,7 @@ impl Translator<'_> {
         }
     }
 
-    fn arguments(&mut self, arguments: &[Expr], depth: usize) -> Step<Vec<Built>> {
+    pub(crate) fn arguments(&mut self, arguments: &[Expr], depth: usize) -> Step<Vec<Built>> {
         arguments
             .iter()
             .map(|argument| self.expr(argument, depth))
@@ -59,7 +60,8 @@ impl Translator<'_> {
         let mut arguments = self.arguments(&call.arguments, depth)?;
         match handle {
             Handle::Scalar(udf) => Ok(Built::ScalarFunction(ScalarFunction::new_udf(
-                udf, arguments,
+                udf,
+                casts::elements(call, arguments)?,
             ))),
             Handle::Shape(Shape::In) => {
                 if arguments.is_empty() {
@@ -159,6 +161,13 @@ impl Translator<'_> {
             .cloned()
             .ok_or_else(|| Stop::not(function_name(id)))?;
         let arguments = self.arguments(&call.arguments, depth)?;
+        let arguments = casts::widen(
+            &udaf,
+            &call.signature,
+            &call.arguments,
+            call.distinct,
+            arguments,
+        )?;
         let filter = match &call.filter {
             Some(condition) => Some(Box::new(self.expr(condition, depth)?)),
             None => None,

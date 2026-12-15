@@ -8,18 +8,26 @@ use repark_bridge_datafusion::{
     joins_by_name, kept_analyzer_rules,
 };
 
+mod call_cast_answers;
+mod call_casts;
 mod cases;
 mod chains;
 mod deep;
 mod elements;
 mod fixture;
 mod functions;
+mod generator_answers;
+mod generators;
+mod grouping_answers;
+mod grouping_sets;
 mod maps;
 mod nanos;
 mod relations;
 mod rules;
 mod shapes;
 mod unions;
+mod window_answers;
+mod windows;
 
 use fixture::{bridged, bridged_with, expect, fixture, named_like_ids};
 

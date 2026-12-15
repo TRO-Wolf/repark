@@ -23,7 +23,24 @@ This crate is a migration aid. It is deleted when DataFusion is.
   `get_field`, and the kept analyzer rules give both today's meaning. `extract` and `locate` are called through the
   handles the session's expression planners build for `EXTRACT` and `POSITION`. `variance`, `first`, `last` and
   `listagg` are called through the aggregates today's planner resolves for `var_samp`, `first_value`, `last_value`
-  and `string_agg`.
+  and `string_agg`. A window call reaches the handle today's SQL planner picks for its name: the aggregate, except
+  `first_value`, `last_value` and `nth_value`, which reach the window function; the bound IGNORE NULLS flag is
+  DataFusion's null treatment. Partition keys, order keys and the frame pass as bound, with each frame offset in
+  DataFusion's form. A generator reaches today's implementation by function id: `range` through today's table
+  function, the others through today's placeholder, the `_outer` one when the bound outer flag is set; today's
+  generator rules rewrite the placeholder at the `Generate` before its parent is built. Grouping sets pass as bound,
+  and the bound grouping id is DataFusion's `__grouping_id` masked to the key bits, as today's `grouping_id` reads
+  it. What would need Spark's meaning stays not bridged under its own kind: a RANGE frame over a date, the outer
+  form of `json_tuple` and `stack`, and grouping sets whose first keys are not in key order. `range` reaches the
+  table function only over one empty row; over any other input it stays `not bridged Generate range over rows`.
+  An aggregate reaches today's implementation with the argument types it accepts. The bridge casts an argument
+  only when (function id, bound type, cast type) is a row of the crate's widening table (`src/casts.rs`), today's
+  implementation returns the bound result type for the cast input, and the cast cannot fail and gives the value
+  Spark's function computes with; under `DISTINCT` only an exact widening is cast. Spark's analyzed plan shows no
+  cast for any row, and a row is added only with that evidence; a cast Spark's plan shows is the analyzer's work.
+  `VALUES` is built with `values_with_schema` against the bound schema, and the `array` call casts list arguments
+  to the bound element's form only when their Arrow types differ; both change only Arrow field names and nested
+  nullability flags. The bridge never asks DataFusion to choose a type.
 - **The rule list.** Which of DataFusion's analyzer and optimizer rules run on the new route.
 - **The route table.** A tracked file that lists each statement kind as old, shadow or new, the constructs that
   still fall back, and the date by which each kind's old route is deleted.
@@ -96,6 +113,8 @@ fixed error or a newly bridged kind sends DataFusion plans it never planned befo
 new error row. So a row may rise only by plans that raised their rank in that unit, and the hand-back names each row
 that rose and by how much. A plan that stays not bridged may move from a kind the unit bridges to the next kind
 its bound tree holds; that kind's row rises, and the hand-back lists each such plan by statement (owner, 2026-12-15).
+A statement the base bound with a type or setting that differs from today's route's may become not yet; the
+hand-back lists each by statement (owner, 2026-12-15).
 The grid and the corpus give the same numbers on every run and number every statement, so
 both are checked statement by statement. The facade's raw counts move between runs, because some facade shapes repeat
 a different number of times in each run. So a facade row may rise only by statements of the kinds the unit fixes or
@@ -111,17 +130,18 @@ another bridge error whose failing DataFusion site the hand-back names and a car
 statement by statement. A plan at counted drift or above at main gets no exception. The exception holds for the unit
 it names and for no other.
 
-| At B1b-2b1 | Facade | Grid | Corpus |
+| At PHYS1 | Facade | Grid | Corpus |
 |---|---:|---:|---:|
-| Plans recorded | 150,033 | 7,242 | 21,847 |
-| Bridged | 117,819 | 2,894 | 14,048 |
-| Not bridged | 9,017 | 3,669 | 2,481 |
-| Drift with a counted record | 18,389 | 330 | 2,904 |
-| Drift, only narrowed at optimize (not counted) | 4,599 | 286 | 2,181 |
-| Bridge errors | 209 | 63 | 233 |
+| Plans recorded | 150,668 | 7,242 | 21,847 |
+| Bridged | 120,565 | 3,196 | 14,366 |
+| Not bridged | 6,672 | 3,308 | 2,055 |
+| Drift with a counted record | 18,598 | 376 | 2,996 |
+| Drift, only narrowed at optimize (not counted) | 4,623 | 296 | 2,191 |
+| Bridge errors | 210 | 66 | 239 |
 
-BERR1's and B1b-2a's numbers are in the file's history. A facade row that moved only by repeat-count shapes keeps
-its earlier number in the file, so the file's facade totals differ from this run's by those rows.
+The numbers of B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row that moved only by
+repeat-count shapes keeps its earlier number in the file, so the file's facade totals differ from this run's by
+those rows.
 
 ## What it may depend on
 
@@ -133,7 +153,8 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
 ## What it must not contain
 
 - `repark-plan-spec` (rule 1). The bridge receives bound plans only.
-- Name resolution, type coercion, or a rewrite that gives a construct its meaning.
+- Name resolution, type coercion (a type the bound plan does not hold, chosen in the bridge), or a rewrite that
+  gives a construct its meaning.
 - Anything that should outlive DataFusion. If a piece is worth keeping, it belongs in another crate.
 
 ## Exit tests
@@ -153,8 +174,15 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   functions today's route reaches under another name or argument shape bridge in the shadow. Where today's meaning
   departs from Spark's (an index out of range under ANSI, a NULL map key, `extract` of seconds), the departure is
   pinned with both answers, not built in the bridge. The 64 function ids today's route refuses stay
-  `not bridged function <name>`. The rest of B1b-2b (windows, grouping sets, generators, subqueries, dependent
-  joins and lambdas) and B1c follow.
+  `not bridged function <name>`. **B1b-2b2 (2026-12-15):** windows, generators and grouping sets bridge in the
+  shadow, with Spark's rows for every shape the unit pins. Where today's route refuses a shape (a `LATERAL VIEW`, a
+  multi-alias generator, a generator as a table function, `WITH ROLLUP` with `grouping_id`), the bridge answers as
+  Spark; where today's meaning departs from Spark's (a RANGE frame that counts a NULL key, `last_value(x, true)`),
+  the departure is pinned with the answers, not built in the bridge. **PHYS1 (2026-12-15):** bridged plans of the
+  widened aggregates, of `VALUES` with lists and of the `array` list shape build and run with Spark's rows; on the
+  facade, bridged plans that fail physical planning fall from 788 to 259 (235 of them tests that damage manifest
+  files on purpose), and no plan lowers its rank. The rest of B1b-2b (subqueries, dependent joins and lambdas) and
+  B1c follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.
 - **B3:** the fragment tests of the facade suite on the new route.

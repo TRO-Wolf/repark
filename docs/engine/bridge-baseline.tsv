@@ -1,14 +1,14 @@
 section	row	counted	facade	grid	corpus
-total	bridge error	total	155	63	233
-total	bridged	total	122610	2894	14048
-total	drift, a counted record	total	17025	330	2904
-total	drift, only narrowed at optimize	total	4599	286	2181
-total	not bridged	total	9236	3669	2481
+total	bridge error	total	155	66	239
+total	bridged	total	118217	3196	14366
+total	drift, a counted record	total	18178	376	2996
+total	drift, only narrowed at optimize	total	4623	296	2191
+total	not bridged	total	7104	3308	2055
 bridge error	Arrow error: Arithmetic overflow: Overflow happened on: N * N	counted	0	2	0
 bridge error	Arrow error: Cast error: Can't cast value N to type IntN	counted	12	6	4
 bridge error	Arrow error: Cast error: Can't cast value NeN to type IntN	counted	0	2	0
 bridge error	Arrow error: Cast error: Can't cast value inf to type IntN	counted	0	2	2
-bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of DateN type	counted	6	6	8
+bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of DateN type	counted	6	7	9
 bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of DecimalN(N, N) type	counted	0	2	1
 bridge error	Arrow error: Cast error: Cannot cast string '<n>' to value of IntN type	counted	35	9	8
 bridge error	Arrow error: Cast error: Cannot cast to DecimalN(N, N). Overflowing on -inf	counted	0	0	1
@@ -24,7 +24,7 @@ bridge error	Arrow error: Invalid argument error: N.N is too large to store in a
 bridge error	Arrow error: Parser error: Invalid input syntax for type interval: "<n>"	counted	0	2	8
 bridge error	Error during planning: '<n>' cannot compute a Spark decimal result type	counted	0	0	1
 bridge error	Error during planning: '<n>' does not support zero arguments. No function matches the	counted	0	0	0
-bridge error	Error during planning: Aggregate requires at least one grouping or aggregate expression.	counted	0	0	3
+bridge error	Error during planning: Aggregate requires at least one grouping or aggregate expression.	counted	0	0	4
 bridge error	Error during planning: Cannot coerce arithmetic expression Duration(µs) / DecimalN(N, N)	counted	0	0	1
 bridge error	Error during planning: Cannot coerce arithmetic expression IntN * Duration(µs) to valid	counted	0	0	1
 bridge error	Error during planning: Cannot get result type for decimal operation DecimalN(N, N) *	counted	3	0	1
@@ -60,47 +60,47 @@ bridge error	This feature is not implemented: Unsupported CAST from IntN to Inte
 bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN) to	counted	6	3	3
 bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": IntN)	counted	7	5	2
 bridge error	This feature is not implemented: Unsupported CAST from UtfN to Duration(µs)	counted	0	0	1
-bridge error	a panic in the bridge	counted	9	2	7
+bridge error	a panic in the bridge	counted	9	4	6
 drift	narrowed/analyze/spark_decimal_precision	counted	0	1	0
 drift	narrowed/analyze/spark_ltz_timestamp_cast	counted	491	0	115
 drift	narrowed/analyze/translation	counted	7251	708	1288
-drift	narrowed/optimize/eliminate_duplicated_expr	uncounted	1	0	2
-drift	narrowed/optimize/optimize_projections	uncounted	27426	317	13560
+drift	narrowed/optimize/eliminate_duplicated_expr	uncounted	1	0	7
+drift	narrowed/optimize/optimize_projections	uncounted	27486	327	13571
 drift	retyped/analyze/spark_decimal_rewrite	counted	0	0	35
 drift	retyped/analyze/spark_integer_overflow	counted	144	10	14
 drift	retyped/analyze/spark_ltz_timestamp_cast	counted	438	9	50
 drift	retyped/analyze/spark_nullability	counted	6187	61	207
 drift	retyped/analyze/spark_timestamp_unit_widen	counted	601	0	0
-drift	retyped/analyze/translation	counted	6195	281	521
+drift	retyped/analyze/translation	counted	10833	336	566
 drift	retyped/optimize/extract_leaf_expressions	counted	0	10	8
-drift	retyped/optimize/optimize_projections	counted	199	15	67
+drift	retyped/optimize/optimize_projections	counted	199	15	68
 drift	retyped/optimize/optimize_unions	counted	3	3	3
 drift	widened/analyze/spark_decimal_precision	counted	12	6	6
 drift	widened/analyze/spark_decimal_rewrite	counted	576	0	299
 drift	widened/analyze/spark_ltz_timestamp_cast	counted	119	3	540
 drift	widened/analyze/spark_string_integral_cast	counted	0	0	8
-drift	widened/analyze/translation	counted	5481	175	2910
+drift	widened/analyze/translation	counted	5579	207	3029
 drift	widened/optimize/optimize_projections	counted	0	0	2
-not bridged	Aggregate of grouping sets	counted	339	11	85
+not bridged	Aggregate of grouping sets	counted	0	0	0
 not bridged	Case	counted	0	0	0
 not bridged	DependentJoin	counted	21	13	114
 not bridged	Element	counted	0	0	0
-not bridged	Generate	counted	446	431	286
-not bridged	Lambda	counted	508	34	138
-not bridged	SQL temporary view	counted	5017	1617	0
+not bridged	Generate	counted	0	0	0
+not bridged	Lambda	counted	520	35	139
+not bridged	SQL temporary view	counted	5017	2498	0
 not bridged	Scan of a metadata column	counted	0	0	156
 not bridged	Scan of a relation the caller did not give	counted	82	0	0
 not bridged	Scan of a selected version	counted	145	0	0
 not bridged	SetOperation of a different width	counted	0	0	4
-not bridged	Subquery	counted	1117	660	583
-not bridged	Window	counted	1438	837	109
+not bridged	Subquery	counted	1117	671	583
+not bridged	Window	counted	0	0	0
 not bridged	a plan deeper than 512	counted	5	4	4
 not bridged	function <<	counted	0	0	4
 not bridged	function >>	counted	0	0	4
 not bridged	function >>>	counted	0	0	2
 not bridged	function aes_decrypt	counted	0	0	8
 not bridged	function aes_encrypt	counted	0	0	4
-not bridged	function any_value	counted	0	0	1
+not bridged	function any_value	counted	0	0	18
 not bridged	function approx_top_k	counted	0	0	3
 not bridged	function approx_top_k_accumulate	counted	0	0	3
 not bridged	function array_size	counted	0	0	5
@@ -110,8 +110,8 @@ not bridged	function boolean	counted	0	0	43
 not bridged	function current_user	counted	2	0	2
 not bridged	function date_from_unix_date	counted	0	0	3
 not bridged	function dayname	counted	0	0	3
-not bridged	function decimal	counted	0	0	10
-not bridged	function div	counted	0	0	29
+not bridged	function decimal	counted	0	0	12
+not bridged	function div	counted	0	0	30
 not bridged	function double	counted	0	0	63
 not bridged	function e	counted	0	0	1
 not bridged	function endswith	counted	0	0	15
@@ -151,7 +151,7 @@ not bridged	function raise_error	counted	2	0	6
 not bridged	function schema_of_xml	counted	0	0	2
 not bridged	function skewness	counted	0	0	3
 not bridged	function smallint	counted	0	0	53
-not bridged	function string	counted	0	0	12
+not bridged	function string	counted	0	0	23
 not bridged	function theta_difference	counted	0	0	1
 not bridged	function theta_intersection	counted	0	0	1
 not bridged	function theta_intersection_agg	counted	0	0	1
@@ -165,11 +165,11 @@ not bridged	function to_xml	counted	0	0	1
 not bridged	function variance	counted	0	0	0
 not bridged	function zeroifnull	counted	0	0	5
 not bridged	function ~	counted	0	0	1
-not bridged	literal interval day	counted	32	32	69
+not bridged	literal interval day	counted	96	51	82
 not bridged	literal interval day to hour	counted	0	0	4
 not bridged	literal interval day to minute	counted	0	0	9
-not bridged	literal interval day to second	counted	0	0	51
-not bridged	literal interval hour	counted	16	2	28
+not bridged	literal interval day to second	counted	1	0	51
+not bridged	literal interval hour	counted	22	4	29
 not bridged	literal interval hour to minute	counted	0	0	3
 not bridged	literal interval hour to second	counted	0	0	6
 not bridged	literal interval minute	counted	5	0	10
@@ -184,3 +184,7 @@ bridge error	Arrow error: Invalid argument error: Found unmasked nulls for non-n
 bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>": Null)	counted	8	1	1
 bridge error	This feature is not implemented: Unsupported CAST from List(Struct("<n>": IntN), field:	counted	0	0	1
 bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": IntN, "<n>":	counted	1	0	1
+bridge error	Error during planning: Projections require unique expression names but the expression	counted	0	0	3
+bridge error	External error: Positive number of partitions required	counted	0	0	2
+not bridged	Aggregate of grouping sets in another key order	counted	0	0	6
+not bridged	Window range frame over date	counted	8	4	2

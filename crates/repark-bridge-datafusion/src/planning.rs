@@ -113,7 +113,7 @@ fn planned(
     tables: &dyn Tables,
     naming: Naming,
 ) -> Report {
-    let mut translator = Translator::new(naming, functions, tables);
+    let mut translator = Translator::new(naming, functions, state, tables);
     let translated = translator
         .plan(&query.input, 0)
         .and_then(|(plan, _)| Ok(rename::finish(naming, plan, &query.columns)?));
@@ -191,10 +191,10 @@ fn first_later_kind(statement: &Statement) -> Option<String> {
         }
         found = match node {
             Node::Plan(plan) => match plan.kind() {
-                PlanKind::DependentJoin | PlanKind::Window | PlanKind::Generate => {
-                    Some(plan.kind().name().to_string())
-                }
-                PlanKind::Scan
+                PlanKind::DependentJoin => Some(plan.kind().name().to_string()),
+                PlanKind::Generate
+                | PlanKind::Window
+                | PlanKind::Scan
                 | PlanKind::Values
                 | PlanKind::Project
                 | PlanKind::Filter

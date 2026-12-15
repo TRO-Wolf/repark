@@ -195,6 +195,54 @@ pub(crate) fn plain(data_type: &DataType) -> DataType {
     }
 }
 
+pub(crate) fn represented(cell: &DataType, column: &DataType) -> bool {
+    loose(&plain(cell)) == loose(&plain(column))
+}
+
+fn loose(data_type: &DataType) -> DataType {
+    if let DataType::Array { element, .. } = data_type {
+        return DataType::array(loose(element), true);
+    }
+    if let DataType::Map { key, value, .. } = data_type {
+        return DataType::map(loose(key), loose(value), true);
+    }
+    if let DataType::Struct(fields) = data_type {
+        return DataType::Struct(
+            fields
+                .iter()
+                .map(|field| Field::new(field.name(), loose(field.data_type()), true))
+                .collect(),
+        );
+    }
+    data_type.clone()
+}
+
+pub(crate) fn tightens(from: &ArrowType, to: &ArrowType) -> bool {
+    match (from, to) {
+        (ArrowType::List(from), ArrowType::List(to))
+        | (ArrowType::Map(from, _), ArrowType::Map(to, _)) => {
+            tightens(from.data_type(), to.data_type())
+        }
+        (ArrowType::Struct(from), ArrowType::Struct(to)) => {
+            from.iter().zip(to.iter()).any(|(from, to)| {
+                (from.is_nullable() && !to.is_nullable())
+                    || tightens(from.data_type(), to.data_type())
+            })
+        }
+        _ => false,
+    }
+}
+
+pub(crate) fn of_lists(data_type: &DataType) -> bool {
+    let DataType::Array { element, .. } = data_type else {
+        return false;
+    };
+    if matches!(**element, DataType::Array { .. }) {
+        return of_lists(element);
+    }
+    !matches!(**element, DataType::Map { .. } | DataType::Struct(_))
+}
+
 pub(crate) fn same(found: &ArrowType, expected: &DataType) -> bool {
     logical(found).is_some_and(|seen| plain(&seen) == plain(expected))
 }
