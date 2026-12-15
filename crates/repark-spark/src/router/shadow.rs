@@ -13,6 +13,7 @@ mod bind;
 mod bridge;
 mod functions;
 mod record;
+mod settings;
 mod types;
 
 #[cfg(test)]

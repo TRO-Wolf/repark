@@ -15,11 +15,10 @@ use repark_bridge_datafusion::{
     Functions, NAMINGS, Naming, Outcome, Planned, Report, Statement, rename_batch,
 };
 use repark_core::{ReparkSession, SqlDialect, StatementOrigin, TempViewSession};
-use repark_parser_spark::{ParseOptions, parse_measured};
 use tempfile::TempDir;
 
 use crate::router::shadow::Said;
-use crate::router::shadow::bind::{Seen, World, gather};
+use crate::router::shadow::bind::{Parsed, Seen, World, gather, parsed};
 use crate::router::shadow::bridge::{self, Sources};
 use crate::write_options::StatementWriteOptions;
 use crate::{SparkDialect, SparkExtension};
@@ -139,7 +138,6 @@ pub(super) async fn bound(fx: &Fixture, sql: &str) -> (World, Statement) {
         "the old route answers {sql}: {:?}",
         result.err()
     );
-    let measured = parse_measured(sql, &ParseOptions::default()).expect("parses");
     let seen = Seen {
         ctx,
         catalogs: &catalogs,
@@ -152,11 +150,57 @@ pub(super) async fn bound(fx: &Fixture, sql: &str) -> (World, Statement) {
         result: &result,
         old: Duration::ZERO,
     };
-    let world = gather(&seen, &measured).await;
+    let (settings, measured) = parsed(&seen, sql);
+    let measured = parses(sql, measured);
+    let world = gather(&seen, &measured, settings).await;
     let (_, statement) = world
         .bind(&measured, sql, &result, "Query")
         .unwrap_or_else(|error| panic!("{sql} binds: {error}"));
     (world, statement.expect("a bound query"))
+}
+
+pub(super) async fn binding(fx: &Fixture, sql: &str) -> Result<(), String> {
+    let ctx = fx.session.context();
+    let catalogs = fx.session.catalogs_snapshot();
+    let temp_views: &dyn TempViewSession = &fx.session;
+    let read_only: HashSet<String> = HashSet::new();
+    let options = StatementWriteOptions::empty();
+    let result = Box::pin(crate::router::execute_on_old_route(
+        ctx,
+        &catalogs,
+        sql,
+        &read_only,
+        &options,
+        Some(temp_views),
+    ))
+    .await;
+    let seen = Seen {
+        ctx,
+        catalogs: &catalogs,
+        temp_views: Some(temp_views),
+        said: Said {
+            origin: StatementOrigin::User,
+            original: Some(sql),
+        },
+        sql,
+        result: &result,
+        old: Duration::ZERO,
+    };
+    let (settings, measured) = parsed(&seen, sql);
+    let measured = parses(sql, measured);
+    let world = gather(&seen, &measured, settings).await;
+    world
+        .bind(&measured, sql, &result, "Query")
+        .map(|_| ())
+        .map_err(|error| error.to_string())
+}
+
+fn parses(sql: &str, parsed: Parsed) -> repark_parser_spark::Measured {
+    match parsed {
+        Ok(Some(Ok(measured))) => measured,
+        Ok(Some(Err(error))) | Err(error) => panic!("{sql} parses: {error}"),
+        Ok(None) => panic!("{sql} parses without a panic"),
+    }
 }
 
 pub(super) struct Refused {
@@ -194,7 +238,6 @@ pub(super) async fn refused(fx: &Fixture, sql: &str) -> Refused {
         panic!("the old route answers {sql}");
     };
     let stand_in = old("SELECT 1").await;
-    let measured = parse_measured(sql, &ParseOptions::default()).expect("parses");
     let seen = Seen {
         ctx,
         catalogs: &catalogs,
@@ -207,7 +250,9 @@ pub(super) async fn refused(fx: &Fixture, sql: &str) -> Refused {
         result: &result,
         old: Duration::ZERO,
     };
-    let world = gather(&seen, &measured).await;
+    let (settings, measured) = parsed(&seen, sql);
+    let measured = parses(sql, measured);
+    let world = gather(&seen, &measured, settings).await;
     let (_, statement) = world
         .bind(&measured, sql, &stand_in, "Query")
         .unwrap_or_else(|error| panic!("{sql} binds: {error}"));
