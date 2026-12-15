@@ -47,7 +47,10 @@ const REFUSED: [(&str, &str); 12] = [
     ),
     ("SELECT CAST(ns AS STRING) AS v FROM n", "a cast"),
     ("SELECT CAST(ns AS TIMESTAMP_NTZ) AS v FROM n", "a cast"),
-    ("SELECT CAST(CAST(id AS BIGINT) AS timestamp_ns) AS v FROM n", "a cast"),
+    (
+        "SELECT CAST(CAST(id AS BIGINT) AS timestamp_ns) AS v FROM n",
+        "a cast",
+    ),
     ("SELECT nvl(ns, NULL) AS v FROM n", "a function"),
     ("SELECT ns = ns AS v FROM n", "a function"),
     ("SELECT max(ns) AS v FROM n", "an aggregate or a group key"),
