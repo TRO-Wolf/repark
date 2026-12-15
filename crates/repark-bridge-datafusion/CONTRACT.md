@@ -73,7 +73,11 @@ This crate is a migration aid. It is deleted when DataFusion is.
    statement kind moves from one route to another by one line (rule 10).
 8. **A statement on the old route is untouched.** Shadow mode compares; it cannot change an answer, and it prints
    nothing. Its work runs on a thread of its own name; a panic there is caught, recorded, and kept off the user's
-   stderr, and a panic anywhere else prints as it did before.
+   stderr, and a panic anywhere else prints as it did before. It reads the session's time zone, ANSI mode and case
+   sensitivity once per statement, as today's route holds them, and changes none of them; the parser and the
+   analyzer see that one reading, and a zone's offset at an instant is today's route's
+   (`repark_common::zone_horizon`). A value the shadow cannot read records `not yet a value of <key> the new engine
+   cannot read` and is never replaced by a default.
 9. **An id never passes through an API that parses names.** DataFusion's `col()` and its qualified-name readers
    fold case and split at dots. The bridge builds a column from its exact name only, and the names a user gave
    a table's columns stay below the first projection over the scan, qualified by a relation id, so that a user
@@ -130,18 +134,19 @@ another bridge error whose failing DataFusion site the hand-back names and a car
 statement by statement. A plan at counted drift or above at main gets no exception. The exception holds for the unit
 it names and for no other.
 
-| At PHYS1 | Facade | Grid | Corpus |
+| At SESS1 | Facade | Grid | Corpus |
 |---|---:|---:|---:|
-| Plans recorded | 150,668 | 7,242 | 21,847 |
-| Bridged | 120,565 | 3,196 | 14,366 |
-| Not bridged | 6,672 | 3,308 | 2,055 |
-| Drift with a counted record | 18,598 | 376 | 2,996 |
-| Drift, only narrowed at optimize (not counted) | 4,623 | 296 | 2,191 |
-| Bridge errors | 210 | 66 | 239 |
+| Plans recorded | 144,312 | 7,242 | 21,847 |
+| Bridged | 117,382 | 3,196 | 14,366 |
+| Not bridged | 6,304 | 3,308 | 2,055 |
+| Drift with a counted record | 16,077 | 376 | 2,996 |
+| Drift, only narrowed at optimize (not counted) | 4,358 | 296 | 2,191 |
+| Bridge errors | 191 | 66 | 239 |
 
-The numbers of B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row that moved only by
-repeat-count shapes keeps its earlier number in the file, so the file's facade totals differ from this run's by
-those rows.
+The numbers of PHYS1, B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row that moved only
+by repeat-count shapes keeps its earlier number in the file, so the file's facade totals differ from this run's by
+those rows. SESS1's facade run is smaller than PHYS1's only in the repeat counts of three such shapes; no plan
+changed rank on any source.
 
 ## What it may depend on
 
@@ -181,8 +186,11 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   the departure is pinned with the answers, not built in the bridge. **PHYS1 (2026-12-15):** bridged plans of the
   widened aggregates, of `VALUES` with lists and of the `array` list shape build and run with Spark's rows; on the
   facade, bridged plans that fail physical planning fall from 788 to 259 (235 of them tests that damage manifest
-  files on purpose), and no plan lowers its rank. The rest of B1b-2b (subqueries, dependent joins and lambdas) and
-  B1c follow.
+  files on purpose), and no plan lowers its rank. **SESS1 (2026-12-15):** the shadow parses and binds with the
+  session's time zone, ANSI mode and case sensitivity, read at each statement; every listed region's offset equals
+  live Spark's at 24 instants from the year 1000 to 2800, a zone the settings cannot hold records `not yet`, the
+  user's answer is unchanged with the shadow off and on, and no plan changes rank. The rest of B1b-2b (subqueries,
+  dependent joins and lambdas) and B1c follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.
 - **B3:** the fragment tests of the facade suite on the new route.
