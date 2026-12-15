@@ -2,6 +2,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
 use datafusion::common::{Column, DFSchema, DataFusionError};
+use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::{
     EmptyRelation, Expr as Built, JoinType, LogicalPlan, LogicalPlanBuilder, TableSource,
     Values as DataFusionValues,
@@ -60,6 +61,7 @@ pub(crate) struct Expected {
 pub(crate) struct Translator<'a> {
     pub(crate) naming: Naming,
     pub(crate) functions: &'a Functions,
+    pub(crate) state: &'a SessionState,
     tables: &'a dyn Tables,
     pub(crate) expected: HashMap<u64, Expected>,
     pub(crate) labels: HashMap<u64, String>,
@@ -68,10 +70,16 @@ pub(crate) struct Translator<'a> {
 }
 
 impl<'a> Translator<'a> {
-    pub(crate) fn new(naming: Naming, functions: &'a Functions, tables: &'a dyn Tables) -> Self {
+    pub(crate) fn new(
+        naming: Naming,
+        functions: &'a Functions,
+        state: &'a SessionState,
+        tables: &'a dyn Tables,
+    ) -> Self {
         Translator {
             naming,
             functions,
+            state,
             tables,
             expected: HashMap::new(),
             labels: HashMap::new(),
@@ -169,7 +177,11 @@ impl<'a> Translator<'a> {
             Plan::Window(node) => {
                 self.window_node(node, inputs.next().ok_or_else(missing)?, depth)?
             }
-            Plan::DependentJoin(_) | Plan::Generate(_) => {
+            Plan::Generate(node) => {
+                let first = shown.first().map_or(&[][..], Vec::as_slice);
+                self.generate_node(node, inputs.next().ok_or_else(missing)?, first, depth)?
+            }
+            Plan::DependentJoin(_) => {
                 return Err(Stop::not(plan.kind().name().to_string()));
             }
         })
@@ -251,7 +263,7 @@ impl<'a> Translator<'a> {
         }))
     }
 
-    fn items(&mut self, items: &[ProjectItem], depth: usize) -> Step<Vec<Built>> {
+    pub(crate) fn items(&mut self, items: &[ProjectItem], depth: usize) -> Step<Vec<Built>> {
         let mut seen = BTreeSet::new();
         let mut built = Vec::with_capacity(items.len());
         for item in items {
@@ -300,8 +312,8 @@ impl<'a> Translator<'a> {
         input: LogicalPlan,
         depth: usize,
     ) -> Step<LogicalPlan> {
-        if !matches!(node.grouping, Grouping::Plain) {
-            return Err(Stop::not("Aggregate of grouping sets".to_string()));
+        if let Grouping::Sets { sets, id } = &node.grouping {
+            return self.grouping_sets(node, input, (sets, id), depth);
         }
         let keys = self.items(&node.keys, depth)?;
         let mut calls = Vec::with_capacity(node.aggregates.len());

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use datafusion::catalog::TableFunction;
 use datafusion::common::ScalarValue;
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::planner::{ExprPlanner, PlannerResult};
@@ -20,6 +21,15 @@ const LIST: &str = "make_array";
 const EXTRACT: &str = "extract";
 
 const LOCATE: &str = "locate";
+
+const OUTER: [(&str, &str); 6] = [
+    ("explode", "explode_outer"),
+    ("explode_outer", "explode_outer"),
+    ("posexplode", "posexplode_outer"),
+    ("posexplode_outer", "posexplode_outer"),
+    ("inline", "inline_outer"),
+    ("inline_outer", "inline_outer"),
+];
 
 const WINDOWED: [&str; 3] = ["first_value", "last_value", "nth_value"];
 
@@ -100,6 +110,8 @@ pub struct Functions {
     aggregate: HashMap<FunctionId, Arc<AggregateUDF>>,
     window: HashMap<FunctionId, Arc<WindowUDF>>,
     windowed: HashMap<FunctionId, Windowed>,
+    outer: HashMap<FunctionId, Arc<ScalarUDF>>,
+    table: HashMap<FunctionId, Arc<TableFunction>>,
     field: Option<Arc<ScalarUDF>>,
     item: Option<Arc<ScalarUDF>>,
 }
@@ -169,11 +181,20 @@ impl Functions {
         }
         let window = handles(state.window_functions());
         let windowed = windowed(state, &aggregate, &window);
+        let outer = OUTER
+            .iter()
+            .filter_map(|(name, answered)| {
+                let id = FunctionId::builtin(name).ok()?;
+                registered.get(*answered).map(|udf| (id, Arc::clone(udf)))
+            })
+            .collect();
         Functions {
             scalar,
             aggregate,
             window,
             windowed,
+            outer,
+            table: handles(state.table_functions()),
             field: registered.get(FIELD).cloned(),
             item: registered.get(ITEM).cloned(),
         }
@@ -197,6 +218,21 @@ impl Functions {
 
     pub(crate) fn windowed(&self, id: &FunctionId) -> Option<&Windowed> {
         self.windowed.get(id)
+    }
+
+    pub(crate) fn generator(&self, id: &FunctionId) -> Option<Arc<ScalarUDF>> {
+        match self.scalar.get(id)? {
+            Handle::Scalar(udf) => Some(Arc::clone(udf)),
+            Handle::Shape(_) | Handle::Pairs { .. } | Handle::Reversed(_) => None,
+        }
+    }
+
+    pub(crate) fn outer(&self, id: &FunctionId) -> Option<&Arc<ScalarUDF>> {
+        self.outer.get(id)
+    }
+
+    pub(crate) fn table(&self, id: &FunctionId) -> Option<&Arc<TableFunction>> {
+        self.table.get(id)
     }
 
     #[must_use]

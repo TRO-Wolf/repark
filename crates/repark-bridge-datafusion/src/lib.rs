@@ -5,6 +5,8 @@ mod check;
 mod depth;
 mod exprs;
 mod functions;
+mod generate;
+mod grouping;
 mod names;
 mod planning;
 mod rename;
@@ -18,7 +20,10 @@ pub use functions::Functions;
 pub use names::{NAMINGS, Naming};
 pub use rename::{Rename, rename_batch};
 pub use repark_plan_logical::{ColumnId, Statement};
-pub use rules::{REMOVED_ANALYZER_RULES, analyzer, kept_analyzer_rules, planning_state};
+pub use rules::{
+    GENERATOR_RULES, REMOVED_ANALYZER_RULES, analyzer, generator_rules, kept_analyzer_rules,
+    planning_state,
+};
 pub use translate::Tables;
 
 pub use planning::{

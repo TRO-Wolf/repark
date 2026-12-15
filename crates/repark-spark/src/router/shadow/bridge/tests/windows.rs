@@ -7,14 +7,14 @@ use super::fixture::{Fixture, attempt, expect, fixture, mismatches, refused, row
 use super::window_answers::{AGGREGATES, FRAMES, OFFSETS, PLACES, RANKING, VALUES, w};
 use crate::write_options::StatementWriteOptions;
 
-type Pin = Result<&'static [&'static str], &'static str>;
+pub(super) type Pin = Result<&'static [&'static str], &'static str>;
 
-struct Pinned {
-    sql: &'static str,
-    outcome: &'static str,
-    spark: Pin,
-    today: Pin,
-    bridged: Pin,
+pub(super) struct Pinned {
+    pub(super) sql: &'static str,
+    pub(super) outcome: &'static str,
+    pub(super) spark: Pin,
+    pub(super) today: Pin,
+    pub(super) bridged: Pin,
 }
 
 const DEPARTURES: [Pinned; 1] = [Pinned {
@@ -159,7 +159,7 @@ const COERCION: [Pinned; 3] = [
     },
 ];
 
-const KINDS: [Pinned; 3] = [
+const KINDS: [Pinned; 2] = [
     Pinned {
         sql: "SELECT i, count(*) OVER (ORDER BY dt RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-01-01'), (2, DATE '2024-01-02'), (3, DATE '2024-01-04') AS t(i, dt)",
         outcome: "not bridged Window range frame over date",
@@ -177,20 +177,6 @@ const KINDS: [Pinned; 3] = [
         spark: Ok(&["1|1", "2|2", "3|2"]),
         today: Ok(&["1|1", "2|2", "3|2"]),
         bridged: Err("not bridged Subquery"),
-    },
-    Pinned {
-        sql: concat!(
-            "SELECT i, e, rank() OVER (ORDER BY i) AS r FROM ",
-            w!(),
-            " LATERAL VIEW explode(array(1, 2)) x AS e"
-        ),
-        outcome: "not bridged Generate",
-        spark: Ok(&[
-            "1|1|1", "1|2|1", "2|1|3", "2|2|3", "3|1|5", "3|2|5", "4|1|7", "4|2|7", "5|1|9",
-            "5|2|9", "6|1|11", "6|2|11", "7|1|13", "7|2|13", "8|1|15", "8|2|15",
-        ]),
-        today: Err("LATERAL VIEWS"),
-        bridged: Err("not bridged Generate"),
     },
 ];
 
@@ -222,7 +208,7 @@ fn held(found: &Result<Vec<String>, String>, pinned: Pin) -> bool {
     }
 }
 
-async fn pinned(fx: &Fixture, pins: &[Pinned]) -> Vec<String> {
+pub(super) async fn pinned(fx: &Fixture, pins: &[Pinned]) -> Vec<String> {
     let mut found = Vec::new();
     for pin in pins {
         if pin.spark == pin.today && pin.today == pin.bridged {
