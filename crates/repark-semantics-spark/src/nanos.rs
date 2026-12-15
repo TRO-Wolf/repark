@@ -1,6 +1,6 @@
 use repark_analyzer::{CastForm, Nanos, Operand, Shape, Unsupported};
 use repark_error::Error;
-use repark_types::{DataType, Scalar};
+use repark_types::DataType;
 
 use crate::relations::not_yet;
 
@@ -25,28 +25,97 @@ pub(crate) fn cast(
 
 #[must_use]
 pub fn nullable(from: &DataType, to: &DataType, input: bool) -> Option<bool> {
-    match (from, to) {
-        (DataType::Null, DataType::TimestampNs | DataType::TimestampTzNs)
-        | (DataType::TimestampNs, DataType::TimestampNs)
-        | (DataType::TimestampTzNs, DataType::TimestampTzNs)
-        | (DataType::TimestampNs | DataType::TimestampTzNs, DataType::Timestamp) => Some(input),
-        (
-            DataType::String(_)
-            | DataType::Timestamp
-            | DataType::TimestampNtz
-            | DataType::Date
-            | DataType::TimestampTzNs,
-            DataType::TimestampNs,
-        )
-        | (
-            DataType::String(_)
-            | DataType::Timestamp
-            | DataType::TimestampNtz
-            | DataType::Date
-            | DataType::TimestampNs,
-            DataType::TimestampTzNs,
-        ) => Some(true),
-        _ => None,
+    match to {
+        DataType::TimestampNs | DataType::TimestampTzNs => into_nanos(from, to, input),
+        DataType::Timestamp => floored(from, input),
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Byte
+        | DataType::Short
+        | DataType::Integer
+        | DataType::Long
+        | DataType::Float
+        | DataType::Double
+        | DataType::Decimal(_)
+        | DataType::String(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::TimestampNtz
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Array { .. }
+        | DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => None,
+    }
+}
+
+fn into_nanos(from: &DataType, to: &DataType, input: bool) -> Option<bool> {
+    match from {
+        DataType::Null => Some(input),
+        DataType::TimestampNs | DataType::TimestampTzNs => Some(input || from != to),
+        DataType::String(_) | DataType::Timestamp | DataType::TimestampNtz | DataType::Date => {
+            Some(true)
+        }
+        DataType::Boolean
+        | DataType::Byte
+        | DataType::Short
+        | DataType::Integer
+        | DataType::Long
+        | DataType::Float
+        | DataType::Double
+        | DataType::Decimal(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Array { .. }
+        | DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => None,
+    }
+}
+
+fn floored(from: &DataType, input: bool) -> Option<bool> {
+    match from {
+        DataType::TimestampNs | DataType::TimestampTzNs => Some(input),
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Byte
+        | DataType::Short
+        | DataType::Integer
+        | DataType::Long
+        | DataType::Float
+        | DataType::Double
+        | DataType::Decimal(_)
+        | DataType::String(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::Timestamp
+        | DataType::TimestampNtz
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Array { .. }
+        | DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => None,
     }
 }
 
@@ -82,20 +151,11 @@ pub fn refused(site: &Nanos<'_>) -> Option<&'static str> {
 }
 
 #[must_use]
-pub fn named(shape: &Shape) -> bool {
+pub fn unnamed(shape: &Shape) -> Option<&'static str> {
     match shape {
-        Shape::Alias(_) | Shape::Column(_) | Shape::Expanded(_) | Shape::Path(_) => true,
-        Shape::Cast { input, .. } => plain(input),
-        Shape::Call {
-            function,
-            arguments,
-            ..
-        } => {
-            NULL_CARRIERS.contains(&function.name())
-                && arguments.iter().all(|argument| {
-                    plain(argument) || matches!(argument, Shape::Literal(Scalar::Null(_)))
-                })
-        }
+        Shape::Alias(_) | Shape::Column(_) | Shape::Expanded(_) | Shape::Path(_) => None,
+        Shape::Cast { .. } => Some("the output name of a cast"),
+        Shape::Call { .. } => Some("the output name of a function"),
         Shape::Outer(_)
         | Shape::Field { .. }
         | Shape::Element { .. }
@@ -106,12 +166,8 @@ pub fn named(shape: &Shape) -> bool {
         | Shape::Collate { .. }
         | Shape::Subquery(_)
         | Shape::Lambda { .. }
-        | Shape::Variable => false,
+        | Shape::Variable => Some("the output name of an expression"),
     }
-}
-
-fn plain(shape: &Shape) -> bool {
-    matches!(shape, Shape::Column(_) | Shape::Path(_) | Shape::Alias(_))
 }
 
 #[cfg(test)]

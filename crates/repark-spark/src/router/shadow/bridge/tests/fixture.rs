@@ -68,17 +68,23 @@ pub(super) fn named_like_ids(first: &str, second: &str) -> RecordBatch {
 pub(super) const T_ROWS: &str = "(1, 1, named_struct('x', 1, 'y', 7)), (2, 2, named_struct('x', 2, 'y', 7)), (3, NULL, named_struct('x', CAST(NULL AS INT), 'y', 7)), (4, 4, named_struct('x', 4, 'y', 7)), (5, 5, named_struct('x', 5, 'y', 7)), (6, -1, named_struct('x', -1, 'y', 7))";
 
 pub(super) async fn fixture() -> Fixture {
+    fixture_with(&[]).await
+}
+
+pub(super) async fn fixture_with(settings: &[(&str, &str)]) -> Fixture {
     let warehouse = TempDir::new().expect("warehouse");
-    let session = ReparkSession::builder()
+    let mut builder = ReparkSession::builder()
         .with_extension(Arc::new(SparkExtension))
         .with_sql_dialect(Arc::new(SparkDialect) as Arc<dyn SqlDialect>)
         .config("spark.sql.catalog.ice.type", "hadoop")
         .config(
             "spark.sql.catalog.ice.warehouse",
             warehouse.path().to_str().expect("utf-8 warehouse"),
-        )
-        .build()
-        .expect("spark session");
+        );
+    for (key, value) in settings {
+        builder = builder.config(*key, *value);
+    }
+    let session = builder.build().expect("spark session");
     session
         .register_configured_catalogs()
         .await

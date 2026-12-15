@@ -654,8 +654,8 @@ impl TypeRules for SparkTypes {
         crate::nanos::refused(site)
     }
 
-    fn nanos_named(&self, shape: &Shape) -> bool {
-        crate::nanos::named(shape)
+    fn nanos_name(&self, shape: &Shape) -> Option<&'static str> {
+        crate::nanos::unnamed(shape)
     }
 
     fn collated_origins(

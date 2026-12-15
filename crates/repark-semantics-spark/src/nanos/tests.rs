@@ -4,7 +4,7 @@ use repark_types::{DataType, Scalar};
 
 use repark_analyzer::Operand;
 
-use super::{cast, named, nullable, refused};
+use super::{cast, nullable, refused, unnamed};
 
 fn function(name: &str) -> FunctionId {
     FunctionId::builtin(name).expect("a function id")
@@ -29,6 +29,16 @@ fn a_cast_to_or_from_a_nanosecond_type_keeps_the_nullability_of_todays_route() {
     assert_eq!(nullable(&ns, &DataType::TimestampNtz, true), None);
     assert_eq!(nullable(&ns, &DataType::string(), true), None);
     assert_eq!(nullable(&DataType::Long, &ns, true), None);
+    assert_eq!(nullable(&DataType::Null, &tz, false), Some(false));
+    assert_eq!(nullable(&tz, &ns, false), Some(true));
+    assert_eq!(nullable(&tz, &tz, false), Some(false));
+    assert_eq!(nullable(&DataType::TimestampNtz, &tz, false), Some(true));
+    assert_eq!(nullable(&DataType::Null, &DataType::Timestamp, true), None);
+    assert_eq!(
+        nullable(&DataType::Timestamp, &DataType::Timestamp, true),
+        None
+    );
+    assert_eq!(nullable(&ns, &DataType::Date, true), None);
     assert_eq!(
         nullable(&DataType::array(ns.clone(), true), &ns, true),
         None
@@ -101,28 +111,50 @@ fn a_null_beside_a_nanosecond_value_is_nanoseconds_and_nothing_else_coerces() {
 }
 
 #[test]
-fn an_unaliased_nanosecond_output_name_is_proven_only_where_todays_route_agrees() {
-    let cast = |input: Shape| Shape::Cast {
+fn an_unaliased_cast_or_coalesce_over_a_nanosecond_value_is_not_yet_named() {
+    let cast = |input: Shape, target: DataType| Shape::Cast {
         input: Box::new(input),
-        target: DataType::TimestampNs,
+        target,
         form: CastForm::Cast,
     };
-    assert!(named(&column("ns")));
-    assert!(named(&cast(column("ts"))));
-    assert!(!named(&cast(Shape::Literal(Scalar::Null(DataType::Null)))));
+    let path = || Shape::Path(vec!["t".to_string(), "ns".to_string()]);
+    assert_eq!(unnamed(&column("ns")), None);
+    assert_eq!(unnamed(&path()), None);
+    assert_eq!(unnamed(&Shape::Expanded("ns".to_string())), None);
+    assert_eq!(unnamed(&Shape::Alias("v".to_string())), None);
+    for target in [
+        DataType::TimestampNs,
+        DataType::TimestampTzNs,
+        DataType::Timestamp,
+    ] {
+        for input in [column("ns"), column("ts"), path()] {
+            assert_eq!(
+                unnamed(&cast(input, target.clone())),
+                Some("the output name of a cast")
+            );
+        }
+    }
+    let null = || Shape::Literal(Scalar::Null(DataType::Null));
+    assert_eq!(
+        unnamed(&cast(null(), DataType::TimestampNs)),
+        Some("the output name of a cast")
+    );
     let coalesce = |arguments: Vec<Shape>| Shape::Call {
         function: function("coalesce"),
         arguments,
         spelled: None,
     };
-    assert!(named(&coalesce(vec![
-        column("ns"),
-        Shape::Literal(Scalar::Null(DataType::Null))
-    ])));
-    assert!(!named(&coalesce(vec![
-        column("ns"),
-        cast(Shape::Literal(Scalar::Null(DataType::Null)))
-    ])));
+    for arguments in [
+        vec![column("ns"), null()],
+        vec![path(), null(), null()],
+        vec![null(), column("tzns")],
+    ] {
+        assert_eq!(
+            unnamed(&coalesce(arguments)),
+            Some("the output name of a function")
+        );
+    }
+    assert_eq!(unnamed(&null()), Some("the output name of an expression"));
 }
 
 #[test]

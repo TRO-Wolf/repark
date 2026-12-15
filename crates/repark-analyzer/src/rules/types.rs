@@ -165,7 +165,7 @@ pub trait TypeRules {
         Some("a value")
     }
 
-    fn nanos_named(&self, _shape: &Shape) -> bool {
-        false
+    fn nanos_name(&self, _shape: &Shape) -> Option<&'static str> {
+        Some("the output name of an expression")
     }
 }

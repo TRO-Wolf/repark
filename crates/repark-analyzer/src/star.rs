@@ -119,11 +119,10 @@ impl Binder<'_> {
         let name = if let Some(name) = alias {
             self.output_name(&Shape::Alias(name.clone()), &item.origin)?
         } else {
-            if crate::nanos::involves(&typed.expr) && !self.types().nanos_named(&typed.shape) {
-                return Err(self.refuse(
-                    &Unsupported::Nanosecond("the output name of an expression"),
-                    &item.origin,
-                ));
+            if crate::nanos::involves(&typed.expr)
+                && let Some(what) = self.types().nanos_name(&typed.shape)
+            {
+                return Err(self.refuse(&Unsupported::Nanosecond(what), &item.origin));
             }
             self.output_name(&typed.shape, &item.origin)?
         };
