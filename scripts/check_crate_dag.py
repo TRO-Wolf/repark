@@ -148,6 +148,7 @@ ENGINE_RINGS: dict[str, int | str] = {
 
 PLAN_SPEC = "repark-plan-spec"
 TESTKIT = "repark-testkit"
+BRIDGE = "repark-bridge-datafusion"
 PLAN_SPEC_RINGS: frozenset[int | str] = frozenset({2, 3})
 MAX_ENGINE_CHAIN = 10
 BANNED_NAME_PARTS: frozenset[str] = frozenset(
@@ -910,6 +911,10 @@ def print_engine_arguments(flag: str, chosen: list[str]) -> int:
 def main(argv: list[str] | None = None) -> int:
     """Apply the rules to `cargo metadata` JSON on stdin, or print the engine crate arguments."""
     arguments = sys.argv[1:] if argv is None else argv
+    if arguments == ["--engine-packages", "--bridge"]:
+        return print_engine_arguments("-p", [BRIDGE])
+    if arguments == ["--engine-packages", "--without-bridge"]:
+        return print_engine_arguments("-p", [name for name in engine_packages() if name != BRIDGE])
     if arguments[:1] == ["--engine-packages"]:
         return print_engine_arguments("-p", arguments[1:])
     if arguments == ["--engine-excludes"]:
@@ -917,7 +922,7 @@ def main(argv: list[str] | None = None) -> int:
     if arguments:
         print(
             "usage: check_crate_dag.py < metadata.json | --engine-packages [crate ...] | "
-            "--engine-excludes",
+            "--engine-packages --bridge | --engine-packages --without-bridge | --engine-excludes",
             file=sys.stderr,
         )
         return 2

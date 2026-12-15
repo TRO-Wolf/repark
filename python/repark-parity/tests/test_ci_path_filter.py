@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib
+import itertools
 import os
 import re
 import subprocess
@@ -556,23 +557,29 @@ ENGINE = tuple(check_crate_dag.engine_packages())
 OUTCOMES = ("success", "failure")
 
 
-def _test_gate_passes(changes: str, rust: str, run: str, engine: str, engine_run: str) -> bool:
+def _test_gate_passes(
+    changes: str, rust: str, run: str, engine: str, engine_run: str, bridge_run: str
+) -> bool:
     if changes != "success" or engine not in ("true", "false") or rust not in ("true", "false"):
         return False
-    engine_ok = engine == "false" or engine_run == "success"
+    engine_ok = engine == "false" or (engine_run == "success" and bridge_run == "success")
     return engine_ok and (rust == "false" or run == "success")
 
 
-def test_rust_test_gate_on_the_real_job_graph_with_the_engine_job() -> None:
+def test_rust_test_gate_on_the_real_job_graph_with_both_engine_jobs() -> None:
     text = (_WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     gate = _job_block(text, "rust-test-gate")
     engine = _job_block(text, "engine")
+    bridge = _job_block(text, "engine-bridge")
     rust_if = _field(_job_block(text, "rust-test"), "if")
     engine_if = _field(engine, "if")
+    bridge_if = _field(bridge, "if")
     assert rust_if == "needs.changes.outputs.rust == 'true'"
     assert engine_if == "needs.changes.outputs.engine == 'true'"
+    assert bridge_if == engine_if
     assert _field(engine, "needs") == "changes"
-    assert _field(gate, "needs") == "[changes, rust-test, engine]"
+    assert _field(bridge, "needs") == "changes"
+    assert _field(gate, "needs") == "[changes, rust-test, engine, engine-bridge]"
     assert _field(gate, "if") == "always()"
     assert _gate_env(gate) == {
         "RUST": "needs.changes.outputs.rust",
@@ -580,66 +587,112 @@ def test_rust_test_gate_on_the_real_job_graph_with_the_engine_job() -> None:
         "RUN": "needs.rust-test.result",
         "ENGINE": "needs.changes.outputs.engine",
         "ENGINE_RUN": "needs.engine.result",
+        "BRIDGE_RUN": "needs.engine-bridge.result",
     }
     script = _gate_script(gate)
+    outcomes = list(itertools.product(OUTCOMES, repeat=3))
     for changes in RESULTS:
         for rust in CLASSIFIER:
             for engine_output in CLASSIFIER:
-                for rust_outcome in OUTCOMES:
-                    for engine_outcome in OUTCOMES:
-                        run = _run_job_result(changes, rust, rust_if, rust_outcome)
-                        engine_run = _run_job_result(
-                            changes, engine_output, engine_if, engine_outcome
-                        )
-                        env = {
-                            "CHANGES": changes,
-                            "RUST": rust,
-                            "RUN": run,
-                            "ENGINE": engine_output,
-                            "ENGINE_RUN": engine_run,
-                        }
-                        expected = _test_gate_passes(changes, rust, run, engine_output, engine_run)
-                        assert _gate_passes(script, env) is expected, env
+                for rust_outcome, engine_outcome, bridge_outcome in outcomes:
+                    run = _run_job_result(changes, rust, rust_if, rust_outcome)
+                    engine_run = _run_job_result(changes, engine_output, engine_if, engine_outcome)
+                    bridge_run = _run_job_result(changes, engine_output, bridge_if, bridge_outcome)
+                    env = {
+                        "CHANGES": changes,
+                        "RUST": rust,
+                        "RUN": run,
+                        "ENGINE": engine_output,
+                        "ENGINE_RUN": engine_run,
+                        "BRIDGE_RUN": bridge_run,
+                    }
+                    expected = _test_gate_passes(
+                        changes, rust, run, engine_output, engine_run, bridge_run
+                    )
+                    assert _gate_passes(script, env) is expected, env
 
 
-def test_rust_test_gate_fails_on_the_engine_job_and_passes_when_it_is_skipped() -> None:
+def test_rust_test_gate_fails_on_either_engine_job_and_passes_when_both_are_skipped() -> None:
     script = _gate_script(
         _job_block((_WORKFLOWS / "ci.yml").read_text(encoding="utf-8"), "rust-test-gate")
     )
-    base = {"CHANGES": "success", "RUST": "false", "RUN": "skipped"}
-    assert not _gate_passes(script, {**base, "ENGINE": "true", "ENGINE_RUN": "failure"})
-    assert not _gate_passes(script, {**base, "ENGINE": "true", "ENGINE_RUN": "cancelled"})
-    assert _gate_passes(script, {**base, "ENGINE": "true", "ENGINE_RUN": "success"})
-    assert _gate_passes(script, {**base, "ENGINE": "false", "ENGINE_RUN": "skipped"})
+    base = {"CHANGES": "success", "RUST": "false", "RUN": "skipped", "ENGINE": "true"}
+    ran = {"ENGINE_RUN": "success", "BRIDGE_RUN": "success"}
+    assert _gate_passes(script, {**base, **ran})
+    for job in ran:
+        for result in ("failure", "cancelled", "skipped"):
+            assert not _gate_passes(script, {**base, **ran, job: result}), (job, result)
+    skipped = {"ENGINE": "false", "ENGINE_RUN": "skipped", "BRIDGE_RUN": "skipped"}
+    assert _gate_passes(script, {**base, **skipped})
     rust = {"CHANGES": "success", "RUST": "true", "RUN": "success"}
-    assert _gate_passes(script, {**rust, "ENGINE": "false", "ENGINE_RUN": "skipped"})
+    assert _gate_passes(script, {**rust, **skipped})
 
 
-def test_the_engine_job_and_its_warm_job_spell_no_crate_name() -> None:
+def test_the_engine_jobs_and_their_warm_jobs_spell_no_crate_name() -> None:
     workflow = (_WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     warm = (_WORKFLOWS / "cache-warm.yml").read_text(encoding="utf-8")
     makefile = (_REPO / "Makefile").read_text(encoding="utf-8")
-    engine = _job_block(workflow, "engine")
-    warm_engine = _job_block(warm, "warm-engine")
-    assert "name: engine crates (fmt + clippy + test)" in engine
-    assert [line.strip() for line in engine.splitlines() if "run:" in line] == [
-        "run: make engine-fmt",
-        "run: make engine-clippy",
-        "run: make engine-test",
-    ]
-    assert [line.strip() for line in warm_engine.splitlines() if "run:" in line] == [
-        "run: make engine-clippy",
-        "run: make engine-test",
-    ]
-    for block in (engine, warm_engine):
-        assert 'prefix-key: "v1-engine-r196"' in block
-        assert not any(name in block for name in ENGINE)
-    assert "save-if: ${{ github.ref == 'refs/heads/main' }}" in engine
+    jobs = {
+        "without-bridge": (
+            _job_block(workflow, "engine"),
+            _job_block(warm, "warm-engine"),
+            "name: engine crates (fmt + clippy + test)",
+            ('prefix-key: "v1-engine-r196"', 'shared-key: "engine"'),
+        ),
+        "bridge": (
+            _job_block(workflow, "engine-bridge"),
+            _job_block(warm, "warm-engine-bridge"),
+            "name: engine bridge crate (fmt + clippy + test)",
+            ('prefix-key: "v1-engine-bridge-r196"', 'shared-key: "engine-bridge"'),
+        ),
+    }
+    for selection, (job, warm_job, name, keys) in jobs.items():
+        assert name in job
+        assert [line.strip() for line in job.splitlines() if "run:" in line] == [
+            f"run: make engine-{target} ENGINE_SET={selection}"
+            for target in ("fmt", "clippy", "test")
+        ]
+        assert [line.strip() for line in warm_job.splitlines() if "run:" in line] == [
+            f"run: make engine-{target} ENGINE_SET={selection}" for target in ("clippy", "test")
+        ]
+        for block in (job, warm_job):
+            assert all(key in block for key in keys)
+            assert not any(crate in block for crate in ENGINE)
+        assert "save-if: ${{ github.ref == 'refs/heads/main' }}" in job
     start = makefile.index(".PHONY: engine-check")
     targets = makefile[start : makefile.index(".PHONY: rust-test-cluster")]
     assert not any(name in targets for name in ENGINE)
-    assert "$(shell python3 scripts/check_crate_dag.py --engine-packages $(CRATE))" in makefile
+    assert (
+        "$(shell python3 scripts/check_crate_dag.py --engine-packages $(ENGINE_SET:%=--%) $(CRATE))"
+        in makefile
+    )
     assert not any(name in makefile for name in ENGINE)
+
+
+def test_the_two_engine_sets_split_the_engine_crates() -> None:
+    script = str(_SCRIPTS / "check_crate_dag.py")
+    printed: dict[str, list[str]] = {}
+    for selection in ("bridge", "without-bridge"):
+        result = subprocess.run(
+            [sys.executable, script, "--engine-packages", f"--{selection}"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        words = result.stdout.split()
+        assert words[::2] == ["-p"] * (len(words) // 2)
+        printed[selection] = words[1::2]
+        mixed = subprocess.run(
+            [sys.executable, script, "--engine-packages", f"--{selection}", ENGINE[0]],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert (mixed.returncode, mixed.stdout) == (2, "")
+        assert f"not an engine crate: --{selection}" in mixed.stderr
+    assert printed["bridge"] == [check_crate_dag.BRIDGE]
+    assert check_crate_dag.BRIDGE not in printed["without-bridge"]
+    assert sorted(printed["bridge"] + printed["without-bridge"]) == list(ENGINE)
 
 
 def test_the_old_targets_run_over_the_workspace_minus_the_engine_crates() -> None:

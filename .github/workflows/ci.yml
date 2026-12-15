@@ -190,11 +190,46 @@ jobs:
         with:
           tool: cargo-nextest@0.9.143
       - name: rustfmt
-        run: make engine-fmt
+        run: make engine-fmt ENGINE_SET=without-bridge
       - name: clippy
-        run: make engine-clippy
+        run: make engine-clippy ENGINE_SET=without-bridge
       - name: test
-        run: make engine-test
+        run: make engine-test ENGINE_SET=without-bridge
+
+  engine-bridge:
+    name: engine bridge crate (fmt + clippy + test)
+    needs: changes
+    if: needs.changes.outputs.engine == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          prefix-key: "v1-engine-bridge-r196"
+          shared-key: "engine-bridge"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a
+        with:
+          tool: cargo-nextest@0.9.143
+      - name: rustfmt
+        run: make engine-fmt ENGINE_SET=bridge
+      - name: clippy
+        run: make engine-clippy ENGINE_SET=bridge
+      - name: test
+        run: make engine-test ENGINE_SET=bridge
 
   rust-lint-gate:
     name: Rust lint (fmt + clippy + check)
@@ -221,7 +256,7 @@ jobs:
 
   rust-test-gate:
     name: Rust test (workspace)
-    needs: [changes, rust-test, engine]
+    needs: [changes, rust-test, engine, engine-bridge]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -232,12 +267,13 @@ jobs:
           RUN: ${{ needs.rust-test.result }}
           ENGINE: ${{ needs.changes.outputs.engine }}
           ENGINE_RUN: ${{ needs.engine.result }}
+          BRIDGE_RUN: ${{ needs.engine-bridge.result }}
         run: |
           if [ "$CHANGES" != "success" ]; then
             echo "changes=$CHANGES"; exit 1
           fi
-          if [ "$ENGINE" != "false" ] && { [ "$ENGINE" != "true" ] || [ "$ENGINE_RUN" != "success" ]; }; then
-            echo "engine=$ENGINE engine-run=$ENGINE_RUN"; exit 1
+          if [ "$ENGINE" != "false" ] && { [ "$ENGINE" != "true" ] || [ "$ENGINE_RUN" != "success" ] || [ "$BRIDGE_RUN" != "success" ]; }; then
+            echo "engine=$ENGINE engine-run=$ENGINE_RUN bridge-run=$BRIDGE_RUN"; exit 1
           fi
           if [ "$RUST" = "false" ]; then
             echo "no path the Rust jobs read changed"; exit 0

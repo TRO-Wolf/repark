@@ -30,11 +30,14 @@ the folded integration test binaries (packet 5, #1502), path filters that run on
 (packet 3, #1503), the sharded nightly live-Spark comparison (packet 6 part A, #1504, #1511), and shorter Rust
 and wheel jobs on code pull requests with one clippy run (packet 4, #1507, #1513).
 
-Unit F0 adds the engine's own job on top of them. A change under an engine crate's directory runs the
-`engine crates (fmt + clippy + test)` job and not the old Rust jobs or the wheel jobs, as long as no crate that
-exists today depends on that engine crate; `scripts/check_ci_path_filter.py` holds that condition. The old Rust
-jobs no longer compile the engine crates, so they do not grow as the engine grows. The engine job reports
-through the required `Rust test (workspace)` check. Its time, cold and warm, is measured on F0's pull request.
+Unit F0 adds the engine's own job on top of them. A change under an engine crate's directory runs the engine
+jobs and not the old Rust jobs or the wheel jobs, as long as no crate that exists today depends on that engine
+crate; `scripts/check_ci_path_filter.py` holds that condition. The old Rust jobs no longer compile the engine
+crates, so they do not grow as the engine grows. Since the bridge crate brought DataFusion in (B1b-2a), the
+engine crates run in two jobs, each with its own cache: `engine crates (fmt + clippy + test)` over every engine
+crate but the bridge, and `engine bridge crate (fmt + clippy + test)` over the bridge alone, which compiles
+DataFusion. Both report through the required `Rust test (workspace)` check, which fails when either should have
+run and did not succeed. The single job's time, cold and warm, was measured on F0's pull request.
 
 ## How the work is run
 
