@@ -51,14 +51,13 @@ pub(crate) fn widened(id: &FunctionId, from: &DataType) -> Option<DataType> {
 }
 
 fn exact(from: &DataType, to: &DataType) -> bool {
-    match to {
-        DataType::Long => matches!(from, DataType::Byte | DataType::Short | DataType::Integer),
-        DataType::Double => matches!(
-            from,
-            DataType::Byte | DataType::Short | DataType::Integer | DataType::Float
-        ),
-        _ => false,
-    }
+    matches!(
+        (from, to),
+        (
+            DataType::Byte | DataType::Short | DataType::Integer,
+            DataType::Long | DataType::Double
+        ) | (DataType::Float, DataType::Double)
+    )
 }
 
 fn inexact(id: &FunctionId, from: &DataType) -> bool {
