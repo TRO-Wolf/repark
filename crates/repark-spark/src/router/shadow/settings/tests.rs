@@ -3,17 +3,20 @@ use std::path::Path;
 use std::sync::Arc;
 
 use datafusion::common::config::ConfigOptions;
+use repark_common::zone_horizon::days_from_civil;
 use repark_conf::keys::{ANSI_ENABLED, CASE_SENSITIVE, SESSION_TIME_ZONE};
-use repark_conf::region_ids;
+use repark_conf::{Snapshot, region_ids};
 use repark_core::{ReparkSession, SqlDialect, parse_runtime_session_zone_value};
 use repark_functions::ansi::SparkAnsiConfig;
 use repark_functions::case_sensitive::SparkCaseSensitiveConfig;
 use repark_functions::session_time_zone::SessionTimeZoneConfig;
 use repark_types::{Zone, ZoneName};
 
-use super::{of_options, of_session, parse_options, zone_rules};
+use super::{Unread, of_options, of_session, parse_options, zone_rules};
 use crate::dialect::engine_shadow::{SHADOW_DIR_KEY, SHADOW_KEY};
 use crate::{SparkDialect, SparkExtension};
+
+mod regions;
 
 const MICROS: i64 = 1_000_000;
 
@@ -21,11 +24,8 @@ fn local_second(day: i64, hour: i64, minute: i64) -> i64 {
     day * 86_400 + hour * 3_600 + minute * 60
 }
 
-fn days(year: i32, month: u32, day: u32) -> i64 {
-    chrono::NaiveDate::from_ymd_opt(year, month, day)
-        .expect("a date")
-        .signed_duration_since(chrono::NaiveDate::from_ymd_opt(1970, 1, 1).expect("the epoch"))
-        .num_days()
+fn days(year: i64, month: i64, day: i64) -> i64 {
+    days_from_civil(year, month, day)
 }
 
 fn instant(zone: &str, local: i64) -> i64 {
@@ -51,6 +51,10 @@ fn options(zone: Option<&str>, ansi: Option<bool>, case: Option<bool>) -> Config
             .insert(SparkCaseSensitiveConfig { enabled });
     }
     options
+}
+
+fn settings_of(options: &ConfigOptions) -> Snapshot {
+    of_options(options).expect("the session's settings")
 }
 
 #[test]
@@ -98,6 +102,84 @@ fn a_region_resolves_local_times_as_spark_does() {
         ("GMT+8", days(2020, 3, 8), 2, 30, 1_583_605_800),
         ("+05:30", days(2020, 11, 1), 1, 30, 1_604_174_400),
         ("PST", days(2020, 1, 1), 0, 0, 1_577_865_600),
+        ("America/New_York", days(2095, 7, 15), 12, 0, 3_961_584_000),
+        ("America/New_York", days(2100, 7, 1), 12, 0, 4_118_140_800),
+        ("America/New_York", days(2100, 7, 15), 12, 0, 4_119_350_400),
+        ("America/New_York", days(2100, 3, 14), 2, 30, 4_108_692_600),
+        ("America/New_York", days(2100, 11, 7), 1, 30, 4_129_248_600),
+        ("America/New_York", days(2800, 7, 15), 12, 0, 26_209_238_400),
+        (
+            "America/New_York",
+            days(1000, 7, 15),
+            12,
+            0,
+            -30_593_315_038,
+        ),
+        (
+            "America/New_York",
+            days(260_000, 7, 1),
+            12,
+            0,
+            8_142_656_083_200,
+        ),
+        (
+            "America/New_York",
+            days(260_000, 1, 1),
+            12,
+            0,
+            8_142_640_362_000,
+        ),
+        (
+            "Australia/Lord_Howe",
+            days(2100, 1, 15),
+            12,
+            0,
+            4_103_658_000,
+        ),
+        (
+            "Australia/Lord_Howe",
+            days(2100, 7, 15),
+            12,
+            0,
+            4_119_298_200,
+        ),
+        (
+            "Australia/Lord_Howe",
+            days(260_000, 1, 1),
+            12,
+            0,
+            8_142_640_304_400,
+        ),
+        (
+            "America/New_York",
+            days(290_000, 7, 1),
+            12,
+            0,
+            9_089_364_643_200,
+        ),
+        (
+            "America/New_York",
+            days(290_000, 1, 1),
+            12,
+            0,
+            9_089_348_922_000,
+        ),
+        (
+            "America/New_York",
+            days(-270_000, 7, 1),
+            12,
+            0,
+            -8_582_528_473_438,
+        ),
+        (
+            "Australia/Lord_Howe",
+            days(-270_000, 7, 1),
+            12,
+            0,
+            -8_582_528_529_380,
+        ),
+        ("Europe/Paris", days(2100, 7, 15), 12, 0, 4_119_328_800),
+        ("Africa/Cairo", days(2100, 7, 15), 12, 0, 4_119_325_200),
     ];
     for (zone, day, hour, minute, spark) in cases {
         assert_eq!(
@@ -137,15 +219,15 @@ fn every_region_spark_accepts_has_rules_but_the_system_v_names() {
 
 #[test]
 fn the_settings_hold_the_sessions_zone_ansi_and_case() {
-    let read = of_options(&options(Some("Asia/Tokyo"), Some(false), Some(true)));
+    let read = settings_of(&options(Some("Asia/Tokyo"), Some(false), Some(true)));
     assert_eq!(read.get(&SESSION_TIME_ZONE), "Asia/Tokyo");
     assert!(!read.get(&ANSI_ENABLED));
     assert!(read.get(&CASE_SENSITIVE));
-    let read = of_options(&options(Some("GMT+8"), Some(true), Some(false)));
+    let read = settings_of(&options(Some("GMT+8"), Some(true), Some(false)));
     assert_eq!(read.get(&SESSION_TIME_ZONE), "GMT+8");
     assert!(read.get(&ANSI_ENABLED));
     assert!(!read.get(&CASE_SENSITIVE));
-    let read = of_options(&options(None, None, None));
+    let read = settings_of(&options(None, None, None));
     assert_eq!(read.get(&SESSION_TIME_ZONE), "UTC");
     assert!(read.get(&ANSI_ENABLED));
     assert!(!read.get(&CASE_SENSITIVE));
@@ -153,7 +235,7 @@ fn the_settings_hold_the_sessions_zone_ansi_and_case() {
 
 #[test]
 fn the_parse_reads_the_zone_its_rules_and_the_case() {
-    let parse = parse_options(&of_options(&options(
+    let parse = parse_options(&settings_of(&options(
         Some("America/Los_Angeles"),
         Some(false),
         Some(true),
@@ -164,7 +246,7 @@ fn the_parse_reads_the_zone_its_rules_and_the_case() {
     );
     assert!(parse.zone_rules.is_some());
     assert!(parse.case_sensitive);
-    let parse = parse_options(&of_options(&options(Some("+05:30"), None, None)));
+    let parse = parse_options(&settings_of(&options(Some("+05:30"), None, None)));
     assert_eq!(parse.session_zone, ZoneName::Offset(19_800));
     assert!(!parse.case_sensitive);
 }
@@ -218,11 +300,50 @@ async fn the_shadow_reads_the_zone_the_session_holds_at_each_statement() {
     let text = "SELECT unix_timestamp(TIMESTAMP'2020-01-01 00:00:00 Europe/Paris') AS u";
     for zone in ["Asia/Tokyo", "UTC", "America/Los_Angeles"] {
         set_zone(&session, zone);
-        assert_eq!(of_session(session.context()).get(&SESSION_TIME_ZONE), zone);
+        assert_eq!(
+            of_session(session.context()).map(|read| read.get(&SESSION_TIME_ZONE)),
+            Ok(zone.to_string())
+        );
         session
             .sql_from_user(text, text)
             .await
             .expect("a user statement");
     }
     assert_eq!(outcomes(dir.path()), ["bound", "bound", "bound"]);
+}
+
+const UNHELD: [&str; 2] = ["ROC", "America/Coyhaique"];
+
+#[test]
+fn a_zone_the_settings_cannot_hold_is_not_read_as_utc() {
+    for zone in UNHELD {
+        assert_eq!(
+            of_options(&options(Some(zone), None, None)).err(),
+            Some(Unread(SESSION_TIME_ZONE.key)),
+            "{zone}"
+        );
+    }
+    assert_eq!(
+        Unread(SESSION_TIME_ZONE.key).outcome(),
+        "not yet a value of spark.sql.session.timeZone the new engine cannot read"
+    );
+}
+
+#[tokio::test]
+async fn a_statement_in_a_zone_the_settings_cannot_hold_is_not_yet() {
+    let dir = tempfile::tempdir().expect("dir");
+    let session = spark_session(dir.path());
+    let text = "SELECT unix_timestamp(TIMESTAMP'2020-01-01 00:00:00') AS u";
+    for zone in ["ROC", "Asia/Taipei", "America/Coyhaique", "UTC"] {
+        set_zone(&session, zone);
+        session
+            .sql_from_user(text, text)
+            .await
+            .expect("a user statement");
+    }
+    let unread = Unread(SESSION_TIME_ZONE.key).outcome();
+    assert_eq!(
+        outcomes(dir.path()),
+        [unread.as_str(), "bound", unread.as_str(), "bound"]
+    );
 }

@@ -1,9 +1,13 @@
+use std::collections::HashSet;
+
 use repark_bridge_datafusion::Naming;
+use repark_core::TempViewSession;
 use repark_functions::ansi::SparkAnsiConfig;
 use repark_functions::case_sensitive::SparkCaseSensitiveConfig;
 
-use super::fixture::{Fixture, attempt, binding, expect, fixture, refused};
+use super::fixture::{Fixture, attempt, binding, expect, fixture, refused, rows};
 use crate::router::shadow::settings::tests::set_zone;
+use crate::write_options::StatementWriteOptions;
 
 const ZONES: [&str; 5] = [
     "UTC",
@@ -144,6 +148,65 @@ const SPARK: [(&str, [&str; 5]); 15] = [
     ),
 ];
 
+const FAR_ZONES: [&str; 4] = [
+    "America/New_York",
+    "Australia/Lord_Howe",
+    "Europe/Paris",
+    "Africa/Cairo",
+];
+
+const FAR: [(&str, [&str; 4]); 8] = [
+    (
+        "SELECT unix_timestamp(TIMESTAMP'2095-07-15 12:00:00') AS u",
+        ["3961584000", "3961531800", "3961562400", "3961558800"],
+    ),
+    (
+        "SELECT unix_timestamp(TIMESTAMP'2100-07-01 12:00:00') AS u",
+        ["4118140800", "4118088600", "4118119200", "4118115600"],
+    ),
+    (
+        "SELECT unix_timestamp(TIMESTAMP'2100-07-15 12:00:00') AS u",
+        ["4119350400", "4119298200", "4119328800", "4119325200"],
+    ),
+    (
+        "SELECT unix_timestamp(TIMESTAMP'2100-01-15 12:00:00') AS u",
+        ["4103715600", "4103658000", "4103694000", "4103690400"],
+    ),
+    (
+        "SELECT unix_timestamp(TIMESTAMP'2100-03-14 02:30:00') AS u",
+        ["4108692600", "4108635000", "4108671000", "4108667400"],
+    ),
+    (
+        "SELECT unix_timestamp(TIMESTAMP'2100-11-07 01:30:00') AS u",
+        ["4129248600", "4129194600", "4129230600", "4129227000"],
+    ),
+    (
+        "SELECT unix_timestamp(TIMESTAMP'2150-07-15 12:00:00') AS u",
+        ["5697187200", "5697135000", "5697165600", "5697162000"],
+    ),
+    (
+        "SELECT unix_timestamp(TIMESTAMP'2800-07-15 12:00:00') AS u",
+        ["26209238400", "26209186200", "26209216800", "26209213200"],
+    ),
+];
+
+async fn today(fx: &Fixture, sql: &str) -> Result<Vec<String>, String> {
+    let catalogs = fx.session.catalogs_snapshot();
+    let temp_views: &dyn TempViewSession = &fx.session;
+    let frame = Box::pin(crate::router::execute_on_old_route(
+        fx.session.context(),
+        &catalogs,
+        sql,
+        &HashSet::new(),
+        &StatementWriteOptions::empty(),
+        Some(temp_views),
+    ))
+    .await
+    .map_err(|error| error.to_string())?;
+    let batches = frame.collect().await.map_err(|error| error.to_string())?;
+    Ok(rows(&batches))
+}
+
 async fn answer(fx: &Fixture, sql: &str) -> Result<Vec<String>, String> {
     let seen = attempt(fx, sql, Naming::Hash).await;
     match seen.answer {
@@ -238,4 +301,25 @@ async fn ansi_and_case_are_read_at_each_statement_as_spark_reads_them() {
     for sql in [field, column] {
         assert_eq!(binding(&fx, sql).await, Ok(()), "{sql}");
     }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_far_future_instant_keeps_daylight_time_as_spark_and_today_do() {
+    let fx = fixture().await;
+    let mut wrong = Vec::new();
+    for (at, zone) in FAR_ZONES.iter().enumerate() {
+        set_zone(&fx.session, zone);
+        for (sql, spark) in FAR {
+            let want = Ok(expect(&[spark[at]]));
+            let old = today(&fx, sql).await;
+            let bridged = answer(&fx, sql).await;
+            if old != want || bridged != want {
+                wrong.push(format!(
+                    "{zone} {sql}: bridged {bridged:?}, today {old:?}, Spark {}",
+                    spark[at]
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

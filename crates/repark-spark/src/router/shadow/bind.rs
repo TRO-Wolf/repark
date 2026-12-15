@@ -102,7 +102,13 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
         return record::block(&head, &[], &[], started.elapsed());
     }
     let text = seen.said.original.unwrap_or(seen.sql);
-    let (settings, parsed) = parsed(seen, text);
+    let (settings, parsed) = match parsed(seen, text) {
+        Ok(read) => read,
+        Err(unread) => {
+            (head.outcome, head.stop) = (unread.outcome(), "settings");
+            return record::block(&head, &[], &[], started.elapsed());
+        }
+    };
     let measured = match parsed {
         Ok(Some(Ok(measured))) => measured,
         Ok(Some(Err(error))) | Err(error) => {
@@ -156,11 +162,11 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
 
 pub(super) type Parsed = Result<Option<Result<Measured, Error>>, Error>;
 
-pub(super) fn parsed(seen: &Seen<'_>, text: &str) -> (Snapshot, Parsed) {
-    let settings = settings::of_session(seen.ctx);
+pub(super) fn parsed(seen: &Seen<'_>, text: &str) -> Result<(Snapshot, Parsed), settings::Unread> {
+    let settings = settings::of_session(seen.ctx)?;
     let options = settings::parse_options(&settings);
     let measured = guarded(|| parse_measured(text, &options));
-    (settings, measured)
+    Ok((settings, measured))
 }
 
 fn classify(error: &Error, stage: &'static str) -> (String, &'static str) {

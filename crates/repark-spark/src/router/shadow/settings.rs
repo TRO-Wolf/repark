@@ -4,9 +4,10 @@ use std::sync::{Arc, OnceLock};
 
 use datafusion::arrow::array::timezone::Tz;
 use datafusion::arrow::datatypes::TimestampSecondType;
-use datafusion::arrow::temporal_conversions::as_datetime_with_timezone;
+use datafusion::arrow::temporal_conversions::as_datetime;
 use datafusion::common::config::ConfigOptions;
 use datafusion::prelude::SessionContext;
+use repark_common::zone_horizon::{offset_at_instant, tabulated_utc_seconds};
 use repark_conf::keys::{ANSI_ENABLED, CASE_SENSITIVE, SESSION_TIME_ZONE};
 use repark_conf::{Settings, Snapshot, region_ids};
 use repark_functions::ansi::spark_ansi_enabled_from_options;
@@ -17,7 +18,7 @@ use repark_parser_spark::{ParseOptions, SuppliedRules};
 use repark_types::{LocalOffsets, RegionRules, ZoneRules};
 
 const SECONDS_PER_DAY: i64 = 86_400;
-const FARTHEST_SECOND: i64 = 8_000_000_000_000;
+const GREGORIAN_CYCLE_SECONDS: i64 = 146_097 * SECONDS_PER_DAY;
 
 static RULES: OnceLock<SuppliedRules> = OnceLock::new();
 
@@ -27,19 +28,31 @@ struct Region(Tz);
 #[derive(Debug)]
 struct Regions(BTreeMap<&'static str, Region>);
 
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Unread(pub(super) &'static str);
+
+impl Unread {
+    pub(super) fn outcome(&self) -> String {
+        format!("not yet a value of {} the new engine cannot read", self.0)
+    }
+}
+
+fn in_the_horizon(epoch_second: i64) -> i64 {
+    let tabulated = tabulated_utc_seconds();
+    let farthest = tabulated.end.saturating_add(GREGORIAN_CYCLE_SECONDS);
+    if epoch_second < tabulated.start {
+        tabulated.start + (epoch_second - tabulated.start).rem_euclid(GREGORIAN_CYCLE_SECONDS)
+    } else if epoch_second >= farthest {
+        tabulated.end + (epoch_second - tabulated.end).rem_euclid(GREGORIAN_CYCLE_SECONDS)
+    } else {
+        epoch_second
+    }
+}
+
 impl Region {
     fn offset(&self, epoch_second: i64) -> i32 {
-        let second = epoch_second.clamp(-FARTHEST_SECOND, FARTHEST_SECOND);
-        as_datetime_with_timezone::<TimestampSecondType>(second, self.0)
-            .and_then(|at| {
-                i32::try_from(
-                    at.naive_local()
-                        .signed_duration_since(at.naive_utc())
-                        .num_seconds(),
-                )
-                .ok()
-            })
-            .unwrap_or(0)
+        as_datetime::<TimestampSecondType>(in_the_horizon(epoch_second))
+            .map_or(0, |utc| offset_at_instant(&self.0, &utc).local_minus_utc())
     }
 }
 
@@ -88,36 +101,40 @@ pub(super) fn zone_rules() -> SuppliedRules {
         .clone()
 }
 
-pub(super) fn of_session(ctx: &SessionContext) -> Snapshot {
+pub(super) fn of_session(ctx: &SessionContext) -> Result<Snapshot, Unread> {
     let state = ctx.state_ref();
     let state = state.read();
     of_options(state.config().options())
 }
 
-pub(super) fn of_options(options: &ConfigOptions) -> Snapshot {
+pub(super) fn of_options(options: &ConfigOptions) -> Result<Snapshot, Unread> {
     let mut settings = Settings::new();
     let flag = |on: bool| if on { "true" } else { "false" };
-    let _ = settings.set(
-        CASE_SENSITIVE.key,
-        flag(!crate::spark_door_case_insensitive(options)),
-    );
-    let _ = settings.set(
-        ANSI_ENABLED.key,
-        flag(spark_ansi_enabled_from_options(options)),
-    );
-    if settings
+    settings
+        .set(
+            CASE_SENSITIVE.key,
+            flag(!crate::spark_door_case_insensitive(options)),
+        )
+        .map_err(|_| Unread(CASE_SENSITIVE.key))?;
+    settings
+        .set(
+            ANSI_ENABLED.key,
+            flag(spark_ansi_enabled_from_options(options)),
+        )
+        .map_err(|_| Unread(ANSI_ENABLED.key))?;
+    settings
         .set(
             SESSION_TIME_ZONE.key,
             session_time_zone_display_from_options(options),
         )
-        .is_err()
-    {
-        let _ = settings.set(
-            SESSION_TIME_ZONE.key,
-            session_time_zone_from_options(options),
-        );
-    }
-    settings.snapshot()
+        .or_else(|_| {
+            settings.set(
+                SESSION_TIME_ZONE.key,
+                session_time_zone_from_options(options),
+            )
+        })
+        .map_err(|_| Unread(SESSION_TIME_ZONE.key))?;
+    Ok(settings.snapshot())
 }
 
 pub(super) fn parse_options(settings: &Snapshot) -> ParseOptions {

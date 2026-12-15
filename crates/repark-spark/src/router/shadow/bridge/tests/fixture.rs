@@ -14,6 +14,7 @@ use futures::FutureExt;
 use repark_bridge_datafusion::{
     Functions, NAMINGS, Naming, Outcome, Planned, Report, Statement, rename_batch,
 };
+use repark_conf::Snapshot;
 use repark_core::{ReparkSession, SqlDialect, StatementOrigin, TempViewSession};
 use tempfile::TempDir;
 
@@ -150,7 +151,7 @@ pub(super) async fn bound(fx: &Fixture, sql: &str) -> (World, Statement) {
         result: &result,
         old: Duration::ZERO,
     };
-    let (settings, measured) = parsed(&seen, sql);
+    let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);
     let world = gather(&seen, &measured, settings).await;
     let (_, statement) = world
@@ -186,13 +187,17 @@ pub(super) async fn binding(fx: &Fixture, sql: &str) -> Result<(), String> {
         result: &result,
         old: Duration::ZERO,
     };
-    let (settings, measured) = parsed(&seen, sql);
+    let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);
     let world = gather(&seen, &measured, settings).await;
     world
         .bind(&measured, sql, &result, "Query")
         .map(|_| ())
         .map_err(|error| error.to_string())
+}
+
+fn read(seen: &Seen<'_>, sql: &str) -> (Snapshot, Parsed) {
+    parsed(seen, sql).unwrap_or_else(|unread| panic!("{sql}: {}", unread.outcome()))
 }
 
 fn parses(sql: &str, parsed: Parsed) -> repark_parser_spark::Measured {
@@ -250,7 +255,7 @@ pub(super) async fn refused(fx: &Fixture, sql: &str) -> Refused {
         result: &result,
         old: Duration::ZERO,
     };
-    let (settings, measured) = parsed(&seen, sql);
+    let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);
     let world = gather(&seen, &measured, settings).await;
     let (_, statement) = world
