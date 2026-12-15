@@ -92,6 +92,7 @@ fn a_row_is_found_by_builtin_function_id_and_bound_argument_type() {
     let avg = FunctionId::builtin("avg").unwrap();
     assert_eq!(widened(&avg, &DataType::Float), Some(DataType::Double));
     assert_eq!(widened(&avg, &DataType::Double), None);
+    assert_eq!(widened(&avg, &DataType::string()), None);
     let decimal = DataType::Decimal(DecimalType::new(10, 2).unwrap());
     assert_eq!(widened(&avg, &decimal), None);
     let other = FunctionId::builtin("try_sum").unwrap();
