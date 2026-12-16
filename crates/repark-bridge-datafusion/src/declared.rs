@@ -47,7 +47,6 @@ pub(crate) fn declared(call: &Call, udf: Arc<ScalarUDF>) -> Arc<ScalarUDF> {
         inner: udf,
         bound,
         nullable: flag.then_some(*nullable),
-        held: false,
     }))
 }
 
@@ -78,7 +77,6 @@ pub(crate) fn listed(call: &Call, list: &Arc<ScalarUDF>) -> (Arc<ScalarUDF>, Arc
             inner: Arc::clone(list),
             bound: ArrowType::List(Arc::clone(field)),
             nullable: None,
-            held: false,
         }))
     };
     (side(key), side(value))
@@ -89,19 +87,9 @@ pub(crate) struct Declared {
     inner: Arc<ScalarUDF>,
     bound: ArrowType,
     nullable: Option<bool>,
-    held: bool,
 }
 
 impl Declared {
-    fn holding(&self, held: bool) -> Declared {
-        Declared {
-            inner: Arc::clone(&self.inner),
-            bound: self.bound.clone(),
-            nullable: self.nullable,
-            held,
-        }
-    }
-
     fn field(&self, today: FieldRef) -> FieldRef {
         let Some(data_type) = flagged(today.data_type(), &self.bound) else {
             return today;
@@ -278,11 +266,7 @@ impl ScalarUDFImpl for Declared {
     }
 
     fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
-        let field = self.field(self.inner.inner().return_field_from_args(args)?);
-        if self.held && !field.is_nullable() {
-            return Ok(Arc::new(field.as_ref().clone().with_nullable(true)));
-        }
-        Ok(field)
+        Ok(self.field(self.inner.inner().return_field_from_args(args)?))
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -330,7 +314,6 @@ impl ScalarUDFImpl for Declared {
             inner: Arc::new(inner),
             bound: self.bound.clone(),
             nullable: self.nullable,
-            held: self.held,
         }))
     }
 
@@ -382,13 +365,7 @@ impl ScalarUDFImpl for Declared {
     }
 }
 
-mod hold;
-
-pub(crate) use hold::hold;
-
 #[cfg(test)]
 mod flag_tests;
-#[cfg(test)]
-mod hold_tests;
 #[cfg(test)]
 mod tests;
