@@ -877,3 +877,23 @@ async fn negation_identities_at_ansi_off_over_inline_values_answer_other_rows_ca
     let found = pinned("false", &pins).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_zoned_fixture_runs_each_pin_in_the_zone_it_is_given() {
+    let mut found = Vec::new();
+    for (zone, hour) in [
+        ("UTC", "0"),
+        ("America/New_York", "19"),
+        ("Asia/Kolkata", "5"),
+    ] {
+        let pins = [Pin {
+            sql: "SELECT hour(timestamp_seconds(0)) AS v".to_string(),
+            today: Ok(hour),
+            bridged: Ok(hour),
+            spark: Ok(hour),
+        }];
+        equal_to_spark(&pins);
+        found.extend(pinned_in("true", zone, &pins, WIDENS).await);
+    }
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
