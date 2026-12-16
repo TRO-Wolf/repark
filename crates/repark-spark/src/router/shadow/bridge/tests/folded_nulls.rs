@@ -155,7 +155,7 @@ const NESTED: [(&str, &str, &str); 5] = [
 
 struct Pin {
     sql: String,
-    today: &'static str,
+    today: Answer,
     bridged: Answer,
     spark: Answer,
 }
@@ -204,7 +204,7 @@ fn folded(calls: &[Call], shapes: &[(&'static str, &'static str)], forms: &[Form
                     sql: shape
                         .replace("{f}", &argued(call.text, *form))
                         .replace("{src}", &source(*form)),
-                    today: call.raises,
+                    today: Err(call.raises),
                     bridged: Ok(rows),
                     spark: spark_at(call.spark[index(*form)], rows, call.raises),
                 });
@@ -224,7 +224,7 @@ fn written(statements: &[(&'static str, &'static str, &'static str)], form: Form
         .iter()
         .map(|&(sql, rows, raises)| Pin {
             sql: sql.replace("{src}", &source(form)),
-            today: raises,
+            today: Err(raises),
             bridged: Ok(rows),
             spark: spark_at(spark, rows, raises),
         })
@@ -232,9 +232,13 @@ fn written(statements: &[(&'static str, &'static str, &'static str)], form: Form
 }
 
 async fn folded_fixture(ansi: &str) -> Fixture {
+    zoned_fixture(ansi, "UTC").await
+}
+
+async fn zoned_fixture(ansi: &str, zone: &str) -> Fixture {
     let fx = fixture_with(&[
         ("spark.sql.ansi.enabled", ansi),
-        ("spark.sql.session.timeZone", "UTC"),
+        ("spark.sql.session.timeZone", zone),
     ])
     .await;
     for sql in [
@@ -266,9 +270,13 @@ fn answered(rows: &str, error: &str, pinned: Result<&str, &str>) -> bool {
 
 async fn checked(fx: &Fixture, pin: &Pin, outcome: &str, found: &mut Vec<String>) {
     let today = todays(fx, &pin.sql).await;
-    if !matches!(&today, Err(error) if error.contains(pin.today)) {
+    let held = match &today {
+        Ok(rows) => answered(rows, "", pin.today),
+        Err(error) => answered("", error, pin.today),
+    };
+    if !held {
         found.push(format!(
-            "{}: today {today:?}, pinned today raises {}",
+            "{}: today {today:?}, pinned today {:?}",
             pin.sql, pin.today
         ));
     }
@@ -293,7 +301,11 @@ async fn pinned(ansi: &str, pins: &[Pin]) -> Vec<String> {
 }
 
 async fn pinned_as(ansi: &str, pins: &[Pin], outcome: &str) -> Vec<String> {
-    let fx = folded_fixture(ansi).await;
+    pinned_in(ansi, "UTC", pins, outcome).await
+}
+
+async fn pinned_in(ansi: &str, zone: &str, pins: &[Pin], outcome: &str) -> Vec<String> {
+    let fx = zoned_fixture(ansi, zone).await;
     let mut found = Vec::new();
     for pin in pins {
         checked(&fx, pin, outcome, &mut found).await;
@@ -406,7 +418,7 @@ async fn coalesce_keeps_a_declared_call_so_all_three_routes_raise() {
                     argued(call.text, form),
                     source(form)
                 ),
-                today: call.raises,
+                today: Err(call.raises),
                 bridged: Err(call.raises),
                 spark: Err(call.raises),
             });
@@ -422,7 +434,7 @@ fn identities(shapes: &[(&'static str, Answer)], spark: [Option<Answer>; 3]) -> 
         for form in [Form::Literal, Form::Column, Form::Values] {
             pins.push(Pin {
                 sql: format!("SELECT {} AS v{}", argued(shape, form), source(form)),
-                today: PARSE,
+                today: Err(PARSE),
                 bridged: answer,
                 spark: spark[index(form)].unwrap_or(answer),
             });
@@ -489,7 +501,7 @@ fn bitwise(shapes: &[(&'static str, Answer)], forms: &[Form], raises: &'static s
         for &form in forms {
             pins.push(Pin {
                 sql: format!("SELECT {} AS v{}", argued(shape, form), source(form)),
-                today: raises,
+                today: Err(raises),
                 bridged: answer,
                 spark: Err(raises),
             });
@@ -631,7 +643,7 @@ fn dropped(
                         argued(&shape.replace("{x}", operand), form),
                         source(form)
                     ),
-                    today: PARSE,
+                    today: Err(PARSE),
                     bridged: Ok(rows),
                     spark: spark_at(spark, rows, PARSE),
                 });
@@ -714,5 +726,154 @@ async fn is_unknown_over_inline_values_rows_answers_where_spark_raises_card_valu
     let pins = dropped(&UNKNOWN, &RAISING, &[Form::Values], Spark::Raises);
     departing_from_spark(&pins);
     let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+const ZONES: [&str; 3] = ["UTC", "America/New_York", "Asia/Kolkata"];
+
+const NESTED_UNIX: Call = Call {
+    text: RAISING[1],
+    raises: PARSE,
+    spark: AT_ROWS,
+};
+
+const IN_ITSELF: &str = "SELECT {x} IN ({x}) AS v{src}";
+const IN_PAIR: &str = "SELECT x IN (x, {y}) AS v FROM (SELECT {x} AS x{src}) q";
+const STAMP: &str = "TIMESTAMP'2020-01-01 00:00:00'";
+const ZERO: &str = "CAST(0 AS BIGINT)";
+
+fn statements(shape: &str, calls: &[(&Call, &str)], forms: &[Form], bridged: Answer) -> Vec<Pin> {
+    let mut pins = Vec::new();
+    for &(call, other) in calls {
+        for &form in forms {
+            pins.push(Pin {
+                sql: shape
+                    .replace("{x}", &argued(call.text, form))
+                    .replace("{y}", other)
+                    .replace("{src}", &source(form)),
+                today: Err(call.raises),
+                bridged,
+                spark: Err(call.raises),
+            });
+        }
+    }
+    pins
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_in_list_of_itself_drops_a_raising_operand_card_datafusion_simplifier_upstream_1() {
+    let on = statements(
+        IN_ITSELF,
+        &[(&PARSING[0], ""), (&EPOCH[0], "")],
+        &EVERY,
+        Ok("true"),
+    );
+    let mut off = statements(IN_ITSELF, &[(&EPOCH[0], "")], &EVERY, Ok("true"));
+    departing_from_spark(&on);
+    departing_from_spark(&off);
+    let quiet: Vec<Pin> = statements(IN_ITSELF, &[(&PARSING[0], "")], &EVERY, Ok("NULL"))
+        .into_iter()
+        .map(|pin| Pin {
+            today: Ok("NULL"),
+            spark: Ok("NULL"),
+            ..pin
+        })
+        .collect();
+    equal_to_spark(&quiet);
+    off.extend(quiet);
+    let mut found = Vec::new();
+    for zone in ZONES {
+        found.extend(pinned_in("true", zone, &on, "bridged").await);
+        found.extend(pinned_in("false", zone, &off, "bridged").await);
+    }
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_two_item_in_list_over_a_column_drops_a_raising_operand_card_datafusion_simplifier_upstream_1()
+ {
+    let on = statements(
+        IN_PAIR,
+        &[
+            (&PARSING[0], STAMP),
+            (&EPOCH[0], STAMP),
+            (&UNIX[0], ZERO),
+            (&NESTED_UNIX, ZERO),
+        ],
+        &EVERY,
+        Ok("true"),
+    );
+    let off = statements(IN_PAIR, &[(&EPOCH[0], STAMP)], &EVERY, Ok("true"));
+    departing_from_spark(&on);
+    departing_from_spark(&off);
+    let mut found = pinned("true", &on).await;
+    found.extend(pinned("false", &off).await);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+const NULL_FOLDS: [(&str, &str); 3] = [
+    ("SELECT nvl({x}, {x}) IS NULL AS v{src}", "false"),
+    ("SELECT coalesce({x}, {x}) IS NOT NULL AS v{src}", "true"),
+    ("SELECT NOT ({x} IS NULL) AS v{src}", "true"),
+];
+
+const IF_NULL: &str = "SELECT if({x} IS NULL, 1, 0) AS v{src}";
+const WIDENS: &str = "drift widened/analyze/translation";
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn null_tests_through_nvl_coalesce_if_and_not_over_inline_values_answer_where_spark_raises_card_values_fold_1()
+ {
+    let values = [Form::Values];
+    let calls = [
+        (&PARSING[0], ""),
+        (&UNIX[0], ""),
+        (&EPOCH[0], ""),
+        (&NESTED_UNIX, ""),
+    ];
+    let mut on = Vec::new();
+    let mut off = Vec::new();
+    for (shape, rows) in NULL_FOLDS {
+        on.extend(statements(shape, &calls, &values, Ok(rows)));
+        off.extend(statements(shape, &calls[2..3], &values, Ok(rows)));
+    }
+    let widened_on = statements(IF_NULL, &calls, &values, Ok("0"));
+    let widened_off = statements(IF_NULL, &calls[2..3], &values, Ok("0"));
+    for pins in [&on, &off, &widened_on, &widened_off] {
+        departing_from_spark(pins);
+    }
+    let mut found = pinned("true", &on).await;
+    found.extend(pinned("false", &off).await);
+    found.extend(pinned_as("true", &widened_on, WIDENS).await);
+    found.extend(pinned_as("false", &widened_off, WIDENS).await);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+const MIN: &str = "-9223372036854775808";
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn negation_identities_at_ansi_off_over_inline_values_answer_other_rows_card_datafusion_simplifier_upstream_1()
+ {
+    let pins: Vec<Pin> = [
+        ("-({n} + 1) & ({n} + 1)", "0", MIN),
+        ("({n} + 1) | -({n} + 1)", "-1", MIN),
+        ("({n} + 1) ^ -({n} + 1)", "-1", "0"),
+    ]
+    .into_iter()
+    .map(|(shape, bridged, spark)| Pin {
+        sql: format!(
+            "SELECT {} AS v{}",
+            argued(shape, Form::Values),
+            source(Form::Values)
+        ),
+        today: Ok(spark),
+        bridged: Ok(bridged),
+        spark: Ok(spark),
+    })
+    .collect();
+    for pin in &pins {
+        assert_eq!(pin.today, pin.spark, "{}", pin.sql);
+        assert_ne!(pin.bridged, pin.spark, "{}", pin.sql);
+    }
+    let found = pinned("false", &pins).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
