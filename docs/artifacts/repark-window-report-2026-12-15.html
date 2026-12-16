@@ -1,0 +1,183 @@
+<title>RePark Window Report, 15 December</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #586874;
+  --line: #d5dde2;
+  --accent: #0b6e73;
+  --accent-soft: #dcefee;
+  --good: #1f7a4d;
+  --wait: #b06a12;
+  --rest: #8a98a3;
+  --ask-bg: #fff6e3;
+  --ask-line: #e0b860;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+    --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d; --rest: #6d7d88;
+    --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+  --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d; --rest: #6d7d88;
+  --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.lede { font-size: 1.04rem; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.num { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.num b { font-family: var(--display); font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num span { font-size: 0.86rem; color: var(--muted); }
+.num .lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+ul.plain, ol.plain { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 7px; max-width: 70ch; }
+.ask { background: var(--ask-bg); border: 1px solid var(--ask-line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask p, .ask li { max-width: 72ch; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+td.t { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; color: var(--muted); }
+.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 0 4px; border-radius: 3px; }
+.bar { position: relative; display: flex; height: 34px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.bar i { display: block; height: 100%; }
+.s-good { background: var(--good); } .s-acc { background: var(--accent); } .s-wait { background: var(--wait); } .s-rest { background: var(--rest); }
+.barwrap { position: relative; padding-top: 22px; }
+.mark { position: absolute; left: 90%; top: 0; bottom: 0; border-left: 2px dashed var(--fg); }
+.mark span { position: absolute; top: 0; right: 6px; font-family: var(--mono); font-size: 0.74rem; white-space: nowrap; color: var(--fg); }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 16px; font-size: 0.88rem; }
+.legend div { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.legend i { flex: none; width: 11px; height: 11px; border-radius: 2px; display: inline-block; transform: translateY(1px); }
+.legend b { font-variant-numeric: tabular-nums; }
+.phase { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); white-space: nowrap; }
+footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 14px; }
+.tl { display: grid; grid-template-columns: 128px repeat(20, minmax(26px, 1fr)); row-gap: 8px; min-width: 700px; padding: 12px 14px 14px; }
+.tl .hr { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); grid-column: span 2; border-left: 1px solid var(--line); padding-left: 4px; }
+.tl .lane { font-family: var(--display); font-weight: 600; font-size: 0.86rem; display: flex; flex-direction: column; justify-content: center; line-height: 1.2; padding-right: 8px; }
+.tl .lane small { font-family: var(--body); font-weight: 400; color: var(--muted); font-size: 0.74rem; }
+.blk { border-radius: 4px; padding: 6px 7px; font-size: 0.76rem; line-height: 1.25; min-width: 0; border: 1px solid var(--line); background: var(--accent-soft); color: var(--fg); }
+.blk.run { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.blk.chk { background: var(--surface); border-style: dashed; }
+.blk.ship { background: var(--surface); border-color: var(--good); }
+.blk.me { background: var(--surface); }
+.pill { display: inline-block; font-family: var(--mono); font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.on { color: var(--good); border-color: var(--good); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card h3 { font-family: var(--display); font-weight: 600; font-size: 1rem; margin: 0; }
+.dec { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dec h3 { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 0; text-wrap: balance; }
+.rec { border-left: 3px solid var(--good); padding-left: 10px; }
+.rec b { color: var(--good); }
+.audit { font-size: 0.9rem; }
+.audit li { max-width: 74ch; }
+.tag { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+</style>
+
+<main>
+  <header>
+    <div class="meta">15 December 2026 · 01:00Z to 12:15Z · two Opus 5.5 lanes · main at c22798813</div>
+    <h1>Four merged, three in their checks, the funnel measured end to end</h1>
+    <p class="lede">The window built five engine units and measured three things nobody had measured before. Every unit went through an Opus measurement and a fresh independent Opus check before any merge. Two checks failed, and both were fixed before merging.</p>
+  </header>
+
+  <section>
+    <div class="nums">
+      <div class="num"><span class="lbl">Own engine (C)</span><b>71.62 %</b><span>28,755 of 40,150 user statements bind; was shown as 31.12 % on the old count</span></div>
+      <div class="num"><span class="lbl">Spark door</span><b>56.5 %</b><span>9,408 of 16,645, unchanged</span></div>
+      <div class="num"><span class="lbl">Iceberg</span><b>99.2 %</b><span>704 of 710, unchanged</span></div>
+      <div class="num"><span class="lbl">Funnel, facade</span><b>72.2 %</b><span>reach a runnable plan (was 70.6 %); 64.3 % give today's rows</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The funnel, first full measurement</h2>
+    <div class="scroll">
+      <table>
+        <tr><th>Facade SELECT statements</th><th class="r">Count</th><th class="r">Share</th><th>Moved by</th></tr>
+        <tr><td>Seen</td><td class="r">174,187</td><td class="r">100 %</td><td></td></tr>
+        <tr><td>Bound by the new engine</td><td class="r">154,653</td><td class="r">88.8 %</td><td>NS1 adds up to 3,828 (in its fix round)</td></tr>
+        <tr><td>Bridged with no counted drift</td><td class="r">126,020</td><td class="r">72.4 %</td><td>slice 2 added 2,108</td></tr>
+        <tr><td>Physical plan builds</td><td class="r">125,761</td><td class="r">72.2 %</td><td>PHYS1: failures 788 to 259</td></tr>
+        <tr><td>Same rows as today's route</td><td class="r">112,050</td><td class="r">64.3 %</td><td>SESS1 adds about 2,400 (in its check)</td></tr>
+      </table>
+    </div>
+    <p>Of the plans that run on the new route, 93.4 % return today's rows exactly. Where the two differ, live Spark often sides with the new engine. On the grid, the new engine matched Spark in 9 of 13 differences.</p>
+  </section>
+
+  <section>
+    <h2>Units</h2>
+    <div class="scroll">
+      <table>
+        <tr><th>Unit</th><th>What it does</th><th>Result</th><th>State</th></tr>
+        <tr><td>CI limit (#1607)</td><td>The engine CI job gets 30 minutes. The cause is now known: the bridge crate makes that job compile DataFusion.</td><td>Unblocked every engine PR</td><td class="t">merged</td></tr>
+        <tr><td>B1b-2b1 (#1605)</td><td><code>CASE</code>, element access, six functions</td><td>with BERR1: 805 corpus and 371 grid plans raised, 0 lowered</td><td class="t">merged</td></tr>
+        <tr><td>B1b-2b2 (#1606)</td><td>Window functions, generators, grouping sets</td><td>2,236 facade plans raised, 0 lowered; check passed</td><td class="t">merged</td></tr>
+        <tr><td>PHYS1 (#1608)</td><td>A closed table of argument casts, matching Spark's analyzed plans</td><td>Physical failures 788 to 259 (235 deliberate); the first measurement caught 2 lowered plans, fixed</td><td class="t">merged</td></tr>
+        <tr><td>SESS1</td><td>The shadow gives the engine the session's zone, ANSI and case at each statement</td><td>Facade rows differing from today's route fell from 823 to 410; the check failed on daylight time from 2100 and a weak test, both fixed</td><td class="t">re-measure, then re-check</td></tr>
+        <tr><td>NS1</td><td>The two nanosecond timestamp types</td><td>Facade SELECT statements bound rose from 93.6 % to 95.5 %; the check failed on unaliased output names</td><td class="t">fix round</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Measured for the first time</h2>
+    <ul class="plain">
+      <li><b>The fair own-engine count.</b> 62 % of the corpus never got a fair try under the old count, because its tables were never described, and 30,051 of its statements are the facade's own internal scans. With the tables described and the internal scans left out, the count is 71.62 %. You approved it as the headline.</li>
+      <li><b>Drift by cause.</b> 84 % of counted drift is nullability alone. In 34 of 34 statements checked live, the new engine's nullability equals Spark's and DataFusion's does not. Two units, D-NEST and D-FNNULL, would clear about 11,000 facade plans.</li>
+      <li><b>The row comparison.</b> 119,940 facade plans ran on the new route and were compared with today's route's rows. The comparison also found the time-zone defect that SESS1 then fixed.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Your words this window</h2>
+    <ul class="plain">
+      <li>Yes to the nanosecond types in the engine. Two Opus lanes at once. The fair count.</li>
+      <li>"Proceed with your audited recommendations":
+        <ul class="plain">
+          <li>CI limit 30 minutes;</li>
+          <li>headline C;</li>
+          <li>the standing rule that a statement bound with another type or setting may become not yet;</li>
+          <li>no nullability rule change;</li>
+          <li>window cards rated S2, overflow S3.</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Next</h2>
+    <ol class="plain">
+      <li>SESS1's re-check, then its PR. NS1's fix, re-measure and re-check. NS1 then needs a real integration with main, because slice 2 and PHYS1 added matches over types that NS1 extends.</li>
+      <li>The CI split, so the bridge crate gets a job of its own and the engine job returns to about 8 minutes.</li>
+      <li>D-NEST and D-FNNULL, the two largest drift units.</li>
+      <li>B1c-1, the row comparison as a CI job, on engine PRs and nightly.</li>
+      <li>Slice 3 (subqueries, lambdas), then SQL temporary views (881 grid plans wait on them).</li>
+      <li>A records PR: STATUS.md, the cards and this report.</li>
+    </ol>
+  </section>
+
+  <footer>Decisions page: <a href="https://claude.ai/artifact/6qdwVFsc4qvrpAXEXTEZZQ">RePark Decisions, 15 December</a>. Plan: <a href="https://claude.ai/artifact/3rfCoxXCEga12eduxvRMhB">RePark Ten-Hour Plan</a>.</footer>
+</main>
