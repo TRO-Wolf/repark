@@ -8,7 +8,6 @@ use datafusion::arrow::datatypes::{DataType, Field, Fields, Schema, TimeUnit};
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::logical_expr::{Expr, LogicalPlan};
 use repark_bridge_datafusion::{Functions, NAMINGS};
-use repark_core::TempViewSession;
 
 use super::fixture::{Fixture, ran, reported, rows, summary};
 use super::nanos::{nanos_fixture, not_yet};
