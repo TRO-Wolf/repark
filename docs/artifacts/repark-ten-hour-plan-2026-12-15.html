@@ -101,7 +101,7 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
       <div class="num"><span class="lbl">Own engine</span><b>31.12 %</b><span>21,847 of 70,201 corpus statements bind</span></div>
       <div class="num"><span class="lbl">Spark door</span><b>56.5 %</b><span>9,408 of 16,645</span></div>
       <div class="num"><span class="lbl">Iceberg</span><b>99.2 %</b><span>704 of 710</span></div>
-      <div class="num"><span class="lbl">Funnel, facade</span><b>70.6 %</b><span>of 173,742 SELECTs reach a runnable plan</span></div>
+      <div class="num"><span class="lbl">Funnel, facade</span><b>70.6 %</b><span>of 173,742 SELECT statements reach a runnable plan</span></div>
     </div>
   </section>
 
@@ -152,14 +152,14 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
       <div class="card">
         <h3>Lane A: the bridge learns more shapes</h3>
         <ul class="plain">
-          <li><b>Slice 2, merged.</b> Window functions, grouping sets and generators such as <code>explode</code>: 2,223 facade SELECTs that today stop at "not bridged". Live Spark checks every shape.</li>
+          <li><b>Slice 2, merged.</b> Window functions, grouping sets and generators such as <code>explode</code>: 2,223 facade SELECT statements that today stop at "not bridged". Live Spark checks every shape.</li>
           <li><b>PHYS1, built.</b> The bridge applies the type conversions today's route applies, so <code>sum</code> and <code>avg</code> over an int and typed <code>VALUES</code> rows stop failing. That covers about 550 facade plans plus the grid's 110 failures. Its check lands in the next window.</li>
         </ul>
       </div>
       <div class="card">
         <h3>Lane B: binding and proof</h3>
         <ul class="plain">
-          <li><b>NS1, merged or in its PR.</b> <code>TIMESTAMP_NS</code> and <code>TIMESTAMPTZ_NS</code> join the engine's types. The answer must equal today's route, since Spark refuses both names. Up to 8,402 facade SELECTs bind. It is the biggest unit tonight: about 180 places across 20 crates name the timestamp types, so it may need a second round.</li>
+          <li><b>NS1, merged or in its PR.</b> <code>TIMESTAMP_NS</code> and <code>TIMESTAMPTZ_NS</code> join the engine's types. The answer must equal today's route, since Spark refuses both names. Up to 8,402 facade SELECT statements bind. It is the biggest unit tonight: about 180 places across 20 crates name the timestamp types, so it may need a second round.</li>
           <li><b>A fair own-engine count.</b> The corpus learns the columns of the tables the facade creates, and the own-engine number is counted both ways.</li>
           <li><b>Drift split.</b> The 19,927 plans that translate but differ, sorted by cause. This picks the next drift units.</li>
           <li><b>B1c step 0.</b> Where CI runs both routes on each bridged SELECT and compares the rows. Until it runs, nobody has proved the new engine's answers match. The build follows in the next window.</li>
@@ -173,9 +173,9 @@ footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--li
     <div class="scroll">
       <table>
         <tr><th>Measure</th><th class="r">Now</th><th class="r">Target</th><th>What moves it</th></tr>
-        <tr><td>Facade SELECTs that bind</td><td class="r">88.8 %</td><td class="r">up to 93.6 %</td><td>NS1: 8,402 statements, if all bind</td></tr>
-        <tr><td>Facade SELECTs bridged clean</td><td class="r">71.1 %</td><td class="r">72.4 % or more</td><td>Slice 2 adds up to 1.3 points. NS1's newly bound plans add whatever share of them bridges.</td></tr>
-        <tr><td>Facade SELECTs with a runnable plan</td><td class="r">70.6 %</td><td class="r">same gains</td><td>PHYS1's 550 count once it merges, in the next window</td></tr>
+        <tr><td>Facade SELECT statements that bind</td><td class="r">88.8 %</td><td class="r">up to 93.6 %</td><td>NS1: 8,402 statements, if all bind</td></tr>
+        <tr><td>Facade SELECT statements bridged clean</td><td class="r">71.1 %</td><td class="r">72.4 % or more</td><td>Slice 2 adds up to 1.3 points. NS1's newly bound plans add whatever share of them bridges.</td></tr>
+        <tr><td>Facade SELECT statements with a runnable plan</td><td class="r">70.6 %</td><td class="r">same gains</td><td>PHYS1's 550 count once it merges, in the next window</td></tr>
         <tr><td>Own engine (corpus binds)</td><td class="r">31.12 %</td><td class="r">three numbers</td><td>Today's count; the count with every table described; and that count without the 30,051 statements that are the facade's own DataFrame scans, not user SQL. I recommend the third. You pick the headline.</td></tr>
         <tr><td>Spark door, Iceberg</td><td class="r">56.5 %, 99.2 %</td><td class="r">unchanged</td><td>No unit touches them tonight</td></tr>
       </table>
