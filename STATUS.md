@@ -5,32 +5,32 @@
 > [docs/adr/](docs/adr/); the contract is [AGENTS.md](AGENTS.md) (with [CLAUDE.md](CLAUDE.md) and
 > [.agents/](.agents/map.md) as thin adapters). A current-state fact changes **here**; other files point here.
 
-_Last updated: 2026-12-15._
+_Last updated: 2026-12-16._
 
 ## Now
 
-As of 2026-12-15. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+As of 2026-12-16. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
 
 | Number | Today |
 |---|---|
 | Open label blockers | 2: the gates G8 and G10 |
-| Gates met | 8 of 10 (G1 to G7, G9). G9 closed with #1485 and #1486 (2026-12-06). G5 and G6 passed on v1.5.11's release commit, both catalogs (2026-12-12; G5 32 tests each, G6 886). G8 has never run live: it waits on the owner's AWS scratch profile |
-| Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`; 0 cells moved since main `af531fab0`) |
-| Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
-| Spark-door scoreboard, cells equal to Spark | 9,408 of 16,645, 56.5 % (the product of main `472f93bd3`, 2026-12-13, [scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md); 170 moved on since 2026-12-10, 0 off) |
+| Gates met | 8 of 10 (G1 to G7, G9). G9 closed with #1485 and #1486 (2026-12-06). G5 and G6 passed on v1.5.11's release commit, both catalogs (2026-12-12). G8 has never run live: it waits on the owner's AWS scratch profile |
+| Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`) |
+| Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01) |
+| Spark-door scoreboard, cells equal to Spark | 9,408 of 16,645, 56.5 % (the product of main `472f93bd3`, 2026-12-13, [scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md)) |
 | Iceberg parity matrix, cells Spark answers that are equal | 704 of 710, 99.2 % (main `a93d0bedc`, 2026-12-10, [skill](.agents/skills/ice-parity-matrix/SKILL.md)) |
-| Own query engine, corpus statements bound | 21,847 of 70,201, 31.1 %, with stand-in tables; 15.1 % with an empty catalog (main `472f93bd3`, 2026-12-14); binding only, on no route |
+| Own query engine, user SQL bound (the headline, owner 2026-12-15) | 28,755 of 40,150, 71.6 %: the facade's tables described, its 30,051 internal scans left out; 31.1 % counted as before (main `c620832cf`); binding only, on no route |
 
-- **Shipped:** v1.5.11, a dependency patch: `serde_json` 1.0.157 for RUSTSEC-2026-0649 and -0650 (#1515) and five patch bumps (#1579) ([Release state](#release-state)).
+- **Shipped:** v1.5.11, a dependency patch for two `serde_json` advisories ([Release state](#release-state)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** twelve fixes, #1458 to #1486, each in the [v1.5.8](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md) or [v1.5.9](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md) notes. The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
-- **Own query engine** (owner, 2026-12-06): the shadow binds each statement (B1b-1, #1594) and bridges each bound `SELECT` to DataFusion (B1b-2a, #1602; BERR1, #1603); slice 1 of B1b-2b passed its check. [Drift step 0](docs/engine/drift-step-0-2026-12-14.md): Spark agrees with the bound plan.
+- **Own query engine** (owner, 2026-12-06): the shadow binds each statement (B1b-1, #1594) and bridges each bound `SELECT` to DataFusion (B1b-2a, #1602; BERR1, #1603; B1b-2b, #1605 and #1606), with today's type conversions (PHYS1, #1608), the session's settings (SESS1, #1609) and RePark's two nanosecond types (NS1, #1611). [Drift step 0](docs/engine/drift-step-0-2026-12-14.md): Spark agrees with the bound plan.
 - **AWS:** a stale session's append commits on Glue and S3 Tables, as Spark's does (run 49199007538); the refusal is Hadoop's alone ([card](task/roadmap/mid-term/cards-2026-12-11/stale-hadoop-append-no-rebase-1-card-2026-12-11.md)).
 - **Next:** G8 once the owner's AWS scratch profile exists; then the label PR (G10) (owner, 2026-12-12).
 
 ## Release state
 
-**v1.5.11 (2026-12-12):** a dependency patch for two `serde_json` advisories. [Notes](task/roadmap/mid-term/v1-5-11-release-notes-2026-12-12.md). Tagged `v1.5.11` at `369d45a3`; on PyPI with five wheels since 2026-12-12. G5 and G6 passed on it with the published wheel, both catalogs. [Record](task/roadmap/mid-term/v1-5-11-qualification-record.md).
+**v1.5.11 (2026-12-12):** a dependency patch for two `serde_json` advisories. [Notes](task/roadmap/mid-term/v1-5-11-release-notes-2026-12-12.md). Tagged `v1.5.11` at `369d45a3`; on PyPI with five wheels since 2026-12-12. [Record](task/roadmap/mid-term/v1-5-11-qualification-record.md).
 
 **v1.5.10 (2026-12-07):** the refusal that stops a `DELETE` from emptying a table (#1498). [Notes](task/roadmap/mid-term/v1-5-10-release-notes-2026-12-07.md). Tagged `v1.5.10` at `a1252dd8`; on PyPI with five wheels since 2026-12-09. [Record](task/roadmap/mid-term/v1-5-10-qualification-record.md).
 
@@ -44,7 +44,7 @@ As of 2026-12-15. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 
 **v1.5.0 (2026-09-27) — the Spark–Iceberg parity minor:** the gate is met on the 842-cell matrix, **705 EQUAL / 132 SPARK-CANNOT / 5 REFUSED-REGISTERED / 0 DIFFERENT** (fresh-build rerun, main `f7422565`), with dated owner carve-outs C-1 to C-5. [Notes](task/roadmap/mid-term/v1-5-0-release-notes-draft-2026-09-27.md).
 
-**History:** v1.4.0 to v1.4.2 (09-12 to 09-15: [maintenance](docs/guide/maintenance-policy.md), the five-leg wheel set, DECIMAL-CACHE-1); v1.3.0 (09-11, Never-OOM, [spill matrix](docs/perf/spill-coverage-matrix-2026-09-11.md)); v1.1.0 and v1.1.1 (09-06, the first minor and three fixes); v1.0.1 (09-04); **v1.0.0 (2026-09-03, the first stable tag)**, the format-v3 north star at its gate ([all twenty §3 rows](task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md) ✅ or dated DECLARED); the API freeze binds from there, additive within the major ([v1-0-api-freeze.json](docs/design/v1-0-api-freeze.json)); v0.1.0–v0.6.0 (2026-08-15 → 08-31). Release mechanics: [docs/release.md](docs/release.md).
+**History:** v1.4.0 to v1.4.2 (09-12 to 09-15, [maintenance](docs/guide/maintenance-policy.md)); v1.3.0 (09-11, Never-OOM, [spill matrix](docs/perf/spill-coverage-matrix-2026-09-11.md)); v1.0.1 to v1.1.1 (09-04 to 09-06); **v1.0.0 (2026-09-03, the first stable tag)**, the format-v3 north star at its gate ([all twenty §3 rows](task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md) ✅ or dated DECLARED); the API freeze binds from there, additive within the major ([v1-0-api-freeze.json](docs/design/v1-0-api-freeze.json)); v0.1.0–v0.6.0 (2026-08-15 → 08-31). Release mechanics: [docs/release.md](docs/release.md).
 
 ## Iceberg maturity (2026-10-27)
 
@@ -124,6 +124,7 @@ its fix scheduled** stays here until the fixing unit deletes the entry. Nothing 
 - **Some `UPDATE`s store values Spark refuses (S1; fixed in v1.5.9)** — G9-003: [card](task/roadmap/mid-term/cards-2026-11-29/store-string-assign-1-card-2026-11-29.md).
 - **Spark-written INT96 timestamps read as zone-less (S1; fixed in v1.5.8)** — PARQUET-INT96-AS-NTZ-1: values shifted outside a UTC session and wrapped past 2262; [registry](docs/spark-sql-iceberg-parity.md) row (with card).
 - **Sorted DataFrame written in source order (S2; card, not dispatched)** — WRITE-ORDER-DROPPED-1, [card](task/roadmap/mid-term/write-order-dropped-1-card-2026-11-22.md).
+- **Window functions: three shapes answer wrong rows, one answers where Spark refuses (S2, S3; on today's route; not dispatched)** — [cards](task/roadmap/mid-term/cards-2026-12-15/map.md).
 - **FNP-8 residuals** — **BACKLOG (2026-09-07)**: [FNP8-NULLABILITY and following rows](docs/spark-sql-iceberg-parity.md#fnp8-nullability--higher-order-result-metadata-retains-inherited-nullable-fields).
 - **Identifier case folding** — **DECLARED (2026-08-10)**: registry [ID-1](docs/spark-sql-iceberg-parity.md); revisiting it needs a new dated decision.
 - **The session-timezone family** — **TZ-8** partially FIXED (#100): only `last_day` / `date_add` over a TIMESTAMP (+ B-TZ-3) stay BACKLOG; TZ-4 in progress (residue: ANSI column-def `timestamp_ns`); F-V4-1 / F-V4-2 DECLARED, fork-routed; TIMESTAMP→INT nullability BACKLOG (G6-4). Registry TZ rows: [registry](docs/spark-sql-iceberg-parity.md).

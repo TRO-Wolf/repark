@@ -1,0 +1,215 @@
+<title>RePark Decisions, 15 December</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #586874;
+  --line: #d5dde2;
+  --accent: #0b6e73;
+  --accent-soft: #dcefee;
+  --good: #1f7a4d;
+  --wait: #b06a12;
+  --rest: #8a98a3;
+  --ask-bg: #fff6e3;
+  --ask-line: #e0b860;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+    --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d; --rest: #6d7d88;
+    --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+  --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d; --rest: #6d7d88;
+  --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.lede { font-size: 1.04rem; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.num { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.num b { font-family: var(--display); font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num span { font-size: 0.86rem; color: var(--muted); }
+.num .lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+ul.plain, ol.plain { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 7px; max-width: 70ch; }
+.ask { background: var(--ask-bg); border: 1px solid var(--ask-line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask p, .ask li { max-width: 72ch; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+td.t { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; color: var(--muted); }
+.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 0 4px; border-radius: 3px; }
+.bar { position: relative; display: flex; height: 34px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.bar i { display: block; height: 100%; }
+.s-good { background: var(--good); } .s-acc { background: var(--accent); } .s-wait { background: var(--wait); } .s-rest { background: var(--rest); }
+.barwrap { position: relative; padding-top: 22px; }
+.mark { position: absolute; left: 90%; top: 0; bottom: 0; border-left: 2px dashed var(--fg); }
+.mark span { position: absolute; top: 0; right: 6px; font-family: var(--mono); font-size: 0.74rem; white-space: nowrap; color: var(--fg); }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 16px; font-size: 0.88rem; }
+.legend div { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.legend i { flex: none; width: 11px; height: 11px; border-radius: 2px; display: inline-block; transform: translateY(1px); }
+.legend b { font-variant-numeric: tabular-nums; }
+.phase { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); white-space: nowrap; }
+footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 14px; }
+.tl { display: grid; grid-template-columns: 128px repeat(20, minmax(26px, 1fr)); row-gap: 8px; min-width: 700px; padding: 12px 14px 14px; }
+.tl .hr { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); grid-column: span 2; border-left: 1px solid var(--line); padding-left: 4px; }
+.tl .lane { font-family: var(--display); font-weight: 600; font-size: 0.86rem; display: flex; flex-direction: column; justify-content: center; line-height: 1.2; padding-right: 8px; }
+.tl .lane small { font-family: var(--body); font-weight: 400; color: var(--muted); font-size: 0.74rem; }
+.blk { border-radius: 4px; padding: 6px 7px; font-size: 0.76rem; line-height: 1.25; min-width: 0; border: 1px solid var(--line); background: var(--accent-soft); color: var(--fg); }
+.blk.run { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.blk.chk { background: var(--surface); border-style: dashed; }
+.blk.ship { background: var(--surface); border-color: var(--good); }
+.blk.me { background: var(--surface); }
+.pill { display: inline-block; font-family: var(--mono); font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.on { color: var(--good); border-color: var(--good); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card h3 { font-family: var(--display); font-weight: 600; font-size: 1rem; margin: 0; }
+.dec { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dec h3 { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 0; text-wrap: balance; }
+.rec { border-left: 3px solid var(--good); padding-left: 10px; }
+.rec b { color: var(--good); }
+.audit { font-size: 0.9rem; }
+.audit li { max-width: 74ch; }
+.tag { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+</style>
+
+<main>
+  <header>
+    <div class="meta">15 December 2026 · 09:45Z · audited against the runs, logs and files named under each item</div>
+    <h1>Decisions for you, with the evidence checked</h1>
+    <p class="lede">Five decisions are yours. Each lists what I checked, from which file or run. After them are the recommendations I act on unless you say otherwise.</p>
+  </header>
+
+  <section>
+    <div class="nums">
+      <div class="num"><span class="lbl">Own engine</span><b>31.12 %</b><span>today's count; 71.62 % fair (decision 3)</span></div>
+      <div class="num"><span class="lbl">Spark door</span><b>56.5 %</b><span>9,408 of 16,645</span></div>
+      <div class="num"><span class="lbl">Iceberg</span><b>99.2 %</b><span>704 of 710</span></div>
+      <div class="num"><span class="lbl">Funnel, facade</span><b>72.2 %</b><span>runnable; 64.3 % same rows as today's route</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The five decisions</h2>
+
+    <div class="dec">
+      <span class="tag">Decision 1 · blocks every engine merge</span>
+      <h3>The engine CI job runs at its 20-minute limit</h3>
+      <p class="rec"><b>Recommend:</b> raise the limit to 30 minutes now (one line, <code>.github/workflows/ci.yml</code>, the <code>engine</code> job). Next window, one small CI unit gives the bridge crate its own job, which should bring the engine job back to about 8 minutes.</p>
+      <ul class="plain audit">
+        <li><b>Audit, cause found:</b> the engine job took 6.5 to 12 minutes on 13 December, and 18 to 20 minutes since 14 December. Its test step went from 488 s to 996 s, then 1,040 s, and clippy from 27 s to about 100 s. The jump starts with B1b-2a (#1602). That unit added <code>repark-bridge-datafusion</code> to the job's package list (<code>scripts/check_crate_dag.py --engine-packages</code>, 22 packages). The bridge depends on DataFusion, so the job now compiles all of DataFusion.</li>
+        <li>Slice 1's passing run took 19:52. Slice 2's run was cancelled at 20:14 twice, with no test failing.</li>
+        <li>Not recommended: re-running until the job passes. Every engine pull request becomes a coin flip.</li>
+      </ul>
+    </div>
+
+    <div class="dec">
+      <span class="tag">Decision 2 · blocks slice 1, PR #1605</span>
+      <h3>Re-run facade shard 2 once</h3>
+      <p class="rec"><b>Recommend:</b> yes, once. The sighting is recorded as a flake.</p>
+      <ul class="plain audit">
+        <li><b>Audit:</b> <code>test_write_order_dist_1.py::test_write_distribution_none_ctas_skips_the_hash_rule</code> failed with <code>24 == 32</code>. With the distribution mode set to none, the write produced 3 writers × 8 values where the pin expects 4 × 8.</li>
+        <li>PR #1605 changes no Python, Iceberg, SQL or core path compared with main, and the shadow it changes is off by default.</li>
+        <li>Main's last 8 smoke runs passed. PR #1606 carries #1605's code, and its smoke run passed, including this test.</li>
+      </ul>
+    </div>
+
+    <div class="dec">
+      <span class="tag">Decision 3 · the headline number</span>
+      <h3>Which own-engine count leads the report</h3>
+      <p class="rec"><b>Recommend:</b> C, 71.62 % (user SQL with its tables described), with today's 31.12 % beside it for one window.</p>
+      <ul class="plain audit">
+        <li><b>Audit (SP fair1 runs, re-counted):</b>
+          <ul class="plain">
+            <li>A is 21,847 of 70,201 (31.12 %), reproduced exactly.</li>
+            <li>B is 58,510 of 70,201 (83.35 %), but 29,755 of its gains are the facade's own internal DataFrame scans, not user SQL.</li>
+            <li>C is 28,755 of 40,150 (71.62 %).</li>
+            <li>Nothing bound under A is lost under B.</li>
+          </ul>
+        </li>
+        <li><b>Caveats I found:</b>
+          <ul class="plain">
+            <li>277 of C's new binds read nanosecond tables described as microseconds. Without them, C is 70.93 %, and the nanosecond unit fixes that description.</li>
+            <li>1,818 bind through Iceberg metadata tables described with the columns the facade resolved, which is how the shadow binds them in context.</li>
+            <li>54 query texts had more than one shape; the first was taken.</li>
+          </ul>
+        </li>
+        <li>What stops user SQL most under C: 6,405 statements whose tables still cannot be described (scoreboard cells, Spark test-harness tables), then 1,312 functions not yet in the engine.</li>
+      </ul>
+    </div>
+
+    <div class="dec">
+      <span class="tag">Decision 4 · a rank-rule question</span>
+      <h3>Statements bound with a wrong type or setting may become "not yet"</h3>
+      <p class="rec"><b>Recommend:</b> accept, as a standing rule like the one of 15 December: <i>a statement the base bound with a type or setting that differs from today's route's may become not yet; the hand-back lists each by statement.</i> This answers NS1 now and the next case without another stop.</p>
+      <ul class="plain audit">
+        <li><b>NS1, audited:</b>
+          <ul class="plain">
+            <li>909 statements (<code>SP/ns1/measure/head/lowered.tsv</code>, 910 lines with the header) bound at the base with nanosecond columns described as microseconds.</li>
+            <li>None was bridged at the base: 789 had retyped drift, 60 stopped at a lambda, about 42 were bridge errors and 18 stopped at an interval.</li>
+            <li>They now stop openly on a nanosecond operation the unit has not yet proven: refusal 398, function 252, element access 90, aggregate 60.</li>
+            <li>Net on the facade: about 2,900 more statements understood, and 3,815 newly bridged.</li>
+          </ul>
+        </li>
+        <li><b>SESS1:</b> time travel with <code>AS OF DATE</code> in a region time zone was bound in UTC and is now "not yet". The builder found one facade file with one such statement; the measurer's count is due shortly.</li>
+        <li>Precedent: you accepted BERR1's exception on the same reasoning (option 1, 14 December).</li>
+      </ul>
+    </div>
+
+    <div class="dec">
+      <span class="tag">Decision 5 · optional</span>
+      <h3>Plans that differ from DataFusion only in nullability</h3>
+      <p class="rec"><b>Recommend:</b> no rule change. Keep counting them, and fix where the information is lost.</p>
+      <ul class="plain audit">
+        <li><b>Audit (SP drift0, all plans, not a sample):</b>
+          <ul class="plain">
+            <li>15,617 of 18,615 counted facade plans (83.9 %) differ only in nullability. In 12,105 of them the bound plan says not null and DataFusion says nullable.</li>
+            <li>In 34 of 34 statements checked live, the bound type and nullability equal Spark's analyzed schema, and DataFusion's never did.</li>
+          </ul>
+        </li>
+        <li>Why counting still matters: once a statement switches to the new route, DataFusion's nullability is what a user's schema shows. A rule change would hide a real difference.</li>
+        <li>Two units would clear most of it: D-NEST (struct, array and map constructors) about 7,100 facade plans, and D-FNNULL (function results) about 4,260.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I do unless you say otherwise</h2>
+    <div class="scroll">
+      <table>
+        <tr><th>Item</th><th>Recommendation</th><th>Evidence</th></tr>
+        <tr><td>Merge order</td><td>#1605 slice 1, #1606 slice 2, PHYS1, SESS1, then NS1 after its measurement and check. Each is squashed and checked for an equal tree, with clippy on the merged head.</td><td>Slice 2 and PHYS1 passed independent checks, 0 blocks. PHYS1's fix 2 passes every gate at <code>9150d4c41</code>.</td></tr>
+        <tr><td>PHYS1's cast table</td><td>A new row needs Spark's analyzed plan showing no cast, and the independent check confirms it. It is named in the PR. No per-row sign-off from you.</td><td>The check confirmed all 24 rows, and a planted <code>string</code> row is caught by a test.</td></tr>
+        <tr><td>Next window's units</td><td>The CI split, then NS1's measurement and check, D-NEST, D-FNNULL, B1c-1 (the row comparison in CI), then slice 3 (subqueries, lambdas) and views.</td><td>The drift split and the row comparison, both from this window.</td></tr>
+        <tr><td>Row comparison in CI (B1c-1)</td><td>Run it on pull requests that touch the engine and nightly, not on every pull request.</td><td>About 7 shards × 26 minutes per run; the facade took 1,683 s with the comparison against 1,258 s without.</td></tr>
+        <tr><td>Facade runs take turns</td><td>I add a lock to the measuring kit so two facade runs never overlap.</td><td>Three timing tests failed only while two facade runs shared the cores (<code>test_stack_is_linear_in_columns</code>, <code>test_h3_spill_matrix</code>, <code>test_perf_ice_catalog_io_1</code>); the one rerun passed.</td></tr>
+        <tr><td>Cards for you to rate</td><td>Today's route gives wrong rows, silently, in four window shapes. I suggest S2 for each: a RANGE frame that counts a NULL key; <code>last_value(x, true)</code> ignoring its flag; a ROWS frame wholly after the current row that includes it at the edge; and RANGE over a double key. Also S3 for a RANGE bound that overflows an int key and answers where Spark errors.</td><td>Spark, today's route and bridged answers are pinned in tests and in the checks' probe files (B1b-2b2 check, compare1 and compare2).</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <footer>Plan: <a href="https://claude.ai/artifact/3rfCoxXCEga12eduxvRMhB">RePark Ten-Hour Plan</a>. The closing report for this window follows at 11:00Z.</footer>
+</main>
