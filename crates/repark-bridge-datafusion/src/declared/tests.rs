@@ -108,7 +108,11 @@ fn a_shape_that_differs_beyond_flags_keeps_todays_field() {
 }
 
 fn declared(inner: Arc<ScalarUDF>, bound: ArrowType) -> ScalarUDF {
-    ScalarUDF::new_from_impl(Declared { inner, bound })
+    ScalarUDF::new_from_impl(Declared {
+        inner,
+        bound,
+        nullable: None,
+    })
 }
 
 fn run(udf: &ScalarUDF, args: Vec<ColumnarValue>, fields: Vec<FieldRef>) -> Result<ArrayRef> {
