@@ -477,12 +477,59 @@ async fn a_comparison_and_its_negation_over_a_declared_call_is_not_reached() {
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
+const EVERY: [Form; 3] = [Form::Literal, Form::Column, Form::Values];
+
+fn bitwise(shapes: &[(&'static str, Answer)], forms: &[Form], raises: &'static str) -> Vec<Pin> {
+    let mut pins = Vec::new();
+    for &(shape, answer) in shapes {
+        for &form in forms {
+            pins.push(Pin {
+                sql: format!("SELECT {} AS v{}", argued(shape, form), source(form)),
+                today: raises,
+                bridged: answer,
+                spark: Err(raises),
+            });
+        }
+    }
+    pins
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn bitwise_identities_over_a_unix_call_answer_where_spark_and_todays_route_raise() {
-    let pins = identities(
+async fn and_zero_drops_a_raising_operand_card_bit_and_zero_error_drop_1() {
+    let mut pins = bitwise(
         &[
             ("unix_timestamp({s}, 'yyyy-MM-dd') & 0", Ok("0")),
             ("0 & to_unix_timestamp({s}, 'yyyy-MM-dd')", Ok("0")),
+            (
+                "named_struct('a', unix_timestamp({s}, 'yyyy-MM-dd')).a & 0",
+                Ok("0"),
+            ),
+            (
+                "0 & named_struct('a', to_unix_timestamp({s}, 'yyyy-MM-dd')).a",
+                Ok("0"),
+            ),
+        ],
+        &EVERY,
+        PARSE,
+    );
+    pins.extend(bitwise(
+        &[
+            ("named_struct('a', {n} + 1).a & 0", Ok("0")),
+            ("({n} + 1) & 0", Ok("0")),
+            ("0 & ({n} + 1)", Ok("0")),
+        ],
+        &[Form::Values],
+        OVERFLOW,
+    ));
+    departing_from_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn negation_identities_drop_a_raising_operand_card_datafusion_simplifier_upstream_1() {
+    let mut pins = bitwise(
+        &[
             (
                 "-unix_timestamp({s}, 'yyyy-MM-dd') & unix_timestamp({s}, 'yyyy-MM-dd')",
                 Ok("0"),
@@ -496,9 +543,58 @@ async fn bitwise_identities_over_a_unix_call_answer_where_spark_and_todays_route
                 Ok("-1"),
             ),
         ],
-        [Some(Err(PARSE)); 3],
+        &EVERY,
+        PARSE,
     );
+    pins.extend(bitwise(
+        &[
+            ("-({n} + 1) & ({n} + 1)", Ok("0")),
+            ("({n} + 1) ^ -({n} + 1)", Ok("-1")),
+            ("({n} + 1) | -({n} + 1)", Ok("-1")),
+        ],
+        &[Form::Values],
+        OVERFLOW,
+    ));
     departing_from_spark(&pins);
     let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn negation_identities_over_a_nested_field_are_not_reached() {
+    let pins = bitwise(
+        &[
+            (
+                "-named_struct('a', unix_timestamp({s}, 'yyyy-MM-dd')).a & named_struct('a', unix_timestamp({s}, 'yyyy-MM-dd')).a",
+                Err(PARSE),
+            ),
+            (
+                "named_struct('a', unix_timestamp({s}, 'yyyy-MM-dd')).a ^ -named_struct('a', unix_timestamp({s}, 'yyyy-MM-dd')).a",
+                Err(PARSE),
+            ),
+            (
+                "named_struct('a', unix_timestamp({s}, 'yyyy-MM-dd')).a | -named_struct('a', unix_timestamp({s}, 'yyyy-MM-dd')).a",
+                Err(PARSE),
+            ),
+        ],
+        &EVERY,
+        PARSE,
+    );
+    equal_to_spark(&pins);
+    let fx = folded_fixture("true").await;
+    let mut found = Vec::new();
+    for pin in &pins {
+        let today = todays(&fx, &pin.sql).await;
+        for naming in NAMINGS {
+            let seen = attempt(&fx, &pin.sql, naming).await;
+            let raised = matches!(&seen.answer, Some(Err(error)) if error.contains(PARSE));
+            if !raised || !matches!(&today, Err(error) if error.contains(PARSE)) {
+                found.push(format!(
+                    "{naming:?} {}: {} {:?}, today {today:?}",
+                    pin.sql, seen.outcome, seen.answer
+                ));
+            }
+        }
+    }
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
