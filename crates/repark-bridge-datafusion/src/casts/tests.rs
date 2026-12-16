@@ -9,7 +9,7 @@ use repark_function_api::{FunctionId, Mode, Origin, Output, ResolvedSignature};
 use repark_plan_logical::{Call, CastKind, Expr};
 use repark_types::{DataType, DecimalType, Field, Scalar};
 
-use super::{COMBINED, WIDENED, combined, elements, exact, widen, widened};
+use super::{COMBINED, DECLARED, WIDENED, combined, declares, elements, exact, widen, widened};
 use crate::translate::Stop;
 use crate::types::{arrow, represented};
 
@@ -374,6 +374,18 @@ fn the_combined_table_answers_its_rows_and_no_other_function() {
         let id = FunctionId::builtin(name).expect("a builtin id");
         assert_eq!(combined(&id), None, "{name}");
     }
+}
+
+#[test]
+fn the_declared_table_answers_builtin_ids_and_no_session_function() {
+    for name in DECLARED {
+        let builtin = FunctionId::builtin(name).expect("a builtin id");
+        assert!(declares(&builtin), "{name}");
+        let own = FunctionId::new(Origin::Session(1), name).expect("a session id");
+        assert!(!declares(&own), "{name}");
+    }
+    let other = FunctionId::builtin("date_format").expect("a builtin id");
+    assert!(!declares(&other));
 }
 
 #[test]

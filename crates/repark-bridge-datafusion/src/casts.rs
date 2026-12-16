@@ -54,6 +54,23 @@ pub(crate) const COMBINED: [(&str, bool); 11] = [
     ("map_concat", true),
 ];
 
+pub(crate) const DECLARED: [&str; 10] = [
+    "typeof",
+    "timestamp_seconds",
+    "timestamp_millis",
+    "timestamp_micros",
+    "to_timestamp",
+    "to_timestamp_ltz",
+    "to_timestamp_ntz",
+    "to_date",
+    "unix_timestamp",
+    "to_unix_timestamp",
+];
+
+pub(crate) fn declares(id: &FunctionId) -> bool {
+    id.origin() == Origin::Builtin && DECLARED.contains(&id.name())
+}
+
 pub(crate) fn combined(id: &FunctionId) -> Option<bool> {
     if id.origin() != Origin::Builtin {
         return None;

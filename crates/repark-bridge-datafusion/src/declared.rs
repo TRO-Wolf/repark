@@ -4,7 +4,7 @@ use datafusion::arrow::array::{Array, ArrayRef};
 use datafusion::arrow::compute::{CastOptions, cast_with_options};
 use datafusion::arrow::datatypes::{DataType as ArrowType, FieldRef, Fields, TimeUnit};
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::{Result, ScalarValue};
+use datafusion::common::{Result, ScalarValue, exec_err};
 use datafusion::logical_expr::interval_arithmetic::Interval;
 use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion::logical_expr::sort_properties::{ExprProperties, SortProperties};
@@ -13,8 +13,9 @@ use datafusion::logical_expr::{
     ScalarUDF, ScalarUDFImpl, Signature, StructFieldMapping,
 };
 use repark_function_api::{Origin, Output};
-use repark_plan_logical::Call;
+use repark_plan_logical::{Call, Expr as Bound};
 
+use crate::casts;
 use crate::types;
 
 pub(crate) const DECLARED: [&str; 3] = ["named_struct", "array", "map"];
@@ -25,16 +26,32 @@ pub(crate) fn constructs(call: &Call) -> bool {
 }
 
 pub(crate) fn declared(call: &Call, udf: Arc<ScalarUDF>) -> Arc<ScalarUDF> {
-    if !constructs(call) {
+    let flag = casts::declares(call.signature.id());
+    if !flag && !constructs(call) {
         return udf;
     }
-    let Output::Value { data_type, .. } = call.signature.output() else {
+    let Output::Value {
+        data_type,
+        nullable,
+    } = call.signature.output()
+    else {
         return udf;
     };
     let Some(bound) = types::arrow(data_type).filter(|bound| !nanos(bound)) else {
         return udf;
     };
-    Arc::new(ScalarUDF::new_from_impl(Declared { inner: udf, bound }))
+    if flag && call.arguments.iter().any(holds_nanos) {
+        return udf;
+    }
+    Arc::new(ScalarUDF::new_from_impl(Declared {
+        inner: udf,
+        bound,
+        nullable: flag.then_some(*nullable),
+    }))
+}
+
+fn holds_nanos(argument: &Bound) -> bool {
+    types::arrow(&argument.data_type()).is_none_or(|data_type| nanos(&data_type))
 }
 
 pub(crate) fn listed(call: &Call, list: &Arc<ScalarUDF>) -> (Arc<ScalarUDF>, Arc<ScalarUDF>) {
@@ -59,6 +76,7 @@ pub(crate) fn listed(call: &Call, list: &Arc<ScalarUDF>) -> (Arc<ScalarUDF>, Arc
         Arc::new(ScalarUDF::new_from_impl(Declared {
             inner: Arc::clone(list),
             bound: ArrowType::List(Arc::clone(field)),
+            nullable: None,
         }))
     };
     (side(key), side(value))
@@ -68,16 +86,25 @@ pub(crate) fn listed(call: &Call, list: &Arc<ScalarUDF>) -> (Arc<ScalarUDF>, Arc
 pub(crate) struct Declared {
     inner: Arc<ScalarUDF>,
     bound: ArrowType,
+    nullable: Option<bool>,
 }
 
 impl Declared {
     fn field(&self, today: FieldRef) -> FieldRef {
-        match flagged(today.data_type(), &self.bound) {
-            Some(data_type) if &data_type != today.data_type() => {
-                Arc::new(today.as_ref().clone().with_data_type(data_type))
-            }
-            Some(_) | None => today,
+        let Some(data_type) = flagged(today.data_type(), &self.bound) else {
+            return today;
+        };
+        let nullable = self.nullable.unwrap_or(today.is_nullable());
+        if &data_type == today.data_type() && nullable == today.is_nullable() {
+            return today;
         }
+        Arc::new(
+            today
+                .as_ref()
+                .clone()
+                .with_data_type(data_type)
+                .with_nullable(nullable),
+        )
     }
 
     fn aligned(&self, mut args: ScalarFunctionArgs) -> Result<ScalarFunctionArgs> {
@@ -103,6 +130,9 @@ impl Declared {
     }
 
     fn retyped(&self, array: ArrayRef) -> Result<ArrayRef> {
+        if !composite(&self.bound) {
+            return Ok(array);
+        }
         let Some(target) = flagged(array.data_type(), &self.bound) else {
             return Ok(array);
         };
@@ -240,6 +270,7 @@ impl ScalarUDFImpl for Declared {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        let required = !args.return_field.is_nullable();
         let args = self.aligned(args)?;
         let scalars: Vec<Option<&ScalarValue>> = args
             .args
@@ -257,13 +288,24 @@ impl ScalarUDFImpl for Declared {
             return_field: today,
             ..args
         })?;
-        Ok(match answer {
+        let answer = match answer {
             ColumnarValue::Array(array) => ColumnarValue::Array(self.retyped(array)?),
             ColumnarValue::Scalar(value) => ColumnarValue::Scalar(ScalarValue::try_from_array(
                 &self.retyped(value.to_array()?)?,
                 0,
             )?),
-        })
+        };
+        let missing = match &answer {
+            ColumnarValue::Array(array) => array.logical_null_count() > 0,
+            ColumnarValue::Scalar(value) => value.is_null(),
+        };
+        if required && missing {
+            return exec_err!(
+                "{} returned NULL where the bound plan declares its result not null",
+                self.name()
+            );
+        }
+        Ok(answer)
     }
 
     fn with_updated_config(&self, config: &ConfigOptions) -> Option<ScalarUDF> {
@@ -271,6 +313,7 @@ impl ScalarUDFImpl for Declared {
         Some(ScalarUDF::new_from_impl(Declared {
             inner: Arc::new(inner),
             bound: self.bound.clone(),
+            nullable: self.nullable,
         }))
     }
 
@@ -322,5 +365,7 @@ impl ScalarUDFImpl for Declared {
     }
 }
 
+#[cfg(test)]
+mod flag_tests;
 #[cfg(test)]
 mod tests;
