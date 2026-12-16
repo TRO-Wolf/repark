@@ -1,8 +1,8 @@
 section	row	counted	facade	grid	corpus
-total	bridge error	total	134	54	229
-total	bridged	total	136493	3269	15489
+total	bridge error	total	133	54	227
+total	bridged	total	135553	3269	15488
 total	drift, a counted record	total	4805	312	1860
-total	drift, only narrowed at optimize	total	4410	299	2214
+total	drift, only narrowed at optimize	total	4679	299	2217
 total	not bridged	total	7104	3308	2055
 bridge error	Arrow error: Arithmetic overflow: Overflow happened on: N * N	counted	0	2	0
 bridge error	Arrow error: Cast error: Can't cast value N to type IntN	counted	12	6	4
@@ -65,7 +65,7 @@ drift	narrowed/analyze/spark_decimal_precision	counted	0	1	0
 drift	narrowed/analyze/spark_ltz_timestamp_cast	counted	491	0	115
 drift	narrowed/analyze/translation	counted	5165	708	1280
 drift	narrowed/optimize/eliminate_duplicated_expr	uncounted	1	0	7
-drift	narrowed/optimize/optimize_projections	uncounted	27169	327	13568
+drift	narrowed/optimize/optimize_projections	uncounted	27486	327	13571
 drift	retyped/analyze/spark_decimal_rewrite	counted	0	0	35
 drift	retyped/analyze/spark_integer_overflow	counted	144	0	0
 drift	retyped/analyze/spark_ltz_timestamp_cast	counted	438	9	50
@@ -188,6 +188,6 @@ bridge error	Error during planning: Projections require unique expression names 
 bridge error	External error: Positive number of partitions required	counted	0	0	2
 not bridged	Aggregate of grouping sets in another key order	counted	0	0	6
 not bridged	Window range frame over date	counted	8	4	2
-bridge error	This feature is not implemented: Unsupported CAST from List(non-null Struct("<n>":	counted	0	0	1
-bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": non-null IntN,	counted	1	0	1
+bridge error	This feature is not implemented: Unsupported CAST from List(non-null Struct("<n>":	counted	0	0	0
+bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": non-null IntN,	counted	0	0	0
 drift	retyped/analyze/spark_map_rewrite	counted	40	0	3
