@@ -112,6 +112,7 @@ fn declared(inner: Arc<ScalarUDF>, bound: ArrowType) -> ScalarUDF {
         inner,
         bound,
         nullable: None,
+        held: false,
     })
 }
 

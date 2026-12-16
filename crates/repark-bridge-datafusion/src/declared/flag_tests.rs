@@ -56,7 +56,7 @@ impl ScalarUDFImpl for Echo {
     }
 }
 
-fn echo(nullable: bool, planted: bool) -> Arc<ScalarUDF> {
+pub(super) fn echo(nullable: bool, planted: bool) -> Arc<ScalarUDF> {
     Arc::new(ScalarUDF::new_from_impl(Echo {
         signature: Signature::any(1, Volatility::Immutable),
         nullable,

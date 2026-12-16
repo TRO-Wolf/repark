@@ -5,6 +5,7 @@ use repark_error::stack::with_depth;
 use repark_plan_logical::{Node, PlanKind, Query, Statement, walk};
 
 use crate::check::{Check, Drift, Stage, joins_by_name};
+use crate::declared::hold;
 use crate::depth::reached;
 use crate::exprs;
 use crate::functions::Functions;
@@ -155,18 +156,24 @@ fn planned(
         });
     }
     let before = analyzed.clone();
-    let optimized = match state.optimizer().optimize(analyzed, state, |_, _| {}) {
+    let optimized = hold(analyzed, true)
+        .and_then(|held| state.optimizer().optimize(held, state, |_, _| {}))
+        .and_then(|optimized| hold(optimized, false));
+    let optimized = match optimized {
         Ok(optimized) => optimized,
         Err(error) => return Report::only(Outcome::Error(condition(&error, naming, &translator))),
     };
     let mut later = check.later(&drift, &optimized, Stage::Optimize);
     if !later.is_empty() {
         check.blame(&mut later, &before, ANALYSIS, |observe| {
-            let _ = state
-                .optimizer()
-                .optimize(before.clone(), state, |plan, rule| {
-                    observe(plan, rule.name());
-                });
+            let Ok(held) = hold(before.clone(), true) else {
+                return;
+            };
+            let _ = state.optimizer().optimize(held, state, |plan, rule| {
+                if let Ok(shown) = hold(plan.clone(), false) {
+                    observe(&shown, rule.name());
+                }
+            });
         });
     }
     drift.extend(later);
