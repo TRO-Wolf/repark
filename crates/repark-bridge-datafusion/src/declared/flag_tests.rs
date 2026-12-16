@@ -25,7 +25,7 @@ struct Echo {
 }
 
 impl ScalarUDFImpl for Echo {
-    fn name(&self) -> &str {
+    fn name(&self) -> &'static str {
         "echo"
     }
 
