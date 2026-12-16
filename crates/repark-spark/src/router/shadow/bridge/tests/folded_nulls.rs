@@ -264,7 +264,7 @@ fn answered(rows: &str, error: &str, pinned: Result<&str, &str>) -> bool {
     }
 }
 
-async fn checked(fx: &Fixture, pin: &Pin, found: &mut Vec<String>) {
+async fn checked(fx: &Fixture, pin: &Pin, outcome: &str, found: &mut Vec<String>) {
     let today = todays(fx, &pin.sql).await;
     if !matches!(&today, Err(error) if error.contains(pin.today)) {
         found.push(format!(
@@ -279,7 +279,7 @@ async fn checked(fx: &Fixture, pin: &Pin, found: &mut Vec<String>) {
             Some(Err(error)) => (String::new(), error.clone()),
             None => (String::new(), seen.outcome.clone()),
         };
-        if seen.outcome != "bridged" || !answered(&rows, &error, pin.bridged) {
+        if seen.outcome != outcome || !answered(&rows, &error, pin.bridged) {
             found.push(format!(
                 "{naming:?} {}: {} bridged {:?}, pinned bridged {:?}, today {today:?}, Spark 4.1.2 {:?}",
                 pin.sql, seen.outcome, seen.answer, pin.bridged, pin.spark
@@ -289,10 +289,14 @@ async fn checked(fx: &Fixture, pin: &Pin, found: &mut Vec<String>) {
 }
 
 async fn pinned(ansi: &str, pins: &[Pin]) -> Vec<String> {
+    pinned_as(ansi, pins, "bridged").await
+}
+
+async fn pinned_as(ansi: &str, pins: &[Pin], outcome: &str) -> Vec<String> {
     let fx = folded_fixture(ansi).await;
     let mut found = Vec::new();
     for pin in pins {
-        checked(&fx, pin, &mut found).await;
+        checked(&fx, pin, outcome, &mut found).await;
     }
     found
 }
@@ -596,5 +600,119 @@ async fn negation_identities_over_a_nested_field_are_not_reached() {
             }
         }
     }
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+const RAISING: [&str; 2] = [
+    "unix_timestamp({s}, 'yyyy-MM-dd')",
+    "named_struct('a', unix_timestamp({s}, 'yyyy-MM-dd')).a",
+];
+
+const NARROWED: &str = "drift narrowed/optimize/optimize_projections";
+
+const UNKNOWN: [(&str, &str); 2] = [
+    ("({x} > 0) IS UNKNOWN", "false"),
+    ("({x} > 0) IS NOT UNKNOWN", "true"),
+];
+
+fn dropped(
+    shapes: &[(&'static str, &'static str)],
+    operands: &[&str],
+    forms: &[Form],
+    spark: Spark,
+) -> Vec<Pin> {
+    let mut pins = Vec::new();
+    for operand in operands {
+        for &(shape, rows) in shapes {
+            for &form in forms {
+                pins.push(Pin {
+                    sql: format!(
+                        "SELECT {} AS v{}",
+                        argued(&shape.replace("{x}", operand), form),
+                        source(form)
+                    ),
+                    today: PARSE,
+                    bridged: Ok(rows),
+                    spark: spark_at(spark, rows, PARSE),
+                });
+            }
+        }
+    }
+    pins
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn modulo_by_one_drops_a_raising_operand_card_datafusion_simplifier_upstream_1() {
+    let pins = dropped(&[("{x} % 1", "0")], &RAISING, &EVERY, Spark::Raises);
+    departing_from_spark(&pins);
+    let found = pinned_as("true", &pins, NARROWED).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn other_order_negations_drop_a_raising_operand_card_datafusion_simplifier_upstream_1() {
+    let pins = dropped(
+        &[
+            ("{x} & -{x}", "0"),
+            ("-{x} | {x}", "-1"),
+            ("-{x} ^ {x}", "-1"),
+        ],
+        &RAISING[..1],
+        &EVERY,
+        Spark::Raises,
+    );
+    departing_from_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn absorption_drops_a_raising_operand_card_datafusion_simplifier_upstream_1() {
+    let pins = dropped(
+        &[
+            ("1 & (1 | {x})", "1"),
+            ("(1 | {x}) & 1", "1"),
+            ("1 | (1 & {x})", "1"),
+            ("(1 & {x}) | 1", "1"),
+        ],
+        &RAISING,
+        &EVERY,
+        Spark::Raises,
+    );
+    departing_from_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn like_percent_over_a_raising_operand_drops_it_card_datafusion_simplifier_upstream_1() {
+    let pins = dropped(
+        &[
+            ("CAST({x} AS STRING) LIKE '%'", "true"),
+            ("CAST({x} AS STRING) NOT LIKE '%'", "false"),
+            ("CAST({x} AS STRING) LIKE '%%'", "true"),
+        ],
+        &RAISING,
+        &EVERY,
+        Spark::Raises,
+    );
+    departing_from_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn is_unknown_over_a_raising_operand_folds_as_spark_does_at_a_literal_and_a_column() {
+    let pins = dropped(&UNKNOWN, &RAISING, &ROWS, Spark::Folds);
+    equal_to_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn is_unknown_over_inline_values_rows_answers_where_spark_raises_card_values_fold_1() {
+    let pins = dropped(&UNKNOWN, &RAISING, &[Form::Values], Spark::Raises);
+    departing_from_spark(&pins);
+    let found = pinned("true", &pins).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
