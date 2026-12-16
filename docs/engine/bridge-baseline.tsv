@@ -1,8 +1,8 @@
 section	row	counted	facade	grid	corpus
 total	bridge error	total	134	54	229
-total	bridged	total	133488	3254	14717
-total	drift, a counted record	total	8571	327	2653
-total	drift, only narrowed at optimize	total	4362	299	2193
+total	bridged	total	137107	3269	15489
+total	drift, a counted record	total	5317	312	1860
+total	drift, only narrowed at optimize	total	4940	299	2214
 total	not bridged	total	7104	3308	2055
 bridge error	Arrow error: Arithmetic overflow: Overflow happened on: N * N	counted	0	2	0
 bridge error	Arrow error: Cast error: Can't cast value N to type IntN	counted	12	6	4
@@ -63,9 +63,9 @@ bridge error	This feature is not implemented: Unsupported CAST from UtfN to Dura
 bridge error	a panic in the bridge	counted	9	1	5
 drift	narrowed/analyze/spark_decimal_precision	counted	0	1	0
 drift	narrowed/analyze/spark_ltz_timestamp_cast	counted	491	0	115
-drift	narrowed/analyze/translation	counted	7251	708	1288
+drift	narrowed/analyze/translation	counted	5225	708	1280
 drift	narrowed/optimize/eliminate_duplicated_expr	uncounted	1	0	7
-drift	narrowed/optimize/optimize_projections	uncounted	27195	327	13570
+drift	narrowed/optimize/optimize_projections	uncounted	27699	327	13568
 drift	retyped/analyze/spark_decimal_rewrite	counted	0	0	35
 drift	retyped/analyze/spark_integer_overflow	counted	144	0	0
 drift	retyped/analyze/spark_ltz_timestamp_cast	counted	438	9	50
@@ -73,13 +73,13 @@ drift	retyped/analyze/spark_nullability	counted	61	10	6
 drift	retyped/analyze/spark_timestamp_unit_widen	counted	601	0	0
 drift	retyped/analyze/translation	counted	1254	82	177
 drift	retyped/optimize/extract_leaf_expressions	counted	0	0	0
-drift	retyped/optimize/optimize_projections	counted	40	0	39
+drift	retyped/optimize/optimize_projections	counted	40	0	38
 drift	retyped/optimize/optimize_unions	counted	3	0	0
 drift	widened/analyze/spark_decimal_precision	counted	12	6	6
 drift	widened/analyze/spark_decimal_rewrite	counted	576	0	299
-drift	widened/analyze/spark_ltz_timestamp_cast	counted	119	3	540
+drift	widened/analyze/spark_ltz_timestamp_cast	counted	138	3	539
 drift	widened/analyze/spark_string_integral_cast	counted	0	0	8
-drift	widened/analyze/translation	counted	6987	361	3088
+drift	widened/analyze/translation	counted	3389	343	1853
 drift	widened/optimize/optimize_projections	counted	0	0	2
 not bridged	Aggregate of grouping sets	counted	0	0	0
 not bridged	Case	counted	0	0	0
@@ -190,4 +190,4 @@ not bridged	Aggregate of grouping sets in another key order	counted	0	0	6
 not bridged	Window range frame over date	counted	8	4	2
 bridge error	This feature is not implemented: Unsupported CAST from List(non-null Struct("<n>":	counted	0	0	1
 bridge error	This feature is not implemented: Unsupported CAST from Struct("<n>": non-null IntN,	counted	1	0	1
-drift	retyped/analyze/spark_map_rewrite	counted	60	0	4
+drift	retyped/analyze/spark_map_rewrite	counted	60	0	3
