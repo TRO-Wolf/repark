@@ -43,7 +43,13 @@ This crate is a migration aid. It is deleted when DataFusion is.
   nullability flags. The bridge never asks DataFusion to choose a type. `named_struct`, `array` and `map` reach
   today's handles through a wrapper whose field carries the bound call's nested nullability (struct fields, list
   elements, map values) where today's type equals the bound type up to those flags; values are unchanged, and a null
-  under a not-null flag is an error at run, never invalid data. Where DataFusion needs identical Arrow types, the
+  under a not-null flag is an error at run, never invalid data. The function ids in the crate's declared table
+  (`src/casts.rs`, beside the combined table) reach today's handles through the same wrapper, whose field carries
+  the bound call's top-level nullability where today's type equals the bound type; the flag comes from the bound
+  plan only, a bound nullable flag loosens today's, and a null under a not-null flag is an error at run. A row is
+  added only with a live Spark schema, a probe that fails without it, and a reading of the kernel showing it returns
+  no null for a not-null input under the flag's settings. A call whose result or argument is or holds a nanosecond
+  timestamp keeps today's handle. Where DataFusion needs identical Arrow types, the
   bridge casts flags only, and a flag is only ever loosened: at each union input in the projection that gives it the
   output ids, at each `INTERSECT` and `EXCEPT` input before the join, at `CASE` branches, at the two operands of `=`,
   `<=>`, `<`, `<=`, `>`, `>=` and `IN`, and at the arguments of the function ids in the crate's combined table
@@ -77,6 +83,19 @@ This crate is a migration aid. It is deleted when DataFusion is.
    counted: a column the optimizer proves cannot be null (narrowed, at optimize). Spark's optimizer narrows the
    same way, and the schema a Spark user sees comes from the analyzed plan (owner, 2026-12-14). Every other
    difference counts. On the new route, a counted difference stops the statement before it runs.
+   Two kinds of fold change an answer, and the bridge holds neither back (D-FNNULL, 2026-12-16). DataFusion's
+   optimizer folds a null test (`IS [NOT] NULL`, `IS [NOT] UNKNOWN`) over an expression the bound plan holds not
+   null, and drops the expression, its arguments and the producers of its columns, so an error they would raise is
+   not raised. Spark folds the same way at a literal and at a table column; there the bridged answer is Spark's and
+   today's route raises. Over inline `VALUES` rows Spark evaluates the rows first and raises, and the bridged plan
+   answers; that departure is pinned with today's route's, the bridged plan's and Spark's answers under card
+   `VALUES-FOLD-1`. DataFusion's simplifier, its passes and its function hooks can also rewrite an expression to a
+   value when an operand is held not null, and so drop an operand that would raise, where Spark evaluates the
+   operand and raises. The bridge's tests pin examples of that class, at least one for every rule found reached,
+   each with the three answers, under card DATAFUSION-SIMPLIFIER-UPSTREAM-1 (with `A & 0` and `0 & A` under its
+   sibling card `BIT-AND-ZERO-ERROR-DROP-1`); a new shape of the class is a row added to the card, not a block. Both
+   cards block the switch of `SELECT` to the new route, and nothing in either is built in the bridge: no hold and no
+   workaround.
 4. **A row change is handed over as a plan,** never as text that is parsed again. The Iceberg write path gets
    one entry per verb that takes the source as a plan and the conditions and assignments as expressions over
    ids; the conflict filter and the pruning predicate are made from those expressions, not from text.
@@ -140,7 +159,8 @@ both are checked statement by statement. The facade's raw counts move between ru
 a different number of times in each run. So a facade row may rise only by statements of the kinds the unit fixes or
 adds, or by those shapes, and the hand-back names them. A unit writes its head's number into the file for each row
 that fell, each row that rose by plans that raised their rank or by such kept-rank plans, and each new row; a facade row that rose only by
-repeat-count shapes keeps its number. B1c compares rows only for statements that bridge with no counted drift.
+repeat-count shapes keeps its number, also when the unit's own shapes lowered it while repeat-count shapes raised it
+overall. B1c compares rows only for statements that bridge with no counted drift.
 
 One exception names its unit (owner, 2026-12-14). Fixing a bridge error can let translation reach a construct the
 error stopped it before, so a plan can fall from a bridge error to `not bridged`. For BERR1 (the map call and the
@@ -150,19 +170,19 @@ another bridge error whose failing DataFusion site the hand-back names and a car
 statement by statement. A plan at counted drift or above at main gets no exception. The exception holds for the unit
 it names and for no other.
 
-| At D-NEST | Facade | Grid | Corpus |
+| At D-FNNULL | Facade | Grid | Corpus |
 |---|---:|---:|---:|
-| Plans recorded | 153,098 | 7,242 | 21,847 |
-| Bridged | 133,488 | 3,254 | 14,717 |
-| Not bridged | 6,547 | 3,308 | 2,055 |
-| Drift with a counted record | 8,571 | 327 | 2,653 |
-| Drift, only narrowed at optimize (not counted) | 4,362 | 299 | 2,193 |
+| Plans recorded | 152,163 | 7,242 | 21,847 |
+| Bridged | 136,493 | 3,269 | 15,489 |
+| Not bridged | 6,325 | 3,308 | 2,055 |
+| Drift with a counted record | 4,805 | 312 | 1,860 |
+| Drift, only narrowed at optimize (not counted) | 4,410 | 299 | 2,214 |
 | Bridge errors | 130 | 54 | 229 |
 
-The numbers of NS1, SESS1, PHYS1, B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row that moved
-only by repeat-count shapes keeps its earlier number in the file, so the file's facade totals differ from this run's
-by those rows. D-NEST's facade run differs from NS1's in plan count by such shapes; among the same-count shapes, 5,475
-plans rose and none fell.
+The numbers of D-NEST, NS1, SESS1, PHYS1, B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row
+that moved only by repeat-count shapes keeps its earlier number in the file, so the file's facade totals differ from
+this run's by those rows. D-FNNULL's facade run differs from D-NEST's in plan count by such shapes; among the
+same-count shapes, 3,120 plans rose and none fell.
 
 ## What it may depend on
 
@@ -214,7 +234,10 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   standing rule); no plan lowers its rank. **D-NEST (2026-12-16):** struct, array and map constructors bridge with
   the bound nested nullability, and the casts at combine sites only loosen a flag. No run returns a null under a
   not-null flag, no plan lowers its rank, 5,475 facade plans rise (most from counted drift to bridged), and no run
-  that succeeds at main fails. The rest of B1b-2b (subqueries, dependent joins and lambdas) and B1c
+  that succeeds at main fails. **D-FNNULL (2026-12-16):** ten function handles declare the bound result flag; the
+  folds this lets DataFusion make are pinned under `VALUES-FOLD-1` and DATAFUSION-SIMPLIFIER-UPSTREAM-1, which block
+  the switch of `SELECT`; no plan lowers its rank; 3,120 facade plans rise, and counted facade drift falls from
+  8,571 to 4,805. The rest of B1b-2b (subqueries, dependent joins and lambdas) and B1c
   follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.

@@ -19,7 +19,7 @@ Lib-root battery: `../tests/`
 
 - `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), reverted RP-61 (2026-10-28):** `execute_delete`/`execute_update`: no check (`refuse_unreadable_delete_format`, `repark_writer_takes`, `3d24ad40`); encryption `catalog_ops.rs` (BUG-001). Native door (`repark.sql()`) carded NATIVE-DOOR-DELETE-FORMAT-1.
 - `delete_update.rs` — **ENC-1 round 2 (2026-10-09):** DELETE/UPDATE out of `../router.rs` (1000-line ceiling): refuse `encryption.key-id`; ObjectName-only (BUG-001). **C-4 merge (2026-10-10):** `execute_update` carries `update.rs` upsert check after P11 (`CONNECT-DECL-pg-write-upsert`). pins: enc-1/C-005, c-4/C-013
-- `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert` (after U6 `execute_insert_routed`) aliases repeats (`__repark_col_<n>`) in `SELECT` (PARTITION); `PreparedInsert.owned_append`. Round 3 (2026-09-25): raw source to PARTITION. Round 4 (2026-09-25, V-003): beside `*`, aliases column-named (`SELECT *, CAST(id AS STRING)` no `Projections require unique expression names`). Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally` (Postgres only) aliases UNNAMED by position; Iceberg untouched. **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** after `rewrite_positional_insert`, `void_type::refuse_insert_source_types` refuses INSERT `-NULL` (DATE/BOOLEAN/timestamp), STRING (FLOAT/DOUBLE); `router.rs` 1000-line ceiling. **Fold 2026-09-29 (RT-1..RT-3):** `-NULL` only; STRING base.
+- `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert` (after U6 `execute_insert_routed`) aliases repeats (`__repark_col_<n>`) in `SELECT` (PARTITION); `PreparedInsert.owned_append`. Round 3 (2026-09-25): raw source to PARTITION. Round 4 (2026-09-25, V-003): beside `*`, aliases column-named. Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally` (Postgres only) aliases UNNAMED by position; Iceberg untouched. **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** after `rewrite_positional_insert`, `void_type::refuse_insert_source_types` refuses INSERT `-NULL`, STRING; `router.rs` 1000-line ceiling. **Fold 2026-09-29 (RT-1..RT-3):** `-NULL` only; STRING base.
 
 - `tests.rs` — `#[cfg(test)] mod tests;` in `../router.rs`.
   **MW-6:** CALL covers procedures, incl. `register_table`.
@@ -28,7 +28,7 @@ Lib-root battery: `../tests/`
 - `shadow/bind.rs` — parse/describe/`analyze_reached`/outcome; panics caught; carries travel clause. B1b-2a: calls bridge after bound `SELECT`; `analyze_reached` counts set-operation links; steps run on scoped `repark-shadow` thread; hook silences panics. SESS1: one reading per statement; unreadable records named `not yet`. NS1: `Binding` holds unlike nanos outputs: `not yet an output unlike today's route over a nanosecond timestamp`.
 - `shadow/bind/tests.rs` — B1b-2a pins: shadow panic prints nothing, panic elsewhere reaches wrapped hook, unstartable shadow thread errors.
 - `shadow/bridge.rs` — runs bridge after bound `SELECT` old route answered; relations from old scans/temp-view home; function table cached per session; writes `B`/`D` lines.
-- `shadow/bridge/tests.rs` (`cases.rs`,`chains.rs`,`deep.rs`,`elements.rs`,`fixture.rs`,`functions.rs`,`maps.rs`,`relations.rs`,`rules.rs`,`shapes.rs`,`unions.rs`,`windows.rs`,`window_answers.rs`,`generators.rs`,`generator_answers.rs`,`grouping_sets.rs`,`grouping_answers.rs`,`call_casts.rs`,`call_cast_answers.rs`,`nanos.rs`,`nanos_steps.rs`,`nanos_unlike.rs`,`nested.rs`,`nested_answers.rs`,`combine.rs`,`nested_nanos.rs`,`zones.rs`) — call casts (`VALUES`, DISTINCT, float `sum`). `fixture.rs` parses via `bind::parsed` (`read` unwraps settings); `zones.rs` zones vs Spark. `fixture.rs` gains `fixture_with(settings)`; `answers_as_spark` lists every moved outcome before failing.
+- `shadow/bridge/tests.rs` (`cases.rs`,`chains.rs`,`deep.rs`,`elements.rs`,`fixture.rs`,`functions.rs`,`maps.rs`,`relations.rs`,`rules.rs`,`shapes.rs`,`unions.rs`,`windows.rs`,`window_answers.rs`,`generators.rs`,`generator_answers.rs`,`grouping_sets.rs`,`grouping_answers.rs`,`call_casts.rs`,`call_cast_answers.rs`,`nanos.rs`,`nanos_steps.rs`,`nanos_unlike.rs`,`nested.rs`,`nested_answers.rs`,`combine.rs`,`nested_nanos.rs`,`function_flags.rs`,`folded_nulls.rs`,`zones.rs`) — call casts (`VALUES`, DISTINCT, float `sum`). `fixture.rs` parses via `bind::parsed` (`read` unwraps settings); `zones.rs` zones vs Spark. `fixture.rs` gains `fixture_with(settings)`; `answers_as_spark` lists every moved outcome before failing.
 - `shadow/bridge/tests/nanos.rs` — NS1: bound shapes vs today's route (name/type/nullability/rows/outcome; ORDER BY/WHERE/LIMIT ±); both-type Iceberg v3 table + DataFrame view in session zone; held reads panic/return reason.
 - `shadow/bridge/tests/nanos_steps.rs` — NS1: nanos windows/generators/grouping/widened calls/`array` stay `not yet`; nanos window/generator, named inline table match today; unlike twin held, plain twin differs in `id` nullability; shares `steps_fixture`.
 - `shadow/bridge/tests/nanos_unlike.rs` — NS1 fix 2/3: unlike nanos statements (mixed inline, nested, name-only, today's-side, subquery-only) record `not yet` in UTC/Asia/Kolkata; equal/plain twins bind and bridge.
@@ -36,6 +36,8 @@ Lib-root battery: `../tests/`
 - `shadow/bridge/tests/nested_answers.rs` — D-NEST: pinned Spark answers (39 statements incl. constant maps with NULL values).
 - `shadow/bridge/tests/combine.rs` — D-NEST: 36 statements differing in nested flags (set ops, CASE, combined table, comparisons/IN, join) vs today/Spark 4.1.2; differing-field union refused.
 - `shadow/bridge/tests/nested_nanos.rs` — D-NEST: per combine site, nanos structs with differing flags stay as main holds them; UNION ALL takes no cast to nanos.
+- `shadow/bridge/tests/function_flags.rs` — D-FNNULL: 22 statements over ten declared functions vs live Spark 4.1.2; `IS NULL` over a declared call, `date_format` past chrono range, nanos shapes keep today's answers.
+- `shadow/bridge/tests/folded_nulls.rs` — D-FNNULL: three-answer pins (today, bridged, Spark 4.1.2); null-test folds at literal/column Spark's, at `VALUES` departs (VALUES-FOLD-1); simplifier-drop examples pinned; `A * 0`/negated comparison unreached.
 - `shadow/functions.rs` — function lookup: dialect's + seven families' declarations.
 - `shadow/record.rs` — record format incl. `X` line. B1b-2a adds `B` outcome, `D` drift lines.
 - `shadow/settings.rs` — SESS1: settings (zone, ANSI, case) from old-route carriers; parse options, region rules; far years via proxy/400-year cycles, never UTC-clamped; unreadable `Unread`.
@@ -43,19 +45,19 @@ Lib-root battery: `../tests/`
 - `shadow/settings/tests/regions.rs`, `shadow/settings/tests/spark_offsets.tsv` — listed-region offsets at 24 instants vs Spark; 590 regions, 13 `SystemV/*` ruleless.
 - `shadow/types.rs` — Arrow to engine types. NS1: Arrow nanos → engine nanos type; `holds_nanos` finds at any depth.
 - `shadow/tests.rs` — mode as written, any case: builder conf, running session, env default (child).
-- `comment_on_table.rs` — **IPI-26/27 round 2 (2026-09-20):** `COMMENT ON TABLE t IS 'lit'`/`IS NULL` intercept (`DatabricksDialect`: `COMMENT ON TABLE <3-part> IS <literal|NULL>`; `COMMENT ON COLUMN` passes); sets/unsets `comment` like `SET TBLPROPERTIES` (cell `D-COMMENT-ON`). Pins inline; door: [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
-- `hive_change_column.rs` — **IPI-26/27 round 2 (2026-09-20); rename refusal (2026-09-21):** Hive `ALTER TABLE t CHANGE [COLUMN] old new TYPE [COMMENT 'lit']` intercept (`SparkSqlDialect`); rename form (`old` != `new`) refused with `[PARSE_SYNTAX_ERROR]`/SQLSTATE 42601; execute applies `UpdateColumnType`/`UpdateColumnDoc` on the `old` name (cell `D-X-CHANGE-COLUMN-TYPE`). Pins inline; door: [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py) and [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py) beside the `COMMENT ON` pins.
+- `comment_on_table.rs` — **IPI-26/27 round 2 (2026-09-20):** `COMMENT ON TABLE t IS 'lit'`/`IS NULL` intercept (`DatabricksDialect`); `COMMENT ON COLUMN` passes; sets/unsets `comment` like `SET TBLPROPERTIES` (cell `D-COMMENT-ON`). Pins inline; door: [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
+- `hive_change_column.rs` — **IPI-26/27 round 2 (2026-09-20); rename refusal (2026-09-21):** Hive `ALTER TABLE t CHANGE` intercept (`SparkSqlDialect`); rename form (`old` != `new`) refused with `[PARSE_SYNTAX_ERROR]`/SQLSTATE 42601; execute applies `UpdateColumnType`/`UpdateColumnDoc` (cell `D-X-CHANGE-COLUMN-TYPE`). Pins inline; door: [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py) and [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
 - `table_props_ddl.rs` — **IPI-26/27 round 4 (2026-09-21, cell `D-SET-LOCATION`):**
-  the `ALTER TABLE <cat.ns.tbl> SET LOCATION '<literal>'` intercept (statement does
-  not survive sqlparser). The parser is a `DatabricksDialect` reader claiming only
-  after `SET LOCATION` — keywords case-insensitive, quoted path verbatim — so
-  `SET/UNSET TBLPROPERTIES`, branch/tag shapes, every other ALTER form pass through;
-  claimed-but-malformed tail (non-three-part name, missing/non-string path,
-  trailing tokens) refuses naming clause. Execute moves metadata location
+  the `ALTER TABLE <cat.ns.tbl> SET LOCATION '<literal>'` intercept (does not survive
+  sqlparser). The `DatabricksDialect` reader claims only
+  after `SET LOCATION` — so
+  `SET/UNSET TBLPROPERTIES` and other ALTER forms pass through;
+  a claimed malformed tail refuses naming the
+  clause. Execute moves location
   through `repark_iceberg::write::set_location::set_table_location` behind the
-  `parsed_ddl("ALTER TABLE")` write-options gate, then invalidates the
-  touched namespace as schema-changing intercepts do — convention, not a
-  tested leg: move changes no names; no pin observes it. Unit pins are
+  `parsed_ddl("ALTER TABLE")` gate, then invalidates the
+  touched namespace — convention, not a
+  tested leg; no pin observes it. Unit pins are
   inline; door pins are
   [ice_ddl_clauses_1.rs](../../tests/unit/ice_ddl_clauses_1.rs) and
   [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py)
