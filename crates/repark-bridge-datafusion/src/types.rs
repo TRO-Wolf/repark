@@ -195,6 +195,20 @@ pub(crate) fn plain(data_type: &DataType) -> DataType {
     }
 }
 
+pub(crate) fn renames(from: &DataType, to: &DataType) -> bool {
+    match (from, to) {
+        (DataType::Struct(from), DataType::Struct(to)) => {
+            from.iter().zip(to.iter()).any(|(one, other)| {
+                one.name() != other.name() || renames(one.data_type(), other.data_type())
+            })
+        }
+        (DataType::Array { element: from, .. }, DataType::Array { element: to, .. }) => {
+            renames(from, to)
+        }
+        _ => false,
+    }
+}
+
 pub(crate) fn represented(cell: &DataType, column: &DataType) -> bool {
     loose(&plain(cell)) == loose(&plain(column))
 }
