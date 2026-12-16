@@ -1,0 +1,504 @@
+use repark_bridge_datafusion::NAMINGS;
+
+use super::fixture::{Fixture, attempt, fixture_with, rows};
+
+const VALUES: &str =
+    "VALUES ('bad', '2026-02-30', CAST(9223372036854775807 AS BIGINT), 1) AS t(s, d, n, i)";
+
+type Answer = Result<&'static str, &'static str>;
+
+const PARSE: &str = "CANNOT_PARSE_TIMESTAMP";
+const OVERFLOW: &str = "long overflow";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Form {
+    Literal,
+    Column,
+    Values,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Spark {
+    Folds,
+    Raises,
+}
+
+struct Call {
+    text: &'static str,
+    raises: &'static str,
+    spark: [Spark; 3],
+}
+
+const AT_ROWS: [Spark; 3] = [Spark::Folds, Spark::Folds, Spark::Raises];
+const EVERYWHERE: [Spark; 3] = [Spark::Folds, Spark::Folds, Spark::Folds];
+
+const TYPEOF: [Call; 1] = [Call {
+    text: "typeof(to_timestamp({s}, 'yyyy-MM-dd'))",
+    raises: PARSE,
+    spark: EVERYWHERE,
+}];
+
+const EPOCH: [Call; 2] = [
+    Call {
+        text: "timestamp_seconds({n})",
+        raises: OVERFLOW,
+        spark: AT_ROWS,
+    },
+    Call {
+        text: "timestamp_millis({n})",
+        raises: OVERFLOW,
+        spark: AT_ROWS,
+    },
+];
+
+const PARSING: [Call; 4] = [
+    Call {
+        text: "to_timestamp({s}, 'yyyy-MM-dd')",
+        raises: PARSE,
+        spark: AT_ROWS,
+    },
+    Call {
+        text: "to_timestamp_ltz({s}, 'yyyy-MM-dd')",
+        raises: PARSE,
+        spark: AT_ROWS,
+    },
+    Call {
+        text: "to_timestamp_ntz({s}, 'yyyy-MM-dd')",
+        raises: PARSE,
+        spark: AT_ROWS,
+    },
+    Call {
+        text: "to_date({d}, 'yyyy-MM-dd')",
+        raises: PARSE,
+        spark: AT_ROWS,
+    },
+];
+
+const UNIX: [Call; 2] = [
+    Call {
+        text: "unix_timestamp({s}, 'yyyy-MM-dd')",
+        raises: PARSE,
+        spark: AT_ROWS,
+    },
+    Call {
+        text: "to_unix_timestamp({s}, 'yyyy-MM-dd')",
+        raises: PARSE,
+        spark: AT_ROWS,
+    },
+];
+
+const IS_NULL: (&str, &str) = ("SELECT {f} IS NULL AS v{src}", "false");
+const IS_NOT_NULL: (&str, &str) = ("SELECT {f} IS NOT NULL AS v{src}", "true");
+const CASE_WHEN: (&str, &str) = (
+    "SELECT CASE WHEN {f} IS NULL THEN 1 ELSE 0 END AS v{src}",
+    "0",
+);
+const WHERE: (&str, &str) = ("SELECT 1 AS v{src} WHERE {f} IS NOT NULL", "1");
+
+const SHAPES: [(&str, &str); 4] = [IS_NULL, IS_NOT_NULL, CASE_WHEN, WHERE];
+
+const REACH: [(&str, &str, &str); 5] = [
+    (
+        "SELECT x IS NULL AS v FROM (SELECT to_timestamp(s, 'yyyy-MM-dd') AS x{src}) q",
+        "false",
+        PARSE,
+    ),
+    (
+        "SELECT typeof(a) IS NULL AS v FROM (SELECT to_timestamp(s, 'yyyy-MM-dd') AS a{src}) q",
+        "false",
+        PARSE,
+    ),
+    (
+        "SELECT x IS NULL AS v FROM (SELECT to_timestamp(s, 'yyyy-MM-dd') AS x{src} UNION ALL SELECT to_timestamp(s, 'yyyy-MM-dd') AS x{src}) q",
+        "false,false",
+        PARSE,
+    ),
+    (
+        "SELECT to_timestamp(s, 'yyyy-MM-dd') = to_timestamp(s, 'yyyy-MM-dd') AS v{src}",
+        "true",
+        PARSE,
+    ),
+    (
+        "SELECT NOT (to_date(d, 'yyyy-MM-dd') IS NULL) AS v{src}",
+        "true",
+        PARSE,
+    ),
+];
+
+const NESTED: [(&str, &str, &str); 5] = [
+    (
+        "SELECT named_struct('a', to_timestamp(s, 'yyyy-MM-dd')).a IS NULL AS v{src}",
+        "false",
+        PARSE,
+    ),
+    (
+        "SELECT x.a IS NULL AS v FROM (SELECT named_struct('a', timestamp_seconds(n)) AS x{src}) q",
+        "false",
+        OVERFLOW,
+    ),
+    (
+        "SELECT CASE WHEN named_struct('a', to_date(d, 'yyyy-MM-dd')).a IS NULL THEN 1 ELSE 0 END AS v{src}",
+        "0",
+        PARSE,
+    ),
+    (
+        "SELECT 1 AS v{src} WHERE named_struct('a', to_timestamp(s, 'yyyy-MM-dd')).a IS NOT NULL",
+        "1",
+        PARSE,
+    ),
+    (
+        "SELECT named_struct('a', named_struct('b', to_timestamp(s, 'yyyy-MM-dd'))).a.b IS NULL AS v{src}",
+        "false",
+        PARSE,
+    ),
+];
+
+struct Pin {
+    sql: String,
+    today: &'static str,
+    bridged: Answer,
+    spark: Answer,
+}
+
+fn source(form: Form) -> String {
+    match form {
+        Form::Literal => String::new(),
+        Form::Column => " FROM ice.ns.fz".to_string(),
+        Form::Values => format!(" FROM {VALUES}"),
+    }
+}
+
+fn argued(text: &str, form: Form) -> String {
+    if form == Form::Literal {
+        text.replace("{s}", "'bad'")
+            .replace("{d}", "'2026-02-30'")
+            .replace("{n}", "CAST(9223372036854775807 AS BIGINT)")
+    } else {
+        text.replace("{s}", "s")
+            .replace("{d}", "d")
+            .replace("{n}", "n")
+    }
+}
+
+fn spark_at(answer: Spark, rows: &'static str, raises: &'static str) -> Answer {
+    match answer {
+        Spark::Folds => Ok(rows),
+        Spark::Raises => Err(raises),
+    }
+}
+
+fn index(form: Form) -> usize {
+    match form {
+        Form::Literal => 0,
+        Form::Column => 1,
+        Form::Values => 2,
+    }
+}
+
+fn folded(calls: &[Call], shapes: &[(&'static str, &'static str)], forms: &[Form]) -> Vec<Pin> {
+    let mut pins = Vec::new();
+    for call in calls {
+        for &(shape, rows) in shapes {
+            for form in forms {
+                pins.push(Pin {
+                    sql: shape
+                        .replace("{f}", &argued(call.text, *form))
+                        .replace("{src}", &source(*form)),
+                    today: call.raises,
+                    bridged: Ok(rows),
+                    spark: spark_at(call.spark[index(*form)], rows, call.raises),
+                });
+            }
+        }
+    }
+    pins
+}
+
+fn written(statements: &[(&'static str, &'static str, &'static str)], form: Form) -> Vec<Pin> {
+    let spark = if form == Form::Values {
+        Spark::Raises
+    } else {
+        Spark::Folds
+    };
+    statements
+        .iter()
+        .map(|&(sql, rows, raises)| Pin {
+            sql: sql.replace("{src}", &source(form)),
+            today: raises,
+            bridged: Ok(rows),
+            spark: spark_at(spark, rows, raises),
+        })
+        .collect()
+}
+
+async fn folded_fixture(ansi: &str) -> Fixture {
+    let fx = fixture_with(&[
+        ("spark.sql.ansi.enabled", ansi),
+        ("spark.sql.session.timeZone", "UTC"),
+    ])
+    .await;
+    for sql in [
+        "CREATE TABLE ice.ns.fz (s STRING NOT NULL, d STRING NOT NULL, n BIGINT NOT NULL, i INT NOT NULL) USING iceberg",
+        "INSERT INTO ice.ns.fz VALUES ('bad', '2026-02-30', 9223372036854775807, 1)",
+    ] {
+        let frame = fx.session.sql(sql).await.expect("setup plans");
+        frame.collect().await.expect("setup runs");
+    }
+    fx
+}
+
+async fn todays(fx: &Fixture, sql: &str) -> Result<String, String> {
+    let frame = fx
+        .session
+        .sql(sql)
+        .await
+        .map_err(|error| error.to_string())?;
+    let batches = frame.collect().await.map_err(|error| error.to_string())?;
+    Ok(rows(&batches).join(","))
+}
+
+fn answered(rows: &str, error: &str, pinned: Result<&str, &str>) -> bool {
+    match pinned {
+        Ok(expected) => rows == expected && error.is_empty(),
+        Err(raises) => !error.is_empty() && error.contains(raises),
+    }
+}
+
+async fn checked(fx: &Fixture, pin: &Pin, found: &mut Vec<String>) {
+    let today = todays(fx, &pin.sql).await;
+    if !matches!(&today, Err(error) if error.contains(pin.today)) {
+        found.push(format!(
+            "{}: today {today:?}, pinned today raises {}",
+            pin.sql, pin.today
+        ));
+    }
+    for naming in NAMINGS {
+        let seen = attempt(fx, &pin.sql, naming).await;
+        let (rows, error) = match &seen.answer {
+            Some(Ok((rows, _))) => (rows.join(","), String::new()),
+            Some(Err(error)) => (String::new(), error.clone()),
+            None => (String::new(), seen.outcome.clone()),
+        };
+        if seen.outcome != "bridged" || !answered(&rows, &error, pin.bridged) {
+            found.push(format!(
+                "{naming:?} {}: {} bridged {:?}, pinned bridged {:?}, today {today:?}, Spark 4.1.2 {:?}",
+                pin.sql, seen.outcome, seen.answer, pin.bridged, pin.spark
+            ));
+        }
+    }
+}
+
+async fn pinned(ansi: &str, pins: &[Pin]) -> Vec<String> {
+    let fx = folded_fixture(ansi).await;
+    let mut found = Vec::new();
+    for pin in pins {
+        checked(&fx, pin, &mut found).await;
+    }
+    found
+}
+
+fn equal_to_spark(pins: &[Pin]) {
+    for pin in pins {
+        assert_eq!(pin.bridged, pin.spark, "{}", pin.sql);
+    }
+}
+
+fn departing_from_spark(pins: &[Pin]) {
+    for pin in pins {
+        assert!(pin.bridged.is_ok() && pin.spark.is_err(), "{}", pin.sql);
+    }
+}
+
+const ROWS: [Form; 2] = [Form::Literal, Form::Column];
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn typeof_over_a_raising_argument_folds_as_spark_does_at_every_form() {
+    let pins = folded(
+        &TYPEOF,
+        &SHAPES,
+        &[Form::Literal, Form::Column, Form::Values],
+    );
+    equal_to_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn epoch_constructors_fold_as_spark_does_at_a_literal_and_a_column() {
+    let on = folded(&EPOCH, &SHAPES, &ROWS);
+    let off = folded(&EPOCH, &[IS_NULL, IS_NOT_NULL, WHERE], &ROWS);
+    equal_to_spark(&on);
+    equal_to_spark(&off);
+    let mut found = pinned("true", &on).await;
+    found.extend(pinned("false", &off).await);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn parse_functions_fold_as_spark_does_at_a_literal_and_a_column() {
+    let pins = folded(&PARSING, &SHAPES, &ROWS);
+    equal_to_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn unix_functions_fold_as_spark_does_at_a_literal_and_a_column() {
+    let pins = folded(&UNIX, &SHAPES, &ROWS);
+    equal_to_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_subquery_union_or_self_comparison_folds_as_spark_does_at_a_column() {
+    let pins = written(&REACH, Form::Column);
+    equal_to_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn nested_fields_fold_as_spark_does_at_a_column_as_on_main() {
+    let on = written(&NESTED, Form::Column);
+    let off = written(&NESTED[1..2], Form::Column);
+    equal_to_spark(&on);
+    let mut found = pinned("true", &on).await;
+    found.extend(pinned("false", &off).await);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn inline_values_rows_answer_where_spark_raises_card_values_fold_1() {
+    let values = [Form::Values];
+    let mut on = folded(&EPOCH, &SHAPES, &values);
+    on.extend(folded(&PARSING, &SHAPES, &values));
+    on.extend(folded(&UNIX, &SHAPES, &values));
+    on.extend(written(&REACH, Form::Values));
+    on.extend(written(&NESTED, Form::Values));
+    let mut off = folded(&EPOCH, &[IS_NULL, IS_NOT_NULL, WHERE], &values);
+    off.extend(written(&NESTED[1..2], Form::Values));
+    departing_from_spark(&on);
+    departing_from_spark(&off);
+    let mut found = pinned("true", &on).await;
+    found.extend(pinned("false", &off).await);
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn coalesce_keeps_a_declared_call_so_all_three_routes_raise() {
+    let calls = [&EPOCH[0], &PARSING[0], &PARSING[3], &UNIX[0]];
+    let mut pins = Vec::new();
+    for (call, other) in calls.into_iter().zip([
+        "TIMESTAMP'2020-01-01 00:00:00'",
+        "TIMESTAMP'2020-01-01 00:00:00'",
+        "DATE'2020-01-01'",
+        "CAST(0 AS BIGINT)",
+    ]) {
+        for form in [Form::Literal, Form::Column, Form::Values] {
+            pins.push(Pin {
+                sql: format!(
+                    "SELECT coalesce({}, {other}) AS v{}",
+                    argued(call.text, form),
+                    source(form)
+                ),
+                today: call.raises,
+                bridged: Err(call.raises),
+                spark: Err(call.raises),
+            });
+        }
+    }
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+fn identities(shapes: &[(&'static str, Answer)], spark: [Option<Answer>; 3]) -> Vec<Pin> {
+    let mut pins = Vec::new();
+    for &(shape, answer) in shapes {
+        for form in [Form::Literal, Form::Column, Form::Values] {
+            pins.push(Pin {
+                sql: format!("SELECT {} AS v{}", argued(shape, form), source(form)),
+                today: PARSE,
+                bridged: answer,
+                spark: spark[index(form)].unwrap_or(answer),
+            });
+        }
+    }
+    pins
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn like_percent_over_typeof_folds_as_spark_does_at_every_form() {
+    let pins = identities(
+        &[
+            (
+                "typeof(to_timestamp({s}, 'yyyy-MM-dd')) LIKE '%'",
+                Ok("true"),
+            ),
+            (
+                "typeof(to_timestamp({s}, 'yyyy-MM-dd')) NOT LIKE '%'",
+                Ok("false"),
+            ),
+        ],
+        [None, None, None],
+    );
+    equal_to_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn multiply_by_zero_over_a_declared_call_is_not_reached() {
+    let pins = identities(
+        &[
+            ("unix_timestamp({s}, 'yyyy-MM-dd') * 0", Err(PARSE)),
+            ("0 * to_unix_timestamp({s}, 'yyyy-MM-dd')", Err(PARSE)),
+            (
+                "unix_timestamp({s}, 'yyyy-MM-dd') * CAST(0 AS BIGINT)",
+                Err(PARSE),
+            ),
+        ],
+        [Some(Err(PARSE)), Some(Ok("0")), Some(Err(PARSE))],
+    );
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_comparison_and_its_negation_over_a_declared_call_is_not_reached() {
+    let pins = identities(
+        &[(
+            "(to_timestamp({s}, 'yyyy-MM-dd') > TIMESTAMP'2020-01-01 00:00:00') AND NOT (to_timestamp({s}, 'yyyy-MM-dd') > TIMESTAMP'2020-01-01 00:00:00')",
+            Err(PARSE),
+        )],
+        [Some(Err(PARSE)), Some(Ok("false")), Some(Err(PARSE))],
+    );
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn bitwise_identities_over_a_unix_call_answer_where_spark_and_todays_route_raise() {
+    let pins = identities(
+        &[
+            ("unix_timestamp({s}, 'yyyy-MM-dd') & 0", Ok("0")),
+            ("0 & to_unix_timestamp({s}, 'yyyy-MM-dd')", Ok("0")),
+            (
+                "-unix_timestamp({s}, 'yyyy-MM-dd') & unix_timestamp({s}, 'yyyy-MM-dd')",
+                Ok("0"),
+            ),
+            (
+                "unix_timestamp({s}, 'yyyy-MM-dd') ^ -unix_timestamp({s}, 'yyyy-MM-dd')",
+                Ok("-1"),
+            ),
+            (
+                "unix_timestamp({s}, 'yyyy-MM-dd') | -unix_timestamp({s}, 'yyyy-MM-dd')",
+                Ok("-1"),
+            ),
+        ],
+        [Some(Err(PARSE)); 3],
+    );
+    departing_from_spark(&pins);
+    let found = pinned("true", &pins).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}

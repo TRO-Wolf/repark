@@ -16,6 +16,7 @@ mod combine;
 mod deep;
 mod elements;
 mod fixture;
+mod folded_nulls;
 mod function_flags;
 mod functions;
 mod generator_answers;
