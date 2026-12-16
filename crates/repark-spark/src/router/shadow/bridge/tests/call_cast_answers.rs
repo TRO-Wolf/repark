@@ -250,12 +250,12 @@ pub(super) const LISTS: [Answer; 3] = [
 pub(super) const ONE_ARROW_TYPE: [(&str, &str, &[&str]); 3] = [
     (
         "SELECT array_contains(array(array(1), array(2)), array(2)) AS v",
-        "widened|analyze|translation|v|boolean false|boolean true",
+        "bridged",
         &["true"],
     ),
     (
         "SELECT explode(array(array(1, 2), array(3))) AS x",
-        "retyped|analyze|translation|x|array<int> false|array<int> true",
+        "bridged",
         &["[1, 2]", "[3]"],
     ),
     (

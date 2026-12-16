@@ -36,7 +36,7 @@ const ALIASES: [Pinned; 4] = [
     },
     Pinned {
         sql: "SELECT p FROM (SELECT posexplode(array(5, 6, 7)) AS (p, c)) x WHERE c > 5",
-        outcome: "drift widened/analyze/translation",
+        outcome: "bridged",
         spark: Ok(&["1", "2"]),
         today: Err("multiple aliases is not supported"),
         bridged: Ok(&["1", "2"]),
@@ -57,7 +57,7 @@ const LATERALS: [Pinned; 7] = [
             w!(),
             " LATERAL VIEW explode(array(1, 2)) x AS e"
         ),
-        outcome: "drift widened/analyze/translation",
+        outcome: "bridged",
         spark: Ok(&[
             "1|1|1", "1|2|1", "2|1|3", "2|2|3", "3|1|5", "3|2|5", "4|1|7", "4|2|7", "5|1|9",
             "5|2|9", "6|1|11", "6|2|11", "7|1|13", "7|2|13", "8|1|15", "8|2|15",

@@ -9,7 +9,7 @@ use repark_function_api::{FunctionId, Mode, Origin, Output, ResolvedSignature};
 use repark_plan_logical::{Call, CastKind, Expr};
 use repark_types::{DataType, DecimalType, Field, Scalar};
 
-use super::{WIDENED, elements, exact, widen, widened};
+use super::{COMBINED, WIDENED, combined, elements, exact, widen, widened};
 use crate::translate::Stop;
 use crate::types::{arrow, represented};
 
@@ -353,6 +353,27 @@ fn lists_whose_arrow_type_needs_the_input_schema_reach_the_array_call_uncast() {
         listed(vec![bound_list(1), bound_null(ints(false))], built.clone()),
         Ok(built)
     );
+}
+
+#[test]
+fn the_combined_table_answers_its_rows_and_no_other_function() {
+    for (name, merged) in COMBINED {
+        let id = FunctionId::builtin(name).expect("a builtin id");
+        assert_eq!(combined(&id), Some(merged), "{name}");
+    }
+    for name in [
+        "arrays_zip",
+        "map_from_arrays",
+        "arrays_overlap",
+        "named_struct",
+        "array",
+        "map",
+        "sum",
+        "concat_ws",
+    ] {
+        let id = FunctionId::builtin(name).expect("a builtin id");
+        assert_eq!(combined(&id), None, "{name}");
+    }
 }
 
 #[test]

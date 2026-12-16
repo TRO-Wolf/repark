@@ -13,6 +13,7 @@ use repark_plan_logical::{
 };
 use repark_types::DataType;
 
+use crate::combine;
 use crate::functions::Functions;
 use crate::names::Naming;
 use crate::types;
@@ -67,6 +68,7 @@ pub(crate) struct Translator<'a> {
     pub(crate) labels: HashMap<u64, String>,
     pub(crate) relations: Vec<String>,
     pub(crate) union_inputs: HashMap<u64, Vec<u64>>,
+    pub(crate) scope: Arc<DFSchema>,
 }
 
 impl<'a> Translator<'a> {
@@ -85,6 +87,7 @@ impl<'a> Translator<'a> {
             labels: HashMap::new(),
             relations: Vec::new(),
             union_inputs: HashMap::new(),
+            scope: Arc::new(DFSchema::empty()),
         }
     }
 
@@ -126,6 +129,7 @@ impl<'a> Translator<'a> {
         shown: &[Vec<Shown<'_>>],
         depth: usize,
     ) -> Step<LogicalPlan> {
+        self.scope = combine::scope(&inputs);
         let mut inputs = inputs.into_iter();
         let missing = || Stop::not(plan.kind().name().to_string());
         Ok(match plan {
@@ -355,7 +359,7 @@ impl<'a> Translator<'a> {
         let inputs = if union {
             self.outputs_of(node, inputs, shown)?
         } else {
-            inputs
+            combine::projected(inputs, &bound_types(node))?
         };
         let mut inputs = inputs.into_iter();
         let mut combined = inputs
@@ -401,20 +405,40 @@ impl<'a> Translator<'a> {
         inputs: Vec<LogicalPlan>,
         shown: &[Vec<Shown<'_>>],
     ) -> Step<Vec<LogicalPlan>> {
-        let mut mapped = Vec::with_capacity(inputs.len());
+        let mut parts = Vec::with_capacity(inputs.len());
         for (input, columns) in inputs.into_iter().zip(shown) {
             if columns.len() != node.columns.len() {
                 return Err(Stop::not("SetOperation of a different width".to_string()));
             }
             let (below, sources) = self.sources(input, columns);
-            let mut items = Vec::with_capacity(columns.len());
-            for ((one, column), source) in columns.iter().zip(&node.columns).zip(sources) {
+            for (one, column) in columns.iter().zip(&node.columns) {
                 self.union_inputs
                     .entry(column.id.get())
                     .or_default()
                     .push(one.id.get());
-                items.push(source.alias(self.naming.id(column.id)));
             }
+            parts.push((below, sources));
+        }
+        let found: Vec<Vec<_>> = parts
+            .iter()
+            .map(|(below, sources)| {
+                sources
+                    .iter()
+                    .map(|source| source.get_type(below.schema()).ok())
+                    .collect()
+            })
+            .collect();
+        let targets = combine::columns(&found, &bound_types(node));
+        let mut mapped = Vec::with_capacity(parts.len());
+        for ((below, sources), targets) in parts.into_iter().zip(targets) {
+            let items: Vec<Built> = sources
+                .into_iter()
+                .zip(targets)
+                .zip(&node.columns)
+                .map(|((source, target), column)| {
+                    combine::cast(source, target).alias(self.naming.id(column.id))
+                })
+                .collect();
             mapped.push(LogicalPlanBuilder::from(below).project(items)?.build()?);
         }
         Ok(mapped)
@@ -452,4 +476,11 @@ impl<'a> Translator<'a> {
             .collect();
         (LogicalPlan::Projection(projection), built)
     }
+}
+
+fn bound_types(node: &SetOperation) -> Vec<Option<datafusion::arrow::datatypes::DataType>> {
+    node.columns
+        .iter()
+        .map(|column| types::arrow(&column.data_type))
+        .collect()
 }

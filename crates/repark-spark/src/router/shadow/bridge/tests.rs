@@ -12,6 +12,7 @@ mod call_cast_answers;
 mod call_casts;
 mod cases;
 mod chains;
+mod combine;
 mod deep;
 mod elements;
 mod fixture;
@@ -24,6 +25,9 @@ mod maps;
 mod nanos;
 mod nanos_steps;
 mod nanos_unlike;
+mod nested;
+mod nested_answers;
+mod nested_nanos;
 mod relations;
 mod rules;
 mod shapes;
@@ -209,12 +213,12 @@ async fn a_drift_of_each_class_is_recorded_with_its_class_and_stage() {
             ("timestamp_ntz", true),
         ),
         (
-            "SELECT named_struct('x', 1, 'y', 2) AS b",
+            "SELECT named_struct('a', 1, 'b', 2) AS b UNION ALL SELECT CAST(NULL AS STRUCT<b: INT, a: INT>) AS b",
             Class::Retyped,
             Stage::Analyze,
             "spark_nullability",
-            ("struct<x:int,y:int>", false),
-            ("struct<x:int,y:int>", false),
+            ("struct<a:int,b:int>", false),
+            ("struct<a:int,b:int>", false),
         ),
     ] {
         let seen = bridged(&fx, sql, Naming::Hash).await;

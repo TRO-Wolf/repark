@@ -198,21 +198,21 @@ const ORDERS: [Answer; 3] = [
 const RECORDED: [Answer; 5] = [
     Answer {
         sql: "SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('a', 3, 'b', 4) AS s",
-        outcome: "drift retyped/analyze/spark_nullability retyped/analyze/translation retyped/analyze/translation",
+        outcome: "drift widened/analyze/translation widened/analyze/translation",
         names: &["s"],
         types: &["struct<a:int,b:int>"],
         spark: &["{a: 1, b: 2}", "{a: 3, b: 4}"],
     },
     Answer {
         sql: "SELECT named_struct('a', 1, 'b', 'x') AS s UNION SELECT named_struct('a', 3, 'b', 'y') AS s",
-        outcome: "drift retyped/analyze/spark_nullability retyped/analyze/translation retyped/analyze/translation",
+        outcome: "drift widened/analyze/translation widened/analyze/translation",
         names: &["s"],
         types: &["struct<a:int,b:string>"],
         spark: &["{a: 1, b: x}", "{a: 3, b: y}"],
     },
     Answer {
         sql: "SELECT 1 AS id, named_struct('k', 'v') AS meta UNION ALL SELECT 2, named_struct('k', 'w')",
-        outcome: "drift retyped/analyze/spark_nullability retyped/analyze/translation retyped/analyze/translation",
+        outcome: "drift widened/analyze/translation widened/analyze/translation",
         names: &["id", "meta"],
         types: &["int", "struct<k:string>"],
         spark: &["1|{k: v}", "2|{k: w}"],

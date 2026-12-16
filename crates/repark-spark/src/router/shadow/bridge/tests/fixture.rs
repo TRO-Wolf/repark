@@ -519,6 +519,7 @@ pub(super) async fn shown_types(fx: &Fixture, sql: &str) -> Vec<String> {
 }
 
 pub(super) async fn answers_as_spark(fx: &Fixture, answers: &[Answer]) {
+    let mut found = Vec::new();
     for answer in answers {
         assert_eq!(
             shown_types(fx, answer.sql).await,
@@ -528,12 +529,11 @@ pub(super) async fn answers_as_spark(fx: &Fixture, answers: &[Answer]) {
         );
         for naming in NAMINGS {
             let seen = bridged(fx, answer.sql, naming).await;
-            assert_eq!(
-                summary(&seen.outcome),
-                answer.outcome,
-                "{naming:?} {}",
-                answer.sql
-            );
+            let outcome = summary(&seen.outcome);
+            if outcome != answer.outcome {
+                found.push(format!("{naming:?} {}: outcome {outcome}", answer.sql));
+                continue;
+            }
             if seen.plan.is_none() {
                 continue;
             }
@@ -547,6 +547,7 @@ pub(super) async fn answers_as_spark(fx: &Fixture, answers: &[Answer]) {
             );
         }
     }
+    assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
 pub(super) async fn mismatches(fx: &Fixture, answers: &[Answer]) -> Vec<String> {
