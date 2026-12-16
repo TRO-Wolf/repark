@@ -1,0 +1,225 @@
+<title>RePark Eight-Hour Plan, 16 December</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #586874;
+  --line: #d5dde2;
+  --accent: #0b6e73;
+  --accent-soft: #dcefee;
+  --good: #1f7a4d;
+  --wait: #b06a12;
+  --ask-bg: #fff6e3;
+  --ask-line: #e0b860;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+    --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d;
+    --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+  --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d;
+  --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.lede { font-size: 1.04rem; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.num { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.num b { font-family: var(--display); font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num span { font-size: 0.86rem; color: var(--muted); }
+.num .lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.funnel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); overflow: hidden; }
+.funnel div { padding: 10px 14px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.funnel div:last-child { border-right: 0; }
+.funnel b { font-family: var(--display); font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.funnel span { font-size: 0.8rem; color: var(--muted); }
+ul.plain, ol.plain { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 7px; max-width: 70ch; }
+.ask { background: var(--ask-bg); border: 1px solid var(--ask-line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask p, .ask li { max-width: 72ch; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 0 4px; border-radius: 3px; }
+footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 14px; }
+.tl { display: grid; grid-template-columns: 118px repeat(16, minmax(30px, 1fr)); row-gap: 8px; min-width: 680px; padding: 12px 14px 14px; }
+.tl .hr { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); grid-column: span 2; border-left: 1px solid var(--line); padding-left: 4px; }
+.tl .lane { font-family: var(--display); font-weight: 600; font-size: 0.86rem; display: flex; flex-direction: column; justify-content: center; line-height: 1.2; padding-right: 8px; }
+.tl .lane small { font-family: var(--body); font-weight: 400; color: var(--muted); font-size: 0.74rem; }
+.blk { border-radius: 4px; padding: 6px 7px; font-size: 0.76rem; line-height: 1.25; min-width: 0; border: 1px solid var(--line); background: var(--accent-soft); color: var(--fg); }
+.blk.run { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.blk.chk { background: var(--surface); border-style: dashed; }
+.blk.ship { background: var(--surface); border-color: var(--good); }
+.blk.me { background: var(--surface); }
+.pill { display: inline-block; font-family: var(--mono); font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.blk.run .pill { color: var(--surface); border-color: var(--surface); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card h3 { font-family: var(--display); font-weight: 600; font-size: 1rem; margin: 0; }
+.sha { font-family: var(--mono); font-size: 0.84em; }
+</style>
+
+<main>
+  <header>
+    <div class="meta">16 December 2026 · 02:30Z to 10:30Z · orchestrator plan; Opus 5.5 does the work</div>
+    <h1>Eight hours: check and merge two units, then start the next drift unit</h1>
+    <p class="lede">Two units are nearly done. B1c-1 is the row comparison: it runs each bridged plan and compares its rows with today's route. D-NEST carries nested nullability through the bridge. This window takes both through independent checks and into main. The row comparison merges first, so D-NEST's 5,475 newly bridged plans get their rows checked before D-NEST merges. Lane A then starts D-FNNULL, the other large drift unit.</p>
+  </header>
+
+  <section>
+    <div class="nums">
+      <div class="num"><span class="lbl">Own engine (headline C)</span><b>71.62 %</b><span>user SQL, tables described; today's count A 31.12 %</span></div>
+      <div class="num"><span class="lbl">Spark door</span><b>56.5 %</b><span>9,408 of 16,645</span></div>
+      <div class="num"><span class="lbl">Iceberg</span><b>99.2 %</b><span>704 of 710</span></div>
+    </div>
+    <div class="funnel">
+      <div><span>Bound</span><b>88.8 %</b></div>
+      <div><span>Bridged clean</span><b>72.4 %</b></div>
+      <div><span>Runnable</span><b>72.2 %</b></div>
+      <div><span>Same rows</span><b>64.3 %</b></div>
+    </div>
+    <p class="meta">Facade funnel, measured before NS1 merged. The closing measure at 10:00Z re-counts it, and the own-engine number, on main.</p>
+  </section>
+
+  <section class="ask">
+    <h2>Nothing needs your answer now</h2>
+    <p>Two calls are mine to make. Say so if you want either one the other way:</p>
+    <ol class="plain">
+      <li><b>B1c-1 merges before D-NEST.</b> After B1c-1 merges, D-NEST's 5,475 newly bridged plans have their rows compared before it merges, which takes about 90 minutes. If B1c-1's check fails, D-NEST goes first on its own measure, and B1c-1 takes main in and rewrites its baseline.</li>
+      <li><b>B1c-1's facade re-run counts.</b> Its first facade run with the row comparison on failed one timing test, at 22.0 ms against a 20 ms target. The builder was running other work on the same cores during that run, so the re-run, queued alone, is the result I take. The CI row-comparison jobs leave timing tests out.</li>
+    </ol>
+    <p>I bring the following to you as they happen: any plan that lowers its rank; a check that finds the same class of defect twice; and the 12-plan nanosecond difference described below, if the check traces it to the engine rather than to the comparison's own setup.</p>
+  </section>
+
+  <section>
+    <h2>Where the two units stand at 02:30Z</h2>
+    <div class="two">
+      <div class="card">
+        <h3>B1c-1, the row comparison: round 2 built</h3>
+        <ul class="plain">
+          <li>All 22 gates pass at <span class="sha">ce8184d01</span>, <code>make parity</code> included.</li>
+          <li>The nightly run has its own workflow, at 06:23Z daily. It can read the repository and upload artifacts, and holds no secret. <code>smoke.yml</code> has no schedule again, as its pin requires.</li>
+          <li>A pull request that touches only the shadow now runs the comparison too.</li>
+          <li>Facade: 118,674 plans give the same rows as today's route, 1,285 differ and 8,280 are not compared. Grid: 2,920 the same, 13 differ, 559 not compared.</li>
+          <li><b>Its first new difference:</b> 12 plans cast a value with no time zone to <code>TIMESTAMPTZ_NS</code> while the session zone is not UTC, and the new engine's rows differ from today's route. The shadow only records this, so no user's answer changes. The check finds the cause.</li>
+          <li>Two facade runs are still finishing: one with the shadow off, and the re-run with the row comparison on.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>D-NEST, nested nullability: round 4 measuring</h3>
+        <ul class="plain">
+          <li>Round 3 raised 5,475 facade plans, mostly from drift to bridged, and lowered none.</li>
+          <li>Round 4 fixes or proves the one planted defect no test caught (a map value taking its key's flag). It has merged main with NS1 in, and no nested flag or combine cast touches a nanosecond value. Now it is measuring the whole facade.</li>
+          <li>The hand-back lists every risen baseline row by statement, raised and kept-rank apart. Your amended baseline rule of 23:15Z goes into the bridge contract with D-NEST's text.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The eight hours</h2>
+    <p>Times are estimates from the last rounds. The two lanes take turns on full facade runs. At most two Opus agents run at once.</p>
+    <div class="scroll">
+      <div class="tl">
+        <div></div>
+        <div class="hr">02:30Z</div><div class="hr">03:30Z</div><div class="hr">04:30Z</div><div class="hr">05:30Z</div>
+        <div class="hr">06:30Z</div><div class="hr">07:30Z</div><div class="hr">08:30Z</div><div class="hr">09:30Z</div>
+
+        <div class="lane" style="grid-row:2">Lane A<small>proof, then drift</small></div>
+        <div class="blk chk" style="grid-row:2;grid-column:2/7">B1c-1 independent check</div>
+        <div class="blk ship" style="grid-row:2;grid-column:7/10">Contract, maps, PR, merge</div>
+        <div class="blk" style="grid-row:2;grid-column:10/18">D-FNNULL: step 0, then build round 1</div>
+
+        <div class="lane" style="grid-row:3">Lane B<small>nested nullability</small></div>
+        <div class="blk run" style="grid-row:3;grid-column:2/6">D-NEST round 4 <span class="pill">running</span></div>
+        <div class="blk chk" style="grid-row:3;grid-column:6/11">D-NEST independent check</div>
+        <div class="blk" style="grid-row:3;grid-column:11/14">Row run on main + closing numbers</div>
+        <div class="blk ship" style="grid-row:3;grid-column:14/17">Contract, maps, PR, merge</div>
+
+        <div class="lane" style="grid-row:4">Me<small>briefs, records</small></div>
+        <div class="blk me" style="grid-row:4;grid-column:2/3">Check brief</div>
+        <div class="blk me" style="grid-row:4;grid-column:3/6">Records PR</div>
+        <div class="blk me" style="grid-row:4;grid-column:17/18">Close</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What each step does</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Lane A</h3>
+        <ul class="plain">
+          <li><b>B1c-1 check</b> (fresh Opus, own clone, cold build). It finds the cause of the 12 nanosecond plans: either the comparison's own run lacks the session zone, or the engine casts the value differently. It also confirms that only a <code>SELECT</code> ever runs a second time; tests the comparison rules with planted defects; reviews the new workflow for permissions, secrets and pinned actions; and confirms that <code>bind</code> results and the user's answers are unchanged.</li>
+          <li><b>Merge.</b> I write the contract sentence, and the Ember clerk writes the map rows. The PR runs the new row jobs in CI for the first time. Neither job becomes a required check; that call stays yours.</li>
+          <li><b>D-FNNULL</b> (about 4,260 facade plans of drift). Function results whose nullability DataFusion widens. It starts from D-NEST's head, because both work in the same place in the bridge. Step 0 lists the functions and checks each against live Spark, and round 1 builds. It merges next window.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Lane B</h3>
+        <ul class="plain">
+          <li><b>D-NEST check</b> (fresh Opus). It plants defects, including round 3's seeds and the nanosecond one; checks that no flag is ever tightened; looks for a lowered plan; and reviews the merge with main, file by file.</li>
+          <li><b>Row run on main.</b> Once B1c-1 is in main, D-NEST takes main in and runs the whole facade with the row comparison on. Each newly bridged plan's rows must equal today's route, or the plan lands on a written differ row. The same run gives the closing funnel. The corpus gives the own-engine number with NS1 in.</li>
+          <li><b>Merge.</b> My contract text: the sites, the closed function table, "a flag is only ever loosened", and your baseline rule. Ember writes the maps.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where the numbers should be at 10:30Z</h2>
+    <div class="scroll">
+      <table>
+        <tr><th>Measure</th><th class="r">Now</th><th class="r">Target</th><th>What moves it</th></tr>
+        <tr><td>Bridged clean</td><td class="r">72.4 %</td><td class="r">about 75 %</td><td>D-NEST: about 3 points if its check passes (5,475 facade plans, most from drift)</td></tr>
+        <tr><td>Same rows</td><td class="r">64.3 %</td><td class="r">re-measured</td><td>B1c-1 measures it on every engine pull request and every night; D-NEST's newly bridged plans join it</td></tr>
+        <tr><td>Bound, runnable</td><td class="r">88.8 %, 72.2 %</td><td class="r">re-measured</td><td>NS1 (merged) added 3,817 bound statements in its own test files; the closing run counts the facade</td></tr>
+        <tr><td>Own engine C (A beside it)</td><td class="r">71.62 % (31.12 %)</td><td class="r">re-measured</td><td>Neither unit changes binding; NS1 may move C slightly</td></tr>
+        <tr><td>Spark door, Iceberg</td><td class="r">56.5 %, 99.2 %</td><td class="r">unchanged</td><td>No unit touches them this window</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>If something slips</h2>
+    <ul class="plain">
+      <li><b>A check fails:</b> a fix round takes that lane's slot and D-FNNULL waits. A defect class found a second time comes to you before any fix.</li>
+      <li><b>B1c-1 is late:</b> D-NEST merges on its own measure, and B1c-1 takes main in, re-runs and rewrites its baseline.</li>
+      <li><b>A facade run hits its time cap with no failed test:</b> one re-run, as before. The known cause is the old route's spill hang.</li>
+      <li><b>Disk below 200 GB:</b> idle build trees go first (330 GB free now).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Rules that still hold</h2>
+    <ul class="plain">
+      <li>Opus 5.5 does every build, check and measurement. I write briefs, contract text and the records. Only the Ember clerk writes <code>map.md</code>.</li>
+      <li>No plan lowers its rank. A statement the base bound with a type or setting unlike today's route's may become not yet, and the hand-back lists each one.</li>
+      <li>Still yours: releases, AWS runs, lockfile changes, ceilings, required checks and the switch of any statement to the new route.</li>
+    </ul>
+  </section>
+
+  <footer>Records PR this window: <code>STATUS.md</code>, the cards, and the filed copies of the pages from 14 and 15 December. The previous plan: <a href="https://claude.ai/artifact/3rfCoxXCEga12eduxvRMhB">RePark Ten-Hour Plan, 15 December</a>.</footer>
+</main>

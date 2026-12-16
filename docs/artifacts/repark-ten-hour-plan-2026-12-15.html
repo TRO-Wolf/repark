@@ -1,0 +1,196 @@
+<title>RePark Ten-Hour Plan, 15 December</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #586874;
+  --line: #d5dde2;
+  --accent: #0b6e73;
+  --accent-soft: #dcefee;
+  --good: #1f7a4d;
+  --wait: #b06a12;
+  --rest: #8a98a3;
+  --ask-bg: #fff6e3;
+  --ask-line: #e0b860;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+    --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d; --rest: #6d7d88;
+    --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+  --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d; --rest: #6d7d88;
+  --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.lede { font-size: 1.04rem; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.num { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.num b { font-family: var(--display); font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num span { font-size: 0.86rem; color: var(--muted); }
+.num .lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+ul.plain, ol.plain { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 7px; max-width: 70ch; }
+.ask { background: var(--ask-bg); border: 1px solid var(--ask-line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask p, .ask li { max-width: 72ch; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+td.t { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; color: var(--muted); }
+.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 0 4px; border-radius: 3px; }
+.bar { position: relative; display: flex; height: 34px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.bar i { display: block; height: 100%; }
+.s-good { background: var(--good); } .s-acc { background: var(--accent); } .s-wait { background: var(--wait); } .s-rest { background: var(--rest); }
+.barwrap { position: relative; padding-top: 22px; }
+.mark { position: absolute; left: 90%; top: 0; bottom: 0; border-left: 2px dashed var(--fg); }
+.mark span { position: absolute; top: 0; right: 6px; font-family: var(--mono); font-size: 0.74rem; white-space: nowrap; color: var(--fg); }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 16px; font-size: 0.88rem; }
+.legend div { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.legend i { flex: none; width: 11px; height: 11px; border-radius: 2px; display: inline-block; transform: translateY(1px); }
+.legend b { font-variant-numeric: tabular-nums; }
+.phase { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); white-space: nowrap; }
+footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 14px; }
+.tl { display: grid; grid-template-columns: 128px repeat(20, minmax(26px, 1fr)); row-gap: 8px; min-width: 700px; padding: 12px 14px 14px; }
+.tl .hr { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); grid-column: span 2; border-left: 1px solid var(--line); padding-left: 4px; }
+.tl .lane { font-family: var(--display); font-weight: 600; font-size: 0.86rem; display: flex; flex-direction: column; justify-content: center; line-height: 1.2; padding-right: 8px; }
+.tl .lane small { font-family: var(--body); font-weight: 400; color: var(--muted); font-size: 0.74rem; }
+.blk { border-radius: 4px; padding: 6px 7px; font-size: 0.76rem; line-height: 1.25; min-width: 0; border: 1px solid var(--line); background: var(--accent-soft); color: var(--fg); }
+.blk.run { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.blk.chk { background: var(--surface); border-style: dashed; }
+.blk.ship { background: var(--surface); border-color: var(--good); }
+.blk.me { background: var(--surface); }
+.pill { display: inline-block; font-family: var(--mono); font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.on { color: var(--good); border-color: var(--good); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card h3 { font-family: var(--display); font-weight: 600; font-size: 1rem; margin: 0; }
+</style>
+
+<main>
+  <header>
+    <div class="meta">15 December 2026 · 01:00Z to 11:00Z · orchestrator plan, Opus 5.5 does the work</div>
+    <h1>Ten hours: two lanes, four units moving</h1>
+    <p class="lede">Your "whatever it takes" buys one big change: two Opus lanes at once instead of one. Lane A keeps teaching the bridge new query shapes. Lane B builds the nanosecond types you just approved, then starts the row comparison in CI. Each lane still runs one agent at a time.</p>
+  </header>
+
+  <section>
+    <div class="nums">
+      <div class="num"><span class="lbl">Own engine</span><b>31.12 %</b><span>21,847 of 70,201 corpus statements bind</span></div>
+      <div class="num"><span class="lbl">Spark door</span><b>56.5 %</b><span>9,408 of 16,645</span></div>
+      <div class="num"><span class="lbl">Iceberg</span><b>99.2 %</b><span>704 of 710</span></div>
+      <div class="num"><span class="lbl">Funnel, facade</span><b>70.6 %</b><span>of 173,742 SELECT statements reach a runnable plan</span></div>
+    </div>
+  </section>
+
+  <section class="ask">
+    <h2>Your two calls: both yes (01:12Z)</h2>
+    <ol class="plain">
+      <li><b>Two lanes at once.</b> Confirmed. It replaces the one-lane rule of 8 December. Each lane still runs one agent at a time.</li>
+      <li><b>The own-engine number.</b> 43,669 of the 70,201 corpus statements (62 %) never get a fair try, because the corpus does not know their tables' columns. An Opus worker describes those tables from the facade's own catalogs and re-counts. You get both numbers side by side and pick the headline. It runs in lane B right after NS1's pull request.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The ten hours</h2>
+    <p>Times are estimates from the last units. Full facade runs take turns, so the two lanes do not slow each other.</p>
+    <div class="scroll">
+      <div class="tl">
+        <div></div>
+        <div class="hr">01Z</div><div class="hr">02Z</div><div class="hr">03Z</div><div class="hr">04Z</div><div class="hr">05Z</div>
+        <div class="hr">06Z</div><div class="hr">07Z</div><div class="hr">08Z</div><div class="hr">09Z</div><div class="hr">10Z</div>
+
+        <div class="lane" style="grid-row:2">Lane A<small>bridge reach</small></div>
+        <div class="blk run" style="grid-row:2;grid-column:2/6">Window functions <span class="pill on">running</span></div>
+        <div class="blk" style="grid-row:2;grid-column:6/11">Grouping sets, generators</div>
+        <div class="blk" style="grid-row:2;grid-column:11/13">Full measure</div>
+        <div class="blk chk" style="grid-row:2;grid-column:13/16">Independent check</div>
+        <div class="blk ship" style="grid-row:2;grid-column:16/18">Fix, maps, PR</div>
+        <div class="blk" style="grid-row:2;grid-column:18/22">Type coercion (PHYS1)</div>
+
+        <div class="lane" style="grid-row:3">Lane B<small>types, then proof</small></div>
+        <div class="blk run" style="grid-row:3;grid-column:2/9">Nanosecond types (NS1) <span class="pill on">running</span></div>
+        <div class="blk" style="grid-row:3;grid-column:9/11">Full measure</div>
+        <div class="blk chk" style="grid-row:3;grid-column:11/14">Independent check</div>
+        <div class="blk ship" style="grid-row:3;grid-column:14/16">Fix, maps, PR</div>
+        <div class="blk" style="grid-row:3;grid-column:16/20">Fair corpus count, drift split</div>
+        <div class="blk" style="grid-row:3;grid-column:20/22">B1c step 0</div>
+
+        <div class="lane" style="grid-row:4">Me<small>merges, records</small></div>
+        <div class="blk me" style="grid-row:4;grid-column:2/4">Merge slice 1</div>
+        <div class="blk me" style="grid-row:4;grid-column:13/16">Contract text, merges</div>
+        <div class="blk me" style="grid-row:4;grid-column:20/22">Closing report</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What each lane delivers</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Lane A: the bridge learns more shapes</h3>
+        <ul class="plain">
+          <li><b>Slice 2, merged.</b> Window functions, grouping sets and generators such as <code>explode</code>: 2,223 facade SELECT statements that today stop at "not bridged". Live Spark checks every shape.</li>
+          <li><b>PHYS1, built.</b> The bridge applies the type conversions today's route applies, so <code>sum</code> and <code>avg</code> over an int and typed <code>VALUES</code> rows stop failing. That covers about 550 facade plans plus the grid's 110 failures. Its check lands in the next window.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Lane B: binding and proof</h3>
+        <ul class="plain">
+          <li><b>NS1, merged or in its PR.</b> <code>TIMESTAMP_NS</code> and <code>TIMESTAMPTZ_NS</code> join the engine's types. The answer must equal today's route, since Spark refuses both names. Up to 8,402 facade SELECT statements bind. It is the biggest unit tonight: about 180 places across 20 crates name the timestamp types, so it may need a second round.</li>
+          <li><b>A fair own-engine count.</b> The corpus learns the columns of the tables the facade creates, and the own-engine number is counted both ways.</li>
+          <li><b>Drift split.</b> The 19,927 plans that translate but differ, sorted by cause. This picks the next drift units.</li>
+          <li><b>B1c step 0.</b> Where CI runs both routes on each bridged SELECT and compares the rows. Until it runs, nobody has proved the new engine's answers match. The build follows in the next window.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where the numbers should be at 11:00Z</h2>
+    <div class="scroll">
+      <table>
+        <tr><th>Measure</th><th class="r">Now</th><th class="r">Target</th><th>What moves it</th></tr>
+        <tr><td>Facade SELECT statements that bind</td><td class="r">88.8 %</td><td class="r">up to 93.6 %</td><td>NS1: 8,402 statements, if all bind</td></tr>
+        <tr><td>Facade SELECT statements bridged clean</td><td class="r">71.1 %</td><td class="r">72.4 % or more</td><td>Slice 2 adds up to 1.3 points. NS1's newly bound plans add whatever share of them bridges.</td></tr>
+        <tr><td>Facade SELECT statements with a runnable plan</td><td class="r">70.6 %</td><td class="r">same gains</td><td>PHYS1's 550 count once it merges, in the next window</td></tr>
+        <tr><td>Own engine (corpus binds)</td><td class="r">31.12 %</td><td class="r">three numbers</td><td>Today's count; the count with every table described; and that count without the 30,051 statements that are the facade's own DataFrame scans, not user SQL. I recommend the third. You pick the headline.</td></tr>
+        <tr><td>Spark door, Iceberg</td><td class="r">56.5 %, 99.2 %</td><td class="r">unchanged</td><td>No unit touches them tonight</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Rules that still hold</h2>
+    <ul class="plain">
+      <li>Opus 5.5 does every build, check and measurement. I write briefs, contract text and the records. Only the Ember clerk writes <code>map.md</code>.</li>
+      <li>Every unit gets a fresh independent check before it merges. If a check finds the same class of defect a second time, I stop and bring it to you.</li>
+      <li>Both lanes touch the bridge crate, in different files. Whichever unit merges second takes main in first and is re-measured.</li>
+      <li>Still yours, whatever it takes: releases, AWS runs, lockfile changes, ceilings, branch protection and the switch of any statement to the new route.</li>
+    </ul>
+  </section>
+
+  <footer>Slice 1 (PR #1605) merges as soon as its CI finishes. The game plan this window serves: <a href="https://claude.ai/artifact/Hxa2mHQauqcvm8MkRH4v3w">RePark Game Plan, 15 December</a>.</footer>
+</main>
