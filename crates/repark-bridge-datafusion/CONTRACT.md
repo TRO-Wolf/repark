@@ -40,9 +40,21 @@ This crate is a migration aid. It is deleted when DataFusion is.
   cast for any row, and a row is added only with that evidence; a cast Spark's plan shows is the analyzer's work.
   `VALUES` is built with `values_with_schema` against the bound schema, and the `array` call casts list arguments
   to the bound element's form only when their Arrow types differ; both change only Arrow field names and nested
-  nullability flags. The bridge never asks DataFusion to choose a type. The two nanosecond timestamp types map to
-  the Arrow types today's route uses, and the bridge holds no nanosecond rule: no `WIDENED` row and no
-  array-element cast names a nanosecond type.
+  nullability flags. The bridge never asks DataFusion to choose a type. `named_struct`, `array` and `map` reach
+  today's handles through a wrapper whose field carries the bound call's nested nullability (struct fields, list
+  elements, map values) where today's type equals the bound type up to those flags; values are unchanged, and a null
+  under a not-null flag is an error at run, never invalid data. Where DataFusion needs identical Arrow types, the
+  bridge casts flags only, and a flag is only ever loosened: at each union input in the projection that gives it the
+  output ids, at each `INTERSECT` and `EXCEPT` input before the join, at `CASE` branches, at the two operands of `=`,
+  `<=>`, `<`, `<=`, `>`, `>=` and `IN`, and at the arguments of the function ids in the crate's combined table
+  (`src/casts.rs`, beside the widening table). Each member is cast to the form whose every nested flag is nullable
+  where any member's is; at a union column, a `CASE` and a table row whose output is the merged type, also where the
+  bound type's is, so a member at or below the bound flags gets exactly the bound type, and a member wider than the
+  bound type keeps the output wider and its drift counted. A different field name, metadata or leaf type is never
+  cast. A table row is added only with a probe that fails without it and a live Spark schema. The two nanosecond
+  timestamp types map to the Arrow types today's route uses, and the bridge holds no nanosecond rule: no `WIDENED`
+  row, no array-element cast and no declared field or combine cast names a nanosecond type, and a constructor or
+  combine site whose type is or holds one keeps today's handle and takes no cast.
 - **The rule list.** Which of DataFusion's analyzer and optimizer rules run on the new route.
 - **The route table.** A tracked file that lists each statement kind as old, shadow or new, the constructs that
   still fall back, and the date by which each kind's old route is deleted.
@@ -93,7 +105,8 @@ This crate is a migration aid. It is deleted when DataFusion is.
     column against that input's bound column, and, once the optimizer may have reshaped the union, against the
     union node's own field, which is itself read against the bound output; a drift the analyze stage recorded is
     not recorded again. `INTERSECT` and `EXCEPT`, which DataFusion builds as joins, are projected to the output ids
-    after the join.
+    after the join. Each input of a set operation takes the flag-only cast of "What it owns" in that projection (a
+    union) or before the join (`INTERSECT`, `EXCEPT`).
 11. **An error names what the user wrote.** An error DataFusion raises on the new route is mapped back to the
     user's names and to Spark's condition before a user sees it; an id in a user-visible message is a defect.
 12. **A SQL temporary view is bound by the new front,** at each reference, from its stored text and the
@@ -117,7 +130,8 @@ Each plan has a rank: not bridged 0, a bridge error 1, counted drift 2, drift on
 A unit that touches the bridge measures the same rows at its base and at its head, and no plan may lower its rank. A
 fixed error or a newly bridged kind sends DataFusion plans it never planned before, and some land in a drift row or a
 new error row. So a row may rise only by plans that raised their rank in that unit, and the hand-back names each row
-that rose and by how much. A plan that stays not bridged may move from a kind the unit bridges to the next kind
+that rose and by how much. A row may also rise by plans that kept their rank when the unit changed only their drift
+class, stage, rule or error text; the hand-back lists each such plan by statement (owner, 2026-12-15). A plan that stays not bridged may move from a kind the unit bridges to the next kind
 its bound tree holds; that kind's row rises, and the hand-back lists each such plan by statement (owner, 2026-12-15).
 A statement the base bound with a type or setting that differs from today's route's may become not yet; the
 hand-back lists each by statement (owner, 2026-12-15).
@@ -125,7 +139,7 @@ The grid and the corpus give the same numbers on every run and number every stat
 both are checked statement by statement. The facade's raw counts move between runs, because some facade shapes repeat
 a different number of times in each run. So a facade row may rise only by statements of the kinds the unit fixes or
 adds, or by those shapes, and the hand-back names them. A unit writes its head's number into the file for each row
-that fell, each row that rose by plans that raised their rank, and each new row; a facade row that rose only by
+that fell, each row that rose by plans that raised their rank or by such kept-rank plans, and each new row; a facade row that rose only by
 repeat-count shapes keeps its number. B1c compares rows only for statements that bridge with no counted drift.
 
 One exception names its unit (owner, 2026-12-14). Fixing a bridge error can let translation reach a construct the
@@ -136,18 +150,18 @@ another bridge error whose failing DataFusion site the hand-back names and a car
 statement by statement. A plan at counted drift or above at main gets no exception. The exception holds for the unit
 it names and for no other.
 
-| At NS1 | Facade | Grid | Corpus |
+| At D-NEST | Facade | Grid | Corpus |
 |---|---:|---:|---:|
-| Plans recorded | 155,774 | 7,242 | 21,847 |
-| Bridged | 126,622 | 3,196 | 14,366 |
-| Not bridged | 6,702 | 3,308 | 2,055 |
-| Drift with a counted record | 17,657 | 376 | 2,996 |
-| Drift, only narrowed at optimize (not counted) | 4,623 | 296 | 2,191 |
-| Bridge errors | 170 | 66 | 239 |
+| Plans recorded | 153,098 | 7,242 | 21,847 |
+| Bridged | 133,488 | 3,254 | 14,717 |
+| Not bridged | 6,547 | 3,308 | 2,055 |
+| Drift with a counted record | 8,571 | 327 | 2,653 |
+| Drift, only narrowed at optimize (not counted) | 4,362 | 299 | 2,193 |
+| Bridge errors | 130 | 54 | 229 |
 
-The numbers of SESS1, PHYS1, B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row that moved
+The numbers of NS1, SESS1, PHYS1, B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row that moved
 only by repeat-count shapes keeps its earlier number in the file, so the file's facade totals differ from this run's
-by those rows. NS1's facade run differs from SESS1's in plan count by such shapes; among the same-count shapes, 555
+by those rows. D-NEST's facade run differs from NS1's in plan count by such shapes; among the same-count shapes, 5,475
 plans rose and none fell.
 
 ## What it may depend on
@@ -197,7 +211,10 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   route, and records `not yet` wherever its bound output differs from today's route in a column's name, type or
   nullability; the shadow compares names exactly as today's frame shows them. In the eight nanosecond test files,
   3,817 statements bind that did not; 966 that bound with a microsecond description no longer do (the owner's
-  standing rule); no plan lowers its rank. The rest of B1b-2b (subqueries, dependent joins and lambdas) and B1c
+  standing rule); no plan lowers its rank. **D-NEST (2026-12-16):** struct, array and map constructors bridge with
+  the bound nested nullability, and the casts at combine sites only loosen a flag. No run returns a null under a
+  not-null flag, no plan lowers its rank, 5,475 facade plans rise (most from counted drift to bridged), and no run
+  that succeeds at main fails. The rest of B1b-2b (subqueries, dependent joins and lambdas) and B1c
   follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.

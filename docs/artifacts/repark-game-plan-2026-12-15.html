@@ -1,0 +1,203 @@
+<title>RePark Game Plan, 15 December</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #16212a;
+  --muted: #586874;
+  --line: #d5dde2;
+  --accent: #0b6e73;
+  --accent-soft: #dcefee;
+  --good: #1f7a4d;
+  --wait: #b06a12;
+  --rest: #8a98a3;
+  --ask-bg: #fff6e3;
+  --ask-line: #e0b860;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+    --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d; --rest: #6d7d88;
+    --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #17222a; --fg: #e4ebef; --muted: #9bacb7; --line: #2b3a45;
+  --accent: #4fc3c4; --accent-soft: #173a3d; --good: #5cc28d; --wait: #d0923d; --rest: #6d7d88;
+  --ask-bg: #2c2513; --ask-line: #8a6d2a; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.lede { font-size: 1.04rem; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.num { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.num b { font-family: var(--display); font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num span { font-size: 0.86rem; color: var(--muted); }
+.num .lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+ul.plain, ol.plain { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 7px; max-width: 70ch; }
+.ask { background: var(--ask-bg); border: 1px solid var(--ask-line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ask p, .ask li { max-width: 72ch; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+td.t { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; color: var(--muted); }
+.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--accent-soft); padding: 0 4px; border-radius: 3px; }
+.bar { position: relative; display: flex; height: 34px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.bar i { display: block; height: 100%; }
+.s-good { background: var(--good); } .s-acc { background: var(--accent); } .s-wait { background: var(--wait); } .s-rest { background: var(--rest); }
+.barwrap { position: relative; padding-top: 22px; }
+.mark { position: absolute; left: 90%; top: 0; bottom: 0; border-left: 2px dashed var(--fg); }
+.mark span { position: absolute; top: 0; right: 6px; font-family: var(--mono); font-size: 0.74rem; white-space: nowrap; color: var(--fg); }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 16px; font-size: 0.88rem; }
+.legend div { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.legend i { flex: none; width: 11px; height: 11px; border-radius: 2px; display: inline-block; transform: translateY(1px); }
+.legend b { font-variant-numeric: tabular-nums; }
+.phase { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); white-space: nowrap; }
+footer { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<main>
+<header>
+  <div class="meta">RePark orchestrator · proposal for your word · drawn 23:58Z Monday 14 December 2026 · one lane at a time</div>
+  <h1>The road to switching SELECT runs through drift and through rows, not through more kinds</h1>
+  <p class="lede">The plan so far was to teach the bridge the kinds it lacks, slice by slice, and then switch. Today's measurements say that is not enough. Even if every remaining kind bridged cleanly, about 12 plans in 100 would still fall back on drift, and some plans recorded <code>bridged</code> cannot run at all. This plan reorders the work around those two facts and carries it to the switch of <code>SELECT</code> and on to the end of stage S2.</p>
+</header>
+
+<section>
+  <div class="nums">
+    <div class="num"><span class="lbl">Own engine</span><b>31.12%</b><span>21,847 of 70,201 corpus statements bind. Unchanged today.</span></div>
+    <div class="num"><span class="lbl">Spark door</span><b>56.5%</b><span>9,408 of 16,645 scoreboard cells equal Spark. Unchanged today.</span></div>
+    <div class="num"><span class="lbl">Iceberg matrix</span><b>99.2%</b><span>704 of 710 cells equal Spark. Unchanged today.</span></div>
+    <div class="num"><span class="lbl">Facade plans bridged</span><b>78.5%</b><span>117,819 of 150,033 at slice 1's head. 77.6% on main. Overstated by a count nobody has measured.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Why the plan changes</h2>
+  <p>This is where the facade suite's 150,033 bound <code>SELECT</code> plans stand at slice 1's head. The build plan holds the switch while more than one <code>SELECT</code> in ten falls back.</p>
+  <div class="barwrap">
+    <div class="bar" role="img" aria-label="Facade plans: 78.5% bridged, 3.1% narrowed only, 12.3% counted drift, 6.0% not bridged, 0.1% bridge errors">
+      <i class="s-good" style="width:78.5%"></i><i class="s-acc" style="width:3.1%"></i><i class="s-wait" style="width:12.3%"></i><i class="s-rest" style="width:6.1%"></i>
+    </div>
+    <div class="mark"><span>90% needed to switch</span></div>
+  </div>
+  <div class="legend">
+    <div><i class="s-good"></i><span><b>117,819</b> bridged (78.5%)</span></div>
+    <div><i class="s-acc"></i><span><b>4,599</b> drift the optimizer only narrows, not counted (3.1%)</span></div>
+    <div><i class="s-wait"></i><span><b>18,389</b> counted drift (12.3%)</span></div>
+    <div><i class="s-rest"></i><span><b>9,226</b> not bridged or a bridge error (6.1%)</span></div>
+  </div>
+  <ul class="plain">
+    <li><b>Drift is twice the size of everything not bridged.</b> Slices 2 and 3, the temporary views and the small kinds together hold 6.1% of the plans. If all of them landed clean, 87.7% would be clean. Counted drift alone holds 12.3%.</li>
+    <li><b>Drift is the bridge's to fix.</b> I asked live Spark 4.1.2 about every grid plan with counted drift. Where Spark can judge, the bound plan matches Spark on all 308 lines and DataFusion on none. So drift work builds in the bridge's translation and call path, and the analyzer stays as it is.</li>
+    <li><b><code>bridged</code> is checked too early.</b> The shadow stops after DataFusion optimizes the logical plan. It never builds a physical plan. A <code>sum</code> or <code>avg</code> over an int column is recorded <code>bridged</code> and then fails when run (card SHADOW-PHYSICAL-1). I do not know how many plans this covers.</li>
+    <li><b>No number yet says a statement answers correctly on the new route.</b> A statement has to bind, bridge, plan physically and return today's rows. Each step is measured apart, on different counts. The switch needs them as one funnel.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="ask">
+    <h2>Three answers this plan needs. "Go" takes all three as recommended.</h2>
+    <ol class="plain">
+      <li><b>May a <code>not bridged</code> row rise by plans that stay not bridged?</b> This is the open question from the closing report, and it blocks slice 1's merge. A plan with a <code>CASE</code> and a <code>Window</code> now records <code>not bridged Window</code>; its rank stays 0 and the Window row rises. <b>I recommend yes, as a standing rule</b>, with each such plan listed by statement in the hand-back. Every later slice meets the same thing.</li>
+      <li><b>Move the row comparison (B1c) ahead of slice 3 and the views.</b> B1c runs each cleanly bridged plan in a CI job and compares its rows with today's route. It is the only step that proves a bridged plan is right, and it will find defects like the <code>sum</code> failure while they are cheap to fix. <b>I recommend yes.</b> Slice 3 and the views add 4.4 points of reach at most; B1c tells us whether the 78.5% is real.</li>
+      <li><b>Start drift work now, in step with reach.</b> I recommend one drift unit for each reach unit from the second window on, starting with a step 0 that splits the facade's drift by cause. On the corpus, 96% of drifting columns keep their type and change only whether they can be null. If the facade looks the same, I will bring you one question with the evidence: whether a column DataFusion calls nullable and the bound plan calls not null should be recorded without being counted, as you ruled for narrowing at optimize. That would be a change to the rank rule, so it is yours.</li>
+    </ol>
+    <p>Still with you from earlier reports, unchanged: the five items to rate, the AWS scratch profile G8 waits on, the two nanosecond timestamp types in <code>repark-types</code>, and #1444, which stays parked.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The route to the SELECT switch</h2>
+  <p>Six phases. The window counts are estimates from the last three windows, which landed about two units each. A unit is a build, an independent check, at most two fix rounds, maps and a squash merge.</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Phase</th><th>What it does</th><th>Done when</th><th class="r">Estimate</th></tr>
+    <tr><td><span class="phase">0 · land</span><br>Slice 1 and the records</td><td>Records PR #1604 merges on green. With answer 1: slice 1's contract text, maps, squash PR and merge.<small>Slice 1 passed its check at 23:50Z: 0 blocking findings, 0 plans lowered against main.</small></td><td>Main holds slice 1 and its baseline. Tree equals the checked head.</td><td class="r">first hour</td></tr>
+    <tr><td><span class="phase">1 · measure</span><br>The funnel</td><td>A script of mine, no lane. For every facade <code>SELECT</code>: does it bind, does it bridge with no counted drift, does a physical plan build? Failures are counted by their text.<small>This gives the SHADOW-PHYSICAL-1 count and the one number the switch needs.</small></td><td>The funnel is in the closing report and becomes the fourth number in every status report.</td><td class="r">first window, alongside</td></tr>
+    <tr><td><span class="phase">2 · run</span><br>PHYS1, then B1c</td><td>PHYS1 fixes the call path for the bridged plans that cannot run, starting with <code>sum</code> and <code>avg</code> over an int. B1c adds the CI job where cleanly bridged plans answer and their rows are compared with today's route.<small>Nothing runs twice on a user's path. The comparison lives in CI.</small></td><td>0 bridged plans fail physical planning. The facade passes in the new job, and every statement that falls back is on a written list.</td><td class="r">2 windows</td></tr>
+    <tr><td><span class="phase">3 · reach</span><br>Slices 2 and 3, views, small kinds</td><td>Slice 2: windows, grouping sets, generators (2,223 plans). Slice 3: subqueries, dependent joins, lambdas (1,646). SQL temporary views bound by the new front (5,017), which needs a step 0 on how a view's text is kept. Version scans and literal intervals (about 340).</td><td>Each kind's row falls and no plan lowers its rank. Each merged with its own baseline.</td><td class="r">3 to 4 windows</td></tr>
+    <tr><td><span class="phase">4 · drift</span><br>By cause</td><td>Step 0 splits the facade's 18,389 plans by cause. Then one unit per cause, largest first, each in the bridge's translation or call path. Your answer on nullability, if the evidence supports the question.</td><td>Fewer than one bound <code>SELECT</code> in ten falls back.</td><td class="r">2 to 3 windows, interleaved</td></tr>
+    <tr><td><span class="phase">5 · switch</span><br>B3, B1's exit, X1</td><td>B3 moves <code>F.expr</code>, <code>filter("…")</code> and <code>selectExpr</code> to the new front. B1's exit: the whole facade passes with <code>SELECT</code> on the new route, and the cost on the workload replay is inside today's noise. Then the X1 packet comes to you: one line in the route table.</td><td>Your word on X1. A fresh checker attacks what <code>SELECT</code> uses first, aimed by corpus counts.</td><td class="r">2 windows</td></tr>
+  </table>
+  </div>
+  <p>That is 9 to 11 windows of ten hours to the X1 packet, if no unit needs more than two fix rounds. B1b-2a needed five rounds, so treat the upper figure as the likelier one.</p>
+</section>
+
+<section>
+  <h2>After the switch, to the end of stage S2</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Unit</th><th>What it does</th><th>Whose word</th></tr>
+    <tr><td>Binding gaps</td><td>Statements that do not bind never reach the bridge. The largest known stop is a cast to an extension type, which waits on the two nanosecond types. The funnel will rank the rest.</td><td>Yours for the types; the units merge on green and a check.</td></tr>
+    <tr><td>B2: the bridge for row changes</td><td>Bound <code>DELETE</code>, <code>UPDATE</code> and <code>MERGE</code> conditions and assignments reach today's Iceberg write path as plans.</td><td>Yours. It is on the write path.</td></tr>
+    <tr><td>X2, X3, X4</td><td>Switch <code>DELETE</code> and <code>UPDATE</code>, then <code>MERGE</code>, then <code>INSERT</code> sources. One at a time, each with its AWS acceptance runs. The text rewrite behind the name-capture bug is deleted.</td><td>Yours, each one.</td></tr>
+    <tr><td>S3 plan</td><td>Drawn at the S2 exit from S2's measured numbers: lowering, the optimizer, the DataFrame front and the physical plan.</td><td>Yours to approve.</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>The next window, on "Go"</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Block</th><th>Lane seat</th><th>My seat, alongside</th></tr>
+    <tr><td class="t">hour 0 to 1</td><td>Map clerk for slice 1. Then its squash PR, CI, merge and tree check.</td><td>Slice 1's contract text. Start the funnel script on main's package.</td></tr>
+    <tr><td class="t">hour 1 to 5</td><td>First unit: build, independent check, one fix round, maps, merge. <b>PHYS1 if the funnel shows more plans failing physical planning than slice 2 would add (2,223). Slice 2 otherwise.</b></td><td>Step 0 and the brief for the other unit. The measurement chain for the first unit's head.</td></tr>
+    <tr><td class="t">hour 5 to 9</td><td>Second unit, the other of the two, the same way.</td><td>Drift step 0 on the facade: the 18,389 plans split by cause. Step 0 for B1c: where the CI job hooks in.</td></tr>
+    <tr><td class="t">hour 9 to 10</td><td>Empty, or a fix round that ran over.</td><td>Closing report with the funnel as its fourth number. Records.</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>What changes in how the work runs</h2>
+  <ul class="plain">
+    <li><b>Builders stop measuring.</b> Round 2's builder ran out of budget inside the facade, grid and corpus runs, and a second agent had to finish. From now on a builder builds, runs its named tests and the grid, and hands back. The full measurement is a script I run. It costs no agent tokens.</li>
+    <li><b>Stack and measure.</b> When one unit exposes a kind the next unit bridges, the second is built on the first and the pair is measured against main. That settled BERR1 without lowering a plan.</li>
+    <li><b>One number for the switch.</b> The bridged share is replaced by the funnel: bound, bridged clean, plans physically, rows equal. Until B1c exists, the last step reads "not measured".</li>
+    <li><b>The check stays as it is.</b> A fresh Opus 5.5 checker every time, with live Spark answers and seeded defects. It caught a real false <code>bridged</code> in BERR1 and passed slice 1 first time.</li>
+    <li><b>Unchanged:</b> one lane at a time, builders on Opus 5.5 at xhigh, maps by the Ember clerk, and a short Fable medium session only for a major question.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What would stop it</h2>
+  <ul class="plain">
+    <li><b>The funnel is much lower than 78.5%.</b> If physical planning fails on a large share of bridged plans, PHYS1 becomes several units and everything else waits behind it. You see the count before any lane is spent.</li>
+    <li><b>Drift does not split into a few causes.</b> If step 0 shows many small causes, the one-in-ten rule cannot be met by units of this size, and I bring you the choice between a wider fallback list at X1 and a longer road.</li>
+    <li><b>Views need the new front to own them.</b> If a SQL temporary view cannot be bound again from what today's route keeps, the 5,017 plans stay on the fallback list until the switch itself.</li>
+    <li><b>The same class of defect twice.</b> If a check finds a class of defect a second time, the unit stops and comes to you.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>The other tracks</h2>
+  <ul class="plain">
+    <li><b>Iceberg label.</b> G8 runs once your AWS scratch profile exists, then the label PR (G10). Nothing else is queued, and no AWS run happens without your word.</li>
+    <li><b>Releases.</b> v1.5.11 is the shipped version. Main also holds the stale-append fix (#1600), which is not in a release yet. When to cut one is yours to call.</li>
+    <li><b>Spark door.</b> It takes only wrong-write and lost-data fixes while the engine is built. #1444 stays parked behind TIMESTAMP-NTZ-STRING-PARSE-1.</li>
+  </ul>
+</section>
+
+<footer>A proposal. Nothing in it starts without your word, except closing the current window: the records PR and the closing report. Releases, AWS runs, lockfile changes, ceilings, write-path merges and every switch stay yours. Free disk 338 GB.</footer>
+</main>
