@@ -4,6 +4,10 @@ use super::fixture::{Fixture, bridged, fixture_with, rows};
 
 const ZONES: [&str; 3] = ["UTC", "America/New_York", "Asia/Kolkata"];
 
+const ANSI_ON: [&str; 1] = ["true"];
+
+const ANSI_BOTH: [&str; 2] = ["true", "false"];
+
 const TWO_KEYS: &str = "map(named_struct('k', 1, 'j', 2), 7, named_struct('k', 2, 'j', 1), 8)";
 
 struct Pin {
@@ -116,6 +120,21 @@ fn deep() -> Vec<Pin> {
     ]
 }
 
+fn read() -> Vec<Pin> {
+    vec![
+        pin(
+            "SELECT m[s.a] AS v FROM VALUES (map(named_struct('k', 1), 7), named_struct('a', named_struct('k', 1))) AS t(m, s)",
+            &["7"],
+            &["7"],
+        ),
+        pin(
+            "SELECT m[a[0]] AS v FROM VALUES (map(array(1), 7), array(array(1))) AS t(m, a)",
+            &["7"],
+            &["7"],
+        ),
+    ]
+}
+
 fn kept() -> Vec<Pin> {
     let struct_ = "named_struct('k', 1, 'j', 2)";
     let other = "named_struct('j', 2, 'k', 1)";
@@ -170,24 +189,27 @@ async fn today(fx: &Fixture, sql: &str) -> Vec<String> {
     rows(&batches)
 }
 
-async fn answers_as_today(pins: &[Pin], zones: &[&str]) {
+async fn answers_as_today(pins: &[Pin], zones: &[&str], ansi: &[&str]) {
     for zone in zones {
-        let fx = fixture_with(&[
-            ("spark.sql.ansi.enabled", "true"),
-            ("spark.sql.session.timeZone", zone),
-        ])
-        .await;
-        for pin in pins {
-            let sql = pin.sql.as_str();
-            assert_eq!(today(&fx, sql).await, pin.today, "{zone} today {sql}");
-            for naming in NAMINGS {
-                let seen = bridged(&fx, sql, naming).await;
-                assert!(
-                    !matches!(seen.outcome, Outcome::Error(_) | Outcome::NotBridged(_)),
-                    "{zone} {naming:?} {sql}: {:?}",
-                    seen.outcome
-                );
-                assert_eq!(seen.rows, pin.today, "{zone} {naming:?} {sql}");
+        for setting in ansi {
+            let fx = fixture_with(&[
+                ("spark.sql.ansi.enabled", setting),
+                ("spark.sql.session.timeZone", zone),
+            ])
+            .await;
+            for pin in pins {
+                let sql = pin.sql.as_str();
+                let at = format!("{zone} ansi={setting}");
+                assert_eq!(today(&fx, sql).await, pin.today, "{at} today {sql}");
+                for naming in NAMINGS {
+                    let seen = bridged(&fx, sql, naming).await;
+                    assert!(
+                        !matches!(seen.outcome, Outcome::Error(_) | Outcome::NotBridged(_)),
+                        "{at} {naming:?} {sql}: {:?}",
+                        seen.outcome
+                    );
+                    assert_eq!(seen.rows, pin.today, "{at} {naming:?} {sql}");
+                }
             }
         }
     }
@@ -197,20 +219,27 @@ async fn answers_as_today(pins: &[Pin], zones: &[&str]) {
 async fn a_struct_key_with_its_fields_named_otherwise_is_looked_up_by_position() {
     let pins = keyed();
     assert!(pins.iter().all(|pin| pin.today == pin.spark));
-    answers_as_today(&pins, &ZONES).await;
+    answers_as_today(&pins, &ZONES, &ANSI_ON).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_struct_key_renamed_deeper_in_arrays_or_by_case_is_looked_up_by_position() {
     let pins = deep();
     assert!(pins.iter().all(|pin| pin.today == pin.spark));
-    answers_as_today(&pins, &ZONES).await;
+    answers_as_today(&pins, &ZONES, &ANSI_ON).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_struct_or_array_key_read_from_a_field_or_an_element_is_looked_up_as_read() {
+    let pins = read();
+    assert!(pins.iter().all(|pin| pin.today == pin.spark));
+    answers_as_today(&pins, &ZONES, &ANSI_BOTH).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn an_explicit_struct_cast_and_a_struct_comparison_answer_as_today() {
     let pins = kept();
-    answers_as_today(&pins, &ZONES[..1]).await;
+    answers_as_today(&pins, &ZONES[..1], &ANSI_ON).await;
     let differs: Vec<&str> = pins
         .iter()
         .filter(|pin| pin.today != pin.spark)
