@@ -96,7 +96,7 @@ fn marked_logical_expr(
 ) -> datafusion::error::Result<Expr> {
     let dialect = state.config().options().sql_parser.dialect;
     let mut parsed = state.sql_to_expr_with_alias(sql, &dialect)?;
-    repark_core::PreExecute::regroup_expr(&mut parsed.expr).map_or(Ok(()), Err)?;
+    repark_core::PreExecute::regroup_expr(&mut parsed.expr, state).map_or(Ok(()), Err)?;
     if repark_spark::is_spark_door_session(state.config()) {
         repark_spark::values_marker::mark_values_cells(&mut parsed.expr);
     }
@@ -111,7 +111,7 @@ fn fragment_logical_expr(
     let state = context.state();
     let dialect = state.config().options().sql_parser.dialect;
     let mut parsed = state.sql_to_expr_with_alias(sql, &dialect)?;
-    repark_core::PreExecute::regroup_expr(&mut parsed.expr).map_or(Ok(()), Err)?;
+    repark_core::PreExecute::regroup_expr(&mut parsed.expr, &state).map_or(Ok(()), Err)?;
     repark_spark::values_marker::mark_fragment_cells(&mut parsed.expr);
     state.create_logical_expr_from_sql_expr(parsed, schema)
 }
@@ -123,7 +123,7 @@ fn folded_qualifier_predicate(
 ) -> Option<datafusion::error::Result<Expr>> {
     let dialect = state.config().options().sql_parser.dialect;
     let mut parsed = state.sql_to_expr_with_alias(canonical, &dialect).ok()?;
-    if let Some(refusal) = repark_core::PreExecute::regroup_expr(&mut parsed.expr) {
+    if let Some(refusal) = repark_core::PreExecute::regroup_expr(&mut parsed.expr, state) {
         return Some(Err(refusal));
     }
     if repark_spark::is_spark_door_session(state.config()) {

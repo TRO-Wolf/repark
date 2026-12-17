@@ -2,8 +2,10 @@
 
 use std::sync::Arc;
 
+use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::TransformedResult;
 use datafusion::error::{DataFusionError, Result as DfResult};
+use datafusion::execution::SessionState;
 use datafusion::logical_expr::{DdlStatement, Expr, LogicalPlan, Statement, WriteOp};
 use datafusion::prelude::{DataFrame, SessionContext};
 use datafusion::sql::parser::Statement as DfStatement;
@@ -52,19 +54,37 @@ impl<'a> PreExecute<'a> {
         }
     }
 
+    pub const GROUP_BY_ORDINAL_KEY: &'static str = group_by_modifier::GROUP_BY_ORDINAL_KEY;
+
     #[must_use]
-    pub fn regroup_sql(sql: &str, dialect: &dyn Dialect) -> Option<DfResult<String>> {
-        group_by_modifier::regroup_sql(sql, dialect)
+    pub fn regroup_sql(
+        sql: &str,
+        dialect: &dyn Dialect,
+        state: &SessionState,
+    ) -> Option<DfResult<String>> {
+        group_by_modifier::regroup_sql(sql, dialect, group_by_modifier::Rules::of(state))
     }
 
     #[must_use]
-    pub fn regroup_expr(expr: &mut SqlExpr) -> Option<DataFusionError> {
-        group_by_modifier::regroup_expr(expr)
+    pub fn regroup_expr(expr: &mut SqlExpr, state: &SessionState) -> Option<DataFusionError> {
+        group_by_modifier::regroup_expr(expr, group_by_modifier::Rules::of(state))
     }
 
     #[must_use]
-    pub fn regroup_parsed(statement: &mut DfStatement) -> Option<DataFusionError> {
-        group_by_modifier::regroup_parsed(statement)
+    pub fn regroup_parsed(
+        statement: &mut DfStatement,
+        state: &SessionState,
+    ) -> Option<DataFusionError> {
+        group_by_modifier::regroup_parsed(statement, group_by_modifier::Rules::of(state))
+    }
+
+    pub fn set_group_by_ordinal(options: &mut ConfigOptions, enabled: bool) {
+        group_by_modifier::set_group_by_ordinal(options, enabled);
+    }
+
+    #[must_use]
+    pub fn parse_group_by_ordinal(raw: &str) -> Option<bool> {
+        group_by_modifier::parse_group_by_ordinal(raw)
     }
 
     /// Apply every pre-execute refusal to a planned statement before execution.

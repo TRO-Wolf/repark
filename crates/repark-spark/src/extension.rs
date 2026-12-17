@@ -100,6 +100,20 @@ fn install_spark_session_conf(
             }
         };
     config = repark_functions::merge_schema::with_merge_schema_config(config, merge_schema);
+    if let Some(raw) = session
+        .conf
+        .get(repark_core::PreExecute::GROUP_BY_ORDINAL_KEY)
+    {
+        let enabled = repark_core::PreExecute::parse_group_by_ordinal(raw).ok_or_else(|| {
+            datafusion::error::DataFusionError::Configuration(
+                repark_functions::merge_schema::boolean_type_mismatch_message(
+                    repark_core::PreExecute::GROUP_BY_ORDINAL_KEY,
+                    &repark_common::redaction::mask_value_credentials(raw),
+                ),
+            )
+        })?;
+        repark_core::PreExecute::set_group_by_ordinal(config.options_mut(), enabled);
+    }
     let overwrite_mode = repark_core::partition_overwrite_mode_from_config_map(session.conf)?;
     config = repark_core::with_partition_overwrite_mode(config, overwrite_mode);
     let partition_type_inference =

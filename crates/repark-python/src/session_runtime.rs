@@ -223,6 +223,18 @@ fn apply_runtime_config(
         write_merge_schema_flag(session, enabled)?;
         return Ok(());
     }
+    if key == repark_core::PreExecute::GROUP_BY_ORDINAL_KEY {
+        let enabled = repark_core::PreExecute::parse_group_by_ordinal(value).ok_or_else(|| {
+            refused_boolean_knob(BooleanConfRefusal {
+                key: repark_core::PreExecute::GROUP_BY_ORDINAL_KEY,
+                raw: value.to_string(),
+            })
+        })?;
+        let state_lock = session.context().state_ref();
+        let mut state = state_lock.write();
+        repark_core::PreExecute::set_group_by_ordinal(state.config_mut().options_mut(), enabled);
+        return Ok(());
+    }
     if repark_spark::wap::is_wap_session_key(key) {
         let parsed = repark_spark::wap::parse_runtime_wap_value(value);
         write_wap_value(session, key, parsed)?;

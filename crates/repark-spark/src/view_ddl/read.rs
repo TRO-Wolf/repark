@@ -233,7 +233,7 @@ pub(crate) async fn prepare_view_body_sql_with(
 ) -> Result<(String, PinnedViews)> {
     let mut pins = PinnedViews::default();
     let mut sql = body_sql.to_string();
-    if let Some(regrouped) = crate::normalize::regrouped(&sql)? {
+    if let Some(regrouped) = crate::normalize::regrouped(ctx, &sql)? {
         sql = regrouped;
     }
     if sql_has_time_travel(&sql)
