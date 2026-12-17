@@ -38,6 +38,7 @@ pub(crate) use signed_zero::normalize_zero_call;
 pub use struct_setop::insert_struct_setop_after_coercion;
 pub mod struct_walk;
 pub(super) mod subquery;
+pub(super) mod ungrouped_subquery;
 mod window_rescan;
 mod written_names;
 
@@ -250,6 +251,12 @@ fn unnest_safe_optimizer_rules(
                 rules.push(Arc::new(subquery::ReparkScalarSubqueryGuard));
                 rules.push(rule);
                 rules.push(Arc::new(scalar_nullable::StripScalarNullable));
+            }
+            "decorrelate_predicate_subquery" => {
+                rules.push(Arc::new(
+                    ungrouped_subquery::ReparkUngroupedSubqueryPredicate,
+                ));
+                rules.push(rule);
             }
             "decorrelate_lateral_join" => {
                 rules.push(Arc::new(subquery::ReparkLateralProjectionHoist));

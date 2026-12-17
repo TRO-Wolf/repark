@@ -2,31 +2,31 @@
 
 ## Purpose
 
-DataFusion 54.1 guards that are too large to live inside
-[../df_guards.rs](../df_guards.rs). That file owns the two small guards (a config default and a
-wrapped optimizer rule) and declares this directory.
+DataFusion 54.1 guards outside
+[../df_guards.rs](../df_guards.rs). That file owns the two small guards
+and declares this directory.
 
 ## Contents
 
-- [struct_setop.rs](struct_setop.rs), [struct_walk.rs](struct_walk.rs) — **STRUCT-SETOP-REORDER-REFUSAL-1 (2026-11-08):** `struct_setop_names` refuses struct operands differing in field-name order or set, any depth. Delta #2 seats it after `type_coercion`, reading beneath stacked casts; the `RecursiveQuery` arm checks recursive-term types against the static term. **STRUCT-SETOP-TYPE-FAMILY-1 (2026-11-09):** all three arms call the shared `struct_walk` (peel encodings, recurse list kinds, refuse unpaired pairs). **STRUCT-COMPARE-BY-POSITION-1:** equal types never mismatch (F-1).
-  **Delta 1 (2026-11-08):** `insert_struct_setop_after_coercion` reaches the crate root for Python's expression context. **Item #5:** refusals name `INTERSECT ALL` / `EXCEPT ALL` without `Distinct` left.
+- [struct_setop.rs](struct_setop.rs), [struct_walk.rs](struct_walk.rs) — **STRUCT-SETOP-REORDER-REFUSAL-1 (2026-11-08):** `struct_setop_names` refuses struct operands differing in field-name order or set, any depth. Delta #2 seats it after `type_coercion`; the `RecursiveQuery` arm checks recursive-term types against the static term. **STRUCT-SETOP-TYPE-FAMILY-1 (2026-11-09):** all three arms call the shared `struct_walk` (peel encodings, recurse list kinds, refuse unpaired pairs). **STRUCT-COMPARE-BY-POSITION-1:** equal types never mismatch (F-1).
+  **Delta 1 (2026-11-08):** `insert_struct_setop_after_coercion` reaches the crate root. **Item #5:** refusals name `INTERSECT ALL` / `EXCEPT ALL` without `Distinct` left.
 - [signed_zero.rs](signed_zero.rs), [signed_zero/](signed_zero/map.md) — **SIGNED-ZERO-NORMALIZE-1 part A (2026-11-11):** seats 1 and 1b.
 - [cast_shield.rs](cast_shield.rs), [cast_shield/](cast_shield/map.md) — **CAST-LITERAL-UNWRAP-1 (2026-11-16):** the cast shield and `stats_barrier`.
 - [constant_keys.rs](constant_keys.rs) — **GROUPBY-CONST-EMPTY-1 (2026-11-29, S1; round 2, repaired variant B):** `KeepConstantKeys` wraps DataFusion 54.1.0's `eliminate_group_by_constant` (same name, slot, `BottomUp`). 54.1.0 drops every constant key beside an aggregate, so an all-constant `GROUP BY` became a global aggregate: one row over an empty input where Spark answers none. When the rewrite leaves no key, the wrapper keeps the key-less aggregate (row-count statistics still answer it) under a filter on a row count `> 0`, then the original projection. The row count reuses the first `count(<non-NULL literal>)` with no `DISTINCT`, `FILTER` or `ORDER BY`, else adds `count(COUNT_STAR_EXPANSION)` (the Int64 the statistics path matches) under an alias-generator name no column carries; `empty_sets.rs` shares it. At `max_passes = 1` it keeps the `Aggregate` (form A): the filter is made after `push_down_filter`, so at one pass an outer filter meets it only in the physical pushdown, which puts the parent's condition first and raised over the phantom row. The fix depends on DataFusion keeping the hidden filter first in a merged condition. A column key beside a constant keeps DataFusion's rewrite. 55.2.0 keeps the keys itself, but retiring the wrapper then brings back form A's cost: walk this row and re-run the pins at that bump. Pins: `../tests/df_guard.rs`, `python/repark/tests/dataframe/test_groupby_const_empty_1.py`; card `task/roadmap/mid-term/groupby-const-empty-1-card-2026-11-29.md`.
 - [empty_sets.rs](empty_sets.rs), [empty_sets/](empty_sets/map.md) — **GSET-EMPTY-1 (2026-11-30, S1):** `DropEmptyInputSets`, gated to the Spark door: a grouping set holding `()` answers no row over an empty input.
 - [scalar_nullable.rs](scalar_nullable.rs), [scalar_nullable_tests.rs](scalar_nullable_tests.rs) — **SCALAR-SUBQUERY-EMPTY-NULL-1 (2026-11-23; Delta 1 2026-11-24):** `ReparkScalarSubqueryNullability` (`AnalyzerRule` before `type_coercion` and again at the end of `finish_session_build` + `expr_build.rs` `build_expr_context`, `OptimizerRule` before `simplify_expressions`, and `PreExecute::execute` for `Prepare`/`CreateView`) wraps single-column non-null scalar subqueries lacking `guaranteed_at_least_one_row` in `Volatile` `__repark_scalar_nullable__` (`schema_name` passthrough, `nullable=true`). Pass 1 defers subqueries containing unexpanded generator placeholders (`explode`/`explode_outer`/`posexplode`/`posexplode_outer`/`inline`/`inline_outer`/`json_tuple`/`stack`/`__repark_gen_alias`/`__repark_gen_bare`) until `GeneratorRewrite`/`StackRewrite` expand them; Pass 2 wraps post-coercion non-null outputs (`SparkNullability`/`GeneratorRewrite`/`StackRewrite`/time-window) and peels stale outer `__repark_spark_nonnull__` cast wrappers whose operand became nullable. Newly synthesized aliases carry `metadata: None` (existing `Expr::Alias` metadata is kept) so downstream cast-to-UDF rewrites never mismatch Iceberg `PARQUET:field_id`. Ancestor schemas (incl. `Union`/`Values`) recompute. `StripScalarNullable` runs after `scalar_subquery_to_join`, preserving `EliminateOuterJoin`, filter pushdown, CSE, and `enable_physical_uncorrelated_scalar_subquery=true`.
-- `skipping_limit.rs` — **OFFSET-NESTED-SORT-1 (2026-10-08):** guards DF 54.1.0 `EnforceSorting` sort pushdown when `GlobalLimitExec` has `skip > 0` (`TopK` cap drops rows; outer `SortExec` moves below `OFFSET`). `skip_safe_physical_optimizer_rules()` replaces `EnforceSorting` with `SkipSafeEnforceSorting` (same name/order). No-op without `skip > 0`; otherwise optimizes each skipping limit's input independently behind `SealedSkippingLimitExec` (never survives final plan; `no_seal_survives_into_a_final_plan`). Cost: refining outer sort over small `OFFSET` uses two sorts (+78-84% on 1M-row memtable; OPEN for follow-up). Retire when DF fixes pushdown (`stock_enforce_sorting_still_*` pins in `../tests/skipping_limit.rs`; verify `optimize_with_context` at bump). Boundary `skip > 0` pinned by `offset_one`. **TRY-CAST-NONNULL-FIELD-1 (2026-11-24):** also wraps `SanityCheckPlan` with `TryCastSafeSanityCheck` (same name/order/`schema_check`), calling `stack::repair_inlined_try_cast_plan` before the inner check to repair `TryCastExpr` inlined into UDF/HOF args by `ProjectionPushdown`/`FilterPushdown`.
+- `skipping_limit.rs` — **OFFSET-NESTED-SORT-1 (2026-10-08):** guards DF 54.1.0 `EnforceSorting` sort pushdown when `GlobalLimitExec` has `skip > 0` (`TopK` cap drops rows; outer `SortExec` moves below `OFFSET`). `skip_safe_physical_optimizer_rules()` replaces `EnforceSorting` with `SkipSafeEnforceSorting` (same name/order). No-op without `skip > 0`; otherwise optimizes each skipping input independently behind `SealedSkippingLimitExec` (never survives final plan; `no_seal_survives_into_a_final_plan`). Cost: two sorts over small `OFFSET` (+78-84% on 1M rows; OPEN). Retire when DF fixes pushdown (`stock_enforce_sorting_still_*` pins in `../tests/skipping_limit.rs`; verify `optimize_with_context` at bump). Boundary `skip > 0` pinned by `offset_one`. **TRY-CAST-NONNULL-FIELD-1 (2026-11-24):** also wraps `SanityCheckPlan` with `TryCastSafeSanityCheck` (same name/order/`schema_check`), calling `stack::repair_inlined_try_cast_plan` before the inner check to repair `TryCastExpr` inlined into UDF/HOF args by `ProjectionPushdown`/`FilterPushdown`.
 - [window_rescan.rs](window_rescan.rs) — **WIN-SLIDE-1 (2026-09-04):** the `sliding_frame_rescan` analyzer rule.
-  Its design note, the DataFusion contracts it reads, and the routes it does not take are in
+  Design note:
   [../map.md](../map.md); its pins are `../tests/window_rescan.rs` and
   `python/repark/tests/functions/test_win_slide_1.py`.
 - `attr_id.rs` — **ATTR-ID-1 S1 (2026-09-30):** attribute identity as a function of the plan.
-  Every output field of a DataFrame plan carries one attribute id in its field metadata under
-  `repark.attr`; the design and its rulings are in the unit ledger,
+  Every plan output field carries one attribute id in its metadata under
+  `repark.attr`; design and rulings in the ledger,
   `task/ledgers/staging/attr-id-1-ledger.md`.
   `AttrId` is `a` plus 12 hex digits from a per-process counter (`NEXT_ATTR`, the
-  `TEMP_VIEW_SEQ` pattern of `metadata_columns.rs`), never derived from a name, a position or a
-  plan id. `stamp(plan)` looks only at the root and is idempotent: a Projection root keeps a
+  `TEMP_VIEW_SEQ` pattern of `metadata_columns.rs`), never name-derived.
+  `stamp(plan)` looks only at the root and is idempotent: a Projection root keeps a
   column (or an alias chain over a column) whose field already carries an id, keeps any alias
   whose own metadata carries one, and gives every other expression a fresh id through
   `Alias::with_metadata` (a bare expression gets an alias of its own qualified name) — so a cast,
@@ -39,7 +39,7 @@ wrapped optimizer rule) and declares this directory.
   are read from its expressions when it is a Projection (an alias's own id, else the id of the
   column under the aliases), because DataFusion's by-name wrapper Projection carries the
   union's schema; a position with no such id (the wrapper's `NULL AS c`) mints. `attribute_ids(schema)` reads the ids by position.
-  `remint_join_collisions(plan, left_width)` gives every right-side id that also appears on the
+  `remint_join_collisions(plan, left_width)` gives every right-side id also on the
   left one fresh id (right-side twins of one attribute stay twins; a left width past the field
   count is an internal error). `resolve(schema, written, qualifier, rule, displays)` collects
   the positions whose display name matches `written` under `rule` (and whose relation matches
@@ -50,7 +50,7 @@ wrapped optimizer rule) and declares this directory.
   every spawned frame). Pins: `../tests/attr_id.rs`.
   **ATTR-ID-1 S2 (2026-09-30):** `strip(plan)` rebuilds the plan bottom-up with the key
   removed from every stored schema and every embedded `Alias` (nodes rebuild through
-  their own `try_new`, so the optimizer cannot resurrect the key by recomputing; unions
+  their own `try_new` (optimizer cannot resurrect the key); unions
   retry strict, by-name, then loose because the node does not record its constructor).
   `Values`/`EmptyRelation`/`TableScan` leaves are clean by construction and fail loud
   when keyed; statements and `Extension` pass through. `strip_record_batches` gives
@@ -704,6 +704,7 @@ wrapped optimizer rule) and declares this directory.
   renders an engine miss with Spark's text and every frame field as a
   suggestion. Pin: `../tests/case_bind.rs`
   (`folded_with_columns_keys_refuse_only_under_ignore_case`).
+- `ungrouped_subquery.rs` — **EXISTS-OVER-AGGREGATE-1 (2026-12-17, S0):** `ReparkUngroupedSubqueryPredicate` before decorrelation; rewrites/refuses ungrouped aggregates over `[NOT] EXISTS`/`IN`, also over GROUPING SETS, ROLLUP and CUBE. Holds `ungrouped_merge_condition_refusal`, run by both MERGE doors before any write.
 
 ## Pointers
 

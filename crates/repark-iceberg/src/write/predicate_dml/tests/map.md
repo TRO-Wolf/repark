@@ -18,7 +18,7 @@ Identity DELETE/UPDATE tests. `predicate_dml.rs` declares `#[cfg(test)] mod test
   refusal's pins. The five allow-listed forms pass only with the identity exemption; six forms
   outside the allow-list, two-part names among them, refuse with or without it; six statements
   with no subquery in a DML `WHERE` pass either way; the `UPDATE` and `DELETE` texts equal the
-  G3-E8 text byte for byte, and a target that is not a plain table renders `<table>`.
+  G3-E8 text byte for byte, and a target that is not a plain table renders `<table>`. **EXISTS-OVER-AGGREGATE-1 (2026-12-17):** computed-projection `EXISTS` forms refuse; plain projections stay allowed.
 - `plain.rs` — **RP-9 r2:** `try_allowed_plain_identity` accepts `DELETE … WHERE id = 0` on a
   three-part name and refuses a subquery `WHERE`, a literal `IN` list, an `UPDATE`, and a
   four-part branch selector (those stay on the IN/EXISTS allow-list or the fork delete exec).

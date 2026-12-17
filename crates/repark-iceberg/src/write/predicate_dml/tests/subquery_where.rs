@@ -87,6 +87,42 @@ fn a_form_outside_the_allow_list_refuses_with_or_without_the_exemption() {
     }
 }
 
+const COMPUTED_EXISTS_PROJECTIONS: [&str; 6] = [
+    "DELETE FROM ice.ns.t WHERE EXISTS (SELECT count(*) FROM ice.ns.u WHERE u.k = t.k)",
+    "DELETE FROM ice.ns.t WHERE NOT EXISTS (SELECT max(u.k) FROM ice.ns.u WHERE u.k = t.k)",
+    "DELETE FROM ice.ns.t AS t WHERE EXISTS (SELECT sum(u.k) AS s FROM ice.ns.u WHERE u.k = t.k)",
+    "DELETE FROM ice.ns.t WHERE EXISTS (SELECT count(*) FROM ice.ns.u WHERE u.k = 7)",
+    "DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1, count(k) FROM ice.ns.u WHERE u.k = t.k)",
+    "DELETE FROM ice.ns.t WHERE EXISTS (SELECT u.k + 1 FROM ice.ns.u WHERE u.k = t.k)",
+];
+
+const PLAIN_EXISTS_PROJECTIONS: [&str; 6] = [
+    "DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.u WHERE u.k = t.k)",
+    "DELETE FROM ice.ns.t WHERE NOT EXISTS (SELECT * FROM ice.ns.u WHERE u.k = t.k)",
+    "DELETE FROM ice.ns.t WHERE EXISTS (SELECT u.* FROM ice.ns.u WHERE u.k = t.k)",
+    "DELETE FROM ice.ns.t WHERE EXISTS (SELECT u.k FROM ice.ns.u WHERE u.k = t.k)",
+    "DELETE FROM ice.ns.t WHERE EXISTS (SELECT 'x' AS c, u.k FROM ice.ns.u WHERE u.k = t.k)",
+    "DELETE FROM ice.ns.t AS t WHERE NOT EXISTS (SELECT NULL FROM ice.ns.u WHERE u.k = t.k)",
+];
+
+#[test]
+fn an_exists_delete_projecting_a_computed_value_leaves_the_allow_list() {
+    for sql in COMPUTED_EXISTS_PROJECTIONS {
+        assert!(
+            refusal(sql, true).contains("subquery predicates are silently mis-executed"),
+            "{sql}"
+        );
+    }
+}
+
+#[test]
+fn an_exists_delete_projecting_literals_columns_or_a_wildcard_stays_allowed() {
+    for sql in PLAIN_EXISTS_PROJECTIONS {
+        refuse_dml_subquery_predicate(&parsed(sql), true)
+            .unwrap_or_else(|error| panic!("{sql}: the exemption must pass it: {error}"));
+    }
+}
+
 #[test]
 fn a_statement_with_no_subquery_in_a_dml_where_passes_with_or_without_the_exemption() {
     for sql in PASSES_EITHER_WAY {

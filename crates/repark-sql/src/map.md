@@ -6,13 +6,13 @@ ICE-MIXED-CASE-1 (2026-09-17): the ANSI door stays exact — `merge.rs`/`router.
 
 CC-4 (2026-08-30): remaining banner files condensed to the one-line rule
 
-CC-2 closing-critic remediation: review-round label narration swept from prose; safety and
+CC-2 closing-critic remediation: safety and
 accuracy contracts restored in condensed form (see the unit ledger's findings dispositions).
 
 ## Purpose
 
-Source for the ANSI SQL door. `lib.rs` is a manifest and `router.rs` owns routing. Every behavior,
-including each refusal, has a test in the same change.
+Source for the ANSI SQL door. `lib.rs` is a manifest and `router.rs` owns routing. Every behavior
+has a test in the same change.
 Source documentation may retain model provenance; code-quality grade tags stay outside code.
 
 The router order is load-bearing: text guards first; pre-parse; parse; G15, FNP-15/16 declared-function refuse, and statement match;
@@ -359,7 +359,7 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
   opt-in now also reads the typed `ReparkSqlConfig` (as `alter.rs` does): DataFusion 54
   lists an extension's entries without its `repark.sql.` prefix, so the key scan alone never
   saw a Spark-extended session's opt-in and `WITH (format_version = '3')` refused there.
-- `merge.rs` — `MERGE INTO` → `repark_iceberg::write::merge::MergeSpec`.
+- `merge.rs` — `MERGE INTO` → `repark_iceberg::write::merge::MergeSpec`; refuses EXISTS-OVER-AGGREGATE-1 conditions before write.
   ANSI MERGE keeps `commit_branch: None` (dotted write-to-branch is Spark-door only, RP-5).
   Execution is the shared RePark-owned executor, never the fork `TableProvider`. No star forms
   (parse-level absent here); OUTPUT/RETURNING refuses. Oracle sub-predicates,

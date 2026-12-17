@@ -76,6 +76,14 @@ async fn bare_session_without_extension_scopes_leaf_projection_pushdown() {
         decorrelate_lateral,
         "repark_lateral_projection_hoist".to_string(),
     );
+    let decorrelate_predicate = expected
+        .iter()
+        .position(|name| name == "decorrelate_predicate_subquery")
+        .expect("decorrelate_predicate_subquery is a stock rule");
+    expected.insert(
+        decorrelate_predicate,
+        "repark_ungrouped_subquery_predicate".to_string(),
+    );
     let simplify = expected
         .iter()
         .position(|name| name == "simplify_expressions")
