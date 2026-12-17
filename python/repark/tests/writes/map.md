@@ -9,20 +9,20 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 ## Contents
 - [test_store_string_assign_1.py](test_store_string_assign_1.py), [part2](test_store_string_assign_1_part2.py), [update](test_store_string_assign_1_update.py), [cells](_store_string_assign_1.py), [oracle](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 556 `INSERT`; `part2` 58; `update` 440 `UPDATE` (G9-003, +96 d1, +60 r3).
-- [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the warehouse.
-- [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 overwrite cells, both doors.
-- [signed_zero](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: `UPDATE`/`DELETE` with `v IN (w)`, `(w, 5.0D)`, `(5.0D, w)`, `NOT (v NOT IN (w))`, both orders, `DOUBLE`/`FLOAT`, both write/ANSI modes, match Spark on ±0 and NaN; `=`/`SELECT` controls; a `v IN (-0.0D)` partition cell keeps main's match over Spark's pruning.
+- [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog``.
+- [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 cells, both doors.
+- [signed_zero](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: `UPDATE`/`DELETE` with `v IN (w)`, `(w, 5.0D)`, `(5.0D, w)`, `NOT (v NOT IN (w))`, both orders, `DOUBLE`/`FLOAT`, both write/ANSI modes, match Spark on ±0 and NaN; `=`/`SELECT` controls; `v IN (-0.0D)` partition keeps main over Spark.
 - [dml_common_expr](test_dml_common_expr_1.py), `test_dml_struct_field_1.py`, `test_cow_update_unmatched_1.py` — DML-COMMON-EXPR-1, DML-STRUCT-FIELD-1, COW-UPDATE-UNMATCHED-1: DML as Spark.
-- [store](test_string_cast_silent_1_store.py), [all_text](test_string_cast_silent_1_all_text.py) — STRING-CAST-SILENT-1: a text or all-text branching source into `FLOAT`/`DOUBLE` refuses; 262 Spark cells.
-- [test_store_timestamp_utc_1.py](test_store_timestamp_utc_1.py) — STORE-TIMESTAMP-UTC-1: 636 Spark cells, `TIMESTAMP` into `DATE`/`STRING`, 12 card lines.
-- [test_cast_overflow_insert_1.py](test_cast_overflow_insert_1.py) — CAST-OVERFLOW-INSERT-1: overflowing stores replay Spark cells; `test_vo4_1_insert_into_overwrite_reports_arity_first`: arity first (WS2-29).
-- [test_ctas_division_writeback.py](test_ctas_division_writeback.py) — Facade pins for CTAS integer-division type derivation.
-- [test_ctas_view_typed.py](test_ctas_view_typed.py) — Unpartitioned CTAS from a parquet-read temp view.
-- [test_dml_b_partition_overwrite.py](test_dml_b_partition_overwrite.py) — Facade SQL INSERT OVERWRITE PARTITION pins (DML-B).
-- [test_dml_c_truncate.py](test_dml_c_truncate.py) — DML-C: facade and ANSI-callable TRUNCATE TABLE.
+- [store](test_string_cast_silent_1_store.py), [all_text](test_string_cast_silent_1_all_text.py) — STRING-CAST-SILENT-1: text/all-text sources into `FLOAT`/`DOUBLE` refuse; 262 cells.
+- [test_store_timestamp_utc_1.py](test_store_timestamp_utc_1.py) — STORE-TIMESTAMP-UTC-1: 636 cells, `TIMESTAMP` into `DATE`/`STRING`, 12 card lines.
+- [test_cast_overflow_insert_1.py](test_cast_overflow_insert_1.py) — CAST-OVERFLOW-INSERT-1: overflowing stores replay cells; `test_vo4_1_insert_into_overwrite_reports_arity_first`: arity first (WS2-29).
+- [test_ctas_division_writeback.py](test_ctas_division_writeback.py) — CTAS integer-division pins.
+- [test_ctas_view_typed.py](test_ctas_view_typed.py) — Unpartitioned CTAS from a parquet temp view.
+- [test_dml_b_partition_overwrite.py](test_dml_b_partition_overwrite.py) — INSERT OVERWRITE PARTITION pins (DML-B).
+- [test_dml_c_truncate.py](test_dml_c_truncate.py) — DML-C: TRUNCATE TABLE pins.
 - [test_dml_subquery_parity.py](test_dml_subquery_parity.py), `test_dml_subquery_alias_shadow_1.py` — DML subquery-predicate rows (G3-E8, DML-SUBQUERY-ALIAS-SHADOW-1).
-- [test_enc_1.py](test_enc_1.py) — ENC-1 — the DataFrame writers refuse a table carrying ``encryption.key-id``.
-- `test_exists_over_aggregate_1.py` — **EXISTS-OVER-AGGREGATE-1 (2026-12-17):** refused writes keep rows/snapshot; rewrites/DataFrame writers store Spark 4.1.2 rows, COW/MOR, ANSI on/off.
+- [test_enc_1.py](test_enc_1.py) — ENC-1 — writers refuse tables carrying ``encryption.key-id``.
+- `test_exists_over_aggregate_1.py` — **EXISTS-OVER-AGGREGATE-1 (2026-12-17):** refused writes keep rows/snapshot; rewrites/DataFrame writers store Spark 4.1.2 rows, COW/MOR, ANSI on/off; `test_group_by_with_modifier.py` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17):** Spark 4.1.2 reads/writes; refused writes keep rows.
 - [test_ice_array_insert_1.py](test_ice_array_insert_1.py) — ICE-ARRAY-INSERT-1 — inserts into array columns answer Spark 4.1.2 on every door.
 - [test_ice_avro_name_1.py](test_ice_avro_name_1.py) — ICE-AVRO-NAME-1 — partition columns with invalid Avro names write and read back.
 - [test_ice_dyn_overwrite_1.py](test_ice_dyn_overwrite_1.py) — Dynamic ``partitionOverwriteMode`` pins (ICE-DYN-OVERWRITE-1).

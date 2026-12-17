@@ -51,6 +51,17 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   dialects still run it at `ReparkSession::sql_with_write_options_inner`. The distinct `MINUS` is
   untouched (SQL-MINUS-REFUSE-1).
 - [setop_all/](setop_all/map.md) — its tests.
+- `group_by_modifier.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** the
+  `WITH ROLLUP` / `WITH CUBE` rewrite: `regroup_sql(sql, dialect)` edits only the GROUP BY list
+  tokens, turns the modifier into `ROLLUP ((...))` / `CUBE ((...))` at every depth, checks the
+  edit against `regroup_statement` where the text parses and refuses on a mismatch, and refuses
+  other shapes (two modifiers, `WITH TOTALS`, `GROUP BY ALL` with a modifier, a modifier over
+  ROLLUP, CUBE, GROUPING SETS or `()`, a parenthesised list, the Hive grouping-sets form) with
+  `is refused` text before planning; `regroup_session_sql` uses the session dialect and
+  `regroup_expr` rewrites subqueries of one parsed expression.
+- `group_by_modifier/tests.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
+  the rewrite, every query depth, statements left unchanged, every refused shape, and the
+  expression entry.
 
 ## Pointers
 
