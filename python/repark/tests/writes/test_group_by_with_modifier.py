@@ -118,7 +118,10 @@ REFUSED_READS = {
         "SELECT k, v, count(*) FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
         REFUSAL,
     ),
-    "all_grouping_sets": ("SELECT k, count(*) FROM u GROUP BY ALL GROUPING SETS ((k), ())", REFUSAL),
+    "all_grouping_sets": (
+        "SELECT k, count(*) FROM u GROUP BY ALL GROUPING SETS ((k), ())",
+        REFUSAL,
+    ),
     "exists_correlated": (
         "SELECT k FROM t WHERE EXISTS (SELECT count(*) FROM u WHERE u.k = t.k "
         "GROUP BY u.k WITH ROLLUP) ORDER BY k",
@@ -308,7 +311,8 @@ def test_a_create_table_as_select_with_rollup_stores_sparks_rows(session: Any, a
 
 def test_a_dataframe_writer_over_with_rollup_stores_sparks_rows(session: Any) -> None:
     seed(session, "copy-on-write")
-    session.sql("SELECT k, count(*) AS v FROM u GROUP BY k WITH ROLLUP").writeTo("hc.ns.t4").append()
+    frame = session.sql("SELECT k, count(*) AS v FROM u GROUP BY k WITH ROLLUP")
+    frame.writeTo("hc.ns.t4").append()
     assert stored(session, "t4") == ordered(WITH_T4)
 
 
