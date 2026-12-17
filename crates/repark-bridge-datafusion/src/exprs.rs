@@ -234,7 +234,17 @@ fn lookup(key: &Expr) -> &Expr {
         {
             &cast.input
         }
-        _ => key,
+        Expr::Cast(_)
+        | Expr::Column(_)
+        | Expr::Outer(_)
+        | Expr::Variable(_)
+        | Expr::Literal(_)
+        | Expr::Call(_)
+        | Expr::Case(_)
+        | Expr::Field(_)
+        | Expr::Element(_)
+        | Expr::Lambda(_)
+        | Expr::Subquery(_) => key,
     }
 }
 
@@ -345,3 +355,7 @@ pub(crate) fn kind_name(value: &Expr) -> String {
     }
     .to_string()
 }
+
+#[cfg(test)]
+#[path = "exprs_tests.rs"]
+mod tests;

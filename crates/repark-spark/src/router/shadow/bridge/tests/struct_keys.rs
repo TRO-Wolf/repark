@@ -77,6 +77,45 @@ fn keyed() -> Vec<Pin> {
     ]
 }
 
+fn deep() -> Vec<Pin> {
+    let point = |one: &str, other: &str| format!("named_struct('{one}', 1, '{other}', 2)");
+    let swapped = |one: &str, other: &str| format!("named_struct('{one}', 2, '{other}', 1)");
+    vec![
+        pin(
+            &format!(
+                "SELECT map(named_struct('a', named_struct('b', {})), 7, named_struct('a', named_struct('b', {})), 8)[named_struct('a', named_struct('b', named_struct('y', 1, 'x', 2)))] AS v",
+                point("x", "y"),
+                swapped("x", "y")
+            ),
+            &["7"],
+            &["7"],
+        ),
+        pin(
+            &format!(
+                "SELECT map(array(array({})), 7, array(array({})), 8)[array(array(named_struct('j', 1, 'k', 2)))] AS v",
+                point("k", "j"),
+                swapped("k", "j")
+            ),
+            &["7"],
+            &["7"],
+        ),
+        pin(
+            &format!(
+                "SELECT map(named_struct('a', 1, 'arr', array({})), 7, named_struct('a', 1, 'arr', array({})), 8)[named_struct('a', 1, 'arr', array(named_struct('y', 1, 'x', 2)))] AS v",
+                point("x", "y"),
+                swapped("x", "y")
+            ),
+            &["7"],
+            &["7"],
+        ),
+        pin(
+            &format!("SELECT {TWO_KEYS}[named_struct('K', 1, 'J', 2)] AS v"),
+            &["7"],
+            &["7"],
+        ),
+    ]
+}
+
 fn kept() -> Vec<Pin> {
     let struct_ = "named_struct('k', 1, 'j', 2)";
     let other = "named_struct('j', 2, 'k', 1)";
@@ -157,6 +196,13 @@ async fn answers_as_today(pins: &[Pin], zones: &[&str]) {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_struct_key_with_its_fields_named_otherwise_is_looked_up_by_position() {
     let pins = keyed();
+    assert!(pins.iter().all(|pin| pin.today == pin.spark));
+    answers_as_today(&pins, &ZONES).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_struct_key_renamed_deeper_in_arrays_or_by_case_is_looked_up_by_position() {
+    let pins = deep();
     assert!(pins.iter().all(|pin| pin.today == pin.spark));
     answers_as_today(&pins, &ZONES).await;
 }
