@@ -179,7 +179,7 @@ impl Translator<'_> {
         .cloned()
         .ok_or_else(|| Stop::not("Element".to_string()))?;
         let input = self.expr(&access.input, depth)?;
-        let key = self.expr(&access.key, depth)?;
+        let key = self.expr(lookup(&access.key), depth)?;
         Ok(Built::ScalarFunction(ScalarFunction::new_udf(
             udf,
             vec![input, key],
@@ -223,6 +223,28 @@ impl Translator<'_> {
                     .map(|value| SortExpr::new(value, key.ascending, key.nulls_first))
             })
             .collect()
+    }
+}
+
+fn lookup(key: &Expr) -> &Expr {
+    match key {
+        Expr::Cast(cast)
+            if cast.kind == CastKind::Implicit
+                && types::renames(&cast.input.data_type(), &cast.data_type) =>
+        {
+            &cast.input
+        }
+        Expr::Cast(_)
+        | Expr::Column(_)
+        | Expr::Outer(_)
+        | Expr::Variable(_)
+        | Expr::Literal(_)
+        | Expr::Call(_)
+        | Expr::Case(_)
+        | Expr::Field(_)
+        | Expr::Element(_)
+        | Expr::Lambda(_)
+        | Expr::Subquery(_) => key,
     }
 }
 
@@ -333,3 +355,7 @@ pub(crate) fn kind_name(value: &Expr) -> String {
     }
     .to_string()
 }
+
+#[cfg(test)]
+#[path = "exprs_tests.rs"]
+mod tests;

@@ -33,6 +33,7 @@ mod nested_nanos;
 mod relations;
 mod rules;
 mod shapes;
+mod struct_keys;
 mod unions;
 mod window_answers;
 mod windows;
