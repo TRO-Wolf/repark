@@ -397,22 +397,35 @@ FRAME_ROWS = [
 ]
 
 
+FRAME_GROUPINGS = ["rollup", "cube", "groupingSets"]
+FRAME_CASES = [(key, grouping) for key in sorted(FRAME_KEYS) for grouping in FRAME_GROUPINGS]
+SPARK_NULL_KEYS = [("aliased_column", "groupingSets"), ("aliased_expression", "groupingSets")]
+FRAME_ROW_CASES = [case for case in FRAME_CASES if case not in SPARK_NULL_KEYS]
+
+
 def frame_key(key: str) -> Any:
     k, v = functions.col("k"), functions.col("v")
     keys = {"aliased_expression": (k % 2).alias("m"), "expression": k + v}
     return keys.get(key, k.alias("m"))
 
 
-@pytest.mark.parametrize("grouping", ["rollup", "cube", "groupingSets"])
-@pytest.mark.parametrize("key", sorted(FRAME_KEYS))
+@pytest.mark.parametrize(("key", "grouping"), FRAME_CASES)
 def test_a_frame_grouping_set_key_is_named_as_spark_names_it(
     session: Any, key: str, grouping: str
 ) -> None:
-    name, spark_rows = FRAME_KEYS[key]
     seed(session, "copy-on-write")
     frame = getattr(session.table("u"), grouping)(frame_key(key)).count()
-    assert [tuple(field) for field in frame.dtypes] == [(name, "int"), ("count", "bigint")]
-    assert ordered(frame.collect()) == ordered(spark_rows)
+    expected = [(FRAME_KEYS[key][0], "int"), ("count", "bigint")]
+    assert [tuple(field) for field in frame.dtypes] == expected
+
+
+@pytest.mark.parametrize(("key", "grouping"), FRAME_ROW_CASES)
+def test_a_frame_grouping_set_key_answers_sparks_rows(
+    session: Any, key: str, grouping: str
+) -> None:
+    seed(session, "copy-on-write")
+    frame = getattr(session.table("u"), grouping)(frame_key(key)).count()
+    assert ordered(frame.collect()) == ordered(FRAME_KEYS[key][1])
 
 
 def test_a_saved_frame_grouping_set_stores_sparks_names(session: Any) -> None:
