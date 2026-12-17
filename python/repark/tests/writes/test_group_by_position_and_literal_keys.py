@@ -377,3 +377,54 @@ def test_the_native_door_names_the_item(tmp_path: Path) -> None:
             repark.sql("SELECT 5 AS a, count(*) AS n FROM hc.ns.u GROUP BY ROLLUP (1)").collect()
     finally:
         repark._ANSI_NATIVE = previous
+
+
+FRAME_KEYS = {
+    "aliased_expression": ("m", PARITY_ROWS),
+    "expression": ("(k + v)", [(11, 1), (21, 1), (22, 1), (None, 2), (None, 5)]),
+    "aliased_column": ("m", K_ROLLUP),
+}
+FRAME_ROWS = [
+    (0, 20, 1),
+    (0, None, 1),
+    (1, 10, 1),
+    (1, 20, 1),
+    (1, None, 1),
+    (1, None, 3),
+    (None, 10, 1),
+    (None, None, 1),
+    (None, None, 5),
+]
+
+
+def frame_key(key: str) -> Any:
+    k, v = functions.col("k"), functions.col("v")
+    keys = {"aliased_expression": (k % 2).alias("m"), "expression": k + v}
+    return keys.get(key, k.alias("m"))
+
+
+@pytest.mark.parametrize("grouping", ["rollup", "cube", "groupingSets"])
+@pytest.mark.parametrize("key", sorted(FRAME_KEYS))
+def test_a_frame_grouping_set_key_is_named_as_spark_names_it(
+    session: Any, key: str, grouping: str
+) -> None:
+    name, spark_rows = FRAME_KEYS[key]
+    seed(session, "copy-on-write")
+    frame = getattr(session.table("u"), grouping)(frame_key(key)).count()
+    assert [tuple(field) for field in frame.dtypes] == [(name, "int"), ("count", "bigint")]
+    assert ordered(frame.collect()) == ordered(spark_rows)
+
+
+def test_a_saved_frame_grouping_set_stores_sparks_names(session: Any) -> None:
+    seed(session, "copy-on-write")
+    frame = session.table("u").rollup((functions.col("k") % 2).alias("m"), "v").count()
+    frame.write.format("iceberg").mode("overwrite").saveAsTable("hc.ns.t3")
+    assert session.table("hc.ns.t3").columns == ["m", "v", "count"]
+    assert stored(session, "t3") == ordered(FRAME_ROWS)
+
+
+def test_a_frame_grouping_set_key_name_selects_downstream(session: Any) -> None:
+    seed(session, "copy-on-write")
+    frame = session.table("u").rollup((functions.col("k") % 2).alias("m")).count().select("m")
+    assert frame.columns == ["m"]
+    assert ordered(frame.collect()) == ordered([(0,), (1,), (None,), (None,)])

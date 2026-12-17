@@ -492,12 +492,24 @@ class GroupedData:
         try:
             group_sql = self._sql_group_clause or ""
             select_parts: list[str] = []
+            names: list[str] = []
             for column in self._group_columns:
                 select_parts.append(column.sql_expr_part())
+                shown = column._projection_name
+                names.append(shown if shown is not None else column.spark_display_part())
             for column in aggregate_columns:
                 # Use structural SQL so count literals are not confused with count(*).
                 expression_sql, output_name = _global_agg_sql_parts(column)
                 select_parts.append(f"{expression_sql} AS {_quote_ident(output_name)}")
+                names.append(output_name)
+            nested = any(
+                column.sql_expr_part() == ".".join(_quote_ident(part) for part in name.split("."))
+                for column, name in zip(self._group_columns, names, strict=False)
+                if "." in name
+            )
+            if not nested and all(names) and len({name.casefold() for name in names}) == len(names):
+                for position in range(len(self._group_columns)):
+                    select_parts[position] += f" AS {_quote_ident(names[position])}"
             sql = f"SELECT {', '.join(select_parts)} FROM {view} GROUP BY {group_sql}"
             return frame._spawn(frame._session.sql_built(sql))
         finally:
