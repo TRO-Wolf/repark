@@ -20,7 +20,11 @@ This crate is a migration aid. It is deleted when DataFusion is.
   registered name. `map(k1, v1, ...)` is called as today's SQL planner calls it,
   `map(make_array(keys), make_array(values))`, through the `map` and `make_array` handles. Element access is
   called as today's SQL planner calls it, an array item through the `array_element` handle and a map value through
-  `get_field`, and the kept analyzer rules give both today's meaning. `extract` and `locate` are called through the
+  `get_field`, and the kept analyzer rules give both today's meaning. A map subscript's key is passed without its
+  bound implicit cast when that cast renames a struct field at any depth (a struct field, or the element of an
+  array): DataFusion's cast pairs struct fields by name where the bound cast pairs them by position, and today's
+  map subscript rule then casts the uncast key by position with Spark's leaf cast, as it does on today's route
+  (SKO1). Every other cast, explicit casts included, passes as bound. `extract` and `locate` are called through the
   handles the session's expression planners build for `EXTRACT` and `POSITION`. `variance`, `first`, `last` and
   `listagg` are called through the aggregates today's planner resolves for `var_samp`, `first_value`, `last_value`
   and `string_agg`. A window call reaches the handle today's SQL planner picks for its name: the aggregate, except
@@ -147,6 +151,8 @@ condition, each drift class, stage and rule, and each kind that is not bridged h
 
 Each plan has a rank: not bridged 0, a bridge error 1, counted drift 2, drift only narrowed at optimize 3, bridged 4.
 A unit that touches the bridge measures the same rows at its base and at its head, and no plan may lower its rank. A
+plan may drop its rank when its old rank came from a wrong answer the unit fixes; each such plan is listed by
+statement with its three answers (owner, 2026-12-16). A
 fixed error or a newly bridged kind sends DataFusion plans it never planned before, and some land in a drift row or a
 new error row. So a row may rise only by plans that raised their rank in that unit, and the hand-back names each row
 that rose and by how much. A row may also rise by plans that kept their rank when the unit changed only their drift
@@ -157,10 +163,11 @@ hand-back lists each by statement (owner, 2026-12-15).
 The grid and the corpus give the same numbers on every run and number every statement, so
 both are checked statement by statement. The facade's raw counts move between runs, because some facade shapes repeat
 a different number of times in each run. So a facade row may rise only by statements of the kinds the unit fixes or
-adds, or by those shapes, and the hand-back names them. A unit writes its head's number into the file for each row
-that fell, each row that rose by plans that raised their rank or by such kept-rank plans, and each new row; a facade row that rose only by
-repeat-count shapes keeps its number, also when the unit's own shapes lowered it while repeat-count shapes raised it
-overall. B1c compares rows only for statements that bridge with no counted drift.
+adds, or by those shapes, and the hand-back names them. A unit writes its head's grid and corpus numbers into the
+file, and its head's number for each new facade row. A facade row already in the file becomes its earlier number
+moved by the change the unit's own shapes made to it, counting only shapes recorded the same number of times at the
+base and at the head; shapes that repeat a different number of times in each run never move a facade row, up or
+down. B1c compares rows only for statements that bridge with no counted drift.
 
 One exception names its unit (owner, 2026-12-14). Fixing a bridge error can let translation reach a construct the
 error stopped it before, so a plan can fall from a bridge error to `not bridged`. For BERR1 (the map call and the
@@ -170,19 +177,22 @@ another bridge error whose failing DataFusion site the hand-back names and a car
 statement by statement. A plan at counted drift or above at main gets no exception. The exception holds for the unit
 it names and for no other.
 
-| At D-FNNULL | Facade | Grid | Corpus |
+| At SKO1 | Facade | Grid | Corpus |
 |---|---:|---:|---:|
-| Plans recorded | 152,163 | 7,242 | 21,847 |
-| Bridged | 136,493 | 3,269 | 15,489 |
-| Not bridged | 6,325 | 3,308 | 2,055 |
-| Drift with a counted record | 4,805 | 312 | 1,860 |
-| Drift, only narrowed at optimize (not counted) | 4,410 | 299 | 2,214 |
-| Bridge errors | 130 | 54 | 229 |
+| Plans recorded | 153,636 | 7,242 | 21,847 |
+| Bridged | 135,553 | 3,269 | 15,488 |
+| Not bridged | 7,029 | 3,308 | 2,055 |
+| Drift with a counted record | 6,231 | 312 | 1,860 |
+| Drift, only narrowed at optimize (not counted) | 4,679 | 299 | 2,217 |
+| Bridge errors | 144 | 54 | 227 |
 
-The numbers of D-NEST, NS1, SESS1, PHYS1, B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history. A facade row
-that moved only by repeat-count shapes keeps its earlier number in the file, so the file's facade totals differ from
-this run's by those rows. D-FNNULL's facade run differs from D-NEST's in plan count by such shapes; among the
-same-count shapes, 3,120 plans rose and none fell.
+The numbers of D-FNNULL, D-NEST, NS1, SESS1, PHYS1, B1b-2b2, B1b-2b1, BERR1 and B1b-2a are in the file's history.
+The facade column is the head's own run. The file's facade rows move only by each unit's same-count shapes, so the
+file's facade totals differ from this run's by the repeat-count shapes. SKO1's facade run recorded 1,473 more plans
+than D-FNNULL's, all in repeat-count shapes. The file's facade rows moved only by SKO1's same-count shapes:
+`total bridged` fell by 3 and `total bridge error` by 1, and `total drift, only narrowed at optimize` and
+`narrowed/optimize/optimize_projections` rose by 4, the four plans lowered under the owner's amendment of
+2026-12-16.
 
 ## What it may depend on
 
@@ -237,8 +247,16 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   that succeeds at main fails. **D-FNNULL (2026-12-16):** ten function handles declare the bound result flag; the
   folds this lets DataFusion make are pinned under `VALUES-FOLD-1` and DATAFUSION-SIMPLIFIER-UPSTREAM-1, which block
   the switch of `SELECT`; no plan lowers its rank; 3,120 facade plans rise, and counted facade drift falls from
-  8,571 to 4,805. The rest of B1b-2b (subqueries, dependent joins and lambdas) and B1c
-  follow.
+  8,571 to 4,805. **SKO1 (2026-12-17):** a map subscript's key whose implicit cast renames a struct field at any
+  depth reaches today's positional key lookup. `struct_keys::*` in
+  `crates/repark-spark/src/router/shadow/bridge/tests/struct_keys.rs` pin the bridged answer of a struct map key
+  whose fields are reordered, renamed, partly renamed, in another case, nested three deep, in an array or an array
+  of arrays, NULL, or a TIMESTAMP_NTZ leaf, and of a struct key read from a field and an array key read from an
+  element, equal to today's route and Spark in UTC, America/New_York and Asia/Kolkata; `exprs::tests::*` in
+  `src/exprs_tests.rs` pin each branch of `lookup`, a key of every expression kind, and `types::renames`. Six
+  plans (four facade, two corpus) drop from bridged to drift only narrowed at optimize under the owner's amendment
+  of 2026-12-16, each listed with its three answers. The rest of B1b-2b (subqueries, dependent joins and lambdas)
+  and B1c follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.
 - **B3:** the fragment tests of the facade suite on the new route.
