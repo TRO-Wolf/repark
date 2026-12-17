@@ -70,6 +70,12 @@ enum Kind {
     Cube,
 }
 
+#[derive(Clone, Copy)]
+enum Modifier {
+    Grouping(Kind),
+    Totals,
+}
+
 impl Kind {
     fn word(self) -> &'static str {
         match self {
@@ -152,7 +158,7 @@ pub(crate) fn regroup_session_sql(
     state: &SessionState,
     sql: &str,
 ) -> Option<Result<String, DataFusionError>> {
-    let dialect = dialect_from_str(&state.config_options().sql_parser.dialect)?;
+    let dialect = dialect_from_str(state.config_options().sql_parser.dialect)?;
     regroup_sql(sql, dialect.as_ref())
 }
 
@@ -314,16 +320,16 @@ fn list_start(toks: &[Tok], at: usize) -> Option<usize> {
     None
 }
 
-fn modifier_kind(toks: &[Tok], at: usize) -> Option<Option<Kind>> {
+fn modifier_kind(toks: &[Tok], at: usize) -> Option<Modifier> {
     if !is(toks, at, Keyword::WITH) {
         return None;
     }
     let kind = if is(toks, at + 1, Keyword::ROLLUP) {
-        Some(Kind::Rollup)
+        Modifier::Grouping(Kind::Rollup)
     } else if is(toks, at + 1, Keyword::CUBE) {
-        Some(Kind::Cube)
+        Modifier::Grouping(Kind::Cube)
     } else if is(toks, at + 1, Keyword::TOTALS) {
-        None
+        Modifier::Totals
     } else {
         return None;
     };
@@ -397,10 +403,12 @@ fn edit_at(
     sql: &str,
     toks: &[Tok],
     at: usize,
-    kind: Option<Kind>,
+    modifier: Modifier,
 ) -> Result<(Range<usize>, String), Shape> {
     let first = list_start(toks, at).ok_or(Shape::Unplaced)?;
-    let kind = kind.ok_or(Shape::Totals)?;
+    let Modifier::Grouping(kind) = modifier else {
+        return Err(Shape::Totals);
+    };
     let followed = modifier_kind(toks, at + 2).is_some() || starts_sets(toks, at + 2);
     if followed {
         return Err(Shape::Twice);
