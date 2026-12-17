@@ -132,7 +132,7 @@ pub fn is_allowed_exists_selection(
     else {
         return false;
     };
-    is_simple_exists_subquery(subquery, target_parts, target_alias)
+    subquery_where::is_simple_exists_subquery(subquery, target_parts, target_alias)
 }
 
 /// If `statement` is an allow-listed IN / EXISTS DELETE, return catalog plus spec; else `None`.
@@ -732,15 +732,6 @@ fn update_target_and_alias(
         }
         _ => None,
     }
-}
-
-fn is_simple_exists_subquery(query: &Query, target_parts: &[String], target_alias: &str) -> bool {
-    let Some(select) = is_simple_select_body(query) else {
-        return false;
-    };
-    let (source_parts, aliases) = source_relation_names(&select.from[0]);
-    !subquery_has_nested_query(query)
-        && !subquery_has_disallowed_ref(query, &source_parts, &aliases, target_parts, target_alias)
 }
 
 fn is_plain_table(table: &TableWithJoins) -> bool {

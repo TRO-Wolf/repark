@@ -597,6 +597,7 @@ python/repark/tests/writes/test_dml_subquery_alias_shadow_1.py	6	2.2
 python/repark/tests/writes/test_dml_subquery_parity.py	0	1.7
 python/repark/tests/writes/test_empty_dml_shared_guard_1.py	6	2.1
 python/repark/tests/writes/test_enc_1.py	2	0.6
+python/repark/tests/writes/test_exists_over_aggregate_1.py	5	0
 python/repark/tests/writes/test_explain_dml_write_1.py	5	3.9
 python/repark/tests/writes/test_ice_array_insert_1.py	3	1.0
 python/repark/tests/writes/test_ice_avro_name_1.py	4	0.9
