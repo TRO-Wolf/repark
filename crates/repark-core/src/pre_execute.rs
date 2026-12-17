@@ -6,6 +6,7 @@ use datafusion::common::tree_node::TransformedResult;
 use datafusion::error::{DataFusionError, Result as DfResult};
 use datafusion::logical_expr::{DdlStatement, Expr, LogicalPlan, Statement, WriteOp};
 use datafusion::prelude::{DataFrame, SessionContext};
+use datafusion::sql::parser::Statement as DfStatement;
 use datafusion::sql::sqlparser::ast::Expr as SqlExpr;
 use datafusion::sql::sqlparser::dialect::Dialect;
 
@@ -59,6 +60,11 @@ impl<'a> PreExecute<'a> {
     #[must_use]
     pub fn regroup_expr(expr: &mut SqlExpr) -> Option<DataFusionError> {
         group_by_modifier::regroup_expr(expr)
+    }
+
+    #[must_use]
+    pub fn regroup_parsed(statement: &mut DfStatement) -> Option<DataFusionError> {
+        group_by_modifier::regroup_parsed(statement)
     }
 
     /// Apply every pre-execute refusal to a planned statement before execution.

@@ -2,8 +2,10 @@ use std::ops::{ControlFlow, Range};
 
 use datafusion::error::DataFusionError;
 use datafusion::execution::SessionState;
+use datafusion::sql::parser::{CopyToSource, Statement as DfStatement};
 use datafusion::sql::sqlparser::ast::{
-    Expr, GroupByExpr, GroupByWithModifier, Query, SetExpr, Statement, VisitMut, VisitorMut,
+    Expr, GroupByExpr, GroupByWithModifier, Query, SetExpr, Statement, UnaryOperator, Value,
+    VisitMut, VisitorMut,
 };
 use datafusion::sql::sqlparser::dialect::{Dialect, dialect_from_str};
 use datafusion::sql::sqlparser::keywords::Keyword;
@@ -46,6 +48,7 @@ pub(crate) enum Shape {
     OverSets,
     Tuple,
     ListedSets,
+    Position,
     Unplaced,
 }
 
@@ -58,6 +61,7 @@ impl Shape {
             Shape::OverSets => "GROUP BY ROLLUP, CUBE, GROUPING SETS or () with a modifier",
             Shape::Tuple => "GROUP BY (a, b) with a modifier",
             Shape::ListedSets => "GROUP BY a, b GROUPING SETS (...)",
+            Shape::Position => "GROUP BY with a position (an integer literal key) under a modifier",
             Shape::Unplaced => "GROUP BY with a modifier RePark could not rewrite",
         };
         DataFusionError::Plan(format!("{shape} is refused: {REFUSAL_TAIL}"))
@@ -128,6 +132,7 @@ fn regroup_group_by(group_by: &mut GroupByExpr) -> ControlFlow<Shape> {
             }
             Expr::Tuple(items) if items.is_empty() => return ControlFlow::Break(Shape::OverSets),
             Expr::Tuple(_) => return ControlFlow::Break(Shape::Tuple),
+            other if is_position(other) => return ControlFlow::Break(Shape::Position),
             other => sets.push(vec![other.clone()]),
         }
     }
@@ -138,6 +143,48 @@ fn regroup_group_by(group_by: &mut GroupByExpr) -> ControlFlow<Shape> {
     *exprs = vec![element];
     modifiers.clear();
     ControlFlow::Continue(())
+}
+
+fn is_position(mut expr: &Expr) -> bool {
+    loop {
+        match expr {
+            Expr::Nested(inner)
+            | Expr::UnaryOp {
+                op: UnaryOperator::Minus | UnaryOperator::Plus,
+                expr: inner,
+            } => expr = inner.as_ref(),
+            Expr::Value(value) => {
+                return matches!(&value.value, Value::Number(text, _) if is_digits(text));
+            }
+            _ => return false,
+        }
+    }
+}
+
+fn is_digits(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+pub(crate) fn regroup_parsed(statement: &mut DfStatement) -> Option<DataFusionError> {
+    let mut current = statement;
+    loop {
+        match current {
+            DfStatement::Statement(inner) => {
+                return regroup_statement(inner).err().map(Shape::refusal);
+            }
+            DfStatement::Explain(explain) => current = explain.statement.as_mut(),
+            DfStatement::CopyTo(copy) => {
+                let CopyToSource::Query(query) = &mut copy.source else {
+                    return None;
+                };
+                return match query.visit(&mut Regroup) {
+                    ControlFlow::Break(shape) => Some(shape.refusal()),
+                    ControlFlow::Continue(()) => None,
+                };
+            }
+            DfStatement::CreateExternalTable(_) | DfStatement::Reset(_) => return None,
+        }
+    }
 }
 
 pub(crate) fn regroup_statement(statement: &mut Statement) -> Result<(), Shape> {
@@ -374,6 +421,9 @@ fn check_element(toks: &[Tok], (first, last): (usize, usize)) -> Result<(), Shap
     if grouping_element {
         return Err(Shape::OverSets);
     }
+    if is_position_span(toks, (first, last)) {
+        return Err(Shape::Position);
+    }
     if !matches!(token_at(toks, first), Some(Token::LParen))
         || !matches!(token_at(toks, last), Some(Token::RParen))
     {
@@ -397,6 +447,21 @@ fn check_element(toks: &[Tok], (first, last): (usize, usize)) -> Result<(), Shap
         }
     }
     Ok(())
+}
+
+fn is_position_span(toks: &[Tok], (mut first, mut last): (usize, usize)) -> bool {
+    while last > first
+        && matches!(token_at(toks, first), Some(Token::LParen))
+        && matches!(token_at(toks, last), Some(Token::RParen))
+    {
+        first += 1;
+        last -= 1;
+    }
+    while first < last && matches!(token_at(toks, first), Some(Token::Minus | Token::Plus)) {
+        first += 1;
+    }
+    first == last
+        && matches!(token_at(toks, first), Some(Token::Number(text, _)) if is_digits(text))
 }
 
 fn edit_at(
