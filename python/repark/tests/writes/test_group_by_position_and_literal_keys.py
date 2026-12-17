@@ -253,15 +253,15 @@ def test_a_temporary_view_body_names_the_item(session: Any) -> None:
     assert ordered(session.sql("SELECT * FROM w").collect()) == ordered(K_ROLLUP)
 
 
-def test_expression_strings_name_the_item(session: Any) -> None:
+def test_expression_strings_answer_where_the_seat_reads_the_session(session: Any) -> None:
     seed(session, "copy-on-write")
     table = session.table("t")
     assert ordered(table.selectExpr("k", f"{SUB_POSITION} AS n").collect()) == COUNTS
-    framed = table.select("k", functions.expr(SUB_MODIFIER).alias("n")).collect()
-    assert ordered(framed) == COUNTS
     assert ordered(table.filter(FILTER_POSITION).collect()) == [(1, 100)]
     with pytest.raises(Exception, match=POSITION):
         table.selectExpr("k", f"{SUB_LITERAL} AS n").collect()
+    with pytest.raises(Exception, match=POSITION):
+        table.select("k", functions.expr(SUB_MODIFIER).alias("n")).collect()
 
 
 def test_the_native_door_names_the_item(tmp_path: Path) -> None:

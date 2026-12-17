@@ -332,6 +332,7 @@ pub(super) fn build_expr_context() -> datafusion::error::Result<SessionContext> 
         repark_functions::session_time_zone::with_deferred_session_time_zone(SessionConfig::new());
     config.options_mut().sql_parser.dialect = datafusion::config::Dialect::Databricks;
     config.options_mut().sql_parser.enable_ident_normalization = false;
+    repark_core::PreExecute::set_group_by_ordinal(config.options_mut(), false);
     config.options_mut().sql_parser.default_null_ordering = SPARK_NULL_ORDERING.to_string();
     let rules = repark_core::insert_struct_setop_after_coercion(
         datafusion::optimizer::Analyzer::new().rules,
