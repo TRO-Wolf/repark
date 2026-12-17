@@ -118,7 +118,7 @@ jobs:
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a  # v2
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f  # v2
         with:
           tool: cargo-nextest@0.9.143
       - name: test
@@ -186,7 +186,7 @@ jobs:
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
       - name: rustfmt
@@ -221,7 +221,7 @@ jobs:
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
       - name: rustfmt
