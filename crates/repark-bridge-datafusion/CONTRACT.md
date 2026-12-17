@@ -255,8 +255,12 @@ probes of unit A0 have said what the bridge can rely on, and they are the owner'
   element, equal to today's route and Spark in UTC, America/New_York and Asia/Kolkata; `exprs::tests::*` in
   `src/exprs_tests.rs` pin each branch of `lookup`, a key of every expression kind, and `types::renames`. Six
   plans (four facade, two corpus) drop from bridged to drift only narrowed at optimize under the owner's amendment
-  of 2026-12-16, each listed with its three answers. The rest of B1b-2b (subqueries, dependent joins and lambdas)
-  and B1c follow.
+  of 2026-12-16, each listed with its three answers. **WR1 (2026-12-17, a change of today's route):** today's
+  route answers `GROUP BY ... WITH ROLLUP` and `WITH CUBE` with Spark's rows, `grouping_id` included (card
+  GROUP-BY-MODIFIER-DROP-1), so that shape is no longer one today's route refuses;
+  `a_with_rollup_list_reaches_rollup_today_and_bridged_with_sparks_answers` in `grouping_sets.rs` holds both routes
+  to Spark's answer. Today's route refuses the Hive form `GROUP BY a, b GROUPING SETS (...)`, which the bridge
+  answers as Spark. The rest of B1b-2b (subqueries, dependent joins and lambdas) and B1c follow.
 - **B2 (merge class: owner):** 0 wrong cells on the 337-cell binding grid and on the two verifiers' 593 cells.
   No scoreboard cell moves off Spark.
 - **B3:** the fragment tests of the facade suite on the new route.

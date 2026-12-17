@@ -33,6 +33,13 @@ links its files. The pre-condensation record is
 Rules for new files: a new leaf joins the row of its area; a new area is a new row
 with its submap.
 
+GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1): the Spark door rewrites a
+`WITH ROLLUP` / `WITH CUBE` GROUP BY modifier in three places, the first two through
+`normalize::regrouped`: `router.rs` `execute_on_old_route` right after
+`canonicalize_verbatim`, `view_ddl/read.rs` `prepare_view_body_sql_with` for view bodies, and
+`values_marker.rs` `plan_marked_sql` and `plan_marked_fragment` through
+`PreExecute::regroup_parsed` (the `F.expr` path).
+
 ## Purpose
 
 The Spark SQL door over DataFusion and the owned Iceberg fork. The MoR valve

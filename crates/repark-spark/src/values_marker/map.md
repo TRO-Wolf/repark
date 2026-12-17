@@ -30,7 +30,9 @@ the Spark-door analyzer list.
   is marked, not cast (the door-free context must leave a native frame DataFusion's answer, Q4), and
   `plan_marked_fragment` returns `None` when a mixing column was marked, so `expr_build.rs` plans the fragment
   unresolved and the frame's analyzer types it (F3). `plan_marked_sql` parses, marks and plans one statement (the
-  `INSERT OVERWRITE` empty-target validation). The callers: `spark_ast.rs` (the passthrough, after the INSERT
+  `INSERT OVERWRITE` empty-target validation). Both pass the parsed statement through
+  `PreExecute::regroup_parsed` before marking and planning (GROUP-BY-MODIFIER-DROP-1, 2026-12-17).
+  The callers: `spark_ast.rs` (the passthrough, after the INSERT
   rewrites and before planning, and `restate_range_frames_and_replan`), `merge.rs` (the `USING` factor, before `lower`),
   `insert_overwrite.rs`, and `repark-python`'s `column/expr_build.rs` (`F.expr`, `selectExpr`, and `filter(str)` on
   a Spark-door frame). Every seat marks only when its session registers the marker (`session_marks_values`), so a
@@ -66,7 +68,9 @@ the Spark-door analyzer list.
   double) stay quiet; a second analyzer pass finds nothing to refuse; a `VALUES` in an `IN` subquery and in a
   union; an `INSERT … VALUES` casts through `double` and keeps the target type; the AST pass marks only multi-row
   cells, twice is once; a decided column is cast in the AST and the fragment form marks it; a user-written
-  `__repark_values_cell` does not resolve; an outer reference to a retyped column follows its type.
+  `__repark_values_cell` does not resolve; an outer reference to a retyped column follows its type;
+  `a_fragment_and_a_statement_plan_with_rollup_as_rollup`,
+  `a_fragment_and_a_statement_refuse_every_other_modifier_before_planning`.
   `seat_v_phase_timing` (ignored, run by hand) times parse, mark, plan, analyze and optimize for 10,000 rows.
 
 ## Pointers

@@ -8,7 +8,10 @@ use datafusion::logical_expr::LogicalPlan;
 use datafusion::optimizer::{Analyzer, AnalyzerRule};
 use datafusion::prelude::{SessionConfig, SessionContext};
 
-use super::{SparkValuesTyping, mark_df_statement, mark_fragment_statement, values_cell_udf};
+use super::{
+    SparkValuesTyping, mark_df_statement, mark_fragment_statement, plan_marked_fragment,
+    plan_marked_sql, values_cell_udf,
+};
 
 fn ctx() -> SessionContext {
     let mut rules: Vec<Arc<dyn AnalyzerRule + Send + Sync>> = Analyzer::new().rules;
@@ -404,5 +407,60 @@ async fn seat_v_phase_timing() {
                 assert!(!format!("{}", optimized.display_indent()).contains(name));
             }
         }
+    }
+}
+
+const ROLLUP_COUNT: &str = "(SELECT count(*) FROM (SELECT k FROM (VALUES (1), (2), (CAST(NULL AS INT))) AS x(k) \
+     GROUP BY k WITH ROLLUP) y)";
+
+async fn first_value(ctx: &SessionContext, logical: LogicalPlan) -> String {
+    let batches = ctx
+        .execute_logical_plan(logical)
+        .await
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    array_value_to_string(batches[0].column(0), 0).unwrap()
+}
+
+#[tokio::test]
+async fn a_fragment_and_a_statement_plan_with_rollup_as_rollup() {
+    let ctx = ctx();
+    let fragment = format!("SELECT ({ROLLUP_COUNT}\n) AS _repark_expr");
+    let logical = plan_marked_fragment(&ctx, &fragment)
+        .await
+        .unwrap()
+        .expect("planned");
+    assert_eq!(first_value(&ctx, logical).await, "4");
+    let statement = format!("SELECT {ROLLUP_COUNT} AS n");
+    let logical = plan_marked_sql(&ctx, &statement).await.unwrap();
+    assert_eq!(first_value(&ctx, logical).await, "4");
+}
+
+#[tokio::test]
+async fn a_fragment_and_a_statement_refuse_every_other_modifier_before_planning() {
+    let ctx = ctx();
+    let cases = [
+        (
+            "SELECT ((SELECT count(*) FROM (VALUES (1)) AS x(k) GROUP BY k WITH ROLLUP WITH CUBE)) AS e",
+            "GROUP BY ... with two modifiers is refused",
+        ),
+        (
+            "SELECT ((SELECT count(*) FROM (VALUES (1)) AS x(k) GROUP BY 1 WITH ROLLUP)) AS e",
+            "GROUP BY with a position (an integer literal key) under a modifier is refused",
+        ),
+    ];
+    for (sql, refusal) in cases {
+        let fragment = plan_marked_fragment(&ctx, sql)
+            .await
+            .expect_err("refused")
+            .to_string();
+        assert!(fragment.contains(refusal), "{fragment}");
+        let statement = plan_marked_sql(&ctx, sql)
+            .await
+            .expect_err("refused")
+            .to_string();
+        assert!(statement.contains(refusal), "{statement}");
     }
 }
