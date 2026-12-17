@@ -6,11 +6,14 @@ use datafusion::common::tree_node::TransformedResult;
 use datafusion::error::{DataFusionError, Result as DfResult};
 use datafusion::logical_expr::{DdlStatement, Expr, LogicalPlan, Statement, WriteOp};
 use datafusion::prelude::{DataFrame, SessionContext};
+use datafusion::sql::sqlparser::ast::Expr as SqlExpr;
+use datafusion::sql::sqlparser::dialect::Dialect;
 
 use crate::catalog_state::CatalogRegistry;
 use crate::dialect::EngineContext;
 use crate::sorted_view::refuse_iceberg_create_of_tightened_ddl;
 
+pub(crate) mod group_by_modifier;
 pub(crate) mod setop_all;
 pub use setop_all::{
     insert_multiset_set_operations, is_multiset_set_operation, minus_all_as_except_all,
@@ -41,7 +44,21 @@ impl<'a> PreExecute<'a> {
     /// # Errors
     /// Any parse/plan failure, verbatim; the ANSI door upgrades planner errors itself.
     pub async fn plan(&self, sql: &str) -> DfResult<LogicalPlan> {
-        self.ctx.state().create_logical_plan(sql).await
+        let state = self.ctx.state();
+        match group_by_modifier::regroup_session_sql(&state, sql).transpose()? {
+            Some(regrouped) => state.create_logical_plan(&regrouped).await,
+            None => state.create_logical_plan(sql).await,
+        }
+    }
+
+    #[must_use]
+    pub fn regroup_sql(sql: &str, dialect: &dyn Dialect) -> Option<DfResult<String>> {
+        group_by_modifier::regroup_sql(sql, dialect)
+    }
+
+    #[must_use]
+    pub fn regroup_expr(expr: &mut SqlExpr) -> Option<DataFusionError> {
+        group_by_modifier::regroup_expr(expr)
     }
 
     /// Apply every pre-execute refusal to a planned statement before execution.
