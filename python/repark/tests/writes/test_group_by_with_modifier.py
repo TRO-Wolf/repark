@@ -379,7 +379,8 @@ def test_the_native_door_reads_and_inserts_with_rollup_as_spark(tmp_path: Path) 
         assert ordered(repark.sql("SELECT * FROM hc.ns.t4").collect()) == ordered(WITH_T4)
         with pytest.raises(Exception, match=REFUSAL):
             repark.sql(
-                "INSERT INTO hc.ns.t4 SELECT k, count(*) FROM hc.ns.u GROUP BY k WITH ROLLUP WITH CUBE"
+                "INSERT INTO hc.ns.t4 SELECT k, count(*) FROM hc.ns.u "
+                "GROUP BY k WITH ROLLUP WITH CUBE"
             ).collect()
         assert ordered(repark.sql("SELECT * FROM hc.ns.t4").collect()) == ordered(WITH_T4)
     finally:
