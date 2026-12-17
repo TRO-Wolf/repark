@@ -58,10 +58,14 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   other shapes (two modifiers, `WITH TOTALS`, `GROUP BY ALL` with a modifier, a modifier over
   ROLLUP, CUBE, GROUPING SETS or `()`, a parenthesised list, the Hive grouping-sets form) with
   `is refused` text before planning; `regroup_session_sql` uses the session dialect and
-  `regroup_expr` rewrites subqueries of one parsed expression.
+  `regroup_expr` rewrites subqueries of one parsed expression. `regroup_parsed` rewrites a parsed
+  plain statement, the statement inside `EXPLAIN`, or the `COPY TO` query source
+  (`PreExecute::regroup_parsed`), returning any refusal; an integer-literal key under a modifier
+  (`1`, `(1)`, `-2`) is a refused `Shape::Position` (via `is_position` / `is_position_span`).
 - `group_by_modifier/tests.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
   the rewrite, every query depth, statements left unchanged, every refused shape, and the
-  expression entry.
+  expression entry; the position cases (`an_integer_key_is_a_position_only_under_a_modifier`, with
+  standard `ROLLUP (1)`, plain `GROUP BY 1` and expression keys left alone).
 
 ## Pointers
 
