@@ -51,6 +51,9 @@ pub(crate) mod zone_localiser;
 
 pub(crate) use df_guards::normalize_zero_call;
 pub use df_guards::subquery::{resolve_bound_expr, resolve_scoped_expr, resolve_subquery_plan};
+pub use df_guards::ungrouped_subquery::{
+    holds_ungrouped_subquery, refuse_ungrouped_merge_condition,
+};
 use df_guards::{
     apply_df_54_1_config_guards, context_with_df_54_1_rule_guards, datafusion_config_refusal,
 };

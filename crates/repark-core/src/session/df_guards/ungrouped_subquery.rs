@@ -3,10 +3,13 @@ use datafusion::common::{DataFusionError, Result};
 use datafusion::logical_expr::expr::{BinaryExpr, InSubquery};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::{
-    Distinct, Expr, FetchType, LogicalPlan, Operator, Projection, SkipType, Subquery,
+    Aggregate, Distinct, Expr, FetchType, LogicalPlan, Operator, Projection, SkipType, Subquery,
     SubqueryAlias, lit,
 };
 use datafusion::optimizer::{ApplyOrder, OptimizerConfig, OptimizerRule};
+use datafusion::prelude::SessionContext;
+use repark_iceberg::write::idents::quote_ident_spark;
+use repark_iceberg::write::merge::MergeSpec;
 
 const CARD: &str = "EXISTS-OVER-AGGREGATE-1";
 
@@ -139,10 +142,119 @@ fn over_correlated_aggregate(subquery: &Subquery) -> bool {
                 LogicalPlan::Aggregate(aggregate) if aggregate.group_expr.is_empty() => {
                     reads_outer_row(node)
                 }
+                LogicalPlan::Aggregate(aggregate) if groups_by_sets(aggregate) => {
+                    reads_outer_row(&subquery.subquery)
+                }
                 _ => false,
             })
         })
         .unwrap_or(true)
+}
+
+fn groups_by_sets(aggregate: &Aggregate) -> bool {
+    aggregate
+        .group_expr
+        .iter()
+        .any(|key| matches!(key, Expr::GroupingSet(_)))
+}
+
+pub fn holds_ungrouped_subquery(plan: &LogicalPlan) -> bool {
+    let mut found = false;
+    let walked = plan.apply_with_subqueries(|node| {
+        node.apply_expressions(|expr| {
+            found = expr.exists(|node| {
+                Ok(match node {
+                    Expr::Exists(exists) => over_correlated_aggregate(&exists.subquery),
+                    Expr::InSubquery(in_subquery) => {
+                        over_correlated_aggregate(&in_subquery.subquery)
+                    }
+                    _ => false,
+                })
+            })?;
+            Ok(stop_when(found))
+        })?;
+        Ok(stop_when(found))
+    });
+    found || walked.is_err()
+}
+
+fn stop_when(found: bool) -> TreeNodeRecursion {
+    if found {
+        TreeNodeRecursion::Stop
+    } else {
+        TreeNodeRecursion::Continue
+    }
+}
+
+pub async fn refuse_ungrouped_merge_condition(
+    ctx: &SessionContext,
+    catalog: &str,
+    spec: &MergeSpec,
+) -> Result<()> {
+    let target = std::iter::once(catalog.to_string())
+        .chain(spec.target.namespace().iter().cloned())
+        .chain(std::iter::once(spec.target.name().to_string()))
+        .map(|part| plain_or_quoted(&part))
+        .collect::<Vec<_>>()
+        .join(".");
+    let from = format!(
+        "{target} AS {} CROSS JOIN {} AS {}",
+        spec.target_alias, spec.source_from_sql, spec.source_alias
+    );
+    let conditions = std::iter::once(("SEARCH", Some(spec.on_sql.as_str())))
+        .chain(
+            spec.matched
+                .iter()
+                .map(|clause| ("MATCHED", clause.predicate_sql.as_deref())),
+        )
+        .chain(
+            spec.not_matched
+                .iter()
+                .map(|clause| ("NOT MATCHED", clause.predicate_sql.as_deref())),
+        )
+        .chain(
+            spec.not_matched_by_source
+                .iter()
+                .map(|clause| ("NOT MATCHED BY SOURCE", clause.predicate_sql.as_deref())),
+        );
+    for (seat, condition) in conditions {
+        let Some(condition) = condition else {
+            continue;
+        };
+        if !condition.to_ascii_lowercase().contains("select") {
+            continue;
+        }
+        let probe = format!("SELECT 1 FROM {from} WHERE {condition}");
+        let unplanned = match ctx.state().create_logical_plan(&probe).await {
+            Ok(plan) if holds_ungrouped_subquery(&plan) => Some(String::new()),
+            Ok(_) => None,
+            Err(error) => Some(format!(
+                " RePark could not plan the condition to check it: {error}."
+            )),
+        };
+        if let Some(note) = unplanned {
+            return Err(DataFusionError::Plan(format!(
+                "[UNSUPPORTED_MERGE_CONDITION.SUBQUERY] MERGE operation contains unsupported \
+                 {seat} condition. Subqueries are not allowed: {condition}.{note} RePark refuses a \
+                 [NOT] EXISTS or IN over a correlated aggregate in a MERGE condition before any \
+                 write ({CARD})"
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn plain_or_quoted(part: &str) -> String {
+    let plain = part
+        .chars()
+        .next()
+        .is_some_and(|first| first.is_ascii_alphabetic() || first == '_')
+        && part.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+    if plain {
+        part.to_string()
+    } else {
+        quote_ident_spark(part)
+    }
 }
 
 fn reads_outer_row(plan: &LogicalPlan) -> bool {
@@ -161,6 +273,9 @@ fn result_rows(plan: &LogicalPlan) -> std::result::Result<usize, String> {
         return Err(outer_above(plan));
     }
     match plan {
+        LogicalPlan::Aggregate(aggregate) if groups_by_sets(aggregate) => {
+            Err(grouping_sets_refusal(plan))
+        }
         LogicalPlan::Projection(Projection { input, .. })
         | LogicalPlan::SubqueryAlias(SubqueryAlias { input, .. })
         | LogicalPlan::Distinct(Distinct::All(input)) => result_rows(input),
@@ -192,11 +307,22 @@ fn single_aggregate_row(plan: &LogicalPlan) -> std::result::Result<(), String> {
         return Err(outer_above(plan));
     }
     match plan {
+        LogicalPlan::Aggregate(aggregate) if groups_by_sets(aggregate) => {
+            Err(grouping_sets_refusal(plan))
+        }
         LogicalPlan::Projection(Projection { input, .. })
         | LogicalPlan::SubqueryAlias(SubqueryAlias { input, .. }) => single_aggregate_row(input),
         LogicalPlan::Aggregate(aggregate) if aggregate.group_expr.is_empty() => Ok(()),
         other => Err(path_refusal(other)),
     }
+}
+
+fn grouping_sets_refusal(plan: &LogicalPlan) -> String {
+    format!(
+        "the aggregate groups by GROUPING SETS, ROLLUP or CUBE, which Spark refuses over an outer \
+         column, in `{}`",
+        plan.display()
+    )
 }
 
 fn outer_above(plan: &LogicalPlan) -> String {

@@ -3,9 +3,14 @@ use std::sync::Arc;
 use datafusion::arrow::array::{Array, BooleanArray, Int32Array, RecordBatch};
 use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use datafusion::optimizer::{Optimizer, OptimizerContext};
+use iceberg::{NamespaceIdent, TableIdent};
+use repark_iceberg::write::merge::{
+    InsertAction, InsertClause, MatchedAction, MatchedClause, MergeSpec, NotMatchedBySourceAction,
+    NotMatchedBySourceClause,
+};
 
 use super::super::df_guards::ungrouped_subquery::ReparkUngroupedSubqueryPredicate;
-use crate::ReparkSession;
+use crate::{ReparkSession, refuse_ungrouped_merge_condition};
 
 const CARD: &str = "EXISTS-OVER-AGGREGATE-1";
 
@@ -220,7 +225,8 @@ const REFUSED: [(&str, &str); 12] = [
     ),
 ];
 
-const UNCHANGED: [&str; 7] = [
+const UNCHANGED: [&str; 8] = [
+    "SELECT k FROM t WHERE EXISTS (SELECT count(*) FROM u GROUP BY ROLLUP (u.k))",
     "SELECT k FROM t WHERE EXISTS (SELECT count(*) FROM u WHERE u.k = 7)",
     "SELECT k FROM t WHERE k IN (SELECT count(*) FROM u WHERE u.k = 7)",
     "SELECT k FROM t WHERE EXISTS (SELECT count(*) FROM u WHERE u.k = t.k GROUP BY u.k)",
@@ -229,6 +235,96 @@ const UNCHANGED: [&str; 7] = [
     "SELECT k FROM t WHERE k IN (SELECT u.k FROM u WHERE u.k = t.k)",
     "SELECT k, count(*) FROM t WHERE k > 0 GROUP BY k",
 ];
+
+const GROUPING_SET_KEYS: [&str; 5] = [
+    "GROUPING SETS (())",
+    "GROUPING SETS ((u.k), ())",
+    "GROUPING SETS ((u.k))",
+    "ROLLUP (u.k)",
+    "CUBE (u.k)",
+];
+
+const MERGE_SEATS: [(&str, &str, &str); 8] = [
+    (
+        "MATCHED",
+        "t.k = s.k",
+        "EXISTS (SELECT count(*) FROM u WHERE u.k = s.k)",
+    ),
+    (
+        "MATCHED",
+        "t.k = s.k",
+        "NOT EXISTS (SELECT count(*) FROM u WHERE u.k = s.k)",
+    ),
+    (
+        "MATCHED",
+        "t.k = s.k",
+        "s.k IN (SELECT count(*) FROM u WHERE u.k = s.k)",
+    ),
+    (
+        "MATCHED",
+        "t.k = s.k",
+        "EXISTS (SELECT count(*) FROM u WHERE u.k = s.k GROUP BY GROUPING SETS (()))",
+    ),
+    (
+        "NOT MATCHED",
+        "t.k = s.k",
+        "EXISTS (SELECT max(u.k) FROM u WHERE u.k = s.k)",
+    ),
+    (
+        "NOT MATCHED BY SOURCE",
+        "t.k = s.k",
+        "EXISTS (SELECT count(*) FROM u WHERE u.k = t.k)",
+    ),
+    (
+        "SEARCH",
+        "t.k = s.k AND EXISTS (SELECT count(*) FROM u WHERE u.k = s.k)",
+        "s.k > 0",
+    ),
+    (
+        "MATCHED",
+        "t.k = s.k",
+        "EXISTS (SELECT count(*) FROM missing WHERE missing.k = s.k)",
+    ),
+];
+
+const MERGE_CONDITIONS_LEFT_ALONE: [&str; 4] = [
+    "EXISTS (SELECT 1 FROM u WHERE u.k = s.k)",
+    "EXISTS (SELECT count(*) FROM u WHERE u.k = 7)",
+    "s.k IN (SELECT u.k FROM u WHERE u.k = s.k)",
+    "s.k > 0",
+];
+
+fn merge_spec(seat: &str, on: &str, condition: &str) -> MergeSpec {
+    let predicate_sql = Some(condition.to_string());
+    let mut spec = MergeSpec {
+        target: TableIdent::new(NamespaceIdent::new("public".to_string()), "t".to_string()),
+        target_alias: "t".to_string(),
+        source_from_sql: "t2".to_string(),
+        source_alias: "s".to_string(),
+        on_sql: on.to_string(),
+        matched: Vec::new(),
+        not_matched: Vec::new(),
+        not_matched_by_source: Vec::new(),
+        commit_branch: None,
+        case_insensitive: true,
+        schema_evolution: false,
+    };
+    match seat {
+        "NOT MATCHED" => spec.not_matched.push(InsertClause {
+            predicate_sql,
+            action: InsertAction::All,
+        }),
+        "NOT MATCHED BY SOURCE" => spec.not_matched_by_source.push(NotMatchedBySourceClause {
+            predicate_sql,
+            action: NotMatchedBySourceAction::Delete,
+        }),
+        _ => spec.matched.push(MatchedClause {
+            predicate_sql,
+            action: MatchedAction::Delete,
+        }),
+    }
+    spec
+}
 
 fn keys(values: &[i32]) -> RecordBatch {
     let schema = Arc::new(Schema::new(vec![Field::new("k", DataType::Int32, true)]));
@@ -403,4 +499,110 @@ async fn the_rule_replaces_a_correlated_ungrouped_exists_before_decorrelation() 
     );
     assert!(!after.contains("EXISTS"), "{after}");
     assert!(after.contains("Filter: Boolean(false)"), "{after}");
+}
+
+#[tokio::test]
+async fn a_correlated_predicate_over_a_grouping_set_aggregate_is_refused_as_spark_refuses_it() {
+    let session = session();
+    for keys in GROUPING_SET_KEYS {
+        for predicate in ["EXISTS", "NOT EXISTS", "k IN"] {
+            let sql = format!(
+                "SELECT k FROM t WHERE {predicate} (SELECT count(*) FROM u WHERE u.k = t.k \
+                 GROUP BY {keys}) ORDER BY k"
+            );
+            let message = rows(&session, &sql)
+                .await
+                .err()
+                .unwrap_or_else(|| panic!("{sql} must be refused"))
+                .to_string();
+            assert!(message.contains(CARD), "{sql}: {message}");
+            assert!(
+                message.contains("GROUPING SETS, ROLLUP or CUBE"),
+                "{sql}: {message}"
+            );
+        }
+    }
+    let above = "SELECT k FROM t WHERE EXISTS (SELECT count(*) FROM u GROUP BY ROLLUP (u.k) \
+                 HAVING max(u.k) = t.k) ORDER BY k";
+    let message = rows(&session, above)
+        .await
+        .err()
+        .unwrap_or_else(|| panic!("{above} must be refused"))
+        .to_string();
+    assert!(message.contains(CARD), "{message}");
+}
+
+#[tokio::test]
+async fn an_uncorrelated_grouping_set_exists_reads_sparks_rows() {
+    let session = session();
+    let sql =
+        "SELECT k FROM t WHERE EXISTS (SELECT count(*) FROM u GROUP BY ROLLUP (u.k)) ORDER BY k";
+    let batches = rows(&session, sql)
+        .await
+        .unwrap_or_else(|error| panic!("{sql}: {error}"));
+    assert_eq!(int_column(&batches, 0), vec![0, 1, 5]);
+}
+
+#[tokio::test]
+async fn a_merge_condition_holding_the_family_is_refused_before_any_write() {
+    let session = session();
+    for (seat, on, condition) in MERGE_SEATS {
+        let spec = merge_spec(seat, on, condition);
+        let message = refuse_ungrouped_merge_condition(session.context(), "datafusion", &spec)
+            .await
+            .err()
+            .unwrap_or_else(|| panic!("{seat} {on} {condition} must be refused"))
+            .to_string();
+        assert!(
+            message.contains("[UNSUPPORTED_MERGE_CONDITION.SUBQUERY]"),
+            "{condition}: {message}"
+        );
+        assert!(
+            message.contains(&format!("unsupported {seat} condition")),
+            "{condition}: {message}"
+        );
+        assert!(message.contains(CARD), "{condition}: {message}");
+    }
+}
+
+#[tokio::test]
+async fn a_merge_condition_outside_the_family_is_left_to_the_merge() {
+    let session = session();
+    for condition in MERGE_CONDITIONS_LEFT_ALONE {
+        for seat in ["MATCHED", "NOT MATCHED"] {
+            let spec = merge_spec(seat, "t.k = s.k", condition);
+            refuse_ungrouped_merge_condition(session.context(), "datafusion", &spec)
+                .await
+                .unwrap_or_else(|error| panic!("{seat} {condition}: {error}"));
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_family_reaches_the_rules_after_it_with_sparks_answer() {
+    let session = session();
+    let count = "SELECT count(*) FROM u WHERE u.k = t.k";
+    let cast_sum = format!("SELECT k, CAST(EXISTS ({count}) AS INT) + k AS e FROM t ORDER BY k");
+    let batches = rows(&session, &cast_sum)
+        .await
+        .unwrap_or_else(|error| panic!("{cast_sum}: {error}"));
+    assert_eq!(int_column(&batches, 1), vec![1, 2, 6], "{cast_sum}");
+    for (sql, spark) in [
+        (
+            format!(
+                "SELECT k FROM t WHERE CAST(k AS BIGINT) = \
+                 (CASE WHEN EXISTS ({count}) THEN 1 ELSE 0 END) ORDER BY k"
+            ),
+            vec![1],
+        ),
+        (
+            format!("SELECT k FROM t WHERE CAST(k AS DOUBLE) IN ({count}) ORDER BY k"),
+            vec![0, 1],
+        ),
+    ] {
+        let batches = rows(&session, &sql)
+            .await
+            .unwrap_or_else(|error| panic!("{sql}: {error}"));
+        assert_eq!(int_column(&batches, 0), spark, "{sql}");
+    }
 }

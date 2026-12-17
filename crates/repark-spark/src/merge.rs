@@ -96,6 +96,7 @@ pub(crate) async fn execute_merge(
     }
     let (catalog_name, mut spec) = lower(table, &source, on, folded.as_deref().unwrap_or(clauses))?;
     spec.schema_evolution = schema_evolution;
+    repark_core::refuse_ungrouped_merge_condition(ctx, &catalog_name, &spec).await?;
     if let TableFactor::Table { name, .. } = table
         && let Some(target) = crate::dml_target::resolve_dml_target(ctx, catalogs, name).await?
     {

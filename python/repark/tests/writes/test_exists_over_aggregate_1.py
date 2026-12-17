@@ -15,6 +15,10 @@ COUNT = "SELECT count(*) FROM u WHERE u.k = t.k"
 COUNT_T2 = "SELECT count(*) FROM u WHERE u.k = t2.k"
 ONE = "SELECT 1 FROM u WHERE u.k = t.k"
 HAVING_T2 = f"{COUNT_T2} HAVING count(*) = 0"
+MERGE_REFUSAL = "UNSUPPORTED_MERGE_CONDITION.SUBQUERY"
+QUALIFIED_S = "SELECT count(*) FROM hc.ns.u AS u WHERE u.k = s.k"
+MERGE_T = "MERGE INTO hc.ns.t AS t USING hc.ns.t2 AS s ON t.k = s.k "
+GROUPING_SETS_T2 = f"{COUNT_T2} GROUP BY GROUPING SETS (())"
 MODES = ["copy-on-write", "merge-on-read"]
 ANSI = ["true", "false"]
 
@@ -52,6 +56,63 @@ REFUSED_WRITES = {
         f"INSERT INTO t SELECT k + 10 FROM t2 WHERE k NOT IN ({COUNT_T2})",
         "t",
         CARD,
+    ),
+    "merge_condition_matched_delete": (
+        f"{MERGE_T}WHEN MATCHED AND EXISTS ({QUALIFIED_S}) THEN DELETE",
+        "t",
+        MERGE_REFUSAL,
+    ),
+    "merge_condition_matched_update": (
+        f"{MERGE_T}WHEN MATCHED AND EXISTS ({QUALIFIED_S}) THEN UPDATE SET k = t.k + 100",
+        "t",
+        MERGE_REFUSAL,
+    ),
+    "merge_condition_not_matched_insert": (
+        "MERGE INTO hc.ns.t AS t USING (SELECT k + 10 AS k FROM hc.ns.t2) s ON t.k = s.k "
+        "WHEN NOT MATCHED AND EXISTS (SELECT max(u.k) FROM hc.ns.u AS u WHERE u.k + 10 = s.k) "
+        "THEN INSERT (k) VALUES (s.k)",
+        "t",
+        MERGE_REFUSAL,
+    ),
+    "merge_condition_not_matched_by_source_delete": (
+        f"{MERGE_T}WHEN NOT MATCHED BY SOURCE AND EXISTS "
+        "(SELECT count(*) FROM hc.ns.u AS u WHERE u.k = t.k) THEN DELETE",
+        "t",
+        MERGE_REFUSAL,
+    ),
+    "merge_search_condition": (
+        "MERGE INTO hc.ns.t AS t USING hc.ns.t2 AS s ON t.k = s.k "
+        f"AND EXISTS ({QUALIFIED_S}) WHEN MATCHED THEN DELETE",
+        "t",
+        MERGE_REFUSAL,
+    ),
+    "insert_grouping_sets_source": (
+        f"INSERT INTO t SELECT k + 10 FROM t2 WHERE EXISTS ({GROUPING_SETS_T2})",
+        "t",
+        CARD,
+    ),
+    "insert_rollup_source": (
+        f"INSERT INTO t SELECT k + 10 FROM t2 WHERE NOT EXISTS ({COUNT_T2} GROUP BY ROLLUP (u.k))",
+        "t",
+        CARD,
+    ),
+    "insert_cube_in_source": (
+        f"INSERT INTO t SELECT k + 10 FROM t2 WHERE k IN ({COUNT_T2} GROUP BY CUBE (u.k))",
+        "t",
+        CARD,
+    ),
+    "merge_grouping_sets_source": (
+        f"MERGE INTO t USING (SELECT k FROM t2 WHERE EXISTS ({GROUPING_SETS_T2})) s "
+        "ON t.k = s.k WHEN MATCHED THEN DELETE",
+        "t",
+        CARD,
+    ),
+}
+
+REFUSED_CTAS = {
+    "having": f"CREATE TABLE t4 USING iceberg AS SELECT k FROM t2 WHERE EXISTS ({HAVING_T2})",
+    "grouping_sets": (
+        f"CREATE TABLE t4 USING iceberg AS SELECT k FROM t2 WHERE EXISTS ({GROUPING_SETS_T2})"
     ),
 }
 
@@ -199,15 +260,14 @@ def test_a_refused_write_keeps_rows_snapshot_and_metadata(
 
 
 @pytest.mark.parametrize("ansi", ANSI)
+@pytest.mark.parametrize("key", sorted(REFUSED_CTAS))
 def test_a_refused_create_table_as_select_leaves_no_table(
-    session: Any, warehouse: Path, ansi: str
+    session: Any, warehouse: Path, key: str, ansi: str
 ) -> None:
     seed(session, "copy-on-write")
     session.conf.set("spark.sql.ansi.enabled", ansi)
     with pytest.raises(Exception, match=CARD):
-        session.sql(
-            f"CREATE TABLE t4 USING iceberg AS SELECT k FROM t2 WHERE EXISTS ({HAVING_T2})"
-        ).collect()
+        session.sql(REFUSED_CTAS[key]).collect()
     assert not session.catalog.tableExists("hc.ns.t4")
     assert metadata_state(warehouse, "t4") is None
     assert keys(session, "t2") == [1, 5]
@@ -247,3 +307,19 @@ def test_a_dataframe_writer_over_the_shape_stores_sparks_rows(session: Any, key:
     else:
         frame.write.format("iceberg").saveAsTable(f"hc.ns.{target}")
     assert keys(session, target) == spark_rows
+
+
+@pytest.mark.parametrize("ansi", ANSI)
+def test_a_dataframe_writer_over_a_grouping_set_shape_is_refused(
+    session: Any, warehouse: Path, ansi: str
+) -> None:
+    seed(session, "copy-on-write")
+    rows_before = keys(session, "t")
+    state_before = metadata_state(warehouse, "t")
+    session.conf.set("spark.sql.ansi.enabled", ansi)
+    with pytest.raises(Exception, match=CARD):
+        session.sql(f"SELECT k + 10 AS k FROM t2 WHERE EXISTS ({GROUPING_SETS_T2})").writeTo(
+            "hc.ns.t"
+        ).append()
+    assert keys(session, "t") == rows_before
+    assert metadata_state(warehouse, "t") == state_before
