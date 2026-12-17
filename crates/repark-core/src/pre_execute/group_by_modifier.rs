@@ -520,6 +520,8 @@ fn verify(
     }
 }
 
+type Span = (usize, usize);
+
 struct Tok {
     token: Token,
     start: usize,
@@ -898,7 +900,7 @@ fn closing(toks: &[Tok], open: usize) -> Option<usize> {
 fn position_in(
     toks: &[Tok],
     (first, last): (usize, usize),
-) -> Result<Option<((usize, usize), usize)>, Shape> {
+) -> Result<Option<(Span, usize)>, Shape> {
     match span_position(toks, (first, last), false) {
         Position::At(position) => return Ok(Some(((first, last), position))),
         Position::Unusable => return Err(Shape::Position),

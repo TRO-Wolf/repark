@@ -448,7 +448,7 @@ async fn a_fragment_and_a_statement_refuse_every_other_modifier_before_planning(
         ),
         (
             "SELECT ((SELECT count(*) FROM (VALUES (1)) AS x(k) GROUP BY 1 WITH ROLLUP)) AS e",
-            "GROUP BY with a position (an integer literal key) under a modifier is refused",
+            "GROUP BY with a position (an integer literal key) under a modifier or inside ROLLUP",
         ),
     ];
     for (sql, refusal) in cases {
