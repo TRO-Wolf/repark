@@ -1,11 +1,13 @@
 use std::sync::Arc;
 
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
+use datafusion::common::tree_node::{
+    Transformed, TransformedResult, TreeNode, TreeNodeContainer, TreeNodeRecursion,
+};
 use datafusion::common::{Result, ScalarValue};
 use datafusion::error::DataFusionError;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
-use datafusion::logical_expr::{Expr, LogicalPlan, LogicalPlanBuilder, Union, Values};
+use datafusion::logical_expr::{Expr, GroupingSet, LogicalPlan, LogicalPlanBuilder, Union, Values};
 use datafusion::optimizer::AnalyzerRule;
 use repark_functions::spark_result_types::{
     needs_count_star_expansion, transform_keeping_count_star,
@@ -129,10 +131,10 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
         return Ok(Transformed::yes(LogicalPlan::Union(rebuilt)));
     }
     let name_preserver = NamePreserver::new(&plan);
-    let transformed = plan.map_expressions(|expr| {
-        let saved_name = name_preserver.save(&expr);
-        let narrowed = transform_keeping_count_star(expr, &spark_integral_literal)?;
-        Ok(narrowed.update_data(|node| saved_name.restore(node)))
+    let grouping_set = groups_by_a_grouping_set(&plan);
+    let transformed = plan.map_expressions(|expr| match expr {
+        Expr::GroupingSet(set) if grouping_set => narrow_grouping_set(set, &name_preserver),
+        other => narrow_keeping_name(other, &name_preserver),
     })?;
     let narrowed_flag = transformed.transformed;
     let narrowed = transformed.map_data(LogicalPlan::recompute_schema)?.data;
@@ -153,6 +155,38 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
         resolved.transformed,
         TreeNodeRecursion::Continue,
     ))
+}
+
+fn groups_by_a_grouping_set(plan: &LogicalPlan) -> bool {
+    matches!(
+        plan,
+        LogicalPlan::Aggregate(aggregate)
+            if matches!(aggregate.group_expr.as_slice(), [Expr::GroupingSet(_)])
+    )
+}
+
+fn narrow_keeping_name(expr: Expr, name_preserver: &NamePreserver) -> Result<Transformed<Expr>> {
+    let saved_name = name_preserver.save(&expr);
+    let narrowed = transform_keeping_count_star(expr, &spark_integral_literal)?;
+    Ok(narrowed.update_data(|node| saved_name.restore(node)))
+}
+
+fn narrow_grouping_set(
+    set: GroupingSet,
+    name_preserver: &NamePreserver,
+) -> Result<Transformed<Expr>> {
+    let narrow = |element: Expr| narrow_keeping_name(element, name_preserver);
+    Ok(match set {
+        GroupingSet::Rollup(elements) => elements
+            .map_elements(narrow)?
+            .update_data(|elements| Expr::GroupingSet(GroupingSet::Rollup(elements))),
+        GroupingSet::Cube(elements) => elements
+            .map_elements(narrow)?
+            .update_data(|elements| Expr::GroupingSet(GroupingSet::Cube(elements))),
+        GroupingSet::GroupingSets(sets) => sets
+            .map_elements(narrow)?
+            .update_data(|sets| Expr::GroupingSet(GroupingSet::GroupingSets(sets))),
+    })
 }
 
 fn rewrite_values(values: Values) -> Result<Transformed<LogicalPlan>> {
@@ -659,5 +693,208 @@ mod tests {
             "{rendered}"
         );
         assert_eq!(analyzed.schema().field(0).name(), "count(Int32(1))");
+    }
+
+    fn grouped_ctx() -> datafusion::prelude::SessionContext {
+        use datafusion::arrow::array::Int32Array;
+        use datafusion::arrow::datatypes::{Field, Schema};
+        use datafusion::arrow::record_batch::RecordBatch;
+        use datafusion::datasource::MemTable;
+        use datafusion::execution::SessionStateBuilder;
+        use datafusion::optimizer::Analyzer;
+        use datafusion::prelude::SessionContext;
+        let rules = insert_literal_rule_before_coercion(Analyzer::new().rules).unwrap();
+        let state = SessionStateBuilder::new()
+            .with_default_features()
+            .with_analyzer_rules(rules)
+            .build();
+        let ctx = SessionContext::new_with_state(state);
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("k", DataType::Int32, true),
+            Field::new("v", DataType::Int32, true),
+        ]));
+        let batch = RecordBatch::try_new(
+            schema.clone(),
+            vec![
+                Arc::new(Int32Array::from(vec![
+                    Some(1),
+                    Some(1),
+                    None,
+                    Some(2),
+                    Some(3),
+                ])),
+                Arc::new(Int32Array::from(vec![
+                    Some(10),
+                    Some(20),
+                    Some(10),
+                    Some(20),
+                    None,
+                ])),
+            ],
+        )
+        .unwrap();
+        let table = MemTable::try_new(schema, vec![vec![batch]]).unwrap();
+        ctx.register_table("u", Arc::new(table)).unwrap();
+        ctx
+    }
+
+    fn spark_rows(text: &str) -> Vec<Vec<Option<i64>>> {
+        let mut rows: Vec<Vec<Option<i64>>> = text
+            .trim_start_matches("[[")
+            .trim_end_matches("]]")
+            .split("], [")
+            .map(|row| row.split(", ").map(|cell| cell.parse().ok()).collect())
+            .collect();
+        rows.sort();
+        rows
+    }
+
+    async fn grouped_answer(
+        ctx: &datafusion::prelude::SessionContext,
+        sql: &str,
+    ) -> (DataType, Vec<Vec<Option<i64>>>) {
+        use datafusion::arrow::array::{Array, Int64Array};
+        use datafusion::arrow::compute::cast;
+        let frame = ctx.sql(sql).await.unwrap();
+        let physical = frame.clone().create_physical_plan().await.unwrap();
+        let data_type = physical.schema().field(0).data_type().clone();
+        let mut rows = Vec::new();
+        for batch in frame.collect().await.unwrap() {
+            let columns: Vec<Int64Array> = batch
+                .columns()
+                .iter()
+                .map(|column| {
+                    let widened = cast(column, &DataType::Int64).unwrap();
+                    widened
+                        .as_any()
+                        .downcast_ref::<Int64Array>()
+                        .unwrap()
+                        .clone()
+                })
+                .collect();
+            for row in 0..batch.num_rows() {
+                rows.push(
+                    columns
+                        .iter()
+                        .map(|column| column.is_valid(row).then(|| column.value(row)))
+                        .collect(),
+                );
+            }
+        }
+        rows.sort();
+        (data_type, rows)
+    }
+
+    async fn analyzed_group_exprs(
+        ctx: &datafusion::prelude::SessionContext,
+        sql: &str,
+    ) -> Vec<Expr> {
+        let plan = ctx.state().create_logical_plan(sql).await.unwrap();
+        let config = ctx.state().config_options().clone();
+        let analyzed = SparkIntegralLiteral.analyze(plan, &config).unwrap();
+        let mut groups = Vec::new();
+        analyzed
+            .apply(|node| {
+                if let LogicalPlan::Aggregate(aggregate) = node {
+                    groups.clone_from(&aggregate.group_expr);
+                    return Ok(TreeNodeRecursion::Stop);
+                }
+                Ok(TreeNodeRecursion::Continue)
+            })
+            .unwrap();
+        groups
+    }
+
+    #[tokio::test]
+    async fn a_grouping_set_key_narrows_inside_the_set_and_keeps_its_name() {
+        let ctx = grouped_ctx();
+        for (sql, spark) in [
+            (
+                "SELECT k % 2 AS m, count(*) AS n FROM u GROUP BY ROLLUP (k % 2)",
+                "[[0, 1], [1, 3], [null, 1], [null, 5]]",
+            ),
+            (
+                "SELECT k % 2 AS m, v, count(*) AS n FROM u GROUP BY CUBE (k % 2, v)",
+                concat!(
+                    "[[0, 20, 1], [0, null, 1], [1, 10, 1], [1, 20, 1], [1, null, 1], ",
+                    "[1, null, 3], [null, 10, 1], [null, 10, 2], [null, 20, 2], ",
+                    "[null, null, 1], [null, null, 1], [null, null, 5]]"
+                ),
+            ),
+            (
+                "SELECT k % 2 AS m, v, count(*) AS n FROM u GROUP BY GROUPING SETS ((k % 2), (v))",
+                concat!(
+                    "[[0, null, 1], [1, null, 3], [null, 10, 2], [null, 20, 2], ",
+                    "[null, null, 1], [null, null, 1]]"
+                ),
+            ),
+        ] {
+            let (data_type, rows) = grouped_answer(&ctx, sql).await;
+            assert_eq!(data_type, DataType::Int32, "{sql}");
+            assert_eq!(rows, spark_rows(spark), "{sql}");
+            let groups = analyzed_group_exprs(&ctx, sql).await;
+            let [Expr::GroupingSet(set)] = groups.as_slice() else {
+                panic!("{sql}: the set itself carries no alias: {groups:?}");
+            };
+            let Expr::Alias(alias) = set.distinct_expr()[0] else {
+                panic!("{sql}: the narrowed element keeps its name: {set:?}");
+            };
+            assert_eq!(alias.name, "u.k % Int64(2)", "{sql}");
+            assert_eq!(alias.expr.to_string(), "u.k % Int32(2)", "{sql}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_key_repeated_across_grouping_sets_stays_one_column() {
+        let ctx = grouped_ctx();
+        let sql = "SELECT k % 2 AS m, v, count(*) AS n FROM u GROUP BY GROUPING SETS ((k % 2), (k % 2, v))";
+        let groups = analyzed_group_exprs(&ctx, sql).await;
+        let [Expr::GroupingSet(set)] = groups.as_slice() else {
+            panic!("the set itself carries no alias: {groups:?}");
+        };
+        assert_eq!(set.distinct_expr().len(), 2, "{set:?}");
+        let (data_type, _) = grouped_answer(&ctx, sql).await;
+        assert_eq!(data_type, DataType::Int32);
+    }
+
+    #[tokio::test]
+    async fn an_aggregate_without_a_grouping_set_keeps_its_plan() {
+        let ctx = grouped_ctx();
+        let keyed = "SELECT k % 2 AS m, count(*) AS n FROM u GROUP BY k % 2";
+        let (data_type, rows) = grouped_answer(&ctx, keyed).await;
+        assert_eq!(data_type, DataType::Int32);
+        assert_eq!(rows, spark_rows("[[0, 1], [1, 3], [null, 1]]"));
+        let mut rendered = Vec::new();
+        for sql in [
+            keyed,
+            "SELECT k, sum(v + 1) AS s FROM u GROUP BY k HAVING sum(v) > 10",
+            "SELECT DISTINCT k + 1 AS p FROM u WHERE v > 15",
+        ] {
+            rendered.push(analyzed_render(&ctx, sql).await);
+        }
+        assert_eq!(
+            rendered,
+            vec![
+                concat!(
+                    "Projection: u.k % Int64(2) AS m, count(Int64(1)) AS count(*) AS n\n",
+                    "  Aggregate: groupBy=[[u.k % Int32(2) AS u.k % Int64(2)]], ",
+                    "aggr=[[count(Int64(1))]]\n",
+                    "    TableScan: u"
+                ),
+                concat!(
+                    "Projection: u.k, sum(u.v + Int64(1)) AS s\n",
+                    "  Filter: sum(u.v) > Int32(10)\n",
+                    "    Aggregate: groupBy=[[u.k]], ",
+                    "aggr=[[sum(u.v + Int32(1)) AS sum(u.v + Int64(1)), sum(u.v)]]\n",
+                    "      TableScan: u"
+                ),
+                concat!(
+                    "Distinct:\n",
+                    "  Projection: u.k + Int32(1) AS p\n",
+                    "    Filter: u.v > Int32(15)\n",
+                    "      TableScan: u"
+                ),
+            ]
+        );
     }
 }

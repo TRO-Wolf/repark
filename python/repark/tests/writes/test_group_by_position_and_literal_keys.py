@@ -81,6 +81,56 @@ REFUSED_READS = {
     "out_of_range": "SELECT k, count(*) AS n FROM u GROUP BY 3 WITH ROLLUP",
 }
 
+PARITY_ROWS = [(0, 1), (1, 3), (None, 1), (None, 5)]
+PARITY_SETS = [
+    (0, None, 1),
+    (1, None, 3),
+    (None, 10, 2),
+    (None, 20, 2),
+    (None, None, 1),
+    (None, None, 1),
+]
+LITERAL_KEYS = {
+    "k % 2": ("int", PARITY_ROWS, PARITY_SETS),
+    "k / 2": (
+        "double",
+        [(0.5, 2), (1.0, 1), (1.5, 1), (None, 1), (None, 5)],
+        [
+            (0.5, None, 2),
+            (1.0, None, 1),
+            (1.5, None, 1),
+            (None, 10, 2),
+            (None, 20, 2),
+            (None, None, 1),
+            (None, None, 1),
+        ],
+    ),
+    "pmod(k, 2)": ("int", PARITY_ROWS, PARITY_SETS),
+    "coalesce(k, 0)": (
+        "int",
+        [(0, 1), (1, 2), (2, 1), (3, 1), (None, 5)],
+        [
+            (0, None, 1),
+            (1, None, 2),
+            (2, None, 1),
+            (3, None, 1),
+            (None, 10, 2),
+            (None, 20, 2),
+            (None, None, 1),
+        ],
+    ),
+    "CASE WHEN k > 1 THEN 1 ELSE 0 END": (
+        "int",
+        [(0, 3), (1, 2), (None, 5)],
+        [(0, None, 3), (1, None, 2), (None, 10, 2), (None, 20, 2), (None, None, 1)],
+    ),
+}
+LITERAL_SPELLINGS = {
+    "rollup": ("", "ROLLUP ({key})", 1),
+    "cube": ("", "CUBE ({key})", 1),
+    "grouping_sets": (", v", "GROUPING SETS (({key}), (v))", 2),
+}
+
 WRITES = {
     "insert": (
         "INSERT INTO t4 SELECT k, count(*) FROM u GROUP BY 1 WITH ROLLUP",
@@ -110,6 +160,11 @@ WRITES = {
         MERGE.format(src="SELECT k, count(*) AS v FROM u GROUP BY 1 WITH ROLLUP"),
         "t",
         [(1, 2), (2, 1), (3, 1), (None, 100), (None, 1), (None, 5)],
+    ),
+    "literal_key_insert": (
+        "INSERT INTO t4 SELECT k % 2, count(*) FROM u GROUP BY ROLLUP (k % 2)",
+        "t4",
+        [(0, 1), (1, 3), (7, 7), (None, 1), (None, 5)],
     ),
 }
 
@@ -204,6 +259,35 @@ def test_a_position_write_stores_sparks_rows(session: Any, key: str, mode: str, 
     session.conf.set("spark.sql.ansi.enabled", ansi)
     session.sql(sql).collect()
     assert stored(session, target) == ordered(spark_rows)
+
+
+@pytest.mark.parametrize("ansi", ANSI)
+@pytest.mark.parametrize("spelling", sorted(LITERAL_SPELLINGS))
+@pytest.mark.parametrize("key", sorted(LITERAL_KEYS))
+def test_an_integer_literal_inside_a_grouping_set_key_answers_sparks_rows_and_type(
+    session: Any, key: str, spelling: str, ansi: str
+) -> None:
+    extra, group_by, slot = LITERAL_SPELLINGS[spelling]
+    data_type = LITERAL_KEYS[key][0]
+    spark_rows = LITERAL_KEYS[key][slot]
+    seed(session, "copy-on-write")
+    session.conf.set("spark.sql.ansi.enabled", ansi)
+    frame = session.sql(
+        f"SELECT {key} AS m{extra}, count(*) AS n FROM u GROUP BY {group_by.format(key=key)}"
+    )
+    assert dict(frame.dtypes)["m"] == data_type
+    assert ordered(frame.collect()) == ordered(spark_rows)
+
+
+@pytest.mark.parametrize("ansi", ANSI)
+def test_an_integer_literal_key_with_rollup_answers_sparks_rows_and_type(
+    session: Any, ansi: str
+) -> None:
+    seed(session, "copy-on-write")
+    session.conf.set("spark.sql.ansi.enabled", ansi)
+    frame = session.sql("SELECT k % 2 AS m, count(*) AS n FROM u GROUP BY k % 2 WITH ROLLUP")
+    assert dict(frame.dtypes)["m"] == "int"
+    assert ordered(frame.collect()) == ordered(PARITY_ROWS)
 
 
 @pytest.mark.parametrize("mode", MODES)
