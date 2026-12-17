@@ -231,6 +231,26 @@ fn every_other_modifier_shape_is_refused_with_its_name() {
             Shape::All,
         ),
         ("SELECT k FROM u ORDER BY k WITH ROLLUP", Shape::Unplaced),
+        (
+            "SELECT 5 AS a, count(*) AS n FROM u GROUP BY 1 WITH ROLLUP",
+            Shape::Position,
+        ),
+        (
+            "SELECT 5 AS a, count(*) AS n FROM u GROUP BY 1 WITH CUBE",
+            Shape::Position,
+        ),
+        (
+            "SELECT count(*) AS n FROM u GROUP BY (1) WITH ROLLUP",
+            Shape::Position,
+        ),
+        (
+            "SELECT k, v, count(*) FROM u GROUP BY k, -2 WITH ROLLUP",
+            Shape::Position,
+        ),
+        (
+            "INSERT INTO t4 SELECT k, count(*) FROM u GROUP BY k, 2 WITH CUBE",
+            Shape::Position,
+        ),
     ];
     for dialect in [&DatabricksDialect {} as &dyn Dialect, &GenericDialect {}] {
         for (sql, shape) in cases {
@@ -321,4 +341,23 @@ async fn the_belt_plans_the_rewritten_statement_and_refuses_before_planning() {
         .await
         .expect_err("refused");
     assert_eq!(error.to_string(), Shape::Twice.refusal().to_string());
+}
+
+#[test]
+fn an_integer_key_is_a_position_only_under_a_modifier() {
+    let dialect = DatabricksDialect {};
+    for sql in [
+        "SELECT 5 AS a, count(*) AS n FROM u GROUP BY ROLLUP (1)",
+        "SELECT k, count(*) AS n FROM u GROUP BY 1",
+        "SELECT k + 1, count(*) AS n FROM u GROUP BY k + 1 WITH ROLLUP",
+    ] {
+        assert!(!matches!(regroup_sql(sql, &dialect), Some(Err(_))), "{sql}");
+    }
+    let mut position = Parser::new(&dialect)
+        .try_with_sql("(SELECT count(*) FROM u GROUP BY -(1) WITH CUBE)")
+        .expect("tokenizes")
+        .parse_expr()
+        .expect("parses");
+    let error = regroup_expr(&mut position).expect("refused");
+    assert_eq!(error.to_string(), Shape::Position.refusal().to_string());
 }

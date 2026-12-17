@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from repark import functions
 from repark.spark import SparkSession as ReparkSession
 
 REFUSAL = "is refused: RePark plans only one WITH ROLLUP or WITH CUBE"
@@ -32,6 +33,10 @@ MERGE = (
 )
 MERGED = [(1, 2), (2, 1), (None, 100), (None, 1), (None, 4)]
 WITH_T4 = [(1, 2), (2, 1), (7, 7), (None, 1), (None, 4)]
+FEXPR_COUNT = (
+    "(SELECT count(*) FROM (SELECT k FROM VALUES (1), (2), (CAST(NULL AS INT)) AS x(k) "
+    "GROUP BY k WITH ROLLUP) y)"
+)
 
 READS = {
     "with_rollup": ("SELECT k, count(*) FROM u GROUP BY k WITH ROLLUP", ROLLUP_K),
@@ -163,6 +168,11 @@ REFUSED_WRITES = {
         REFUSAL,
     ),
     "merge_source_two_modifiers": (MERGE.format(g="k WITH ROLLUP WITH CUBE"), "t", REFUSAL),
+    "insert_position_key": (
+        "INSERT INTO t4 SELECT 5 AS a, count(*) AS n FROM u GROUP BY 1 WITH ROLLUP",
+        "t4",
+        "GROUP BY with a position",
+    ),
     "insert_exists_correlated": (
         "INSERT INTO t3 SELECT k FROM t WHERE EXISTS (SELECT count(*) FROM u WHERE u.k = t.k "
         "GROUP BY u.k WITH ROLLUP)",
@@ -331,6 +341,21 @@ def test_a_refused_modifier_write_keeps_rows_snapshot_and_metadata(
         session.sql(sql).collect()
     assert stored(session, target) == rows_before
     assert metadata_state(warehouse, target) == state_before
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_an_fexpr_subquery_with_rollup_answers_sparks_rows(session: Any, mode: str) -> None:
+    seed(session, mode)
+    frame = session.table("t").select("k", functions.expr(FEXPR_COUNT).alias("n"))
+    assert ordered(frame.collect()) == [(1, 4), (None, 4)]
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_an_fexpr_subquery_with_rollup_writes_sparks_rows(session: Any, mode: str) -> None:
+    seed(session, mode)
+    frame = session.table("t").select("k", functions.expr(FEXPR_COUNT).alias("v"))
+    frame.writeTo("hc.ns.t4").append()
+    assert stored(session, "t4") == ordered([(1, 4), (7, 7), (None, 4)])
 
 
 @pytest.mark.parametrize("key", sorted(REFUSED_CTAS))
