@@ -11,7 +11,7 @@ accuracy contracts restored in condensed form (see the unit ledger's findings di
 
 ## Purpose
 
-Source for the ANSI SQL door. `lib.rs` is a manifest and `router.rs` owns routing. Every behavior,
+Source for the ANSI SQL door. `lib.rs` is a manifest and `router.rs` owns routing. Every behavior
 has a test in the same change.
 Source documentation may retain model provenance; code-quality grade tags stay outside code.
 
