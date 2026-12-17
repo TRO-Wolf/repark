@@ -10,7 +10,7 @@ use repark_iceberg::write::merge::{
 };
 
 use super::super::df_guards::ungrouped_subquery::ReparkUngroupedSubqueryPredicate;
-use crate::{ReparkSession, refuse_ungrouped_merge_condition};
+use crate::{ReparkSession, ungrouped_merge_condition_refusal};
 
 const CARD: &str = "EXISTS-OVER-AGGREGATE-1";
 
@@ -548,9 +548,8 @@ async fn a_merge_condition_holding_the_family_is_refused_before_any_write() {
     let session = session();
     for (seat, on, condition) in MERGE_SEATS {
         let spec = merge_spec(seat, on, condition);
-        let message = refuse_ungrouped_merge_condition(session.context(), "datafusion", &spec)
+        let message = ungrouped_merge_condition_refusal(session.context(), "datafusion", &spec)
             .await
-            .err()
             .unwrap_or_else(|| panic!("{seat} {on} {condition} must be refused"))
             .to_string();
         assert!(
@@ -571,9 +570,9 @@ async fn a_merge_condition_outside_the_family_is_left_to_the_merge() {
     for condition in MERGE_CONDITIONS_LEFT_ALONE {
         for seat in ["MATCHED", "NOT MATCHED"] {
             let spec = merge_spec(seat, "t.k = s.k", condition);
-            refuse_ungrouped_merge_condition(session.context(), "datafusion", &spec)
-                .await
-                .unwrap_or_else(|error| panic!("{seat} {condition}: {error}"));
+            let refusal =
+                ungrouped_merge_condition_refusal(session.context(), "datafusion", &spec).await;
+            assert!(refusal.is_none(), "{seat} {condition}: {refusal:?}");
         }
     }
 }

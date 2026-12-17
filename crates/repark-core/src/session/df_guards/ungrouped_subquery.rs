@@ -158,7 +158,7 @@ fn groups_by_sets(aggregate: &Aggregate) -> bool {
         .any(|key| matches!(key, Expr::GroupingSet(_)))
 }
 
-pub fn holds_ungrouped_subquery(plan: &LogicalPlan) -> bool {
+fn holds_ungrouped_subquery(plan: &LogicalPlan) -> bool {
     let mut found = false;
     let walked = plan.apply_with_subqueries(|node| {
         node.apply_expressions(|expr| {
@@ -186,11 +186,11 @@ fn stop_when(found: bool) -> TreeNodeRecursion {
     }
 }
 
-pub async fn refuse_ungrouped_merge_condition(
+pub async fn ungrouped_merge_condition_refusal(
     ctx: &SessionContext,
     catalog: &str,
     spec: &MergeSpec,
-) -> Result<()> {
+) -> Option<DataFusionError> {
     let target = std::iter::once(catalog.to_string())
         .chain(spec.target.namespace().iter().cloned())
         .chain(std::iter::once(spec.target.name().to_string()))
@@ -233,7 +233,7 @@ pub async fn refuse_ungrouped_merge_condition(
             )),
         };
         if let Some(note) = unplanned {
-            return Err(DataFusionError::Plan(format!(
+            return Some(DataFusionError::Plan(format!(
                 "[UNSUPPORTED_MERGE_CONDITION.SUBQUERY] MERGE operation contains unsupported \
                  {seat} condition. Subqueries are not allowed: {condition}.{note} RePark refuses a \
                  [NOT] EXISTS or IN over a correlated aggregate in a MERGE condition before any \
@@ -241,7 +241,7 @@ pub async fn refuse_ungrouped_merge_condition(
             )));
         }
     }
-    Ok(())
+    None
 }
 
 fn plain_or_quoted(part: &str) -> String {

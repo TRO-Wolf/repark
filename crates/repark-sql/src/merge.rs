@@ -45,7 +45,9 @@ pub(crate) async fn execute_merge(cx: &EngineContext<'_>, merge: &Merge) -> Resu
         ));
     }
     let (catalog_name, spec) = lower(&merge.table, &merge.source, &merge.on, &merge.clauses)?;
-    repark_core::refuse_ungrouped_merge_condition(cx.ctx, &catalog_name, &spec).await?;
+    repark_core::ungrouped_merge_condition_refusal(cx.ctx, &catalog_name, &spec)
+        .await
+        .map_or(Ok(()), Err)?;
     if let Some(catalog) = cx.catalogs.get(&catalog_name) {
         repark_iceberg::write::refuse_encrypted_write(catalog.as_ref(), &spec.target).await?;
     }
