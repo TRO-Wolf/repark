@@ -661,6 +661,7 @@ python/repark/tests/writes/test_store_string_assign_1_update.py	4	21.5
 python/repark/tests/writes/test_store_timestamp_utc_1.py	5	218.9
 python/repark/tests/writes/test_string_cast_silent_1_all_text.py	0	10.0
 python/repark/tests/writes/test_string_cast_silent_1_store.py	1	4.8
+python/repark/tests/writes/test_table_sample_refused.py	5	0
 python/repark/tests/writes/test_temp_view_ddl_target_1.py	6	19.1
 python/repark/tests/writes/test_temp_view_ddl_target_2.py	6	3.1
 python/repark/tests/writes/test_temp_view_name_case.py	3	7.5
