@@ -237,7 +237,7 @@ def test_a_cte_named_like_the_struct_column_reads_sparks_field(session: Any) -> 
         "SELECT t.id, t.a.x AS b FROM t JOIN a ON a.k = t.id"
     )
     assert ordered(frame.collect()) == [(1, 1), (2, 2), (4, 4)]
-    with pytest.raises(Exception, match="UNRESOLVED_COLUMN|No field named"):
+    with pytest.raises(Exception, match=r"UNRESOLVED_COLUMN|No field named"):
         session.sql(
             "WITH q AS (SELECT y AS x, x AS k FROM s) "
             "SELECT t.id, t.q.x AS b FROM t JOIN q ON q.k = t.id"
