@@ -4,6 +4,9 @@
 
 **Status:** filed 2026-11-11, not dispatched. Severity **S3** (the result moves from by-name wrong rows, S2, to a refusal). Introduced by STRUCT-COMPARE-SEAT-FAMILY-1 for the cells that base answered by name; pre-existing for the `=` and `IN` arms, which #1292 already had.
 
+**Status 2026-12-18:** the `spark_integral_literal` arm, a scalar key that holds an integer literal such as `ROLLUP
+(CASE i WHEN 1 ...)`, is fixed by #1620 (unit WR2). The struct forms stand.
+
 **Measured:**
 
 - Repro: `SELECT CASE s WHEN rv THEN 'x' ELSE 'y' END AS g, count(*) AS n FROM F2 GROUP BY ROLLUP (CASE s WHEN rv THEN 'x' ELSE 'y' END)`, with `s STRUCT<a,b>` and `rv STRUCT<b,a>`. Spark answers `[["x",2],["y",1],[null,3]]`; base answers `[["x",1],["y",2],[null,3]]`; head refuses with a classless schema error.

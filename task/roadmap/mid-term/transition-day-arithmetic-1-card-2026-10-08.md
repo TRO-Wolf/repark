@@ -9,6 +9,12 @@ and the declared 16 (its R-4 and R-5 rows):
 [zone-horizon-render-1-ledger.md](../../ledgers/staging/zone-horizon-render-1-ledger.md).
 The unit that found the cells is [zone-horizon-render-1-card-2026-10-07.md](zone-horizon-render-1-card-2026-10-07.md).
 
+**Status 2026-12-18:** scheduled after the containment unit CONT1 (the owner, 2026-12-18, "Yes to all" to the
+orchestrator's recommendations). Still wrong, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator, in an America/New_York session: `TIMESTAMP
+'2024-03-09 12:00:00' + INTERVAL 1 DAY` is `2024-03-10 12:00:00` on Spark and `2024-03-10 13:00:00` on RePark; an
+INSERT stores it.
+
 ## Why
 
 ZONE-HORIZON-RENDER-1 made every instant and wall-clock render read the final DST rule after 2099,

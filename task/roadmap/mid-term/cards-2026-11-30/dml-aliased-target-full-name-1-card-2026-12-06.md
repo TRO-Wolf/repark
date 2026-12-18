@@ -8,6 +8,12 @@ verifier, which saw the same on main's routes.
 orchestrator's table of six ratings): RePark accepts a name Spark rejects and then changes the rows the statement
 plainly means.
 
+**Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
+containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator: the DELETE and the UPDATE, the `IN`-subquery UPDATE
+among them, commit where Spark refuses, on copy-on-write, merge-on-read and with ANSI off. Reads refuse on both
+engines.
+
 ## Divergence
 
 ```sql

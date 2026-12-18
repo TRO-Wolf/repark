@@ -4,6 +4,11 @@
 
 **Status:** filed 2026-11-19; not dispatched.
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Not
+reproduced: the shape is equal or refused on main (measured 2026-12-17 on the product of main `1d873bf69` by a
+read-only `claude-haiku-5-5` run, its counts checked by the orchestrator). Reopen with a statement that reproduces
+it.
+
 **Severity: S3, not label-blocking** (owner, 2026-11-19, about 18:00 UTC, verbatim: "merge 1371 on green, N7 S1, residual S3, carry on"). Accepted under ruling 3 (owner, about 14:45 UTC, verbatim: "go with delta 3"), which accepts delta 3 of [CSV-SCHEMA-TIMESTAMP-ZONE-1](csv-schema-timestamp-zone-1-card-2026-11-19.md) with this residual named.
 
 ## Finding

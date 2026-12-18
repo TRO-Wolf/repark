@@ -4,6 +4,10 @@
 
 **Status:** open. Not scheduled. Not attributed to a unit.
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Fixed by
+#1018; equal on main (measured 2026-12-17 on the product of main `1d873bf69` by a read-only `claude-haiku-5-5` run,
+its counts checked by the orchestrator).
+
 **Grade:** B (product Rust). **Executor tier:** not chosen. The tier is decided after the acceptance criteria below are settled. **Verifier:** Opus, in every case.
 
 **Retires:** when registry row `ICE-TSNS-SQL-1-R-007` reads FIXED with a pin on every door in the checklist, or when the owner declines the fix and the row says so.

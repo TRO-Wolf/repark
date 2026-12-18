@@ -4,6 +4,10 @@
 
 **Status:** filed 2026-11-19, not dispatched. Its step 0 runs after unit 1 merges, because unit 1 changes when a held frame parses. For the owner's morning read, as Fable's guidance.
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). The
+card's shapes equal Spark on main, fixed by #1386 (measured 2026-12-17 on the product of main `1d873bf69` by a
+read-only `claude-haiku-5-5` run, its counts checked by the orchestrator).
+
 **Severity: S1 by class, label-blocking** (Fable's guidance under the owner's delegation of 2026-11-19, about 01:28 UTC; Fable's Q8 ruling (ii), widened to the materialisation-timing family).
 
 ## Finding

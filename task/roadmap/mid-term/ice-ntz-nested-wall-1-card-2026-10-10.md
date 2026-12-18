@@ -5,6 +5,11 @@
 **Status:** open. Target v1.5.5. One unit of its own.
 **Status 2026-10-20:** stopgap shipped by U-8 (ICE-NTZ-NESTED-REFUSE-1, ruling T-3): outside UTC every door refuses an instant for such a leaf with one hint; this card's lift is the 1.5.7 unit.
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Closed
+as a silent wrong store: the shape is refused outside UTC (measured 2026-12-17 on the product of main `1d873bf69`
+by a read-only `claude-haiku-5-5` run, its counts checked by the orchestrator). The refusal where Spark answers
+stays a gap, not a wrong row.
+
 **Sibling:** card ICE-TSNS-NESTED-1, which refuses a nested `timestamp_ns` leaf by name:
 [ice-tsns-nested-1-card-2026-10-09.md](ice-tsns-nested-1-card-2026-10-09.md).
 Parity row: ICE-TSNS-SQL-1-R-011 in [docs/spark-sql-iceberg-parity.md](../../../docs/spark-sql-iceberg-parity.md).
