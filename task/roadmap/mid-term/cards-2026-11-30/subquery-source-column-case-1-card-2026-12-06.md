@@ -6,6 +6,10 @@
 orchestrator's table of six ratings): a `DELETE` removes other rows than Spark's; the workload replay holds no
 subquery `DELETE`.
 
+**Status 2026-12-18:** contained by #1625 (unit CONT1). Spark's rows on Spark-door reads, INSERT, INSERT OVERWRITE,
+CREATE TABLE AS SELECT and MERGE sources. Refused, where Spark answers: the shape in a DELETE, on the native door and
+in a case-sensitive MERGE source.
+
 **Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
 containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
 `claude-haiku-5-5` run, its counts checked by the orchestrator: plain reads and `INSERT ... SELECT` are wrong too
