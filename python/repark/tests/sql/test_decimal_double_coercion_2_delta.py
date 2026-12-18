@@ -27,6 +27,7 @@ PREDICATES = {
     "scalar": ("{z} = (SELECT min(c) FROM " + V + " AS t(c))", False),
 }
 SELECT_LIST_IN = "Physical plan does not support logical expression InSubquery"
+NESTED_NOT_IN = "NOT-IN-SUBQUERY-DISJUNCT-1"
 SEATS: dict[str, Callable[[Any, str], Any]] = {
     "fexpr_filter": lambda frame, text: frame.filter(sf.expr(text)),
     "fexpr_select": lambda frame, text: frame.select(sf.expr(text).alias("p")),
@@ -185,7 +186,8 @@ def test_every_fragment_seat_over_a_mixed_values_answers_as_spark(spark: Any, ce
     truth = (is_min if predicate == "scalar" else member) != negated
     frame = SEATS[seat](spark.sql("SELECT 1 AS id"), template.format(z=text_z))
     if predicate in ("in", "notin") and seat not in ("fexpr_filter", "filter_str"):
-        with pytest.raises(Exception, match=SELECT_LIST_IN):
+        refusal = NESTED_NOT_IN if predicate == "notin" else SELECT_LIST_IN
+        with pytest.raises(Exception, match=refusal):
             frame.collect()
         return
     if seat in ("fexpr_filter", "filter_str"):

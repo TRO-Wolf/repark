@@ -8,6 +8,10 @@ Iceberg 1.11.0; Spark read every stored table.
 
 **Status:** in the containment unit CONT1, not merged. v1.5.11 and main have the defect.
 
+**Status 2026-12-18, evening:** contained by #1625 (unit CONT1). Every `TABLESAMPLE` is refused at each place a
+statement or an expression string enters planning, on both doors; a refused write changes nothing. `DataFrame.sample`
+is unchanged.
+
 ## Finding
 
 Over `t(k)` holding 1, 2 and 3:

@@ -9,6 +9,8 @@ The directory holds the unit pins of [conform_stage.rs](../conform_stage.rs), th
   main did; a scalar `arrow_cast(<timestamp>, 'Date32' | 'Utf8')`, the `MERGE … UPDATE` store,
   becomes `CAST`, and a `DATE` source keeps its `arrow_cast`. Each test is the killer of one
   mutant in [mutants.json](../../../../../task/wo/store-timestamp-utc-1/evidence/mutants.json).
+  **CONT1 (2026-12-18):** two new type-level pins cover the nested leaves that now
+  take the session zone and the leaves that stay with the Arrow cast.
 
 - **The cost gate (WRITE-SPINE-1 step 2, verification round 2, 2026-10-26):** no unit test measures cost. The head's cost against base on the ZONE-SEAM-1 perf set, including the planned-plan reuse of fix round 2, is recorded in [step-2-cost-2026-10-26.md](../../../../../task/wo/write-spine-1/evidence/step-2-cost-2026-10-26.md) under alternated base and head order with thirty-run medians over twelve or more rounds (WS2-36).
 

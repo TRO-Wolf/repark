@@ -11,6 +11,9 @@ from repark.spark import SparkSession as ReparkSession
 
 SEEDED_IDS = [1, 2, 3, 4, 5, 6]
 REFUSAL = "DELETE with a subquery in its WHERE clause is refused"
+UNRESOLVED = r"\[UNRESOLVED_COLUMN\.WITH_SUGGESTION\] .* `ice`\.`ns`\.`t`\.`k`"
+REFUSED_AS_UNRESOLVED = {"exists_target_alias"}
+CAPTURE = "DML-NESTED-TARGET-PATH-CAPTURE-1"
 SHADOWED = {
     "exists_bare": (
         "DELETE FROM ice.ns.t WHERE EXISTS "
@@ -115,7 +118,8 @@ def test_a_shadowed_target_name_refuses_and_keeps_the_table(
 ) -> None:
     seed_target(session, mode)
     before = count_snapshots(session)
-    with pytest.raises(Exception, match=REFUSAL):
+    refusal = UNRESOLVED if key in REFUSED_AS_UNRESOLVED else CAPTURE
+    with pytest.raises(Exception, match=refusal):
         session.sql(SHADOWED[key]).collect()
     assert read_kept_ids(session) == SEEDED_IDS
     assert count_snapshots(session) == before

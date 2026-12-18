@@ -37,6 +37,7 @@ pub mod nested_column;
 pub mod nested_ns_gate;
 pub mod nested_type_sql;
 pub mod ntz_store;
+pub mod outer_capture;
 pub mod output_spec;
 /// OV1 exclusive full-table overwrite commit (stage-then-swap).
 pub mod overwrite;
@@ -52,6 +53,7 @@ pub(crate) mod position_delete;
 pub(crate) mod position_delete_batch;
 /// Identity DELETE/UPDATE (G3-E8 A1): SELECT over pinned `(_file, _pos)`, MERGE write arms.
 pub mod predicate_dml;
+pub mod qualifier_capture;
 pub mod resource_bound;
 pub mod scan_concurrency;
 pub mod scan_prune;
