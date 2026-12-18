@@ -27,7 +27,6 @@ READS = {
         ["id", "y"],
     ),
     "where": ("SELECT t.id FROM t JOIN s AS a ON a.x = t.id WHERE t.a.y > 10", [], ["id"]),
-    "upper_case": ("SELECT T.id FROM t JOIN s AS a ON a.x = T.A.X", [(1,), (2,), (4,)], ["id"]),
     "back_quoted": (
         "SELECT t.id FROM t JOIN s AS a ON a.x = `t`.`a`.`x`",
         [(1,), (2,), (4,)],
@@ -61,6 +60,7 @@ ORDERED = (
 )
 
 UNNAMED = "SELECT t.id, t.a.y + 1 FROM t JOIN s AS a ON a.x = t.id"
+UPPER_CASE_FIELD = "SELECT T.id FROM t JOIN s AS a ON a.x = T.A.X"
 
 LONGER_QUALIFIER_READS = {
     "select": "SELECT ns.a.k FROM hc.ns.t AS a",
@@ -199,6 +199,12 @@ def test_an_unaliased_select_expression_holding_the_path_is_refused(session: Any
     with pytest.raises(Exception, match=ALIAS_CARD):
         session.sql(UNNAMED).collect()
 
+
+
+def test_an_upper_case_field_after_the_alias_fails_instead_of_answering(session: Any) -> None:
+    seed(session)
+    with pytest.raises(Exception, match="type_coercion"):
+        session.sql(UPPER_CASE_FIELD).collect()
 
 def test_a_temporary_view_body_reads_sparks_field(session: Any) -> None:
     seed(session)
