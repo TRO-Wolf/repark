@@ -585,6 +585,7 @@ python/repark/tests/types/test_types_simple_string.py	2	0.0
 python/repark/tests/types/test_types_x2_census.py	5	0.0
 python/repark/tests/types/test_uuid_cast_window_1.py	0	0.0
 python/repark/tests/writes/test_a13_ctas_fallback.py	2	0.1
+python/repark/tests/writes/test_aliased_dml_target_full_name.py	5	0
 python/repark/tests/writes/test_cast_overflow_insert_1.py	6	23.2
 python/repark/tests/writes/test_cow_update_unmatched_1.py	1	7.6
 python/repark/tests/writes/test_ctas_division_writeback.py	2	0.0

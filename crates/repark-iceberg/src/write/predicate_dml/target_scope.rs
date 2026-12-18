@@ -1,13 +1,19 @@
 use std::ops::ControlFlow;
 
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
-use datafusion::error::Result;
+use datafusion::error::{DataFusionError, Result};
 use datafusion::logical_expr::{Expr as PlanExpr, LogicalPlan};
 use datafusion::physical_plan::SendableRecordBatchStream;
 use datafusion::prelude::SessionContext;
-use datafusion::sql::sqlparser::ast::{Expr, Ident, Query, SetExpr, TableFactor, Visit, Visitor};
+use datafusion::sql::sqlparser::ast::{
+    AssignmentTarget, Expr, Ident, ObjectName, Query, SetExpr, Statement, TableFactor,
+    TableWithJoins, Visit, Visitor,
+};
+use repark_common::spark_error;
 
-use super::{PredicateDmlSpec, object_name_parts};
+use super::{
+    PredicateDmlSpec, delete_target_and_alias, object_name_parts, update_target_and_alias,
+};
 
 pub(super) fn rewrite_rebinds(expr: &Expr, target_parts: &[String], alias: &str) -> bool {
     let mut scopes = Scopes {
@@ -120,3 +126,151 @@ impl Visitor for Scopes<'_> {
         ControlFlow::Continue(())
     }
 }
+
+pub(crate) fn refuse_aliased_target_name(statement: &Statement) -> Result<()> {
+    let (name, alias, exprs, set_names) = match statement {
+        Statement::Delete(delete) => {
+            let Some((name, Some(alias))) = delete_target_and_alias(delete) else {
+                return Ok(());
+            };
+            (
+                name,
+                alias,
+                delete.selection.iter().collect::<Vec<_>>(),
+                Vec::new(),
+            )
+        }
+        Statement::Update(update) => {
+            let Some((name, Some(alias))) = update_target_and_alias(update) else {
+                return Ok(());
+            };
+            let mut exprs: Vec<&Expr> = update.selection.iter().collect();
+            let mut set_names = Vec::new();
+            for assignment in &update.assignments {
+                exprs.push(&assignment.value);
+                if let AssignmentTarget::ColumnName(column) = &assignment.target {
+                    set_names.push(name_idents(column));
+                }
+            }
+            (name, alias, exprs, set_names)
+        }
+        _ => return Ok(()),
+    };
+    let parts = object_name_parts(name);
+    let mut scan = TargetName {
+        table: parts.last().map(String::as_str).unwrap_or_default(),
+        parts: &parts,
+        alias: &alias,
+        provided: Vec::new(),
+    };
+    for idents in &set_names {
+        if let Some(qualifier) = scan.target_qualifier(idents) {
+            return Err(unresolved(idents, qualifier, &alias));
+        }
+    }
+    for expr in exprs {
+        if let ControlFlow::Break((idents, qualifier)) = expr.visit(&mut scan) {
+            return Err(unresolved(&idents, qualifier, &alias));
+        }
+    }
+    Ok(())
+}
+
+fn name_idents(name: &ObjectName) -> Vec<Ident> {
+    name.0
+        .iter()
+        .filter_map(|part| part.as_ident().cloned())
+        .collect()
+}
+
+fn quoted<'a>(parts: impl Iterator<Item = &'a str>) -> String {
+    parts
+        .map(|part| format!("`{part}`"))
+        .collect::<Vec<_>>()
+        .join(".")
+}
+
+fn unresolved(idents: &[Ident], qualifier: usize, alias: &str) -> DataFusionError {
+    let column = quoted(idents.iter().map(|ident| ident.value.as_str()));
+    let suggestion = quoted(
+        std::iter::once(alias).chain(idents[qualifier..].iter().map(|ident| ident.value.as_str())),
+    );
+    DataFusionError::Plan(spark_error::message(
+        spark_error::UNRESOLVED_COLUMN_WITH_SUGGESTION,
+        &[
+            ("columnName", column.as_str()),
+            ("suggestions", suggestion.as_str()),
+        ],
+    ))
+}
+
+struct TargetName<'a> {
+    table: &'a str,
+    parts: &'a [String],
+    alias: &'a str,
+    provided: Vec<bool>,
+}
+
+impl TargetName<'_> {
+    fn target_qualifier(&self, idents: &[Ident]) -> Option<usize> {
+        let named = self.parts.len() >= 2
+            && idents.len() > self.parts.len()
+            && idents
+                .first()
+                .is_some_and(|first| !first.value.eq_ignore_ascii_case(self.alias))
+            && self
+                .parts
+                .iter()
+                .zip(idents)
+                .all(|(part, ident)| part.eq_ignore_ascii_case(&ident.value));
+        named.then_some(self.parts.len())
+    }
+
+    fn provides(&self, from: &TableWithJoins) -> bool {
+        std::iter::once(&from.relation)
+            .chain(from.joins.iter().map(|join| &join.relation))
+            .any(|factor| match factor {
+                TableFactor::Table { name, alias, .. } => match alias {
+                    Some(alias) => alias.name.value.eq_ignore_ascii_case(self.table),
+                    None => object_name_parts(name)
+                        .last()
+                        .is_some_and(|last| last.eq_ignore_ascii_case(self.table)),
+                },
+                TableFactor::Derived { alias, .. } => alias
+                    .as_ref()
+                    .is_some_and(|alias| alias.name.value.eq_ignore_ascii_case(self.table)),
+                _ => true,
+            })
+    }
+}
+
+impl Visitor for TargetName<'_> {
+    type Break = (Vec<Ident>, usize);
+
+    fn pre_visit_query(&mut self, query: &Query) -> ControlFlow<Self::Break> {
+        let provided = match query.body.as_ref() {
+            SetExpr::Select(select) => select.from.iter().any(|from| self.provides(from)),
+            _ => true,
+        };
+        self.provided.push(provided);
+        ControlFlow::Continue(())
+    }
+
+    fn post_visit_query(&mut self, _query: &Query) -> ControlFlow<Self::Break> {
+        self.provided.pop();
+        ControlFlow::Continue(())
+    }
+
+    fn pre_visit_expr(&mut self, expr: &Expr) -> ControlFlow<Self::Break> {
+        if let Expr::CompoundIdentifier(idents) = expr
+            && !self.provided.contains(&true)
+            && let Some(qualifier) = self.target_qualifier(idents)
+        {
+            return ControlFlow::Break((idents.clone(), qualifier));
+        }
+        ControlFlow::Continue(())
+    }
+}
+
+#[cfg(test)]
+mod tests;

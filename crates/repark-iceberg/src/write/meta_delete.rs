@@ -41,6 +41,7 @@ struct ColumnScope<'a> {
 
 #[allow(clippy::missing_errors_doc)]
 pub fn try_meta_delete_target(statement: &Statement) -> Result<Option<MetaDeleteTarget>> {
+    crate::write::predicate_dml::target_scope::refuse_aliased_target_name(statement)?;
     let Statement::Delete(delete) = statement else {
         return Ok(None);
     };
