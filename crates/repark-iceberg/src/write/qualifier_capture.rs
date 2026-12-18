@@ -22,7 +22,11 @@ pub fn capture_refusal(statement: &Statement) -> Option<DataFusionError> {
 
 #[must_use]
 pub fn aliased_target_refusal(statement: &Statement) -> Option<DataFusionError> {
-    crate::write::predicate_dml::target_scope::refuse_aliased_target_name(statement).err()
+    crate::write::predicate_dml::target_scope::refuse_aliased_target_name(statement)
+        .and_then(|()| {
+            crate::write::predicate_dml::target_scope::refuse_aliased_target_suffix(statement)
+        })
+        .err()
 }
 
 #[must_use]

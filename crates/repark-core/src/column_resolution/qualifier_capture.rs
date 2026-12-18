@@ -97,6 +97,11 @@ mod tests {
             "DELETE FROM datafusion.public.t AS a WHERE datafusion.public.t.k > 1",
             "UPDATE datafusion.public.t AS a SET v = -1 WHERE datafusion.public.t.k > 1",
             "UPDATE datafusion.public.t AS a SET v = datafusion.public.t.v + 1 WHERE a.k > 1",
+            "DELETE FROM datafusion.public.t AS a WHERE t.k > 1",
+            "DELETE FROM datafusion.public.t AS a WHERE public.t.k > 1",
+            "DELETE FROM datafusion.public.t a WHERE T.K > 1",
+            "DELETE FROM datafusion.public.t AS a WHERE t.a.x > 2",
+            "UPDATE datafusion.public.t AS t SET v = -1 WHERE public.t.k > 1",
         ] {
             let error = belt.plan(sql).await.unwrap_err().to_string();
             assert!(error.contains("UNRESOLVED_COLUMN"), "{sql}: {error}");
@@ -104,7 +109,9 @@ mod tests {
         for sql in CONTROLS.into_iter().chain([
             "DELETE FROM datafusion.public.t AS a WHERE a.k > 1",
             "UPDATE datafusion.public.t SET v = -1 WHERE datafusion.public.t.k > 1",
-            "DELETE FROM datafusion.public.t AS a WHERE t.a.x > 2",
+            "DELETE FROM datafusion.public.t WHERE t.k > 1",
+            "DELETE FROM datafusion.public.t AS t WHERE t.k > 1",
+            "UPDATE datafusion.public.t AS a SET v = -1 WHERE t.k > 1",
         ]) {
             let actual = belt.plan(sql).await;
             let expected = ctx.state().create_logical_plan(sql).await;
