@@ -4,6 +4,10 @@
 
 **Status:** filed 2026-11-19; not dispatched.
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Not
+reproduced (measured 2026-12-17 on the product of main `1d873bf69` by a read-only `claude-haiku-5-5` run, its
+counts checked by the orchestrator). Reopen with a statement that reproduces it.
+
 **Severity: S2, not label-blocking** (ruling 1, about 12:17 UTC: the sketch's §7 Q3 default, "the loud ones (N2, N5, N6, N9, N10) S2").
 
 ## Finding

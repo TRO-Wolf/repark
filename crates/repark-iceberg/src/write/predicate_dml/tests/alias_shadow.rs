@@ -48,19 +48,30 @@ fn update_allowed(sql: &str) -> bool {
 #[test]
 fn a_full_target_name_under_a_relation_of_the_alias_name_is_declined() {
     for sql in [
+        "DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns2.t WHERE t.k = ice.ns.t.k)",
+        "DELETE FROM ice.ns.t WHERE b IN (SELECT ice.ns.t.b FROM ice.ns.t WHERE ice.ns.t.id = 1)",
+    ] {
+        assert!(!delete_allowed(sql), "must decline {sql:?}");
+        assert!(!meta_target(sql), "metadata delete must decline {sql:?}");
+    }
+    for sql in [
         "DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k AND t.y > 20)",
         "DELETE FROM ice.ns.t WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k)",
         "DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.su T WHERE T.k = ice.ns.t.k)",
         "DELETE FROM ice.ns.t WHERE k IN (SELECT t.k FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k)",
         "DELETE FROM ice.ns.t WHERE k NOT IN (SELECT t.k FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k)",
-        "DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns2.t WHERE t.k = ice.ns.t.k)",
-        "DELETE FROM ice.ns.t WHERE b IN (SELECT ice.ns.t.b FROM ice.ns.t WHERE ice.ns.t.id = 1)",
-        "DELETE FROM ice.ns.t AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t.k)",
-        "DELETE FROM ice.ns.t AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t.k)",
         "DELETE FROM ice.ns.ice WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = ice.ns.ice.k)",
     ] {
-        assert!(!delete_allowed(sql), "must decline {sql:?}");
-        assert!(!meta_target(sql), "metadata delete must decline {sql:?}");
+        let statement = parse_statement(sql);
+        for refused in [
+            try_allowed_delete_in(&statement).err(),
+            try_meta_delete_target(&statement).err(),
+        ] {
+            assert!(
+                refused.is_some_and(|error| crate::write::qualifier_capture::is_refusal(&error)),
+                "{sql:?} must meet the qualifier-capture refusal"
+            );
+        }
     }
 }
 
@@ -147,9 +158,7 @@ fn a_full_target_name_outside_the_shadow_still_rewrites() {
     ] {
         assert!(delete_allowed(sql), "must allow {sql:?}");
     }
-    assert!(meta_target(
-        "DELETE FROM ice.ns.t AS a WHERE ice.ns.t.id >= 4"
-    ));
+    assert!(meta_target("DELETE FROM ice.ns.t WHERE ice.ns.t.id >= 4"));
     assert!(update_allowed(
         "UPDATE ice.ns.t SET v = -1 WHERE ice.ns.t.k IN (SELECT t.k FROM ice.ns.su AS t WHERE t.y > 20)"
     ));

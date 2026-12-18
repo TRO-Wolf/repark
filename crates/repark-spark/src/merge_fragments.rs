@@ -17,6 +17,7 @@ pub(crate) async fn maybe_rewrite_merge_fragments(
     catalog: &Arc<dyn Catalog>,
     spec: &mut MergeSpec,
 ) -> Result<()> {
+    refuse_qualifier_capture(ctx, spec)?;
     let case_insensitive = crate::spark_door_case_insensitive(ctx.state().config().options());
     spec.case_insensitive = case_insensitive;
     if case_insensitive {
@@ -28,9 +29,46 @@ pub(crate) async fn maybe_rewrite_merge_fragments(
         }
         rewrite_merge_fragments(ctx, catalog, spec, NameRule::IgnoreCase).await?;
     } else {
+        refuse_captured_source(ctx, spec).await?;
         rewrite_merge_fragments(ctx, catalog, spec, NameRule::Exact).await?;
     }
     Ok(())
+}
+
+fn refuse_qualifier_capture(ctx: &SessionContext, spec: &MergeSpec) -> Result<()> {
+    if !spec.source_from_sql.starts_with('(') {
+        return Ok(());
+    }
+    let state = ctx.state();
+    let dialect = state.config().options().sql_parser.dialect;
+    let probe = format!(
+        "SELECT * FROM {} AS {}",
+        spec.source_from_sql, spec.source_alias
+    );
+    let Ok(datafusion::sql::parser::Statement::Statement(statement)) =
+        state.sql_to_statement(&probe, &dialect)
+    else {
+        return Ok(());
+    };
+    repark_iceberg::write::qualifier_capture::capture_refusal(&statement).map_or(Ok(()), Err)
+}
+
+async fn refuse_captured_source(ctx: &SessionContext, spec: &MergeSpec) -> Result<()> {
+    if !spec.source_from_sql.starts_with('(') {
+        return Ok(());
+    }
+    let state = ctx.state();
+    let probe = format!(
+        "SELECT * FROM {} AS {}",
+        spec.source_from_sql, spec.source_alias
+    );
+    match state.create_logical_plan(&probe).await {
+        Ok(plan) => {
+            repark_iceberg::write::outer_capture::captured_text_refusal(&state, &plan, &probe)
+                .map_or(Ok(()), Err)
+        }
+        Err(_) => Ok(()),
+    }
 }
 
 async fn source_field_names(ctx: &SessionContext, spec: &MergeSpec) -> Result<Vec<String>> {

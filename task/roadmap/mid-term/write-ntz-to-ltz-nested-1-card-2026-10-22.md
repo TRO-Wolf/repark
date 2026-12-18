@@ -10,6 +10,10 @@ the architecture unit that makes this a one-site fix; the owner picks the order.
 **2026-10-22:** Folded into WRITE-SPINE-1 step 2 (owner, 2026-10-22, on the crate-boundary
 evaluation's recommendation).
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Equal to
+Spark on main (measured 2026-12-17 on the product of main `1d873bf69` by a read-only `claude-haiku-5-5` run, its
+counts checked by the orchestrator).
+
 **2026-10-25:** GATE-RETIRE-1 concluded (PR #1187) with the R-011 arm retained and the micros hint corrected, not retired (GR-9).
 
 **Retires:** when the three sites read a nested `TIMESTAMP_NTZ` wall in the session zone, the

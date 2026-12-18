@@ -16,6 +16,8 @@ use crate::write::conflict_filter::top_level_field;
 
 #[allow(clippy::missing_errors_doc)]
 pub fn try_allowed_plain_identity(statement: &Statement) -> Result<Option<AllowedDeleteIn>> {
+    super::target_scope::refuse_aliased_target_name(statement)?;
+    crate::write::qualifier_capture::refuse_capture(statement)?;
     let Statement::Delete(delete) = statement else {
         return Ok(None);
     };
@@ -207,6 +209,8 @@ fn allowed_update_with(
     statement: &Statement,
     accepts_selection: fn(&Expr) -> bool,
 ) -> Result<Option<AllowedDeleteIn>> {
+    super::target_scope::refuse_aliased_target_name(statement)?;
+    crate::write::qualifier_capture::refuse_capture(statement)?;
     let Statement::Update(update) = statement else {
         return Ok(None);
     };

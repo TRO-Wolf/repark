@@ -169,8 +169,25 @@ fn apply_runtime_or_shadow(
             repark_core::redaction::register_config_value(value);
             write_engine_shadow(session, &option, value)
         }
+        None if key == repark_core::PreExecute::GROUP_BY_ORDINAL_KEY => {
+            write_group_by_ordinal(session, value)
+        }
         None => apply_runtime_config(session, key, value, strict_boolean),
     }
+}
+
+fn write_group_by_ordinal(session: &ReparkSession, value: &str) -> Result<()> {
+    repark_core::redaction::register_config_value(value);
+    let enabled = repark_core::PreExecute::parse_group_by_ordinal(value).ok_or_else(|| {
+        refused_boolean_knob(BooleanConfRefusal {
+            key: repark_core::PreExecute::GROUP_BY_ORDINAL_KEY,
+            raw: value.to_string(),
+        })
+    })?;
+    let state_lock = session.context().state_ref();
+    let mut state = state_lock.write();
+    repark_core::PreExecute::set_group_by_ordinal(state.config_mut().options_mut(), enabled);
+    Ok(())
 }
 
 fn apply_runtime_config(

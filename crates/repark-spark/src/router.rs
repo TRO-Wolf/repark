@@ -122,7 +122,9 @@ pub(crate) async fn execute_on_old_route<S: std::hash::BuildHasher>(
             Ok,
         )
         .map_err(|error| crate::show_table_extended::refusal_or(sql, error))?;
-    let canonical_sql = canonical.as_ref();
+    let regrouped = crate::normalize::regrouped(ctx, canonical.as_ref())?;
+    let canonical_sql = regrouped.as_deref().unwrap_or(canonical.as_ref());
+    let located = regrouped.is_none().then_some(sql);
     // Clone the registry snapshot so P11 survives `.await` thread hops.
     let mut catalogs = catalogs.clone();
     catalogs.set_read_only_catalogs(read_only_catalogs.iter().cloned().collect());
@@ -142,7 +144,7 @@ pub(crate) async fn execute_on_old_route<S: std::hash::BuildHasher>(
         cached_frames: crate::insert_overwrite::const_cast::session_holds_cache(temp_views),
         ..write_options.clone()
     };
-    execute_calibrated(ctx, &catalogs, canonical_sql, Some(sql), &write_options).await
+    execute_calibrated(ctx, &catalogs, canonical_sql, located, &write_options).await
 }
 
 async fn execute_calibrated(

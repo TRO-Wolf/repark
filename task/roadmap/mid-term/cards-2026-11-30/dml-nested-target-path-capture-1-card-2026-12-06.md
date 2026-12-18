@@ -7,6 +7,13 @@ DML-SUBQUERY-ALIAS-SHADOW-1 fix (PR #1498, finding B1) and from the step 0 measu
 **Status:** filed, not dispatched. **Rating:** not rated. The orchestrator proposes S1, not label-blocking: it is
 data loss, and it needs a struct or map column in the target, which the label's scalar tables do not have.
 
+**Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
+containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator: the full-name DELETE with `EXISTS` empties the
+table on copy-on-write, merge-on-read and with ANSI off; with `NOT EXISTS` it removes no row where Spark removes
+four; the bare `t.a.x` form is wrong on SELECT and `INSERT ... SELECT` (six rows where Spark has two). The
+map-subscript form did not reproduce.
+
 ## Divergence
 
 ```sql

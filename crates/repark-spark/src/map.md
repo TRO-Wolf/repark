@@ -18,7 +18,7 @@ links its files. The pre-condensation record is
 | dialect | [dialect/map.md](dialect/map.md), [dialect.rs](dialect.rs) | session and executing-parse dialects (`owns_minus_all_rewrite = true`) |
 | dml | [dml_target.rs](dml_target.rs), [update_cast.rs](update_cast.rs), [truncate.rs](truncate.rs), [ctas.rs](ctas.rs), [create_table.rs](create_table.rs), [append_with_options.rs](append_with_options.rs), [write_options.rs](write_options.rs) | DML targets, CTAS/CREATE, write options |
 | insert | [insert_by_name/map.md](insert_by_name/map.md), [insert_overwrite/map.md](insert_overwrite/map.md), [insert_by_name.rs](insert_by_name.rs), [insert_overwrite.rs](insert_overwrite.rs), [insert_arity.rs](insert_arity.rs), [insert_timestamp_ns.rs](insert_timestamp_ns.rs), [insert_values_source.rs](insert_values_source.rs) | BY NAME, OVERWRITE (its cast walk judges the string casts' UDFs, `__repark_string_to_date__` included), arity, timestamp-ns inserts; `insert_values_source.rs` plans a non-overwrite `INSERT INTO` whose source holds a `VALUES` from the source alone, so every `VALUES` keeps its own cell types as Spark's inline table does, then builds `insert_to_plan`'s conform projection and `Dml` (STORE-STRING-ASSIGN-1, VALUES-POSITION-CAST-1); it keeps the planner's target typing when a `VALUES` cell is not a constant (a literal, a typed literal including the door's `TIMESTAMP_NTZ` literal function, a signed or parenthesised constant, a `CAST` of a constant, `NULL`), a multi-row `VALUES` column holds constants of two kinds (`NULL` aside: a typed literal or `CAST` by its type, a plain literal by its token kind), or the source does not plan alone (G1: DataFusion types a `CASE`/`nvl`/`coalesce` mixing text with another type as text where Spark promotes the text, and a multi-row `VALUES` whose nested or zoned rows disagree plans or executes unlike Spark), a `DEFAULT` marker sits in a `VALUES` (G2), the target or a conform expression does not resolve, or a text source column lands in a `DOUBLE`/`FLOAT` column (G3: the insert store gate keeps its place after `spark_float_stringify`, so such a cell keeps main's answer; the `DOUBLE`/`FLOAT` text gate is its own unit under STORE-STRING-ASSIGN-1), or a `UNION`'s arms differ in a column's type (G4); delta 1 also keeps it for a timestamp constant in a session built `TIMESTAMP_NTZ` (G1-ntz, decided in `takes_seat` from the planning state before the door's `VALUES` cell marker runs), a `CAST` of a timestamp constant to a non-timestamp type (G1), a nested column fed by a non-nested source (G3) and a `VALUES` under `INTERSECT`/`EXCEPT`/`MINUS` (G5); delta 2 widens G3 to a nested column whose leaf types (by position, struct field names alike) are not the source's, G4 to look through nested unions and `NULL`-typed arms to every leaf arm (an arm it cannot see through counts as differing), and G5 to any `INTERSECT`/`EXCEPT`/`MINUS` in a source holding a `VALUES` (so a `VALUES` reached through a CTE, a chain of CTEs, an alias or a subquery declines); part 2 narrows G1: a lone non-constant cell takes the seat when `values_typed_alone` finds every value it is built from (a literal, a `CAST` to a non-nested type, the NTZ literal; `NULL` aside; a `CAST` to a nested type is judged by the values inside it) of the cell's own DataFusion type, so no implicit coercion decides a type Spark's inline table types otherwise; a `nullif` (Spark cannot evaluate it in an inline table), a non-constant cell beside another non-`NULL` row, one whose text names a date or a time (`rows_unlike`'s `dt`: `DATE`, `TIME`, `NOW`, `TODAY`; delta 1 of part 2 widened it from `TIMESTAMP`: RePark cannot see a run-time `timestampType`, so a date- or time-typed cell keeps main's plan whatever the target) and any non-constant cell in a session built `TIMESTAMP_NTZ` (G1-ntz) keep main's plan; seat C: a text column into `FLOAT`/`DOUBLE` takes the seat, whatever G1/G4 say, when `insert_gate::text_origin` proves the text, so `InsertTextStore` refuses it `CANNOT_SAFELY_CAST` as Spark does; a text it cannot prove keeps G3 |
-| merge | [merge/map.md](merge/map.md), [merge_fragments/map.md](merge_fragments/map.md), [merge.rs](merge.rs), [merge_fragments.rs](merge_fragments.rs) | MERGE lowering, fragments, star sentinel |
+| merge | [merge/map.md](merge/map.md), [merge_fragments/map.md](merge_fragments/map.md), [merge.rs](merge.rs), [merge_fragments.rs](merge_fragments.rs) | MERGE lowering, fragments, star sentinel; `merge.rs` refuses a MERGE condition holding the EXISTS-OVER-AGGREGATE-1 family before any write |
 | call | [call/map.md](call/map.md), [call.rs](call.rs), [call_args.rs](call_args.rs) | maintenance CALL procedures |
 | refs | [ref_ddl/map.md](ref_ddl/map.md), [namespace_ddl/map.md](namespace_ddl/map.md), [ref_ddl.rs](ref_ddl.rs), [namespace_ddl.rs](namespace_ddl.rs), [wap.rs](wap.rs), [write_to_branch.rs](write_to_branch.rs) | branch/tag DDL, namespaces, WAP and branch writes |
 | views | [view_ddl/map.md](view_ddl/map.md), [describe_show/map.md](describe_show/map.md), [describe_show.rs](describe_show.rs), [describe_column.rs](describe_column.rs), [show_create.rs](show_create.rs), [show_table_extended.rs](show_table_extended.rs), [table_props_ddl.rs](table_props_ddl.rs), [table_props_view.rs](table_props_view.rs), [use_ddl.rs](use_ddl.rs), [local_fs_ddl.rs](local_fs_ddl.rs) | views, DESCRIBE/SHOW display, USE, table properties; `describe_column.rs` (advancing by `char::len_utf8`) and `show_table_extended.rs` follow Spark backslash/raw/backtick quote rules (FILTER-STRING-ESCAPED-QUOTE-1, 2026-11-24) |
@@ -32,6 +32,35 @@ links its files. The pre-condensation record is
 
 Rules for new files: a new leaf joins the row of its area; a new area is a new row
 with its submap.
+
+GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1): the Spark door rewrites a
+`WITH ROLLUP` / `WITH CUBE` GROUP BY modifier in three places, the first two through
+`normalize::regrouped`: `router.rs` `execute_on_old_route` right after
+`canonicalize_verbatim`, `view_ddl/read.rs` `prepare_view_body_sql_with` for view bodies, and
+`values_marker.rs` `plan_marked_sql` and `plan_marked_fragment` through
+`PreExecute::regroup_parsed` (the `F.expr` path).
+
+WR2 (2026-12-17): `spark_literal_typing.rs` `rewrite_plan` has a grouping-set arm.
+When an Aggregate groups by one `ROLLUP`, `CUBE` or `GROUPING SETS` expression,
+`narrow_grouping_set` narrows each element and keeps its old name with an alias
+inside the set; the set itself is never aliased. Every other expression takes
+`narrow_keeping_name`. Before, `GROUP BY ROLLUP (k % 2)` failed with
+`spark_integral_literal`. `normalize::regrouped(ctx, sql)` now reads the session
+state (the setting and the aggregates); `extension.rs` reads
+`spark.sql.groupByOrdinal` from the builder config.
+
+CONT1 (2026-12-18): in `ctas.rs` (DML-CORRELATED-NOT-IN-NULL-KEY-1 and
+NOT-IN-SUBQUERY-DISJUNCT-1), `refuse_not_in_subquery_before_create` runs after the
+existence checks and before any location is resolved; when the query text holds
+`not` and a second `select`, it plans the query and runs the session optimizer
+once, returning a refusal naming one of the two cards there, so a refused CREATE
+TABLE AS SELECT leaves no table and no directory; any other planning error is
+left to the existing path. In `merge_fragments.rs` (SUBQUERY-SOURCE-COLUMN-CASE-1),
+in a case-sensitive session a parenthesised MERGE source is planned once, as the
+write path will plan it, and a captured name is refused (`refuse_captured_source`);
+in a case-insensitive session `fold_query_text` corrects it.
+In `merge_fragments.rs`, `refuse_qualifier_capture` checks a MERGE source query
+for the nested-path capture first (DML-NESTED-TARGET-PATH-CAPTURE-1).
 
 ## Purpose
 

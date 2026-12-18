@@ -2,16 +2,23 @@
 
 use std::sync::Arc;
 
+use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::TransformedResult;
 use datafusion::error::{DataFusionError, Result as DfResult};
+use datafusion::execution::SessionState;
 use datafusion::logical_expr::{DdlStatement, Expr, LogicalPlan, Statement, WriteOp};
 use datafusion::prelude::{DataFrame, SessionContext};
+use datafusion::sql::parser::Statement as DfStatement;
+use datafusion::sql::sqlparser::ast::Expr as SqlExpr;
+use datafusion::sql::sqlparser::dialect::Dialect;
 
 use crate::catalog_state::CatalogRegistry;
 use crate::dialect::EngineContext;
 use crate::sorted_view::refuse_iceberg_create_of_tightened_ddl;
 
+pub(crate) mod group_by_modifier;
 pub(crate) mod setop_all;
+pub(crate) mod table_sample;
 pub use setop_all::{
     insert_multiset_set_operations, is_multiset_set_operation, minus_all_as_except_all,
 };
@@ -41,7 +48,61 @@ impl<'a> PreExecute<'a> {
     /// # Errors
     /// Any parse/plan failure, verbatim; the ANSI door upgrades planner errors itself.
     pub async fn plan(&self, sql: &str) -> DfResult<LogicalPlan> {
-        self.ctx.state().create_logical_plan(sql).await
+        let state = self.ctx.state();
+        if let Some(refusal) = table_sample::refuse_session_sql(&state, sql) {
+            return Err(refusal);
+        }
+        if let Some(refusal) =
+            crate::column_resolution::qualifier_capture::refuse_session_sql(&state, sql)
+        {
+            return Err(refusal);
+        }
+        let plan = match group_by_modifier::regroup_session_sql(&state, sql).transpose()? {
+            Some(regrouped) => state.create_logical_plan(&regrouped).await,
+            None => state.create_logical_plan(sql).await,
+        }?;
+        repark_iceberg::write::outer_capture::captured_text_refusal(&state, &plan, sql)
+            .map_or(Ok(()), Err)?;
+        Ok(plan)
+    }
+
+    pub const GROUP_BY_ORDINAL_KEY: &'static str = group_by_modifier::GROUP_BY_ORDINAL_KEY;
+
+    #[must_use]
+    pub fn regroup_sql(
+        sql: &str,
+        dialect: &dyn Dialect,
+        state: &SessionState,
+    ) -> Option<DfResult<String>> {
+        if let Some(refusal) = table_sample::refuse_sql(sql, dialect) {
+            return Some(Err(refusal));
+        }
+        group_by_modifier::regroup_sql(sql, dialect, group_by_modifier::Rules::of(state))
+    }
+
+    #[must_use]
+    pub fn regroup_expr(expr: &mut SqlExpr, state: &SessionState) -> Option<DataFusionError> {
+        table_sample::refuse_expr(expr)
+            .or_else(|| group_by_modifier::regroup_expr(expr, group_by_modifier::Rules::of(state)))
+    }
+
+    #[must_use]
+    pub fn regroup_parsed(
+        statement: &mut DfStatement,
+        state: &SessionState,
+    ) -> Option<DataFusionError> {
+        table_sample::refuse_parsed(statement).or_else(|| {
+            group_by_modifier::regroup_parsed(statement, group_by_modifier::Rules::of(state))
+        })
+    }
+
+    pub fn set_group_by_ordinal(options: &mut ConfigOptions, enabled: bool) {
+        group_by_modifier::set_group_by_ordinal(options, enabled);
+    }
+
+    #[must_use]
+    pub fn parse_group_by_ordinal(raw: &str) -> Option<bool> {
+        group_by_modifier::parse_group_by_ordinal(raw)
     }
 
     /// Apply every pre-execute refusal to a planned statement before execution.

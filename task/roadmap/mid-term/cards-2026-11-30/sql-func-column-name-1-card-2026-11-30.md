@@ -8,6 +8,10 @@
 
 > Card the stored column names, S2.
 
+**Wider, 2026-12-18:** the same holds for operators. `CREATE TABLE y USING iceberg AS SELECT k % 2, v FROM u`
+stores the first column under RePark's own name for the expression where Spark stores `(k % 2)` (measured
+2026-12-17 by the reviewer of #1620 and by the orchestrator, on main `1d873bf69`).
+
 ## Divergence
 
 On the SQL door, RePark names a function's output column with the fully qualified names of its arguments, where Spark names it with the arguments as written. A `CTAS` stores that name in the Iceberg schema, so a table created on main carries a column name that Spark's own `CTAS` does not produce.

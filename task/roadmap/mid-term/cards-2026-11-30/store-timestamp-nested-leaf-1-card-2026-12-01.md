@@ -9,6 +9,12 @@
 > 3. Nested timestamp leaves into DATE/STRING: S1, not label-blocking (the
 >    label covers scalar columns), its own card, not dispatched.
 
+**Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
+containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator: reproduced for a struct field written by INSERT
+OVERWRITE or a MERGE insert in New York, Los Angeles and Kolkata sessions; INSERT INTO and top-level DATE and
+STRING columns equal Spark; in UTC the stored text still differs in form. Arrays and maps were not rerun.
+
 ## Divergence
 
 A `TIMESTAMP` nested in a struct, array or map and bound for a `DATE` or `STRING` field stores the UTC day, or

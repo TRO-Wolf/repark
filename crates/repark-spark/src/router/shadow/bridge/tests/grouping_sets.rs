@@ -2,60 +2,29 @@ use super::fixture::{Answer, fixture, mismatches};
 use super::grouping_answers::{IDS, SETS, s};
 use super::windows::{Pinned, pinned};
 
-const DEPARTURES: [Pinned; 2] = [
-    Pinned {
-        sql: concat!(
-            "SELECT g, h, grouping(h) AS gh, grouping_id() AS gid, count(*) AS c FROM ",
-            s!(),
-            " GROUP BY g, h WITH ROLLUP"
-        ),
-        outcome: "bridged",
-        spark: Ok(&[
-            "NULL|2|0|0|1",
-            "NULL|NULL|1|1|1",
-            "NULL|NULL|1|3|5",
-            "a|1|0|0|1",
-            "a|2|0|0|1",
-            "a|NULL|1|1|2",
-            "b|1|0|0|2",
-            "b|NULL|1|1|2",
-        ]),
-        today: Err("UNSUPPORTED_GROUPING_EXPRESSION"),
-        bridged: Ok(&[
-            "NULL|2|0|0|1",
-            "NULL|NULL|1|1|1",
-            "NULL|NULL|1|3|5",
-            "a|1|0|0|1",
-            "a|2|0|0|1",
-            "a|NULL|1|1|2",
-            "b|1|0|0|2",
-            "b|NULL|1|1|2",
-        ]),
-    },
-    Pinned {
-        sql: concat!(
-            "SELECT g, h, max(b) AS m, grouping_id() AS gid FROM ",
-            s!(),
-            " GROUP BY g, h GROUPING SETS ((g), (h))"
-        ),
-        outcome: "bridged",
-        spark: Ok(&[
-            "NULL|1|10|2",
-            "NULL|2|20|2",
-            "NULL|NULL|7|1",
-            "a|NULL|20|1",
-            "b|NULL|5|1",
-        ]),
-        today: Err("UNSUPPORTED_GROUPING_EXPRESSION"),
-        bridged: Ok(&[
-            "NULL|1|10|2",
-            "NULL|2|20|2",
-            "NULL|NULL|7|1",
-            "a|NULL|20|1",
-            "b|NULL|5|1",
-        ]),
-    },
-];
+const DEPARTURES: [Pinned; 1] = [Pinned {
+    sql: concat!(
+        "SELECT g, h, max(b) AS m, grouping_id() AS gid FROM ",
+        s!(),
+        " GROUP BY g, h GROUPING SETS ((g), (h))"
+    ),
+    outcome: "bridged",
+    spark: Ok(&[
+        "NULL|1|10|2",
+        "NULL|2|20|2",
+        "NULL|NULL|7|1",
+        "a|NULL|20|1",
+        "b|NULL|5|1",
+    ]),
+    today: Err("GROUP BY a, b GROUPING SETS (...) is refused"),
+    bridged: Ok(&[
+        "NULL|1|10|2",
+        "NULL|2|20|2",
+        "NULL|NULL|7|1",
+        "a|NULL|20|1",
+        "b|NULL|5|1",
+    ]),
+}];
 
 const ORDER: [Pinned; 1] = [Pinned {
     sql: concat!(
@@ -71,8 +40,29 @@ const ORDER: [Pinned; 1] = [Pinned {
         "a|NULL|20|1",
         "b|NULL|5|1",
     ]),
-    today: Err("UNSUPPORTED_GROUPING_EXPRESSION"),
+    today: Err("GROUP BY a, b GROUPING SETS (...) is refused"),
     bridged: Err("not bridged Aggregate of grouping sets in another key order"),
+}];
+
+const MODIFIER: [Answer; 1] = [Answer {
+    sql: concat!(
+        "SELECT g, h, grouping(h) AS gh, grouping_id() AS gid, count(*) AS c FROM ",
+        s!(),
+        " GROUP BY g, h WITH ROLLUP"
+    ),
+    outcome: "bridged",
+    names: &["g", "h", "gh", "gid", "c"],
+    types: &["string", "int", "tinyint", "bigint", "bigint"],
+    spark: &[
+        "NULL|2|0|0|1",
+        "NULL|NULL|1|1|1",
+        "NULL|NULL|1|3|5",
+        "a|1|0|0|1",
+        "a|2|0|0|1",
+        "a|NULL|1|1|2",
+        "b|1|0|0|2",
+        "b|NULL|1|1|2",
+    ],
 }];
 
 const WIDENED: [Answer; 2] = [
@@ -110,6 +100,13 @@ async fn grouping_sets_rollup_and_cube_keep_every_set_and_the_bound_id_with_spar
 async fn grouping_reads_its_bit_of_the_bound_id_with_sparks_answers() {
     let fx = fixture().await;
     let found = mismatches(&fx, &IDS).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_with_rollup_list_reaches_rollup_today_and_bridged_with_sparks_answers() {
+    let fx = fixture().await;
+    let found = mismatches(&fx, &MODIFIER).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 

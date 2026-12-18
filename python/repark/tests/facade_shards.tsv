@@ -585,7 +585,9 @@ python/repark/tests/types/test_types_simple_string.py	2	0.0
 python/repark/tests/types/test_types_x2_census.py	5	0.0
 python/repark/tests/types/test_uuid_cast_window_1.py	0	0.0
 python/repark/tests/writes/test_a13_ctas_fallback.py	2	0.1
+python/repark/tests/writes/test_aliased_dml_target_full_name.py	5	0
 python/repark/tests/writes/test_cast_overflow_insert_1.py	6	23.2
+python/repark/tests/writes/test_correlated_not_in_null_key.py	5	0
 python/repark/tests/writes/test_cow_update_unmatched_1.py	1	7.6
 python/repark/tests/writes/test_ctas_division_writeback.py	2	0.0
 python/repark/tests/writes/test_ctas_view_typed.py	6	0.0
@@ -597,7 +599,10 @@ python/repark/tests/writes/test_dml_subquery_alias_shadow_1.py	6	2.2
 python/repark/tests/writes/test_dml_subquery_parity.py	0	1.7
 python/repark/tests/writes/test_empty_dml_shared_guard_1.py	6	2.1
 python/repark/tests/writes/test_enc_1.py	2	0.6
+python/repark/tests/writes/test_exists_over_aggregate_1.py	5	0
 python/repark/tests/writes/test_explain_dml_write_1.py	5	3.9
+python/repark/tests/writes/test_group_by_position_and_literal_keys.py	5	0
+python/repark/tests/writes/test_group_by_with_modifier.py	3	0
 python/repark/tests/writes/test_ice_array_insert_1.py	3	1.0
 python/repark/tests/writes/test_ice_avro_name_1.py	4	0.9
 python/repark/tests/writes/test_ice_dyn_overwrite_1.py	2	2.0
@@ -645,6 +650,8 @@ python/repark/tests/writes/test_merge_semantics_audit.py	6	0.4
 python/repark/tests/writes/test_merge_store_assign.py	0	0.4
 python/repark/tests/writes/test_mw9_delete_granularity.py	1	0.1
 python/repark/tests/writes/test_native_dataframe_write_silent_1.py	2	285.3
+python/repark/tests/writes/test_nested_timestamp_store_session_zone.py	5	0
+python/repark/tests/writes/test_not_in_subquery_nested_refused.py	5	0
 python/repark/tests/writes/test_ntz_delete_zone_shift_1.py	5	2.8
 python/repark/tests/writes/test_partition_value_audit.py	3	1.0
 python/repark/tests/writes/test_pre_epoch_day_partition_1.py	0	0.6
@@ -658,6 +665,9 @@ python/repark/tests/writes/test_store_string_assign_1_update.py	4	21.5
 python/repark/tests/writes/test_store_timestamp_utc_1.py	5	218.9
 python/repark/tests/writes/test_string_cast_silent_1_all_text.py	0	10.0
 python/repark/tests/writes/test_string_cast_silent_1_store.py	1	4.8
+python/repark/tests/writes/test_subquery_nested_path_capture.py	5	0
+python/repark/tests/writes/test_subquery_source_column_case.py	5	0
+python/repark/tests/writes/test_table_sample_refused.py	5	0
 python/repark/tests/writes/test_temp_view_ddl_target_1.py	6	19.1
 python/repark/tests/writes/test_temp_view_ddl_target_2.py	6	3.1
 python/repark/tests/writes/test_temp_view_name_case.py	3	7.5

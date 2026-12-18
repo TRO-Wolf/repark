@@ -1,9 +1,42 @@
 use datafusion::error::{DataFusionError, Result};
 use datafusion::sql::sqlparser::ast::{
-    Delete, FromTable, ObjectName, Statement, TableFactor, Update,
+    Delete, Expr, FromTable, ObjectName, Query, SelectItem, SelectItemQualifiedWildcardKind,
+    Statement, TableFactor, Update,
 };
 
-use super::{expression_contains_subquery, try_allowed_delete_in, try_allowed_update_in};
+use super::{
+    expression_contains_subquery, is_simple_select_body, source_relation_names,
+    subquery_has_disallowed_ref, subquery_has_nested_query, try_allowed_delete_in,
+    try_allowed_update_in,
+};
+
+pub(super) fn is_simple_exists_subquery(
+    query: &Query,
+    target_parts: &[String],
+    target_alias: &str,
+) -> bool {
+    let Some(select) = is_simple_select_body(query) else {
+        return false;
+    };
+    let (source_parts, aliases) = source_relation_names(&select.from[0]);
+    select.projection.iter().all(is_plain_projection_item)
+        && !subquery_has_nested_query(query)
+        && !subquery_has_disallowed_ref(query, &source_parts, &aliases, target_parts, target_alias)
+}
+
+fn is_plain_projection_item(item: &SelectItem) -> bool {
+    match item {
+        SelectItem::UnnamedExpr(expr) | SelectItem::ExprWithAlias { expr, .. } => matches!(
+            expr,
+            Expr::Value(_) | Expr::Identifier(_) | Expr::CompoundIdentifier(_)
+        ),
+        SelectItem::Wildcard(options)
+        | SelectItem::QualifiedWildcard(SelectItemQualifiedWildcardKind::ObjectName(_), options) => {
+            options.opt_replace.is_none()
+        }
+        SelectItem::ExprWithAliases { .. } | SelectItem::QualifiedWildcard(..) => false,
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum DmlSubqueryVerb {

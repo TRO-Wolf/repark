@@ -51,6 +51,49 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   dialects still run it at `ReparkSession::sql_with_write_options_inner`. The distinct `MINUS` is
   untouched (SQL-MINUS-REFUSE-1).
 - [setop_all/](setop_all/map.md) — its tests.
+- `group_by_modifier.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** the
+  `WITH ROLLUP` / `WITH CUBE` rewrite: `regroup_sql(sql, dialect)` edits only the GROUP BY list
+  tokens, turns the modifier into `ROLLUP ((...))` / `CUBE ((...))` at every depth, checks the
+  edit against `regroup_statement` where the text parses and refuses on a mismatch, and refuses
+  other shapes (two modifiers, `WITH TOTALS`, `GROUP BY ALL` with a modifier, a modifier over
+  ROLLUP, CUBE, GROUPING SETS or `()`, a parenthesised list, the Hive grouping-sets form) with
+  `is refused` text before planning; `regroup_session_sql` uses the session dialect and
+  `regroup_expr` rewrites subqueries of one parsed expression. `regroup_parsed` rewrites a parsed
+  plain statement, the statement inside `EXPLAIN`, or the `COPY TO` query source
+  (`PreExecute::regroup_parsed`), returning any refusal; an integer-literal key under a modifier
+  (`1`, `(1)`, `-2`) is a refused `Shape::Position` (via `is_position` / `is_position_span`).
+  **WR2 (2026-12-17):** a position key (bare or parenthesised integer literal) under
+  `WITH ROLLUP` / `WITH CUBE`, or as an element of `ROLLUP (...)`, `CUBE (...)` or
+  `GROUPING SETS (...)`, is replaced by its select item without the alias, in the text
+  edit and in the parsed form; `verify` compares the two and refuses a substitution in
+  text that does not parse. Refused before planning (`Shape::Position`): zero, negative,
+  out of range, at or after a star, an integer-literal item, an item holding an aggregate
+  or a window call outside a subquery, and `spark.sql.groupByOrdinal=false`.
+  `Rules::of(state)` carries the setting and the aggregate registry to `regroup_sql`,
+  `regroup_statement`, `regroup_expr`, `regroup_parsed`; `regroup_session_sql(state, sql)`
+  builds it from the state. The setting lives in the extension `GroupByOrdinal`
+  (`GROUP_BY_ORDINAL_KEY`, `set_group_by_ordinal`, `parse_group_by_ordinal`).
+  Removed: `is_position`, `is_position_span`.
+- `group_by_modifier/tests.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
+  the rewrite, every query depth, statements left unchanged, every refused shape, and the
+  expression entry; the position cases (`an_integer_key_is_a_position_only_under_a_modifier`, with
+  standard `ROLLUP (1)`, plain `GROUP BY 1` and expression keys left alone).
+  **WR2 (2026-12-17):** `a_position_becomes_its_select_item_without_the_alias`,
+  `a_position_the_rewrite_cannot_name_is_refused`,
+  `a_position_in_a_subquery_of_an_expression_becomes_its_item`,
+  `the_belt_plans_a_position_as_its_item_and_reads_the_session_setting`.
+- `table_sample.rs` — **TABLESAMPLE-DROP-1 (2026-12-18, unit CONT1):** refuses every
+  `TABLESAMPLE` clause (and sqlparser's `SAMPLE`) on a table or a derived table, at the
+  four facade calls in `pre_execute.rs`: `PreExecute::plan` (native door),
+  `PreExecute::regroup_sql` (Spark-door text and view bodies), `regroup_expr`
+  (DataFrame expression strings) and `regroup_parsed` (`F.expr` and the INSERT
+  OVERWRITE validation plan). It runs before the GROUP BY rewrite; text that does not
+  parse is refused when a `TABLESAMPLE` keyword token opens a parenthesis. DataFusion
+  54.1 `SqlToRel::create_relation` drops the sample in silence, so the refusal names
+  the clause (owner approved 2026-12-18); `DataFrame.sample` does not reach it.
+- `table_sample/tests.rs` — **TABLESAMPLE-DROP-1 (2026-12-18, unit CONT1):** the seat
+  pins: each dialect, each facade call, text that does not parse, and the controls
+  that must keep answering.
 
 ## Pointers
 

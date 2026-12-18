@@ -4,6 +4,13 @@
 
 **Status:** open. A design card, not a fix order. Not scheduled.
 
+**Rating 2026-12-18:** S1 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Scheduled
+after the containment unit CONT1. Still wrong, measured 2026-12-17 on the product of main `1d873bf69` by a
+read-only `claude-haiku-5-5` run, its counts checked by the orchestrator: `SELECT k, x FROM t FULL OUTER JOIN u
+USING (k)` answers `[1, NULL], [NULL, 7]` where Spark answers `[1, NULL], [3, 7]`; RIGHT joins with USING, NATURAL
+FULL and the DataFrame `join(other, 'k', 'right')` and `'full'` do the same; `INSERT ... SELECT` and `CREATE TABLE
+AS SELECT` store it.
+
 **Requires:** an Opus design sketch before any executor is briefed. The sketch decides the shape;
 this card only states the question, its inputs and its gates.
 

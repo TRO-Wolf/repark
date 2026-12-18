@@ -7,6 +7,12 @@ DML-SUBQUERY-ALIAS-SHADOW-1 fix (its builder, `claude-opus-5-5`, measured the ce
 orchestrator's table of six ratings): a `DELETE` leaves a row Spark removes; the workload replay holds no
 `DELETE`.
 
+**Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
+containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator: the DELETE is wrong on copy-on-write, merge-on-read
+and with ANSI off; SELECT and `INSERT ... SELECT` drop the row with the NULL key that Spark keeps. The UPDATE form
+is refused.
+
 ## Divergence
 
 ```sql

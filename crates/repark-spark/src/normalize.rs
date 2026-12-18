@@ -133,6 +133,15 @@ pub(crate) fn is_merge(tokens: &[Token]) -> bool {
         .unwrap_or(false)
 }
 
+pub(crate) fn regrouped(
+    ctx: &datafusion::prelude::SessionContext,
+    sql: &str,
+) -> datafusion::error::Result<Option<String>> {
+    let state = ctx.state_ref();
+    let state = state.read();
+    repark_core::PreExecute::regroup_sql(sql, &DatabricksDialect {}, &state).transpose()
+}
+
 #[must_use]
 pub fn dialect_for_executing_parse(
     sql: &str,

@@ -24,6 +24,7 @@ mod join_qualifiers;
 mod metadata_cache_report;
 mod namespace_create;
 mod nlj_tight_pool;
+mod not_in_subquery;
 mod ordered_cache;
 mod path_write;
 mod pool_refusals;
@@ -39,6 +40,7 @@ mod text_write_format;
 mod text_write_format_cache;
 mod text_write_sink;
 mod text_write_sink_spike;
+mod ungrouped_subquery;
 mod window_rescan;
 #[cfg(feature = "postgres")]
 mod write_postgres;
