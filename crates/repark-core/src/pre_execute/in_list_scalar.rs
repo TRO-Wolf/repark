@@ -21,6 +21,7 @@ pub(crate) enum Refusal {
     OuterJoin,
     Fragment,
     Merge,
+    AnsiOff,
     Unplaced,
 }
 
@@ -50,6 +51,11 @@ impl Refusal {
             Self::Fragment => {
                 "it sits in a DataFrame expression (F.expr, selectExpr, withColumn and the like), \
                  whose column RePark cannot give Spark's name"
+            }
+            Self::AnsiOff => {
+                "the session sets spark.sql.ansi.enabled to false, where Spark types the list by \
+                 its own rule (a string side and a side of another type meet as strings), which \
+                 RePark does not plan with Spark's answer; set spark.sql.ansi.enabled to true"
             }
             Self::Unplaced | Self::Merge => {
                 "RePark could not rewrite this text to the scalar subquery Spark reads in it"
@@ -272,7 +278,9 @@ impl Visitor for Placement {
     }
 }
 
-struct Rewrite;
+struct Rewrite {
+    ansi: bool,
+}
 
 impl VisitorMut for Rewrite {
     type Break = Refusal;
@@ -292,6 +300,9 @@ impl VisitorMut for Rewrite {
         if correlated(element) {
             return ControlFlow::Break(Refusal::Correlated);
         }
+        if !self.ansi {
+            return ControlFlow::Break(Refusal::AnsiOff);
+        }
         let op = if *negated {
             BinaryOperator::NotEq
         } else {
@@ -307,7 +318,11 @@ impl VisitorMut for Rewrite {
     }
 }
 
-fn rewrite_node<V: Visit + VisitMut>(node: &mut V, positional: bool) -> Result<(), Refusal> {
+fn rewrite_node<V: Visit + VisitMut>(
+    node: &mut V,
+    positional: bool,
+    ansi: bool,
+) -> Result<(), Refusal> {
     let mut placement = Placement {
         depth: 0,
         positional,
@@ -315,24 +330,28 @@ fn rewrite_node<V: Visit + VisitMut>(node: &mut V, positional: bool) -> Result<(
     if let ControlFlow::Break(refusal) = Visit::visit(&*node, &mut placement) {
         return Err(refusal);
     }
-    match VisitMut::visit(node, &mut Rewrite) {
+    match VisitMut::visit(node, &mut Rewrite { ansi }) {
         ControlFlow::Break(refusal) => Err(refusal),
         ControlFlow::Continue(()) => Ok(()),
     }
 }
 
-pub(crate) fn rewrite_statement(statement: &mut Statement) -> Result<(), Refusal> {
+pub(crate) fn ansi(state: &SessionState) -> bool {
+    crate::spark_nullable::partition_pruning_ansi_from_options(state.config_options())
+}
+
+pub(crate) fn rewrite_statement(statement: &mut Statement, ansi: bool) -> Result<(), Refusal> {
     if let Statement::Merge(merge) = &*statement
         && (shaped(merge.on.as_ref()) || merge.clauses.iter().any(shaped))
     {
         return Err(Refusal::Merge);
     }
     let positional = matches!(statement, Statement::Insert(_));
-    rewrite_node(statement, positional)
+    rewrite_node(statement, positional, ansi)
 }
 
-pub(crate) fn rewrite_expr(expr: &mut Expr) -> Option<DataFusionError> {
-    rewrite_node(expr, false).err().map(Refusal::error)
+pub(crate) fn rewrite_expr(expr: &mut Expr, ansi: bool) -> Option<DataFusionError> {
+    rewrite_node(expr, false, ansi).err().map(Refusal::error)
 }
 
 pub(crate) fn refuse_fragment(statement: &DfStatement) -> Option<DataFusionError> {
@@ -342,19 +361,19 @@ pub(crate) fn refuse_fragment(statement: &DfStatement) -> Option<DataFusionError
     }
 }
 
-pub(crate) fn rewrite_parsed(statement: &mut DfStatement) -> Option<DataFusionError> {
+pub(crate) fn rewrite_parsed(statement: &mut DfStatement, ansi: bool) -> Option<DataFusionError> {
     let mut current = statement;
     loop {
         match current {
             DfStatement::Statement(inner) => {
-                return rewrite_statement(inner).err().map(Refusal::error);
+                return rewrite_statement(inner, ansi).err().map(Refusal::error);
             }
             DfStatement::Explain(explain) => current = explain.statement.as_mut(),
             DfStatement::CopyTo(copy) => {
                 let CopyToSource::Query(query) = &mut copy.source else {
                     return None;
                 };
-                return rewrite_node(query.as_mut(), false)
+                return rewrite_node(query.as_mut(), false, ansi)
                     .err()
                     .map(Refusal::error);
             }
@@ -368,12 +387,13 @@ pub(crate) fn rewrite_session_sql(
     sql: &str,
 ) -> Option<Result<String, DataFusionError>> {
     let dialect = dialect_from_str(state.config_options().sql_parser.dialect)?;
-    rewrite_sql(sql, dialect.as_ref())
+    rewrite_sql(sql, dialect.as_ref(), ansi(state))
 }
 
 pub(crate) fn rewrite_sql(
     sql: &str,
     dialect: &dyn Dialect,
+    ansi: bool,
 ) -> Option<Result<String, DataFusionError>> {
     if !mentions(sql) {
         return None;
@@ -385,7 +405,7 @@ pub(crate) fn rewrite_sql(
     if opens.is_empty() {
         return None;
     }
-    match edit(sql, &toks, &opens, dialect) {
+    match edit(sql, &toks, &opens, dialect, ansi) {
         Ok(None) => None,
         Ok(Some(text)) => Some(Ok(text)),
         Err(refusal) => Some(Err(refusal.error())),
@@ -545,13 +565,14 @@ fn edit(
     toks: &[Tok],
     opens: &[usize],
     dialect: &dyn Dialect,
+    ansi: bool,
 ) -> Result<Option<String>, Refusal> {
     let candidates: Vec<Candidate> = opens.iter().filter_map(|&at| candidate(toks, at)).collect();
     let Ok(mut expected) = Parser::parse_sql(dialect, sql) else {
-        return unverified(sql, toks, &candidates, dialect);
+        return unverified(sql, toks, &candidates, dialect, ansi);
     };
     for statement in &mut expected {
-        rewrite_statement(statement)?;
+        rewrite_statement(statement, ansi)?;
     }
     let text = edited(sql, &candidates);
     let found = Parser::parse_sql(dialect, &text).map_err(|_| Refusal::Unplaced)?;
@@ -582,6 +603,7 @@ fn unverified(
     toks: &[Tok],
     candidates: &[Candidate],
     dialect: &dyn Dialect,
+    ansi: bool,
 ) -> Result<Option<String>, Refusal> {
     if candidates.is_empty() {
         return Ok(None);
@@ -604,6 +626,9 @@ fn unverified(
         if correlated(&query) {
             return Err(Refusal::Correlated);
         }
+    }
+    if !ansi {
+        return Err(Refusal::AnsiOff);
     }
     Ok(Some(edited(sql, candidates)))
 }
