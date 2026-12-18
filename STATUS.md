@@ -21,8 +21,8 @@ As of 2026-12-18. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 | Iceberg parity matrix, cells Spark answers that are equal | 704 of 710, 99.2 % (main `f00825b63`, 2026-12-18, [skill](.agents/skills/ice-parity-matrix/SKILL.md)) |
 | Own query engine, user SQL bound (the headline, owner 2026-12-15) | 28,755 of 40,150, 71.6 %: the facade's tables described, its 30,051 internal scans left out; 31.1 % counted as before (main `c620832cf`); binding only, on no route |
 
-- **Shipped:** v1.5.11, a dependency patch for two `serde_json` advisories ([Release state](#release-state)).
-- **Wrong writes found 2026-12-17:** two families fixed on main (#1618, #1619, #1620); seven S0 cards wait for the containment unit CONT1 ([cards](task/roadmap/mid-term/cards-2026-12-18/map.md)).
+- **Shipped:** v1.5.12, the fixes for two wrong-write families ([Release state](#release-state)).
+- **Wrong writes found 2026-12-17:** two families fixed in v1.5.12 (#1618, #1619, #1620); seven S0 cards wait for the containment unit CONT1 ([cards](task/roadmap/mid-term/cards-2026-12-18/map.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** twelve fixes, #1458 to #1486, in the v1.5.8 and v1.5.9 notes; [rulings](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md), [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
 - **Own query engine** (owner, 2026-12-06): the shadow binds each statement (B1b-1, #1594) and bridges each bound `SELECT` to DataFusion (B1b-2a, #1602; BERR1, #1603; B1b-2b, #1605 and #1606), with today's type conversions (PHYS1, #1608), the session's settings (SESS1, #1609) and RePark's two nanosecond types (NS1, #1611). [Drift step 0](docs/engine/drift-step-0-2026-12-14.md): Spark agrees with the bound plan.
@@ -31,9 +31,9 @@ As of 2026-12-18. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 
 ## Release state
 
-**v1.5.12 (prepared 2026-12-18, not tagged):** the fixes for two wrong-write families (#1618, #1619, #1620). [Notes](task/roadmap/mid-term/v1-5-12-release-notes-2026-12-18.md), [record](task/roadmap/mid-term/v1-5-12-qualification-record.md).
+**v1.5.12 (2026-12-18):** the fixes for two wrong-write families (#1618, #1619, #1620). [Notes](task/roadmap/mid-term/v1-5-12-release-notes-2026-12-18.md). Tagged `v1.5.12` at `f740dd81`; on PyPI with five wheels since 2026-12-18. [Record](task/roadmap/mid-term/v1-5-12-qualification-record.md).
 
-**v1.5.11 (2026-12-12):** a dependency patch for two `serde_json` advisories. [Notes](task/roadmap/mid-term/v1-5-11-release-notes-2026-12-12.md). Tagged `v1.5.11` at `369d45a3`; on PyPI with five wheels since 2026-12-12. [Record](task/roadmap/mid-term/v1-5-11-qualification-record.md).
+**v1.5.11 (2026-12-12):** a dependency patch for two `serde_json` advisories. [Notes](task/roadmap/mid-term/v1-5-11-release-notes-2026-12-12.md). Tagged `v1.5.11` at `369d45a3`; on PyPI since 2026-12-12. [Record](task/roadmap/mid-term/v1-5-11-qualification-record.md).
 
 **v1.5.10 (2026-12-07) and v1.5.9 (2026-12-06):** the refusal that stops a `DELETE` from emptying a table (#1498), and fixes. Notes: [1.5.10](task/roadmap/mid-term/v1-5-10-release-notes-2026-12-07.md), [1.5.9](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md). Tagged at `a1252dd8` and `6379d8b9`; on PyPI with five wheels. Records: [1.5.10](task/roadmap/mid-term/v1-5-10-qualification-record.md), [1.5.9](task/roadmap/mid-term/v1-5-9-qualification-record.md).
 
