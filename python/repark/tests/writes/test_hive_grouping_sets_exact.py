@@ -31,10 +31,13 @@ KV_SCHEMA = [
     ["g", "bigint", False],
     ["n", "bigint", False],
 ]
-KEYS = "SELECT k, grouping_id() AS g FROM hc.ns.u GROUP BY v, k GROUPING SETS ((k), (v))"
-MAX_K = f"(SELECT max(k) FROM ({KEYS}) x WHERE g = 2)"
+ROWS = (
+    "VALUES (1, 10), (1, 20), (CAST(NULL AS INT), 10), (2, 20), (3, CAST(NULL AS INT)) AS s(k, v)"
+)
+KEYS = "SELECT k, grouping_id() AS g FROM u GROUP BY v, k GROUPING SETS ((k), (v))"
+ROW_SETS = f"FROM {ROWS} GROUP BY v, k GROUPING SETS ((k), (v))"
 UNORDERED_KEYS = (
-    "SELECT k FROM hc.ns.u GROUP BY k, v, k + v GROUPING SETS ((k, k + v), (v)) "
+    f"SELECT k FROM {ROWS} GROUP BY k, v, k + v GROUPING SETS ((k, k + v), (v)) "
     "HAVING grouping_id() > 0"
 )
 
@@ -166,8 +169,7 @@ def stored(spark: Any, name: str) -> list[tuple[Any, ...]]:
 
 def schema_of(frame: Any) -> list[list[Any]]:
     return [
-        [field.name, field.dataType.simpleString(), field.nullable]
-        for field in frame.schema.fields
+        [field.name, field.dataType.simpleString(), field.nullable] for field in frame.schema.fields
     ]
 
 
@@ -234,9 +236,7 @@ def test_a_refused_hive_grouping_sets_write_keeps_rows_snapshot_and_metadata(
     assert state_before is not None
     assert state_before[1] is not None
     with pytest.raises(Exception, match=UNSET):
-        session.sql(
-            "INSERT INTO t2 SELECT k, v FROM u GROUP BY k, v GROUPING SETS ((k))"
-        ).collect()
+        session.sql("INSERT INTO t2 SELECT k, v FROM u GROUP BY k, v GROUPING SETS ((k))").collect()
     assert stored(session, "t2") == rows_before
     assert metadata_state(warehouse, "t2") == state_before
 
@@ -264,10 +264,7 @@ def test_a_temporary_view_body_answers_sparks_rows(session: Any) -> None:
 
 def test_a_string_filter_answers_sparks_rows_or_is_refused(session: Any) -> None:
     seed(session, "copy-on-write")
-    kept = session.table("t").filter(
-        "k IN (SELECT k FROM hc.ns.u GROUP BY v, k GROUPING SETS ((k), (v)) "
-        "HAVING grouping_id() = 2)"
-    )
+    kept = session.table("t").filter(f"k IN (SELECT k {ROW_SETS})")
     assert ordered(kept.collect()) == [(1, 100), (3, 300)]
     with pytest.raises(Exception, match=UNORDERED):
         session.table("t").filter(f"k IN ({UNORDERED_KEYS})").collect()
@@ -275,10 +272,12 @@ def test_a_string_filter_answers_sparks_rows_or_is_refused(session: Any) -> None
 
 def test_select_expr_answers_sparks_rows_or_is_refused(session: Any) -> None:
     seed(session, "copy-on-write")
-    frame = session.table("t").selectExpr("k", f"{MAX_K} AS m")
-    assert ordered(frame.collect()) == ordered([(1, 3), (3, 3), (None, 3)])
+    frame = session.table("t").selectExpr(
+        "k", f"(SELECT count(*) FROM (SELECT k {ROW_SETS}) x) AS m"
+    )
+    assert ordered(frame.collect()) == ordered([(1, 7), (3, 7), (None, 7)])
     unset = (
-        "(SELECT count(*) FROM (SELECT k FROM hc.ns.u GROUP BY k, v GROUPING SETS ((k))) x) AS c"
+        f"(SELECT count(*) FROM (SELECT k FROM {ROWS} GROUP BY k, v GROUPING SETS ((k))) x) AS c"
     )
     with pytest.raises(Exception, match=UNSET):
         session.table("t").selectExpr("k", unset).collect()
@@ -286,11 +285,12 @@ def test_select_expr_answers_sparks_rows_or_is_refused(session: Any) -> None:
 
 def test_fexpr_answers_sparks_rows_or_is_refused(session: Any) -> None:
     seed(session, "copy-on-write")
-    frame = session.table("t").select("k", functions.expr(MAX_K).alias("m"))
-    assert ordered(frame.collect()) == ordered([(1, 3), (3, 3), (None, 3)])
-    refused = functions.expr(f"(SELECT count(*) FROM ({UNORDERED_KEYS}) x)").alias("m")
+    counted = f"(SELECT count(*) FROM (SELECT k, v {ROW_SETS}) x WHERE k IS NULL)"
+    frame = session.table("t").select("k", functions.expr(counted).alias("m"))
+    assert ordered(frame.collect()) == ordered([(1, 4), (3, 4), (None, 4)])
+    refused = f"(SELECT count(*) FROM ({UNORDERED_KEYS}) x)"
     with pytest.raises(Exception, match=UNORDERED):
-        session.table("t").select("k", refused).collect()
+        session.table("t").select("k", functions.expr(refused).alias("m")).collect()
 
 
 def test_the_native_door_answers_sparks_rows_and_refuses_before_writing(tmp_path: Path) -> None:
@@ -322,8 +322,15 @@ def test_the_native_door_answers_sparks_rows_and_refuses_before_writing(tmp_path
             "SELECT k, v, count(*) AS n FROM hc.ns.u GROUP BY v, k GROUPING SETS ((k), (v))"
         ).collect()
         assert ordered(read) == ordered(
-            [(1, None, 2), (2, None, 1), (3, None, 1), (None, 10, 2), (None, 20, 2)]
-            + [(None, None, 1), (None, None, 1)]
+            [
+                (1, None, 2),
+                (2, None, 1),
+                (3, None, 1),
+                (None, 10, 2),
+                (None, 20, 2),
+                (None, None, 1),
+                (None, None, 1),
+            ]
         )
         repark.sql(
             "INSERT INTO hc.ns.t2 SELECT k, v FROM hc.ns.u GROUP BY k, v GROUPING SETS ((k), (v))"
