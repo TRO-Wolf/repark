@@ -187,6 +187,31 @@ def test_the_metadata_only_delete_follows_the_same_rule(
     assert stored(session, "t3") == ordered(spark_rows)
 
 
+STRUCT_COLUMN_NAMED_T = {
+    "one_part_target": "DELETE FROM t AS a WHERE t.k > 1",
+    "full_target": "DELETE FROM hc.ns.t AS a WHERE t.k > 1",
+}
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("key", sorted(STRUCT_COLUMN_NAMED_T))
+def test_a_partial_name_binds_a_struct_column_of_that_name_as_spark_does(
+    session: Any, key: str, mode: str
+) -> None:
+    props = (
+        " TBLPROPERTIES ('format-version' = '2', "
+        f"'write.delete.mode' = '{mode}', 'write.update.mode' = '{mode}')"
+    )
+    session.sql(f"CREATE TABLE t (k INT, t STRUCT<k: INT>) USING iceberg{props}").collect()
+    session.sql(
+        "INSERT INTO t VALUES (1, named_struct('k', 1)), (2, named_struct('k', 2)), "
+        "(3, named_struct('k', 3))"
+    ).collect()
+    session.sql(STRUCT_COLUMN_NAMED_T[key]).collect()
+    rows = session.sql("SELECT k, a.t.k FROM hc.ns.t AS a").collect()
+    assert ordered(rows) == [(1, 1)]
+
+
 NATIVE_REFUSED = [
     "DELETE FROM hc.ns.t AS a WHERE hc.ns.t.k > 1",
     "DELETE FROM hc.ns.t AS t WHERE hc.ns.t.k > 1",
@@ -241,9 +266,7 @@ def test_the_native_door_refuses_an_aliased_target_named_in_full(tmp_path: Path,
 
 
 @pytest.mark.parametrize("key", sorted(NATIVE_ANSWERED))
-def test_the_native_door_answers_the_alias_and_the_unaliased_name(
-    tmp_path: Path, key: str
-) -> None:
+def test_the_native_door_answers_the_alias_and_the_unaliased_name(tmp_path: Path, key: str) -> None:
     import repark
 
     sql, spark_rows = NATIVE_ANSWERED[key]
