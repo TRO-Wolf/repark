@@ -52,6 +52,11 @@ impl<'a> PreExecute<'a> {
         if let Some(refusal) = table_sample::refuse_session_sql(&state, sql) {
             return Err(refusal);
         }
+        if let Some(refusal) =
+            crate::column_resolution::qualifier_capture::refuse_session_sql(&state, sql)
+        {
+            return Err(refusal);
+        }
         let plan = match group_by_modifier::regroup_session_sql(&state, sql).transpose()? {
             Some(regrouped) => state.create_logical_plan(&regrouped).await,
             None => state.create_logical_plan(sql).await,

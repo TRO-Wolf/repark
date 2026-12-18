@@ -140,6 +140,7 @@ pub fn is_allowed_exists_selection(
 /// Fails with [`DataFusionError::Plan`] when the allowed spelling's target is not three-part.
 pub fn try_allowed_delete_in(statement: &Statement) -> Result<Option<AllowedDeleteIn>> {
     target_scope::refuse_aliased_target_name(statement)?;
+    crate::write::qualifier_capture::refuse_capture(statement)?;
     let Statement::Delete(delete) = statement else {
         return Ok(None);
     };

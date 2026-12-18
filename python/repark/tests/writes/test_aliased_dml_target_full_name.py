@@ -185,3 +185,108 @@ def test_the_metadata_only_delete_follows_the_same_rule(
         return
     session.sql(sql).collect()
     assert stored(session, "t3") == ordered(spark_rows)
+
+
+STRUCT_COLUMN_NAMED_T = {
+    "one_part_target": "DELETE FROM t AS a WHERE t.k > 1",
+    "full_target": "DELETE FROM hc.ns.t AS a WHERE t.k > 1",
+}
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("key", sorted(STRUCT_COLUMN_NAMED_T))
+def test_a_partial_name_binds_a_struct_column_of_that_name_as_spark_does(
+    session: Any, key: str, mode: str
+) -> None:
+    props = (
+        " TBLPROPERTIES ('format-version' = '2', "
+        f"'write.delete.mode' = '{mode}', 'write.update.mode' = '{mode}')"
+    )
+    session.sql(f"CREATE TABLE t (k INT, t STRUCT<k: INT>) USING iceberg{props}").collect()
+    session.sql(
+        "INSERT INTO t VALUES (1, named_struct('k', 1)), (2, named_struct('k', 2)), "
+        "(3, named_struct('k', 3))"
+    ).collect()
+    session.sql(STRUCT_COLUMN_NAMED_T[key]).collect()
+    rows = session.sql("SELECT k, a.t.k FROM hc.ns.t AS a").collect()
+    assert ordered(rows) == [(1, 1)]
+
+
+NATIVE_REFUSED = [
+    "DELETE FROM hc.ns.t AS a WHERE hc.ns.t.k > 1",
+    "DELETE FROM hc.ns.t AS t WHERE hc.ns.t.k > 1",
+    "UPDATE hc.ns.t AS a SET v = -1 WHERE hc.ns.t.k > 1",
+    "UPDATE hc.ns.t AS a SET v = hc.ns.t.v + 1 WHERE a.k > 1",
+]
+
+NATIVE_ALIAS = "DELETE FROM hc.ns.t AS a WHERE a.k > 1"
+NATIVE_ALIAS_TODAY = "No field named a.k"
+
+NATIVE_ANSWERED = {
+    "unaliased_full_name": ("DELETE FROM hc.ns.t WHERE hc.ns.t.k > 1", [(1, 1)]),
+    "no_alias": ("DELETE FROM hc.ns.t WHERE k > 1", [(1, 1)]),
+}
+
+
+def native_door(root: Path) -> Any:
+    import repark
+    from repark._native import PyReparkSession
+
+    root.mkdir(parents=True, exist_ok=True)
+    conf = {
+        "spark.sql.ansi.enabled": "true",
+        "spark.sql.session.timeZone": "UTC",
+        "spark.sql.catalog.hc.type": "hadoop",
+        "spark.sql.catalog.hc.warehouse": str(root),
+    }
+    native = PyReparkSession.native(config=conf)
+    native.register_late_catalogs(conf)
+    native.create_namespace("hc", "ns", str(root / "ns"))
+    repark._ANSI_NATIVE = native
+    for statement in (
+        "CREATE TABLE hc.ns.t (k INT, v INT)",
+        "INSERT INTO hc.ns.t VALUES (1, 1), (2, 2), (3, 3)",
+    ):
+        repark.sql(statement).collect()
+    return repark
+
+
+@pytest.mark.parametrize("sql", NATIVE_REFUSED)
+def test_the_native_door_refuses_an_aliased_target_named_in_full(tmp_path: Path, sql: str) -> None:
+    import repark
+
+    previous = getattr(repark, "_ANSI_NATIVE", None)
+    try:
+        door = native_door(tmp_path / "native")
+        with pytest.raises(Exception, match=REFUSAL):
+            door.sql(sql).collect()
+        assert ordered(door.sql("SELECT * FROM hc.ns.t").collect()) == SEEDED
+    finally:
+        repark._ANSI_NATIVE = previous
+
+
+@pytest.mark.parametrize("key", sorted(NATIVE_ANSWERED))
+def test_the_native_door_answers_the_alias_and_the_unaliased_name(tmp_path: Path, key: str) -> None:
+    import repark
+
+    sql, spark_rows = NATIVE_ANSWERED[key]
+    previous = getattr(repark, "_ANSI_NATIVE", None)
+    try:
+        door = native_door(tmp_path / "native")
+        door.sql(sql).collect()
+        assert ordered(door.sql("SELECT * FROM hc.ns.t").collect()) == ordered(spark_rows)
+    finally:
+        repark._ANSI_NATIVE = previous
+
+
+def test_the_native_door_keeps_todays_refusal_of_the_alias(tmp_path: Path) -> None:
+    import repark
+
+    previous = getattr(repark, "_ANSI_NATIVE", None)
+    try:
+        door = native_door(tmp_path / "native")
+        with pytest.raises(Exception, match=NATIVE_ALIAS_TODAY):
+            door.sql(NATIVE_ALIAS).collect()
+        assert ordered(door.sql("SELECT * FROM hc.ns.t").collect()) == SEEDED
+    finally:
+        repark._ANSI_NATIVE = previous
