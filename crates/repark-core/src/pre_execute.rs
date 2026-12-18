@@ -80,7 +80,7 @@ impl<'a> PreExecute<'a> {
         if let Some(refusal) = table_sample::refuse_sql(sql, dialect) {
             return Some(Err(refusal));
         }
-        let scalar = match in_list_scalar::rewrite_sql(sql, dialect) {
+        let scalar = match in_list_scalar::rewrite_sql(sql, dialect, in_list_scalar::ansi(state)) {
             Some(Err(refusal)) => return Some(Err(refusal)),
             Some(Ok(text)) => Some(text),
             None => None,
@@ -93,7 +93,7 @@ impl<'a> PreExecute<'a> {
     #[must_use]
     pub fn regroup_expr(expr: &mut SqlExpr, state: &SessionState) -> Option<DataFusionError> {
         table_sample::refuse_expr(expr)
-            .or_else(|| in_list_scalar::rewrite_expr(expr))
+            .or_else(|| in_list_scalar::rewrite_expr(expr, in_list_scalar::ansi(state)))
             .or_else(|| group_by_modifier::regroup_expr(expr, group_by_modifier::Rules::of(state)))
     }
 
@@ -103,7 +103,7 @@ impl<'a> PreExecute<'a> {
         state: &SessionState,
     ) -> Option<DataFusionError> {
         table_sample::refuse_parsed(statement)
-            .or_else(|| in_list_scalar::rewrite_parsed(statement))
+            .or_else(|| in_list_scalar::rewrite_parsed(statement, in_list_scalar::ansi(state)))
             .or_else(|| {
                 group_by_modifier::regroup_parsed(statement, group_by_modifier::Rules::of(state))
             })

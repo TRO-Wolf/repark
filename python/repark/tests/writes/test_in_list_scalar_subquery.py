@@ -473,3 +473,81 @@ def test_the_native_door_reads_and_writes_the_scalar_subquery(tmp_path: Path) ->
             ).collect()
     finally:
         repark._ANSI_NATIVE = previous
+
+
+ANSI_OFF = "spark.sql.ansi.enabled to false"
+DATES = ("DATE'2024-01-02'", "DATE'2024-01-03'")
+TYPE_PAIRS = {
+    "date-string-time": ("DATE", DATES, "STRING", "'2024-01-02 00:00:00'"),
+    "date-string-short": ("DATE", DATES, "STRING", "'2024-1-2'"),
+    "string-date": ("STRING", ("'2024-1-2'", "'2024-01-03'"), "DATE", "DATE'2024-01-02'"),
+    "double-string": ("DOUBLE", ("1.5", "2.5"), "STRING", "'1.50'"),
+    "string-double": ("STRING", ("'1.50'", "'2.5'"), "DOUBLE", "1.5"),
+    "decimal-string": ("DECIMAL(5,2)", ("1.50", "2.00"), "STRING", "'1.5'"),
+    "string-decimal": ("STRING", ("'1.5'", "'2'"), "DECIMAL(5,2)", "1.50"),
+    "binary-string": ("BINARY", ("X'61'", "X'62'"), "STRING", "'a'"),
+    "string-binary": ("STRING", ("'a'", "'b'"), "BINARY", "X'61'"),
+}
+PAIR_SHAPES = {
+    "in-item": (
+        "SELECT id, x IN ((SELECT y FROM hc.ns.u)) AS a FROM t",
+        [(1, True), (2, False), (3, None)],
+    ),
+    "not-in-item": (
+        "SELECT id, x NOT IN ((SELECT y FROM hc.ns.u)) AS a FROM t",
+        [(1, False), (2, True), (3, None)],
+    ),
+    "in-where": ("SELECT id FROM t WHERE x IN ((SELECT y FROM hc.ns.u))", [(1,)]),
+    "not-in-where": ("SELECT id FROM t WHERE x NOT IN ((SELECT y FROM hc.ns.u))", [(2,)]),
+}
+PAIR_WRITE = "INSERT INTO t2 SELECT * FROM t WHERE x IN ((SELECT y FROM hc.ns.u))"
+
+
+def seed_pair(spark: Any, key: str) -> None:
+    left, (first, second), right, value = TYPE_PAIRS[key]
+    props = " TBLPROPERTIES ('format-version' = '2')"
+    for statement in (
+        f"CREATE TABLE t (id INT, x {left}) USING iceberg{props}",
+        f"INSERT INTO t VALUES (1, {first}), (2, {second}), (3, NULL)",
+        f"CREATE TABLE u (y {right}) USING iceberg",
+        f"INSERT INTO u VALUES ({value})",
+        f"CREATE TABLE t2 (id INT, x {left}) USING iceberg{props}",
+        f"INSERT INTO t2 VALUES (9, {second})",
+    ):
+        spark.sql(statement).collect()
+
+
+@pytest.mark.parametrize("shape", sorted(PAIR_SHAPES))
+@pytest.mark.parametrize("key", sorted(TYPE_PAIRS))
+def test_with_ansi_on_a_type_pair_answers_as_spark(session: Any, key: str, shape: str) -> None:
+    sql, spark_rows = PAIR_SHAPES[shape]
+    seed_pair(session, key)
+    assert ordered(session.sql(sql).collect()) == ordered(spark_rows)
+
+
+@pytest.mark.parametrize("shape", sorted(PAIR_SHAPES))
+@pytest.mark.parametrize("key", sorted(TYPE_PAIRS))
+def test_with_ansi_off_a_type_pair_is_refused_before_planning(
+    session: Any, key: str, shape: str
+) -> None:
+    sql, _ = PAIR_SHAPES[shape]
+    seed_pair(session, key)
+    session.conf.set("spark.sql.ansi.enabled", "false")
+    with pytest.raises(Exception, match=REFUSAL) as raised:
+        session.sql(sql).collect()
+    assert ANSI_OFF in str(raised.value)
+
+
+@pytest.mark.parametrize("key", sorted(TYPE_PAIRS))
+def test_with_ansi_off_a_type_pair_write_is_refused_and_stores_nothing(
+    session: Any, warehouse: Path, key: str
+) -> None:
+    seed_pair(session, key)
+    session.conf.set("spark.sql.ansi.enabled", "false")
+    assert_refused_unchanged(session, warehouse, PAIR_WRITE, "t2", REFUSAL)
+    rows_before = stored(session, "t2")
+    state_before = metadata_state(warehouse, "t2")
+    with pytest.raises(Exception, match=REFUSAL):
+        session.sql(PAIR_WRITE.split(" ", 3)[3]).writeTo("hc.ns.t2").append()
+    assert stored(session, "t2") == rows_before
+    assert metadata_state(warehouse, "t2") == state_before
