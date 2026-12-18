@@ -32,8 +32,28 @@ fn a_struct_path_through_a_join_alias_reads_the_field_of_the_head() {
             "SELECT t.id FROM t JOIN s AS a ON a.x = `t`.`a`['x']",
         ),
         (
-            "SELECT T.id FROM t JOIN s AS a ON a.x = T.A.X",
-            "SELECT T.id FROM t JOIN s AS a ON a.x = T.A['X']",
+            "MERGE INTO tgt AS a USING src AS b ON b.a.x = a.k WHEN MATCHED THEN DELETE",
+            "MERGE INTO tgt AS a USING src AS b ON b.a['x'] = a.k WHEN MATCHED THEN DELETE",
+        ),
+        (
+            "MERGE INTO t AS t USING src AS s ON t.id = s.id AND t.s.u > 15 \
+             WHEN MATCHED AND t.s.u > 1 THEN UPDATE SET v = t.s.u + 1",
+            "MERGE INTO t AS t USING src AS s ON t.id = s.id AND t.s['u'] > 15 \
+             WHEN MATCHED AND t.s['u'] > 1 THEN UPDATE SET v = t.s['u'] + 1",
+        ),
+        (
+            "UPDATE hc.ns.t AS a SET v = a.a.k WHERE a.a.k > 1",
+            "UPDATE hc.ns.t AS a SET v = a.a['k'] WHERE a.a['k'] > 1",
+        ),
+        (
+            "WITH a AS (SELECT y AS x, x AS k FROM s) SELECT t.id FROM t JOIN a ON a.k = t.id \
+             WHERE t.a.x > 1",
+            "WITH a AS (SELECT y AS x, x AS k FROM s) SELECT t.id FROM t JOIN a ON a.k = t.id \
+             WHERE t.a['x'] > 1",
+        ),
+        (
+            "WITH q AS (SELECT x FROM s) SELECT t.id FROM t JOIN q ON q.x = t.id WHERE t.q.x > 1",
+            "WITH q AS (SELECT x FROM s) SELECT t.id FROM t JOIN q ON q.x = t.id WHERE t.q['x'] > 1",
         ),
         (
             "SELECT t.id FROM t JOIN s AS a ON a.x = ns.t.a.x",
@@ -97,9 +117,15 @@ fn a_name_spark_binds_the_same_way_keeps_its_text() {
         "DELETE FROM hc.ns.t AS a WHERE a.k > 1",
         "DELETE FROM hc.ns.t AS a WHERE hc.ns.t.k > 1",
         "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON a.k = b.k WHEN MATCHED THEN UPDATE SET v = b.v + a.v",
+        "MERGE INTO t t USING (SELECT 1 AS id, 7 AS v, 9 AS u) s ON t.id = s.id \
+         WHEN MATCHED THEN UPDATE SET t.s.u = s.v",
+        "MERGE INTO t AS t USING src AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET t.s.u = s.v",
+        "SELECT t.id, t.a.x FROM t JOIN a ON a.k = t.id",
     ] {
         for dialect in dialects() {
             assert_eq!(respelled(sql, dialect.as_ref()), None, "{sql}");
+            let statement = Parser::parse_sql(dialect.as_ref(), sql).unwrap().remove(0);
+            assert!(capture_refusal(&statement).is_none(), "{sql}");
         }
     }
 }
@@ -133,7 +159,8 @@ fn a_form_whose_answer_or_name_is_not_measured_equal_is_refused() {
         "SELECT t.id, t.a.y + 1 FROM t JOIN s AS a ON a.x = t.id",
         "SELECT max(t.a.x) FROM t JOIN s AS a ON a.x = t.id",
         "SELECT t.id FROM t JOIN s AS a ON a.x = t.a.u.x JOIN u ON u.id = t.id",
-        "MERGE INTO tgt AS a USING src AS b ON b.a.x = a.k WHEN MATCHED THEN DELETE",
+        "SELECT T.id FROM t JOIN s AS a ON a.x = T.A.X",
+        "UPDATE hc.ns.t AS a SET v = 0 WHERE a.a.K > 1",
     ] {
         let refused = respelled(sql, &GenericDialect {});
         assert!(

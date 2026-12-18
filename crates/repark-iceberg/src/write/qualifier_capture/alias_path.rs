@@ -14,13 +14,13 @@ use repark_common::spark_error;
 
 use super::Capture;
 
-pub const CARD: &str = "QUALIFIER-ALIAS-STRUCT-PATH-1";
+pub const CARD: &str = "JOIN-ALIAS-NESTED-PATH-CAPTURE-1";
 
 enum Reason {
-    Statement,
     Ambiguous,
     Unnamed,
     Unplaced,
+    Case,
 }
 
 fn joined(idents: &[Ident]) -> String {
@@ -34,11 +34,6 @@ fn joined(idents: &[Ident]) -> String {
 fn refusal(reason: &Reason, idents: &[Ident]) -> DataFusionError {
     let name = joined(idents);
     let why = match reason {
-        Reason::Statement => format!(
-            "The column name {name} in a DELETE, UPDATE or MERGE statement is refused: a later \
-             part of it is also the alias of a relation the statement can see, so RePark would \
-             read that relation's column where Spark reads a nested field"
-        ),
         Reason::Ambiguous => format!(
             "The column name {name} is refused: a later part of it is the alias of one relation \
              and the name of a table the statement can see, and RePark cannot tell which one \
@@ -48,6 +43,11 @@ fn refusal(reason: &Reason, idents: &[Ident]) -> DataFusionError {
             "The select item holding the column name {name} is refused: a later part of the name \
              is also the alias of a relation, and RePark reads the nested field but would not name \
              the item as Spark does; give the select item an alias"
+        ),
+        Reason::Case => format!(
+            "The column name {name} is refused: a later part of it is the alias of a relation, \
+             and RePark would read the nested field after the alias by the exact case it is \
+             written in, where Spark matches the declared field in any case"
         ),
         Reason::Unplaced => {
             "A statement whose column name reads a nested field through a relation alias is \
@@ -109,15 +109,13 @@ impl Capture {
         self.scopes.len() == 1 && self.statements.last().copied().unwrap_or_default()
     }
 
+    fn relation_head(&self, idents: &[Ident]) -> bool {
+        idents.first().is_some_and(|first| self.named(first, None))
+    }
+
     pub(super) fn statement_refusal(&self, idents: &[Ident]) -> Option<DataFusionError> {
         let index = self.alias_part(idents)?;
-        Some(
-            if idents.first().is_some_and(|first| self.named(first, None)) {
-                refusal(&Reason::Statement, idents)
-            } else {
-                unresolved(idents, index)
-            },
-        )
+        (!self.relation_head(idents)).then(|| unresolved(idents, index))
     }
 
     pub(super) fn assignment_refusal(&self, statement: &Statement) -> Option<DataFusionError> {
@@ -270,6 +268,12 @@ impl Respell {
         if tail.iter().any(|ident| ident.value.contains(['\'', '\\'])) {
             return Err(refusal(&Reason::Unplaced, idents));
         }
+        if tail
+            .iter()
+            .any(|ident| ident.value.chars().any(char::is_uppercase))
+        {
+            return Err(refusal(&Reason::Case, idents));
+        }
         let (Some(root), Some(end)) = (head.first(), head.last()) else {
             return Err(refusal(&Reason::Unplaced, idents));
         };
@@ -289,10 +293,12 @@ impl Respell {
             root: Box::new(Expr::Identifier(root.clone())),
             access_chain,
         };
-        let mut text: String = tail
-            .iter()
-            .map(|ident| format!("['{}']", ident.value))
-            .collect();
+        let mut text = tail.iter().fold(String::new(), |mut text, ident| {
+            text.push_str("['");
+            text.push_str(&ident.value);
+            text.push_str("']");
+            text
+        });
         if named {
             text.push_str(" AS ");
             text.push_str(&last.to_string());
@@ -380,7 +386,7 @@ impl VisitorMut for Respell {
         Visitor::pre_visit_expr(&mut self.capture, expr)?;
         if let Expr::CompoundIdentifier(idents) = expr
             && self.capture.scopes.len() == 1
-            && !self.capture.in_statement_scope()
+            && (!self.capture.in_statement_scope() || self.capture.relation_head(idents))
             && let Some(index) = self.capture.alias_part(idents)
         {
             match self.rewrite(idents, index, false) {

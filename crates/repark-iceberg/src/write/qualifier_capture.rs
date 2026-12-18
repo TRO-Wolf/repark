@@ -247,7 +247,21 @@ impl Visitor for Capture {
             }
         }
         let barrier = self.barriers.contains(&std::ptr::from_ref(query));
-        let relations = self.relations_of(select_factors(query).into_iter());
+        let mut relations = self.relations_of(select_factors(query).into_iter());
+        for relation in &mut relations {
+            if relation.prefix.as_ref().is_some_and(Vec::is_empty)
+                && query.with.iter().any(|with| {
+                    with.cte_tables.iter().any(|cte| {
+                        cte.alias
+                            .name
+                            .value
+                            .eq_ignore_ascii_case(&relation.qualifier)
+                    })
+                })
+            {
+                relation.prefix = None;
+            }
+        }
         self.scopes.push(Scope { relations, barrier });
         ControlFlow::Continue(())
     }

@@ -7,7 +7,7 @@ use datafusion::sql::sqlparser::ast::{Expr as SqlExpr, Visit, Visitor};
 use datafusion::sql::sqlparser::dialect::GenericDialect;
 use datafusion::sql::sqlparser::parser::Parser;
 
-const CARD: &str = "QUALIFIER-ALIAS-STRUCT-PATH-1";
+const CARD: &str = "JOIN-ALIAS-NESTED-PATH-CAPTURE-1";
 
 fn reference(parts: &[String]) -> Option<TableReference> {
     match parts {
@@ -38,8 +38,7 @@ fn captured(schema: &DFSchema, parts: &[String]) -> bool {
         else {
             continue;
         };
-        let Ok((Some(found), _)) = schema.qualified_field_with_name(Some(&qualifier), name)
-        else {
+        let Ok((Some(found), _)) = schema.qualified_field_with_name(Some(&qualifier), name) else {
             continue;
         };
         if width(found) >= written {

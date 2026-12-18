@@ -9,7 +9,7 @@ import pytest
 
 from repark.spark import SparkSession as ReparkSession
 
-ALIAS_CARD = "QUALIFIER-ALIAS-STRUCT-PATH-1"
+ALIAS_CARD = "JOIN-ALIAS-NESTED-PATH-CAPTURE-1"
 UNRESOLVED = "UNRESOLVED_COLUMN"
 STRUCT_ROWS = ", ".join(f"({i}, named_struct('x', {i}, 'y', 0), 0)" for i in range(1, 7))
 
@@ -73,7 +73,9 @@ DML = {
     "delete_full": "DELETE FROM hc.ns.t AS a WHERE hc.ns.a.k > 1",
     "update_where": "UPDATE hc.ns.t AS a SET v = 0 WHERE x.a.k > 1",
     "update_set_value": "UPDATE hc.ns.t AS a SET v = ns.a.v + 1",
-    "merge_on": "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON ns.a.k = b.k WHEN MATCHED THEN DELETE",
+    "merge_on": (
+        "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON ns.a.k = b.k WHEN MATCHED THEN DELETE"
+    ),
     "merge_condition": (
         "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON a.k = b.k "
         "WHEN MATCHED AND x.a.v > 1 THEN DELETE"
@@ -94,6 +96,26 @@ DML_ANSWERED = {
         "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON a.k = b.k "
         "WHEN MATCHED THEN UPDATE SET v = b.v + a.v",
         [(1, 1), (2, 22), (3, 3)],
+    ),
+}
+
+MERGE_HEAD = "MERGE INTO hc.ns.t AS t USING hc.ns.src AS s ON t.id = s.id "
+MERGE_STRUCT = {
+    "on": (
+        MERGE_HEAD + "AND t.s.u > 15 WHEN MATCHED THEN UPDATE SET v = s.v",
+        [(1, 10, 1), (2, 20, 200), (3, 30, 3)],
+    ),
+    "condition": (
+        MERGE_HEAD + "WHEN MATCHED AND t.s.u > 15 THEN UPDATE SET v = s.v",
+        [(1, 10, 1), (2, 20, 200), (3, 30, 3)],
+    ),
+    "set_value": (
+        MERGE_HEAD + "WHEN MATCHED THEN UPDATE SET v = t.s.u + 1",
+        [(1, 10, 11), (2, 20, 21), (3, 30, 3)],
+    ),
+    "set_target": (
+        MERGE_HEAD + "WHEN MATCHED THEN UPDATE SET t.s.u = s.v",
+        [(1, 100, 1), (2, 200, 2), (3, 30, 3)],
     ),
 }
 
@@ -169,7 +191,9 @@ def metadata_state(warehouse: Path, name: str) -> tuple[str, Any]:
     return location.name, json.loads(location.read_text()).get("current-snapshot-id")
 
 
-def assert_refused_unchanged(spark: Any, warehouse: Path, sql: str, target: str, error: str) -> None:
+def assert_refused_unchanged(
+    spark: Any, warehouse: Path, sql: str, target: str, error: str
+) -> None:
     rows_before = stored(spark, target)
     state_before = metadata_state(warehouse, target)
     assert state_before[1] is not None
@@ -200,11 +224,59 @@ def test_an_unaliased_select_expression_holding_the_path_is_refused(session: Any
         session.sql(UNNAMED).collect()
 
 
-
-def test_an_upper_case_field_after_the_alias_fails_instead_of_answering(session: Any) -> None:
+def test_an_upper_case_field_after_the_alias_is_refused(session: Any) -> None:
     seed(session)
-    with pytest.raises(Exception, match="type_coercion"):
+    with pytest.raises(Exception, match=ALIAS_CARD):
         session.sql(UPPER_CASE_FIELD).collect()
+
+
+def test_a_cte_named_like_the_struct_column_reads_sparks_field(session: Any) -> None:
+    seed(session)
+    frame = session.sql(
+        "WITH a AS (SELECT y AS x, x AS k FROM s) "
+        "SELECT t.id, t.a.x AS b FROM t JOIN a ON a.k = t.id"
+    )
+    assert ordered(frame.collect()) == [(1, 1), (2, 2), (4, 4)]
+    with pytest.raises(Exception, match="UNRESOLVED_COLUMN|No field named"):
+        session.sql(
+            "WITH q AS (SELECT y AS x, x AS k FROM s) "
+            "SELECT t.id, t.q.x AS b FROM t JOIN q ON q.k = t.id"
+        ).collect()
+
+
+@pytest.mark.parametrize("mode", ["copy-on-write", "merge-on-read"])
+@pytest.mark.parametrize("key", sorted(MERGE_STRUCT))
+def test_a_merge_reads_the_target_struct_field_beside_a_source_alias_column(
+    session: Any, key: str, mode: str
+) -> None:
+    for statement in (
+        f"CREATE TABLE hc.ns.t (id INT, s STRUCT<u: INT>, v INT) USING iceberg{props(mode)}",
+        "INSERT INTO hc.ns.t VALUES (1, named_struct('u', 10), 1), "
+        "(2, named_struct('u', 20), 2), (3, named_struct('u', 30), 3)",
+        "CREATE TABLE hc.ns.src (id INT, v INT, u INT) USING iceberg",
+        "INSERT INTO hc.ns.src VALUES (1, 100, 25), (2, 200, 0), (5, 500, 50)",
+    ):
+        session.sql(statement).collect()
+    sql, rows = MERGE_STRUCT[key]
+    session.sql(sql).collect()
+    assert ordered(session.sql("SELECT id, s.u, v FROM hc.ns.t").collect()) == rows
+
+
+def test_a_merge_reads_the_source_struct_field_beside_a_target_alias(session: Any) -> None:
+    for statement in (
+        f"CREATE TABLE hc.ns.t (k INT, v INT, x INT) USING iceberg{props('copy-on-write')}",
+        "INSERT INTO hc.ns.t VALUES (1, 1, 0), (2, 2, 0), (3, 3, 0)",
+        "CREATE TABLE hc.ns.src (k INT, a STRUCT<x: INT>) USING iceberg",
+        "INSERT INTO hc.ns.src VALUES (1, named_struct('x', 20)), (2, named_struct('x', 5)), "
+        "(5, named_struct('x', 50))",
+    ):
+        session.sql(statement).collect()
+    session.sql(
+        "MERGE INTO hc.ns.t AS a USING hc.ns.src AS b ON a.k = b.k "
+        "WHEN MATCHED THEN UPDATE SET v = b.a.x"
+    ).collect()
+    assert stored(session, "t") == [(1, 20, 0), (2, 5, 0), (3, 3, 0)]
+
 
 def test_a_temporary_view_body_reads_sparks_field(session: Any) -> None:
     seed(session)
@@ -309,7 +381,9 @@ def test_the_native_door_reads_and_stores_sparks_rows(native: tuple[Any, Path]) 
         door.sql(statement).collect()
     rows = door.sql("SELECT t.id FROM hc.ns.t JOIN hc.ns.s AS a ON a.x = t.a.x").collect()
     assert ordered(rows) == [(1,), (2,), (4,)]
-    door.sql("INSERT INTO hc.ns.t2 SELECT t.id FROM hc.ns.t, hc.ns.s AS a WHERE a.x = t.a.x").collect()
+    door.sql(
+        "INSERT INTO hc.ns.t2 SELECT t.id FROM hc.ns.t, hc.ns.s AS a WHERE a.x = t.a.x"
+    ).collect()
     assert ordered(door.sql("SELECT * FROM hc.ns.t2").collect()) == [(1,), (2,), (4,), (99,)]
 
 
@@ -351,7 +425,16 @@ def native_seed(door: Any, columns: str, rows: str) -> None:
 def native_stored(door: Any) -> list[tuple[Any, ...]]:
     rows = []
     for row in door.sql("SELECT * FROM hc.ns.t").collect():
-        rows.append(tuple(tuple(v.values()) if isinstance(v, dict) else tuple(v) if isinstance(v, tuple) else v for v in row))
+        rows.append(
+            tuple(
+                tuple(v.values())
+                if isinstance(v, dict)
+                else tuple(v)
+                if isinstance(v, tuple)
+                else v
+                for v in row
+            )
+        )
     return sorted(rows, key=repr)
 
 
@@ -402,7 +485,8 @@ def test_the_native_door_refuses_an_alias_qualified_delete_name(
         native_seed(
             door,
             "k INT, v INT, a STRUCT<k: INT>",
-            "(1, 1, named_struct('k', 9)), (2, 2, named_struct('k', 0)), (3, 3, named_struct('k', 0))",
+            "(1, 1, named_struct('k', 9)), (2, 2, named_struct('k', 0)), "
+            "(3, 3, named_struct('k', 0))",
         )
     else:
         native_seed(door, "k INT, v INT", "(1, 1), (2, 2), (3, 3)")
@@ -410,17 +494,20 @@ def test_the_native_door_refuses_an_alias_qualified_delete_name(
         door, root, "DELETE FROM hc.ns.t AS a WHERE a.k > 1", "qualified by the target alias a"
     )
 
+
 def test_the_dataframe_door_refuses_the_path_through_an_alias(session: Any) -> None:
-    from repark.spark import functions as F
+    from repark.spark import functions
 
     session.sql("CREATE TABLE u (id INT, a STRUCT<x: INT, y: INT>, v INT) USING iceberg").collect()
     session.sql(f"INSERT INTO u VALUES {STRUCT_ROWS}").collect()
     session.sql("CREATE TABLE s (x INT, y INT) USING iceberg").collect()
     session.sql("INSERT INTO s VALUES (2, 30), (4, 40), (9, 90), (1, 5)").collect()
-    joined = session.table("u").alias("t").join(
-        session.table("s").alias("a"), F.col("t.id") == F.col("a.x")
+    joined = (
+        session.table("u")
+        .alias("t")
+        .join(session.table("s").alias("a"), functions.col("t.id") == functions.col("a.x"))
     )
     with pytest.raises(Exception, match=ALIAS_CARD):
-        joined.select(F.col("t.a.y")).collect()
+        joined.select(functions.col("t.a.y")).collect()
     with pytest.raises(Exception, match=ALIAS_CARD):
         joined.filter("t.a.y > 10").select("t.id").collect()
