@@ -64,7 +64,11 @@ A statement that answered on v1.5.11, wrongly, may now be refused. The owner acc
   - a position at or after a star;
   - a position over an integer-literal item;
   - positions in `F.expr`;
-  - `grouping_id` and `grouping` over a literal key.
+  - `grouping_id` and `grouping` over a literal key;
+  - `CREATE TABLE AS SELECT` over a statement with a position key (INSERT, INSERT OVERWRITE and a MERGE source
+    take it);
+  - `ROLLUP (k % 3000000000)`, a concat key and the `DIV` keyword in a key;
+  - DataFrame: `df.rollup(F.lit(1))`, a `.cast("string")` key, and `col("v")["k"]` under `rollup` and `cube`.
 
 ## Not fixed in this release, known
 
