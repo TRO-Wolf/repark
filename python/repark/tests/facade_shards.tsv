@@ -641,6 +641,7 @@ python/repark/tests/writes/test_ice_write_options_rp_1.py	4	0.2
 python/repark/tests/writes/test_ice_write_refusals_1.py	1	2.1
 python/repark/tests/writes/test_ice_write_sql_1.py	5	47.9
 python/repark/tests/writes/test_in_list_scalar_subquery.py	5	0
+python/repark/tests/writes/test_grouping_id_mixed_list.py	0	0
 python/repark/tests/writes/test_insert_overwrite_const_cast_1_narrow.py	4	202.9
 python/repark/tests/writes/test_insert_store_assign.py	5	0.4
 python/repark/tests/writes/test_io_bucket_cluster_1.py	1	0.1
