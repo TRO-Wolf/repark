@@ -37,6 +37,7 @@ pub mod nested_column;
 pub mod nested_ns_gate;
 pub mod nested_type_sql;
 pub mod ntz_store;
+pub mod outer_capture;
 pub mod output_spec;
 /// OV1 exclusive full-table overwrite commit (stage-then-swap).
 pub mod overwrite;

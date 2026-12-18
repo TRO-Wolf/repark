@@ -15,14 +15,22 @@ pub async fn fold_query_text(state: &SessionState, query_sql: &str) -> Result<St
     let first = state
         .statement_to_plan(datafusion::sql::parser::Statement::Statement(inner.clone()))
         .await;
-    let Err(mut error) = first else {
-        return Ok(query_sql.to_string());
-    };
     let catalog_options = &state.config().options().catalog;
     let defaults = [
         catalog_options.default_catalog.clone(),
         catalog_options.default_schema.clone(),
     ];
+    let mut error = match first {
+        Ok(plan) if super::outer_capture::captures(&plan, &inner) => {
+            let written = super::written_references(&inner, defaults);
+            super::outer_capture::fold_away(state, &mut inner, &plan, &written).await?;
+            return Ok(repark_iceberg::write::sql_text::render_for_reparse(
+                &mut inner,
+            ));
+        }
+        Ok(_) => return Ok(query_sql.to_string()),
+        Err(error) => error,
+    };
     let written = super::written_references(&inner, defaults);
     let mut known: Option<fold::Known> = None;
     let mut seen: HashSet<(Option<String>, String)> = HashSet::new();
@@ -56,7 +64,8 @@ pub async fn fold_query_text(state: &SessionState, query_sql: &str) -> Result<St
             .statement_to_plan(datafusion::sql::parser::Statement::Statement(inner.clone()))
             .await
         {
-            Ok(_) => {
+            Ok(plan) => {
+                super::outer_capture::refuse(&plan, &inner)?;
                 return Ok(repark_iceberg::write::sql_text::render_for_reparse(
                     &mut inner,
                 ));

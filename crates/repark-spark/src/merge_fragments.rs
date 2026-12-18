@@ -28,9 +28,28 @@ pub(crate) async fn maybe_rewrite_merge_fragments(
         }
         rewrite_merge_fragments(ctx, catalog, spec, NameRule::IgnoreCase).await?;
     } else {
+        refuse_captured_source(ctx, spec).await?;
         rewrite_merge_fragments(ctx, catalog, spec, NameRule::Exact).await?;
     }
     Ok(())
+}
+
+async fn refuse_captured_source(ctx: &SessionContext, spec: &MergeSpec) -> Result<()> {
+    if !spec.source_from_sql.starts_with('(') {
+        return Ok(());
+    }
+    let state = ctx.state();
+    let probe = format!(
+        "SELECT * FROM {} AS {}",
+        spec.source_from_sql, spec.source_alias
+    );
+    match state.create_logical_plan(&probe).await {
+        Ok(plan) => {
+            repark_iceberg::write::outer_capture::captured_text_refusal(&state, &plan, &probe)
+                .map_or(Ok(()), Err)
+        }
+        Err(_) => Ok(()),
+    }
 }
 
 async fn source_field_names(ctx: &SessionContext, spec: &MergeSpec) -> Result<Vec<String>> {

@@ -32,6 +32,8 @@ pub(super) async fn identity_stream(
 ) -> Result<SendableRecordBatchStream> {
     let frame = ctx.sql(sql).await?;
     refuse_inner_alias_column(frame.logical_plan(), spec)?;
+    crate::write::outer_capture::captured_text_refusal(&ctx.state(), frame.logical_plan(), sql)
+        .map_or(Ok(()), Err)?;
     frame.execute_stream().await
 }
 

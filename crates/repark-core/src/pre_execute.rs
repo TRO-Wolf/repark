@@ -52,10 +52,13 @@ impl<'a> PreExecute<'a> {
         if let Some(refusal) = table_sample::refuse_session_sql(&state, sql) {
             return Err(refusal);
         }
-        match group_by_modifier::regroup_session_sql(&state, sql).transpose()? {
+        let plan = match group_by_modifier::regroup_session_sql(&state, sql).transpose()? {
             Some(regrouped) => state.create_logical_plan(&regrouped).await,
             None => state.create_logical_plan(sql).await,
-        }
+        }?;
+        repark_iceberg::write::outer_capture::captured_text_refusal(&state, &plan, sql)
+            .map_or(Ok(()), Err)?;
+        Ok(plan)
     }
 
     pub const GROUP_BY_ORDINAL_KEY: &'static str = group_by_modifier::GROUP_BY_ORDINAL_KEY;

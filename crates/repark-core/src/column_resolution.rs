@@ -152,6 +152,9 @@ async fn plan_with_repair(
             let written = written_references(&inner, defaults);
             if plan_has_upper_ascii_field(&plan) {
                 ambiguity::audit_plan_for_ambiguity(&plan, &written)?;
+                if outer_capture::captures(&plan, &inner) {
+                    return outer_capture::refold(state, original, inner, &plan, &written).await;
+                }
             }
             struct_fields::refuse_ambiguous_struct_fields(&plan, &written)?;
             return boxed_finish(state, original, inner, plan).await;
@@ -194,6 +197,7 @@ async fn plan_with_repair(
             .await
         {
             Ok(plan) => {
+                outer_capture::refuse(&plan, &inner)?;
                 ambiguity::audit_plan_for_ambiguity(&plan, &written)?;
                 struct_fields::refuse_ambiguous_struct_fields(&plan, &written)?;
                 return boxed_finish(state, original, inner, plan).await;
@@ -906,6 +910,7 @@ mod display;
 mod fold;
 mod fold_text;
 mod inner_scopes;
+mod outer_capture;
 mod scope_fields;
 mod stack;
 mod star_twins;
