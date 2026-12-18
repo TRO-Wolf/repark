@@ -82,6 +82,18 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   `a_position_the_rewrite_cannot_name_is_refused`,
   `a_position_in_a_subquery_of_an_expression_becomes_its_item`,
   `the_belt_plans_a_position_as_its_item_and_reads_the_session_setting`.
+- `table_sample.rs` — **TABLESAMPLE-DROP-1 (2026-12-18, unit CONT1):** refuses every
+  `TABLESAMPLE` clause (and sqlparser's `SAMPLE`) on a table or a derived table, at the
+  four facade calls in `pre_execute.rs`: `PreExecute::plan` (native door),
+  `PreExecute::regroup_sql` (Spark-door text and view bodies), `regroup_expr`
+  (DataFrame expression strings) and `regroup_parsed` (`F.expr` and the INSERT
+  OVERWRITE validation plan). It runs before the GROUP BY rewrite; text that does not
+  parse is refused when a `TABLESAMPLE` keyword token opens a parenthesis. DataFusion
+  54.1 `SqlToRel::create_relation` drops the sample in silence, so the refusal names
+  the clause (owner approved 2026-12-18); `DataFrame.sample` does not reach it.
+- `table_sample/tests.rs` — **TABLESAMPLE-DROP-1 (2026-12-18, unit CONT1):** the seat
+  pins: each dialect, each facade call, text that does not parse, and the controls
+  that must keep answering.
 
 ## Pointers
 
