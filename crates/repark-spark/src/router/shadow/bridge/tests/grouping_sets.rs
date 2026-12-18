@@ -2,28 +2,22 @@ use super::fixture::{Answer, fixture, mismatches};
 use super::grouping_answers::{IDS, SETS, s};
 use super::windows::{Pinned, pinned};
 
-const DEPARTURES: [Pinned; 1] = [Pinned {
+const DEPARTURES: [Answer; 1] = [Answer {
     sql: concat!(
         "SELECT g, h, max(b) AS m, grouping_id() AS gid FROM ",
         s!(),
         " GROUP BY g, h GROUPING SETS ((g), (h))"
     ),
     outcome: "bridged",
-    spark: Ok(&[
+    names: &["g", "h", "m", "gid"],
+    types: &["string", "int", "bigint", "bigint"],
+    spark: &[
         "NULL|1|10|2",
         "NULL|2|20|2",
         "NULL|NULL|7|1",
         "a|NULL|20|1",
         "b|NULL|5|1",
-    ]),
-    today: Err("GROUP BY a, b GROUPING SETS (...) is refused"),
-    bridged: Ok(&[
-        "NULL|1|10|2",
-        "NULL|2|20|2",
-        "NULL|NULL|7|1",
-        "a|NULL|20|1",
-        "b|NULL|5|1",
-    ]),
+    ],
 }];
 
 const ORDER: [Pinned; 1] = [Pinned {
@@ -40,7 +34,13 @@ const ORDER: [Pinned; 1] = [Pinned {
         "a|NULL|20|1",
         "b|NULL|5|1",
     ]),
-    today: Err("GROUP BY a, b GROUPING SETS (...) is refused"),
+    today: Ok(&[
+        "NULL|1|10|2",
+        "NULL|2|20|2",
+        "NULL|NULL|7|1",
+        "a|NULL|20|1",
+        "b|NULL|5|1",
+    ]),
     bridged: Err("not bridged Aggregate of grouping sets in another key order"),
 }];
 
@@ -111,9 +111,9 @@ async fn a_with_rollup_list_reaches_rollup_today_and_bridged_with_sparks_answers
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_set_list_todays_route_refuses_bridges_with_sparks_answers() {
+async fn a_set_list_reaches_grouping_sets_today_and_bridged_with_sparks_answers() {
     let fx = fixture().await;
-    let found = pinned(&fx, &DEPARTURES).await;
+    let found = mismatches(&fx, &DEPARTURES).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
