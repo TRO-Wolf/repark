@@ -592,6 +592,14 @@ fn the_hive_form_becomes_grouping_sets_whose_keys_first_appear_in_the_list_order
             "k, v GROUPING SETS ((k), (v)) ORDER BY g",
             "GROUPING SETS ((k), (v)) ORDER BY g",
         ),
+        (
+            "k, v GROUPING SETS ((k), (v), (u.k))",
+            "GROUPING SETS ((k), (v), (u.k))",
+        ),
+        (
+            "k, v GROUPING SETS ((v), (K), (k))",
+            "GROUPING SETS ((k), (v), (K))",
+        ),
     ];
     for dialect in [&DatabricksDialect {} as &dyn Dialect, &GenericDialect {}] {
         for (hive, standard) in cases {
@@ -654,6 +662,24 @@ fn the_hive_form_outside_the_exact_conditions_is_refused_with_its_arm() {
             Shape::Listed(Listed::SetOnly),
         ),
         (
+            format!("{G}k + 1, v GROUPING SETS ((k + 1), (v), (1 + k))"),
+            Shape::Listed(Listed::Alike),
+        ),
+        (
+            "SELECT k + 1 AS a, v, count(*) AS n FROM u GROUP BY k + 1, v \
+             GROUPING SETS ((k + 1), (v), (1 + k))"
+                .to_string(),
+            Shape::Listed(Listed::Alike),
+        ),
+        (
+            format!("{G}k, v GROUPING SETS ((k), (v), (+k))"),
+            Shape::Listed(Listed::Alike),
+        ),
+        (
+            format!("{G}k + v, v + k GROUPING SETS ((k + v), (v + k))"),
+            Shape::Listed(Listed::Alike),
+        ),
+        (
             format!("{G}1, v GROUPING SETS ((k), (v))"),
             Shape::ListedSets,
         ),
@@ -713,6 +739,10 @@ fn the_hive_form_in_a_parsed_expression_is_rewritten_or_refused() {
         (
             "(SELECT count(*) FROM u GROUP BY k, v GROUPING SETS ((k)))",
             Shape::Listed(Listed::Unset),
+        ),
+        (
+            "(SELECT count(*) FROM u GROUP BY k + 1, v GROUPING SETS ((k + 1), (v), (1 + k)))",
+            Shape::Listed(Listed::Alike),
         ),
     ] {
         let error = regroup_in(&mut parsed(sql), true).expect("refused");

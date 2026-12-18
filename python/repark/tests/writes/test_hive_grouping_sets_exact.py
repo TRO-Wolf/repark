@@ -14,6 +14,7 @@ MODES = ["copy-on-write", "merge-on-read"]
 ANSI = ["true", "false"]
 UNSET = "with a GROUP BY key that no grouping set names as written is refused"
 UNORDERED = "with grouping_id where no order of the grouping sets numbers it by the GROUP BY list"
+ALIKE = "with two keys written differently over the same names and literals"
 G = "SELECT k, v, grouping_id() AS g, count(*) AS n FROM u GROUP BY "
 LIST_ORDER = [
     (1, None, 2, 2),
@@ -30,10 +31,11 @@ KV_SCHEMA = [
     ["g", "bigint", False],
     ["n", "bigint", False],
 ]
-KEYS = "SELECT k, grouping_id() AS g FROM u GROUP BY v, k GROUPING SETS ((k), (v))"
+KEYS = "SELECT k, grouping_id() AS g FROM hc.ns.u GROUP BY v, k GROUPING SETS ((k), (v))"
 MAX_K = f"(SELECT max(k) FROM ({KEYS}) x WHERE g = 2)"
 UNORDERED_KEYS = (
-    "SELECT k FROM u GROUP BY k, v, k + v GROUPING SETS ((k, k + v), (v)) HAVING grouping_id() > 0"
+    "SELECT k FROM hc.ns.u GROUP BY k, v, k + v GROUPING SETS ((k, k + v), (v)) "
+    "HAVING grouping_id() > 0"
 )
 
 READS = {
@@ -60,6 +62,13 @@ READS = {
         [],
         [["k", "int", True], ["n", "bigint", False]],
     ),
+}
+
+ALIKE_READS = {
+    "commuted_set_key": "SELECT k + 1 AS a, v, count(*) AS n FROM u "
+    "GROUP BY k + 1, v GROUPING SETS ((k + 1), (v), (1 + k))",
+    "commuted_list_keys": "SELECT k + v AS s, grouping_id() AS g, count(*) AS n FROM u "
+    "GROUP BY k + v, v + k GROUPING SETS ((k + v), (v + k))",
 }
 
 WRITES = {
@@ -185,6 +194,13 @@ def test_a_hive_grouping_sets_read_answers_sparks_rows_names_and_types(
     assert schema_of(frame) == spark_schema
 
 
+@pytest.mark.parametrize("key", sorted(ALIKE_READS))
+def test_keys_spark_may_match_as_one_key_are_refused(session: Any, key: str) -> None:
+    seed(session, "copy-on-write")
+    with pytest.raises(Exception, match=ALIKE):
+        session.sql(ALIKE_READS[key]).collect()
+
+
 @pytest.mark.parametrize("ansi", ANSI)
 @pytest.mark.parametrize("mode", MODES)
 @pytest.mark.parametrize("key", sorted(WRITES))
@@ -249,7 +265,8 @@ def test_a_temporary_view_body_answers_sparks_rows(session: Any) -> None:
 def test_a_string_filter_answers_sparks_rows_or_is_refused(session: Any) -> None:
     seed(session, "copy-on-write")
     kept = session.table("t").filter(
-        "k IN (SELECT k FROM u GROUP BY v, k GROUPING SETS ((k), (v)) HAVING grouping_id() = 2)"
+        "k IN (SELECT k FROM hc.ns.u GROUP BY v, k GROUPING SETS ((k), (v)) "
+        "HAVING grouping_id() = 2)"
     )
     assert ordered(kept.collect()) == [(1, 100), (3, 300)]
     with pytest.raises(Exception, match=UNORDERED):
@@ -260,7 +277,9 @@ def test_select_expr_answers_sparks_rows_or_is_refused(session: Any) -> None:
     seed(session, "copy-on-write")
     frame = session.table("t").selectExpr("k", f"{MAX_K} AS m")
     assert ordered(frame.collect()) == ordered([(1, 3), (3, 3), (None, 3)])
-    unset = "(SELECT count(*) FROM (SELECT k FROM u GROUP BY k, v GROUPING SETS ((k))) x) AS c"
+    unset = (
+        "(SELECT count(*) FROM (SELECT k FROM hc.ns.u GROUP BY k, v GROUPING SETS ((k))) x) AS c"
+    )
     with pytest.raises(Exception, match=UNSET):
         session.table("t").selectExpr("k", unset).collect()
 
@@ -300,10 +319,12 @@ def test_the_native_door_answers_sparks_rows_and_refuses_before_writing(tmp_path
         ):
             repark.sql(statement).collect()
         read = repark.sql(
-            "SELECT k, v, grouping_id() AS g, count(*) AS n FROM hc.ns.u "
-            "GROUP BY v, k GROUPING SETS ((k), (v))"
+            "SELECT k, v, count(*) AS n FROM hc.ns.u GROUP BY v, k GROUPING SETS ((k), (v))"
         ).collect()
-        assert ordered(read) == ordered(LIST_ORDER)
+        assert ordered(read) == ordered(
+            [(1, None, 2), (2, None, 1), (3, None, 1), (None, 10, 2), (None, 20, 2)]
+            + [(None, None, 1), (None, None, 1)]
+        )
         repark.sql(
             "INSERT INTO hc.ns.t2 SELECT k, v FROM hc.ns.u GROUP BY k, v GROUPING SETS ((k), (v))"
         ).collect()

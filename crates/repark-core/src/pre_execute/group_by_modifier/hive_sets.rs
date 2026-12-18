@@ -1,8 +1,9 @@
 use std::ops::ControlFlow;
 
 use datafusion::sql::sqlparser::ast::{Expr, Function, GroupByWithModifier, Visit, Visitor};
+use datafusion::sql::sqlparser::dialect::GenericDialect;
 use datafusion::sql::sqlparser::keywords::Keyword;
-use datafusion::sql::sqlparser::tokenizer::Token;
+use datafusion::sql::sqlparser::tokenizer::{Token, Tokenizer};
 
 use super::{
     Edit, Position, Rules, Shape, Span, Tok, check_element, closing, elements, is, list_start,
@@ -16,6 +17,7 @@ const NESTED: [&str; 2] = ["rollup", "cube"];
 pub(crate) enum Listed {
     Unset,
     SetOnly,
+    Alike,
     Unordered,
 }
 
@@ -29,6 +31,10 @@ impl Listed {
             Listed::SetOnly => {
                 "GROUP BY a, b GROUPING SETS (...) with two or more grouping set keys outside the \
                  GROUP BY list"
+            }
+            Listed::Alike => {
+                "GROUP BY a, b GROUPING SETS (...) with two keys written differently over the same \
+                 names and literals, which Spark may match as one key"
             }
             Listed::Unordered => {
                 "GROUP BY a, b GROUPING SETS (...) with grouping_id where no order of the grouping \
@@ -92,6 +98,46 @@ fn plain(expr: &Expr) -> bool {
     !grouping && position(expr, true) == Position::None
 }
 
+fn leaves<'t>(tokens: impl IntoIterator<Item = &'t Token>) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut tokens = tokens.into_iter().peekable();
+    while let Some(token) = tokens.next() {
+        match token {
+            Token::Word(_) if matches!(tokens.peek(), Some(Token::Period)) => {}
+            Token::Word(word) => found.push(word.value.to_ascii_lowercase()),
+            Token::Whitespace(_) => {}
+            other => {
+                let text = other.to_string();
+                if text.chars().any(char::is_alphanumeric) {
+                    found.push(text);
+                }
+            }
+        }
+    }
+    found.sort_unstable();
+    found
+}
+
+fn expr_leaves(expr: &Expr) -> Result<(bool, Vec<String>), Shape> {
+    let tokens = Tokenizer::new(&GenericDialect {}, &expr.to_string())
+        .tokenize()
+        .map_err(|_| Shape::Unplaced)?;
+    let column = matches!(expr, Expr::Identifier(_) | Expr::CompoundIdentifier(_));
+    Ok((column, leaves(&tokens)))
+}
+
+fn span_leaves(toks: &[Tok], span: Span) -> (bool, Vec<String>) {
+    let mut column = true;
+    for (at, token) in spelled(toks, span).enumerate() {
+        column &= if at % 2 == 0 {
+            matches!(token, Token::Word(_))
+        } else {
+            matches!(token, Token::Period)
+        };
+    }
+    (column, leaves(spelled(toks, span)))
+}
+
 fn adds(set: &[usize], seen: usize) -> Option<usize> {
     let mut fresh: Vec<usize> = set.iter().copied().filter(|key| *key >= seen).collect();
     fresh.sort_unstable();
@@ -122,6 +168,7 @@ fn arrange<'s, T>(
     list: &'s [T],
     sets: &'s [Vec<T>],
     same: impl Fn(&T, &T) -> bool,
+    spelled_leaves: impl Fn(&T) -> Result<(bool, Vec<String>), Shape>,
     grouping_id: bool,
 ) -> Result<Vec<Vec<&'s T>>, Shape> {
     let mut keys: Vec<&T> = Vec::with_capacity(list.len() + 1);
@@ -151,6 +198,17 @@ fn arrange<'s, T>(
     if keys.len() > listed + 1 {
         return Err(Shape::Listed(Listed::SetOnly));
     }
+    let mut written: Vec<(bool, Vec<String>)> = Vec::with_capacity(keys.len());
+    for key in &keys {
+        let (column, found) = spelled_leaves(key)?;
+        let alike = written
+            .iter()
+            .any(|(other, seen)| *seen == found && !(column && *other));
+        if alike {
+            return Err(Shape::Listed(Listed::Alike));
+        }
+        written.push((column, found));
+    }
     let order = match placement(&indexed) {
         Some(order) => order,
         None if grouping_id => return Err(Shape::Listed(Listed::Unordered)),
@@ -179,7 +237,8 @@ pub(super) fn regroup(
     if !exprs.iter().chain(sets.iter().flatten()).all(plain) {
         return ControlFlow::Break(Shape::ListedSets);
     }
-    let regrouped = match arrange(exprs, sets, |left, right| left == right, rules.grouping_id) {
+    let same = |left: &Expr, right: &Expr| left == right;
+    let regrouped = match arrange(exprs, sets, same, expr_leaves, rules.grouping_id) {
         Ok(placed) => placed
             .into_iter()
             .map(|set| set.into_iter().cloned().collect())
@@ -245,7 +304,8 @@ pub(super) fn edit(sql: &str, toks: &[Tok], at: usize) -> Result<Edit, Shape> {
         .any(|tok| matches!(&tok.token, Token::Word(word) if counts(&word.value)));
     let same = |left: &Span, right: &Span| spelled(toks, *left).eq(spelled(toks, *right));
     let mut rendered = Vec::with_capacity(sets.len());
-    for set in arrange(&list, &sets, same, grouping_id)? {
+    let written = |span: &Span| Ok(span_leaves(toks, *span));
+    for set in arrange(&list, &sets, same, written, grouping_id)? {
         let mut parts = Vec::with_capacity(set.len());
         for element in set {
             parts.push(source(sql, toks, *element)?);
