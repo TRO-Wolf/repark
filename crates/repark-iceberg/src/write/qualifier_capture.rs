@@ -21,6 +21,11 @@ pub fn capture_refusal(statement: &Statement) -> Option<DataFusionError> {
 }
 
 #[must_use]
+pub fn aliased_target_refusal(statement: &Statement) -> Option<DataFusionError> {
+    crate::write::predicate_dml::target_scope::refuse_aliased_target_name(statement).err()
+}
+
+#[must_use]
 pub fn is_refusal(error: &DataFusionError) -> bool {
     error.to_string().contains(CARD)
 }

@@ -3,7 +3,7 @@ use datafusion::execution::SessionState;
 use datafusion::sql::parser::Statement as DfStatement;
 use datafusion::sql::sqlparser::dialect::dialect_from_str;
 use datafusion::sql::sqlparser::parser::Parser;
-use repark_iceberg::write::qualifier_capture::capture_refusal;
+use repark_iceberg::write::qualifier_capture::{aliased_target_refusal, capture_refusal};
 
 pub(crate) fn refuse_parsed(statement: &DfStatement) -> Option<DataFusionError> {
     let DfStatement::Statement(inner) = statement else {
@@ -15,7 +15,9 @@ pub(crate) fn refuse_parsed(statement: &DfStatement) -> Option<DataFusionError> 
 pub(crate) fn refuse_session_sql(state: &SessionState, sql: &str) -> Option<DataFusionError> {
     let dialect = dialect_from_str(state.config_options().sql_parser.dialect)?;
     let statements = Parser::parse_sql(dialect.as_ref(), sql).ok()?;
-    statements.iter().find_map(capture_refusal)
+    statements.iter().find_map(|statement| {
+        capture_refusal(statement).or_else(|| aliased_target_refusal(statement))
+    })
 }
 
 #[cfg(test)]
@@ -83,13 +85,21 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_native_door_refuses_a_captured_path_before_planning() {
+    async fn the_native_door_refuses_a_captured_path_and_an_aliased_full_target_name() {
         let ctx = context().await;
         let catalogs = crate::catalog_state::CatalogRegistry::new();
         let belt = crate::PreExecute::new(&ctx, &catalogs);
         for sql in CAPTURED {
             let error = belt.plan(sql).await.unwrap_err();
             assert!(is_refusal(&error), "{sql}: {error}");
+        }
+        for sql in [
+            "DELETE FROM datafusion.public.t AS a WHERE datafusion.public.t.k > 1",
+            "UPDATE datafusion.public.t AS a SET v = -1 WHERE datafusion.public.t.k > 1",
+            "UPDATE datafusion.public.t AS a SET v = datafusion.public.t.v + 1 WHERE a.k > 1",
+        ] {
+            let error = belt.plan(sql).await.unwrap_err().to_string();
+            assert!(error.contains("UNRESOLVED_COLUMN"), "{sql}: {error}");
         }
         for sql in CONTROLS.into_iter().chain([
             "DELETE FROM datafusion.public.t AS a WHERE a.k > 1",
