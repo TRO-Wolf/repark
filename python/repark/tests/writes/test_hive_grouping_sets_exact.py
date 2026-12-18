@@ -14,7 +14,8 @@ MODES = ["copy-on-write", "merge-on-read"]
 ANSI = ["true", "false"]
 UNSET = "with a GROUP BY key that no grouping set names as written is refused"
 UNORDERED = "with grouping_id where no order of the grouping sets numbers it by the GROUP BY list"
-ALIKE = "with two keys written differently over the same names and literals"
+ALIKE = "with two keys written differently over the same columns"
+ALIAS = "with a key that names a select-list alias"
 G = "SELECT k, v, grouping_id() AS g, count(*) AS n FROM u GROUP BY "
 LIST_ORDER = [
     (1, None, 2, 2),
@@ -72,6 +73,26 @@ ALIKE_READS = {
     "GROUP BY k + 1, v GROUPING SETS ((k + 1), (v), (1 + k))",
     "commuted_list_keys": "SELECT k + v AS s, grouping_id() AS g, count(*) AS n FROM u "
     "GROUP BY k + v, v + k GROUPING SETS ((k + v), (v + k))",
+    "mod_beside_remainder": "SELECT k % 2 AS a, v, count(*) AS n FROM u "
+    "GROUP BY k % 2, v GROUPING SETS ((k % 2), (v), (mod(k, 2)))",
+    "nvl_beside_coalesce": "SELECT nvl(k, 0) AS a, v, grouping_id() AS g, count(*) AS n FROM u "
+    "GROUP BY nvl(k, 0), v GROUPING SETS ((nvl(k, 0)), (v), (coalesce(k, 0)))",
+}
+ALIAS_READ = (
+    "SELECT k AS a, v, grouping_id() AS g, count(*) AS n FROM u "
+    "GROUP BY k, v GROUPING SETS ((k), (v), (a))"
+)
+REFUSED_WRITES = {
+    "unset": ("INSERT INTO t2 SELECT k, v FROM u GROUP BY k, v GROUPING SETS ((k))", UNSET),
+    "alike": (
+        "INSERT INTO t2 SELECT k % 2, v FROM u GROUP BY k % 2, v "
+        "GROUPING SETS ((k % 2), (v), (mod(k, 2)))",
+        ALIKE,
+    ),
+    "alias": (
+        "INSERT INTO t2 SELECT k AS a, v FROM u GROUP BY k, v GROUPING SETS ((k), (v), (a))",
+        ALIAS,
+    ),
 }
 
 WRITES = {
@@ -196,11 +217,21 @@ def test_a_hive_grouping_sets_read_answers_sparks_rows_names_and_types(
     assert schema_of(frame) == spark_schema
 
 
+@pytest.mark.parametrize("ansi", ANSI)
 @pytest.mark.parametrize("key", sorted(ALIKE_READS))
-def test_keys_spark_may_match_as_one_key_are_refused(session: Any, key: str) -> None:
+def test_keys_spark_may_match_as_one_key_are_refused(session: Any, key: str, ansi: str) -> None:
     seed(session, "copy-on-write")
+    session.conf.set("spark.sql.ansi.enabled", ansi)
     with pytest.raises(Exception, match=ALIKE):
         session.sql(ALIKE_READS[key]).collect()
+
+
+@pytest.mark.parametrize("ansi", ANSI)
+def test_a_key_that_names_a_select_alias_is_refused(session: Any, ansi: str) -> None:
+    seed(session, "copy-on-write")
+    session.conf.set("spark.sql.ansi.enabled", ansi)
+    with pytest.raises(Exception, match=ALIAS):
+        session.sql(ALIAS_READ).collect()
 
 
 @pytest.mark.parametrize("ansi", ANSI)
@@ -227,16 +258,18 @@ def test_a_create_table_as_select_stores_grouping_id_as_bigint(session: Any) -> 
 
 
 @pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("key", sorted(REFUSED_WRITES))
 def test_a_refused_hive_grouping_sets_write_keeps_rows_snapshot_and_metadata(
-    session: Any, warehouse: Path, mode: str
+    session: Any, warehouse: Path, mode: str, key: str
 ) -> None:
+    sql, refusal = REFUSED_WRITES[key]
     seed(session, mode)
     rows_before = stored(session, "t2")
     state_before = metadata_state(warehouse, "t2")
     assert state_before is not None
     assert state_before[1] is not None
-    with pytest.raises(Exception, match=UNSET):
-        session.sql("INSERT INTO t2 SELECT k, v FROM u GROUP BY k, v GROUPING SETS ((k))").collect()
+    with pytest.raises(Exception, match=refusal):
+        session.sql(sql).collect()
     assert stored(session, "t2") == rows_before
     assert metadata_state(warehouse, "t2") == state_before
 

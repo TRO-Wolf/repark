@@ -1,23 +1,46 @@
+use std::collections::BTreeSet;
 use std::ops::ControlFlow;
 
-use datafusion::sql::sqlparser::ast::{Expr, Function, GroupByWithModifier, Visit, Visitor};
-use datafusion::sql::sqlparser::dialect::GenericDialect;
+use datafusion::sql::sqlparser::ast::{
+    Expr, Function, FunctionArg, FunctionArgExpr, FunctionArguments, GroupByWithModifier, Query,
+    SelectItem, UnaryOperator, Visit, Visitor,
+};
+use datafusion::sql::sqlparser::dialect::Dialect;
 use datafusion::sql::sqlparser::keywords::Keyword;
-use datafusion::sql::sqlparser::tokenizer::{Token, Tokenizer};
+use datafusion::sql::sqlparser::parser::{Parser, ParserError};
+use datafusion::sql::sqlparser::tokenizer::Token;
 
 use super::{
     Edit, Position, Rules, Shape, Span, Tok, check_element, closing, elements, is, list_start,
-    modifier_kind, position, source, span_position, starts_sets, token_at,
+    modifier_kind, position, select_items, source, span_position, starts_sets, token_at,
 };
 
 const GROUPING_ID: [&str; 2] = ["grouping_id", "grouping__id"];
 const NESTED: [&str; 2] = ["rollup", "cube"];
+const WRAPPERS: [&str; 15] = [
+    "positive",
+    "boolean",
+    "tinyint",
+    "smallint",
+    "int",
+    "bigint",
+    "float",
+    "double",
+    "decimal",
+    "date",
+    "timestamp",
+    "timestamp_ntz",
+    "timestamp_ltz",
+    "binary",
+    "string",
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Listed {
     Unset,
     SetOnly,
     Alike,
+    Alias,
     Unordered,
 }
 
@@ -33,8 +56,13 @@ impl Listed {
                  GROUP BY list"
             }
             Listed::Alike => {
-                "GROUP BY a, b GROUPING SETS (...) with two keys written differently over the same \
-                 names and literals, which Spark may match as one key"
+                "GROUP BY a, b GROUPING SETS (...) with two keys written differently over the \
+                 same columns, or a key whose columns RePark cannot list, which Spark may match \
+                 as one key"
+            }
+            Listed::Alias => {
+                "GROUP BY a, b GROUPING SETS (...) with a key that names a select-list alias, \
+                 which Spark may count as a key of its own"
             }
             Listed::Unordered => {
                 "GROUP BY a, b GROUPING SETS (...) with grouping_id where no order of the grouping \
@@ -98,44 +126,216 @@ fn plain(expr: &Expr) -> bool {
     !grouping && position(expr, true) == Position::None
 }
 
-fn leaves<'t>(tokens: impl IntoIterator<Item = &'t Token>) -> Vec<String> {
-    let mut found = Vec::new();
-    let mut tokens = tokens.into_iter().peekable();
-    while let Some(token) = tokens.next() {
-        match token {
-            Token::Word(_) if matches!(tokens.peek(), Some(Token::Period)) => {}
-            Token::Word(word) => found.push(word.value.to_ascii_lowercase()),
-            Token::Whitespace(_) => {}
-            other => {
-                let text = other.to_string();
-                if text.chars().any(char::is_alphanumeric) {
-                    found.push(text);
+struct Key {
+    plain: bool,
+    reduced: Option<String>,
+    names: BTreeSet<String>,
+    bare: BTreeSet<String>,
+}
+
+#[derive(Default)]
+struct Columns {
+    names: BTreeSet<String>,
+    bare: BTreeSet<String>,
+}
+
+impl Visitor for Columns {
+    type Break = ();
+
+    fn pre_visit_query(&mut self, _query: &Query) -> ControlFlow<()> {
+        ControlFlow::Break(())
+    }
+
+    fn pre_visit_expr(&mut self, expr: &Expr) -> ControlFlow<()> {
+        match expr {
+            Expr::Identifier(ident) => {
+                let name = ident.value.to_ascii_lowercase();
+                self.names.insert(name.clone());
+                self.bare.insert(name);
+            }
+            Expr::CompoundIdentifier(idents) => {
+                let Some(last) = idents.last() else {
+                    return ControlFlow::Break(());
+                };
+                self.names.insert(last.value.to_ascii_lowercase());
+            }
+            Expr::Function(function) if bare_call(function) => {}
+            Expr::Value(_)
+            | Expr::TypedString(_)
+            | Expr::Interval(_)
+            | Expr::BinaryOp { .. }
+            | Expr::UnaryOp { .. }
+            | Expr::Nested(_)
+            | Expr::Cast { .. }
+            | Expr::IsNull(_)
+            | Expr::IsNotNull(_)
+            | Expr::IsTrue(_)
+            | Expr::IsNotTrue(_)
+            | Expr::IsFalse(_)
+            | Expr::IsNotFalse(_)
+            | Expr::IsUnknown(_)
+            | Expr::IsNotUnknown(_)
+            | Expr::IsDistinctFrom(..)
+            | Expr::IsNotDistinctFrom(..)
+            | Expr::InList { .. }
+            | Expr::Between { .. }
+            | Expr::Like { .. }
+            | Expr::ILike { .. }
+            | Expr::RLike { .. }
+            | Expr::SimilarTo { .. }
+            | Expr::Case { .. }
+            | Expr::Extract { .. }
+            | Expr::Ceil { .. }
+            | Expr::Floor { .. }
+            | Expr::Position { .. }
+            | Expr::Substring { .. }
+            | Expr::Trim { .. }
+            | Expr::Overlay { .. }
+            | Expr::AtTimeZone { .. } => {}
+            _ => return ControlFlow::Break(()),
+        }
+        ControlFlow::Continue(())
+    }
+}
+
+fn bare_call(function: &Function) -> bool {
+    let bare = function.over.is_none()
+        && function.filter.is_none()
+        && function.null_treatment.is_none()
+        && function.within_group.is_empty()
+        && matches!(function.parameters, FunctionArguments::None);
+    bare && match &function.args {
+        FunctionArguments::None => true,
+        FunctionArguments::Subquery(_) => false,
+        FunctionArguments::List(list) => {
+            list.duplicate_treatment.is_none()
+                && list.clauses.is_empty()
+                && list
+                    .args
+                    .iter()
+                    .all(|arg| matches!(arg, FunctionArg::Unnamed(FunctionArgExpr::Expr(_))))
+        }
+    }
+}
+
+fn wrapped(function: &Function) -> Option<&Expr> {
+    let FunctionArguments::List(list) = &function.args else {
+        return None;
+    };
+    match list.args.as_slice() {
+        [FunctionArg::Unnamed(FunctionArgExpr::Expr(inner))]
+            if bare_call(function) && named(function, &WRAPPERS) =>
+        {
+            Some(inner)
+        }
+        _ => None,
+    }
+}
+
+fn reduced(mut expr: &Expr) -> Option<String> {
+    loop {
+        expr = match expr {
+            Expr::Nested(inner)
+            | Expr::Cast { expr: inner, .. }
+            | Expr::UnaryOp {
+                op: UnaryOperator::Plus,
+                expr: inner,
+            } => inner,
+            Expr::Function(function) => wrapped(function)?,
+            Expr::Identifier(ident) => return Some(ident.value.to_ascii_lowercase()),
+            Expr::CompoundIdentifier(idents) => {
+                return idents.last().map(|ident| ident.value.to_ascii_lowercase());
+            }
+            _ => return None,
+        };
+    }
+}
+
+fn key_of(expr: &Expr) -> Result<Key, Shape> {
+    let mut columns = Columns::default();
+    if expr.visit(&mut columns).is_break() {
+        return Err(Shape::Listed(Listed::Alike));
+    }
+    Ok(Key {
+        plain: matches!(expr, Expr::Identifier(_) | Expr::CompoundIdentifier(_)),
+        reduced: reduced(expr),
+        names: columns.names,
+        bare: columns.bare,
+    })
+}
+
+fn alike(left: &Key, right: &Key) -> bool {
+    match (left.plain, right.plain) {
+        (true, true) => false,
+        (false, false) => left.names == right.names,
+        _ => left.reduced.is_some() && left.reduced == right.reduced,
+    }
+}
+
+fn aliases(projection: &[SelectItem]) -> Result<BTreeSet<String>, Shape> {
+    let mut found = BTreeSet::new();
+    for item in projection {
+        match item {
+            SelectItem::UnnamedExpr(_) => {}
+            SelectItem::ExprWithAlias { alias, .. } => {
+                found.insert(alias.value.to_ascii_lowercase());
+            }
+            SelectItem::ExprWithAliases { aliases, .. } => {
+                found.extend(aliases.iter().map(|alias| alias.value.to_ascii_lowercase()));
+            }
+            SelectItem::Wildcard(options) | SelectItem::QualifiedWildcard(_, options) => {
+                if options.opt_replace.is_some()
+                    || options.opt_rename.is_some()
+                    || options.opt_alias.is_some()
+                {
+                    return Err(Shape::Listed(Listed::Alias));
                 }
             }
         }
     }
-    found.sort_unstable();
-    found
+    Ok(found)
 }
 
-fn expr_leaves(expr: &Expr) -> Result<(bool, Vec<String>), Shape> {
-    let tokens = Tokenizer::new(&GenericDialect {}, &expr.to_string())
-        .tokenize()
-        .map_err(|_| Shape::Unplaced)?;
-    let column = matches!(expr, Expr::Identifier(_) | Expr::CompoundIdentifier(_));
-    Ok((column, leaves(&tokens)))
-}
-
-fn span_leaves(toks: &[Tok], span: Span) -> (bool, Vec<String>) {
-    let mut column = true;
-    for (at, token) in spelled(toks, span).enumerate() {
-        column &= if at % 2 == 0 {
-            matches!(token, Token::Word(_))
-        } else {
-            matches!(token, Token::Period)
-        };
+fn read_all<'d, T>(
+    text: &str,
+    dialect: &'d dyn Dialect,
+    unread: Shape,
+    read: impl FnOnce(&mut Parser<'d>) -> Result<T, ParserError>,
+) -> Result<T, Shape> {
+    let mut parser = Parser::new(dialect)
+        .try_with_sql(text)
+        .map_err(|_| unread)?;
+    let found = read(&mut parser).map_err(|_| unread)?;
+    if parser.peek_token().token == Token::EOF {
+        Ok(found)
+    } else {
+        Err(unread)
     }
-    (column, leaves(spelled(toks, span)))
+}
+
+fn span_aliases(
+    sql: &str,
+    toks: &[Tok],
+    first: usize,
+    dialect: &dyn Dialect,
+) -> Result<BTreeSet<String>, Shape> {
+    let unread = Shape::Listed(Listed::Alias);
+    let mut items = Vec::new();
+    for item in select_items(toks, first).ok_or(unread)? {
+        let text = source(sql, toks, item)?;
+        items.push(read_all(&text, dialect, unread, Parser::parse_select_item)?);
+    }
+    aliases(&items)
+}
+
+fn span_key(sql: &str, toks: &[Tok], span: Span, dialect: &dyn Dialect) -> Result<Key, Shape> {
+    let text = source(sql, toks, span)?;
+    key_of(&read_all(
+        &text,
+        dialect,
+        Shape::Listed(Listed::Alike),
+        Parser::parse_expr,
+    )?)
 }
 
 fn adds(set: &[usize], seen: usize) -> Option<usize> {
@@ -168,7 +368,8 @@ fn arrange<'s, T>(
     list: &'s [T],
     sets: &'s [Vec<T>],
     same: impl Fn(&T, &T) -> bool,
-    spelled_leaves: impl Fn(&T) -> Result<(bool, Vec<String>), Shape>,
+    scan: impl Fn(&T) -> Result<Key, Shape>,
+    aliases: &BTreeSet<String>,
     grouping_id: bool,
 ) -> Result<Vec<Vec<&'s T>>, Shape> {
     let mut keys: Vec<&T> = Vec::with_capacity(list.len() + 1);
@@ -198,16 +399,16 @@ fn arrange<'s, T>(
     if keys.len() > listed + 1 {
         return Err(Shape::Listed(Listed::SetOnly));
     }
-    let mut written: Vec<(bool, Vec<String>)> = Vec::with_capacity(keys.len());
+    let mut scanned: Vec<Key> = Vec::with_capacity(keys.len());
     for key in &keys {
-        let (column, found) = spelled_leaves(key)?;
-        let alike = written
-            .iter()
-            .any(|(other, seen)| *seen == found && !(column && *other));
-        if alike {
+        let found = scan(key)?;
+        if found.bare.iter().any(|name| aliases.contains(name)) {
+            return Err(Shape::Listed(Listed::Alias));
+        }
+        if scanned.iter().any(|seen| alike(seen, &found)) {
             return Err(Shape::Listed(Listed::Alike));
         }
-        written.push((column, found));
+        scanned.push(found);
     }
     let order = match placement(&indexed) {
         Some(order) => order,
@@ -229,6 +430,7 @@ fn arrange<'s, T>(
 pub(super) fn regroup(
     exprs: &mut Vec<Expr>,
     modifiers: &mut Vec<GroupByWithModifier>,
+    projection: &[SelectItem],
     rules: Rules<'_>,
 ) -> ControlFlow<Shape> {
     let [GroupByWithModifier::GroupingSets(Expr::GroupingSets(sets))] = modifiers.as_slice() else {
@@ -237,8 +439,12 @@ pub(super) fn regroup(
     if !exprs.iter().chain(sets.iter().flatten()).all(plain) {
         return ControlFlow::Break(Shape::ListedSets);
     }
+    let named = match aliases(projection) {
+        Ok(named) => named,
+        Err(shape) => return ControlFlow::Break(shape),
+    };
     let same = |left: &Expr, right: &Expr| left == right;
-    let regrouped = match arrange(exprs, sets, same, expr_leaves, rules.grouping_id) {
+    let regrouped = match arrange(exprs, sets, same, key_of, &named, rules.grouping_id) {
         Ok(placed) => placed
             .into_iter()
             .map(|set| set.into_iter().cloned().collect())
@@ -281,7 +487,12 @@ fn spelled(toks: &[Tok], (first, last): Span) -> impl Iterator<Item = &Token> {
         .map(|tok| &tok.token)
 }
 
-pub(super) fn edit(sql: &str, toks: &[Tok], at: usize) -> Result<Edit, Shape> {
+pub(super) fn edit(
+    sql: &str,
+    toks: &[Tok],
+    at: usize,
+    dialect: &dyn Dialect,
+) -> Result<Edit, Shape> {
     let first = list_start(toks, at).ok_or(Shape::Unplaced)?;
     let open = at + 2;
     if !matches!(token_at(toks, open), Some(Token::LParen)) {
@@ -302,10 +513,11 @@ pub(super) fn edit(sql: &str, toks: &[Tok], at: usize) -> Result<Edit, Shape> {
     let grouping_id = toks
         .iter()
         .any(|tok| matches!(&tok.token, Token::Word(word) if counts(&word.value)));
+    let named = span_aliases(sql, toks, first, dialect)?;
     let same = |left: &Span, right: &Span| spelled(toks, *left).eq(spelled(toks, *right));
     let mut rendered = Vec::with_capacity(sets.len());
-    let written = |span: &Span| Ok(span_leaves(toks, *span));
-    for set in arrange(&list, &sets, same, written, grouping_id)? {
+    let scan = |span: &Span| span_key(sql, toks, *span, dialect);
+    for set in arrange(&list, &sets, same, scan, &named, grouping_id)? {
         let mut parts = Vec::with_capacity(set.len());
         for element in set {
             parts.push(source(sql, toks, *element)?);

@@ -359,7 +359,7 @@ fn regroup_group_by(
         [GroupByWithModifier::Cube] => Kind::Cube,
         [GroupByWithModifier::Totals] => return ControlFlow::Break(Shape::Totals),
         [GroupByWithModifier::GroupingSets(_)] => {
-            return hive_sets::regroup(exprs, modifiers, rules);
+            return hive_sets::regroup(exprs, modifiers, projection, rules);
         }
         _ => return ControlFlow::Break(Shape::Twice),
     };
@@ -969,7 +969,7 @@ fn next_edit(sql: &str, toks: &[Tok], scope: Scope<'_>) -> Result<Option<Edit>, 
         if let Some(kind) = modifier_kind(toks, at) {
             last = Some(edit_at(sql, toks, at, kind, scope)?);
         } else if starts_sets(toks, at) && listed_sets(toks, at) {
-            return hive_sets::edit(sql, toks, at).map(Some);
+            return hive_sets::edit(sql, toks, at, scope.dialect).map(Some);
         } else if inside.is_none()
             && let Some(open) = construct_open(toks, at)
         {
