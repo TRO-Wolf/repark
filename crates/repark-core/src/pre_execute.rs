@@ -17,6 +17,7 @@ use crate::dialect::EngineContext;
 use crate::sorted_view::refuse_iceberg_create_of_tightened_ddl;
 
 pub(crate) mod group_by_modifier;
+pub(crate) mod in_list_scalar;
 pub(crate) mod setop_all;
 pub(crate) mod table_sample;
 pub use setop_all::{
@@ -57,9 +58,11 @@ impl<'a> PreExecute<'a> {
         {
             return Err(refusal);
         }
-        let plan = match group_by_modifier::regroup_session_sql(&state, sql).transpose()? {
+        let scalar = in_list_scalar::rewrite_session_sql(&state, sql).transpose()?;
+        let text = scalar.as_deref().unwrap_or(sql);
+        let plan = match group_by_modifier::regroup_session_sql(&state, text).transpose()? {
             Some(regrouped) => state.create_logical_plan(&regrouped).await,
-            None => state.create_logical_plan(sql).await,
+            None => state.create_logical_plan(text).await,
         }?;
         repark_iceberg::write::outer_capture::captured_text_refusal(&state, &plan, sql)
             .map_or(Ok(()), Err)?;
@@ -77,12 +80,20 @@ impl<'a> PreExecute<'a> {
         if let Some(refusal) = table_sample::refuse_sql(sql, dialect) {
             return Some(Err(refusal));
         }
-        group_by_modifier::regroup_sql(sql, dialect, group_by_modifier::Rules::of(state))
+        let scalar = match in_list_scalar::rewrite_sql(sql, dialect) {
+            Some(Err(refusal)) => return Some(Err(refusal)),
+            Some(Ok(text)) => Some(text),
+            None => None,
+        };
+        let text = scalar.as_deref().unwrap_or(sql);
+        group_by_modifier::regroup_sql(text, dialect, group_by_modifier::Rules::of(state))
+            .or_else(|| scalar.map(Ok))
     }
 
     #[must_use]
     pub fn regroup_expr(expr: &mut SqlExpr, state: &SessionState) -> Option<DataFusionError> {
         table_sample::refuse_expr(expr)
+            .or_else(|| in_list_scalar::rewrite_expr(expr))
             .or_else(|| group_by_modifier::regroup_expr(expr, group_by_modifier::Rules::of(state)))
     }
 
@@ -91,9 +102,20 @@ impl<'a> PreExecute<'a> {
         statement: &mut DfStatement,
         state: &SessionState,
     ) -> Option<DataFusionError> {
-        table_sample::refuse_parsed(statement).or_else(|| {
-            group_by_modifier::regroup_parsed(statement, group_by_modifier::Rules::of(state))
-        })
+        table_sample::refuse_parsed(statement)
+            .or_else(|| in_list_scalar::rewrite_parsed(statement))
+            .or_else(|| {
+                group_by_modifier::regroup_parsed(statement, group_by_modifier::Rules::of(state))
+            })
+    }
+
+    #[must_use]
+    pub fn regroup_fragment(
+        statement: &mut DfStatement,
+        state: &SessionState,
+    ) -> Option<DataFusionError> {
+        in_list_scalar::refuse_fragment(statement)
+            .or_else(|| Self::regroup_parsed(statement, state))
     }
 
     pub fn set_group_by_ordinal(options: &mut ConfigOptions, enabled: bool) {
