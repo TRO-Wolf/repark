@@ -27,6 +27,7 @@ mod empty_sets;
 pub(crate) mod frame_lineage;
 pub(crate) mod join_exact;
 pub mod join_keys;
+pub(super) mod not_in_subquery;
 mod predicate_names;
 pub mod scalar_nullable;
 pub(crate) mod self_join;
@@ -253,6 +254,7 @@ fn unnest_safe_optimizer_rules(
                 rules.push(Arc::new(scalar_nullable::StripScalarNullable));
             }
             "decorrelate_predicate_subquery" => {
+                rules.push(Arc::new(not_in_subquery::ReparkNotInSubquery));
                 rules.push(Arc::new(
                     ungrouped_subquery::ReparkUngroupedSubqueryPredicate,
                 ));

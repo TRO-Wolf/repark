@@ -614,3 +614,85 @@ async fn a_scalar_arrow_cast_of_a_timestamp_into_a_date_or_text_column_becomes_a
         );
     }
 }
+
+fn map_of(key: DataType, value: DataType) -> DataType {
+    keyed_map(key, false, value)
+}
+
+fn keyed_map(key: DataType, nullable_key: bool, value: DataType) -> DataType {
+    DataType::Map(
+        Arc::new(Field::new(
+            "entries",
+            DataType::Struct(Fields::from(vec![
+                Field::new("keys", key, nullable_key),
+                Field::new("values", value, true),
+            ])),
+            false,
+        )),
+        false,
+    )
+}
+
+#[test]
+fn a_nested_timestamp_bound_for_a_date_or_a_string_enters_the_seam() {
+    let target = structure(vec![("d", DataType::Date32), ("x", DataType::Utf8)]);
+    for source in [instant(), wall()] {
+        let fields = structure(vec![("d", instant()), ("x", source.clone())]);
+        assert_eq!(zone_partial(&fields, &target), Some(target.clone()));
+    }
+    assert_eq!(
+        zone_partial(&list(instant()), &list(DataType::Date32)),
+        Some(list(DataType::Date32))
+    );
+    for text in [DataType::Utf8, DataType::LargeUtf8, DataType::Utf8View] {
+        assert_eq!(
+            zone_partial(&list(instant()), &list(text.clone())),
+            Some(list(text.clone()))
+        );
+        assert_eq!(
+            zone_partial(&list(wall()), &list(text.clone())),
+            Some(list(text))
+        );
+    }
+    assert_eq!(
+        zone_partial(
+            &map_of(DataType::Utf8, instant()),
+            &map_of(DataType::Utf8, DataType::Date32)
+        ),
+        Some(map_of(DataType::Utf8, DataType::Date32))
+    );
+    assert_eq!(
+        zone_partial(
+            &map_of(instant(), DataType::Int32),
+            &map_of(DataType::Utf8, DataType::Int32)
+        ),
+        Some(keyed_map(DataType::Utf8, true, DataType::Int32))
+    );
+    let deep_source = structure(vec![
+        ("i", structure(vec![("d", instant())])),
+        ("l", list(structure(vec![("x", instant())]))),
+    ]);
+    let deep_target = structure(vec![
+        ("i", structure(vec![("d", DataType::Date32)])),
+        ("l", list(structure(vec![("x", DataType::Utf8)]))),
+    ]);
+    assert_eq!(
+        zone_partial(&deep_source, &deep_target),
+        Some(deep_target.clone())
+    );
+}
+
+#[test]
+fn a_wall_date_and_a_non_timestamp_leaf_stay_with_the_arrow_cast() {
+    assert_eq!(zone_partial(&list(wall()), &list(DataType::Date32)), None);
+    assert_eq!(
+        zone_partial(&list(DataType::Date32), &list(DataType::Utf8)),
+        None
+    );
+    assert_eq!(
+        zone_partial(&list(DataType::Int64), &list(DataType::Utf8)),
+        None
+    );
+    let nanos = DataType::Timestamp(TimeUnit::Nanosecond, Some(Arc::from("+00:00")));
+    assert_eq!(zone_partial(&list(nanos), &list(DataType::Utf8)), None);
+}

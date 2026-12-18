@@ -49,6 +49,19 @@ inside the set; the set itself is never aliased. Every other expression takes
 state (the setting and the aggregates); `extension.rs` reads
 `spark.sql.groupByOrdinal` from the builder config.
 
+CONT1 (2026-12-18): in `ctas.rs` (DML-CORRELATED-NOT-IN-NULL-KEY-1 and
+NOT-IN-SUBQUERY-DISJUNCT-1), `refuse_not_in_subquery_before_create` runs after the
+existence checks and before any location is resolved; when the query text holds
+`not` and a second `select`, it plans the query and runs the session optimizer
+once, returning a refusal naming one of the two cards there, so a refused CREATE
+TABLE AS SELECT leaves no table and no directory; any other planning error is
+left to the existing path. In `merge_fragments.rs` (SUBQUERY-SOURCE-COLUMN-CASE-1),
+in a case-sensitive session a parenthesised MERGE source is planned once, as the
+write path will plan it, and a captured name is refused (`refuse_captured_source`);
+in a case-insensitive session `fold_query_text` corrects it.
+In `merge_fragments.rs`, `refuse_qualifier_capture` checks a MERGE source query
+for the nested-path capture first (DML-NESTED-TARGET-PATH-CAPTURE-1).
+
 ## Purpose
 
 The Spark SQL door over DataFusion and the owned Iceberg fork. The MoR valve

@@ -696,8 +696,13 @@ fn is_zone_leaf(source: &DataType, target: &DataType) -> bool {
     let wall = DataType::Timestamp(TimeUnit::Microsecond, None);
     let instant = matches!(target, DataType::Timestamp(TimeUnit::Microsecond, Some(_)));
     let from_instant = matches!(source, DataType::Timestamp(TimeUnit::Microsecond, Some(_)));
+    let text = matches!(
+        target,
+        DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View
+    );
     (instant && (*source == wall || matches!(source, DataType::Date32)))
-        || (from_instant && *target == wall)
+        || (from_instant && (*target == wall || *target == DataType::Date32 || text))
+        || (*source == wall && text)
 }
 
 fn partial_field(source: &Field, target: &Field) -> (Field, bool) {

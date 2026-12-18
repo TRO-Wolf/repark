@@ -15,7 +15,7 @@ struct Shape {
     later: Option<&'static str>,
 }
 
-const SHAPES: [Shape; 14] = [
+const SHAPES: [Shape; 12] = [
     Shape {
         sql: "SELECT k + 1 AS k1, upper(v) AS v FROM l WHERE k > 1",
         names: &["k1", "v"],
@@ -90,6 +90,9 @@ const SHAPES: [Shape; 14] = [
         spark: &["1|1", "2|2", "3|NULL", "4|4", "5|5", "6|-1"],
         later: None,
     },
+];
+
+const REFUSED_TODAY: [Shape; 2] = [
     Shape {
         sql: "SELECT id FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.sx AS st WHERE st.x = t.st.x AND st.y > 20)",
         names: &["id"],
@@ -129,7 +132,20 @@ async fn a0_shapes_bridge_to_sparks_answers_in_three_id_forms() {
             answered += 1;
         }
     }
-    assert_eq!((answered, later), (27, 15));
+    assert_eq!((answered, later), (27, 9));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a0_nested_path_capture_shapes_are_refused_on_todays_route() {
+    let today = session(None);
+    for shape in &REFUSED_TODAY {
+        let error = answer(&today, shape.sql).await.expect_err(shape.sql);
+        assert!(
+            error.contains("DML-NESTED-TARGET-PATH-CAPTURE-1"),
+            "{}: {error}",
+            shape.sql
+        );
+    }
 }
 
 pub(super) fn set_ids(statement: &Statement) -> Option<(Vec<u64>, Vec<u64>)> {

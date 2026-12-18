@@ -84,6 +84,7 @@ async fn bare_session_without_extension_scopes_leaf_projection_pushdown() {
         decorrelate_predicate,
         "repark_ungrouped_subquery_predicate".to_string(),
     );
+    expected.insert(decorrelate_predicate, "repark_not_in_subquery".to_string());
     let simplify = expected
         .iter()
         .position(|name| name == "simplify_expressions")

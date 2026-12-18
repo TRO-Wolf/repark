@@ -139,6 +139,8 @@ pub fn is_allowed_exists_selection(
 /// # Errors
 /// Fails with [`DataFusionError::Plan`] when the allowed spelling's target is not three-part.
 pub fn try_allowed_delete_in(statement: &Statement) -> Result<Option<AllowedDeleteIn>> {
+    target_scope::refuse_aliased_target_name(statement)?;
+    crate::write::qualifier_capture::refuse_capture(statement)?;
     let Statement::Delete(delete) = statement else {
         return Ok(None);
     };
@@ -985,7 +987,7 @@ pub mod plain;
 pub use plain::{try_allowed_plain_update, try_allowed_update_in};
 mod residual;
 pub mod subquery_where;
-mod target_scope;
+pub(crate) mod target_scope;
 
 #[cfg(test)]
 mod tests;

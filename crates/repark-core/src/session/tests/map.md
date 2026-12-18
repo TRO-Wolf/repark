@@ -357,14 +357,14 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   `rename_error_mapping_keeps_the_engine_error_class`: after `unsupported_message_error`,
   `engine_err` still answers `NotImplemented` with the bare message, `Analysis` for
   `TableNotFound`, and `Iceberg` for `Unexpected`.
-- `conf_unread.rs` — **CONF-UNREAD-1 step 1 (2026-09-11):** the four accepted-but-unread keys.
+- `conf_unread.rs` — **CONF-UNREAD-1 step 1 (2026-09-11):** four accepted-but-unread keys.
   `coalesce_batches` refuses loud at build and at runtime `SET`, naming the key and the reason
-  (DataFusion 54.1.0 defines the option but no engine path reads it); `enable_page_index` and
+  (DataFusion 54.1.0 defines it; no engine path reads it); `enable_page_index` and
   `bloom_filter_on_read` set to `false` reach both `SessionConfig` and the session table options the
-  scan source reads (control leg: the default session reads `true`); `write_batch_size` set to
-  `1000` reaches both structures (control leg: the default reads `1024`). Step 2 (2026-09-11): the
-  refusal pins hold the message's load-bearing tokens (key named, `cannot take effect`) that
-  `docs/guide/session-and-conf.md` quotes verbatim in its `datafusion.*` paragraph.
+  scan reads (control: default reads `true`); `write_batch_size` set to
+  `1000` reaches both (control: default `1024`). Step 2 (2026-09-11):
+  refusal pins hold load-bearing tokens (key named, `cannot take effect`) that
+  `docs/guide/session-and-conf.md` quotes verbatim (`datafusion.*` paragraph).
 - `conf_dump_redaction.rs` — **SOURCE-URL-REDACT-1 (2026-10-06):** `conf_dump()` masks a password inside a builder
   conf URL and an S3 endpoint, while `resolve_endpoint_from_dump` over the stored rows still
   sees the configured endpoint.
@@ -398,12 +398,12 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   unsafe must not emit rows), never a panic payload. The shape guard and the refusal-shape
   assertion are helpers shared by both pins.
 - `a13.rs` — `file://` warehouse fallback-root pin.
-- `pool_refusals.rs` — **H3-SPILL-RESIDUE-1 (2026-09-06):** the wiring pins. A bounded
-  `build()` installs a pool that still reports `MemoryLimit::Finite` and now carries a refusal
-  log that starts at zero and counts the session's own refusal; `memory_limit_bytes(0)` installs
-  no log, so the containment cannot fire on an unbounded session. Two more hold the SET path:
-  a runtime resize keeps the very same log (`Arc::ptr_eq`) and the new pool records into it,
-  and a runtime `= '0'` drops the log with the pool.
+- `pool_refusals.rs` — **H3-SPILL-RESIDUE-1 (2026-09-06):** wiring pins. Bounded
+  `build()` installs pool reporting `MemoryLimit::Finite`, carrying refusal
+  log starting at zero, counting session's own refusals; `memory_limit_bytes(0)` installs
+  no log: containment cannot fire unbounded. Two more pin SET path:
+  runtime resize keeps same log (`Arc::ptr_eq`); new pool records into it,
+  runtime `= '0'` drops log with pool.
 - `cache_budget.rs` — **EAGER-BUDGET-1 step 1 (2026-09-13):** D-2 pins. Two cache views
   registered over the same `RecordBatch` count one buffer set; a sliced array counts its
   parent's buffer once (dedupe is `Buffer::data_ptr()`, the allocation base — `as_ptr()`
@@ -449,12 +449,12 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   fold the stamped arm and the kind arm back to `Error::Iceberg` and both classification
   pins red; the repark-common routing pin and the repark-python `to_py_err` pin red under
   the matching `exception_class` → `Base` leg of the same mutant.
-- `window_rescan.rs` — **WIN-SLIDE-1 (2026-09-04):** six capability pins for the
-  `sliding_frame_rescan` rule in [../df_guards/window_rescan.rs](../df_guards/window_rescan.rs). The throwaway
-  `winslide_probe_sum` UDAF exists only here: it has no `retract_batch`, so it proves the fallback
-  fires on an aggregate the rule has never heard of, and its `default_value` is the sentinel
-  `-1.0`, so the empty-frame pin distinguishes "fresh accumulator" from "aggregate default".
-  Mutation: make the rule probe `accumulator` instead of `create_sliding_accumulator` and
+- `window_rescan.rs` — **WIN-SLIDE-1 (2026-09-04):** six pins for
+  `sliding_frame_rescan` rule [../df_guards/window_rescan.rs](../df_guards/window_rescan.rs); throwaway
+  `winslide_probe_sum` UDAF only here: no `retract_batch`, proving fallback
+  fires on unknown aggregates; `default_value` sentinel
+  `-1.0`: empty-frame pin separates "fresh accumulator"/"aggregate default".
+  Mutation: probing `accumulator` not `create_sliding_accumulator`,
   `a_retractable_aggregate_keeps_datafusions_sliding_accumulator` reds.
 - `subquery.rs` — **DF-SUBQUERY-1 (2026-09-15):** plan-level pins for the three
   [../df_guards/subquery.rs](../df_guards/subquery.rs) rules — the scalar guard wraps a
@@ -475,7 +475,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
 - **ZONE-HORIZON-RENDER-1 (2026-10-08):** `text_write_format_cache.rs` gains
   `an_instant_after_2099_is_written_at_the_final_rule`: `micros_to_wall_zone` gives New York's
   July wall clock and `-04:00` at 2099 and at 2100.
-- `ungrouped_subquery.rs` — **EXISTS-OVER-AGGREGATE-1 (2026-12-17):** Spark 4.1.2 rows, refusals, rule placement and unchanged-plan pins for `../df_guards/ungrouped_subquery.rs`.
+- `ungrouped_subquery.rs` — **EXISTS-OVER-AGGREGATE-1 (2026-12-17):** Spark 4.1.2 rows, refusals, rule placement and unchanged-plan pins for `../df_guards/ungrouped_subquery.rs`.; `not_in_subquery.rs` — **CONT1 (2026-12-18):** Spark 4.1.2 rows for the rewritten correlated `NOT IN`, the refusals of both cards, and the rule order.
 
 ## Pointers
 

@@ -94,6 +94,12 @@ works, so the attribute is gone rather than documented.
   `repark-spark/src/normalize.rs` (ruling Q7 of round 2; a later tidy unit folds it). Also holds `is_simple_exists_subquery` (DELETE `[NOT] EXISTS` allow-list, from `predicate_dml.rs`); plain projections.
 - [tests/](tests/map.md) — DELETE and identity UPDATE batteries.
 - `target_scope.rs` — **DML-SUBQUERY-ALIAS-SHADOW-1 (2026-12-06):** `rewrite_rebinds`, the one rule `rewrite_target_refs_in_expr` asks before it writes `catalog.ns.table.col` as `alias.col`; the rewrite then returns false and each of its five callers (`try_allowed_delete_in`, `scalar_set_assignments`, `plain.rs` twice, `meta_delete.rs`) makes no claim, so a `DELETE` or `UPDATE` with a subquery `WHERE` meets the G3-E8 refusal with its table untouched. It declines when a reference the rewrite changes sits inside a subquery and the target has an alias (Spark 4.1.2 then refuses the full name, `UNRESOLVED_COLUMN`), or a relation of that subquery or of an enclosing one shows the name the rewrite writes, without regard to case. There `alias.col` bound to that relation, not to the target: `EXISTS` deleted every row and `NOT EXISTS` none. A reference outside every subquery still rewrites. **Delta 1:** a full name whose first part is the alias (`ice.ns.ice.k`) counts too; `identity_stream` (DELETE) and `lineage.rs` (UPDATE) refuse with the G3-E8 text when a planned subquery reads a column named like the alias (a struct or map column `t` captured `t.k`); a declined `SET` value raises the `SET column = (SELECT ...)` refusal in `plain.rs`, never DataFusion's UPDATE. Evidence: [task/wo/dml-subquery-alias-shadow-1/](../../../../../task/wo/dml-subquery-alias-shadow-1/).
+  **CONT1 (2026-12-18):** `refuse_aliased_target_name`
+  (DML-ALIASED-TARGET-FULL-NAME-1) refuses a DELETE or UPDATE target's full
+  written name when it has an explicit alias; `identity_stream`
+  (SUBQUERY-SOURCE-COLUMN-CASE-1) refuses a captured case-twin name through
+  `outer_capture::captured_text_refusal`. Pins in `target_scope/tests.rs`.
+  DELETE and UPDATE call `qualifier_capture::refuse_capture` right after `refuse_aliased_target_name` (DML-NESTED-TARGET-PATH-CAPTURE-1).
 - `plain.rs` — **WO U9-TYPES-1 PR2 (2026-09-26):** `selection_refs_non_primitive` becomes
   `selection_refs_needs_fork`: a `uuid` column in the `WHERE` joins the non-primitive ones on
   the fork path, and `plain_identity_needs_fork` also sends an UPDATE that assigns a `uuid`

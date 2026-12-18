@@ -18,6 +18,7 @@ use crate::sorted_view::refuse_iceberg_create_of_tightened_ddl;
 
 pub(crate) mod group_by_modifier;
 pub(crate) mod setop_all;
+pub(crate) mod table_sample;
 pub use setop_all::{
     insert_multiset_set_operations, is_multiset_set_operation, minus_all_as_except_all,
 };
@@ -48,10 +49,21 @@ impl<'a> PreExecute<'a> {
     /// Any parse/plan failure, verbatim; the ANSI door upgrades planner errors itself.
     pub async fn plan(&self, sql: &str) -> DfResult<LogicalPlan> {
         let state = self.ctx.state();
-        match group_by_modifier::regroup_session_sql(&state, sql).transpose()? {
+        if let Some(refusal) = table_sample::refuse_session_sql(&state, sql) {
+            return Err(refusal);
+        }
+        if let Some(refusal) =
+            crate::column_resolution::qualifier_capture::refuse_session_sql(&state, sql)
+        {
+            return Err(refusal);
+        }
+        let plan = match group_by_modifier::regroup_session_sql(&state, sql).transpose()? {
             Some(regrouped) => state.create_logical_plan(&regrouped).await,
             None => state.create_logical_plan(sql).await,
-        }
+        }?;
+        repark_iceberg::write::outer_capture::captured_text_refusal(&state, &plan, sql)
+            .map_or(Ok(()), Err)?;
+        Ok(plan)
     }
 
     pub const GROUP_BY_ORDINAL_KEY: &'static str = group_by_modifier::GROUP_BY_ORDINAL_KEY;
@@ -62,12 +74,16 @@ impl<'a> PreExecute<'a> {
         dialect: &dyn Dialect,
         state: &SessionState,
     ) -> Option<DfResult<String>> {
+        if let Some(refusal) = table_sample::refuse_sql(sql, dialect) {
+            return Some(Err(refusal));
+        }
         group_by_modifier::regroup_sql(sql, dialect, group_by_modifier::Rules::of(state))
     }
 
     #[must_use]
     pub fn regroup_expr(expr: &mut SqlExpr, state: &SessionState) -> Option<DataFusionError> {
-        group_by_modifier::regroup_expr(expr, group_by_modifier::Rules::of(state))
+        table_sample::refuse_expr(expr)
+            .or_else(|| group_by_modifier::regroup_expr(expr, group_by_modifier::Rules::of(state)))
     }
 
     #[must_use]
@@ -75,7 +91,9 @@ impl<'a> PreExecute<'a> {
         statement: &mut DfStatement,
         state: &SessionState,
     ) -> Option<DataFusionError> {
-        group_by_modifier::regroup_parsed(statement, group_by_modifier::Rules::of(state))
+        table_sample::refuse_parsed(statement).or_else(|| {
+            group_by_modifier::regroup_parsed(statement, group_by_modifier::Rules::of(state))
+        })
     }
 
     pub fn set_group_by_ordinal(options: &mut ConfigOptions, enabled: bool) {

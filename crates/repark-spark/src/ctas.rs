@@ -151,6 +151,24 @@ pub(crate) fn build_ctas(
     })
 }
 
+async fn refuse_not_in_subquery_before_create(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    query_sql: &str,
+) -> Result<()> {
+    let lower = query_sql.to_ascii_lowercase();
+    if !lower.contains("not") || lower.matches("select").count() < 2 {
+        return Ok(());
+    }
+    let Ok(query) = spark_ast::execute_passthrough(ctx, catalogs, query_sql).await else {
+        return Ok(());
+    };
+    match ctx.state().optimize(query.logical_plan()) {
+        Err(error) if repark_core::is_not_in_subquery_refusal(&error) => Err(error),
+        _ => Ok(()),
+    }
+}
+
 /// Resolve the target, derive schema, stream rows into a staged transaction, and publish once.
 #[allow(clippy::too_many_lines)]
 pub(crate) async fn execute_ctas(
@@ -188,6 +206,7 @@ pub(crate) async fn execute_ctas(
         catalogs.location_policy(&ctas.catalog) == Some(LocationPolicy::ServiceManagedLocation),
         "CTAS",
     )?;
+    refuse_not_in_subquery_before_create(ctx, catalogs, &ctas.query_sql).await?;
     // Resolve locations before the SELECT.
     let mode = if existed {
         CtasMode::Replace
