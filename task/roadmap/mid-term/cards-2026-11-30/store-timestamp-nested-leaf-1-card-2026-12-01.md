@@ -4,6 +4,9 @@
 
 **Status:** filed 2026-12-01, not dispatched.
 
+**Status 2026-12-18:** fixed by #1625 (unit CONT1). A TIMESTAMP nested in a struct, an array or a map, bound for a
+DATE or STRING field, stores Spark's session-zone value on every write kind measured.
+
 **Rating:** S1, not label-blocking: the label covers scalar columns. The owner's words, verbatim (item 3):
 
 > 3. Nested timestamp leaves into DATE/STRING: S1, not label-blocking (the

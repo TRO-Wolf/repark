@@ -8,6 +8,11 @@ verifier, which saw the same on main's routes.
 orchestrator's table of six ratings): RePark accepts a name Spark rejects and then changes the rows the statement
 plainly means.
 
+**Status 2026-12-18:** contained by #1625 (unit CONT1): Spark's own `UNRESOLVED_COLUMN`, on the Spark door for every
+spelling and on the native door for the full name. The native door still commits a DELETE that names the target by
+part of its name: card
+[NATIVE-DML-ALIASED-TARGET-PARTIAL-NAME-1](../cards-2026-12-18/native-dml-aliased-target-partial-name-1-card-2026-12-18.md).
+
 **Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
 containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
 `claude-haiku-5-5` run, its counts checked by the orchestrator: the DELETE and the UPDATE, the `IN`-subquery UPDATE
