@@ -122,7 +122,7 @@ pub(crate) async fn execute_on_old_route<S: std::hash::BuildHasher>(
             Ok,
         )
         .map_err(|error| crate::show_table_extended::refusal_or(sql, error))?;
-    let regrouped = crate::normalize::regrouped(canonical.as_ref())?;
+    let regrouped = crate::normalize::regrouped(ctx, canonical.as_ref())?;
     let canonical_sql = regrouped.as_deref().unwrap_or(canonical.as_ref());
     let located = regrouped.is_none().then_some(sql);
     // Clone the registry snapshot so P11 survives `.await` thread hops.

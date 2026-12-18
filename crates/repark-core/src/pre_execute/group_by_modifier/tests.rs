@@ -10,12 +10,37 @@ use datafusion::sql::sqlparser::ast::{GroupByExpr, Query, SetExpr, Visit, Visito
 use datafusion::sql::sqlparser::dialect::{DatabricksDialect, Dialect, GenericDialect};
 use datafusion::sql::sqlparser::parser::Parser;
 
-use super::{Shape, regroup_expr, regroup_sql};
+use super::{Rules, Shape, set_group_by_ordinal};
 use crate::catalog_state::CatalogRegistry;
 use crate::pre_execute::PreExecute;
 
+fn regroup(
+    sql: &str,
+    dialect: &dyn Dialect,
+    ordinal: bool,
+) -> Option<Result<String, datafusion::error::DataFusionError>> {
+    let state = SessionContext::new().state();
+    let rules = Rules {
+        ordinal,
+        aggregates: state.aggregate_functions(),
+    };
+    super::regroup_sql(sql, dialect, rules)
+}
+
+fn regroup_in(
+    expr: &mut datafusion::sql::sqlparser::ast::Expr,
+    ordinal: bool,
+) -> Option<datafusion::error::DataFusionError> {
+    let state = SessionContext::new().state();
+    let rules = Rules {
+        ordinal,
+        aggregates: state.aggregate_functions(),
+    };
+    super::regroup_expr(expr, rules)
+}
+
 fn rewritten(sql: &str, dialect: &dyn Dialect) -> String {
-    match regroup_sql(sql, dialect) {
+    match regroup(sql, dialect, true) {
         Some(Ok(text)) => text,
         other => panic!("{sql}: expected a rewrite, got {other:?}"),
     }
@@ -159,7 +184,7 @@ fn statements_without_a_modifier_are_left_alone() {
         "SELECT 'unterminated rollup",
     ];
     for sql in cases {
-        assert!(regroup_sql(sql, &DatabricksDialect {}).is_none(), "{sql}");
+        assert!(regroup(sql, &DatabricksDialect {}, true).is_none(), "{sql}");
     }
 }
 
@@ -240,7 +265,7 @@ fn every_other_modifier_shape_is_refused_with_its_name() {
             Shape::Position,
         ),
         (
-            "SELECT count(*) AS n FROM u GROUP BY (1) WITH ROLLUP",
+            "SELECT k, count(*) AS n FROM u GROUP BY (0) WITH ROLLUP",
             Shape::Position,
         ),
         (
@@ -248,13 +273,13 @@ fn every_other_modifier_shape_is_refused_with_its_name() {
             Shape::Position,
         ),
         (
-            "INSERT INTO t4 SELECT k, count(*) FROM u GROUP BY k, 2 WITH CUBE",
+            "INSERT INTO t4 SELECT k, count(*) FROM u GROUP BY k, 3 WITH CUBE",
             Shape::Position,
         ),
     ];
     for dialect in [&DatabricksDialect {} as &dyn Dialect, &GenericDialect {}] {
         for (sql, shape) in cases {
-            match regroup_sql(sql, dialect) {
+            match regroup(sql, dialect, true) {
                 Some(Err(error)) => {
                     assert_eq!(error.to_string(), shape.refusal().to_string(), "{sql}");
                 }
@@ -285,7 +310,7 @@ fn a_subquery_inside_an_expression_is_rewritten_or_refused() {
         .expect("tokenizes")
         .parse_expr()
         .expect("parses");
-    assert!(regroup_expr(&mut expr).is_none());
+    assert!(regroup_in(&mut expr, true).is_none());
     assert_eq!(
         expr.to_string(),
         "k IN (SELECT k FROM u GROUP BY ROLLUP (k))"
@@ -295,7 +320,7 @@ fn a_subquery_inside_an_expression_is_rewritten_or_refused() {
         .expect("tokenizes")
         .parse_expr()
         .expect("parses");
-    let error = regroup_expr(&mut refused).expect("refused");
+    let error = regroup_in(&mut refused, true).expect("refused");
     assert_eq!(error.to_string(), Shape::Twice.refusal().to_string());
 }
 
@@ -347,17 +372,197 @@ async fn the_belt_plans_the_rewritten_statement_and_refuses_before_planning() {
 fn an_integer_key_is_a_position_only_under_a_modifier() {
     let dialect = DatabricksDialect {};
     for sql in [
-        "SELECT 5 AS a, count(*) AS n FROM u GROUP BY ROLLUP (1)",
+        "SELECT k, count(*) AS n FROM u GROUP BY ROLLUP (k, 1L)",
         "SELECT k, count(*) AS n FROM u GROUP BY 1",
         "SELECT k + 1, count(*) AS n FROM u GROUP BY k + 1 WITH ROLLUP",
     ] {
-        assert!(!matches!(regroup_sql(sql, &dialect), Some(Err(_))), "{sql}");
+        assert!(
+            !matches!(regroup(sql, &dialect, true), Some(Err(_))),
+            "{sql}"
+        );
     }
     let mut position = Parser::new(&dialect)
         .try_with_sql("(SELECT count(*) FROM u GROUP BY -(1) WITH CUBE)")
         .expect("tokenizes")
         .parse_expr()
         .expect("parses");
-    let error = regroup_expr(&mut position).expect("refused");
+    let error = regroup_in(&mut position, true).expect("refused");
+    assert_eq!(error.to_string(), Shape::Position.refusal().to_string());
+}
+
+#[test]
+fn a_position_becomes_its_select_item_without_the_alias() {
+    let cases = [
+        (
+            "SELECT k, count(*) AS n FROM u GROUP BY 1 WITH ROLLUP",
+            "SELECT k, count(*) AS n FROM u GROUP BY ROLLUP ((k))",
+        ),
+        (
+            "SELECT k AS kk, count(*) AS n FROM u GROUP BY 1 WITH ROLLUP",
+            "SELECT k AS kk, count(*) AS n FROM u GROUP BY ROLLUP ((k))",
+        ),
+        (
+            "SELECT k kk, count(*) n FROM u GROUP BY 1 WITH CUBE",
+            "SELECT k kk, count(*) n FROM u GROUP BY CUBE ((k))",
+        ),
+        (
+            "SELECT k, v, grouping_id() AS g, count(*) AS n FROM u GROUP BY 2, 1 WITH CUBE",
+            "SELECT k, v, grouping_id() AS g, count(*) AS n FROM u GROUP BY CUBE ((v), (k))",
+        ),
+        (
+            "SELECT k, v, count(*) AS n FROM u GROUP BY k, 2 WITH ROLLUP",
+            "SELECT k, v, count(*) AS n FROM u GROUP BY ROLLUP ((k), (v))",
+        ),
+        (
+            "SELECT u.k, count(*) AS n FROM u GROUP BY (1) WITH ROLLUP",
+            "SELECT u.k, count(*) AS n FROM u GROUP BY ROLLUP ((u.k))",
+        ),
+        (
+            "SELECT k + 1 AS k, count(*) AS n FROM u GROUP BY 1 WITH ROLLUP",
+            "SELECT k + 1 AS k, count(*) AS n FROM u GROUP BY ROLLUP ((k + 1))",
+        ),
+        (
+            "SELECT DISTINCT k, count(*) AS n FROM u GROUP BY 1 WITH ROLLUP",
+            "SELECT DISTINCT k, count(*) AS n FROM u GROUP BY ROLLUP ((k))",
+        ),
+        (
+            "SELECT k, count(*) AS n FROM u GROUP BY ROLLUP (1)",
+            "SELECT k, count(*) AS n FROM u GROUP BY ROLLUP (k)",
+        ),
+        (
+            "SELECT k, v, count(*) AS n FROM u GROUP BY CUBE (1, (2))",
+            "SELECT k, v, count(*) AS n FROM u GROUP BY CUBE (k, v)",
+        ),
+        (
+            "SELECT k, v, count(*) AS n FROM u GROUP BY GROUPING SETS ((1, 2), (2), ())",
+            "SELECT k, v, count(*) AS n FROM u GROUP BY GROUPING SETS ((k, v), v, ())",
+        ),
+        (
+            "SELECT 'x' AS s, count(*) AS n FROM u GROUP BY ROLLUP (1)",
+            "SELECT 'x' AS s, count(*) AS n FROM u GROUP BY ROLLUP ('x')",
+        ),
+        (
+            "SELECT coalesce(k, 0) AS c, count(*) AS n FROM u GROUP BY CUBE (1)",
+            "SELECT coalesce(k, 0) AS c, count(*) AS n FROM u GROUP BY CUBE (coalesce(k, 0))",
+        ),
+        (
+            "SELECT k IS DISTINCT FROM 1 AS d, count(*) AS n FROM u GROUP BY ROLLUP (1)",
+            "SELECT k IS DISTINCT FROM 1 AS d, count(*) AS n FROM u GROUP BY ROLLUP (k IS DISTINCT FROM 1)",
+        ),
+        (
+            "SELECT * FROM (SELECT k, count(*) AS c FROM u GROUP BY 1 WITH ROLLUP) x",
+            "SELECT * FROM (SELECT k, count(*) AS c FROM u GROUP BY ROLLUP ((k))) x",
+        ),
+        (
+            "INSERT INTO t4 SELECT k, count(*) FROM u GROUP BY CUBE (1)",
+            "INSERT INTO t4 SELECT k, count(*) FROM u GROUP BY CUBE (k)",
+        ),
+    ];
+    for dialect in [&DatabricksDialect {} as &dyn Dialect, &GenericDialect {}] {
+        for (sql, expected) in cases {
+            assert_eq!(rewritten(sql, dialect), expected, "{sql}");
+        }
+    }
+}
+
+fn position_refused(sql: &str, ordinal: bool) {
+    match regroup(sql, &DatabricksDialect {}, ordinal) {
+        Some(Err(error)) => assert_eq!(
+            error.to_string(),
+            Shape::Position.refusal().to_string(),
+            "{sql}"
+        ),
+        other => panic!("{sql}: expected the position refusal, got {other:?}"),
+    }
+}
+
+#[test]
+fn a_position_the_rewrite_cannot_name_is_refused() {
+    for sql in [
+        "SELECT k, count(*) AS n FROM u GROUP BY 0 WITH ROLLUP",
+        "SELECT k, count(*) AS n FROM u GROUP BY 3 WITH ROLLUP",
+        "SELECT k, count(*) AS n FROM u GROUP BY -1 WITH CUBE",
+        "SELECT *, count(*) AS n FROM u GROUP BY 1 WITH ROLLUP",
+        "SELECT u.*, count(*) AS n FROM u GROUP BY CUBE (1)",
+        "SELECT k, *, count(*) AS n FROM u GROUP BY ROLLUP (2)",
+        "SELECT 5 AS a, count(*) AS n FROM u GROUP BY ROLLUP (1)",
+        "SELECT 5, count(*) AS n FROM u GROUP BY CUBE (1)",
+        "SELECT (5) AS a, count(*) AS n FROM u GROUP BY GROUPING SETS ((1), ())",
+        "SELECT -5 AS a, count(*) AS n FROM u GROUP BY ROLLUP (1)",
+        "SELECT count(*) AS n FROM u GROUP BY ROLLUP (1)",
+        "SELECT k, count(*) + 1 AS n FROM u GROUP BY CUBE (1, 2)",
+        "SELECT k, sum(v) OVER () AS s FROM u GROUP BY 2 WITH ROLLUP",
+        "SELECT k, count(*) AS n FROM u GROUP BY ROLLUP (k, -1)",
+        "SELECT k, count(*) AS n FROM u GROUP BY CUBE ((k, 0))",
+        "SELECT k, count(*) AS n FROM u GROUP BY GROUPING SETS ((3))",
+        "INSERT INTO t4 SELECT 5 AS a, count(*) AS n FROM u GROUP BY ROLLUP (1)",
+    ] {
+        position_refused(sql, true);
+    }
+    for sql in [
+        "SELECT k, count(*) AS n FROM u GROUP BY 1 WITH ROLLUP",
+        "SELECT k, count(*) AS n FROM u GROUP BY ROLLUP (1)",
+        "SELECT k, count(*) AS n FROM u GROUP BY GROUPING SETS ((1), ())",
+    ] {
+        position_refused(sql, false);
+    }
+}
+
+#[test]
+fn a_position_in_a_subquery_of_an_expression_becomes_its_item() {
+    let dialect = DatabricksDialect {};
+    let mut expr = Parser::new(&dialect)
+        .try_with_sql("k IN (SELECT k FROM u GROUP BY ROLLUP (1))")
+        .expect("tokenizes")
+        .parse_expr()
+        .expect("parses");
+    assert!(regroup_in(&mut expr, true).is_none());
+    assert_eq!(
+        expr.to_string(),
+        "k IN (SELECT k FROM u GROUP BY ROLLUP (k))"
+    );
+    let mut off = Parser::new(&dialect)
+        .try_with_sql("k IN (SELECT k FROM u GROUP BY 1 WITH ROLLUP)")
+        .expect("tokenizes")
+        .parse_expr()
+        .expect("parses");
+    let error = regroup_in(&mut off, false).expect("refused");
+    assert_eq!(error.to_string(), Shape::Position.refusal().to_string());
+}
+
+async fn rows_of(ctx: &SessionContext, plan: datafusion::logical_expr::LogicalPlan) -> usize {
+    ctx.execute_logical_plan(plan)
+        .await
+        .expect("executes")
+        .collect()
+        .await
+        .expect("collects")
+        .iter()
+        .map(RecordBatch::num_rows)
+        .sum()
+}
+
+#[tokio::test]
+async fn the_belt_plans_a_position_as_its_item_and_reads_the_session_setting() {
+    let ctx = ctx_with_keys();
+    let catalogs = CatalogRegistry::new();
+    let belt = PreExecute::new(&ctx, &catalogs);
+    for sql in [
+        "SELECT k, count(*) AS c FROM u GROUP BY ROLLUP (1)",
+        "SELECT k, count(*) AS c FROM u GROUP BY 1 WITH ROLLUP",
+    ] {
+        let plan = belt.plan(sql).await.expect("plans");
+        assert_eq!(rows_of(&ctx, plan).await, 3, "{sql}");
+    }
+    let error = belt
+        .plan("SELECT count(*) AS c FROM u GROUP BY ROLLUP (1)")
+        .await
+        .expect_err("refused");
+    assert_eq!(error.to_string(), Shape::Position.refusal().to_string());
+    set_group_by_ordinal(ctx.state_ref().write().config_mut().options_mut(), false);
+    let error = belt
+        .plan("SELECT k, count(*) AS c FROM u GROUP BY ROLLUP (1)")
+        .await
+        .expect_err("refused");
     assert_eq!(error.to_string(), Shape::Position.refusal().to_string());
 }

@@ -40,6 +40,15 @@ GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1): the Spark door rewrites a
 `values_marker.rs` `plan_marked_sql` and `plan_marked_fragment` through
 `PreExecute::regroup_parsed` (the `F.expr` path).
 
+WR2 (2026-12-17): `spark_literal_typing.rs` `rewrite_plan` has a grouping-set arm.
+When an Aggregate groups by one `ROLLUP`, `CUBE` or `GROUPING SETS` expression,
+`narrow_grouping_set` narrows each element and keeps its old name with an alias
+inside the set; the set itself is never aliased. Every other expression takes
+`narrow_keeping_name`. Before, `GROUP BY ROLLUP (k % 2)` failed with
+`spark_integral_literal`. `normalize::regrouped(ctx, sql)` now reads the session
+state (the setting and the aggregates); `extension.rs` reads
+`spark.sql.groupByOrdinal` from the builder config.
+
 ## Purpose
 
 The Spark SQL door over DataFusion and the owned Iceberg fork. The MoR valve
