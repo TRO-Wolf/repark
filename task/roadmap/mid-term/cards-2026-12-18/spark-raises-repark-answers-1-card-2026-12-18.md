@@ -23,7 +23,7 @@ with a star.
 | a named window extended with a frame, `OVER (w ROWS ...)` | refuses | answers |
 | a window function in ORDER BY | refuses | answers |
 
-Related: [SET-COMPARISON-ANY-1](../cards-2026-11-30/set-comparison-any-1-card-2026-11-10.md) (`= ANY`, `> ALL`, `< SOME` with a subquery, S3) is
+Related: [SET-COMPARISON-ANY-1](../set-comparison-any-1-card-2026-11-10.md) (`= ANY`, `> ALL`, `< SOME` with a subquery, S3) is
 the same kind and has its own card.
 
 Up: [map.md](map.md).
