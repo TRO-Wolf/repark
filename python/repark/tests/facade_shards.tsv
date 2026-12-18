@@ -587,6 +587,7 @@ python/repark/tests/types/test_uuid_cast_window_1.py	0	0.0
 python/repark/tests/writes/test_a13_ctas_fallback.py	2	0.1
 python/repark/tests/writes/test_aliased_dml_target_full_name.py	5	0
 python/repark/tests/writes/test_cast_overflow_insert_1.py	6	23.2
+python/repark/tests/writes/test_correlated_not_in_null_key.py	5	0
 python/repark/tests/writes/test_cow_update_unmatched_1.py	1	7.6
 python/repark/tests/writes/test_ctas_division_writeback.py	2	0.0
 python/repark/tests/writes/test_ctas_view_typed.py	6	0.0
@@ -650,6 +651,7 @@ python/repark/tests/writes/test_merge_store_assign.py	0	0.4
 python/repark/tests/writes/test_mw9_delete_granularity.py	1	0.1
 python/repark/tests/writes/test_native_dataframe_write_silent_1.py	2	285.3
 python/repark/tests/writes/test_nested_timestamp_store_session_zone.py	5	0
+python/repark/tests/writes/test_not_in_subquery_nested_refused.py	5	0
 python/repark/tests/writes/test_ntz_delete_zone_shift_1.py	5	2.8
 python/repark/tests/writes/test_partition_value_audit.py	3	1.0
 python/repark/tests/writes/test_pre_epoch_day_partition_1.py	0	0.6

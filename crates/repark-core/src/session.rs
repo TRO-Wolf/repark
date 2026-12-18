@@ -50,6 +50,7 @@ pub mod writer_layout;
 pub(crate) mod zone_localiser;
 
 pub(crate) use df_guards::normalize_zero_call;
+pub use df_guards::not_in_subquery::is_not_in_subquery_refusal;
 pub use df_guards::subquery::{resolve_bound_expr, resolve_scoped_expr, resolve_subquery_plan};
 pub use df_guards::ungrouped_subquery::ungrouped_merge_condition_refusal;
 use df_guards::{

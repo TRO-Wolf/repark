@@ -134,7 +134,7 @@ fn in_as_scalar_comparison(in_subquery: InSubquery) -> Result<Expr> {
     )))
 }
 
-fn over_correlated_aggregate(subquery: &Subquery) -> bool {
+pub(super) fn over_correlated_aggregate(subquery: &Subquery) -> bool {
     subquery
         .subquery
         .exists(|node| {
