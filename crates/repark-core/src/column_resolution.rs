@@ -21,6 +21,9 @@ pub async fn plan_statement_with_column_repair(
     statement: datafusion::sql::parser::Statement,
     case_insensitive: bool,
 ) -> Result<LogicalPlan> {
+    if let Some(refusal) = qualifier_capture::refuse_parsed(&statement) {
+        return Err(refusal);
+    }
     let mut statement = statement;
     dereference::spell_dereferences_as_field_names(&mut statement);
     let bytes = stack::stack_bytes_for(&statement);
@@ -911,6 +914,7 @@ mod fold;
 mod fold_text;
 mod inner_scopes;
 mod outer_capture;
+pub(crate) mod qualifier_capture;
 mod scope_fields;
 mod stack;
 mod star_twins;
