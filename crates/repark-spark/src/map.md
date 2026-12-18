@@ -59,6 +59,8 @@ left to the existing path. In `merge_fragments.rs` (SUBQUERY-SOURCE-COLUMN-CASE-
 in a case-sensitive session a parenthesised MERGE source is planned once, as the
 write path will plan it, and a captured name is refused (`refuse_captured_source`);
 in a case-insensitive session `fold_query_text` corrects it.
+In `merge_fragments.rs`, `refuse_qualifier_capture` checks a MERGE source query
+for the nested-path capture first (DML-NESTED-TARGET-PATH-CAPTURE-1).
 
 ## Purpose
 

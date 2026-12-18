@@ -99,6 +99,7 @@ works, so the attribute is gone rather than documented.
   written name when it has an explicit alias; `identity_stream`
   (SUBQUERY-SOURCE-COLUMN-CASE-1) refuses a captured case-twin name through
   `outer_capture::captured_text_refusal`. Pins in `target_scope/tests.rs`.
+  DELETE and UPDATE call `qualifier_capture::refuse_capture` right after `refuse_aliased_target_name` (DML-NESTED-TARGET-PATH-CAPTURE-1).
 - `plain.rs` — **WO U9-TYPES-1 PR2 (2026-09-26):** `selection_refs_non_primitive` becomes
   `selection_refs_needs_fork`: a `uuid` column in the `WHERE` joins the non-primitive ones on
   the fork path, and `plain_identity_needs_fork` also sends an UPDATE that assigns a `uuid`

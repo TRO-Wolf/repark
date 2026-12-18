@@ -14,7 +14,7 @@ submap links its files. The pre-condensation record is
 | manifest | [mod.rs](mod.rs), [testing_support.rs](testing_support.rs) | module manifest; test-only support |
 | append | [append.rs](append.rs), [append_fanout_serial.rs](append_fanout_serial.rs), [staged_publish.rs](staged_publish.rs), [overwrite_commit.rs](overwrite_commit.rs), [hadoop_stale_commit.rs](hadoop_stale_commit.rs), [commit_error.rs](commit_error.rs), [commit_target.rs](commit_target.rs) | bulk append, staged publish, commit targets and errors |
 | overwrite | [overwrite.rs](overwrite.rs), [overwrite_filter/map.md](overwrite_filter/map.md), [overwrite_filter.rs](overwrite_filter.rs), [overwrite_scope.rs](overwrite_scope.rs), [partition_overwrite.rs](partition_overwrite.rs), [partitioned_files.rs](partitioned_files.rs), [partition_write.rs](partition_write.rs) | full-table and partition overwrites, scopes |
-| predicate | [predicate_dml/map.md](predicate_dml/map.md), [predicate_dml.rs](predicate_dml.rs), [conflict_filter.rs](conflict_filter.rs), [position_delete.rs](position_delete.rs), [position_delete_batch.rs](position_delete_batch.rs), [file_scoped_rewrite.rs](file_scoped_rewrite.rs), [outer_capture.rs](outer_capture.rs) | identity DELETE/UPDATE, conflict filters, position deletes |
+| predicate | [predicate_dml/map.md](predicate_dml/map.md), [predicate_dml.rs](predicate_dml.rs), [conflict_filter.rs](conflict_filter.rs), [position_delete.rs](position_delete.rs), [position_delete_batch.rs](position_delete_batch.rs), [file_scoped_rewrite.rs](file_scoped_rewrite.rs), [outer_capture.rs](outer_capture.rs), [qualifier_capture.rs](qualifier_capture.rs) | identity DELETE/UPDATE, conflict filters, position deletes |
 | merge | [merge/map.md](merge/map.md) | MERGE INTO semantics |
 | statement | [statement_writes/map.md](statement_writes/map.md), [statement_writes.rs](statement_writes.rs), [insert_gate.rs](insert_gate.rs), [insert_defaults/map.md](insert_defaults/map.md), [insert_defaults.rs](insert_defaults.rs), [sql_text.rs](sql_text.rs), [static_value.rs](static_value.rs) | statement writes, INSERT gate, defaults |
 | conform | [conform.rs](conform.rs), [conform_stage/map.md](conform_stage/map.md), [conform_stage.rs](conform_stage.rs), [store_assign.rs](store_assign.rs), [store_cast.rs](store_cast.rs), [store_fold.rs](store_fold.rs), [store_overflow/map.md](store_overflow/map.md), [store_overflow.rs](store_overflow.rs), [negated_null_store.rs](negated_null_store.rs), [void_store.rs](void_store.rs), [ntz_store.rs](ntz_store.rs) | schema conform, store assignment, casts, overflow |
@@ -85,6 +85,14 @@ can reach it. `twin_bound_outer_names` walks each subquery's outer references
 against the subquery's own scans and aliases, `captured_names` keeps names written
 unqualified inside an expression subquery, and `captured_text_refusal` parses the
 text only when a twin was found. `refusal` names the card and `is_refusal` matches it.
+
+DML-NESTED-TARGET-PATH-CAPTURE-1 (2026-12-18, unit CONT1): the new
+`qualifier_capture.rs` is the detector every seat shares; it walks the parsed
+statement with a stack of scopes, and a CTE body and a non-lateral derived
+table do not see the outer FROM. `capture_refusal` builds the refusal,
+`refuse_capture` is the call the DML entry points use, `aliased_target_refusal`
+carries the aliased-target rule of card DML-ALIASED-TARGET-FULL-NAME-1 to the
+native door, and `is_refusal` matches the refusal.
 
 ## I want to...
 

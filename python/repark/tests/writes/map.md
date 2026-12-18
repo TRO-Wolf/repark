@@ -4,7 +4,7 @@
 
 The Iceberg write path: INSERT, INSERT OVERWRITE, CTAS/RTAS, MERGE, UPDATE and DELETE on both SQL doors, the DataFrame writers (`write`, `writeTo`), write options and session write confs, ordering and concurrent commits.
 
-Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live in
+Part of FACADE-TESTS-LAYOUT-1 (2026-10-19); rules in
 [../map.md](../map.md) "Layout".
 
 ## Contents
@@ -22,7 +22,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_dml_c_truncate.py](test_dml_c_truncate.py) — DML-C: TRUNCATE TABLE.
 - [test_dml_subquery_parity.py](test_dml_subquery_parity.py), `test_dml_subquery_alias_shadow_1.py` — DML subquery-predicate rows (G3-E8, DML-SUBQUERY-ALIAS-SHADOW-1).
 - [test_enc_1.py](test_enc_1.py) — ENC-1 — writers refuse tables carrying ``encryption.key-id``.
-- `test_exists_over_aggregate_1.py` — **EXISTS-OVER-AGGREGATE-1 (2026-12-17):** refused writes keep rows/snapshot; rewrites/DataFrame writers store Spark 4.1.2 rows, COW/MOR, ANSI on/off; `test_group_by_with_modifier.py` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17):** Spark 4.1.2 reads/writes; refused writes keep rows; `test_group_by_position_and_literal_keys.py` — **WR2 (2026-12-17):** 4.1.2 pins for position keys, literal keys and DataFrame grouping-set key names.; `test_table_sample_refused.py` — **CONT1 (2026-12-18):** TABLESAMPLE refused; writes unchanged.; `test_aliased_dml_target_full_name.py` — **CONT1 (2026-12-18):** Aliased full name raises UNRESOLVED_COLUMN.; `test_nested_timestamp_store_session_zone.py` — **CONT1 (2026-12-18):** Nested TIMESTAMP stores session-zone value.; `test_correlated_not_in_null_key.py` — **CONT1 (2026-12-18):** Correlated NOT IN answers around NULL.; `test_not_in_subquery_nested_refused.py` — **CONT1 (2026-12-18):** Nested NOT IN, nullable side refused.; `test_subquery_source_column_case.py` — **CONT1 (2026-12-18):** Case-twin binds subquery column or refused.
+- `test_exists_over_aggregate_1.py` — **EXISTS-OVER-AGGREGATE-1 (2026-12-17):** refused writes keep rows/snapshot; rewrites/DataFrame writers store Spark 4.1.2 rows, COW/MOR, ANSI on/off; `test_group_by_with_modifier.py` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17):** Spark 4.1.2 reads/writes; refused writes keep rows; `test_group_by_position_and_literal_keys.py` — **WR2 (2026-12-17):** 4.1.2 pins for position keys, literal keys and DataFrame grouping-set key names.; `test_table_sample_refused.py` — **CONT1 (2026-12-18):** TABLESAMPLE refused; writes unchanged.; `test_aliased_dml_target_full_name.py` — **CONT1 (2026-12-18):** Aliased full name raises UNRESOLVED_COLUMN.; `test_nested_timestamp_store_session_zone.py` — **CONT1 (2026-12-18):** Nested TIMESTAMP stores session-zone value.; `test_correlated_not_in_null_key.py` — **CONT1 (2026-12-18):** Correlated NOT IN answers around NULL.; `test_not_in_subquery_nested_refused.py` — **CONT1 (2026-12-18):** Nested NOT IN, nullable side refused.; `test_subquery_source_column_case.py` — **CONT1 (2026-12-18):** Case-twin binds subquery column or refused.; `test_subquery_nested_path_capture.py` — **CONT1 (2026-12-18):** Nested path captured by a subquery relation is refused.
 - [test_ice_array_insert_1.py](test_ice_array_insert_1.py) — ICE-ARRAY-INSERT-1 — inserts into array columns answer Spark 4.1.2 on every door.
 - [test_ice_avro_name_1.py](test_ice_avro_name_1.py) — ICE-AVRO-NAME-1 — partition columns with invalid Avro names write and read back.
 - [test_ice_dyn_overwrite_1.py](test_ice_dyn_overwrite_1.py) — Dynamic ``partitionOverwriteMode`` pins (ICE-DYN-OVERWRITE-1).
@@ -147,21 +147,21 @@ The move put every file here one level down; these files had a path expression r
 
 ## PARITY-LIVE-RERECORD-1 (2026-10-20)
 
-The `parity-live` nightly was red on one test, `test_live_oracle_fixture_reproduces`, with
+The `parity-live` nightly was red on `test_live_oracle_fixture_reproduces`, with
 `meta-delete cells checked=72 drift=52`: first red run `38529013387` (2026-10-14, main
-`d96028ee`), last red run `39387205143` (2026-10-20, main `085d77e8`). Rows agreed; only file
+`d96028ee`), last red run `39387205143` (2026-10-20, main `085d77e8`). Rows agreed; only
 counts differed.
 
-**Cause, measured.** The nightly runs `pytest python/repark/tests` serially in one process,
-and every PySpark session shares the one SparkContext the first live module builds.
+**Cause, measured.** The nightly runs `pytest python/repark/tests` in one process,
+and every PySpark session shares the SparkContext the first live module builds.
 `getOrCreate` keeps that context's master. The test called the recorder's `main` in-process,
 so the recorder's `local[1]` request was ignored. On a `local[2]` context the three-row seed
-`VALUES` writes two data files where the fixture, recorded alone on `local[1]` (2026-09-19),
+`VALUES` writes two data files where the fixture, on `local[1]` (2026-09-19),
 has one, and every later `total-data-files` / `deleted-data-files` is one higher.
-Until `d96028ee` the first PySpark context in the flat collection order was
-`test_applyinpandas_oracle.py` at `local[1]`, so the borrowed context happened to match.
+Until `d96028ee` the first PySpark context was
+`test_applyinpandas_oracle.py` at `local[1]`, so the borrowed context matched.
 `d96028ee` (ICE-SPARK-CROSS-READ-1, U-10) added `test_acceptance_cross_read_local.py`, which
-sorts before it and builds a `local[2]` Iceberg session. In today's directory layout the first
+sorts before it and builds a `local[2]` Iceberg session. In the current layout the first
 context is `local[2]` either way.
 
 Measured on 2026-10-20, live env, zulu-17:
@@ -173,9 +173,9 @@ Measured on 2026-10-20, live env, zulu-17:
 - `io/test_applyinpandas_oracle.py`, then the cross-read module, then this test: green,
   master `local[1]`, `drift=0`.
 
-**Fix.** The live test runs the recorder as a script in a fresh interpreter, so it always
-owns a `local[1]` context, and the recorder raises on any other master. The comparison still
-covers every recorded key, file counts included. The fixture is unchanged (byte-identical):
+**Fix.** The test runs the recorder as a script in a fresh interpreter, so it always
+owns a `local[1]` context, and the recorder raises on any other master. The comparison
+covers every recorded key, file counts included. The fixture is unchanged:
 no Spark behaviour changed.
 
 ## ICE-RESOURCE-BOUND-1 (U-11, 2026-10-26)

@@ -1,25 +1,25 @@
 # map — repark-core/src/column_resolution
 
-ICE-MIXED-CASE-1 (2026-09-17, Q-20b-2): fold unit battery (split from `../column_resolution.rs`):
-statement cells, fragment scoping, `[AMBIGUOUS_REFERENCE]` shape, backticked exact under `true`, filter alias.
+ICE-MIXED-CASE-1 (2026-09-17, Q-20b-2): fold battery (split from `../column_resolution.rs`):
+statement cells, fragment scoping, `[AMBIGUOUS_REFERENCE]`, backticked exact under `true`, filter alias.
 Round 21b: helpers pass `case_insensitive` to `plan_statement_with_column_repair`;
-`dataframe_filter_binds_projection_alias` plans via `sql_with_column_repair`: flag reaches fold.
+`dataframe_filter_binds_projection_alias` plans via `sql_with_column_repair`.
 Run 21b red-first pins: `v01_*`, `v02_*`, `v04_*`, `l08_*` on `measured_ctx` (MemTables
-shaped like probe tables), plus 42704/one-option-per-twin sentence.
+like probe tables), plus 42704 sentence.
 Step 5: `l08_bare_twin_options_carry_the_full_relation_name` registers `sc.ns.tw` in a
-memory catalog (measured Spark shape); pins bare-name form (session default).
+memory catalog; pins bare-name form.
 Step 6: `r02_lowercase_only_plans_skip_the_audit` pins early-exit predicate.
 Step 2 adds `v01_order_by_a_select_alias_still_orders_by_the_alias` (positional guard
-keeps ORDER BY on alias).
-Round 2 (2026-09-18): measured fixture table tuple = `MeasuredTable` alias
+keeps ORDER BY).
+Round 2 (2026-09-18): fixture table tuple = `MeasuredTable` alias
 (clippy `type_complexity`).
 Round 2 N-02: `l08_every_reference_to_a_case_twin_is_ambiguous` deleted (green with step-5 audit
 reverted; ledger proof; Python `test_case_twin_reference_is_ambiguous_exact_or_not` holds cells).
 `l08_qualified_reference_is_not_ambiguous_because_a_bare_spelling_appears_elsewhere` goes red under that revert;
 `l08_correlated_reference_to_a_case_twin_is_ambiguous` pins the outer-reference audit.
 Round 2 Q-21b-12: `n03_star_over_a_case_twin_answers_both_columns_declared` pins the declared
-star answer on twin MemTable (Spark refuses 42711; refusal here would also refuse
-DataFrame `filter`/`table` lowerings — Spark answers those (ledger N-03).
+star answer on twin MemTable (Spark refuses 42711; refusal would also refuse
+DataFrame `filter`/`table` lowerings (ledger N-03).
 RP-56 fold (2026-09-28, C-020 closed): `refuse_star_twins` in `star_twins.rs` refuses
 written star over non-scratch twin relation (Spark 42711 sentence; renamed
 `n03_star_over_a_case_twin_refuses_column_already_exists`, refusal under `false` plus the
@@ -28,14 +28,14 @@ RP-56 verifier fold (2026-09-28): refusal also requires twin key inside one
 non-scratch table scan in the projection scope (`scan_twin_keys`), so derived/CTE/join/temp-view
 stars answer per p9/p9b (`vr3_derived_cte_and_join_twin_stars_answer`) while wrapped twin-table
 stars still refuse; merge split guard into `star_twins.rs` (file-size gate).
-Run 22b (2026-09-18, debug-wheel segfault): `s22b_*` plan 1,000-branch `UNION ALL`
-(plain and wrong-case fold) and a 5,000-branch one (both case modes) through
-`plan_statement_with_column_repair` on thread, 2 MiB stack (tokio worker default).
-Red on round-1 head: unguarded derived `SetExpr::clone` overflows (ledger Run 22b).
+Run 22b (2026-09-18): `s22b_*` plan 1,000-branch `UNION ALL`
+(plain/wrong-case fold) and a 5,000-branch one through
+`plan_statement_with_column_repair` on thread, 2 MiB stack.
+Red on round-1 head: `SetExpr::clone` overflows (ledger Run 22b).
 5,000-branch pin: default mode only (~48 s debug; DataFusion
-per-level `span()` quadratic). `s22b_stack_estimate_counts_every_union_level_inside_a_subquery`
+`span()` quadratic). `s22b_stack_estimate_counts_every_union_level_inside_a_subquery`
 pins the estimate. `fold.rs`'s `Level::collect` and `CaseFold::fold_usings` walk a set
-operation branches via explicit stack (left first, old recursion order).
+operation branches via explicit stack.
 
 IPI-51 PR6 slice 1 (2026-09-21): `FieldNotFound` surviving fold stamped
 `UNRESOLVED_COLUMN.WITH_SUGGESTION` / `42703` by `stamp_unresolved_column`, while empty
@@ -123,7 +123,7 @@ not raw text (retargeted 2026-09-21).
   door folds a parenthesized derived source with it before the fragment rewrite.
   **STRING-LITERAL-ESCAPE-1 verifier fold (2026-09-30):** folded exits render
   through `repark_iceberg::write::sql_text::render_for_reparse` so string
-  values re-parse exactly. **CONT1 (2026-12-18):** `fold_query_text` folds a captured name when the first plan succeeds and refuses a capture left after the fold; new `outer_capture.rs`, card SUBQUERY-SOURCE-COLUMN-CASE-1: `captures` finds an outer reference bound because an unquoted name lowered past the subquery's own column; `refold`, called by `plan_with_repair`, folds, replans and refuses a left capture; `refuse` checks the fold loop's plan.
+  values re-parse exactly. **CONT1 (2026-12-18):** `fold_query_text` folds a captured name when the first plan succeeds and refuses a capture left after the fold; new `outer_capture.rs`, card SUBQUERY-SOURCE-COLUMN-CASE-1: `captures` finds an outer reference bound because an unquoted name lowered past the subquery's own column; `refold`, called by `plan_with_repair`, folds, replans and refuses a left capture; `refuse` checks the fold loop's plan. New `qualifier_capture.rs` (DML-NESTED-TARGET-PATH-CAPTURE-1): `refuse_parsed` is called first in `plan_statement_with_column_repair` (the Spark door); `refuse_session_sql` is called from `PreExecute::plan` (the native door) and also runs the aliased-target rule there.
 - `twins.rs` — **WO CASESENS-1 slice 4 (2026-09-27):** the case-twin output
   pass (R9). `is_unique_name_error` matches DataFusion's `Projections require
   unique expression names` head through its wrappers; `respell_case_twins`
