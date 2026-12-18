@@ -58,8 +58,12 @@ impl<'a> PreExecute<'a> {
         {
             return Err(refusal);
         }
-        let scalar = in_list_scalar::rewrite_session_sql(&state, sql).transpose()?;
-        let text = scalar.as_deref().unwrap_or(sql);
+        let respelled =
+            crate::column_resolution::qualifier_capture::respell_session_sql(&state, sql)
+                .transpose()?;
+        let base = respelled.as_deref().unwrap_or(sql);
+        let scalar = in_list_scalar::rewrite_session_sql(&state, base).transpose()?;
+        let text = scalar.as_deref().unwrap_or(base);
         let plan = match group_by_modifier::regroup_session_sql(&state, text).transpose()? {
             Some(regrouped) => state.create_logical_plan(&regrouped).await,
             None => state.create_logical_plan(text).await,
@@ -80,14 +84,21 @@ impl<'a> PreExecute<'a> {
         if let Some(refusal) = table_sample::refuse_sql(sql, dialect) {
             return Some(Err(refusal));
         }
-        let scalar = match in_list_scalar::rewrite_sql(sql, dialect) {
+        let respelled =
+            match crate::column_resolution::qualifier_capture::respell_text(sql, dialect) {
+                Some(Err(refusal)) => return Some(Err(refusal)),
+                Some(Ok(text)) => Some(text),
+                None => None,
+            };
+        let base = respelled.as_deref().unwrap_or(sql);
+        let scalar = match in_list_scalar::rewrite_sql(base, dialect) {
             Some(Err(refusal)) => return Some(Err(refusal)),
             Some(Ok(text)) => Some(text),
             None => None,
         };
-        let text = scalar.as_deref().unwrap_or(sql);
+        let text = scalar.as_deref().unwrap_or(base);
         group_by_modifier::regroup_sql(text, dialect, group_by_modifier::Rules::of(state))
-            .or_else(|| scalar.map(Ok))
+            .or_else(|| scalar.or(respelled).map(Ok))
     }
 
     #[must_use]
@@ -103,6 +114,7 @@ impl<'a> PreExecute<'a> {
         state: &SessionState,
     ) -> Option<DataFusionError> {
         table_sample::refuse_parsed(statement)
+            .or_else(|| crate::column_resolution::qualifier_capture::respell_parsed(statement))
             .or_else(|| in_list_scalar::rewrite_parsed(statement))
             .or_else(|| {
                 group_by_modifier::regroup_parsed(statement, group_by_modifier::Rules::of(state))

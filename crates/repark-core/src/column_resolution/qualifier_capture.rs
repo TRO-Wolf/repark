@@ -1,9 +1,11 @@
 use datafusion::error::DataFusionError;
 use datafusion::execution::SessionState;
-use datafusion::sql::parser::Statement as DfStatement;
-use datafusion::sql::sqlparser::dialect::dialect_from_str;
+use datafusion::sql::parser::{CopyToSource, Statement as DfStatement};
+use datafusion::sql::sqlparser::dialect::{Dialect, dialect_from_str};
 use datafusion::sql::sqlparser::parser::Parser;
-use repark_iceberg::write::qualifier_capture::{aliased_target_refusal, capture_refusal};
+use repark_iceberg::write::qualifier_capture::{
+    aliased_target_refusal, capture_refusal, respell_query, respell_sql, respell_statement,
+};
 
 pub(crate) fn refuse_parsed(statement: &DfStatement) -> Option<DataFusionError> {
     let DfStatement::Statement(inner) = statement else {
@@ -18,6 +20,38 @@ pub(crate) fn refuse_session_sql(state: &SessionState, sql: &str) -> Option<Data
     statements.iter().find_map(|statement| {
         capture_refusal(statement).or_else(|| aliased_target_refusal(statement))
     })
+}
+
+pub(crate) fn respell_parsed(statement: &mut DfStatement) -> Option<DataFusionError> {
+    let mut current = statement;
+    loop {
+        match current {
+            DfStatement::Statement(inner) => return respell_statement(inner),
+            DfStatement::Explain(explain) => current = explain.statement.as_mut(),
+            DfStatement::CopyTo(copy) => {
+                let CopyToSource::Query(query) = &mut copy.source else {
+                    return None;
+                };
+                return respell_query(query);
+            }
+            DfStatement::CreateExternalTable(_) | DfStatement::Reset(_) => return None,
+        }
+    }
+}
+
+pub(crate) fn respell_text(
+    sql: &str,
+    dialect: &dyn Dialect,
+) -> Option<Result<String, DataFusionError>> {
+    respell_sql(sql, dialect)
+}
+
+pub(crate) fn respell_session_sql(
+    state: &SessionState,
+    sql: &str,
+) -> Option<Result<String, DataFusionError>> {
+    let dialect = dialect_from_str(state.config_options().sql_parser.dialect)?;
+    respell_sql(sql, dialect.as_ref())
 }
 
 #[cfg(test)]
@@ -85,6 +119,77 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn both_doors_read_a_struct_path_through_a_join_alias_as_the_field() {
+        let ctx = context().await;
+        let state = ctx.state();
+        let catalogs = crate::catalog_state::CatalogRegistry::new();
+        let belt = crate::PreExecute::new(&ctx, &catalogs);
+        for (sql, field) in [
+            (
+                "SELECT t.k FROM t JOIN s AS a ON a.x = t.a.x",
+                "SELECT t.k FROM t JOIN s AS a ON a.x = t.a['x']",
+            ),
+            (
+                "SELECT t.a.x FROM t JOIN s AS a ON a.x = t.a.x ORDER BY t.a.x",
+                "SELECT t.a['x'] AS x FROM t JOIN s AS a ON a.x = t.a['x'] ORDER BY t.a['x']",
+            ),
+        ] {
+            let spark = plan_statement_with_column_repair(&state, parse(&ctx, sql), true)
+                .await
+                .unwrap();
+            let spark_field = plan_statement_with_column_repair(&state, parse(&ctx, field), true)
+                .await
+                .unwrap();
+            assert_eq!(
+                spark_field.display_indent_schema().to_string(),
+                spark.display_indent_schema().to_string(),
+                "{sql}"
+            );
+            let native = belt.plan(sql).await.unwrap();
+            assert_eq!(
+                belt.plan(field)
+                    .await
+                    .unwrap()
+                    .display_indent_schema()
+                    .to_string(),
+                native.display_indent_schema().to_string(),
+                "{sql}"
+            );
+            let rows: usize = ctx
+                .execute_logical_plan(native)
+                .await
+                .unwrap()
+                .collect()
+                .await
+                .unwrap()
+                .iter()
+                .map(datafusion::arrow::array::RecordBatch::num_rows)
+                .sum();
+            assert_eq!(rows, 2, "{sql}");
+        }
+        for sql in [
+            "DELETE FROM datafusion.public.t AS a WHERE public.a.k > 1",
+            "UPDATE datafusion.public.t AS a SET v = 0 WHERE x.a.k > 1",
+            "SELECT k FROM datafusion.public.t AS a WHERE public.a.k > 1",
+        ] {
+            let error = belt.plan(sql).await.unwrap_err().to_string();
+            assert!(
+                error.contains("UNRESOLVED_COLUMN") || error.contains("No field named"),
+                "{sql}: {error}"
+            );
+        }
+        let refused = belt
+            .plan("SELECT t.a.x + 1 FROM t JOIN s AS a ON a.x = t.k")
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(
+            refused.contains(repark_iceberg::write::qualifier_capture::ALIAS_CARD),
+            "{refused}"
+        );
+    }
+
+    #[tokio::test]
     async fn the_native_door_refuses_a_captured_path_and_an_aliased_full_target_name() {
         let ctx = context().await;
         let catalogs = crate::catalog_state::CatalogRegistry::new();
@@ -106,8 +211,13 @@ mod tests {
             let error = belt.plan(sql).await.unwrap_err().to_string();
             assert!(error.contains("UNRESOLVED_COLUMN"), "{sql}: {error}");
         }
+        let error = belt
+            .plan("DELETE FROM datafusion.public.t AS a WHERE a.k > 1")
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("qualified by the target alias a"), "{error}");
         for sql in CONTROLS.into_iter().chain([
-            "DELETE FROM datafusion.public.t AS a WHERE a.k > 1",
             "UPDATE datafusion.public.t SET v = -1 WHERE datafusion.public.t.k > 1",
             "DELETE FROM datafusion.public.t WHERE t.k > 1",
             "DELETE FROM datafusion.public.t AS t WHERE t.k > 1",

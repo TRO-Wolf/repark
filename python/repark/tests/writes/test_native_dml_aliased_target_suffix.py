@@ -33,7 +33,7 @@ ANSWERED = {
 }
 
 ALIAS = "DELETE FROM hc.ns.t AS a WHERE a.k > 1"
-ALIAS_TODAY = "No field named a.k"
+ALIAS_TODAY = "qualified by the target alias a is refused"
 
 UPDATE_REFUSED = {
     "alias_named_like_the_table_where": "UPDATE hc.ns.t AS t SET v = 0 WHERE ns.t.k > 1",

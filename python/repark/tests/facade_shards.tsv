@@ -643,6 +643,7 @@ python/repark/tests/writes/test_in_list_scalar_subquery.py	5	0
 python/repark/tests/writes/test_insert_overwrite_const_cast_1_narrow.py	4	202.9
 python/repark/tests/writes/test_insert_store_assign.py	5	0.4
 python/repark/tests/writes/test_io_bucket_cluster_1.py	1	0.1
+python/repark/tests/writes/test_join_alias_struct_path.py	5	0
 python/repark/tests/writes/test_merge_differential_parity.py	4	0.9
 python/repark/tests/writes/test_merge_insert_scope.py	1	0.2
 python/repark/tests/writes/test_merge_into.py	5	0.3

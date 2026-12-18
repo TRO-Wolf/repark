@@ -9,13 +9,17 @@ use datafusion::sql::sqlparser::ast::{
 
 use crate::write::predicate_dml::object_name_parts;
 
+mod alias_path;
+
+pub use alias_path::{CARD as ALIAS_CARD, respell_query, respell_sql, respell_statement};
+
 pub const CARD: &str = "DML-NESTED-TARGET-PATH-CAPTURE-1";
 
 #[must_use]
 pub fn capture_refusal(statement: &Statement) -> Option<DataFusionError> {
     let mut capture = Capture::default();
     match statement.visit(&mut capture) {
-        ControlFlow::Break((name, part)) => Some(refusal(&name, &part)),
+        ControlFlow::Break(error) => Some(error),
         ControlFlow::Continue(()) => None,
     }
 }
@@ -27,6 +31,7 @@ pub fn aliased_target_refusal(statement: &Statement) -> Option<DataFusionError> 
             crate::write::predicate_dml::target_scope::refuse_aliased_target_suffix(statement)
         })
         .err()
+        .or_else(|| alias_path::alias_qualified_delete(statement))
 }
 
 #[must_use]
@@ -210,7 +215,7 @@ fn statement_factors(statement: &Statement) -> Option<Vec<&TableFactor>> {
 }
 
 impl Visitor for Capture {
-    type Break = (String, String);
+    type Break = DataFusionError;
 
     fn pre_visit_statement(&mut self, statement: &Statement) -> ControlFlow<Self::Break> {
         let factors = statement_factors(statement);
@@ -221,6 +226,9 @@ impl Visitor for Capture {
                 relations,
                 barrier: false,
             });
+            if let Some(error) = self.assignment_refusal(statement) {
+                return ControlFlow::Break(error);
+            }
         }
         ControlFlow::Continue(())
     }
@@ -260,7 +268,13 @@ impl Visitor for Capture {
                 .map(|ident| ident.value.as_str())
                 .collect::<Vec<_>>()
                 .join(".");
-            return ControlFlow::Break((name, part));
+            return ControlFlow::Break(refusal(&name, &part));
+        }
+        if let Expr::CompoundIdentifier(idents) = expr
+            && self.in_statement_scope()
+            && let Some(error) = self.statement_refusal(idents)
+        {
+            return ControlFlow::Break(error);
         }
         ControlFlow::Continue(())
     }

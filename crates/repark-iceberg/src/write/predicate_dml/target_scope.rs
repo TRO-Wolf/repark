@@ -180,7 +180,11 @@ fn scan_aliased_target(statement: &Statement, suffix: Option<usize>) -> Result<(
         suffix,
     };
     for idents in &set_names {
-        if let Some(qualifier) = scan.target_qualifier(idents) {
+        let qualifier = match suffix {
+            Some(_) => scan.suffix_qualifier(idents, 1),
+            None => scan.target_qualifier(idents),
+        };
+        if let Some(qualifier) = qualifier {
             return Err(unresolved(idents, qualifier, &alias));
         }
     }

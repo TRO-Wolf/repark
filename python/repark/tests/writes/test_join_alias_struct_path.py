@@ -1,0 +1,420 @@
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from repark.spark import SparkSession as ReparkSession
+
+ALIAS_CARD = "QUALIFIER-ALIAS-STRUCT-PATH-1"
+UNRESOLVED = "UNRESOLVED_COLUMN"
+STRUCT_ROWS = ", ".join(f"({i}, named_struct('x', {i}, 'y', 0), 0)" for i in range(1, 7))
+
+READS = {
+    "join": ("SELECT t.id FROM t JOIN s AS a ON a.x = t.a.x", [(1,), (2,), (4,)], ["id"]),
+    "comma": ("SELECT t.id FROM t, s AS a WHERE a.x = t.a.x", [(1,), (2,), (4,)], ["id"]),
+    "left": (
+        "SELECT t.id, a.y FROM t LEFT JOIN s AS a ON a.x = t.a.x",
+        [(1, 5), (2, 30), (3, None), (4, 40), (5, None), (6, None)],
+        ["id", "y"],
+    ),
+    "select": (
+        "SELECT t.id, t.a.y FROM t JOIN s AS a ON a.x = t.id",
+        [(1, 0), (2, 0), (4, 0)],
+        ["id", "y"],
+    ),
+    "where": ("SELECT t.id FROM t JOIN s AS a ON a.x = t.id WHERE t.a.y > 10", [], ["id"]),
+    "upper_case": ("SELECT T.id FROM t JOIN s AS a ON a.x = T.A.X", [(1,), (2,), (4,)], ["id"]),
+    "back_quoted": (
+        "SELECT t.id FROM t JOIN s AS a ON a.x = `t`.`a`.`x`",
+        [(1,), (2,), (4,)],
+        ["id"],
+    ),
+    "namespace_qualified": (
+        "SELECT t.id FROM t JOIN s AS a ON a.x = ns.t.a.x",
+        [(1,), (2,), (4,)],
+        ["id"],
+    ),
+    "self_join": (
+        "SELECT t.id, a.id FROM t JOIN t AS a ON a.id = t.a.x + 1",
+        [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6)],
+        ["id", "id"],
+    ),
+    "full_name": (
+        "SELECT t.id FROM t JOIN s AS a ON a.x = hc.ns.t.a.x",
+        [(1,), (2,), (4,)],
+        ["id"],
+    ),
+    "no_clash": (
+        "SELECT t.a.y FROM t JOIN s AS b ON b.x = t.id",
+        [(0,), (0,), (0,)],
+        ["y"],
+    ),
+}
+
+ORDERED = (
+    "SELECT t.id FROM t JOIN s AS a ON a.x = t.id ORDER BY t.a.y DESC, t.id LIMIT 2",
+    [(1,), (2,)],
+)
+
+UNNAMED = "SELECT t.id, t.a.y + 1 FROM t JOIN s AS a ON a.x = t.id"
+
+LONGER_QUALIFIER_READS = {
+    "select": "SELECT ns.a.k FROM hc.ns.t AS a",
+    "where": "SELECT k FROM hc.ns.t AS a WHERE x.a.k > 1",
+    "join": "SELECT a.k FROM hc.ns.t AS a JOIN hc.ns.s AS b ON hc.ns.a.k = b.k",
+}
+
+DML = {
+    "delete": "DELETE FROM hc.ns.t AS a WHERE ns.a.k > 1",
+    "delete_full": "DELETE FROM hc.ns.t AS a WHERE hc.ns.a.k > 1",
+    "update_where": "UPDATE hc.ns.t AS a SET v = 0 WHERE x.a.k > 1",
+    "update_set_value": "UPDATE hc.ns.t AS a SET v = ns.a.v + 1",
+    "merge_on": "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON ns.a.k = b.k WHEN MATCHED THEN DELETE",
+    "merge_condition": (
+        "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON a.k = b.k "
+        "WHEN MATCHED AND x.a.v > 1 THEN DELETE"
+    ),
+    "merge_action": (
+        "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON a.k = b.k "
+        "WHEN MATCHED THEN UPDATE SET v = ns.a.v + 1"
+    ),
+    "merge_source": (
+        "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON a.k = b.k "
+        "WHEN MATCHED THEN UPDATE SET v = ns.b.v"
+    ),
+}
+
+DML_ANSWERED = {
+    "delete": ("DELETE FROM hc.ns.t AS a WHERE a.k > 1", [(1, 1)]),
+    "merge": (
+        "MERGE INTO hc.ns.t AS a USING hc.ns.s AS b ON a.k = b.k "
+        "WHEN MATCHED THEN UPDATE SET v = b.v + a.v",
+        [(1, 1), (2, 22), (3, 3)],
+    ),
+}
+
+WRITES = {
+    "insert": "INSERT INTO t2 SELECT t.id FROM t JOIN s AS a ON a.x = t.a.x",
+    "insert_comma": "INSERT INTO t2 SELECT t.id FROM t, s AS a WHERE a.x = t.a.x",
+}
+
+
+@pytest.fixture
+def warehouse(tmp_path: Path) -> Path:
+    return tmp_path / "wh"
+
+
+@pytest.fixture
+def session(warehouse: Path) -> Iterator[Any]:
+    spark = (
+        ReparkSession.builder.appName("join-alias-struct-path")
+        .config("spark.sql.catalog.hc", "org.apache.iceberg.spark.SparkCatalog")
+        .config("spark.sql.catalog.hc.type", "hadoop")
+        .config("spark.sql.catalog.hc.warehouse", str(warehouse))
+        .config("spark.sql.session.timeZone", "UTC")
+        .config("spark.sql.ansi.enabled", "true")
+        .getOrCreate()
+    )
+    spark.sql("CREATE NAMESPACE IF NOT EXISTS hc.ns").collect()
+    spark.sql("USE hc.ns").collect()
+    yield spark
+    spark.stop()
+
+
+def props(mode: str) -> str:
+    return (
+        " TBLPROPERTIES ('format-version' = '2', "
+        f"'write.delete.mode' = '{mode}', 'write.update.mode' = '{mode}', "
+        f"'write.merge.mode' = '{mode}')"
+    )
+
+
+def seed(spark: Any, mode: str = "copy-on-write") -> None:
+    for statement in (
+        "CREATE TABLE t (id INT, a STRUCT<x: INT, y: INT>, v INT) USING iceberg",
+        f"INSERT INTO t VALUES {STRUCT_ROWS}",
+        "CREATE TABLE s (x INT, y INT) USING iceberg",
+        "INSERT INTO s VALUES (2, 30), (4, 40), (9, 90), (1, 5)",
+        f"CREATE TABLE t2 (id INT) USING iceberg{props(mode)}",
+        "INSERT INTO t2 VALUES (99)",
+    ):
+        spark.sql(statement).collect()
+
+
+def seed_plain(spark: Any, mode: str) -> None:
+    for statement in (
+        f"CREATE TABLE hc.ns.t (k INT, v INT) USING iceberg{props(mode)}",
+        "INSERT INTO hc.ns.t VALUES (1, 1), (2, 2), (3, 3)",
+        "CREATE TABLE hc.ns.s (k INT, v INT) USING iceberg",
+        "INSERT INTO hc.ns.s VALUES (2, 20), (5, 50)",
+    ):
+        spark.sql(statement).collect()
+
+
+def ordered(rows: Any) -> list[tuple[Any, ...]]:
+    return sorted((tuple(row) for row in rows), key=repr)
+
+
+def stored(spark: Any, name: str) -> list[tuple[Any, ...]]:
+    return ordered(spark.sql(f"SELECT * FROM hc.ns.{name}").collect())
+
+
+def metadata_state(warehouse: Path, name: str) -> tuple[str, Any]:
+    folder = warehouse / "ns" / name / "metadata"
+    location = folder / f"v{(folder / 'version-hint.text').read_text().strip()}.metadata.json"
+    return location.name, json.loads(location.read_text()).get("current-snapshot-id")
+
+
+def assert_refused_unchanged(spark: Any, warehouse: Path, sql: str, target: str, error: str) -> None:
+    rows_before = stored(spark, target)
+    state_before = metadata_state(warehouse, target)
+    assert state_before[1] is not None
+    with pytest.raises(Exception, match=error):
+        spark.sql(sql).collect()
+    assert stored(spark, target) == rows_before
+    assert metadata_state(warehouse, target) == state_before
+
+
+@pytest.mark.parametrize("key", sorted(READS))
+def test_a_struct_path_through_a_join_alias_reads_sparks_field(session: Any, key: str) -> None:
+    seed(session)
+    sql, rows, names = READS[key]
+    frame = session.sql(sql)
+    assert ordered(frame.collect()) == ordered(rows)
+    assert [field.name for field in frame.schema.fields] == names
+
+
+def test_an_ordered_read_keeps_sparks_order(session: Any) -> None:
+    seed(session)
+    sql, rows = ORDERED
+    assert [tuple(row) for row in session.sql(sql).collect()] == rows
+
+
+def test_an_unaliased_select_expression_holding_the_path_is_refused(session: Any) -> None:
+    seed(session)
+    with pytest.raises(Exception, match=ALIAS_CARD):
+        session.sql(UNNAMED).collect()
+
+
+def test_a_temporary_view_body_reads_sparks_field(session: Any) -> None:
+    seed(session)
+    session.sql(
+        "CREATE OR REPLACE TEMPORARY VIEW w AS SELECT t.id, t.a.y FROM t JOIN s AS a ON a.x = t.id"
+    ).collect()
+    frame = session.sql("SELECT * FROM w")
+    assert ordered(frame.collect()) == [(1, 0), (2, 0), (4, 0)]
+    assert [field.name for field in frame.schema.fields] == ["id", "y"]
+
+
+@pytest.mark.parametrize("mode", ["copy-on-write", "merge-on-read"])
+@pytest.mark.parametrize("key", sorted(WRITES))
+def test_every_write_kind_stores_sparks_rows(session: Any, key: str, mode: str) -> None:
+    seed(session, mode)
+    session.sql(WRITES[key]).collect()
+    assert stored(session, "t2") == [(1,), (2,), (4,), (99,)]
+
+
+def test_the_create_table_as_select_and_writer_store_sparks_rows(session: Any) -> None:
+    seed(session)
+    session.sql(
+        "CREATE TABLE t3 USING iceberg AS SELECT t.id, t.a.y FROM t JOIN s AS a ON a.x = t.id"
+    ).collect()
+    assert stored(session, "t3") == [(1, 0), (2, 0), (4, 0)]
+    assert [field.name for field in session.table("hc.ns.t3").schema.fields] == ["id", "y"]
+    session.sql("SELECT t.id FROM t JOIN s AS a ON a.x = t.a.x").writeTo("hc.ns.t2").append()
+    assert stored(session, "t2") == [(1,), (2,), (4,), (99,)]
+
+
+@pytest.mark.parametrize("key", sorted(LONGER_QUALIFIER_READS))
+def test_a_qualifier_longer_than_an_alias_raises_sparks_error(session: Any, key: str) -> None:
+    seed_plain(session, "copy-on-write")
+    with pytest.raises(Exception, match=UNRESOLVED):
+        session.sql(LONGER_QUALIFIER_READS[key]).collect()
+
+
+@pytest.mark.parametrize("mode", ["copy-on-write", "merge-on-read"])
+@pytest.mark.parametrize("key", sorted(DML))
+def test_a_dml_qualifier_longer_than_an_alias_is_refused_before_writing(
+    session: Any, warehouse: Path, key: str, mode: str
+) -> None:
+    seed_plain(session, mode)
+    assert_refused_unchanged(session, warehouse, DML[key], "t", UNRESOLVED)
+
+
+@pytest.mark.parametrize("key", sorted(DML_ANSWERED))
+def test_a_dml_alias_named_as_spark_names_it_still_writes(session: Any, key: str) -> None:
+    seed_plain(session, "copy-on-write")
+    sql, rows = DML_ANSWERED[key]
+    session.sql(sql).collect()
+    assert stored(session, "t") == rows
+
+
+def native_door(root: Path) -> Any:
+    import repark
+    from repark._native import PyReparkSession
+
+    conf = {
+        "spark.sql.ansi.enabled": "true",
+        "spark.sql.session.timeZone": "UTC",
+        "spark.sql.catalog.hc.type": "hadoop",
+        "spark.sql.catalog.hc.warehouse": str(root),
+    }
+    native = PyReparkSession.native(config=conf)
+    native.register_late_catalogs(conf)
+    native.create_namespace("hc", "ns", str(root / "ns"))
+    repark._ANSI_NATIVE = native
+    return repark
+
+
+def native_state(root: Path) -> tuple[str, Any]:
+    hints = sorted(root.rglob("t/metadata/version-hint.text"))
+    assert len(hints) == 1, hints
+    location = hints[0].parent / f"v{hints[0].read_text().strip()}.metadata.json"
+    return location.name, json.loads(location.read_text()).get("current-snapshot-id")
+
+
+@pytest.fixture
+def native(tmp_path: Path) -> Iterator[tuple[Any, Path]]:
+    import repark
+
+    previous = getattr(repark, "_ANSI_NATIVE", None)
+    root = tmp_path / "native"
+    root.mkdir(parents=True, exist_ok=True)
+    try:
+        yield native_door(root), root
+    finally:
+        repark._ANSI_NATIVE = previous
+
+
+def test_the_native_door_reads_and_stores_sparks_rows(native: tuple[Any, Path]) -> None:
+    door, _ = native
+    for statement in (
+        "CREATE TABLE hc.ns.t (id INT, a STRUCT<x: INT, y: INT>, v INT)",
+        f"INSERT INTO hc.ns.t VALUES {STRUCT_ROWS}",
+        "CREATE TABLE hc.ns.s (x INT, y INT)",
+        "INSERT INTO hc.ns.s VALUES (2, 30), (4, 40), (9, 90), (1, 5)",
+        "CREATE TABLE hc.ns.t2 (id INT)",
+        "INSERT INTO hc.ns.t2 VALUES (99)",
+    ):
+        door.sql(statement).collect()
+    rows = door.sql("SELECT t.id FROM hc.ns.t JOIN hc.ns.s AS a ON a.x = t.a.x").collect()
+    assert ordered(rows) == [(1,), (2,), (4,)]
+    door.sql("INSERT INTO hc.ns.t2 SELECT t.id FROM hc.ns.t, hc.ns.s AS a WHERE a.x = t.a.x").collect()
+    assert ordered(door.sql("SELECT * FROM hc.ns.t2").collect()) == [(1,), (2,), (4,), (99,)]
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "UPDATE hc.ns.t AS a SET v = 0 WHERE ns.a.k > 1",
+        "UPDATE hc.ns.t AS a SET v = x.a.v + 1",
+        "UPDATE hc.ns.t AS a SET hc.ns.a.v = 0 WHERE k > 1",
+    ],
+)
+def test_the_native_door_refuses_an_update_qualifier_longer_than_its_alias(
+    native: tuple[Any, Path], sql: str
+) -> None:
+    door, root = native
+    door.sql("CREATE TABLE hc.ns.t (k INT, v INT)").collect()
+    door.sql("INSERT INTO hc.ns.t VALUES (1, 1), (2, 2), (3, 3)").collect()
+    before = native_state(root)
+    assert before[1] is not None
+    with pytest.raises(Exception, match=UNRESOLVED):
+        door.sql(sql).collect()
+    assert ordered(door.sql("SELECT * FROM hc.ns.t").collect()) == [(1, 1), (2, 2), (3, 3)]
+    assert native_state(root) == before
+
+
+NATIVE_SET_TARGET = [
+    "UPDATE hc.ns.t AS a SET t.v = 0 WHERE k > 1",
+    "UPDATE hc.ns.t AS a SET T.v = 0 WHERE k > 1",
+    "UPDATE hc.ns.t AS a SET `t`.`v` = 0 WHERE k > 1",
+    "UPDATE hc.ns.t AS a SET v = 5, t.v = 0 WHERE k > 1",
+]
+
+
+def native_seed(door: Any, columns: str, rows: str) -> None:
+    door.sql(f"CREATE TABLE hc.ns.t ({columns})").collect()
+    door.sql(f"INSERT INTO hc.ns.t VALUES {rows}").collect()
+
+
+def native_stored(door: Any) -> list[tuple[Any, ...]]:
+    rows = []
+    for row in door.sql("SELECT * FROM hc.ns.t").collect():
+        rows.append(tuple(tuple(v.values()) if isinstance(v, dict) else tuple(v) if isinstance(v, tuple) else v for v in row))
+    return sorted(rows, key=repr)
+
+
+def assert_native_refused(door: Any, root: Path, sql: str, error: str) -> None:
+    rows = native_stored(door)
+    before = native_state(root)
+    assert before[1] is not None
+    with pytest.raises(Exception, match=error):
+        door.sql(sql).collect()
+    assert native_stored(door) == rows
+    assert native_state(root) == before
+
+
+@pytest.mark.parametrize("sql", NATIVE_SET_TARGET)
+def test_the_native_door_refuses_a_set_target_named_by_the_table(
+    native: tuple[Any, Path], sql: str
+) -> None:
+    door, root = native
+    native_seed(door, "k INT, v INT", "(1, 1), (2, 2), (3, 3)")
+    assert_native_refused(door, root, sql, UNRESOLVED)
+
+
+def test_the_native_door_refuses_the_struct_twin_set_target(native: tuple[Any, Path]) -> None:
+    door, root = native
+    native_seed(
+        door,
+        "k INT, v INT, t STRUCT<v: INT>",
+        "(1, 1, named_struct('v', 9)), (2, 2, named_struct('v', 0)), (3, 3, named_struct('v', 0))",
+    )
+    assert_native_refused(door, root, NATIVE_SET_TARGET[0], UNRESOLVED)
+
+
+def test_the_native_door_update_with_the_alias_named_like_the_table_writes(
+    native: tuple[Any, Path],
+) -> None:
+    door, _ = native
+    native_seed(door, "k INT, v INT", "(1, 1), (2, 2), (3, 3)")
+    door.sql("UPDATE hc.ns.t AS t SET t.v = 0 WHERE k > 1").collect()
+    assert native_stored(door) == [(1, 1), (2, 0), (3, 0)]
+
+
+@pytest.mark.parametrize("twin", [True, False])
+def test_the_native_door_refuses_an_alias_qualified_delete_name(
+    native: tuple[Any, Path], twin: bool
+) -> None:
+    door, root = native
+    if twin:
+        native_seed(
+            door,
+            "k INT, v INT, a STRUCT<k: INT>",
+            "(1, 1, named_struct('k', 9)), (2, 2, named_struct('k', 0)), (3, 3, named_struct('k', 0))",
+        )
+    else:
+        native_seed(door, "k INT, v INT", "(1, 1), (2, 2), (3, 3)")
+    assert_native_refused(
+        door, root, "DELETE FROM hc.ns.t AS a WHERE a.k > 1", "qualified by the target alias a"
+    )
+
+def test_the_dataframe_door_refuses_the_path_through_an_alias(session: Any) -> None:
+    from repark.spark import functions as F
+
+    session.sql("CREATE TABLE u (id INT, a STRUCT<x: INT, y: INT>, v INT) USING iceberg").collect()
+    session.sql(f"INSERT INTO u VALUES {STRUCT_ROWS}").collect()
+    session.sql("CREATE TABLE s (x INT, y INT) USING iceberg").collect()
+    session.sql("INSERT INTO s VALUES (2, 30), (4, 40), (9, 90), (1, 5)").collect()
+    joined = session.table("u").alias("t").join(
+        session.table("s").alias("a"), F.col("t.id") == F.col("a.x")
+    )
+    with pytest.raises(Exception, match=ALIAS_CARD):
+        joined.select(F.col("t.a.y")).collect()
+    with pytest.raises(Exception, match=ALIAS_CARD):
+        joined.filter("t.a.y > 10").select("t.id").collect()
