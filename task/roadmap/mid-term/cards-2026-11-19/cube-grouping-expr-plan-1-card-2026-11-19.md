@@ -6,6 +6,10 @@
 
 **Rating:** not rated; rating owed; measured once by the AVG-DECIMAL-GROUPED-RUN-VARIANCE-1 step 0 critic.
 
+**Status 2026-12-18:** the expression form plans since #1620 (unit WR2: a grouping-set key that holds an integer
+literal answers as Spark). The answers of `CUBE(g, h)` that change across runs belong to
+AVG-DECIMAL-GROUPED-RUN-VARIANCE-1.
+
 ## Finding
 
 `CUBE(g, id % 2)` with an expression fails to plan (`spark_integral_literal … No field named`). `CUBE(g, h)` over plain columns plans. On `t`, Spark `local[1]` / `local[4]` answers AO (the verdict's own abbreviation, not expanded there).

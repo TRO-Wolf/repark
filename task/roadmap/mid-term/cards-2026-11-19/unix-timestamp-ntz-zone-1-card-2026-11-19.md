@@ -4,6 +4,10 @@
 
 **Status:** filed 2026-11-19, not dispatched. Its first step measures an Iceberg `timestamp` (NTZ) column this week and decides whether the card blocks the label.
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Not
+reproduced, in the one cell run (measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator). Reopen with a statement that reproduces it.
+
 **Severity: not rated** (Fable's guidance under the owner's delegation of 2026-11-19, about 01:28 UTC; Fable's Q7 default: card D3, with the Iceberg NTZ measurement as its first step).
 
 ## Finding

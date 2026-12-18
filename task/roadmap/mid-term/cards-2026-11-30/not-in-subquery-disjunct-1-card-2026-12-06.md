@@ -6,6 +6,12 @@
 orchestrator's table of six ratings): a silent wrong answer on a read; the workload replay holds no `IN` or
 `NOT IN` subquery.
 
+**Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
+containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator: wrong under `OR` and under `CASE`; `CREATE TABLE AS
+SELECT`, `INSERT ... SELECT` and a MERGE source into a merge-on-read table store the rows; a NULL outer key with a
+subquery that holds no NULL is wrong too. `NOT (x IN ...) OR ...` is refused on this build.
+
 ## Divergence
 
 A `NOT IN (subquery)` that is a whole top-level conjunct of a `WHERE` answers as Spark does. Anywhere else (under

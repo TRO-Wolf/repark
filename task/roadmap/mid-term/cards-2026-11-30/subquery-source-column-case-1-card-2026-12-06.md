@@ -6,6 +6,13 @@
 orchestrator's table of six ratings): a `DELETE` removes other rows than Spark's; the workload replay holds no
 subquery `DELETE`.
 
+**Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
+containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator: plain reads and `INSERT ... SELECT` are wrong too
+(`SELECT k FROM t WHERE EXISTS (SELECT 1 FROM u WHERE K = 2)`: Spark every row, RePark the rows with `k = 2`); a
+DELETE with `NOT EXISTS` removes more rows than Spark; copy-on-write, merge-on-read and ANSI off alike. The UPDATE
+and `IN` forms are refused.
+
 ## Divergence
 
 `ice.ns.uc` has columns `K` and `X`; the target `t` has a column `k`.
