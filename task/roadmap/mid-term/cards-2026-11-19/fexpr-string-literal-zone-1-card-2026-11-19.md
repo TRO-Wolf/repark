@@ -4,6 +4,10 @@
 
 **Status:** filed 2026-11-19; not dispatched.
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Equal to
+Spark on main, fixed by #1420 (measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator).
+
 **Severity: S1 by class, label-blocking** (ruling 1, about 12:17 UTC: the sketch's §7 Q3 default, "the silent ones (N1, N3, N4, N8, N11) S1 by class and label-blocking").
 
 ## Finding

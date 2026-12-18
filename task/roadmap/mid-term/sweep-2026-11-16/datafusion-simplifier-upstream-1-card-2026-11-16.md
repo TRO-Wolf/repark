@@ -4,6 +4,11 @@
 
 **Status:** ruled 2026-11-16, not dispatched; label-blocking (S1). Upstream reports and any patched crate are not decided here.
 
+**Status 2026-12-18:** treated as a wrong answer on today's route as well as a blocker of the route switch (the
+owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Measured 2026-12-17 on the product of main
+`1d873bf69` by a read-only `claude-haiku-5-5` run, its counts checked by the orchestrator: `SELECT -(a & 3) FROM
+(SELECT 4 AS a)` is 0 on Spark and -3 on RePark, and a `CREATE TABLE AS SELECT` stores it.
+
 **Severity:** S1, label-blocking, ruled 2026-11-16 for the group. Each rewrite can be ruled on its own; rewrite 1 needs a non-nullable input.
 
 Ruled 2026-11-16 ("Merge those and defaults."): S1, label-blocking. The unit is a sized patch of DataFusion's simplifier, queued after the string-cast build. Filing the bugs upstream is a separate owner decision.

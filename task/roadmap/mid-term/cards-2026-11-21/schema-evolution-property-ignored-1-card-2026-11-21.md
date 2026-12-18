@@ -7,6 +7,10 @@
 
 **Status:** filed 2026-11-21; not dispatched.
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Not
+reproduced (measured 2026-12-17 on the product of main `1d873bf69` by a read-only `claude-haiku-5-5` run, its
+counts checked by the orchestrator). Reopen with a statement that reproduces it.
+
 **Severity: S2 (proposed).** The schema changed against the table's policy; no data lost.
 
 ## Finding

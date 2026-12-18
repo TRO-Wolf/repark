@@ -9,6 +9,10 @@ source fields match), pinned by `test_ice_struct_pairing_1.py` cell `by_name_cas
 R-021 is CLOSED. What the card adds beyond that cell (format v3, the other by-name doors and
 containers) is for the owner to keep or retire.
 
+**Status 2026-12-18:** closed (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). Fixed by
+#1062; equal to Spark on main (measured 2026-12-17 on the product of main `1d873bf69` by a read-only
+`claude-haiku-5-5` run, its counts checked by the orchestrator).
+
 **Related:** parity row ICE-TSNS-SQL-1-R-021 in
 [docs/spark-sql-iceberg-parity.md](../../../docs/spark-sql-iceberg-parity.md).
 Case twins outside structs (top-level columns and every reference form) are already
