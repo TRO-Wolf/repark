@@ -649,6 +649,7 @@ python/repark/tests/writes/test_merge_semantics_audit.py	6	0.4
 python/repark/tests/writes/test_merge_store_assign.py	0	0.4
 python/repark/tests/writes/test_mw9_delete_granularity.py	1	0.1
 python/repark/tests/writes/test_native_dataframe_write_silent_1.py	2	285.3
+python/repark/tests/writes/test_nested_timestamp_store_session_zone.py	5	0
 python/repark/tests/writes/test_ntz_delete_zone_shift_1.py	5	2.8
 python/repark/tests/writes/test_partition_value_audit.py	3	1.0
 python/repark/tests/writes/test_pre_epoch_day_partition_1.py	0	0.6
