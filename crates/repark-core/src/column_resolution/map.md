@@ -1,50 +1,50 @@
 # map — repark-core/src/column_resolution
 
-ICE-MIXED-CASE-1 (2026-09-17, Q-20b-2): the fold's unit battery (split from `../column_resolution.rs`):
-statement cells, fragment scoping, the `[AMBIGUOUS_REFERENCE]` shape, backticked exact under `true`, the filter alias.
-Round 21b: the helpers pass `case_insensitive` to `plan_statement_with_column_repair` explicitly;
-`dataframe_filter_binds_projection_alias` plans through `sql_with_column_repair` so the flag reaches the fold.
+ICE-MIXED-CASE-1 (2026-09-17, Q-20b-2): fold unit battery (split from `../column_resolution.rs`):
+statement cells, fragment scoping, `[AMBIGUOUS_REFERENCE]` shape, backticked exact under `true`, filter alias.
+Round 21b: helpers pass `case_insensitive` to `plan_statement_with_column_repair`;
+`dataframe_filter_binds_projection_alias` plans via `sql_with_column_repair`: flag reaches fold.
 Run 21b red-first pins: `v01_*`, `v02_*`, `v04_*`, `l08_*` on `measured_ctx` (MemTables
-shaped like the probe's tables), and the 42704 / one-option-per-twin sentence.
+shaped like probe tables), plus 42704/one-option-per-twin sentence.
 Step 5: `l08_bare_twin_options_carry_the_full_relation_name` registers `sc.ns.tw` in a
-memory catalog (the measured Spark shape) and pins the bare-name form for the session default.
-Step 6: `r02_lowercase_only_plans_skip_the_audit` pins the early-exit predicate.
-Step 2 adds `v01_order_by_a_select_alias_still_orders_by_the_alias` (the positional guard
-keeps ORDER BY on the alias).
-Round 2 (2026-09-18): the measured fixture's table tuple is the `MeasuredTable` alias
+memory catalog (measured Spark shape); pins bare-name form (session default).
+Step 6: `r02_lowercase_only_plans_skip_the_audit` pins early-exit predicate.
+Step 2 adds `v01_order_by_a_select_alias_still_orders_by_the_alias` (positional guard
+keeps ORDER BY on alias).
+Round 2 (2026-09-18): measured fixture table tuple = `MeasuredTable` alias
 (clippy `type_complexity`).
-Round 2 N-02: `l08_every_reference_to_a_case_twin_is_ambiguous` is deleted (green with the step-5 audit
-reverted; ledger proof; the Python `test_case_twin_reference_is_ambiguous_exact_or_not` holds its cells).
+Round 2 N-02: `l08_every_reference_to_a_case_twin_is_ambiguous` deleted (green with step-5 audit
+reverted; ledger proof; Python `test_case_twin_reference_is_ambiguous_exact_or_not` holds cells).
 `l08_qualified_reference_is_not_ambiguous_because_a_bare_spelling_appears_elsewhere` goes red under that revert;
 `l08_correlated_reference_to_a_case_twin_is_ambiguous` pins the outer-reference audit.
 Round 2 Q-21b-12: `n03_star_over_a_case_twin_answers_both_columns_declared` pins the declared
-star answer on a twin MemTable (Spark refuses 42711; a star refusal here would also refuse the
-DataFrame `filter` / `table` lowerings, which Spark answers — ledger N-03).
+star answer on twin MemTable (Spark refuses 42711; refusal here would also refuse
+DataFrame `filter`/`table` lowerings — Spark answers those (ledger N-03).
 RP-56 fold (2026-09-28, C-020 closed): `refuse_star_twins` in `star_twins.rs` refuses
-a written star over a non-scratch twin relation with Spark's recorded 42711 sentence (renamed
+written star over non-scratch twin relation (Spark 42711 sentence; renamed
 `n03_star_over_a_case_twin_refuses_column_already_exists`, refusal under `false` plus the
-`true` answer); scratch relations keep answering so the DataFrame lowerings stay green.
-RP-56 verifier fold (2026-09-28): the refusal additionally requires the twin key inside one
+`true` answer); scratch relations keep answering (DataFrame lowerings stay green).
+RP-56 verifier fold (2026-09-28): refusal also requires twin key inside one
 non-scratch table scan in the projection scope (`scan_twin_keys`), so derived/CTE/join/temp-view
 stars answer per p9/p9b (`vr3_derived_cte_and_join_twin_stars_answer`) while wrapped twin-table
-stars still refuse; the merge split the guard into `star_twins.rs` under the file-size gate.
-Run 22b (2026-09-18, the debug-wheel segfault): `s22b_*` plan a 1,000-branch `UNION ALL`
+stars still refuse; merge split guard into `star_twins.rs` (file-size gate).
+Run 22b (2026-09-18, debug-wheel segfault): `s22b_*` plan 1,000-branch `UNION ALL`
 (plain and wrong-case fold) and a 5,000-branch one (both case modes) through
-`plan_statement_with_column_repair` on a thread with a 2 MiB stack — the tokio worker default.
-Red on the round-1 head: the unguarded derived `SetExpr::clone` overflows (ledger Run 22b).
-The 5,000-branch pin plans in the default mode only (about 48 s in debug: DataFusion's own
-per-level `span()` walk is quadratic). `s22b_stack_estimate_counts_every_union_level_inside_a_subquery`
+`plan_statement_with_column_repair` on thread, 2 MiB stack (tokio worker default).
+Red on round-1 head: unguarded derived `SetExpr::clone` overflows (ledger Run 22b).
+5,000-branch pin: default mode only (~48 s debug; DataFusion
+per-level `span()` quadratic). `s22b_stack_estimate_counts_every_union_level_inside_a_subquery`
 pins the estimate. `fold.rs`'s `Level::collect` and `CaseFold::fold_usings` walk a set
-operation's branches with an explicit stack (left branch first, the old recursion's order).
+operation branches via explicit stack (left first, old recursion order).
 
-IPI-51 PR6 slice 1 (2026-09-21): a `FieldNotFound` that survives the fold is stamped
+IPI-51 PR6 slice 1 (2026-09-21): `FieldNotFound` surviving fold stamped
 `UNRESOLVED_COLUMN.WITH_SUGGESTION` / `42703` by `stamp_unresolved_column`, while empty
-valid fields fall through so frameless nullary names keep `WITHOUT_SUGGESTION`
-(the fall-through is pinned by `unresolved_stamp_skips_empty_valid_fields` on `SELECT nope`,
-red under deletion of the early return). The DataFrame SQL-lowering facade pins
+valid fields fall through: frameless nullary names keep `WITHOUT_SUGGESTION`
+(fall-through pinned by `unresolved_stamp_skips_empty_valid_fields` on `SELECT nope`,
+red if early return deleted). DataFrame SQL-lowering facade pins
 `test_unpivot_quotes_hostile_names_and_labels`, `test_select_hostile_count_name_does_not_retarget_from`
-and `test_select_batch4_af_sql_expr_and_case_preserved` require the stamped condition / `42703`,
-not raw FieldNotFound text (retargeted 2026-09-21).
+and `test_select_batch4_af_sql_expr_and_case_preserved` require stamped condition/`42703`,
+not raw text (retargeted 2026-09-21).
 
 ## Files
 
@@ -53,7 +53,7 @@ not raw FieldNotFound text (retargeted 2026-09-21).
   `CaseFold` visitor, JOIN USING folded per query level in `pre_visit_query` (step 4, V-04),
   run 22b: set-operation branches walked with an explicit stack, no recursion,
   `fold_statement`). Split from `../column_resolution.rs`
-  under the file-size gate. **WO CASESENS-1 S1b (2026-09-27):** a `Level` carries
+  (file-size gate). **WO CASESENS-1 S1b (2026-09-27):** a `Level` carries
   its CTEs' syntactic output names (computed by `scope_fields::query_outputs`),
   a CTE-shadowed `FROM` name and a derived-table alias get scope fields, so an
   outer reference binds a case-differing output; `fold_statement` first runs
@@ -67,8 +67,8 @@ not raw FieldNotFound text (retargeted 2026-09-21).
   about 1.9× the measured debug cost of the derived `SetExpr::clone` (17,216 B per `UNION`
   level); at 8 KiB the 1,000-branch pins crash (mutation proof, ledger Run 22b).
   **IPI-40 PR6 (2026-09-24):** `GrownStack` and `on_grown_stack_with(red_zone, segment, future)`
-  are public through `column_resolution` (`on_grown_stack` passes one value for both) so
-  repark-spark's re-planning temp-view scan grows the stack the same way; removing that wrapper
+  public via `column_resolution` (`on_grown_stack`: one value both), so
+  repark-spark temp-view re-planning grows stack same way; removing wrapper
   overflows the 100-level temp-view chain pins.
   **DEEP-FILTER-CHAIN-CRASH-1 verifier fold (2026-09-29):** `remaining_stack` is
   public through `column_resolution` too, so the binding's small-stack backstop
@@ -79,7 +79,7 @@ not raw FieldNotFound text (retargeted 2026-09-21).
 - `tests.rs` — the battery below. **WO CASESENS-1 slice 2 (2026-09-27):**
   `sensitive_session_refuses_folded_names_and_keeps_backticks` answers unquoted
   exact `userId` where it refused `userid` (normalization-off exactness, net-zero
-  lines under the no-growth ceiling; ledger Tests rewritten).
+  lines (no-growth ceiling; ledger Tests rewritten).
 - `inner_scopes.rs` — **WO CASESENS-1 slice 1 (2026-09-27):** the inner-scope
   spelling pass. `respell_inner_scopes` collects the written projections of the
   original statement's derived tables and CTE bodies in visit order (the leftmost
@@ -123,7 +123,7 @@ not raw FieldNotFound text (retargeted 2026-09-21).
   door folds a parenthesized derived source with it before the fragment rewrite.
   **STRING-LITERAL-ESCAPE-1 verifier fold (2026-09-30):** folded exits render
   through `repark_iceberg::write::sql_text::render_for_reparse` so string
-  values re-parse exactly.
+  values re-parse exactly. **CONT1 (2026-12-18):** `fold_query_text` folds a captured name when the first plan succeeds and refuses a capture left after the fold; new `outer_capture.rs`, card SUBQUERY-SOURCE-COLUMN-CASE-1: `captures` finds an outer reference bound because an unquoted name lowered past the subquery's own column; `refold`, called by `plan_with_repair`, folds, replans and refuses a left capture; `refuse` checks the fold loop's plan.
 - `twins.rs` — **WO CASESENS-1 slice 4 (2026-09-27):** the case-twin output
   pass (R9). `is_unique_name_error` matches DataFusion's `Projections require
   unique expression names` head through its wrappers; `respell_case_twins`
@@ -150,16 +150,16 @@ not raw FieldNotFound text (retargeted 2026-09-21).
 - `dereference.rs` — **SUBSCRIPT-DOT-ACCESS-1 (2026-11-04):** run first by `plan_statement_with_column_repair`:
   a `.f` DataFusion refuses (after a subscript, call or parenthesis) becomes a field-name access;
   a leading column path stays an identifier chain. Pins inline.
-- `display.rs` — **U11-EDGE-1 (2026-09-26):** the query-spelling display rewrite. Under the
-  default `caseSensitive=false`, `display_rewrite` compares the planned output names with the
-  projection as written (the left branch of a set operation) and re-plans once with quoted
-  aliases for every plain or compound reference whose written spelling differs (`SELECT ID` →
+- `display.rs` — **U11-EDGE-1 (2026-09-26):** query-spelling display rewrite. Under
+  default `caseSensitive=false`, `display_rewrite` compares planned names with
+  written projection (left branch of set operation); re-plans once, quoted
+  aliases per plain/compound reference with differing written spelling (`SELECT ID` →
   `ID`, `SELECT t.ID` → `ID`, `SELECT s.A` → `A`, an unquoted alias keeps its case); `*` keeps
-  the stored names; a spelling written twice is left to the planner. `GROUP BY` / `HAVING` /
-  `ORDER BY` references to a re-quoted alias follow it. `strict_case_check` refuses a bare
-  wrong-case reference under `caseSensitive=true` on a single-table query with Spark's
-  `UNRESOLVED_COLUMN.WITH_SUGGESTION` text (`` `ID` `` and the stored names as suggestions).
-  `count(*)` keeps DataFusion's `count(*)` name (Spark says `count(1)`; out of the unit).
+  stored names; twice-written spelling left to planner. `GROUP BY`/`HAVING`/
+  `ORDER BY` refs to re-quoted alias follow it. `strict_case_check` refuses bare
+  wrong-case ref under `caseSensitive=true` (single-table query), Spark's
+  `UNRESOLVED_COLUMN.WITH_SUGGESTION` text (`` `ID` `` + stored names as suggestions).
+  `count(*)` keeps DataFusion name (Spark: `count(1)`; out of unit).
   Measured: `target/probe-u11-edge-1/spark_case.json`, `spark_r2.json`.
   Rust pins in `tests.rs`: `display_rewrite_keeps_the_written_spelling`,
   `wrong_case_select_filters_orders_and_reads_rows`, `quoted_wrong_case_and_qualified_resolve`,
