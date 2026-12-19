@@ -213,6 +213,11 @@ Procedure: [.agents/skills/check-disk-headroom/SKILL.md](.agents/skills/check-di
 
 ## The CI surface
 
+Open feature and fix PRs against `staging`. After integration checks pass, open a
+PR from `staging` to `main` and run the same checks again. Preserve branch history
+when promoting so the next promotion contains only new work. A push to `staging`
+does not publish a wheel or run live AWS tests.
+
 CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no cloud creds):
 
 - `ci.yml` — the `make ci` chain (fmt, clippy, panic/async bans, crate dependency policy,
