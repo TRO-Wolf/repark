@@ -289,7 +289,7 @@ async fn the_rule_list_is_todays_analyzer_without_three_entries() {
         REMOVED_ANALYZER_RULES,
         ["type_coercion", "spark_integral_literal"]
     );
-    assert_eq!(today.len(), 60, "{today:?}");
+    assert_eq!(today.len(), 61, "{today:?}");
     assert_eq!(
         today
             .iter()

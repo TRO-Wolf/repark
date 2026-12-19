@@ -1,0 +1,105 @@
+case	ansi	operation	source_sql	spark	staging	pr1628_plus_staging	local
+id0	true	read	SELECT id, (-a)&a AS val FROM hc.ns.src	int [[1,1],[2,2],[3,1],[4,4],[5,1],[6,0]]	int [[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]]	=	=
+id0	true	insert	SELECT id, (-a)&a AS val FROM hc.ns.src	[[1,1],[2,2],[3,1],[4,4],[5,1],[6,0],[9,99]]	[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[9,99]]	=	=
+id1	true	read	SELECT id, a|(-a) AS val FROM hc.ns.src	int [[1,-1],[2,-2],[3,-1],[4,-4],[5,-1],[6,0]]	int [[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-1]]	=	=
+id2	true	read	SELECT id, (-a)^a AS val FROM hc.ns.src	int [[1,-2],[2,-4],[3,-2],[4,-8],[5,-2],[6,0]]	int [[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-1]]	=	=
+id3	true	read	SELECT id, -(a&b) AS val FROM hc.ns.src	int [[1,0],[2,0],[3,-2],[4,-4],[5,-1],[6,0]]	int [[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-6]]	=	=
+id3	true	insert	SELECT id, -(a&b) AS val FROM hc.ns.src	[[1,0],[2,0],[3,-2],[4,-4],[5,-1],[6,0],[9,99]]	[[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-6],[9,99]]	=	=
+id4	true	read	SELECT id, -(a|b) AS val FROM hc.ns.src	int [[1,-1],[2,-3],[3,-3],[4,-5],[5,5],[6,-6]]	int [[1,0],[2,-2],[3,-4],[4,-8],[5,5],[6,0]]	=	=
+id5	true	read	SELECT id, negative(a)&a AS val FROM hc.ns.src	int [[1,1],[2,2],[3,1],[4,4],[5,1],[6,0]]	=	=	=
+id5	true	insert	SELECT id, negative(a)&a AS val FROM hc.ns.src	[[1,1],[2,2],[3,1],[4,4],[5,1],[6,0],[9,99]]	=	=	=
+id6	true	read	SELECT id, negative(a&b) AS val FROM hc.ns.src	int [[1,0],[2,0],[3,-2],[4,-4],[5,-1],[6,0]]	=	=	=
+id6	true	insert	SELECT id, negative(a&b) AS val FROM hc.ns.src	[[1,0],[2,0],[3,-2],[4,-4],[5,-1],[6,0],[9,99]]	=	=	=
+id7	true	read	SELECT id, -(-a) AS val FROM hc.ns.src	int [[1,1],[2,2],[3,3],[4,4],[5,-7],[6,0]]	=	=	=
+minus_n	true	read	SELECT id, -x AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	overflow	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	=	=
+minus_n	true	insert	SELECT id, -x AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	=	=
+minus_b	true	read	SELECT id, -x AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	overflow	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	=	=
+minus_b	true	insert	SELECT id, -x AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	=	=
+minus_k	true	read	SELECT id, -x AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	overflow	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=	=
+minus_k	true	insert	SELECT id, -x AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	overflow	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=	=
+minus_v	true	read	SELECT id, -x AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	overflow	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	=	=
+minus_v	true	insert	SELECT id, -x AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	=	=
+neg_n	true	read	SELECT id, negative(x) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	overflow	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	=	=
+neg_n	true	insert	SELECT id, negative(x) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	=	=
+neg_b	true	read	SELECT id, negative(x) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	overflow	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	=	=
+neg_b	true	insert	SELECT id, negative(x) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	=	=
+neg_k	true	read	SELECT id, negative(x) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	overflow	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=	=
+neg_k	true	insert	SELECT id, negative(x) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	overflow	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=	=
+neg_v	true	read	SELECT id, negative(x) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	overflow	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	=	=
+neg_v	true	insert	SELECT id, negative(x) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	=	=
+lam_n	true	read	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	overflow	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	=
+lam_n	true	insert	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	=
+lam_b	true	read	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	overflow	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	=
+lam_b	true	insert	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	=
+lam_k	true	read	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	overflow	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=
+lam_k	true	insert	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	overflow	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=
+lam_v	true	read	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	overflow	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	=
+lam_v	true	insert	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	=
+lamneg_n	true	read	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	overflow	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	=
+lamneg_n	true	insert	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	=
+lamneg_b	true	read	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	overflow	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	=
+lamneg_b	true	insert	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	=
+lamneg_k	true	read	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	overflow	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=
+lamneg_k	true	insert	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	overflow	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=
+lamneg_v	true	read	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	overflow	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	=
+lamneg_v	true	insert	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	overflow	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	=
+extra0	true	read	SELECT id, element_at(transform(array(k), y -> (-y)&y),1) AS val FROM hc.ns.boundary	overflow	int [[1,-2147483648],[2,1],[3,null],[4,0]]	int [[1,-2147483648],[2,1],[3,null],[4,0]]	=
+extra0	true	insert	SELECT id, element_at(transform(array(k), y -> (-y)&y),1) AS val FROM hc.ns.boundary	overflow	[[1,-2147483648],[2,1],[3,null],[4,0],[9,99]]	[[1,-2147483648],[2,1],[3,null],[4,0],[9,99]]	=
+extra1	true	read	SELECT id, element_at(transform(array(k), y -> -(y|0)),1) AS val FROM hc.ns.boundary	overflow	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=
+extra1	true	insert	SELECT id, element_at(transform(array(k), y -> -(y|0)),1) AS val FROM hc.ns.boundary	overflow	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=
+extra2	true	read	SELECT id, element_at(transform(array(k), y -> -(-y)),1) AS val FROM hc.ns.boundary	overflow	int [[1,-2147483648],[2,2147483647],[3,null],[4,0]]	int [[1,-2147483648],[2,2147483647],[3,null],[4,0]]	=
+extra2	true	insert	SELECT id, element_at(transform(array(k), y -> -(-y)),1) AS val FROM hc.ns.boundary	overflow	[[1,-2147483648],[2,2147483647],[3,null],[4,0],[9,99]]	[[1,-2147483648],[2,2147483647],[3,null],[4,0],[9,99]]	=
+extra3	true	read	SELECT id, element_at(transform(array(k), y -> -y),1) AS val FROM hc.ns.boundary WHERE id>1	int [[2,-2147483647],[3,null],[4,0]]	=	=	=
+extra3	true	insert	SELECT id, element_at(transform(array(k), y -> -y),1) AS val FROM hc.ns.boundary WHERE id>1	[[2,-2147483647],[3,null],[4,0],[9,99]]	=	=	=
+id0	false	read	SELECT id, (-a)&a AS val FROM hc.ns.src	int [[1,1],[2,2],[3,1],[4,4],[5,1],[6,0]]	int [[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]]	=	=
+id0	false	insert	SELECT id, (-a)&a AS val FROM hc.ns.src	[[1,1],[2,2],[3,1],[4,4],[5,1],[6,0],[9,99]]	[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[9,99]]	=	=
+id1	false	read	SELECT id, a|(-a) AS val FROM hc.ns.src	int [[1,-1],[2,-2],[3,-1],[4,-4],[5,-1],[6,0]]	int [[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-1]]	=	=
+id2	false	read	SELECT id, (-a)^a AS val FROM hc.ns.src	int [[1,-2],[2,-4],[3,-2],[4,-8],[5,-2],[6,0]]	int [[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-1]]	=	=
+id3	false	read	SELECT id, -(a&b) AS val FROM hc.ns.src	int [[1,0],[2,0],[3,-2],[4,-4],[5,-1],[6,0]]	int [[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-6]]	=	=
+id3	false	insert	SELECT id, -(a&b) AS val FROM hc.ns.src	[[1,0],[2,0],[3,-2],[4,-4],[5,-1],[6,0],[9,99]]	[[1,-1],[2,-1],[3,-1],[4,-1],[5,-1],[6,-6],[9,99]]	=	=
+id4	false	read	SELECT id, -(a|b) AS val FROM hc.ns.src	int [[1,-1],[2,-3],[3,-3],[4,-5],[5,5],[6,-6]]	int [[1,0],[2,-2],[3,-4],[4,-8],[5,5],[6,0]]	=	=
+id5	false	read	SELECT id, negative(a)&a AS val FROM hc.ns.src	int [[1,1],[2,2],[3,1],[4,4],[5,1],[6,0]]	=	=	=
+id5	false	insert	SELECT id, negative(a)&a AS val FROM hc.ns.src	[[1,1],[2,2],[3,1],[4,4],[5,1],[6,0],[9,99]]	=	=	=
+id6	false	read	SELECT id, negative(a&b) AS val FROM hc.ns.src	int [[1,0],[2,0],[3,-2],[4,-4],[5,-1],[6,0]]	=	=	=
+id6	false	insert	SELECT id, negative(a&b) AS val FROM hc.ns.src	[[1,0],[2,0],[3,-2],[4,-4],[5,-1],[6,0],[9,99]]	=	=	=
+id7	false	read	SELECT id, -(-a) AS val FROM hc.ns.src	int [[1,1],[2,2],[3,3],[4,4],[5,-7],[6,0]]	=	=	=
+minus_n	false	read	SELECT id, -x AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	=	=	=
+minus_n	false	insert	SELECT id, -x AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	=	=	=
+minus_b	false	read	SELECT id, -x AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	=	=	=
+minus_b	false	insert	SELECT id, -x AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	=	=	=
+minus_k	false	read	SELECT id, -x AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=	=	=
+minus_k	false	insert	SELECT id, -x AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=	=	=
+minus_v	false	read	SELECT id, -x AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	=	=	=
+minus_v	false	insert	SELECT id, -x AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	=	=	=
+neg_n	false	read	SELECT id, negative(x) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	=	=	=
+neg_n	false	insert	SELECT id, negative(x) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	=	=	=
+neg_b	false	read	SELECT id, negative(x) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	=	=	=
+neg_b	false	insert	SELECT id, negative(x) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	=	=	=
+neg_k	false	read	SELECT id, negative(x) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=	=	=
+neg_k	false	insert	SELECT id, negative(x) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=	=	=
+neg_v	false	read	SELECT id, negative(x) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	=	=	=
+neg_v	false	insert	SELECT id, negative(x) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	=	=	=
+lam_n	false	read	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	=	=	=
+lam_n	false	insert	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	=	=	=
+lam_b	false	read	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	=	=	=
+lam_b	false	insert	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	=	=	=
+lam_k	false	read	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=	=	=
+lam_k	false	insert	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=	=	=
+lam_v	false	read	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	=	=	=
+lam_v	false	insert	SELECT id, element_at(transform(array(x), y -> -y),1) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	=	=	=
+lamneg_n	false	read	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	tinyint [[1,-128],[2,-127],[3,null],[4,0]]	=	=	=
+lamneg_n	false	insert	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(n AS TINYINT) AS x FROM hc.ns.boundary) t	[[1,-128],[2,-127],[3,null],[4,0],[9,99]]	=	=	=
+lamneg_b	false	read	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	smallint [[1,-32768],[2,-32767],[3,null],[4,0]]	=	=	=
+lamneg_b	false	insert	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(b AS SMALLINT) AS x FROM hc.ns.boundary) t	[[1,-32768],[2,-32767],[3,null],[4,0],[9,99]]	=	=	=
+lamneg_k	false	read	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=	=	=
+lamneg_k	false	insert	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(k AS INT) AS x FROM hc.ns.boundary) t	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=	=	=
+lamneg_v	false	read	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	bigint [[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0]]	=	=	=
+lamneg_v	false	insert	SELECT id, element_at(transform(array(x), y -> negative(y)),1) AS val FROM (SELECT id, CAST(v AS BIGINT) AS x FROM hc.ns.boundary) t	[[1,-9223372036854775808],[2,-9223372036854775807],[3,null],[4,0],[9,99]]	=	=	=
+extra0	false	read	SELECT id, element_at(transform(array(k), y -> (-y)&y),1) AS val FROM hc.ns.boundary	int [[1,-2147483648],[2,1],[3,null],[4,0]]	=	=	=
+extra0	false	insert	SELECT id, element_at(transform(array(k), y -> (-y)&y),1) AS val FROM hc.ns.boundary	[[1,-2147483648],[2,1],[3,null],[4,0],[9,99]]	=	=	=
+extra1	false	read	SELECT id, element_at(transform(array(k), y -> -(y|0)),1) AS val FROM hc.ns.boundary	int [[1,-2147483648],[2,-2147483647],[3,null],[4,0]]	=	=	=
+extra1	false	insert	SELECT id, element_at(transform(array(k), y -> -(y|0)),1) AS val FROM hc.ns.boundary	[[1,-2147483648],[2,-2147483647],[3,null],[4,0],[9,99]]	=	=	=
+extra2	false	read	SELECT id, element_at(transform(array(k), y -> -(-y)),1) AS val FROM hc.ns.boundary	int [[1,-2147483648],[2,2147483647],[3,null],[4,0]]	=	=	=
+extra2	false	insert	SELECT id, element_at(transform(array(k), y -> -(-y)),1) AS val FROM hc.ns.boundary	[[1,-2147483648],[2,2147483647],[3,null],[4,0],[9,99]]	=	=	=
+extra3	false	read	SELECT id, element_at(transform(array(k), y -> -y),1) AS val FROM hc.ns.boundary WHERE id>1	int [[2,-2147483647],[3,null],[4,0]]	=	=	=
+extra3	false	insert	SELECT id, element_at(transform(array(k), y -> -y),1) AS val FROM hc.ns.boundary WHERE id>1	[[2,-2147483647],[3,null],[4,0],[9,99]]	=	=	=

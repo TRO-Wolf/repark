@@ -304,7 +304,7 @@ fn rewrite_negate_null_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan
     }
 }
 
-fn rewrite_negative_null(expr: Expr) -> Transformed<Expr> {
+pub(crate) fn rewrite_negative_null(expr: Expr) -> Transformed<Expr> {
     let Expr::Negative(inner) = &expr else {
         return Transformed::no(expr);
     };

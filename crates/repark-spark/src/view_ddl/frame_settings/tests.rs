@@ -34,6 +34,7 @@ fn wrapped(frame: &DataFrame) -> Arc<dyn TableProvider> {
         frame.task_ctx().session_config().options(),
         LiveOptions::default(),
     )
+    .unwrap_or_else(|error| panic!("frame view: {error}"))
 }
 
 fn held_on(reader: &ReparkSession) -> SessionState {
@@ -377,7 +378,8 @@ async fn a_writer_v2_scratch_view_takes_the_writers_zone_and_the_frames_ansi() {
             &frame,
             writer.config_options(),
             LiveOptions::default(),
-        );
+        )
+        .unwrap_or_else(|error| panic!("frame view: {error}"));
         let plan = FrameSettingsRule
             .analyze(scanned(provider), writer.config_options())
             .unwrap_or_else(|error| panic!("decide {name}: {error}"));
@@ -391,7 +393,8 @@ async fn a_writer_v2_scratch_view_takes_the_writers_zone_and_the_frames_ansi() {
         &frame,
         writer.config_options(),
         LiveOptions::default(),
-    );
+    )
+    .unwrap_or_else(|error| panic!("frame view: {error}"));
     let plan = FrameSettingsRule
         .analyze(scanned(provider), off.config_options())
         .unwrap_or_else(|error| panic!("decide off: {error}"));

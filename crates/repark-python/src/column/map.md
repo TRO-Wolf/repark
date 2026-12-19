@@ -2,10 +2,8 @@
 
 SOURCE-URL-REDACT-1-FN fold 2 (2026-10-06): column `PyValueError` and `AnalysisException` messages pass through `exceptions::mask_user_visible` before the `PyErr` is built.
 
-CC-4 (2026-08-30): remaining banner files condensed to the one-line rule
-
-CC-2 closing-critic remediation: review-round label narration swept from prose; safety and
-accuracy contracts restored in condensed form (see the unit ledger's findings dispositions).
+`display.rs` builds the Spark function call for Column minus, preserving
+the displayed name. SQL minus keeps its operator form through binding.
 
 ## Purpose
 

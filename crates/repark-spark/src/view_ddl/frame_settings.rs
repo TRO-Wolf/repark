@@ -261,16 +261,42 @@ impl TableProvider for FrameView {
     }
 }
 
+pub fn column_negations(frame: &DataFrame) -> impl Fn(Expr) -> Result<Expr> + '_ {
+    let ansi = std::cell::OnceCell::new();
+    move |expr| {
+        repark_functions::integer_spark::negate::bind_projection(expr, frame.schema(), || {
+            *ansi.get_or_init(|| {
+                let task = frame.task_ctx();
+                let live = task
+                    .session_config()
+                    .get_extension::<FrameViewSeat>()?
+                    .live()?
+                    .read()?;
+                Some(repark_functions::ansi::spark_ansi_enabled_from_options(
+                    &live,
+                ))
+            })
+        })
+    }
+}
+
 pub(crate) fn frame_view(
     name: &str,
     frame: &DataFrame,
     live: &ConfigOptions,
     reader: LiveOptions,
-) -> Arc<dyn TableProvider> {
+) -> Result<Arc<dyn TableProvider>> {
     let (state, plan) = frame.clone().into_parts();
+    let plan = if writer_v2(name) {
+        repark_functions::integer_spark::negate::writer_projection(plan, live)?
+    } else {
+        plan
+    };
     let plan = held_iceberg::bound_for_view(name, plan);
     if replanning_scan(&plan) || scans_only(&plan) {
-        return held_iceberg::frame_table(DataFrame::new(state, plan).into_view());
+        return Ok(held_iceberg::frame_table(
+            DataFrame::new(state, plan).into_view(),
+        ));
     }
     let captured = TempViewSettings::capture(state.config_options());
     let settings = Arc::new(if writer_v2(name) {
@@ -279,7 +305,9 @@ pub(crate) fn frame_view(
         captured
     });
     let analyzer = Arc::new(state.analyzer().clone());
-    Arc::new(FrameView::registered(plan, settings, analyzer, reader))
+    Ok(Arc::new(FrameView::registered(
+        plan, settings, analyzer, reader,
+    )))
 }
 
 fn scans_only(plan: &LogicalPlan) -> bool {

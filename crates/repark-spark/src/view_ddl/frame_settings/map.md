@@ -3,8 +3,8 @@
 ## Purpose
 
 The unit tests of `../frame_settings.rs` (TEMP-VIEW-SESSION-SETTINGS-1 part 2, 2026-11-18). That file is the DataFrame
-door's seat: `FrameView` captures the frame's own settings (a `_repark_writer_v2_` scratch view takes the writer's zone,
-as Spark's `writeTo` re-analyses) and inlines a `FrameSettings` marker; the analyzer's first rule (`FrameSettingsRule`)
+door's seat: `FrameView` captures the frame's own settings (a `_repark_writer_v2_` scratch view takes the writer's zone
+and rebinds eligible outer integer negations on a private plan copy) and inlines a `FrameSettings` marker; the analyzer's first rule (`FrameSettingsRule`)
 unwraps it when the planning state's settings match, else closes it as a `TableScan` over the frame analysed under its
 own settings, planned by part 1's overlay; `opened` and `definition_plan` read through a closed frame, and the SQL
 door's bare `ReplanningTempView` scan and a frame that only scans (columns over a scan, whose source reads the

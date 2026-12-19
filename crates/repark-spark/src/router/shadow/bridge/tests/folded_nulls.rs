@@ -543,20 +543,20 @@ async fn and_zero_drops_a_raising_operand_card_bit_and_zero_error_drop_1() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn negation_identities_drop_a_raising_operand_card_datafusion_simplifier_upstream_1() {
+async fn negation_identities_keep_a_raising_operand_so_all_three_routes_raise() {
     let mut pins = bitwise(
         &[
             (
                 "-unix_timestamp({s}, 'yyyy-MM-dd') & unix_timestamp({s}, 'yyyy-MM-dd')",
-                Ok("0"),
+                Err(PARSE),
             ),
             (
                 "unix_timestamp({s}, 'yyyy-MM-dd') ^ -unix_timestamp({s}, 'yyyy-MM-dd')",
-                Ok("-1"),
+                Err(PARSE),
             ),
             (
                 "unix_timestamp({s}, 'yyyy-MM-dd') | -unix_timestamp({s}, 'yyyy-MM-dd')",
-                Ok("-1"),
+                Err(PARSE),
             ),
         ],
         &EVERY,
@@ -564,14 +564,14 @@ async fn negation_identities_drop_a_raising_operand_card_datafusion_simplifier_u
     );
     pins.extend(bitwise(
         &[
-            ("-({n} + 1) & ({n} + 1)", Ok("0")),
-            ("({n} + 1) ^ -({n} + 1)", Ok("-1")),
-            ("({n} + 1) | -({n} + 1)", Ok("-1")),
+            ("-({n} + 1) & ({n} + 1)", Err(OVERFLOW)),
+            ("({n} + 1) ^ -({n} + 1)", Err(OVERFLOW)),
+            ("({n} + 1) | -({n} + 1)", Err(OVERFLOW)),
         ],
         &[Form::Values],
         OVERFLOW,
     ));
-    departing_from_spark(&pins);
+    equal_to_spark(&pins);
     let found = pinned("true", &pins).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
@@ -662,18 +662,26 @@ async fn modulo_by_one_drops_a_raising_operand_card_datafusion_simplifier_upstre
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn other_order_negations_drop_a_raising_operand_card_datafusion_simplifier_upstream_1() {
-    let pins = dropped(
+async fn other_order_negations_keep_a_raising_operand_so_all_three_routes_raise() {
+    let pins = bitwise(
         &[
-            ("{x} & -{x}", "0"),
-            ("-{x} | {x}", "-1"),
-            ("-{x} ^ {x}", "-1"),
+            (
+                "unix_timestamp({s}, 'yyyy-MM-dd') & -unix_timestamp({s}, 'yyyy-MM-dd')",
+                Err(PARSE),
+            ),
+            (
+                "-unix_timestamp({s}, 'yyyy-MM-dd') | unix_timestamp({s}, 'yyyy-MM-dd')",
+                Err(PARSE),
+            ),
+            (
+                "-unix_timestamp({s}, 'yyyy-MM-dd') ^ unix_timestamp({s}, 'yyyy-MM-dd')",
+                Err(PARSE),
+            ),
         ],
-        &RAISING[..1],
         &EVERY,
-        Spark::Raises,
+        PARSE,
     );
-    departing_from_spark(&pins);
+    equal_to_spark(&pins);
     let found = pinned("true", &pins).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
@@ -851,12 +859,11 @@ async fn null_tests_through_nvl_coalesce_if_and_not_over_inline_values_answer_wh
 const MIN: &str = "-9223372036854775808";
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn negation_identities_at_ansi_off_over_inline_values_answer_other_rows_card_datafusion_simplifier_upstream_1()
- {
+async fn negation_identities_at_ansi_off_over_inline_values_answer_spark_rows() {
     let pins: Vec<Pin> = [
-        ("-({n} + 1) & ({n} + 1)", "0", MIN),
-        ("({n} + 1) | -({n} + 1)", "-1", MIN),
-        ("({n} + 1) ^ -({n} + 1)", "-1", "0"),
+        ("-({n} + 1) & ({n} + 1)", MIN, MIN),
+        ("({n} + 1) | -({n} + 1)", MIN, MIN),
+        ("({n} + 1) ^ -({n} + 1)", "0", "0"),
     ]
     .into_iter()
     .map(|(shape, bridged, spark)| Pin {
@@ -872,8 +879,8 @@ async fn negation_identities_at_ansi_off_over_inline_values_answer_other_rows_ca
     .collect();
     for pin in &pins {
         assert_eq!(pin.today, pin.spark, "{}", pin.sql);
-        assert_ne!(pin.bridged, pin.spark, "{}", pin.sql);
     }
+    equal_to_spark(&pins);
     let found = pinned("false", &pins).await;
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
