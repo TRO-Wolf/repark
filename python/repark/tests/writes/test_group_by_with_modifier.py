@@ -66,6 +66,10 @@ READS = {
         "SELECT * FROM (SELECT k, count(*) AS c FROM u GROUP BY k WITH ROLLUP) x WHERE c > 0",
         ROLLUP_K,
     ),
+    "listed_grouping_sets": (
+        "SELECT k, v, count(*) FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
+        [(1, None, 2), (2, None, 1), (None, 10, 2), (None, 20, 2), (None, None, 1)],
+    ),
     "cte": (
         "WITH c1 AS (SELECT k, count(*) AS c FROM u GROUP BY k WITH CUBE) SELECT k, c FROM c1",
         ROLLUP_K,
@@ -119,10 +123,6 @@ REFUSED_READS = {
     "all_with_rollup": ("SELECT k, count(*) FROM u GROUP BY ALL WITH ROLLUP", REFUSAL),
     "totals": ("SELECT k, count(*) FROM u GROUP BY k WITH TOTALS", REFUSAL),
     "tuple": ("SELECT k, v, count(*) FROM u GROUP BY (k, v) WITH ROLLUP", REFUSAL),
-    "listed_grouping_sets": (
-        "SELECT k, v, count(*) FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
-        REFUSAL,
-    ),
     "all_grouping_sets": (
         "SELECT k, count(*) FROM u GROUP BY ALL GROUPING SETS ((k), ())",
         REFUSAL,
@@ -154,16 +154,16 @@ WRITES = {
     ),
     "merge_source_rollup": (MERGE.format(g="k WITH ROLLUP"), "t", MERGED),
     "merge_source_cube": (MERGE.format(g="k WITH CUBE"), "t", MERGED),
+    "insert_listed_grouping_sets": (
+        "INSERT INTO t4 SELECT k, v FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
+        "t4",
+        [(1, None), (2, None), (7, 7), (None, 10), (None, 20), (None, None)],
+    ),
 }
 
 REFUSED_WRITES = {
     "insert_two_modifiers": (
         "INSERT INTO t4 SELECT k, count(*) FROM u GROUP BY k WITH ROLLUP WITH CUBE",
-        "t4",
-        REFUSAL,
-    ),
-    "insert_listed_grouping_sets": (
-        "INSERT INTO t4 SELECT k, v FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
         "t4",
         REFUSAL,
     ),

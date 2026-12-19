@@ -603,6 +603,7 @@ python/repark/tests/writes/test_exists_over_aggregate_1.py	5	0
 python/repark/tests/writes/test_explain_dml_write_1.py	5	3.9
 python/repark/tests/writes/test_group_by_position_and_literal_keys.py	5	0
 python/repark/tests/writes/test_group_by_with_modifier.py	3	0
+python/repark/tests/writes/test_hive_grouping_sets_exact.py	3	0
 python/repark/tests/writes/test_ice_array_insert_1.py	3	1.0
 python/repark/tests/writes/test_ice_avro_name_1.py	4	0.9
 python/repark/tests/writes/test_ice_dyn_overwrite_1.py	2	2.0

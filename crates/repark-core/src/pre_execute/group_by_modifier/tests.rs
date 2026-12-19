@@ -10,6 +10,7 @@ use datafusion::sql::sqlparser::ast::{GroupByExpr, Query, SetExpr, Visit, Visito
 use datafusion::sql::sqlparser::dialect::{DatabricksDialect, Dialect, GenericDialect};
 use datafusion::sql::sqlparser::parser::Parser;
 
+use super::hive_sets::Listed;
 use super::{Rules, Shape, set_group_by_ordinal};
 use crate::catalog_state::CatalogRegistry;
 use crate::pre_execute::PreExecute;
@@ -22,6 +23,7 @@ fn regroup(
     let state = SessionContext::new().state();
     let rules = Rules {
         ordinal,
+        grouping_id: true,
         aggregates: state.aggregate_functions(),
     };
     super::regroup_sql(sql, dialect, rules)
@@ -34,6 +36,7 @@ fn regroup_in(
     let state = SessionContext::new().state();
     let rules = Rules {
         ordinal,
+        grouping_id: true,
         aggregates: state.aggregate_functions(),
     };
     super::regroup_expr(expr, rules)
@@ -236,15 +239,7 @@ fn every_other_modifier_shape_is_refused_with_its_name() {
             Shape::Tuple,
         ),
         (
-            "SELECT k, v, count(*) FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
-            Shape::ListedSets,
-        ),
-        (
             "SELECT k, count(*) FROM u GROUP BY ALL GROUPING SETS ((k), ())",
-            Shape::ListedSets,
-        ),
-        (
-            "INSERT INTO t2 SELECT k, v FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
             Shape::ListedSets,
         ),
         (
@@ -565,4 +560,418 @@ async fn the_belt_plans_a_position_as_its_item_and_reads_the_session_setting() {
         .await
         .expect_err("refused");
     assert_eq!(error.to_string(), Shape::Position.refusal().to_string());
+}
+
+const G: &str = "SELECT k, v, grouping_id() AS g, count(*) AS n FROM u GROUP BY ";
+
+#[test]
+fn the_hive_form_becomes_grouping_sets_whose_keys_first_appear_in_the_list_order() {
+    let cases = [
+        ("k, v GROUPING SETS ((v), (k))", "GROUPING SETS ((k), (v))"),
+        ("v, k GROUPING SETS ((k), (v))", "GROUPING SETS ((v), (k))"),
+        ("k, v GROUPING SETS (v, k)", "GROUPING SETS ((k), (v))"),
+        (
+            "v, k GROUPING SETS ((k, v), (v))",
+            "GROUPING SETS ((v, k), (v))",
+        ),
+        (
+            "k, v, k + v GROUPING SETS ((k + v), (k, v), ())",
+            "GROUPING SETS ((k, v), (k + v), ())",
+        ),
+        ("v GROUPING SETS ((k), (v))", "GROUPING SETS ((v), (k))"),
+        (
+            "k, v GROUPING SETS ((k), (k), (v))",
+            "GROUPING SETS ((k), (k), (v))",
+        ),
+        ("k, k GROUPING SETS ((k), ())", "GROUPING SETS ((k), ())"),
+        (
+            "k /* c */, v GROUPING SETS ((v), -- d\n (k))",
+            "GROUPING SETS ((k), (v))",
+        ),
+        (
+            "k, v GROUPING SETS ((k), (v)) ORDER BY g",
+            "GROUPING SETS ((k), (v)) ORDER BY g",
+        ),
+        (
+            "k, v GROUPING SETS ((k), (v), (u.k))",
+            "GROUPING SETS ((k), (v), (u.k))",
+        ),
+        (
+            "k, v GROUPING SETS ((v), (K), (k))",
+            "GROUPING SETS ((k), (v), (K))",
+        ),
+    ];
+    for dialect in [&DatabricksDialect {} as &dyn Dialect, &GenericDialect {}] {
+        for (hive, standard) in cases {
+            let sql = format!("{G}{hive}");
+            assert_eq!(rewritten(&sql, dialect), format!("{G}{standard}"), "{sql}");
+        }
+    }
+    let whole = [
+        (
+            "SELECT k, v, k + v AS s, count(*) AS n FROM u GROUP BY k, v, k + v \
+             GROUPING SETS ((k + v, k), (v))",
+            "SELECT k, v, k + v AS s, count(*) AS n FROM u GROUP BY GROUPING SETS ((k, k + v), (v))",
+        ),
+        (
+            "select k, v, count(*) as n from u group by k, v\n  grouping sets ((k), (v))",
+            "select k, v, count(*) as n from u group by GROUPING SETS ((k), (v))",
+        ),
+        (
+            "INSERT INTO t2 SELECT k, v FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
+            "INSERT INTO t2 SELECT k, v FROM u GROUP BY GROUPING SETS ((k), (v))",
+        ),
+        (
+            "SELECT k FROM t WHERE k IN (SELECT k FROM u GROUP BY v, k GROUPING SETS ((k), (v)))",
+            "SELECT k FROM t WHERE k IN (SELECT k FROM u GROUP BY GROUPING SETS ((v), (k)))",
+        ),
+    ];
+    for (sql, expected) in whole {
+        assert_eq!(rewritten(sql, &DatabricksDialect {}), expected, "{sql}");
+    }
+}
+
+#[test]
+fn the_hive_form_outside_the_exact_conditions_is_refused_with_its_arm() {
+    let unordered = "SELECT k, v, k + v AS s, grouping_id() AS g, count(*) AS n FROM u \
+                     GROUP BY k, v, k + v GROUPING SETS ((k, k + v), (v))";
+    let cases = [
+        (
+            format!("{G}k, v GROUPING SETS ((k))"),
+            Shape::Listed(Listed::Unset),
+        ),
+        (
+            format!("{G}k, v GROUPING SETS (())"),
+            Shape::Listed(Listed::Unset),
+        ),
+        (
+            "SELECT u.k, v, grouping_id() AS g, count(*) AS n FROM u GROUP BY u.k, v \
+             GROUPING SETS ((k), (v))"
+                .to_string(),
+            Shape::Listed(Listed::Unset),
+        ),
+        (unordered.to_string(), Shape::Listed(Listed::Unordered)),
+        (
+            "SELECT k, v, k + v AS s, count(*) AS n FROM u GROUP BY k, v, k + v \
+             GROUPING SETS ((k, k + v), (v)) HAVING max(GROUPING__ID) >= 0"
+                .to_string(),
+            Shape::Listed(Listed::Unordered),
+        ),
+        (
+            format!("{G}k GROUPING SETS ((k), (v), (k + v))"),
+            Shape::Listed(Listed::SetOnly),
+        ),
+        (
+            format!("{G}k + 1, v GROUPING SETS ((k + 1), (v), (1 + k))"),
+            Shape::Listed(Listed::Alike),
+        ),
+        (
+            "SELECT k + 1 AS a, v, count(*) AS n FROM u GROUP BY k + 1, v \
+             GROUPING SETS ((k + 1), (v), (1 + k))"
+                .to_string(),
+            Shape::Listed(Listed::Alike),
+        ),
+        (
+            format!("{G}k, v GROUPING SETS ((k), (v), (+k))"),
+            Shape::Listed(Listed::Alike),
+        ),
+        (
+            format!("{G}k + v, v + k GROUPING SETS ((k + v), (v + k))"),
+            Shape::Listed(Listed::Alike),
+        ),
+        (
+            format!("{G}1, v GROUPING SETS ((k), (v))"),
+            Shape::ListedSets,
+        ),
+        (
+            format!("{G}k, v GROUPING SETS ((1), (v))"),
+            Shape::ListedSets,
+        ),
+        (
+            format!("{G}(k, v) GROUPING SETS ((k), (v))"),
+            Shape::ListedSets,
+        ),
+        (
+            format!("{G}k GROUPING SETS (ROLLUP (k))"),
+            Shape::ListedSets,
+        ),
+        (format!("{G}k GROUPING SETS ((k) + 1)"), Shape::ListedSets),
+        (
+            format!("{G}k GROUPING SETS ((k)) WITH ROLLUP"),
+            Shape::Twice,
+        ),
+    ];
+    for dialect in [&DatabricksDialect {} as &dyn Dialect, &GenericDialect {}] {
+        for (sql, shape) in &cases {
+            match regroup(sql, dialect, true) {
+                Some(Err(error)) => {
+                    assert_eq!(error.to_string(), shape.refusal().to_string(), "{sql}");
+                }
+                other => panic!("{sql}: expected the {shape:?} refusal, got {other:?}"),
+            }
+        }
+    }
+    let text = Shape::Listed(Listed::Unordered).refusal().to_string();
+    assert!(text.contains("grouping_id where no order"), "{text}");
+}
+
+#[test]
+fn the_hive_form_in_a_parsed_expression_is_rewritten_or_refused() {
+    let dialect = DatabricksDialect {};
+    let parsed = |sql: &str| {
+        Parser::new(&dialect)
+            .try_with_sql(sql)
+            .expect("tokenizes")
+            .parse_expr()
+            .expect("parses")
+    };
+    let mut expr = parsed("k IN (SELECT k FROM u GROUP BY v, k GROUPING SETS ((k), (v)))");
+    assert!(regroup_in(&mut expr, true).is_none());
+    assert_eq!(
+        expr.to_string(),
+        "k IN (SELECT k FROM u GROUP BY GROUPING SETS ((v), (k)))"
+    );
+    for (sql, shape) in [
+        (
+            "(SELECT max(grouping_id()) FROM u GROUP BY k, v, k + v GROUPING SETS ((k, k + v), (v)))",
+            Shape::Listed(Listed::Unordered),
+        ),
+        (
+            "(SELECT count(*) FROM u GROUP BY k, v GROUPING SETS ((k)))",
+            Shape::Listed(Listed::Unset),
+        ),
+        (
+            "(SELECT count(*) FROM u GROUP BY k + 1, v GROUPING SETS ((k + 1), (v), (1 + k)))",
+            Shape::Listed(Listed::Alike),
+        ),
+    ] {
+        let error = regroup_in(&mut parsed(sql), true).expect("refused");
+        assert_eq!(error.to_string(), shape.refusal().to_string(), "{sql}");
+    }
+}
+
+#[tokio::test]
+async fn the_native_door_plans_the_sets_with_the_list_keys_first() {
+    let ctx = SessionContext::new();
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("k", DataType::Int64, true),
+        Field::new("v", DataType::Int64, true),
+    ]));
+    let batch = RecordBatch::try_new(
+        Arc::clone(&schema),
+        vec![
+            Arc::new(Int64Array::from(vec![
+                Some(1),
+                Some(1),
+                None,
+                Some(2),
+                Some(3),
+            ])),
+            Arc::new(Int64Array::from(vec![
+                Some(10),
+                Some(20),
+                Some(10),
+                Some(20),
+                None,
+            ])),
+        ],
+    )
+    .expect("batch");
+    let table = MemTable::try_new(schema, vec![vec![batch]]).expect("memtable");
+    ctx.register_table("u", Arc::new(table)).expect("register");
+    let catalogs = CatalogRegistry::new();
+    let belt = PreExecute::new(&ctx, &catalogs);
+    let plan = belt
+        .plan("SELECT k, v, count(*) AS n FROM u GROUP BY v, k GROUPING SETS ((k), (v))")
+        .await
+        .expect("plans");
+    let shown = plan.display_indent().to_string();
+    let sets = shown.find("GROUPING SETS").expect("grouping sets planned");
+    let tail = shown.get(sets..).unwrap_or_default();
+    let (v, k) = (tail.find("u.v").expect("v"), tail.find("u.k").expect("k"));
+    assert!(v < k, "{shown}");
+    let rows: usize = ctx
+        .execute_logical_plan(plan)
+        .await
+        .expect("executes")
+        .collect()
+        .await
+        .expect("collects")
+        .iter()
+        .map(RecordBatch::num_rows)
+        .sum();
+    assert_eq!(rows, 7);
+    let error = belt
+        .plan("SELECT k, v, count(*) AS n FROM u GROUP BY k, v GROUPING SETS ((k))")
+        .await
+        .expect_err("refused");
+    assert_eq!(
+        error.to_string(),
+        Shape::Listed(Listed::Unset).refusal().to_string()
+    );
+}
+
+fn sides(sql: &str) -> [Result<(), Shape>; 2] {
+    let dialect = DatabricksDialect {};
+    let state = SessionContext::new().state();
+    let rules = Rules {
+        ordinal: true,
+        grouping_id: true,
+        aggregates: state.aggregate_functions(),
+    };
+    let toks = super::significant(sql, &dialect)
+        .ok()
+        .flatten()
+        .expect("tokenizes");
+    let scope = super::Scope {
+        dialect: &dialect,
+        rules,
+    };
+    let text = super::next_edit(sql, &toks, scope).map(|_| ());
+    let mut parsed = Parser::parse_sql(&dialect, sql).expect("parses");
+    let tree = parsed
+        .iter_mut()
+        .try_for_each(|statement| super::regroup_statement(statement, rules));
+    [text, tree]
+}
+
+fn refused_on_both_sides(cases: &[String], shape: Shape) {
+    for sql in cases {
+        assert_eq!(sides(sql), [Err(shape), Err(shape)], "{sql}");
+        match regroup(sql, &DatabricksDialect {}, true) {
+            Some(Err(error)) => assert_eq!(error.to_string(), shape.refusal().to_string(), "{sql}"),
+            other => panic!("{sql}: expected the {shape:?} refusal, got {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn keys_over_the_same_columns_written_differently_are_refused_on_both_sides() {
+    let pairs = [
+        ("k % 2", "mod(k, 2)"),
+        ("nvl(k, 0)", "coalesce(k, 0)"),
+        ("ifnull(k, 0)", "coalesce(k, 0)"),
+        ("k != 1", "NOT (k = 1)"),
+        ("ceil(k)", "ceiling(k)"),
+        ("-k", "negative(k)"),
+        ("power(k, 2)", "pow(k, 2)"),
+        ("k > 1", "1 < k"),
+        ("k BETWEEN 1 AND 2", "k >= 1 AND k <= 2"),
+        ("CAST(k AS BIGINT)", "bigint(k)"),
+        ("abs(k)", "abs(u.k)"),
+    ];
+    let mut cases = Vec::new();
+    for (key, other) in pairs {
+        let sets = format!("GROUPING SETS (({key}), (v), ({other}))");
+        cases.push(format!(
+            "SELECT {key} AS a, v, count(*) AS n FROM u GROUP BY {key}, v {sets}"
+        ));
+        cases.push(format!(
+            "SELECT {key} AS a, count(*) AS n FROM u GROUP BY {key}, {other} \
+             GROUPING SETS (({key}), ({other}))"
+        ));
+        cases.push(format!(
+            "INSERT INTO t2 SELECT {key}, v FROM u GROUP BY {key}, v {sets}"
+        ));
+        cases.push(format!(
+            "CREATE TABLE t3 AS SELECT {key} AS a, v FROM u GROUP BY {key}, v {sets}"
+        ));
+    }
+    for other in ["+k", "(k)", "CAST(k AS INT)", "int(+(k))", "positive(u.k)"] {
+        cases.push(format!("{G}k, v GROUPING SETS ((k), (v), ({other}))"));
+    }
+    for other in [
+        "k IN (SELECT k FROM t)",
+        "transform(array(k), x -> x + 1)",
+        "count(*)",
+    ] {
+        cases.push(format!("{G}k, v GROUPING SETS ((k), (v), ({other}))"));
+    }
+    refused_on_both_sides(&cases, Shape::Listed(Listed::Alike));
+    let mut expr = Parser::new(&DatabricksDialect {})
+        .try_with_sql(
+            "(SELECT count(*) FROM (SELECT k % 2 AS a FROM u GROUP BY k % 2, v \
+             GROUPING SETS ((k % 2), (v), (mod(k, 2)))) x WHERE a IS NULL)",
+        )
+        .expect("tokenizes")
+        .parse_expr()
+        .expect("parses");
+    let error = regroup_in(&mut expr, true).expect("refused");
+    let text = Shape::Listed(Listed::Alike).refusal().to_string();
+    assert_eq!(error.to_string(), text);
+    assert!(
+        text.contains("written differently over the same columns"),
+        "{text}"
+    );
+}
+
+#[test]
+fn a_key_that_names_a_select_alias_is_refused_on_both_sides() {
+    let cases = [
+        "SELECT k AS a, v, grouping_id() AS g, count(*) AS n FROM u GROUP BY k, v \
+         GROUPING SETS ((k), (v), (a))",
+        "SELECT k AS a, v, count(*) AS n FROM u GROUP BY a, v GROUPING SETS ((a), (v))",
+        "SELECT k AS a, v, count(*) AS n FROM u GROUP BY k, v GROUPING SETS ((k), (v), (A))",
+        "SELECT k a, v FROM u GROUP BY k, v GROUPING SETS ((k), (v), (`a`))",
+        "SELECT k AS a, v FROM u GROUP BY k, v GROUPING SETS ((k), (v), (a + 0))",
+        "SELECT k AS k, v, count(*) AS n FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
+        "SELECT k + 1 AS v, v AS w FROM u GROUP BY k, v GROUPING SETS ((k), (v))",
+        "INSERT INTO t2 SELECT k AS a, v FROM u GROUP BY k, v GROUPING SETS ((k), (v), (a))",
+    ]
+    .map(String::from);
+    refused_on_both_sides(&cases, Shape::Listed(Listed::Alias));
+    let mut expr = Parser::new(&DatabricksDialect {})
+        .try_with_sql(
+            "(SELECT count(*) FROM (SELECT k AS a, v FROM u GROUP BY k, v \
+             GROUPING SETS ((k), (v), (a))) x)",
+        )
+        .expect("tokenizes")
+        .parse_expr()
+        .expect("parses");
+    let error = regroup_in(&mut expr, true).expect("refused");
+    let text = Shape::Listed(Listed::Alias).refusal().to_string();
+    assert_eq!(error.to_string(), text);
+    assert!(
+        text.contains("a key that names a select-list alias"),
+        "{text}"
+    );
+}
+
+#[test]
+fn keys_over_other_columns_or_not_reducing_to_the_column_still_answer() {
+    let cases = [
+        (
+            "SELECT k % 2 AS a, v, grouping_id() AS g, count(*) AS n FROM u GROUP BY ",
+            "k % 2, v GROUPING SETS ((v), (k % 2))",
+            "GROUPING SETS ((k % 2), (v))",
+        ),
+        (
+            "SELECT k % 2 AS a, k, grouping_id() AS g, count(*) AS n FROM u GROUP BY ",
+            "k % 2, k GROUPING SETS ((k % 2), (k), ())",
+            "GROUPING SETS ((k % 2), (k), ())",
+        ),
+        (
+            "SELECT ceil(k) AS c, k, grouping_id() AS g, count(*) AS n FROM u GROUP BY ",
+            "ceil(k), k GROUPING SETS ((k), (ceil(k)))",
+            "GROUPING SETS ((ceil(k)), (k))",
+        ),
+        (
+            "SELECT k AS a, v, count(*) AS n FROM u GROUP BY ",
+            "k, v GROUPING SETS ((k), (v), (u.k))",
+            "GROUPING SETS ((k), (v), (u.k))",
+        ),
+    ];
+    for dialect in [&DatabricksDialect {} as &dyn Dialect, &GenericDialect {}] {
+        for (head, hive, standard) in cases {
+            let sql = format!("{head}{hive}");
+            assert_eq!(
+                rewritten(&sql, dialect),
+                format!("{head}{standard}"),
+                "{sql}"
+            );
+        }
+    }
+    for (head, hive, _) in cases {
+        assert_eq!(sides(&format!("{head}{hive}")), [Ok(()), Ok(())], "{hive}");
+    }
 }
