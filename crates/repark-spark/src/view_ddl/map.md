@@ -2,11 +2,10 @@
 
 ## Purpose
 
-Spark-door view DDL: the pre-parse seam that intercepts view statements before
-DataFusion mis-routes them, the execution path over the `repark-iceberg` view
-service, the wrapper-based read path that expands stored SQL per query, and
-(IPI-40 PR6) session temporary views: the SQL `CREATE [OR REPLACE] TEMPORARY
-VIEW` door and the temp-first DROP / DESCRIBE / SHOW VIEWS answers.
+Spark view DDL intercepts statements before DataFusion routes them. This
+module expands stored SQL, handles temporary views and implements temp-first
+DROP, DESCRIBE and SHOW VIEWS. `frame_settings.rs` binds Column negations
+and applies the writer's ANSI mode to eligible outer expressions.
 
 ## Contents
 

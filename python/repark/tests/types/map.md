@@ -73,13 +73,11 @@ pins.
 - [intdiv_1_spark_oracle.json](intdiv_1_spark_oracle.json) — Recorded Spark oracle (363 cells) read by `test_intdiv_1.py`.
 - [sql_literal_typing_1_spark_oracle.json](sql_literal_typing_1_spark_oracle.json) — Recorded Spark oracle (77 cells) read by `test_sql_literal_typing_1.py`.
 - [uuid_cast_window_1_spark_oracle.json](uuid_cast_window_1_spark_oracle.json) — Recorded Spark oracle read by `test_uuid_cast_window_1.py`.
-- `test_integer_negation_parity.py` — **SIMP1-NEG (2026-12-19):** pins,
-  Spark 4.1.2 measured: the simplifier identities over NOT NULL columns,
-  the minimum of each width with ANSI on and off, the DataFrame `-col`,
-  `negative` and `negate`, a refused INSERT that changes nothing.
-  **Fix rounds:** also pins `negative()` at each width's minimum, through
-  `F.expr` and `selectExpr`; ROLLUP, CUBE, GROUPING SETS and UNION over `-a`;
-  lambda identities in SQL and the DataFrame API; column names of `negative()`.
+- `test_integer_negation_parity.py` — SIMP1-NEG (2026-12-19). Spark 4.1.2
+  comparisons for bitwise identities, all four signed minima, SQL and Column
+  spellings, field names, grouping sets and UNION. Bound lambdas, refused
+  inserts and overwrites, and V2 appends across ANSI changes preserve the
+  expected values and existing rows.
 
 ## Path expressions
 

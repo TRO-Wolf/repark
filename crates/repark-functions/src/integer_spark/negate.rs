@@ -32,6 +32,13 @@ enum Spelling {
     Function,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum Mode {
+    Session,
+    Parsed(bool),
+    Column(bool),
+}
+
 #[derive(Debug, Default)]
 pub struct SparkIntegerNegate;
 
@@ -43,6 +50,11 @@ impl AnalyzerRule for SparkIntegerNegate {
     fn name(&self) -> &'static str {
         "spark_integer_negate"
     }
+}
+
+#[must_use]
+pub fn column_negative(operand: Expr) -> Expr {
+    datafusion_spark::function::math::expr_fn::negative(operand)
 }
 
 #[must_use]
@@ -73,22 +85,83 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
 }
 
 fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
-    if let Some(fenced) = fenced_lambda_identity(&expr, schema) {
-        return Transformed::yes(fenced);
+    rewrite_with_mode(expr, schema, |_| Mode::Session)
+}
+
+fn rewrite_with_mode(
+    expr: Expr,
+    schema: &DFSchema,
+    mode: impl FnOnce(Spelling) -> Mode,
+) -> Transformed<Expr> {
+    if let Some((operand, spelling)) = negation_operand(&expr)
+        && !folds_without_overflow(operand)
+        && operand
+            .get_type(schema)
+            .is_ok_and(|data_type| is_negatable(&data_type))
+        && !has_unbound_variable(operand)
+    {
+        let mut udf = SparkIntegerNegateUdf::new(spelling);
+        udf.mode = mode(spelling);
+        return Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
+            Arc::new(ScalarUDF::from(udf)),
+            vec![operand.clone()],
+        )));
     }
-    let Some((operand, spelling)) = negation_operand(&expr) else {
-        return Transformed::no(expr);
+    match fenced_lambda_identity(&expr, schema) {
+        Some(fenced) => Transformed::yes(fenced),
+        None => Transformed::no(expr),
+    }
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub fn bind_projection(
+    expr: Expr,
+    schema: &DFSchema,
+    mode: impl Fn() -> Option<bool>,
+) -> Result<Expr> {
+    expr.transform_up(|node| {
+        if negation_operand(&node).is_none() {
+            return Ok(Transformed::no(node));
+        }
+        Ok(rewrite_with_mode(node, schema, |spelling| match mode() {
+            Some(ansi) if spelling == Spelling::Operator => Mode::Parsed(ansi),
+            Some(ansi) => Mode::Column(ansi),
+            None => Mode::Session,
+        }))
+    })
+    .data()
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub fn writer_projection(plan: LogicalPlan, options: &ConfigOptions) -> Result<LogicalPlan> {
+    let schema = match &plan {
+        LogicalPlan::Projection(projection) => Arc::clone(projection.input.schema()),
+        LogicalPlan::Filter(filter) => Arc::clone(filter.input.schema()),
+        _ => return Ok(plan),
     };
-    let integral = operand
-        .get_type(schema)
-        .is_ok_and(|data_type| is_negatable(&data_type));
-    if !integral || folds_without_overflow(operand) || contains_lambda_variable(operand) {
-        return Transformed::no(expr);
-    }
-    Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
-        negation_udf(spelling),
-        vec![operand.clone()],
-    )))
+    let ansi = spark_ansi_enabled_from_options(options);
+    plan.map_expressions(|expr| {
+        expr.transform_up(|mut node| {
+            if matches!(negation_operand(&node), Some((_, Spelling::Function))) {
+                return Ok(rewrite_with_mode(node, &schema, |_| Mode::Column(ansi)));
+            }
+            if let Expr::ScalarFunction(function) = &mut node
+                && let Some(udf) = function
+                    .func
+                    .inner()
+                    .downcast_ref::<SparkIntegerNegateUdf>()
+                && (matches!(udf.mode, Mode::Column(enabled) if enabled != ansi)
+                    || (udf.mode == Mode::Session && udf.spelling == Spelling::Function))
+            {
+                let mut rebound = SparkIntegerNegateUdf::new(udf.spelling);
+                rebound.mode = Mode::Column(ansi);
+                function.func = Arc::new(ScalarUDF::from(rebound));
+                return Ok(Transformed::yes(node));
+            }
+            Ok(Transformed::no(node))
+        })
+    })
+    .data()
 }
 
 fn negation_operand(expr: &Expr) -> Option<(&Expr, Spelling)> {
@@ -175,13 +248,15 @@ fn unaliased(mut expr: &Expr) -> &Expr {
     expr
 }
 
+fn has_unbound_variable(expr: &Expr) -> bool {
+    expr.exists(|node| {
+        Ok(matches!(node, Expr::LambdaVariable(variable) if variable.field.is_none()))
+    })
+    .unwrap_or(true)
+}
+
 fn known_nullable(expr: &Expr, schema: &DFSchema) -> bool {
-    let unbound = expr
-        .exists(|node| {
-            Ok(matches!(node, Expr::LambdaVariable(variable) if variable.field.is_none()))
-        })
-        .unwrap_or(true);
-    !unbound && expr.nullable(schema).unwrap_or(false)
+    !has_unbound_variable(expr) && expr.nullable(schema).unwrap_or(false)
 }
 
 fn is_negatable(data_type: &DataType) -> bool {
@@ -205,6 +280,7 @@ fn folds_without_overflow(expr: &Expr) -> bool {
 struct SparkIntegerNegateUdf {
     signature: Signature,
     spelling: Spelling,
+    mode: Mode,
 }
 
 impl SparkIntegerNegateUdf {
@@ -212,13 +288,14 @@ impl SparkIntegerNegateUdf {
         Self {
             signature: Signature::any(1, Volatility::Immutable),
             spelling,
+            mode: Mode::Session,
         }
     }
 }
 
 impl PartialEq for SparkIntegerNegateUdf {
     fn eq(&self, other: &Self) -> bool {
-        self.spelling == other.spelling
+        self.spelling == other.spelling && self.mode == other.mode
     }
 }
 
@@ -227,6 +304,7 @@ impl Eq for SparkIntegerNegateUdf {}
 impl Hash for SparkIntegerNegateUdf {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.name().hash(state);
+        self.mode.hash(state);
     }
 }
 
@@ -274,7 +352,10 @@ impl ScalarUDFImpl for SparkIntegerNegateUdf {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
-        let ansi_enabled = spark_ansi_enabled_from_options(args.config_options.as_ref());
+        let ansi_enabled = match self.mode {
+            Mode::Session => spark_ansi_enabled_from_options(args.config_options.as_ref()),
+            Mode::Parsed(ansi) | Mode::Column(ansi) => ansi,
+        };
         let [value] = args.args.as_slice() else {
             return exec_err!("'{INTEGER_NEGATE_NAME}' expects one argument");
         };
@@ -651,6 +732,32 @@ mod tests {
                 "{sql}"
             );
         }
+    }
+
+    #[test]
+    fn integer_negation_waits_for_the_lambda_binding() {
+        use datafusion::logical_expr::expr::LambdaVariable;
+
+        let schema = DFSchema::empty();
+        let make = |field| {
+            Expr::Negative(Box::new(Expr::LambdaVariable(LambdaVariable::new(
+                "x".to_string(),
+                field,
+            ))))
+        };
+        let unresolved = make(None);
+        assert!(!rewrite_expr(unresolved, &schema).transformed);
+        let bound = make(Some(Arc::new(Field::new("x", DataType::Int32, true))));
+        let rewritten = rewrite_expr(bound.clone(), &schema);
+        assert!(rewritten.transformed);
+        assert!(
+            matches!(&rewritten.data, Expr::ScalarFunction(f) if f.func.name() == INTEGER_NEGATE_NAME)
+        );
+        assert_eq!(
+            rewritten.data.schema_name().to_string(),
+            bound.schema_name().to_string()
+        );
+        assert!(!rewrite_expr(rewritten.data, &schema).transformed);
     }
 
     #[test]

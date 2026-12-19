@@ -1020,7 +1020,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   **TA-SINGLE-SERIES-PARALLEL-1 S2b (2026-10-04):** `built_with_debug_assertions` moved here
   unchanged from `lib.rs` (still re-exported at the crate root) so `lib.rs` stays under its
   `check_lib_rs.py` ceiling after `mod parallel_window;`.
-- `extension.rs` (+ `extension/tests.rs`) — the registration seam (design §3): **TEMP-VIEW-SESSION-SETTINGS-1 part 2 (2026-11-18):** `FrameViewSeat` (wrap, rules, handle) and `LiveOptions` (last read). READER-PARSE-1: `ReaderParse`, memo scope. ICE-HELD-FRAME-SNAPSHOT-1 unit 2: `note_read` keeps table reads; `adopt` copies tables, reads. GSET-EMPTY-1: `drops_empty_input_sets()`, default false.
+- `extension.rs` (+ `extension/tests.rs`) — the registration seam (design §3): **TEMP-VIEW-SESSION-SETTINGS-1 part 2 (2026-11-18):** `FrameViewSeat` (fallible wrap) and `LiveOptions`. READER-PARSE-1: `ReaderParse`, memo scope. ICE-HELD-FRAME-SNAPSHOT-1 unit 2: `note_read` keeps table reads; `adopt` copies tables, reads. GSET-EMPTY-1: `drops_empty_input_sets()`, default false.
   `SessionExtension` with three default hooks (`configure` pre-assembly,
   `configure_analyzer_rules` in assembly, `register` post-context) at v1's
   positions; `NoopSessionExtension` is the no-extension baseline. `configure`

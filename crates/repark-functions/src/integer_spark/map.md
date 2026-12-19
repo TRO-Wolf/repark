@@ -50,25 +50,14 @@ here so `integer_spark.rs` stays under its `check_rust_file_size` ceiling.
   `-(A | B)`, `-(-A)` (`distribute_negation`) no longer fire on integers.
   The rule is seated after `TypeCoercion` in `analyzer_rules()` and appended
   by `install_integer_overflow` after `SparkIntegerOverflow`, so the Spark
-  door, the native door and the repark-sql dialect all carry it. Not
-  rewritten: a negated integer literal that is not its type's minimum, an
-  operand that holds a lambda variable, DECIMAL, FLOAT, DOUBLE and intervals.
-  **Fix rounds (2026-12-19):** the rule also rewrites
-  `negative()` over TINYINT, SMALLINT, INT and BIGINT
-  into the same function under a second name,
-  `__repark_spark_int_negative__`. The two names are
-  one function in behaviour; each keeps the column
-  name the statement asked for, `(- x)` and
-  `negative(x)`. Inside ROLLUP, CUBE and GROUPING
-  SETS each key is rewritten on its own and keeps
-  its name. The result field keeps the operand's
-  field metadata.
-  Inside a lambda body the minus stays
-  `Expr::Negative`. For `(-y) & y`, `(-y) | y`,
-  `(-y) ^ y` in either order, `-(y & z)` and
-  `-(y | z)` its operand is wrapped in the identity
-  function `__repark_spark_negation_fence__`, which
-  the simplifier cannot see through and which shows
-  in no column name, so they answer as written. A
-  plain `-y` in a lambda at the minimum with ANSI
-  on still answers the minimum where Spark raises.
+  door, the native door and the repark-sql dialect all carry it. Safe literals, decimal,
+  floating-point and interval operands keep their existing paths.
+  `negative()` uses the same kernel under `__repark_spark_int_negative__`.
+  The two spellings preserve field metadata and the requested names even in
+  ROLLUP, CUBE and GROUPING SETS. Once a lambda variable has a signed integer
+  type, both spellings check overflow in the body. Unresolved variables wait
+  for binding. The identity fence protects residual bitwise expressions.
+  DataFrame expressions carry the ANSI setting from column binding. At a
+  V2 write, the outer projection or filter rebinds Column negations and
+  `negative()` to the writer's mode. A parsed SQL minus keeps its setting.
+  The writer rewrites a copy, so collecting the source still uses its own mode.

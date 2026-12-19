@@ -102,9 +102,8 @@ This crate is a migration aid. It is deleted when DataFusion is.
    workaround. Since unit SIMP1-NEG (2026-12-19) the analyzer both routes share turns integer unary minus, and
    the SQL function `negative()` over an integer, into RePark's own function, so the simplifier's negation
    identities no longer fire on integers; the bridge's tests pin that today's route, the bridged plan and Spark
-   agree on those statements. Inside a lambda body the minus stays DataFusion's negation; where one of those
-   identities would match, its operand is wrapped in an identity function the simplifier cannot see through, so
-   the statement answers as written (pinned in the facade's tests, not in the bridge's).
+   agree on those statements. The shared rule also checks signed integer negation inside
+   lambda bodies once their variables have types. The facade tests cover overflow and write atomicity.
 4. **A row change is handed over as a plan,** never as text that is parsed again. The Iceberg write path gets
    one entry per verb that takes the source as a plan and the conditions and assignments as expressions over
    ids; the conflict filter and the pruning predicate are made from those expressions, not from text.

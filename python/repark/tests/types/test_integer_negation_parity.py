@@ -301,3 +301,132 @@ def test_a_plain_lambda_negation_and_an_outer_operand_answer_spark_rows(
         (6, [0]),
         (7, [4]),
     ]
+
+
+@pytest.mark.parametrize(("column", "type_name", "kind", "minimum"), WIDTHS)
+@pytest.mark.parametrize("body", ["-y", "negative(y)"])
+def test_lambda_negation_obeys_ansi_on_reads_and_writes(
+    spark_with_warehouse: ReparkSession,
+    column: str,
+    type_name: str,
+    kind: str,
+    minimum: str,
+    body: str,
+) -> None:
+    spark = _seeded(spark_with_warehouse, "true")
+    query = f"SELECT id, element_at(transform(array({column}), y -> {body}), 1) AS v FROM {TYPED}"
+    spark.sql("CREATE TABLE mem.ns.target (id INT, v BIGINT)").collect()
+    spark.sql("INSERT INTO mem.ns.target VALUES (9, 99)").collect()
+    for statement in (
+        query,
+        f"INSERT INTO mem.ns.target {query}",
+        f"INSERT OVERWRITE mem.ns.target {query}",
+    ):
+        with pytest.raises(Exception, match=rf"\[ARITHMETIC_OVERFLOW\] {kind} overflow"):
+            spark.sql(statement).collect()
+        assert [tuple(row) for row in spark.table("mem.ns.target").collect()] == [(9, 99)]
+    spark.conf.set("spark.sql.ansi.enabled", "false")
+    result = spark.sql(query)
+    assert result.schema.fields[1].dataType.simpleString() == type_name
+    expected = [(1, int(minimum)), (2, int(minimum) + 1), (3, None)]
+    assert sorted(map(tuple, result.collect())) == expected
+    spark.sql(f"INSERT INTO mem.ns.target {query}").collect()
+    assert sorted(map(tuple, spark.table("mem.ns.target").collect())) == [*expected, (9, 99)]
+
+
+@pytest.mark.parametrize("body", ["(-y) & y", "-(y | 0)", "-(-y)"])
+def test_lambda_bitwise_and_nested_negations_keep_overflow(
+    spark_with_warehouse: ReparkSession, body: str
+) -> None:
+    spark = _seeded(spark_with_warehouse, "true")
+    query = f"SELECT transform(array(k), y -> {body}) FROM mem.ns.s WHERE id = 1"
+    with pytest.raises(Exception, match=r"\[ARITHMETIC_OVERFLOW\] integer overflow"):
+        spark.sql(query).collect()
+    spark.conf.set("spark.sql.ansi.enabled", "false")
+    assert list(spark.sql(query).collect()[0][0]) == [-2147483648]
+
+
+def test_dataframe_lambda_negation_obeys_ansi(spark_with_warehouse: ReparkSession) -> None:
+    spark = _seeded(spark_with_warehouse, "true")
+    data = spark.table("mem.ns.s").where("id = 1")
+    for negate in (lambda x: -x, functions.negative):
+        spark.conf.set("spark.sql.ansi.enabled", "true")
+        with pytest.raises(Exception, match=r"\[ARITHMETIC_OVERFLOW\] integer overflow"):
+            data.select(functions.transform(functions.array("k"), negate)).collect()
+        spark.conf.set("spark.sql.ansi.enabled", "false")
+        wrapped = data.select(functions.transform(functions.array("k"), negate))
+        assert list(wrapped.collect()[0][0]) == [-2147483648]
+
+
+@pytest.mark.parametrize(("start", "end"), [("true", "false"), ("false", "true")])
+def test_writer_negates_only_the_outer_column_projection_in_writer_mode(
+    spark_with_warehouse: ReparkSession, start: str, end: str
+) -> None:
+    spark = _seeded(spark_with_warehouse, start)
+    source = spark.table("mem.ns.s").where("id = 1")
+    early = source.select((-functions.col("k")).alias("v"))
+    array = functions.transform(functions.array("k"), lambda x: -x)
+    transformed = source.select(functions.element_at(array, 1).alias("v"))
+    sql = spark.sql("SELECT -k AS v FROM mem.ns.s WHERE id = 1")
+    parsed = source.select(functions.expr("-k").alias("v"))
+    named = spark.sql("SELECT negative(k) AS v FROM mem.ns.s WHERE id = 1")
+    composed = source.select((-functions.expr("-k")).alias("v"))
+    column = source.select((-functions.expr("k")).alias("v"))
+    inner = early.select("v")
+    spark.conf.set("spark.sql.ansi.enabled", end)
+    late = source.select(functions.negative("k").alias("v"))
+    for label, frame, mode in [
+        ("early", early, end),
+        ("late", late, end),
+        ("transformed", transformed, end),
+        ("parsed", parsed, start),
+        ("named", named, end),
+        ("composed", composed, "true"),
+        ("column", column, end),
+        ("inner", inner, start),
+        ("sql", sql, start),
+    ]:
+        table = f"mem.ns.result_{label}"
+        spark.sql(f"CREATE TABLE {table} (v INT)").collect()
+        spark.sql(f"INSERT INTO {table} VALUES (99)").collect()
+        if mode == "true":
+            with pytest.raises(Exception, match=r"\[ARITHMETIC_OVERFLOW\] integer overflow"):
+                frame.writeTo(table).append()
+            expected = [99]
+        else:
+            frame.writeTo(table).append()
+            expected = [-2147483648, 99]
+        assert sorted(row[0] for row in spark.table(table).collect()) == expected, label
+    if start == "true":
+        with pytest.raises(Exception, match=r"\[ARITHMETIC_OVERFLOW\] integer overflow"):
+            early.collect()
+        assert late.collect()[0][0] == -2147483648
+    else:
+        assert early.collect()[0][0] == -2147483648
+        with pytest.raises(Exception, match=r"\[ARITHMETIC_OVERFLOW\] integer overflow"):
+            late.collect()
+
+
+@pytest.mark.parametrize(("start", "end"), [("true", "false"), ("false", "true")])
+def test_filter_negation_captures_new_mode_without_changing_the_input(
+    spark_with_warehouse: ReparkSession, start: str, end: str
+) -> None:
+    spark = _seeded(spark_with_warehouse, start)
+    source = spark.sql("SELECT k FROM mem.ns.s WHERE id = 1")
+    early = source.where(-functions.col("k") < 0)
+    spark.conf.set("spark.sql.ansi.enabled", end)
+    late = source.where(-functions.col("k") < 0)
+    for frame, mode in [(early, start), (late, end)]:
+        if mode == "true":
+            with pytest.raises(Exception, match=r"\[ARITHMETIC_OVERFLOW\] integer overflow"):
+                frame.collect()
+        else:
+            assert [row[0] for row in frame.collect()] == [-2147483648]
+    spark.sql("CREATE TABLE mem.ns.filtered (k INT)").collect()
+    if end == "true":
+        with pytest.raises(Exception, match=r"\[ARITHMETIC_OVERFLOW\] integer overflow"):
+            early.writeTo("mem.ns.filtered").append()
+        assert spark.table("mem.ns.filtered").collect() == []
+    else:
+        early.writeTo("mem.ns.filtered").append()
+        assert [row[0] for row in spark.table("mem.ns.filtered").collect()] == [-2147483648]

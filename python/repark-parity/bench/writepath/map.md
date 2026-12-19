@@ -9,6 +9,9 @@ directory is the answer. The timing probes require an optimized build. The group
 
 ## Contents
 
+- [Integer negation](integer-negation-2026-12-19.md) records the setup and
+  [104 Spark comparisons](integer-negation-2026-12-19.tsv) for #1628.
+
 - [probe_grouping_sets.py](probe_grouping_sets.py) — local comparison with independent Spark reads.
   The [December 19 reproduction](grouping-sets-2026-12-19.md) records the inputs and wheel identities.
   The [local candidate](grouping-sets-2026-12-19.md#local-candidate) includes
