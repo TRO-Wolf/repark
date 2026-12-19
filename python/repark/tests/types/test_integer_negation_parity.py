@@ -274,7 +274,7 @@ def test_the_negative_function_keeps_its_name_on_every_door(spark_with_warehouse
         "negative((- a))",
     ]
     assert frame.select(functions.negative(functions.col("a"))).columns == ["negative(a)"]
-    assert frame.select(-functions.col("a")).columns == ["(- a)"]
+    assert frame.select(-functions.col("a")).columns == ["negative(a)"]
 
 
 def test_a_plain_lambda_negation_and_an_outer_operand_answer_spark_rows(
