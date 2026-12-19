@@ -603,6 +603,7 @@ python/repark/tests/writes/test_exists_over_aggregate_1.py	5	0
 python/repark/tests/writes/test_explain_dml_write_1.py	5	3.9
 python/repark/tests/writes/test_group_by_position_and_literal_keys.py	5	0
 python/repark/tests/writes/test_group_by_with_modifier.py	3	0
+python/repark/tests/writes/test_hive_grouping_sets_exact.py	3	0
 python/repark/tests/writes/test_ice_array_insert_1.py	3	1.0
 python/repark/tests/writes/test_ice_avro_name_1.py	4	0.9
 python/repark/tests/writes/test_ice_dyn_overwrite_1.py	2	2.0
@@ -639,9 +640,14 @@ python/repark/tests/writes/test_ice_write_options_1_rebase.py	0	0.6
 python/repark/tests/writes/test_ice_write_options_rp_1.py	4	0.2
 python/repark/tests/writes/test_ice_write_refusals_1.py	1	2.1
 python/repark/tests/writes/test_ice_write_sql_1.py	5	47.9
+python/repark/tests/writes/test_in_list_scalar_subquery.py	5	0
+python/repark/tests/writes/test_grouping_id_mixed_list.py	0	0
+python/repark/tests/writes/test_grouping_id_mixed_list_seats.py	3	0
+python/repark/tests/writes/test_grouping_id_mixed_list_words.py	5	0
 python/repark/tests/writes/test_insert_overwrite_const_cast_1_narrow.py	4	202.9
 python/repark/tests/writes/test_insert_store_assign.py	5	0.4
 python/repark/tests/writes/test_io_bucket_cluster_1.py	1	0.1
+python/repark/tests/writes/test_join_alias_struct_path.py	5	0
 python/repark/tests/writes/test_merge_differential_parity.py	4	0.9
 python/repark/tests/writes/test_merge_insert_scope.py	1	0.2
 python/repark/tests/writes/test_merge_into.py	5	0.3
@@ -650,6 +656,7 @@ python/repark/tests/writes/test_merge_semantics_audit.py	6	0.4
 python/repark/tests/writes/test_merge_store_assign.py	0	0.4
 python/repark/tests/writes/test_mw9_delete_granularity.py	1	0.1
 python/repark/tests/writes/test_native_dataframe_write_silent_1.py	2	285.3
+python/repark/tests/writes/test_native_dml_aliased_target_suffix.py	5	0
 python/repark/tests/writes/test_nested_timestamp_store_session_zone.py	5	0
 python/repark/tests/writes/test_not_in_subquery_nested_refused.py	5	0
 python/repark/tests/writes/test_ntz_delete_zone_shift_1.py	5	2.8

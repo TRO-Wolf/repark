@@ -94,6 +94,24 @@ table do not see the outer FROM. `capture_refusal` builds the refusal,
 carries the aliased-target rule of card DML-ALIASED-TARGET-FULL-NAME-1 to the
 native door, and `is_refusal` matches the refusal.
 
+JOIN-ALIAS-NESTED-PATH-CAPTURE-1 (2026-12-19, unit CONT2): DataFusion lets a
+written qualifier of two or more parts match a relation of a shorter name, so
+`t.a.x` was bound to a join alias `a` where Spark reads field `x` of column `a` of
+`t`. `qualifier_capture/alias_path.rs` holds the `Respell` rewrite over the scopes
+of `Capture`: at the top-level scope of a read, and at the statement scope of a
+DELETE, UPDATE or MERGE when the first part names a relation, such a name becomes
+a field access on the head (`t.a.x` becomes `t.a['x']`); a CTE of the same query
+counts as an alias; an unaliased select item that is the name alone gets `AS <last
+part>`. It refuses, naming the card: an unaliased select expression that holds
+such a name, a later part that names an unaliased table, and a field part written
+with an upper-case letter. `respell_sql` edits the text and checks the edit
+against the rewritten statement. In `qualifier_capture.rs`,
+`Capture::statement_refusal` and `Capture::assignment_refusal` refuse a DML name
+whose second or third part is an alias and whose first part names no relation,
+with Spark's UNRESOLVED_COLUMN; `aliased_target_refusal` (native door) also
+refuses an aliased DELETE whose condition names a column through the alias. Tests
+are in `qualifier_capture/alias_path/tests.rs`.
+
 ## I want to...
 
 | ...do this | go to |

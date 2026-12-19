@@ -4,29 +4,29 @@ ICE-CATALOG-SESSION-1 S9 (2026-09-20): the identity collectors' scratch ref and 
 
 ICE-MIXED-CASE-1 (2026-09-17): predicate DML delegates column resolution to the shared scope helpers so UPDATE/DELETE WHERE folds case exactly like the SELECT door.
 
-CC-3 (2026-08-30): comments condensed to one line; banners removed; truncated comments rewritten as complete sentences (D-001).
+CC-3 (2026-08-30): comments condensed to one line; banners removed; truncated comments rewritten (D-001).
 
 ## Purpose
 
 Children of [`predicate_dml.rs`](../predicate_dml.rs) (`execute_predicate_dml` — identity
 DELETE / UPDATE with a subquery `WHERE`): the test batteries and, since V3-8, the projection
-helpers. Both are split out because the parent sits near its size ceiling.
+helpers. Both split out because the parent nears its size ceiling.
 
-Created by **LRS-5 (2026-08-20)**: both had been included from `write/` with `#[path = "…"]`.
-Source comments retain predicate and cleanup contracts; implementation narration is omitted.
-AGENTS.md allows a test-fixture exception only where the canonical layout cannot work — here it
-works, so the attribute is gone rather than documented.
+Created by **LRS-5 (2026-08-20)**: both were included from `write/` with `#[path = "…"]`.
+Source comments retain predicate and cleanup contracts.
+AGENTS.md allows a test-fixture exception only where canonical layout cannot work — here it
+works, so the attribute is gone.
 
 ## Contents
 
 - `lineage.rs` — **V3-8 (2026-09-02):** the write-column list, the survivor/new-value SELECT
   lists and the update value schema, with the format-v3 lineage pair appended when the table
   carries it (`_last_updated_sequence_number` projected NULL for a changed row, as V3-7's MERGE
-  writer does). Extracted so `predicate_dml.rs` stays under its exact size baseline.
-  **V3-9 (2026-09-02):** also `push_identity_pair`, which reuses the previous `Arc<str>` when
-  the matched row's data-file path is unchanged — one allocation per distinct path instead of
-  one per row (600k rows on one file: 31.0 → 11.5 ms, 66,000,000 → 110 B retained). It lives
-  here rather than in the parent because `predicate_dml.rs` sits at an exact line ceiling (1142 since RP-7). **RP-7 (2026-09-02):** `push_pairs_from_batch` moved here for the same reason; both identity collectors now stream and call it once per arriving batch.
+  writer does). Extracted to keep `predicate_dml.rs` under baseline.
+  **V3-9 (2026-09-02):** also `push_identity_pair`, which reuses prior `Arc<str>` when
+  the matched row's data-file path is unchanged — one allocation per distinct path, not
+  one per row (600k rows: 31.0 → 11.5 ms, 66,000,000 → 110 B retained). It lives
+  here because `predicate_dml.rs` sits at its line ceiling (1142 since RP-7). **RP-7 (2026-09-02):** `push_pairs_from_batch` moved here likewise; both collectors stream and call it per batch.
   pins: v3-8-subquery-where-lineage/C-002; v3-9-mor-predicate-dml-dv/C-009
 - `lineage.rs`, `../predicate_dml.rs` — **UPDATE-SCHEMA-BATCH-MISMATCH-1 (2026-11-13):** `project_update_data_batch` sets each value field's nullability to the declared value schema's OR the planned field of the identity stream's schema, which `collect_identity_update_rows` captures once and passes in, never from the batch's data. Every new-value batch of a statement then carries one schema, so `cow_commit.rs`'s `register_update_values_table` accepts the batches in any arrival order; before, a NULL-free batch first and a batch with a NULL later refused with `Mismatch between schema and batches`. A computed NULL into a required column still reaches the writer's NOT NULL refusal. Evidence: [task/wo/update-schema-batch-mismatch-1/](../../../../../task/wo/update-schema-batch-mismatch-1/map.md).
   Pinned by `tests/batch_nullability.rs` and the facade file `test_update_schema_batch_mismatch_1.py`.
@@ -100,6 +100,8 @@ works, so the attribute is gone rather than documented.
   (SUBQUERY-SOURCE-COLUMN-CASE-1) refuses a captured case-twin name through
   `outer_capture::captured_text_refusal`. Pins in `target_scope/tests.rs`.
   DELETE and UPDATE call `qualifier_capture::refuse_capture` right after `refuse_aliased_target_name` (DML-NESTED-TARGET-PATH-CAPTURE-1).
+  **CONT2 (2026-12-19):** `refuse_aliased_target_suffix` (NATIVE-DML-ALIASED-TARGET-PARTIAL-NAME-1,
+  native door) refuses an aliased DELETE or UPDATE by a trailing name part; UPDATE SET likewise.
 - `plain.rs` — **WO U9-TYPES-1 PR2 (2026-09-26):** `selection_refs_non_primitive` becomes
   `selection_refs_needs_fork`: a `uuid` column in the `WHERE` joins the non-primitive ones on
   the fork path, and `plain_identity_needs_fork` also sends an UPDATE that assigns a `uuid`

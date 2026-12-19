@@ -1,37 +1,68 @@
+use datafusion::sql::sqlparser::dialect::DatabricksDialect;
 use datafusion::sql::sqlparser::keywords::Keyword;
-use datafusion::sql::sqlparser::tokenizer::Token;
+use datafusion::sql::sqlparser::tokenizer::{Token, Tokenizer};
+
+use crate::insert_by_name::token_span_offsets;
 
 pub(crate) const STAR_SENTINEL: &str = "__repark_merge_star_sentinel__";
 
 pub(crate) fn rewrite_merge_stars(tokens: &[Token]) -> Vec<Token> {
     let mut out = Vec::with_capacity(tokens.len());
     for (index, token) in tokens.iter().enumerate() {
-        if matches!(token, Token::Mul) {
-            let prior = keywords_before(tokens, index, 3);
-            if prior.ends_with(&[Keyword::THEN, Keyword::UPDATE, Keyword::SET])
-                && star_can_end_here(tokens, index + 1, true)
-            {
-                out.extend([sentinel_token(), Token::Eq, sentinel_token()]);
-                continue;
-            }
-            if prior.ends_with(&[Keyword::THEN, Keyword::INSERT])
-                && star_can_end_here(tokens, index + 1, false)
-            {
-                out.extend([
-                    Token::LParen,
-                    sentinel_token(),
-                    Token::RParen,
-                    Token::make_keyword("VALUES"),
-                    Token::LParen,
-                    sentinel_token(),
-                    Token::RParen,
-                ]);
-                continue;
-            }
+        match star_spelling(tokens, index) {
+            Some(spelling) => out.extend(spelling),
+            None => out.push(token.clone()),
         }
-        out.push(token.clone());
     }
     out
+}
+
+pub(crate) fn spell_merge_stars(sql: &str) -> Option<String> {
+    let spanned = Tokenizer::new(&DatabricksDialect {}, sql)
+        .tokenize_with_location()
+        .ok()?;
+    let tokens: Vec<Token> = spanned.iter().map(|item| item.token.clone()).collect();
+    if !crate::normalize::is_merge(&tokens) {
+        return None;
+    }
+    let mut text = sql.to_string();
+    let mut spelled = false;
+    for (index, item) in spanned.iter().enumerate().rev() {
+        let Some(spelling) = star_spelling(&tokens, index) else {
+            continue;
+        };
+        let (start, end) = token_span_offsets(sql, item, item)?;
+        let words: Vec<String> = spelling.iter().map(ToString::to_string).collect();
+        text.replace_range(start..end, &words.join(" "));
+        spelled = true;
+    }
+    spelled.then_some(text)
+}
+
+fn star_spelling(tokens: &[Token], index: usize) -> Option<Vec<Token>> {
+    if !matches!(tokens.get(index), Some(Token::Mul)) {
+        return None;
+    }
+    let prior = keywords_before(tokens, index, 3);
+    if prior.ends_with(&[Keyword::THEN, Keyword::UPDATE, Keyword::SET])
+        && star_can_end_here(tokens, index + 1, true)
+    {
+        return Some(vec![sentinel_token(), Token::Eq, sentinel_token()]);
+    }
+    if prior.ends_with(&[Keyword::THEN, Keyword::INSERT])
+        && star_can_end_here(tokens, index + 1, false)
+    {
+        return Some(vec![
+            Token::LParen,
+            sentinel_token(),
+            Token::RParen,
+            Token::make_keyword("VALUES"),
+            Token::LParen,
+            sentinel_token(),
+            Token::RParen,
+        ]);
+    }
+    None
 }
 
 fn star_can_end_here(tokens: &[Token], after: usize, allow_comma: bool) -> bool {
@@ -72,4 +103,81 @@ fn keywords_before(tokens: &[Token], index: usize, n: usize) -> Vec<Keyword> {
 
 fn sentinel_token() -> Token {
     Token::make_word(STAR_SENTINEL, None)
+}
+
+#[cfg(test)]
+mod tests {
+    use datafusion::prelude::SessionContext;
+    use datafusion::sql::sqlparser::dialect::DatabricksDialect;
+    use datafusion::sql::sqlparser::parser::Parser;
+    use datafusion::sql::sqlparser::tokenizer::Tokenizer;
+
+    use super::{rewrite_merge_stars, spell_merge_stars};
+
+    const STARRED: &str = "MERGE INTO t USING src AS a ON t.id = a.id AND t.a.y > 150 \
+         WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *";
+
+    #[test]
+    fn spelled_text_parses_to_the_token_rewrite() {
+        let dialect = DatabricksDialect {};
+        let spelled = spell_merge_stars(STARRED).expect("spelled");
+        let tokens = rewrite_merge_stars(
+            &Tokenizer::new(&dialect, STARRED)
+                .tokenize()
+                .expect("tokens"),
+        );
+        let from_tokens = Parser::new(&dialect)
+            .with_tokens(tokens)
+            .parse_statements()
+            .expect("token rewrite parses");
+        assert_eq!(
+            Parser::parse_sql(&dialect, &spelled).expect("spelled parses"),
+            from_tokens
+        );
+        assert!(Parser::parse_sql(&dialect, STARRED).is_err());
+    }
+
+    #[test]
+    fn a_star_outside_the_merge_forms_is_kept() {
+        assert_eq!(spell_merge_stars("SELECT * FROM t"), None);
+        assert_eq!(
+            spell_merge_stars(
+                "MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v * 2"
+            ),
+            None
+        );
+        let spelled = spell_merge_stars(
+            "MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET * \
+             WHEN NOT MATCHED THEN INSERT (id, v) VALUES (s.id, s.v * 2)",
+        )
+        .expect("spelled");
+        assert!(spelled.ends_with("VALUES (s.id, s.v * 2)"), "{spelled}");
+    }
+
+    #[test]
+    fn the_text_rules_read_the_statement_with_the_star_forms() {
+        let ctx = SessionContext::new();
+        let text = crate::normalize::regrouped(&ctx, STARRED)
+            .expect("not refused")
+            .expect("rewritten");
+        assert!(text.contains("t.a['y'] > 150"), "{text}");
+        let refused = crate::normalize::regrouped(
+            &ctx,
+            "MERGE INTO t2 USING t AS q ON t2.id = q.id WHEN MATCHED THEN UPDATE SET * \
+             WHEN NOT MATCHED AND q.x IN ((SELECT y FROM u)) THEN INSERT *",
+        );
+        assert!(refused.is_err());
+        let evolving = crate::normalize::regrouped(
+            &ctx,
+            "MERGE WITH SCHEMA EVOLUTION INTO t USING src AS a ON t.id = a.id AND t.a.y > 150 \
+             WHEN MATCHED THEN UPDATE SET *",
+        )
+        .expect("not refused")
+        .expect("rewritten");
+        assert!(
+            evolving.starts_with("MERGE WITH SCHEMA EVOLUTION INTO t "),
+            "{evolving}"
+        );
+        assert!(evolving.contains("t.a['y'] > 150"), "{evolving}");
+    }
 }

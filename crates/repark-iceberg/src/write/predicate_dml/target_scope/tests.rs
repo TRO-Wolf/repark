@@ -2,7 +2,7 @@ use datafusion::sql::sqlparser::ast::Statement;
 use datafusion::sql::sqlparser::dialect::DatabricksDialect;
 use datafusion::sql::sqlparser::parser::Parser;
 
-use super::refuse_aliased_target_name;
+use super::{refuse_aliased_target_name, refuse_aliased_target_suffix};
 use crate::write::meta_delete::try_meta_delete_target;
 use crate::write::predicate_dml::plain::{
     try_allowed_plain_identity, try_allowed_plain_update, try_allowed_update_in,
@@ -157,6 +157,146 @@ fn the_refusal_suggests_the_alias_spelling_of_the_column() {
         assert!(
             text.contains(&format!("Did you mean one of the following? {suggestion}")),
             "{sql}: {text}"
+        );
+    }
+}
+
+const SUFFIX_REFUSED: [(&str, &str, &str); 17] = [
+    (
+        "DELETE FROM hc.ns.t AS a WHERE t.k > 1",
+        "`t`.`k`",
+        "[`a`.`k`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS a WHERE ns.t.k > 1",
+        "`ns`.`t`.`k`",
+        "[`a`.`k`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS a WHERE NS.T.K > 1",
+        "`NS`.`T`.`K`",
+        "[`a`.`K`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS a WHERE T.k > 1",
+        "`T`.`k`",
+        "[`a`.`k`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS a WHERE `t`.`k` > 1",
+        "`t`.`k`",
+        "[`a`.`k`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t a WHERE t.k > 1",
+        "`t`.`k`",
+        "[`a`.`k`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS a WHERE hc.ns.t.k > 1",
+        "`hc`.`ns`.`t`.`k`",
+        "[`a`.`k`]",
+    ),
+    ("DELETE FROM t AS a WHERE t.k > 1", "`t`.`k`", "[`a`.`k`]"),
+    (
+        "DELETE FROM hc.ns.t AS t WHERE ns.t.k > 1",
+        "`ns`.`t`.`k`",
+        "[`t`.`k`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS ns WHERE ns.t.k > 1",
+        "`ns`.`t`.`k`",
+        "[`ns`.`k`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS a WHERE t.st.x > 1",
+        "`t`.`st`.`x`",
+        "[`a`.`st`.`x`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS a WHERE a.k > 1 OR t.v = 2",
+        "`t`.`v`",
+        "[`a`.`v`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS a WHERE EXISTS (SELECT 1 FROM s WHERE s.x = t.k)",
+        "`t`.`k`",
+        "[`a`.`k`]",
+    ),
+    (
+        "DELETE FROM hc.ns.t AS a WHERE k IN (SELECT x FROM s WHERE s.y = ns.t.v)",
+        "`ns`.`t`.`v`",
+        "[`a`.`v`]",
+    ),
+    (
+        "UPDATE hc.ns.t AS t SET v = 0 WHERE ns.t.k > 1",
+        "`ns`.`t`.`k`",
+        "[`t`.`k`]",
+    ),
+    (
+        "UPDATE hc.ns.t AS t SET ns.t.v = 0",
+        "`ns`.`t`.`v`",
+        "[`t`.`v`]",
+    ),
+    (
+        "UPDATE hc.ns.t AS a SET v = ns.t.v + 1",
+        "`ns`.`t`.`v`",
+        "[`a`.`v`]",
+    ),
+];
+
+const SUFFIX_ANSWERED: [&str; 12] = [
+    "DELETE FROM hc.ns.t AS a WHERE a.k > 1",
+    "DELETE FROM hc.ns.t AS a WHERE k > 1",
+    "DELETE FROM hc.ns.t WHERE t.k > 1",
+    "DELETE FROM hc.ns.t WHERE ns.t.k > 1",
+    "DELETE FROM hc.ns.t AS t WHERE t.k > 1",
+    "DELETE FROM hc.ns.t AS T WHERE t.K > 1",
+    "DELETE FROM hc.ns.t AS a WHERE a.k IN (SELECT t.k FROM t WHERE t.v > 2)",
+    "DELETE FROM hc.ns.t AS a WHERE EXISTS (SELECT 1 FROM hc.ns.s AS t WHERE t.k = 3)",
+    "UPDATE hc.ns.t AS a SET v = 0 WHERE t.k > 1",
+    "UPDATE hc.ns.t AS t SET v = t.v + 1 WHERE t.k > 1",
+    "MERGE INTO hc.ns.t AS a USING s ON t.k = s.x WHEN MATCHED THEN DELETE",
+    "SELECT k FROM hc.ns.t AS a WHERE t.k > 1",
+];
+
+#[test]
+fn an_aliased_dml_target_named_by_a_trailing_part_of_its_name_is_refused() {
+    for (sql, column, suggestion) in SUFFIX_REFUSED {
+        let text = refuse_aliased_target_suffix(&parsed(sql))
+            .expect_err(sql)
+            .to_string();
+        assert!(
+            text.contains("[UNRESOLVED_COLUMN.WITH_SUGGESTION]"),
+            "{sql}: {text}"
+        );
+        assert!(
+            text.contains(&format!("with name {column} cannot be resolved")),
+            "{sql}: {text}"
+        );
+        assert!(
+            text.contains(&format!("Did you mean one of the following? {suggestion}")),
+            "{sql}: {text}"
+        );
+    }
+}
+
+#[test]
+fn the_suffix_rule_leaves_the_alias_the_unaliased_target_and_other_statements_alone() {
+    for sql in SUFFIX_ANSWERED {
+        assert!(
+            refuse_aliased_target_suffix(&parsed(sql)).is_ok(),
+            "{sql} was refused"
+        );
+    }
+    for sql in [
+        "DELETE FROM hc.ns.t AS a WHERE t.k > 1",
+        "DELETE FROM hc.ns.t AS a WHERE ns.t.k > 1",
+        "UPDATE hc.ns.t AS t SET v = 0 WHERE ns.t.k > 1",
+    ] {
+        assert!(
+            refuse_aliased_target_name(&parsed(sql)).is_ok(),
+            "the Spark-door rule now refuses {sql}"
         );
     }
 }
