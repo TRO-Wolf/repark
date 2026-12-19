@@ -62,7 +62,7 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     let name_preserver = NamePreserver::new(&plan);
     let mut rewrite = |expr: Expr| -> Result<Transformed<Expr>> {
         let saved_name = name_preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| rewrite_expr(node, &schema))?;
+        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema)))?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     };
     let transformed = plan.map_expressions(|expr| match expr {
@@ -72,21 +72,22 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
-fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
+fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     if let Some(fenced) = fenced_lambda_identity(&expr, schema) {
-        return Ok(Transformed::yes(fenced));
+        return Transformed::yes(fenced);
     }
     let Some((operand, spelling)) = negation_operand(&expr) else {
-        return Ok(Transformed::no(expr));
+        return Transformed::no(expr);
     };
     let integral = operand
         .get_type(schema)
         .is_ok_and(|data_type| is_negatable(&data_type));
     if !integral || folds_without_overflow(operand) || contains_lambda_variable(operand) {
-        return Ok(Transformed::no(expr));
+        return Transformed::no(expr);
     }
-    Ok(Transformed::yes(Expr::ScalarFunction(
-        ScalarFunction::new_udf(negation_udf(spelling), vec![operand.clone()]),
+    Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
+        negation_udf(spelling),
+        vec![operand.clone()],
     )))
 }
 
@@ -320,31 +321,31 @@ impl ScalarUDFImpl for SparkNegationFence {
     crate::shim_udf_boilerplate!("__repark_spark_negation_fence__");
 
     fn return_type(&self, arg_types: &[DataType]) -> Result<DataType> {
-        match arg_types {
-            [data_type] => Ok(data_type.clone()),
-            _ => exec_err!("'{NEGATION_FENCE_NAME}' expects one argument"),
-        }
+        let [data_type] = arg_types else {
+            return exec_err!("'{NEGATION_FENCE_NAME}' expects one argument");
+        };
+        Ok(data_type.clone())
     }
 
     fn return_field_from_args(&self, args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
-        match args.arg_fields {
-            [field] => Ok(Arc::clone(field)),
-            _ => exec_err!("'{NEGATION_FENCE_NAME}' expects one argument"),
-        }
+        let [field] = args.arg_fields else {
+            return exec_err!("'{NEGATION_FENCE_NAME}' expects one argument");
+        };
+        Ok(Arc::clone(field))
     }
 
     fn schema_name(&self, args: &[Expr]) -> Result<String> {
-        match args {
-            [operand] => Ok(operand.schema_name().to_string()),
-            _ => exec_err!("'{NEGATION_FENCE_NAME}' expects one argument"),
-        }
+        let [operand] = args else {
+            return exec_err!("'{NEGATION_FENCE_NAME}' expects one argument");
+        };
+        Ok(operand.schema_name().to_string())
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
-        match <[ColumnarValue; 1]>::try_from(args.args) {
-            Ok([value]) => Ok(value),
-            Err(_) => exec_err!("'{NEGATION_FENCE_NAME}' expects one argument"),
-        }
+        let Ok([value]) = <[ColumnarValue; 1]>::try_from(args.args) else {
+            return exec_err!("'{NEGATION_FENCE_NAME}' expects one argument");
+        };
+        Ok(value)
     }
 }
 
