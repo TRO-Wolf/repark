@@ -153,9 +153,10 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   action, a DataFrame expression fragment, and every form when `spark.sql.ansi.enabled` is false
   (`Refusal::AnsiOff`), because with ANSI off Spark types the list by its IN-list rule and RePark
   cannot. `in_list_scalar::ansi(state)` reads the setting. A list of two or more elements is not
-  this shape.
+  this shape. Token spans arrive in source order. One forward pass converts character positions
+  to byte offsets, including multibyte text, so long single-line lists cost linear time to locate.
 - `in_list_scalar/tests.rs` — **IN-LIST-SCALAR-SUBQUERY-ROWS-1 (2026-12-19, unit CONT2):** the
-  rewrite in each position and sign, three and four parentheses, comments, the refusals, ANSI off,
+  rewrite in each position and sign, nested parentheses, Unicode, CRLF, comments, refusals, ANSI off,
   and text the dialect cannot parse.
 
 ## Pointers

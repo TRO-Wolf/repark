@@ -431,16 +431,26 @@ fn significant(sql: &str, dialect: &dyn Dialect) -> Option<Vec<Tok>> {
         .with_unescape(false)
         .tokenize_with_location()
         .ok()?;
-    let lines: Vec<usize> = std::iter::once(0)
-        .chain(sql.match_indices('\n').map(|(at, _)| at + 1))
-        .collect();
+    let mut chars = sql.char_indices();
+    let mut here = Location::new(1, 1);
+    let mut offset = |target: Location| {
+        while here < target {
+            if chars.next()?.1 == '\n' {
+                here.line += 1;
+                here.column = 1;
+            } else {
+                here.column += 1;
+            }
+        }
+        (here == target).then(|| chars.offset())
+    };
     let mut toks = Vec::with_capacity(spanned.len());
     for item in spanned {
         if matches!(item.token, Token::Whitespace(_) | Token::EOF) {
             continue;
         }
-        let start = offset(sql, &lines, item.span.start)?;
-        let end = offset(sql, &lines, item.span.end)?;
+        let start = offset(item.span.start)?;
+        let end = offset(item.span.end)?;
         toks.push(Tok {
             token: item.token,
             start,
@@ -448,18 +458,6 @@ fn significant(sql: &str, dialect: &dyn Dialect) -> Option<Vec<Tok>> {
         });
     }
     Some(toks)
-}
-
-fn offset(sql: &str, lines: &[usize], at: Location) -> Option<usize> {
-    let line = usize::try_from(at.line).ok()?.checked_sub(1)?;
-    let column = usize::try_from(at.column).ok()?.checked_sub(1)?;
-    let start = *lines.get(line)?;
-    let rest = sql.get(start..)?;
-    rest.char_indices()
-        .map(|(at, _)| at)
-        .chain(std::iter::once(rest.len()))
-        .nth(column)
-        .map(|at| start + at)
 }
 
 fn keyword_at(toks: &[Tok], at: usize, keyword: Keyword) -> bool {

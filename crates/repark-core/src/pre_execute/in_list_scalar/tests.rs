@@ -5,7 +5,11 @@ use datafusion::sql::sqlparser::parser::Parser;
 
 use super::{CARD, refuse_fragment, rewrite_expr, rewrite_sql};
 
-const REWRITTEN: [(&str, &str); 15] = [
+const REWRITTEN: [(&str, &str); 16] = [
+    (
+        "SELECT '雪' FROM t WHERE x IN ((SELECT 'é'))\r\nAND /* 🦀 */ y NOT IN ((SELECT 2))",
+        "SELECT '雪' FROM t WHERE x = (SELECT 'é')\r\nAND /* 🦀 */ y <> (SELECT 2)",
+    ),
     (
         "SELECT id FROM t WHERE x NOT IN ((SELECT y FROM u))",
         "SELECT id FROM t WHERE x <> (SELECT y FROM u)",
