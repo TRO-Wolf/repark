@@ -201,7 +201,7 @@ impl Visitor for Columns {
     }
 }
 
-fn bare_call(function: &Function) -> bool {
+pub(super) fn bare_call(function: &Function) -> bool {
     let bare = function.over.is_none()
         && function.filter.is_none()
         && function.null_treatment.is_none()

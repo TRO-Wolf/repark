@@ -133,17 +133,16 @@ pub(crate) fn is_merge(tokens: &[Token]) -> bool {
         .unwrap_or(false)
 }
 
-pub(crate) fn regrouped(
+pub(crate) async fn regrouped(
     ctx: &datafusion::prelude::SessionContext,
     sql: &str,
 ) -> datafusion::error::Result<Option<String>> {
-    let state = ctx.state_ref();
-    let state = state.read();
     let evolving = merge::schema_evolution::strip_schema_evolution(sql);
     let base = evolving.as_deref().unwrap_or(sql);
     let spelled = merge::spell_merge_stars(base);
     let text = spelled.as_deref().unwrap_or(base);
-    match repark_core::PreExecute::regroup_sql(text, &DatabricksDialect {}, &state).transpose()? {
+    let fold = crate::spark_door_case_insensitive(ctx.state_ref().read().config_options());
+    match repark_core::PreExecute::regroup_with_inputs(ctx, text, "databricks", fold).await? {
         Some(rewritten) if evolving.is_some() => {
             merge::schema_evolution::restore_schema_evolution(&rewritten)
                 .map(Some)

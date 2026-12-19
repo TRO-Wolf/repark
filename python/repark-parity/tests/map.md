@@ -63,6 +63,7 @@ only above 3x measured noise floor—wide floor queues nothing.
   CI-tier 60-second workload pin). Divergent cells are strict xfails naming their
   registry rows. Needs native module: run via `make py-test-torture`. Ledger:
   [../../../task/ledgers/staging/torture-1-ledger.md](../../../task/ledgers/archive/2026-09/2026-09-11-torture-1-ledger.md).
+- `test_probe_grouping_sets.py` — stored rows, alias shadowing, refusal checks and abort handling.
 - `test_sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker
   packet pins: schema validity, prefix byte-identity across five briefs,
   constraint preservation (dropped prefix rule, dropped sidecar
@@ -89,8 +90,9 @@ only above 3x measured noise floor—wide floor queues nothing.
   job keeps its gate and host; `docs/release.md` names all five legs. Doctored leg
   lists (dropped, renamed, appended, re-hosted, unmerged, cron removed, `pull_request`
   reachability) each fail. YAML read by indentation-aware regex, no PyYAML.
-  **CI-1 (2026-10-03, owner ruling):** the C-002 pin admits exactly two `smoke` `if:` forms, the bare PR-or-main gate and `always() && (` that gate `)`, so the aggregate can report on a skipped or failed upstream job; `test_doctored_smoke_gate_fails` proves `always()` alone, a PR-only gate, an `||` widening, a `!cancelled()` gate, a dropped `if:` and a re-hosted job each fail.
-  **CI-1 (2026-10-03, owner ruling on H-2, widening authorized by it):** the smoke jobs moved to `smoke.yml`, so the `smoke` assertions read `smoke.yml` (the two-form `if:` rule and `runs-on` stay) while the release and nightly assertions keep reading `wheels.yml`. C-002 also asserts `smoke.yml` triggers only on `push: branches: [main]` and `pull_request` (no `tags`, `schedule` or `workflow_dispatch`) and carries no publishing step of `PUBLISHING_PATTERNS`; `test_doctored_smoke_workflow_fails` injects each forbidden trigger, a widened push branch list, a dropped `pull_request` and each publishing step, and every one fails.
+  C-002 covers `smoke.yml` on PRs and pushes to `main` and `staging`. The aggregate
+  accepts that condition alone or with `always() &&`. Negative tests reject missing
+  branches, extra triggers, weakened gates, a changed host and publishing steps.
 - `test_ice_read_perf_bench_workflow.py` — **ICE-READ-PERF-0 (2026-09-19):** pins over the
   dispatch-only `ice-read-perf-bench` job of `aws-acceptance.yml`. The three leg jobs keep the nightly
   and run only on the schedule or `leg == acceptance`, once a wheel job passed. The dispatch offers `leg` (choice,

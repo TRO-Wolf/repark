@@ -5,7 +5,10 @@
 **Date:** 2026-12-18. **Filed by:** the orchestrator (`claude-fable-5-2`). **Measured:** 2026-12-18 by the reviewer of unit HS1 (`claude-opus-5-5`), as a read
 under ANSI on and off, on Spark 4.1.2 with Iceberg 1.11.0, on the product of main `f00825b63` (v1.5.12).
 
-**Status:** filed; assigned to the second containment unit (CONT2), whose first step measures the writes.
+**Status:** Open after #1630. [Local write reproduction](../../../../python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md) on both wheels.
+The [local candidate](../../../../python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md#local-candidate)
+refuses the measured failures. The owner approved temporary refusal on December 19.
+Full Spark semantics, review and release verification remain open.
 
 ## Finding
 
@@ -17,6 +20,8 @@ Spark counts `a` as a third key: its `grouping_id` values are 3, 5 and 6. RePark
 
 Unit HS1 refuses a key that holds a select alias in the Hive spelling. The standard spelling is open.
 
-Not measured: an alias used alone as a key, `spark.sql.groupByAliases=false`, and every write.
+The December 19 probe also reproduced the wrong rows on INSERT and CTAS.
+An alias used alone, `spark.sql.groupByAliases=false` and other write paths
+remain outside that probe.
 
 Up: [map.md](map.md).

@@ -3,7 +3,7 @@ name: pip-audit
 
 on:
   push:
-    branches: [main]  # PR coverage comes from `pull_request`; this avoids the double run
+    branches: [main, staging]  # PR coverage comes from `pull_request`; this avoids the double run
     paths: ["**/pyproject.toml", "uv.lock", ".github/workflows/pip-audit.yml"]
   pull_request:
     paths: ["**/pyproject.toml", "uv.lock"]

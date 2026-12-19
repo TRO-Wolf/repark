@@ -4,11 +4,11 @@ name: taplo
 
 on:
   push:
-    branches: [main]  # PR coverage comes from `pull_request`; this avoids the double run
+    branches: [main, staging]  # PR coverage comes from `pull_request`; this avoids the double run
     paths: ["**/*.toml", ".taplo.toml", ".github/workflows/taplo.yml"]
   pull_request:
     # Required PR checks cannot use path filters; non-matching PRs would wait forever. The filtered
-    # push trigger is only a main-branch record.
+    # push trigger records changes on main and staging.
 
 permissions:
   contents: read

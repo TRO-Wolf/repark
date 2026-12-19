@@ -174,7 +174,7 @@ async fn refuse_not_in_subquery_before_create(
 pub(crate) async fn execute_ctas(
     ctx: &SessionContext,
     catalogs: &CatalogRegistry,
-    ctas: Ctas,
+    mut ctas: Ctas,
     options: &crate::write_options::StatementWriteOptions,
 ) -> Result<DataFrame> {
     if ctas.or_replace {
@@ -206,6 +206,9 @@ pub(crate) async fn execute_ctas(
         catalogs.location_policy(&ctas.catalog) == Some(LocationPolicy::ServiceManagedLocation),
         "CTAS",
     )?;
+    if let Some(query) = crate::normalize::regrouped(ctx, &ctas.query_sql).await? {
+        ctas.query_sql = query;
+    }
     refuse_not_in_subquery_before_create(ctx, catalogs, &ctas.query_sql).await?;
     // Resolve locations before the SELECT.
     let mode = if existed {
