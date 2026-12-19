@@ -239,6 +239,18 @@ def test_expand_comma_join_with_aliases(spark: ReparkSession) -> None:
     )
 
 
+def test_distinct_from_operand_not_treated_as_table_ref(spark: ReparkSession) -> None:
+    expanded = spark._expand_bare_table_names_in_sql(
+        "SELECT e.id, e.c IS DISTINCT FROM h.c AS x, e.k <=> h.k AS y FROM t e, u h "
+        "WHERE e.k IS NOT DISTINCT FROM h.k"
+    )
+    assert expanded == (
+        "SELECT e.id, e.c IS DISTINCT FROM h.c AS x, e.k <=> h.k AS y FROM "
+        "`glue_catalog`.`default`.`t` e, `glue_catalog`.`default`.`u` h "
+        "WHERE e.k IS NOT DISTINCT FROM h.k"
+    )
+
+
 def test_cte_plus_comma_real_table_expands(spark: ReparkSession) -> None:
     sql = "WITH q AS (SELECT 1 AS id) SELECT * FROM q, real_t"
     expanded = spark._expand_bare_table_names_in_sql(sql)

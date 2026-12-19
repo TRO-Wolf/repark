@@ -650,6 +650,10 @@ class ReparkSession:
                 result.append(char)
                 index += 1
                 continue
+            if keyword.upper() == "FROM" and re.search(r"(?is)\bDISTINCT\s*$", query[:index]):
+                result.append(keyword)
+                index += len(keyword)
+                continue
             result.append(query[index : index + len(keyword)])
             index += len(keyword)
             while index < length and query[index].isspace():

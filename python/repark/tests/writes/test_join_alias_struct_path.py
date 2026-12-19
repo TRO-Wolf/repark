@@ -436,6 +436,59 @@ def test_a_dml_alias_named_as_spark_names_it_still_writes(session: Any, key: str
     assert stored(session, "t") == rows
 
 
+PAIRS = [(i, j) for i in (1, 2, 3, 4) for j in (1, 2, 3, 5)]
+SAME_C = {(1, 1), (2, 3), (4, 5)}
+SAME_K = {(1, 1), (3, 2), (4, 5)}
+DISTINCT_FROM = "SELECT e.id, h.id AS hid, e.c IS DISTINCT FROM h.c AS x"
+DISTINCT_READS = {
+    "distinct_select": (
+        f"{DISTINCT_FROM} FROM t e, u h",
+        [(i, j, (i, j) not in SAME_C) for i, j in PAIRS],
+    ),
+    "not_distinct_select": (
+        "SELECT e.id, h.id AS hid, e.c IS NOT DISTINCT FROM h.c AS x FROM t e, u h",
+        [(i, j, (i, j) in SAME_C) for i, j in PAIRS],
+    ),
+    "items_after_the_operand": (
+        f"{DISTINCT_FROM}, e.k <=> h.k AS y FROM t e, u h",
+        [(i, j, (i, j) not in SAME_C, (i, j) in SAME_K) for i, j in PAIRS],
+    ),
+    "not_distinct_where": (
+        "SELECT e.id, h.id AS hid FROM t e, u h WHERE e.k IS NOT DISTINCT FROM h.k",
+        sorted(SAME_K),
+    ),
+}
+
+
+def seed_distinct(spark: Any) -> None:
+    for statement in (
+        "CREATE TABLE t (id INT, k INT, v INT, c DOUBLE) USING iceberg",
+        "INSERT INTO t VALUES (1, 1, 10, 1.0), (2, 2, 20, NULL), (3, NULL, 30, 3.0), "
+        "(4, 4, 40, 4.0)",
+        "CREATE TABLE u (id INT, k INT, c DOUBLE) USING iceberg",
+        "INSERT INTO u VALUES (1, 1, 1.0), (2, NULL, 2.0), (3, 3, NULL), (5, 4, 4.0)",
+        "CREATE TABLE t3 (x INT, y INT) USING iceberg",
+    ):
+        spark.sql(statement).collect()
+
+
+@pytest.mark.parametrize("key", sorted(DISTINCT_READS))
+def test_a_distinct_from_operand_through_a_comma_join_alias_reads_sparks_rows(
+    session: Any, key: str
+) -> None:
+    seed_distinct(session)
+    sql, rows = DISTINCT_READS[key]
+    assert ordered(session.sql(sql).collect()) == ordered(rows)
+
+
+def test_an_insert_over_a_not_distinct_from_comma_join_stores_sparks_rows(session: Any) -> None:
+    seed_distinct(session)
+    session.sql(
+        "INSERT INTO t3 SELECT e.id, h.id FROM t e, u h WHERE e.k IS NOT DISTINCT FROM h.k"
+    ).collect()
+    assert stored(session, "t3") == ordered(SAME_K)
+
+
 def native_door(root: Path) -> Any:
     import repark
     from repark._native import PyReparkSession
