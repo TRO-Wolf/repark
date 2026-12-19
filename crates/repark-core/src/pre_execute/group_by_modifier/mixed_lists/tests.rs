@@ -206,3 +206,116 @@ fn an_expression_string_takes_the_same_rewrite() {
         "{unordered}"
     );
 }
+
+#[test]
+fn a_word_that_only_spells_grouping_id_leaves_the_block_alone() {
+    let mut left = vec![
+        "SELECT k, v, count(*) AS GROUPING_ID FROM u GROUP BY GROUPING SETS ((k), (v)), k"
+            .to_string(),
+        "WITH c AS (SELECT k, v, count(*) AS grouping_id FROM u GROUP BY ROLLUP (k), v) \
+         SELECT * FROM c"
+            .to_string(),
+        "INSERT INTO tgt SELECT k, v, 0 AS grouping_id, count(*) AS y FROM u \
+         GROUP BY CUBE (k), ROLLUP (v)"
+            .to_string(),
+        "SELECT k, grouping_id, count(*) AS y FROM t2 GROUP BY ROLLUP (k), grouping_id".to_string(),
+        "SELECT k, v, grouping__id() AS g FROM u GROUP BY ROLLUP (k), v".to_string(),
+        "SELECT k, v, u.grouping__id AS g FROM u GROUP BY ROLLUP (k), v".to_string(),
+    ];
+    for word in ["grouping_id", "grouping__id", "Grouping__Id"] {
+        left.extend([
+            format!("SELECT k, v, count(*) AS {word} FROM u GROUP BY ROLLUP (k), v"),
+            format!("SELECT k, v, count(*) {word} FROM u GROUP BY CUBE (k), ROLLUP (v)"),
+            format!(
+                "SELECT {word}.k, v, count(*) AS y FROM u AS {word} GROUP BY ROLLUP ({word}.k), v"
+            ),
+            format!("SELECT a, b, count(*) AS y FROM u AS {word} (a, b) GROUP BY ROLLUP (a), b"),
+            format!(
+                "WITH {word} AS (SELECT k, v FROM u) SELECT k, v FROM {word} GROUP BY ROLLUP (k), v"
+            ),
+            format!("SELECT k, x.{word}, count(*) AS y FROM s GROUP BY ROLLUP (k), x.{word}"),
+            format!("SELECT k, v, '{word}' AS a FROM u GROUP BY ROLLUP (k), v"),
+            format!("SELECT k, v /* {word}() */ FROM u GROUP BY ROLLUP (k), v -- {word}"),
+        ]);
+    }
+    for sql in left {
+        assert!(regroup(&sql, true).is_none(), "{sql}");
+    }
+}
+
+#[test]
+fn the_word_beside_a_real_call_keeps_the_rewrite() {
+    let sets = "GROUPING SETS ((k, v), (v))";
+    for word in ["grouping_id", "grouping__id", "Grouping__Id"] {
+        let field = format!("x.{word}");
+        let cases = [
+            (
+                format!("SELECT k, v, grouping_id() AS g, count(*) AS {word} FROM u"),
+                "k",
+                "v",
+            ),
+            (
+                format!("SELECT {word}.k, v, grouping_id() AS g FROM u AS {word}"),
+                "k",
+                "v",
+            ),
+            (
+                format!("SELECT a, b, grouping_id() AS g FROM u AS {word} (a, b)"),
+                "a",
+                "b",
+            ),
+            (
+                format!(
+                    "WITH {word} AS (SELECT k, v FROM u) SELECT k, v, grouping_id() FROM {word}"
+                ),
+                "k",
+                "v",
+            ),
+            (
+                format!("SELECT k, {field}, grouping_id() AS g FROM s"),
+                "k",
+                &field,
+            ),
+            (
+                format!("SELECT k, v, '{word}' AS a, grouping_id() AS g FROM u"),
+                "k",
+                "v",
+            ),
+            (
+                format!("SELECT k, v, grouping_id() /* {word} */ FROM u"),
+                "k",
+                "v",
+            ),
+        ];
+        for (head, first, second) in &cases {
+            let sql = format!("{head} GROUP BY ROLLUP ({first}), {second}");
+            let expected =
+                format!("{head} GROUP BY GROUPING SETS (({first}, {second}), ({second}))");
+            assert_eq!(rewritten(&sql), expected, "{sql}");
+        }
+    }
+    let read = "SELECT k, grouping__id, count(*) AS y FROM t3 GROUP BY ROLLUP (k), grouping__id";
+    assert!(rewritten(read).ends_with("GROUPING SETS ((k, grouping__id), (grouping__id))"));
+    assert!(rewritten(&format!("{G}ROLLUP (k), v")).ends_with(sets));
+}
+
+#[test]
+fn a_statement_sqlparser_cannot_read_takes_the_text_edit_unchecked() {
+    for item in ["grouping_id() AS g", "count(*) AS grouping_id"] {
+        let sql = format!(
+            "COPY (SELECT k, v, {item} FROM u GROUP BY ROLLUP (k), v) TO 'out' STORED AS PARQUET"
+        );
+        assert!(
+            Parser::parse_sql(&DatabricksDialect {}, &sql).is_err(),
+            "{sql}"
+        );
+        assert_eq!(
+            rewritten(&sql),
+            format!(
+                "COPY (SELECT k, v, {item} FROM u GROUP BY GROUPING SETS ((k, v), (v))) \
+                 TO 'out' STORED AS PARQUET"
+            ),
+            "{sql}"
+        );
+    }
+}
