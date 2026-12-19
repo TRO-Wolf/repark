@@ -40,3 +40,16 @@ here so `integer_spark.rs` stays under its `check_rust_file_size` ceiling.
   refuse (message class residue R-INTDIV-9). Only integer targets fed by a floating source in
   a plan that contains `/` are touched, so integral→integral and string stores are unchanged.
   Inline pins store into BIGINT and INT `MemTable`s.
+- `negate.rs` — **SIMP1-NEG (2026-12-19):** `SparkIntegerNegate`
+  (`spark_integer_negate`) rewrites `Expr::Negative` over TINYINT, SMALLINT, INT
+  and BIGINT into `__repark_spark_int_negate__` (`spark_integer_negate_udf`):
+  the input type is kept and NULL gives NULL; the minimum raises
+  `[ARITHMETIC_OVERFLOW]` with ANSI on and wraps with ANSI off (Spark 4.1.2,
+  measured). DataFusion 54.1.0's simplifier matches `Expr::Negative` only, so
+  `(-A) & A`, `(-A) | A`, `(-A) ^ A` (`is_negative_of`) and `-(A & B)`,
+  `-(A | B)`, `-(-A)` (`distribute_negation`) no longer fire on integers.
+  The rule is seated after `TypeCoercion` in `analyzer_rules()` and appended
+  by `install_integer_overflow` after `SparkIntegerOverflow`, so the Spark
+  door, the native door and the repark-sql dialect all carry it. Not
+  rewritten: a negated integer literal that is not its type's minimum, an
+  operand that holds a lambda variable, DECIMAL, FLOAT, DOUBLE and intervals.

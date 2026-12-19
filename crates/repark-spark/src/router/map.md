@@ -19,7 +19,7 @@ Lib-root battery: `../tests/`
 
 - `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), reverted RP-61 (2026-10-28):** `execute_delete`/`execute_update`: no check (`refuse_unreadable_delete_format`, `repark_writer_takes`, `3d24ad40`); encryption `catalog_ops.rs` (BUG-001). (`repark.sql()`) carded NATIVE-DOOR-DELETE-FORMAT-1.
 - `delete_update.rs` — **ENC-1 round 2 (2026-10-09):** DELETE/UPDATE from `../router.rs` (1000-line ceiling): refuse `encryption.key-id`; ObjectName-only (BUG-001). **C-4 merge (2026-10-10):** `execute_update`: `update.rs` upsert check after P11 (`CONNECT-DECL-pg-write-upsert`). pins: enc-1/C-005, c-4/C-013
-- `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert` (U6 `execute_insert_routed`) aliases repeats (`__repark_col_<n>`) in `SELECT` (PARTITION); `PreparedInsert.owned_append`. Round 3 (2026-09-25): raw source→PARTITION. Round 4 (2026-09-25, V-003): `*`+column-named aliases. Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally` (Postgres only): UNNAMED positional; Iceberg skip. **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** `rewrite_positional_insert`→`void_type::refuse_insert_source_types` refuses INSERT `-NULL`, STRING; `router.rs` 1000-line ceiling. **Fold 2026-09-29 (RT-1..RT-3):** `-NULL` only; STRING base.
+- `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert` (U6 `execute_insert_routed`) aliases repeats (`__repark_col_<n>`) in `SELECT` (PARTITION); `PreparedInsert.owned_append`. Round 3 (2026-09-25): raw→PARTITION. Round 4 (2026-09-25, V-003): `*`+named aliases. Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally` (Postgres): UNNAMED; Iceberg skip. **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** `rewrite_positional_insert`→`void_type::refuse_insert_source_types` refuses `-NULL`, STRING; `router.rs` 1000-line ceiling. **Fold 2026-09-29 (RT-1..RT-3):** `-NULL` only; STRING base.
 
 - `tests.rs` — `#[cfg(test)] mod tests;` in `../router.rs`.
   **MW-6:** CALL covers procedures, incl. `register_table`.
@@ -37,7 +37,7 @@ Lib-root battery: `../tests/`
 - `shadow/bridge/tests/combine.rs` — D-NEST: 36 statements differing in nested flags (set ops, CASE, combined table, comparisons/IN, join) vs today/Spark 4.1.2; differing-field union refused.
 - `shadow/bridge/tests/nested_nanos.rs` — D-NEST: per combine site, nanos structs with differing flags stay as main holds them; UNION ALL takes no cast to nanos.
 - `shadow/bridge/tests/function_flags.rs` — D-FNNULL: 22 statements over ten declared functions vs live Spark 4.1.2; `IS NULL` over a declared call, `date_format` past chrono range, nanos shapes keep today's answers.
-- `shadow/bridge/tests/folded_nulls.rs` — D-FNNULL: three-answer pins (today, bridged, Spark 4.1.2); null-test folds at literal/column Spark's, at `VALUES` departs (VALUES-FOLD-1); simplifier-drop examples pinned; `A * 0`/negated comparison unreached.
+- `shadow/bridge/tests/folded_nulls.rs` — D-FNNULL: three-answer pins (today, bridged, Spark 4.1.2); null-test folds at literal/column Spark's, at `VALUES` departs (VALUES-FOLD-1); simplifier-drop examples pinned; `A * 0`/negated comparison unreached. **SIMP1-NEG (2026-12-19):** since SIMP1-NEG the integer negation identities keep a raising operand, so today's route, the bridged plan and Spark raise alike, and at ANSI off over `VALUES` they answer Spark's rows.
 - `shadow/bridge/tests/struct_keys.rs` — SKO1: renamed/reordered/deep/case-only struct/array keys (NULL, TIMESTAMP_NTZ, field/element reads; ANSI ±) vs today/Spark; explicit casts/`=`/`IN`/join/`CASE` keep today's.
 - `shadow/functions.rs` — function lookup: dialect's + seven families' declarations.
 - `shadow/record.rs` — record format incl. `X` line. B1b-2a adds `B` outcome, `D` drift lines.
@@ -46,23 +46,23 @@ Lib-root battery: `../tests/`
 - `shadow/settings/tests/regions.rs`, `shadow/settings/tests/spark_offsets.tsv` — listed-region offsets at 24 instants vs Spark; 590 regions, 13 `SystemV/*` ruleless.
 - `shadow/types.rs` — Arrow to engine types. NS1: Arrow nanos → engine nanos type; `holds_nanos` finds at any depth.
 - `shadow/tests.rs` — mode as written, any case: builder conf, running session, env default (child).
-- `comment_on_table.rs` — **IPI-26/27 round 2 (2026-09-20):** `COMMENT ON TABLE t IS 'lit'`/`IS NULL` intercept (`DatabricksDialect`); `COMMENT ON COLUMN` passes; sets/unsets `comment` like `SET TBLPROPERTIES` (cell `D-COMMENT-ON`). Pins inline; door: [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
-- `hive_change_column.rs` — **IPI-26/27 round 2 (2026-09-20); rename refusal (2026-09-21):** Hive `ALTER TABLE t CHANGE` intercept (`SparkSqlDialect`); rename form (`old` != `new`) refused with `[PARSE_SYNTAX_ERROR]`/SQLSTATE 42601; execute applies `UpdateColumnType`/`UpdateColumnDoc` (cell `D-X-CHANGE-COLUMN-TYPE`). Pins inline; door: [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py) and [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
+- `comment_on_table.rs` — **IPI-26/27 round 2 (2026-09-20):** `COMMENT ON TABLE t IS 'lit'`/`IS NULL` intercept (`DatabricksDialect`); sets/unsets `comment` as `SET TBLPROPERTIES` (cell `D-COMMENT-ON`). Door: [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
+- `hive_change_column.rs` — **IPI-26/27 round 2 (2026-09-20); rename refusal (2026-09-21):** Hive `ALTER TABLE t CHANGE` intercept (`SparkSqlDialect`); rename (`old` != `new`) refused `[PARSE_SYNTAX_ERROR]`/SQLSTATE 42601; applies `UpdateColumnType`/`UpdateColumnDoc` (cell `D-X-CHANGE-COLUMN-TYPE`). Door: [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py) and [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
 - `table_props_ddl.rs` — **IPI-26/27 round 4 (2026-09-21, cell `D-SET-LOCATION`):**
-  the `ALTER TABLE <cat.ns.tbl> SET LOCATION '<literal>'` intercept (does not survive
-  sqlparser). The `DatabricksDialect` reader claims only
+  the `ALTER TABLE <cat.ns.tbl> SET LOCATION '<literal>'` intercept (unparsable)
+  `DatabricksDialect` claims only
   after `SET LOCATION` — so
-  `SET/UNSET TBLPROPERTIES` and other ALTER forms pass through;
-  a claimed malformed tail refuses naming the
-  clause. Execute moves location
-  through `repark_iceberg::write::set_location::set_table_location` behind the
-  `parsed_ddl("ALTER TABLE")` gate, then invalidates the
-  touched namespace — convention, not a
-  tested leg; no pin observes it. Unit pins are
+  `SET/UNSET TBLPROPERTIES`/other ALTER pass;
+  malformed tail refuses naming the
+  clause. Moves location
+  via `repark_iceberg::write::set_location::set_table_location` behind
+  `parsed_ddl("ALTER TABLE")`, then invalidates the
+  namespace — convention, untested;
+  unpinned. Pins are
   inline; door pins are
   [ice_ddl_clauses_1.rs](../../tests/unit/ice_ddl_clauses_1.rs) and
   [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py)
-  (first linked from the `comment_on_table.rs` row above).
+  (first linked in `comment_on_table.rs` above).
 - `pg_insert.rs` — **C-4 step 2 (2026-10-09):** Postgres-target INSERT routing here
   (router child: `../router.rs` at line ceiling, `../lib.rs` at
   re-export ceiling). Appends drive shared `repark_core::write_postgres` sink; overwrite
