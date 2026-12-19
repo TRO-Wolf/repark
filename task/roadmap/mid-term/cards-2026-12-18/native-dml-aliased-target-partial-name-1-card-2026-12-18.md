@@ -6,9 +6,9 @@
 4.1.2 with Iceberg 1.11.0, on the product of main `f00825b63` (v1.5.12) and on #1625's head, through the native
 door with ANSI on.
 
-**Status:** filed; assigned to the second containment unit (CONT2). The owner merged #1625 with this finding open.
+**Status:** Contained on main by [#1630](https://github.com/TRO-Wolf/repark/pull/1630) on 2026-12-19. See [release state](../../../../STATUS.md#release-state) for availability.
 
-## Finding
+## Finding before #1630
 
 With `t (k, v)` = (1,1), (2,2), (3,3), on the native door:
 `DELETE FROM hc.ns.t AS a WHERE t.k > 1`, and the same with `ns.t.k > 1` and `ns.T.K > 1`.

@@ -5,11 +5,9 @@
 **User-facing** documentation: how to *use* repark, written for a data engineer adopting it as a
 PySpark replacement. Plain Markdown, no site tooling.
 
-This directory is the one place in the repo aimed at a **user** rather than a contributor. The
-contributor spine ([../../AGENTS.md](../../AGENTS.md), [../../ARCHITECTURE.md](../../ARCHITECTURE.md),
-[../../DEVELOPMENT.md](../../DEVELOPMENT.md), [../testing.md](../testing.md)) is not restated here,
-and nothing here is authoritative: a guide **describes** behavior the engine already has and
-**links** the document that owns each fact —
+For product and engineering decisions see [PROJECT](../../PROJECT.md),
+[architecture](../../ARCHITECTURE.md), [development](../../DEVELOPMENT.md)
+and [testing](../testing.md). The guides describe shipped behavior and link to
 [../spark-sql-iceberg-parity.md](../spark-sql-iceberg-parity.md) for every difference from Apache
 Spark, [../../STATUS.md](../../STATUS.md) for release and delivery state, the ADRs for why a
 boundary exists. A guide that restates one of those is wrong by construction.

@@ -9,7 +9,7 @@ audited implementation units. It contains no claim that the proposed capabilitie
 **Retires:** promote this brief to the mid-term roadmap when an intake evaluates it. Freeze and
 archive it when accepted charters and the amended release roadmap account for every proposal and
 open decision below. Link those successors from the archived record. Use the document lifecycle
-in [the clerk card](../../../.agents/roles/clerk.md#markdown-document-lifecycle).
+in [the clerk card](https://github.com/TRO-Wolf/repark/blob/001729689194107ee15e15350aaa81b59a40ec2c/.agents/roles/clerk.md#markdown-document-lifecycle).
 
 The production runtime constraint in §1 is owner-confirmed. The sequence, initial scope, and
 design candidates below are recommendations. Saving this brief does not approve an implementation
@@ -52,7 +52,7 @@ them: DataFusion and Arrow, the owned Iceberg fork, the two SQL doors, and sessi
 
 ## 2. Read this at pickup
 
-1. Follow [AGENTS.md's read path](../../../AGENTS.md#read-first), then read this document.
+1. Follow [AGENTS.md's read path](https://github.com/TRO-Wolf/repark/blob/001729689194107ee15e15350aaa81b59a40ec2c/AGENTS.md#read-first), then read this document.
 2. Read [STATUS.md](../../../STATUS.md) for current delivery state. Do not use this dated brief
    as a substitute for it.
 3. Read the [release roadmap](release-roadmap-2026-08-29.md),
@@ -61,7 +61,7 @@ them: DataFusion and Arrow, the owned Iceberg fork, the two SQL doors, and sessi
 4. Inspect the current checkout, uncommitted work, and relevant merged changes. Reconcile only
    the applicable delta through the existing pickup procedure. Preserve other work in flight.
 5. Resolve the decisions required by the first unit in §12. Turn that unit's scope into an
-   enumerated proposition ledger through [SEPMO](../../../.agents/skills/sepmo/SKILL.md).
+   enumerated proposition ledger through [SEPMO](https://github.com/TRO-Wolf/repark/blob/001729689194107ee15e15350aaa81b59a40ec2c/.agents/skills/sepmo/SKILL.md).
 6. Bind acceptance tests, actual implementation paths, dependencies, and verification commands
    before implementation. Read the affected directories' maps. Apply the engineering and
    language-specific skills required by the contract.
@@ -485,7 +485,7 @@ direction until its versioned domain and acceptance criteria are enumerated.
 ## 13. Proof and handoff requirements
 
 Follow [docs/testing.md](../../../docs/testing.md) and the
-[SEPMO lifecycle](../../../.agents/skills/sepmo/SKILL.md) for implementation. The future scope
+[SEPMO lifecycle](https://github.com/TRO-Wolf/repark/blob/001729689194107ee15e15350aaa81b59a40ec2c/.agents/skills/sepmo/SKILL.md) for implementation. The future scope
 ledger must distinguish established requirements, unresolved design assumptions, and measured
 implementation results. This brief is not a substitute for that ledger.
 
@@ -501,7 +501,7 @@ For each delivery group, the future handoff should link:
 - Operational rollback/recovery instructions that are executable within granted authority.
 - Disk checks, task-owned cleanup, and deliberately retained artifacts.
 
-Use the verification tiers defined in [AGENTS.md](../../../AGENTS.md#verify-before-done) and
+Use the verification tiers defined in [AGENTS.md](https://github.com/TRO-Wolf/repark/blob/001729689194107ee15e15350aaa81b59a40ec2c/AGENTS.md#verify-before-done) and
 [DEVELOPMENT.md](../../../DEVELOPMENT.md). Do not treat a local run as live AWS acceptance or
 an unexecuted test plan as evidence. No implementation or infrastructure action is authorized
 merely because it appears in this proposal.

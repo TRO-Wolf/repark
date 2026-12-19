@@ -1,71 +1,5 @@
 # Hand-off to the next orchestrator — Iceberg format-v2 label closeout, 2026-11-07 (~15:00 UTC)
 
-The previous orchestrator session ended with ANSI-SUBSCRIPT-AND-AMBIGUOUS-FIELD-1 (PR #1267) paused on the
-owner's condition after its fourth verifier round. This document is the whole hand-off: where main stands, what is
-in flight, the queue in order, the mechanics the repo does not carry, and the questions the owner still owns. The
-session-local locations (scratch clones, briefs, verifier outputs, reproduction runs) are not in the repo; they are in
-the project memory directory under `handoff-2026-11-07-paths.md` and `ansisub-pause-2026-11-07.md`.
-
-## 0. Read first, then obey
-
-1. [AGENTS.md](../AGENTS.md) from `origin/main` and its read path; [STATUS.md](../STATUS.md) for state;
-   [task/lessons.md](lessons.md) for the dated owner rulings. The project memory directory carries the dated rulings
-   as one file each; read `MEMORY.md` there, then `ansisub-pause-2026-11-07.md`, then
-   `map-policy-evaluation-2026-10-29.md` (the running log of every round since 2026-10-29).
-2. **Standing rules, in effect** (each has a dated lessons entry or memory file):
-   - Anthropic models write NO comments in code (Rust `//`, `///`, `//!`; Python, YAML, shell, TOML `#`). Markdown
-     prose is fine. Attributes such as `#[derive]` are not comments. Fork exceptions: the verbatim Apache licence
-     header and a one-line doc comment under `#![deny(missing_docs)]`.
-   - Commit trailer, exactly and last: `Authored-By: Claude (<model-id>) <noreply@anthropic.com>`; Muse lanes
-     `Authored-By: Muse Spark (muse-spark-1.3-contributor) <noreply@meta.ai>`. Never `Co-Authored-By`, never a
-     session link, never a scratch or home path, in commits or PR bodies. The owner's rule overrides the tool's
-     attribution reminder.
-   - No account id, bucket name, region, ARN, catalog or table name from the owner's bug report in repo or
-     artifact text.
-   - Lanes, clerks and verifiers never touch the owner's code directory; every lane runs in a scratch clone under
-     the session scratchpad with the `TRO-Wolf` identity, push URL disabled; only the orchestrator pushes
-     (`git push https://github.com/TRO-Wolf/<repo> HEAD:<branch>`) and opens PRs; agents never merge; merges only on
-     the owner's word naming the PR; the label PR needed an explicit word.
-   - **Opus means `claude-opus-5-5` only**, verified from the task transcript
-     (`grep -oE '"model":"[^"]+"' tasks/<id>.output`) at every hand-back. Builder lanes are Opus 5.5. Clerks are
-     Haiku 5.5 at effort xhigh or Muse. Frontier models write no map rows, ledger rows or docs prose (briefs and PR
-     bodies excepted; mechanical path, row, baseline-number and formatting fixes with the orchestrator's trailer
-     are allowed).
-   - Muse MAX is the standing second verifier on every product PR; merge on the union of PASS. Since 2026-11-06 the
-     order is Muse first, Opus only after a Muse PASS (usage).
-   - CI green before any verifier (push the builder head first; watch by commit sha with
-     `gh api repos/TRO-Wolf/repark/commits/<sha>/check-runs` and wait until at least 20 checks are registered).
-     Every verifier finding is reproduced by the orchestrator before a fix round. A failed test is never re-run
-     without the owner's word; a job cancelled at its time cap with no failed test may be re-run once.
-   - One-round design (2026-11-03): the clause is a measured table; cap one build, one critique, one delta, one
-     re-check, then park. A panic, a wrong read or a wrong write blocks the label regardless. Cards are for
-     refusal text, over-refusal and refuse-with-hint only. Ruling 76(a): no hint or refusal names a data-deleting
-     action.
-   - Rules adopted 2026-11-05: before any divergence is ruled a card it is measured inside DELETE and UPDATE
-     predicates and an INSERT source (the DML-reach rule); a special-values row (NaN, -0.0, '', null, extremes)
-     per family; audit probe cells are permanent in the corpus; verifier briefs carry the standing claim "the same
-     expression in DML".
-   - Builder briefs name the full facade suite (`pytest python/repark/tests -n 8`, one process), the pre-commit
-     script list by hand (`scripts/check_lib_py.sh`, `check_lib_rs.sh`, `check_rust_file_size.sh`,
-     `check_docstring_presence.sh`, `python3 scripts/sync_map_md.py --check`, `check_map_md.sh`,
-     `check_crate_dag.sh` with `cargo metadata` piped in, `check_manifest.sh`,
-     `python3 scripts/check_docs_compaction.py`, `uvx typos@1.47.2`, ruff check and format),
-     `pytest python/repark-parity/tests -n 8` (it mirrors the `check_lib_py` baselines in
-     `test_cap_1_source_file_line_cap.py`), `cargo fmt --all -- --check` before retiring any size row (fmt can grow
-     a file), `make rust-panic-ban` and `make rust-clippy`.
-   - Baseline rows are lowered by hand to the exact size only, never raised, never `--update-baselines`; map rows
-     may be condensed, never removed while the file exists. The STATUS line `_Last updated: 2026-09-12._` is pinned
-     by `python/repark-parity/tests/test_v1_gate_docs.py` and never changes.
-   - Workers `taskset -c 0-25`, `CARGO_BUILD_JOBS=8 RUST_TEST_THREADS=8`; heavy runs under
-     `systemd-run --user --scope -p MemoryMax=40G --same-dir --quiet`; one Spark 4.1.2 oracle JVM at a time
-     (`JAVA_HOME=/usr/lib/jvm/zulu-17-amd64`); fork lanes `flock /tmp/fork-build.lock` and `CARGO_INCREMENTAL=0`;
-     the rm guard needs `"${S:?}/${d:?}/target"` spelling; no foreground `sleep` chains; one CI watcher per batch.
-   - Never amend or force-push a pushed head (merge main, never rebase); never base a PR on another PR's branch;
-     ledgers already on main are append-only; verdict words are PROVEN, OPEN, REJECTED only.
-   - Usage: one lane at a time (owner, 2026-11-02; at 76 % weekly on 2026-11-05). The owner's usage reset is the
-     morning of 2026-11-07. Subagent prompt-cache TTL is one hour; keep the orchestrator's turns minimal and read
-     only tails of long outputs.
-
 ## 1. Where main stands
 
 - **Merged this cycle (all with records):** HADOOP-DISCOVERY-RULE-1 (#1250, #1251), the five-family corpus
@@ -134,32 +68,6 @@ the project memory directory under `handoff-2026-11-07-paths.md` and `ansisub-pa
 5. Dependabot PRs #1264 and #1240 and the older parked product PRs (#1071, #1048, #1038, #1037, #1014, #1011,
 6. **2026-11-09, STRUCT-COMPARE-BY-POSITION-1 (S1, wrong write; ledger C-116).** Queued after unit C's Opus re-check, ruled 2026-11-09. Card: `task/roadmap/mid-term/struct-compare-by-position-1-card-2026-11-09.md`; the measured table is section 1 of the Fable evaluation of 2026-11-09. Not dispatched.
    #1000) are untouched by this cycle and keep their earlier rulings.
-
-## 4. Mechanics the repo does not carry
-
-- **Lanes and clones.** Each unit builds in a scratch clone of the repo; verifiers get their own clones checked
-  out at the PR head with the head wheel installed (`uvx maturin@1.14.1 develop` from `python/repark`). The
-  previous session's clones, briefs and probe outputs are listed with their absolute locations in the memory
-  file `handoff-2026-11-07-paths.md`; they live under `/tmp` and survive until a reboot or a cleanup.
-- **Brief patterns.** Builder briefs: findings with reproduce keys and measured Spark answers, the delta in
-  numbered steps, the cards not to touch, the gate list of §0, the hand-back JSON in an untracked
-  `handback-notes.md`. Verifier briefs: a common file plus one per verifier, claims numbered, each PROVEN or a
-  finding with a reproduce command, severity S1 in DML, S2 in a SELECT, text differences as cards, attestation
-  categories from `.agents/skills/sepmo/references/05-critic.md`, hand-back as a verdict file (Opus) or the
-  launcher's `handback.json` (Muse). Clerk briefs follow the DQ-IDENTIFIERS-CONFIG-REFUSE-1 records brief.
-- **Muse launcher.** `~/.claude/skills/muse-worker/muse-worker.sh --lane <lane> --repo <clone> --brief <file>
-  --role critic --effort max --max-steps 160`; runs land under `/tmp/muse-worker/<lane>/<utc>/handback.json`;
-  verify the identity file and the `runs.tsv` row at every hand-back.
-- **Spark oracle.** Spark 4.1.2 with Iceberg 1.11.0 on this box; drivers take an absolute warehouse and write
-  JSON; the audit's `spark_util.spark_session(warehouse, name)` helper; one JVM at a time; the hadoop catalog
-  for DML readbacks.
-- **Known environment noise on the clones (not findings):** the full facade suite can fail
-  `io/test_mapinarrow_oracle.py` and `io/test_pandas_udf_oracle.py` when the clone's PySpark worker lacks
-  pyarrow or pandas (the files pass alone and CI is green), and `perf/test_t2_spill_reach.py` can hang a full run
-  near the end (run the file alone). DataFusion's duplicate-struct-field check is a debug assertion: prove "no
-  panic" on the dev profile and re-check answers on the release wheel.
-- **Memory hygiene.** The memory index must stay under its size limit; keep index lines short and put detail in
-  topic files. The running log for this cycle is `map-policy-evaluation-2026-10-29.md`.
 
 ## 5. Open questions for the owner (ask in plain text; do not block on them)
 

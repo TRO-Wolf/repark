@@ -70,7 +70,7 @@ def _bin_map(title: str, rows: str) -> str:
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
     _git(tmp_path, "init", "-q", "-b", "main")
-    _write(tmp_path, "AGENTS.md", "# AGENTS\n")
+    _write(tmp_path, "DEVELOPMENT.md", "# Development\n")
     _write(tmp_path, "task/map.md", "# map\n\n## Contents\n- [ledgers/](ledgers/map.md) — bins\n")
     _write(
         tmp_path,

@@ -5,7 +5,7 @@
 **Date:** 2026-12-18. **Filed by:** the orchestrator (`claude-fable-5-2`). **Measured:** 2026-12-18 by the reviewer of unit HS1 (`claude-opus-5-5`), as reads
 under ANSI on and off, on Spark 4.1.2 with Iceberg 1.11.0, on the product of main `f00825b63` (v1.5.12).
 
-**Status:** filed; assigned to the second containment unit (CONT2), whose first step measures the writes.
+**Status:** Open after #1630. [Local write reproduction](../../../../python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md) on both wheels.
 
 ## Finding
 
@@ -21,6 +21,8 @@ Measured wrong the same way: `k != 1` against `NOT (k = 1)`, `-k` against `negat
 
 Unit HS1 refuses the class in the Hive spelling `GROUP BY a, b GROUPING SETS (...)`. The standard spelling is open.
 
-Not measured: `ROLLUP` and `CUBE` with two such keys, the DataFrame methods, and every write.
+The December 19 probe also reproduced the `nvl` and `coalesce` mismatch on
+INSERT and CTAS. Other key pairs on writes, `ROLLUP` and `CUBE` with such
+keys, DataFrame methods and other write paths remain outside that probe.
 
 Up: [map.md](map.md).

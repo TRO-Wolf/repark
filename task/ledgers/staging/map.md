@@ -680,7 +680,7 @@ A unit's pin binding is its `<unit>-pins.md` beside its ledger (one `C-NNN: <pat
   pins: perf-unpivot-1/C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-008, C-009,
   C-010, C-011, C-012, C-013
 - [sepmo-e0-e1-ledger.md](sepmo-e0-e1-ledger.md) —
-  **SEPMO-E0E1 (2026-09-06), in flight, round 3:** telemetry inventory (E-0) and usage
+  **SEPMO-E0E1 (2026-09-06)** — telemetry inventory (E-0) and usage
   collector (E-1). Minority truncated JSONL and exit-without-terminal are degraded
   records; majority-bad still fails. Muse tokens come from the session store
   (`runs.tsv` join, `.msp-view-v1` pinned); cost is still absent. Grok live keys
@@ -690,17 +690,8 @@ A unit's pin binding is its `<unit>-pins.md` beside its ledger (one `C-NNN: <pat
   `sepmo/e0-e1-usage-collector`.
   pins: sepmo-e0-e1/C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-008
 - [sepmo-e2-ledger.md](sepmo-e2-ledger.md) —
-  **SEPMO-E2 (2026-09-06), in flight, round 3:** compact role packets. Packet
-  format v1 (eight field groups, stable prefix then dynamic, source identity,
-  version), assembler `scripts/sepmo_packet.py` plus
-  `scripts/sepmo_packet_extract.py` (`build` / `check` / `diff`), three
-  converted campaign briefs as fixtures plus two prefix-only briefs,
-  constraint-preservation tests (sidecar `STABLE_RULES` equality, trailer,
-  re-render, `bash -n` through `build`/`check`, unbackticked boundary paths
-  through `build`, prefix-negating phrases), and a baseline table against E-0
-  cached/uncached ratios with no token-savings claim. Adoption proposal names
-  `--brief` / `--followup`. `risk_tier: standard`. Branch
-  `sepmo/e2-compact-packets`.
+  **SEPMO-E2 (2026-09-06)** — historical packet format and baseline.
+  `scripts/sepmo_packet.py` supports `check` and `diff` on archived fixtures.
   pins: sepmo-e2/C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-008
 - [set-ansi-runtime-1-ledger.md](set-ansi-runtime-1-ledger.md) —
   **SET-ANSI-RUNTIME-1 round 1 (2026-09-15), in flight:** runtime `SET` and

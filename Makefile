@@ -11,7 +11,7 @@
 #
 # Note: Rust uses `cargo test --locked --workspace` (NOT `--all-features`) on purpose — `--all-features`
 # enables repark-python's `extension-module`, which breaks linking a standalone test binary.
-# See AGENTS.md "PyO3 build notes".
+# See DEVELOPMENT.md "PyO3 build notes".
 
 .DEFAULT_GOAL := help
 
@@ -56,8 +56,11 @@ help: ## List available targets
 # Aggregated gates
 # ------------------------------------------------------------------------------------------------
 
+.PHONY: check-docs
+check-docs: check-manifest check-map-sync check-map-size check-docs-compaction check-docs-links check-ledgers check-ledger-grammar ## Verify the roadmap, maps, links and evidence records without a native build
+
 .PHONY: ci
-ci: rust-fmt-check rust-clippy rust-panic-ban check-crate-dag check-lib-rs check-rust-file-size check-lib-py check-python-conventions check-docstring-presence check-example-coverage check-manifest check-ledgers check-ledger-grammar check-map-size check-docs-compaction check-docs-links check-owner-ruling check-model-ban check-parity-live-dual-wire check-facade-shards check-engine-datafusion check-engine-match-arms check-engine-state check-engine-size rust-check py-lint py-format-check py-lock-check toml-check spell-check ## Fast gate (lint + format + static checks); see preflight for the full CI surface
+ci: rust-fmt-check rust-clippy rust-panic-ban check-crate-dag check-lib-rs check-rust-file-size check-lib-py check-python-conventions check-docstring-presence check-example-coverage check-manifest check-ledgers check-ledger-grammar check-map-size check-docs-compaction check-docs-links check-model-ban check-parity-live-dual-wire check-facade-shards check-engine-datafusion check-engine-match-arms check-engine-state check-engine-size rust-check py-lint py-format-check py-lock-check toml-check spell-check ## Fast gate (lint + format + static checks); see preflight for the full CI surface
 
 # `test` is the Rust workspace suite, and that is the whole of it — deliberately, not pending.
 # The Python suites are excluded because each needs something `cargo test` cannot give it:
@@ -248,7 +251,7 @@ sepmo-usage: ## Collect SEPMO worker usage records (not a CI gate). ARGS='collec
 	$(PYTHON) scripts/sepmo_usage.py $(ARGS)
 
 .PHONY: sepmo-packet
-sepmo-packet: ## Build/check/diff SEPMO compact worker packets (not a CI gate). ARGS='build …' or ARGS='check <packet>'
+sepmo-packet: ## Check or compare archived SEPMO packets with ARGS='check <packet>' or ARGS='diff <a> <b>'
 	$(PYTHON) scripts/sepmo_packet.py $(ARGS)
 
 .PHONY: check-lib-py
@@ -372,17 +375,13 @@ check-ledgers: ## Ledger lifecycle guard: bins, archive names, every ledger link
 	@# SSOT: scripts/ledger_lifecycle.py `check` — a `*-ledger.md` under task/ outside its bins,
 	@# an archive name whose date prefix disagrees with its month directory, a dead `-ledger.md`
 	@# link in ANY tracked markdown (sync_map_md covers maps only), and a completed/ or archive/
-	@# ledger edited beyond a link repair or a prepended errata note. Policy: AGENTS.md
+	@# ledger edited beyond a link repair or a prepended errata note. Policy: DEVELOPMENT.md
 	@# "Markdown document lifecycle". DUAL-WIRED: the `ledger lifecycle guard` step in ci.yml's
 	@# guards job mirrors this target (fetch-depth: 0 there). Change one, change the other.
 	python3 scripts/ledger_lifecycle.py check
 
 .PHONY: check-ledger-grammar
 check-ledger-grammar: ## Ledger grammar guard: clause rows, pins: citations, the Critic's attestation form (DL-2)
-	@# Meanings stay in .agents/skills/sepmo (SKILL.md "The gate is a ledger, not a score",
-	@# references/05-critic.md); the script owns the shape. EXCEPTIONS (seeded 2026-08-23) ratchet
-	@# down only. DUAL-WIRED: the `ledger grammar guard` step in ci.yml's guards job mirrors
-	@# this target. Change one, change the other.
 	python3 scripts/check_ledger_grammar.py
 
 .PHONY: ledger-archive
@@ -394,10 +393,6 @@ ledger-archive: ## Pickup step 0: file task/ledgers/completed/ into archive/yyyy
 	@# campaigns leave STATUS for docs/history/) and the gate reads the result.
 	python3 scripts/ledger_lifecycle.py archive
 	python3 scripts/check_docs_compaction.py
-
-.PHONY: check-owner-ruling
-check-owner-ruling: ## Preserve the owner ruling and its enforcement boundary byte-for-byte
-	python3 scripts/check_owner_ruling.py
 
 .PHONY: check-model-ban
 check-model-ban: ## Owner ruling 2026-10-17: no tracked file names an Opus 5.0 model id; Opus means claude-opus-5-5

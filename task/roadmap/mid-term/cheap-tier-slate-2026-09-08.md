@@ -5,14 +5,7 @@
 its ledger under `task/ledgers/staging/` when it starts.
 
 **What this is.** The owner asked for eight items on 2026-09-08 and ruled on the open questions
-the same day. This document turns them into work cards a cheap worker (GLM 5.3 Flash class via
-`oc-worker`, or Muse Spark 1.3 via `muse-worker`) can execute one round at a time, with every
-design decision made here so the worker never has to make one. The orchestrator keeps only
-what the mechanical tier cannot hold: the seed commits that touch dependencies, the audit of
-each hand-back, the gates, push, PR and the one Slack note.
-
-Reading order for a worker: §1 (how a round runs), then the one card it was launched on.
-Nothing else in this file is required reading for a round.
+the same day. The work cards record the decisions for each feature.
 
 ## 0. Owner rulings folded in (2026-09-08)
 
@@ -24,7 +17,6 @@ Nothing else in this file is required reading for a round.
 | R-4 | `repark.toml` (roadmap v1.4, card CFG-1) is pulled **ahead of 1.2 and 1.3**. | CFG-1 |
 | R-5 | The Ballista audit runs **as Milestone 0 of the Rust migration pilot** (the rust-unification brief), not as a separate track. | BALLISTA-AUDIT-0 |
 | R-6 | Flipping the default display style may break `show()` parity pins; **test fixtures set `spark` explicitly**. | DISPLAY-POLARS-1 D-2 |
-| R-7 | Work is packaged so a GLM-class worker does most of it; token cost is the binding constraint. | §1, every card's tier column |
 | R-9 | **DESCRIBE type spelling (2026-09-09):** Spark's two spellings are both right — `long` for `printSchema`, `bigint` for `DESCRIBE`; one DDL-spelling function in `repark-spark` serves DESCRIBE, CTAS and the Python surface. | SQL-DESCRIBE-1 D-3 |
 | R-10 | **Reading units and pins (2026-09-09):** a ledger whose header says `**Path:** READING` may mark clauses PROVEN on document evidence; the attestation block stays required. | LEDGER-READING-1 |
 | R-11 | **Display probe pin (2026-09-09):** D-5's 11-row probe is right; `test_styled_show_does_not_full_collect` re-pins `max_rows_per_export` to `2 * edge + 1 = 11` for the polars section (still forbids collect-then-slice); step 2 is polars-only, duckdb is settled in step 4. | DISPLAY-POLARS-1 D-5 |
@@ -33,7 +25,6 @@ Nothing else in this file is required reading for a round.
 | R-14 | **`repark.toml` `${}` edges (2026-09-09):** `$$` is the escape for a literal `$`; an unterminated `${` refuses loud naming the key path, like a missing variable. CFG-1 step 1b re-pins both before step 4 documents the file. | CFG-1 |
 | R-15 | **Document rounds go to Muse (2026-09-09):** any round expected to produce a document or a ledger with measured evidence runs on Muse; GLM keeps code-and-test rounds. | runbook §3 |
 | R-16 | **Silently accepted config keys (2026-09-09; narrowed 2026-09-10 by RF-4 of the review-fix slate):** the **four** `datafusion.*` keys the PROFILES-1 probe found accepted but unread (`parquet.enable_page_index`, `parquet.bloom_filter_on_read`, `coalesce_batches`, `parquet.write_batch_size`) are wired through or refused loud; the three `repark.*` session keys and two Iceberg properties in the same probe are REVIEW-FIX-8's. Card CONF-UNREAD-1 after PROFILES-1 step 2. | CONF-UNREAD-1 |
-| R-17 | **Muse tier (2026-09-09, 16:30):** every Muse round runs `muse-spark-1.3-contributor` at `--effort max` (the owner accepts that the contributor model sees project data); the launcher defaults carry it, briefs pass neither flag. | runbook §3, `~/.claude/skills/muse-worker/` |
 | R-18 | **`[<profile>.conf]` order (2026-09-09, run 4 Q1):** sorted-key order, as shipped and pinned; CFG-1 D-1's "file order" is amended, no `preserve_order` feature. CFG-1's ledger closes on it. | CFG-1 D-1 |
 | R-19 | **Database sources before CFG-2 (run 4 Q2):** a declared `[<profile>.database.*]` block parses, validates, and **warns** at load ("declared, not yet usable until CFG-2"); it does not refuse the session. CFG-1 step 5. | CFG-1 step 5 |
 | R-20 | **`type = "rest"` (run 4 Q3):** belongs to the REST-catalog card (roadmap 1.13); refusing loud today is correct. | CFG-1 |
@@ -41,86 +32,6 @@ Nothing else in this file is required reading for a round.
 | R-17a | **Muse effort ceiling (run 4):** the contributor model rejects `--effort max` and tops out at `xhigh`; the launcher default is `xhigh`, which is the ruling's intent ("max" = the model's ceiling). | runbook §3 |
 | R-22 | **Lazy `repr` is schema-only (2026-09-10).** Under `polars` and `duckdb` a frame that has not been materialised renders its **schema** in the modern style — column names and dtypes in the styled header, no data rows, no `count()`, zero engine actions — the way Spark's `DataFrame[id: bigint]` shows the plan's shape without running it. Data rows render only for a materialised frame (`.eager()` / `.compute()`, a materialised `cache()` / `persist()`, `localCheckpoint()`) or when the user asks for an action (`show()`, `collect()`, …) or opts in with `spark.sql.repl.eagerEval.enabled`. Measured 2026-09-10 on the reTest bed: `withColumns` itself is lazy (0 UDF calls, 1.7 ms); the notebook's bare-expression `repr` was what ran the plan, twice (count + rows). | DISPLAY-LAZY-1 |
 | R-8 | **The object stays a RePark DataFrame.** Polars is the example for the look and the names; no card returns a polars object from the Spark surface, adds polars as a runtime dependency, or changes what `repark.DataFrame` is. Polars is imported only inside tests, as an oracle, and skipped when absent. | DISPLAY-POLARS-1, DF-EAGER-1, X-1 |
-
-## 1. How a card runs on the cheap tier
-
-### 1.1 The loop (orchestrator side)
-
-Exact commands for every line below, plus grants and stop rules for an unattended run:
-[overnight-orchestrator-runbook-2026-09-08.md](overnight-orchestrator-runbook-2026-09-08.md).
-
-1. **Seed commit first, when the card names one.** Dependency edits (`Cargo.toml`, `Cargo.lock`,
-   `pyproject.toml`) are never a worker's; the orchestrator lands them on the unit branch before
-   the first round.
-2. Clone the unit branch to `/tmp/oc-<lane>` (never `~/CodeRepos`), `make install-hooks` in the
-   clone.
-3. Brief = **§1.2 preamble** + **the card's one step** + the launcher's hand-back contract. One
-   step per round. A round that finishes early may take the next step only if the card says
-   "may chain".
-4. Launch through `systemd-run --user` (rounds exceed the 10-minute Bash cap), watch the run
-   dir's `exit` file.
-5. Read `handback.py <run-dir>`; on `HALT` answer with `--followup --resume`; on `CONCLUDED`
-   audit the diff yourself (`git log origin/main..HEAD`, `git diff --stat`, then the files the
-   card names) and re-run the card's gates yourself. Never trust a hand-back that names green
-   gates without a matching commit.
-6. Critic: `oc-worker --role critic` (edit-denied) or a Grok critic on a fresh clone. Never
-   Opus. Findings go back as the next step's brief.
-7. Orchestrator: `make preflight` alone, push by explicit URL, PR, squash-merge on green when
-   the owner's grant covers the repo, one `notify.sh` message, ledger `move` in the last commit.
-
-### 1.2 The preamble every brief carries (copy verbatim)
-
-```text
-You are the Actor for unit <UNIT> step <N> on branch <branch> in this clone. Work only in this
-directory. Do exactly the step below; when it is done, run the gates listed, commit, and write
-handback.json at the clone root. Never end a turn to report progress or emit placeholders.
-
-Hard rules (violations are rejected at audit):
-- NO comments in code: no `//`, `///`, `//!` in Rust, no `#` in Python beyond `# noqa`,
-  no docstrings beyond the one-line docstring the thinness gate demands, no `#` in TOML,
-  YAML, shell. Explanations go in the directory's map.md or the ledger.
-- No dependency changes: never edit Cargo.toml, Cargo.lock, pyproject.toml, uv.lock, .github/.
-- No `git push`, no `gh`, no `aws`, no `--no-verify`, no edits to STATUS.md or
-  briefs/next-sequence.md (the orchestrator's departure edit).
-- map.md in lockstep: any new or moved file is listed in its directory's map.md in the same
-  commit; the pre-commit hook enforces it.
-- Red first: write the pin, run it, confirm it FAILS on the base tree, then make it pass.
-  Paste the red output into the ledger clause's evidence cell.
-- Measure, never guess, any Spark/polars/DataFusion behaviour the step calls "measured".
-- Hand back (status HALT, question in `questions`) the moment the step needs a decision the
-  card did not make. Do not invent an answer.
-- Commit identity: git -c user.name="TRO-Wolf" -c user.email=64240326+TRO-Wolf@users.noreply.github.com
-  Last line of every commit message: Authored-By: <MODEL-LINE>
-  (GLM: `Authored-By: GLM 5.3 Flash (zai/glm-5.3-flash) <noreply@z.ai>`;
-   Muse: `Authored-By: Muse Spark (muse-spark-1.3) <noreply@meta.ai>`;
-   Grok: `Authored-By: Grok (grok-4.6) <noreply@x.ai>`)
-- Ledger: task/ledgers/staging/<unit>-ledger.md holds the clause table (C-001…), one row per
-  clause the card lists, Verdict OPEN until its pin is green; the Model: row names your model.
-```
-
-### 1.3 Tier legend used in the cards
-
-| Tier | Who | What it is trusted with |
-|---|---|---|
-| **M** (mechanical) | GLM 5.3 Flash via `oc-worker` | Precisely specified edits, sweeps, measurement scripts, test scaffolds, docs mirrors. Hands back on any decision. |
-| **I** (implementation) | Muse Spark 1.3 contributor at max effort (`muse-worker`, R-17) or Grok 4.6 (`grok-worker`) | Multi-file edits under a fixed design; wiring across a crate boundary; Rust parsers and executors. |
-| **O** (orchestrator) | this session | Seed commits, audits, gates, push, PR, Slack, departure edit, any step marked O. |
-
-Each step names its tier. When a step is M and the worker hands back twice on the same
-question, the orchestrator answers once in the card (a new D-row) and relaunches; it does not
-escalate the tier for that.
-
-### 1.4 Gates by language (the short list a round runs)
-
-| Touches | Round gates (worker) | Pre-PR gate (orchestrator) |
-|---|---|---|
-| Rust | `cargo test -p <crate> <filter>`, then `make verify` | `make preflight` |
-| Python facade | `.venv/bin/python -m pytest python/repark/tests/<file>.py -q`, then `make py-test-facade` when the card says so | `make preflight` |
-| Docs only | `make check-docs-compaction`, `make check-ledgers` | `make preflight` |
-
-`make develop` builds DEBUG natives; a card that measures time says so and asks for a release
-build (`maturin develop --release`) explicitly. None of the cards below measure time except
-PROFILES-1.
 
 ## 2. Cards
 

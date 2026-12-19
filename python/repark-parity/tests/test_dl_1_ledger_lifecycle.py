@@ -60,7 +60,7 @@ def _run(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
 def repo(tmp_path: Path) -> Path:
     """A tiny repository on `main`: one completed ledger, linked from three places."""
     _git(tmp_path, "init", "-q", "-b", "main")
-    _write(tmp_path, "AGENTS.md", "# AGENTS\n")
+    _write(tmp_path, "DEVELOPMENT.md", "# Development\n")
     _write(
         tmp_path, "STATUS.md", "# STATUS\n\nSee [x1](task/ledgers/completed/x1-demo-ledger.md).\n"
     )
@@ -90,7 +90,7 @@ def repo(tmp_path: Path) -> Path:
     _write(
         tmp_path,
         _LEDGER,
-        "# Ledger — X1\n\nPolicy: [AGENTS](../../../AGENTS.md). Same name elsewhere:\n"
+        "# Ledger — X1\n\nPolicy: [Development](../../../DEVELOPMENT.md). Same name elsewhere:\n"
         "[other](../../../docs/note.md).\n",
     )
     _commit(tmp_path, "seed")
@@ -112,7 +112,7 @@ def test_archive_moves_rewrites_and_relocates_the_map_row(repo: Path) -> None:
     assert "`[x](../task/x.md)`" in note
     # The ledger's own outgoing links are re-expressed from its new directory.
     archived = (repo / _ARCHIVED).read_text()
-    assert "(../../../../AGENTS.md)" in archived
+    assert "(../../../../DEVELOPMENT.md)" in archived
     assert "(../../../../docs/note.md)" in archived
     # The row left completed/map.md for the month map, condensed to one line (DL-3).
     assert "x1-demo-ledger" not in (repo / "task/ledgers/completed/map.md").read_text()
@@ -193,7 +193,9 @@ def test_check_red_on_a_dead_ledger_link_anywhere(repo: Path) -> None:
 def test_check_frozen_rule_allows_link_repair_and_errata_only(repo: Path) -> None:
     base = _git(repo, "rev-parse", "HEAD").strip()
     ledger = repo / _LEDGER
-    ledger.write_text(ledger.read_text().replace("(../../../AGENTS.md)", "(../../../../AGENTS.md)"))
+    ledger.write_text(
+        ledger.read_text().replace("(../../../DEVELOPMENT.md)", "(../../../../DEVELOPMENT.md)")
+    )
     assert _run(repo, "check", "--base", base).returncode == 0
     ledger.write_text("**Errata (2026-08-21):** the count was 3.\n\n" + ledger.read_text())
     assert _run(repo, "check", "--base", base).returncode == 0
@@ -252,7 +254,9 @@ def test_frozen_rule_sees_prose_smuggled_into_a_link_target(repo: Path) -> None:
     base = _git(repo, "rev-parse", "HEAD").strip()
     ledger = repo / _LEDGER
     ledger.write_text(
-        ledger.read_text().replace("(../../../AGENTS.md)", "(../../../AGENTS.md THE RUN FAILED)")
+        ledger.read_text().replace(
+            "(../../../DEVELOPMENT.md)", "(../../../DEVELOPMENT.md THE RUN FAILED)"
+        )
     )
     result = _run(repo, "check", "--base", base)
     assert result.returncode == 1

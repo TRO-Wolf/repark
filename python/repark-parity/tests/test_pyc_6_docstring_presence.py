@@ -169,9 +169,8 @@ def test_pyc_6_dual_wired_make_ci_and_workflow() -> None:
 
 
 def test_pyc_6_prose_homes_name_the_gate() -> None:
-    """C-010: STATUS / sequence / maps / AGENTS / DEVELOPMENT name the gate."""
+    """C-010: STATUS / sequence / maps / DEVELOPMENT name the gate."""
     for relative in (
-        "AGENTS.md",
         "docs/history/pyc/status-record.md",
         "DEVELOPMENT.md",
         "scripts/map.md",

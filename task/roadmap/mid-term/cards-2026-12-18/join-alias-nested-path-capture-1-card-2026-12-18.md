@@ -6,9 +6,9 @@
 4.1.2 with Iceberg 1.11.0, on the product of main `f00825b63` (v1.5.12) and on #1625's head. Spark read the
 stored table.
 
-**Status:** filed; assigned to the second containment unit (CONT2).
+**Status:** Contained on main by [#1630](https://github.com/TRO-Wolf/repark/pull/1630) on 2026-12-19. See [release state](../../../../STATUS.md#release-state) for availability.
 
-## Finding
+## Finding before #1630
 
 `t` has a struct column `a` with a field `x`, and the other table of the join is given the alias `a`:
 `SELECT t.id FROM t JOIN s AS a ON a.x = t.a.x`.

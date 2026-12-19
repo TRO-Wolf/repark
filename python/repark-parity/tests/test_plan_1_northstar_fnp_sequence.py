@@ -65,10 +65,10 @@ def test_live_slate_retires_v3e_5_and_queues_the_safe_work() -> None:
     assert "<!-- unit id=v3e-5" not in slate
     assert "<!-- unit id=rp-2" not in slate
     assert "<!-- unit id=rp-3" not in slate
-    flat = _normalize_whitespace(slate)
+    flat = _normalize_whitespace(_read("docs/history/delivery-2026-12-18.md"))
     assert "V3-4 and the engine units after it" in flat
     assert "V3-3 delivered 2026-08-30" in flat
-    status = _read("STATUS.md")
+    status = _read("docs/history/delivery-2026-12-18.md")
     assert "V3E-5 added the nightly v3 live-oracle leg" in status
     assert "**V3-6 (2026-09-01):** opt-in v3 CREATE takes the fork's `timestamp_ns` types" in status
     next_row = "**Next:** lineage carry and merge-on-read hold on the statement matrix's DML shapes"
@@ -111,7 +111,10 @@ def test_fnp_documents_share_one_remaining_order_and_delivery_shape() -> None:
             "Four units are deferred",
         ),
         "briefs/spark-function-parity.md": ("The remaining order is:", "FNP-4b, FNP-6d"),
-        "STATUS.md": ("**Next, in order (revised 2026-08-31):**", "<!-- /ws -->"),
+        "docs/history/delivery-2026-12-18.md": (
+            "**Next, in order (revised 2026-08-31):**",
+            "<!-- /ws -->",
+        ),
     }
     for relative_path, (start_marker, end_marker) in sections.items():
         text = _read(relative_path)

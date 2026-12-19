@@ -7,9 +7,9 @@ were measured.
 (`claude-opus-5-5`); the four writes on 2026-12-18 by a builder of unit CONT1 (`claude-opus-5-5`), on Spark 4.1.2
 with Iceberg 1.11.0, on the product of main `f00825b63` and on #1625's head. Spark read every stored table.
 
-**Status:** filed; assigned to the second containment unit (CONT2). v1.5.12 and main have the defect.
+**Status:** Contained on main by [#1630](https://github.com/TRO-Wolf/repark/pull/1630) on 2026-12-19. See [release state](../../../../STATUS.md#release-state) for availability.
 
-## Finding
+## Finding before #1630
 
 `x NOT IN ((SELECT y FROM u))`: the inner parentheses make a scalar subquery. When it returns two rows, Spark
 raises `SCALAR_SUBQUERY_TOO_MANY_ROWS`. RePark treats the one-item list as `NOT IN (subquery)` and answers.
@@ -23,6 +23,6 @@ With `t` = (1,1), (2,2), (3,3) and `u.y` = 1, 2:
 | `CREATE TABLE t3 AS SELECT * FROM t WHERE ...` | raises, no table | creates `t3` with (3,3) |
 | `DELETE FROM t WHERE ...`, `UPDATE t SET x = 0 WHERE ...` | raises | refused by the older subquery refusal, nothing changed |
 
-Not measured: INSERT OVERWRITE, a MERGE source, the DataFrame writers, the positive `IN ((...))`.
+Outside the original measurement were INSERT OVERWRITE, a MERGE source, the DataFrame writers, the positive `IN ((...))`.
 
 Up: [map.md](map.md).

@@ -11,4 +11,4 @@ The ledger archive, one folder per month, immutable and off the normal read path
 
 ## Pointers
 - Up: [../map.md](../map.md)
-- Policy: [../../../AGENTS.md](../../../AGENTS.md) "Markdown document lifecycle"
+- Policy: [Development](../../../DEVELOPMENT.md) "Markdown document lifecycle"

@@ -6,7 +6,7 @@ E-0 / E-1 telemetry homes: the measured adapter inventory, the usage-record
 schema the collector emits, and wrapper-patch proposals (the wrappers themselves
 live outside the repo and are not edited here).
 
-This file closes when the SEPMO efficiency pilot records its E-7 outcome.
+The pilot is historical. Its measurements remain available for comparison.
 
 ## Contents
 

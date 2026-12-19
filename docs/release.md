@@ -2,9 +2,7 @@
 
 `release.yml` is **wired and proven**: it fires on `v*` tags and publishes the wheel via trusted
 publishing (OIDC), so no long-lived upload token lives in the repo or its secrets. Which versions
-have shipped is [STATUS.md](../STATUS.md) "Release state" — not restated here. The agent-facing
-runbook for cutting a tag is [`.agents/skills/publish-pypi/SKILL.md`](../.agents/skills/publish-pypi/SKILL.md);
-this page is the registry-side contract and the standing deferrals.
+have shipped is [STATUS.md](../STATUS.md) "Release state" — not restated here. This page covers the registry-side contract and the standing deferrals.
 
 Public ≠ released: the API-forever clock started at the first tagged PyPI release (2026-08-15),
 not when the repo went public. Pre-1.0, the API can still move between tags.
@@ -62,8 +60,7 @@ No registry token is ever stored as a GitHub Actions secret.
   callable. `python -c "import repark.sql"` fails; `release.yml` re-verifies this on every
   tag build (the import smoke fails the release if the alias package ever returns).
 
-No hard blocker remains, and none has since the first tag. Cutting a tag is an owner action;
-the prepared-and-verified sequence is [`.agents/skills/publish-pypi/SKILL.md`](../.agents/skills/publish-pypi/SKILL.md).
+No hard blocker remains, and none has since the first tag. Cutting a tag is an owner action.
 
 ## Settled at the first tags
 

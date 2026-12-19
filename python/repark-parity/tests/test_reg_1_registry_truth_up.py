@@ -22,7 +22,7 @@ def _registry() -> str:
 
 def _status() -> str:
     """The whole STATUS document."""
-    return _STATUS.read_text(encoding="utf-8")
+    return (_REPO / "docs/history/delivery-2026-12-18.md").read_text(encoding="utf-8")
 
 
 def _defines(rel_path: str, name: str) -> bool:
@@ -93,7 +93,7 @@ def test_g3e8_row_states_delivered_and_remainder() -> None:
 
 
 def test_status_known_issues_match_the_registry() -> None:
-    """pins: reg-1-registry-truth-up/C-004 — STATUS bullets match the registry, under ceiling."""
+    """pins: reg-1-registry-truth-up/C-004 — Archived issue evidence and live STATUS ceiling."""
     text = _status()
     assert "BACKLOG on DEC-2 / DEC-6 / DEC-7 / DEC-8" not in text
     assert "DEC-2 / DEC-6 / DEC-7 / DEC-8" in text and "FIXED" in text

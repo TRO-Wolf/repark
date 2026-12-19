@@ -266,5 +266,5 @@ after and apart from the read-path split): the rows above record the CCC skill a
 found it. G-003, G-004, G-011 (rules 1 and 3), G-013 (the handoffs), G-016, G-020, G-021 and
 G-023 now read as the skill states them: four lenses of one pass, targeted re-review, one
 independent pass at high tier. Their homes are unchanged; the record of the ruling is the CCC
-[history.md](../../../.agents/skills/critic-critic-critic/history.md).
+[history.md](https://github.com/TRO-Wolf/repark/blob/001729689194107ee15e15350aaa81b59a40ec2c/.agents/skills/critic-critic-critic/history.md).
 

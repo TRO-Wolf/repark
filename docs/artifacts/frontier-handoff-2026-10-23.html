@@ -28,19 +28,6 @@ th{color:var(--muted);font-weight:600;font-size:.8em;letter-spacing:.04em;text-t
 
 <div class="box"><strong>First action (updated after run 4).</strong> U passed 96 cases and X passed 40. After the diagnostic PR passes review and exact-head CI and merges, inspect existing runs before dispatching once on main. The cross-read step samples the Python process every 120 s with a 30 s bound per native dump. Read both catalog traces: Glue stopped in RePark row collection; S3 Tables stopped in PyArrow metadata-file I/O. Capture failures remain explicit, and pytest's exit status is preserved. C-060 stays open until the live outcomes establish closure.</div>
 
-<h2>0. Rules in force</h2>
-<ul>
-<li><strong>No code comments</strong> from Anthropic models; Rust <code>///</code> and <code>//!</code> count. Citations live in a <code>map.md</code>. Existing comment lines are never edited; stale ones are deleted.</li>
-<li><strong>Trailer</strong>, exactly: <code>Authored-By: Claude (&lt;model-id&gt;) &lt;noreply@anthropic.com&gt;</code>; Muse lanes use the Muse Spark trailer. No <code>Co-Authored-By</code>, no session links, no PR footer.</li>
-<li><strong>Opus 5.0 is banned.</strong> Every Opus dispatch is <code>claude-opus-5-5</code>. Two Opus lanes at a time, re-evaluate by 2026-11-22. In doubt about logic, default to Opus 5.5.</li>
-<li><strong>Muse MAX is the standing second verifier</strong> on every product PR; merge gated on the union with Opus. Sol cannot run here.</li>
-<li><strong>Usage ruling:</strong> at 84 % the owner said no new Claude agents; only lanes that are entirely Muse or Grok continue until the reset at about 08:00 UTC on 2026-10-24.</li>
-<li>Fresh clone per lane, never the live worktree; workers ≤26 cores; verifier probes under a 40 G scope cap; no sleep chains, no self-matching <code>pgrep</code> loops.</li>
-<li>CI re-run rule: a job cancelled at its cap with tests green may be re-run once by the orchestrator; a failed test waits for the owner's dated word.</li>
-<li><code>map.md</code> in lockstep per commit; staging ledgers append-only; a PROVEN row needs a <code>pins:</code> citation. Status and roadmap reports go out as an artifact and a <code>docs/artifacts</code> copy.</li>
-<li>Nanosecond ruling (2026-10-23): ns floor and ns-leaf refusal are WRITE-SPINE-1 step 2 rules; no ns fix unit before the spine; U-2 and R-024 stay in 1.5.7.</li>
-</ul>
-
 <h2>1. Where main stands</h2>
 <p>Main is <code>1aeb1445</code> plus whatever merges after this page. Merged today: option D adopted (#1154), the release-notes reconciliation (#1155), two Opus lanes (#1156), pins U/X built (#1157), the CI re-run rule (#1159), the ns ruling (#1160), the Muse verifier rule (#1161), the spill pool at 80M with the FAIR-POOL-HANG-1 card (#1158), ledger C-006 (#1162), ctutils 0.4.5 (#1164), the acceptance legs wired (#1163, closing #1070), <strong>ZONE-SEAM-1 (#1139, <code>3bc2915a</code>)</strong>, pins fix rounds 2 and 3 (#1166, #1167) and tokio 1.54.1 (#1168).</p>
 <p><strong>Release state.</strong> v1.5.5 is on PyPI at the re-pointed tag. v1.5.6 is in flight: v2 label Tuesday 2026-11-10 (buffer 11-12), v3 label Tuesday 11-17 (buffer 11-19). 1.5.7 holds the nanosecond work.</p>
@@ -74,15 +61,6 @@ th{color:var(--muted);font-weight:600;font-size:.8em;letter-spacing:.04em;text-t
 <li>FAIR-POOL-HANG-1 step 0; ICE-HADOOP-HINT-WINDOW-1; ZONE-HORIZON-INSTANT-1; VALUES-ALIAS-COLUMNS-1 (refusal text only); NTZ-CAST-OFFSET-TEXT-UPDATE-1.</li>
 <li><strong>Uncarded:</strong> a plain UPDATE from <code>add_months</code> into a <code>TIMESTAMP_NTZ</code> field stores UTC midnight where Spark stores session midnight, on main and head alike. Card it first.</li>
 <li>Owner items: the fork lock bump (ctutils, RUSTSEC-2026-0381, 0382, 0386), FORK-NS-UNIT-FAIL-CLOSED-1 at the next repin, the lane-count and Muse-verifier re-evaluation by 2026-11-22.</li>
-</ul>
-
-<h2>4. Mechanics the repo does not carry</h2>
-<ul>
-<li><strong>Muse lanes</strong> run through the user-level <code>muse-worker</code> skill (<code>--role worker</code> to build, <code>--role critic</code> to verify, <code>--effort max</code>, <code>--max-steps 400</code>). The launcher disables the clone's push URL; restore it before pushing. Hand-backs land under <code>/tmp/muse-worker/&lt;lane&gt;/&lt;utc&gt;/handback.json</code>. Muse may not touch <code>.github/</code>, <code>Cargo.toml</code>, <code>STATUS.md</code> or AWS.</li>
-<li><strong>Merging</strong>: wait until every check in the status rollup is COMPLETED and SUCCESS or SKIPPED, stop on any FAILURE, then squash-merge. Update the branch first when it is behind, and ignore a stale failed check from before the update. Never merge on GitHub's CLEAN state alone.</li>
-<li><strong>aws-acceptance</strong>: nightly 08:43 UTC and dispatch on main; four credential mints, one per long step; a fix round plus a new dispatch is what the owner approved today.</li>
-<li><strong>Oracle</strong>: PySpark 4.1.2 on the box with JDK 17; Iceberg MERGE needs the ivy-cached <code>iceberg-spark-runtime-4.1_2.13</code> 1.11.0 jar and the extensions. Measure the exact statement on the exact door before naming a gap.</li>
-<li><strong>Local AWS</strong>: the box's default profile is the owner's IAM user. Read-only probes only, disclosed.</li>
 </ul>
 
 <h2>5. Questions for the owner</h2>

@@ -1,9 +1,79 @@
 # DEVELOPMENT.md — build, test, verify
 
 The contributor how-to: local setup, the `make` targets that matter, formatting, the CI surface, and
-troubleshooting. For the rules that govern a change read [AGENTS.md](AGENTS.md); for the testing
-contract read [docs/testing.md](docs/testing.md) (this file does not restate it); for current state
-read [STATUS.md](STATUS.md).
+troubleshooting. See [docs/testing.md](docs/testing.md) for testing and [STATUS.md](STATUS.md) for current state.
+
+## Delivery cycle
+
+One person owns a change from first reproduction through verification. Work
+from [Now](STATUS.md#now). Use the affected code, tests and [architecture](ARCHITECTURE.md)
+for context. Record the result where the evidence already lives, such as an
+existing issue, test, benchmark or PR. A small change can fit in one diff.
+
+1. **Understand.** Identify the user-visible outcome, milestone and risk.
+2. **Investigate.** Reproduce on a named revision. Keep the input, settings,
+   expected answer and one nearby control. If a claim is uncertain, measure it first.
+3. **Plan.** Choose the smallest independently verifiable change. State its
+   acceptance test, exclusions and rollback before changing behavior.
+4. **Implement.** Change the owning layer and its tests together. Use the
+   [entry-point matrix](docs/testing.md) for shared semantics.
+5. **Verify.** Start with the failing case and controls, then run the applicable
+   checks below. Inspect the integrated diff. A changed assumption or newly
+   reachable path warrants further review. A repeated failure with the same cause
+   calls for a smaller change or a new experiment.
+6. **Deliver.** Report what changed, evidence, residual risk and the next
+   decision. Refresh [status](STATUS.md) when a merge, publication, new finding
+   or blocker changes the next action. Change the [roadmap](ROADMAP.md) only
+   when the intended outcome or its acceptance criteria change.
+
+| Risk | Evidence for review |
+|---|---|
+| Documentation | Run `make check-docs`. Check claims against sources and run new examples. |
+| Tooling or isolated code | Positive and negative tests, format and lint, affected CI paths. Verify a broken input actually fails. |
+| Shared planning, execution or performance | Reference comparison, affected interfaces, errors, settings and measured budget on the same workload. |
+| Stored data, migration or release | Independent review on the integrated build, cross-read rows and metadata, failure injection, recovery and safe rollback. Follow the [M0 criteria](ROADMAP.md#m0--stabilize-writes). |
+
+For a behavior change, use one independent review by default. Review the delta
+after a fix. Reopen a decision when new evidence changes it, including a broken
+comparator, a missing failure mode or a newly exposed path. After two attempts
+without new evidence, change the experiment or split the work. A timeout cannot
+approve a change.
+
+If blocked, record the missing input, who can provide it, the resume condition,
+next review date and an independent fallback in STATUS. Work on the first ready
+item. Return to an unsafe write as soon as its blocker clears. Parallel work
+needs separate write targets. Keep changes to shared fixtures and baselines with
+the person integrating them. Review open waits once per working day.
+
+**Approval boundaries.** Commit and push only on request. Merging, publishing,
+changing scope, switching a production route and granting a production label
+need an explicit owner decision. Live AWS checks use authorized merged code
+only. AWS writes go through `repark-iceberg`. Never delete Glue or S3 Tables
+tables, delete S3 data or change IAM without explicit user action. Keep private
+workloads and credentials outside the repository.
+
+### Five-day trial
+
+Use existing timestamps and evidence. For every started item, including parked
+work, record time to the first reproducible result, blocked minutes by cause,
+repeat review rounds, owner interventions and elapsed time to verified delivery.
+Measure CI separately from the last change through the later of CI and smoke.
+Track escaped regressions and missing evidence alongside cycle time.
+
+At the end of the fifth working day compare similar changes by risk and include
+the sample size. Keep a simplification only if evidence quality holds. For a
+CI experiment use three alternating warm pairs on identical revisions and report
+cold setup separately. Aim for at least 20% lower median elapsed time with the
+same checks. A safety incident stays open until the release criteria hold.
+
+### Markdown document lifecycle
+
+Current work lives in STATUS. Historical decisions and results stay linked
+from [history](docs/history/map.md) or their issue. Existing ledgers move
+from `task/ledgers/staging` to `completed` and then the dated archive via
+[scripts/ledger_lifecycle.py](scripts/ledger_lifecycle.py). Keep links and
+pin references intact. `make check-ledgers`, `make check-ledger-grammar` and
+`make check-docs-compaction` check those records.
 
 ## Prerequisites
 
@@ -31,8 +101,8 @@ read [STATUS.md](STATUS.md).
   Docker under a cgroup slice so test containers share the agents' CPU and memory cap. Nothing in
   `verify` or `preflight` needs Docker; the live-database cells skip when `REPARK_PG_URL` is unset.
 
-No JVM is needed for the normal build/test/verify loop. A Java 17 home is needed **only** for
-`make parity-live` (re-deriving Spark goldens from real Spark).
+No JVM is needed for the normal build/test/verify loop. Use Java 17 for
+`make parity-live` and for direct comparisons against a local Spark process.
 The Spark door parses floating-point SQL literals (e.g. `1.5`) as DECIMAL, matching Spark (`datafusion.sql_parser.parse_float_as_decimal=true`); the ANSI door is unchanged.
 
 ## The commands that matter
@@ -41,10 +111,11 @@ The Spark door parses floating-point SQL literals (e.g. `1.5`) as DECIMAL, match
 
 | Command | What it does |
 |---|---|
+| `make check-docs` | Quick local check of the manifest, maps, links, current documents and ledger references. Uses existing checks and requires no Rust compilation. |
 | `make ci` | **The canonical fast gate.** fmt-check + clippy + panic/async bans + crate dependency policy + lib.rs thinness + Rust source file-size (`scripts/check_rust_file_size.py`) + Python source file-size and facade thinness (`scripts/check_lib_py.py`) + structural manifest + `cargo check` + ruff lint/format + uv-lock check + toml + spell. The Python suites run outside `make ci`: the parity harness as `make py-test` (isolated `uv` env, no native build; it carries the CAP-1 and REG-1 mirror pins, so a ceiling ratchet or a registry-prose edit reds locally instead of on the PR), and the facade suite as `make py-test-facade`. CI runs the parity harness in its Python job and the facade suite in its smoke workflow (`smoke.yml`). Mirrors the CI `ci.yml` job. |
 | `make test` | The **Rust workspace** suite — `cargo nextest run --locked --workspace` minus the engine crates (the `--exclude` list `scripts/check_crate_dag.py --engine-excludes` prints), then `scripts/run_doctests.py`, which runs `cargo test --locked --workspace --doc` with the same exclusions only when a doctest exists, because nextest does not run doctests — and that is deliberately all of it. nextest runs every test in its own process, across all cores and every test binary at once, and reports every failure in one run; its profile is [.config/nextest.toml](.config/nextest.toml), with the reasons in [.config/map.md](.config/map.md) (CI-SPEED-B, 2026-10-18). The Python suites need something the Rust runner cannot give them (see below). |
 | `make engine-check` | fmt, clippy (the `rust-clippy` and `rust-panic-ban` lint sets) and nextest over the engine crates of [docs/engine/](docs/engine/map.md); `CRATE=<name>` for one, `ENGINE_SET=bridge` for the DataFusion bridge crate alone, `ENGINE_SET=without-bridge` for every other engine crate (`scripts/check_crate_dag.py --engine-packages --bridge` and `--without-bridge` print the two lists). CI runs the same three targets in two jobs with their own caches: ci.yml's `engine crates (fmt + clippy + test)` with `ENGINE_SET=without-bridge` and `engine bridge crate (fmt + clippy + test)` with `ENGINE_SET=bridge`; the required `Rust test (workspace)` check fails when either should have run and did not succeed. |
-| `make verify` | `ci` + `test` — full local verification. **A change is not done until `make verify` is green** and each touched directory's `map.md`, where one exists, is current. |
+| `make verify` | Full local integration check for the workspace. Run the relevant focused checks above first. Keep existing directory maps current and retain all required CI checks. |
 | `make py-test-facade` | The **facade** suite (`python/repark/tests`) against the real native module: provisions the four declared extras (`numpy`, `pandas`, `polars`, `ml-ext`) from `uv.lock`, runs `maturin develop --profile ci` (the profile the CI wheel is built with; measured 2026-10-18 on this suite: 24 min under eight workers against 69 min for the debug build; `FACADE_PROFILE=dev` restores the debug build), then pytest under sixteen `pytest-xdist` workers (`-n $(FACADE_WORKERS)`, default 16, with `--dist loadgroup --maxschedchunk=8`; measured 2026-10-19: 6:41 against 23:53 under eight `load` workers; the worker plugin comes from the root `dev` group). Run it when you touch the facade — `make verify` does not. |
 | `make py-test` | The **parity** harness (`python/repark-parity/tests`) — pyarrow + pydantic (PYC-4), no native build, no JVM. Mirrors the CI step. |
 | `make py-test-parity-cap` | The CAP-1 size-gate pins file alone (`python/repark-parity/tests/test_cap_1_source_file_line_cap.py`) in the same isolated `uv` env as `make py-test` — measured 1.4 s at PREFLIGHT-PARITY-1 (2026-09-09). A gate row that drifts from its file reds here, in `preflight`, instead of on CI's Python job (#427). |
@@ -106,13 +177,8 @@ before any code change.
 
 ## Gate roster
 
-Moved from `AGENTS.md` "Verify before done" on 2026-12-06; `AGENTS.md` keeps the one command, and
-the table above lists every target.
-
 - `make verify` covers lint, format, clippy and the **Rust** tests. It is Rust-only on purpose
   (inner-loop speed); it does **not** build the native module. See [docs/testing.md](docs/testing.md).
-- A delegated unit runs the scoped local gate and merges on CI's required checks (the binding
-  manifest's `green_commands` row).
 - `make preflight` — `verify` plus the facade suite (`make py-test-facade`, which carries the
   live-mirror gate) plus the security/workflow gates CI also runs — mirrors that roster for a
   developer with a box to spare. `make ci` is the canonical fast gate.
@@ -122,8 +188,7 @@ the table above lists every target.
 ### Mechanical structure gates
 
 Enforced, not conventions. Each has a script or list SSOT that prose points at and never restates,
-and each is dual-wired into `make ci` and ci.yml unless its line says otherwise. `AGENTS.md` "Hard
-rules" names each in one line; the detail moved here on 2026-12-06:
+and each is dual-wired into `make ci` and ci.yml unless its line says otherwise.
 
 - *Panic + async bans* (`clippy.toml` `disallowed-methods`): no `unwrap`/`expect` in prod
   (`with_context()?` / `.ok_or_else(…)?`). Escape = per-call-site
@@ -145,7 +210,7 @@ rules" names each in one line; the detail moved here on 2026-12-06:
   DOWN only. Both source-size gates fail on growth and on an unrecorded shrink so exception
   baselines remain exact.
 - *Python conventions* (`scripts/check_python_conventions.py`) — type coverage is Ruff `ANN`;
-  naming is review. Rationale: [.agents/skills/code-quality/SKILL.md](.agents/skills/code-quality/SKILL.md).
+  naming is review.
 - *Structural truth* (`repo-manifest.toml` + `scripts/check_manifest.py`) — a MIRROR of the
   crate-DAG SSOT; it checks hand-written maps and never writes one.
 - *parity-live dual-wire* (`scripts/check_parity_live_dual_wire.py`) — the `make` target and the
@@ -153,8 +218,6 @@ rules" names each in one line; the detail moved here on 2026-12-06:
   shard; fail-closed on a parse miss.
 
 ## PyO3 build notes
-
-Moved from `AGENTS.md` on 2026-12-06.
 
 - The cdylib's `extension-module` feature is **off by default**; it is enabled only when
   maturin builds the wheel.
@@ -164,8 +227,6 @@ Moved from `AGENTS.md` on 2026-12-06.
 - PyO3's build script needs an interpreter; linking `cargo test` needs `libpython3.x.so` present.
 
 ## Version-pin contract
-
-Moved from `AGENTS.md` on 2026-12-06.
 
 Pin **one** DataFusion version across `datafusion` + `datafusion-spark` + `iceberg*`.
 **The live `Cargo.toml` is the SSOT for every pin** — prose tables are orientation only; verify against
@@ -182,8 +243,6 @@ defects that motivate them) live on the crate that owns the code:
 
 ## Resource discipline — disk and artifacts
 
-Moved from `AGENTS.md` on 2026-12-06.
-
 Builds, test runs, coverage, and per-unit worktrees are the largest consumers of disk here, and a
 disk that fills halts a campaign mid-unit.
 
@@ -198,14 +257,11 @@ disk that fills halts a campaign mid-unit.
 - **Report it at handoff:** the disk checks you ran, the cleanup you performed, and any worktree or
   artifact you deliberately kept, with the reason it is still needed.
 
-Procedure: [.agents/skills/check-disk-headroom/SKILL.md](.agents/skills/check-disk-headroom/SKILL.md).
-
 ## Formatting + house style
 
 - **Rust:** rustfmt `max_width = 100`, edition 2024 (`rustfmt.toml`); one blank line between
   top-level items; clippy `all` + `pedantic`, `-D warnings`; `unsafe_code = "forbid"` everywhere
-  except `repark-python`. Section-function doc banners are hand-authored (see AGENTS.md "Rust
-  house style" / the per-crate maps).
+  except `repark-python`. Section-function doc banners are hand-authored.
 - **Python:** ruff lint + format, `line-length = 100`; type hints on every signature; Pydantic v2
   for structured config; `pathlib`; `logging` not `print`; never a bare `except`.
 - **TOML:** taplo format + lint. **Spelling:** typos (domain vocabulary is allow-listed in
@@ -231,10 +287,11 @@ Tier-2 (live AWS / real Spark) **never runs against unmerged code** — nightly 
 
 | Symptom | First check |
 |---|---|
+| `resource_bound::pp02_` or `resource_bound_kill::kr2` fails inside `ExternalSorter` | Check the visible CPU count. See [bounded sort reproduction](#bounded-sort-reproduction) before changing any memory limit. |
 | `cargo test --all-features` fails to link (libpython) | Never use `--all-features`; use `cargo test --workspace`. See the discipline note above. |
 | Pre-commit hook or `map.md guard` warns on map.md lockstep | The warning names a directory with an added or renamed code file whose `map.md` was not touched in the same pull request. It never blocks: ci.yml's `map.md guard` (`make check-map-md`) exits 0 in both modes. The gates are `make check-map-sync` and `make check-map-size`. `make install-hooks` if the hook is not wired. |
 | `map-sync: … dead link` | A `map.md` points at a path that moved or was deleted. Repoint the link, or `python3 scripts/sync_map_md.py --fix` when the whole list row should go (mechanical only — it never writes a description). |
-| `python-conventions: FAIL` | A `def` inside a `def`, or a `dataclasses`/`attrs` import. Lift the function to module or class level, or add an inline `# nested-def: <reason>` pragma if it is one of the three sanctioned cases; use a Pydantic `BaseModel` instead of a `dataclass`. The EXCEPTIONS tables in `scripts/check_python_conventions.py` ratchet **down** only. Reasoning: [.agents/skills/code-quality/SKILL.md](.agents/skills/code-quality/SKILL.md). |
+| `python-conventions: FAIL` | A `def` inside a `def`, or a `dataclasses`/`attrs` import. Lift the function to module or class level, or add an inline `# nested-def: <reason>` pragma if it is one of the three sanctioned cases; use a Pydantic `BaseModel` instead of a `dataclass`. The EXCEPTIONS tables in `scripts/check_python_conventions.py` ratchet **down** only. |
 | `docstring-presence: FAIL` | A new undocumented public function/class/method/`__init__`/magic method, or a file that grew past its ceiling. Add a Google-style docstring, or add/raise a row in `scripts/check_docstring_presence.py` `EXCEPTIONS` with a reason (ceilings ratchet **down** only). Tests are out of scope. Style `D` is declined. |
 | `crate-dag: layering inversion` | A new dependency points up a tier — see `scripts/check_crate_dag.py` (the SSOT) and [crates/map.md](crates/map.md). |
 | `undeclared dependency edge` / `dependency kind not permitted` (the crate-DAG guard) | Every internal edge is declared with its kind (`normal`/`optional`/`dev`/`build`) in `scripts/check_crate_dag.py` `ALLOWED_EDGES`; add the row with a reason, or drop the dependency. |
@@ -245,4 +302,23 @@ Tier-2 (live AWS / real Spark) **never runs against unmerged code** — nightly 
 | A lint passes locally but fails in CI (or vice-versa) | Tool pins drifted — Makefile pins must equal the workflow pins; bump both in one change. |
 | PyO3 build can't find Python | `.cargo/config.toml` sets `PYO3_PYTHON`; confirm a `python3` with `libpython3.x` is on PATH. |
 
-Escalate through the touched directory's `map.md` "Debug" section, then [AGENTS.md](AGENTS.md).
+See the “Debug” section of the relevant directory’s `map.md`.
+
+### Bounded sort reproduction
+
+On December 19 at `5342d268c`, ten Spark tests exhausted the 512 MiB pool in
+`ExternalSorter` with 64 CPUs visible. One isolated case reproduced that failure.
+The same binary passed all 14 PP-02 and KR2 cases with eight CPUs visible.
+The [test setup](crates/repark-spark/tests/unit/common.rs) uses DataFusion's
+default partition count, which depends on available parallelism.
+
+To distinguish CPU sensitivity from a change in write behavior on a Linux
+host where CPUs 0 through 7 are available, compare the same case twice.
+
+```sh
+cargo test --locked -p repark-spark --lib tests::resource_bound::pp02_c1::v2 -- --exact
+taskset -c 0-7 cargo test --locked -p repark-spark --lib tests::resource_bound::pp02_c1::v2 -- --exact
+```
+
+Record both outcomes and the CPU range. A passing bounded run leaves the
+high-parallelism failure open. Keep the fixture limits and assertions intact.

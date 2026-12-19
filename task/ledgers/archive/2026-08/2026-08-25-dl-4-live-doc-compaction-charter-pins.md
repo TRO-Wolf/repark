@@ -7,4 +7,4 @@ C-004: python/repark-parity/tests/test_dl_4_live_doc_compaction.py::test_compact
 C-005: python/repark-parity/tests/test_dl_4_live_doc_compaction.py::test_the_gate_is_red_on_each_class_and_green_on_the_compacted_tree
 C-006: python/repark-parity/tests/test_dl_4_live_doc_compaction.py::test_the_tree_is_migrated
 C-007: python/repark-parity/tests/test_dl_4_live_doc_compaction.py
-C-008: python/repark-parity/tests/test_dl_4_live_doc_compaction.py::test_the_rule_text_is_in_place
+C-008: python/repark-parity/tests/test_dl_4_live_doc_compaction.py::test_former_slate_routes_to_the_live_objective

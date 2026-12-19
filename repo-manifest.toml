@@ -28,8 +28,8 @@ name = "repark"
 # forward in STATUS.md without updating this file is a red gate, and vice versa. (Substring
 # agreement: it proves the claim is PRESENT in the SSOT, not that a newer claim is absent —
 # retiring the old sentence in STATUS.md is what makes a stale manifest red.)
-phase = "milestone one"
-phase_state = "complete"
+phase = "M0"
+phase_state = "active"
 release_status = "stable"
 
 # The three canonical gate commands. Each must name a `make` target that exists in the
@@ -45,7 +45,9 @@ pre_pr = "make preflight"
 # sources (Rust refusal messages, facade docstrings, facade tests) cite that path by name: a move
 # or a rename would break every one of them silently, and this row makes it a red gate instead.
 [documentation]
-contract = "AGENTS.md"
+readme = "README.md"
+project = "PROJECT.md"
+roadmap = "ROADMAP.md"
 architecture = "ARCHITECTURE.md"
 development = "DEVELOPMENT.md"
 status = "STATUS.md"

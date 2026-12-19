@@ -2,23 +2,16 @@
 
 ## Purpose
 
-Working state for **current** work: the rules in force, the unit ledgers by state, the roadmap by
-horizon, and the acceptance inputs that gates still read. Finished **phases and campaigns** do not accumulate here —
-they are archived under [../docs/history/](../docs/history/map.md) once their rules have been
-promoted to a current document (mid-campaign phase promotions are allowed; see hardening-h1).
-
-Current state (release, delivered surface, what happens next) is **[../STATUS.md](../STATUS.md)**,
-not this directory.
+[STATUS.md](../STATUS.md) names the current objective. [ROADMAP.md](../ROADMAP.md)
+defines milestone exits. This directory keeps evidence, individual problems,
+release decisions and earlier work orders. See also [history](../docs/history/map.md).
 
 ## Contents
-- [wo/](wo/map.md) — **work orders by grade (2026-10-01):** the three-grade template (self-directed /
-  guided / clerk), T-1 and C-0 at clerk grade, the ATTR-ID-1 orders moved out of `/tmp`.
+- [wo/](wo/map.md) — technical work orders and their evidence.
 - [ledgers/](ledgers/map.md) — **the ledger bins (DL-1, 2026-08-23):** `staging/` →
   `completed/` → `archive/yyyy-mm/`; the directory is the status. Every unit ledger lives there
   (the 2026-08 backfill moved 122 to the archive and left four open charters in `staging/`).
-- [roadmap/](roadmap/map.md) — **the roadmap by horizon (DL-1, 2026-08-23):** `mid-term/`
-  (evaluated intakes awaiting a charter — the two 2026-08 intakes and the fork handoff) and
-  `epic-term/` (north-star tracks). Short-term stays [../briefs/next-sequence.md](../briefs/next-sequence.md).
+- [roadmap/](roadmap/map.md) — long-range commitments and detailed issue cards.
 
 - [handoff-frontier-2026-10-23.md](handoff-frontier-2026-10-23.md) (superseded) · [handoff-frontier-2026-11-07.md](handoff-frontier-2026-11-07.md) — next-orchestrator hand-off (2026-11-07): #1267 pause, queue, rules.
 - [retro/](retro/map.md) — **process retrospectives:** the 2026-11-02 audit-3 closeout record and the one-round rules it drove.
@@ -36,13 +29,7 @@ not this directory.
 - [todo.md](todo.md) — a **pointer only**: the live backlog is [../STATUS.md](../STATUS.md), and a
   unit's working plan is its own ledger. The file keeps its name because live code, docs and one
   runtime error message cite this path.
-- [lessons.md](lessons.md) — DO / DO-NOT rules in force (append date-stamped; supersede, don't
-  delete). Seeded 2026-08-06 from the private v1 repository; the 2026-09-06 owner ruling extends
-  the code-comment ban to all models.
-- [metrics.md](metrics.md) — the **process metrics ledger**: one section per retrospective, the
-  eight-metric set the SEPMO retrospective contract fixes (findings per cycle, cycles to
-  convergence, noise ratio, coverage misses, escaped defects by origin, LIGHT-path escapes, flags
-  shipped, environment drift events). Append a section per campaign; never rewrite an earlier one.
+- [metrics.md](metrics.md) — process metrics from the campaign retrospectives.
   Created 2026-08-10 with the Front-Door campaign's numbers.
 - [census/](census/map.md) — what a gate still reads of the recorded census runs: the
   baseline's facade cohort (`collected.txt`, `facade.xml`), pinned by `test_deferred_ledger.py`.
@@ -154,7 +141,6 @@ A citation of `task/h1d-ledger.md` (or any row above) means the matching file un
 | Read the G8 value-semantics matrix + liveness gate | [s2-g8-ledger.md](ledgers/archive/2026-08/2026-08-13-s2-g8-ledger.md) |
 | Read the R-3 flip of the four G8 pin-absences | [r3-g8-absences-ledger.md](ledgers/archive/2026-08/2026-08-14-r3-g8-absences-ledger.md) |
 | Read the FN-D datetime function batch | [fn-d-datetime-ledger.md](ledgers/archive/2026-08/2026-08-15-fn-d-datetime-ledger.md) |
-| Check a rule before acting | [lessons.md](lessons.md) |
 | See how a data-loss defect is localized, valved and oracled before it is fixed | [g3e8-guard-ledger.md](ledgers/archive/2026-08/2026-08-11-g3e8-guard-ledger.md) |
 | Find out why a `DELETE`/`UPDATE` with a subquery `WHERE` is refused | [g3e8-guard-ledger.md](ledgers/archive/2026-08/2026-08-11-g3e8-guard-ledger.md) §2 (the matrix) + §3 (D-3, the deliberate over-refusal) |
 | See which G3-E8 spelling now executes (IN-DELETE) | [z1-g3e8-pr1-ledger.md](ledgers/archive/2026-08/2026-08-13-z1-g3e8-pr1-ledger.md) |
@@ -195,8 +181,6 @@ A citation of `task/h1d-ledger.md` (or any row above) means the matching file un
 ## Pointers
 
 - Up: [../map.md](../map.md)
-- Related: [../AGENTS.md](../AGENTS.md) (the durable contract) and [../STATUS.md](../STATUS.md)
-  (current state); this directory holds the moving parts of work in flight.
 - Unit ledgers: one `<unit>-ledger.md` per delivered unit, with gate evidence and provocation proofs
   per [../docs/testing.md](../docs/testing.md), linked from this map in the same commit. When a
   **phase or campaign** closes (or is deliberately mid-campaign-promoted), its ledgers are archived

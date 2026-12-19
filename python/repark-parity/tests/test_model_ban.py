@@ -58,8 +58,6 @@ def test_gate_is_wired_and_named_everywhere() -> None:
         ".github/workflows/map.md": "check_model_ban.py",
         "scripts/map.md": "check_model_ban.py",
         "python/repark-parity/tests/map.md": "test_model_ban.py",
-        "AGENTS.md": "OPUS 5.0 IS BANNED FOREVER",
-        "CLAUDE.md": "OPUS 5.0 IS BANNED FOREVER",
     }
     for relative_path, artifact in required.items():
         text = (_REPO / relative_path).read_text(encoding="utf-8")

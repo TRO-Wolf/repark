@@ -2,11 +2,8 @@
 
 ## Purpose
 
-SEPMO efficiency-pilot documents that live in the repository: telemetry
-inventory, compact worker packets, and proposed worker-wrapper patches. Process
-canon stays under [../../.agents/skills/sepmo/](../../.agents/skills/sepmo/map.md).
-This directory is campaign class. It closes when the efficiency pilot's E-7
-outcome is recorded.
+These are historical measurements, formats and proposals from the 2026
+efficiency pilot. [Development](../../DEVELOPMENT.md) describes current delivery.
 
 ## Contents
 
@@ -24,12 +21,11 @@ outcome is recorded.
 | Read the normalized usage-record schema | [telemetry/usage-record.schema.json](telemetry/usage-record.schema.json) |
 | Collect a run directory | [../../scripts/sepmo_usage.py](../../scripts/sepmo_usage.py) |
 | Read the compact worker packet format | [packets/packet-format.md](packets/packet-format.md) |
-| Build or check a packet | [../../scripts/sepmo_packet.py](../../scripts/sepmo_packet.py) |
+| Check or compare archived packets | [../../scripts/sepmo_packet.py](../../scripts/sepmo_packet.py) |
 
 ## Pointers
 
 - Up: [../map.md](../map.md)
-- Related: [../../.agents/skills/sepmo/map.md](../../.agents/skills/sepmo/map.md)
 
 ## Debug
 

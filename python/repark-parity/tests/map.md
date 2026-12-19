@@ -63,16 +63,8 @@ only above 3x measured noise floor—wide floor queues nothing.
   CI-tier 60-second workload pin). Divergent cells are strict xfails naming their
   registry rows. Needs native module: run via `make py-test-torture`. Ledger:
   [../../../task/ledgers/staging/torture-1-ledger.md](../../../task/ledgers/archive/2026-09/2026-09-11-torture-1-ledger.md).
-- `test_sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker
-  packet pins: schema validity, prefix byte-identity across five briefs,
-  constraint preservation (dropped prefix rule, dropped sidecar
-  `authority.constraints` rule, forged trailer assembled at runtime,
-  JSON/markdown disagreement, prefix-negating dynamic, uncaptured unbackticked
-  boundary path through `build`), prose or invalid-shell `commands[]` through
-  `build`/`check`, icescan Cargo.lock exception, ex25 `covered`/`stayed`
-  hand-back keys, dynamic-only `diff`, no home paths, source-hash refresh,
-  baseline sizes versus E-0 cached/uncached ratios, and adoption `--brief` /
-  `--followup` names checked against wrapper text when present.
+- `test_probe_grouping_sets.py` — local probe case coverage, stored-row comparison and abort handling.
+- `test_sepmo_packet.py` — Read-only validation and comparison of archived packets and schema fixtures.
 - `test_sepmo_usage.py` — **SEPMO-E0E1 (2026-09-06, round 3):** usage collector pins: Muse /
   Grok / OpenCode / Claude fixture shapes, Muse session-store join (both `msp-view-v1` and
   `.msp-view-v1`), live Grok usage keys, minority truncated JSONL as a degraded record,
@@ -439,21 +431,13 @@ only above 3x measured noise floor—wide floor queues nothing.
   `alias = _module.func` class bindings to the defining module (instance arg dropped),
   so the sanctioned `column_fields` split keeps `Column.between` / `Column.eqNullSafe`
   param pins exact; binding targets join the scratch-tree sources.
-- `test_pr_247_owner_ruling.py` — **PR #247 revalidation (2026-08-27):** the owner-ruling blocks
-  in `AGENTS.md` and `CLAUDE.md` stay byte-exact, unique, at the document start, and in regular
-  files; drift, malformed or missing files, relocation, duplication, and symlink redirection fail
-  closed. The review-held enforcement boundary and the semantic-precedence pointer bullet stay
-  exact and unique in `AGENTS.md`. The attribution-blind density gate stays absent. CAP-1's
-  exact-baseline Rust and Python source gates remain wired.
+- `test_pr_247_owner_ruling.py` — Checks retained source-size, CI, model and recorded ledger protections.
 - `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph. **B1b-2a:** bridge files classify as `ALL`; skipping them in the shipping jobs classifies by the engine job. **CI engine split (2026-12-15):** real job graph gates both engine jobs (every result); either failing/cancelled/skipped fails it; both engine and warm jobs run `make engine-*` with their `ENGINE_SET`/cache keys, no crate names; `--engine-packages --bridge`/`--without-bridge` split exactly; either beside a crate exits 2.
 - `test_run_doctests.py`, `test_facade_shards.py`, `test_engine_gates.py` — **packet 4, unit F0:** doctest guard, shard table, engine gates pass on the tree, fail seeded.
 - `test_model_ban.py` — provocations for `scripts/check_model_ban.py`, the 2026-10-17 Opus 5.0
   ban gate: the live tree is clean, every banned spelling is caught, the allowed id and prose
   pass, the gate is wired in `make ci` and ci.yml, and every map names it.
-- `test_proc_1_tiered_review.py` — **PR-244 revalidation:** current source and map guards, tiered
-  SEPMO `review_profile` and `critic_engine` bindings in `binding-manifest.md`, MW-6 evidence,
-  disk guidance, clause pins, and ledger lifecycle. B-MOR-3 (2026-09-03): the handoff F-7
-  acceptance pin reads the retired refusal pin's zeros replacement.
+- `test_proc_1_tiered_review.py` — PR-244 source and map guards, archived review evidence and handoff records.
 - `test_pr_245_revalidation_record.py` — PR #245 source-size ratchets, frozen SQP-1 artifacts,
   bounded parser guards, exact literal-helper inventory, and lifecycle-aware navigation.
   **FNP-4B (2026-09-15):** the `test_sqp_1_string_literals.py` hash re-baselined for the BL-9/BL-12
@@ -746,8 +730,7 @@ both tables with the script baselines (backtick-disclosure retire).
   finding while a stranger link stays red and a malformed entry fails closed (exit 2); a
   stale allowlist entry that matched no finding reds the gate with its own line (D-8, audit
   round 1); the real tree runs green under the seeded allowlist. **REVIEW-FIX-12 (2026-09-10):** eight red-first pins for the REVIEW-1 rounds (rendered-text slugs, duplicate-slug suffixes, `docs:` tokens in prose, the unclosed fence, the absolute target, same-file anchors, the indented fence); the clean fixture's same-file fragment points at its target file, so the count is six links. LEDGER-LIFECYCLE-MOVE-1 (2026-11-01): the history exemption is pinned by `test_history_file_with_missing_task_targets_is_clean` (red before it), `test_history_file_with_a_missing_docs_target_still_reds` and `test_live_file_with_a_missing_task_target_still_reds` (green throughout).
-- `test_dl_5_contract_compaction.py` — **DL-5 (2026-08-25):** STATUS milestone keeps forward path, drops H-2 wave paste (C-001, C-002); ceiling ratchets down (C-003); engineering-method points to AGENTS.md for invariants, keeps method (C-004, C-005); KEEP set stays in AGENTS.md/new home (C-006);
-  `.agents/roles/` four cards (C-007, 2026-12-06); CEILINGS (d) covers AGENTS.md+method (C-008); DL-4 C-008 holds (C-009); PYC-5, how-to, slate (C-010..C-012).
+- `test_dl_5_contract_compaction.py` — Status size, historical records, roadmap index and current milestone checks.
 - `test_dl_4_live_doc_compaction.py` — **DL-4 (2026-08-25; 11 tests, incl. the Critic's three
   pinned findings and the two tree pins C-006 / C-008):** the live-document compaction on
   a scratch repository — a merged unit leaves the slate whole and the table renumbers (C-002), a

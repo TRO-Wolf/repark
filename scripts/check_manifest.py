@@ -54,7 +54,7 @@ MAKEFILE = REPO_ROOT / "Makefile"
 PROJECT_KEYS = frozenset({"name", "phase", "phase_state", "release_status", "gates"})
 REQUIRED_GATE_KEYS = frozenset({"canonical", "completion", "pre_pr"})
 REQUIRED_DOCUMENTATION_KEYS = frozenset(
-    {"contract", "architecture", "development", "status", "testing"}
+    {"readme", "project", "roadmap", "architecture", "development", "status", "testing"}
 )
 COMPONENT_KEYS = frozenset({"path", "layer", "status"})
 DELIVERED = "delivered"
@@ -88,7 +88,7 @@ def read_text(path: Path) -> tuple[str, list[str]]:
         return path.read_text(encoding="utf-8"), []
     except FileNotFoundError:
         return "", [f"ERROR: {display(path)} not found."]
-    except OSError as error:
+    except (OSError, UnicodeError) as error:
         return "", [f"ERROR: {display(path)} could not be read — {error}."]
 
 
@@ -284,11 +284,18 @@ def check_documentation(manifest: dict) -> list[str]:
         path = require_string(documentation, key, f"[documentation] `{key}`", errors)
         if path is None:
             continue
-        if not (REPO_ROOT / path).is_file():
+        document = REPO_ROOT / path
+        if not document.is_file():
             errors.append(
                 f"ERROR: [documentation] `{key}` points at {path}, which does not exist — "
                 f"the document moved or was archived without updating the index."
             )
+            continue
+        content, read_errors = read_text(document)
+        if read_errors:
+            errors.extend(read_errors)
+        elif not content.strip():
+            errors.append(f"ERROR: [documentation] `{key}` points at an empty file: {path}.")
     return errors
 
 

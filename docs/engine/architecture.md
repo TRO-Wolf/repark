@@ -1,9 +1,9 @@
 # RePark's own query engine: the layout of record
 
-**Status.** The owner adopted this structure as the layout of record on 2026-12-06. Nothing is built yet
-beyond the skeleton of engine unit F0: twelve empty crates, each holding only its contract in its `map.md`,
-and the gates marked as existing in [the rules table](#twelve-rules-each-with-a-gate). The product still runs
-on DataFusion. The units that build it are in [build-plan.md](build-plan.md).
+This is the **target design** adopted December 6, 2026. The parser, analyzer,
+function families and SELECT bridge participate in [shadow recording](../../ARCHITECTURE.md#the-engine-being-built).
+DataFusion serves results. See [crate inventory](../../crates/map.md) for implemented
+components, [build plan](build-plan.md) for tests and [status](../../STATUS.md) for measurements.
 
 This is the crate structure for RePark's own query engine, with no DataFusion at the end. It covers the
 single-process engine and the distributed one in the same design, and the order to build it side by side with
@@ -11,7 +11,7 @@ what ships today.
 
 ## The design on one screen
 
-- **Five plans, one direction.** A query passes through an unresolved plan, a bound logical plan, a physical
+- **One direction.** A query passes through an unresolved plan, a bound logical plan, a physical
   plan and batches. Only the unresolved plan holds column names. After the analyzer, a column is an id and no
   later stage can look a name up.
 - **About 40 small crates in ten rings.** Each crate has one job that fits in a sentence. A crate may depend
@@ -54,8 +54,9 @@ How a column is named in each plan:
 ## The crates
 
 A crate depends only on rings below its own. Crates in one ring do not depend on each other unless the edge is
-declared in the crate-graph gate. **F0** marks the twelve crates of stages S0 to S2, which exist as skeletons
-with their contracts; every other crate is **planned** and has no directory until its first unit. The ring of
+declared in the crate-graph gate. **F0** identifies the original twelve crates.
+The seven function families now exist too. A crate's presence establishes its
+build boundary. Route coverage is measured independently. The ring of
 each existing engine crate and every declared edge are in `scripts/check_crate_dag.py` (`ENGINE_RINGS`,
 `ALLOWED_EDGES`); this table does not replace it.
 
@@ -81,7 +82,7 @@ each existing engine crate and every declared edge are in `scripts/check_crate_d
 | 4 planning | repark-optimizer | Optional rewrites that never change a result or an error: passes declared with their order as data, pushdown negotiation, statistics with error bars, join ordering. | planned |
 | 4 planning | repark-physical-planner | Chooses algorithms, splits aggregates into partial and final, satisfies every operator's properties by inserting exchanges and sorts in one pass, and cuts fragments. | planned |
 | 5 execution | repark-kernels | Vector kernels with Spark's exact behaviour: checked arithmetic, decimals, casts, strings, dates, hashing, row encoding. | planned |
-| 5 execution | repark-fn-numeric, -string, -datetime, -nested, -semi, -cast, -aggregate | The function library, one crate per family. A function is a declaration plus a kernel. | planned |
+| 5 execution | repark-fn-numeric, -string, -datetime, -nested, -semi, -cast, -aggregate | The function library, one crate per family. See [family crates](../../crates/map.md) for the current implementations. | FN1 |
 | 5 execution | repark-expr | Compiles a bound expression once into a flat program and runs it on batches, with errors where Spark raises them and errors as values for the try_ family. | planned |
 | 5 execution | repark-memory | One budget every operator reserves against. A reservation waits when memory is short, and operators spill. | planned |
 | 5 execution | repark-exec | The operators: scan, filter and project, join, aggregate, sort, window, the row-change writers. Push-based, with shared and per-thread state. | planned |
@@ -108,8 +109,7 @@ for stage S4, because nothing before execution uses a batch.
 
 ## Twelve rules, each with a gate
 
-A rule without a mechanical check decays. Each rule names what enforces it, and whether that gate exists once
-F0 has merged.
+The final column records the original F0 baseline. See the [development guide](../../DEVELOPMENT.md) for live checks.
 
 | Rule | What it says | Gate | After F0 |
 |---|---|---|---|
@@ -131,11 +131,9 @@ What each gate script does, including what it does about string literals and `#[
 
 ## Where an engine crate's reasons live
 
-Code comments are banned in this repository, doc comments included. Two of clippy's pedantic lints ask for
-a doc section on a function that can fail or panic (`missing_errors_doc`, `missing_panics_doc`), which no
-engine crate can give, so every engine crate allows those two at crate level in its `lib.rs`, beside the
-denial of catch-all match arms. What a function refuses, and when it can fail, is stated in the crate's
-contract, its `CONTRACT.md`.
+Each engine crate records its boundaries, invariants and refusal conditions
+in `CONTRACT.md`. Its `map.md` links code and tests. The [crate index](../../crates/map.md)
+links both through the individual crate maps.
 
 ## Single process and distributed are one design
 

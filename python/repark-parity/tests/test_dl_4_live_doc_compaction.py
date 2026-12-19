@@ -124,11 +124,7 @@ def _load(name: str) -> ModuleType:
 def repo(tmp_path: Path) -> Path:
     """A tiny repository on `main`: one completed ledger, a closed campaign, a two-row slate."""
     _git(tmp_path, "init", "-q", "-b", "main")
-    _write(tmp_path, "AGENTS.md", "# AGENTS\n")
-    _write(tmp_path, ".agents/skills/engineering-method/SKILL.md", "# method\n")
-    _write(tmp_path, ".agents/skills/sepmo/unit-runbook.md", "# runbook\n")  # PROC-1 CEILINGS key
-    for card in ("orchestrator", "builder", "verifier", "clerk"):
-        _write(tmp_path, f".agents/roles/{card}.md", f"# {card}\n")
+    _write(tmp_path, "DEVELOPMENT.md", "# Development\n")
     _write(tmp_path, "STATUS.md", _STATUS)
     _write(tmp_path, "briefs/next-sequence.md", _SLATE)
     _write(
@@ -174,7 +170,7 @@ def repo(tmp_path: Path) -> Path:
         "# map\n\n## Contents\n- [x1-demo-ledger.md](x1-demo-ledger.md) — **X1:** the demo\n\n"
         "## Pointers\n- Up: [../map.md](../map.md)\n",
     )
-    _write(tmp_path, _LEDGER, "# Ledger — X1\n\nPolicy: [AGENTS](../../../AGENTS.md).\n")
+    _write(tmp_path, _LEDGER, "# Ledger — X1\n\nPolicy: [DEVELOPMENT](../../../DEVELOPMENT.md).\n")
     _commit(tmp_path, "seed")
     return tmp_path
 
@@ -358,18 +354,9 @@ def test_the_tree_is_migrated() -> None:
     assert gate.findings(_REPO, gate.CEILINGS) == []
 
 
-def test_the_rule_text_is_in_place() -> None:
-    """pins: dl-4-live-doc-compaction-charter/C-008 — each document states the rule once."""
-    agents = (_REPO / "AGENTS.md").read_text()
-    clerk = (_REPO / ".agents/roles/clerk.md").read_text()
-    assert clerk.count("**A live document carries no obituary.**") == 1
-    assert "**A live document carries no obituary.**" not in agents
-    assert "make check-docs-compaction" in agents
-    skill = (_REPO / ".agents/skills/compact-context-docs/SKILL.md").read_text()
-    assert "**Delete,\n   don't narrate:**" in skill or "Delete, don't narrate" in skill.replace(
-        "\n   ", " "
-    )
-    slate = (_REPO / "briefs/next-sequence.md").read_text()
-    assert "No departure line for the unit, here or anywhere." in slate
-    manifest = (_REPO / ".agents/skills/sepmo/binding-manifest.md").read_text()
-    assert manifest.count("`make check-docs-compaction`") == 1
+def test_former_slate_routes_to_the_live_objective() -> None:
+    """Leave only one queue while retaining compatibility with existing links."""
+    slate = (_REPO / "briefs/next-sequence.md").read_text(encoding="utf-8")
+    assert "](../STATUS.md#now)" in slate
+    assert "<!-- unit " not in slate
+    assert (_REPO / "STATUS.md").read_text(encoding="utf-8").count("\n## Now\n") == 1

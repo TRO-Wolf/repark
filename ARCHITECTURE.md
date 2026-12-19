@@ -4,22 +4,16 @@ How repark is put together: the crate boundaries and dependency direction, then 
 flows a change most often touches (session construction, query execution per door, write/commit).
 It is **hand-written and descriptive** — for current *state* (what is delivered, what is deferred)
 read [STATUS.md](STATUS.md); for the per-crate contracts (owns / does-not-own / inputs / outputs /
-failure model) read each crate's `map.md` "Component contract" section; for the rules that govern a
-change read [AGENTS.md](AGENTS.md).
+failure model) read each crate's `map.md` "Component contract" section.
 
 ## Component boundaries + dependency direction
 
-repark is one Cargo workspace. The eleven crates that ship are layered on Apache DataFusion + Arrow +
-the owned `iceberg-rust` fork; twelve more are the skeletons of RePark's own engine
-([below](#the-engine-being-built)). Dependencies point **one way, down the tiers** — no cycles, no door-to-door
-edge, bindings reach inward only. Four more crates are **pre-declared** — tier, role and edges in
-`scripts/check_crate_dag.py`, `planned` rows in `repo-manifest.toml`, no directory until their first
-unit — `repark-cdc` and `repark-io` at tier 1, `repark-spark-dialect` and
-`repark-crawler` at tier 3 (planned in
-[task/roadmap/epic-term/crate-layout-1-8-2026-10-01.md](task/roadmap/epic-term/crate-layout-1-8-2026-10-01.md);
-the engine layout of record of 2026-12-06 replaces all four except `repark-cdc`);
-the map below draws what ships.
-The 1.7 micro-batch change-data sink adds no crate: a `microbatch/` module in `repark-core`, a summary-stamping write adapter in `repark-iceberg`, and the deterministic identity kernel in `repark-common` ([task/roadmap/epic-term/microbatch-cdc-sink-plan-2026-10-04.md](task/roadmap/epic-term/microbatch-cdc-sink-plan-2026-10-04.md)).
+The [workspace inventory](repo-manifest.toml) distinguishes built crates from proposed
+ones. The diagram below follows the embedded serving path. The [crate index](crates/map.md)
+also covers the owned engine and its integration into the Spark router. DataFusion
+executes today's queries. Arrow carries batches and the separately owned Iceberg fork
+handles table-format primitives. `repark-connect` provides the database connection
+layer beneath `repark-core`.
 
 ```
  tier 4  bindings            repark-python  (PyO3 cdylib `_native`; the only crate allowed `unsafe`)
@@ -58,14 +52,15 @@ Rules that hold at every tier (the enforced ones point at their SSOT — prose n
   would wave through, and the structural rules below are re-applied to the declaration itself, so
   a forbidden edge cannot be legalized by writing it down.
 - **No door ↔ door edge, ever.** `repark-spark` and `repark-sql` never depend on each other; they
-  share machinery only through tiers 0–1. That is what lets each door keep its own grammar. (Their
+  share lower layers, including `repark-core`. That is what lets each door keep its own grammar. (Their
   test binaries may cross for cross-door equivalence: that edge is declared in the policy as a
   `dev` edge — permitted for a test binary, forbidden as a product edge. Kinds are what let the
   policy say that in one row.)
 - **Bindings depend inward only.** `repark-python` reaches down to `repark-core` /
   `repark-functions` / `repark-ta` / `repark-spark` / `repark-ml`; nothing depends on it. It
-  deliberately does **not** edge to `repark-sql` (no ANSI surface from Python) or `repark-iceberg`
-  (Iceberg is reached only through `ReparkSession` and SQL text).
+  reaches Iceberg through session APIs. The [Python native entry point](python/repark/src/repark/__init__.py)
+  uses [PyReparkSession.native](crates/repark-python/src/session.rs) with native
+  session extensions. The Rust `repark-sql` dialect crate is a separate entry point.
 - **`repark-common` depends on nothing internal** — it is the bottom that keeps the DAG acyclic.
 - **The table-format engine lives in the owned fork, not here.** `repark-iceberg` is catalog
   wiring plus a Spark-semantics write layer (MERGE INTO, append, overwrite, ALTER) over the fork;
@@ -104,7 +99,7 @@ ReparkSession::builder()
          start an empty CatalogRegistry                                                 │
   .register_configured_catalogs()             ── ASYNC finalize ────────────────────────┘
       • resolve the AWS SDK credential chain ONCE, only if `aws_signaled` (else skipped)
-      • register each configured catalog (memory / glue / s3tables) as a DataFusion
+      • register each configured catalog (memory / Hadoop / Glue / S3 Tables) as a DataFusion
         CatalogProvider AND in the session registry (so the write path reaches the handle)
 ```
 
@@ -146,14 +141,14 @@ session.sql(text)
          │ → INSERT/DELETE/UPDATE PASSTHROUGH behind the P11 read-only-catalog    │
          │   guard + the merge-on-read valve                                     │
          └───────────────────────────────────────────────────────────────────────┘
-   └─► both return a DataFusion `DataFrame`; nothing executes until a terminal
-       action (collect / to_arrow / show / count) pulls batches.
+   └─► a DataFusion `DataFrame` carries results. Queries pull batches on a
+       terminal action. Intercepted commands can perform work during routing.
 ```
 
 On a parse **or** plan failure — and only then — the native door upgrades the error through a
 wrong-door "sniff" that recognises a Spark-ism and steers the user to the other door; the original
-error stays the first line. The two doors share **no** code path above tier 1: they meet only at the
-Iceberg machinery (`repark-iceberg`) and the session (`repark-core`).
+error stays the first line. The SQL routers remain separate. They share session code in `repark-core`
+and table operations in `repark-iceberg`.
 
 ## Runtime flow 3 — write / commit
 
@@ -210,13 +205,30 @@ second `ExecutionBackend` is one of the named triggers, which is why the two ent
 
 ## The engine being built
 
-RePark builds its own query engine side by side with what ships, with the goal of no DataFusion dependency
-at the end (owner, 2026-12-06). The layout of record, the rings and the twelve rules are in
-[docs/engine/architecture.md](docs/engine/architecture.md); the units of stages S0 to S2 are in
-[docs/engine/build-plan.md](docs/engine/build-plan.md). Twelve engine crates exist as skeletons, each holding
-only its contract in its `CONTRACT.md`. No crate above depends on one of them and none of them depends on a crate
-above; their rings and edges are in `scripts/check_crate_dag.py`, and they have a CI job of their own
-(`make engine-check`).
+The Spark router already links to RePark's parser, analyzer, function families
+and DataFusion bridge. Read [execute_said](crates/repark-spark/src/router/shadow.rs)
+to see which result reaches a caller.
+
+```text
+Spark request -> current router -> DataFusion -> result returned to caller
+                      |
+                      + when shadow recording is enabled
+                        -> Spark parser -> plan spec -> analyzer -> bound plan
+                        -> SELECT bridge -> diagnostics for comparison
+```
+
+With shadow recording off, the current path runs directly. With it on, the
+router executes that path, captures its result and timing, appends shadow
+diagnostics and returns the original result. Binding resolves names to IDs.
+The bridge can translate a bound SELECT into a DataFusion plan. Neither step
+proves output equality or authorizes another commit. A write has one owner.
+
+For a wrong result, reproduce through the serving path first. A shadow-only
+correction cannot protect today's tables. For a migration, compare the settings,
+inputs, plans, output schema, rows and errors before qualifying a statement
+family. [ROADMAP.md](ROADMAP.md) describes the switch and rollback criteria.
+[Engine architecture](docs/engine/architecture.md) describes the target without
+DataFusion and the [build plan](docs/engine/build-plan.md) preserves component tests.
 
 ## Onward
 
@@ -226,6 +238,6 @@ above; their rings and edges are in `scripts/check_crate_dag.py`, and they have 
   [repo-manifest.toml](repo-manifest.toml).
 - Per-crate component contracts: each crate's `map.md` "Component contract" section, indexed from
   [crates/map.md](crates/map.md).
-- The rules governing a change: [AGENTS.md](AGENTS.md). Load-bearing decisions:
+- Load-bearing decisions:
   [docs/adr/](docs/adr/).
 - Commands to build, test, and verify: [DEVELOPMENT.md](DEVELOPMENT.md).

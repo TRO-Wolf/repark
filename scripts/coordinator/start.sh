@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 . "$(dirname "$(readlink -f "$0")")/env.sh"
+[ -s "$HERE/handbook.md" ] || { echo "Missing coordinator handbook" >&2; exit 1; }
 RUN="$1"; UNIT="$2"; ENGINE="$3"; UNTIL="${4:-2359}"
 [ -f $RUN/list-$UNIT.md ] || { echo "REFUSED: $RUN/list-$UNIT.md missing"; exit 1; }
 [ -x $HERE/engine-$ENGINE.sh ] || { echo "REFUSED: unknown engine $ENGINE ($(ls $HERE | sed -n 's/^engine-\(.*\)\.sh$/\1/p' | tr '\n' '|'))"; exit 1; }

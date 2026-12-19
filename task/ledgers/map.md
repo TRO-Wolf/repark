@@ -23,4 +23,4 @@ left in `staging/`).
 
 ## Pointers
 - Up: [../map.md](../map.md)
-- Policy: [../../AGENTS.md](../../AGENTS.md) "Markdown document lifecycle"
+- Policy: [../../DEVELOPMENT.md](../../DEVELOPMENT.md) "Markdown document lifecycle"

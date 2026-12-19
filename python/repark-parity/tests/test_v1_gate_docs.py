@@ -246,8 +246,8 @@ def test_the_fork_side_rows_are_listed_and_dated_at_the_pin() -> None:
 
 
 def test_status_carries_the_scale_line_the_gate_line_and_its_ceiling() -> None:
-    """C-003: STATUS records SCALE-v3 and the audit, and stays under the compaction ceiling."""
-    status = _normalized(_read("STATUS.md"))
+    """C-003: Archive SCALE-v3 evidence and keep live STATUS within its ceiling."""
+    status = _normalized(_read("docs/history/delivery-2026-12-18.md"))
     assert "**SCALE-v3 (2026-09-02):**" in status
     assert "96 delete files against v2's 400" in status
     assert "zero delete files and zero delete records" in status

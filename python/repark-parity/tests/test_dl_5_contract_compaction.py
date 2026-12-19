@@ -1,21 +1,15 @@
-"""DL-5: compact the live STATUS remainder and the contributor contract."""
+"""DL-5: validate the delivery documents and retain historical evidence."""
 
 from __future__ import annotations
 
 import importlib.util
-import re
 import sys
+import tomllib
 from pathlib import Path
 from types import ModuleType
 
 _REPO = Path(__file__).resolve().parents[3]
 _SCRIPTS = _REPO / "scripts"
-_METHOD = _REPO / ".agents/skills/engineering-method/SKILL.md"
-_AGENTS = _REPO / "AGENTS.md"
-_DEVELOPMENT = _REPO / "DEVELOPMENT.md"
-_ROLES = _REPO / ".agents/roles"
-_CARDS = frozenset({"orchestrator.md", "builder.md", "verifier.md", "clerk.md"})
-_CLERK = _ROLES / "clerk.md"
 _STATUS = _REPO / "STATUS.md"
 
 
@@ -29,21 +23,35 @@ def _load(name: str) -> ModuleType:
     return module
 
 
-def _milestone() -> str:
-    """The Current milestone section body."""
-    text = _STATUS.read_text(encoding="utf-8")
-    start = text.index("## Current milestone\n")
-    rest = text[start + len("## Current milestone\n") :]
-    next_heading = rest.find("\n## ")
-    return rest if next_heading < 0 else rest[:next_heading]
-
-
 def test_current_milestone_keeps_the_forward_path() -> None:
-    """pins: dl-5-contract-compaction/C-001 — live path stays; the manifest still matches."""
-    section = _milestone().lower()
-    assert "milestone one is complete" in section
-    assert "bugfix-only" in section
-    assert "single-writer-per-table" in section
+    """Check agreement without fixing the next delivery milestone in a test."""
+    checker = _load("check_manifest")
+    manifest = tomllib.loads((_REPO / "repo-manifest.toml").read_text(encoding="utf-8"))
+    project = manifest["project"]
+    assert checker.check_status_agreement(project, _STATUS) == []
+    stale = dict(project, phase="nonexistent")
+    assert checker.check_status_agreement(stale, _STATUS)
+    roadmap = (_REPO / manifest["documentation"]["roadmap"]).read_text(encoding="utf-8")
+    assert any(line.startswith(f"## {project['phase']} ") for line in roadmap.splitlines())
+
+
+def test_delivery_documents_are_required_and_nonempty(tmp_path: Path) -> None:
+    """A missing index entry, missing file or blank placeholder must fail the manifest."""
+    checker = _load("check_manifest")
+    manifest = tomllib.loads((_REPO / "repo-manifest.toml").read_text(encoding="utf-8"))
+    assert checker.check_documentation(manifest) == []
+    documents = manifest["documentation"]
+    for key in ("readme", "project", "roadmap", "status", "architecture"):
+        partial = documents.copy()
+        del partial[key]
+        assert checker.check_documentation({"documentation": partial})
+        path = tmp_path / key
+        partial[key] = str(path)
+        assert checker.check_documentation({"documentation": partial})
+        path.write_text("  \n", encoding="utf-8")
+        assert checker.check_documentation({"documentation": partial})
+        path.write_bytes(b"\xff")
+        assert checker.check_documentation({"documentation": partial})
 
 
 def test_status_no_longer_pastes_the_h2_wave_diary() -> None:
@@ -68,97 +76,6 @@ def test_status_ceiling_ratcheted_down() -> None:
     status_ceiling = gate.CEILINGS["STATUS.md"]
     assert status_ceiling < 31_000
     assert _STATUS.stat().st_size <= status_ceiling
-
-
-def test_engineering_method_points_at_agents_for_invariants() -> None:
-    """pins: dl-5-contract-compaction/C-004 — the skill is not a second contract."""
-    text = _METHOD.read_text(encoding="utf-8")
-    language = text[text.index("## Language-Specific Rules") : text.index("## Function Length")]
-    navigation = text[text.index("## Navigation:") : text.index("## Naming Conventions")]
-    assert "AGENTS.md" in language
-    assert "AGENTS.md" in navigation
-    assert "Panic-driven control flow is forbidden" not in text
-
-
-def test_engineering_method_keeps_the_method() -> None:
-    """pins: dl-5-contract-compaction/C-005 — compaction does not delete the working method."""
-    text = _METHOD.read_text(encoding="utf-8")
-    for marker in (
-        "<risk_first>",
-        "<verification_gate>",
-        "<scope_boundaries>",
-        "## Mode Handling",
-        "## Naming Conventions",
-    ):
-        assert marker in text, marker
-
-
-def test_agents_md_keeps_the_universal_invariants() -> None:
-    """pins: dl-5-contract-compaction/C-006 — obligations stay explicit in the contract."""
-    text = _AGENTS.read_text(encoding="utf-8")
-    for needle in (
-        "iceberg-rust is forked",
-        "never vendored",
-        "Two honest SQL doors",
-        "Tests in the same commit as code",
-        "Maps are architecture-scoped",
-        'unsafe_code = "forbid"',
-        "Never drop or delete a Glue table",
-    ):
-        assert needle in text, needle
-    development = _DEVELOPMENT.read_text(encoding="utf-8")
-    for needle in ("cargo test --workspace", "The live `Cargo.toml` is the SSOT"):
-        assert needle in development, needle
-
-
-def test_no_role_packet_directory() -> None:
-    """pins: dl-5-contract-compaction/C-007 — no fourth copy of the rules."""
-    assert {path.name for path in _ROLES.iterdir()} == _CARDS | {"map.md"}
-    gate = _load("check_docs_compaction")
-    agents = _AGENTS.read_text(encoding="utf-8")
-    hard_rules = agents[agents.index("## Hard rules") : agents.index("## Verify before")]
-    leads = re.findall(r"^- (\*\*[^*]+\*\*)", hard_rules, re.MULTILINE)
-    assert leads
-    for card in _CARDS:
-        assert gate.CEILINGS[f".agents/roles/{card}"] <= 3_000
-        text = (_ROLES / card).read_text(encoding="utf-8")
-        assert not any(lead in text for lead in leads), card
-
-
-def test_ceilings_cover_the_contract_files() -> None:
-    """pins: dl-5-contract-compaction/C-008 — (d) bites every CEILINGS key."""
-    gate = _load("check_docs_compaction")
-    assert gate.CEILINGS["AGENTS.md"] <= 10_000
-    assert ".agents/skills/engineering-method/SKILL.md" in gate.CEILINGS
-    tight = {**gate.CEILINGS, "AGENTS.md": _AGENTS.stat().st_size - 1}
-    findings = gate.findings(_REPO, tight)
-    assert any(line.startswith("AGENTS.md:") and "exceeds its ceiling" in line for line in findings)
-    assert not any(
-        "closed campaign" in line or "outside any `ws` block" in line for line in findings
-    )
-    assert gate.findings(_REPO, gate.CEILINGS) == []
-
-
-def test_dl_4_rule_text_still_holds() -> None:
-    """pins: dl-5-contract-compaction/C-009 — this unit does not break DL-4 C-008."""
-    agents = _AGENTS.read_text(encoding="utf-8")
-    assert _CLERK.read_text(encoding="utf-8").count("**A live document carries no obituary.**") == 1
-    assert "**A live document carries no obituary.**" not in agents
-    assert "make check-docs-compaction" in agents
-
-
-def test_pyc_5_load_bearing_tokens_remain_in_agents() -> None:
-    """pins: dl-5-contract-compaction/C-010 — PYC-5 tree pins stay green after compaction."""
-    agents = _AGENTS.read_text(encoding="utf-8")
-    assert "**Not** on the pre-commit hook as of PYC-5" in agents
-    assert "sub-second budget" in agents
-
-
-def test_method_keeps_how_to_with_no_agents_home() -> None:
-    """pins: dl-5-contract-compaction/C-011 — method keeps how-to with no AGENTS.md home."""
-    method = _METHOD.read_text(encoding="utf-8")
-    assert "Prefer iterators over manual indexing" in method
-    assert "Validate Python-to-Rust conversions at the FFI boundary" in method
 
 
 def test_dl_5_left_the_slate_at_departure() -> None:

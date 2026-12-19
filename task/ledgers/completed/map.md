@@ -21,4 +21,4 @@ A unit's pin binding is its `<unit>-pins.md` beside its ledger (one `C-NNN: <pat
 
 ## Pointers
 - Up: [../map.md](../map.md)
-- Policy: [../../../AGENTS.md](../../../AGENTS.md) "Markdown document lifecycle"
+- Policy: [Development](../../../DEVELOPMENT.md) "Markdown document lifecycle"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble, check, and diff SEPMO compact worker packets."""
+"""Check and compare archived SEPMO packets."""
 
 from __future__ import annotations
 
@@ -14,18 +14,6 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-PACKET_VERSION: str = "1"
-ADAPTERS: tuple[str, ...] = ("muse", "grok", "glm", "opus")
-ROLES: tuple[str, ...] = ("actor", "critic")
-REPOSITORY: str = "repark"
-BINDING_VERSION: str = "v2.3"
-CONTRACT: str = "AGENTS.md"
-SOURCE_REFERENCES: tuple[str, ...] = (
-    "AGENTS.md",
-    "docs/testing.md",
-    ".agents/skills/sepmo/binding-manifest.md",
-    ".agents/skills/sepmo/unit-runbook.md",
-)
 AUTHORED_BY: dict[str, str] = {
     "muse": "Authored-By: Muse Spark (muse-spark-1.3) <noreply@meta.ai>",
     "grok": "Authored-By: Grok (grok-4.6) <noreply@x.ai>",
@@ -33,123 +21,11 @@ AUTHORED_BY: dict[str, str] = {
     "opus": "Authored-By: Claude Opus",
 }
 REMOTE_SCHEME: re.Pattern[str] = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]+:/")
-UNIT_SAFE: re.Pattern[str] = re.compile(r"^[A-Za-z0-9._-]+$")
-SHA_SAFE: re.Pattern[str] = re.compile(r"^[0-9a-f]{7,40}$")
 DYNAMIC_SPLIT: str = "\n## Dynamic\n"
 SCHEMA_RELATIVE: str = "docs/sepmo/packets/packet.schema.json"
 
-STABLE_RULES: tuple[str, ...] = (
-    "No code comments anywhere: Python `#` beyond `# noqa`; Rust `//` `///` "
-    "`//!`; TOML/YAML/shell `#`; docstrings one line where "
-    "`check-docstring-presence` demands.",
-    "The only forced exception is one `/// # Errors` line clippy demands on a "
-    "`pub fn` returning `Result`.",
-    "On a new fork file the ASF header plus one `///` where the fork's "
-    "`deny(missing_docs)` forces it on a new `pub` item.",
-    "Never delete a pre-existing comment.",
-    "Reasons live in `map.md`s (`pins: <unit>/C-NNN`) and the ledger.",
-    "Self-check before every commit: `git diff --cached | grep -nE "
-    "'^\\+.*(//|#)' -- '*.rs' '*.py' '*.toml' | grep -v '#\\[' | grep -v noqa` "
-    "prints nothing beyond the forced lines.",
-    'Identity `git -c user.name="TRO-Wolf" -c '
-    "user.email=64240326+TRO-Wolf@users.noreply.github.com`.",
-    "The LAST line of every commit message is the adapter Authored-By trailer "
-    "named in the packet identity; no other trailer.",
-    "Never push, never `gh`, never `aws`, never `--no-verify`, never touch `.github/`.",
-    "Never edit `$HOME/.claude/`. Wrapper patches live under "
-    "`docs/sepmo/telemetry/wrapper-patches/`.",
-    "No home paths in the tree.",
-    "Never change dependencies or `Cargo.lock` unless the packet names a "
-    "sanctioned writer (`make bump-fork-pin`).",
-    "Three cargo builders is the box cap. One cargo invocation at a time, in "
-    "one lane at a time, unless the packet names a different bound.",
-    "Numbers and native-module checks need `maturin develop --release`. Prove "
-    "`__debug_assertions__` is False and the path is under the lane. Record "
-    "load; keep the box quiet.",
-    "Live PySpark is the oracle when a unit asserts Spark values. Provision "
-    "with `--extra record` as `make parity-live` does.",
-    "One JVM beside at most one other. Wait for an empty box (60 s poll, up to 15 min).",
-    "Redirect ivy into the lane (`cp -a ~/.ivy2.5.2 <lane>/.ivy2` + "
-    '`PYSPARK_SUBMIT_ARGS="--conf spark.jars.ivy=<lane>/.ivy2 pyspark-shell"`). '
-    "`JAVA_HOME` is Java 17. ANSI on; UTC session zone unless the case is "
-    "about zones. Kill what you start.",
-    "Size ceilings only ratchet down. A new Python file stays under 1000 lines.",
-    "A ratchet is a single-row edit in `scripts/check_lib_py.py`; "
-    "`python/repark-parity/tests/test_cap_1_source_file_line_cap.py` checks the "
-    "tree.",
-    "Do not raise a gate baseline without owner approval. Do not change what any gate requires.",
-    "`map.md` where the design needs one, updated in the same change; no new "
-    "ones under `task/wo`. No amends.",
-    "A ledger in `completed/` or `archive/` is frozen. Do not amend it.",
-)
-
-STABLE_PREFIX: str = (
-    "# SEPMO compact worker packet\n"
-    "\n"
-    "packet_version: 1\n"
-    "\n"
-    "## Stable prefix\n"
-    "\n"
-    "These rules never change between units. A packet that omits any of them "
-    "is invalid.\n"
-    "\n"
-    "### Comment ban\n"
-    "No code comments anywhere: Python `#` beyond `# noqa`; Rust `//` `///` "
-    "`//!`; TOML/YAML/shell `#`; docstrings one line where "
-    "`check-docstring-presence` demands. The only forced exception is one "
-    "`/// # Errors` line clippy demands on a `pub fn` returning `Result`. On "
-    "a new fork file the ASF header plus one `///` where the fork's "
-    "`deny(missing_docs)` forces it on a new `pub` item. Never delete a "
-    "pre-existing comment. Reasons live in `map.md`s (`pins: <unit>/C-NNN`) "
-    "and the ledger. Self-check before every commit: `git diff --cached | grep "
-    "-nE '^\\+.*(//|#)' -- '*.rs' '*.py' '*.toml' | grep -v '#\\[' | grep -v "
-    "noqa` prints nothing beyond the forced lines.\n"
-    "\n"
-    "### Identity and trailer\n"
-    'Identity `git -c user.name="TRO-Wolf" -c '
-    "user.email=64240326+TRO-Wolf@users.noreply.github.com`. The LAST line of "
-    "every commit message is the adapter Authored-By trailer named in the "
-    "packet identity; no other trailer.\n"
-    "\n"
-    "### Prohibitions\n"
-    "Never push, never `gh`, never `aws`, never `--no-verify`, never touch "
-    "`.github/`. Never edit `$HOME/.claude/`. Wrapper patches live under "
-    "`docs/sepmo/telemetry/wrapper-patches/`. No home paths in the tree. Never "
-    "change dependencies or `Cargo.lock` unless the packet names a sanctioned "
-    "writer (`make bump-fork-pin`).\n"
-    "\n"
-    "### Cargo cap\n"
-    "Three cargo builders is the box cap. One cargo invocation at a time, in "
-    "one lane at a time, unless the packet names a different bound.\n"
-    "\n"
-    "### Release module\n"
-    "Numbers and native-module checks need `maturin develop --release`. Prove "
-    "`__debug_assertions__` is False and the path is under the lane. Record "
-    "load; keep the box quiet.\n"
-    "\n"
-    "### Live-oracle provisioning\n"
-    "Live PySpark is the oracle when a unit asserts Spark values. Provision "
-    "with `--extra record` as `make parity-live` does. One JVM beside at most "
-    "one other. Wait for an empty box (60 s poll, up to 15 min). Redirect ivy "
-    "into the lane (`cp -a ~/.ivy2.5.2 <lane>/.ivy2` + "
-    '`PYSPARK_SUBMIT_ARGS="--conf spark.jars.ivy=<lane>/.ivy2 pyspark-shell"`). '
-    "`JAVA_HOME` is Java 17. ANSI on; UTC session zone unless the case is "
-    "about zones. Kill what you start.\n"
-    "\n"
-    "### Size ceilings\n"
-    "Size ceilings only ratchet down. A new Python file stays under 1000 "
-    "lines. A ratchet is a single-row edit in `scripts/check_lib_py.py`; "
-    "`python/repark-parity/tests/test_cap_1_source_file_line_cap.py` checks the "
-    "tree. Do not raise a gate baseline without owner approval. Do not "
-    "change what any gate requires.\n"
-    "\n"
-    "### Map lockstep\n"
-    "`map.md` where the design needs one, updated in the same change; no new "
-    "ones under `task/wo`. No amends.\n"
-    "\n"
-    "### Frozen ledgers\n"
-    "A ledger in `completed/` or `archive/` is frozen. Do not amend it.\n"
-)
+PREFIX_DIGEST: str = "3dffd1efd01329a42428a0fe13686876b92bbc5ebb9b8dd1f2a715aca4197004"
+RULES_DIGEST: str = "f5077e20f93c654df21390b72e901578eb13db1c67287cfd7ed00b8d22e65f2e"
 
 
 def _load_extract() -> ModuleType:
@@ -178,66 +54,6 @@ extract_boundaries = _extract.extract_boundaries
 assert_boundaries_captured = _extract.assert_boundaries_captured
 looks_like_command = _extract.looks_like_command
 command_is_shell = _extract.command_is_shell
-
-
-def build_packet(
-    unit: str,
-    role: str,
-    base_revision: str,
-    brief_text: str,
-    adapter: str,
-    attempt: int = 1,
-    working_diff_identity: str = "",
-    untracked_inputs: list[str] | None = None,
-) -> dict[str, Any]:
-    """Assemble one packet object from a sanitized brief."""
-    _validate_identity(unit, role, adapter, base_revision, attempt)
-    sanitized: str = sanitize_text(brief_text)
-    title, sections = _extract.parse_brief(sanitized)
-    boundaries: dict[str, list[str]] = _extract.extract_boundaries(sections, sanitized)
-    packet: dict[str, Any] = {
-        "packet_version": PACKET_VERSION,
-        "identity": {
-            "unit": unit,
-            "role": role,
-            "attempt": attempt,
-            "packet_format_version": PACKET_VERSION,
-            "task_reference": title or unit,
-            "adapter": adapter,
-        },
-        "source_identity": {
-            "repository": REPOSITORY,
-            "base_revision": base_revision,
-            "working_diff_identity": working_diff_identity,
-            "untracked_inputs": list(untracked_inputs or []),
-            "brief_hash": sha256_text(sanitized),
-        },
-        "authority": {
-            "contract": CONTRACT,
-            "binding_version": BINDING_VERSION,
-            "source_references": list(SOURCE_REFERENCES),
-            "constraints": list(STABLE_RULES),
-        },
-        "scope": _extract.scope_group(unit, role, title, sections, boundaries["closed"]),
-        "implementation_context": _extract.context_group(
-            sanitized, sections, boundaries["dependency_decisions"]
-        ),
-        "verification": _extract.verification_group(sanitized, sections),
-        "permissions_and_resources": _extract.permissions_group(
-            role, boundaries["writable"], boundaries["closed"]
-        ),
-        "handoff": _extract.handoff_group(role, sanitized),
-        "stable_prefix": STABLE_PREFIX,
-        "dynamic_markdown": "",
-    }
-    packet["dynamic_markdown"] = render_dynamic(packet)
-    return packet
-
-
-def render_markdown(packet: dict[str, Any]) -> str:
-    """Render the worker Markdown with the stable prefix first."""
-    dynamic: str = str(packet.get("dynamic_markdown") or "").lstrip("\n")
-    return STABLE_PREFIX.rstrip("\n") + DYNAMIC_SPLIT + "\n" + dynamic
 
 
 def prefix_of(markdown: str) -> str:
@@ -269,17 +85,16 @@ def check_packet(
     except PacketError as error:
         findings.append(str(error))
         return findings
-    if prefix != STABLE_PREFIX:
-        findings.append("stable prefix is not byte-identical to the assembler prefix")
+    if sha256_text(prefix) != PREFIX_DIGEST:
+        findings.append("stable prefix differs from the archived packet format")
     stored_prefix: Any = packet.get("stable_prefix")
-    if stored_prefix != STABLE_PREFIX:
-        findings.append("JSON stable_prefix is not the assembler prefix")
+    if stored_prefix != prefix:
+        findings.append("JSON stable_prefix differs from the Markdown prefix")
     if str(packet.get("dynamic_markdown") or "") != dynamic_of(markdown).lstrip("\n"):
         findings.append("JSON dynamic_markdown does not match the markdown dynamic section")
-    findings.extend(check_constraints(prefix))
-    findings.extend(check_authority_constraints(packet))
-    if sha256_text(prefix) != sha256_text(STABLE_PREFIX):
-        findings.append("prefix hash mismatch")
+    rules = packet.get("authority", {}).get("constraints")
+    if sha256_text(json.dumps(rules)) != RULES_DIGEST:
+        findings.append("authority.constraints differ from the archived packet format")
     findings.extend(_check_rerender(packet, markdown))
     adapter: str = str(packet.get("identity", {}).get("adapter") or "")
     if adapter in AUTHORED_BY:
@@ -300,28 +115,11 @@ def check_packet(
     return findings
 
 
-def check_constraints(prefix: str) -> list[str]:
-    """Return a finding for every stable rule missing from the prefix."""
-    findings: list[str] = []
-    for rule in STABLE_RULES:
-        if rule not in prefix:
-            findings.append(f"missing stable rule: {rule}")
-    return findings
-
-
-def check_authority_constraints(packet: dict[str, Any]) -> list[str]:
-    """Return a finding when sidecar constraints are not STABLE_RULES."""
-    actual: Any = packet.get("authority", {}).get("constraints")
-    if list(actual or []) != list(STABLE_RULES):
-        return ["authority.constraints does not match STABLE_RULES in order and text"]
-    return []
-
-
 def _check_rerender(packet: dict[str, Any], markdown: str) -> list[str]:
     """Re-render the dynamic section from sidecar fields and compare."""
     findings: list[str] = []
     try:
-        rendered: str = render_dynamic(packet)
+        rendered: str = _render_dynamic(packet)
         markdown_dynamic: str = dynamic_of(markdown).lstrip("\n")
     except (KeyError, TypeError, PacketError) as error:
         findings.append(f"cannot re-render dynamic section: {error}")
@@ -437,7 +235,7 @@ def validate_schema(instance: Any, schema: dict[str, Any], path: str = "$") -> l
     return findings
 
 
-def render_dynamic(packet: dict[str, Any]) -> str:
+def _render_dynamic(packet: dict[str, Any]) -> str:
     """Render the unit-specific markdown from a packet object."""
     identity: dict[str, Any] = packet["identity"]
     source: dict[str, Any] = packet["source_identity"]
@@ -561,20 +359,11 @@ def load_packet_files(path: Path) -> tuple[dict[str, Any], str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run build, check, or diff."""
+    """Check or compare archived packets."""
     parser: argparse.ArgumentParser = argparse.ArgumentParser(
-        description="Assemble, check, and diff SEPMO compact worker packets."
+        description="Check and compare archived SEPMO packets."
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
-    build_parser = subparsers.add_parser("build", help="render markdown and JSON")
-    build_parser.add_argument("--unit", required=True)
-    build_parser.add_argument("--role", required=True, choices=ROLES)
-    build_parser.add_argument("--base", required=True)
-    build_parser.add_argument("--brief", required=True)
-    build_parser.add_argument("--adapter", default="muse", choices=ADAPTERS)
-    build_parser.add_argument("--attempt", type=int, default=1)
-    build_parser.add_argument("--working-diff", default="")
-    build_parser.add_argument("--out-dir", required=True)
     check_parser = subparsers.add_parser("check", help="validate a packet")
     check_parser.add_argument("packet")
     check_parser.add_argument("--brief")
@@ -583,8 +372,6 @@ def main(argv: list[str] | None = None) -> int:
     diff_parser.add_argument("packet_b")
     arguments: argparse.Namespace = parser.parse_args(argv)
     try:
-        if arguments.command == "build":
-            return _run_build(arguments)
         if arguments.command == "check":
             return _run_check(arguments)
         return _run_diff(arguments)
@@ -594,37 +381,6 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as error:
         print(f"sepmo-packet: {error}", file=sys.stderr)
         return 1
-
-
-def _run_build(arguments: argparse.Namespace) -> int:
-    _reject_remote(arguments.brief)
-    _reject_remote(arguments.out_dir)
-    brief_path: Path = Path(arguments.brief)
-    if not brief_path.is_file():
-        raise PacketError(f"brief is not a file: {brief_path}")
-    packet: dict[str, Any] = build_packet(
-        unit=arguments.unit,
-        role=arguments.role,
-        base_revision=arguments.base,
-        brief_text=brief_path.read_text(encoding="utf-8"),
-        adapter=arguments.adapter,
-        attempt=arguments.attempt,
-        working_diff_identity=arguments.working_diff,
-    )
-    markdown: str = render_markdown(packet)
-    findings: list[str] = check_packet(packet, markdown)
-    if findings:
-        joined: str = "; ".join(findings)
-        raise PacketError(f"assembled packet failed check: {joined}")
-    out_dir: Path = Path(arguments.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    stem: str = f"{arguments.unit}-{arguments.role}"
-    markdown_path: Path = out_dir / f"{stem}.md"
-    json_path: Path = out_dir / f"{stem}.json"
-    markdown_path.write_text(markdown, encoding="utf-8")
-    json_path.write_text(dump_json(packet), encoding="utf-8")
-    sys.stdout.write(f"{markdown_path}\n{json_path}\n")
-    return 0
 
 
 def _run_check(arguments: argparse.Namespace) -> int:
@@ -656,21 +412,6 @@ def _run_diff(arguments: argparse.Namespace) -> int:
     if rendered and not rendered.endswith("\n"):
         sys.stdout.write("\n")
     return 0
-
-
-def _validate_identity(
-    unit: str, role: str, adapter: str, base_revision: str, attempt: int
-) -> None:
-    if not UNIT_SAFE.match(unit):
-        raise PacketError(f"unit id is not a safe token: {unit!r}")
-    if role not in ROLES:
-        raise PacketError(f"role must be actor or critic: {role!r}")
-    if adapter not in ADAPTERS:
-        raise PacketError(f"adapter is not known: {adapter!r}")
-    if not SHA_SAFE.match(base_revision):
-        raise PacketError(f"base revision is not a git sha: {base_revision!r}")
-    if attempt < 1:
-        raise PacketError("attempt must be >= 1")
 
 
 def _slash_list(values: list[Any]) -> str:

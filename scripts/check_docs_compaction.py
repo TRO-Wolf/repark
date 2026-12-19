@@ -35,18 +35,9 @@ LEDGER_SUFFIX = "-ledger.md"
 # Bytes. Seeded from the post-trim measurement; raised only in the PR that needs it, with the
 # reason in that PR: a departure edit that adds more than the headroom removes something or
 # says why the ceiling moves.
-# The SEPMO unit-runbook is a pointer-only checklist: seeded at 5,000 B so it cannot regrow
-# into a second spine — every rule it names lives elsewhere and it only links.
 CEILINGS: dict[str, int] = {
     "STATUS.md": 25_000,
     "briefs/next-sequence.md": 6_000,
-    "AGENTS.md": 10_000,
-    ".agents/roles/orchestrator.md": 3_000,
-    ".agents/roles/builder.md": 3_000,
-    ".agents/roles/verifier.md": 3_000,
-    ".agents/roles/clerk.md": 3_000,
-    ".agents/skills/engineering-method/SKILL.md": 35_000,
-    ".agents/skills/sepmo/unit-runbook.md": 5_000,
 }
 
 

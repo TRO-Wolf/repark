@@ -1,46 +1,45 @@
-# Repark
+# RePark
 
-**Trino's SQL, DuckDB's deployment model, deepest Iceberg support.**
+[![PyPI version](https://img.shields.io/pypi/v/repark.svg)](https://pypi.org/project/repark/)
 
-Repark is a single-node data engine: pure Rust, no JVM, wrapped for Python. A lazy
-DataFrame API and an ANSI SQL front end over Apache DataFusion and Apache Arrow, with
-first-class Apache Iceberg integration — AWS Glue and S3 Tables catalogs first.
+RePark runs SQL and DataFrame pipelines in a Python process using Rust and Arrow.
+It reads and writes Apache Iceberg tables and exposes both native Trino-style SQL
+and a Spark-compatible API. The embedded engine runs without a JVM or cluster.
 
-## Status
+## Try it locally
 
-**v1.5.4 on PyPI (2026-10-10).** The engine was ported here from a private codebase where it
-runs production pipelines; the port, the format-v3 north star and the API freeze are complete.
-[STATUS.md](STATUS.md) is the single source of truth for current state: what is delivered, what
-is deferred, and release state. From 1.0.0, the first stable release (2026-09-03), the public
-API moves additively within the major; the rule and the frozen inventory are in
-[docs/release.md](docs/release.md).
+Install the wheel with Python 3.12 or newer. This example needs no catalog or credentials.
 
-Issues and bug reports are welcome. External code contributions are not accepted yet — see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+```sh
+python -m pip install repark
+```
 
-## Where to start
+```python
+import repark
 
-Five hops, in order — the same path for a human contributor and an automated one. Each is the
-single home for what it covers; none of them restates another.
+print(repark.sql("SELECT 40 + 2 AS answer").collect())
+```
 
-1. **This file** — what repark is, one screen.
-2. **[STATUS.md](STATUS.md)** — current state: release state, what is delivered, what is deferred,
-   and what happens next.
-3. **[ARCHITECTURE.md](ARCHITECTURE.md)** — component boundaries, the crate DAG, the three runtime
-   flows.
-4. **[DEVELOPMENT.md](DEVELOPMENT.md)** — local setup, the `make` targets, the CI surface,
-   troubleshooting.
-5. **[AGENTS.md](AGENTS.md)** — the authoritative contract every change obeys, and the rest of the
-   read order from there (starting with [docs/testing.md](docs/testing.md)).
+Expected output is `[Row(answer=42)]`. Explore the [user guide](docs/guide/map.md)
+or run the [examples](examples/map.md).
 
-Then the `map.md` in each directory your change touches, where that directory has one (a new
-directory needs none; see [docs/maps-policy.md](docs/maps-policy.md)).
+**Before migrating a job**, check [known write risks and release scope](STATUS.md)
+and the [Spark compatibility registry](docs/spark-sql-iceberg-parity.md).
+Compatibility depends on the statement, table format and catalog. A published
+wheel alone gives no production guarantee.
 
-Using repark rather than working on it? The user-facing guides live in
-[docs/guide/](docs/guide/map.md) — install, session + conf, the DataFrame API, the two SQL doors.
+## Find your way
 
-Runnable examples live in [examples/](examples/map.md) — start with the torture-dataset tour
-notebook.
+| Question | Start here |
+|---|---|
+| Why build RePark and what takes priority? | [Project goals](PROJECT.md) |
+| What outcomes must we prove, in what order? | [Roadmap](ROADMAP.md) |
+| What shipped, what is blocked and what should change next? | [Current status](STATUS.md) |
+| Where does a query or write run? | [Architecture](ARCHITECTURE.md) |
+
+For engineering work see [development](DEVELOPMENT.md), [testing](docs/testing.md)
+and [release policy](docs/release.md). Issues and bug reports are welcome.
+See [contributing](CONTRIBUTING.md) for the current policy on external patches.
 
 ## License
 

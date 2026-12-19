@@ -1,6 +1,6 @@
 # Architecture-scoped maps
 
-**Class:** contract ([clerk card](../.agents/roles/clerk.md) "Markdown document lifecycle"); amended deliberately. **Adopted:** 2026-10-29, by the owner's word on the map policy evaluation. **Built by:** MAP-GOVERNANCE-1 (card [task/roadmap/mid-term/map-governance-1-card-2026-10-29.md](../task/roadmap/mid-term/map-governance-1-card-2026-10-29.md); ledger [task/ledgers/staging/map-governance-1-ledger.md](../task/ledgers/archive/2026-10/2026-10-30-map-governance-1-ledger.md)).
+**Class:** contract; amended deliberately. **Adopted:** 2026-10-29, by the owner's word on the map policy evaluation. **Built by:** MAP-GOVERNANCE-1 (card [task/roadmap/mid-term/map-governance-1-card-2026-10-29.md](../task/roadmap/mid-term/map-governance-1-card-2026-10-29.md); ledger [task/ledgers/staging/map-governance-1-ledger.md](../task/ledgers/archive/2026-10/2026-10-30-map-governance-1-ledger.md)).
 
 ## Purpose
 
@@ -17,7 +17,7 @@ A `map.md` routes a reader to the document or code that owns a fact. It is a nav
 - Routes, owners, boundaries and the verification for its directory.
 - Not history. History lives in ledgers, PRs or `docs/history/`, never in a map.
 - Transition: a map that still holds dated history is not wrong until its ratchet row is lowered. Lowering the row is the moment the history must leave.
-- A unit adds or changes a map row only when it adds, removes or renames a file, or when the unit makes that row's statement false; its claims live in its ledger and sidecar (owner, 2026-11-18 and 2026-11-19, [task/lessons.md](../task/lessons.md)).
+- A unit adds or changes a map row only when it adds, removes or renames a file, or when the unit makes that row's statement false; its claims live in its ledger and sidecar (owner, 2026-11-18 and 2026-11-19).
 - Not pins. A clause's pin is a sidecar line, never a `pins:` citation in a map. The migration removed 2,650 citation lines from 231 maps and wrote no map prose.
 
 ## Ownership

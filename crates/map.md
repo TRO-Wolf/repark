@@ -44,12 +44,10 @@ rule to the 64 remaining banner files. Ledger:
 
 ### Engine crates
 
-RePark's own query engine grows beside the crates above (owner, 2026-12-06; layout of record
-[../docs/engine/architecture.md](../docs/engine/architecture.md)). Each of these nineteen crates holds its
-contract in its `CONTRACT.md` and a `src/lib.rs` with crate attributes only, until its first unit. None of them
-depends on a crate above and no crate above depends on one of them; their rings and edges are
-`ENGINE_RINGS` and `ALLOWED_EDGES` in [`../scripts/check_crate_dag.py`](../scripts/check_crate_dag.py), and
-`make engine-check` runs their fmt, clippy and tests.
+The [owned engine](../docs/engine/architecture.md) is integrated through
+the [Spark shadow path](repark-spark/src/router/shadow.rs). The first unit column
+records each crate's origin. [Architecture](../ARCHITECTURE.md#the-engine-being-built)
+explains which path returns results. `make engine-check` covers the engine crates.
 
 | Crate | Ring | First unit |
 |---|---|---|
@@ -74,11 +72,10 @@ depends on a crate above and no crate above depends on one of them; their rings 
 | [repark-fn-aggregate](repark-fn-aggregate/map.md) | 5 execution | FN1 |
 
 DAG: `repark-core → {repark-iceberg, repark-common}`, `repark-iceberg → repark-common`,
-`repark-connect → repark-common` (C-1; C-2 adds `repark-core → repark-connect` and its
-policy row with the providers, R-14);
+`repark-core → repark-connect → repark-common`,
 `repark-functions → repark-common` (tier 3; it also depends on the fork's `iceberg` crate; speaks `datafusion::error::Result`);
 `repark-ta → repark-core` **only under the `datafusion` feature** (the `TaExtension` wrapper — the
-kernel core stays dependency-light); `repark-spark → {repark-core, repark-iceberg,
+kernel core stays dependency-light); `repark-spark` also uses engine crates for shadow recording. Its serving dependencies include `{repark-core, repark-common, repark-iceberg,
 repark-functions, repark-ta}` (tier-3 door; same-tier edges to repark-functions and repark-ta are
 legal); `repark-sql → {repark-core, repark-iceberg, repark-common, repark-functions}` (the other
 tier-3 door; `repark-functions` is F-Y10-1 C-003 integer overflow at AnsiDialect session build);
@@ -86,8 +83,8 @@ tier-3 door; `repark-functions` is F-Y10-1 C-003 integer overflow at AnsiDialect
 binding is what streams rows into it); `repark-distributed → repark-core` (tier-3 runtime; Ballista
 is optional behind `cluster`); `repark-python → {repark-core, repark-functions, repark-ta`
 (feature `datafusion`), repark-spark, repark-ml}` — five edges, tier 4 reaching down, plus the two
-**deliberate non-edges** review enforces (design §2.2): no `repark-sql` (zero ANSI surface from
-Python) and no `repark-iceberg` (the binding reaches Iceberg only through `ReparkSession` and SQL
+**deliberate non-edges** review enforces (design §2.2): no `repark-sql` (native Python SQL goes through
+`PyReparkSession.native`) and no `repark-iceberg` (the binding reaches Iceberg only through `ReparkSession` and SQL
 text). Its `repark-common` edge is **dev-only** (the EC-1 type-identity guard) — declared in the
 policy as a `dev` edge, so it is visible and reasoned about, but exempt from the layering rule
 (a test-only edge is not a layering statement).

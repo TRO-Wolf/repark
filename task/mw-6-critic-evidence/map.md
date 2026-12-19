@@ -56,6 +56,5 @@ scratch original; nothing beyond these tokens changed.
 ## Pointers
 
 - Up: [../map.md](../map.md)
-- Authoritative: [../../.agents/roles/clerk.md](../../.agents/roles/clerk.md) "Markdown document lifecycle" (the archive is
-  immutable; evidence is added, never rewritten).
+- The archived evidence is immutable.
 - The divergence registry these runs fed: [../../docs/spark-sql-iceberg-parity.md](../../docs/spark-sql-iceberg-parity.md).

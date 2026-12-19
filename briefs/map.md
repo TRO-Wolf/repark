@@ -2,29 +2,22 @@
 
 ## Purpose
 
-Version-controlled slate briefs — the hand-off documents that drive delegated-agent work units.
-Each brief carries the unit definitions, design pre-decisions, STOP gates, and (where one
-happened) the greylight Q&A appendix. The repo copy is canonical once a slate is handed off, so
-campaign history survives any single machine and PR reviewers can read the brief that produced a
-branch. (Same contract as the private v1 repository's `briefs/` directory.)
+These records preserve campaign scope and earlier decisions.
+[Current work](../STATUS.md) and [milestone criteria](../ROADMAP.md) take precedence
+over historical sequencing or assignments in a brief.
 
 ## Contents
 
-- [next-sequence.md](next-sequence.md) — **the next-sequence slate (2026-08-21, rolling):** one 2026-09-04: the five merged rows left; `CUTOVER-SCHEMA-1` and `DBT-1` filed on the owner's cutover rulings. 2026-09-05: row 6 retires the measured H-3 matrix and names its two residue rows.
-  ordered queue and the reasoning for the order. Live queue (2026-09-04, post-v1.0.1): **F-24**,
-  F-25 → RP-10, PERF-SCAN-1, SQL-HARDEN-1, FN-FIX-2, dynamicFlatten measure, EX batches,
-  cutover inventory, H-3 spill matrix, FNP-9/10. **FNP-15/16** and MW-10 have already merged.
-  A merged unit leaves this file whole; its record is the archived ledger. Unlike the campaign
-  slates below, it is rolling: a unit leaves when it merges.
+- [next-sequence.md](next-sequence.md) — points to STATUS. The [archived queue](../docs/history/delivery-2026-12-18.md) followed the **FNP-15/16** merge.
 
 - [example-backfill.md](example-backfill.md) — the **v0.7 example backfill** campaign slate:
-  per-family lanes, batch contract, tiering, the gate as the acceptance bar. Charters live in
+  batches by family and their acceptance criteria. Charters live in
   `task/ledgers/staging/ex-<n>-*`; the shared scoreboard is `docs/examples/backlog.txt`.
 - [spark-function-parity.md](spark-function-parity.md) — the **Spark function parity** slate
   (2026-08-20, delivery amended 2026-08-28): one coherent PR per remaining unit or coupled pair
   closes the `pyspark.sql.functions` gap while moving the semantics behind every name out of
   Python into Rust.
-  Carries the orchestration rules, the restated testing contract, the sequencing, the per-unit
+  Covers testing, sequencing, the per-unit
   execution contract, and the unit notes that are easy to get wrong (do not alias Spark
   `transform`/`filter` onto the arity-deficient DataFusion kernels; do not set the dialect
   session-wide; DataFusion's `to_char` is a false friend). Executes the design in
@@ -70,8 +63,6 @@ its design and its one unit ledger. Where the next campaign stands is
 | Read the queued campaign's slate | [spark-function-parity.md](spark-function-parity.md) — gated on [../task/fnp-0-charter-ledger.md](../task/ledgers/staging/fnp-0-charter-ledger.md) |
 | See what the running campaign DECIDED and why | [../docs/design/v2-engine-hardening.md](../docs/design/v2-engine-hardening.md) |
 | See what a delivered unit was ASKED to do | the dated brief for its slate — in this directory while the campaign runs, in [../docs/history/](../docs/history/map.md) once it closes |
-| Find the standing rules briefs inherit | [../.agents/roles/orchestrator.md](../.agents/roles/orchestrator.md) "Delegated-agent standing rules" |
-| Write a new brief | copy the newest archived brief's structure; standing rules by reference, not restatement |
 | Read the port briefs (phases 0–3) | [../docs/history/port-v2/README.md](../docs/history/port-v2/README.md) |
 | See the port phases those briefs executed against | [../docs/port/PLAN.md](../docs/port/PLAN.md) |
 | Read the Front-Door campaign's slate, design and retrospective | [../docs/history/frontdoor/README.md](../docs/history/frontdoor/README.md) |
@@ -81,9 +72,6 @@ its design and its one unit ledger. Where the next campaign stands is
 ## Pointers
 
 - Up: [../map.md](../map.md)
-- Briefs are operational documents, subordinate to the engineering contracts (the precedence chain
-  in [../AGENTS.md](../AGENTS.md#precedence) "Precedence"). A brief may narrow scope; it never relaxes a
-  contract rule.
 - **Import gate:** anything added here must pass the repository's forbidden-content greps (no
   account ids, ARNs, bucket names, credentials, personal identifiers, local absolute paths,
   session identifiers). Env-var NAMES are fine; values never. Execution-local appendices are
@@ -91,8 +79,6 @@ its design and its one unit ledger. Where the next campaign stands is
 
 ## Debug
 
-- A brief referencing a rule that contradicts [../AGENTS.md](../AGENTS.md): the contract wins
-  (SEPMO doctrine D1 — surface the conflict, don't silently follow the brief).
 - A brief's execution details seem missing: execution-local appendices (paths, grep lists) are
   deliberately stripped from repo copies; the decision record, if any, lives with the
   orchestrating session, not here.

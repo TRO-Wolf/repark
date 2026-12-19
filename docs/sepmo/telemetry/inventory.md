@@ -1,16 +1,11 @@
 # SEPMO worker telemetry inventory (E-0)
 
-**Opened:** 2026-09-06. **Class:** campaign. **State:** live for the SEPMO
-efficiency pilot. **Round 2 (2026-09-06):** Muse tokens are read from the
+Archived evidence from September 6, 2026. **Round 2 (2026-09-06):** Muse tokens are read from the
 session store; Grok live usage keys are confirmed on this unit's `out.json`.
 **Round 3 (2026-09-06):** a minority of unparsed JSONL lines, or `exit` present
 with no `run.terminal.completed`, is a degraded record (`truncated: true`);
 majority-bad JSONL still fails loudly. `tokens_in` is uncached per adapter
 (schema descriptions).
-
-**Retires:** freeze and archive this file when E-7 records the pilot outcome, or
-when a successor inventory supersedes it. Link the successor from the archived
-record.
 
 **Measured:** 2026-09-06 on this machine. Sources are the worker adapters (read
 only, outside the repo), real run directories under `/tmp/muse-worker/`, the

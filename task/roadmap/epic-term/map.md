@@ -1,11 +1,8 @@
 # map — task/roadmap/epic-term/
 
 ## Purpose
-North-star tracks, shaped like [../../../PROJECT.md](../../../PROJECT.md) roadmap items: a
-direction, not a unit list. A track leaves for `../mid-term/` when an intake evaluates it.
-First track landed 2026-08-23 (the v1.0 north star); the release roadmap landed 2026-08-29 and
-is now the epic list from v0.6 through 3.0 (v0.7–v0.10 shifted to 1.1–1.4 when v1.0.0 cut
-  2026-09-03) — PROJECT.md points here rather than restating it.
+These records define version scope and long-range designs. For milestone order
+see [ROADMAP.md](../../../ROADMAP.md). For active work see [STATUS.md](../../../STATUS.md).
 
 ## Contents
 - [deterministic-silver-layer-compiler-2026-09-12.md](deterministic-silver-layer-compiler-2026-09-12.md)
@@ -51,7 +48,7 @@ is now the epic list from v0.6 through 3.0 (v0.7–v0.10 shifted to 1.1–1.4 wh
   acceptance matrix that gates the v1.0 tag, and the two-lane path (guarded RP-2 salvage — landed; fork
   F-17 shared-Puffin closure — landed #237; RP-3 consumed at fork `d408da42` 2026-08-30, then V3-3+; OD-3b's IAM applied 2026-08-28, measured **allow** by MW-10 on format v2, 2026-08-30). Matrix cells carry dated updates as rows move;
   the 2026-08-24 owner rulings (Lane A charter, the encryption-keys DECLARED exclusion) are
-  recorded in the matrix and sequenced on [../../../briefs/next-sequence.md](../../../briefs/next-sequence.md).
+  recorded in the matrix. See the [archived sequence](../../../docs/history/delivery-2026-12-18.md).
   Truth-up 2026-09-02: nightly row ✅ after #300 (first green nightly 2026-09-02).
   LIVE-v3-M (2026-09-02): the "Live: Glue + S3 Tables v3 legs" row is ✅ — `aws-acceptance`
   run 33635288918 on merged `main` `8c4bc55` ran both legs green, S3 Tables accepting

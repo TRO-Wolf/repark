@@ -407,7 +407,6 @@ def test_cap_1_fixture_exemptions_are_wired_into_the_scan(
 
 def test_cap_1_prose_and_navigation_name_the_generalized_gate() -> None:
     """C-012: contracts and maps describe the generalized existing guards."""
-    agents = (_REPO / "AGENTS.md").read_text(encoding="utf-8")
     development = (_REPO / "DEVELOPMENT.md").read_text(encoding="utf-8")
     makefile = (_REPO / "Makefile").read_text(encoding="utf-8")
     script_map = (_REPO / "scripts" / "map.md").read_text(encoding="utf-8")
@@ -428,7 +427,6 @@ def test_cap_1_prose_and_navigation_name_the_generalized_gate() -> None:
         encoding="utf-8"
     )
     carrier_paths = (
-        _REPO / "AGENTS.md",
         _REPO / "DEVELOPMENT.md",
         _REPO / "Makefile",
         _REPO / "map.md",
@@ -438,7 +436,6 @@ def test_cap_1_prose_and_navigation_name_the_generalized_gate() -> None:
         _REPO / "python" / "repark-parity" / "tests" / "map.md",
         _REPO / "task" / "ledgers" / "staging" / "map.md",
     )
-    assert "Python source file-size + facade thinness" in agents
     assert "Python source file-size" in development
     assert "Python source ceiling + facade no-stub" in makefile
     assert "Python source-size and facade thinness guard" in script_map

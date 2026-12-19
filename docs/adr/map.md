@@ -55,9 +55,7 @@ decision, numbered `NNNN-slug.md`. Supersede with a new ADR rather than rewritin
 ## Pointers
 
 - Up: [../map.md](../map.md)
-- Related: [../../PROJECT.md](../../PROJECT.md) (intent), [../../AGENTS.md](../../AGENTS.md) (the
-  contract an ADR may amend), [../port/PLAN.md](../port/PLAN.md) (the port plan ADR-0003 anchors),
-  [../../task/lessons.md](../../task/lessons.md).
+- Related: [../../PROJECT.md](../../PROJECT.md) (intent) and [../port/PLAN.md](../port/PLAN.md) (port plan).
 
 ## Debug
 

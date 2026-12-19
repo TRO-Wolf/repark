@@ -1,5 +1,8 @@
 # Release roadmap — v0.6 through 3.0
 
+For delivery order and milestone exits see [ROADMAP.md](../../../ROADMAP.md).
+This document preserves the version commitments. [STATUS.md](../../../STATUS.md) names the active work.
+
 **Set 2026-08-29 · the owner's ruling is the merge of the change that added this file.**
 **Retires:** a release section leaves for [../mid-term/](../mid-term/map.md) when an intake
 evaluates it into units (this bin holds direction, not unit lists); a section retires when its

@@ -4,8 +4,7 @@
 
 The Iceberg parity matrix's cell sources, recorded Spark answers, overrides and committed matrices.
 The cells are the 842-cell September inventory; the Spark answers are the 2026-12-10 live run on
-Spark 4.1.2 + Iceberg 1.11.0. Procedure:
-[../../../../../../.agents/skills/ice-parity-matrix/SKILL.md](../../../../../../.agents/skills/ice-parity-matrix/SKILL.md).
+Spark 4.1.2 + Iceberg 1.11.0.
 
 ## Contents
 

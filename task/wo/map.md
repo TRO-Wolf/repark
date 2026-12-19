@@ -1,10 +1,8 @@
 # task/wo/ — work orders, by grade
-The orders an engine builds from. [TEMPLATE.md](TEMPLATE.md) defines the three grades (A self-directed, B guided,
-C clerk) and the skeleton every order follows; the engine band table is owner-gated, outside the repo. Committed here since 2026-10-01, not in a `/tmp` directory.
+This directory holds the work orders for individual project changes.
 
 Full rows as of 2026-11-20, 2026-11-27 and 2026-12-02 are in [docs/history/task-wo/](../../docs/history/task-wo/map.md).
 
-- [TEMPLATE.md](TEMPLATE.md) — three grades, test of a grade-C order, skeleton, standing rules every order inherits.
 - [T-1](t-1-spark-tests-it.md) — **grade C:** fold `repark-spark`'s `src/tests/` into one `tests/it/main.rs` binary; pure move.
 - [C-0](c-0-postgres-harness.md) — **grade C:** disposable Postgres container script and its `pg_live` fixture; no product code.
 - [C-1](c-1-connect-skeleton.md) — **grade B:** `repark-connect` skeleton, no provider; its settings stub and Postgres type map.
@@ -15,7 +13,7 @@ Full rows as of 2026-11-20, 2026-11-27 and 2026-12-02 are in [docs/history/task-
 - [c-5-sqlserver.md](c-5-sqlserver.md) — **C-5, grade-B skeleton:** SQL Server over TDS as a pip opt-in; packaging PENDING on C-0 CC-5 measurement.
 - [c-6-python-conveniences.md](c-6-python-conveniences.md) — **C-6, grade-B skeleton:** `read_database` / `write_database` and their CC-4 rows; PENDING on C-2…C-5.
 - [CI-1](ci-1-wheel-smoke-time.md) — **grade C:** merged.
-- [CI-2](ci-2-slow-test-inputs.md) — **grade C (2026-10-03):** **superseded 2026-10-19** ([../lessons.md](../lessons.md)).
+- [CI-2](ci-2-slow-test-inputs.md) — **grade C (2026-10-03):** **superseded 2026-10-19**.
 - [GROWN-STACK-GATE-1](grown-stack-gate-1.md) — **grade B (owner, 2026-10-04):** merged.
 - [TA-CHAIN-1](ta-chain-1-leading-prefix.md) — **grade B (v1.5.2, 2026-10-03):** merged.
 - [merge-mod-split-1/](merge-mod-split-1/) — **MERGE-MOD-SPLIT-1 (owner, 2026-10-12):** merged.

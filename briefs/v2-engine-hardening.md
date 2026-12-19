@@ -13,29 +13,6 @@ to disagree, the design wins and the disagreement is raised, not silently resolv
 
 ---
 
-## Orchestration (standing rules)
-
-- Delegated work follows [../.agents/roles/orchestrator.md](../.agents/roles/orchestrator.md) "Lanes and merges" and "Delegated-agent
-  standing rules" — this brief **references** those rules and never restates or relaxes them. It
-  may narrow them for a unit.
-- **Capability-tier choices are tool mechanics**, not project rules: they live in the tool adapters
-  ([../.agents/](../.agents/map.md)), never here and never in the design.
-- **Verification panel per unit:** FULL (adversarial review with the lenses the unit names) for any
-  unit that touches engine code, harness code, or a mechanical gate; SLIM (one adversarial verifier)
-  for documentation-only units. Each unit below declares its panel.
-- **Actors draft in isolated worktrees**; the orchestrating agent assembles; the owner merges every
-  PR. A dirty worktree is not a delivered unit.
-- **One ledger per unit** at `task/<unit>-ledger.md`, linked from [../task/map.md](../task/map.md)
-  in the same commit. Ledger presence is a gate item; provocation proofs for any new gate live in
-  it and are never committed as code.
-- **Public-repo hygiene applies to every unit:** the two-pass grep (added-line content + commit
-  metadata) against the forbidden-content list before anything leaves a worktree. The W1
-  sanitization rule (design §5) is part of that list for this campaign.
-- **Delegated external lanes G-1…G-3** run beside this slate under the design's §6 policy: G-1 is
-  delivered (#30), G-2 activates at H-3 (workload authoring against the harness contract), G-3 is a
-  separate product lane. H-1 correctness fixes, H-4 optimizations, and the predecessor-side fix
-  under D1 are **not** delegated to those lanes.
-
 ## The testing contract is binding — every engine unit, no exceptions
 
 [../docs/testing.md](../docs/testing.md) is the contract; the clauses this campaign leans on
