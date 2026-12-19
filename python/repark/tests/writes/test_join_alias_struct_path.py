@@ -124,14 +124,27 @@ STAR_SOURCE = "MERGE INTO t USING src AS a ON t.id = a.id "
 MERGE_STAR = {
     "on": (
         STAR_SOURCE.replace("a.id ", "a.id AND t.a.y > 150 ") + "WHEN MATCHED THEN UPDATE SET *",
-        [(1, 10, 100, 0), (2, 2, 2, 22), (3, 30, 300, 0), (4, 4, 4, 44), (5, 50, 500, 0),
-         (6, 60, 600, 0)],
+        [
+            (1, 10, 100, 0),
+            (2, 2, 2, 22),
+            (3, 30, 300, 0),
+            (4, 4, 4, 44),
+            (5, 50, 500, 0),
+            (6, 60, 600, 0),
+        ],
     ),
     "matched": (
         STAR_SOURCE + "WHEN MATCHED AND t.a.y > 150 THEN UPDATE SET * "
         "WHEN NOT MATCHED THEN INSERT *",
-        [(1, 10, 100, 0), (2, 2, 2, 22), (3, 30, 300, 0), (4, 4, 4, 44), (5, 50, 500, 0),
-         (6, 60, 600, 0), (7, 7, 7, 77)],
+        [
+            (1, 10, 100, 0),
+            (2, 2, 2, 22),
+            (3, 30, 300, 0),
+            (4, 4, 4, 44),
+            (5, 50, 500, 0),
+            (6, 60, 600, 0),
+            (7, 7, 7, 77),
+        ],
     ),
     "delete": (
         STAR_SOURCE + "WHEN MATCHED AND t.a.y > 150 THEN DELETE WHEN NOT MATCHED THEN INSERT *",
@@ -140,8 +153,15 @@ MERGE_STAR = {
     "by_target": (
         STAR_SOURCE + "WHEN MATCHED AND t.a.y > 150 THEN UPDATE SET v = 1 "
         "WHEN NOT MATCHED BY TARGET THEN INSERT *",
-        [(1, 10, 100, 0), (2, 20, 200, 1), (3, 30, 300, 0), (4, 40, 400, 1), (5, 50, 500, 0),
-         (6, 60, 600, 0), (7, 7, 7, 77)],
+        [
+            (1, 10, 100, 0),
+            (2, 20, 200, 1),
+            (3, 30, 300, 0),
+            (4, 40, 400, 1),
+            (5, 50, 500, 0),
+            (6, 60, 600, 0),
+            (7, 7, 7, 77),
+        ],
     ),
     "not_matched": (
         STAR_SOURCE + "WHEN NOT MATCHED AND a.a.y > 5 THEN INSERT *",
@@ -156,8 +176,14 @@ MERGE_STAR = {
         "MERGE WITH SCHEMA EVOLUTION INTO hc.ns.t USING hc.ns.src AS a ON t.id = a.id "
         "AND t.a.y > 150 "
         "WHEN MATCHED THEN UPDATE SET v = a.v",
-        [(1, 10, 100, 0), (2, 20, 200, 22), (3, 30, 300, 0), (4, 40, 400, 44), (5, 50, 500, 0),
-         (6, 60, 600, 0)],
+        [
+            (1, 10, 100, 0),
+            (2, 20, 200, 22),
+            (3, 30, 300, 0),
+            (4, 40, 400, 44),
+            (5, 50, 500, 0),
+            (6, 60, 600, 0),
+        ],
     ),
 }
 
