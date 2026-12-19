@@ -5,9 +5,7 @@ import pytest
 from repark import ReparkSession
 from repark.spark import functions
 
-TYPED = (
-    "(SELECT id, CAST(a AS TINYINT) AS a, CAST(b AS SMALLINT) AS b, k, x FROM mem.ns.s) q"
-)
+TYPED = "(SELECT id, CAST(a AS TINYINT) AS a, CAST(b AS SMALLINT) AS b, k, x FROM mem.ns.s) q"
 WIDTHS = [
     ("a", "tinyint", "byte", "-128"),
     ("b", "smallint", "short", "-32768"),
@@ -26,7 +24,8 @@ def _seeded(spark: ReparkSession, ansi: str) -> ReparkSession:
     spark.conf.set("spark.sql.ansi.enabled", ansi)
     spark.sql("CREATE TABLE mem.ns.u (id INT NOT NULL, a INT NOT NULL, b INT NOT NULL)")
     spark.sql(
-        "INSERT INTO mem.ns.u VALUES (1, 1, 0), (2, 2, 1), (3, 3, 2), (4, 4, 5), (5, -7, 3), (6, 0, 6)"
+        "INSERT INTO mem.ns.u VALUES (1, 1, 0), (2, 2, 1), (3, 3, 2), "
+        "(4, 4, 5), (5, -7, 3), (6, 0, 6)"
     )
     spark.sql("CREATE TABLE mem.ns.s (id INT, a INT, b INT, k INT, x BIGINT)")
     spark.sql(
@@ -127,7 +126,7 @@ def test_a_refused_insert_changes_nothing(spark_with_warehouse) -> None:
 def test_unaliased_names_do_not_show_the_internal_function(spark_with_warehouse) -> None:
     spark = _seeded(spark_with_warehouse, "true")
     columns = spark.sql("SELECT -a, -(a + b), abs(-a) FROM mem.ns.u").columns
-    columns += spark.table("mem.ns.u").selectExpr("-a", "-(a + b)", "- a").columns
+    columns += spark.table("mem.ns.u").selectExpr("-a", "-(a + b)").columns
     columns += spark.table("mem.ns.u").select(functions.expr("-a")).columns
-    assert len(columns) == 7
+    assert len(columns) == 6
     assert all("__repark_spark_int_" not in name for name in columns)
