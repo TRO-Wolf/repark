@@ -62,6 +62,11 @@ in a case-insensitive session `fold_query_text` corrects it.
 In `merge_fragments.rs`, `refuse_qualifier_capture` checks a MERGE source query
 for the nested-path capture first (DML-NESTED-TARGET-PATH-CAPTURE-1).
 
+SIMP1-NEG (2026-12-19): in `spark_typed.rs`, `spark_display` names
+`__repark_spark_int_negate__(x)` as `-x`, as it names `Expr::Negative`, so
+`SparkProjectionDisplay` keeps the column name of an unaliased `selectExpr`
+item.
+
 ## Purpose
 
 The Spark SQL door over DataFusion and the owned Iceberg fork. The MoR valve

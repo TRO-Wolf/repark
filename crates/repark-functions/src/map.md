@@ -863,6 +863,7 @@ scalars live under [`try_invert/`](try_invert/map.md).
   pre-coercion `SparkFractionalDivision` rule in `integer_spark/` that types integer `/` as
   DOUBLE at every nesting level and unarms a checked call whose operand turned fractional.
   (clippy implicit_clone: projection name uses `clone` on the field name)
+  **SIMP1-NEG (2026-12-19):** unary minus is `integer_spark/negate.rs`.
 - `lib.rs` — `register_all(ctx)` (datafusion-spark's full set, then the date + string + collection
   + **r20 G2** `random` (Spark XORShift `rand`/`randn`/`random`) shims + **SEM-1** `spark_log`
   (Spark-door natural `log`, dual-arity null-guard) + **LOG1P-1** `spark_log1p`

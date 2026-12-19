@@ -276,6 +276,12 @@ fn spark_display_inner(expr: &Expr) -> String {
         Expr::Column(column) => column.name.clone(),
         Expr::Literal(scalar, _) => literal_spark(scalar),
         Expr::Negative(inner) => format!("-{}", spark_display(inner.as_ref())),
+        Expr::ScalarFunction(function)
+            if function.func.name() == "__repark_spark_int_negate__"
+                && function.args.len() == 1 =>
+        {
+            format!("-{}", spark_display(&function.args[0]))
+        }
         Expr::Cast(cast) => match cast.expr.as_ref() {
             Expr::Literal(scalar, _)
                 if matches!(
