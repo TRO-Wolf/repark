@@ -101,7 +101,7 @@ fn refuse_lambda_identity(expr: &Expr, schema: &DFSchema) -> Result<()> {
         }
         Expr::Negative(inner) => {
             matches!(
-                inner.as_ref(),
+                unaliased(inner),
                 Expr::BinaryExpr(BinaryExpr {
                     op: Operator::BitwiseAnd | Operator::BitwiseOr,
                     ..
@@ -120,9 +120,26 @@ fn refuse_lambda_identity(expr: &Expr, schema: &DFSchema) -> Result<()> {
 }
 
 fn negates_lambda_operand(negated: &Expr, other: &Expr, schema: &DFSchema) -> bool {
-    matches!(negated, Expr::Negative(inner) if inner.as_ref() == other)
+    let other = unaliased(other);
+    matches!(unaliased(negated), Expr::Negative(inner) if unaliased(inner) == other)
         && contains_lambda_variable(other)
-        && !other.nullable(schema).unwrap_or(false)
+        && !known_nullable(other, schema)
+}
+
+fn unaliased(mut expr: &Expr) -> &Expr {
+    while let Expr::Alias(alias) = expr {
+        expr = alias.expr.as_ref();
+    }
+    expr
+}
+
+fn known_nullable(expr: &Expr, schema: &DFSchema) -> bool {
+    let unbound = expr
+        .exists(|node| {
+            Ok(matches!(node, Expr::LambdaVariable(variable) if variable.field.is_none()))
+        })
+        .unwrap_or(true);
+    !unbound && expr.nullable(schema).unwrap_or(false)
 }
 
 fn is_negatable(data_type: &DataType) -> bool {
@@ -187,11 +204,10 @@ impl ScalarUDFImpl for SparkIntegerNegateUdf {
             return exec_err!("'{INTEGER_NEGATE_NAME}' expects one argument");
         };
         let data_type = self.return_type(std::slice::from_ref(field.data_type()))?;
-        Ok(Arc::new(Field::new(
-            INTEGER_NEGATE_NAME,
-            data_type,
-            field.is_nullable(),
-        )))
+        Ok(Arc::new(
+            Field::new(INTEGER_NEGATE_NAME, data_type, field.is_nullable())
+                .with_metadata(field.metadata().clone()),
+        ))
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -529,6 +545,7 @@ mod tests {
         };
         let negate = |expr: Expr| Expr::Negative(Box::new(expr));
         let y = variable(false);
+        let unbound = Expr::LambdaVariable(LambdaVariable::new("z".to_string(), None));
         for refused in [
             bitwise_and(negate(y.clone()), y.clone()),
             bitwise_and(y.clone(), negate(y.clone())),
@@ -536,6 +553,8 @@ mod tests {
             bitwise_xor(y.clone(), negate(y.clone())),
             negate(bitwise_and(y.clone(), lit(3))),
             negate(bitwise_or(lit(3), y.clone())),
+            bitwise_and(negate(y.clone()).alias("negative(y)"), y.clone()),
+            bitwise_and(negate(unbound.clone()), unbound.clone()),
         ] {
             assert!(
                 refuse_lambda_identity(&refused, &schema).is_err(),
@@ -552,6 +571,22 @@ mod tests {
         ] {
             assert!(refuse_lambda_identity(&kept, &schema).is_ok(), "{kept}");
         }
+    }
+
+    #[test]
+    fn the_result_field_keeps_the_operand_metadata_as_the_plain_negation_does() {
+        let metadata =
+            std::collections::HashMap::from([("PARQUET:field_id".to_string(), "3".to_string())]);
+        let operand: FieldRef =
+            Arc::new(Field::new("a", DataType::Int32, false).with_metadata(metadata.clone()));
+        let field = SparkIntegerNegateUdf::new()
+            .return_field_from_args(ReturnFieldArgs {
+                arg_fields: std::slice::from_ref(&operand),
+                scalar_arguments: &[None],
+            })
+            .expect("one integer argument");
+        assert_eq!(field.metadata(), &metadata);
+        assert!(!field.is_nullable());
     }
 
     #[tokio::test]
