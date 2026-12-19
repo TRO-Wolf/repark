@@ -5,9 +5,15 @@
 The tracked probes behind [docs/perf/iceberg-write-baseline.md](../../../../docs/perf/iceberg-write-baseline.md).
 Round 2 of PERF-ICE-WRITEPATH-1 cited these from an untracked `scratch/` directory, so the numbers
 in the baseline could not be re-derived from the tree; the round-2 critic filed that, and this
-directory is the answer. Every probe refuses to run against a debug module.
+directory is the answer. The timing probes require an optimized build. The grouping-set comparison measures correctness.
 
 ## Contents
+
+- [probe_grouping_sets.py](probe_grouping_sets.py) — local comparison with independent Spark reads.
+  The [December 19 reproduction](grouping-sets-2026-12-19.md) records the inputs and wheel identities.
+  The [local candidate](grouping-sets-2026-12-19.md#local-candidate) includes
+  [24 comparisons](grouping-sets-candidate-2026-12-19.jsonl) and the
+  [341-case replay](grouping-sets-replay-2026-12-19.tsv).
 
 - [gen_bed.py](gen_bed.py) — the 1e6-row seven-column bed (seed 42, zstd, 1e5-row row groups),
   the fixture the analysis' `iceberg_write/1000000/*` cells are measured on. Not committed as data:

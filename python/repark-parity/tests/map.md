@@ -63,6 +63,7 @@ only above 3x measured noise floor—wide floor queues nothing.
   CI-tier 60-second workload pin). Divergent cells are strict xfails naming their
   registry rows. Needs native module: run via `make py-test-torture`. Ledger:
   [../../../task/ledgers/staging/torture-1-ledger.md](../../../task/ledgers/archive/2026-09/2026-09-11-torture-1-ledger.md).
+- `test_probe_grouping_sets.py` — stored rows, alias shadowing, refusal checks and abort handling.
 - `test_sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker
   packet pins: schema validity, prefix byte-identity across five briefs,
   constraint preservation (dropped prefix rule, dropped sidecar

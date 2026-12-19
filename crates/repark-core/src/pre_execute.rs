@@ -10,7 +10,7 @@ use datafusion::logical_expr::{DdlStatement, Expr, LogicalPlan, Statement, Write
 use datafusion::prelude::{DataFrame, SessionContext};
 use datafusion::sql::parser::Statement as DfStatement;
 use datafusion::sql::sqlparser::ast::Expr as SqlExpr;
-use datafusion::sql::sqlparser::dialect::Dialect;
+use datafusion::sql::sqlparser::dialect::{Dialect, dialect_from_str};
 
 use crate::catalog_state::CatalogRegistry;
 use crate::dialect::EngineContext;
@@ -64,7 +64,14 @@ impl<'a> PreExecute<'a> {
         let base = respelled.as_deref().unwrap_or(sql);
         let scalar = in_list_scalar::rewrite_session_sql(&state, base).transpose()?;
         let text = scalar.as_deref().unwrap_or(base);
-        let plan = match group_by_modifier::regroup_session_sql(&state, text).transpose()? {
+        let regrouped = group_by_modifier::inputs::regroup(
+            self.ctx,
+            text,
+            state.config_options().sql_parser.dialect.as_ref(),
+            false,
+        )
+        .await?;
+        let plan = match regrouped {
             Some(regrouped) => state.create_logical_plan(&regrouped).await,
             None => state.create_logical_plan(text).await,
         }?;
@@ -81,24 +88,55 @@ impl<'a> PreExecute<'a> {
         dialect: &dyn Dialect,
         state: &SessionState,
     ) -> Option<DfResult<String>> {
+        let prepared = match Self::prepare_group_sql(sql, dialect, state) {
+            Ok(text) => text,
+            Err(error) => return Some(Err(error)),
+        };
+        group_by_modifier::regroup_sql(
+            prepared.as_deref().unwrap_or(sql),
+            dialect,
+            group_by_modifier::Rules::of(state),
+        )
+        .or_else(|| prepared.map(Ok))
+    }
+
+    /// Resolve ambiguous grouping names against the input before planning Spark SQL.
+    /// # Errors
+    /// Returns the planning error if the statement cannot be safely rewritten.
+    pub async fn regroup_with_inputs(
+        ctx: &SessionContext,
+        sql: &str,
+        dialect_name: &str,
+        case_insensitive: bool,
+    ) -> DfResult<Option<String>> {
+        let prepared = {
+            let dialect = dialect_from_str(dialect_name).ok_or_else(|| {
+                DataFusionError::Plan(format!("Unknown SQL dialect {dialect_name}"))
+            })?;
+            Self::prepare_group_sql(sql, dialect.as_ref(), &ctx.state_ref().read())?
+        };
+        let text = prepared.as_deref().unwrap_or(sql);
+        Ok(
+            group_by_modifier::inputs::regroup(ctx, text, dialect_name, case_insensitive)
+                .await?
+                .or(prepared),
+        )
+    }
+
+    fn prepare_group_sql(
+        sql: &str,
+        dialect: &dyn Dialect,
+        state: &SessionState,
+    ) -> DfResult<Option<String>> {
         if let Some(refusal) = table_sample::refuse_sql(sql, dialect) {
-            return Some(Err(refusal));
+            return Err(refusal);
         }
         let respelled =
-            match crate::column_resolution::qualifier_capture::respell_text(sql, dialect) {
-                Some(Err(refusal)) => return Some(Err(refusal)),
-                Some(Ok(text)) => Some(text),
-                None => None,
-            };
+            crate::column_resolution::qualifier_capture::respell_text(sql, dialect).transpose()?;
         let base = respelled.as_deref().unwrap_or(sql);
-        let scalar = match in_list_scalar::rewrite_sql(base, dialect, in_list_scalar::ansi(state)) {
-            Some(Err(refusal)) => return Some(Err(refusal)),
-            Some(Ok(text)) => Some(text),
-            None => None,
-        };
-        let text = scalar.as_deref().unwrap_or(base);
-        group_by_modifier::regroup_sql(text, dialect, group_by_modifier::Rules::of(state))
-            .or_else(|| scalar.or(respelled).map(Ok))
+        let scalar =
+            in_list_scalar::rewrite_sql(base, dialect, in_list_scalar::ansi(state)).transpose()?;
+        Ok(scalar.or(respelled))
     }
 
     #[must_use]

@@ -112,7 +112,7 @@ VIEW` door and the temp-first DROP / DESCRIBE / SHOW VIEWS answers.
 - `read.rs` — `ViewSchemaProvider` (`table` tries inner, then `load_view`,
   and returns a read-only provider planning the stored SQL under its stored
   defaults with aliases applied; `table_names` stays tables-only);
-  `ensure_view_wrappers`; time-travel prepare plus stored-namespace
+  `ensure_view_wrappers`. Await grouping validation before time travel and stored-namespace
   qualification with CTE shadowing; the 100-deep `VIEW_NESTED_DEPTH_LIMIT`
   guard; non-query bodies refuse loud. **PR6:** `prepare_view_body_sql_with`
   takes a `TempHomes` source (none for durable views, the live session at
