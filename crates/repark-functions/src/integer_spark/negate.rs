@@ -7,7 +7,7 @@ use datafusion::arrow::datatypes::{
     Int32Type, Int64Type,
 };
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
+use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::{DFSchema, Result, ScalarValue, exec_err};
 use datafusion::error::DataFusionError;
 use datafusion::logical_expr::expr::{BinaryExpr, ScalarFunction};
@@ -22,7 +22,14 @@ use super::contains_lambda_variable;
 use crate::ansi::spark_ansi_enabled_from_options;
 
 pub(crate) const INTEGER_NEGATE_NAME: &str = "__repark_spark_int_negate__";
+const INTEGER_NEGATIVE_NAME: &str = "__repark_spark_int_negative__";
 const SPARK_NEGATIVE_NAME: &str = "negative";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum Spelling {
+    Operator,
+    Function,
+}
 
 #[derive(Debug, Default)]
 pub struct SparkIntegerNegate;
@@ -39,7 +46,11 @@ impl AnalyzerRule for SparkIntegerNegate {
 
 #[must_use]
 pub fn spark_integer_negate_udf() -> Arc<ScalarUDF> {
-    Arc::new(ScalarUDF::from(SparkIntegerNegateUdf::new()))
+    negation_udf(Spelling::Operator)
+}
+
+fn negation_udf(spelling: Spelling) -> Arc<ScalarUDF> {
+    Arc::new(ScalarUDF::from(SparkIntegerNegateUdf::new(spelling)))
 }
 
 fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
@@ -49,6 +60,7 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     }
     let name_preserver = NamePreserver::new(&plan);
     let mut rewrite = |expr: Expr| -> Result<Transformed<Expr>> {
+        refuse_lambda_identities(&expr, &schema)?;
         let saved_name = name_preserver.save(&expr);
         let rewritten = expr.transform_up(|node| rewrite_expr(node, &schema))?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
@@ -61,8 +73,7 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
 }
 
 fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
-    refuse_lambda_identity(&expr, schema)?;
-    let Some(operand) = negation_operand(&expr) else {
+    let Some((operand, spelling)) = negation_operand(&expr) else {
         return Ok(Transformed::no(expr));
     };
     let integral = operand
@@ -72,21 +83,33 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
         return Ok(Transformed::no(expr));
     }
     Ok(Transformed::yes(Expr::ScalarFunction(
-        ScalarFunction::new_udf(spark_integer_negate_udf(), vec![operand.clone()]),
+        ScalarFunction::new_udf(negation_udf(spelling), vec![operand.clone()]),
     )))
 }
 
-fn negation_operand(expr: &Expr) -> Option<&Expr> {
+fn negation_operand(expr: &Expr) -> Option<(&Expr, Spelling)> {
     match expr {
-        Expr::Negative(inner) => Some(inner.as_ref()),
+        Expr::Negative(inner) => Some((inner.as_ref(), Spelling::Operator)),
         Expr::ScalarFunction(function) if function.func.name() == SPARK_NEGATIVE_NAME => {
             match function.args.as_slice() {
-                [operand] => Some(operand),
+                [operand] => Some((operand, Spelling::Function)),
                 _ => None,
             }
         }
         _ => None,
     }
+}
+
+fn refuse_lambda_identities(expr: &Expr, schema: &DFSchema) -> Result<()> {
+    if !contains_lambda_variable(expr) {
+        return Ok(());
+    }
+    let bound = expr.clone().resolve_lambda_variables(schema).data();
+    bound
+        .as_ref()
+        .unwrap_or(expr)
+        .apply(|node| refuse_lambda_identity(node, schema).map(|()| TreeNodeRecursion::Continue))
+        .map(|_| ())
 }
 
 fn refuse_lambda_identity(expr: &Expr, schema: &DFSchema) -> Result<()> {
@@ -162,19 +185,21 @@ fn folds_without_overflow(expr: &Expr) -> bool {
 #[derive(Debug)]
 struct SparkIntegerNegateUdf {
     signature: Signature,
+    spelling: Spelling,
 }
 
 impl SparkIntegerNegateUdf {
-    fn new() -> Self {
+    fn new(spelling: Spelling) -> Self {
         Self {
             signature: Signature::any(1, Volatility::Immutable),
+            spelling,
         }
     }
 }
 
 impl PartialEq for SparkIntegerNegateUdf {
-    fn eq(&self, _other: &Self) -> bool {
-        true
+    fn eq(&self, other: &Self) -> bool {
+        self.spelling == other.spelling
     }
 }
 
@@ -187,7 +212,26 @@ impl Hash for SparkIntegerNegateUdf {
 }
 
 impl ScalarUDFImpl for SparkIntegerNegateUdf {
-    crate::shim_udf_boilerplate!("__repark_spark_int_negate__");
+    fn name(&self) -> &str {
+        match self.spelling {
+            Spelling::Operator => INTEGER_NEGATE_NAME,
+            Spelling::Function => INTEGER_NEGATIVE_NAME,
+        }
+    }
+
+    fn signature(&self) -> &Signature {
+        &self.signature
+    }
+
+    fn schema_name(&self, args: &[Expr]) -> Result<String> {
+        let [operand] = args else {
+            return exec_err!("'{INTEGER_NEGATE_NAME}' expects one argument");
+        };
+        Ok(match self.spelling {
+            Spelling::Operator => format!("(- {})", operand.schema_name()),
+            Spelling::Function => format!("{SPARK_NEGATIVE_NAME}({})", operand.schema_name()),
+        })
+    }
 
     fn return_type(&self, arg_types: &[DataType]) -> Result<DataType> {
         match arg_types {
@@ -573,13 +617,59 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn each_spelling_keeps_the_name_the_statement_asked_for() {
+        use datafusion::logical_expr::col;
+
+        let operator = Expr::ScalarFunction(ScalarFunction::new_udf(
+            negation_udf(Spelling::Operator),
+            vec![col("a")],
+        ));
+        let function = Expr::ScalarFunction(ScalarFunction::new_udf(
+            negation_udf(Spelling::Function),
+            vec![col("a")],
+        ));
+        assert_eq!(operator.schema_name().to_string(), "(- a)");
+        assert_eq!(function.schema_name().to_string(), "negative(a)");
+        assert_ne!(operator, function);
+        let ctx = fixture(true).await;
+        ctx.register_udf(
+            datafusion_spark::function::math::negative()
+                .as_ref()
+                .clone(),
+        );
+        let sql = "SELECT negative(-a), -negative(a), negative(a + 1) FROM u";
+        let plan = ctx
+            .sql(sql)
+            .await
+            .expect("plan")
+            .into_optimized_plan()
+            .expect("optimize");
+        let names: Vec<String> = plan
+            .schema()
+            .fields()
+            .iter()
+            .map(|field| field.name().clone())
+            .collect();
+        assert_eq!(names[..2], ["negative((- u.a))", "(- negative(u.a))"]);
+        assert!(
+            names[2].starts_with("negative(u.a + ") && !names[2].contains("__repark"),
+            "{names:?}"
+        );
+        let shown = format!("{}", plan.display_indent());
+        assert!(
+            shown.contains(INTEGER_NEGATE_NAME) && shown.contains(INTEGER_NEGATIVE_NAME),
+            "{shown}"
+        );
+    }
+
     #[test]
     fn the_result_field_keeps_the_operand_metadata_as_the_plain_negation_does() {
         let metadata =
             std::collections::HashMap::from([("PARQUET:field_id".to_string(), "3".to_string())]);
         let operand: FieldRef =
             Arc::new(Field::new("a", DataType::Int32, false).with_metadata(metadata.clone()));
-        let field = SparkIntegerNegateUdf::new()
+        let field = SparkIntegerNegateUdf::new(Spelling::Operator)
             .return_field_from_args(ReturnFieldArgs {
                 arg_fields: std::slice::from_ref(&operand),
                 scalar_arguments: &[None],
