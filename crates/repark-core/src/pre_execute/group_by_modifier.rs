@@ -55,6 +55,7 @@ pub(crate) enum Shape {
     Tuple,
     ListedSets,
     Listed(hive_sets::Listed),
+    Mixed(mixed_lists::Mixed),
     Position,
     Unplaced,
 }
@@ -69,6 +70,7 @@ impl Shape {
             Shape::Tuple => "GROUP BY (a, b) with a modifier",
             Shape::ListedSets => "GROUP BY a, b GROUPING SETS (...)",
             Shape::Listed(listed) => listed.shape(),
+            Shape::Mixed(mixed) => mixed.shape(),
             Shape::Position => {
                 "GROUP BY with a position (an integer literal key) under a modifier or inside \
                  ROLLUP, CUBE or GROUPING SETS that does not name one plain select item (zero, \
@@ -230,7 +232,8 @@ impl VisitorMut for Regroup<'_> {
     type Break = Shape;
 
     fn pre_visit_query(&mut self, query: &mut Query) -> ControlFlow<Shape> {
-        regroup_body(query.body.as_mut(), self.rules)
+        regroup_body(query.body.as_mut(), self.rules)?;
+        mixed_lists::regroup(query, self.rules)
     }
 }
 
@@ -881,17 +884,6 @@ fn edit_at(
     })
 }
 
-fn construct_open(toks: &[Tok], at: usize) -> Option<usize> {
-    let open = if starts_sets(toks, at) {
-        at + 2
-    } else if is(toks, at, Keyword::ROLLUP) || is(toks, at, Keyword::CUBE) {
-        at + 1
-    } else {
-        return None;
-    };
-    matches!(token_at(toks, open), Some(Token::LParen)).then_some(open)
-}
-
 fn closing(toks: &[Tok], open: usize) -> Option<usize> {
     let mut depth = 0usize;
     for (index, tok) in toks.iter().enumerate().skip(open) {
@@ -971,12 +963,12 @@ fn next_edit(sql: &str, toks: &[Tok], scope: Scope<'_>) -> Result<Option<Edit>, 
         } else if starts_sets(toks, at) && listed_sets(toks, at) {
             return hive_sets::edit(sql, toks, at, scope.dialect).map(Some);
         } else if inside.is_none()
-            && let Some(open) = construct_open(toks, at)
+            && let Some(open) = mixed_lists::construct_open(toks, at)
         {
             inside = position_edit(sql, toks, at, open, scope)?;
         }
     }
-    Ok(last.or(inside))
+    mixed_lists::edit(sql, toks, scope, last.or(inside))
 }
 
 fn listed_sets(toks: &[Tok], at: usize) -> bool {
@@ -992,6 +984,7 @@ fn listed_sets(toks: &[Tok], at: usize) -> bool {
 }
 
 mod hive_sets;
+mod mixed_lists;
 
 #[cfg(test)]
 mod tests;

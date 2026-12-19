@@ -21,7 +21,7 @@ pub(crate) mod nested_assign;
 pub(crate) mod schema_evolution;
 mod stars;
 
-pub(crate) use stars::{STAR_SENTINEL, rewrite_merge_stars};
+pub(crate) use stars::{STAR_SENTINEL, rewrite_merge_stars, spell_merge_stars};
 
 /// Oracle-style action sub-predicates are not Spark MERGE grammar.
 const ORACLE_STYLE_SUB_PREDICATE_REFUSAL: &str = "Oracle-style `UPDATE SET … WHERE` / `DELETE WHERE` / `INSERT … WHERE` is not Spark MERGE \

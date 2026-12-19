@@ -130,6 +130,19 @@ impl Visitor for Scopes<'_> {
 }
 
 pub(crate) fn refuse_aliased_target_name(statement: &Statement) -> Result<()> {
+    scan_aliased_target(statement, None)
+}
+
+pub(crate) fn refuse_aliased_target_suffix(statement: &Statement) -> Result<()> {
+    let shortest = if matches!(statement, Statement::Update(_)) {
+        2
+    } else {
+        1
+    };
+    scan_aliased_target(statement, Some(shortest))
+}
+
+fn scan_aliased_target(statement: &Statement, suffix: Option<usize>) -> Result<()> {
     let (name, alias, exprs, set_names) = match statement {
         Statement::Delete(delete) => {
             let Some((name, Some(alias))) = delete_target_and_alias(delete) else {
@@ -164,9 +177,14 @@ pub(crate) fn refuse_aliased_target_name(statement: &Statement) -> Result<()> {
         parts: &parts,
         alias: &alias,
         provided: Vec::new(),
+        suffix,
     };
     for idents in &set_names {
-        if let Some(qualifier) = scan.target_qualifier(idents) {
+        let qualifier = match suffix {
+            Some(_) => scan.suffix_qualifier(idents, 1),
+            None => scan.target_qualifier(idents),
+        };
+        if let Some(qualifier) = qualifier {
             return Err(unresolved(idents, qualifier, &alias));
         }
     }
@@ -211,10 +229,14 @@ struct TargetName<'a> {
     parts: &'a [String],
     alias: &'a str,
     provided: Vec<bool>,
+    suffix: Option<usize>,
 }
 
 impl TargetName<'_> {
     fn target_qualifier(&self, idents: &[Ident]) -> Option<usize> {
+        if let Some(shortest) = self.suffix {
+            return self.suffix_qualifier(idents, shortest);
+        }
         let named = self.parts.len() >= 2
             && idents.len() > self.parts.len()
             && idents
@@ -226,6 +248,26 @@ impl TargetName<'_> {
                 .zip(idents)
                 .all(|(part, ident)| part.eq_ignore_ascii_case(&ident.value));
         named.then_some(self.parts.len())
+    }
+
+    fn suffix_qualifier(&self, idents: &[Ident], shortest: usize) -> Option<usize> {
+        (0..self.parts.len())
+            .map(|start| &self.parts[start..])
+            .filter(|suffix| {
+                suffix.len() >= shortest
+                    && idents.len() > suffix.len()
+                    && suffix
+                        .iter()
+                        .zip(idents)
+                        .all(|(part, ident)| part.eq_ignore_ascii_case(&ident.value))
+            })
+            .map(<[String]>::len)
+            .find(|&len| {
+                len > 1
+                    || idents
+                        .first()
+                        .is_some_and(|first| !first.value.eq_ignore_ascii_case(self.alias))
+            })
     }
 
     fn provides(&self, from: &TableWithJoins) -> bool {
