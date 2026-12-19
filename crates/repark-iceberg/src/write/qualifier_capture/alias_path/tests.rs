@@ -83,6 +83,22 @@ fn a_struct_path_through_a_join_alias_reads_the_field_of_the_head() {
             "SELECT ns.a.k FROM hc.ns.t AS a WHERE x.a.k > 1",
             "SELECT ns.a['k'] AS k FROM hc.ns.t AS a WHERE x.a['k'] > 1",
         ),
+        (
+            "DELETE FROM t AS a WHERE a.a.x > 15 AND a.v = 0",
+            "DELETE FROM t AS a WHERE a['x'] > 15 AND a.v = 0",
+        ),
+        (
+            "DELETE FROM t AS a WHERE (a.a.x > 15)\n  OR a.A.y > 450",
+            "DELETE FROM t AS a WHERE (a['x'] > 15)\n  OR A['y'] > 450",
+        ),
+        (
+            "UPDATE t AS a SET v = 1 WHERE a.a.y > 150",
+            "UPDATE t AS a SET v = 1 WHERE a.a['y'] > 150",
+        ),
+        (
+            "MERGE INTO t USING src AS a ON t.id = a.id WHEN NOT MATCHED AND a.a.y > 5 THEN INSERT (id) VALUES (a.id)",
+            "MERGE INTO t USING src AS a ON t.id = a.id WHEN NOT MATCHED AND a.a['y'] > 5 THEN INSERT (id) VALUES (a.id)",
+        ),
     ] {
         for dialect in dialects() {
             assert_eq!(

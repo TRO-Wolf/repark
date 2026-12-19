@@ -219,6 +219,7 @@ pub struct Edit {
 struct Respell {
     capture: Capture,
     edits: Vec<Edit>,
+    deletes: Vec<bool>,
 }
 
 struct Nested<'a> {
@@ -256,7 +257,7 @@ impl Respell {
         idents: &[Ident],
         index: usize,
         named: bool,
-    ) -> Result<(Expr, Edit), DataFusionError> {
+    ) -> Result<(Expr, Vec<Edit>), DataFusionError> {
         let (Some(head), Some(tail), Some(last)) =
             (idents.get(..=index), idents.get(index + 1..), idents.last())
         else {
@@ -274,12 +275,16 @@ impl Respell {
         {
             return Err(refusal(&Reason::Case, idents));
         }
-        let (Some(root), Some(end)) = (head.first(), head.last()) else {
+        let unqualified = index == 1
+            && self.capture.in_statement_scope()
+            && self.deletes.last().copied().unwrap_or_default();
+        let skipped = usize::from(unqualified);
+        let (Some(root), Some(end)) = (head.get(skipped), head.last()) else {
             return Err(refusal(&Reason::Unplaced, idents));
         };
         let access_chain = head
             .iter()
-            .skip(1)
+            .skip(skipped + 1)
             .map(|ident| AccessExpr::Dot(Expr::Identifier(ident.clone())))
             .chain(tail.iter().map(|ident| {
                 AccessExpr::Subscript(Subscript::Index {
@@ -303,12 +308,19 @@ impl Respell {
             text.push_str(" AS ");
             text.push_str(&last.to_string());
         }
-        let edit = Edit {
+        let mut edits = vec![Edit {
             from: end.span.end,
             to: last.span.end,
             text,
-        };
-        Ok((expr, edit))
+        }];
+        if let (true, Some(first)) = (unqualified, head.first()) {
+            edits.push(Edit {
+                from: first.span.start,
+                to: root.span.start,
+                text: String::new(),
+            });
+        }
+        Ok((expr, edits))
     }
 
     fn name_items(&mut self, query: &mut Query) -> Result<(), DataFusionError> {
@@ -338,12 +350,12 @@ impl Respell {
             && let Some(index) = self.capture.alias_part(idents)
         {
             let alias = idents.last().cloned().unwrap_or_else(|| Ident::new(""));
-            let (rewritten, edit) = self.rewrite(idents, index, true)?;
+            let (rewritten, edits) = self.rewrite(idents, index, true)?;
             *item = SelectItem::ExprWithAlias {
                 expr: rewritten,
                 alias,
             };
-            self.edits.push(edit);
+            self.edits.extend(edits);
             return Ok(());
         }
         let mut nested = Nested {
@@ -361,10 +373,12 @@ impl VisitorMut for Respell {
     type Break = DataFusionError;
 
     fn pre_visit_statement(&mut self, statement: &mut Statement) -> ControlFlow<Self::Break> {
+        self.deletes.push(matches!(statement, Statement::Delete(_)));
         Visitor::pre_visit_statement(&mut self.capture, statement)
     }
 
     fn post_visit_statement(&mut self, statement: &mut Statement) -> ControlFlow<Self::Break> {
+        self.deletes.pop();
         Visitor::post_visit_statement(&mut self.capture, statement)
     }
 
@@ -390,9 +404,9 @@ impl VisitorMut for Respell {
             && let Some(index) = self.capture.alias_part(idents)
         {
             match self.rewrite(idents, index, false) {
-                Ok((rewritten, edit)) => {
+                Ok((rewritten, edits)) => {
                     *expr = rewritten;
-                    self.edits.push(edit);
+                    self.edits.extend(edits);
                 }
                 Err(error) => return ControlFlow::Break(error),
             }
@@ -405,6 +419,7 @@ pub fn respell_node<V: VisitMut>(node: &mut V) -> Result<Vec<Edit>, DataFusionEr
     let mut respell = Respell {
         capture: Capture::default(),
         edits: Vec::new(),
+        deletes: Vec::new(),
     };
     match node.visit(&mut respell) {
         ControlFlow::Break(error) => Err(error),

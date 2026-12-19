@@ -119,6 +119,47 @@ MERGE_STRUCT = {
     ),
 }
 
+STAR_ROWS = [(i, 10 * i, 100 * i, 0) for i in range(1, 7)]
+STAR_SOURCE = "MERGE INTO t USING src AS a ON t.id = a.id "
+MERGE_STAR = {
+    "on": (
+        STAR_SOURCE.replace("a.id ", "a.id AND t.a.y > 150 ") + "WHEN MATCHED THEN UPDATE SET *",
+        [(1, 10, 100, 0), (2, 2, 2, 22), (3, 30, 300, 0), (4, 4, 4, 44), (5, 50, 500, 0),
+         (6, 60, 600, 0)],
+    ),
+    "matched": (
+        STAR_SOURCE + "WHEN MATCHED AND t.a.y > 150 THEN UPDATE SET * "
+        "WHEN NOT MATCHED THEN INSERT *",
+        [(1, 10, 100, 0), (2, 2, 2, 22), (3, 30, 300, 0), (4, 4, 4, 44), (5, 50, 500, 0),
+         (6, 60, 600, 0), (7, 7, 7, 77)],
+    ),
+    "delete": (
+        STAR_SOURCE + "WHEN MATCHED AND t.a.y > 150 THEN DELETE WHEN NOT MATCHED THEN INSERT *",
+        [(1, 10, 100, 0), (3, 30, 300, 0), (5, 50, 500, 0), (6, 60, 600, 0), (7, 7, 7, 77)],
+    ),
+    "by_target": (
+        STAR_SOURCE + "WHEN MATCHED AND t.a.y > 150 THEN UPDATE SET v = 1 "
+        "WHEN NOT MATCHED BY TARGET THEN INSERT *",
+        [(1, 10, 100, 0), (2, 20, 200, 1), (3, 30, 300, 0), (4, 40, 400, 1), (5, 50, 500, 0),
+         (6, 60, 600, 0), (7, 7, 7, 77)],
+    ),
+    "not_matched": (
+        STAR_SOURCE + "WHEN NOT MATCHED AND a.a.y > 5 THEN INSERT *",
+        [*STAR_ROWS, (7, 7, 7, 77)],
+    ),
+    "by_source": (
+        STAR_SOURCE + "WHEN MATCHED THEN UPDATE SET * "
+        "WHEN NOT MATCHED BY SOURCE AND t.a.y > 450 THEN DELETE",
+        [(1, 1, 1, 11), (2, 2, 2, 22), (3, 30, 300, 0), (4, 4, 4, 44)],
+    ),
+    "evolution": (
+        "MERGE WITH SCHEMA EVOLUTION INTO hc.ns.t USING src AS a ON t.id = a.id AND t.a.y > 150 "
+        "WHEN MATCHED THEN UPDATE SET v = a.v",
+        [(1, 10, 100, 0), (2, 20, 200, 22), (3, 30, 300, 0), (4, 40, 400, 44), (5, 50, 500, 0),
+         (6, 60, 600, 0)],
+    ),
+}
+
 WRITES = {
     "insert": "INSERT INTO t2 SELECT t.id FROM t JOIN s AS a ON a.x = t.a.x",
     "insert_comma": "INSERT INTO t2 SELECT t.id FROM t, s AS a WHERE a.x = t.a.x",
@@ -276,6 +317,43 @@ def test_a_merge_reads_the_source_struct_field_beside_a_target_alias(session: An
         "WHEN MATCHED THEN UPDATE SET v = b.a.x"
     ).collect()
     assert stored(session, "t") == [(1, 20, 0), (2, 5, 0), (3, 3, 0)]
+
+
+@pytest.mark.parametrize("mode", ["copy-on-write", "merge-on-read"])
+@pytest.mark.parametrize("key", sorted(MERGE_STAR))
+def test_a_merge_with_the_star_forms_reads_the_target_struct_field(
+    session: Any, key: str, mode: str
+) -> None:
+    rows = ", ".join(f"({i}, named_struct('x', {10 * i}, 'y', {100 * i}), 0)" for i in range(1, 7))
+    for statement in (
+        f"CREATE TABLE t (id INT, a STRUCT<x: INT, y: INT>, v INT) USING iceberg{props(mode)}",
+        f"INSERT INTO t VALUES {rows}",
+        "CREATE TABLE src (id INT, a STRUCT<x: INT, y: INT>, v INT, y INT) USING iceberg",
+        "INSERT INTO src VALUES (1, named_struct('x', 1, 'y', 1), 11, 500), "
+        "(2, named_struct('x', 2, 'y', 2), 22, 5), (4, named_struct('x', 4, 'y', 4), 44, 500), "
+        "(7, named_struct('x', 7, 'y', 7), 77, 0)",
+    ):
+        session.sql(statement).collect()
+    sql, expected = MERGE_STAR[key]
+    session.sql(sql).collect()
+    assert ordered(session.sql("SELECT id, a.x, a.y, v FROM hc.ns.t").collect()) == expected
+
+
+@pytest.mark.parametrize("mode", ["copy-on-write", "merge-on-read"])
+@pytest.mark.parametrize("twin", [False, True])
+def test_a_delete_name_led_by_the_target_alias_deletes_by_sparks_field(
+    session: Any, mode: str, twin: bool
+) -> None:
+    extra = ", x INT" if twin else ""
+    rows = ", ".join(
+        f"({i}, named_struct('x', {10 * i}, 'y', {100 * i}), 0{', 99' if twin else ''})"
+        for i in range(1, 7)
+    )
+    columns = f"id INT, a STRUCT<x: INT, y: INT>, v INT{extra}"
+    session.sql(f"CREATE TABLE t ({columns}) USING iceberg{props(mode)}").collect()
+    session.sql(f"INSERT INTO t VALUES {rows}").collect()
+    session.sql("DELETE FROM t AS a WHERE a.a.x > 15 AND a.a.y > 150").collect()
+    assert [row[0] for row in stored(session, "t")] == [1]
 
 
 def test_a_temporary_view_body_reads_sparks_field(session: Any) -> None:
