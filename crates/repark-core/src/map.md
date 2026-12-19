@@ -7,7 +7,7 @@ U7 PR1 (2026-09-24): `session.rs` declares `session/writer_layout.rs` (the DataF
 ICE-MIXED-CASE-1 round 3 (2026-09-17, Q-20b-1): `rewrite_fragment_case` takes `unqualified_scope` — bare references resolve against one MERGE side only while qualified references keep validating against both.
 ICE-MIXED-CASE-1 round 4 (2026-09-17): red-first `dataframe_filter_binds_projection_alias` reproduces the L-01 DataFrame filter regression at the Rust level.
 
-CC-3 and CC-4 (2026-08-30): comments condensed to one line, banners removed (CC-4: the rest), truncated and wrapped comments rewritten as sentences (D-001, D-002), clippy doc_markdown backticks added. CC-2 closing-critic remediation: review-round label narration swept from prose; safety and accuracy contracts restored (see the unit ledger's findings).
+CC-3 and CC-4 (2026-08-30): comments condensed to one line, banners removed (CC-4: the rest), truncated/wrapped comments rewritten (D-001, D-002), clippy doc_markdown backticks added. CC-2 closing-critic remediation: label narration swept; safety and accuracy contracts restored (see the unit ledger's findings).
 
 ## Purpose
 
@@ -903,6 +903,9 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   call `guard` on their own planned statement. Door-specific guards (SEC-02 local-fs, Spark
   AST rewrites) deliberately stay at the doors. New pre-execute refusals land in `guard`, never
   at a door — per-door wiring missed the native door twice (measured).
+  **CONT2 (2026-12-19):** `plan`, `regroup_sql`, `regroup_expr` and `regroup_parsed` run
+  the alias-path respell, then the IN-list rewrite, then the GROUP BY regroup;
+  `regroup_fragment` is new and refuses a DataFrame expression fragment holding `e IN ((q))`.
 - `dialect.rs`, `extension.rs` — **ICE-TSNS-TYPE-PLANNER-1 (2026-10-13):** both seams gain
   `type_planner()` (default `None`), and `SqlDialect` gains `configure_analyzer_rules`
   (default identity). `session/df_guards.rs` registers the planner once on the
@@ -1500,17 +1503,17 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
 
 First checks: `cargo test -p repark-core`. Escalate to: [../map.md#debug](../map.md).
 
-- **EC-9 scrub (2026-08-08, phase-3 PR-5):** pre-existing private fixture/doc literals
-  (a team/bucket name fragment) replaced with `example-team` equivalents — outcome-neutral
-  (fixtures and their oracles changed together); enumerated in docs/history/port-v2/p3e-facade-ledger.md.
-- **B-2 scrub sites in this crate (2026-08-08):** `catalog_config.rs` (doc header + fixtures) and `object_store_s3.rs` (fixtures) carry the `example-team` replacements enumerated in docs/history/port-v2/p3e-facade-ledger.md.
+- **EC-9 scrub (2026-08-08, phase-3 PR-5):** private fixture/doc literals
+  replaced with `example-team` equivalents — outcome-neutral
+  (fixtures/oracles changed together); enumerated in docs/history/port-v2/p3e-facade-ledger.md.
+- **B-2 scrub sites (2026-08-08):** `catalog_config.rs` (doc header + fixtures) and `object_store_s3.rs` (fixtures) carry `example-team` replacements, enumerated in docs/history/port-v2/p3e-facade-ledger.md.
 
-- **Neutral-fixture scrub (2026-08-10, hardening-prep):** an owner-approved, forward-only,
-  comment-and-fixture-only pass moved this directory's doc text and example literals to
-  neutral placeholders — the upstream job the acceptance shape mirrors is named generically
-  ("the source publish job"), and example table/view/entity names are placeholders carrying no
-  domain vocabulary. Outcome-neutral: every renamed fixture moved together with the assertions
-  that read it. Sites here: `catalog_config.rs` — the module-doc config-block lead-in, the
+- **Neutral-fixture scrub (2026-08-10, hardening-prep):** owner-approved, forward-only,
+  comment-and-fixture-only pass moved doc text and literals to
+  neutral placeholders — the upstream job is named generically
+  ("the source publish job"); example names are placeholders carrying no
+  domain vocabulary. Outcome-neutral: renamed fixtures moved with assertions
+  that read them. Sites: `catalog_config.rs` — module-doc lead-in, the
   acceptance-matrix table row, and the `glue_catalog_config` doc line.
 **SQM round 7 (R7-1).** `session/temp_views.rs` gained the READ half of the temp-view seam:
 `temp_view_home()` (the `[catalog, schema]` a product read path prefixes a session-local view
