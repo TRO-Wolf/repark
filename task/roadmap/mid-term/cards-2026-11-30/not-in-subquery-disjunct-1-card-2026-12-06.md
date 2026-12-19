@@ -6,6 +6,9 @@
 orchestrator's table of six ratings): a silent wrong answer on a read; the workload replay holds no `IN` or
 `NOT IN` subquery.
 
+**Status 2026-12-18:** contained by #1625 (unit CONT1). `NOT IN (subquery)` is refused anywhere but a whole top-level
+condition, unless both sides are NOT NULL table columns, where the answer equals Spark's.
+
 **Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
 containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
 `claude-haiku-5-5` run, its counts checked by the orchestrator: wrong under `OR` and under `CASE`; `CREATE TABLE AS

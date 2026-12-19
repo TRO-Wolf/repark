@@ -7,6 +7,10 @@ DML-SUBQUERY-ALIAS-SHADOW-1 fix (PR #1498, finding B1) and from the step 0 measu
 **Status:** filed, not dispatched. **Rating:** not rated. The orchestrator proposes S1, not label-blocking: it is
 data loss, and it needs a struct or map column in the target, which the label's scalar tables do not have.
 
+**Status 2026-12-18:** contained by #1625 (unit CONT1) inside a subquery, a derived table and a CTE: the name is
+refused before planning, on both doors and every write kind. The same capture by a join alias outside a subquery is
+open: card [JOIN-ALIAS-NESTED-PATH-CAPTURE-1](../cards-2026-12-18/join-alias-nested-path-capture-1-card-2026-12-18.md).
+
 **Rating 2026-12-18:** S0 (the owner, 2026-12-18, "Yes to all" to the orchestrator's recommendations). In the
 containment unit CONT1. Reach, measured 2026-12-17 on the product of main `1d873bf69` by a read-only
 `claude-haiku-5-5` run, its counts checked by the orchestrator: the full-name DELETE with `EXISTS` empties the

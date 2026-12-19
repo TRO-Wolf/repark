@@ -74,6 +74,9 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   builds it from the state. The setting lives in the extension `GroupByOrdinal`
   (`GROUP_BY_ORDINAL_KEY`, `set_group_by_ordinal`, `parse_group_by_ordinal`).
   Removed: `is_position`, `is_position_span`.
+  **HS1 (2026-12-18):** `Rules` gains `grouping_id`, set by
+  `Rules::scanned`; the grouping-sets arm of `regroup_group_by` and the
+  `listed_sets` branch of `next_edit` call into `hive_sets`.
 - `group_by_modifier/tests.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
   the rewrite, every query depth, statements left unchanged, every refused shape, and the
   expression entry; the position cases (`an_integer_key_is_a_position_only_under_a_modifier`, with
@@ -82,6 +85,20 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   `a_position_the_rewrite_cannot_name_is_refused`,
   `a_position_in_a_subquery_of_an_expression_becomes_its_item`,
   `the_belt_plans_a_position_as_its_item_and_reads_the_session_setting`.
+  **HS1 (2026-12-18):** the rewrite pins, each refusal arm, and the
+  two sides tested alone (`sides`).
+- `group_by_modifier/hive_sets.rs` — **HS1 (2026-12-18):** rewrites
+  `GROUP BY <list> GROUPING SETS (<sets>)` to `GROUP BY GROUPING SETS
+  (<sets'>)`, with the sets reordered so each key first appears in
+  Spark's order (list keys in list order, then the one key only the
+  sets name), because Spark numbers `grouping_id` by the list.
+  `regroup` is the parsed side and `edit` the text side; `verify` in
+  `group_by_modifier.rs` compares the two. `arrange` matches the keys
+  and places the sets. It refuses, as `Shape::Listed`: a list key in
+  no set (`Unset`), two or more set-only keys (`SetOnly`), no order
+  while the statement uses `grouping_id` (`Unordered`), two keys over
+  the same columns or a column beside an expression reducing to it
+  (`Alike`), and a key naming a select alias (`Alias`).
 - `table_sample.rs` — **TABLESAMPLE-DROP-1 (2026-12-18, unit CONT1):** refuses every
   `TABLESAMPLE` clause (and sqlparser's `SAMPLE`) on a table or a derived table, at the
   four facade calls in `pre_execute.rs`: `PreExecute::plan` (native door),

@@ -11,6 +11,11 @@ USING (k)` answers `[1, NULL], [NULL, 7]` where Spark answers `[1, NULL], [3, 7]
 FULL and the DataFrame `join(other, 'k', 'right')` and `'full'` do the same; `INSERT ... SELECT` and `CREATE TABLE
 AS SELECT` store it.
 
+**Measured again 2026-12-18** by the reviewer of unit HS1 (`claude-opus-5-5`) on the product of main `f00825b63`:
+`SELECT k ... FROM u FULL OUTER JOIN t USING (k)` reads `k` as `u.k` where Spark reads `coalesce(u.k, t.k)`, and a
+plain GROUP BY or a grouping set over that join groups by the same wrong key. Unit HS1's Hive spelling of grouping
+sets inherits it.
+
 **Requires:** an Opus design sketch before any executor is briefed. The sketch decides the shape;
 this card only states the question, its inputs and its gates.
 
