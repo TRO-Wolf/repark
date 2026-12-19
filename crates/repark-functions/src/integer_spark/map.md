@@ -53,3 +53,22 @@ here so `integer_spark.rs` stays under its `check_rust_file_size` ceiling.
   door, the native door and the repark-sql dialect all carry it. Not
   rewritten: a negated integer literal that is not its type's minimum, an
   operand that holds a lambda variable, DECIMAL, FLOAT, DOUBLE and intervals.
+  **Fix rounds (2026-12-19):** the rule also rewrites
+  `negative()` over TINYINT, SMALLINT, INT and BIGINT
+  into the same function under a second name,
+  `__repark_spark_int_negative__`. The two names are
+  one function in behaviour; each keeps the column
+  name the statement asked for, `(- x)` and
+  `negative(x)`. Inside ROLLUP, CUBE and GROUPING
+  SETS each key is rewritten on its own and keeps
+  its name. The result field keeps the operand's
+  field metadata.
+  Inside a lambda body the minus stays
+  `Expr::Negative`. For `(-y) & y`, `(-y) | y`,
+  `(-y) ^ y` in either order, `-(y & z)` and
+  `-(y | z)` its operand is wrapped in the identity
+  function `__repark_spark_negation_fence__`, which
+  the simplifier cannot see through and which shows
+  in no column name, so they answer as written. A
+  plain `-y` in a lambda at the minimum with ANSI
+  on still answers the minimum where Spark raises.
