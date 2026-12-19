@@ -408,6 +408,126 @@ WRITES = {
             (None, None, 1, 5),
         ],
     ),
+    "insert_beside_a_table_alias_spelled_grouping_id": (
+        (
+            "INSERT INTO tgt SELECT grouping_id.k, v, count(*) AS x, 0 AS y FROM u AS grouping_id "
+            "GROUP BY CUBE (grouping_id.k), ROLLUP (v)"
+        ),
+        "tgt",
+        [
+            (1, 1, 1, 1),
+            (1, 10, 1, 0),
+            (1, 20, 1, 0),
+            (1, None, 2, 0),
+            (2, 2, 2, 2),
+            (2, 20, 1, 0),
+            (2, None, 1, 0),
+            (3, None, 1, 0),
+            (3, None, 1, 0),
+            (None, 10, 1, 0),
+            (None, 10, 2, 0),
+            (None, 20, 2, 0),
+            (None, None, 1, 0),
+            (None, None, 1, 0),
+            (None, None, 5, 0),
+        ],
+    ),
+    "insert_calling_beside_a_table_alias_spelled_grouping_id": (
+        (
+            "INSERT INTO tgt SELECT grouping_id.k, v, grouping_id() AS x, count(*) AS y FROM u AS "
+            "grouping_id GROUP BY CUBE (grouping_id.k), ROLLUP (v)"
+        ),
+        "tgt",
+        [
+            (1, 1, 1, 1),
+            (1, 10, 0, 1),
+            (1, 20, 0, 1),
+            (1, None, 1, 2),
+            (2, 2, 2, 2),
+            (2, 20, 0, 1),
+            (2, None, 1, 1),
+            (3, None, 0, 1),
+            (3, None, 1, 1),
+            (None, 10, 0, 1),
+            (None, 10, 2, 2),
+            (None, 20, 2, 2),
+            (None, None, 1, 1),
+            (None, None, 2, 1),
+            (None, None, 3, 5),
+        ],
+    ),
+    "insert_beside_a_table_alias_spelled_grouping__id": (
+        (
+            "INSERT INTO tgt SELECT grouping__id.k, v, count(*) AS x, 0 AS y FROM u AS "
+            "grouping__id GROUP BY CUBE (grouping__id.k), ROLLUP (v)"
+        ),
+        "tgt",
+        [
+            (1, 1, 1, 1),
+            (1, 10, 1, 0),
+            (1, 20, 1, 0),
+            (1, None, 2, 0),
+            (2, 2, 2, 2),
+            (2, 20, 1, 0),
+            (2, None, 1, 0),
+            (3, None, 1, 0),
+            (3, None, 1, 0),
+            (None, 10, 1, 0),
+            (None, 10, 2, 0),
+            (None, 20, 2, 0),
+            (None, None, 1, 0),
+            (None, None, 1, 0),
+            (None, None, 5, 0),
+        ],
+    ),
+    "insert_calling_beside_a_table_alias_spelled_grouping__id": (
+        (
+            "INSERT INTO tgt SELECT grouping__id.k, v, grouping_id() AS x, count(*) AS y FROM u "
+            "AS grouping__id GROUP BY CUBE (grouping__id.k), ROLLUP (v)"
+        ),
+        "tgt",
+        [
+            (1, 1, 1, 1),
+            (1, 10, 0, 1),
+            (1, 20, 0, 1),
+            (1, None, 1, 2),
+            (2, 2, 2, 2),
+            (2, 20, 0, 1),
+            (2, None, 1, 1),
+            (3, None, 0, 1),
+            (3, None, 1, 1),
+            (None, 10, 0, 1),
+            (None, 10, 2, 2),
+            (None, 20, 2, 2),
+            (None, None, 1, 1),
+            (None, None, 2, 1),
+            (None, None, 3, 5),
+        ],
+    ),
+    "insert_with_a_select_alias_spelled_grouping_id": (
+        (
+            "INSERT INTO tgt SELECT k, v, 0 AS grouping_id, count(*) AS y FROM u GROUP BY CUBE "
+            "(k), ROLLUP (v)"
+        ),
+        "tgt",
+        [
+            (1, 1, 1, 1),
+            (1, 10, 0, 1),
+            (1, 20, 0, 1),
+            (1, None, 0, 2),
+            (2, 2, 2, 2),
+            (2, 20, 0, 1),
+            (2, None, 0, 1),
+            (3, None, 0, 1),
+            (3, None, 0, 1),
+            (None, 10, 0, 1),
+            (None, 10, 0, 2),
+            (None, 20, 0, 2),
+            (None, None, 0, 1),
+            (None, None, 0, 1),
+            (None, None, 0, 5),
+        ],
+    ),
 }
 
 

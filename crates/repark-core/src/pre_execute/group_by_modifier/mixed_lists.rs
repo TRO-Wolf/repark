@@ -4,17 +4,21 @@ use std::ops::{ControlFlow, Range};
 use datafusion::sql::sqlparser::ast::{
     Expr, GroupByExpr, OrderBy, Query, Select, SetExpr, Visit, Visitor,
 };
+use datafusion::sql::sqlparser::dialect::Dialect;
 use datafusion::sql::sqlparser::keywords::Keyword;
+use datafusion::sql::sqlparser::parser::Parser;
 use datafusion::sql::sqlparser::tokenizer::Token;
 
 use super::hive_sets::{self, Key, Listed};
 use super::{
     Edit, Position, Rules, Scope, Shape, Span, Tok, closes, closing, elements, is, item_source,
-    opens, source, span_position, starts_sets, substitute, token_at,
+    offset, opens, source, span_position, starts_sets, substitute, token_at,
 };
 
 const MOST_SETS: usize = 4096;
 const WIDEST_CUBE: usize = 12;
+const CALLED: &str = "grouping_id";
+const READ: &str = "grouping__id";
 const SET_OPERATIONS: [Keyword; 4] = [
     Keyword::UNION,
     Keyword::INTERSECT,
@@ -176,12 +180,85 @@ impl Visitor for Calls {
     }
 
     fn pre_visit_expr(&mut self, expr: &Expr) -> ControlFlow<()> {
-        if self.0 == 0 && hive_sets::calls(expr) {
+        if self.0 == 0 && calls(expr) {
             ControlFlow::Break(())
         } else {
             ControlFlow::Continue(())
         }
     }
+}
+
+fn calls(expr: &Expr) -> bool {
+    match expr {
+        Expr::Function(function) => {
+            let written = function.name.to_string();
+            let name = written.rsplit('.').next().unwrap_or_default();
+            name.trim_matches(['"', '`']).eq_ignore_ascii_case(CALLED)
+        }
+        Expr::Identifier(ident) => ident.value.eq_ignore_ascii_case(READ),
+        _ => false,
+    }
+}
+
+fn called(select: &Select, order: Option<&OrderBy>) -> bool {
+    let mut found = Calls(0);
+    Visit::visit(select, &mut found).is_break()
+        || order.is_some_and(|order| order.visit(&mut found).is_break())
+}
+
+struct Blocks<'a> {
+    sql: &'a str,
+    lines: Vec<usize>,
+    called: Vec<usize>,
+}
+
+impl Blocks<'_> {
+    fn note(&mut self, select: &Select, order: Option<&OrderBy>) {
+        if called(select, order)
+            && let Some(at) = offset(self.sql, &self.lines, select.select_token.0.span.start)
+        {
+            self.called.push(at);
+        }
+    }
+
+    fn sides(&mut self, body: &SetExpr) {
+        match body {
+            SetExpr::Select(select) => self.note(select, None),
+            SetExpr::SetOperation { left, right, .. } => {
+                self.sides(left);
+                self.sides(right);
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Visitor for Blocks<'_> {
+    type Break = ();
+
+    fn pre_visit_query(&mut self, query: &Query) -> ControlFlow<()> {
+        match query.body.as_ref() {
+            SetExpr::Select(select) => self.note(select, query.order_by.as_ref()),
+            other => self.sides(other),
+        }
+        ControlFlow::Continue(())
+    }
+}
+
+fn called_blocks(sql: &str, dialect: &dyn Dialect) -> Option<Vec<usize>> {
+    let statements = Parser::parse_sql(dialect, sql).ok()?;
+    let lines = std::iter::once(0)
+        .chain(sql.match_indices('\n').map(|(at, _)| at + 1))
+        .collect();
+    let mut blocks = Blocks {
+        sql,
+        lines,
+        called: Vec::new(),
+    };
+    let read = statements
+        .iter()
+        .all(|statement| statement.visit(&mut blocks).is_continue());
+    read.then_some(blocks.called)
 }
 
 fn construct(expr: &Expr) -> bool {
@@ -217,10 +294,7 @@ fn block(select: &mut Select, order: Option<&OrderBy>, rules: Rules<'_>) -> Cont
     if !modifiers.is_empty() || exprs.len() < 2 || !exprs.iter().any(construct) {
         return ControlFlow::Continue(());
     }
-    let mut found = Calls(0);
-    let called = Visit::visit(&*select, &mut found).is_break()
-        || order.is_some_and(|order| order.visit(&mut found).is_break());
-    if !called {
+    if !called(select, order) {
         return ControlFlow::Continue(());
     }
     match regroup_keys(select, rules) {
@@ -295,6 +369,7 @@ pub(super) fn edit(
     if earlier.is_some() {
         return Ok(earlier);
     }
+    let mut parsed = None;
     for at in 0..toks.len() {
         if !is(toks, at, Keyword::GROUP) || !is(toks, at + 1, Keyword::BY) {
             continue;
@@ -307,7 +382,11 @@ pub(super) fn edit(
         let held = list
             .iter()
             .any(|(start, _)| construct_open(toks, *start).is_some());
-        if list.len() > 1 && held && block_calls(toks, at, end) {
+        if list.len() < 2 || !held {
+            continue;
+        }
+        let blocks = parsed.get_or_insert_with(|| called_blocks(sql, scope.dialect));
+        if block_calls(toks, at, end, blocks.as_deref()) {
             return list_edit(sql, toks, first, &list, scope).map(Some);
         }
     }
@@ -348,10 +427,15 @@ fn block_start(toks: &[Tok], group: usize) -> Option<usize> {
     None
 }
 
-fn block_calls(toks: &[Tok], group: usize, end: usize) -> bool {
+fn block_calls(toks: &[Tok], group: usize, end: usize, called: Option<&[usize]>) -> bool {
     let Some(start) = block_start(toks, group) else {
         return false;
     };
+    if let Some(called) = called {
+        return toks
+            .get(start)
+            .is_some_and(|tok| called.contains(&tok.start));
+    }
     let mut nested: Vec<bool> = Vec::new();
     for at in start..reach(toks, end, &SET_OPERATIONS) {
         let Some(token) = token_at(toks, at) else {
