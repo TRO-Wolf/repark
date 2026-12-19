@@ -7,7 +7,7 @@ use datafusion::arrow::datatypes::{
     Int32Type, Int64Type,
 };
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
+use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
 use datafusion::common::{DFSchema, Result, ScalarValue, exec_err};
 use datafusion::error::DataFusionError;
 use datafusion::logical_expr::expr::{BinaryExpr, ScalarFunction};
@@ -24,6 +24,7 @@ use crate::ansi::spark_ansi_enabled_from_options;
 pub(crate) const INTEGER_NEGATE_NAME: &str = "__repark_spark_int_negate__";
 const INTEGER_NEGATIVE_NAME: &str = "__repark_spark_int_negative__";
 const SPARK_NEGATIVE_NAME: &str = "negative";
+const NEGATION_FENCE_NAME: &str = "__repark_spark_negation_fence__";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Spelling {
@@ -60,7 +61,6 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     }
     let name_preserver = NamePreserver::new(&plan);
     let mut rewrite = |expr: Expr| -> Result<Transformed<Expr>> {
-        refuse_lambda_identities(&expr, &schema)?;
         let saved_name = name_preserver.save(&expr);
         let rewritten = expr.transform_up(|node| rewrite_expr(node, &schema))?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
@@ -73,6 +73,9 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
 }
 
 fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
+    if let Some(fenced) = fenced_lambda_identity(&expr, schema) {
+        return Ok(Transformed::yes(fenced));
+    }
     let Some((operand, spelling)) = negation_operand(&expr) else {
         return Ok(Transformed::no(expr));
     };
@@ -100,46 +103,61 @@ fn negation_operand(expr: &Expr) -> Option<(&Expr, Spelling)> {
     }
 }
 
-fn refuse_lambda_identities(expr: &Expr, schema: &DFSchema) -> Result<()> {
-    if !contains_lambda_variable(expr) {
-        return Ok(());
-    }
-    let bound = expr.clone().resolve_lambda_variables(schema).data();
-    bound
-        .as_ref()
-        .unwrap_or(expr)
-        .apply(|node| refuse_lambda_identity(node, schema).map(|()| TreeNodeRecursion::Continue))
-        .map(|_| ())
-}
-
-fn refuse_lambda_identity(expr: &Expr, schema: &DFSchema) -> Result<()> {
-    let refused = match expr {
+fn fenced_lambda_identity(expr: &Expr, schema: &DFSchema) -> Option<Expr> {
+    match expr {
         Expr::BinaryExpr(BinaryExpr {
             left,
-            op: Operator::BitwiseAnd | Operator::BitwiseOr | Operator::BitwiseXor,
+            op: op @ (Operator::BitwiseAnd | Operator::BitwiseOr | Operator::BitwiseXor),
             right,
         }) => {
-            negates_lambda_operand(left, right, schema)
-                || negates_lambda_operand(right, left, schema)
+            if negates_lambda_operand(left, right, schema) {
+                Some(Expr::BinaryExpr(BinaryExpr::new(
+                    Box::new(fenced_negation(left)),
+                    *op,
+                    right.clone(),
+                )))
+            } else if negates_lambda_operand(right, left, schema) {
+                Some(Expr::BinaryExpr(BinaryExpr::new(
+                    left.clone(),
+                    *op,
+                    Box::new(fenced_negation(right)),
+                )))
+            } else {
+                None
+            }
         }
-        Expr::Negative(inner) => {
-            matches!(
+        Expr::Negative(inner)
+            if matches!(
                 unaliased(inner),
                 Expr::BinaryExpr(BinaryExpr {
                     op: Operator::BitwiseAnd | Operator::BitwiseOr,
                     ..
                 })
-            ) && contains_lambda_variable(inner)
+            ) && contains_lambda_variable(inner) =>
+        {
+            Some(Expr::Negative(Box::new(fence(inner.as_ref().clone()))))
         }
-        _ => false,
-    };
-    if refused {
-        return Err(DataFusionError::NotImplemented(format!(
-            "an integer negation beside the same operand, or over a bitwise AND or OR, inside a \
-             lambda body is not supported: {expr}"
-        )));
+        _ => None,
     }
-    Ok(())
+}
+
+fn fenced_negation(negated: &Expr) -> Expr {
+    match negated {
+        Expr::Alias(alias) => {
+            let mut alias = alias.clone();
+            alias.expr = Box::new(fenced_negation(&alias.expr));
+            Expr::Alias(alias)
+        }
+        Expr::Negative(inner) => Expr::Negative(Box::new(fence(inner.as_ref().clone()))),
+        other => other.clone(),
+    }
+}
+
+fn fence(expr: Expr) -> Expr {
+    Expr::ScalarFunction(ScalarFunction::new_udf(
+        Arc::new(ScalarUDF::from(SparkNegationFence::new())),
+        vec![expr],
+    ))
 }
 
 fn negates_lambda_operand(negated: &Expr, other: &Expr, schema: &DFSchema) -> bool {
@@ -267,6 +285,65 @@ impl ScalarUDFImpl for SparkIntegerNegateUdf {
                 let array = negate_array(&scalar.to_array()?, ansi_enabled)?;
                 ScalarValue::try_from_array(&array, 0).map(ColumnarValue::Scalar)
             }
+        }
+    }
+}
+
+#[derive(Debug)]
+struct SparkNegationFence {
+    signature: Signature,
+}
+
+impl SparkNegationFence {
+    fn new() -> Self {
+        Self {
+            signature: Signature::any(1, Volatility::Immutable),
+        }
+    }
+}
+
+impl PartialEq for SparkNegationFence {
+    fn eq(&self, _other: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for SparkNegationFence {}
+
+impl Hash for SparkNegationFence {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.name().hash(state);
+    }
+}
+
+impl ScalarUDFImpl for SparkNegationFence {
+    crate::shim_udf_boilerplate!("__repark_spark_negation_fence__");
+
+    fn return_type(&self, arg_types: &[DataType]) -> Result<DataType> {
+        match arg_types {
+            [data_type] => Ok(data_type.clone()),
+            _ => exec_err!("'{NEGATION_FENCE_NAME}' expects one argument"),
+        }
+    }
+
+    fn return_field_from_args(&self, args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
+        match args.arg_fields {
+            [field] => Ok(Arc::clone(field)),
+            _ => exec_err!("'{NEGATION_FENCE_NAME}' expects one argument"),
+        }
+    }
+
+    fn schema_name(&self, args: &[Expr]) -> Result<String> {
+        match args {
+            [operand] => Ok(operand.schema_name().to_string()),
+            _ => exec_err!("'{NEGATION_FENCE_NAME}' expects one argument"),
+        }
+    }
+
+    fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        match <[ColumnarValue; 1]>::try_from(args.args) {
+            Ok([value]) => Ok(value),
+            Err(_) => exec_err!("'{NEGATION_FENCE_NAME}' expects one argument"),
         }
     }
 }
@@ -576,7 +653,7 @@ mod tests {
     }
 
     #[test]
-    fn a_lambda_identity_the_simplifier_would_rewrite_is_refused() {
+    fn a_lambda_identity_the_simplifier_would_rewrite_is_fenced() {
         use datafusion::logical_expr::expr::LambdaVariable;
         use datafusion::logical_expr::{bitwise_and, bitwise_or, bitwise_xor, col, lit};
 
@@ -590,7 +667,7 @@ mod tests {
         let negate = |expr: Expr| Expr::Negative(Box::new(expr));
         let y = variable(false);
         let unbound = Expr::LambdaVariable(LambdaVariable::new("z".to_string(), None));
-        for refused in [
+        for fenced in [
             bitwise_and(negate(y.clone()), y.clone()),
             bitwise_and(y.clone(), negate(y.clone())),
             bitwise_or(negate(y.clone()), y.clone()),
@@ -600,9 +677,18 @@ mod tests {
             bitwise_and(negate(y.clone()).alias("negative(y)"), y.clone()),
             bitwise_and(negate(unbound.clone()), unbound.clone()),
         ] {
+            let kept_values = fenced_lambda_identity(&fenced, &schema).expect("fenced");
             assert!(
-                refuse_lambda_identity(&refused, &schema).is_err(),
-                "{refused}"
+                kept_values.to_string().contains(NEGATION_FENCE_NAME),
+                "{fenced}"
+            );
+            assert!(
+                fenced_lambda_identity(&kept_values, &schema).is_none(),
+                "{fenced}"
+            );
+            assert_eq!(
+                kept_values.schema_name().to_string(),
+                fenced.schema_name().to_string()
             );
         }
         let nullable = variable(true);
@@ -613,7 +699,7 @@ mod tests {
             bitwise_and(negate(col("a")), col("a")),
             negate(bitwise_and(col("a"), col("b"))),
         ] {
-            assert!(refuse_lambda_identity(&kept, &schema).is_ok(), "{kept}");
+            assert!(fenced_lambda_identity(&kept, &schema).is_none(), "{kept}");
         }
     }
 
@@ -677,6 +763,52 @@ mod tests {
             .expect("one integer argument");
         assert_eq!(field.metadata(), &metadata);
         assert!(!field.is_nullable());
+    }
+
+    #[tokio::test]
+    async fn a_fenced_negation_answers_the_unary_minus() {
+        use datafusion::logical_expr::{bitwise_and, bitwise_or, col};
+
+        let ctx = fixture(true).await;
+        let negate = |expr: Expr| Expr::Negative(Box::new(expr));
+        let batches = ctx
+            .table("u")
+            .await
+            .expect("table")
+            .select(vec![
+                col("id"),
+                bitwise_and(negate(fence(col("a"))), col("a")).alias("and"),
+                negate(fence(bitwise_and(col("a"), col("b")))).alias("nand"),
+                negate(fence(bitwise_or(col("a"), col("b")))).alias("nor"),
+            ])
+            .expect("select")
+            .sort(vec![col("id").sort(true, false)])
+            .expect("sort")
+            .collect()
+            .await
+            .expect("collect");
+        let mut rows = Vec::new();
+        for batch in &batches {
+            for row in 0..batch.num_rows() {
+                let cells: Vec<String> = batch
+                    .columns()
+                    .iter()
+                    .map(|column| array_value_to_string(column, row).unwrap_or_default())
+                    .collect();
+                rows.push(cells.join("|"));
+            }
+        }
+        assert_eq!(
+            rows,
+            [
+                "1|1|0|-1",
+                "2|2|0|-3",
+                "3|1|-2|-3",
+                "4|4|-4|-5",
+                "5|1|-1|5",
+                "6|0|0|-6"
+            ]
+        );
     }
 
     #[tokio::test]

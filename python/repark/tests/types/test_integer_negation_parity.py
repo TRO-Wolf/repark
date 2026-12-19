@@ -205,13 +205,76 @@ def test_grouping_sets_union_and_the_dataframe_rollup_answer_spark_rows(
     assert sorted(row[0] for row in union) == [-12, -10, -6, -5, -4, -3, -2, -1, 0, 7]
 
 
-@pytest.mark.parametrize("shape", ["(-y) & y", "y | (-y)", "(-y) ^ y", "-(y & 3)", "-(y | b)"])
-def test_a_lambda_shape_the_simplifier_rewrites_is_refused(
-    spark_with_warehouse, shape: str
+LAMBDA_ROWS = (
+    "(1, 1, 0, 3, array(1, 2), array(1, NULL)), (2, -7, 5, 6, array(-7, 0, 4), array(NULL, -3)), "
+    "(3, 4, 2, NULL, NULL, array(4))"
+)
+LAMBDA_SQL = [
+    ("transform(array(a, b), y -> (-y) & y)", [(1, [1, 0]), (2, [1, 1]), (3, [4, 2])]),
+    ("transform(array(a, b), y -> (-y) | y)", [(1, [-1, 0]), (2, [-1, -1]), (3, [-4, -2])]),
+    ("transform(array(a, b), y -> (-y) ^ y)", [(1, [-2, 0]), (2, [-2, -2]), (3, [-8, -4])]),
+    ("transform(array(a, b), y -> -(y & z))", [(1, [-1, 0]), (2, [0, -4]), (3, [None, None])]),
+    ("transform(array(a, b), y -> -(y | z))", [(1, [-3, -3]), (2, [1, -7]), (3, [None, None])]),
+    ("zip_with(arr, arr, (y, z) -> -(y & z))", [(1, [-1, -2]), (2, [7, 0, -4]), (3, None)]),
+]
+
+
+def _lambda_source(spark: ReparkSession) -> ReparkSession:
+    spark.conf.set("spark.sql.ansi.enabled", "true")
+    spark.sql(
+        "CREATE TABLE mem.ns.w (id INT, a INT NOT NULL, b INT NOT NULL, z INT, arr ARRAY<INT>, "
+        "arrn ARRAY<INT>)"
+    )
+    spark.sql(f"INSERT INTO mem.ns.w VALUES {LAMBDA_ROWS}")
+    return spark
+
+
+def _lists(rows) -> list[tuple]:
+    return sorted((row[0], None if row[1] is None else list(row[1])) for row in rows)
+
+
+@pytest.mark.parametrize(("call", "spark_rows"), LAMBDA_SQL)
+def test_a_lambda_identity_the_simplifier_rewrites_answers_spark_rows(
+    spark_with_warehouse, call: str, spark_rows: list[tuple]
 ) -> None:
-    spark = _src(spark_with_warehouse)
-    with pytest.raises(Exception, match="inside a lambda body is not supported"):
-        spark.sql(f"SELECT id, transform(array(a), y -> {shape}) FROM mem.ns.src").collect()
+    spark = _lambda_source(spark_with_warehouse)
+    assert _lists(spark.sql(f"SELECT id, {call} FROM mem.ns.w").collect()) == spark_rows
+
+
+def test_a_dataframe_lambda_identity_answers_spark_rows_over_any_array(
+    spark_with_warehouse,
+) -> None:
+    spark = _lambda_source(spark_with_warehouse)
+    frame = spark.table("mem.ns.w")
+    nullable = frame.select("id", functions.transform("arr", lambda y: (-y).bitwiseAND(y)))
+    assert _lists(nullable.collect()) == [(1, [1, 2]), (2, [1, 0, 4]), (3, None)]
+    holes = frame.select("id", functions.transform("arrn", lambda y: (-y).bitwiseXOR(y)))
+    assert _lists(holes.collect()) == [(1, [-2, None]), (2, [None, -2]), (3, [-8])]
+    kept = frame.select(
+        "id", functions.filter(functions.array("a", "b"), lambda y: (-y).bitwiseAND(y) != 0)
+    )
+    assert _lists(kept.collect()) == [(1, [1]), (2, [-7, 5]), (3, [4, 2])]
+    folded = frame.select(
+        "id",
+        functions.aggregate(
+            functions.array("a", "b"),
+            functions.lit(0),
+            lambda acc, y: acc + (-(y.bitwiseOR(functions.col("z")))),
+        ),
+    )
+    assert sorted(tuple(row) for row in folded.collect()) == [(1, -6), (2, -6), (3, None)]
+
+
+def test_the_negative_function_keeps_its_name_on_every_door(spark_with_warehouse) -> None:
+    spark = _seeded(spark_with_warehouse, "true")
+    frame = spark.table("mem.ns.u")
+    assert frame.selectExpr("negative(a)", "NEGATIVE(b)", "negative(-a)").columns == [
+        "negative(a)",
+        "negative(b)",
+        "negative((- a))",
+    ]
+    assert frame.select(functions.negative(functions.col("a"))).columns == ["negative(a)"]
+    assert frame.select(-functions.col("a")).columns == ["(- a)"]
 
 
 def test_a_plain_lambda_negation_and_an_outer_operand_answer_spark_rows(
