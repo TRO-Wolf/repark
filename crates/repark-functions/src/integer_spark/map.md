@@ -52,6 +52,9 @@ here so `integer_spark.rs` stays under its `check_rust_file_size` ceiling.
   by `install_integer_overflow` after `SparkIntegerOverflow`, so the Spark
   door, the native door and the repark-sql dialect all carry it. Safe literals, decimal,
   floating-point and interval operands keep their existing paths.
+  For decimal arrays the analyzer lowers `negative()` to unary minus so that
+  DataFusion 54.1.0 keeps the declared precision and scale on values and nulls.
+  Its wrapping `negative()` kernel otherwise returns the default decimal type.
   `negative()` uses the same kernel under `__repark_spark_int_negative__`.
   The two spellings preserve field metadata and the requested names even in
   ROLLUP, CUBE and GROUPING SETS. Once a lambda variable has a signed integer

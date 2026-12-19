@@ -211,9 +211,8 @@ scalars live under [`try_invert/`](try_invert/map.md).
   `Cast`/`TryCast` to a decimal target (the facade/SQL `-(lit/cast-null)` shape), and
   through nested negatives — to a null literal of that type before const-folding runs.
   Valued decimals, null/valued non-decimals, and non-decimal cast targets pass through
-  untouched (their kernels already agree with Spark). Recompute runs only when a node
-  rewrote. The rule lives in this file (not a new module) so `lib.rs` stays at its exact
-  175-line ceiling with the one seat line; tests ride the canonical child module.
+  untouched. Recompute runs only on a rewrite. The later `SparkIntegerNegate` rule
+  reuses the null fold when lowering decimal `negative()` to unary minus.
 - `json.rs` (+ [`json/`](json/map.md)) — **FNP-10 (2026-09-05):** the Spark JSON family —
   `get_json_object`, `json_array_length`, `json_object_keys`, `schema_of_json`, `to_json`,
   `from_json`. Registered from `register_all`; no new dependency (see `json/map.md`). Each

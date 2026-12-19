@@ -85,6 +85,13 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
 }
 
 fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+    if let Some((operand, Spelling::Function)) = negation_operand(&expr)
+        && operand.get_type(schema).is_ok_and(|ty| ty.is_decimal())
+        && !has_unbound_variable(operand)
+    {
+        let minus = Expr::Negative(Box::new(operand.clone()));
+        return Transformed::yes(crate::decimal_precision::rewrite_negative_null(minus).data);
+    }
     rewrite_with_mode(expr, schema, |_| Mode::Session)
 }
 
@@ -917,6 +924,34 @@ mod tests {
                 "6|0|0|-6"
             ]
         );
+    }
+
+    #[tokio::test]
+    async fn decimal_negative_preserves_the_planned_scale_on_values_and_nulls() {
+        for ansi in [false, true] {
+            let ctx = fixture(ansi).await;
+            ctx.register_udf(
+                datafusion_spark::function::math::negative()
+                    .as_ref()
+                    .clone(),
+            );
+            let sql = "SELECT negative(price) FROM \
+                (SELECT id, CAST(a AS DECIMAL(10, 2)) AS price FROM s) q ORDER BY id";
+            let frame = ctx.sql(sql).await.expect("plan");
+            let field = frame.schema().field(0);
+            assert_eq!(field.name(), "negative(q.price)");
+            assert_eq!(field.data_type(), &DataType::Decimal128(10, 2));
+            assert_eq!(
+                answer(&ctx, sql).await.expect("collect"),
+                ["128.00", "-127.00", ""]
+            );
+            assert_eq!(
+                answer(&ctx, "SELECT negative(CAST(NULL AS DECIMAL(10, 2)))")
+                    .await
+                    .expect("a null scalar stays null"),
+                [""]
+            );
+        }
     }
 
     #[tokio::test]
