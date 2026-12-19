@@ -130,3 +130,111 @@ def test_unaliased_names_do_not_show_the_internal_function(spark_with_warehouse)
     columns += spark.table("mem.ns.u").select(functions.expr("-a")).columns
     assert len(columns) == 6
     assert all("__repark_spark_int_" not in name for name in columns)
+
+
+SEVEN = "(1, 1, 0), (2, 2, 1), (3, 3, 2), (4, 4, 5), (5, -7, 3), (6, 0, 6), (7, 12, 10)"
+ROLLED = [(-12, 1), (-4, 1), (-3, 1), (-2, 1), (-1, 1), (0, 1), (7, 1), (None, 7)]
+
+
+def _src(spark: ReparkSession) -> ReparkSession:
+    spark.conf.set("spark.sql.ansi.enabled", "true")
+    spark.sql("CREATE TABLE mem.ns.src (id INT NOT NULL, a INT NOT NULL, b INT NOT NULL)")
+    spark.sql(f"INSERT INTO mem.ns.src VALUES {SEVEN}")
+    return spark
+
+
+def _ordered(rows) -> list[tuple]:
+    return sorted(
+        (tuple(row) for row in rows),
+        key=lambda row: [(value is None, 0 if value is None else value) for value in row],
+    )
+
+
+@pytest.mark.parametrize(("column", "type_name", "kind", "minimum"), WIDTHS)
+def test_the_negative_function_raises_spark_overflow_at_the_minimum(
+    spark_with_warehouse, column: str, type_name: str, kind: str, minimum: str
+) -> None:
+    spark = _seeded(spark_with_warehouse, "true")
+    with pytest.raises(Exception, match=rf"\[ARITHMETIC_OVERFLOW\] {kind} overflow"):
+        spark.sql(f"SELECT id, negative({column}) FROM {TYPED} WHERE id = 1").collect()
+
+
+@pytest.mark.parametrize(
+    "select",
+    [
+        lambda frame: frame.select(functions.expr("negative(k)")),
+        lambda frame: frame.selectExpr("negative(x)"),
+    ],
+)
+def test_negative_in_dataframe_text_raises_spark_overflow(spark_with_warehouse, select) -> None:
+    spark = _seeded(spark_with_warehouse, "true")
+    with pytest.raises(Exception, match=r"\[ARITHMETIC_OVERFLOW\] (integer|long) overflow"):
+        select(spark.table("mem.ns.s").where("id = 1")).collect()
+
+
+def test_the_negative_function_wraps_without_ansi(spark_with_warehouse) -> None:
+    spark = _seeded(spark_with_warehouse, "false")
+    row = spark.sql("SELECT negative(k), negative(x) FROM mem.ns.s WHERE id = 1").collect()[0]
+    assert (row[0], row[1]) == (-2147483648, -9223372036854775808)
+
+
+@pytest.mark.parametrize("grouping", ["ROLLUP(-a)", "CUBE(-a)", "-a WITH ROLLUP"])
+def test_a_grouping_set_over_a_negation_answers_spark_rows(
+    spark_with_warehouse, grouping: str
+) -> None:
+    frame = _src(spark_with_warehouse).sql(
+        f"SELECT -a, count(*) FROM mem.ns.src GROUP BY {grouping}"
+    )
+    assert all("__repark_spark_int_" not in name for name in frame.columns)
+    assert _ordered(frame.collect()) == ROLLED
+
+
+def test_grouping_sets_union_and_the_dataframe_rollup_answer_spark_rows(
+    spark_with_warehouse,
+) -> None:
+    spark = _src(spark_with_warehouse)
+    sets = spark.sql(
+        "SELECT -a, b, count(*) FROM mem.ns.src GROUP BY GROUPING SETS ((-a, b), (-a), ())"
+    ).collect()
+    pairs = [(-1, 0), (-12, 10), (-2, 1), (-3, 2), (-4, 5), (0, 6), (7, 3)]
+    expected = [(a, b, 1) for a, b in pairs] + [(a, None, 1) for a, _ in pairs] + [(None, None, 7)]
+    assert _ordered(sets) == _ordered(expected)
+    rolled = spark.table("mem.ns.src").rollup(-functions.col("a")).count().collect()
+    assert _ordered(rolled) == ROLLED
+    union = spark.sql("SELECT -a FROM mem.ns.src UNION SELECT -b FROM mem.ns.src").collect()
+    assert sorted(row[0] for row in union) == [-12, -10, -6, -5, -4, -3, -2, -1, 0, 7]
+
+
+@pytest.mark.parametrize("shape", ["(-y) & y", "y | (-y)", "(-y) ^ y", "-(y & 3)", "-(y | b)"])
+def test_a_lambda_shape_the_simplifier_rewrites_is_refused(
+    spark_with_warehouse, shape: str
+) -> None:
+    spark = _src(spark_with_warehouse)
+    with pytest.raises(Exception, match="inside a lambda body is not supported"):
+        spark.sql(f"SELECT id, transform(array(a), y -> {shape}) FROM mem.ns.src").collect()
+
+
+def test_a_plain_lambda_negation_and_an_outer_operand_answer_spark_rows(
+    spark_with_warehouse,
+) -> None:
+    spark = _src(spark_with_warehouse)
+    plain = spark.sql("SELECT id, transform(array(a), y -> -y) FROM mem.ns.src").collect()
+    assert sorted((row[0], list(row[1])) for row in plain) == [
+        (1, [-1]),
+        (2, [-2]),
+        (3, [-3]),
+        (4, [-4]),
+        (5, [7]),
+        (6, [0]),
+        (7, [-12]),
+    ]
+    outer = spark.sql("SELECT id, transform(array(a), y -> (-a) & a) FROM mem.ns.src").collect()
+    assert sorted((row[0], list(row[1])) for row in outer) == [
+        (1, [1]),
+        (2, [2]),
+        (3, [1]),
+        (4, [4]),
+        (5, [1]),
+        (6, [0]),
+        (7, [4]),
+    ]

@@ -10,10 +10,10 @@ use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
 use datafusion::common::{DFSchema, Result, ScalarValue, exec_err};
 use datafusion::error::DataFusionError;
-use datafusion::logical_expr::expr::ScalarFunction;
+use datafusion::logical_expr::expr::{BinaryExpr, ScalarFunction};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::{
-    ColumnarValue, Expr, ExprSchemable, LogicalPlan, ReturnFieldArgs, ScalarFunctionArgs,
+    ColumnarValue, Expr, ExprSchemable, LogicalPlan, Operator, ReturnFieldArgs, ScalarFunctionArgs,
     ScalarUDF, ScalarUDFImpl, Signature, Volatility,
 };
 use datafusion::optimizer::AnalyzerRule;
@@ -22,6 +22,7 @@ use super::contains_lambda_variable;
 use crate::ansi::spark_ansi_enabled_from_options;
 
 pub(crate) const INTEGER_NEGATE_NAME: &str = "__repark_spark_int_negate__";
+const SPARK_NEGATIVE_NAME: &str = "negative";
 
 #[derive(Debug, Default)]
 pub struct SparkIntegerNegate;
@@ -47,28 +48,81 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
         schema.merge(input.schema());
     }
     let name_preserver = NamePreserver::new(&plan);
-    let transformed = plan.map_expressions(|expr| {
+    let mut rewrite = |expr: Expr| -> Result<Transformed<Expr>> {
         let saved_name = name_preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema)))?;
+        let rewritten = expr.transform_up(|node| rewrite_expr(node, &schema))?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
+    };
+    let transformed = plan.map_expressions(|expr| match expr {
+        Expr::GroupingSet(_) => expr.map_children(&mut rewrite),
+        other => rewrite(other),
     })?;
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
-fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
-    let Expr::Negative(inner) = expr else {
-        return Transformed::no(expr);
+fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
+    refuse_lambda_identity(&expr, schema)?;
+    let Some(operand) = negation_operand(&expr) else {
+        return Ok(Transformed::no(expr));
     };
-    let integral = inner
+    let integral = operand
         .get_type(schema)
         .is_ok_and(|data_type| is_negatable(&data_type));
-    if !integral || folds_without_overflow(&inner) || contains_lambda_variable(&inner) {
-        return Transformed::no(Expr::Negative(inner));
+    if !integral || folds_without_overflow(operand) || contains_lambda_variable(operand) {
+        return Ok(Transformed::no(expr));
     }
-    Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
-        spark_integer_negate_udf(),
-        vec![*inner],
+    Ok(Transformed::yes(Expr::ScalarFunction(
+        ScalarFunction::new_udf(spark_integer_negate_udf(), vec![operand.clone()]),
     )))
+}
+
+fn negation_operand(expr: &Expr) -> Option<&Expr> {
+    match expr {
+        Expr::Negative(inner) => Some(inner.as_ref()),
+        Expr::ScalarFunction(function) if function.func.name() == SPARK_NEGATIVE_NAME => {
+            match function.args.as_slice() {
+                [operand] => Some(operand),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+fn refuse_lambda_identity(expr: &Expr, schema: &DFSchema) -> Result<()> {
+    let refused = match expr {
+        Expr::BinaryExpr(BinaryExpr {
+            left,
+            op: Operator::BitwiseAnd | Operator::BitwiseOr | Operator::BitwiseXor,
+            right,
+        }) => {
+            negates_lambda_operand(left, right, schema)
+                || negates_lambda_operand(right, left, schema)
+        }
+        Expr::Negative(inner) => {
+            matches!(
+                inner.as_ref(),
+                Expr::BinaryExpr(BinaryExpr {
+                    op: Operator::BitwiseAnd | Operator::BitwiseOr,
+                    ..
+                })
+            ) && contains_lambda_variable(inner)
+        }
+        _ => false,
+    };
+    if refused {
+        return Err(DataFusionError::NotImplemented(format!(
+            "an integer negation beside the same operand, or over a bitwise AND or OR, inside a \
+             lambda body is not supported: {expr}"
+        )));
+    }
+    Ok(())
+}
+
+fn negates_lambda_operand(negated: &Expr, other: &Expr, schema: &DFSchema) -> bool {
+    matches!(negated, Expr::Negative(inner) if inner.as_ref() == other)
+        && contains_lambda_variable(other)
+        && !other.nullable(schema).unwrap_or(false)
 }
 
 fn is_negatable(data_type: &DataType) -> bool {
@@ -365,6 +419,139 @@ mod tests {
         );
         let nullable = ctx.sql("SELECT -k FROM s").await.expect("plan");
         assert!(nullable.schema().field(0).is_nullable());
+    }
+
+    #[tokio::test]
+    async fn the_negative_function_is_the_same_negation_on_every_integer_width() {
+        let ctx = fixture(true).await;
+        ctx.register_udf(
+            datafusion_spark::function::math::negative()
+                .as_ref()
+                .clone(),
+        );
+        for (column, kind) in [
+            ("a", "byte"),
+            ("b", "short"),
+            ("k", "integer"),
+            ("x", "long"),
+        ] {
+            let error = answer(
+                &ctx,
+                &format!("SELECT negative({column}) FROM s WHERE id = 1"),
+            )
+            .await
+            .expect_err("the minimum overflows");
+            assert!(
+                error
+                    .to_string()
+                    .contains(&format!("[ARITHMETIC_OVERFLOW] {kind} overflow.")),
+                "{column}: {error}"
+            );
+        }
+        assert_eq!(
+            answer(
+                &ctx,
+                "SELECT id, negative(k) FROM s WHERE id > 1 ORDER BY id"
+            )
+            .await
+            .expect("answer"),
+            ["2|-2147483647", "3|"]
+        );
+        let frame = ctx.sql("SELECT negative(a) FROM u").await.expect("plan");
+        assert_eq!(frame.schema().field(0).name(), "negative(u.a)");
+        for sql in [
+            "SELECT negative(CAST(k AS DOUBLE)) FROM s",
+            "SELECT negative(CAST(k AS DECIMAL(12, 0))) FROM s",
+        ] {
+            assert!(
+                !optimized(&ctx, sql).await.contains(INTEGER_NEGATE_NAME),
+                "{sql}"
+            );
+        }
+        let wrapping = fixture(false).await;
+        wrapping.register_udf(
+            datafusion_spark::function::math::negative()
+                .as_ref()
+                .clone(),
+        );
+        assert_eq!(
+            answer(
+                &wrapping,
+                "SELECT negative(k), negative(x) FROM s WHERE id = 1"
+            )
+            .await
+            .expect("answer"),
+            ["-2147483648|-9223372036854775808"]
+        );
+    }
+
+    #[tokio::test]
+    async fn a_grouping_set_over_a_negation_keeps_its_key_name() {
+        let ctx = fixture(true).await;
+        let sql = "SELECT -a, count(*) FROM u GROUP BY ROLLUP (-a) ORDER BY 1 NULLS FIRST";
+        let frame = ctx.sql(sql).await.expect("plan");
+        assert_eq!(frame.schema().field(0).name(), "(- u.a)");
+        assert_eq!(
+            answer(&ctx, sql).await.expect("answer"),
+            ["|6", "-4|1", "-3|1", "-2|1", "-1|1", "0|1", "7|1"]
+        );
+        assert!(optimized(&ctx, sql).await.contains(INTEGER_NEGATE_NAME));
+        for (sql, rows) in [
+            ("SELECT -a, -b, count(*) FROM u GROUP BY CUBE (-a, -b)", 19),
+            (
+                "SELECT -a, b, count(*) FROM u GROUP BY GROUPING SETS ((-a), (b))",
+                12,
+            ),
+            (
+                "SELECT -a, b, count(*) FROM u GROUP BY GROUPING SETS ((-a, b), (-a), ())",
+                13,
+            ),
+        ] {
+            assert_eq!(
+                answer(&ctx, sql).await.expect("answer").len(),
+                rows,
+                "{sql}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_lambda_identity_the_simplifier_would_rewrite_is_refused() {
+        use datafusion::logical_expr::expr::LambdaVariable;
+        use datafusion::logical_expr::{bitwise_and, bitwise_or, bitwise_xor, col, lit};
+
+        let schema = DFSchema::empty();
+        let variable = |nullable: bool| {
+            Expr::LambdaVariable(LambdaVariable::new(
+                "y".to_string(),
+                Some(Arc::new(Field::new("y", DataType::Int32, nullable))),
+            ))
+        };
+        let negate = |expr: Expr| Expr::Negative(Box::new(expr));
+        let y = variable(false);
+        for refused in [
+            bitwise_and(negate(y.clone()), y.clone()),
+            bitwise_and(y.clone(), negate(y.clone())),
+            bitwise_or(negate(y.clone()), y.clone()),
+            bitwise_xor(y.clone(), negate(y.clone())),
+            negate(bitwise_and(y.clone(), lit(3))),
+            negate(bitwise_or(lit(3), y.clone())),
+        ] {
+            assert!(
+                refuse_lambda_identity(&refused, &schema).is_err(),
+                "{refused}"
+            );
+        }
+        let nullable = variable(true);
+        for kept in [
+            negate(y.clone()),
+            negate(y.clone()) + y.clone(),
+            bitwise_and(negate(nullable.clone()), nullable),
+            bitwise_and(negate(col("a")), col("a")),
+            negate(bitwise_and(col("a"), col("b"))),
+        ] {
+            assert!(refuse_lambda_identity(&kept, &schema).is_ok(), "{kept}");
+        }
     }
 
     #[tokio::test]
