@@ -37,7 +37,8 @@ and the star-sentinel rewrite live here instead of in it.
   **CONT2 (2026-12-19):** `spell_merge_stars` is the text form of the rewrite: it
   replaces each `UPDATE SET *` and `INSERT *` in place by the sentinel spelling that
   `rewrite_merge_stars` makes, so a rule that reads the statement text can parse a
-  MERGE with the star forms; both share `star_spelling`.
+  MERGE with the star forms. Both share `star_spelling`. The regression test
+  awaits grouping validation so the session can resolve input names.
 
 - `nested_assign.rs` — **ICE-STRUCT-PAIRING-1 step 3 (2026-10-14), parity row R-016:** the struct arm of `value_sql_for`, `names_match_exactly` and
   `has_required_field` are deleted: a whole struct value goes to `assignment_cast_sql`, which

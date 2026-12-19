@@ -11,6 +11,9 @@ directory is the answer. The timing probes require an optimized build. The group
 
 - [probe_grouping_sets.py](probe_grouping_sets.py) — local comparison with independent Spark reads.
   The [December 19 reproduction](grouping-sets-2026-12-19.md) records the inputs and wheel identities.
+  The [local candidate](grouping-sets-2026-12-19.md#local-candidate) includes
+  [24 comparisons](grouping-sets-candidate-2026-12-19.jsonl) and the
+  [341-case replay](grouping-sets-replay-2026-12-19.tsv).
 
 - [gen_bed.py](gen_bed.py) — the 1e6-row seven-column bed (seed 42, zstd, 1e5-row row groups),
   the fixture the analysis' `iceberg_write/1000000/*` cells are measured on. Not committed as data:

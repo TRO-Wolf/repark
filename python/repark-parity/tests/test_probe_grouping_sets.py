@@ -48,15 +48,15 @@ def test_all_results_include_independent_write_reads(capsys: pytest.CaptureFixtu
     candidate.sql.side_effect = answer
     assert probe.measure(spark, candidate) == 1
     rows = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert len(rows) == 18
+    assert len(rows) == 24
     assert {(row["ansi"], row["case"], row["operation"]) for row in rows} == {
         (ansi, case, operation)
         for ansi in ("true", "false")
-        for case in ("control", "equal_keys", "alias_key")
+        for case in ("control", "equal_keys", "alias_key", "shadow")
         for operation in ("select", "insert", "ctas")
     }
     assert [row["repark"] for row in rows if row["verdict"] == "different"] == [[[1], [1]]]
-    assert sum("SELECT * FROM rp.ns." in call.args[0] for call in spark.sql.call_args_list) == 13
+    assert sum("SELECT * FROM rp.ns." in call.args[0] for call in spark.sql.call_args_list) == 17
     assert all("rp.ns." not in call.args[0] for call in candidate.sql.call_args_list)
 
 
@@ -91,3 +91,26 @@ def test_archived_evidence_supports_the_reported_counts() -> None:
     writes = [row for row in rows if row["operation"] in ("insert", "ctas")]
     assert len(writes) == 12
     assert sum(row["verdict"] == "different" for row in writes) == 8
+
+
+def test_refusal_must_match_the_case_and_leave_no_side_effects() -> None:
+    """A planning error alone is insufficient to pass a write check."""
+    probe = load_probe()
+    spark, candidate = MagicMock(), MagicMock()
+    case = "alias_key"
+    query = probe.CASES[case]
+    candidate.sql.return_value.collect.side_effect = RuntimeError(probe.REASONS[case])
+    spark.catalog.tableExists.return_value = False
+    candidate.catalog.tableExists.return_value = False
+    assert probe.compare(spark, candidate, case, query, "ctas", "true")["verdict"] == "refused"
+    spark.catalog.tableExists.return_value = True
+    with pytest.raises(ValueError, match="created a table"):
+        probe.compare(spark, candidate, case, query, "ctas", "true")
+    with pytest.raises(RuntimeError, match=probe.REASONS[case]):
+        probe.compare(spark, candidate, "control", probe.CASES["control"], "select", "true")
+    with pytest.raises(RuntimeError, match=probe.REASONS[case]):
+        probe.compare(spark, candidate, "shadow", probe.CASES["shadow"], "select", "true")
+    candidate.sql.return_value.collect.side_effect = [[], RuntimeError(probe.REASONS[case])]
+    spark.sql.return_value.collect.side_effect = [[], [], [], [(1,)], [(123,)]]
+    with pytest.raises(ValueError, match="changed the target"):
+        probe.compare(spark, candidate, case, query, "insert", "true")

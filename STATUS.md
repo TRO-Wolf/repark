@@ -10,33 +10,27 @@ are separate events.
 
 ## Now
 
-**Stop two Spark SQL GROUPING SETS forms from persisting incorrect rows.**
-The [equivalent keys](task/roadmap/mid-term/cards-2026-12-18/grouping-set-equal-keys-1-card-2026-12-18.md)
-and [alias key](task/roadmap/mid-term/cards-2026-12-18/grouping-set-alias-key-1-card-2026-12-18.md)
-cases remain open after [#1630](https://github.com/TRO-Wolf/repark/pull/1630).
-Avoid those forms in SELECT and write sources on the affected builds.
+**Next engineering objective** — verify the integer negation fix in
+[#1628](https://github.com/TRO-Wolf/repark/pull/1628) against the integrated
+build. Compare unary minus and `negative()` with Spark at the integer limits,
+with ANSI on and off. Check stored rows as well as SELECT results. An error
+must leave the target unchanged.
 
-- **Start** with the [18-case local reproduction](python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md).
-  Add failing cases beside the [Hive tests](python/repark/tests/writes/test_hive_grouping_sets_exact.py).
-  Trace the [GROUP BY rewrite](crates/repark-core/src/pre_execute/group_by_modifier.rs)
-  for standard syntax. Compare key identity and grouping bits before expansion.
-  Preserve the Hive and mixed-list controls.
-- **Pass** when both ANSI settings preserve all six controls and the twelve
-  affected checks produce Spark results or an approved, named pre-write refusal.
-  Prove no new snapshot on refused INSERT and no visible table on refused CTAS.
-  Cover reachable writes. #1630 reports 88 remaining differences in 341 statements.
-  Account for those cases on the integrated candidate. The local probe is a subset
-  of behaviors and does not reproduce the full PR suite.
-- **Deliver** the smallest change with independent stored-row checks, any
-  compatibility loss, affected versions and a recovery assessment. The
-  [M0 release exit](ROADMAP.md#m0--stabilize-writes) still applies.
+**GROUPING SETS on `lane-bravo`.** On December 19 the owner approved temporary
+planning errors for [equivalent keys](task/roadmap/mid-term/cards-2026-12-18/grouping-set-equal-keys-1-card-2026-12-18.md)
+and [alias collisions](task/roadmap/mid-term/cards-2026-12-18/grouping-set-alias-key-1-card-2026-12-18.md).
+The local planner now recognizes a real input `k` beneath `SELECT v AS k`.
+The [341-case replay](python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md#local-candidate)
+preserved all 137 matches and stopped all 67 wrong reads and 21 wrong writes.
+The [regressions](python/repark/tests/writes/test_standard_grouping_keys.py)
+cover both ANSI settings. Review, integration and release remain pending.
+Avoid both affected forms on published builds. Full Spark support remains open.
 
 ## Next
 
-1. Resolve the separate integer negation risk in [#1628](https://github.com/TRO-Wolf/repark/pull/1628)
-   against the integrated build. Check boundary values, ANSI on and off and stored rows.
-2. Assess the combined safety candidate. Rerun affected regressions, inspect generated
-   workload SQL, verify recovery and rollback, and present remaining risk for a release decision.
+Assess the combined safety candidate. Rerun affected regressions, inspect
+generated workload SQL, verify recovery and rollback, and present remaining
+risk for a release decision.
 
 ## Release state
 
@@ -54,14 +48,14 @@ Existing data still needs assessment.
 
 | Measure | Last evidence and scope | Target or next measurement |
 |---|---|---|
-| Wrong results on the focused reproduction | Dec 19, both wheels independently. 12/18 different including 8/12 writes. 6/6 controls equal. | Zero silent differences. Score refusals separately. |
+| Wrong results on the focused reproduction | Dec 19, both wheels independently. 12/18 different including 8/12 writes. Expanded local candidate 12/12 controls equal, 12/12 affected refused. | Preserve controls and replace refusals with verified Spark answers. |
 | Workload replay | `5f46c4e85` candidate, 2,022/2,510 cells equal | Recheck the release revision. Require stored-row equality and classify every other difference. |
 | Spark compatibility | Candidate, 9,408/16,645 equal on the [scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md). 1,397 silent ANSI-on differences was a separate Dec 1 count. | Remeasure silent differences on the same corpus before comparing. |
 | Iceberg parity | Candidate, 704/710 Spark-answerable cells equal out of 842 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells | Account for every refusal and Spark-unanswerable cell separately. |
 | Migrated jobs and performance | No current signed-off job count or matched job budget result recorded here | Confirm the [inventory](docs/cutover/inventory.md), then qualify one scheduled silver job with elapsed time, peak memory and retry evidence. |
 | Owned engine | `c620832cf` bound 28,755/40,150 user statements, excluding 30,051 internal scans. Zero of four switch groups serving results. | Measure actual routed statements, equality, fallback and latency separately for each group. |
 
-Candidate figures above are inherited from the [previous assessment](docs/history/delivery-2026-12-18.md).
+The broader workload, parity and engine figures are inherited from the [previous assessment](docs/history/delivery-2026-12-18.md).
 They have not been rerun on the published wheel or CONT2.
 
 ## Active workstreams

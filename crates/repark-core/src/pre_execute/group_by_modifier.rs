@@ -12,7 +12,7 @@ use datafusion::sql::sqlparser::ast::{
     Expr, GroupByExpr, GroupByWithModifier, Query, SelectItem, SetExpr, Statement, UnaryOperator,
     Value, Visit, VisitMut, Visitor, VisitorMut,
 };
-use datafusion::sql::sqlparser::dialect::{Dialect, dialect_from_str};
+use datafusion::sql::sqlparser::dialect::Dialect;
 use datafusion::sql::sqlparser::keywords::Keyword;
 use datafusion::sql::sqlparser::parser::Parser;
 use datafusion::sql::sqlparser::tokenizer::{Location, Token, Tokenizer};
@@ -54,6 +54,8 @@ pub(crate) enum Shape {
     OverSets,
     Tuple,
     ListedSets,
+    EqualKeys,
+    AliasKey,
     Listed(hive_sets::Listed),
     Mixed(mixed_lists::Mixed),
     Position,
@@ -63,6 +65,8 @@ pub(crate) enum Shape {
 impl Shape {
     pub(crate) fn refusal(self) -> DataFusionError {
         let shape = match self {
+            Shape::EqualKeys => return DataFusionError::Plan(standard::EQUAL_KEYS.into()),
+            Shape::AliasKey => return DataFusionError::Plan(standard::ALIAS_KEY.into()),
             Shape::Totals => "GROUP BY ... WITH TOTALS",
             Shape::Twice => "GROUP BY ... with two modifiers",
             Shape::All => "GROUP BY ALL with a modifier",
@@ -240,7 +244,8 @@ impl VisitorMut for Regroup<'_> {
 fn regroup_body(body: &mut SetExpr, rules: Rules<'_>) -> ControlFlow<Shape> {
     match body {
         SetExpr::Select(select) => {
-            regroup_group_by(&mut select.group_by, &select.projection, rules)
+            regroup_group_by(&mut select.group_by, &select.projection, rules)?;
+            standard::check(&select.group_by, &select.projection)
         }
         SetExpr::SetOperation { left, right, .. } => {
             regroup_body(left, rules)?;
@@ -436,20 +441,21 @@ pub(crate) fn regroup_expr(expr: &mut Expr, rules: Rules<'_>) -> Option<DataFusi
     }
 }
 
-pub(crate) fn regroup_session_sql(
-    state: &SessionState,
-    sql: &str,
-) -> Option<Result<String, DataFusionError>> {
-    let options = state.config_options();
-    let dialect = dialect_from_str(options.sql_parser.dialect)?;
-    regroup_sql(sql, dialect.as_ref(), Rules::of(state))
-}
-
 pub(crate) fn regroup_sql(
     sql: &str,
     dialect: &dyn Dialect,
     rules: Rules<'_>,
 ) -> Option<Result<String, DataFusionError>> {
+    try_regroup(sql, dialect, rules)
+        .map_err(Shape::refusal)
+        .transpose()
+}
+
+fn try_regroup(
+    sql: &str,
+    dialect: &dyn Dialect,
+    rules: Rules<'_>,
+) -> Result<Option<String>, Shape> {
     let bytes = sql.as_bytes();
     let mentioned = MENTIONS.iter().any(|word| {
         bytes
@@ -457,13 +463,9 @@ pub(crate) fn regroup_sql(
             .any(|window| window.eq_ignore_ascii_case(word))
     });
     if !mentioned {
-        return None;
+        return Ok(None);
     }
-    match rewrite(sql, Scope { dialect, rules }) {
-        Ok(None) => None,
-        Ok(Some(text)) => Some(Ok(text)),
-        Err(shape) => Some(Err(shape.refusal())),
-    }
+    rewrite(sql, Scope { dialect, rules })
 }
 
 #[derive(Clone, Copy)]
@@ -984,7 +986,9 @@ fn listed_sets(toks: &[Tok], at: usize) -> bool {
 }
 
 mod hive_sets;
+pub(crate) mod inputs;
 mod mixed_lists;
+mod standard;
 
 #[cfg(test)]
 mod tests;

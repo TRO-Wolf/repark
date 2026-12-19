@@ -16,7 +16,10 @@ CASES = {
     "GROUP BY GROUPING SETS ((nvl(k, 0)), (v), (coalesce(k, 0)))",
     "alias_key": "SELECT k AS a, v, grouping_id() AS g, count(*) AS n FROM hc.ns.u "
     "GROUP BY GROUPING SETS ((k), (v), (a))",
+    "shadow": "SELECT v AS k, grouping_id() AS x, count(*) AS y FROM hc.ns.u "
+    "GROUP BY GROUPING SETS ((k), (v))",
 }
+REASONS = {"equal_keys": "GROUPING-SET-EQUAL-KEYS-1", "alias_key": "GROUPING-SET-ALIAS-KEY-1"}
 CATALOG = "org.apache.iceberg.spark.SparkCatalog"
 SEED = "(1, 10), (1, 20), (NULL, 10), (2, 20), (3, NULL)"
 
@@ -45,6 +48,53 @@ def seed(session: Any) -> None:
     session.sql(f"INSERT INTO hc.ns.u VALUES {SEED}").collect()
 
 
+def compare(
+    spark: Any, candidate: Any, case: str, query: str, operation: str, ansi: str
+) -> dict[str, Any]:
+    """Verify the candidate's result or prove a named refusal left the target unchanged."""
+    table = f"ns.{case}_{operation}_{ansi}"
+    statement = query
+    snapshots = f"SELECT snapshot_id FROM rp.{table}.snapshots"
+    observed = f"SELECT * FROM rp.{table}"
+    if operation == "insert":
+        columns = {
+            "equal_keys": "a INT, v INT, n BIGINT",
+            "shadow": "k INT, x BIGINT, y BIGINT",
+        }.get(case, "a INT, v INT, g BIGINT, n BIGINT")
+        for session in (spark, candidate):
+            session.sql(f"CREATE TABLE hc.{table} ({columns}) USING iceberg").collect()
+        before = read_rows(spark, snapshots)
+        statement = f"INSERT INTO hc.{table} {query}"
+    elif operation == "ctas":
+        statement = f"CREATE TABLE hc.{table} USING iceberg AS {query}"
+    expected = read_rows(spark, statement)
+    if operation != "select":
+        expected = read_rows(spark, f"SELECT * FROM hc.{table}")
+    result = {"case": case, "ansi": ansi, "operation": operation, "spark": expected}
+    try:
+        actual = read_rows(candidate, statement)
+    except Exception as error:
+        reason = REASONS.get(case)
+        if not reason or reason not in str(error):
+            raise
+        if operation == "insert":
+            after = read_rows(spark, snapshots)
+            if before != after or read_rows(spark, observed):
+                raise ValueError("Refused INSERT changed the target") from error
+            result.update(snapshots_before=before, snapshots_after=after)
+        elif operation == "ctas":
+            if spark.catalog.tableExists(f"rp.{table}") or candidate.catalog.tableExists(
+                f"hc.{table}"
+            ):
+                raise ValueError("Refused CTAS created a table") from error
+            result.update(table_exists=False)
+        return dict(result, verdict="refused", reason=reason, repark=None)
+    if operation != "select":
+        actual = read_rows(spark, observed)
+    verdict = "equal" if actual == expected else "different"
+    return dict(result, verdict=verdict, repark=actual)
+
+
 def measure(spark: Any, candidate: Any) -> int:
     """Use Spark to read both sets of committed tables and emit one JSON line per case."""
     for session in (spark, candidate):
@@ -59,39 +109,9 @@ def measure(spark: Any, candidate: Any) -> int:
                 raise ValueError("ANSI setting did not take effect")
         for case, query in CASES.items():
             for operation in ("select", "insert", "ctas"):
-                if operation == "select":
-                    expected = read_rows(spark, query)
-                    actual = read_rows(candidate, query)
-                else:
-                    table = f"ns.{case}_{operation}_{ansi}"
-                    prefix = f"CREATE TABLE hc.{table} USING iceberg AS"
-                    if operation == "insert":
-                        extra = "" if case == "equal_keys" else "g BIGINT,"
-                        columns = f"a INT, v INT, {extra} n BIGINT"
-                        for session in (spark, candidate):
-                            session.sql(
-                                f"CREATE TABLE hc.{table} ({columns}) USING iceberg"
-                            ).collect()
-                        prefix = f"INSERT INTO hc.{table}"
-                    for session in (spark, candidate):
-                        session.sql(f"{prefix} {query}").collect()
-                    expected = read_rows(spark, f"SELECT * FROM hc.{table}")
-                    actual = read_rows(spark, f"SELECT * FROM rp.{table}")
-                verdict = "equal" if actual == expected else "different"
-                print(
-                    json.dumps(
-                        {
-                            "case": case,
-                            "ansi": ansi,
-                            "operation": operation,
-                            "verdict": verdict,
-                            "spark": expected,
-                            "repark": actual,
-                        }
-                    ),
-                    flush=True,
-                )
-                differences += actual != expected
+                result = compare(spark, candidate, case, query, operation, ansi)
+                print(json.dumps(result), flush=True)
+                differences += result["verdict"] == "different"
     return differences
 
 

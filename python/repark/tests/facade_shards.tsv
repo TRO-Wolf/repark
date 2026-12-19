@@ -666,6 +666,7 @@ python/repark/tests/writes/test_profiles1_table_properties.py	6	0.5
 python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py	4	2.2
 python/repark/tests/writes/test_repark_sql_update_subquery_where_1_spark_door.py	4	0.5
 python/repark/tests/writes/test_signed_zero_update_in_list_1.py	4	4.3
+python/repark/tests/writes/test_standard_grouping_keys.py	5	0
 python/repark/tests/writes/test_store_string_assign_1.py	1	29.2
 python/repark/tests/writes/test_store_string_assign_1_part2.py	4	2.8
 python/repark/tests/writes/test_store_string_assign_1_update.py	4	21.5

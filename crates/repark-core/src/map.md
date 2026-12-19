@@ -903,9 +903,9 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   call `guard` on their own planned statement. Door-specific guards (SEC-02 local-fs, Spark
   AST rewrites) deliberately stay at the doors. New pre-execute refusals land in `guard`, never
   at a door — per-door wiring missed the native door twice (measured).
-  **CONT2 (2026-12-19):** `plan`, `regroup_sql`, `regroup_expr` and `regroup_parsed` run
-  the alias-path respell, then the IN-list rewrite, then the GROUP BY regroup;
-  `regroup_fragment` is new and refuses a DataFrame expression fragment holding `e IN ((q))`.
+  `plan` and `regroup_with_inputs` resolve grouping aliases after the alias-path and
+  IN-list rewrites. Parsed fragments keep conservative checks. `regroup_fragment`
+  also refuses a DataFrame expression holding `e IN ((q))`.
 - `dialect.rs`, `extension.rs` — **ICE-TSNS-TYPE-PLANNER-1 (2026-10-13):** both seams gain
   `type_planner()` (default `None`), and `SqlDialect` gains `configure_analyzer_rules`
   (default identity). `session/df_guards.rs` registers the planner once on the

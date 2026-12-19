@@ -6,6 +6,9 @@
 under ANSI on and off, on Spark 4.1.2 with Iceberg 1.11.0, on the product of main `f00825b63` (v1.5.12).
 
 **Status:** Open after #1630. [Local write reproduction](../../../../python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md) on both wheels.
+The [local candidate](../../../../python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md#local-candidate)
+refuses the measured failures. The owner approved temporary refusal on December 19.
+Full Spark semantics, review and release verification remain open.
 
 ## Finding
 

@@ -70,8 +70,8 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   out of range, at or after a star, an integer-literal item, an item holding an aggregate
   or a window call outside a subquery, and `spark.sql.groupByOrdinal=false`.
   `Rules::of(state)` carries the setting and the aggregate registry to `regroup_sql`,
-  `regroup_statement`, `regroup_expr`, `regroup_parsed`; `regroup_session_sql(state, sql)`
-  builds it from the state. The setting lives in the extension `GroupByOrdinal`
+  `regroup_statement`, `regroup_expr` and `regroup_parsed`.
+  The setting lives in the extension `GroupByOrdinal`
   (`GROUP_BY_ORDINAL_KEY`, `set_group_by_ordinal`, `parse_group_by_ordinal`).
   Removed: `is_position`, `is_position_span`.
   **HS1 (2026-12-18):** `Rules` gains `grouping_id`, set by
@@ -80,6 +80,14 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   **CONT2 (2026-12-19):** `Shape::Mixed` is new; `next_edit` ends in `mixed_lists::edit`, and
   `Regroup::pre_visit_query` runs `mixed_lists::regroup` after `regroup_body`; `construct_open`
   moved to `group_by_modifier/mixed_lists.rs`.
+- `group_by_modifier/inputs.rs` handles a possible alias collision on the SQL
+  path. It checks a single named input for a unique matching column, qualifies
+  the grouping identifier at its original text position and repeats the full
+  grouping check. Unknown or conflicting bindings keep the named refusal.
+- `group_by_modifier/standard.rs` compares grouping keys in each SELECT after ordinal
+  substitution. It keeps a spelling and a possible Spark identity for each key.
+  Distinct spellings sharing an identity or an alias binding can trigger a named
+  planning error. Signatures never substitute for expressions in the executed plan.
 - `group_by_modifier/tests.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
   the rewrite, every query depth, statements left unchanged, every refused shape, and the
   expression entry; the position cases (`an_integer_key_is_a_position_only_under_a_modifier`, with

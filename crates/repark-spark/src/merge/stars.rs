@@ -154,10 +154,11 @@ mod tests {
         assert!(spelled.ends_with("VALUES (s.id, s.v * 2)"), "{spelled}");
     }
 
-    #[test]
-    fn the_text_rules_read_the_statement_with_the_star_forms() {
+    #[tokio::test]
+    async fn the_text_rules_read_the_statement_with_the_star_forms() {
         let ctx = SessionContext::new();
         let text = crate::normalize::regrouped(&ctx, STARRED)
+            .await
             .expect("not refused")
             .expect("rewritten");
         assert!(text.contains("t.a['y'] > 150"), "{text}");
@@ -165,13 +166,15 @@ mod tests {
             &ctx,
             "MERGE INTO t2 USING t AS q ON t2.id = q.id WHEN MATCHED THEN UPDATE SET * \
              WHEN NOT MATCHED AND q.x IN ((SELECT y FROM u)) THEN INSERT *",
-        );
+        )
+        .await;
         assert!(refused.is_err());
         let evolving = crate::normalize::regrouped(
             &ctx,
             "MERGE WITH SCHEMA EVOLUTION INTO t USING src AS a ON t.id = a.id AND t.a.y > 150 \
              WHEN MATCHED THEN UPDATE SET *",
         )
+        .await
         .expect("not refused")
         .expect("rewritten");
         assert!(
