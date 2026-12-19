@@ -39,6 +39,25 @@ pub(crate) fn strip_schema_evolution(sql: &str) -> Option<String> {
     ))
 }
 
+pub(crate) fn restore_schema_evolution(sql: &str) -> Option<String> {
+    let spanned = Tokenizer::new(&DatabricksDialect {}, sql)
+        .tokenize_with_location()
+        .ok()?;
+    let first = spanned
+        .iter()
+        .position(|item| !matches!(item.token, Token::Whitespace(_)))?;
+    if !is_word_at(&spanned, first, "MERGE") {
+        return None;
+    }
+    let (_, end) = token_span_offsets(sql, &spanned[first], &spanned[first])?;
+    Some(format!(
+        "{} {}{}",
+        &sql[..end],
+        CLAUSE.join(" "),
+        &sql[end..]
+    ))
+}
+
 fn might_carry_the_clause(sql: &str) -> bool {
     let bytes = sql.as_bytes();
     let mut index = 0;

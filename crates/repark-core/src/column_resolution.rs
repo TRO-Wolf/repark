@@ -25,6 +25,9 @@ pub async fn plan_statement_with_column_repair(
         return Err(refusal);
     }
     let mut statement = statement;
+    if let Some(refusal) = qualifier_capture::respell_parsed(&mut statement) {
+        return Err(refusal);
+    }
     dereference::spell_dereferences_as_field_names(&mut statement);
     let bytes = stack::stack_bytes_for(&statement);
     stack::on_grown_stack(bytes, plan_with_repair(state, statement, case_insensitive)).await

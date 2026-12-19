@@ -18,8 +18,9 @@ use datafusion::sql::sqlparser::parser::Parser;
 use datafusion::sql::sqlparser::tokenizer::{Location, Token, Tokenizer};
 
 pub(crate) const REFUSAL_TAIL: &str = "RePark plans only one WITH ROLLUP or WITH CUBE over \
-     plain grouping expressions, as GROUP BY ROLLUP (...) or CUBE (...), and refuses every other \
-     GROUP BY modifier before anything is planned or written";
+     plain grouping expressions, as GROUP BY ROLLUP (...) or CUBE (...), plans GROUP BY a, b \
+     GROUPING SETS (...) as GROUP BY GROUPING SETS (...) when its grouping_id can follow the GROUP \
+     BY list, and refuses every other GROUP BY modifier before anything is planned or written";
 
 const MENTIONS: [&[u8]; 4] = [b"rollup", b"cube", b"totals", b"grouping"];
 const MAX_REWRITES: usize = 64;
@@ -53,6 +54,8 @@ pub(crate) enum Shape {
     OverSets,
     Tuple,
     ListedSets,
+    Listed(hive_sets::Listed),
+    Mixed(mixed_lists::Mixed),
     Position,
     Unplaced,
 }
@@ -66,6 +69,8 @@ impl Shape {
             Shape::OverSets => "GROUP BY ROLLUP, CUBE, GROUPING SETS or () with a modifier",
             Shape::Tuple => "GROUP BY (a, b) with a modifier",
             Shape::ListedSets => "GROUP BY a, b GROUPING SETS (...)",
+            Shape::Listed(listed) => listed.shape(),
+            Shape::Mixed(mixed) => mixed.shape(),
             Shape::Position => {
                 "GROUP BY with a position (an integer literal key) under a modifier or inside \
                  ROLLUP, CUBE or GROUPING SETS that does not name one plain select item (zero, \
@@ -160,6 +165,7 @@ pub(crate) fn parse_group_by_ordinal(raw: &str) -> Option<bool> {
 #[derive(Clone, Copy)]
 pub(crate) struct Rules<'a> {
     ordinal: bool,
+    grouping_id: bool,
     aggregates: &'a HashMap<String, Arc<AggregateUDF>>,
 }
 
@@ -167,6 +173,7 @@ impl<'a> Rules<'a> {
     pub(crate) fn of(state: &'a SessionState) -> Self {
         Self {
             ordinal: group_by_ordinal(state.config_options()),
+            grouping_id: true,
             aggregates: state.aggregate_functions(),
         }
     }
@@ -225,7 +232,8 @@ impl VisitorMut for Regroup<'_> {
     type Break = Shape;
 
     fn pre_visit_query(&mut self, query: &mut Query) -> ControlFlow<Shape> {
-        regroup_body(query.body.as_mut(), self.rules)
+        regroup_body(query.body.as_mut(), self.rules)?;
+        mixed_lists::regroup(query, self.rules)
     }
 }
 
@@ -353,7 +361,9 @@ fn regroup_group_by(
         [GroupByWithModifier::Rollup] => Kind::Rollup,
         [GroupByWithModifier::Cube] => Kind::Cube,
         [GroupByWithModifier::Totals] => return ControlFlow::Break(Shape::Totals),
-        [GroupByWithModifier::GroupingSets(_)] => return ControlFlow::Break(Shape::ListedSets),
+        [GroupByWithModifier::GroupingSets(_)] => {
+            return hive_sets::regroup(exprs, modifiers, projection, rules);
+        }
         _ => return ControlFlow::Break(Shape::Twice),
     };
     let mut sets = Vec::with_capacity(exprs.len());
@@ -399,6 +409,7 @@ pub(crate) fn regroup_parsed(
                 let CopyToSource::Query(query) = &mut copy.source else {
                     return None;
                 };
+                let rules = rules.scanned(&**query);
                 return match query.visit(&mut Regroup { rules }) {
                     ControlFlow::Break(shape) => Some(shape.refusal()),
                     ControlFlow::Continue(()) => None,
@@ -410,6 +421,7 @@ pub(crate) fn regroup_parsed(
 }
 
 pub(crate) fn regroup_statement(statement: &mut Statement, rules: Rules<'_>) -> Result<(), Shape> {
+    let rules = rules.scanned(&*statement);
     match statement.visit(&mut Regroup { rules }) {
         ControlFlow::Break(shape) => Err(shape),
         ControlFlow::Continue(()) => Ok(()),
@@ -417,6 +429,7 @@ pub(crate) fn regroup_statement(statement: &mut Statement, rules: Rules<'_>) -> 
 }
 
 pub(crate) fn regroup_expr(expr: &mut Expr, rules: Rules<'_>) -> Option<DataFusionError> {
+    let rules = rules.scanned(&*expr);
     match expr.visit(&mut Regroup { rules }) {
         ControlFlow::Break(shape) => Some(shape.refusal()),
         ControlFlow::Continue(()) => None,
@@ -871,17 +884,6 @@ fn edit_at(
     })
 }
 
-fn construct_open(toks: &[Tok], at: usize) -> Option<usize> {
-    let open = if starts_sets(toks, at) {
-        at + 2
-    } else if is(toks, at, Keyword::ROLLUP) || is(toks, at, Keyword::CUBE) {
-        at + 1
-    } else {
-        return None;
-    };
-    matches!(token_at(toks, open), Some(Token::LParen)).then_some(open)
-}
-
 fn closing(toks: &[Tok], open: usize) -> Option<usize> {
     let mut depth = 0usize;
     for (index, tok) in toks.iter().enumerate().skip(open) {
@@ -959,14 +961,14 @@ fn next_edit(sql: &str, toks: &[Tok], scope: Scope<'_>) -> Result<Option<Edit>, 
         if let Some(kind) = modifier_kind(toks, at) {
             last = Some(edit_at(sql, toks, at, kind, scope)?);
         } else if starts_sets(toks, at) && listed_sets(toks, at) {
-            return Err(Shape::ListedSets);
+            return hive_sets::edit(sql, toks, at, scope.dialect).map(Some);
         } else if inside.is_none()
-            && let Some(open) = construct_open(toks, at)
+            && let Some(open) = mixed_lists::construct_open(toks, at)
         {
             inside = position_edit(sql, toks, at, open, scope)?;
         }
     }
-    Ok(last.or(inside))
+    mixed_lists::edit(sql, toks, scope, last.or(inside))
 }
 
 fn listed_sets(toks: &[Tok], at: usize) -> bool {
@@ -980,6 +982,9 @@ fn listed_sets(toks: &[Tok], at: usize) -> bool {
     }
     list_start(toks, at).is_some()
 }
+
+mod hive_sets;
+mod mixed_lists;
 
 #[cfg(test)]
 mod tests;

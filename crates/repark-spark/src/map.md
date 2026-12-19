@@ -66,6 +66,13 @@ SIMP1-NEG (2026-12-19): in `spark_typed.rs`, `spark_display` names
 `__repark_spark_int_negate__(x)` as `-x`, as it names `Expr::Negative`, so
 `SparkProjectionDisplay` keeps the column name of an unaliased `selectExpr`
 item.
+CONT2 (2026-12-19): in `normalize.rs`, `regrouped` hands `PreExecute::regroup_sql`
+a MERGE with `WITH SCHEMA EVOLUTION` taken out and the star forms spelled, so the
+text rules of the containment units read it; before, such a MERGE did not parse at
+that seat and the rules skipped it. When no rule changes the statement, the
+original text goes on unchanged. In `values_marker.rs`, `plan_marked_fragment`
+calls `PreExecute::regroup_fragment`, which refuses a DataFrame expression
+fragment that holds `e IN ((q))`.
 
 ## Purpose
 

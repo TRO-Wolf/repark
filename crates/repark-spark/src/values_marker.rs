@@ -147,7 +147,7 @@ pub async fn plan_marked_fragment(
     let state = ctx.state();
     let dialect = state.config().options().sql_parser.dialect;
     let mut statement = state.sql_to_statement(sql, &dialect)?;
-    if let Some(refusal) = repark_core::PreExecute::regroup_parsed(&mut statement, &state) {
+    if let Some(refusal) = repark_core::PreExecute::regroup_fragment(&mut statement, &state) {
         return Err(refusal);
     }
     if session_marks_values(&state) && mark_fragment_statement(&mut statement) {

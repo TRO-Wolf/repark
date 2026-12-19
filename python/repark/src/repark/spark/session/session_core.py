@@ -646,7 +646,7 @@ class ReparkSession:
                 index = close + 1
                 continue
             keyword = _match_from_or_join_keyword(query, index)
-            if keyword is None:
+            if keyword is None or re.search(r"(?is)\bDISTINCT\s*$", query[:index]):
                 result.append(char)
                 index += 1
                 continue
