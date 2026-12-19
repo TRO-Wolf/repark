@@ -153,7 +153,8 @@ MERGE_STAR = {
         [(1, 1, 1, 11), (2, 2, 2, 22), (3, 30, 300, 0), (4, 4, 4, 44)],
     ),
     "evolution": (
-        "MERGE WITH SCHEMA EVOLUTION INTO hc.ns.t USING src AS a ON t.id = a.id AND t.a.y > 150 "
+        "MERGE WITH SCHEMA EVOLUTION INTO hc.ns.t USING hc.ns.src AS a ON t.id = a.id "
+        "AND t.a.y > 150 "
         "WHEN MATCHED THEN UPDATE SET v = a.v",
         [(1, 10, 100, 0), (2, 20, 200, 22), (3, 30, 300, 0), (4, 40, 400, 44), (5, 50, 500, 0),
          (6, 60, 600, 0)],
