@@ -15,14 +15,14 @@ As of 2026-12-18. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 |---|---|
 | Open label blockers | 2: the gates G8 and G10 |
 | Gates met | 8 of 10 (G1 to G7, G9). G5 and G6 passed on v1.5.11's release commit, both catalogs (2026-12-12). G8 has never run live: it waits on the owner's AWS scratch profile |
-| Workload replay, cells equal to Spark | 2,022 of 2,510 (main `f00825b63`, 2026-12-18) |
+| Workload replay, cells equal to Spark | 2,022 of 2,510 (v1.5.13 candidate `5f46c4e85`) |
 | Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01) |
-| Spark-door scoreboard, cells equal to Spark | 9,408 of 16,645, 56.5 % (main `f00825b63`, 2026-12-18; as the [2026-12-13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md)) |
-| Iceberg parity matrix, cells Spark answers that are equal | 704 of 710, 99.2 % (main `f00825b63`, 2026-12-18, [skill](.agents/skills/ice-parity-matrix/SKILL.md)) |
+| Spark-door scoreboard, cells equal to Spark | 9,408 of 16,645, 56.5 % (v1.5.13 candidate; as the [2026-12-13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md)) |
+| Iceberg parity matrix, cells Spark answers that are equal | 704 of 710, 99.2 % (v1.5.13 candidate, [skill](.agents/skills/ice-parity-matrix/SKILL.md)) |
 | Own query engine, user SQL bound (the headline, owner 2026-12-15) | 28,755 of 40,150, 71.6 %: the facade's tables described, its 30,051 internal scans left out; 31.1 % counted as before (main `c620832cf`); binding only, on no route |
 
 - **Shipped:** v1.5.12, the fixes for two wrong-write families ([Release state](#release-state)).
-- **Wrong writes found 2026-12-17:** two families fixed in v1.5.12 (#1618, #1619, #1620); seven S0 cards wait for the containment unit CONT1 ([cards](task/roadmap/mid-term/cards-2026-12-18/map.md)).
+- **Wrong writes found 2026-12-17:** two families fixed in v1.5.12 (#1618, #1619, #1620); CONT1's seven S0 cards are contained by #1625; six more S0 cards wait for the next containment unit ([cards](task/roadmap/mid-term/cards-2026-12-18/map.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** twelve fixes, #1458 to #1486, in the v1.5.8 and v1.5.9 notes; [rulings](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md), [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
 - **Own query engine** (owner, 2026-12-06): the shadow binds each statement (B1b-1, #1594) and bridges each bound `SELECT` to DataFusion (B1b-2a, #1602; BERR1, #1603; B1b-2b, #1605 and #1606), with today's type conversions (PHYS1, #1608), the session's settings (SESS1, #1609) and RePark's two nanosecond types (NS1, #1611). [Drift step 0](docs/engine/drift-step-0-2026-12-14.md): Spark agrees with the bound plan.
@@ -31,21 +31,19 @@ As of 2026-12-18. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 
 ## Release state
 
-**v1.5.12 (2026-12-18):** the fixes for two wrong-write families (#1618, #1619, #1620). [Notes](task/roadmap/mid-term/v1-5-12-release-notes-2026-12-18.md). Tagged `v1.5.12` at `f740dd81`; on PyPI with five wheels since 2026-12-18. [Record](task/roadmap/mid-term/v1-5-12-qualification-record.md).
+**v1.5.13 (prepared 2026-12-18, not tagged):** the containment of seven wrong-answer families (#1625). [Notes](task/roadmap/mid-term/v1-5-13-release-notes-2026-12-18.md), [record](task/roadmap/mid-term/v1-5-13-qualification-record.md).
 
-**v1.5.11 (2026-12-12):** a dependency patch for two `serde_json` advisories. [Notes](task/roadmap/mid-term/v1-5-11-release-notes-2026-12-12.md). Tagged `v1.5.11` at `369d45a3`; on PyPI since 2026-12-12. [Record](task/roadmap/mid-term/v1-5-11-qualification-record.md).
+**v1.5.12 (2026-12-18):** the fixes for two wrong-write families (#1618, #1619, #1620). [Notes](task/roadmap/mid-term/v1-5-12-release-notes-2026-12-18.md). Tagged `v1.5.12` at `f740dd81`; on PyPI since 2026-12-18. [Record](task/roadmap/mid-term/v1-5-12-qualification-record.md).
 
-**v1.5.10 (2026-12-07) and v1.5.9 (2026-12-06):** the refusal that stops a `DELETE` from emptying a table (#1498), and fixes. Notes: [1.5.10](task/roadmap/mid-term/v1-5-10-release-notes-2026-12-07.md), [1.5.9](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md). Tagged at `a1252dd8` and `6379d8b9`; on PyPI with five wheels. Records: [1.5.10](task/roadmap/mid-term/v1-5-10-qualification-record.md), [1.5.9](task/roadmap/mid-term/v1-5-9-qualification-record.md).
+**v1.5.11 (12-12), v1.5.10 (12-07) and v1.5.9 (12-06):** a `serde_json` advisory patch, the refusal that stops a `DELETE` from emptying a table (#1498), and fixes. Notes: [1.5.11](task/roadmap/mid-term/v1-5-11-release-notes-2026-12-12.md), [1.5.10](task/roadmap/mid-term/v1-5-10-release-notes-2026-12-07.md), [1.5.9](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md). Tagged at `369d45a3`, `a1252dd8` and `6379d8b9`; on PyPI. Records: [1.5.11](task/roadmap/mid-term/v1-5-11-qualification-record.md), [1.5.10](task/roadmap/mid-term/v1-5-10-qualification-record.md), [1.5.9](task/roadmap/mid-term/v1-5-9-qualification-record.md).
 
-**v1.5.8 (2026-12-03):** 26 data-safety fixes, in the [notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md). Tagged `v1.5.8` at `602eb6f7`; on PyPI with five wheels. [Record](task/roadmap/mid-term/v1-5-8-qualification-record.md).
+**v1.5.8 (12-03), v1.5.7 (11-22) and v1.5.6 (11-08):** data-safety fixes, 26 in 1.5.8, and the empty-DML guard (#1277). Notes: [1.5.8](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md), [1.5.7](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md), [1.5.6](task/roadmap/mid-term/v1-5-6-release-notes-2026-11-08.md). Tagged at `602eb6f7`, `450a0dfe` and `ae60c359`; on PyPI. Records: [1.5.8](task/roadmap/mid-term/v1-5-8-qualification-record.md), [1.5.7](task/roadmap/mid-term/v1-5-7-qualification-record.md), [1.5.6](task/roadmap/mid-term/v1-5-6-qualification-record.md).
 
-**v1.5.7 (2026-11-22) and v1.5.6 (2026-11-08):** data-safety fixes, and the empty-DML guard (#1277). Notes: [1.5.7](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md), [1.5.6](task/roadmap/mid-term/v1-5-6-release-notes-2026-11-08.md). Tagged at `450a0dfe` and `ae60c359`; on PyPI with five wheels. Records: [1.5.7](task/roadmap/mid-term/v1-5-7-qualification-record.md), [1.5.6](task/roadmap/mid-term/v1-5-6-qualification-record.md).
+**v1.5.1 to v1.5.5 (09-29 to 10-13):** v1.5.5 re-tagged at `7fb5f6b2` (#1127). Notes: [1.5.5](task/roadmap/mid-term/v1-5-5-release-notes-2026-10-13.md), [1.5.1](task/roadmap/mid-term/v1-5-1-release-notes-2026-09-29.md), [1.5.2](task/roadmap/mid-term/v1-5-2-release-notes-2026-10-03.md), [1.5.3](task/roadmap/mid-term/v1-5-3-release-notes-2026-10-07.md), [1.5.4](task/roadmap/mid-term/v1-5-4-release-notes-2026-10-10.md).
 
-**v1.5.1 to v1.5.5 (09-29 to 10-13):** S3 path writes, the frame door and more; v1.5.5 re-tagged at `7fb5f6b2` (#1127). Notes: [1.5.5](task/roadmap/mid-term/v1-5-5-release-notes-2026-10-13.md), [1.5.1](task/roadmap/mid-term/v1-5-1-release-notes-2026-09-29.md), [1.5.2](task/roadmap/mid-term/v1-5-2-release-notes-2026-10-03.md), [1.5.3](task/roadmap/mid-term/v1-5-3-release-notes-2026-10-07.md), [1.5.4](task/roadmap/mid-term/v1-5-4-release-notes-2026-10-10.md).
+**v1.5.0 (2026-09-27) — the Spark–Iceberg parity minor:** the gate is met on the 842-cell matrix, **705 EQUAL / 132 SPARK-CANNOT / 5 REFUSED-REGISTERED / 0 DIFFERENT** (main `f7422565`), with dated owner carve-outs C-1 to C-5. [Notes](task/roadmap/mid-term/v1-5-0-release-notes-draft-2026-09-27.md).
 
-**v1.5.0 (2026-09-27) — the Spark–Iceberg parity minor:** the gate is met on the 842-cell matrix, **705 EQUAL / 132 SPARK-CANNOT / 5 REFUSED-REGISTERED / 0 DIFFERENT** (fresh-build rerun, main `f7422565`), with dated owner carve-outs C-1 to C-5. [Notes](task/roadmap/mid-term/v1-5-0-release-notes-draft-2026-09-27.md).
-
-**History:** v1.4.0 to v1.4.2 (09-12 to 09-15, [maintenance](docs/guide/maintenance-policy.md)); v1.3.0 (09-11, Never-OOM, [spill matrix](docs/perf/spill-coverage-matrix-2026-09-11.md)); v1.0.1 to v1.1.1 (09-04 to 09-06); **v1.0.0 (2026-09-03, the first stable tag)**, the format-v3 north star at its gate ([all twenty §3 rows](task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md) ✅ or dated DECLARED); the API freeze binds from there, additive within the major ([v1-0-api-freeze.json](docs/design/v1-0-api-freeze.json)); v0.1.0–v0.6.0 (2026-08-15 → 08-31). Release mechanics: [docs/release.md](docs/release.md).
+**History:** v1.4.0 to v1.4.2 (09-12 to 09-15, [maintenance](docs/guide/maintenance-policy.md)); v1.3.0 (09-11, Never-OOM, [spill matrix](docs/perf/spill-coverage-matrix-2026-09-11.md)); v1.0.1 to v1.1.1 (09-04 to 09-06); **v1.0.0 (2026-09-03, the first stable tag)**, the format-v3 north star at its gate ([all twenty §3 rows](task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md) ✅ or dated DECLARED); the API freeze binds from there, additive within the major ([v1-0-api-freeze.json](docs/design/v1-0-api-freeze.json)); v0.1.0–v0.6.0 (08-15 → 08-31). Release mechanics: [docs/release.md](docs/release.md).
 
 ## Iceberg maturity (2026-10-27)
 
