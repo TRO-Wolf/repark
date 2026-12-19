@@ -220,7 +220,10 @@ NATIVE_REFUSED = [
 ]
 
 NATIVE_ALIAS = "DELETE FROM hc.ns.t AS a WHERE a.k > 1"
-NATIVE_ALIAS_TODAY = "No field named a.k"
+NATIVE_ALIAS_TODAY = (
+    r"The DELETE condition name a\.k qualified by the target alias a is refused on this door: "
+    r".*\(JOIN-ALIAS-NESTED-PATH-CAPTURE-1\)"
+)
 
 NATIVE_ANSWERED = {
     "unaliased_full_name": ("DELETE FROM hc.ns.t WHERE hc.ns.t.k > 1", [(1, 1)]),

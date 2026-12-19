@@ -139,7 +139,24 @@ pub(crate) fn regrouped(
 ) -> datafusion::error::Result<Option<String>> {
     let state = ctx.state_ref();
     let state = state.read();
-    repark_core::PreExecute::regroup_sql(sql, &DatabricksDialect {}, &state).transpose()
+    let evolving = merge::schema_evolution::strip_schema_evolution(sql);
+    let base = evolving.as_deref().unwrap_or(sql);
+    let spelled = merge::spell_merge_stars(base);
+    let text = spelled.as_deref().unwrap_or(base);
+    match repark_core::PreExecute::regroup_sql(text, &DatabricksDialect {}, &state).transpose()? {
+        Some(rewritten) if evolving.is_some() => {
+            merge::schema_evolution::restore_schema_evolution(&rewritten)
+                .map(Some)
+                .ok_or_else(|| {
+                    DataFusionError::Plan(
+                        "MERGE WITH SCHEMA EVOLUTION is refused: RePark could not keep the \
+                         clause on the rewritten statement, so it refuses before any write"
+                            .to_string(),
+                    )
+                })
+        }
+        regrouped => Ok(regrouped),
+    }
 }
 
 #[must_use]

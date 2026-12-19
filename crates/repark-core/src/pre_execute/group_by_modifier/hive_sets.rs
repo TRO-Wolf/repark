@@ -78,17 +78,20 @@ impl Visitor for GroupingId {
     type Break = ();
 
     fn pre_visit_expr(&mut self, expr: &Expr) -> ControlFlow<()> {
-        let found = match expr {
-            Expr::Function(function) => named(function, &GROUPING_ID),
-            Expr::Identifier(ident) => counts(&ident.value),
-            Expr::CompoundIdentifier(idents) => idents.iter().any(|ident| counts(&ident.value)),
-            _ => false,
-        };
-        if found {
+        if calls(expr) {
             ControlFlow::Break(())
         } else {
             ControlFlow::Continue(())
         }
+    }
+}
+
+pub(super) fn calls(expr: &Expr) -> bool {
+    match expr {
+        Expr::Function(function) => named(function, &GROUPING_ID),
+        Expr::Identifier(ident) => counts(&ident.value),
+        Expr::CompoundIdentifier(idents) => idents.iter().any(|ident| counts(&ident.value)),
+        _ => false,
     }
 }
 
@@ -101,7 +104,7 @@ impl Rules<'_> {
     }
 }
 
-fn counts(word: &str) -> bool {
+pub(super) fn counts(word: &str) -> bool {
     GROUPING_ID
         .iter()
         .any(|name| word.eq_ignore_ascii_case(name))
@@ -117,7 +120,7 @@ fn named(function: &Function, names: &[&str]) -> bool {
     names.iter().any(|name| last.eq_ignore_ascii_case(name))
 }
 
-fn plain(expr: &Expr) -> bool {
+pub(super) fn plain(expr: &Expr) -> bool {
     let grouping = match expr {
         Expr::Rollup(_) | Expr::Cube(_) | Expr::GroupingSets(_) | Expr::Tuple(_) => true,
         Expr::Function(function) => named(function, &NESTED),
@@ -126,7 +129,7 @@ fn plain(expr: &Expr) -> bool {
     !grouping && position(expr, true) == Position::None
 }
 
-struct Key {
+pub(super) struct Key {
     plain: bool,
     reduced: Option<String>,
     names: BTreeSet<String>,
@@ -251,7 +254,7 @@ fn reduced(mut expr: &Expr) -> Option<String> {
     }
 }
 
-fn key_of(expr: &Expr) -> Result<Key, Shape> {
+pub(super) fn key_of(expr: &Expr) -> Result<Key, Shape> {
     let mut columns = Columns::default();
     if expr.visit(&mut columns).is_break() {
         return Err(Shape::Listed(Listed::Alike));
@@ -272,7 +275,7 @@ fn alike(left: &Key, right: &Key) -> bool {
     }
 }
 
-fn aliases(projection: &[SelectItem]) -> Result<BTreeSet<String>, Shape> {
+pub(super) fn aliases(projection: &[SelectItem]) -> Result<BTreeSet<String>, Shape> {
     let mut found = BTreeSet::new();
     for item in projection {
         match item {
@@ -313,7 +316,7 @@ fn read_all<'d, T>(
     }
 }
 
-fn span_aliases(
+pub(super) fn span_aliases(
     sql: &str,
     toks: &[Tok],
     first: usize,
@@ -328,7 +331,12 @@ fn span_aliases(
     aliases(&items)
 }
 
-fn span_key(sql: &str, toks: &[Tok], span: Span, dialect: &dyn Dialect) -> Result<Key, Shape> {
+pub(super) fn span_key(
+    sql: &str,
+    toks: &[Tok],
+    span: Span,
+    dialect: &dyn Dialect,
+) -> Result<Key, Shape> {
     let text = source(sql, toks, span)?;
     key_of(&read_all(
         &text,
@@ -364,7 +372,7 @@ fn placement(indexed: &[Vec<usize>]) -> Option<Vec<usize>> {
     Some(placed)
 }
 
-fn arrange<'s, T>(
+pub(super) fn arrange<'s, T>(
     list: &'s [T],
     sets: &'s [Vec<T>],
     same: impl Fn(&T, &T) -> bool,
@@ -469,7 +477,7 @@ fn members(toks: &[Tok], (first, last): Span) -> Result<Vec<Span>, Shape> {
     elements(toks, first + 1, last)
 }
 
-fn plain_span(toks: &[Tok], (first, last): Span) -> Result<(), Shape> {
+pub(super) fn plain_span(toks: &[Tok], (first, last): Span) -> Result<(), Shape> {
     let all = first == last && is(toks, first, Keyword::ALL);
     if all
         || check_element(toks, (first, last)).is_err()
@@ -480,7 +488,7 @@ fn plain_span(toks: &[Tok], (first, last): Span) -> Result<(), Shape> {
     Ok(())
 }
 
-fn spelled(toks: &[Tok], (first, last): Span) -> impl Iterator<Item = &Token> {
+pub(super) fn spelled(toks: &[Tok], (first, last): Span) -> impl Iterator<Item = &Token> {
     toks.get(first..=last)
         .unwrap_or_default()
         .iter()

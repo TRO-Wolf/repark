@@ -77,6 +77,9 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   **HS1 (2026-12-18):** `Rules` gains `grouping_id`, set by
   `Rules::scanned`; the grouping-sets arm of `regroup_group_by` and the
   `listed_sets` branch of `next_edit` call into `hive_sets`.
+  **CONT2 (2026-12-19):** `Shape::Mixed` is new; `next_edit` ends in `mixed_lists::edit`, and
+  `Regroup::pre_visit_query` runs `mixed_lists::regroup` after `regroup_body`; `construct_open`
+  moved to `group_by_modifier/mixed_lists.rs`.
 - `group_by_modifier/tests.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
   the rewrite, every query depth, statements left unchanged, every refused shape, and the
   expression entry; the position cases (`an_integer_key_is_a_position_only_under_a_modifier`, with
@@ -99,6 +102,26 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   while the statement uses `grouping_id` (`Unordered`), two keys over
   the same columns or a column beside an expression reducing to it
   (`Alike`), and a key naming a select alias (`Alias`).
+  **CONT2 (2026-12-19):** its `grouping_id` test is the function `calls`, and `counts`, `plain`,
+  `Key`, `key_of`, `aliases`, `span_aliases`, `span_key`, `arrange`, `plain_span` and `spelled` are
+  `pub(super)` so that `mixed_lists.rs` can use them.
+- `group_by_modifier/mixed_lists.rs` — **GROUPING-ID-CUBE-ROLLUP-ORDER-1 (2026-12-19, unit CONT2):**
+  in a query block that calls `grouping_id` (a `grouping_id(...)` call or a read of the column
+  `grouping__id` in that block or its ORDER BY, not in a nested query; an alias, a table alias, a
+  CTE name, a column, a struct field, a string or a comment spelled so does not count), a GROUP BY
+  list of two or more items that holds a ROLLUP, CUBE or GROUPING SETS becomes one `GROUPING SETS
+  (...)`. `regrouped` takes the cross product of the items; `hive_sets::arrange` orders the sets so
+  that the keys first appear in written order. The parsed side is `regroup`, the text side is
+  `edit`, and `verify` checks one against the other. The text side's `block_calls` asks the parsed
+  statement (`called_blocks`) and keeps the word rule only for text that does not parse. Refusals
+  are `Shape::Mixed` with the enum `Mixed`: `Unordered` (no order exists), `Alias` (a key names a
+  select-list alias), `Alike` (two spellings of one key) and `Unread` (a nested construct, a tuple,
+  an empty set inside ROLLUP or CUBE, a cube wider than 12 keys or more than 4096 sets). A block
+  that does not call `grouping_id` is not touched.
+- `group_by_modifier/mixed_lists/tests.rs` — **GROUPING-ID-CUBE-ROLLUP-ORDER-1 (2026-12-19, unit CONT2):**
+  the rewrite's outputs for two and three items, positions, expression keys and repeated sets;
+  block scoping; HAVING, ORDER BY, INSERT and MERGE; each `Mixed` refusal; a word that only spells
+  `grouping_id` leaves the block alone.
 - `table_sample.rs` — **TABLESAMPLE-DROP-1 (2026-12-18, unit CONT1):** refuses every
   `TABLESAMPLE` clause (and sqlparser's `SAMPLE`) on a table or a derived table, at the
   four facade calls in `pre_execute.rs`: `PreExecute::plan` (native door),
@@ -111,6 +134,21 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
 - `table_sample/tests.rs` — **TABLESAMPLE-DROP-1 (2026-12-18, unit CONT1):** the seat
   pins: each dialect, each facade call, text that does not parse, and the controls
   that must keep answering.
+- `in_list_scalar.rs` — **IN-LIST-SCALAR-SUBQUERY-ROWS-1 (2026-12-19, unit CONT2):** `e IN ((q))`
+  and `e NOT IN ((q))`, a one-element list whose element is a parenthesised query, are rewritten to
+  `e = (q)` and `e <> (q)`, Spark's scalar-subquery reading (sqlparser reads the form as an IN
+  subquery). The text side is `rewrite_sql`, a token edit checked against the parsed rewrite
+  `rewrite_statement`; `rewrite_session_sql` serves the native door, `rewrite_expr` the expression
+  strings and `rewrite_parsed` parsed statements; `refuse_fragment` serves DataFrame expression
+  fragments. It refuses (`Refusal`): a correlated element, an unaliased select item that holds the
+  list (except the top select of an INSERT source), an outer-join condition, a MERGE condition or
+  action, a DataFrame expression fragment, and every form when `spark.sql.ansi.enabled` is false
+  (`Refusal::AnsiOff`), because with ANSI off Spark types the list by its IN-list rule and RePark
+  cannot. `in_list_scalar::ansi(state)` reads the setting. A list of two or more elements is not
+  this shape.
+- `in_list_scalar/tests.rs` — **IN-LIST-SCALAR-SUBQUERY-ROWS-1 (2026-12-19, unit CONT2):** the
+  rewrite in each position and sign, three and four parentheses, comments, the refusals, ANSI off,
+  and text the dialect cannot parse.
 
 ## Pointers
 

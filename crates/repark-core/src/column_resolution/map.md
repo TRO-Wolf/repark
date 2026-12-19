@@ -1,25 +1,25 @@
 # map — repark-core/src/column_resolution
 
 ICE-MIXED-CASE-1 (2026-09-17, Q-20b-2): fold battery (split from `../column_resolution.rs`):
-statement cells, fragment scoping, `[AMBIGUOUS_REFERENCE]`, backticked exact under `true`, filter alias.
+statement cells, fragment scoping, `[AMBIGUOUS_REFERENCE]`, exact under `true`, filter alias.
 Round 21b: helpers pass `case_insensitive` to `plan_statement_with_column_repair`;
 `dataframe_filter_binds_projection_alias` plans via `sql_with_column_repair`.
 Run 21b red-first pins: `v01_*`, `v02_*`, `v04_*`, `l08_*` on `measured_ctx` (MemTables
-like probe tables), plus 42704 sentence.
+probe tables), plus 42704.
 Step 5: `l08_bare_twin_options_carry_the_full_relation_name` registers `sc.ns.tw` in a
-memory catalog; pins bare-name form.
+memory; pins bare-name form.
 Step 6: `r02_lowercase_only_plans_skip_the_audit` pins early-exit predicate.
 Step 2 adds `v01_order_by_a_select_alias_still_orders_by_the_alias` (positional guard
 keeps ORDER BY).
 Round 2 (2026-09-18): fixture table tuple = `MeasuredTable` alias
 (clippy `type_complexity`).
 Round 2 N-02: `l08_every_reference_to_a_case_twin_is_ambiguous` deleted (green with step-5 audit
-reverted; ledger proof; Python `test_case_twin_reference_is_ambiguous_exact_or_not` holds cells).
+reverted; Python `test_case_twin_reference_is_ambiguous_exact_or_not` holds cells).
 `l08_qualified_reference_is_not_ambiguous_because_a_bare_spelling_appears_elsewhere` goes red under that revert;
-`l08_correlated_reference_to_a_case_twin_is_ambiguous` pins the outer-reference audit.
-Round 2 Q-21b-12: `n03_star_over_a_case_twin_answers_both_columns_declared` pins the declared
-star answer on twin MemTable (Spark refuses 42711; refusal would also refuse
-DataFrame `filter`/`table` lowerings (ledger N-03).
+`l08_correlated_reference_to_a_case_twin_is_ambiguous` pins outer-reference audit.
+Round 2 Q-21b-12: `n03_star_over_a_case_twin_answers_both_columns_declared` pins declared
+star answer on twin MemTable (Spark refuses 42711; refusal also refuses
+DataFrame `filter`/`table` lowerings (N-03).
 RP-56 fold (2026-09-28, C-020 closed): `refuse_star_twins` in `star_twins.rs` refuses
 written star over non-scratch twin relation (Spark 42711 sentence; renamed
 `n03_star_over_a_case_twin_refuses_column_already_exists`, refusal under `false` plus the
@@ -29,19 +29,19 @@ non-scratch table scan in the projection scope (`scan_twin_keys`), so derived/CT
 stars answer per p9/p9b (`vr3_derived_cte_and_join_twin_stars_answer`) while wrapped twin-table
 stars still refuse; merge split guard into `star_twins.rs` (file-size gate).
 Run 22b (2026-09-18): `s22b_*` plan 1,000-branch `UNION ALL`
-(plain/wrong-case fold) and a 5,000-branch one through
+(plain/wrong-case fold) and a 5,000-branch via
 `plan_statement_with_column_repair` on thread, 2 MiB stack.
-Red on round-1 head: `SetExpr::clone` overflows (ledger Run 22b).
-5,000-branch pin: default mode only (~48 s debug; DataFusion
+Red on round-1: `SetExpr::clone` overflows (ledger Run 22b).
+5,000-branch pin: default only (~48 s debug; DataFusion
 `span()` quadratic). `s22b_stack_estimate_counts_every_union_level_inside_a_subquery`
-pins the estimate. `fold.rs`'s `Level::collect` and `CaseFold::fold_usings` walk a set
-operation branches via explicit stack.
+pins estimate. `fold.rs`'s `Level::collect` and `CaseFold::fold_usings` walk a set
+operation branches via stack.
 
 IPI-51 PR6 slice 1 (2026-09-21): `FieldNotFound` surviving fold stamped
 `UNRESOLVED_COLUMN.WITH_SUGGESTION` / `42703` by `stamp_unresolved_column`, while empty
 valid fields fall through: frameless nullary names keep `WITHOUT_SUGGESTION`
 (fall-through pinned by `unresolved_stamp_skips_empty_valid_fields` on `SELECT nope`,
-red if early return deleted). DataFrame SQL-lowering facade pins
+red if early return deleted). Facade pins
 `test_unpivot_quotes_hostile_names_and_labels`, `test_select_hostile_count_name_does_not_retarget_from`
 and `test_select_batch4_af_sql_expr_and_case_preserved` require stamped condition/`42703`,
 not raw text (retargeted 2026-09-21).
@@ -123,7 +123,7 @@ not raw text (retargeted 2026-09-21).
   door folds a parenthesized derived source with it before the fragment rewrite.
   **STRING-LITERAL-ESCAPE-1 verifier fold (2026-09-30):** folded exits render
   through `repark_iceberg::write::sql_text::render_for_reparse` so string
-  values re-parse exactly. **CONT1 (2026-12-18):** `fold_query_text` folds a captured name when the first plan succeeds and refuses a capture left after the fold; new `outer_capture.rs`, card SUBQUERY-SOURCE-COLUMN-CASE-1: `captures` finds an outer reference bound because an unquoted name lowered past the subquery's own column; `refold`, called by `plan_with_repair`, folds, replans and refuses a left capture; `refuse` checks the fold loop's plan. New `qualifier_capture.rs` (DML-NESTED-TARGET-PATH-CAPTURE-1): `refuse_parsed` is called first in `plan_statement_with_column_repair` (the Spark door); `refuse_session_sql` is called from `PreExecute::plan` (the native door) and also runs the aliased-target rule there.
+  values re-parse exactly. **CONT1 (2026-12-18):** `fold_query_text` folds a captured name when the first plan succeeds and refuses a capture left after the fold; new `outer_capture.rs`, card SUBQUERY-SOURCE-COLUMN-CASE-1: `captures` finds an outer reference bound because an unquoted name lowered past the subquery's own column; `refold`, called by `plan_with_repair`, folds, replans and refuses a left capture; `refuse` checks the fold loop's plan. New `qualifier_capture.rs` (DML-NESTED-TARGET-PATH-CAPTURE-1): `refuse_parsed` is called first in `plan_statement_with_column_repair` (the Spark door); `refuse_session_sql` is called from `PreExecute::plan` (the native door) and also runs the aliased-target rule there. **CONT2 (2026-12-19):** `qualifier_capture.rs` adds `respell_parsed`, `respell_text` and `respell_session_sql`, the seats of the alias-path respell (JOIN-ALIAS-NESTED-PATH-CAPTURE-1).
 - `twins.rs` — **WO CASESENS-1 slice 4 (2026-09-27):** the case-twin output
   pass (R9). `is_unique_name_error` matches DataFusion's `Projections require
   unique expression names` head through its wrappers; `respell_case_twins`

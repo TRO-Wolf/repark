@@ -21,6 +21,8 @@ use crate::temp_view_names::session_rule;
 use repark_core::frame_names::{AttrId, FrameNode, NameRule, Resolution, SortShape};
 use repark_functions::case_sensitive::spark_case_sensitive_from_options;
 
+mod alias_path;
+
 #[allow(clippy::missing_errors_doc)]
 pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(attribute_column, module)?)?;
@@ -71,6 +73,7 @@ pub(crate) fn bound_column(
     rule: NameRule,
     column: &PyColumn,
 ) -> PyResult<(Expr, usize)> {
+    alias_path::refuse_columns(&column.expr(), frame.schema()).map_err(datafusion_to_py_err)?;
     let bound = column
         .expr()
         .resolve_lambda_variables(frame.schema())
@@ -96,6 +99,7 @@ pub(crate) fn bound_projection(
     rule: NameRule,
     column: &PyColumn,
 ) -> PyResult<(Expr, usize)> {
+    alias_path::refuse_columns(&column.expr(), frame.schema()).map_err(datafusion_to_py_err)?;
     let bound = column
         .expr()
         .resolve_lambda_variables(frame.schema())
@@ -117,6 +121,7 @@ pub(crate) fn filter_frame_with_sql(
     predicate: &str,
 ) -> PyResult<(DataFrame, usize, bool)> {
     repark_spark::refuse_sql_fragment(predicate).map_err(datafusion_to_py_err)?;
+    alias_path::refuse_text(predicate, frame.inner().schema()).map_err(datafusion_to_py_err)?;
     let parsed = match frame.rule() {
         NameRule::Exact => parse_canonical_predicate_exact(frame, predicate),
         NameRule::IgnoreCase => parse_canonical_predicate(frame, predicate),
