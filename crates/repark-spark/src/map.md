@@ -62,6 +62,14 @@ in a case-insensitive session `fold_query_text` corrects it.
 In `merge_fragments.rs`, `refuse_qualifier_capture` checks a MERGE source query
 for the nested-path capture first (DML-NESTED-TARGET-PATH-CAPTURE-1).
 
+CONT2 (2026-12-19): in `normalize.rs`, `regrouped` hands `PreExecute::regroup_sql`
+a MERGE with `WITH SCHEMA EVOLUTION` taken out and the star forms spelled, so the
+text rules of the containment units read it; before, such a MERGE did not parse at
+that seat and the rules skipped it. When no rule changes the statement, the
+original text goes on unchanged. In `values_marker.rs`, `plan_marked_fragment`
+calls `PreExecute::regroup_fragment`, which refuses a DataFrame expression
+fragment that holds `e IN ((q))`.
+
 ## Purpose
 
 The Spark SQL door over DataFusion and the owned Iceberg fork. The MoR valve

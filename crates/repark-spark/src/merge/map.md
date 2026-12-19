@@ -29,9 +29,15 @@ and the star-sentinel rewrite live here instead of in it.
   so the rest parses as an ordinary MERGE, and a bool carried into the lowered
   plan. A plain `MERGE INTO` is never touched. File-backed tests in
   [schema_evolution/map.md](schema_evolution/map.md).
+  **CONT2 (2026-12-19):** `restore_schema_evolution` puts `WITH SCHEMA EVOLUTION`
+  back after the leading MERGE keyword of a statement that a text rule rewrote.
 - `stars.rs` — the `UPDATE SET *` / `INSERT *` sentinel rewrite, moved here from
   `../merge.rs` untouched: a `*` in star position becomes the `STAR_SENTINEL`
   form stock sqlparser parses, and only there.
+  **CONT2 (2026-12-19):** `spell_merge_stars` is the text form of the rewrite: it
+  replaces each `UPDATE SET *` and `INSERT *` in place by the sentinel spelling that
+  `rewrite_merge_stars` makes, so a rule that reads the statement text can parse a
+  MERGE with the star forms; both share `star_spelling`.
 
 - `nested_assign.rs` — **ICE-STRUCT-PAIRING-1 step 3 (2026-10-14), parity row R-016:** the struct arm of `value_sql_for`, `names_match_exactly` and
   `has_required_field` are deleted: a whole struct value goes to `assignment_cast_sql`, which
