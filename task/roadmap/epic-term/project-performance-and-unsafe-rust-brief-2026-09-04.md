@@ -9,12 +9,12 @@ reference for later implementation.
 **Retires:** promote this brief to the mid-term roadmap when an intake evaluates it. Freeze and
 archive it when accepted successor charters or recorded decisions account for every proposal
 and open decision below. Link those successors from the archived record. Follow the document
-lifecycle in [the clerk card](../../../.agents/roles/clerk.md#markdown-document-lifecycle).
+lifecycle in [the clerk card](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/roles/clerk.md#markdown-document-lifecycle).
 
 The owner requested that these suggestions be documented before further discussion. Recording
 them does not authorize unsafe code, change model permissions, amend the release roadmap, or
 relax an existing gate. The authority chain remains in
-[AGENTS.md](../../../AGENTS.md#precedence). Current rules apply until deliberately amended.
+[AGENTS.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/AGENTS.md#precedence). Current rules apply until deliberately amended.
 
 This brief complements the [Rust unification brief](rust-unification-implementation-brief-2026-09-04.md)
 and the [SEPMO efficiency brief](sepmo-efficiency-implementation-brief-2026-09-04.md). Product
@@ -43,7 +43,7 @@ Quick navigation: [pickup](#1-read-this-at-pickup), [project feedback](#3-produc
 6. If unsafe is in scope, resolve the policy and enforcement decisions before changing code.
    Verify that a named exception is authorized and that the gates enforce its boundary.
 7. Create the unit's scope audit and acceptance evidence through the current
-   [SEPMO process](../../../.agents/skills/sepmo/unit-runbook.md). This brief is not a passed audit.
+   [SEPMO process](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/unit-runbook.md). This brief is not a passed audit.
 
 Recommended starting work is a quiet-machine performance baseline and a separate inventory of
 worker permissions and protected code. These establish facts without relaxing current rules.

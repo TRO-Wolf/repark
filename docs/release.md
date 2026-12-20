@@ -2,9 +2,7 @@
 
 `release.yml` is **wired and proven**: it fires on `v*` tags and publishes the wheel via trusted
 publishing (OIDC), so no long-lived upload token lives in the repo or its secrets. Which versions
-have shipped is [STATUS.md](../STATUS.md) "Release state" — not restated here. The agent-facing
-runbook for cutting a tag is [`.agents/skills/publish-pypi/SKILL.md`](../.agents/skills/publish-pypi/SKILL.md);
-this page is the registry-side contract and the standing deferrals.
+have shipped is [STATUS.md](../STATUS.md) "Release state" — not restated here. This page covers the registry-side contract and the standing deferrals.
 
 Public ≠ released: the API-forever clock started at the first tagged PyPI release (2026-08-15),
 not when the repo went public. Pre-1.0, the API can still move between tags.
@@ -62,8 +60,17 @@ No registry token is ever stored as a GitHub Actions secret.
   callable. `python -c "import repark.sql"` fails; `release.yml` re-verifies this on every
   tag build (the import smoke fails the release if the alias package ever returns).
 
-No hard blocker remains, and none has since the first tag. Cutting a tag is an owner action;
-the prepared-and-verified sequence is [`.agents/skills/publish-pypi/SKILL.md`](../.agents/skills/publish-pypi/SKILL.md).
+## Release checklist
+
+1. Check [current blockers](../STATUS.md) and the [versioning policy](#versioning-policy).
+   Obtain approval for the exact candidate and its promotion to `main`.
+2. Match the workspace version, lockfile, release notes and status. Verify the
+   merged tree against the reviewed revision and record candidate wheel digests.
+3. A maintainer explicitly authorizes the annotated version tag. Pushing it
+   triggers [release.yml](../.github/workflows/release.yml). Never move a published tag.
+4. Check the workflow and registry artifacts, reconcile filenames and digests,
+   and smoke-test the published package in a clean environment. Record the evidence
+   and remaining limitations in [release state](../STATUS.md#release-state).
 
 ## Settled at the first tags
 

@@ -66,25 +66,12 @@ def test_pyc_5_conventions_guard_not_on_pre_commit_hook() -> None:
         line for line in makefile.splitlines() if "printf" in line and "check_map_md.sh" in line
     )
     assert "check_python_conventions.sh" not in printf_line
-    agents = (_REPO / "AGENTS.md").read_text(encoding="utf-8")
-    assert "**Not** on the pre-commit hook as of PYC-5" in agents
-    assert "sub-second budget" in agents
 
 
 def test_pyc_5_prose_homes_name_the_hook_drop() -> None:
-    """C-008: STATUS / sequence / maps / AGENTS / DEVELOPMENT name the drop.
-
-    Live homes of the fact: AGENTS.md, DEVELOPMENT.md, the history record, and the
-    skill map.
-    """
-    not_on_hook = "**Not** on the pre-commit hook as of PYC-5"
-    for relative in (
-        "AGENTS.md",
-        "docs/history/pyc/status-record.md",
-        ".agents/skills/code-quality/map.md",
-    ):
-        text = (_REPO / relative).read_text(encoding="utf-8")
-        assert not_on_hook in text, relative
+    """C-008: keep the history and development guide aligned with the hook."""
+    record = (_REPO / "docs/history/pyc/status-record.md").read_text(encoding="utf-8")
+    assert "**Not** on the pre-commit hook as of PYC-5" in record
     development = (_REPO / "DEVELOPMENT.md").read_text(encoding="utf-8")
     assert "not** on pre-commit" in development
     scripts_map = (_REPO / "scripts" / "map.md").read_text(encoding="utf-8")

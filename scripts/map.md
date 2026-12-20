@@ -21,7 +21,6 @@ repark-parity slice.
 
 - [dev/](dev/map.md) — **C-0 (2026-10-02):** disposable Postgres Compose file and
   `pg_disposable.sh` (`up` / `down` / `url` / `reap`) for the live-database cells.
-- `coordinator/` — the tick-driven lane coordinator (2026-09-22; ex-`xorch`, from the campaign's scratch tooling): a bash driver that waits free, wakes a model per bounded tick, one lane per systemd unit; engines for Grok, Muse, GLM and Codex; `gate.sh`/`review.sh`/`pr.sh`/`verdict.sh` helpers; handbook; lessons ledger. See [coordinator/map.md](coordinator/map.md).
 - `aws_acceptance_cleanup.py` — **AWS-EPHEMERAL-RUNS-1 (2026-10-24), CI speed packet 1 (2026-12-07):** removes
   finished `aws-acceptance` runs' scratch tables and objects; dry run unless `--execute`. `--run-prefix <prefix>`:
   the leg's entries, then every object one listing finds under the prefix (the flat matrix drops entries during
@@ -30,33 +29,6 @@ repark-parity slice.
 - `aws_acceptance_published_wheel.py` — **CI speed packet 1, decision 3a:** `fetch-published` refuses a version
   that is not X.Y.Z or the workspace version, or a missing SHA-256, downloads that wheel from PyPI, and accepts
   it only with that hash, `Name` `repark`, version and the runner's tags. Tests: `…/tests/test_aws_acceptance_published_wheel.py`.
-- `sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker packet
-  assembler. `build --unit --role --base --brief` writes Markdown (stable prefix
-  first) and JSON sidecar; `check` validates schema, stable-prefix rules,
-  sidecar `authority.constraints == STABLE_RULES` (order/text), adapter
-  trailer, re-rendered dynamic section, `bash -n` per gate command, and
-  prefix-negating phrases; `diff` prints dynamic section only.
-  Field extractors in `sepmo_packet_extract.py` (assembler under default Python ceiling). Banned-trailer literals assembled at runtime, so tree never carries them (pre-push hook forbids them). Fixtures under
-  `python/repark-parity/tests/fixtures/sepmo_packets/`. Not a CI gate.
-  Invocation: `python3 scripts/sepmo_packet.py build …` or
-  `make sepmo-packet ARGS='check <packet>'`.
-- `sepmo_packet_extract.py` — **SEPMO-E2 (2026-09-06, round 3):** brief field
-  extractors for the packet assembler: fenced/inline gate commands, writable /
-  closed / never-touch lists, a PATH_TOKEN plus bare-directory scan of boundary
-  spans that fails `build` when a path is not captured, brief-declared
-  hand-back keys, trailer and prefix-negation scans. Loaded as a sibling of
-  `sepmo_packet.py`.
-- `sepmo_usage.py` — **SEPMO-E0E1 (2026-09-06, round 3):** local-only usage collector.
-  `collect <run-dir>` emits one normalized JSON record; `index <dir>` writes inventory
-  table (or `--jsonl`). Muse tokens: session store `runs.tsv` column 6
-  (env `SEPMO_MUSE_SESSIONS_ROOT`/`SEPMO_MUSE_RUNS_TSV` for tests). Grok reads
-  `cache_read_input_tokens`, `modelUsage`. Minority unparsed JSONL, or an
-  `exit` file lacking `run.terminal.completed`, emits degraded record (`truncated: true`,
-  `missing_reason` on `steps`/`tool_calls`); session-store tokens stay valid. Majority-bad
-  JSONL/non-run directory fail loudly. Any argument with `://` refused
-  on raw path. Null, never zero, when adapter misses a field. No network.
-  Invocation: `python3 scripts/sepmo_usage.py collect <run-dir>` or
-  `make sepmo-usage ARGS='collect <run-dir>'` (not a CI gate).
 - `bump_fork_pin.sh` — bumps the iceberg-rust fork `[patch.crates-io]` pin: rewrites all five
   `rev` lines + `Cargo.lock` together (single-writer-per-pin invariant-checked), prints the
   fork changelog URL for the PR body. Wrapped by `make bump-fork-pin REV=<sha|branch>`;
@@ -96,49 +68,11 @@ repark-parity slice.
   tracked `map.md` at all. Wired into `make check-map-sync`, `.pre-commit-config.yaml`
   (`map-sync-guard`), the hook `make install-hooks` writes and ci.yml's guards job (owner-granted
   wiring, 2026-08-23) — measured n=5 **median 0.08 s** over 143 maps. The
-  document-lifecycle rules it serves are [../.agents/roles/clerk.md](../.agents/roles/clerk.md) "Markdown document lifecycle".
-- `check_map_size.py` — the **size ratchet** (MAP-GOVERNANCE-1): a `map.md` stays within 200 lines and 16 KiB. An over-ceiling map has a ceiling row in `EXCEPTIONS`: growth past it fails, shrinkage passes; `--update-baselines` (the release clerk sweep) lowers rows, raises one only by main's growth since the row was set (never above merge base), and refuses other growth or new violators. On `main` it reds on any run. `EXEMPT` and `EXEMPT_PATTERNS` name lifecycle inventories. RP-64 (2026-11-01) and DOUBLE-DECIMAL-STORE-ROUND-1 cut rows by `--update-baselines`. In `make ci`. Proofs: `python/repark-parity/tests/test_map_governance_1.py`, `test_map_governance_1_lifecycle.py`.
-- `check_ledger_grammar.py` — the ledger **grammar** guard (DL-2; pin binding moved to sidecars by MAP-GOVERNANCE-1), over the live bins `task/ledgers/staging/` and `completed/`; the archive is read for clause ids and its sidecars for bindings. Three rules, shape only (the meanings stay in `.agents/skills/sepmo/`). **(A)** every clause row (`| C-NNN |`) has a unique id, exactly one verdict cell (`PROVEN` / `OPEN` / `REJECTED`) and an evidence cell. **(B)** a clause is bound by its unit's sidecar `task/ledgers/<bin>/<unit>-pins.md`, which counts only beside its own `<unit>-ledger.md`: one line `C-NNN: <path>[::<name>], ...`, or `C-NNN: none (records)`, which the gate counts and lists. A path is a tracked test file or a file under `scripts/`; a `::name` is a fn, type, module, constant or class that file defines, so a renamed or deleted test goes red. A `pins: <unit>/C-NNN` citation in a source file under `crates/`, `python/` or `scripts/` still binds; one in a `map.md` does not. Every `PROVEN` clause of a staging or completed ledger must be bound at least once; the measured floor per ledger is in `EXCEPTIONS` and ratchets down only. A staging or completed ledger whose first 40 lines carry `**Path:**` valued `READING` outside a code span is a reading unit: rule B does not apply to it. **(C)** the `COVERAGE_ATTESTATION:` block lists `AT-1`..`AT-10` once each, `ATTACKED` with artifacts or `N/A` with a justification, and is required once a governed ledger has no `OPEN` clause; `FINDING:` records carry the ref 05 fields. Two sub-rules were measured and declined (an `OPEN` row carries a `?`; a quantified clause names its enumeration). One parse per Python text; citations read only `.rs`, `.py` and `.sh` files (CI speed packet 2). Exit 0 / 1 / 2. Wired as `make check-ledger-grammar` in the `make ci` chain and as ci.yml's `ledger grammar guard` step. Proofs: `python/repark-parity/tests/test_dl_2_ledger_grammar.py`, `test_map_governance_1.py`.
-- `migrate_pins_to_sidecars.py` — the one-time, idempotent mover (MAP-GOVERNANCE-1) of `pins:` citations out of maps into each ledger's sidecar `task/ledgers/<bin>/<unit>-pins.md`. A clause binds the union of its citing entries' bindable files and the files its own row names; a row-named test binds by name, and a name that two files define is a hand candidate. `--report hand-candidates` lists the rest; `--check` writes nothing. Proofs: `python/repark-parity/tests/test_map_governance_1.py`, `test_map_governance_1_union.py`.
-- `migrate_pins_text.py` — the map-text half of the migration (MAP-GOVERNANCE-1, split out in fix round 11 for the size ceiling): a map's entries, the cut of a `pins:` citation with its separators, and the disclaimer sentences. Imported by the migration; not run on its own.
-- `doc_blocks.py` — the **block grammar** of the two live documents (DL-4, 2026-08-25;
-  `history=` must name one bin under `docs/history/`):
-  HTML-comment `ws` blocks around every `STATUS.md` workstream bullet and `unit` markers on the
-  slate's rows and reasoning; the parser (every violation a finding with file and line), the
-  coverage check, and the two transforms — a merged unit's rows and blocks leave whole, a
-  `state=closed` campaign is cut for `docs/history/` (the closed-campaigns list treats a wrapped
-  row as one row, in the writer and in the coverage check alike; a marker inside a code span or
-  a fence is prose). Pure text; consumed by
-  `ledger_lifecycle.py compact` and `check_docs_compaction.py`.
-- `check_owner_ruling.py` — the **PR #247 owner-ruling preservation gate**. It requires the
-  complete ruling block in a regular file at the start of both `AGENTS.md` and `CLAUDE.md`,
-  byte-for-byte, the adjacent enforcement boundary, and the semantic-precedence pointer bullet in
-  `AGENTS.md`. Each protected block must appear exactly once. It rejects symlink redirection and
-  makes no model-attribution claim.
-  The expected text moved once (2026-09-07, owner-ruled); the dated record is in git history.
-  Dual-wired through `make check-owner-ruling` in `make ci` and a raw guard step in ci.yml.
-  Provocations:
-  `python/repark-parity/tests/test_pr_247_owner_ruling.py`.
-  Since 2026-10-17 it also preserves the owner's Opus 5.0 ban block byte-for-byte in both files,
-  directly after the enforcement boundary in `AGENTS.md` and after the comment ruling in `CLAUDE.md`.
-- `check_model_ban.py` — the **2026-10-17 Opus 5.0 ban gate**: every git-tracked text file is
-  scanned for a 5.0 Opus model id in any spelling (hyphens, underscores or a dot between the
-  digits, any case); a hit fails with `path:line`. The allowed id is `claude-opus-5-5`; prose such as
-  "Opus 5.0" with a space is not an id and passes. A self-test assembles the banned spellings at
-  run time so the script never contains one, and fails closed if the pattern misses any. A
-  file whose lowered bytes lack `opu(s|ſ)[-_]5[-_.]0`, a necessary condition of a hit, is skipped (CI speed packet 2).
-  Dual-wired through `make check-model-ban` in `make ci` and a raw guard step in ci.yml.
-  Provocations: `python/repark-parity/tests/test_model_ban.py`.
-- `check_docs_compaction.py` (AGENTS.md ceiling 10,000 B and each `.agents/roles/` card 3,000 B, from the outline the owner approved on 2026-12-06; when within about 200 B, a clerk trims it first) — the **live-document gate** (DL-4, `make check-docs-compaction`, in
-  `make ci`, `make install-hooks`, `.pre-commit-config.yaml` and `ci.yml`'s guards job (wired under a
-  one-time owner grant, 2026-08-25) at n=5 median 0.05 s: no closed campaign still in STATUS, no
-  merged unit still on the slate, every workstream bullet inside a `ws` block, and the byte
-  ceilings (`CEILINGS`: STATUS.md, the slate, AGENTS.md, the role cards, engineering-method, the SEPMO
-  unit-runbook; (a)–(c) still only the two live documents; (d) every key). Seeds and ratchets
-  are dated in git history. Raised only in the PR that needs it. Tests:
-  `python/repark-parity/tests/test_dl_4_live_doc_compaction.py`,
-  `python/repark-parity/tests/test_dl_5_contract_compaction.py`,
-  `python/repark-parity/tests/test_proc_1_tiered_review.py`.
+  [map policy](../docs/maps-policy.md) describes when to update a map.
+- `check_map_size.py` — the **size ratchet** (MAP-GOVERNANCE-1): a `map.md` stays within 200 lines and 16 KiB. An over-ceiling map has a ceiling row in `EXCEPTIONS`: growth past it fails, shrinkage passes; `--update-baselines` (the release baseline update) lowers rows, raises one only by main's growth since the row was set (never above merge base), and refuses other growth or new violators. On `main` it reds on any run. `EXEMPT` and `EXEMPT_PATTERNS` name lifecycle inventories. RP-64 (2026-11-01) and DOUBLE-DECIMAL-STORE-ROUND-1 cut rows by `--update-baselines`. In `make ci`. Proofs: `python/repark-parity/tests/test_map_governance_1.py`, `test_map_governance_1_lifecycle.py`.
+- `doc_blocks.py` — optional parser for historical campaign records.
+- `check_docs_compaction.py` — verifies working documents are tracked and
+  within their byte limits. See `make check-docs-compaction`.
 - `check_docs_links.py` — the **markdown link gate** (DOCS-LINKS-1, 2026-09-09; `make
   check-docs-links`, in `make ci` beside `check-docs-compaction`, so in `make preflight`
   through `verify`). `sync_map_md.py` generalized from maps to the whole tree: over every
@@ -161,7 +95,9 @@ repark-parity slice.
   with one cached symlink check per prefix; a symlink, a NUL, an absolute target or a walk above
   the root falls back to `Path.resolve()` (CI speed packet 2). History exemption (LEDGER-LIFECYCLE-MOVE-1, 2026-11-01): a `does not exist` finding in a file under `docs/history/` is dropped when its target is under `task/ledgers/` or `task/roadmap/`, the two trees `move` and `archive` relocate; every other finding in history still reds. Proofs:
   `python/repark-parity/tests/test_dl_6_docs_links.py`.
-- `ledger_lifecycle.py` — the ledger **lifecycle** script (DL-1): a ledger's state is its directory (`task/ledgers/staging/` → `completed/` → `archive/yyyy-mm/yyyy-mm-dd-<name>.md`), and moving one is a repository-wide link rewrite, so the two are one operation. `archive` files `completed/` (or the paths given) under a date read from `main`'s first-parent history, never the clock; a ledger not yet on `main` is left for the next pickup when unnamed and refused when named. `move PATH BIN` is the agent's `staging` → `completed` step and the roadmap promotions (`mid-term`, `epic-term`). Both `move` and `archive` carry the unit's `<unit>-pins.md` sidecar with its ledger (no map row is made for a sidecar; `archive` files it under the ledger's own date and month), and they move each excepted `check_map_size.py` row by exactly the link growth or shrinkage the plan causes. Both also run `compact`, which takes merged units off the slate and closed campaigns out of STATUS into `docs/history/`. The rewrite is resolution-based: a link changes only if it resolved to the moved file, and the moved file's map row travels whole into a live bin's map or condensed to one line in an archive month map. The source row is cut wherever it sits in the bin map, past `## Pointers` included, and pasted in order; one masked row-form scan (`- [<basename>](`, outside fences and HTML comments) serves the `## Contents` section and then the tail, and a rowless source gets one synthesised row. The masking lives in the sibling `ledger_lifecycle_masking.py` (spans, then fences, then comments; every position kept, so the splices land exactly). `docs/history/` is never rewritten: each frozen file that links to a moved file is named `left frozen` with its link count, and a `move` or `archive` of a source under it is refused (exit 2, nothing written) (LEDGER-LIFECYCLE-MOVE-1, 2026-11-01; merged 2026-11-02 (PR #1231)). Nothing is written unless every rewritten link resolves, and the result is staged as one change. `check` is the gate: an out-of-bin `*-ledger.md`, an archive name whose prefix disagrees with its month directory, a dead `-ledger.md` link in any tracked markdown outside `docs/history/`, and a `completed/` or `archive/` file other than a map or a `-pins.md` sidecar changed since the base beyond a link repair or a prepended errata (the frozen and immutable rules). It refuses to pass closed without a base commit. `check` masks only a file whose text or directory names `-ledger.md` or that holds a `str.splitlines` break other than `\n` and `\r` (CI speed packet 2). Exit 0 / 1 / 2. Wired as `make check-ledgers` (in `make ci`), ci.yml's `ledger lifecycle guard` step and `make ledger-archive`. Proofs: `python/repark-parity/tests/test_dl_1_ledger_lifecycle.py`, `test_map_governance_1_lifecycle.py`.
+- `check_history.py` — `make check-history` protects completed and archived
+  evidence against deletion and rewrites. CI compares with the PR base or previous push.
+- `ledger_lifecycle.py` — optional maintenance for historical records.
 - `ledger_lifecycle_masking.py` — the **markdown masking** of `ledger_lifecycle.py` (LEDGER-LIFECYCLE-MOVE-1,
   fix rounds 4 and 5, 2026-11-02): the masking (CommonMark code spans; fences by marker and length under the three-space rule `check_docs_links.py` shares, a backtick fence whose info string holds a backtick being no fence; HTML comments, a fence inside one being comment text) that the move's row scan and link
   rewrite read, split out as a sibling so `ledger_lifecycle.py` stays under the line ceiling of
@@ -295,9 +231,7 @@ repark-parity slice.
   `make check-lib-py` and the ci.yml `python` job.
 
 - [check_python_conventions.sh](check_python_conventions.sh) + `check_python_conventions.py` — the **Python conventions**
-  guard: the three rules Ruff cannot express, and the SSOT for them (the prose homes that point at
-  it: [AGENTS.md](../AGENTS.md) "Python", the code-quality and engineering-method skills under
-  [.agents/skills/](../.agents/skills/map.md)). Over every `*.py` under
+  guard for rules beyond Ruff. It covers Python files under
   `python/repark/src`, `python/repark-parity` and `scripts/`: (1) **no function defined inside
   another function**, with an inline `# nested-def: <reason>` pragma for the three sanctioned
   cases (a decorator closing over its own arguments, a callback whose closure over local state is
@@ -326,8 +260,6 @@ repark-parity slice.
   median **0.996 s** (max 1.011 s) over 164 files — at the sub-second budget line, with
   the max already over it, so not on pre-commit. Dual-wired
   `make check-python-conventions` (in the `make ci` chain) + ci.yml's `python` job.
-  Rationale and the arming method:
-  [../.agents/skills/code-quality/SKILL.md](../.agents/skills/code-quality/SKILL.md).
 
 - `check_docstring_presence.sh` + `check_docstring_presence.py` — the **public-docstring
   presence** guard (PYC-6, 2026-08-22): Ruff `D101`/`D102`/`D103`/`D105`/`D107` with an
@@ -440,8 +372,6 @@ Not re-homed (the port is complete — each returns only with a concrete driver)
 | Check a matrix.rs Tested cite still exists | `make check-matrix-test-liveness` |
 | Install the pre-commit hook | `make install-hooks` |
 | Run the Apache-suite census | `bash scripts/run_census.sh` + [../docs/port/census.md](../docs/port/census.md) |
-| Collect SEPMO worker usage | `python3 scripts/sepmo_usage.py collect <run-dir>` / `index <dir>` (`make sepmo-usage`) |
-| Assemble a SEPMO compact worker packet | `python3 scripts/sepmo_packet.py build --unit <id> --role actor --base <sha> --brief <md> --out-dir <dir>` |
 
 ## Pointers
 

@@ -159,8 +159,6 @@ INERT: tuple[str, ...] = (
     "task/**",
     "docs/**",
     "briefs/**",
-    ".agents/**",
-    ".claude/**",
     "scripts/**",
     "python/repark-parity/tests/**",
     "python/repark-parity/record_ta_goldens.py",

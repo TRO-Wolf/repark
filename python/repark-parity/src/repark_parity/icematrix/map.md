@@ -5,10 +5,7 @@
 The Iceberg parity matrix harness (ICE-MATRIX-1, 2026-12-10): run the 842 cells on Spark 4.1.2 +
 Iceberg 1.11.0 or on a RePark package over local catalogs (`sc` in-memory, `hc` Hadoop), give every
 cell one verdict against the recorded Spark answers, print the counts and splits, and compare two
-matrices cell by cell. Ported from the 2026-10-27 scratch harness with its verdict rules kept. The
-procedure is
-[../../../../../.agents/skills/ice-parity-matrix/SKILL.md](../../../../../.agents/skills/ice-parity-matrix/SKILL.md);
-the data and its provenance are [data/map.md](data/map.md).
+matrices cell by cell. Ported from the 2026-10-27 scratch harness with its verdict rules kept. The data and its provenance are [data/map.md](data/map.md).
 
 Run it as `PYTHONPATH=python/repark-parity/src python -m repark_parity.icematrix <command>`; the
 engine half needs the engine's interpreter on that path too.

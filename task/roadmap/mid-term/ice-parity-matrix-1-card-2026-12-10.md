@@ -16,7 +16,7 @@ the cards of the units that measure them. It is the matrix half of the ICEBERG-S
   2026-12-10 live run, the 19 overrides each with its ruling and record
   ([overrides.json](../../../python/repark-parity/src/repark_parity/icematrix/data/overrides.json)), and the first
   matrix.
-- The procedure: [.agents/skills/ice-parity-matrix/SKILL.md](../../../.agents/skills/ice-parity-matrix/SKILL.md).
+- The procedure: [.agents/skills/ice-parity-matrix/SKILL.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/ice-parity-matrix/SKILL.md).
 - 49 tests that need no JVM and no package, beside the scoreboard's: `python/repark-parity/tests/ice_parity_matrix/`.
 
 ## Measured (2026-12-10)
@@ -44,7 +44,7 @@ overrides; all 8 are among the thirteen cells below.
 
 Thirteen Spark answers changed between the September recording and the 2026-12-10 live run. Twelve compare under
 owner rulings already in force (U2: wall-clock ranks, snapshot labels, statistics-file uuids, the staging id; C-3:
-partial-progress commit order); [skill section 7](../../../.agents/skills/ice-parity-matrix/SKILL.md) has the
+partial-progress commit order); [skill section 7](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/ice-parity-matrix/SKILL.md) has the
 table. The thirteenth is `L-CTAS-SOURCE`.
 
 ## Open question for the owner: `L-CTAS-SOURCE`

@@ -76,8 +76,8 @@ core is pure pyarrow — no Spark, no JVM — so it runs in routine CI.
 | Generate / test torture datasets | [datasets/map.md](datasets/map.md) |
 | Generate / run the TORTURE-1 both-door torture suite | [fixtures/torture/map.md](fixtures/torture/map.md) / `make py-test-torture` |
 | Record a Spark answer for an engine crate's test | [src/repark_parity/recorder/map.md](src/repark_parity/recorder/map.md); tests in [tests/recorder/](tests/recorder/map.md) |
-| Score the whole Spark door against Spark 4.1.2, or compare two scoreboards | [src/repark_parity/scoreboard/map.md](src/repark_parity/scoreboard/map.md) / [../../.agents/skills/spark-door-scoreboard/SKILL.md](../../.agents/skills/spark-door-scoreboard/SKILL.md) |
-| Measure Iceberg parity on the 842-cell matrix, or compare two matrices | [src/repark_parity/icematrix/map.md](src/repark_parity/icematrix/map.md) / [../../.agents/skills/ice-parity-matrix/SKILL.md](../../.agents/skills/ice-parity-matrix/SKILL.md) |
+| Score the whole Spark door against Spark 4.1.2, or compare two scoreboards | [src/repark_parity/scoreboard/map.md](src/repark_parity/scoreboard/map.md) |
+| Measure Iceberg parity on the 842-cell matrix, or compare two matrices | [src/repark_parity/icematrix/map.md](src/repark_parity/icematrix/map.md) |
 
 ## Pointers
 

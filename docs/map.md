@@ -28,11 +28,6 @@ repo.
 - [cutover/](cutover/map.md) — **the production cutover record** (inventory, acceptance checks,
   rollback, canary plan, the owner's rulings of 2026-09-04). Filed by the orchestrating session;
   every measurement it cites lives in the divergence registry.
-- [sepmo/](sepmo/map.md) — **SEPMO efficiency-pilot telemetry and packets** (E-0
-  inventory, E-1 usage-record schema, E-2 compact worker packets). Campaign
-  class; collector is `scripts/sepmo_usage.py`; assembler is
-  `scripts/sepmo_packet.py`.
-  pins: sepmo-e0-e1/C-001; sepmo-e2/C-001
 - [perf/](perf/map.md) — committed performance baselines (machine and profile
   stated). **PERF-DYNFLATTEN-1:** [perf/dynamic-flatten-baseline.md](perf/dynamic-flatten-baseline.md).
   **CSV-INFER-PERF-1:** [perf/csv-infer-baseline.md](perf/csv-infer-baseline.md).
@@ -313,8 +308,7 @@ repo.
   module — the workflow's second pytest step, per-run stems, two `dbt run` passes and `dbt test`.
 - [release.md](release.md) — release engineering (wired and proven): PyPI trusted-publishing
   setup, bootstrap-token revocation, the structural crates.io deferral, what the first tags
-  settled, and the still-open items. Which versions shipped is [../STATUS.md](../STATUS.md);
-  the cut-a-tag runbook is [../.agents/skills/publish-pypi/SKILL.md](../.agents/skills/publish-pypi/SKILL.md).
+  settled, and the still-open items. See [release state](../STATUS.md#release-state).
   **API-FREEZE (2026-09-02):** the "Cadence … unwritten" open item is replaced by "Versioning
   policy" — the owner's four-column rule table (additive-only within a major; a breaking change
   to a frozen row needs a major version and a one-minor deprecation shim; an unfrozen row may
@@ -342,7 +336,6 @@ repo.
 | See the port phases / acceptance gate | [port/PLAN.md](port/PLAN.md) |
 | Run a census / compare two runs | [port/census.md](port/census.md) |
 | Understand why a load-bearing decision was made | [adr/map.md](adr/map.md) |
-| Read the portable engineering method | [../.agents/skills/engineering-method/SKILL.md](../.agents/skills/engineering-method/SKILL.md) |
 | Set up trusted publishing / plan a release | [release.md](release.md) |
 | Find out how the engine got here (the port record) | [history/port-v2/README.md](history/port-v2/README.md) |
 | Read the Front-Door campaign's record and retrospective | [history/frontdoor/README.md](history/frontdoor/README.md) |

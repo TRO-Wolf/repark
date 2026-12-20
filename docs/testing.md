@@ -168,47 +168,18 @@ safe on untrusted code).
 
 ## Gate provocation proofs
 
-A new mechanical gate (lint entry, guard script, CI step, pre-commit hook) is not "done" because
-it runs green — green on a clean tree proves nothing about detection. Every new gate ships with
-**provocation proofs in the unit ledger**: the violating change is temporarily introduced, the
-failing run is captured verbatim (command + output + exit code), the change is reverted, and the
-clean run is captured too. Both directions where the rule has two sides (a must-FAIL and a
-must-PASS case). Provocations are **never committed** — the final-gate audit greps the tree for
-provocation identifiers. Where a gate matches compiled paths rather than source text (e.g. clippy
-`disallowed-methods` matching DefIds), provoke with the form the code actually uses, not the
-canonical spelling. A gate with no recorded provocation is treated as unproven — same standing as
-an untested behavior.
+Exercise both sides of a change to a lint rule, CI step, guard script or hook.
+Use an isolated fixture to show a violation fails and a valid example passes.
+For compiled paths, test the form the code actually uses. Record the command,
+expected outcome and result in the PR if the demonstration needs a manual step.
 
-## Pinning a charter clause
+## Regression tests
 
-A unit's scope is a ledger of checkable propositions (`C-001`, `C-002`, … — the SEPMO gate rule);
-the test that discharges one says so where the test is, not only where the ledger is:
-
-```rust
-// pins: a13-shared-ctas-fallback/C-003, C-004
-```
-
-`pins: <unit>/C-NNN` — `<unit>` is the ledger's filename without `-ledger.md` (and, once archived,
-without its date prefix); further ids after a comma inherit the unit. Any comment syntax works
-(`//`, `#`, a docstring) binds it from test or script source; the unit's pin sidecar,
-`task/ledgers/<bin>/<unit>-pins.md`, binds it beside the ledger. `scripts/check_ledger_grammar.py`
-(`make check-ledger-grammar`) reads both under `crates/`, `python/` and `scripts/`; a `pins:`
-citation in a map or in production source binds nothing. The rule it holds: every `PROVEN` clause
-in a live ledger is bound by at least one sidecar line or citation, every binding names a clause
-that exists, and a `PROVEN` clause nobody binds is the "green pin that proves nothing" above, in
-ledger form. The measured floor at arming (2026-08-23) is seeded per ledger in the script and
-ratchets down only. The binding is a sidecar line or citation, not a generator: no script derives
-a test from a clause.
-
-**Reading units.** A unit that adds no code proves its clauses on document evidence instead of
-tests. Its ledger header carries `**Path:** READING` (beside `LIGHT`, `STANDARD`, `HIGH`) within
-the first 40 lines, and the grammar gate exempts every clause of that ledger from the pin rule;
-the clause-table rule and the attestation rule still apply. Each clause names the document
-section that discharges it in its evidence cell, shaped `docs: <path>#<heading-anchor>` — the
-gate reads no further into the cell, and the anchor is `make check-docs-links`' job — and the
-attestation block names those sections instead of test artifacts. The marker is load-bearing:
-without it the gate reds every `PROVEN` clause, so a ledger carries it only while no test could
-pin a clause.
+Give each regression test a name that describes the behavior at risk. Start
+from a reproducer and verify the observable result. Include rejected inputs,
+failure paths and stored results when a change can write data. Keep any
+required fixtures with the test. Link to the original issue or evidence
+when that explains a surprising expectation.
 
 ## Relocation discipline
 
@@ -222,7 +193,7 @@ two declared shapes — never mixed in one diff:
    → file-backed `#[cfg(test)] mod tests;` qualifies (module path unchanged); moving tests into a
    different module, or into the `tests/` integration directory, does not.
 2. **Declared-rename unit.** Anything that changes test paths ships **alone**, with an explicit
-   old-name → new-name map in its ledger; the identity gate then reads "empty after applying the
+   old-name → new-name map in the PR; the identity gate then reads "empty after applying the
    declared map". A rename smuggled into a move-only diff is a slate-failing violation — a pin's
    name is part of the pin.
 

@@ -10,7 +10,7 @@ This file closes when the READ-PATH-1 PR merges; the merged PR is its record.
 Trigger key: **O** = orchestrator / governing session, **E** = executor (unit / work order),
 **C** = critic / reviewer, **L** = lookup / status question (STATUS.md only; no row loads on L).
 "All" = O+E+C. New-home shorthands: **A** = [AGENTS.md](../../../AGENTS.md),
-**C** = [CLAUDE.md](../../../CLAUDE.md), **EM** = engineering-method SKILL.md,
+**C** = [CLAUDE.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/CLAUDE.md), **EM** = engineering-method SKILL.md,
 **S** = sepmo SKILL.md, **CCC** = critic-critic-critic SKILL.md; **P** = the skill's new
 `## Procedure` section, **R** = its `## Reference` section, **H** = its new `history.md`.
 
@@ -266,5 +266,5 @@ after and apart from the read-path split): the rows above record the CCC skill a
 found it. G-003, G-004, G-011 (rules 1 and 3), G-013 (the handoffs), G-016, G-020, G-021 and
 G-023 now read as the skill states them: four lenses of one pass, targeted re-review, one
 independent pass at high tier. Their homes are unchanged; the record of the ruling is the CCC
-[history.md](../../../.agents/skills/critic-critic-critic/history.md).
+[history.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/critic-critic-critic/history.md).
 

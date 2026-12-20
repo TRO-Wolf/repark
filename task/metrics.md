@@ -1,13 +1,16 @@
 # metrics — the process metrics ledger
 
+> Historical context. For current priorities see [STATUS](../STATUS.md#now).
+> Earlier assignments and review procedures have been retired.
+
 The quantitative half of every retrospective. One section per retrospective, appended; an earlier
 section is never rewritten, only superseded by a dated note. This file is the **single home** for
 these numbers — a retrospective narrates them and links here, it does not restate them.
 
 The metric set is fixed at **eight** by the SEPMO retrospective contract
-([../.agents/skills/sepmo/references/08-retrospective.md](../.agents/skills/sepmo/references/08-retrospective.md)
+([../.agents/skills/sepmo/references/08-retrospective.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/08-retrospective.md)
 §3), and this file is the location the binding manifest's `metrics_ledger_location` row names
-([../.agents/skills/sepmo/binding-manifest.md](../.agents/skills/sepmo/binding-manifest.md)). No metric is optional
+([../.agents/skills/sepmo/binding-manifest.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/binding-manifest.md)). No metric is optional
 and none is dropped for having no events: an empty population is recorded as `0` **with its reason**,
 never as an absent row. `status: COMPLETE` on a section asserts exactly that.
 

@@ -1,7 +1,6 @@
 # Write for the eventual reader — comments, docstrings, and prose
 
-**Class:** contract, beside [testing.md](testing.md); amended deliberately. Moved from `AGENTS.md` on
-2026-12-06; the [builder card](../.agents/roles/builder.md) carries its one-line summary.
+Use this guide alongside the [testing contract](testing.md).
 
 Owner-stated 2026-08-23. Write every paragraph, comment, doc, PR description, and issue for
 its **eventual reader**, not the current agent conversation. Work out the reader's needs

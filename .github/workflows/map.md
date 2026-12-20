@@ -3,8 +3,8 @@
 ## Purpose
 
 Feature PRs target `staging`. Promote `staging` to `main` by PR. Both branches
-share tier-1 checks and path filters on PRs and pushes. Earlier CI-1 notes
-predate `staging`. Cache warming stays on `main`. Branch pushes cannot publish
+share tier-1 checks and path filters on PRs and pushes. The guards job protects archived evidence
+against the PR base or previous push. Cache warming stays on `main`. Pushes cannot publish
 wheels or run live AWS tests. Run `make preflight` locally. Mirror `main`'s
 required checks, strict updates and conversation resolution on GitHub.
 

@@ -1,5 +1,8 @@
 # Work order template — three grades (owner, 2026-10-01)
 
+> Historical context. For current priorities see [STATUS](../../STATUS.md#now).
+> Earlier assignments and review procedures have been retired.
+
 A work order is the unit of dispatch to an engine. Its **grade** says what the order carries, and the
 engine's band (self-directed ≥ 50, guided 25–49, clerk < 25 on Terminal-Bench 4.0; the band table is
 owner-gated) says the lowest grade it may run. A lower-tier engine fails on decisions and judgment,

@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-23 · **Branch:** `feat/dl-1-ledger-lifecycle` · **Base:** `b13b22c` (`main`,
 post-#220) · **Policy:** [../../../AGENTS.md](../../../../AGENTS.md) "Markdown document lifecycle" ·
-**Executor today:** [../../../.agents/skills/compact-context-docs/SKILL.md](../../../../.agents/skills/compact-context-docs/SKILL.md)
+**Executor today:** [../../../.agents/skills/compact-context-docs/SKILL.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/compact-context-docs/SKILL.md)
 
 **Retires:** this ledger moves to `task/ledgers/completed/` in the unit's last commit — it is the
 first ledger to use the mechanism it charters — and the first pickup after the merge archives it.
