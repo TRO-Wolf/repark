@@ -227,6 +227,8 @@ impl Run {
                     scope = loaded;
                 }
                 Err(MicroBatchError::SinkBusy { .. }) if Instant::now() < deadline => {
+                    #[cfg(test)]
+                    self.shared.scope_busy.notify_one();
                     let retry = (Instant::now() + self.shared.polling_delay).min(deadline);
                     if let Wake::Stop = self.wait_until(retry).await {
                         return Ok(None);

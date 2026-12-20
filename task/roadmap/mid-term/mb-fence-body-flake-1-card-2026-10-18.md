@@ -3,8 +3,8 @@
 **Date:** 2026-10-18. **Filed by:** Claude (claude-opus-5-5), executor of unit MB-FENCE-BODY-FLAKE-1.
 
 **Status:** the fenced-body race is fixed in the unit's pull request (ledger
-[mb-fence-body-flake-1](../../ledgers/archive/2026-10/2026-10-30-mb-fence-body-flake-1-ledger.md)). One question
-stays open: the second way the same pin fails, its 10 s bound, below.
+[mb-fence-body-flake-1](../../ledgers/archive/2026-10/2026-10-30-mb-fence-body-flake-1-ledger.md)). The [December follow-up](#pa-15-follow-up-on-2026-12-19) isolates slow storage in the
+two contention tests and keeps the 10 s bound. The owner decision below remains open.
 
 **Retires:** when the unit's pull request merges and the owner rules on the open question (keep
 the bound and file the slow-disk ending under PA-15, or another dated ruling).
@@ -66,3 +66,38 @@ did not look for one beyond that.
 The owner's rules forbid raising the bound or serialising the test. The choice for the owner:
 keep the bound and record this measurement under PA-15 as its classification, or rule
 otherwise.
+
+## PA-15 follow-up on 2026-12-19
+
+Slow file syncs alone can exhaust the deadline while the sink is still advancing.
+This reproduces a cause of the timeout. The older failures did not record enough
+progress to establish that every one had this cause.
+
+On Linux, run the core test binary with `--exact` and trace `fsync,fdatasync`
+with `strace -f -qq -T`. The two-session test ran twice in groups of eight
+processes per setup. The table gives medians in seconds. File sync time sums
+the durations reported by the tracer per process.
+
+| Two-session test | Runs passed | Wall time | File sync calls | File sync time |
+|---|---:|---:|---:|---:|
+| Original test at `db3bacd65`, local disk | 16/16 | 1.670 | 60 | 0.564 |
+| Same binary with a private temporary directory in `/dev/shm` | 16/16 | 1.076 | 60 | 0.001 |
+| Revised test on `5dcc0a1e0`, default environment | 16/16 | 0.668 | 60 | 0.001 |
+
+Only the first two rows isolate storage. The revised test also replaces the 30 ms
+sleep with synchronization. A catalog hook holds the first driver inside the scope
+until the second driver reports a real `SinkBusy` retry. Neither can publish early.
+Both must stamp epochs 0 through 5 in order for each of `foreachBatch` and `toTable`.
+The same-query race still runs 20 rounds per door with restart checks and made
+192 file sync calls in both traced runs. Both tests start the termination timers
+together. The production driver has no additional wait or notification.
+
+Only these two fixtures prefer private Linux `/dev/shm` directories. Both still use
+Iceberg files. Denying the first directory creation exercised the normal temporary
+directory fallback successfully. Other tests retain their usual storage.
+
+Injecting `strace -f -e trace=fsync -e inject=fsync:delay_exit=900ms` into the
+original and revised tests made both fail at the unchanged 10 s bound. The revised
+failure identified the `foreachBatch` waiter processing epoch 4 with epoch 3 durable.
+Without injection, eight parallel processes passed 80/80 two-session runs and
+16/16 same-query races. All 91 microbatch tests passed together with eight workers.
