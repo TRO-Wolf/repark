@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use repark_error::Condition;
 use repark_error::text::read_value;
-use repark_function_api::{Argument, Declaration, MAX_ARGUMENTS};
+use repark_function_api::{Argument, Declaration, MAX_ARGUMENTS, Mode};
 use repark_semantics_spark::SparkCoercion;
 use repark_types::{DataType, Field, MAX_NESTING, Scalar};
 
@@ -91,8 +91,8 @@ fn counts(declaration: &Declaration) -> Vec<usize> {
     out.into_iter().collect()
 }
 
-fn answered(declaration: &Declaration, arguments: &[Argument], ansi: bool) -> bool {
-    match declaration.bind(arguments, &mode(ansi, false), &SparkCoercion::default()) {
+fn answered(declaration: &Declaration, arguments: &[Argument], settings: &Mode) -> bool {
+    match declaration.bind(arguments, settings, &SparkCoercion::default()) {
         Ok(_) => true,
         Err(refusal) => {
             assert!(
@@ -110,19 +110,20 @@ fn answered(declaration: &Declaration, arguments: &[Argument], ansi: bool) -> bo
 fn drive(declaration: &Declaration, classes: &[(DataType, bool)]) -> (usize, usize) {
     let mut calls = 0;
     let mut bound = 0;
+    let modes = [mode(true, false), mode(false, false)];
     let base = Argument::column(DataType::string(), true);
     for count in counts(declaration) {
         let positions: Vec<usize> = (0..count.min(4)).collect();
         for &first in &positions {
             for &second in positions.iter().filter(|second| **second > first) {
+                let mut arguments = vec![base.clone(); count];
                 for (left, left_null) in classes {
+                    arguments[first] = Argument::column(left.clone(), *left_null);
                     for (right, right_null) in classes {
-                        let mut arguments = vec![base.clone(); count];
-                        arguments[first] = Argument::column(left.clone(), *left_null);
                         arguments[second] = Argument::column(right.clone(), *right_null);
-                        for ansi in [true, false] {
+                        for settings in &modes {
                             calls += 1;
-                            bound += usize::from(answered(declaration, &arguments, ansi));
+                            bound += usize::from(answered(declaration, &arguments, settings));
                         }
                     }
                 }
@@ -132,10 +133,10 @@ fn drive(declaration: &Declaration, classes: &[(DataType, bool)]) -> (usize, usi
                 arguments[first] = Argument::column(data_type.clone(), *nullable);
                 let mut constant = arguments.clone();
                 constant[first] = Argument::constant(Scalar::Null(data_type.clone()));
-                for ansi in [true, false] {
+                for settings in &modes {
                     calls += 2;
-                    bound += usize::from(answered(declaration, &arguments, ansi));
-                    bound += usize::from(answered(declaration, &constant, ansi));
+                    bound += usize::from(answered(declaration, &arguments, settings));
+                    bound += usize::from(answered(declaration, &constant, settings));
                 }
             }
         }
@@ -151,9 +152,9 @@ fn drive(declaration: &Declaration, classes: &[(DataType, bool)]) -> (usize, usi
                         Argument::column(classes[at].0.clone(), classes[at].1)
                     })
                     .collect();
-                for ansi in [true, false] {
+                for settings in &modes {
                     calls += 1;
-                    bound += usize::from(answered(declaration, &arguments, ansi));
+                    bound += usize::from(answered(declaration, &arguments, settings));
                 }
             }
         }
@@ -188,6 +189,7 @@ fn no_rule_crashes_on_a_deep_type_or_a_long_argument_list() {
         .stack_size(2 * 1024 * 1024)
         .spawn(|| {
             let deep = nested(MAX_NESTING);
+            let modes = [mode(true, false), mode(false, false)];
             let mut checked = 0;
             for name in FAMILIES {
                 for declaration in family(name) {
@@ -196,14 +198,14 @@ fn no_rule_crashes_on_a_deep_type_or_a_long_argument_list() {
                             let mut arguments =
                                 vec![Argument::column(DataType::Integer, true); count];
                             arguments[at] = Argument::column(deep.clone(), true);
-                            for ansi in [true, false] {
-                                answered(&declaration, &arguments, ansi);
+                            for settings in &modes {
+                                answered(&declaration, &arguments, settings);
                                 checked += 1;
                             }
                         }
                     }
                     let long = vec![Argument::column(DataType::Integer, true); MAX_ARGUMENTS + 1];
-                    answered(&declaration, &long, true);
+                    answered(&declaration, &long, &modes[0]);
                     checked += 1;
                 }
             }

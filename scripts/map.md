@@ -118,7 +118,11 @@ repark-parity slice.
   **B1b-1:** `BUILT_BY_SHIPPING_CRATES` lists the engine crates `repark-spark` builds.
   **B1b-2a:** `repark-bridge-datafusion` joins that set.
 - `run_doctests.py` runs `cargo test --doc` (engine crates excluded) only when a shipping crate
-  holds a doctest, naming the file; `facade_shards.py` checks the shard table.
+  holds a doctest, naming the file.
+- `facade_shards.py` validates the table, lists longer files first and turns pytest reports into
+  per-file times. Its explicit `rebalance` command requires one timing per file in the current table.
+- `ci_performance.py` reads cache usage and recent PR workflow timings with the GitHub CLI.
+  It omits skipped builds and measures parallel jobs by the last successful finish.
 - `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard; the `.sh`
   pipes `crate_metadata.py`'s output to the `.py`, the **SSOT** for crate structure: `TIERS`,
   `ROLES`, the engine ring map `ENGINE_RINGS` and `ALLOWED_EDGES` (every internal edge, its kinds,

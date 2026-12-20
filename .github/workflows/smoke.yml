@@ -120,7 +120,7 @@ jobs:
         with:
           version: "0.9.5"
           enable-cache: true
-          save-cache: ${{ github.event_name == 'push' }}
+          save-cache: ${{ github.event_name == 'push' && matrix.shard == 0 }}
           prune-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
@@ -134,7 +134,12 @@ jobs:
           WHEEL=$(ls "$PWD"/python/repark/dist/repark-*.whl)
           uv pip install --python /tmp/wheeltest/bin/python "repark[numpy,pandas,polars,ml-ext] @ file://$WHEEL" pytest pytest-xdist pytest-timeout ./python/repark-parity
           FILES=$(python3 scripts/facade_shards.py files "$SHARD")
-          /tmp/wheeltest/bin/python -m pytest $FILES -q -n 4 --dist loadgroup --maxschedchunk=8 --durations=25
+          /tmp/wheeltest/bin/python -m pytest $FILES -q -n 4 --dist loadgroup --maxschedchunk=8 --durations=25 \
+            -o junit_family=legacy --junitxml="$RUNNER_TEMP/facade.xml"
+          python3 scripts/facade_shards.py report "$SHARD" "$RUNNER_TEMP/facade.xml"
+      - name: Keep the run-specific wheel out of the dependency cache
+        if: github.event_name == 'push' && matrix.shard == 0
+        run: uv cache clean repark
 
   dbt:
     name: dbt-adapter tests
@@ -152,7 +157,7 @@ jobs:
         with:
           version: "0.9.5"
           enable-cache: true
-          save-cache: ${{ github.event_name == 'push' }}
+          save-cache: false
           prune-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
@@ -184,7 +189,7 @@ jobs:
         with:
           version: "0.9.5"
           enable-cache: true
-          save-cache: ${{ github.event_name == 'push' }}
+          save-cache: false
           prune-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:

@@ -48,6 +48,10 @@ aligned with its consumer. Only successful push jobs and authorized warming jobs
 `main` and `staging` save. PRs restore dependencies and compile their own workspace.
 Smoke wheel artifacts stay within their run. Release and live AWS builds have separate policies.
 
+The engine job and warmer use Cargo test optimization level 1 with debug assertions. [Nextest](../../.config/nextest.toml) starts the longest grids first.
+Only facade shard 0 saves the shared smoke uv cache on push, after evicting the current RePark wheel locally. The safety replay has a separate pruned cache.
+Use `python3 scripts/ci_performance.py --limit 5` for cache use and successful PR timings per workflow. See [facade timing and balancing](../../python/repark/tests/map.md).
+
 [Job summaries](../../scripts/ci_build_metrics.py) report the union of completed Cargo unit
 intervals since restore, distinct package names, external rebuilds and runner capacity.
 Compare the same revision on a cold run and two warm reruns. Check actual end-to-end

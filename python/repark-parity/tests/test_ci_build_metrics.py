@@ -134,3 +134,53 @@ def test_rebuild_warning(
     metrics.main()
     assert ("::warning::" in capsys.readouterr().out) is warn
     assert f"| {count} |" in summary.read_text(encoding="utf-8")
+
+
+def test_smoke_has_one_python_cache_writer_and_reports_test_durations() -> None:
+    facade = _job("smoke", "facade")
+    assert "save-cache: ${{ github.event_name == 'push' && matrix.shard == 0 }}" in facade
+    assert '-o junit_family=legacy --junitxml="$RUNNER_TEMP/facade.xml"' in facade
+    assert 'scripts/facade_shards.py report "$SHARD" "$RUNNER_TEMP/facade.xml"' in facade
+    assert (
+        "if: github.event_name == 'push' && matrix.shard == 0\n        run: uv cache clean repark"
+        in facade
+    )
+    assert facade.index("python -m pytest") < facade.index("run: uv cache clean repark")
+    for name in ("examples", "dbt"):
+        assert "save-cache: false" in _job("smoke", name)
+
+
+def test_only_the_engine_grids_use_optimized_test_binaries() -> None:
+    setting = 'CARGO_PROFILE_TEST_OPT_LEVEL: "1"'
+    assert setting in _job("ci", "engine")
+    assert setting in _job("cache-warm", "warm-engine")
+    for name in ("engine-bridge", "rust-test", "rust-test-cluster"):
+        assert "CARGO_PROFILE_TEST_OPT_LEVEL:" not in _job("ci", name)
+
+
+def test_long_engine_checks_start_first_without_changing_test_selection() -> None:
+    text = (_ROOT / ".config/nextest.toml").read_text(encoding="utf-8")
+    for name in (
+        "totality::every_declared_rule_answers_every_pair_of_type_classes_in_both_modes",
+        "one_changed_value_makes_an_unequal_plan",
+        "typing::operators_grid_has_no_cell_off",
+    ):
+        assert f"test(={name})" in text
+    assert "priority = 100" in text
+    assert "default-filter" not in text
+
+
+def test_performance_report_measures_elapsed_time_and_excludes_skipped_builds() -> None:
+    history = importlib.import_module("ci_performance")
+    run = {"conclusion": "success", "run_started_at": "2026-12-20T12:00:00Z"}
+    jobs = [
+        {"name": "wheel", "conclusion": "success", "completed_at": "2026-12-20T12:07:00Z"},
+        {"name": "second", "conclusion": "success", "completed_at": "2026-12-20T12:12:03Z"},
+        {"name": "first", "conclusion": "success", "completed_at": "2026-12-20T12:11:30Z"},
+    ]
+    assert history._full_run(run, jobs, "wheel") == 723
+    assert history._duration(723) == "12m03s"
+    assert history._full_run(run, jobs, "workspace") is None
+    assert history._full_run({**run, "conclusion": "failure"}, jobs, "wheel") is None
+    jobs[0]["conclusion"] = "skipped"
+    assert history._full_run(run, jobs, "wheel") is None

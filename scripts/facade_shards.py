@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
+import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
@@ -88,12 +90,64 @@ def _findings(root: Path) -> tuple[list[_Row], list[int], list[str]]:
     return rows, shards, problems
 
 
+def _report(rows: Sequence[_Row], shard: int, report: Path) -> None:
+    expected = {row.path for row in rows if row.shard == shard}
+    durations: dict[str, float] = {}
+    for case in ET.parse(report).iter("testcase"):
+        name = case.get("file", "")
+        path = f"python/repark/{name}" if name.startswith("tests/") else name
+        if path in expected:
+            durations[path] = durations.get(path, 0.0) + float(case.attrib["time"])
+    if durations.keys() != expected:
+        print(f"::warning::Incomplete durations for shard {shard}, check pytest file attributes")
+    for path, seconds in sorted(durations.items()):
+        print(f"facade-time\t{path}\t{shard}\t{seconds:.3f}")
+
+
+def _rebalance(rows: Sequence[_Row], shards: Sequence[int], log: Path) -> list[_Row]:
+    expected = {row.path: row.shard for row in rows}
+    costs: dict[str, float] = {}
+    with log.open(encoding="utf-8") as lines:
+        for line in lines:
+            _, marker, data = line.partition("facade-time\t")
+            if not marker:
+                continue
+            match = ROW.fullmatch(data.rstrip())
+            if match is None:
+                raise ValueError(f"invalid timing record: {data!r}")
+            path, shard, seconds = match.groups()
+            if path in costs or expected.get(path) != int(shard):
+                raise ValueError(f"duplicate or stale timing for {path}")
+            costs[path] = float(seconds)
+            if not math.isfinite(costs[path]):
+                raise ValueError(f"invalid duration for {path}")
+    missing = expected.keys() - costs.keys()
+    if missing:
+        raise ValueError(f"missing timings for {len(missing)} files, including {min(missing)}")
+    loads = dict.fromkeys(shards, 0.0)
+    counts = dict.fromkeys(shards, 0)
+    assigned: dict[str, int] = {}
+    for path in sorted(costs, key=lambda name: (-costs[name], name)):
+        target = min(shards, key=lambda shard: (loads[shard], counts[shard], shard))
+        assigned[path] = target
+        loads[target] += max(costs[path], 0.001)
+        counts[target] += 1
+    return [_Row(path, assigned[path], costs[path]) for path in sorted(assigned)]
+
+
 def _parse_arguments(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="facade_shards")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check")
     files = commands.add_parser("files")
     files.add_argument("shard", type=int)
+    report = commands.add_parser("report", help="print per-file times from a pytest JUnit report")
+    report.add_argument("shard", type=int)
+    report.add_argument("xml", type=Path)
+    balance = commands.add_parser(
+        "rebalance", help="update the shard table from one full smoke log"
+    )
+    balance.add_argument("log", type=Path)
     return parser.parse_args(argv)
 
 
@@ -105,13 +159,25 @@ def _main(root: Path, argv: Sequence[str]) -> int:
     if problems:
         print(f"facade-shards: {len(problems)} finding(s) in {TABLE}", file=sys.stderr)
         return 1
-    if arguments.command == "files":
+    if arguments.command in ("files", "report"):
         if arguments.shard not in shards:
             print(f"ERROR: shard {arguments.shard} is not in {WORKFLOW}", file=sys.stderr)
             return 1
-        for path in sorted(row.path for row in rows if row.shard == arguments.shard):
-            print(path)
+        if arguments.command == "report":
+            _report(rows, arguments.shard, arguments.xml)
+            return 0
+        selected = (row for row in rows if row.shard == arguments.shard)
+        for row in sorted(selected, key=lambda row: (-row.seconds, row.path)):
+            print(row.path)
         return 0
+    if arguments.command == "rebalance":
+        try:
+            rows = _rebalance(rows, shards, arguments.log)
+        except ValueError as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 1
+        lines = [HEADER, *(f"{row.path}\t{row.shard}\t{row.seconds:.3f}" for row in rows)]
+        (root / TABLE).write_text("\n".join(lines) + "\n", encoding="utf-8")
     loads = ", ".join(f"{shard}={load:.0f}s" for shard, load in _loads(rows, shards).items())
     print(f"facade-shards: {len(rows)} test files, each in one of {len(shards)} shards ({loads})")
     return 0
