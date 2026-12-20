@@ -399,6 +399,8 @@ impl StreamingQueryManager {
                 }),
                 progress: Mutex::new(ProgressLog::new(spec.recent_progress_limit)),
                 waiting_on: Mutex::new(None),
+                #[cfg(test)]
+                scope_busy: tokio::sync::Notify::new(),
                 stop,
                 done,
             }),
@@ -486,6 +488,8 @@ pub(crate) struct QueryShared {
     lifecycle: Mutex<Lifecycle>,
     progress: Mutex<ProgressLog>,
     waiting_on: Mutex<Option<Weak<QueryShared>>>,
+    #[cfg(test)]
+    pub(super) scope_busy: tokio::sync::Notify,
     pub(crate) stop: watch::Sender<bool>,
     done: watch::Sender<bool>,
 }
@@ -678,6 +682,22 @@ impl fmt::Debug for QueryHandle {
             .field("checkpoint_location", &self.shared.checkpoint_location)
             .field("state", &self.state())
             .finish_non_exhaustive()
+    }
+}
+
+#[cfg(test)]
+impl QueryHandle {
+    pub(super) async fn wait_for_scope_retry(&self) {
+        self.shared.scope_busy.notified().await;
+    }
+
+    pub(super) fn timeout_context(&self) -> String {
+        let in_flight = self.shared.lifecycle().in_flight.map(Epoch::get);
+        let durable = self.durable().map(|record| record.epoch.get());
+        format!(
+            "{self:?}, status={}, in_flight_epoch={in_flight:?}, durable_epoch={durable:?}",
+            self.status().message
+        )
     }
 }
 
