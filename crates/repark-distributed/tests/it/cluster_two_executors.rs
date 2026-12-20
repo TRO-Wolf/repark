@@ -9,6 +9,7 @@ use datafusion::arrow::array::{Array, Int64Array};
 use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::datasource::MemTable;
+use datafusion::error::DataFusionError;
 use datafusion::logical_expr::{ColumnarValue, Volatility, create_udf};
 use datafusion::physical_plan::ExecutionPlan;
 use datafusion::prelude::SessionContext;
@@ -170,16 +171,31 @@ async fn two_executors_sum_matches_local_and_status_walk_is_monotone_to_complete
     };
     let context = session.context().clone();
     register_table_t(&context);
-    let sql = "SELECT sum(x) FROM t";
-    let plan = physical_plan(&context, sql).await;
-
+    let plan = physical_plan(&context, "SELECT sum(x) AS total FROM t").await;
     let local = LocalDataFusionExecutor::new(context.clone());
-    let local_handle = match local.execute(Arc::clone(&plan)).await {
-        Ok(handle) => handle,
-        Err(error) => panic!("local execute: {error}"),
-    };
+    let local_handle = local.execute(plan).await.expect("local execute");
     let expected = drain_stream(local_handle.stream()).await;
 
+    let (arrivals, mut partitions) = futures::channel::mpsc::unbounded();
+    context.register_udf(create_udf(
+        "wait_for_peer",
+        vec![DataType::Int64],
+        DataType::Int64,
+        Volatility::Volatile,
+        Arc::new(move |args| {
+            let (release, ready) = std::sync::mpsc::channel();
+            arrivals.unbounded_send(release).map_err(|_| {
+                DataFusionError::Execution("partition observer disconnected".to_owned())
+            })?;
+            ready
+                .recv_timeout(Duration::from_secs(30))
+                .map_err(|error| {
+                    DataFusionError::Execution(format!("waiting for peer partition: {error}"))
+                })?;
+            Ok(args[0].clone())
+        }),
+    ));
+    let plan = physical_plan(&context, "SELECT sum(wait_for_peer(x)) AS total FROM t").await;
     let provider = ReparkSessionProvider::from_session(&session).expect("ReparkSessionProvider");
     let cluster = match ReparkClusterExecutor::new(2, bind_address(), provider).await {
         Ok(cluster) => cluster,
@@ -191,32 +207,17 @@ async fn two_executors_sum_matches_local_and_status_walk_is_monotone_to_complete
     };
     let job = handle.id;
 
-    let mut seen = Vec::new();
-    let started = Instant::now();
-    loop {
-        let status = match cluster.status(job).await {
-            Ok(status) => status,
-            Err(error) => panic!("status poll: {error}"),
-        };
-        if seen.last() != Some(&status) {
-            seen.push(status.clone());
-        }
-        if matches!(status, JobStatus::Running { .. }) {
-            break;
-        }
-        if matches!(
-            status,
-            JobStatus::Completed { .. } | JobStatus::Failed(_) | JobStatus::Cancelled
-        ) {
-            break;
-        }
-        assert!(
-            started.elapsed() <= Duration::from_secs(15),
-            "timed out waiting for Running, seen {seen:?}"
-        );
-        tokio::time::sleep(Duration::from_millis(10)).await;
-    }
+    let mut seen = wait_until_running(&cluster, job, Duration::from_secs(15)).await;
     assert_status_walk_is_monotone(&seen);
+    let (first, second) = tokio::time::timeout(Duration::from_secs(10), async {
+        let first = partitions.next().await.expect("first partition");
+        let second = partitions.next().await.expect("second partition");
+        (first, second)
+    })
+    .await
+    .expect("both single-slot executors must run a partition concurrently");
+    first.send(()).expect("release first partition");
+    second.send(()).expect("release second partition");
 
     let got = tokio::time::timeout(Duration::from_secs(30), drain_stream(handle.stream()))
         .await
