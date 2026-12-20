@@ -394,13 +394,11 @@ only above 3x measured noise floor—wide floor queues nothing.
 - `test_records_from_product_tests.py` — **Records pins (2026-12-06):** the record-text halves of
   seven product tests: census extract = 2026-10-27 recount, V3-6 C-001 matrix, V3-7/8/9
   transcripts, V3E-5 verdict, U9 residue rows. They move with the records.
-- `test_plan_1_northstar_fnp_sequence.py` — **PLAN-1 (2026-08-28; tree pins):** the guarded
-  North Star sequence, F-17's measured shared-Puffin closure request, the live slate, the
-  per-unit FNP remaining order (FNP-7a/7b delivered 2026-08-31; remaining FNP-9/10 → FNP-8
-  → FNP-11/12 → FNP-Z) and delivery boundary, FNP-Z retirement, fork independence, and map
-  lockstep, including the archived V3-3 and F-rp3-c7 record. **V3-8:** STATUS Next is
-  row-lineage carry on the statement matrix's DML shapes (narrowed 2026-09-17 after the
-  2026-09-16 rating measured failures after schema evolution).
+- `test_plan_1_northstar_fnp_sequence.py` checks the single current objective,
+  roadmap links, F-17 and historical V3 and FNP decisions. PLAN-1, API-FREEZE,
+  LIVE-v3, V1-GATE and V3R-1 read dated statements from the
+  [delivery snapshot](../../../docs/history/delivery-2026-12-18.md).
+  Live status, retirement and size checks still read the current documents.
   (pins: plan-1-northstar-fnp-sequence/C-001, C-002, C-003, C-004, C-005, C-006;
   v3-3-dml/C-003; v3-4-serve-lineage-columns/C-010; fnp-7-try-inversions/C-016;
   v3-5-dv-compaction/C-006; rp-6-fork-repin/C-006; v3-8-subquery-where-lineage/C-003).

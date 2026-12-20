@@ -231,7 +231,7 @@ def test_the_freeze_pointers_are_in_lockstep() -> None:
     ).read_text(encoding="utf-8")
     assert "v1-0-api-review-2026-09-02.md" in facade
     assert "API review answered 2026-09-02" in northstar
-    status = (_REPO / "STATUS.md").read_text(encoding="utf-8")
+    status = (_REPO / "docs/history/delivery-2026-12-18.md").read_text(encoding="utf-8")
     assert "docs/design/v1-0-api-freeze.json" in status
     assert "north-star gate line V1-GATE wrote the same day" in status
 
