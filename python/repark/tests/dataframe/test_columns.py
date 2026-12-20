@@ -505,3 +505,21 @@ def test_parity_end_to_end_chain(spark: ReparkSession) -> None:
         }
     )
     assert_frames_equal(result.to_arrow(), golden, order_sensitive=True)
+
+
+def test_boolean_branches_preserve_the_shared_predicate(spark: ReparkSession) -> None:
+    """A reused OR keeps its parentheses, input order and SQL null behavior."""
+    frame = spark.createDataFrame([(0, 1), (1, 0), (2, None), (3, 3)], "a INT, b INT")
+    prefix = (F.col("a") == 0) | (F.col("b") > 0)
+    left = prefix & (F.col("a") < 2)
+    right = (F.col("a") == 1) | prefix
+    assert left.spark_wrap_display_part() == "(((a = 0) OR (b > 0)) AND (a < 2))"
+    assert right.sql_expr_part() == "((`a` = 1) OR ((`a` = 0) OR (`b` > 0)))"
+    assert prefix.join_sql_part() == "((`a` = 0) OR (`b` > 0))"
+    projected = frame.select("a", left.alias("l"), right.alias("r"), prefix.alias("p"))
+    assert [tuple(row) for row in projected.orderBy("a").collect()] == [
+        (0, True, True, True),
+        (1, False, True, False),
+        (2, False, None, None),
+        (3, False, True, True),
+    ]

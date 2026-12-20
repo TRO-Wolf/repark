@@ -156,7 +156,7 @@ pub(super) const IDS: [Answer; 4] = [
         sql: concat!(
             "SELECT g, h, count(*) AS c, grouping_id() AS gid FROM ",
             s!(),
-            " GROUP BY CUBE(g, h) HAVING grouping_id() > 0 ORDER BY gid LIMIT 4"
+            " GROUP BY CUBE(g, h) HAVING grouping_id() > 0 ORDER BY gid, h DESC, g LIMIT 4"
         ),
         outcome: "bridged",
         names: &["g", "h", "c", "gid"],

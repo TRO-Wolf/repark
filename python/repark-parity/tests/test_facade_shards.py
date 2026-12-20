@@ -126,3 +126,74 @@ def test_the_facade_job_and_the_guards_read_the_table() -> None:
     assert ci.count("run: python3 scripts/facade_shards.py check\n") == 1
     assert "check-facade-shards:\n\tpython3 scripts/facade_shards.py check\n" in makefile
     assert re.search(r"(?m)^ci: .* check-facade-shards ", makefile)
+
+
+def test_rebalance_uses_all_shards_and_schedules_heavy_files_first(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    files = (*_FILES, "test_d.py", "test_e.py")
+    root = _tree(
+        tmp_path,
+        files,
+        (*_ROWS, "python/repark/tests/test_d.py\t1\t1", "python/repark/tests/test_e.py\t2\t2"),
+    )
+    xml = tmp_path / "report.xml"
+    log = tmp_path / "complete.log"
+    xml.write_text(
+        '<testsuite><testcase file="tests/test_a.py" time="6.25"/>'
+        '<testcase file="tests/test_a.py" time="3.75"/>'
+        '<testcase file="tests/sql/test_b.py" time="7"/>'
+        '<testcase file="tests/iceberg/deep/test_c.py" time="5"/>'
+        '<testcase file="tests/test_d.py" time="1"/>'
+        '<testcase file="tests/test_e.py" time="3"/></testsuite>',
+        encoding="utf-8",
+    )
+    for shard in range(3):
+        assert facade_shards._main(root, ["report", str(shard), str(xml)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    log.write_text(
+        "other output\n" + "\n".join(f"timestamp {line}" for line in reversed(lines)),
+        encoding="utf-8",
+    )
+    assert facade_shards._main(root, ["rebalance", str(log)]) == 0
+    rows, shards, problems = facade_shards._findings(root)
+    assert not problems
+    assert facade_shards._loads(rows, shards) == {0: 10.0, 1: 8.0, 2: 8.0}
+    assert len(rows) == len(files)
+    capsys.readouterr()
+    assert facade_shards._main(root, ["files", "1"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "python/repark/tests/sql/test_b.py",
+        "python/repark/tests/test_d.py",
+    ]
+
+
+@pytest.mark.parametrize(
+    "records",
+    [
+        _ROWS[:-1],
+        (*_ROWS, _ROWS[0]),
+        (*_ROWS, "malformed"),
+        (*_ROWS[:-1], _ROWS[-1].replace("\t2\t", "\t0\t")),
+    ],
+)
+def test_bad_timings_leave_the_table_untouched(tmp_path: Path, records: tuple[str, ...]) -> None:
+    root = _tree(tmp_path, _FILES, _ROWS)
+    table = root / facade_shards.TABLE
+    initial = table.read_bytes()
+    log = root / "bad.log"
+    log.write_text("".join(f"facade-time\t{row}\n" for row in records), encoding="utf-8")
+    assert facade_shards._main(root, ["rebalance", str(log)]) == 1
+    assert table.read_bytes() == initial
+
+
+def test_missing_pytest_file_is_not_reported_as_a_zero_time(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _tree(tmp_path, _FILES, _ROWS)
+    xml = tmp_path / "report.xml"
+    xml.write_text('<testsuite><testcase time="0.5"/></testsuite>', encoding="utf-8")
+    assert facade_shards._main(root, ["report", "0", str(xml)]) == 0
+    output = capsys.readouterr().out
+    assert "::warning::" in output
+    assert "facade-time" not in output
