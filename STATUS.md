@@ -10,26 +10,27 @@ The original port's milestone one is complete. The private predecessor is bugfix
 
 ## Now
 
-**Next engineering objective** — make the [445-case safety replay](docs/cutover/m0-qualification-2026-12-20.md)
-repeatable from a clean checkout against a supplied wheel. The December 20 run
-used a local harness. The inputs and observed results are now in the repository.
+**Next engineering objective** — determine whether any run of the scheduled
+silver dimensions job was exposed to the known wrong-write paths. Start with
+[the inventory](docs/cutover/inventory.md). For each candidate run, record the
+writer digest, resolved queries and views, DataFrame plans, ANSI settings,
+input snapshots and output tables. Classify each run as unaffected, affected
+or unknown, with evidence. Identify downstream tables and a recovery route
+for every affected or unresolved output. Keep production data out of this repo.
 
-Deliver one offline command with pinned prerequisites and a machine-readable
-report. Run the 341 cases with isolated sessions, fix both setup failures,
-and keep all 104 integer comparisons. Verify stored rows with Spark, check schema
-and snapshots, and automate the two same-name creation retries. Report each
-refusal separately. Fail on missing cases, new refusals, unexpected mutations
-or unequal answers. Demonstrate that a deliberately wrong stored row fails.
-The same command must expose the published wheel's failures.
+The [M0 safety suite](python/repark-parity/src/repark_parity/safety/map.md)
+now replays all 445 cases against a supplied wheel. The integrated build
+completed every setup and matched the recorded policy, including two corrected
+retries. Spark confirmed that `x-alias-shadow-insert` stores 8 in isolation.
+Four empty writes have known snapshot-count differences, and the two rejected
+creates still leave empty directories.
 
 ## Next decision
 
-Once the replay is repeatable, assess exposure in the first scheduled silver
-job using its resolved SQL, DataFrame plans, input snapshots and writer versions.
-The operator must identify the affected runs or record why exposure is unknown.
-Retain suspect outputs for comparison. Require an independently reviewed recovery
-and rollback procedure and a decision on the exact release candidate before publishing.
-Verify the resulting wheel before closing M0.
+The operator needs to supply deployed plans and run history. Until exposure
+is established, retain suspect outputs for comparison. Require an independently
+reviewed recovery and rollback procedure and a decision on the exact release
+candidate before publishing. Verify the resulting wheel before closing M0.
 
 ## Release state
 
@@ -45,7 +46,7 @@ The two wheels carry the same version string. Identify them by digest.
 
 **Keep affected writes paused or on Spark, including during rollback.**
 The released wheel reproduced 69 unsafe write outcomes in the 341-case
-suite. The staging wheel had zero observed in the completed comparisons,
+suite. The original staging replay observed zero in the completed comparisons,
 with 148 RePark-only refusals, two setup failures and two failed creates that
 left empty directories. Both succeeded on corrected local retries.
 All 104 integer checks matched Spark on staging.

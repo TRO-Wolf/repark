@@ -52,6 +52,12 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  safety:
+    needs: build
+    uses: ./.github/workflows/safety.yml
+    with:
+      mode: live
+
   ivy:
     name: warm the Ivy cache once
     runs-on: ubuntu-24.04

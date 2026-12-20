@@ -16,6 +16,10 @@ only above 3x measured noise floor—wide floor queues nothing.
 
 ## Contents
 
+- `test_safety_replay.py` protects the 445 case IDs, fixture isolation, read and
+  write comparisons, snapshot checks, retries, selection and live workflow calls.
+  `test_ci_path_filter.py` checks the M0 dependencies and the required smoke gate.
+
 - [cast/](cast/map.md) — **PERF-CAST-1 step 1 (2026-09-12):** CAST-cost
   golden CSV pin, 2500-cast budget (1.5× measured median),
   strict-xfail pin on CAST-over-aggregate planning. Needs native module.

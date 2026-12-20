@@ -128,6 +128,8 @@ JOBS: tuple[Job, ...] = (
             "Makefile",
             "uv.lock",
             ".github/workflows/parity-live.yml",
+            ".github/workflows/safety.yml",
+            "docs/cutover/m0-qualification-2026-12-20.jsonl",
             ".github/workflows/smoke.yml",
             ".github/workflows/cache-warm.yml",
         ),

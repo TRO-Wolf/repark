@@ -8,6 +8,8 @@ The `repark_parity` package — the parity comparison core. See [../../map.md](.
 
 ## Contents
 
+- [safety/](safety/map.md) runs M0 against an isolated wheel with independent Iceberg readback.
+
 - `compare.py` — `assert_frames_equal` + `FrameMismatchError` (null-aware, order-insensitive Arrow
   comparison). The schema signature is `(name, type, nullable)` per field — **field nullability is
   part of the parity contract** (Spark's non-null guarantees, e.g. `coalesce` with a non-null

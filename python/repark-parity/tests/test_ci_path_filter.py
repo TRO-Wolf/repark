@@ -59,6 +59,8 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("ledger-only", ("task/ledgers/staging/some-unit-1-ledger.md",), NEITHER),
     ("aws-acceptance-alone", (".github/workflows/aws-acceptance.yml",), NEITHER),
     ("ci-yml-alone", (".github/workflows/ci.yml",), RUST_AND_ENGINE),
+    ("safety-workflow", (".github/workflows/safety.yml",), WHEEL_ONLY),
+    ("safety-inputs", ("docs/cutover/m0-qualification-2026-12-20.jsonl",), WHEEL_ONLY),
     ("smoke-yml-alone", (".github/workflows/smoke.yml",), BOTH),
     ("cache-warm-alone", (".github/workflows/cache-warm.yml",), ALL),
     ("parity-harness-test", ("python/repark-parity/tests/test_model_ban.py",), NEITHER),
@@ -514,12 +516,12 @@ def test_smoke_gate_on_the_real_job_graph() -> None:
     if_line = _field(build, "if")
     assert _field(build, "needs") == "changes"
     assert if_line == "needs.changes.outputs.python_wheel == 'true'"
-    for downstream in ("import-smoke", "facade", "dbt", "examples"):
+    for downstream in ("import-smoke", "facade", "dbt", "examples", "safety"):
         block = _job_block(text, downstream)
         assert _field(block, "needs") == "build"
         assert re.search(r"(?m)^    if:", block) is None
     gate = _job_block(text, "smoke")
-    assert _field(gate, "needs") == "[changes, build, import-smoke, facade, dbt, examples]"
+    assert _field(gate, "needs") == "[changes, build, import-smoke, facade, dbt, examples, safety]"
     assert _gate_env(gate) == {
         "PYTHON_WHEEL": "needs.changes.outputs.python_wheel",
         "CHANGES": "needs.changes.result",
@@ -528,6 +530,7 @@ def test_smoke_gate_on_the_real_job_graph() -> None:
         "FACADE": "needs.facade.result",
         "DBT": "needs.dbt.result",
         "EXAMPLES": "needs.examples.result",
+        "SAFETY": "needs.safety.result",
     }
     script = _gate_script(gate)
     for changes, output, built, after, expected in SMOKE_GATE_TABLE:
@@ -542,10 +545,13 @@ def test_smoke_gate_on_the_real_job_graph() -> None:
             "FACADE": downstream,
             "DBT": "success" if downstream != "skipped" else "skipped",
             "EXAMPLES": "success" if downstream != "skipped" else "skipped",
+            "SAFETY": "success" if downstream != "skipped" else "skipped",
         }
         assert _gate_passes(script, env) is expected, (changes, output, built, downstream)
         if expected and output == "true":
             assert not _gate_passes(script, {**env, "IMPORT_SMOKE": "failure"})
+            for status in ("failure", "cancelled", "skipped"):
+                assert not _gate_passes(script, {**env, "SAFETY": status})
 
 
 check_crate_dag = _load("check_crate_dag")
