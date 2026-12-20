@@ -1,0 +1,35 @@
+name: RePark Rust dependencies
+description: Restore compatible dependency artifacts and refresh them on trusted branches.
+inputs:
+  family:
+    required: true
+    description: Build configuration shared by the consumer and its warmer.
+  writer:
+    required: false
+    default: "false"
+    description: Allow a successful integration build or trusted warmer to save dependencies.
+outputs:
+  cache-hit:
+    description: Exact match for the build environment and dependency graph.
+    value: ${{ steps.restore.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2
+      id: restore
+      env:
+        REPARK_WORKSPACE: ${{ hashFiles('Cargo.toml') }}
+        REPARK_WHEEL: ${{ inputs.family == 'wheel' && hashFiles('python/repark/pyproject.toml') || '' }}
+      with:
+        prefix-key: repark-v6
+        shared-key: ${{ inputs.family }}
+        add-rust-environment-hash-key: true
+        env-vars: REPARK_WORKSPACE REPARK_WHEEL
+        cache-workspace-crates: false
+        cache-bin: false
+        save-if: >-
+          ${{ inputs.writer == 'true' &&
+              (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging') &&
+              (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    - shell: bash
+      run: touch "$RUNNER_TEMP/repark-cache-restored"

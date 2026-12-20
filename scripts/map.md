@@ -104,9 +104,12 @@ repark-parity slice.
   `check_lib_py.py`. The parent loads it by path, as it loads `sync_map_md` and `doc_blocks`, so the script
   runs from any directory. Every masked line keeps its length; span blanking jumps between backticks (CI speed packet 2). A code span may cross a newline within one paragraph; an open run ends as literal text at a blank line, at a block opener (a fence, an ATX heading, a top-level list item at column 0 to 3, a column-0 comment opener) and at the end of the file. Proofs:
   `python/repark-parity/tests/test_dl_1_ledger_lifecycle.py`.
-- `check_workflows_parse.py` — every workflow must parse as YAML, since zizmor skips an
+- `ci_build_metrics.py` measures completed Cargo work since cache restore, counts distinct packages
+  and warns on excessive external rebuilds after an exact hit. See [CI](../.github/workflows/map.md#rust-build-performance).
+- `check_workflows_parse.py` — every workflow and local action must parse as YAML, since zizmor skips an
   unparsable file and exits 0. Wired as a prerequisite of `make workflows-lint`.
 - `ci_path_filter.py` — the path classifier both CI `changes` jobs run ([rules](../.github/workflows/map.md));
+  The shared Rust action and metrics affect all builds. Smoke-only workflow edits select the wheel jobs.
   The wheel jobs also read the M0 input file and `safety.yml`.
   Its `engine` row reads the engine crates, which the old rows skip unless
   `BUILT_BY_SHIPPING_CRATES` names them. Its guard `check_ci_path_filter.py` fails when a shipping

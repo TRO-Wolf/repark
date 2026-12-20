@@ -2,16 +2,15 @@
 
 ## Purpose
 
-CI/CD, dependency automation, and the rust-cache pre-warmer that keeps PR jobs hot off the
-critical path. Tier 1 (every PR, no secrets, GitHub-hosted, read-only token) landed in phase 1;
+CI/CD, dependency automation and Rust dependency caches. Tier 1 (every PR, no secrets, GitHub-hosted, read-only token) landed in phase 1;
 **tier 2 (live oracle + live AWS, merged code only) landed at phase-3 PR-6** (`parity-live.yml`,
 `aws-acceptance.yml` — nightly + dispatch, never `pull_request`, never required); tier 3
 (benchmarks) lands in later phases.
 
 ## Contents
 
-- [workflows/](workflows/map.md) — GitHub Actions (the gates; includes `cache-warm.yml`, the rust-cache pre-warmer paired with the `ci.yml`
-  restore keys).
+- [workflows/](workflows/map.md) — GitHub Actions gates, build measurements and warmers.
+- [Rust dependency cache](actions/rust-cache/action.yml) — build inputs and trusted writers.
 - `dependabot.yml` — weekly grouped dependency PRs (cargo + uv + github-actions; docker added
   later). Carries the DataFusion-family rule: never merge a bundled DF/Arrow major bump — split
   it. Since 2026-08-13 the rule is enforced by a cargo `ignore` block (DF/arrow/parquet majors,
