@@ -85,6 +85,7 @@ its leaves; the per-leaf record before chunk 1 is the
 | Registry pin path stale | filesystem form `crates/repark-spark/tests/unit/<file>.rs::leaf` |
 | Missing `TempDir` / Arrow types in a leaf | `use super::common::*;` ([common.rs](common.rs)) |
 | Byte-frozen leaves red | [spark_string_literals.rs](spark_string_literals.rs) and [cast_binary.rs](cast_binary.rs) are sha256-frozen by `python/repark-parity/tests/test_pr_245_revalidation_record.py`; revert, never re-hash |
+| Resource tests fail in the external sort before the write guard | Check the eight target partitions in `setup_with_runtime` for bounded sessions. CPU-dependent sort reservations can exhaust the fixed 512 MiB pool before the merge. Writer concurrency varies independently. |
 | Cross-leaf helper not found | `pub(super)` in [common.rs](common.rs), not private in one leaf |
 
 First checks: `cargo test -p repark-spark tests::<module>::`. Escalate to: [../map.md#debug](../../src/map.md).
