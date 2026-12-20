@@ -17,17 +17,15 @@ line. See [../map.md](../map.md).
   RANGE-TVF-ID-1 (2026-09-18): the seeds read the `id` column.
 
 - `cluster_two_executors.rs` (`feature = "cluster"`) — one scheduler plus two in-process
-  executors: `SELECT sum(x) FROM t` equals the local executor; both executors ran at least
-  one task; the polled `status` walk is monotone Queued → Running → Completed, with
-  Running seen unless the first poll already reads Completed, and Completed reached
-  after drain. Queued is allowed, never required: a fast scheduler is already Running
-  at the first 10 ms poll, and a poll cannot pin a transient it may have missed
-  (CLUSTER-STATUS-FLAKE-1, 2026-10-10). Table `t` is an in-memory table
-  registered through `ReparkSessionProvider`. Step 2 adds: `repark_times_ten` registered on
-  the RePark session resolves on the executors and equals the local answer; a cluster whose
-  provider is a vanilla `SessionContext` fails to resolve the same UDF (stream error names
-  `repark_times_ten`); cancel of `generate_series(0, 99999999)` mid-flight sets
-  `Cancelled` and `running_executor_task_counts` reaches empty within 5 s;
+  executors. Compare the local sum with a distributed sum over the same two partitions.
+  The test-only identity UDF holds each partition until the observer sees Running and both
+  batches have arrived. Each executor has one slot. This prevents a fast executor from taking
+  both tasks before its peer polls. Both waits are bounded. The final graph must still show
+  work on both executors, and status must progress monotonically to Completed after drain.
+  Table `t` is registered through `ReparkSessionProvider`. The session's `repark_times_ten`
+  resolves on both executors and matches the local answer. A vanilla `SessionContext` fails
+  to resolve that UDF and names it in the error. Cancelling `generate_series(0, 99999999)`
+  mid-flight sets `Cancelled` and empties `running_executor_task_counts` within 5 s.
   `repark_ballista_codec(&provider)` installs the RePark physical wrapper and the
   Ballista logical default.
   CLUSTER-TESTS-2 (2026-10-10): the cancel seed reads the `value` column; `range()`

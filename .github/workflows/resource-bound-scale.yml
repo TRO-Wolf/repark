@@ -15,6 +15,10 @@ jobs:
     name: ICE-RESOURCE-BOUND-1 4x and 16x cells
     runs-on: ubuntu-24.04
     timeout-minutes: 240
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -25,13 +29,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: "1.96.0"
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v4-df54-r196-wheel"
-          shared-key: "wheel"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: false
+          family: wheel
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           version: "0.9.5"

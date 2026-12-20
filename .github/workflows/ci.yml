@@ -64,15 +64,11 @@ jobs:
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
-      # Both keys must match cache-warm.yml; rust-cache otherwise adds the job ID and misses the
-      # warm cache.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v5-df54-r196-lint"
-          shared-key: "lint"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: lint
+          writer: "true"
       # Use the Makefile targets so local and CI keep the same clippy split and panic ban.
       - name: rustfmt
         run: make rust-fmt-check
@@ -80,6 +76,11 @@ jobs:
         run: make rust-clippy
       - name: panic-ban
         run: make rust-panic-ban
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
       - name: disk after
         if: always()
         run: df -h /
@@ -110,14 +111,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
         with:
           toolchain: "1.96.0"
-      # prefix-key AND shared-key MUST match cache-warm.yml's warm-test job (see rust-lint note).
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v5-df54-r196-test"
-          shared-key: "test"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: test
+          writer: "true"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f  # v2
         with:
           tool: cargo-nextest@0.9.143
@@ -127,6 +125,11 @@ jobs:
       # live and mirrors `make check-matrix-test-liveness`.
       - name: matrix test-name liveness
         run: ./scripts/check_matrix_test_liveness.sh
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
       - name: disk after
         if: always()
         run: df -h /
@@ -136,7 +139,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -148,15 +151,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
         with:
           toolchain: "1.96.0"
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v4-df54-r196-cluster"
-          shared-key: "test-cluster"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: test-cluster
+          writer: "true"
       - name: test
         run: make rust-test-cluster
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
       - name: disk after
         if: always()
         run: df -h /
@@ -179,13 +185,11 @@ jobs:
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v1-engine-r196"
-          shared-key: "engine"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: engine
+          writer: "true"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
@@ -195,6 +199,11 @@ jobs:
         run: make engine-clippy ENGINE_SET=without-bridge
       - name: test
         run: make engine-test ENGINE_SET=without-bridge
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
 
   engine-bridge:
     name: engine bridge crate (fmt + clippy + test)
@@ -214,13 +223,11 @@ jobs:
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v1-engine-bridge-r196"
-          shared-key: "engine-bridge"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: engine-bridge
+          writer: "true"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
@@ -230,6 +237,11 @@ jobs:
         run: make engine-clippy ENGINE_SET=bridge
       - name: test
         run: make engine-test ENGINE_SET=bridge
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
 
   rust-lint-gate:
     name: Rust lint (fmt + clippy + check)
@@ -299,6 +311,7 @@ jobs:
           version: "0.9.5"  # Makefile UV_VERSION
           python-version: "3.12"
           enable-cache: true
+          save-cache: ${{ github.event_name == 'push' }}
       - name: map.md guard
         if: github.event_name == 'pull_request'
         env:
@@ -377,6 +390,7 @@ jobs:
           version: "0.9.5"  # Makefile UV_VERSION
           python-version: "3.12"
           enable-cache: true
+          save-cache: ${{ github.event_name == 'push' }}
       - name: ruff check
         run: uvx ruff@0.15.22 check .
       - name: ruff format --check

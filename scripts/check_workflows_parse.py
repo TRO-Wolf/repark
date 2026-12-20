@@ -23,7 +23,8 @@ def main() -> int:
     if not workflows:
         print(f"ERROR: no workflows found under {WORKFLOW_DIR}", file=sys.stderr)
         return 1
-    for path in workflows:
+    actions = sorted(WORKFLOW_DIR.parent.glob("actions/**/action.y*ml"))
+    for path in workflows + actions:
         try:
             if yaml.safe_load(path.read_text(encoding="utf-8")) is None:
                 failures.append((path, "parsed as empty"))
@@ -37,7 +38,7 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    print(f"workflows-parse: {len(workflows)} workflows parse cleanly")
+    print(f"workflows-parse: {len(workflows)} workflows and {len(actions)} actions parse cleanly")
     return 0
 
 

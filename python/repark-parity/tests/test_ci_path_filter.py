@@ -61,7 +61,10 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("ci-yml-alone", (".github/workflows/ci.yml",), RUST_AND_ENGINE),
     ("safety-workflow", (".github/workflows/safety.yml",), WHEEL_ONLY),
     ("safety-inputs", ("docs/cutover/m0-qualification-2026-12-20.jsonl",), WHEEL_ONLY),
-    ("smoke-yml-alone", (".github/workflows/smoke.yml",), BOTH),
+    ("smoke-yml-alone", (".github/workflows/smoke.yml",), WHEEL_ONLY),
+    ("smoke-and-rust", (".github/workflows/smoke.yml", "crates/repark-core/src/lib.rs"), BOTH),
+    ("cache-action", (".github/actions/rust-cache/action.yml",), ALL),
+    ("build-metrics", ("scripts/ci_build_metrics.py",), ALL),
     ("cache-warm-alone", (".github/workflows/cache-warm.yml",), ALL),
     ("parity-harness-test", ("python/repark-parity/tests/test_ci_path_filter.py",), NEITHER),
     ("guard-script", ("scripts/check_docs_links.py",), NEITHER),
@@ -643,28 +646,31 @@ def test_the_engine_jobs_and_their_warm_jobs_spell_no_crate_name() -> None:
             _job_block(workflow, "engine"),
             _job_block(warm, "warm-engine"),
             "name: engine crates (fmt + clippy + test)",
-            ('prefix-key: "v1-engine-r196"', 'shared-key: "engine"'),
+            "engine",
         ),
         "bridge": (
             _job_block(workflow, "engine-bridge"),
             _job_block(warm, "warm-engine-bridge"),
             "name: engine bridge crate (fmt + clippy + test)",
-            ('prefix-key: "v1-engine-bridge-r196"', 'shared-key: "engine-bridge"'),
+            "engine-bridge",
         ),
     }
-    for selection, (job, warm_job, name, keys) in jobs.items():
+    for selection, (job, warm_job, name, family) in jobs.items():
         assert name in job
         assert [line.strip() for line in job.splitlines() if "run:" in line] == [
-            f"run: make engine-{target} ENGINE_SET={selection}"
-            for target in ("fmt", "clippy", "test")
+            *(
+                f"run: make engine-{target} ENGINE_SET={selection}"
+                for target in ("fmt", "clippy", "test")
+            ),
+            "run: python3 scripts/ci_build_metrics.py",
         ]
         assert [line.strip() for line in warm_job.splitlines() if "run:" in line] == [
             f"run: make engine-{target} ENGINE_SET={selection}" for target in ("clippy", "test")
         ]
         for block in (job, warm_job):
-            assert all(key in block for key in keys)
+            assert f"          family: {family}\n" in block
+            assert 'writer: "true"' in block
             assert not any(crate in block for crate in ENGINE)
-        assert "save-if: ${{ github.ref == 'refs/heads/main' }}" in job
     start = makefile.index(".PHONY: engine-check")
     targets = makefile[start : makefile.index(".PHONY: rust-test-cluster")]
     assert not any(name in targets for name in ENGINE)

@@ -22,6 +22,8 @@ class Job(NamedTuple):
 
 EVERY_JOB: tuple[str, ...] = (
     "scripts/ci_path_filter.py",
+    "scripts/ci_build_metrics.py",
+    ".github/actions/rust-cache/**",
     ".gitattributes",
 )
 
@@ -80,7 +82,6 @@ JOBS: tuple[Job, ...] = (
             "scripts/check_matrix_test_liveness.sh",
             "scripts/run_doctests.py",
             ".github/workflows/ci.yml",
-            ".github/workflows/smoke.yml",
             ".github/workflows/cache-warm.yml",
             "docs/corpus/*.jsonl",
             "docs/examples/config/**",
