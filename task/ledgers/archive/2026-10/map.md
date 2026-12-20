@@ -122,4 +122,3 @@ One line per ledger, and off the normal read path: grep this directory for a uni
 
 ## Pointers
 - Up: [../map.md](../map.md)
-- Policy: [../../../../AGENTS.md](../../../../AGENTS.md) "Markdown document lifecycle"

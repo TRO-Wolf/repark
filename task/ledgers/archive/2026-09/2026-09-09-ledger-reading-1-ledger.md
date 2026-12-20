@@ -4,8 +4,8 @@
 orchestrator's departure move). This file closes when LEDGER-READING-1 merges.
 
 **Unit:** LEDGER-READING-1 step 1 · **Date:** 2026-09-09 · **Model:** glm-5.3-flash · **Branch:** `feat/ledger-reading-1`
-**Home:** [scripts/check_ledger_grammar.py](../../../../scripts/check_ledger_grammar.py),
-[test_dl_2_ledger_grammar.py](../../../../python/repark-parity/tests/test_dl_2_ledger_grammar.py),
+**Home:** [scripts/check_ledger_grammar.py](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/scripts/check_ledger_grammar.py),
+[test_dl_2_ledger_grammar.py](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/python/repark-parity/tests/test_dl_2_ledger_grammar.py),
 [docs/testing.md](../../../../docs/testing.md) "Pinning a charter clause"
 
 ## Clause table

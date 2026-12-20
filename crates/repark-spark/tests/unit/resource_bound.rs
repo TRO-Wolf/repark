@@ -716,6 +716,12 @@ async fn pa11_c1(format: u8) {
     assert_eq!(count, 100_000, "PA-11-C1 v{format}: every inserted row");
 }
 
+#[tokio::test]
+async fn bounded_sessions_use_fixed_parallelism_across_hosts() {
+    let lane = lane(512, &[], 4).await;
+    assert_eq!(lane.ctx.state().config().target_partitions(), 8);
+}
+
 macro_rules! on_both_formats {
     ($($name:ident),* $(,)?) => {
         $(

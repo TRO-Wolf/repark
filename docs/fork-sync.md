@@ -17,7 +17,7 @@ the structural decision that the fork stays a sibling repo is
 3. **Upstream flows through the fork, never directly.** `apache/iceberg-rust` improvements
    merge fork-side first, then reach repark as an ordinary pin bump (rule 1). RePark never
    patches Iceberg semantics locally — engine-agnostic table-format work lives in the fork
-   (CLAUDE.md / AGENTS.md invariant).
+   (see [contributor guide](../AGENTS.md)).
 
 ## Drift visibility
 

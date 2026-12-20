@@ -1,4 +1,7 @@
 # task/wo/ — work orders, by grade
+
+> Historical context. For current priorities see [STATUS](../../STATUS.md#now).
+> Earlier assignments and review procedures have been retired.
 The orders an engine builds from. [TEMPLATE.md](TEMPLATE.md) defines the three grades (A self-directed, B guided,
 C clerk) and the skeleton every order follows; the engine band table is owner-gated, outside the repo. Committed here since 2026-10-01, not in a `/tmp` directory.
 

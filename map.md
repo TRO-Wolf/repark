@@ -5,7 +5,7 @@
 RePark: a pure-Rust, no-JVM data engine over DataFusion + Arrow + the owned iceberg-rust fork,
 with two SQL doors (native ANSI/Trino-style and a near-drop-in PySpark facade). This is the
 front-door navigation map. See [README.md](README.md) for the overview,
-[AGENTS.md](AGENTS.md) for the agent contract, and **[STATUS.md](STATUS.md) for current state**
+[AGENTS.md](AGENTS.md) for the contributor guide, and **[STATUS.md](STATUS.md) for current state**
 (release state, delivery, active workstreams — the single source of truth; do not restate it here).
 See [ROADMAP.md](ROADMAP.md) for milestones and their exit tests.
 
@@ -212,36 +212,13 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   examples + inventory/backlog, gated by `make check-example-coverage`), and `docs/history/`
   (the archive of closed campaigns — the v1 → v2 port and the Agent-Agnostic Front-Door campaign,
   both off the normal read path; see [docs/history/map.md](docs/history/map.md)).
-  `task/` — the rules in force (`lessons.md`), the process metrics ledger (`metrics.md`), the
-  ledgers by state (`task/ledgers/`), and the live acceptance inputs (`task/port/`, the facade
-  pin under `task/census/`); the
-  backlog itself lives in [STATUS.md](STATUS.md). `briefs/` — slate briefs for campaigns that are
-  still running (currently the V2 Engine Hardening slate; a closed campaign's slate is archived
-  with it, and between campaigns the directory holds only its `map.md`).
-  `.github/` — tier-1 CI + Dependabot.   `PROJECT.md` — north-star charter. `STATUS.md` — the
-  single source of truth for current state (release state, delivery, active workstreams, deferred
-  work). Truth-up 2026-09-03: v1.0.0 cut (release PR, four files); 2026-09-02: v0.6.0 shipped; RP-5 ledger pointer refiled to archive/2026-09/; LIVE-v3 added the wired-but-unmeasured live v3 legs to the v3 workstream and the `V3-ROWID-3` line to Known correctness issues, paying for both by compacting the V3-4/V3-6/OD-3b restatements that already live in the north star and the registry (the 25,000-byte ceiling is dual-pinned and was not raised). pins: live-v3-aws-legs/C-004 `AGENTS.md` — **the single authoritative contributor contract** (holds the precedence
-  chain, invariants and safety boundaries, and routes each role to its card in
-  `.agents/roles/`; the clerk card holds the doc lifecycle, `DEVELOPMENT.md` the version-pin
-  contract; written for any human or agent,
-  names no tool).
-  `ARCHITECTURE.md` — component boundaries, the crate DAG, and the three runtime flows.
-  `DEVELOPMENT.md` — build / test / verify, the `make` targets, the CI surface, troubleshooting.
-  `CLAUDE.md` — the **Claude adapter** (tool mechanics only; zero authoritative facts). The owner
-  ruling at the start of `AGENTS.md` and its adapter copy are byte-preserved by
-  `make check-owner-ruling`, as is the 2026-10-17 Opus 5.0 ban block beneath them; the
-  model-family restriction itself is held by compliance and review, and `make check-model-ban`
-  fails any tracked file that names a 5.0 Opus id (Opus means `claude-opus-5-5`).
-  `CONTRIBUTING.md` / `SECURITY.md` — public-repo policy.
-- `.agents/` — tool-neutral + per-tool agent adapters (`common.md` + `claude.md` + `codex.md` /
-  `cursor.md` stubs) and `skills/` (agent-facing runbooks: release-to-PyPI, context-doc
-  truth-up, disk headroom; the portable code-quality convention reasoning; and, since
-  2026-08-25, the SEPMO control plane and CCC, the Critic engine it binds);
-  each is a thin pointer into the spine, carrying no authoritative facts, except the
-  role cards in `roles/`. See [.agents/map.md](.agents/map.md).
-- `.claude/` — one entry, `skills/`, a symlink to `../.agents/skills`. Claude Code only discovers
-  skills under `.claude/skills/`, so the symlink makes the `.agents/skills/` runbooks natively
-  invocable without giving them a second home to drift from. See [.claude/map.md](.claude/map.md).
+- `task/` and `briefs/` — historical decisions, test evidence and acceptance inputs.
+- `.github/` — hosted CI checks and Dependabot.
+- `PROJECT.md`, `ROADMAP.md`, `STATUS.md` — product intent, milestones and current objective.
+- `AGENTS.md` — contributor guide and safety boundaries.
+- `ARCHITECTURE.md` — component boundaries and runtime flows.
+- `DEVELOPMENT.md` — builds, tests, checks and troubleshooting.
+- `CONTRIBUTING.md` and `SECURITY.md` — public contribution and security policies.
 
 ## I want to...
 
@@ -254,16 +231,11 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
 | Follow the authoritative contributor contract | [AGENTS.md](AGENTS.md) |
 | Understand the architecture / crate DAG / runtime flows | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Build / test / verify locally (setup, `make` targets, CI) | [DEVELOPMENT.md](DEVELOPMENT.md) |
-| Onboard as an agent (any tool) | [.agents/map.md](.agents/map.md) |
 | Understand the port plan / what arrives when | [docs/port/PLAN.md](docs/port/PLAN.md) |
 | Read/extend the testing contract | [docs/testing.md](docs/testing.md) |
-| Know which class a markdown doc belongs to, and what retires it | [.agents/roles/clerk.md](.agents/roles/clerk.md) |
 | Find how repark differs from Apache Spark, and why | [docs/spark-sql-iceberg-parity.md](docs/spark-sql-iceberg-parity.md) (the divergence registry) |
 | Understand why a load-bearing decision was made | [docs/adr/map.md](docs/adr/map.md) |
-| Operate under the SEPMO control plane | [.agents/skills/sepmo/map.md](.agents/skills/sepmo/map.md) |
-| Read the code-quality conventions and why each is held by a linter, a gate, or review | [.agents/skills/code-quality/SKILL.md](.agents/skills/code-quality/SKILL.md) |
-| Read the portable engineering method | [.agents/skills/engineering-method/SKILL.md](.agents/skills/engineering-method/SKILL.md) |
-| See in-flight work / lessons | [task/map.md](task/map.md) |
+| Find historical evidence and lessons | [task/map.md](task/map.md) |
 | Read how the engine got here (the archived port record) | [docs/history/port-v2/README.md](docs/history/port-v2/README.md) |
 | Read how the front door got here (the archived campaign record) | [docs/history/frontdoor/README.md](docs/history/frontdoor/README.md) |
 | See what a closed campaign cost, caught and missed | [task/metrics.md](task/metrics.md) |

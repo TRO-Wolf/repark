@@ -68,23 +68,6 @@ only above 3x measured noise floor—wide floor queues nothing.
   registry rows. Needs native module: run via `make py-test-torture`. Ledger:
   [../../../task/ledgers/staging/torture-1-ledger.md](../../../task/ledgers/archive/2026-09/2026-09-11-torture-1-ledger.md).
 - `test_probe_grouping_sets.py` — stored rows, alias shadowing, refusal checks and abort handling.
-- `test_sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker
-  packet pins: schema validity, prefix byte-identity across five briefs,
-  constraint preservation (dropped prefix rule, dropped sidecar
-  `authority.constraints` rule, forged trailer assembled at runtime,
-  JSON/markdown disagreement, prefix-negating dynamic, uncaptured unbackticked
-  boundary path through `build`), prose or invalid-shell `commands[]` through
-  `build`/`check`, icescan Cargo.lock exception, ex25 `covered`/`stayed`
-  hand-back keys, dynamic-only `diff`, no home paths, source-hash refresh,
-  baseline sizes versus E-0 cached/uncached ratios, and adoption `--brief` /
-  `--followup` names checked against wrapper text when present.
-- `test_sepmo_usage.py` — **SEPMO-E0E1 (2026-09-06, round 3):** usage collector pins: Muse /
-  Grok / OpenCode / Claude fixture shapes, Muse session-store join (both `msp-view-v1` and
-  `.msp-view-v1`), live Grok usage keys, minority truncated JSONL as a degraded record,
-  clean-cut tail with `exit` and no terminal, remote URLs with `://` refused before
-  resolve, missing-data stays null, index table shape including a degraded row, schema
-  field roster plus uncached-token descriptions, inventory adapter+strata claims, and live
-  reconciliation / live `index` of Muse run dirs when `/tmp/muse-worker` is present.
 - [fixtures/](fixtures/map.md) — sanitized collector run dirs (no home paths).
 - `test_platform_1_wheel_matrix.py` — **PLATFORM-1 (2026-09-12):** the abi3 wheel-matrix
   pins over the two workflows and the release doc — `release.yml` `build-wheel` names
@@ -443,21 +426,10 @@ only above 3x measured noise floor—wide floor queues nothing.
   `alias = _module.func` class bindings to the defining module (instance arg dropped),
   so the sanctioned `column_fields` split keeps `Column.between` / `Column.eqNullSafe`
   param pins exact; binding targets join the scratch-tree sources.
-- `test_pr_247_owner_ruling.py` — **PR #247 revalidation (2026-08-27):** the owner-ruling blocks
-  in `AGENTS.md` and `CLAUDE.md` stay byte-exact, unique, at the document start, and in regular
-  files; drift, malformed or missing files, relocation, duplication, and symlink redirection fail
-  closed. The review-held enforcement boundary and the semantic-precedence pointer bullet stay
-  exact and unique in `AGENTS.md`. The attribution-blind density gate stays absent. CAP-1's
-  exact-baseline Rust and Python source gates remain wired.
+- `test_pr_247_owner_ruling.py` — source size and manifest gates, plus historical PR #247 evidence.
 - `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph. **B1b-2a:** bridge files classify as `ALL`; skipping them in the shipping jobs classifies by the engine job. **CI engine split (2026-12-15):** real job graph gates both engine jobs (every result); either failing/cancelled/skipped fails it; both engine and warm jobs run `make engine-*` with their `ENGINE_SET`/cache keys, no crate names; `--engine-packages --bridge`/`--without-bridge` split exactly; either beside a crate exits 2.
 - `test_run_doctests.py`, `test_facade_shards.py`, `test_engine_gates.py` — **packet 4, unit F0:** doctest guard, shard table, engine gates pass on the tree, fail seeded.
-- `test_model_ban.py` — provocations for `scripts/check_model_ban.py`, the 2026-10-17 Opus 5.0
-  ban gate: the live tree is clean, every banned spelling is caught, the allowed id and prose
-  pass, the gate is wired in `make ci` and ci.yml, and every map names it.
-- `test_proc_1_tiered_review.py` — **PR-244 revalidation:** current source and map guards, tiered
-  SEPMO `review_profile` and `critic_engine` bindings in `binding-manifest.md`, MW-6 evidence,
-  disk guidance, clause pins, and ledger lifecycle. B-MOR-3 (2026-09-03): the handoff F-7
-  acceptance pin reads the retired refusal pin's zeros replacement.
+- `test_proc_1_tiered_review.py` — PR-244 evidence, map and source checks and historical handoff records.
 - `test_pr_245_revalidation_record.py` — PR #245 source-size ratchets, frozen SQP-1 artifacts,
   bounded parser guards, exact literal-helper inventory, and lifecycle-aware navigation.
   **FNP-4B (2026-09-15):** the `test_sqp_1_string_literals.py` hash re-baselined for the BL-9/BL-12
@@ -750,15 +722,8 @@ both tables with the script baselines (backtick-disclosure retire).
   finding while a stranger link stays red and a malformed entry fails closed (exit 2); a
   stale allowlist entry that matched no finding reds the gate with its own line (D-8, audit
   round 1); the real tree runs green under the seeded allowlist. **REVIEW-FIX-12 (2026-09-10):** eight red-first pins for the REVIEW-1 rounds (rendered-text slugs, duplicate-slug suffixes, `docs:` tokens in prose, the unclosed fence, the absolute target, same-file anchors, the indented fence); the clean fixture's same-file fragment points at its target file, so the count is six links. LEDGER-LIFECYCLE-MOVE-1 (2026-11-01): the history exemption is pinned by `test_history_file_with_missing_task_targets_is_clean` (red before it), `test_history_file_with_a_missing_docs_target_still_reds` and `test_live_file_with_a_missing_task_target_still_reds` (green throughout).
-- `test_dl_5_contract_compaction.py` — **DL-5 (2026-08-25):** STATUS milestone keeps forward path, drops H-2 wave paste (C-001, C-002); ceiling ratchets down (C-003); engineering-method points to AGENTS.md for invariants, keeps method (C-004, C-005); KEEP set stays in AGENTS.md/new home (C-006);
-  `.agents/roles/` four cards (C-007, 2026-12-06); CEILINGS (d) covers AGENTS.md+method (C-008); DL-4 C-008 holds (C-009); PYC-5, how-to, slate (C-010..C-012).
-- `test_dl_4_live_doc_compaction.py` — **DL-4 (2026-08-25; 11 tests, incl. the Critic's three
-  pinned findings and the two tree pins C-006 / C-008):** the live-document compaction on
-  a scratch repository — a merged unit leaves the slate whole and the table renumbers (C-002), a
-  closed campaign is cut from STATUS into its history bin with links rewritten (C-003), the
-  touched-path set (C-004), the parser's refusals (parametrized) and the coverage check (C-001; a wrapped closed-campaigns
-  row is one row; a marker in a code span is prose), and the gate red
-  on each of its four classes and green on the compacted tree (C-005).
+- `test_dl_5_contract_compaction.py` — milestone coverage and working document limits.
+- `test_dl_4_live_doc_compaction.py` — document size checks and legacy archive maintenance.
 - `test_v3r_1_rulings.py` — **V3R-1 (2026-08-25; tree pins):** the five owner rulings are
   recorded where the gate reads them — registry `V3-COW-1` (refusal row) and `V3-GEO-1`
   (DECLARED), the queued `V3-VARIANT-SHRED-1`, the north-star matrix rows (COW, types,
@@ -783,7 +748,6 @@ both tables with the script baselines (backtick-disclosure retire).
   `V3-VARIANT-SHRED-1` assertion to the landed §4 row citing the binary-vs-shredded pins,
   and bounds the geo slice before the new section;
   ruff-formatted in the same pass.
-- `test_dl_2_ledger_grammar.py` — **DL-2:** the ledger grammar gate on a scratch tree seeded with the script's own `EXCEPTIONS` rows at their ceilings: a clean ledger counts; a bad verdict cell, a duplicate id and a row without evidence go red; an unbound `PROVEN` clause and a dead sidecar binding go red, and archived and completed clauses can be bound; the attestation is required once no clause is `OPEN` and its shape defects go red; a ledger with no clause table goes red; `FINDING:` fields are checked; a raised ceiling or a stale `EXCEPTIONS` row goes red against the real tree. The unbound finding reads `with no binding` (MAP-GOVERNANCE-1; it read `pins:` citation before). **LEDGER-READING-1:** a `READING` ledger's unbound `PROVEN` clause passes rule B; the same ledger without the marker reds, and a reading ledger without an attestation block still reds rule C. A `STANDARD` ledger quoting the marker in prose and a `READING-FOO` header both fire rule B; a mid-line `READING.` field stays exempt.
 - `test_dl_1_ledger_lifecycle.py` — **DL-1 (2026-08-23):** the ledger lifecycle
   script on a scratch git repository: `archive` moves a `completed/` ledger to
   its dated archive name, rewrites every link to it (fragments kept, code spans
@@ -795,9 +759,8 @@ both tables with the script baselines (backtick-disclosure retire).
   `check`: a ledger outside the bins, an archive prefix disagreeing with its
   month, a dead ledger link in a non-map document, and the frozen rule (link
   repair and a prepended errata pass; a prose edit and a deletion fail). LEDGER-LIFECYCLE-MOVE-1 (2026-11-01; fix rounds 1 to 4, 2026-11-02): the pins are bound by name in the unit's `-pins.md` sidecar; fix round 5 (2026-11-02) adds `test_multiline_span_hides_the_opener_and_row_moves`, `test_double_span_across_lines_hides_the_opener`, `test_unmatched_run_at_end_of_file_is_literal`, `test_masked_lines_multiline_keep_every_position`, `test_lone_tick_before_a_blank_line_leaves_the_row_visible`, `test_lone_tick_in_a_bullet_leaves_the_next_row_visible` and `test_lone_tick_before_a_heading_leaves_the_row_visible`; the void `test_multiline_span_hides_a_row_bullet_and_real_row_moves` is absent.
-- `test_map_governance_1.py` — **MAP-GOVERNANCE-1 (2026-10-29):** the sidecar the grammar gate reads (`task/ledgers/<bin>/<unit>-pins.md`): a path binds only if tracked and bindable, a `::name` only if its file defines it, `none (records)` counts and is listed, and a sidecar counts only beside its own ledger. The migration binds, cuts citation text only, keeps hand edits and is idempotent. The size ratchet: 200 lines and 16 KiB, ceiling rows that fail on growth in either measure and pass shrinkage, `--update-baselines` that lowers, and the `make ci` and ci.yml wiring.
+- `test_map_governance_1.py` — map size limits, exception updates and lockstep warnings.
 - `test_map_governance_1_lifecycle.py` — **MAP-GOVERNANCE-1:** `ledger_lifecycle.py` carries a unit's sidecar with its ledger on `move` and `archive`, with no map row; `archive` files it under the ledger's own date; a sidecar in a frozen bin may be edited and a ledger row may not; a move followed by the size ratchet stays green; `archive` moves an excepted map's ratchet row by exactly its link growth.
-- `test_map_governance_1_union.py` — **MAP-GOVERNANCE-1 (2026-10-30, round 10):** the union binding model (a clause binds its citing entries' bindable files and its ledger row's bindable files; an id-less disclaimer keeps the binding and is reported); a row-named test file is added beside the citation's file; a sidecar in another bin does not satisfy the floor; shell heredocs, multi-line quoted strings, `$((...))`, nested Rust block comments and strict pytest decorators define nothing.
 - `test_pyc_6_docstring_presence.py` — **PYC-6 (2026-08-22):** five presence rules only; `D` not in py-lint select, tests keep `D` ignore; EXCEPTIONS 39 keys/136, no `/tests/`, sorted; Ruff pin = Makefile, dual-wired `make ci` + ci.yml, on pre-commit (conventions off).
 - `test_map_pr_gate_1.py` — **MAP-PR-GATE-1:** the map.md lockstep is a warning in both modes (MAP-GOVERNANCE-1). Branch-mode fixtures (`--base <ref>`) over scratch repos: code and map together pass; code-only, a new directory without a map, and a `.py` change without its map each print `WARNING:` and exit 0; deletion-only is quiet; a root-level file maps to `map.md`; a diff is taken from the merge base. Staged mode exits 0 with `WARNING:`. The `sync_map_md.py` duplicate-row rule fires on a two-row fixture, survives `--fix` and stays quiet on a single row naming a file twice. C-011 pins ci.yml's guard step as PR-only with the base ref taken into `env` as `BASE_REF` and expanded as `${BASE_REF}` in both run lines (no `${{ }}` inside the run block).
 - `test_pyc_5_close.py` — **PYC-5 (2026-08-22):** nested-def EXCEPTIONS empty; DATACLASS leftover dual-wire only; facade tests ignore no ANN201; conventions guard off pre-commit, in `make ci`+ci.yml.

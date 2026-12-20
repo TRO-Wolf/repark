@@ -1,9 +1,7 @@
 # lessons
 
-DO / DO-NOT rules in force. Append date-stamped entries; supersede, don't delete: a superseded entry
-moves to [docs/history/lessons-superseded.md](../docs/history/lessons-superseded.md) with what
-replaced it. Seeded 2026-08-06 with sanitized lessons carried from the private v1 repository — these
-were learned there the hard way and bind here from day one.
+These dated notes preserve the decisions and evidence available at the time.
+For the current workflow see [the contributor guide](../AGENTS.md).
 
 ## 2026-11-10 — the table-completeness check and the named-seat rule bind from the next unit on
 
@@ -303,7 +301,7 @@ one rule its promotion check (§8) had to rescue before the campaign's slate was
   per-pin mutation probe, the separate claims phase and the per-unit retrospective metrics produced
   record entries, not defects. Meanwhile a STANDARD unit's process read had grown to ~190 kB before
   the engineering method. Ruling home: the manifest's
-  [`review_profile` and `critic_engine`](../.agents/skills/sepmo/binding-manifest.md) rows.
+  [`review_profile` and `critic_engine`](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/binding-manifest.md) rows.
 - **DO NOT read "more Critic phases" as "more assurance."** The measured signal came from fresh
   execution through the public door and from the gates, not from the count of Critic spawns or
   probes. Add a phase when a class of defect escaped it, not by default; the count of phases is a

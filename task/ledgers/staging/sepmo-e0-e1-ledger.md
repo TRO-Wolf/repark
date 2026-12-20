@@ -33,7 +33,7 @@ under `docs/sepmo/telemetry/wrapper-patches/`.
 
 | ID | Clause | Proof obligation | Verdict |
 |---|---|---|---|
-| C-001 | The inventory names each of Muse, opencode/kilo, Grok, and Claude with the exact command form, run-dir layout, and measured availability of input tokens, output tokens, cached input, cost, wall time, steps, tool calls, exit, model id, and effort; unavailable fields are stated per adapter. | [docs/sepmo/telemetry/inventory.md](../../../docs/sepmo/telemetry/inventory.md) §1–§2; `test_inventory_covers_four_adapters_and_pilot_strata`. Round 2: Muse tokens from the session store; cost still absent; Grok live keys confirmed. | **PROVEN** |
+| C-001 | The inventory names each of Muse, opencode/kilo, Grok, and Claude with the exact command form, run-dir layout, and measured availability of input tokens, output tokens, cached input, cost, wall time, steps, tool calls, exit, model id, and effort; unavailable fields are stated per adapter. | [docs/sepmo/telemetry/inventory.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/telemetry/inventory.md) §1–§2; `test_inventory_covers_four_adapters_and_pilot_strata`. Round 2: Muse tokens from the session store; cost still absent; Grok live keys confirmed. | **PROVEN** |
 | C-002 | A frozen baseline table covers the 2026-09-05/06 Muse run dirs (29 rows) with per-lane stamp, exit, wall seconds, steps, tool calls, hand-back, commits, and session-store token columns (uncached in / out / cached / reasoning). Cost stays null. | inventory.md §3; the three-row raw-evidence table; `test_inventory_covers_four_adapters_and_pilot_strata`; `test_index_live_muse_worker_includes_inventory_stamps`. Round 3: `index /tmp/muse-worker` is rc 0 and lists every present stamp, including the three minority-truncated rows. | **PROVEN** |
 | C-003 | Brief §12 task strata are mapped onto the lanes that actually ran (perf unit, fix unit, EX batch, critic round, remediation round). Muse `role` is null on the record; §4 is a human classification. Lane `ex26` is named as a lane, not as unit EX-26. | inventory.md §4; the same inventory test. Round 2 re-verdict: collector no longer stamps `worker` from the build-lane prompt. | **PROVEN** |
 | C-004 | `sepmo_usage.py collect <run-dir>` emits one JSON record whose fields match `usage-record.schema.json`; every payload field is nullable; `missing_reason` names why a field is absent; `units` states the unit of each numeric field. | schema file (includes `tokens_cache_write`, `truncated`, and `description` on `tokens_in`/`tokens_cached` for the uncached convention); collector; `test_schema_file_lists_every_record_field` and the adapter fixture tests. Round 3: schema descriptions per adapter. | **PROVEN** |
@@ -170,10 +170,10 @@ COVERAGE_ATTESTATION:
 
 - Up: [map.md](map.md)
 - Brief: lane `sepmo-efficiency-brief.md` (PR #376 copy)
-- Inventory: [../../../docs/sepmo/telemetry/inventory.md](../../../docs/sepmo/telemetry/inventory.md)
-- Collector: [../../../scripts/sepmo_usage.py](../../../scripts/sepmo_usage.py)
-- Schema: [../../../docs/sepmo/telemetry/usage-record.schema.json](../../../docs/sepmo/telemetry/usage-record.schema.json)
-- Pins: [../../../python/repark-parity/tests/test_sepmo_usage.py](../../../python/repark-parity/tests/test_sepmo_usage.py)
+- Inventory: [../../../docs/sepmo/telemetry/inventory.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/telemetry/inventory.md)
+- Collector: [../../../scripts/sepmo_usage.py](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/scripts/sepmo_usage.py)
+- Schema: [../../../docs/sepmo/telemetry/usage-record.schema.json](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/telemetry/usage-record.schema.json)
+- Pins: [../../../python/repark-parity/tests/test_sepmo_usage.py](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/python/repark-parity/tests/test_sepmo_usage.py)
 
 ## Round 2 — critic remediations (2026-09-06)
 

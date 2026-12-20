@@ -1,11 +1,8 @@
 # PROJECT.md — RePark (project intent & north star)
 
-> **Purpose of this file.** Orient any agent or contributor to *what RePark is, why it exists, and
-> the decisions that must not be undone*. The single authoritative day-to-day contract is
-> [AGENTS.md](AGENTS.md) (which holds the precedence chain; [CLAUDE.md](CLAUDE.md) is a thin
-> tool adapter), with a `map.md` where the architecture needs one (see `docs/maps-policy.md`).
-> **This file states INTENT; the contract states MECHANICS** — if they conflict, reconcile, never
-> silently discard intent.
+> RePark’s product goals and design decisions guide the [roadmap](ROADMAP.md).
+> See [STATUS.md](STATUS.md) for current work and [AGENTS.md](AGENTS.md) for
+> contribution and safety rules.
 
 ## What RePark is
 
@@ -196,9 +193,6 @@ names its evidence; a differentiator without a pointer is aspirational and says 
   core. The seam is the commitment; the substrate is chosen by a sketch unit, not by default. Until
   then no unit introduces process-global state, places semantics in Python or pre-parse text rewrites
   where a plan rule can carry them, or adds a physical operator without a stated serialization story.
-- **[AGENTS.md](AGENTS.md) is the single authoritative contract** (it holds the precedence chain);
-  tool adapters ([CLAUDE.md](CLAUDE.md), [.agents/](.agents/map.md)) carry no authoritative facts and
-  cannot drift.
 
 ## Semantic precedence
 
@@ -212,7 +206,7 @@ Two choices inside that text. **Ruled 2026-11-08: Trino is the first word on the
 
 *Owner ruling, 2026-11-08.*
 
-> A file is read by a person before it is read by a gate. **Code:** the existing ceilings stand (Rust default 1,000 lines with exact-baseline exceptions that ratchet down; Python ceilings in `check_lib_py`). **Markdown:** every tracked markdown file has a line ceiling of **2,000 lines** (owner, 2026-11-08) with the same exact-baseline exception table and ratchet as `check_map_size.py`, extended from `map.md` files to all of `docs/`, `task/` and crate prose. The mechanism is the clerk unit `DOCS-SHARD-1`; no gate enforces this ceiling before it lands. **Named exemptions**, each with a reason and a split seam: the native and facade DataFrame definition files (`python/repark/src/repark/spark/dataframe/core.py` and its native counterpart), and nothing else without a ruling. **Existing offenders** are split by area with an index in a clerk unit (`DOCS-SHARD-1`), the parity registry first (18,680 lines today), then the test maps and ledgers above the ceiling. A split never changes a gate's semantics: the ledger-grammar gate and the map lockstep hooks are re-pointed in the same PR.
+> A file is read by a person before it is read by a gate. **Code:** the existing ceilings stand (Rust default 1,000 lines with exact-baseline exceptions that ratchet down; Python ceilings in `check_lib_py`). **Markdown:** every tracked markdown file has a line ceiling of **2,000 lines** (owner, 2026-11-08) with the same exact-baseline exception table and ratchet as `check_map_size.py`, extended from `map.md` files to all of `docs/`, `task/` and crate prose. The proposed `DOCS-SHARD-1` check is still pending. **Named exemptions**, each with a reason and a split seam: the native and facade DataFrame definition files (`python/repark/src/repark/spark/dataframe/core.py` and its native counterpart), and nothing else without a ruling. **Existing offenders** are split by area with an index under `DOCS-SHARD-1`, the parity registry first (18,680 lines today), then the test maps and ledgers above the ceiling. Update affected links and checks in the same PR as a split.
 
 Current offenders for the owner's reference, from `origin/main`:
 

@@ -1,9 +1,8 @@
 # map — task/ledgers/staging/
 
 ## Purpose
-Ledgers of units in flight. A ledger here on `main` is a charter whose retirement event has not
-happened yet; every other ledger leaves for `../completed/` in its unit's last commit.
-A unit's pin binding is its `<unit>-pins.md` beside its ledger (one `C-NNN: <path>[::<name>], ...` line per clause, or `C-NNN: none (records)`), read by `scripts/check_ledger_grammar.py` rule B; it moves with its ledger and gets no row here.
+Historical work in progress. These records do not define the current queue.
+
 ## Contents
 - [spark-door-temp-view-ddl-1-ledger.md](spark-door-temp-view-ddl-1-ledger.md) —
   **SPARK-DOOR-TEMP-VIEW-DDL-1 (2026-11-02, AUD-015, Critical), in flight:** on the Spark door,

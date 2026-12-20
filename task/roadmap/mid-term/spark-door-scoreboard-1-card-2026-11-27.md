@@ -12,7 +12,7 @@ This card closes when its PR merges; later scoreboards go on the cards of the un
 - The corpus: 17,264 cell definitions in 51 lanes with their Spark 4.1.2 answers, 619 frozen
   exclusions, 1.5 MB gzipped:
   [data/](../../../python/repark-parity/src/repark_parity/scoreboard/data/map.md).
-- The procedure: [.agents/skills/spark-door-scoreboard/SKILL.md](../../../.agents/skills/spark-door-scoreboard/SKILL.md).
+- The procedure: [.agents/skills/spark-door-scoreboard/SKILL.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/spark-door-scoreboard/SKILL.md).
 - Tests that need no Spark and no package:
   [python/repark-parity/tests/spark_door_scoreboard/](../../../python/repark-parity/tests/spark_door_scoreboard/map.md).
 

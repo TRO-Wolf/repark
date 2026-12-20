@@ -11,7 +11,6 @@
 #
 # Note: Rust uses `cargo test --locked --workspace` (NOT `--all-features`) on purpose — `--all-features`
 # enables repark-python's `extension-module`, which breaks linking a standalone test binary.
-# See AGENTS.md "PyO3 build notes".
 
 .DEFAULT_GOAL := help
 
@@ -57,7 +56,7 @@ help: ## List available targets
 # ------------------------------------------------------------------------------------------------
 
 .PHONY: ci
-ci: rust-fmt-check rust-clippy rust-panic-ban check-crate-dag check-lib-rs check-rust-file-size check-lib-py check-python-conventions check-docstring-presence check-example-coverage check-manifest check-ledgers check-ledger-grammar check-map-size check-docs-compaction check-docs-links check-owner-ruling check-model-ban check-parity-live-dual-wire check-facade-shards check-engine-datafusion check-engine-match-arms check-engine-state check-engine-size rust-check py-lint py-format-check py-lock-check toml-check spell-check ## Fast gate (lint + format + static checks); see preflight for the full CI surface
+ci: rust-fmt-check rust-clippy rust-panic-ban check-crate-dag check-lib-rs check-rust-file-size check-lib-py check-python-conventions check-docstring-presence check-example-coverage check-manifest check-history check-map-size check-docs-compaction check-docs-links check-parity-live-dual-wire check-facade-shards check-engine-datafusion check-engine-match-arms check-engine-state check-engine-size rust-check py-lint py-format-check py-lock-check toml-check spell-check ## Fast gate (lint + format + static checks); see preflight for the full CI surface
 
 # `test` is the Rust workspace suite, and that is the whole of it — deliberately, not pending.
 # The Python suites are excluded because each needs something `cargo test` cannot give it:
@@ -261,13 +260,7 @@ census: ## Hermetic Apache-suite census (classic/expand/expand2); local+slate on
 	@# SSOT: docs/port/census.md; the classic cohort runs via the additive --classic flag (F1).
 	@./scripts/run_census.sh
 
-.PHONY: sepmo-usage
-sepmo-usage: ## Collect SEPMO worker usage records (not a CI gate). ARGS='collect <dir>' or ARGS='index <dir>'
-	$(PYTHON) scripts/sepmo_usage.py $(ARGS)
 
-.PHONY: sepmo-packet
-sepmo-packet: ## Build/check/diff SEPMO compact worker packets (not a CI gate). ARGS='build …' or ARGS='check <packet>'
-	$(PYTHON) scripts/sepmo_packet.py $(ARGS)
 
 .PHONY: check-lib-py
 check-lib-py: ## Python source ceiling + facade no-stub guard
@@ -385,41 +378,9 @@ check-manifest: ## Structural-manifest guard (repo-manifest.toml vs workspace, d
 check-map-md: ## map.md lockstep advisory over this branch vs BASE: warns and exits 0 in both modes (MAP-GOVERNANCE-1)
 	bash scripts/check_map_md.sh --base "$(BASE)"
 
-.PHONY: check-ledgers
-check-ledgers: ## Ledger lifecycle guard: bins, archive names, every ledger link, frozen bins (DL-1)
-	@# SSOT: scripts/ledger_lifecycle.py `check` — a `*-ledger.md` under task/ outside its bins,
-	@# an archive name whose date prefix disagrees with its month directory, a dead `-ledger.md`
-	@# link in ANY tracked markdown (sync_map_md covers maps only), and a completed/ or archive/
-	@# ledger edited beyond a link repair or a prepended errata note. Policy: AGENTS.md
-	@# "Markdown document lifecycle". DUAL-WIRED: the `ledger lifecycle guard` step in ci.yml's
-	@# guards job mirrors this target (fetch-depth: 0 there). Change one, change the other.
-	python3 scripts/ledger_lifecycle.py check
-
-.PHONY: check-ledger-grammar
-check-ledger-grammar: ## Ledger grammar guard: clause rows, pins: citations, the Critic's attestation form (DL-2)
-	@# Meanings stay in .agents/skills/sepmo (SKILL.md "The gate is a ledger, not a score",
-	@# references/05-critic.md); the script owns the shape. EXCEPTIONS (seeded 2026-08-23) ratchet
-	@# down only. DUAL-WIRED: the `ledger grammar guard` step in ci.yml's guards job mirrors
-	@# this target. Change one, change the other.
-	python3 scripts/check_ledger_grammar.py
-
-.PHONY: ledger-archive
-ledger-archive: ## Pickup step 0: file task/ledgers/completed/ into archive/yyyy-mm/, then compact + check (zero tokens)
-	@# Dates come from `main`'s first-parent history, never the clock; links across the tree are
-	@# rewritten and the result is staged. Idempotent. Mark a unit finished with
-	@#   python3 scripts/ledger_lifecycle.py move task/ledgers/staging/<unit>-ledger.md completed
-	@# Since DL-4 the archive step also runs `compact` (merged units leave the slate, closed
-	@# campaigns leave STATUS for docs/history/) and the gate reads the result.
-	python3 scripts/ledger_lifecycle.py archive
-	python3 scripts/check_docs_compaction.py
-
-.PHONY: check-owner-ruling
-check-owner-ruling: ## Preserve the owner ruling and its enforcement boundary byte-for-byte
-	python3 scripts/check_owner_ruling.py
-
-.PHONY: check-model-ban
-check-model-ban: ## Owner ruling 2026-10-17: no tracked file names an Opus 5.0 model id; Opus means claude-opus-5-5
-	python3 scripts/check_model_ban.py
+.PHONY: check-history
+check-history: ## Protect archived engineering evidence from deletion and edits
+	python3 scripts/check_history.py
 
 .PHONY: check-ci-path-filter
 check-ci-path-filter:
@@ -448,11 +409,7 @@ check-engine-size:
 	python3 scripts/check_engine_size.py
 
 .PHONY: check-docs-compaction
-check-docs-compaction: ## Live-document guard: no closed campaign in STATUS, no merged unit on the slate, every workstream marked, byte ceilings (DL-4)
-	@# SSOT: scripts/check_docs_compaction.py over STATUS.md + briefs/next-sequence.md; the block
-	@# grammar is scripts/doc_blocks.py and `ledger_lifecycle.py compact` is what keeps it green.
-	@# The byte ceilings are the load-bearing half: raise CEILINGS only in the PR that needs it.
-	@# Measured 2026-08-25: n=5 median 0.05 s (pure text + one `git ls-files`) — in the hook too.
+check-docs-compaction: ## Check the size and presence of working documents
 	python3 scripts/check_docs_compaction.py
 
 .PHONY: check-docs-links

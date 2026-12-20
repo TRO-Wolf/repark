@@ -12,7 +12,7 @@
   defined inside another function; functions named as verb phrases for the work they do. The rules
   themselves landed in [AGENTS.md](../../../AGENTS.md) "Python" and in the tier manuals (since 2026-08-24
   generalized into
-  [.agents/skills/engineering-method/SKILL.md](../../../.agents/skills/engineering-method/SKILL.md)) with
+  [.agents/skills/engineering-method/SKILL.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/engineering-method/SKILL.md)) with
   the guard that holds two of them, **merged as
   [#201](https://github.com/TRO-Wolf/repark/pull/201)** / `5f05d8c`; the conformance work is what
   remains.
@@ -79,7 +79,7 @@
     dataclass leftover and the D-presence EXCEPTIONS table are remaining debt,
     not sequenced work.
   - **Rationale and the arming method are a portable skill**,
-    [.agents/skills/code-quality/SKILL.md](../../../.agents/skills/code-quality/SKILL.md): each rule with the failure it
+    [.agents/skills/code-quality/SKILL.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/code-quality/SKILL.md): each rule with the failure it
     prevents and whether it is held by a linter, a gate, or review, plus the ratchet pattern for
     arming a convention against a codebase that already violates it.
   - **The risk this campaign carries is that it is a pure refactor of working code.** The facade

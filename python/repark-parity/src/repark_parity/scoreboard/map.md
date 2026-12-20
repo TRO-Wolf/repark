@@ -5,9 +5,7 @@
 The Spark-door scoreboard harness (SPARK-DOOR-SCOREBOARD-1, 2026-11-27): replay a RePark package
 against the recorded Spark 4.1.2 answers of the 2026-11-21 whole-door audit corpus, classify every
 cell, and compare two scoreboards cell by cell. Ported from the audit's own harness with its
-behaviour kept. The procedure is
-[../../../../../.agents/skills/spark-door-scoreboard/SKILL.md](../../../../../.agents/skills/spark-door-scoreboard/SKILL.md);
-the corpus and its provenance are [data/map.md](data/map.md).
+behaviour kept. The corpus and its provenance are [data/map.md](data/map.md).
 
 Run it as `PYTHONPATH=python/repark-parity/src python -m repark_parity.scoreboard <command>` under
 any Python 3.12 with pyarrow and pydantic. Engine processes start their own interpreters.
@@ -62,4 +60,3 @@ audit's own build.
 
 - Up: [../map.md](../map.md)
 - Tests: [../../../tests/spark_door_scoreboard/map.md](../../../tests/spark_door_scoreboard/map.md)
-- One surface against live Spark instead: [../../../../../.agents/skills/audit-repark-parity/SKILL.md](../../../../../.agents/skills/audit-repark-parity/SKILL.md)

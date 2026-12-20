@@ -1,8 +1,7 @@
 # Production grade (repark)
 
 What "production grade" means in this repository, and how a reviewer tests a claim to it. Filed
-2026-10-13 (PROD-GRADE-DEF-1). This page sits under [PROJECT.md](../PROJECT.md) in the
-[precedence chain](../AGENTS.md#precedence): the evidence list in PROJECT.md
+2026-10-13 (PROD-GRADE-DEF-1). The evidence list in PROJECT.md
 ["What production-grade means"](../PROJECT.md#what-production-grade-means) is the floor this page
 builds on, and on any conflict PROJECT.md wins. The page is permanent and is amended deliberately,
 never as a passenger on another change; an owner ruling that moves the definition elsewhere
@@ -48,10 +47,7 @@ mode is inside the envelope, not a gap in it — see PROJECT.md
 and PROJECT.md ["Not now, and why"](../PROJECT.md#not-now-and-why). A clear refusal with a hint
 beats a plausible wrong answer. That is already the repository's posture: PROJECT.md's
 "no silent degradation" rule in
-["What production-grade means"](../PROJECT.md#what-production-grade-means) and the "LOUD
-unsupported errors" rule in the orchestrator card
-["Delegated-agent standing rules"](../.agents/roles/orchestrator.md#delegated-agent-standing-rules). This page does
-not restate either.
+["What production-grade means"](../PROJECT.md#what-production-grade-means).
 
 ## Assessed per capability, never averaged
 
@@ -77,7 +73,7 @@ workloads nobody has run.
 | Performance consistency | Each reference workload stays within its card's stated ceiling of the committed baseline, release after release. | Committed baselines under [perf/](perf/map.md) measured as like-for-like medians against that ceiling. |
 | Operability | An operator sees what the engine did, how far it got and why it stopped, without a debugger. | Tests that assert on emitted progress, metrics or log events and on the state left behind after a stop. |
 | Security | Credentials never reach logs, errors or files, and a request the engine cannot honor safely refuses rather than downgrades. | Redaction tests on every error and log path, the dependency audit the pre-PR gate runs, and refusal tests for unsafe requests. |
-| Maintainability and small surface | Few ways to do a thing, few abstractions, and a public API that fits in one head. | The mechanical structure gates in AGENTS.md ["Hard rules"](../AGENTS.md#hard-rules-non-negotiable) green, and a frozen-surface register that names every public name. |
+| Maintainability and small surface | Few ways to do a thing, few abstractions, and a public API that fits in one head. | The mechanical structure gates in [DEVELOPMENT.md](../DEVELOPMENT.md#mechanical-structure-gates) green, and a frozen-surface register that names every public name. |
 | Compatibility and delivery | Data an earlier release wrote reads and writes correctly on this one, and the public surface changes only under the versioning policy in [release.md](release.md). | Compatibility tests against tables the shipped engine wrote, the API-freeze register, and wheels built and smoke-tested on every platform. |
 | Documentation as product surface | Every public name and every limit is documented where a user looks first. | Executable examples that fail on drift, and guide snippets executed against a built module ([guide/](guide/map.md)). |
 | Operational maturity | The capability has run on real workloads, and each incident ends in a fix, a pinned test and a recorded lesson. | A dated list of exercised workloads and a regression pin for each incident found in use. |
@@ -91,7 +87,7 @@ Each of these disqualifies a capability from the label however well it is tested
 - **Swallowed errors** — an error caught and dropped, or downgraded to a log line the caller never
   sees.
 - **Panics in library code** — enforced by `make rust-panic-ban`; see the panic-ban bullet in
-  AGENTS.md ["Hard rules"](../AGENTS.md#hard-rules-non-negotiable).
+  [DEVELOPMENT.md](../DEVELOPMENT.md#mechanical-structure-gates).
 - **Hidden global state** — held by the everything-through-Session discipline in
   [adr/0004-server-prep-disciplines.md](adr/0004-server-prep-disciplines.md).
 - **Undocumented environment variables** — any behavior switch a user cannot find in the

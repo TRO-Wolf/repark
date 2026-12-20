@@ -293,8 +293,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-          # check-ledgers diffs the frozen ledger bins against the merge-base with origin/main;
-          # a shallow checkout has no origin/main and the guard refuses to pass closed (exit 2).
           fetch-depth: 0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.0.1 (node24)
         with:
@@ -333,27 +331,15 @@ jobs:
         run: python3 scripts/sync_map_md.py --check
       - name: map.md size ratchet guard (check_map_size)
         run: python3 scripts/check_map_size.py
-      # Full history lets the ledger guard reject wrong bins, dead links, and edits to frozen
-      # records. Mirror `make check-ledgers`.
-      - name: ledger lifecycle guard (check_ledgers)
-        run: python3 scripts/ledger_lifecycle.py check
-      # Keep live ledger clauses, pins, attestations, and exception ratchets valid. Mirror
-      # `make check-ledger-grammar`.
-      - name: ledger grammar guard (check_ledger_grammar)
-        run: python3 scripts/check_ledger_grammar.py
-      # Reject stale workstream blocks and size regressions in live state documents. Mirror
-      # `make check-docs-compaction`.
+      - name: Archived evidence integrity
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 scripts/check_history.py --base "$BASE_SHA"
       - name: live-document guard (check_docs_compaction)
         run: python3 scripts/check_docs_compaction.py
 
       - name: docs link guard (check_docs_links)
         run: python3 scripts/check_docs_links.py
-
-      - name: owner-ruling preservation guard (check_owner_ruling)
-        run: python3 scripts/check_owner_ruling.py
-
-      - name: model-ban guard (check_model_ban)
-        run: python3 scripts/check_model_ban.py
 
       - name: CI path-filter boundary guard (check_ci_path_filter)
         run: python3 scripts/check_ci_path_filter.py

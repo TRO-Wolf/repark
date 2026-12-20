@@ -2,23 +2,14 @@
 
 ## Purpose
 
-Working state for **current** work: the rules in force, the unit ledgers by state, the roadmap by
-horizon, and the acceptance inputs that gates still read. Finished **phases and campaigns** do not accumulate here —
-they are archived under [../docs/history/](../docs/history/map.md) once their rules have been
-promoted to a current document (mid-campaign phase promotions are allowed; see hardening-h1).
-
-Current state (release, delivered surface, what happens next) is **[../STATUS.md](../STATUS.md)**,
-not this directory.
+Read [the current objective](../STATUS.md#now) and [roadmap](../ROADMAP.md)
+for active work. This tree preserves engineering evidence, past plans and
+acceptance inputs. Older instructions and assignments are historical.
 
 ## Contents
-- [wo/](wo/map.md) — **work orders by grade (2026-10-01):** the three-grade template (self-directed /
-  guided / clerk), T-1 and C-0 at clerk grade, the ATTR-ID-1 orders moved out of `/tmp`.
-- [ledgers/](ledgers/map.md) — **the ledger bins (DL-1, 2026-08-23):** `staging/` →
-  `completed/` → `archive/yyyy-mm/`; the directory is the status. Every unit ledger lives there
-  (the 2026-08 backfill moved 122 to the archive and left four open charters in `staging/`).
-- [roadmap/](roadmap/map.md) — **the roadmap by horizon (DL-1, 2026-08-23):** `mid-term/`
-  (evaluated intakes awaiting a charter — the two 2026-08 intakes and the fork handoff) and
-  `epic-term/` (north-star tracks). Short-term stays [../briefs/next-sequence.md](../briefs/next-sequence.md).
+- [wo/](wo/map.md) — historical work orders.
+- [ledgers/](ledgers/map.md) — original evidence and acceptance records.
+- [roadmap/](roadmap/map.md) — detailed proposals and issue reports.
 
 - [handoff-frontier-2026-10-23.md](handoff-frontier-2026-10-23.md) (superseded) · [handoff-frontier-2026-11-07.md](handoff-frontier-2026-11-07.md) — next-orchestrator hand-off (2026-11-07): #1267 pause, queue, rules.
 - [retro/](retro/map.md) — **process retrospectives:** the 2026-11-02 audit-3 closeout record and the one-round rules it drove.
@@ -33,17 +24,9 @@ not this directory.
   dated window-shape measurements (sliding / constant / 1e7 unpartitioned / Iceberg
   lead-lag / over `memory_limit`) plus the thirteen sliding-frame refusals. Ledger:
   [ledgers/staging/w-0-window-bench-ledger.md](ledgers/archive/2026-08/2026-08-31-w-0-window-bench-ledger.md).
-- [todo.md](todo.md) — a **pointer only**: the live backlog is [../STATUS.md](../STATUS.md), and a
-  unit's working plan is its own ledger. The file keeps its name because live code, docs and one
-  runtime error message cite this path.
-- [lessons.md](lessons.md) — DO / DO-NOT rules in force (append date-stamped; supersede, don't
-  delete). Seeded 2026-08-06 from the private v1 repository; the 2026-09-06 owner ruling extends
-  the code-comment ban to all models.
-- [metrics.md](metrics.md) — the **process metrics ledger**: one section per retrospective, the
-  eight-metric set the SEPMO retrospective contract fixes (findings per cycle, cycles to
-  convergence, noise ratio, coverage misses, escaped defects by origin, LIGHT-path escapes, flags
-  shipped, environment drift events). Append a section per campaign; never rewrite an earlier one.
-  Created 2026-08-10 with the Front-Door campaign's numbers.
+- [todo.md](todo.md) — compatibility pointer to current status.
+- [lessons.md](lessons.md) — historical decisions and lessons.
+- [metrics.md](metrics.md) — historical process metrics.
 - [census/](census/map.md) — what a gate still reads of the recorded census runs: the
   baseline's facade cohort (`collected.txt`, `facade.xml`), pinned by `test_deferred_ledger.py`.
   The rest was evicted 2026-08-23 and lives at `b13b22c` ([../docs/port/census.md](../docs/port/census.md) §7).
