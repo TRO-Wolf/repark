@@ -219,6 +219,24 @@ py-test: ## Parity-harness tests (isolated env; no native build) — mirrors ci.
 .PHONY: parity
 parity: py-test ## Run the Spark-parity differential harness (alias)
 
+SAFETY_DIR ?= $(REPO_ROOT)/scratch/safety
+SAFETY_PYTHON ?= $(SAFETY_DIR)/venv/bin/python
+SPARK_ICEBERG_JAR ?= $(SAFETY_DIR)/iceberg-spark-runtime-4.1_2.13-1.11.0.jar
+MODE ?= full
+REPORT ?= $(SAFETY_DIR)/report.json
+
+.PHONY: safety-setup
+safety-setup: ## Prepare the locked local Spark environment for offline safety checks
+	UV_PROJECT_ENVIRONMENT="$(SAFETY_DIR)/venv" uv sync --locked --python 3.12 --package repark-parity --extra record --no-dev --no-install-project
+	PYTHONPATH="$(REPO_ROOT)/python/repark-parity/src" "$(SAFETY_PYTHON)" -m repark_parity.safety.prepare "$(SPARK_ICEBERG_JAR)"
+
+.PHONY: qualify-safety
+qualify-safety: ## Verify a supplied WHEEL offline, optionally with CASE, FAMILY or MODE=live
+	@test -x "$(SAFETY_PYTHON)" || { echo 'Run make safety-setup first'; exit 2; }
+	SAFETY_CACHE="$(SAFETY_DIR)/wheel-cache" SPARK_LOCAL_IP=127.0.0.1 SPARK_ICEBERG_JAR="$(abspath $(SPARK_ICEBERG_JAR))" PYTHONPATH="$(REPO_ROOT)/python/repark-parity/src" \
+		"$(SAFETY_PYTHON)" -m repark_parity.safety --wheel "$(WHEEL)" --report "$(REPORT)" \
+		--case "$(CASE)" --family "$(FAMILY)" --mode "$(MODE)" --base "$(BASE)" $(if $(WORKERS),--workers "$(WORKERS)") $(if $(filter 0,$(REUSE)),--no-reuse)
+
 .PHONY: py-test-torture
 py-test-torture: ## Torture-suite doors at the $(TORTURE_TIER) tier (native module required; TORTURE_TIER=full for 1M rows) — never a preflight member; see python/repark-parity/tests/torture/map.md
 	PYTHONPATH=python/repark-parity/src \

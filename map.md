@@ -136,6 +136,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `uv.lock` is checked in from phase 3 on and is validated, never rewritten, by `uv lock --locked`.
   **CI-SPEED-A (2026-10-18):** the `dev` group gains `pytest-xdist>=3.6,<4` (locked at 3.8.0,
   with `execnet` 2.1.2) so `make py-test-facade` can run the facade suite under workers.
+- [Safety replay](python/repark-parity/src/repark_parity/safety/map.md) runs with `make qualify-safety`.
 - `Makefile` — developer command surface (`make help`). `make ci` is the canonical gate;
   `make verify` = ci + rust-test + liveness (JVM-free, native-build-free); `make preflight` = verify +
   `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14, DBT-1,

@@ -171,7 +171,8 @@ repark-parity slice.
 - `check_workflows_parse.py` — every workflow must parse as YAML, since zizmor skips an
   unparsable file and exits 0. Wired as a prerequisite of `make workflows-lint`.
 - `ci_path_filter.py` — the path classifier both CI `changes` jobs run ([rules](../.github/workflows/map.md));
-  its `engine` row reads the engine crates, which the old rows skip unless
+  The wheel jobs also read the M0 input file and `safety.yml`.
+  Its `engine` row reads the engine crates, which the old rows skip unless
   `BUILT_BY_SHIPPING_CRATES` names them. Its guard `check_ci_path_filter.py` fails when a shipping
   crate depends on an engine crate the old rows skip, or an engine crate's outside read skips the
   engine jobs. Tests: `test_ci_path_filter.py`.

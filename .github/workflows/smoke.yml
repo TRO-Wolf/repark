@@ -191,9 +191,15 @@ jobs:
       - name: example-coverage execute (require native)
         run: /tmp/wheeltest/bin/python -I scripts/check_example_coverage.py --require-execute
 
+  safety:
+    needs: build
+    uses: ./.github/workflows/safety.yml
+    with:
+      mode: ${{ github.event_name == 'pull_request' && 'affected' || 'full' }}
+
   smoke:
     name: build + import smoke (debug, host)
-    needs: [changes, build, import-smoke, facade, dbt, examples]
+    needs: [changes, build, import-smoke, facade, dbt, examples, safety]
     if: always() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -205,6 +211,7 @@ jobs:
           IMPORT_SMOKE: ${{ needs.import-smoke.result }}
           FACADE: ${{ needs.facade.result }}
           DBT: ${{ needs.dbt.result }}
+          SAFETY: ${{ needs.safety.result }}
           EXAMPLES: ${{ needs.examples.result }}
         run: |
           if [ "$CHANGES" != "success" ]; then
@@ -219,10 +226,10 @@ jobs:
             echo "python_wheel=$PYTHON_WHEEL"
             exit 1
           fi
-          for result in "$BUILD" "$IMPORT_SMOKE" "$FACADE" "$DBT" "$EXAMPLES"; do
+          for result in "$BUILD" "$IMPORT_SMOKE" "$FACADE" "$DBT" "$EXAMPLES" "$SAFETY"; do
             if [ "$result" != "success" ]; then
-              echo "build=$BUILD import-smoke=$IMPORT_SMOKE facade=$FACADE dbt=$DBT examples=$EXAMPLES"
+              echo "build=$BUILD import-smoke=$IMPORT_SMOKE facade=$FACADE dbt=$DBT examples=$EXAMPLES safety=$SAFETY"
               exit 1
             fi
           done
-          echo "build, import smoke, facade, dbt and examples all succeeded"
+          echo "build, import smoke, facade, dbt, examples and safety all succeeded"
