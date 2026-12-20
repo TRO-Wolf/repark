@@ -2,7 +2,7 @@
 
 pins: v1-gate-audit/C-001, C-002, C-003, C-004, C-005, C-006
 MUTATION: soften a §3.1 glyph, drop the dated gate line, drop the SCALE-v3 or V1-GATE line from
-STATUS, drop a fork row from the §3.1 fork table, or unfile the status board → this REDs.
+archived STATUS, drop a fork row from the §3.1 fork table, or unfile the status board → this REDs.
 """
 
 from __future__ import annotations
@@ -246,8 +246,8 @@ def test_the_fork_side_rows_are_listed_and_dated_at_the_pin() -> None:
 
 
 def test_status_carries_the_scale_line_the_gate_line_and_its_ceiling() -> None:
-    """C-003: STATUS records SCALE-v3 and the audit, and stays under the compaction ceiling."""
-    status = _normalized(_read("STATUS.md"))
+    """C-003: Archive SCALE-v3 evidence and keep live STATUS within its ceiling."""
+    status = _normalized(_read("docs/history/delivery-2026-12-18.md"))
     assert "**SCALE-v3 (2026-09-02):**" in status
     assert "96 delete files against v2's 400" in status
     assert "zero delete files and zero delete records" in status

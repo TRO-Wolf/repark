@@ -339,6 +339,9 @@ artifacts (docs / datasets / test suites) AND as runnable Jupyter notebooks.
 
 ## Current state
 
+The [roadmap](ROADMAP.md) connects these goals to measurable milestones and
+specifies the evidence needed for each decision.
+
 **Status is tracked in [STATUS.md](STATUS.md)** — the single source of truth for release state,
 delivered capabilities, active workstreams, and deferred work. PROJECT.md states intent only; it
 does not restate current state. The port that stood this repository up is recorded in

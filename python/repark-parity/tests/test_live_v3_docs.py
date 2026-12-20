@@ -3,7 +3,7 @@
 pins: live-v3-first-measurement/C-001, C-002, C-003
 pins: v1-gate-audit/C-007
 MUTATION: restore ❌ on the north-star row, drop run 33635288918 from the registry row or from
-STATUS, drop the 33699342417 re-dispatch clause, or drop a tier2-aws §6 leg row → this REDs.
+archived STATUS, drop the 33699342417 re-dispatch clause, or drop a tier2-aws §6 leg row.
 """
 
 from __future__ import annotations
@@ -54,8 +54,8 @@ def _registry_row(heading: str, next_heading: str) -> str:
 
 
 def _status_live_v3_clause() -> str:
-    """The whitespace-normalized STATUS sentence that carries the LIVE-v3 state."""
-    status = _normalized(_read("STATUS.md"))
+    """The archived STATUS sentence that carries the LIVE-v3 state."""
+    status = _normalized(_read("docs/history/delivery-2026-12-18.md"))
     start = status.index("**LIVE-v3 (2026-09-02):**")
     return status[start : status.index("- **Next:**", start)]
 
@@ -149,8 +149,8 @@ def test_the_leg_tests_exist_where_the_documents_say() -> None:
 
 
 def test_status_names_the_measured_legs() -> None:
-    """STATUS carries the LIVE-v3 run, the V3-ROWID-3 line, and stays under its ceiling."""
-    status = _normalized(_read("STATUS.md"))
+    """Keep archived LIVE-v3 evidence and the current status size limit."""
+    status = _normalized(_read("docs/history/delivery-2026-12-18.md"))
     assert "**LIVE-v3 (2026-09-02):**" in status
     assert f"run {_RUN_ID}" in status
     assert "both live v3 legs green" in status

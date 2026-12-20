@@ -1,7 +1,5 @@
 # map — repository root
 
-CC-3 (2026-08-30): AGENTS.md house-style clause and rustfmt.toml comment state one-line comments; `// === name ===` markers stay. Compaction ceiling restored to 32000.
-
 ## Purpose
 
 RePark: a pure-Rust, no-JVM data engine over DataFusion + Arrow + the owned iceberg-rust fork,
@@ -9,7 +7,7 @@ with two SQL doors (native ANSI/Trino-style and a near-drop-in PySpark facade). 
 front-door navigation map. See [README.md](README.md) for the overview,
 [AGENTS.md](AGENTS.md) for the agent contract, and **[STATUS.md](STATUS.md) for current state**
 (release state, delivery, active workstreams — the single source of truth; do not restate it here).
-F-Y10-1 closed 2026-08-30.
+See [ROADMAP.md](ROADMAP.md) for milestones and their exit tests.
 
 The workspace carries eleven shipping crates and the twelve skeleton crates of RePark's own engine
 ([docs/engine/](docs/engine/map.md)): `crates/repark-common` (error seed + the

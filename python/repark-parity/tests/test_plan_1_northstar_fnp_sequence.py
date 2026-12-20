@@ -49,7 +49,7 @@ def test_north_star_sequence_keeps_the_guard_before_the_fork_fix() -> None:
 
 
 def test_live_slate_retires_v3e_5_and_queues_the_safe_work() -> None:
-    """C-002: the rolling slate starts with fork-independent work; FNP fills the gaps.
+    """C-002: keep retired units out of the queue and preserve the prior sequence.
 
     pins: v3-3-dml/C-003
     pins: v3-4-serve-lineage-columns/C-010
@@ -65,10 +65,10 @@ def test_live_slate_retires_v3e_5_and_queues_the_safe_work() -> None:
     assert "<!-- unit id=v3e-5" not in slate
     assert "<!-- unit id=rp-2" not in slate
     assert "<!-- unit id=rp-3" not in slate
-    flat = _normalize_whitespace(slate)
+    status, archived_slate = _read("docs/history/delivery-2026-12-18.md").split("# Slate —", 1)
+    flat = _normalize_whitespace(archived_slate)
     assert "V3-4 and the engine units after it" in flat
     assert "V3-3 delivered 2026-08-30" in flat
-    status = _read("STATUS.md")
     assert "V3E-5 added the nightly v3 live-oracle leg" in status
     assert "**V3-6 (2026-09-01):** opt-in v3 CREATE takes the fork's `timestamp_ns` types" in status
     next_row = "**Next:** lineage carry and merge-on-read hold on the statement matrix's DML shapes"
@@ -111,7 +111,10 @@ def test_fnp_documents_share_one_remaining_order_and_delivery_shape() -> None:
             "Four units are deferred",
         ),
         "briefs/spark-function-parity.md": ("The remaining order is:", "FNP-4b, FNP-6d"),
-        "STATUS.md": ("**Next, in order (revised 2026-08-31):**", "<!-- /ws -->"),
+        "docs/history/delivery-2026-12-18.md": (
+            "**Next, in order (revised 2026-08-31):**",
+            "<!-- /ws -->",
+        ),
     }
     for relative_path, (start_marker, end_marker) in sections.items():
         text = _read(relative_path)
@@ -151,3 +154,16 @@ def test_navigation_describes_the_revised_authoritative_documents() -> None:
         text = _read(relative_path)
         for token in tokens:
             assert token in text, f"{relative_path}: {token}"
+
+
+def test_one_current_objective_links_to_milestone_criteria() -> None:
+    """Keep the active objective in STATUS and point old queue readers there."""
+    status = _read("STATUS.md")
+    slate = _read("briefs/next-sequence.md")
+    assert status.count("\n## Now\n") == 1
+    now = status.split("\n## Now\n")[1].split("\n## ")[0]
+    assert now.count("**Next engineering objective**") == 1
+    assert "](ROADMAP.md)" in status
+    assert "](../STATUS.md#now)" in slate
+    assert "<!-- unit id=" not in slate
+    assert "](STATUS.md)" in _read("ROADMAP.md")

@@ -10,12 +10,8 @@ branch. (Same contract as the private v1 repository's `briefs/` directory.)
 
 ## Contents
 
-- [next-sequence.md](next-sequence.md) — **the next-sequence slate (2026-08-21, rolling):** one 2026-09-04: the five merged rows left; `CUTOVER-SCHEMA-1` and `DBT-1` filed on the owner's cutover rulings. 2026-09-05: row 6 retires the measured H-3 matrix and names its two residue rows.
-  ordered queue and the reasoning for the order. Live queue (2026-09-04, post-v1.0.1): **F-24**,
-  F-25 → RP-10, PERF-SCAN-1, SQL-HARDEN-1, FN-FIX-2, dynamicFlatten measure, EX batches,
-  cutover inventory, H-3 spill matrix, FNP-9/10. **FNP-15/16** and MW-10 have already merged.
-  A merged unit leaves this file whole; its record is the archived ledger. Unlike the campaign
-  slates below, it is rolling: a unit leaves when it merges.
+- [next-sequence.md](next-sequence.md) directs readers to the current objective in
+  [STATUS.md](../STATUS.md#now) and the [milestones](../ROADMAP.md).
 
 - [example-backfill.md](example-backfill.md) — the **v0.7 example backfill** campaign slate:
   per-family lanes, batch contract, tiering, the gate as the acceptance bar. Charters live in
@@ -23,7 +19,7 @@ branch. (Same contract as the private v1 repository's `briefs/` directory.)
 - [spark-function-parity.md](spark-function-parity.md) — the **Spark function parity** slate
   (2026-08-20, delivery amended 2026-08-28): one coherent PR per remaining unit or coupled pair
   closes the `pyspark.sql.functions` gap while moving the semantics behind every name out of
-  Python into Rust.
+  Python into Rust. The brief records the scope of **FNP-15/16**.
   Carries the orchestration rules, the restated testing contract, the sequencing, the per-unit
   execution contract, and the unit notes that are easy to get wrong (do not alias Spark
   `transform`/`filter` onto the arity-deficient DataFusion kernels; do not set the dialect
