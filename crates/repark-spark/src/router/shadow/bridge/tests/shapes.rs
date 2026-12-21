@@ -70,19 +70,19 @@ const SHAPES: [Shape; 12] = [
         sql: "SELECT k, (SELECT max(r.v) FROM r WHERE r.k = l.k) AS m FROM l",
         names: &["k", "m"],
         spark: &["1|NULL", "2|b", "2|b", "3|x", "NULL|NULL"],
-        later: Some("not bridged Subquery"),
+        later: None,
     },
     Shape {
         sql: "SELECT k, v FROM l WHERE k IN (SELECT r.k FROM r WHERE r.v = l.v)",
         names: &["k", "v"],
         spark: &["2|b"],
-        later: Some("not bridged Subquery"),
+        later: Some("not bridged Subquery IN"),
     },
     Shape {
         sql: "SELECT k, v FROM l WHERE EXISTS (SELECT 1 FROM r WHERE r.k = l.k)",
         names: &["k", "v"],
         spark: &["2|b", "2|c", "3|NULL"],
-        later: Some("not bridged Subquery"),
+        later: Some("not bridged Subquery EXISTS"),
     },
     Shape {
         sql: "SELECT id, st.x AS x FROM ice.ns.t",
@@ -132,7 +132,7 @@ async fn a0_shapes_bridge_to_sparks_answers_in_three_id_forms() {
             answered += 1;
         }
     }
-    assert_eq!((answered, later), (27, 9));
+    assert_eq!((answered, later), (30, 6));
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

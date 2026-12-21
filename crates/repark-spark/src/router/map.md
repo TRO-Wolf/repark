@@ -39,6 +39,7 @@ Lib-root battery: `../tests/`
 - `shadow/bridge/tests/function_flags.rs` — D-FNNULL: 22 statements over ten declared functions vs live Spark 4.1.2; `IS NULL` over a declared call, `date_format` past chrono range, nanos shapes keep today's answers.
 - `shadow/bridge/tests/folded_nulls.rs` — D-FNNULL: three-answer pins (today, bridged, Spark 4.1.2); null-test folds at literal/column Spark's, at `VALUES` departs (VALUES-FOLD-1); simplifier-drop examples pinned; `A * 0`/negated comparison unreached. **SIMP1-NEG (2026-12-19):** since SIMP1-NEG the integer negation identities keep a raising operand, so today's route, the bridged plan and Spark raise alike, and at ANSI off over `VALUES` they answer Spark's rows.
 - `shadow/bridge/tests/struct_keys.rs` — SKO1: renamed/reordered/deep/case-only struct/array keys (NULL, TIMESTAMP_NTZ, field/element reads; ANSI ±) vs today/Spark; explicit casts/`=`/`IN`/join/`CASE` keep today's.
+- `shadow/bridge/tests/subqueries.rs`, `subquery_answers.rs` — S3-SCALAR: scalar subqueries vs Spark 4.1.2 (zones, ANSI ±, multi-row errors, held shapes).
 - `shadow/functions.rs` — function lookup: dialect's + seven families' declarations.
 - `shadow/record.rs` — record format incl. `X` line. B1b-2a adds `B` outcome, `D` drift lines.
 - `shadow/settings.rs` — SESS1: settings (zone, ANSI, case) from old-route carriers; parse options, region rules; far years via proxy/400-year cycles, never UTC-clamped; unreadable `Unread`.

@@ -34,6 +34,8 @@ mod relations;
 mod rules;
 mod shapes;
 mod struct_keys;
+mod subqueries;
+mod subquery_answers;
 mod unions;
 mod window_answers;
 mod windows;

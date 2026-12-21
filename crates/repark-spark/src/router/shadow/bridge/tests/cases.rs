@@ -137,7 +137,7 @@ async fn a_case_beside_a_later_kind_records_that_kind() {
         ),
         (
             "SELECT CASE WHEN k > 1 THEN (SELECT max(r.k) FROM r) END AS c FROM l",
-            "not bridged Subquery",
+            "bridged",
         ),
     ] {
         for naming in NAMINGS {

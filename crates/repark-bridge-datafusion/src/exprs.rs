@@ -39,9 +39,9 @@ impl Translator<'_> {
             Expr::Field(access) => self.field(access, depth),
             Expr::Case(case) => self.case(case, depth),
             Expr::Element(access) => self.element(access, depth),
-            Expr::Outer(_) | Expr::Variable(_) | Expr::Lambda(_) | Expr::Subquery(_) => {
-                Err(Stop::not(kind_name(value)))
-            }
+            Expr::Subquery(subquery) => self.subquery(subquery, depth),
+            Expr::Outer(reference) => self.outer(reference),
+            Expr::Variable(_) | Expr::Lambda(_) => Err(Stop::not(kind_name(value))),
         }
     }
 
