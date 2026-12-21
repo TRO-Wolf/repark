@@ -47,7 +47,7 @@ FACADE-TESTS-LAYOUT-1 (2026-10-19); rules in
 - [test_ice_sorted_insert_1.py](test_ice_sorted_insert_1.py) — ICE-SORTED-INSERT-1 — plain INSERT sorts and stamps per the declared order.
 - [test_ice_sorted_insert_2.py](test_ice_sorted_insert_2.py) — ICE-SORTED-INSERT-1 round 3 — RePark-owned rewrites sort and stamp like Spark.
 - [test_ice_spark_table_1.py](test_ice_spark_table_1.py) — ICE-SPARK-TABLE-1 — RePark writes into a Spark-created Iceberg v2 CoW table.
-- [test_ice_struct_pairing_1.py](test_ice_struct_pairing_1.py) — ICE-STRUCT-PAIRING-1: struct values pair with the target struct as Spark does on UPDATE / MERGE / INSERT.
+- [test_ice_struct_pairing_1.py](test_ice_struct_pairing_1.py) — ICE-STRUCT-PAIRING-1 compares UPDATE, MERGE and INSERT struct pairing to Spark. One xdist group shares one replay.
 - [test_ice_struct_pairing_1_exception.py](test_ice_struct_pairing_1_exception.py) — ICE-STRUCT-PAIRING-1 exception round: every recorded update-from-subquery cell answers or refuses like Spark.
 - [test_ice_struct_pairing_1_round3.py](test_ice_struct_pairing_1_round3.py) — ICE-STRUCT-PAIRING-1 round 3: round-3 cells, Spark-like. **WRITE-SPINE-1 step 2 fix round 1 (2026-10-25):** `test_the_partition_carve_out_refuses_with_the_workaround` holds 106 carve-out cells (step (2) evidence file).
 - [test_ice_v3_write_default_1.py](test_ice_v3_write_default_1.py) — ICE-V3-WRITE-DEFAULT-1 — omitted columns fill from ``write_default`` on every write path.

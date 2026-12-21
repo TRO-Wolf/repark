@@ -192,6 +192,6 @@ jobs:
         with:
           maturin-version: "v1.14.1"
           command: build
-          args: --out dist --profile ci --locked --compression-level 3
+          args: --out dist --profile ci --locked --compression-level 3 --config profile.ci.package.repark-spark.opt-level=0 --config profile.ci.package.repark-core.opt-level=0
           working-directory: python/repark
           container: "off"

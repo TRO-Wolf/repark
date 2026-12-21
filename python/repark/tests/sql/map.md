@@ -26,18 +26,16 @@ pins.
 - [test_fuzz_smoke.py](test_fuzz_smoke.py) — R-SQL-FUZZER — always-on smoke battery (200 queries, fixed seed 42).
 - [test_ident_dialect_1.py](test_ident_dialect_1.py) — IDENT-DIALECT-1 and 1B — the AUD-015 domain table as the clause: every cell seeded as measured (1200 cells, the twelve 1B card cells among them), each answering Spark 4.1.2 (refusal condition, state change, rows); the control spellings answer RePark as measured at 4fd5c6c1.
 - [test_ident_dialect_doors.py](test_ident_dialect_doors.py) — IDENT-DIALECT-1B — every facade door that takes a table identifier string reads it with Spark's grammar (double-quoted and non-ASCII spellings refuse, back-quoted reads); load() reports the legacy snapshot option before the grammar.
-- [test_listview_inner_join_key_1.py](test_listview_inner_join_key_1.py) — LISTVIEW-INNER-JOIN-KEY-1 — the
-  table's 283 cells against their oracle: every key-name join on ListView, LargeListView, RunEndEncoded
-  and container keys (six join types, `[k, j]`, the aggregate, `writeTo`, `INSERT … SELECT`, the pandas
-  `ArrowDtype` route, the 24 mixed-kind cells) gives Spark's rows by count and digest; `lateralJoin`
-  key names give Spark's key-name join rows (LATERAL-USING-ACCEPT-1); SQL `USING` on a non-hashable key
-  stays refused (LISTVIEW-SQL-USING-1). Each key reaches its measured Arrow type. `slow`: the 13
-  1000 × 1000 `big` cells run one per xdist group, the rest share one module session.
+- [test_listview_inner_join_key_1.py](test_listview_inner_join_key_1.py) — LISTVIEW-INNER-JOIN-KEY-1
+  checks 283 Spark oracles by row count and digest for ListView, LargeListView, RunEndEncoded and
+  container joins, aggregates, writes, mixed keys and pandas. The 13 large xdist groups build
+  two 1,000-row inputs from `VALUES` grouped by key spelling and check both Arrow key types.
+  LATERAL-USING-ACCEPT-1 covers lateral keys. LISTVIEW-SQL-USING-1 pins non-hashable refusals.
 - [test_native_ctas_iceberg_refuse_1.py](test_native_ctas_iceberg_refuse_1.py) — NATIVE-CTAS-ICEBERG-REFUSE-1: `repark.sql()` CTAS into an Iceberg table refuses, creates nothing and leaves an existing table as it was; controls: in-memory CTAS, the two-step workaround and the Spark-door CTAS store Spark's rows.
 - [test_qi1_idents.py](test_qi1_idents.py) — QI1 — quoting / path-escape single-source pins (CQ-006/007).
 - [test_range_tvf_id_1.py](test_range_tvf_id_1.py) — RANGE-TVF-ID-1 — the range() table function names its column id like Spark.
 - [test_range_tvf_id_2.py](test_range_tvf_id_2.py) — RANGE-TVF-ID-2 - range() argument edge cases answer Spark 4.1.2.
-- [test_round_double_exact_1.py](test_round_double_exact_1.py) — ROUND-DOUBLE-EXACT-1 — the step 0 `round`/`bround` table on every Spark door in both ANSI modes, with the native-door gap pin; oracle [round_double_exact_1_spark_oracle.json](round_double_exact_1_spark_oracle.json).
+- [test_round_double_exact_1.py](test_round_double_exact_1.py) — ROUND-DOUBLE-EXACT-1 — `round`/`bround` on every Spark door, one xdist group per ANSI mode, plus the native gap. See [round_double_exact_1_spark_oracle.json](round_double_exact_1_spark_oracle.json).
 - [test_scalar_subquery_empty_null_1.py](test_scalar_subquery_empty_null_1.py) — SCALAR-SUBQUERY-EMPTY-NULL-1 (2026-11-23; Delta 1 2026-11-24): Spark SQL (both ANSI modes), DataFrame/`F.expr`/`filter`/`selectExpr`/`.scalar()`, temp views, cache, `PREPARE`, native `repark.sql()` (incl. `CREATE VIEW` + `DESCRIBE`), `enable_physical_uncorrelated_scalar_subquery=true`, plan quality, Iceberg Hadoop writes (`INSERT`/`CTAS`, `DELETE`/`UPDATE` refusals), and Delta 1 F-001/F-002/F-003 pins (generators, Iceberg/Parquet cast metadata, post-coercion non-null temp views and schemas). Cells: [_scalar_subquery_empty_null_1_cells.py](_scalar_subquery_empty_null_1_cells.py).
 - [test_scalar_subquery_sort_pin.py](test_scalar_subquery_sort_pin.py) — DF 54.1 regression pin: ORDER BY must survive an uncorrelated scalar subquery.
 - [test_spark_door_over_accept_syntax_1.py](test_spark_door_over_accept_syntax_1.py) — SPARK-DOOR-OVER-ACCEPT-SYNTAX-1 (2026-11-24): the step-0 table recorded from Spark 4.1.2 ([spark_door_over_accept_syntax_1_spark_oracle.json](spark_door_over_accept_syntax_1_spark_oracle.json)) on `spark.sql`, temp-view bodies, `F.expr`, `selectExpr`, `filter(str)`, `DROP` statements and Iceberg `DELETE` / `UPDATE` / `MERGE`, both ANSI modes: the exponent, struct-sibling, `* EXCLUDE`, FROM-less `DELETE` and `DROP TEMPORARY` cells refuse or answer as Spark, and their neighbours keep their answers.
