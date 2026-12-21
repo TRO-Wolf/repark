@@ -9,7 +9,7 @@ The `repark_parity` package — the parity comparison core. See [../../map.md](.
 ## Contents
 
 - [date_spine.py](date_spine.py) checks calendar fields independently of either engine.
-- [silver.py](silver.py) compares private Spark exports for the
+- [silver.py](silver.py) retains the creator’s final lineage finding on snapshot reuse and compares private Spark exports for the
   [silver dimensions review](../../../../docs/cutover/silver-exposure.md).
 - [iceberg_evidence.py](iceberg_evidence.py) checks private G8 records without contacting a catalog.
 

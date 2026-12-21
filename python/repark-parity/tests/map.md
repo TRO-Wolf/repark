@@ -19,10 +19,9 @@ only above 3x measured noise floor—wide floor queues nothing.
 - `test_iceberg_evidence.py` rejects incomplete G8 runs and false stored equality.
 
 - `test_safety_setup.py` checks bounded Iceberg download fallback and digest enforcement.
-- `test_safety_replay.py` protects the 493 case IDs, fixture isolation, read and
-- `test_silver_exposure.py` checks missing attempts, snapshot reuse, altered Arrow
+- `test_silver_exposure.py` checks missing attempts, snapshot reuse with incomplete lineage, altered Arrow
   exports, duplicate dates, schema differences and redacted failures.
-- `test_safety_replay.py` protects the 445 case IDs, fixture isolation, read and
+- `test_safety_replay.py` protects the 565 case IDs, fixture isolation, read and
   write comparisons, snapshot checks, retries, selection and live workflow calls.
   `test_ci_path_filter.py` checks the M0 dependencies and the required smoke gate.
 
@@ -1053,4 +1052,4 @@ DIFFERENT rejected.
 
 [test_parity_live_shards.py](test_parity_live_shards.py) pins `scripts/check_parity_live_dual_wire.py` (packet 6A): seeded: an uncovered live module, a duplicate row, a split group, an unknown shard, drift, no native module in the source tree, no single Ivy warm step; pytest flags are not `uv run` flags; the warm step's mirror fallback, digest.
 
-[test_engine_rows.py](test_engine_rows.py) pins `scripts/engine_rows.py` (B1c-1): shadow record parsing, truncated/duplicate record rejection, column-type differences, baseline check/write and regression gating.
+[test_engine_rows.py](test_engine_rows.py) pins `scripts/engine_rows.py` (B1c-1): shadow record parsing, truncated/duplicate record rejection, column-type differences and per-key counts and changes of reason even when totals agree.

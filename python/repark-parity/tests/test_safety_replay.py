@@ -14,8 +14,8 @@ from repark_parity.safety.verdict import classify, evaluate, load_writes
 def test_load_every_measured_case() -> None:
     """Include both formerly contaminated setups and every integer operation."""
     cases = load_cases()
-    assert len({c.key for c in cases}) == len(cases) == 493
-    assert sum(c.target is not None for c in cases) == 205
+    assert len({c.key for c in cases}) == len(cases) == 565
+    assert sum(c.target is not None for c in cases) == 265
     assert Counter(c.family for c in cases)["integer-negation"] == 104
     assert all("ok" in c.baseline for c in cases)
 
@@ -39,7 +39,7 @@ def test_isolate_fixtures_and_keep_unique_targets() -> None:
     cases = load_cases()
     groups = group_cases(cases)
     assert len(groups) < len(cases) == len(group_cases(cases, False))
-    assert len(groups) == 206
+    assert len(groups) == 268
     assert set(load_writes()) == {case.key for case in cases if case.target}
     for group in groups:
         assert len({(case.setup, case.ansi) for case in group}) == 1
@@ -247,3 +247,51 @@ def test_reject_modified_chain_reference(tmp_path: Path, monkeypatch: pytest.Mon
     monkeypatch.setattr(corpus, "ALIAS_CHAIN", replacement)
     with pytest.raises(ValueError, match="evidence changed"):
         load_cases()
+
+
+def test_staging_review_cases_reject_wrong_writes_and_reads() -> None:
+    """Exercise all five write paths and SELECT for both ANSI modes."""
+    cases = {case.key: case for case in load_cases() if case.family in {"grouping", "xor"}}
+    writes = load_writes()
+    assert set(cases) == {
+        f"{shape}-{operation}-{ansi}"
+        for shape in ("mixed", "negated", "xor-self", "xor-repeated", "xor-nullable", "xor-control")
+        for operation in ("select", "insert", "overwrite", "ctas", "merge", "w-writeto")
+        for ansi in ("true", "false")
+    }
+    for line in corpus.REVIEW.read_bytes().splitlines():
+        evidence = json.loads(line)
+        case = cases[evidence["input"]["id"]]
+        historical = evidence["staging"]
+        expected = case.spark.copy()
+        policy = case.baseline.copy()
+        if case.target:
+            fields, start, end = writes[case.key]
+            before = list(range(start))
+            for item in (historical, expected):
+                item.update(
+                    fields=fields,
+                    snapshots_before=before,
+                    snapshots_after=list(range(end)),
+                    tree_unchanged=False,
+                )
+            policy.update(
+                fields=fields if start else None,
+                snapshots_before=before,
+                snapshots_after=before,
+                tree_unchanged=True,
+            )
+        if case.key.startswith("xor-control"):
+            assert classify(case, historical, writes) == "MATCH"
+        else:
+            failure = "wrong stored rows" if case.target else "wrong read rows or schema"
+            assert classify(case, historical, writes) == f"FAIL {failure}"
+        if case.family == "grouping":
+            assert classify(case, expected, writes) == "IMPROVED"
+            assert classify(case, policy, writes) == "REPARK_REFUSES"
+            if case.target:
+                policy["tree_unchanged"] = False
+                assert classify(case, policy, writes) == "FAIL mutated target on refusal"
+        else:
+            assert classify(case, expected, writes) == "MATCH"
+            assert classify(case, {"ok": False}, writes) == "FAIL new refusal"

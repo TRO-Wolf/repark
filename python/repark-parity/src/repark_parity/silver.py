@@ -182,10 +182,6 @@ def reconcile(inventory: Inventory, root: Path) -> list[dict[str, str]]:
                 reason = "missing_history"
             elif record.action == "created":
                 reason = _check_create(record, root)
-                if record.after:
-                    if record.after in origins:
-                        raise ValueError("Conflicting creators")
-                    origins[record.after] = reason
             elif record.action in {"existing", "skipped"}:
                 reason = "unverified_snapshot"
                 if record.before and record.before == record.after:
@@ -194,6 +190,10 @@ def reconcile(inventory: Inventory, root: Path) -> list[dict[str, str]]:
                 reason = "unknown_action"
             if reason == "equal" and not record.consumers:
                 reason = "missing_lineage"
+            if record.action == "created" and record.history and record.after:
+                if record.after in origins:
+                    raise ValueError("Conflicting creators")
+                origins[record.after] = reason
         results.append({"run": run, "finding": _finding(reason), "reason": reason})
     return results
 

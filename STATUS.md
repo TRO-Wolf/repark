@@ -1,6 +1,6 @@
 # RePark status
 
-Updated December 20, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
+Updated December 21, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
 
 ## Current milestone
 
@@ -25,15 +25,20 @@ quarter-end flags on every date in the default 2025–2035 range. Both engines
 did this. Check the [calendar independently](docs/cutover/silver-exposure.md#calendar-check)
 before trusting an equal replay. Actual deployment and historical exposure remain unknown.
 
-The [M0 safety suite](python/repark-parity/src/repark_parity/safety/map.md)
-now checks 493 cases, including 205 writes. The published wheel and the
-[staging integration](https://github.com/TRO-Wolf/repark/actions/runs/50718293951)
-passed different portions of the historical suite. Both stored incorrect
-rows in 30 of the [48 new grouping alias cases](docs/cutover/alias-chain-2026-12-20.md).
-Hold the affected path on Spark pending review and release qualification.
-The earlier 445-case staging replay included two corrected retries. Spark confirmed that `x-alias-shadow-insert` stores 8 in isolation.
-Four empty writes have known snapshot-count differences, and the two rejected
-creates still leave empty directories.
+**Hold promotion of `8f8955817`.** The [staging review](docs/cutover/staging-review-2026-12-21.md)
+found wrong grouping IDs in 20 write executions and null-handling errors in
+30 XOR writes. The local CI-profile wheel with the fixes passed
+the expanded [M0 safety suite](python/repark-parity/src/repark_parity/safety/map.md)
+against live local Spark, including 265 writes in 565 cases. It refused both
+grouping shapes before writing, matched all 48 XOR cases and matched all
+[48 alias-chain cases](docs/cutover/alias-chain-2026-12-20.md).
+Independent review confirmed 126 refused overwrites preserved six targets.
+
+Keep affected writes on verified Spark until a release candidate qualifies.
+The suite still records 81 RePark-only refusals, four empty-write snapshot
+differences and two rejected creates that leave empty directories. In the
+[exposure check](docs/cutover/silver-exposure.md), missing consumer lineage
+on creation carries forward to skipped runs and reuse of that snapshot.
 
 ## Next decision
 
@@ -50,7 +55,7 @@ from `1a56a85b7` with the [CONT1 fixes](task/roadmap/mid-term/v1-5-13-release-no
 It predates [CONT2](https://github.com/TRO-Wolf/repark/pull/1630),
 [grouping safeguards](https://github.com/TRO-Wolf/repark/pull/1631) and
 [integer negation fixes](https://github.com/TRO-Wolf/repark/pull/1628).
-The [tested staging build](https://github.com/TRO-Wolf/repark/actions/runs/50718293951)
+The [earlier staging build](https://github.com/TRO-Wolf/repark/actions/runs/50718293951)
 `26433b346` includes them, [streaming CI stabilization](https://github.com/TRO-Wolf/repark/pull/1632)
 and the [smoke workflow changes](https://github.com/TRO-Wolf/repark/pull/1638).
 Its debug wheel SHA-256 is
@@ -86,7 +91,7 @@ Only **Now** is in progress. Revisit these dependencies when the evidence change
 | Waiting work | Who unblocks it | Evidence needed |
 |---|---|---|
 | M1 · Iceberg qualification | Release owner selects a candidate and authorizes private scratch access or runs the live checks | Reconcile G1–G10. The prior 8/10 included G5/G6 on v1.5.11 only. Repeat G5/G6/G8 on the release commit, reassess G9 and seek G10 approval. G8 requires 334 cells per catalog and 2,176 local cells. |
-| M3 · S3-SCALAR and B1c-1 | Engine maintainer resumes when safety work clears or depends on external evidence | Rerun the 12 mutations from `790ba6043` on the integrated base. Test the comparator on partitions, empty schemas and type differences. |
+| M3 · S3-SCALAR and B1c-1 | Engine maintainer resumes when safety work clears or depends on external evidence | The [integrated grid](docs/cutover/staging-review-2026-12-21.md#shadow-comparisons) has 148 differences and 547 unjudged cases. Resolve serving type drift and recheck mutations on the candidate. |
 
 <!-- closed-campaigns -->
 

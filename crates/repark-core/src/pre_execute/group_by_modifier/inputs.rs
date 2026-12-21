@@ -9,7 +9,7 @@ use datafusion::sql::sqlparser::ast::{
 use datafusion::sql::sqlparser::dialect::{Dialect, dialect_from_str};
 use datafusion::sql::sqlparser::parser::Parser;
 
-use super::{Rules, Shape, offset, standard, try_regroup};
+use super::{Location, Rules, Shape, offset, standard, try_regroup};
 
 mod resolve;
 
@@ -27,31 +27,43 @@ pub(crate) async fn regroup(
         let state = state.read();
         match try_regroup(sql, dialect.as_ref(), Rules::of(&state)) {
             Err(shape @ (Shape::AliasKey | Shape::EqualKeys)) => {
-                (shape, candidates(sql, dialect.as_ref()))
+                (shape, collect_candidates(sql, dialect.as_ref()))
             }
             result => return result.map_err(Shape::refusal),
         }
     };
     let candidates = candidates.ok_or_else(|| shape.refusal())?;
-    let check = |text: String| {
+    let check = |text: String, verified: &[Location]| {
         let dialect = dialect_from_str(dialect_name).ok_or(shape)?;
         let state = ctx.state_ref();
         let state = state.read();
-        try_regroup(&text, dialect.as_ref(), Rules::of(&state)).map(|result| result.or(Some(text)))
+        let rules = Rules {
+            verified,
+            ..Rules::of(&state)
+        };
+        try_regroup(&text, dialect.as_ref(), rules).map(|result| result.or(Some(text)))
     };
-    if shape == Shape::AliasKey
-        && let Some(text) = qualify(ctx, sql, &candidates, spark_fold.unwrap_or(false)).await
-    {
-        match check(text) {
+    if shape == Shape::AliasKey {
+        let qualified = qualify(ctx, sql, &candidates.tables, spark_fold.unwrap_or(false)).await;
+        let text = qualified.as_deref().unwrap_or(sql);
+        let verified = if qualified.is_some() {
+            let checked = dialect_from_str(dialect_name)
+                .and_then(|dialect| collect_candidates(text, dialect.as_ref()))
+                .ok_or_else(|| shape.refusal())?;
+            checked.verify(ctx).await
+        } else {
+            candidates.verify(ctx).await
+        };
+        match check(text.to_owned(), &verified) {
             Err(Shape::AliasKey) if spark_fold.is_some() => (),
             other => return other.map_err(Shape::refusal),
         }
     }
     let fold = spark_fold.ok_or_else(|| shape.refusal())?;
-    let rewritten = resolve::rewrite(ctx, sql, dialect_name, fold, &candidates)
+    let rewritten = resolve::rewrite(ctx, sql, dialect_name, fold, &candidates.tables)
         .await
         .ok_or_else(|| shape.refusal())?;
-    check(rewritten).map_err(Shape::refusal)
+    check(rewritten, &[]).map_err(Shape::refusal)
 }
 
 struct Candidate {
@@ -85,29 +97,14 @@ impl Candidate {
         let GroupByExpr::Expressions(elements, modifiers) = &select.group_by else {
             return None;
         };
+        let keys = standard::alias_references(select, false).0;
         if modifiers.is_empty()
+            && keys.is_empty()
             && !elements
                 .iter()
                 .any(|e| matches!(e, Expr::GroupingSets(_) | Expr::Cube(_) | Expr::Rollup(_)))
         {
             return None;
-        }
-        let mut keys = Vec::new();
-        for element in elements {
-            match element {
-                Expr::GroupingSets(sets) | Expr::Cube(sets) | Expr::Rollup(sets) => {
-                    for key in sets.iter().flatten() {
-                        if let Some((id, _)) = standard::alias_binding(key, &select.projection) {
-                            keys.push(id.clone());
-                        }
-                    }
-                }
-                other => {
-                    if let Some((id, _)) = standard::alias_binding(other, &select.projection) {
-                        keys.push(id.clone());
-                    }
-                }
-            }
         }
         Some(Self {
             table: name.clone(),
@@ -118,7 +115,23 @@ impl Candidate {
 }
 
 #[derive(Default)]
-struct Candidates(Vec<Candidate>);
+struct Candidates {
+    tables: Vec<Candidate>,
+    inputs: Vec<(Location, String)>,
+}
+
+impl Candidates {
+    async fn verify(&self, ctx: &SessionContext) -> Vec<Location> {
+        let mut verified = Vec::new();
+        let state = ctx.state();
+        for (at, query) in &self.inputs {
+            if state.create_logical_plan(query).await.is_ok() {
+                verified.push(*at);
+            }
+        }
+        verified
+    }
+}
 
 impl Visitor for Candidates {
     type Break = ();
@@ -132,20 +145,32 @@ impl Visitor for Candidates {
 
     fn pre_visit_select(&mut self, select: &Select) -> ControlFlow<()> {
         if let Some(candidate) = Candidate::from_select(select) {
-            self.0.push(candidate);
+            self.tables.push(candidate);
+        }
+        let (_, inputs) = standard::alias_references(select, false);
+        if !inputs.is_empty() && !select.from.is_empty() {
+            let from = select
+                .from
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join(", ");
+            for (at, expr) in inputs {
+                self.inputs.push((at, format!("SELECT {expr} FROM {from}")));
+            }
         }
         ControlFlow::Continue(())
     }
 }
 
-fn candidates(sql: &str, dialect: &dyn Dialect) -> Option<Vec<Candidate>> {
+fn collect_candidates(sql: &str, dialect: &dyn Dialect) -> Option<Candidates> {
     let statements = Parser::parse_sql(dialect, sql).ok()?;
     let [statement] = statements.as_slice() else {
         return None;
     };
     let mut candidates = Candidates::default();
     statement.visit(&mut candidates).continue_value()?;
-    Some(candidates.0)
+    Some(candidates)
 }
 
 async fn qualify(
@@ -187,6 +212,7 @@ async fn qualify(
         return None;
     }
     edits.sort_unstable();
+    edits.dedup();
     let mut qualified = sql.to_owned();
     for (at, prefix) in edits.into_iter().rev() {
         qualified.insert_str(at, &prefix);

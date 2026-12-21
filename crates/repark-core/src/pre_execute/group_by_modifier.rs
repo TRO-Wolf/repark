@@ -116,6 +116,8 @@ pub(crate) use options::{
 #[derive(Clone, Copy)]
 pub(crate) struct Rules<'a> {
     ordinal: bool,
+    aliases: bool,
+    verified: &'a [Location],
     grouping_id: bool,
     aggregates: &'a HashMap<String, Arc<AggregateUDF>>,
 }
@@ -124,6 +126,8 @@ impl<'a> Rules<'a> {
     pub(crate) fn of(state: &'a SessionState) -> Self {
         Self {
             ordinal: group_by_ordinal(state.config_options()),
+            aliases: group_by_aliases(state.config_options()),
+            verified: &[],
             grouping_id: true,
             aggregates: state.aggregate_functions(),
         }
@@ -192,7 +196,7 @@ fn regroup_body(body: &mut SetExpr, rules: Rules<'_>) -> ControlFlow<Shape> {
     match body {
         SetExpr::Select(select) => {
             regroup_group_by(&mut select.group_by, &select.projection, rules)?;
-            standard::check(&select.group_by, &select.projection)
+            standard::check(select, rules)
         }
         SetExpr::SetOperation { left, right, .. } => {
             regroup_body(left, rules)?;
@@ -409,7 +413,12 @@ fn try_regroup(
             .windows(word.len())
             .any(|window| window.eq_ignore_ascii_case(word))
     });
-    if !mentioned {
+    if !mentioned
+        && ((rules.aliases && !bytes.contains(&b'.'))
+            || !bytes
+                .windows(5)
+                .any(|word| word.eq_ignore_ascii_case(b"group")))
+    {
         return Ok(None);
     }
     rewrite(sql, Scope { dialect, rules })

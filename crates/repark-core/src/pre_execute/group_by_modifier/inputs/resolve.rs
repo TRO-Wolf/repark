@@ -5,8 +5,9 @@ use datafusion::arrow::datatypes::DataType;
 use datafusion::prelude::SessionContext;
 use datafusion::sql::planner::object_name_to_table_reference;
 use datafusion::sql::sqlparser::ast::{
-    Expr, FunctionArg, FunctionArgExpr, FunctionArguments, GroupByExpr, Ident, Query, Select,
-    SelectItem, SetExpr, Statement, TableFactor, Value, Visit, VisitMut, Visitor, VisitorMut,
+    BinaryOperator, Expr, FunctionArg, FunctionArgExpr, FunctionArguments, GroupByExpr, Ident,
+    Query, Select, SelectItem, SetExpr, Statement, TableFactor, UnaryOperator, Value, Visit,
+    VisitMut, Visitor, VisitorMut,
 };
 use datafusion::sql::sqlparser::dialect::{Dialect, dialect_from_str};
 use datafusion::sql::sqlparser::parser::Parser;
@@ -44,6 +45,24 @@ impl Visitor for Stable<'_> {
     fn pre_visit_expr(&mut self, expr: &Expr) -> ControlFlow<()> {
         match expr {
             Expr::Identifier(id) if self.0.integers.iter().any(|name| self.0.matches(name, id)) => {
+            }
+            Expr::UnaryOp {
+                op: UnaryOperator::Not,
+                expr,
+            } => {
+                let mut inner = expr.as_ref();
+                while let Expr::Nested(nested) = inner {
+                    inner = nested;
+                }
+                if matches!(
+                    inner,
+                    Expr::BinaryOp {
+                        op: BinaryOperator::NotEq,
+                        ..
+                    }
+                ) {
+                    return ControlFlow::Break(());
+                }
             }
             Expr::Nested(_)
             | Expr::UnaryOp { .. }
@@ -217,6 +236,7 @@ fn aggregate(call: &datafusion::sql::sqlparser::ast::Function, columns: &Columns
 impl Rewrite<'_> {
     fn slots(&self, projection: &[SelectItem], sets: &[Vec<Expr>]) -> Option<Slots> {
         let mut first = BTreeMap::new();
+        let mut possible = BTreeMap::new();
         let mut slots = Slots::default();
         for key in sets.iter().flatten() {
             if let Expr::Identifier(id) = key
@@ -247,6 +267,14 @@ impl Rewrite<'_> {
                 return None;
             }
             let identity = standard::signature(key, true);
+            let collision = standard::potential(identity.clone());
+            if possible
+                .entry(collision)
+                .or_insert_with(|| identity.clone())
+                != &identity
+            {
+                return None;
+            }
             let prior = *first.entry(identity.clone()).or_insert(key);
             if prior != key && !slots.by_expr.contains_key(&identity) {
                 let slot = slots.add(prior.clone());
@@ -268,7 +296,7 @@ impl Rewrite<'_> {
         }
         regroup_group_by(&mut select.group_by, &select.projection, self.rules).continue_value()?;
         if !matches!(
-            standard::check(&select.group_by, &select.projection),
+            standard::check(select, self.rules),
             ControlFlow::Break(Shape::AliasKey | Shape::EqualKeys)
         ) {
             return None;

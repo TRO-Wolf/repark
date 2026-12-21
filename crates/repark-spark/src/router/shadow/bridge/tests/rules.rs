@@ -1,4 +1,4 @@
-pub(super) const KEPT: [&str; 58] = [
+pub(super) const KEPT: [&str; 59] = [
     "repark_frame_settings",
     "generator_alias_mark",
     "resolve_grouping_function",
@@ -54,6 +54,7 @@ pub(super) const KEPT: [&str; 58] = [
     "repark_store_overflow_cast",
     "repark_float_decimal_store",
     "repark_optimizer_seat_config",
+    "repark_preserve_xor",
     "signed_zero_literals",
     "repark_cast_shield",
     "repark_scalar_subquery_nullability",

@@ -2,11 +2,12 @@ use std::collections::btree_map::{BTreeMap, Entry};
 use std::ops::ControlFlow;
 
 use datafusion::sql::sqlparser::ast::{
-    BinaryOperator as Op, CastKind, CeilFloorKind, DateTimeField, Expr, FunctionArg,
-    FunctionArgExpr, FunctionArguments, GroupByExpr, Ident, SelectItem, UnaryOperator, Value,
+    AccessExpr, BinaryOperator as Op, CastKind, CeilFloorKind, DateTimeField, Expr, FunctionArg,
+    FunctionArgExpr, FunctionArguments, GroupByExpr, Ident, Query, Select, SelectItem,
+    UnaryOperator, Value, Visit, Visitor,
 };
 
-use super::{Shape, hive_sets};
+use super::{Location, Rules, Shape, hive_sets};
 
 pub(super) const EQUAL_KEYS: &str = "GROUPING-SET-EQUAL-KEYS-1: grouping expressions may name the same Spark key. \
     Use one spelling throughout the query.";
@@ -166,10 +167,114 @@ pub(super) fn alias_binding<'a>(
     })
 }
 
-pub(super) fn check(group_by: &GroupByExpr, projection: &[SelectItem]) -> ControlFlow<Shape> {
-    let GroupByExpr::Expressions(elements, _) = group_by else {
+struct AliasReferences<'a> {
+    select: &'a Select,
+    depth: usize,
+    aliases: bool,
+    names: Vec<Ident>,
+    inputs: Vec<(Location, Expr)>,
+}
+
+impl Visitor for AliasReferences<'_> {
+    type Break = ();
+
+    fn pre_visit_query(&mut self, _: &Query) -> ControlFlow<()> {
+        self.depth += 1;
+        ControlFlow::Continue(())
+    }
+
+    fn post_visit_query(&mut self, _: &Query) -> ControlFlow<()> {
+        self.depth -= 1;
+        ControlFlow::Continue(())
+    }
+
+    fn pre_visit_expr(&mut self, expr: &Expr) -> ControlFlow<()> {
+        if self.depth != 0 {
+            return ControlFlow::Continue(());
+        }
+        let projection = &self.select.projection;
+        match expr {
+            Expr::Identifier(id) => {
+                for item in projection {
+                    let SelectItem::ExprWithAlias { expr: value, alias } = item else {
+                        continue;
+                    };
+                    if !id.value.eq_ignore_ascii_case(&alias.value) {
+                        continue;
+                    }
+                    let mut input = value;
+                    while let Expr::Nested(inner)
+                    | Expr::UnaryOp {
+                        op: UnaryOperator::Plus,
+                        expr: inner,
+                    } = input
+                    {
+                        input = inner;
+                    }
+                    match input {
+                        Expr::Identifier(column) if column == id => (),
+                        Expr::CompoundIdentifier(ids)
+                            if ids.last().is_some_and(|column| {
+                                column == id
+                                    || self.aliases && column.value.eq_ignore_ascii_case(&id.value)
+                            }) =>
+                        {
+                            if !self.aliases
+                                || !matches!(self.select.from.as_slice(), [source] if source.joins.is_empty())
+                            {
+                                self.inputs.push((id.span.start, expr.clone()));
+                            }
+                        }
+                        _ if !self.aliases => self.names.push(id.clone()),
+                        _ => (),
+                    }
+                }
+            }
+            Expr::CompoundIdentifier(ids) if let Some(id) = ids.first() => {
+                if projection.iter().any(|item| {
+                    matches!(item, SelectItem::ExprWithAlias { alias, .. }
+                    if alias.value.eq_ignore_ascii_case(&id.value))
+                }) {
+                    self.inputs.push((id.span.start, expr.clone()));
+                }
+            }
+            Expr::CompoundFieldAccess { root, access_chain }
+                if self.aliases
+                    && matches!(access_chain.first(), Some(AccessExpr::Dot(_)))
+                    && let Some((id, _)) = alias_binding(root, projection) =>
+            {
+                self.names.push(id.clone());
+            }
+            _ => (),
+        }
+        ControlFlow::Continue(())
+    }
+}
+
+pub(super) fn alias_references(
+    select: &Select,
+    aliases: bool,
+) -> (Vec<Ident>, Vec<(Location, Expr)>) {
+    let mut refs = AliasReferences {
+        select,
+        aliases,
+        depth: 0,
+        names: Vec::new(),
+        inputs: Vec::new(),
+    };
+    let _ = select.group_by.visit(&mut refs);
+    (refs.names, refs.inputs)
+}
+
+pub(super) fn check(select: &Select, rules: Rules<'_>) -> ControlFlow<Shape> {
+    let GroupByExpr::Expressions(elements, _) = &select.group_by else {
         return ControlFlow::Continue(());
     };
+    let projection = &select.projection;
+    let (names, inputs) = alias_references(select, rules.aliases);
+    if !names.is_empty() || inputs.iter().any(|(at, _)| !rules.verified.contains(at)) {
+        return ControlFlow::Break(Shape::AliasKey);
+    }
     if !elements
         .iter()
         .any(|e| matches!(e, Expr::GroupingSets(_) | Expr::Rollup(_) | Expr::Cube(_)))
@@ -196,7 +301,7 @@ fn number(n: i32) -> Key {
     )))
 }
 
-fn potential(key: Key) -> Key {
+pub(super) fn potential(key: Key) -> Key {
     let (mut name, mut args) = match key {
         Key::Call(name, args) => (name, args),
         Key::Other(expr) => {

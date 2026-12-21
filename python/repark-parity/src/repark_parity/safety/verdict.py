@@ -20,7 +20,7 @@ def load_writes() -> dict[str, list]:
     raw = REFERENCE.read_bytes()
     if (
         hashlib.sha256(raw).hexdigest()
-        != "09b5ce350b31693137ab46b577def795a410845c3cc04f27a35a57da89b884f9"
+        != "1579e754ff7a8ab9f71abc7a2c94b4614dba9cb839ebf6413d02b880281f8108"
     ):
         raise ValueError("Unreviewed Spark write reference")
     return json.loads(raw)

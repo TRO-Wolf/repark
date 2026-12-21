@@ -2,8 +2,8 @@ section	source	reason	count	shapes
 total	facade	rows differ	8879	1335
 total	facade	rows equal	90194	12022
 total	facade	rows not compared	8768	1693
-total	grid	rows differ	143	143
-total	grid	rows equal	2857	2857
+total	grid	rows differ	148	148
+total	grid	rows equal	2918	2918
 total	grid	rows not compared	547	547
 differ	facade	column count	2	1
 differ	facade	column types	8694	1297
@@ -16,7 +16,7 @@ differ	facade	value kind text vs number	11	3
 differ	facade	value nested kind number vs text	4	2
 differ	facade	value number	58	9
 differ	facade	value text	14	2
-differ	grid	column types	130	130
+differ	grid	column types	135	135
 differ	grid	old route errors	10	10
 differ	grid	old route errors [CAST_INVALID_INPUT]	2	2
 differ	grid	row count new more	1	1
@@ -1388,6 +1388,7 @@ shape	facade	99625209815333 column types	4	1
 shape	facade	99895076028080 column types	4	1
 equal	grid	a3.k1001:question	1	1
 equal	grid	a3.k1002:question	1	1
+equal	grid	a3.k1004:question	1	1
 equal	grid	a3.k1005:question	1	1
 equal	grid	a3.k1007:question	1	1
 equal	grid	a3.k1009:question	1	1
@@ -1403,7 +1404,9 @@ equal	grid	a3.k1025:question	1	1
 equal	grid	a3.k1027:question	1	1
 equal	grid	a3.k1029:question	1	1
 equal	grid	a3.k102:question	1	1
+equal	grid	a3.k1035:question	1	1
 equal	grid	a3.k103:question	1	1
+equal	grid	a3.k1042:question	1	1
 equal	grid	a3.k1043:question	1	1
 equal	grid	a3.k1045:question	1	1
 equal	grid	a3.k1048:question	1	1
@@ -1453,6 +1456,7 @@ equal	grid	a3.k1129:question	1	1
 equal	grid	a3.k112:question	1	1
 equal	grid	a3.k1134:question	1	1
 equal	grid	a3.k1137:question	1	1
+equal	grid	a3.k1138:question	1	1
 equal	grid	a3.k1139:question	1	1
 equal	grid	a3.k1141:question	1	1
 equal	grid	a3.k1144:question	1	1
@@ -1497,6 +1501,7 @@ equal	grid	a3.k1217:question	1	1
 equal	grid	a3.k1218:question	1	1
 equal	grid	a3.k121:question	1	1
 equal	grid	a3.k1220:question	1	1
+equal	grid	a3.k1221:question	1	1
 equal	grid	a3.k1225:question	1	1
 equal	grid	a3.k122:question	1	1
 equal	grid	a3.k1230:question	1	1
@@ -1533,6 +1538,7 @@ equal	grid	a3.k1291:question	1	1
 equal	grid	a3.k1292:question	1	1
 equal	grid	a3.k1294:question	1	1
 equal	grid	a3.k129:question	1	1
+equal	grid	a3.k130:question	1	1
 equal	grid	a3.k1310:question	1	1
 equal	grid	a3.k1312:question	1	1
 equal	grid	a3.k1313:question	1	1
@@ -1581,6 +1587,7 @@ equal	grid	a3.k1386:question	1	1
 equal	grid	a3.k1387:question	1	1
 equal	grid	a3.k1389:question	1	1
 equal	grid	a3.k1392:question	1	1
+equal	grid	a3.k1393:question	1	1
 equal	grid	a3.k1399:question	1	1
 equal	grid	a3.k139:question	1	1
 equal	grid	a3.k1402:question	1	1
@@ -1650,6 +1657,7 @@ equal	grid	a3.k151:question	1	1
 equal	grid	a3.k1520:question	1	1
 equal	grid	a3.k1521:question	1	1
 equal	grid	a3.k1523:question	1	1
+equal	grid	a3.k1524:question	1	1
 equal	grid	a3.k1525:question	1	1
 equal	grid	a3.k1527:question	1	1
 equal	grid	a3.k1528:question	1	1
@@ -1666,6 +1674,7 @@ equal	grid	a3.k1549:question	1	1
 equal	grid	a3.k1551:question	1	1
 equal	grid	a3.k1557:question	1	1
 equal	grid	a3.k1558:question	1	1
+equal	grid	a3.k1565:question	1	1
 equal	grid	a3.k1566:question	1	1
 equal	grid	a3.k1567:question	1	1
 equal	grid	a3.k1571:question	1	1
@@ -1738,6 +1747,7 @@ equal	grid	a3.k1720:question	1	1
 equal	grid	a3.k1725:question	1	1
 equal	grid	a3.k1728:question	1	1
 equal	grid	a3.k1730:question	1	1
+equal	grid	a3.k1732:question	1	1
 equal	grid	a3.k1734:question	1	1
 equal	grid	a3.k1740:question	1	1
 equal	grid	a3.k1742:question	1	1
@@ -1781,6 +1791,7 @@ equal	grid	a3.k1813:question	1	1
 equal	grid	a3.k1814:question	1	1
 equal	grid	a3.k1815:question	1	1
 equal	grid	a3.k1824:question	1	1
+equal	grid	a3.k1826:question	1	1
 equal	grid	a3.k1829:question	1	1
 equal	grid	a3.k182:question	1	1
 equal	grid	a3.k1831:question	1	1
@@ -1853,6 +1864,7 @@ equal	grid	a3.k2000:question	1	1
 equal	grid	a3.k2002:question	1	1
 equal	grid	a3.k2007:question	1	1
 equal	grid	a3.k2008:question	1	1
+equal	grid	a3.k2009:question	1	1
 equal	grid	a3.k200:question	1	1
 equal	grid	a3.k2010:question	1	1
 equal	grid	a3.k2011:question	1	1
@@ -1865,6 +1877,7 @@ equal	grid	a3.k2026:question	1	1
 equal	grid	a3.k2027:question	1	1
 equal	grid	a3.k2032:question	1	1
 equal	grid	a3.k2035:question	1	1
+equal	grid	a3.k2038:question	1	1
 equal	grid	a3.k2040:question	1	1
 equal	grid	a3.k204:question	1	1
 equal	grid	a3.k2054:question	1	1
@@ -1970,6 +1983,7 @@ equal	grid	a3.k2253:question	1	1
 equal	grid	a3.k2254:question	1	1
 equal	grid	a3.k225:question	1	1
 equal	grid	a3.k2260:question	1	1
+equal	grid	a3.k2261:question	1	1
 equal	grid	a3.k2263:question	1	1
 equal	grid	a3.k2264:question	1	1
 equal	grid	a3.k2265:question	1	1
@@ -2069,6 +2083,7 @@ equal	grid	a3.k2453:question	1	1
 equal	grid	a3.k2456:question	1	1
 equal	grid	a3.k2457:question	1	1
 equal	grid	a3.k245:question	1	1
+equal	grid	a3.k2461:question	1	1
 equal	grid	a3.k2463:question	1	1
 equal	grid	a3.k2464:question	1	1
 equal	grid	a3.k2466:question	1	1
@@ -2077,10 +2092,13 @@ equal	grid	a3.k2471:question	1	1
 equal	grid	a3.k2473:question	1	1
 equal	grid	a3.k2474:question	1	1
 equal	grid	a3.k2478:question	1	1
+equal	grid	a3.k2481:question	1	1
 equal	grid	a3.k2483:question	1	1
 equal	grid	a3.k248:question	1	1
+equal	grid	a3.k2490:question	1	1
 equal	grid	a3.k2495:question	1	1
 equal	grid	a3.k2497:question	1	1
+equal	grid	a3.k249:question	1	1
 equal	grid	a3.k2501:question	1	1
 equal	grid	a3.k2502:question	1	1
 equal	grid	a3.k2506:question	1	1
@@ -2199,6 +2217,7 @@ equal	grid	a3.k2733:question	1	1
 equal	grid	a3.k2735:question	1	1
 equal	grid	a3.k2736:question	1	1
 equal	grid	a3.k2738:question	1	1
+equal	grid	a3.k2739:question	1	1
 equal	grid	a3.k2745:question	1	1
 equal	grid	a3.k2748:question	1	1
 equal	grid	a3.k274:question	1	1
@@ -2263,8 +2282,10 @@ equal	grid	a3.k317:question	1	1
 equal	grid	a3.k318:question	1	1
 equal	grid	a3.k328:question	1	1
 equal	grid	a3.k330:question	1	1
+equal	grid	a3.k332:question	1	1
 equal	grid	a3.k333:question	1	1
 equal	grid	a3.k334:question	1	1
+equal	grid	a3.k336:question	1	1
 equal	grid	a3.k337:question	1	1
 equal	grid	a3.k339:question	1	1
 equal	grid	a3.k345:question	1	1
@@ -2324,6 +2345,8 @@ equal	grid	a3.k460:question	1	1
 equal	grid	a3.k461:question	1	1
 equal	grid	a3.k464:question	1	1
 equal	grid	a3.k466:question	1	1
+equal	grid	a3.k467:question	1	1
+equal	grid	a3.k469:question	1	1
 equal	grid	a3.k46:question	1	1
 equal	grid	a3.k476:question	1	1
 equal	grid	a3.k480:question	1	1
@@ -2462,6 +2485,7 @@ equal	grid	a3.k742:question	1	1
 equal	grid	a3.k743:question	1	1
 equal	grid	a3.k744:question	1	1
 equal	grid	a3.k747:question	1	1
+equal	grid	a3.k749:question	1	1
 equal	grid	a3.k750:question	1	1
 equal	grid	a3.k751:question	1	1
 equal	grid	a3.k752:question	1	1
@@ -2492,6 +2516,7 @@ equal	grid	a3.k811:question	1	1
 equal	grid	a3.k816:question	1	1
 equal	grid	a3.k817:question	1	1
 equal	grid	a3.k818:question	1	1
+equal	grid	a3.k81:question	1	1
 equal	grid	a3.k823:question	1	1
 equal	grid	a3.k826:question	1	1
 equal	grid	a3.k827:question	1	1
@@ -3814,6 +3839,7 @@ equal	grid	gn.k14:question	1	1
 equal	grid	gn.k151:question	1	1
 equal	grid	gn.k154:question	1	1
 equal	grid	gn.k15:question	1	1
+equal	grid	gn.k162:question	1	1
 equal	grid	gn.k166:question	1	1
 equal	grid	gn.k169:question	1	1
 equal	grid	gn.k171:question	1	1
@@ -3883,6 +3909,7 @@ equal	grid	gn.k438:question	1	1
 equal	grid	gn.k440:question	1	1
 equal	grid	gn.k443:question	1	1
 equal	grid	gn.k447:question	1	1
+equal	grid	gn.k448:question	1	1
 equal	grid	gn.k455:question	1	1
 equal	grid	gn.k456:question	1	1
 equal	grid	gn.k45:question	1	1
@@ -3937,6 +3964,8 @@ equal	grid	gn.s1.table912:question	1	1
 equal	grid	gn.s1.table913:question	1	1
 equal	grid	gn.s1.table914:question	1	1
 equal	grid	gn.s1.table915:question	1	1
+equal	grid	gn.s1.table916:question	1	1
+equal	grid	gn.s1.table917:question	1	1
 equal	grid	gn.s1.table920:question	1	1
 equal	grid	gn.s1.table921:question	1	1
 equal	grid	gn.s1.table922:question	1	1
@@ -4235,6 +4264,38 @@ equal	grid	set2f1.s1.orderall4:question	1	1
 equal	grid	set2f1.s1.orderall5:question	1	1
 equal	grid	set2f1.s1.orderall8:question	1	1
 equal	grid	set2f1.s1.orderall9:question	1	1
+equal	grid	sq.k101:question	1	1
+equal	grid	sq.k107:question	1	1
+equal	grid	sq.k109:question	1	1
+equal	grid	sq.k114:question	1	1
+equal	grid	sq.k120:question	1	1
+equal	grid	sq.k129:question	1	1
+equal	grid	sq.k12:question	1	1
+equal	grid	sq.k145:question	1	1
+equal	grid	sq.k149:question	1	1
+equal	grid	sq.k159:question	1	1
+equal	grid	sq.k167:question	1	1
+equal	grid	sq.k176:question	1	1
+equal	grid	sq.k177:question	1	1
+equal	grid	sq.k179:question	1	1
+equal	grid	sq.k189:question	1	1
+equal	grid	sq.k190:question	1	1
+equal	grid	sq.k20:question	1	1
+equal	grid	sq.k27:question	1	1
+equal	grid	sq.k28:question	1	1
+equal	grid	sq.k30:question	1	1
+equal	grid	sq.k31:question	1	1
+equal	grid	sq.k44:question	1	1
+equal	grid	sq.k55:question	1	1
+equal	grid	sq.k69:question	1	1
+equal	grid	sq.k72:question	1	1
+equal	grid	sq.k73:question	1	1
+equal	grid	sq.k74:question	1	1
+equal	grid	sq.k82:question	1	1
+equal	grid	sq.k88:question	1	1
+equal	grid	sq.k8:question	1	1
+equal	grid	sq.s1.scalar170:question	1	1
+equal	grid	sq.s1.scalar173:question	1	1
 equal	grid	x.ci.0007:question	1	1
 equal	grid	x.ci.0010:question	1	1
 equal	grid	x.ci.0012:question	1	1
@@ -4243,4 +4304,699 @@ equal	grid	x.cs.0010:question	1	1
 equal	grid	x.cs.0012:question	1	1
 equal	grid	x4.s9.inlineai58:question	1	1
 equal	grid	x4.s9.inlineni58:question	1	1
+different	grid	a3.k1014:question column types	1	1
+different	grid	a3.k1031:question column types	1	1
+different	grid	a3.k1050:question column types	1	1
+different	grid	a3.k107:question column types	1	1
+different	grid	a3.k1098:question column types	1	1
+different	grid	a3.k1142:question column types	1	1
+different	grid	a3.k1183:question column types	1	1
+different	grid	a3.k1211:question column types	1	1
+different	grid	a3.k1275:question column types	1	1
+different	grid	a3.k1298:question column types	1	1
+different	grid	a3.k1303:question column types	1	1
+different	grid	a3.k1322:question column types	1	1
+different	grid	a3.k1340:question column types	1	1
+different	grid	a3.k13:question column types	1	1
+different	grid	a3.k1436:question column types	1	1
+different	grid	a3.k1445:question column types	1	1
+different	grid	a3.k1575:question column types	1	1
+different	grid	a3.k1608:question column types	1	1
+different	grid	a3.k1609:question column types	1	1
+different	grid	a3.k160:question column types	1	1
+different	grid	a3.k1665:question column types	1	1
+different	grid	a3.k1711:question column types	1	1
+different	grid	a3.k1736:question column types	1	1
+different	grid	a3.k1738:question column types	1	1
+different	grid	a3.k1795:question column types	1	1
+different	grid	a3.k1860:question column types	1	1
+different	grid	a3.k1891:question column types	1	1
+different	grid	a3.k1930:question column types	1	1
+different	grid	a3.k1938:question column types	1	1
+different	grid	a3.k1943:question column types	1	1
+different	grid	a3.k1983:question column types	1	1
+different	grid	a3.k1995:question column types	1	1
+different	grid	a3.k19:question column types	1	1
+different	grid	a3.k2050:question column types	1	1
+different	grid	a3.k2051:question column types	1	1
+different	grid	a3.k2088:question column types	1	1
+different	grid	a3.k2133:question column types	1	1
+different	grid	a3.k2160:question column types	1	1
+different	grid	a3.k2164:question column types	1	1
+different	grid	a3.k216:question column types	1	1
+different	grid	a3.k2227:question column types	1	1
+different	grid	a3.k2231:question column types	1	1
+different	grid	a3.k2287:question column types	1	1
+different	grid	a3.k2297:question column types	1	1
+different	grid	a3.k2348:question column types	1	1
+different	grid	a3.k2355:question column types	1	1
+different	grid	a3.k2389:question column types	1	1
+different	grid	a3.k238:question column types	1	1
+different	grid	a3.k2393:question column types	1	1
+different	grid	a3.k2395:question column types	1	1
+different	grid	a3.k2437:question column types	1	1
+different	grid	a3.k2446:question column types	1	1
+different	grid	a3.k2459:question column types	1	1
+different	grid	a3.k2493:question column types	1	1
+different	grid	a3.k2538:question column types	1	1
+different	grid	a3.k2570:question column types	1	1
+different	grid	a3.k2698:question column types	1	1
+different	grid	a3.k2700:question column types	1	1
+different	grid	a3.k273:question column types	1	1
+different	grid	a3.k27:question column types	1	1
+different	grid	a3.k2804:question column types	1	1
+different	grid	a3.k2811:question column types	1	1
+different	grid	a3.k319:question column types	1	1
+different	grid	a3.k362:question column types	1	1
+different	grid	a3.k36:question column types	1	1
+different	grid	a3.k418:question column types	1	1
+different	grid	a3.k424:question old route errors	1	1
+different	grid	a3.k439:question column types	1	1
+different	grid	a3.k449:question column types	1	1
+different	grid	a3.k482:question column types	1	1
+different	grid	a3.k498:question column types	1	1
+different	grid	a3.k522:question column types	1	1
+different	grid	a3.k535:question column types	1	1
+different	grid	a3.k548:question column types	1	1
+different	grid	a3.k554:question column types	1	1
+different	grid	a3.k678:question column types	1	1
+different	grid	a3.k706:question column types	1	1
+different	grid	a3.k707:question column types	1	1
+different	grid	a3.k812:question column types	1	1
+different	grid	a3.k860:question column types	1	1
+different	grid	a3.k862:question column types	1	1
+different	grid	a3.k86:question old route errors [CAST_INVALID_INPUT]	1	1
+different	grid	a3.k893:question column types	1	1
+different	grid	a3.k90:question old route errors [CAST_INVALID_INPUT]	1	1
+different	grid	a3.k917:question column types	1	1
+different	grid	a3.k92:question column types	1	1
+different	grid	a3.s1.inline442:question column types	1	1
+different	grid	a3.s1.inline718:question column types	1	1
+different	grid	a3.s1.inline999:question column types	1	1
+different	grid	a3b.k111:question column types	1	1
+different	grid	a3b.k131:question column types	1	1
+different	grid	a3b.k146:question column types	1	1
+different	grid	a3b.k15:question column types	1	1
+different	grid	a3b.k186:question column types	1	1
+different	grid	a3b.k18:question column types	1	1
+different	grid	a3b.k61:question column types	1	1
+different	grid	a3b.k72:question column types	1	1
+different	grid	a3b.k92:question column types	1	1
+different	grid	a3b.k98:question column types	1	1
+different	grid	a3c.k192:question row count new more	1	1
+different	grid	a3c.k21:question column types	1	1
+different	grid	a3c.k224:question old route errors	1	1
+different	grid	a3c.k228:question column types	1	1
+different	grid	a3c.k282:question column types	1	1
+different	grid	a3c.k334:question column types	1	1
+different	grid	a3c.k44:question column types	1	1
+different	grid	a3c.k464:question column types	1	1
+different	grid	a3d.k91:question column types	1	1
+different	grid	edge.033.legacy:question old route errors	1	1
+different	grid	edge.034.legacy:question old route errors	1	1
+different	grid	fail.079.ansi:question column types	1	1
+different	grid	fail.079.legacy:question column types	1	1
+different	grid	fail.080.ansi:question column types	1	1
+different	grid	fail.080.legacy:question column types	1	1
+different	grid	fail.081.ansi:question column types	1	1
+different	grid	fail.081.legacy:question column types	1	1
+different	grid	fail.131.legacy:question old route errors	1	1
+different	grid	fail.132.legacy:question old route errors	1	1
+different	grid	fail.134.legacy:question old route errors	1	1
+different	grid	fail.144.legacy:question old route errors	1	1
+different	grid	gn.k105:question column types	1	1
+different	grid	gn.k149:question column types	1	1
+different	grid	gn.x0.shape10:question column types	1	1
+different	grid	gn.x1.shape10:question column types	1	1
+different	grid	gn.z0.name1:question column types	1	1
+different	grid	gn.z0.name3:question column types	1	1
+different	grid	gn.z1.name1:question column types	1	1
+different	grid	gn.z1.name3:question column types	1	1
+different	grid	n.ci.0073:question column types	1	1
+different	grid	n.ci.0074:question column types	1	1
+different	grid	n.ci.0075:question column types	1	1
+different	grid	n.ci.0082:question column types	1	1
+different	grid	n.ci.0105:question old route errors	1	1
+different	grid	n.cs.0073:question column types	1	1
+different	grid	n.cs.0074:question column types	1	1
+different	grid	n.cs.0075:question column types	1	1
+different	grid	n.cs.0082:question column types	1	1
+different	grid	n.cs.0105:question old route errors	1	1
+different	grid	name.020:question column types	1	1
+different	grid	name.033:question column types	1	1
+different	grid	sq.f3.inline50:question column types	1	1
+different	grid	sq.f3.inline51:question column types	1	1
+different	grid	sq.f3.inline52:question column types	1	1
+different	grid	sq.k147:question column types	1	1
+different	grid	sq.k97:question column types	1	1
+different	grid	sq.s1.scalar237:question column types	1	1
+different	grid	sq.s1.scalar250:question column types	1	1
+different	grid	sq.s1.scalar261:question column types	1	1
+uncompared	grid	a3.k1008:question new plan run error	1	1
+uncompared	grid	a3.k1018:question new plan run error	1	1
+uncompared	grid	a3.k1028:question new plan run error	1	1
+uncompared	grid	a3.k1036:question new plan run error	1	1
+uncompared	grid	a3.k1038:question new plan run error	1	1
+uncompared	grid	a3.k1046:question new plan run error	1	1
+uncompared	grid	a3.k104:question new plan run error	1	1
+uncompared	grid	a3.k1053:question new plan run error	1	1
+uncompared	grid	a3.k1055:question new plan run error	1	1
+uncompared	grid	a3.k1059:question new plan run error	1	1
+uncompared	grid	a3.k105:question function stable another	1	1
+uncompared	grid	a3.k106:question new plan run error	1	1
+uncompared	grid	a3.k1080:question function stable another	1	1
+uncompared	grid	a3.k1087:question new plan run error	1	1
+uncompared	grid	a3.k1094:question new plan run error	1	1
+uncompared	grid	a3.k1099:question text localtimestamp	1	1
+uncompared	grid	a3.k10:question new plan run error	1	1
+uncompared	grid	a3.k1117:question new plan run error	1	1
+uncompared	grid	a3.k1122:question new plan run error	1	1
+uncompared	grid	a3.k1123:question new plan run error	1	1
+uncompared	grid	a3.k1131:question new plan run error	1	1
+uncompared	grid	a3.k1140:question new plan run error	1	1
+uncompared	grid	a3.k1143:question new plan run error	1	1
+uncompared	grid	a3.k1148:question new plan run error	1	1
+uncompared	grid	a3.k1152:question new plan run error	1	1
+uncompared	grid	a3.k1158:question new plan run error	1	1
+uncompared	grid	a3.k1179:question function stable another	1	1
+uncompared	grid	a3.k1181:question new plan run error	1	1
+uncompared	grid	a3.k1188:question new plan run error	1	1
+uncompared	grid	a3.k1191:question new plan run error	1	1
+uncompared	grid	a3.k1192:question new plan run error	1	1
+uncompared	grid	a3.k1194:question new plan run error	1	1
+uncompared	grid	a3.k119:question new plan run error	1	1
+uncompared	grid	a3.k1214:question function stable another	1	1
+uncompared	grid	a3.k1219:question function stable another	1	1
+uncompared	grid	a3.k1224:question new plan run error	1	1
+uncompared	grid	a3.k1226:question new plan run error	1	1
+uncompared	grid	a3.k1229:question new plan run error	1	1
+uncompared	grid	a3.k1233:question new plan run error	1	1
+uncompared	grid	a3.k1243:question new plan run error	1	1
+uncompared	grid	a3.k1259:question new plan run error	1	1
+uncompared	grid	a3.k1260:question new plan run error	1	1
+uncompared	grid	a3.k1262:question new plan run error	1	1
+uncompared	grid	a3.k1264:question new plan panic	1	1
+uncompared	grid	a3.k1267:question new plan run error	1	1
+uncompared	grid	a3.k1274:question new plan run error	1	1
+uncompared	grid	a3.k1287:question new plan run error	1	1
+uncompared	grid	a3.k1288:question new plan run error	1	1
+uncompared	grid	a3.k1289:question new plan run error	1	1
+uncompared	grid	a3.k1299:question new plan run error	1	1
+uncompared	grid	a3.k1300:question new plan run error	1	1
+uncompared	grid	a3.k1301:question new plan run error	1	1
+uncompared	grid	a3.k1309:question new plan run error	1	1
+uncompared	grid	a3.k1318:question new plan run error	1	1
+uncompared	grid	a3.k1324:question new plan run error	1	1
+uncompared	grid	a3.k1325:question new plan run error	1	1
+uncompared	grid	a3.k132:question new plan run error	1	1
+uncompared	grid	a3.k1332:question new plan run error	1	1
+uncompared	grid	a3.k1334:question new plan run error	1	1
+uncompared	grid	a3.k1335:question new plan run error	1	1
+uncompared	grid	a3.k1343:question new plan run error	1	1
+uncompared	grid	a3.k1345:question new plan run error	1	1
+uncompared	grid	a3.k1352:question new plan run error	1	1
+uncompared	grid	a3.k1361:question new plan run error	1	1
+uncompared	grid	a3.k1363:question new plan run error	1	1
+uncompared	grid	a3.k1371:question new plan run error	1	1
+uncompared	grid	a3.k137:question function stable another	1	1
+uncompared	grid	a3.k1381:question new plan run error	1	1
+uncompared	grid	a3.k138:question new plan panic	1	1
+uncompared	grid	a3.k1390:question new plan run error	1	1
+uncompared	grid	a3.k1391:question new plan run error	1	1
+uncompared	grid	a3.k1394:question new plan run error	1	1
+uncompared	grid	a3.k1397:question new plan run error	1	1
+uncompared	grid	a3.k1398:question new plan run error	1	1
+uncompared	grid	a3.k1400:question new plan run error	1	1
+uncompared	grid	a3.k1408:question new plan run error	1	1
+uncompared	grid	a3.k1415:question new plan run error	1	1
+uncompared	grid	a3.k1424:question new plan run error	1	1
+uncompared	grid	a3.k1446:question text rand	1	1
+uncompared	grid	a3.k147:question new plan run error	1	1
+uncompared	grid	a3.k1480:question new plan run error	1	1
+uncompared	grid	a3.k1482:question new plan run error	1	1
+uncompared	grid	a3.k1489:question new plan run error	1	1
+uncompared	grid	a3.k1490:question new plan run error	1	1
+uncompared	grid	a3.k1502:question new plan run error	1	1
+uncompared	grid	a3.k1508:question function stable another	1	1
+uncompared	grid	a3.k1512:question new plan run error	1	1
+uncompared	grid	a3.k1513:question new plan run error	1	1
+uncompared	grid	a3.k1531:question new plan run error	1	1
+uncompared	grid	a3.k1533:question new plan run error	1	1
+uncompared	grid	a3.k1540:question new plan run error	1	1
+uncompared	grid	a3.k1541:question new plan panic	1	1
+uncompared	grid	a3.k1545:question new plan run error	1	1
+uncompared	grid	a3.k1552:question new plan run error	1	1
+uncompared	grid	a3.k1555:question new plan run error	1	1
+uncompared	grid	a3.k1556:question new plan run error	1	1
+uncompared	grid	a3.k1561:question new plan run error	1	1
+uncompared	grid	a3.k1568:question new plan run error	1	1
+uncompared	grid	a3.k1570:question new plan run error	1	1
+uncompared	grid	a3.k1574:question new plan run error	1	1
+uncompared	grid	a3.k1578:question new plan run error	1	1
+uncompared	grid	a3.k158:question new plan run error	1	1
+uncompared	grid	a3.k1591:question new plan run error	1	1
+uncompared	grid	a3.k159:question new plan run error	1	1
+uncompared	grid	a3.k15:question function stable another	1	1
+uncompared	grid	a3.k1602:question new plan run error	1	1
+uncompared	grid	a3.k1603:question new plan run error	1	1
+uncompared	grid	a3.k1620:question new plan run error	1	1
+uncompared	grid	a3.k1621:question new plan run error	1	1
+uncompared	grid	a3.k162:question new plan run error	1	1
+uncompared	grid	a3.k1630:question new plan run error	1	1
+uncompared	grid	a3.k1634:question new plan run error	1	1
+uncompared	grid	a3.k1636:question new plan run error	1	1
+uncompared	grid	a3.k1641:question new plan run error	1	1
+uncompared	grid	a3.k1644:question new plan run error	1	1
+uncompared	grid	a3.k1654:question new plan run error	1	1
+uncompared	grid	a3.k1659:question new plan run error	1	1
+uncompared	grid	a3.k1663:question new plan run error	1	1
+uncompared	grid	a3.k1666:question new plan run error	1	1
+uncompared	grid	a3.k1668:question new plan run error	1	1
+uncompared	grid	a3.k1674:question function stable another	1	1
+uncompared	grid	a3.k1680:question new plan run error	1	1
+uncompared	grid	a3.k1690:question text rand	1	1
+uncompared	grid	a3.k170:question new plan run error	1	1
+uncompared	grid	a3.k1715:question new plan run error	1	1
+uncompared	grid	a3.k1721:question function stable another	1	1
+uncompared	grid	a3.k1724:question new plan run error	1	1
+uncompared	grid	a3.k1729:question new plan run error	1	1
+uncompared	grid	a3.k172:question new plan run error	1	1
+uncompared	grid	a3.k1733:question new plan run error	1	1
+uncompared	grid	a3.k1744:question function stable another	1	1
+uncompared	grid	a3.k1746:question new plan run error	1	1
+uncompared	grid	a3.k1764:question new plan run error	1	1
+uncompared	grid	a3.k1785:question new plan run error	1	1
+uncompared	grid	a3.k1786:question new plan run error	1	1
+uncompared	grid	a3.k17:question new plan run error	1	1
+uncompared	grid	a3.k1806:question new plan run error	1	1
+uncompared	grid	a3.k1820:question new plan run error	1	1
+uncompared	grid	a3.k1825:question new plan run error	1	1
+uncompared	grid	a3.k1835:question new plan run error	1	1
+uncompared	grid	a3.k1844:question new plan run error	1	1
+uncompared	grid	a3.k1856:question new plan run error	1	1
+uncompared	grid	a3.k1864:question new plan run error	1	1
+uncompared	grid	a3.k1866:question new plan run error	1	1
+uncompared	grid	a3.k1868:question new plan run error	1	1
+uncompared	grid	a3.k1869:question new plan run error	1	1
+uncompared	grid	a3.k1872:question new plan run error	1	1
+uncompared	grid	a3.k1873:question new plan run error	1	1
+uncompared	grid	a3.k1880:question new plan run error	1	1
+uncompared	grid	a3.k1895:question new plan run error	1	1
+uncompared	grid	a3.k189:question new plan run error	1	1
+uncompared	grid	a3.k1905:question new plan run error	1	1
+uncompared	grid	a3.k1906:question new plan run error	1	1
+uncompared	grid	a3.k1908:question new plan run error	1	1
+uncompared	grid	a3.k1923:question new plan run error	1	1
+uncompared	grid	a3.k192:question new plan run error	1	1
+uncompared	grid	a3.k1932:question new plan run error	1	1
+uncompared	grid	a3.k1936:question new plan run error	1	1
+uncompared	grid	a3.k1939:question new plan run error	1	1
+uncompared	grid	a3.k1945:question new plan run error	1	1
+uncompared	grid	a3.k1952:question new plan run error	1	1
+uncompared	grid	a3.k1959:question new plan run error	1	1
+uncompared	grid	a3.k1969:question new plan run error	1	1
+uncompared	grid	a3.k1987:question new plan run error	1	1
+uncompared	grid	a3.k1988:question new plan run error	1	1
+uncompared	grid	a3.k198:question new plan run error	1	1
+uncompared	grid	a3.k1991:question new plan run error	1	1
+uncompared	grid	a3.k1994:question new plan run error	1	1
+uncompared	grid	a3.k1996:question function stable another	1	1
+uncompared	grid	a3.k1997:question new plan run error	1	1
+uncompared	grid	a3.k2006:question new plan run error	1	1
+uncompared	grid	a3.k2015:question new plan run error	1	1
+uncompared	grid	a3.k2016:question new plan run error	1	1
+uncompared	grid	a3.k2017:question new plan run error	1	1
+uncompared	grid	a3.k2018:question new plan run error	1	1
+uncompared	grid	a3.k201:question new plan run error	1	1
+uncompared	grid	a3.k2028:question new plan run error	1	1
+uncompared	grid	a3.k2031:question new plan run error	1	1
+uncompared	grid	a3.k203:question new plan run error	1	1
+uncompared	grid	a3.k2042:question new plan run error	1	1
+uncompared	grid	a3.k2044:question new plan run error	1	1
+uncompared	grid	a3.k2047:question new plan run error	1	1
+uncompared	grid	a3.k2048:question new plan run error	1	1
+uncompared	grid	a3.k2049:question new plan run error	1	1
+uncompared	grid	a3.k205:question new plan run error	1	1
+uncompared	grid	a3.k2061:question new plan run error	1	1
+uncompared	grid	a3.k2071:question new plan run error	1	1
+uncompared	grid	a3.k2076:question new plan run error	1	1
+uncompared	grid	a3.k2079:question new plan run error	1	1
+uncompared	grid	a3.k2080:question new plan run error	1	1
+uncompared	grid	a3.k208:question new plan run error	1	1
+uncompared	grid	a3.k2097:question function stable another	1	1
+uncompared	grid	a3.k2100:question new plan run error	1	1
+uncompared	grid	a3.k2103:question new plan run error	1	1
+uncompared	grid	a3.k2112:question new plan run error	1	1
+uncompared	grid	a3.k2124:question new plan run error	1	1
+uncompared	grid	a3.k2131:question new plan run error	1	1
+uncompared	grid	a3.k2144:question new plan run error	1	1
+uncompared	grid	a3.k2151:question new plan run error	1	1
+uncompared	grid	a3.k2154:question new plan run error	1	1
+uncompared	grid	a3.k2163:question new plan run error	1	1
+uncompared	grid	a3.k2165:question new plan run error	1	1
+uncompared	grid	a3.k2167:question new plan run error	1	1
+uncompared	grid	a3.k2169:question new plan run error	1	1
+uncompared	grid	a3.k2178:question new plan run error	1	1
+uncompared	grid	a3.k2180:question new plan run error	1	1
+uncompared	grid	a3.k2182:question new plan run error	1	1
+uncompared	grid	a3.k2186:question new plan run error	1	1
+uncompared	grid	a3.k218:question new plan run error	1	1
+uncompared	grid	a3.k2197:question new plan run error	1	1
+uncompared	grid	a3.k219:question new plan run error	1	1
+uncompared	grid	a3.k2203:question limit without order	1	1
+uncompared	grid	a3.k2222:question new plan run error	1	1
+uncompared	grid	a3.k2225:question new plan run error	1	1
+uncompared	grid	a3.k2226:question new plan run error	1	1
+uncompared	grid	a3.k2234:question new plan run error	1	1
+uncompared	grid	a3.k2240:question new plan run error	1	1
+uncompared	grid	a3.k2243:question new plan run error	1	1
+uncompared	grid	a3.k2247:question new plan run error	1	1
+uncompared	grid	a3.k2258:question new plan run error	1	1
+uncompared	grid	a3.k226:question limit without order	1	1
+uncompared	grid	a3.k2272:question new plan run error	1	1
+uncompared	grid	a3.k227:question new plan run error	1	1
+uncompared	grid	a3.k2286:question new plan run error	1	1
+uncompared	grid	a3.k2294:question function stable another	1	1
+uncompared	grid	a3.k2295:question new plan run error	1	1
+uncompared	grid	a3.k229:question new plan run error	1	1
+uncompared	grid	a3.k2305:question new plan run error	1	1
+uncompared	grid	a3.k2309:question new plan run error	1	1
+uncompared	grid	a3.k2318:question new plan run error	1	1
+uncompared	grid	a3.k2326:question new plan run error	1	1
+uncompared	grid	a3.k2331:question new plan run error	1	1
+uncompared	grid	a3.k2334:question new plan run error	1	1
+uncompared	grid	a3.k2337:question new plan run error	1	1
+uncompared	grid	a3.k2341:question new plan run error	1	1
+uncompared	grid	a3.k2344:question new plan run error	1	1
+uncompared	grid	a3.k2346:question new plan run error	1	1
+uncompared	grid	a3.k2353:question new plan run error	1	1
+uncompared	grid	a3.k2359:question new plan run error	1	1
+uncompared	grid	a3.k2360:question new plan run error	1	1
+uncompared	grid	a3.k2363:question new plan run error	1	1
+uncompared	grid	a3.k2369:question new plan run error	1	1
+uncompared	grid	a3.k2370:question new plan run error	1	1
+uncompared	grid	a3.k237:question new plan run error	1	1
+uncompared	grid	a3.k2390:question new plan run error	1	1
+uncompared	grid	a3.k2398:question function stable another	1	1
+uncompared	grid	a3.k2411:question new plan run error	1	1
+uncompared	grid	a3.k2422:question new plan run error	1	1
+uncompared	grid	a3.k2425:question new plan run error	1	1
+uncompared	grid	a3.k2429:question new plan run error	1	1
+uncompared	grid	a3.k2433:question new plan run error	1	1
+uncompared	grid	a3.k2444:question new plan run error	1	1
+uncompared	grid	a3.k2450:question new plan run error	1	1
+uncompared	grid	a3.k2458:question new plan run error	1	1
+uncompared	grid	a3.k2465:question new plan run error	1	1
+uncompared	grid	a3.k2467:question new plan run error	1	1
+uncompared	grid	a3.k2468:question new plan run error	1	1
+uncompared	grid	a3.k2472:question new plan run error	1	1
+uncompared	grid	a3.k2480:question new plan run error	1	1
+uncompared	grid	a3.k2486:question new plan run error	1	1
+uncompared	grid	a3.k2489:question new plan run error	1	1
+uncompared	grid	a3.k2494:question new plan run error	1	1
+uncompared	grid	a3.k2500:question new plan run error	1	1
+uncompared	grid	a3.k2517:question new plan run error	1	1
+uncompared	grid	a3.k2526:question function stable another	1	1
+uncompared	grid	a3.k2540:question new plan run error	1	1
+uncompared	grid	a3.k2544:question new plan run error	1	1
+uncompared	grid	a3.k2549:question new plan run error	1	1
+uncompared	grid	a3.k2550:question new plan run error	1	1
+uncompared	grid	a3.k2554:question new plan run error	1	1
+uncompared	grid	a3.k2559:question new plan run error	1	1
+uncompared	grid	a3.k2562:question new plan run error	1	1
+uncompared	grid	a3.k2575:question new plan run error	1	1
+uncompared	grid	a3.k257:question new plan run error	1	1
+uncompared	grid	a3.k2582:question new plan run error	1	1
+uncompared	grid	a3.k2584:question new plan run error	1	1
+uncompared	grid	a3.k2587:question new plan run error	1	1
+uncompared	grid	a3.k2592:question new plan run error	1	1
+uncompared	grid	a3.k2597:question new plan run error	1	1
+uncompared	grid	a3.k261:question new plan run error	1	1
+uncompared	grid	a3.k2630:question new plan run error	1	1
+uncompared	grid	a3.k2640:question new plan run error	1	1
+uncompared	grid	a3.k2649:question new plan run error	1	1
+uncompared	grid	a3.k2654:question new plan run error	1	1
+uncompared	grid	a3.k2659:question new plan run error	1	1
+uncompared	grid	a3.k2661:question new plan run error	1	1
+uncompared	grid	a3.k2664:question new plan run error	1	1
+uncompared	grid	a3.k2685:question function stable another	1	1
+uncompared	grid	a3.k2689:question new plan run error	1	1
+uncompared	grid	a3.k2690:question text rand	1	1
+uncompared	grid	a3.k2699:question new plan run error	1	1
+uncompared	grid	a3.k2708:question new plan run error	1	1
+uncompared	grid	a3.k2714:question new plan run error	1	1
+uncompared	grid	a3.k2719:question new plan run error	1	1
+uncompared	grid	a3.k2725:question new plan run error	1	1
+uncompared	grid	a3.k2726:question new plan run error	1	1
+uncompared	grid	a3.k2729:question function stable another	1	1
+uncompared	grid	a3.k272:question new plan run error	1	1
+uncompared	grid	a3.k2732:question new plan run error	1	1
+uncompared	grid	a3.k2742:question new plan run error	1	1
+uncompared	grid	a3.k2743:question new plan run error	1	1
+uncompared	grid	a3.k2747:question new plan run error	1	1
+uncompared	grid	a3.k2750:question new plan run error	1	1
+uncompared	grid	a3.k2756:question new plan run error	1	1
+uncompared	grid	a3.k2761:question new plan run error	1	1
+uncompared	grid	a3.k2766:question new plan run error	1	1
+uncompared	grid	a3.k2769:question new plan run error	1	1
+uncompared	grid	a3.k2774:question new plan run error	1	1
+uncompared	grid	a3.k2775:question new plan run error	1	1
+uncompared	grid	a3.k2778:question new plan run error	1	1
+uncompared	grid	a3.k2783:question new plan run error	1	1
+uncompared	grid	a3.k2789:question new plan run error	1	1
+uncompared	grid	a3.k2792:question new plan run error	1	1
+uncompared	grid	a3.k2795:question function stable another	1	1
+uncompared	grid	a3.k2806:question new plan run error	1	1
+uncompared	grid	a3.k2812:question new plan run error	1	1
+uncompared	grid	a3.k2819:question new plan run error	1	1
+uncompared	grid	a3.k281:question new plan run error	1	1
+uncompared	grid	a3.k2820:question new plan run error	1	1
+uncompared	grid	a3.k287:question new plan run error	1	1
+uncompared	grid	a3.k2:question new plan run error	1	1
+uncompared	grid	a3.k300:question new plan run error	1	1
+uncompared	grid	a3.k313:question text randn	1	1
+uncompared	grid	a3.k323:question new plan run error	1	1
+uncompared	grid	a3.k326:question new plan run error	1	1
+uncompared	grid	a3.k327:question new plan run error	1	1
+uncompared	grid	a3.k329:question new plan run error	1	1
+uncompared	grid	a3.k32:question new plan run error	1	1
+uncompared	grid	a3.k331:question new plan run error	1	1
+uncompared	grid	a3.k341:question new plan run error	1	1
+uncompared	grid	a3.k342:question new plan run error	1	1
+uncompared	grid	a3.k348:question new plan run error	1	1
+uncompared	grid	a3.k357:question new plan run error	1	1
+uncompared	grid	a3.k372:question function stable another	1	1
+uncompared	grid	a3.k387:question new plan run error	1	1
+uncompared	grid	a3.k388:question new plan run error	1	1
+uncompared	grid	a3.k389:question function stable another	1	1
+uncompared	grid	a3.k390:question new plan run error	1	1
+uncompared	grid	a3.k396:question new plan run error	1	1
+uncompared	grid	a3.k398:question new plan run error	1	1
+uncompared	grid	a3.k417:question new plan run error	1	1
+uncompared	grid	a3.k434:question new plan run error	1	1
+uncompared	grid	a3.k44:question new plan run error	1	1
+uncompared	grid	a3.k451:question new plan run error	1	1
+uncompared	grid	a3.k457:question new plan run error	1	1
+uncompared	grid	a3.k462:question new plan run error	1	1
+uncompared	grid	a3.k465:question new plan run error	1	1
+uncompared	grid	a3.k490:question new plan run error	1	1
+uncompared	grid	a3.k494:question text current_timestamp	1	1
+uncompared	grid	a3.k495:question new plan run error	1	1
+uncompared	grid	a3.k499:question new plan run error	1	1
+uncompared	grid	a3.k509:question function stable another	1	1
+uncompared	grid	a3.k50:question function stable another	1	1
+uncompared	grid	a3.k511:question text random	1	1
+uncompared	grid	a3.k513:question new plan run error	1	1
+uncompared	grid	a3.k515:question new plan run error	1	1
+uncompared	grid	a3.k525:question new plan run error	1	1
+uncompared	grid	a3.k53:question new plan run error	1	1
+uncompared	grid	a3.k543:question new plan run error	1	1
+uncompared	grid	a3.k54:question function stable another	1	1
+uncompared	grid	a3.k555:question new plan run error	1	1
+uncompared	grid	a3.k557:question new plan run error	1	1
+uncompared	grid	a3.k563:question new plan run error	1	1
+uncompared	grid	a3.k582:question new plan run error	1	1
+uncompared	grid	a3.k599:question new plan run error	1	1
+uncompared	grid	a3.k633:question new plan run error	1	1
+uncompared	grid	a3.k643:question new plan run error	1	1
+uncompared	grid	a3.k645:question new plan run error	1	1
+uncompared	grid	a3.k65:question new plan run error	1	1
+uncompared	grid	a3.k666:question new plan run error	1	1
+uncompared	grid	a3.k66:question new plan run error	1	1
+uncompared	grid	a3.k688:question new plan run error	1	1
+uncompared	grid	a3.k693:question new plan run error	1	1
+uncompared	grid	a3.k696:question new plan run error	1	1
+uncompared	grid	a3.k697:question new plan run error	1	1
+uncompared	grid	a3.k699:question new plan run error	1	1
+uncompared	grid	a3.k712:question new plan run error	1	1
+uncompared	grid	a3.k725:question new plan run error	1	1
+uncompared	grid	a3.k729:question new plan run error	1	1
+uncompared	grid	a3.k734:question new plan run error	1	1
+uncompared	grid	a3.k741:question new plan run error	1	1
+uncompared	grid	a3.k748:question new plan run error	1	1
+uncompared	grid	a3.k753:question new plan run error	1	1
+uncompared	grid	a3.k763:question new plan run error	1	1
+uncompared	grid	a3.k767:question limit without order	1	1
+uncompared	grid	a3.k76:question new plan run error	1	1
+uncompared	grid	a3.k776:question new plan run error	1	1
+uncompared	grid	a3.k78:question new plan run error	1	1
+uncompared	grid	a3.k790:question new plan run error	1	1
+uncompared	grid	a3.k795:question new plan run error	1	1
+uncompared	grid	a3.k797:question new plan run error	1	1
+uncompared	grid	a3.k799:question new plan run error	1	1
+uncompared	grid	a3.k7:question new plan run error	1	1
+uncompared	grid	a3.k804:question new plan run error	1	1
+uncompared	grid	a3.k814:question new plan run error	1	1
+uncompared	grid	a3.k815:question new plan run error	1	1
+uncompared	grid	a3.k832:question new plan run error	1	1
+uncompared	grid	a3.k835:question new plan run error	1	1
+uncompared	grid	a3.k837:question new plan run error	1	1
+uncompared	grid	a3.k849:question new plan run error	1	1
+uncompared	grid	a3.k84:question new plan run error	1	1
+uncompared	grid	a3.k850:question new plan run error	1	1
+uncompared	grid	a3.k851:question new plan run error	1	1
+uncompared	grid	a3.k853:question new plan run error	1	1
+uncompared	grid	a3.k869:question new plan run error	1	1
+uncompared	grid	a3.k88:question new plan run error	1	1
+uncompared	grid	a3.k899:question new plan run error	1	1
+uncompared	grid	a3.k905:question new plan run error	1	1
+uncompared	grid	a3.k906:question new plan run error	1	1
+uncompared	grid	a3.k911:question new plan run error	1	1
+uncompared	grid	a3.k920:question new plan run error	1	1
+uncompared	grid	a3.k923:question new plan run error	1	1
+uncompared	grid	a3.k931:question new plan run error	1	1
+uncompared	grid	a3.k944:question new plan run error	1	1
+uncompared	grid	a3.k954:question new plan run error	1	1
+uncompared	grid	a3.k958:question new plan run error	1	1
+uncompared	grid	a3.k969:question new plan run error	1	1
+uncompared	grid	a3.k97:question new plan run error	1	1
+uncompared	grid	a3.k982:question new plan run error	1	1
+uncompared	grid	a3.k986:question new plan run error	1	1
+uncompared	grid	a3.k988:question new plan run error	1	1
+uncompared	grid	a3.k992:question new plan run error	1	1
+uncompared	grid	a3.k993:question new plan run error	1	1
+uncompared	grid	a3.k99:question new plan run error	1	1
+uncompared	grid	a3.s1.inline649:question text current_date	1	1
+uncompared	grid	a3.s1.inline928:question text current_date	1	1
+uncompared	grid	a3b.k135:question new plan run error	1	1
+uncompared	grid	a3b.k178:question new plan build error	1	1
+uncompared	grid	a3b.k52:question new plan run error	1	1
+uncompared	grid	a3c.k114:question new plan run error	1	1
+uncompared	grid	a3c.k121:question new plan run error	1	1
+uncompared	grid	a3c.k128:question new plan run error	1	1
+uncompared	grid	a3c.k132:question new plan run error	1	1
+uncompared	grid	a3c.k141:question new plan run error	1	1
+uncompared	grid	a3c.k165:question new plan run error	1	1
+uncompared	grid	a3c.k223:question new plan run error	1	1
+uncompared	grid	a3c.k279:question new plan run error	1	1
+uncompared	grid	a3c.k323:question new plan run error	1	1
+uncompared	grid	a3c.k373:question new plan run error	1	1
+uncompared	grid	a3c.k389:question new plan run error	1	1
+uncompared	grid	a3c.k38:question new plan run error	1	1
+uncompared	grid	a3c.k406:question new plan run error	1	1
+uncompared	grid	a3c.k451:question new plan build error	1	1
+uncompared	grid	a3c.k457:question new plan run error	1	1
+uncompared	grid	a3c.k496:question new plan run error	1	1
+uncompared	grid	a3c.k64:question new plan run error	1	1
+uncompared	grid	a3c.k95:question new plan run error	1	1
+uncompared	grid	a3d.k122:question function stable another	1	1
+uncompared	grid	a3d.k72:question new plan run error	1	1
+uncompared	grid	a3d.k73:question new plan run error	1	1
+uncompared	grid	a3e.k22:question new plan run error	1	1
+uncompared	grid	a3e.k3:question function stable another	1	1
+uncompared	grid	a3e.k43:question new plan run error	1	1
+uncompared	grid	def1.k10:question new plan run error	1	1
+uncompared	grid	def1.k17:question new plan run error	1	1
+uncompared	grid	edge.000.ansi:question new plan run error	1	1
+uncompared	grid	edge.001.ansi:question new plan run error	1	1
+uncompared	grid	edge.002.ansi:question new plan run error	1	1
+uncompared	grid	edge.006.ansi:question new plan run error	1	1
+uncompared	grid	edge.008.ansi:question new plan run error	1	1
+uncompared	grid	edge.010.ansi:question new plan run error	1	1
+uncompared	grid	edge.020.ansi:question new plan run error	1	1
+uncompared	grid	edge.021.ansi:question new plan run error	1	1
+uncompared	grid	edge.022.ansi:question new plan run error	1	1
+uncompared	grid	edge.024.ansi:question new plan run error	1	1
+uncompared	grid	edge.025.ansi:question new plan run error	1	1
+uncompared	grid	edge.026.ansi:question new plan run error	1	1
+uncompared	grid	edge.026.legacy:question new plan run error	1	1
+uncompared	grid	edge.027.ansi:question new plan run error	1	1
+uncompared	grid	edge.028.ansi:question new plan run error	1	1
+uncompared	grid	edge.028.legacy:question new plan run error	1	1
+uncompared	grid	edge.033.ansi:question new plan run error	1	1
+uncompared	grid	edge.034.ansi:question new plan run error	1	1
+uncompared	grid	fail.000.ansi:question new plan run error	1	1
+uncompared	grid	fail.001.ansi:question new plan run error	1	1
+uncompared	grid	fail.002.ansi:question new plan run error	1	1
+uncompared	grid	fail.008.ansi:question function stable another	1	1
+uncompared	grid	fail.008.legacy:question function stable another	1	1
+uncompared	grid	fail.018.ansi:question new plan run error	1	1
+uncompared	grid	fail.019.ansi:question new plan run error	1	1
+uncompared	grid	fail.020.ansi:question new plan run error	1	1
+uncompared	grid	fail.022.ansi:question new plan run error	1	1
+uncompared	grid	fail.023.ansi:question new plan run error	1	1
+uncompared	grid	fail.024.ansi:question new plan run error	1	1
+uncompared	grid	fail.025.ansi:question new plan run error	1	1
+uncompared	grid	fail.026.ansi:question new plan run error	1	1
+uncompared	grid	fail.027.ansi:question new plan run error	1	1
+uncompared	grid	fail.028.ansi:question new plan run error	1	1
+uncompared	grid	fail.028.legacy:question new plan run error	1	1
+uncompared	grid	fail.029.ansi:question new plan run error	1	1
+uncompared	grid	fail.029.legacy:question new plan run error	1	1
+uncompared	grid	fail.041.ansi:question new plan run error	1	1
+uncompared	grid	fail.041.legacy:question new plan run error	1	1
+uncompared	grid	fail.045.ansi:question function stable another	1	1
+uncompared	grid	fail.045.legacy:question function stable another	1	1
+uncompared	grid	fail.082.ansi:question new plan run error	1	1
+uncompared	grid	fail.083.ansi:question new plan run error	1	1
+uncompared	grid	fail.086.ansi:question new plan run error	1	1
+uncompared	grid	fail.087.ansi:question new plan run error	1	1
+uncompared	grid	fail.088.ansi:question new plan run error	1	1
+uncompared	grid	fail.089.ansi:question new plan run error	1	1
+uncompared	grid	fail.089.legacy:question new plan run error	1	1
+uncompared	grid	fail.090.ansi:question new plan run error	1	1
+uncompared	grid	fail.092.ansi:question new plan run error	1	1
+uncompared	grid	fail.093.ansi:question new plan run error	1	1
+uncompared	grid	fail.094.ansi:question new plan run error	1	1
+uncompared	grid	fail.095.ansi:question new plan run error	1	1
+uncompared	grid	fail.099.ansi:question new plan run error	1	1
+uncompared	grid	fail.100.ansi:question new plan run error	1	1
+uncompared	grid	fail.101.ansi:question new plan run error	1	1
+uncompared	grid	fail.119.ansi:question new plan run error	1	1
+uncompared	grid	fail.119.legacy:question new plan run error	1	1
+uncompared	grid	fail.119max.ansi:question new plan run error	1	1
+uncompared	grid	fail.119max.legacy:question new plan run error	1	1
+uncompared	grid	fail.128.ansi:question new plan run error	1	1
+uncompared	grid	fail.128.legacy:question new plan run error	1	1
+uncompared	grid	fail.131.ansi:question new plan run error	1	1
+uncompared	grid	fail.132.ansi:question new plan run error	1	1
+uncompared	grid	fail.134.ansi:question new plan run error	1	1
+uncompared	grid	fail.144.ansi:question new plan run error	1	1
+uncompared	grid	fail.168.ansi:question function stable another	1	1
+uncompared	grid	fail.168.legacy:question function stable another	1	1
+uncompared	grid	gn.k104:question new plan run error	1	1
+uncompared	grid	gn.k111:question text randn	1	1
+uncompared	grid	gn.k133:question limit without order	1	1
+uncompared	grid	gn.k235:question text rand	1	1
+uncompared	grid	gn.k263:question text unix_timestamp	1	1
+uncompared	grid	gn.k282:question text rand	1	1
+uncompared	grid	gn.k283:question too many rows	1	1
+uncompared	grid	gn.k286:question text rand	1	1
+uncompared	grid	gn.k320:question new plan run error	1	1
+uncompared	grid	gn.k323:question text rand	1	1
+uncompared	grid	gn.k325:question text random	1	1
+uncompared	grid	gn.k34:question limit without order	1	1
+uncompared	grid	gn.k372:question limit without order	1	1
+uncompared	grid	gn.k392:question new plan run error	1	1
+uncompared	grid	gn.k432:question text rand	1	1
+uncompared	grid	gn.k446:question text rand	1	1
+uncompared	grid	gn.k49:question text randn	1	1
+uncompared	grid	gn.k78:question text random	1	1
+uncompared	grid	gn.x0.shape113:question too many rows	1	1
+uncompared	grid	gn.x1.shape113:question too many rows	1	1
+uncompared	grid	name.015:question text current_timestamp	1	1
+uncompared	grid	name.017:question text current_timestamp	1	1
+uncompared	grid	name.018:question text now	1	1
+uncompared	grid	x4.s9.limitai69:question limit without order	1	1
+uncompared	grid	x4.s9.limitni69:question limit without order	1	1
 floor	facade	rows equal	90148	46

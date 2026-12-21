@@ -222,3 +222,11 @@ def test_calendar_and_iso_boundaries() -> None:
     last = calendar_fields(date(2028, 12, 31))
     assert last["is_year_end"] and last["is_quarter_end"]
     assert last["year_quarter"] == "2028Q4" and last["day_of_year"] == 366
+
+
+@pytest.mark.parametrize("action", ["existing", "skipped"])
+def test_missing_creator_lineage_survives_reuse(tmp_path: Path, action: str) -> None:
+    """A later consumer list cannot supply the original creator's missing evidence."""
+    create = _create(tmp_path)
+    del create["consumers"]
+    assert _findings(tmp_path, create, _existing(action)) == ["unknown", "unknown"]

@@ -417,3 +417,72 @@ def test_repeated_grid_keys_preserve_multiplicity(tmp_path: Path) -> None:
     assert _run(tmp_path, "write", facade, grid) == 0
     grid.write_text(grid.read_text().removesuffix(line + "\n"))
     assert _run(tmp_path, "check", facade, grid) == 1
+
+
+@pytest.mark.parametrize("command", ["check", "write"])
+@pytest.mark.parametrize("replacement", [None, "3:question", "1:question"])
+@pytest.mark.parametrize(
+    ("outcome", "reason"),
+    [("rows differ", "value text"), ("rows not compared", "function volatile")],
+)
+def test_record_every_grid_key_even_when_rows_are_not_equal(
+    tmp_path: Path, command: str, replacement: str | None, outcome: str, reason: str
+) -> None:
+    facade, grid = _base(tmp_path)
+    rows = [("1:question", "rows equal", "-"), ("2:question", outcome, reason)]
+    assert _run(tmp_path, "write", facade, _grid(grid, rows * 2)) == 0
+    path = tmp_path / "rows-baseline.tsv"
+    saved = path.read_bytes()
+    partial = rows + rows[:1]
+    if replacement:
+        partial.append((replacement, outcome, reason))
+    assert _run(tmp_path, command, facade, _grid(grid, partial)) == 1
+    assert path.read_bytes() == saved
+
+
+def test_grid_changes_require_explicit_recording_and_allow_improvements(tmp_path: Path) -> None:
+    facade, grid = _base(tmp_path)
+    improved = [(key, "rows equal", "-") for key in ("1:question", "2:question")]
+    assert _run(tmp_path, "check", facade, _grid(grid, improved)) == 0
+    extra = _grid(grid, [*improved, ("3:question", "rows equal", "-")])
+    assert _run(tmp_path, "check", facade, extra) == 1
+    assert _run(tmp_path, "write", facade, extra) == 0
+    assert _run(tmp_path, "check", facade, extra) == 0
+
+
+def test_a_difference_cannot_move_to_a_previously_uncompared_key(tmp_path: Path) -> None:
+    facade, grid = _base(tmp_path)
+    rows = [
+        ("1:question", "rows equal", "-"),
+        ("2:question", "rows differ", "column types"),
+        ("3:question", "rows not compared", "new plan run error"),
+    ]
+    assert _run(tmp_path, "write", facade, _grid(grid, rows)) == 0
+    swapped = [rows[0], ("2:question", *rows[2][1:]), ("3:question", *rows[1][1:])]
+    assert _run(tmp_path, "check", facade, _grid(grid, swapped)) == 1
+
+
+def test_partial_baseline_cannot_drop_unresolved_keys(tmp_path: Path) -> None:
+    facade, grid = _base(tmp_path)
+    path = tmp_path / "rows-baseline.tsv"
+    lines = path.read_text().splitlines(keepends=True)
+    path.write_text("".join(line for line in lines if not line.startswith("different\t")))
+    for command in ("check", "write"):
+        assert _run(tmp_path, command, facade, grid) == 2
+
+
+@pytest.mark.parametrize(
+    ("outcome", "first", "second"),
+    [
+        ("rows differ", "column types", "row count new more"),
+        ("rows not compared", "new plan run error", "new plan panic"),
+    ],
+)
+def test_grid_reason_cannot_move_to_another_id(
+    tmp_path: Path, outcome: str, first: str, second: str
+) -> None:
+    facade, grid = _base(tmp_path)
+    original = [("1:question", outcome, first), ("2:question", outcome, second)]
+    assert _run(tmp_path, "write", facade, _grid(grid, original)) == 0
+    swapped = [("1:question", outcome, second), ("2:question", outcome, first)]
+    assert _run(tmp_path, "check", facade, _grid(grid, swapped)) == 1
