@@ -14,6 +14,7 @@ named only as "the cutover pipeline" here.
 - [Silver exposure](silver-exposure.md) reconciles scheduler attempts, retained snapshots,
   downstream dependencies and independent Spark exports.
 
+- [Iceberg review](iceberg-evidence-2026-12-20.md) separates local replay and live catalog evidence for G1–G10.
 - [M0 qualification, December 20](m0-qualification-2026-12-20.md) compares the
   published and integrated wheels, with [445 observations](m0-qualification-2026-12-20.jsonl),
   recovery evidence and unresolved risks.
