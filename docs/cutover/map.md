@@ -9,6 +9,9 @@ named only as "the cutover pipeline" here.
 
 ## Contents
 
+- [Staging review](staging-review-2026-12-21.md) records the grouping refusals,
+  nullable XOR fix and [72 regression cases](staging-review-2026-12-21.jsonl).
+
 - [Grouping alias chains](alias-chain-2026-12-20.md) records the two affected
   wheels and [48 additional regression cases](alias-chain-2026-12-20.jsonl).
 - [Silver exposure](silver-exposure.md) reconciles scheduler attempts, retained snapshots,

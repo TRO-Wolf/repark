@@ -2,9 +2,9 @@
 
 ## Purpose
 
-DataFusion 54.1 guards outside
-[../df_guards.rs](../df_guards.rs). That file owns the two small guards
-and declares this directory.
+DataFusion 54.1 guards installed by [../df_guards.rs](../df_guards.rs).
+`xor.rs` rewrites integer XOR after type coercion. An internal Arrow kernel preserves
+nulls on cancellation and uses DataFusion coercion for mixed integer widths.
 
 ## Contents
 

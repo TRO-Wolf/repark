@@ -83,8 +83,12 @@ jobs:
     name: import smoke (built wheel)
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: github.event_name == 'push' || github.base_ref == 'main'
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
@@ -99,6 +103,15 @@ jobs:
           WHEEL=$(ls python/repark/dist/repark-*.whl)
           /tmp/wheeltest/bin/pip install "$WHEEL"
           /tmp/wheeltest/bin/python -c "import repark; print('repark', repark.__version__)"
+      - name: Check the integrated shadow grid on the same wheel
+        if: github.event_name == 'push' || github.base_ref == 'main'
+        run: |
+          set -euo pipefail
+          grid=$(mktemp -d)
+          export REPARK_ENGINE_SHADOW=rows REPARK_ENGINE_SHADOW_DIR="$grid/records"
+          /tmp/wheeltest/bin/python -I scripts/engine_rows.py grid \
+            crates/repark-semantics-spark/tests/fixtures "$grid" "$grid/warehouse" "$grid/records"
+          /tmp/wheeltest/bin/python -I scripts/engine_rows.py check --grid "$grid/grid-rows.tsv"
 
   facade:
     name: facade shard ${{ matrix.shard }}

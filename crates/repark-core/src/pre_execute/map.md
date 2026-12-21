@@ -82,10 +82,12 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   moved to `group_by_modifier/mixed_lists.rs`.
 - `group_by_modifier/options.rs` holds `spark.sql.groupByOrdinal` and `spark.sql.groupByAliases`
   session extension options.
-- `group_by_modifier/inputs.rs` and `group_by_modifier/inputs/resolve.rs` handle possible alias
-  and equivalent-key collisions on the SQL path: qualifying a single-input physical column or
-  rewriting proven integer/alias grouping keys through a derived subquery while keeping named
-  refusals on unproven or uncertain shapes.
+- `group_by_modifier/inputs.rs` qualifies physical keys before accepting a name that
+  could be a SELECT alias. It checks joined and qualified names against the input plan.
+  Disabling aliases covers nested references, single keys and plain GROUP BY.
+  `group_by_modifier/inputs/resolve.rs` compares all original keys before substitution.
+  It refuses uncertain reorderings and negated inequalities whose grouping bits can
+  differ even when their Boolean values match.
 - `group_by_modifier/standard.rs` compares grouping keys in each SELECT after ordinal
   substitution. It checks both the input key and a possible alias binding,
   including when a second output alias masks a physical grouping column, and

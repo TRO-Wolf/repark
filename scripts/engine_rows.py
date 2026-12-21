@@ -21,7 +21,8 @@ A_PANIC = "a panic in the comparison"
 PANICS = ("new plan panic", "old route panic")
 GRID_ROWS = "grid-rows.tsv"
 GRID_HEADER = "key\toutcome\treason\tshape"
-SECTIONS = ("total", "differ", "not compared", "shape", "equal", "floor")
+GRID_OUTCOMES = {EQUAL: "equal", DIFFER: "different", NOT_COMPARED: "uncompared"}
+SECTIONS = ("total", "differ", "not compared", "shape", *GRID_OUTCOMES.values(), "floor")
 BAND_PER_TEN_THOUSAND = 5
 SPREAD_PER_TEN_THOUSAND = 50
 CEILING_BANDS = 2
@@ -136,7 +137,7 @@ def grid_compared(path: Path) -> list[Compared]:
         raise ValueError("missing or invalid grid header")
     for line in lines[1:]:
         key, outcome, reason, shape = line.split("\t")
-        if not key or not reason or not shape or outcome not in (EQUAL, DIFFER, NOT_COMPARED):
+        if not key or " " in key or not reason or not shape or outcome not in GRID_OUTCOMES:
             raise ValueError("invalid grid record")
         if outcome == EQUAL and reason != "-":
             raise ValueError("inconsistent grid equality")
@@ -164,9 +165,11 @@ def tally(compared: Iterable[Compared]) -> list[Row]:
         for key in {(section, seen.source, reason), ("total", seen.source, seen.outcome)}:
             counts[key] += 1
             shapes[key].add(seen.shape if seen.source == "facade" else seen.key)
-        if seen.source == "grid" and seen.outcome == EQUAL:
-            counts[("equal", "grid", seen.key)] += 1
-            shapes[("equal", "grid", seen.key)].add(seen.key)
+        if seen.source == "grid":
+            detail = seen.key if seen.outcome == EQUAL else f"{seen.key} {seen.reason}"
+            cell = (GRID_OUTCOMES[seen.outcome], "grid", detail)
+            counts[cell] += 1
+            shapes[cell].add(seen.key)
         if seen.source == "facade" and gated(section, reason):
             counts[("shape", "facade", f"{seen.shape} {reason}")] += 1
             shapes[("shape", "facade", f"{seen.shape} {reason}")].add(seen.shape)
@@ -238,6 +241,11 @@ def read_baseline(path: Path) -> list[Row]:
         rows.append(row)
     if len({row[:3] for row in rows}) != len(rows):
         raise ValueError("duplicate baseline row")
+    grid = [row for row in rows if row.source == "grid"]
+    totals = {row.reason: row.count for row in grid if row.section == "total"}
+    for outcome, section in GRID_OUTCOMES.items():
+        if sum(row.count for row in grid if row.section == section) != totals.get(outcome, 0):
+            raise ValueError(f"incomplete grid baseline for {outcome}")
     return rows
 
 
@@ -268,6 +276,25 @@ def _floor_problems(
     return []
 
 
+def _grid_counts(rows: Sequence[Row]) -> Counter[str]:
+    counts: Counter[str] = Counter()
+    for row in rows:
+        if row.source == "grid" and row.section in GRID_OUTCOMES.values():
+            counts[row.reason.partition(" ")[0]] += row.count
+    return counts
+
+
+def _coverage_changes(
+    baseline: Sequence[Row], head: Sequence[Row], *, allow_growth: bool
+) -> list[str]:
+    expected, actual = _grid_counts(baseline), _grid_counts(head)
+    return [
+        f"grid: statement {key} has {actual[key]} comparisons, expected {expected[key]}"
+        for key in sorted(expected.keys() | actual.keys())
+        if actual[key] < expected[key] or (not allow_growth and actual[key] > expected[key])
+    ]
+
+
 def problems(baseline: Sequence[Row], head: Sequence[Row], sources: set[str]) -> list[str]:
     """Return regression findings comparing ``head`` rows against ``baseline``."""
     held = {(row.section, row.source, row.reason): row for row in baseline}
@@ -275,6 +302,10 @@ def problems(baseline: Sequence[Row], head: Sequence[Row], sources: set[str]) ->
     shaped = set(_shape_sets([row for row in baseline if row.section == "shape"]))
     found = []
     for (section, source, reason), row in sorted(now.items()):
+        if source == "grid" and section in ("different", "uncompared"):
+            previous = held.get((section, source, reason))
+            if previous is None or row.count > previous.count:
+                found.append(f"grid: statement {reason} has a new {section} result")
         if reason == A_PANIC:
             found.append(f"{source}: {row.count} statement(s) record {A_PANIC}")
         if section == "shape" and (section, source, reason) not in held:
@@ -295,6 +326,7 @@ def problems(baseline: Sequence[Row], head: Sequence[Row], sources: set[str]) ->
                 f"{source}: {reason!r} is {row.count}, above its {before.count if before else 0}"
             )
     if "grid" in sources:
+        found += _coverage_changes(baseline, head, allow_growth=False)
         for (section, source, key), expected in sorted(held.items()):
             if section == "equal" and source == "grid":
                 current = now.get((section, source, key))
@@ -436,7 +468,14 @@ def _write(
         rows += [*facade, floor_row(equal)]
         for said in moving:
             print(f"engine-rows: {said!r} moves between runs, so its count gates it")
-    kept = [row for row in read_baseline(path) if row.source not in sources]
+    previous = read_baseline(path)
+    if "grid" in sources:
+        missing = _coverage_changes(previous, rows, allow_growth=True)
+        if missing:
+            for problem in missing:
+                print(f"engine-rows: FAIL {problem}", file=sys.stderr)
+            return 1
+    kept = [row for row in previous if row.source not in sources]
     write_baseline(path, sorted(kept + rows, key=_order))
     print(f"engine-rows: wrote {len(rows)} rows for {', '.join(sorted(sources))}")
     return 0

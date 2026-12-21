@@ -535,3 +535,32 @@ async fn select_and_insert_plans_keep_struct_field_extraction() {
         assert!(plan.contains("AS __datafusion_extracted_"), "{sql}: {plan}");
     }
 }
+
+#[tokio::test]
+async fn bitwise_xor_keeps_nulls_when_operands_repeat() {
+    let session = ReparkSession::new().unwrap();
+    let result = session
+        .context()
+        .sql(
+            "SELECT k ^ k AS x, k ^ v ^ k AS y, k ^ 1 ^ k AS z
+             FROM (VALUES (CAST(NULL AS BIGINT), 4), (3, NULL), (7, 5)) AS u(k, v)
+             ORDER BY k NULLS FIRST",
+        )
+        .await
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    datafusion::assert_batches_eq!(
+        [
+            "+---+---+---+",
+            "| x | y | z |",
+            "+---+---+---+",
+            "|   |   |   |",
+            "| 0 |   | 1 |",
+            "| 0 | 5 | 1 |",
+            "+---+---+---+",
+        ],
+        &result
+    );
+}

@@ -388,3 +388,234 @@ def test_reordered_and_synonym_grouping_keys_stop_before_write(
         "GROUP BY GROUPING SETS ((round(k)), (v), (round(k, 1)))"
     )
     assert sum(row[1] for row in session.sql(control).collect()) == 9
+
+
+@pytest.mark.parametrize("ansi", ["true", "false"])
+@pytest.mark.parametrize("group", ["GROUPING SETS ((a), ())", "CUBE(a)", "ROLLUP(a)", "a"])
+def test_disabling_single_alias_preserves_existing_target(
+    session: Any, tmp_path: Path, ansi: str, group: str
+) -> None:
+    session.conf.set("spark.sql.ansi.enabled", ansi)
+    session.conf.set("spark.sql.groupByAliases", "false")
+    measure = "count(*)" if group == "a" else "grouping_id()"
+    query = f"SELECT k AS a, {measure} AS g FROM u GROUP BY {group}"
+    session.sql("CREATE TABLE t (a INT, g BIGINT) USING iceberg").collect()
+    session.sql("INSERT INTO t VALUES (99, 99)").collect()
+    root = tmp_path / "wh" / "ns" / "t"
+    before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    assert any(p.name.endswith(".metadata.json") for p in before)
+    for _ in range(2):
+        for sql in (query, f"SELECT * FROM ({query}) q", f"INSERT OVERWRITE t {query}"):
+            with pytest.raises(Exception, match=ALIAS):
+                session.sql(sql).collect()
+        with pytest.raises(Exception, match=ALIAS):
+            session.sql(query).writeTo("hc.ns.t").append()
+        assert before == {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+        assert list(map(tuple, session.table("t").collect())) == [(99, 99)]
+    control = f"SELECT k AS k, {measure} AS g FROM u GROUP BY {group.replace('a', 'k')}"
+    assert len(session.sql(control).collect()) == (4 if group == "a" else 5)
+
+
+@pytest.mark.parametrize(
+    "keys",
+    [
+        "(NOT(k <> 1)), (k = 1)",
+        "(1 = k), (NOT ((k != 1)))",
+        "(k + v + 1), (v + k + 1), (1 + v + k)",
+        "(1 + v + k), (v + k + 1), (k + v + 1)",
+    ],
+)
+def test_uncertain_groups_are_checked_before_substitution(
+    session: Any, tmp_path: Path, keys: str
+) -> None:
+    query = f"SELECT grouping_id() AS g, count(*) AS n FROM u GROUP BY GROUPING SETS ({keys})"
+    for _ in range(2):
+        with pytest.raises(Exception, match=EQUAL):
+            session.sql(f"CREATE TABLE fresh USING iceberg AS {query}").collect()
+        assert not session.catalog.tableExists("hc.ns.fresh")
+        assert not (tmp_path / "wh" / "ns" / "fresh").exists()
+
+
+@pytest.mark.parametrize("ansi", ["true", "false"])
+def test_nullable_xor_in_projection_grouping_and_append(session: Any, ansi: str) -> None:
+    session.conf.set("spark.sql.ansi.enabled", ansi)
+    source = session.table("u")
+    k, v = source.k, source.v
+    frame = source.select(k.bitwiseXOR(k).alias("x"), k.bitwiseXOR(v).bitwiseXOR(k).alias("y"))
+    expected = sorted([(0, 10), (0, 20), (None, None), (0, 20), (0, None)], key=repr)
+    assert sorted(map(tuple, frame.collect()), key=repr) == expected
+    session.sql("CREATE TABLE t (x INT, y INT) USING iceberg").collect()
+    frame.writeTo("hc.ns.t").append()
+    assert sorted(map(tuple, session.table("t").collect()), key=repr) == expected
+    for expression, value in (("k ^ k", 0), ("k ^ 1 ^ k", 1)):
+        query = f"SELECT {expression} AS x, count(*) AS n FROM u GROUP BY {expression}"
+        assert sorted(map(tuple, session.sql(query).collect()), key=repr) == [(value, 4), (None, 1)]
+
+
+@pytest.mark.parametrize("ansi", ["true", "false"])
+@pytest.mark.parametrize(
+    ("value", "key"),
+    [
+        ("k", "+a"),
+        ("1", "a + 1"),
+        ("1", "cast(a AS INT)"),
+        ("1", "coalesce(a, 0)"),
+        ("1", "abs(a)"),
+        ("named_struct('b', 1)", "a.b"),
+        ("named_struct('b', 1)", "a['b']"),
+    ],
+)
+def test_disabling_nested_alias_preserves_target(
+    session: Any, tmp_path: Path, ansi: str, value: str, key: str
+) -> None:
+    session.conf.set("spark.sql.ansi.enabled", ansi)
+    session.conf.set("spark.sql.groupByAliases", "false")
+    data_type = "STRUCT<b: INT>" if value.startswith("named_struct") else "INT"
+    seed = "named_struct('b',99)" if data_type.startswith("STRUCT") else "99"
+    session.sql(f"CREATE TABLE t (a {data_type}, g BIGINT) USING iceberg").collect()
+    session.sql(f"INSERT INTO t VALUES ({seed}, 99)").collect()
+    before = snapshot(tmp_path, "t")
+    rows = session.table("t").collect()
+    for group in (key, f"GROUPING SETS (({key}), ())", f"ROLLUP({key})", f"CUBE({key})"):
+        measure = "count(*)" if group == key else "grouping_id()"
+        query = f"SELECT {value} AS a, {measure} AS g FROM u GROUP BY {group}"
+        for text in (
+            query,
+            f"INSERT OVERWRITE t {query}",
+            f"CREATE TABLE fresh USING iceberg AS {query}",
+        ):
+            with pytest.raises(Exception, match=ALIAS):
+                session.sql(text).collect()
+        with pytest.raises(Exception, match=ALIAS):
+            session.sql(query).writeTo("hc.ns.t").append()
+        assert snapshot(tmp_path, "t") == before
+        assert session.table("t").collect() == rows
+        assert not (tmp_path / "wh" / "ns" / "fresh").exists()
+
+
+@pytest.mark.parametrize("source", ["(SELECT * FROM u) q", "u JOIN (SELECT 1 AS f) r ON true"])
+def test_disabled_aliases_allow_same_name_input(session: Any, source: str) -> None:
+    session.conf.set("spark.sql.groupByAliases", "false")
+    query = f"SELECT k AS k, count(*) AS n FROM {source} GROUP BY k"
+    expected = [(1, 2), (2, 1), (3, 1), (None, 1)]
+    assert sorted(map(tuple, session.sql(query).collect()), key=repr) == expected
+    sets = f"SELECT k AS k, grouping_id() AS g FROM {source} GROUP BY GROUPING SETS ((k), ())"
+    assert sorted(row.g for row in session.sql(sets).collect()) == [0, 0, 0, 0, 1]
+
+
+def test_disabled_aliases_qualify_nested_physical_inputs(session: Any) -> None:
+    session.conf.set("spark.sql.groupByAliases", "false")
+    query = "SELECT k + 1 AS k, count(*) AS n FROM u GROUP BY k + 1"
+    expected = [(2, 2), (3, 1), (4, 1), (None, 1)]
+    assert sorted(map(tuple, session.sql(query).collect()), key=repr) == expected
+
+
+@pytest.mark.parametrize("aliases", ["true", "false"])
+def test_alias_and_relation_qualifiers(session: Any, aliases: str) -> None:
+    session.conf.set("spark.sql.groupByAliases", aliases)
+    for query in (
+        "SELECT x.k AS x, count(*) n FROM u x GROUP BY x.k",
+        "SELECT k AS x, count(*) n FROM u x GROUP BY x.k",
+        "SELECT x.k AS k, count(*) n FROM u x JOIN (SELECT 1 f) r ON true GROUP BY k",
+        "SELECT x.k AS k, count(*) n FROM (SELECT * FROM u) x GROUP BY k",
+    ):
+        expected = [(1, 2), (2, 1), (3, 1), (None, 1)]
+        assert sorted(map(tuple, session.sql(query).collect()), key=repr) == expected
+    for key in ("a.b", "GROUPING SETS ((a.b), ())"):
+        query = f"SELECT named_struct('b', 1) AS a, count(*) AS n FROM u GROUP BY {key}"
+        with pytest.raises(Exception, match=ALIAS):
+            session.sql(query).collect()
+
+
+def test_xor_temp_view_filter_preserves_integer_width(session: Any) -> None:
+    session.sql(
+        "CREATE TEMPORARY VIEW wide AS SELECT CAST(k AS BIGINT) AS k "
+        "FROM VALUES (1), (4294967297), (CAST(NULL AS BIGINT)), (3) AS t(k)"
+    ).collect()
+    for expr in ("k ^ 1", "1 ^ k"):
+        for condition in ("= 0", "IS NULL", "= 4294967296"):
+            query = f"SELECT COUNT(*) AS n FROM wide WHERE ({expr}) {condition}"
+            assert session.sql(query).collect()[0].n == 1
+        query = f"SELECT ({expr}) ^ k AS x FROM wide"
+        assert sorted((row.x for row in session.sql(query).collect()), key=repr) == [1, 1, 1, None]
+
+
+@pytest.mark.parametrize("aliases", ["true", "false"])
+def test_grouping_alias_needs_unique_input(session: Any, tmp_path: Path, aliases: str) -> None:
+    session.conf.set("spark.sql.groupByAliases", aliases)
+    session.sql("CREATE TABLE t (a INT, n BIGINT) USING iceberg").collect()
+    session.sql("INSERT INTO t VALUES (99, 99)").collect()
+    before = snapshot(tmp_path, "t")
+    for value, key in (
+        ("x.k", "k"),
+        ("x.k", "K"),
+        ("x.K", "k"),
+        ("x.`k`", "k"),
+        ("x.k", "`k`"),
+        ("(x.k)", "k"),
+        ("+x.k", "k"),
+        ("(+x.k)", "(k)"),
+    ):
+        for group in (key, f"GROUPING SETS (({key}), ())"):
+            measure = "count(*)" if group == key else "grouping_id()"
+            query = f"SELECT {value} AS k, {measure} n FROM u x JOIN u y ON true GROUP BY {group}"
+            for statement in (query, f"INSERT OVERWRITE t {query}"):
+                with pytest.raises(Exception, match=ALIAS):
+                    session.sql(statement).collect()
+            assert snapshot(tmp_path, "t") == before
+            assert list(map(tuple, session.table("t").collect())) == [(99, 99)]
+    for key in ("a.b", "(a).b"):
+        query = f"SELECT named_struct('b', 1) AS a, count(*) AS n FROM u a GROUP BY {key}"
+        with pytest.raises(Exception, match=ALIAS):
+            session.sql(query).collect()
+    for query in (
+        "SELECT 1 AS x, count(*) n FROM u x GROUP BY x.k",
+        "SELECT k + 1 AS x, count(*) n FROM u x GROUP BY x.k",
+        "SELECT k + 1 AS k, count(*) n FROM u k GROUP BY k.k",
+        "SELECT k + 1 AS k, count(*) n FROM u k GROUP BY k",
+        "SELECT named_struct('b', 1) AS a, count(*) AS n FROM u a GROUP BY a.k",
+    ):
+        assert sorted(row.n for row in session.sql(query).collect()) == [1, 1, 1, 2]
+
+
+def test_struct_field_name_is_not_a_standalone_input(session: Any) -> None:
+    session.sql(
+        "CREATE TEMPORARY VIEW structs AS SELECT named_struct('k', val) AS x "
+        "FROM VALUES (1), (1), (2), (CAST(NULL AS INT)) AS t(val)"
+    ).collect()
+    for key in ("k", "GROUPING SETS ((k), ())"):
+        query = f"SELECT x.k AS k, count(*) AS n FROM structs GROUP BY {key}"
+        session.conf.set("spark.sql.groupByAliases", "false")
+        with pytest.raises(Exception, match=ALIAS):
+            session.sql(query).collect()
+        session.conf.set("spark.sql.groupByAliases", "true")
+        expected = [1, 1, 2] if key == "k" else [1, 1, 2, 4]
+        assert sorted(row.n for row in session.sql(query).collect()) == expected
+
+
+def test_disabling_aliases_respects_case_sensitive_inputs(session: Any, tmp_path: Path) -> None:
+    session.conf.set("spark.sql.caseSensitive", "true")
+    session.conf.set("spark.sql.groupByAliases", "false")
+    session.sql("CREATE TABLE t (a INT, g BIGINT) USING iceberg").collect()
+    session.sql("INSERT INTO t VALUES (99, 99)").collect()
+    before = snapshot(tmp_path, "t")
+    for value, key in (
+        ("k", "K"),
+        ("k", "`K`"),
+        ("`k`", "`K`"),
+        ("(k)", "K"),
+        ("+k", "K"),
+        ("x.k", "K"),
+        ("x.k", "`K`"),
+    ):
+        query = (
+            f"SELECT {value} AS {key}, grouping_id() AS g FROM u x "
+            f"GROUP BY GROUPING SETS (({key}), ())"
+        )
+        for statement in (query, f"INSERT OVERWRITE t {query}"):
+            with pytest.raises(Exception, match=f"{ALIAS}|UNRESOLVED_COLUMN"):
+                session.sql(statement).collect()
+        assert snapshot(tmp_path, "t") == before
+        assert list(map(tuple, session.table("t").collect())) == [(99, 99)]
+    query = "SELECT x.k AS `K`, count(*) AS n FROM u x GROUP BY k"
+    assert sorted(row.n for row in session.sql(query).collect()) == [1, 1, 1, 2]

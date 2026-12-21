@@ -1,7 +1,8 @@
 # M0 safety replay
 
-Test one Linux x86-64 RePark wheel on the [original 445 cases](../../../../../docs/cutover/m0-qualification-2026-12-20.md)
-and [48 grouping alias cases](../../../../../docs/cutover/alias-chain-2026-12-20.md).
+Test one Linux x86-64 RePark wheel on the [original 445 cases](../../../../../docs/cutover/m0-qualification-2026-12-20.md),
+[48 grouping alias cases](../../../../../docs/cutover/alias-chain-2026-12-20.md) and
+[72 grouping and XOR cases](../../../../../docs/cutover/staging-review-2026-12-21.md).
 All warehouses are local and disposable. The reference uses Spark 4.1.2,
 Iceberg 1.11.0 and UTC. No AWS access is needed.
 
@@ -30,9 +31,9 @@ No candidate result is reused.
 |---|---|
 | `make qualify-safety CASE=f2-shadow` | One grouping query, no JVM |
 | `make qualify-safety CASE=integer-negation/minus_n/true/insert` | One overflow and Spark readback |
-| `make qualify-safety FAMILY=integer-negation` | 104 integer cases. Other families are `f1` through `f6`, `chain` and `x`. |
+| `make qualify-safety FAMILY=integer-negation` | 104 integer cases. Other families are `f1` through `f6`, `chain`, `grouping`, `xor` and `x`. |
 | `make qualify-safety MODE=affected BASE=origin/staging` | Narrow only explicitly mapped tests and probes. Unknown, empty or unavailable diffs run everything. |
-| `make qualify-safety` | All 493 cases against recorded answers, including 205 independent Spark write checks |
+| `make qualify-safety` | All 565 cases against recorded answers, including 265 independent Spark write checks |
 | `make qualify-safety MODE=live` | Also recompute all Spark answers and compare them with the pinned reference |
 | `make qualify-safety WORKERS=1 REUSE=0` | Isolate every case, including read-only queries, as a timing and interference control |
 
@@ -45,8 +46,9 @@ the first member of a group. The elapsed time includes startup and cleanup.
 
 ## Policy
 
-The corpus digest covers the original JSONL followed by the alias-chain JSONL.
-For the supplement, the policy and recorded unsafe staging answers are separate.
+The digest covers the original, alias-chain and staging-review JSONL files in order.
+The two grouping regressions can refuse before execution or return the Spark answer.
+All 48 XOR cases must match Spark. Historical wrong results remain available for tests.
 
 - A successful read compares field names and simple types for CONT2, result
   types for integer probes, and unordered rows with duplicates and nulls.

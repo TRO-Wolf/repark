@@ -17,10 +17,11 @@ from .run import execute
 from .verdict import evaluate
 
 LOG = logging.getLogger(__name__)
+GROUPING = {"f1", "f2", "f3", "chain", "grouping", "xor"}
 COVERAGE = {
     "python/repark/tests/types/test_integer_negation_parity.py": {INTEGER},
-    "python/repark/tests/writes/test_standard_grouping_keys.py": {"f1", "f2", "f3", "chain"},
-    "python/repark-parity/bench/writepath/probe_grouping_sets.py": {"f1", "f2", "f3", "chain"},
+    "python/repark/tests/writes/test_standard_grouping_keys.py": GROUPING,
+    "python/repark-parity/bench/writepath/probe_grouping_sets.py": GROUPING,
 }
 
 

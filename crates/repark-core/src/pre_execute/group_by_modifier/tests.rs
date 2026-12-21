@@ -23,6 +23,8 @@ fn regroup(
     let state = SessionContext::new().state();
     let rules = Rules {
         ordinal,
+        aliases: true,
+        verified: &[],
         grouping_id: true,
         aggregates: state.aggregate_functions(),
     };
@@ -36,6 +38,8 @@ fn regroup_in(
     let state = SessionContext::new().state();
     let rules = Rules {
         ordinal,
+        aliases: true,
+        verified: &[],
         grouping_id: true,
         aggregates: state.aggregate_functions(),
     };
@@ -816,6 +820,8 @@ fn sides(sql: &str) -> [Result<(), Shape>; 2] {
     let state = SessionContext::new().state();
     let rules = Rules {
         ordinal: true,
+        aliases: true,
+        verified: &[],
         grouping_id: true,
         aggregates: state.aggregate_functions(),
     };

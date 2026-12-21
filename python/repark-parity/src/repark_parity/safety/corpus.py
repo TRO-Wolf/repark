@@ -10,8 +10,9 @@ from typing import Any, NamedTuple
 ROOT = Path(__file__).resolve().parents[5]
 EVIDENCE = ROOT / "docs/cutover/m0-qualification-2026-12-20.jsonl"
 ALIAS_CHAIN = ROOT / "docs/cutover/alias-chain-2026-12-20.jsonl"
-CASE_COUNT = 493
-DIGEST = "c7dd7bd8c88a87cf919ebaa32451ac600d5ffd80bca6104137f2243ad129e41f"
+REVIEW = ROOT / "docs/cutover/staging-review-2026-12-21.jsonl"
+CASE_COUNT = 565
+DIGEST = "a6c40f1bb1d7bb01361e76006f62067b28c52f5c320e33f65f7c37775d6be78a"
 JAR_DIGEST = "d6ea6c5d099288daeb7d5a92061bd3d7d8f296492632b42378e5f2f0e3066242"
 INTEGER = "integer-negation"
 RETRIES = {"f4-w-ctas-p2n", "f4-w-save-p2n"}
@@ -73,7 +74,7 @@ def _integer_case(item: Record) -> Case:
 
 def load_cases() -> list[Case]:
     """Refuse edited or incomplete input, including changes to the historical baseline."""
-    raw = EVIDENCE.read_bytes() + ALIAS_CHAIN.read_bytes()
+    raw = EVIDENCE.read_bytes() + ALIAS_CHAIN.read_bytes() + REVIEW.read_bytes()
     if hashlib.sha256(raw).hexdigest() != DIGEST:
         raise ValueError("M0 evidence changed. Review the inputs and regenerate live references.")
     cases = []
