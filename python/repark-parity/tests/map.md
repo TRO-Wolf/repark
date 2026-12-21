@@ -16,6 +16,8 @@ only above 3x measured noise floor—wide floor queues nothing.
 
 ## Contents
 
+- `test_iceberg_evidence.py` rejects incomplete G8 runs and false stored equality.
+
 - `test_safety_setup.py` checks bounded Iceberg download fallback and digest enforcement.
 - `test_safety_replay.py` protects the 493 case IDs, fixture isolation, read and
 - `test_silver_exposure.py` checks missing attempts, snapshot reuse, altered Arrow
