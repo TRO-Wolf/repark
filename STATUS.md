@@ -19,9 +19,12 @@ or unknown, with evidence. Identify downstream tables and a recovery route
 for every affected or unresolved output. Keep production data out of this repo.
 
 The [M0 safety suite](python/repark-parity/src/repark_parity/safety/map.md)
-now replays all 445 cases against a supplied wheel. The integrated build
-completed every setup and matched the recorded policy, including two corrected
-retries. Spark confirmed that `x-alias-shadow-insert` stores 8 in isolation.
+now checks 493 cases, including 205 writes. The published wheel and the
+[staging integration](https://github.com/TRO-Wolf/repark/actions/runs/50718293951)
+passed different portions of the historical suite. Both stored incorrect
+rows in 30 of the [48 new grouping alias cases](docs/cutover/alias-chain-2026-12-20.md).
+Hold the affected path on Spark pending review and release qualification.
+The earlier 445-case staging replay included two corrected retries. Spark confirmed that `x-alias-shadow-insert` stores 8 in isolation.
 Four empty writes have known snapshot-count differences, and the two rejected
 creates still leave empty directories.
 

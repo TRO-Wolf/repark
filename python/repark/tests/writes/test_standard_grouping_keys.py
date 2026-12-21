@@ -110,12 +110,64 @@ def test_equivalent_spellings_are_checked_inside_grouping_constructs(session: An
         ("k & 1", "1 & k"),
         ("NOT (k > 1)", "k <= 1"),
         ("abs(k + 1)", "abs(1 + k)"),
+        ("k + 1 + 2", "2 + 1 + k"),
+        ("k * 1 * 2", "2 * 1 * k"),
+        ("k & 1 & 2", "2 & 1 & k"),
+        ("k | 1 | 2", "2 | 1 | k"),
+        ("k ^ 1 ^ 2", "2 ^ 1 ^ k"),
+        ("round(k)", "round(k, 0)"),
     ):
         with pytest.raises(Exception, match=EQUAL):
             session.sql(
                 f"SELECT {left} AS a, v, count(*) FROM u "
                 f"GROUP BY GROUPING SETS (({left}), (v), ({right}))"
             ).collect()
+
+
+@pytest.mark.parametrize("ansi", ["true", "false"])
+def test_reordered_and_synonym_grouping_keys_stop_before_write(
+    session: Any, tmp_path: Path, ansi: str
+) -> None:
+    session.conf.set("spark.sql.ansi.enabled", ansi)
+    session.sql("CREATE TABLE u_syn (k INT, v INT, s STRING, d DATE) USING iceberg").collect()
+    session.sql(
+        "INSERT INTO u_syn VALUES (1, 10, 'x', DATE '2026-01-01'), "
+        "(1, 20, 'xyz', DATE '2026-01-01'), (NULL, 10, NULL, NULL)"
+    ).collect()
+    session.sql("CREATE TABLE t_syn (g BIGINT, n BIGINT) USING iceberg").collect()
+    session.sql("INSERT INTO t_syn VALUES (99, 99)").collect()
+    root = tmp_path / "wh" / "ns" / "t_syn"
+    before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    for left, right in (
+        ("k + 1 + 2", "2 + 1 + k"),
+        ("len(s)", "length(s)"),
+        ("char_length(s)", "length(s)"),
+        ("character_length(s)", "length(s)"),
+        ("left(s, 1)", "substring(s, 1, 1)"),
+        ("substr(s, 1)", "substring(s, 1, 2147483647)"),
+        ("round(k)", "round(k, 0)"),
+        ("dateadd(d, k)", "date_add(d, k)"),
+    ):
+        source = (
+            "SELECT grouping_id() AS g, count(*) AS n FROM u_syn "
+            f"GROUP BY GROUPING SETS (({left}), (v), ({right}))"
+        )
+        for statement in (
+            source,
+            f"INSERT INTO t_syn {source}",
+            f"CREATE TABLE fresh_syn USING iceberg AS {source}",
+        ):
+            with pytest.raises(Exception, match=EQUAL):
+                session.sql(statement).collect()
+            assert {p: p.read_bytes() for p in root.rglob("*") if p.is_file()} == before
+            assert [tuple(row) for row in session.table("t_syn").collect()] == [(99, 99)]
+            assert not session.catalog.tableExists("hc.ns.fresh_syn")
+            assert not (root.parent / "fresh_syn").exists()
+    control = (
+        "SELECT grouping_id() AS g, count(*) AS n FROM u_syn "
+        "GROUP BY GROUPING SETS ((round(k)), (v), (round(k, 1)))"
+    )
+    assert sum(row[1] for row in session.sql(control).collect()) == 9
 
 
 def test_unproven_input_names_keep_the_alias_refusal(session: Any) -> None:
@@ -175,3 +227,41 @@ def test_shadowing_respects_session_case_sensitivity(session: Any) -> None:
     session.conf.set("spark.sql.caseSensitive", "true")
     with pytest.raises(Exception, match=ALIAS):
         session.sql(query).collect()
+
+
+@pytest.mark.parametrize("ansi", ["true", "false"])
+@pytest.mark.parametrize("keys", ["(k), (a)", "(a), (k)", "(k), (v), (a)"])
+def test_alias_chain_stops_before_any_target_change(
+    session: Any, tmp_path: Path, ansi: str, keys: str
+) -> None:
+    session.conf.set("spark.sql.ansi.enabled", ansi)
+    session.sql("CREATE TABLE t (a INT, k INT) USING iceberg").collect()
+    session.sql("INSERT INTO t VALUES (99, 99)").collect()
+    root = tmp_path / "wh" / "ns" / "t"
+    before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    assert any(p.name.endswith(".metadata.json") for p in before)
+    source = f"SELECT k AS a, max(k) AS k FROM u GROUP BY GROUPING SETS ({keys})"
+    for statement in (
+        source,
+        f"SELECT * FROM ({source}) AS q",
+        f"INSERT INTO t {source}",
+        f"INSERT OVERWRITE t {source}",
+        f"CREATE TABLE fresh USING iceberg AS {source}",
+        f"CREATE OR REPLACE TABLE t USING iceberg AS {source}",
+        f"MERGE INTO t USING ({source}) s ON t.a = s.a WHEN NOT MATCHED THEN INSERT *",
+    ):
+        with pytest.raises(Exception, match=ALIAS):
+            session.sql(statement).collect()
+        assert before == {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+        assert list(map(tuple, session.table("t").collect())) == [(99, 99)]
+        assert not session.catalog.tableExists("hc.ns.fresh")
+        assert not (root.parent / "fresh").exists()
+
+
+def test_alias_chain_control_is_still_a_physical_column(session: Any) -> None:
+    source = "SELECT k AS a, max(k) AS k FROM u GROUP BY GROUPING SETS ((k), (v))"
+    expected = [(1, 1), (2, 2), (3, 3), (None, 1), (None, 2), (None, 3), (None, None)]
+    for text in (source, source.replace("((k)", "((u.k)")):
+        assert sorted(map(tuple, session.sql(text).collect()), key=repr) == expected
+    session.sql(f"CREATE TABLE fresh USING iceberg AS {source}").collect()
+    assert sorted(map(tuple, session.table("fresh").collect()), key=repr) == expected

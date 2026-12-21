@@ -975,3 +975,20 @@ fn keys_over_other_columns_or_not_reducing_to_the_column_still_answer() {
         assert_eq!(sides(&format!("{head}{hive}")), [Ok(()), Ok(())], "{hive}");
     }
 }
+
+#[test]
+fn physical_keys_survive_a_second_alias_during_the_collision_check() {
+    for sets in ["(k), (a)", "(a), (k)", "(k), (v), (a)"] {
+        let source = format!("SELECT k AS a, max(k) AS k FROM u GROUP BY GROUPING SETS ({sets})");
+        for sql in [source.clone(), format!("INSERT INTO t {source}")] {
+            let Some(Err(error)) = regroup(&sql, &DatabricksDialect {}, true) else {
+                panic!("missed the alias collision in {sql}");
+            };
+            assert!(error.to_string().contains("GROUPING-SET-ALIAS-KEY-1"));
+        }
+    }
+    let control = "SELECT k AS a, max(k) AS k FROM u GROUP BY GROUPING SETS ((k), (v))";
+    assert!(regroup(control, &DatabricksDialect {}, true).is_none());
+}
+
+mod collisions;

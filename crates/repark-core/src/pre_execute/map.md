@@ -85,10 +85,13 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   the grouping identifier at its original text position and repeats the full
   grouping check. Unknown or conflicting bindings keep the named refusal.
 - `group_by_modifier/standard.rs` compares grouping keys in each SELECT after ordinal
-  substitution. It keeps a spelling and a possible Spark identity for each key.
-  Distinct spellings sharing an identity or an alias binding can trigger a named
-  planning error. Signatures never substitute for expressions in the executed plan.
-- `group_by_modifier/tests.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
+  substitution. It checks both the input key and a possible alias binding,
+  including when a second output alias masks a physical grouping column, and
+  flattens associative/commutative chains and Spark function synonyms
+  (`len`/`char_length`/`character_length`, `dateadd`, `round`, `left`,
+  `substr`/`substring`) before flagging distinct spellings with a named planning
+  error. Signatures never substitute for expressions in the executed plan.
+- `group_by_modifier/tests.rs` and `group_by_modifier/tests/collisions.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
   the rewrite, every query depth, statements left unchanged, every refused shape, and the
   expression entry; the position cases (`an_integer_key_is_a_position_only_under_a_modifier`, with
   standard `ROLLUP (1)`, plain `GROUP BY 1` and expression keys left alone).
