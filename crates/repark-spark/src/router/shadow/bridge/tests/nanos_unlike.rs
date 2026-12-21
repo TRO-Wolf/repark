@@ -118,6 +118,7 @@ async fn record_beside(fx: &Fixture, sql: &str, answered: &str) -> Record {
         sql,
         result: &result,
         old: Duration::ZERO,
+        rows: false,
     };
     let block = shadow(&seen).await;
     let lines: Vec<Vec<String>> = block
@@ -136,7 +137,7 @@ async fn record_beside(fx: &Fixture, sql: &str, answered: &str) -> Record {
         outputs: lines
             .iter()
             .filter(|fields| fields.first().map(String::as_str) == Some("O"))
-            .map(|fields| fields[1..].to_vec())
+            .map(|fields| fields[1..6].to_vec())
             .collect(),
         bridge: field("B", 1),
     }

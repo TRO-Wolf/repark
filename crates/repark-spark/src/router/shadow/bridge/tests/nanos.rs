@@ -264,6 +264,7 @@ async fn today(fx: &Fixture, sql: &str) -> Today {
         sql,
         result: &result,
         old: Duration::ZERO,
+        rows: false,
     };
     let (settings, reading) =
         parsed(&seen, sql).unwrap_or_else(|unread| panic!("{sql}: {}", unread.outcome()));

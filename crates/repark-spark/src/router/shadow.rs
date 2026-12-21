@@ -12,7 +12,9 @@ mod adapter;
 mod bind;
 mod bridge;
 mod functions;
+mod physical;
 mod record;
+mod rows;
 mod settings;
 mod types;
 
@@ -70,7 +72,7 @@ pub(crate) async fn execute_said<S: BuildHasher>(
     temp_views: Option<&dyn TempViewSession>,
     said: Said<'_>,
 ) -> Result<DataFrame> {
-    let Some(dir) = crate::dialect::engine_shadow::bind_dir(ctx) else {
+    let Some((dir, mode)) = crate::dialect::engine_shadow::shadow_of(ctx) else {
         return Box::pin(super::execute_on_old_route(
             ctx,
             catalogs,
@@ -100,6 +102,7 @@ pub(crate) async fn execute_said<S: BuildHasher>(
         sql,
         result: &result,
         old,
+        rows: mode == crate::dialect::engine_shadow::ShadowMode::Rows,
     };
     record::append(&dir, &bind::shadow(&seen).await);
     result

@@ -156,6 +156,7 @@ pub(super) async fn bound(fx: &Fixture, sql: &str) -> (World, Statement) {
         sql,
         result: &result,
         old: Duration::ZERO,
+        rows: false,
     };
     let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);
@@ -193,6 +194,7 @@ pub(super) async fn binding(fx: &Fixture, sql: &str) -> Result<(), String> {
         sql,
         result: &result,
         old: Duration::ZERO,
+        rows: false,
     };
     let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);
@@ -262,6 +264,7 @@ pub(super) async fn refused(fx: &Fixture, sql: &str) -> Refused {
         sql,
         result: &result,
         old: Duration::ZERO,
+        rows: false,
     };
     let (settings, measured) = read(&seen, sql);
     let measured = parses(sql, measured);

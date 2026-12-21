@@ -19,6 +19,7 @@ pub enum ShadowMode {
     #[default]
     Off,
     Bind,
+    Rows,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -76,12 +77,9 @@ fn parse_mode(raw: &str, source: &str) -> Result<ShadowMode> {
     match raw.trim().to_ascii_lowercase().as_str() {
         "off" => Ok(ShadowMode::Off),
         "bind" => Ok(ShadowMode::Bind),
-        "rows" => Err(DataFusionError::Configuration(format!(
-            "{source} = rows is not served yet: the engine shadow compares rows in a later \
-             unit (served: off, bind)"
-        ))),
+        "rows" => Ok(ShadowMode::Rows),
         _ => Err(DataFusionError::Configuration(format!(
-            "{source} accepts off or bind, not {raw:?}"
+            "{source} accepts off, bind or rows, not {raw:?}"
         ))),
     }
 }
@@ -115,12 +113,12 @@ pub(crate) fn install<S: BuildHasher>(
     Ok(config.with_option_extension(setting))
 }
 
-pub(crate) fn bind_dir(ctx: &SessionContext) -> Option<PathBuf> {
+pub(crate) fn shadow_of(ctx: &SessionContext) -> Option<(PathBuf, ShadowMode)> {
     let state = ctx.state_ref();
     let state = state.read();
     let setting = state.config().options().extensions.get::<ShadowSetting>()?;
     match setting.mode {
         ShadowMode::Off => None,
-        ShadowMode::Bind => setting.dir.clone(),
+        ShadowMode::Bind | ShadowMode::Rows => setting.dir.clone().map(|dir| (dir, setting.mode)),
     }
 }
