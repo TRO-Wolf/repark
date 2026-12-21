@@ -11,7 +11,10 @@ pins: ice-tsns-type-planner-1/C-006, C-007, C-008, C-009, C-010
 from __future__ import annotations
 
 import json
+import shutil
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import _ice_tsns_type_planner_1_cells as cells
 import _ice_tsns_type_planner_1_pins as pins
@@ -28,6 +31,8 @@ CACHE_CELLS = 420
 READ_CELLS = 117
 CONSUMER_CELLS = 92
 CARVE_OUT_CELLS = 108
+SHARED_SCRATCH = Path("/dev/shm")
+MIN_SCRATCH_BYTES = 256 * 1024 * 1024
 
 
 def all_groups() -> list[rule.Group]:
@@ -92,10 +97,27 @@ def test_family_sizes() -> None:
     assert sizes["lattice"] == 20 * 2 * 3
 
 
+def _census_warehouse(shared: Path, fallback: Path) -> AbstractContextManager[str]:
+    try:
+        if shutil.disk_usage(shared).free >= MIN_SCRATCH_BYTES:
+            return TemporaryDirectory(prefix="repark-census-", dir=shared)
+    except OSError:
+        pass
+    return nullcontext(str(fallback))
+
+
+def test_census_warehouse_falls_back_without_shared_storage(tmp_path: Path) -> None:
+    """Keep the ordinary pytest warehouse when shared memory is unavailable."""
+    with _census_warehouse(tmp_path / "missing", tmp_path) as directory:
+        assert Path(directory) == tmp_path
+    assert tmp_path.is_dir()
+
+
 @pytest.mark.parametrize("group", cells.census_groups(), ids=lambda group: group.name)
 def test_census_cell_equals_its_typed_twin(group: rule.Group, tmp_path: Path) -> None:
     """pins: ice-tsns-type-planner-1/C-007 — a NULL beside a nanosecond value is nanoseconds."""
-    _check(group, tmp_path)
+    with _census_warehouse(SHARED_SCRATCH, tmp_path) as directory:
+        _check(group, Path(directory))
 
 
 @pytest.mark.parametrize("group", cells.cache_groups(), ids=lambda group: group.name)

@@ -16,6 +16,7 @@ only above 3x measured noise floor—wide floor queues nothing.
 
 ## Contents
 
+- `test_safety_setup.py` checks bounded Iceberg download fallback and digest enforcement.
 - `test_safety_replay.py` protects the 445 case IDs, fixture isolation, read and
   write comparisons, snapshot checks, retries, selection and live workflow calls.
   `test_ci_path_filter.py` checks the M0 dependencies and the required smoke gate.
@@ -427,7 +428,7 @@ only above 3x measured noise floor—wide floor queues nothing.
   so the sanctioned `column_fields` split keeps `Column.between` / `Column.eqNullSafe`
   param pins exact; binding targets join the scratch-tree sources.
 - `test_pr_247_owner_ruling.py` — source size and manifest gates, plus historical PR #247 evidence.
-- `test_ci_build_metrics.py` checks cache writers, warmer agreement, engine test settings, rebuild warnings, timing overlap and the PR performance report.
+- `test_ci_build_metrics.py` checks cache writers, warmer agreement, engine test settings, rebuild warnings, overlapping Cargo intervals, the five longest per-package unit times and the PR performance report.
 - `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph. **B1b-2a:** bridge files classify as `ALL`; skipping them in the shipping jobs classifies by the engine job. **CI engine split (2026-12-15):** real job graph gates both engine jobs (every result); either failing/cancelled/skipped fails it; both engine and warm jobs run `make engine-*` with their `ENGINE_SET`/cache keys, no crate names; `--engine-packages --bridge`/`--without-bridge` split exactly; either beside a crate exits 2.
 - `test_run_doctests.py`, `test_facade_shards.py`, `test_engine_gates.py` — **packet 4, unit F0:** doctest guard, shard table, timing reports, deterministic balancing and engine gates, including rejection of incomplete timing logs.
 - `test_proc_1_tiered_review.py` — PR-244 evidence, map and source checks and historical handoff records.
@@ -1008,7 +1009,7 @@ RP-42 fork pin bump (2026-09-20, run 27): `test_v3_cov_docs.py` holds its own co
   `repark-spark/tests/unit/ctas.rs` 1357 → 1356.
 - `test_cap_1_source_file_line_cap.py` — **DEEP-FILTER-CHAIN-CRASH-1 re-verify fold (2026-09-30):** the `repark-python/src/column/mod.rs` row (1005) and the `repark-python/src/session.rs` row (1122) retire with the script rows (`mod.rs` 1005 → 969: tests to `expr_tests.rs`, level constructors to `levels.rs`; `session.rs` 1122 → 802: tests to `session_tests.rs`); the rust count 36 → 34.
 
-`test_cross_read_diagnostics.py` executes the AWS cross-read shell with harmless child processes. It pins actual target PID, repeated samples, pytest exit preservation on profiler failure, synchronous watchdog cleanup, native-frame output, active-dump failure reporting, executed timeout, and installation before credentials (2026-10-23).
+`test_cross_read_diagnostics.py` executes the AWS cross-read shell with harmless child processes. It pins actual target PID, repeated samples, pytest exit preservation on profiler failure, synchronous watchdog cleanup, native-frame output, active-dump failure reporting, executed timeout and installation before credentials (2026-10-23). The active-dump mocks coordinate profiler startup and target exit through a marker and the recorded PID.
 
 The cross-read diagnostic shell pins the C-061 process contract.
 

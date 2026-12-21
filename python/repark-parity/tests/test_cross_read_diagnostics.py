@@ -49,6 +49,12 @@ def _prepare_processes(directory: Path) -> dict[str, str]:
         + "Path('target_pid').write_text(str(os.getpid()))\n"
         + "Path('phase.next').write_text('first')\n"
         + "os.replace('phase.next', 'phase')\n"
+        + "if os.environ.get('TEST_SYNC_DUMP'):\n"
+        + "    deadline = time.monotonic() + 2\n"
+        + "    while not Path('dump_started').exists():\n"
+        + "        assert time.monotonic() < deadline\n"
+        + "        time.sleep(0.01)\n"
+        + "    sys.exit(int(os.environ['TEST_EXIT']))\n"
         + "time.sleep(float(os.environ['TEST_DURATION']) / 2)\n"
         + "Path('phase.next').write_text('second')\n"
         + "os.replace('phase.next', 'phase')\n"
@@ -72,6 +78,13 @@ def _prepare_processes(directory: Path) -> dict[str, str]:
         "with Path('captures').open('a') as output:\n"
         "    output.write(json.dumps(record) + '\\n')\n"
         "print('DIAGNOSTIC_NATIVE_FRAME', flush=True)\n"
+        "if os.environ.get('TEST_SYNC_DUMP'):\n"
+        "    Path('dump_started').touch()\n"
+        "    deadline = time.monotonic() + 2\n"
+        "    while Path(f'/proc/{target}').exists():\n"
+        "        assert time.monotonic() < deadline\n"
+        "        time.sleep(0.01)\n"
+        "    print('DUMP_FINISHED_AFTER_TARGET', flush=True)\n"
         "time.sleep(float(os.environ['TEST_PROFILER_DURATION']))\n"
         "sys.exit(int(os.environ['TEST_PROFILER_EXIT']))\n",
     )
@@ -89,6 +102,7 @@ def _prepare_processes(directory: Path) -> dict[str, str]:
         "TEST_EXIT": "0",
         "TEST_PROFILER_EXIT": "0",
         "TEST_PROFILER_DURATION": "0",
+        "TEST_SYNC_DUMP": "",
     }
 
 
@@ -139,7 +153,7 @@ def test_sampling_preserves_test_status_and_targets_both_phases(
 def test_active_dump_finishes_reporting_before_watchdog_stops(tmp_path: Path, job: str) -> None:
     """Stopping during a dump preserves its output, failure warning and group closure."""
     environment = _prepare_processes(tmp_path)
-    environment.update(TEST_EXIT="17", TEST_PROFILER_EXIT="3", TEST_PROFILER_DURATION="0.8")
+    environment.update(TEST_EXIT="17", TEST_PROFILER_EXIT="3", TEST_SYNC_DUMP="1")
     result = subprocess.run(
         ["bash", "-x", "-e", "-o", "pipefail", "-c", _cross_read_script(_text(), job)],
         cwd=tmp_path,
@@ -151,6 +165,7 @@ def test_active_dump_finishes_reporting_before_watchdog_stops(tmp_path: Path, jo
     )
     assert result.returncode == 17, result.stderr
     assert "DIAGNOSTIC_NATIVE_FRAME" in result.stdout
+    assert "DUMP_FINISHED_AFTER_TARGET" in result.stdout
     assert "Native stack capture failed" in result.stdout
     assert result.stdout.rstrip().endswith("::endgroup::")
     for process_id in (tmp_path / "delay_pids").read_text().splitlines():

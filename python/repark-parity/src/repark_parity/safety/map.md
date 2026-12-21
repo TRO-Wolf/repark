@@ -9,7 +9,9 @@ Iceberg 1.11.0 and UTC. No AWS access is needed.
 Use Python 3.12, Java 21, Make and uv. Run the setup once with network access.
 It creates a dedicated environment under `scratch/safety`,
 installs dependencies from `uv.lock` and verifies the Iceberg runtime digest.
-On an offline host, provision those files first. An existing pinned jar may
+Setup tries Maven Central and its Google mirror on transport failure or
+rate limiting. A digest mismatch stops setup immediately. On an offline
+host, provision those files first. An existing pinned jar may
 be supplied through `SPARK_ICEBERG_JAR`.
 
 ```sh

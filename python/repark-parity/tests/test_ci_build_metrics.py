@@ -63,7 +63,21 @@ def test_warmers_match_consumers_and_only_warmers_skip_on_hits(
         assert "uses: ./.github/actions/rust-cache" in block
         assert f'family: {family}\n          writer: "true"' in block
         if family == "wheel":
-            assert "args: --out dist --profile ci --locked --compression-level 3" in block
+            args = re.search(r"(?m)^ +args: (.+)$", block)
+            assert args is not None
+            assert args.group(1).split() == [
+                "--out",
+                "dist",
+                "--profile",
+                "ci",
+                "--locked",
+                "--compression-level",
+                "3",
+                "--config",
+                "profile.ci.package.repark-spark.opt-level=0",
+                "--config",
+                "profile.ci.package.repark-core.opt-level=0",
+            ]
     settings = (
         r"(?m)^ +(?:runs-on|CARGO_\w+|toolchain|components|python-version|maturin-version): .+"
     )
@@ -107,7 +121,7 @@ def test_measurement_excludes_restored_units_overlap_gaps_and_unfinished_work(
     _unit(tmp_path, "unfinished-fff", 31, None)
     assert metrics.measure_build(tmp_path, 5_000_000_000) == (
         14.0,
-        {"repark-core", "serde", "other"},
+        {"repark-core": 10.0, "serde": 4.0, "other": 2.0},
     )
 
 
@@ -133,7 +147,11 @@ def test_rebuild_warning(
         _unit(tmp_path, "repark-core-abc", 3, 4)
     metrics.main()
     assert ("::warning::" in capsys.readouterr().out) is warn
-    assert f"| {count} |" in summary.read_text(encoding="utf-8")
+    text = summary.read_text(encoding="utf-8")
+    assert f"| {count} |" in text
+    assert text.count("| `") == (min(count + 1, 5) if count else 0)
+    if count:
+        assert "| `dep-0` | 1.0 s |" in text
 
 
 def test_smoke_has_one_python_cache_writer_and_reports_test_durations() -> None:

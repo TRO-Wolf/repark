@@ -88,10 +88,30 @@ def side_sql(kind: str, rows: list[list[Any]], left: bool) -> str:
     return " UNION ALL ".join(selects)
 
 
+def big_side_sql(kind: str, rows: list[list[Any]], left: bool) -> str:
+    """Emit each key expression once over the recorded rows that use it."""
+    groups: dict[str, list[str]] = {}
+    for ident, letter, first, second in rows:
+        last = str(second) if left else f"'{second}'"
+        groups.setdefault(letter, []).append(f"({ident}, {first}, {last})")
+    columns = (
+        "CAST(x AS BIGINT) AS lid, {key} AS k, CAST(y AS BIGINT) AS id, CAST(z AS INT) AS j"
+        if left
+        else "CAST(x AS BIGINT) AS rid, {key} AS k, CAST(y AS INT) AS j, z AS rv"
+    )
+    letters = HEADER["letters"][kind]
+    return " UNION ALL ".join(
+        f"SELECT {columns.format(key=letters[letter])} "
+        f"FROM (VALUES {', '.join(values)}) AS src(x,y,z)"
+        for letter, values in groups.items()
+    )
+
+
 def kind_views(spark: Any, kind: str, dataset: str) -> None:
     left, right = HEADER["datasets"][dataset]
-    spark.sql(f"CREATE OR REPLACE TEMPORARY VIEW lv_l AS {side_sql(kind, left, True)}").collect()
-    spark.sql(f"CREATE OR REPLACE TEMPORARY VIEW lv_r AS {side_sql(kind, right, False)}").collect()
+    render = big_side_sql if dataset == "big" else side_sql
+    spark.sql(f"CREATE OR REPLACE TEMPORARY VIEW lv_l AS {render(kind, left, True)}").collect()
+    spark.sql(f"CREATE OR REPLACE TEMPORARY VIEW lv_r AS {render(kind, right, False)}").collect()
 
 
 def route_array(kind: str, values: list[Any]) -> Any:
@@ -238,6 +258,10 @@ def big_outcome(cell: dict[str, Any]) -> dict[str, Any]:
     assert spark is not previous
     try:
         build_views(spark, view_key(cell))
+        for view in ("lv_l", "lv_r"):
+            table = spark.table(view).toArrow()
+            assert table.num_rows == 1000
+            assert str(table.schema.field("k").type) == HEADER["reached"][cell["views"]["kind"]]
         return cell_outcome(spark, cell, 0)
     finally:
         spark.stop()

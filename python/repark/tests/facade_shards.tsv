@@ -253,7 +253,7 @@ python/repark/tests/iceberg/test_tblprops_1.py	3	0.152
 python/repark/tests/iceberg/test_time_travel.py	5	4.138
 python/repark/tests/iceberg/test_u11_edge_partition_field.py	1	0.056
 python/repark/tests/iceberg/test_u5_alter_ddl.py	4	0.702
-python/repark/tests/iceberg/test_update_schema_batch_mismatch_1.py	3	118.509
+python/repark/tests/iceberg/test_update_schema_batch_mismatch_1.py	1	118.509
 python/repark/tests/iceberg/test_v3_cow_dml.py	3	0.743
 python/repark/tests/iceberg/test_v3_create_opt_in.py	2	0.151
 python/repark/tests/iceberg/test_v3_dv_compaction.py	0	0.479
@@ -475,15 +475,15 @@ python/repark/tests/sql/test_double_decimal_store_round_1.py	3	10.896
 python/repark/tests/sql/test_dq_identifiers_config_refuse_1.py	4	1.507
 python/repark/tests/sql/test_f1_sql_expander.py	5	0.487
 python/repark/tests/sql/test_fuzz_smoke.py	6	0.000
-python/repark/tests/sql/test_ident_dialect_1.py	2	217.345
+python/repark/tests/sql/test_ident_dialect_1.py	1	217.345
 python/repark/tests/sql/test_ident_dialect_doors.py	4	2.634
-python/repark/tests/sql/test_listview_inner_join_key_1.py	1	808.356
+python/repark/tests/sql/test_listview_inner_join_key_1.py	1	36.931
 python/repark/tests/sql/test_make_dt_interval_overflow_1.py	5	7.275
 python/repark/tests/sql/test_native_ctas_iceberg_refuse_1.py	3	4.161
 python/repark/tests/sql/test_qi1_idents.py	6	0.015
 python/repark/tests/sql/test_range_tvf_id_1.py	0	0.228
 python/repark/tests/sql/test_range_tvf_id_2.py	3	0.092
-python/repark/tests/sql/test_round_double_exact_1.py	4	129.204
+python/repark/tests/sql/test_round_double_exact_1.py	1	129.204
 python/repark/tests/sql/test_scalar_subquery_empty_null_1.py	1	3.328
 python/repark/tests/sql/test_scalar_subquery_sort_pin.py	6	0.073
 python/repark/tests/sql/test_signed_zero_const_compare_1.py	3	52.687
@@ -512,7 +512,7 @@ python/repark/tests/timestamps/test_datetime_pattern_parse_1.py	3	3.518
 python/repark/tests/timestamps/test_extract_field_aliases_1.py	4	57.725
 python/repark/tests/timestamps/test_ice_ntz_nested_refuse_1.py	6	5.945
 python/repark/tests/timestamps/test_ice_tsns_coercion_1.py	5	1.930
-python/repark/tests/timestamps/test_ice_tsns_floor_doors_1.py	5	156.696
+python/repark/tests/timestamps/test_ice_tsns_floor_doors_1.py	1	156.696
 python/repark/tests/timestamps/test_ice_tsns_frame_door_1.py	2	5.518
 python/repark/tests/timestamps/test_ice_tsns_merge_wall_1.py	2	85.126
 python/repark/tests/timestamps/test_ice_tsns_sql_1.py	0	1.149
