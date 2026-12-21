@@ -8,6 +8,10 @@ The `repark_parity` package — the parity comparison core. See [../../map.md](.
 
 ## Contents
 
+- [date_spine.py](date_spine.py) checks calendar fields independently of either engine.
+- [silver.py](silver.py) compares private Spark exports for the
+  [silver dimensions review](../../../../docs/cutover/silver-exposure.md).
+
 - [safety/](safety/map.md) runs M0 against an isolated wheel with independent Iceberg readback.
 
 - `compare.py` — `assert_frames_equal` + `FrameMismatchError` (null-aware, order-insensitive Arrow
