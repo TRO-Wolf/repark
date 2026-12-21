@@ -11,12 +11,19 @@ The original port's milestone one is complete. The private predecessor is bugfix
 ## Now
 
 **Next engineering objective** — determine whether any run of the scheduled
-silver dimensions job was exposed to the known wrong-write paths. Start with
-[the inventory](docs/cutover/inventory.md). For each candidate run, record the
+silver dimensions job was exposed to the known wrong-write paths. Use the
+[offline exposure check](docs/cutover/silver-exposure.md). The local DAG variants
+default creation to off and the job skips existing tables. Trace the snapshot
+back to its original creator. For each candidate run, record the
 writer digest, resolved queries and views, DataFrame plans, ANSI settings,
 input snapshots and output tables. Classify each run as unaffected, affected
 or unknown, with evidence. Identify downstream tables and a recovery route
 for every affected or unresolved output. Keep production data out of this repo.
+
+Local runs of both script variants produced null quarter boundaries and
+quarter-end flags on every date in the default 2025–2035 range. Both engines
+did this. Check the [calendar independently](docs/cutover/silver-exposure.md#calendar-check)
+before trusting an equal replay. Actual deployment and historical exposure remain unknown.
 
 The [M0 safety suite](python/repark-parity/src/repark_parity/safety/map.md)
 now checks 493 cases, including 205 writes. The published wheel and the
@@ -43,8 +50,11 @@ from `1a56a85b7` with the [CONT1 fixes](task/roadmap/mid-term/v1-5-13-release-no
 It predates [CONT2](https://github.com/TRO-Wolf/repark/pull/1630),
 [grouping safeguards](https://github.com/TRO-Wolf/repark/pull/1631) and
 [integer negation fixes](https://github.com/TRO-Wolf/repark/pull/1628).
-The tested staging build `46cd85ed1` includes them and
-[streaming CI stabilization](https://github.com/TRO-Wolf/repark/pull/1632).
+The [tested staging build](https://github.com/TRO-Wolf/repark/actions/runs/50718293951)
+`26433b346` includes them, [streaming CI stabilization](https://github.com/TRO-Wolf/repark/pull/1632)
+and the [smoke workflow changes](https://github.com/TRO-Wolf/repark/pull/1638).
+Its debug wheel SHA-256 is
+`b3c2abb6235f15c97add40d81622fd6d77c2584c8f6dffb0494c39bab241a9e7`.
 The two wheels carry the same version string. Identify them by digest.
 
 **Keep affected writes paused or on Spark, including during rollback.**
