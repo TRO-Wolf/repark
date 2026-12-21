@@ -9,6 +9,8 @@ named only as "the cutover pipeline" here.
 
 ## Contents
 
+- [Grouping alias chains](alias-chain-2026-12-20.md) records the two affected
+  wheels and [48 additional regression cases](alias-chain-2026-12-20.jsonl).
 - [M0 qualification, December 20](m0-qualification-2026-12-20.md) compares the
   published and integrated wheels, with [445 observations](m0-qualification-2026-12-20.jsonl),
   recovery evidence and unresolved risks.

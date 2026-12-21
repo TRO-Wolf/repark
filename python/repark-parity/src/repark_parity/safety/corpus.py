@@ -9,7 +9,9 @@ from typing import Any, NamedTuple
 
 ROOT = Path(__file__).resolve().parents[5]
 EVIDENCE = ROOT / "docs/cutover/m0-qualification-2026-12-20.jsonl"
-DIGEST = "e6b5cea20be1f3fc3b7c05b5199f851a3d2852010ea288ac8f2dedde7a900fec"
+ALIAS_CHAIN = ROOT / "docs/cutover/alias-chain-2026-12-20.jsonl"
+CASE_COUNT = 493
+DIGEST = "c7dd7bd8c88a87cf919ebaa32451ac600d5ffd80bca6104137f2243ad129e41f"
 JAR_DIGEST = "d6ea6c5d099288daeb7d5a92061bd3d7d8f296492632b42378e5f2f0e3066242"
 INTEGER = "integer-negation"
 RETRIES = {"f4-w-ctas-p2n", "f4-w-save-p2n"}
@@ -71,7 +73,7 @@ def _integer_case(item: Record) -> Case:
 
 def load_cases() -> list[Case]:
     """Refuse edited or incomplete input, including changes to the historical baseline."""
-    raw = EVIDENCE.read_bytes()
+    raw = EVIDENCE.read_bytes() + ALIAS_CHAIN.read_bytes()
     if hashlib.sha256(raw).hexdigest() != DIGEST:
         raise ValueError("M0 evidence changed. Review the inputs and regenerate live references.")
     cases = []
@@ -92,10 +94,10 @@ def load_cases() -> list[Case]:
                 data.get("conf", {}).get("spark.sql.ansi.enabled", "true"),
                 data.get("table"),
                 expected["spark"],
-                expected["staging"],
+                expected.get("policy", expected["staging"]),
             )
         )
-    if len(cases) != 445 or len({c.key for c in cases}) != len(cases):
+    if len(cases) != CASE_COUNT or len({c.key for c in cases}) != len(cases):
         raise ValueError("Missing or duplicate M0 cases")
     return cases
 

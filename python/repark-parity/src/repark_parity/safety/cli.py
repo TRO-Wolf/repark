@@ -12,15 +12,15 @@ import time
 from contextlib import chdir
 from pathlib import Path
 
-from .corpus import DIGEST, INTEGER, JAR_DIGEST, ROOT, Case, Record, load_cases
+from .corpus import CASE_COUNT, DIGEST, INTEGER, JAR_DIGEST, ROOT, Case, Record, load_cases
 from .run import execute
 from .verdict import evaluate
 
 LOG = logging.getLogger(__name__)
 COVERAGE = {
     "python/repark/tests/types/test_integer_negation_parity.py": {INTEGER},
-    "python/repark/tests/writes/test_standard_grouping_keys.py": {"f1", "f2", "f3"},
-    "python/repark-parity/bench/writepath/probe_grouping_sets.py": {"f1", "f2", "f3"},
+    "python/repark/tests/writes/test_standard_grouping_keys.py": {"f1", "f2", "f3", "chain"},
+    "python/repark-parity/bench/writepath/probe_grouping_sets.py": {"f1", "f2", "f3", "chain"},
 }
 
 
@@ -98,7 +98,7 @@ def main() -> int:
     }
     try:
         cases = select_cases(args.mode, args.case, args.family, args.base)
-        report.update(selected=len(cases), complete_suite=len(cases) == 445)
+        report.update(selected=len(cases), complete_suite=len(cases) == CASE_COUNT)
         LOG.info("M0 %s: %d cases on %s", args.mode, len(cases), wheel.name)
         with tempfile.TemporaryDirectory(prefix="m0-") as temp, chdir(temp):
             observed, live = execute(

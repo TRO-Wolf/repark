@@ -14,8 +14,8 @@ from repark_parity.safety.verdict import classify, evaluate, load_writes
 def test_load_every_measured_case() -> None:
     """Include both formerly contaminated setups and every integer operation."""
     cases = load_cases()
-    assert len({c.key for c in cases}) == len(cases) == 445
-    assert sum(c.target is not None for c in cases) == 165
+    assert len({c.key for c in cases}) == len(cases) == 493
+    assert sum(c.target is not None for c in cases) == 205
     assert Counter(c.family for c in cases)["integer-negation"] == 104
     assert all("ok" in c.baseline for c in cases)
 
@@ -39,7 +39,7 @@ def test_isolate_fixtures_and_keep_unique_targets() -> None:
     cases = load_cases()
     groups = group_cases(cases)
     assert len(groups) < len(cases) == len(group_cases(cases, False))
-    assert len(groups) == 166
+    assert len(groups) == 206
     assert set(load_writes()) == {case.key for case in cases if case.target}
     for group in groups:
         assert len({(case.setup, case.ansi) for case in group}) == 1
@@ -187,3 +187,63 @@ def test_require_live_reference_for_nightly_and_release() -> None:
         if name == "release":
             assert "wheel: release-wheel-manylinux-x86_64" in job
             assert "needs: [build-wheel, safety]" in source.split("  publish-pypi:\n")[1]
+
+
+def test_alias_chain_keeps_the_unsafe_history_out_of_the_policy() -> None:
+    """Reject every observed wrong result, including changed targets behind a refusal."""
+    chain = {c.key: c for c in load_cases() if c.family == "chain"}
+    evidence = [json.loads(line) for line in corpus.ALIAS_CHAIN.read_bytes().splitlines()]
+    assert len(chain) == len(evidence) == 48
+    assert len(cli.select_cases("full", "", "chain", "")) == 48
+    assert "chain" in (
+        cli.affected(["python/repark/tests/writes/test_standard_grouping_keys.py"]) or set()
+    )
+    writes = load_writes()
+    outcomes: Counter[str] = Counter()
+    for row in evidence:
+        case = chain[row["input"]["id"]]
+        wrong = row["staging"].copy()
+        expected = case.spark.copy()
+        guarded = case.baseline.copy()
+        if case.target:
+            fields, start, end = writes[case.key]
+            before = list(range(start))
+            for item in (wrong, expected):
+                item.update(
+                    fields=fields,
+                    snapshots_before=before,
+                    snapshots_after=list(range(end)),
+                    tree_unchanged=False,
+                )
+            guarded.update(
+                fields=fields if start else None,
+                snapshots_before=before,
+                snapshots_after=before,
+                tree_unchanged=True,
+            )
+        historical = classify(case, wrong, writes)
+        outcomes[historical] += 1
+        if "control" in case.key:
+            assert historical == classify(case, expected, writes) == "MATCH"
+            assert classify(case, {"ok": False}, writes) == "FAIL new refusal"
+        else:
+            assert historical.startswith("FAIL ")
+            assert classify(case, expected, writes) == "IMPROVED"
+            assert classify(case, guarded, writes) == "REPARK_REFUSES"
+            if case.target:
+                guarded["tree_unchanged"] = False
+                assert classify(case, guarded, writes) == "FAIL mutated target on refusal"
+    assert outcomes == {
+        "MATCH": 12,
+        "FAIL wrong stored rows": 30,
+        "FAIL wrong read rows or schema": 6,
+    }
+
+
+def test_reject_modified_chain_reference(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An edit to the supplemental reference must invalidate the suite."""
+    replacement = tmp_path / "modified.jsonl"
+    replacement.write_bytes(corpus.ALIAS_CHAIN.read_bytes() + b" ")
+    monkeypatch.setattr(corpus, "ALIAS_CHAIN", replacement)
+    with pytest.raises(ValueError, match="evidence changed"):
+        load_cases()

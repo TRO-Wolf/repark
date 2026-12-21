@@ -3,7 +3,7 @@ use std::ops::ControlFlow;
 
 use datafusion::sql::sqlparser::ast::{
     BinaryOperator as Op, CastKind, CeilFloorKind, DateTimeField, Expr, FunctionArg,
-    FunctionArgExpr, FunctionArguments, GroupByExpr, Ident, SelectItem, UnaryOperator,
+    FunctionArgExpr, FunctionArguments, GroupByExpr, Ident, SelectItem, UnaryOperator, Value,
 };
 
 use super::{Shape, hive_sets};
@@ -14,7 +14,7 @@ pub(super) const EQUAL_KEYS: &str = "GROUPING-SET-EQUAL-KEYS-1: grouping express
 pub(super) const ALIAS_KEY: &str = "GROUPING-SET-ALIAS-KEY-1: a grouping alias may duplicate another key. \
     Project the grouping columns in a subquery first.";
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 enum Key {
     Column(String),
     Call(String, Vec<Key>),
@@ -190,26 +190,86 @@ pub(super) fn check(group_by: &GroupByExpr, projection: &[SelectItem]) -> Contro
     ControlFlow::Continue(())
 }
 
+fn number(n: i32) -> Key {
+    Key::Other(Box::new(Expr::Value(
+        Value::Number(n.to_string(), false).into(),
+    )))
+}
+
+fn potential(key: Key) -> Key {
+    let (mut name, mut args) = match key {
+        Key::Call(name, args) => (name, args),
+        Key::Other(expr) => {
+            let Expr::Substring {
+                expr: source,
+                substring_from: Some(start),
+                substring_for,
+                ..
+            } = expr.as_ref()
+            else {
+                return Key::Other(expr);
+            };
+            let length = substring_for
+                .as_deref()
+                .map_or_else(|| number(i32::MAX), |e| signature(e, true));
+            (
+                "substring".to_owned(),
+                vec![signature(source, true), signature(start, true), length],
+            )
+        }
+        column @ Key::Column(_) => return column,
+    };
+    match (name.as_str(), args.len()) {
+        ("len" | "char_length" | "character_length", 1) => "length".clone_into(&mut name),
+        ("dateadd", 2) => "date_add".clone_into(&mut name),
+        ("round", 1) => args.push(number(0)),
+        ("left", 2) => {
+            "substring".clone_into(&mut name);
+            args.insert(1, number(1));
+        }
+        ("substring" | "substr", 2 | 3) => {
+            "substring".clone_into(&mut name);
+            if args.len() == 2 {
+                args.push(number(i32::MAX));
+            }
+        }
+        _ => {}
+    }
+    let chained = matches!(name.as_str(), "+" | "*" | "&" | "|" | "^" | "AND" | "OR");
+    let mut normalized = Vec::with_capacity(args.len());
+    for arg in args {
+        match potential(arg) {
+            Key::Call(inner, items) if chained && inner == name => normalized.extend(items),
+            other => normalized.push(other),
+        }
+    }
+    if chained || matches!(name.as_str(), "=" | "<>" | "<=>" | "greatest" | "least") {
+        normalized.sort_unstable();
+    }
+    Key::Call(name, normalized)
+}
+
 fn record(
     key: &Expr,
     projection: &[SelectItem],
     seen: &mut BTreeMap<Key, (Key, bool)>,
 ) -> ControlFlow<Shape> {
-    let source = alias_binding(key, projection).map(|(_, expr)| expr);
-    let identity = signature(source.unwrap_or(key), true);
     let written = signature(key, false);
-    match seen.entry(identity) {
-        Entry::Vacant(entry) => {
-            entry.insert((written, source.is_some()));
-        }
-        Entry::Occupied(entry) => {
-            let (other, alias) = entry.get();
-            if *other != written {
-                return ControlFlow::Break(if *alias || source.is_some() {
-                    Shape::AliasKey
-                } else {
-                    Shape::EqualKeys
-                });
+    let bound = alias_binding(key, projection).map(|(_, expr)| expr);
+    for possible in bound.into_iter().chain(std::iter::once(key)) {
+        match seen.entry(potential(signature(possible, true))) {
+            Entry::Vacant(entry) => {
+                entry.insert((written.clone(), bound.is_some()));
+            }
+            Entry::Occupied(entry) => {
+                let (other, alias) = entry.get();
+                if *other != written {
+                    return ControlFlow::Break(if *alias || bound.is_some() {
+                        Shape::AliasKey
+                    } else {
+                        Shape::EqualKeys
+                    });
+                }
             }
         }
     }
