@@ -20,8 +20,8 @@ use repark_connector_api::{
 use super::adapter::{Held, Scans, table};
 use super::{Said, execute_in_session, execute_said, record, types};
 use crate::dialect::engine_shadow::{
-    SHADOW_DIR_ENV, SHADOW_DIR_KEY, SHADOW_ENV, SHADOW_KEY, ShadowMode, ShadowSetting, bind_dir,
-    option_of,
+    SHADOW_DIR_ENV, SHADOW_DIR_KEY, SHADOW_ENV, SHADOW_KEY, ShadowMode, ShadowSetting, option_of,
+    shadow_of,
 };
 use crate::write_options::StatementWriteOptions;
 use crate::{SparkDialect, SparkExtension};
@@ -45,6 +45,10 @@ fn session(mode: ShadowMode, dir: Option<&Path>) -> (SessionContext, CatalogRegi
         SessionContext::new_with_config(config),
         CatalogRegistry::new(),
     )
+}
+
+fn bind_dir(ctx: &SessionContext) -> Option<std::path::PathBuf> {
+    shadow_of(ctx).map(|(dir, _)| dir)
 }
 
 fn user(text: &str) -> Said<'_> {
@@ -107,7 +111,9 @@ fn parsed(text: &str) -> Vec<Vec<Vec<String>>> {
 #[tokio::test]
 async fn the_shadow_changes_no_answer_and_no_error() {
     let dir = tempfile::tempdir().expect("dir");
+    let rows_dir = tempfile::tempdir().expect("dir");
     let (on, on_catalogs) = session(ShadowMode::Bind, Some(dir.path()));
+    let (rows, rows_catalogs) = session(ShadowMode::Rows, Some(rows_dir.path()));
     let (off, off_catalogs) = session(ShadowMode::Off, None);
     for text in STATEMENTS {
         let reference = on_old_route(&off, &off_catalogs, text).await;
@@ -117,12 +123,36 @@ async fn the_shadow_changes_no_answer_and_no_error() {
             "bind: {text}"
         );
         assert_eq!(
+            through_seam(&rows, &rows_catalogs, text).await,
+            reference,
+            "rows: {text}"
+        );
+        assert_eq!(
             through_seam(&off, &off_catalogs, text).await,
             reference,
             "off: {text}"
         );
     }
     assert_eq!(blocks(dir.path()).len(), STATEMENTS.len());
+    let compared = blocks(rows_dir.path());
+    assert_eq!(compared.len(), STATEMENTS.len());
+    assert!(
+        blocks(dir.path())
+            .iter()
+            .flatten()
+            .all(|line| line[0] != "C"),
+        "bind compares no row"
+    );
+    let lines: Vec<&Vec<String>> = compared
+        .iter()
+        .flatten()
+        .filter(|line| line[0] == "C")
+        .collect();
+    assert_eq!(lines.len(), 3, "{compared:?}");
+    assert!(
+        lines.iter().all(|line| line[1] == "rows equal"),
+        "{lines:?}"
+    );
 }
 
 #[tokio::test]
@@ -188,7 +218,7 @@ async fn every_record_block_holds_every_field() {
         assert!(["ok", "error"].contains(&head[9].as_str()));
         for line in &block[1..] {
             match line[0].as_str() {
-                "O" => assert_eq!(line.len(), 6, "{line:?}"),
+                "O" => assert_eq!(line.len(), 7, "{line:?}"),
                 "R" | "X" | "B" => assert_eq!(line.len(), 3, "{line:?}"),
                 "D" => assert_eq!(line.len(), 10, "{line:?}"),
                 other => panic!("an unknown line {other}: {line:?}"),
@@ -202,7 +232,7 @@ async fn every_record_block_holds_every_field() {
     assert_eq!(first[3][..2], ["B", "bridged"]);
     assert_eq!(&first[1][1..2], ["a"]);
     assert_eq!(&first[1][4..6], ["int", "0"]);
-    assert_eq!(first[2], ["O", "b", "string", "0", "string", "0"]);
+    assert_eq!(first[2], ["O", "b", "string", "0", "string", "0", "b"]);
     let missing = &found[3];
     assert_eq!(missing[0][4], "refused TABLE_OR_VIEW_NOT_FOUND");
     assert_eq!(missing[1], ["R", "no_such_table", "missing"]);
@@ -252,15 +282,12 @@ async fn a_user_statement_reads_its_temporary_view_through_the_session() {
 }
 
 #[test]
-fn the_rows_mode_is_refused_by_name() {
+fn the_rows_mode_is_served_by_name() {
     let mut setting = ShadowSetting::default();
-    let error = setting
-        .set("mode", "rows")
-        .expect_err("rows is a later unit");
-    assert!(
-        error.to_string().contains("rows is not served yet"),
-        "{error}"
-    );
+    setting.set("mode", "rows").expect("rows");
+    assert_eq!(setting.mode, ShadowMode::Rows);
+    setting.set("mode", " ROWS ").expect("rows in any case");
+    assert_eq!(setting.mode, ShadowMode::Rows);
     setting.set("mode", "bind").expect("bind");
     assert_eq!(setting.mode, ShadowMode::Bind);
     assert!(setting.set("mode", "sometimes").is_err());

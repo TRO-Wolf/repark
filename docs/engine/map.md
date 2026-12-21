@@ -18,6 +18,7 @@ ships, with no DataFusion dependency at the end (owner, 2026-12-06). Each engine
 - [bridge-baseline.tsv](bridge-baseline.tsv) — the bridge's counted rows, measured at PHYS1's head and
   re-measured at D-NEST, D-FNNULL and SKO1 (now holding SKO1's numbers) on the facade suite, the grid and the corpus;
   they only fall, per [CONTRACT.md](../../crates/repark-bridge-datafusion/CONTRACT.md), "The baseline".
+- [rows-baseline.tsv](rows-baseline.tsv) — **B1c-1:** shadow row-comparison baseline on the facade suite and grid, checked and written by `scripts/engine_rows.py`.
 - [drift-step-0-2026-12-14.md](drift-step-0-2026-12-14.md) — counted grid drift put to Spark 4.1.2: on judged lines the bound plan matches Spark throughout, DataFusion never.
 
 ## Where the rules live

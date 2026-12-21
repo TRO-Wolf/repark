@@ -41,7 +41,8 @@ Lib-root battery: `../tests/`
 - `shadow/bridge/tests/struct_keys.rs` — SKO1: renamed/reordered/deep/case-only struct/array keys (NULL, TIMESTAMP_NTZ, field/element reads; ANSI ±) vs today/Spark; explicit casts/`=`/`IN`/join/`CASE` keep today's.
 - `shadow/bridge/tests/subqueries.rs`, `subquery_answers.rs` — S3-SCALAR: scalar subqueries vs Spark 4.1.2 (zones, ANSI ±, multi-row errors, held shapes).
 - `shadow/functions.rs` — function lookup: dialect's + seven families' declarations.
-- `shadow/record.rs` — record format incl. `X` line. B1b-2a adds `B` outcome, `D` drift lines.
+- `shadow/record.rs` — record format (`X`, `B`/`D` drift, `C` row-comparison).
+- `shadow/physical.rs`, `shadow/rows.rs`, `shadow/rows/` — B1c-1: shadow `rows` mode runs bridged plan beside today's (skip writes/volatile, bounded) and compares rows/nulls/types (`cells.rs`, `tests/`).
 - `shadow/settings.rs` — SESS1: settings (zone, ANSI, case) from old-route carriers; parse options, region rules; far years via proxy/400-year cycles, never UTC-clamped; unreadable `Unread`.
 - `shadow/settings/tests.rs` — SESS1 pins: zone/ANSI/case readings, parse options, region instants vs Spark, far years; unreadable zone (`ROC`, `America/Coyhaique`) records `not yet`.
 - `shadow/settings/tests/regions.rs`, `shadow/settings/tests/spark_offsets.tsv` — listed-region offsets at 24 instants vs Spark; 590 regions, 13 `SystemV/*` ruleless.
@@ -49,21 +50,7 @@ Lib-root battery: `../tests/`
 - `shadow/tests.rs` — mode as written, any case: builder conf, running session, env default (child).
 - `comment_on_table.rs` — **IPI-26/27 round 2 (2026-09-20):** `COMMENT ON TABLE t IS 'lit'`/`IS NULL` intercept (`DatabricksDialect`); sets/unsets `comment` as `SET TBLPROPERTIES` (cell `D-COMMENT-ON`). Door: [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
 - `hive_change_column.rs` — **IPI-26/27 round 2 (2026-09-20); rename refusal (2026-09-21):** Hive `ALTER TABLE t CHANGE` intercept (`SparkSqlDialect`); rename (`old` != `new`) refused `[PARSE_SYNTAX_ERROR]`/SQLSTATE 42601; applies `UpdateColumnType`/`UpdateColumnDoc` (cell `D-X-CHANGE-COLUMN-TYPE`). Door: [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py) and [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
-- `table_props_ddl.rs` — **IPI-26/27 round 4 (2026-09-21, cell `D-SET-LOCATION`):**
-  the `ALTER TABLE <cat.ns.tbl> SET LOCATION '<literal>'` intercept (unparsable)
-  `DatabricksDialect` claims only
-  after `SET LOCATION` — so
-  `SET/UNSET TBLPROPERTIES`/other ALTER pass;
-  malformed tail refuses naming the
-  clause. Moves location
-  via `repark_iceberg::write::set_location::set_table_location` behind
-  `parsed_ddl("ALTER TABLE")`, then invalidates the
-  namespace — convention, untested;
-  unpinned. Pins are
-  inline; door pins are
-  [ice_ddl_clauses_1.rs](../../tests/unit/ice_ddl_clauses_1.rs) and
-  [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py)
-  (first linked in `comment_on_table.rs` above).
+- `table_props_ddl.rs` — **IPI-26/27 round 4 (2026-09-21, `D-SET-LOCATION`):** `ALTER TABLE <cat.ns.tbl> SET LOCATION '<literal>'` intercept (`DatabricksDialect` claims after `SET LOCATION`; `SET/UNSET TBLPROPERTIES`/other ALTER pass; malformed tail refuses). Moves location via `repark_iceberg::write::set_location::set_table_location` behind `parsed_ddl("ALTER TABLE")`, then invalidates namespace. Inline pins; door pins: [ice_ddl_clauses_1.rs](../../tests/unit/ice_ddl_clauses_1.rs), [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
 - `pg_insert.rs` — **C-4 step 2 (2026-10-09):** Postgres-target INSERT routing here
   (router child: `../router.rs` at line ceiling, `../lib.rs` at
   re-export ceiling). Appends drive shared `repark_core::write_postgres` sink; overwrite

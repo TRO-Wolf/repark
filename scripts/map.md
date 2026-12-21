@@ -119,6 +119,7 @@ repark-parity slice.
   **B1b-2a:** `repark-bridge-datafusion` joins that set.
 - `run_doctests.py` runs `cargo test --doc` (engine crates excluded) only when a shipping crate
   holds a doctest, naming the file.
+- `engine_rows.py` — **B1c-1:** compares shadow row-comparison records (`facade` and `grid`), treats equal values with differing column types as a difference, and maintains/checks `docs/engine/rows-baseline.tsv`. Tests: `python/repark-parity/tests/test_engine_rows.py`.
 - `facade_shards.py` validates the table, lists longer files first and turns pytest reports into
   per-file times. Its explicit `rebalance` command requires one timing per file in the current table.
 - `ci_performance.py` reads cache usage and recent PR workflow timings with the GitHub CLI.

@@ -27,6 +27,16 @@ pub(super) struct Column {
     pub(super) name: String,
     pub(super) old: Option<(String, bool)>,
     pub(super) new: Option<(String, bool)>,
+    pub(super) today: Option<String>,
+}
+
+pub(super) struct Compared {
+    pub(super) outcome: &'static str,
+    pub(super) reason: String,
+    pub(super) types: Option<bool>,
+    pub(super) old_rows: Option<usize>,
+    pub(super) new_rows: Option<usize>,
+    pub(super) spent: Duration,
 }
 
 pub(super) struct Described {
@@ -86,10 +96,14 @@ pub(super) fn block(
     for column in columns {
         let _ = writeln!(
             out,
-            "O\t{}\t{}\t{}",
+            "O\t{}\t{}\t{}\t{}",
             escape(&column.name),
             side(column.old.as_ref()),
-            side(column.new.as_ref())
+            side(column.new.as_ref()),
+            column
+                .today
+                .as_deref()
+                .map_or_else(|| "-".to_string(), escape)
         );
     }
     for relation in relations {
@@ -107,6 +121,27 @@ pub(super) fn block(
         out.push_str(bridge);
     }
     out.push_str(".\n");
+    out
+}
+
+pub(super) fn compared(found: &Compared, said: Option<&str>) -> String {
+    let count = |rows: Option<usize>| rows.map_or_else(|| "-".to_string(), |rows| rows.to_string());
+    let types = match found.types {
+        Some(true) => "types same",
+        Some(false) => "types differ",
+        None => "-",
+    };
+    let mut out = format!(
+        "C\t{}\t{}\t{types}\t{}\t{}\t{}\n",
+        found.outcome,
+        escape(&found.reason),
+        count(found.old_rows),
+        count(found.new_rows),
+        found.spent.as_micros(),
+    );
+    if let Some(said) = said {
+        let _ = writeln!(out, "E\t{}", escape(said));
+    }
     out
 }
 

@@ -25,12 +25,13 @@ use super::Said;
 use super::adapter::{Adapter, Held, NOT_DESCRIBED, Scans, Temporary, table, temporary};
 use super::bridge::{self, Session, Sources};
 use super::record::{self, Column, Described, Head};
+use super::rows::{self, Against};
 use super::{functions, settings, types};
 
 const VIEW_LEVELS: usize = 6;
 const CONSTRUCT_WIDTH: usize = 160;
 const PANIC: &str = "a panic in the new front";
-const SHADOW_THREAD: &str = "repark-shadow";
+pub(super) const SHADOW_THREAD: &str = "repark-shadow";
 const SHADOW_STACK: usize = 128 * 1024 * 1024;
 const UNLIKE_TODAY: &str = "an output unlike today's route";
 
@@ -46,6 +47,7 @@ pub(crate) struct Seen<'a> {
     pub(crate) sql: &'a str,
     pub(crate) result: &'a DfResult<DataFrame>,
     pub(crate) old: Duration,
+    pub(crate) rows: bool,
 }
 
 pub(super) struct World {
@@ -146,13 +148,20 @@ pub(super) async fn shadow(seen: &Seen<'_>) -> String {
                     session: &world.session,
                     temp_views: seen.temp_views,
                 };
-                head.bridge = Some(match guarded(|| bridge::run(seen.ctx, &sources, &bound)) {
-                    Ok(Some(lines)) => lines,
-                    Ok(None) => {
-                        bridge::lines(&Outcome::Error("a panic in the bridge".to_string()), 0)
-                    }
-                    Err(error) => bridge::lines(&Outcome::Error(error.message()), 0),
-                });
+                let against = seen
+                    .rows
+                    .then(|| rows::again(head.kind, seen.result))
+                    .flatten()
+                    .map(|old| Against { old, text });
+                head.bridge = Some(
+                    match guarded(|| bridge::run(seen.ctx, &sources, &bound, against.as_ref())) {
+                        Ok(Some(lines)) => lines,
+                        Ok(None) => {
+                            bridge::lines(&Outcome::Error("a panic in the bridge".to_string()), 0)
+                        }
+                        Err(error) => bridge::lines(&Outcome::Error(error.message()), 0),
+                    },
+                );
             }
             columns
         }
@@ -496,6 +505,7 @@ impl World {
                             shown.column.nullable,
                         )
                     }),
+                    today: held.map(|field| field.name().clone()),
                 }
             })
             .collect();
