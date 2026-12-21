@@ -8,10 +8,10 @@ use iceberg::table::Table;
 use iceberg::transaction::{ApplyTransactionAction, Transaction};
 use tracing::Instrument;
 
-use super::KnownPartitions;
 use super::abort;
 use super::dv_close;
 use super::iceberg_err;
+use super::{EmptyMerge, KnownPartitions, MergeTarget};
 use crate::write::commit_error::commit_err;
 use crate::write::concurrency::WriteConcurrency;
 use crate::write::sink_offsets::SiteStamp;
@@ -32,6 +32,7 @@ pub(crate) enum RowDeltaKind {
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct CommitScope {
+    empty: EmptyMerge,
     pub isolation: IsolationLevel,
     pub isolation_property: &'static str,
     pub conflict_filter: Predicate,
@@ -41,6 +42,7 @@ impl CommitScope {
     #[cfg(test)]
     pub(crate) fn unscoped(isolation: IsolationLevel) -> Self {
         Self {
+            empty: EmptyMerge::Skip,
             isolation,
             isolation_property: WRITE_MERGE_ISOLATION_LEVEL,
             conflict_filter: Predicate::AlwaysTrue,
@@ -49,6 +51,7 @@ impl CommitScope {
 
     pub(crate) fn scoped(isolation: IsolationLevel, conflict_filter: Predicate) -> Self {
         Self {
+            empty: EmptyMerge::Skip,
             isolation,
             isolation_property: WRITE_MERGE_ISOLATION_LEVEL,
             conflict_filter,
@@ -114,6 +117,30 @@ pub(crate) async fn commit(
     .await
 }
 
+pub(super) async fn commit_empty_merge(
+    catalog: &Arc<dyn Catalog>,
+    target: &MergeTarget<'_>,
+    branch: Option<&str>,
+    summary_extra: &[(String, String)],
+) -> Result<()> {
+    let mut scope = CommitScope::scoped(
+        resolve_merge_isolation(target.table)?,
+        target.conflict_filter.clone(),
+    );
+    scope.empty = target.empty;
+    commit_overwrite_on_ref(
+        catalog,
+        target.table,
+        target.snapshot_id,
+        Vec::new(),
+        Vec::new(),
+        &scope,
+        branch,
+        summary_extra,
+    )
+    .await
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn commit_on_ref(
     catalog: &Arc<dyn Catalog>,
@@ -173,7 +200,8 @@ pub(crate) async fn commit_overwrite_on_ref(
     branch: Option<&str>,
     summary_extra: &[(String, String)],
 ) -> Result<()> {
-    if affected.is_empty() && new_files.is_empty() {
+    let empty = affected.is_empty() && new_files.is_empty();
+    if empty && scope.empty == EmptyMerge::Skip {
         return Ok(());
     }
     crate::write::refuse_encrypted_table(table)?;
@@ -186,13 +214,23 @@ pub(crate) async fn commit_overwrite_on_ref(
     let (operation_id, summary) =
         crate::write::write_options::summary_with_extras(&summary_extra, &engine)?;
     let tx = Transaction::new(table);
-    let tx = if affected.is_empty() {
+    let tx = if empty && scope.empty == EmptyMerge::Append {
+        let action = tx.merge_append().set_snapshot_properties(summary);
+        crate::write::commit_target::maybe_to_branch(action, branch, |action, name| {
+            action.to_branch(name)
+        })
+        .apply(tx)
+        .map_err(iceberg_err)?
+    } else if affected.is_empty() {
         let mut action = tx
             .overwrite_files()
             .add_files(new_files)
             .conflict_detection_filter(scope.conflict_filter.clone())
             .case_sensitive(true)
             .set_snapshot_properties(summary);
+        if empty {
+            action = action.allow_empty_commit();
+        }
         if scope.isolation == IsolationLevel::Serializable {
             action = action.validate_no_conflicting_data();
         }

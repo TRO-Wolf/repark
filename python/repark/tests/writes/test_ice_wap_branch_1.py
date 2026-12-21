@@ -274,3 +274,44 @@ def test_live_oracle_fixture_reproduces(tmp_path: Path) -> None:
         check=False,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
+
+
+@pytest.mark.parametrize("mode", ["copy-on-write", "merge-on-read"])
+@pytest.mark.parametrize("main_empty", [False, True])
+@pytest.mark.parametrize("layout", ["", "PARTITIONED BY (id)"])
+@pytest.mark.parametrize("action", ["DELETE", "UPDATE SET v = d.v + 1"])
+def test_merge_uses_branch_snapshot_for_unmatched_source(
+    spark: Any, mode: str, main_empty: bool, action: str, layout: str
+) -> None:
+    """Discover rewrite files and delete partitions on the named branch."""
+    table = f"{CATALOG}.{NAMESPACE}.target"
+    branch = f"{table}.branch_feat"
+    source = f"{CATALOG}.{NAMESPACE}.source_table"
+    spark.sql(f"CREATE TABLE {source} (id INT, v INT) USING iceberg")
+    spark.sql(
+        f"CREATE TABLE {table} (id INT, v INT) USING iceberg {layout} "
+        f"TBLPROPERTIES ('format-version'='2', 'write.merge.mode'='{mode}')"
+    )
+    spark.sql(f"INSERT INTO {table} VALUES (1, 10)")
+    spark.sql(f"ALTER TABLE {table} CREATE BRANCH feat")
+    if main_empty:
+        spark.sql(f"DELETE FROM {table}")
+    else:
+        spark.sql(f"INSERT INTO {branch} VALUES (2, 20)")
+    expected = [[1, 10]] if main_empty else [[1, 10], [2, 20]]
+    assert _rows(spark, f"SELECT * FROM {branch}") == expected
+    refs = f"SELECT name, snapshot_id FROM {table}.refs"
+    before = dict(_rows(spark, refs))
+    spark.sql(
+        f"MERGE INTO {branch} d USING {source} q ON d.id = q.id "
+        f"WHEN NOT MATCHED BY SOURCE THEN {action}"
+    )
+    result = [] if action == "DELETE" else [[key, value + 1] for key, value in expected]
+    assert _rows(spark, f"SELECT * FROM {branch}") == result
+    assert _rows(spark, f"SELECT * FROM {table}") == ([] if main_empty else [[1, 10]])
+    after = dict(_rows(spark, refs))
+    assert after["main"] == before["main"]
+    assert after["feat"] != before["feat"]
+    assert _rows(
+        spark, f"SELECT parent_id FROM {table}.snapshots WHERE snapshot_id = {after['feat']}"
+    ) == [[before["feat"]]]

@@ -106,20 +106,40 @@ def test_require_matching_refusal_and_unchanged_target() -> None:
     assert classify(shadow, shadow.baseline, writes) == "FAIL new refusal"
 
 
+@pytest.mark.parametrize(
+    "key", ["f4-w-ctas-p0n", "f4-w-save-p0n", "f4-w-merge-p0n-cow", "f4-w-merge-p0n-mor"]
+)
+def test_reject_missing_empty_snapshot(key: str) -> None:
+    """Unchanged rows cannot excuse a missing snapshot."""
+    case = _case(key)
+    writes = load_writes()
+    before = list(range(writes[key][1]))
+    actual = {**_accepted(case), "snapshots_before": before, "snapshots_after": [*before, 9]}
+    assert classify(case, actual, writes) == "MATCH"
+    missing = {**actual, "snapshots_after": before, "tree_unchanged": bool(before)}
+    assert classify(case, missing, writes) == "FAIL unexpected snapshot count"
+
+
 def test_check_directory_residue_and_both_retries() -> None:
-    """A known empty directory cannot excuse arbitrary changes or missing retries."""
+    """Failed creates must leave no directory and allow corrected retries."""
     for key in corpus.RETRIES:
         case = _case(key)
         actual = {
             **case.baseline,
             "snapshots_before": [],
             "snapshots_after": [],
-            "empty_directory": True,
+            "empty_directory": False,
+            "tree_unchanged": True,
             "fields": None,
             "retry_result": {"stored": [["2", "2"], ["3", "3"]], "fields": ["id:int", "x:int"]},
         }
-        assert classify(case, actual, load_writes()) == "DIRECTORY_RESIDUE"
-        for patch in ({"empty_directory": False}, {"retry_result": None}, {"snapshots_after": [3]}):
+        assert classify(case, actual, load_writes()) == "BOTH_REFUSE"
+        for patch in (
+            {"empty_directory": True},
+            {"tree_unchanged": False},
+            {"retry_result": None},
+            {"snapshots_after": [3]},
+        ):
             assert classify(case, {**actual, **patch}, load_writes()).startswith("FAIL")
 
 

@@ -34,6 +34,7 @@ pub(super) async fn plan_and_commit_mor(
         snapshot_id,
         partitions,
         conflict_filter,
+        ..
     } = target;
     let (table, write_schema, snapshot_id) = (*table, *write_schema, *snapshot_id);
     let (pairs, data_files, snapshot_extra, staging) = async {
@@ -98,6 +99,15 @@ pub(super) async fn plan_and_commit_mor(
     .instrument(tracing::info_span!("merge.join"))
     .await?;
 
+    if pairs.is_empty() && data_files.is_empty() && target.empty != super::EmptyMerge::Skip {
+        return super::snapshot_commit::commit_empty_merge(
+            catalog,
+            target,
+            spec.commit_branch.as_deref(),
+            &snapshot_extra,
+        )
+        .await;
+    }
     let file_count = data_files.len() as u64;
     let concurrency = concurrency_from_ctx(ctx);
     tracing::info_span!("merge.write_data", files = file_count).in_scope(|| ());

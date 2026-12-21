@@ -42,8 +42,9 @@ pub(super) async fn prepare_row_delta_deletes(
                     referenced.insert(path.as_ref().to_string());
                 }
             }
-            let delete_files = crate::write::position_delete::write_position_deletes(
+            let delete_files = crate::write::position_delete::write_position_deletes_at(
                 table,
+                snapshot_id,
                 pairs,
                 concurrency,
                 staging,

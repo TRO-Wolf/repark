@@ -25,20 +25,28 @@ quarter-end flags on every date in the default 2025–2035 range. Both engines
 did this. Check the [calendar independently](docs/cutover/silver-exposure.md#calendar-check)
 before trusting an equal replay. Actual deployment and historical exposure remain unknown.
 
-**Hold promotion of `8f8955817`.** The [staging review](docs/cutover/staging-review-2026-12-21.md)
-found wrong grouping IDs in 20 write executions and null-handling errors in
-30 XOR writes. The local CI-profile wheel with the fixes passed
-the expanded [M0 safety suite](python/repark-parity/src/repark_parity/safety/map.md)
-against live local Spark, including 265 writes in 565 cases. It refused both
-grouping shapes before writing, matched all 48 XOR cases and matched all
-[48 alias-chain cases](docs/cutover/alias-chain-2026-12-20.md).
-Independent review confirmed 126 refused overwrites preserved six targets.
+**Hold promotion of `7681a8f07`.** Both this build and v1.5.13 can skip
+branch-only rows during a copy-on-write MERGE with unmatched-source actions.
+Keep affected writes paused or on verified Spark, including during rollback.
+The [branch fix](docs/cutover/branch-merge-2026-12-21.md) matched Spark in 16
+local branch cases. Verify the integrated artifact before changing that advice.
 
-Keep affected writes on verified Spark until a release candidate qualifies.
-The suite still records 81 RePark-only refusals, four empty-write snapshot
-differences and two rejected creates that leave empty directories. In the
-[exposure check](docs/cutover/silver-exposure.md), missing consumer lineage
-on creation carries forward to skipped runs and reuse of that snapshot.
+**Keep affected DataFrame decimal filters on Spark.** With `d` set to
+`DECIMAL(10,2) 0.30` or `DOUBLE 0.3`, `F.expr("d = 0.1 + 0.2")` lost the
+expected row on an Iceberg write. Independent Spark readback confirmed
+the empty result in both ANSI modes on v1.5.13, `7681a8f07` and the local
+branch fix. Spark retained the row. The nearby `d IN (0.3, 0.1)` decimal
+control matched. The [decimal literal issue](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md)
+remains open. Preserve inputs and replay suspect filters on a separate target.
+
+The [staging review](docs/cutover/staging-review-2026-12-21.md) fixed grouping
+and XOR writes in #1645. The follow-up CI-profile wheel passed all 565
+[M0 cases](python/repark-parity/src/repark_parity/safety/map.md), including
+265 attempted writes. Empty writes now match the four expected snapshot
+counts and both failed creates leave their default local targets absent.
+RePark alone still refused 43 reads and 38 writes. Those writes preserved
+their targets. The [exposure check](docs/cutover/silver-exposure.md)
+carries missing consumer lineage forward across snapshot reuse.
 
 ## Next decision
 
