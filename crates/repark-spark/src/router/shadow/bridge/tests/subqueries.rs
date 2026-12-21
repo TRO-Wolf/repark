@@ -53,7 +53,7 @@ async fn scalar_subqueries_answer_as_spark_in_two_zones_with_ansi_on_and_off() {
                 seen.answer,
                 Some(Ok((
                     expect(single.spark),
-                    single.names.iter().map(|name| name.to_string()).collect()
+                    single.names.iter().map(ToString::to_string).collect()
                 )))
             );
         }
