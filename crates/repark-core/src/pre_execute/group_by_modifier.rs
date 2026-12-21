@@ -1,9 +1,7 @@
-use std::any::Any;
 use std::collections::HashMap;
 use std::ops::{ControlFlow, Range};
 use std::sync::Arc;
 
-use datafusion::common::config::{ConfigEntry, ConfigExtension, ConfigOptions, ExtensionOptions};
 use datafusion::error::DataFusionError;
 use datafusion::execution::SessionState;
 use datafusion::logical_expr::AggregateUDF;
@@ -108,63 +106,12 @@ impl Kind {
     }
 }
 
-pub(crate) const GROUP_BY_ORDINAL_KEY: &str = "spark.sql.groupByOrdinal";
+mod options;
 
-#[derive(Clone, Copy, Debug)]
-struct GroupByOrdinal {
-    enabled: bool,
-}
-
-impl ConfigExtension for GroupByOrdinal {
-    const PREFIX: &'static str = "repark.group_by_ordinal";
-}
-
-impl ExtensionOptions for GroupByOrdinal {
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-
-    fn as_any_mut(&mut self) -> &mut dyn Any {
-        self
-    }
-
-    fn cloned(&self) -> Box<dyn ExtensionOptions> {
-        Box::new(*self)
-    }
-
-    fn set(&mut self, key: &str, _value: &str) -> datafusion::common::Result<()> {
-        Err(DataFusionError::Configuration(format!(
-            "`{}.{key}` is not a settable option; use `{GROUP_BY_ORDINAL_KEY}`",
-            Self::PREFIX
-        )))
-    }
-
-    fn entries(&self) -> Vec<ConfigEntry> {
-        Vec::new()
-    }
-}
-
-pub(crate) fn group_by_ordinal(options: &ConfigOptions) -> bool {
-    options
-        .extensions
-        .get::<GroupByOrdinal>()
-        .is_none_or(|held| held.enabled)
-}
-
-pub(crate) fn set_group_by_ordinal(options: &mut ConfigOptions, enabled: bool) {
-    options.extensions.insert(GroupByOrdinal { enabled });
-}
-
-pub(crate) fn parse_group_by_ordinal(raw: &str) -> Option<bool> {
-    let trimmed = raw.trim();
-    if trimmed.eq_ignore_ascii_case("true") {
-        Some(true)
-    } else if trimmed.eq_ignore_ascii_case("false") {
-        Some(false)
-    } else {
-        None
-    }
-}
+pub(crate) use options::{
+    GROUP_BY_ORDINAL_KEY, group_by_aliases, group_by_ordinal, parse_group_by_ordinal,
+    set_group_by_aliases, set_group_by_ordinal,
+};
 
 #[derive(Clone, Copy)]
 pub(crate) struct Rules<'a> {

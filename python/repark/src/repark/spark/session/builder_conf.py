@@ -51,6 +51,7 @@ _CACHE_BYTE_BUDGET_KEYS_LOWER: frozenset[str] = frozenset(
 SPARK_SQL_ANSI_DOUBLE_QUOTED_IDENTIFIERS_KEY = "spark.sql.ansi.doubleQuotedIdentifiers"
 DECIMAL_TRUNCATE_LEGACY_KEY = "spark.sql.legacy.decimal.retainFractionDigitsOnTruncate"
 _PICK_MINIMUM_PRECISION_KEY = "spark.sql.legacy.literal.pickMinimumPrecision"
+_GROUP_BY_ALIASES_KEY = "spark.sql.groupByAliases"
 _GROUP_BY_ORDINAL_KEY = "spark.sql.groupByOrdinal"
 
 _CATALOG_KEY_PREFIXES: tuple[str, str] = ("spark.sql.catalog.", "repark.sql.catalog.")
@@ -265,6 +266,7 @@ class RuntimeConfig:
             DECIMAL_TRUNCATE_LEGACY_KEY,
             _PICK_MINIMUM_PRECISION_KEY,
             _GROUP_BY_ORDINAL_KEY,
+            _GROUP_BY_ALIASES_KEY,
         ):
             _native.set_runtime_config(inner, key, text)
             if key == SESSION_TIME_ZONE_KEY:
@@ -491,7 +493,7 @@ class RuntimeConfig:
             return
         if key == DECIMAL_TRUNCATE_LEGACY_KEY:
             _native.set_runtime_config(inner, key, "false")
-        if key == _GROUP_BY_ORDINAL_KEY:
+        if key in (_GROUP_BY_ORDINAL_KEY, _GROUP_BY_ALIASES_KEY):
             _native.set_runtime_config(inner, key, "true")
         if key == _PICK_MINIMUM_PRECISION_KEY:
             _native.set_runtime_config(inner, key, "true")

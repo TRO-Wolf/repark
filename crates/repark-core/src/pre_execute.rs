@@ -68,7 +68,7 @@ impl<'a> PreExecute<'a> {
             self.ctx,
             text,
             state.config_options().sql_parser.dialect.as_ref(),
-            false,
+            None,
         )
         .await?;
         let plan = match regrouped {
@@ -80,6 +80,7 @@ impl<'a> PreExecute<'a> {
         Ok(plan)
     }
 
+    pub const GROUP_BY_ALIASES_KEY: &'static str = "spark.sql.groupByAliases";
     pub const GROUP_BY_ORDINAL_KEY: &'static str = group_by_modifier::GROUP_BY_ORDINAL_KEY;
 
     #[must_use]
@@ -117,7 +118,7 @@ impl<'a> PreExecute<'a> {
         };
         let text = prepared.as_deref().unwrap_or(sql);
         Ok(
-            group_by_modifier::inputs::regroup(ctx, text, dialect_name, case_insensitive)
+            group_by_modifier::inputs::regroup(ctx, text, dialect_name, Some(case_insensitive))
                 .await?
                 .or(prepared),
         )
@@ -166,6 +167,10 @@ impl<'a> PreExecute<'a> {
     ) -> Option<DataFusionError> {
         in_list_scalar::refuse_fragment(statement)
             .or_else(|| Self::regroup_parsed(statement, state))
+    }
+
+    pub fn set_group_by_aliases(options: &mut ConfigOptions, enabled: bool) {
+        group_by_modifier::set_group_by_aliases(options, enabled);
     }
 
     pub fn set_group_by_ordinal(options: &mut ConfigOptions, enabled: bool) {

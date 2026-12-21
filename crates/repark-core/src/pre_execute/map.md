@@ -80,10 +80,12 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   **CONT2 (2026-12-19):** `Shape::Mixed` is new; `next_edit` ends in `mixed_lists::edit`, and
   `Regroup::pre_visit_query` runs `mixed_lists::regroup` after `regroup_body`; `construct_open`
   moved to `group_by_modifier/mixed_lists.rs`.
-- `group_by_modifier/inputs.rs` handles a possible alias collision on the SQL
-  path. It checks a single named input for a unique matching column, qualifies
-  the grouping identifier at its original text position and repeats the full
-  grouping check. Unknown or conflicting bindings keep the named refusal.
+- `group_by_modifier/options.rs` holds `spark.sql.groupByOrdinal` and `spark.sql.groupByAliases`
+  session extension options.
+- `group_by_modifier/inputs.rs` and `group_by_modifier/inputs/resolve.rs` handle possible alias
+  and equivalent-key collisions on the SQL path: qualifying a single-input physical column or
+  rewriting proven integer/alias grouping keys through a derived subquery while keeping named
+  refusals on unproven or uncertain shapes.
 - `group_by_modifier/standard.rs` compares grouping keys in each SELECT after ordinal
   substitution. It checks both the input key and a possible alias binding,
   including when a second output alias masks a physical grouping column, and
