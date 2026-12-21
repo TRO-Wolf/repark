@@ -11,37 +11,47 @@ use datafusion::sql::sqlparser::parser::Parser;
 
 use super::{Rules, Shape, offset, standard, try_regroup};
 
+mod resolve;
+
 pub(crate) async fn regroup(
     ctx: &SessionContext,
     sql: &str,
     dialect_name: &str,
-    case_insensitive: bool,
+    spark_fold: Option<bool>,
 ) -> Result<Option<String>> {
-    let candidates = {
+    let (shape, candidates) = {
         let Some(dialect) = dialect_from_str(dialect_name) else {
             return Ok(None);
         };
         let state = ctx.state_ref();
         let state = state.read();
         match try_regroup(sql, dialect.as_ref(), Rules::of(&state)) {
-            Err(Shape::AliasKey) => candidates(sql, dialect.as_ref()),
+            Err(shape @ (Shape::AliasKey | Shape::EqualKeys)) => {
+                (shape, candidates(sql, dialect.as_ref()))
+            }
             result => return result.map_err(Shape::refusal),
         }
     };
-    let qualified = qualify(
-        ctx,
-        sql,
-        candidates.ok_or_else(|| Shape::AliasKey.refusal())?,
-        case_insensitive,
-    )
-    .await
-    .ok_or_else(|| Shape::AliasKey.refusal())?;
-    let dialect = dialect_from_str(dialect_name).ok_or_else(|| Shape::AliasKey.refusal())?;
-    let state = ctx.state_ref();
-    let state = state.read();
-    Ok(try_regroup(&qualified, dialect.as_ref(), Rules::of(&state))
-        .map_err(Shape::refusal)?
-        .or(Some(qualified)))
+    let candidates = candidates.ok_or_else(|| shape.refusal())?;
+    let check = |text: String| {
+        let dialect = dialect_from_str(dialect_name).ok_or(shape)?;
+        let state = ctx.state_ref();
+        let state = state.read();
+        try_regroup(&text, dialect.as_ref(), Rules::of(&state)).map(|result| result.or(Some(text)))
+    };
+    if shape == Shape::AliasKey
+        && let Some(text) = qualify(ctx, sql, &candidates, spark_fold.unwrap_or(false)).await
+    {
+        match check(text) {
+            Err(Shape::AliasKey) if spark_fold.is_some() => (),
+            other => return other.map_err(Shape::refusal),
+        }
+    }
+    let fold = spark_fold.ok_or_else(|| shape.refusal())?;
+    let rewritten = resolve::rewrite(ctx, sql, dialect_name, fold, &candidates)
+        .await
+        .ok_or_else(|| shape.refusal())?;
+    check(rewritten).map_err(Shape::refusal)
 }
 
 struct Candidate {
@@ -99,7 +109,7 @@ impl Candidate {
                 }
             }
         }
-        (!keys.is_empty()).then(|| Self {
+        Some(Self {
             table: name.clone(),
             qualifier: qualifier.clone(),
             keys,
@@ -141,7 +151,7 @@ fn candidates(sql: &str, dialect: &dyn Dialect) -> Option<Vec<Candidate>> {
 async fn qualify(
     ctx: &SessionContext,
     sql: &str,
-    candidates: Vec<Candidate>,
+    candidates: &[Candidate],
     case_insensitive: bool,
 ) -> Option<String> {
     let normalize = ctx
@@ -155,9 +165,9 @@ async fn qualify(
         .collect();
     let mut edits = Vec::new();
     for candidate in candidates {
-        let reference = object_name_to_table_reference(candidate.table, normalize).ok()?;
+        let reference = object_name_to_table_reference(candidate.table.clone(), normalize).ok()?;
         let schema = ctx.table_provider(reference).await.ok()?.schema();
-        for id in candidate.keys {
+        for id in &candidate.keys {
             let mut matches = schema.fields().iter().filter(|f| {
                 f.name() == &id.value
                     || (case_insensitive && f.name().eq_ignore_ascii_case(&id.value))

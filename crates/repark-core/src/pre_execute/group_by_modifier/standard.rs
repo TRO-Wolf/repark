@@ -15,7 +15,7 @@ pub(super) const ALIAS_KEY: &str = "GROUPING-SET-ALIAS-KEY-1: a grouping alias m
     Project the grouping columns in a subquery first.";
 
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
-enum Key {
+pub(super) enum Key {
     Column(String),
     Call(String, Vec<Key>),
     Other(Box<Expr>),
@@ -48,7 +48,7 @@ fn binary(mut op: Op, mut left: Key, mut right: Key, canonical: bool) -> Key {
     Key::Call(op.to_string(), vec![left, right])
 }
 
-fn signature(expr: &Expr, canonical: bool) -> Key {
+pub(super) fn signature(expr: &Expr, canonical: bool) -> Key {
     let child = |e| signature(e, canonical);
     match expr {
         Expr::Identifier(id) => Key::Column(id.value.to_ascii_lowercase()),
