@@ -10,7 +10,9 @@ use datafusion::execution::session_state::SessionStateBuilder;
 use datafusion::logical_expr::TableSource;
 use repark_error::stack::CALLER_DEPTH;
 use repark_function_api::Mode;
-use repark_plan_logical::{CastKind, CatalogRef, Expr, Ids, Plan, Scan, Statement, TableRef};
+use repark_plan_logical::{
+    CastKind, CatalogRef, Expr, Ids, Plan, Scan, Statement, Subquery, SubqueryKind, TableRef,
+};
 use repark_types::{DataType, Field, Scalar, Schema};
 
 use super::reached;
@@ -72,20 +74,54 @@ fn an_expression_counts_its_nesting_under_its_node() {
     assert_eq!(refused(&plan), format!("a plan deeper than {DEPTH}"));
 }
 
-fn scanned(levels: usize) -> Statement {
-    let mut ids = Ids::new();
+fn scan(ids: &mut Ids) -> Scan {
     let schema = Schema::new(vec![Field::new("a", DataType::Boolean, false)]);
-    let scan = Scan::of(
-        &mut ids,
+    Scan::of(
+        ids,
         TableRef::new(CatalogRef::Session, &["t"], schema),
         &[0],
         None,
-    );
+    )
+}
+
+fn scanned(levels: usize) -> Statement {
+    let mut ids = Ids::new();
+    let scan = scan(&mut ids);
     let id = scan.columns[0].column.id;
     Statement::query(under(levels - 1, Plan::Scan(scan)), &[(id, "a")])
 }
 
+fn subqueried(levels: usize) -> Statement {
+    let mut ids = Ids::new();
+    let inner = under(levels - 1, Plan::Scan(scan(&mut ids)));
+    let held = Expr::Subquery(Subquery {
+        kind: SubqueryKind::Scalar,
+        plan: Box::new(inner),
+        correlation: Vec::new(),
+        data_type: DataType::Boolean,
+        nullable: true,
+    });
+    let x = ids.column("x", DataType::Boolean, true);
+    let id = x.id;
+    Statement::query(Plan::one_row().project(vec![x.define(held)]), &[(id, "x")])
+}
+
+fn left() -> Outcome {
+    Outcome::NotBridged("ScalarSubquery left after optimize".to_string())
+}
+
+fn input(statement: &Statement) -> &Plan {
+    let Statement::Query(query) = statement else {
+        panic!("not a query");
+    };
+    &query.input
+}
+
 fn planned(levels: usize) -> (Vec<ThreadId>, ThreadId, Outcome) {
+    run(&scanned(levels), levels)
+}
+
+fn run(statement: &Statement, levels: usize) -> (Vec<ThreadId>, ThreadId, Outcome) {
     let state = SessionStateBuilder::new().with_default_features().build();
     let functions = Functions::of(&state);
     let schema = ArrowSchema::new(vec![ArrowField::new("a", ArrowType::Boolean, false)]);
@@ -93,13 +129,9 @@ fn planned(levels: usize) -> (Vec<ThreadId>, ThreadId, Outcome) {
         source: provider_as_source(Arc::new(EmptyTable::new(Arc::new(schema)))),
         threads: Mutex::new(Vec::new()),
     };
-    let statement = scanned(levels);
-    let Statement::Query(query) = &statement else {
-        panic!("not a query");
-    };
-    assert_eq!(reached(&query.input).ok(), Some(levels));
+    assert_eq!(reached(input(statement)).ok(), Some(levels));
     let (then, outcome) = bridge_then(
-        &statement,
+        statement,
         &state,
         &functions,
         &watched,
@@ -118,6 +150,30 @@ fn a_plan_past_the_caller_depth_is_planned_and_its_report_consumed_on_its_own_th
     assert_eq!(then, caller);
     let (threads, then, outcome) = planned(CALLER_DEPTH + 1);
     assert_eq!(outcome, Outcome::Bridged);
+    assert_eq!(threads, vec![then]);
+    assert_ne!(then, caller);
+}
+
+#[test]
+fn a_subquery_plan_counts_its_levels_under_its_expression() {
+    for levels in [1, 2, 64, DEPTH - 2] {
+        assert_eq!(reached(input(&subqueried(levels))).ok(), Some(levels + 2));
+    }
+    assert_eq!(
+        refused(input(&subqueried(DEPTH - 1))),
+        format!("a plan deeper than {DEPTH}")
+    );
+}
+
+#[test]
+fn a_subquery_past_the_caller_depth_is_planned_on_its_own_thread() {
+    let caller = std::thread::current().id();
+    let (threads, then, outcome) = run(&subqueried(8), 10);
+    assert_eq!(outcome, left());
+    assert_eq!(threads, vec![caller]);
+    assert_eq!(then, caller);
+    let (threads, then, outcome) = run(&subqueried(CALLER_DEPTH - 1), CALLER_DEPTH + 1);
+    assert_eq!(outcome, left());
     assert_eq!(threads, vec![then]);
     assert_ne!(then, caller);
 }

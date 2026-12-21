@@ -30,6 +30,7 @@ pub(crate) fn reached(root: &Plan) -> Result<usize, String> {
                 );
             }
             Held::Expr(value) => {
+                pending.extend(value.subquery_plan().map(|plan| (Held::Plan(plan), next)));
                 pending.extend(
                     value
                         .children()
