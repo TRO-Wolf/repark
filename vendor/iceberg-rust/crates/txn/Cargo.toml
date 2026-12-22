@@ -36,7 +36,6 @@ arrow-schema = { workspace = true }
 arrow-select = { workspace = true }
 bytes = { workspace = true }
 regex = { workspace = true }
-repark-avro = { workspace = true, features = ["test-support"] }
 repark-iceberg-catalog = { workspace = true, features = ["test-support"] }
 repark-iceberg-format = { workspace = true, features = ["test-support"] }
 repark-iceberg-read = { workspace = true, features = ["test-support"] }

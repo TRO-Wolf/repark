@@ -26,10 +26,8 @@ repark-iceberg-read = { workspace = true }
 repark-iceberg-scan = { workspace = true }
 serde_json = { workspace = true }
 tempfile = { workspace = true, optional = true }
-tokio = { workspace = true, features = ["sync"] }
 tracing = { workspace = true }
 typed-builder = { workspace = true }
-uuid = { workspace = true }
 
 [dev-dependencies]
 arrow-array = { workspace = true }
@@ -42,3 +40,4 @@ serde = { workspace = true }
 tempfile = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 typetag = { workspace = true }
+uuid = { workspace = true }

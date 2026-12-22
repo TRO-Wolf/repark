@@ -38,8 +38,6 @@ anyhow = { workspace = true }
 iceberg = { workspace = true }
 orc-rust = { workspace = true }
 rand = { workspace = true }
-repark-avro = { workspace = true, features = ["test-support"] }
-repark-iceberg-expr = { workspace = true }
 repark-iceberg-format = { workspace = true, features = ["test-support"] }
 repark-iceberg-read = { workspace = true, features = ["test-support"] }
 tempfile = { workspace = true }

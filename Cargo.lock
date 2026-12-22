@@ -5333,10 +5333,8 @@ dependencies = [
  "repark-iceberg-read",
  "repark-iceberg-scan",
  "serde_json",
- "tokio",
  "tracing",
  "typed-builder",
- "uuid",
 ]
 
 [[package]]
