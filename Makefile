@@ -408,6 +408,12 @@ check-engine-state:
 check-engine-size:
 	python3 scripts/check_engine_size.py
 
+.PHONY: check-iceberg-vendor
+check-iceberg-vendor:
+	python3 scripts/check_iceberg_vendor.py
+
+ci: check-iceberg-vendor
+
 .PHONY: check-docs-compaction
 check-docs-compaction: ## Check the size and presence of working documents
 	python3 scripts/check_docs_compaction.py
