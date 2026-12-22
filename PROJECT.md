@@ -187,8 +187,9 @@ names its evidence; a differentiator without a pointer is aspirational and says 
 - **`map.md` where the architecture needs one**, kept honest by the sync and size gates; lockstep with code is a warning, not a gate.
 - **Pin one DataFusion family** across all DF-touching crates; `Cargo.toml` is the SSOT;
   `Cargo.lock` checked in.
-- **Distribution is a planned shape, reached behind the `ExecutionBackend` seam**, after the server
-  core. The seam is the commitment; the substrate is chosen by a sketch unit, not by default. Until
+- **Distribution is a planned shape.** Its substrate is RePark's own engine, as the
+  [engine layout](docs/engine/architecture.md#single-process-and-distributed-are-one-design) defines
+  it (owner, 2026-12-22). Until
   then no unit introduces process-global state, places semantics in Python or pre-parse text rewrites
   where a plan rule can carry them, or adds a physical operator without a stated serialization story.
 
@@ -237,9 +238,11 @@ the layout of record is [docs/engine/architecture.md](docs/engine/architecture.m
 
 Declined or deferred on purpose; each line is dated so it is not re-litigated by inference.
 
-- **Distributed single-query execution** — **sequenced, not declined**: after the 1.12 server core,
-  substrate chosen by `DISTRIBUTED-SKETCH-1`; coordinator-side Iceberg commit is the known debt
-  (ADR-0004).
+- **Distributed single-query execution** — **sequenced, not declined**: stage S6 of the
+  [engine build order](docs/engine/architecture.md#build-order-side-by-side), on RePark's own engine,
+  after reads and writes run on it. The first target is Kubernetes on AWS (EKS). Whether it comes
+  before or after the server core is open (owner, 2026-12-22). The one commit stays with the
+  coordinator (ADR-0004).
 - **Server mode** (Arrow Flight SQL) — **sequenced**: Spark Connect 1.12, Flight SQL 2.0.
 - **Continuous streaming** — micro-batch only, bronze→silver (1.7); the open decisions are
   owner-held (2026-10-11).
@@ -254,9 +257,9 @@ Declined or deferred on purpose; each line is dated so it is not re-litigated by
 Moved from `AGENTS.md` on 2026-12-06; its Sail, PySail and lakeserve line stays there.
 
 - **PyIceberg** — neither the Python lib nor the `pyiceberg_core` crate. Iceberg = `iceberg-rust` only.
-- **Distributed cluster** — the `ExecutionBackend` seam marks the boundary (see
-  [ARCHITECTURE.md](ARCHITECTURE.md) "what the seam is, honestly"). Do not build
-  Ballista-for-writes (it cannot serialize Iceberg write/commit plan nodes).
+- **A cluster on Ballista** — the Ballista executor in `repark-distributed` is frozen and is deleted
+  with DataFusion (owner, 2026-12-22). Do not build Ballista-for-writes: a commit must not issue
+  from a task (ADR-0004).
 - **External code PRs** — not accepted while the engine is pre-alpha; see
   [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -270,12 +273,15 @@ into the vendored code when useful.
 
 ## Distributed posture
 
-**Fleet-parallel → server → distributed.** Fleet-parallel (many embedded engines, one Iceberg catalog
+**Fleet-parallel, then server and cluster.** Fleet-parallel (many embedded engines, one Iceberg catalog
 as coordinator) is free today. The server core (1.12) carries Spark Connect first and Flight SQL
-second. Distributed single-query execution follows the server core and is a destination, not a
-contingency; its substrate (library-style over DataFusion, Ballista-style cluster, or owned) is
-chosen by a sketch with the Iceberg write path's coordinator commit as the first constraint
-(ADR-0004: do not build Ballista-for-writes).
+second. Distributed single-query execution is a destination, not a contingency. Its substrate is
+RePark's own engine: a coordinator that plans once and makes the one Iceberg commit, workers that
+run plan fragments, and an exchange that spools to disk or object storage first, as the
+[engine layout](docs/engine/architecture.md#single-process-and-distributed-are-one-design) defines
+it. The first target is Kubernetes on AWS (EKS). The order of cluster and server is decided when
+writes run on the own engine. The Ballista executor is frozen (owner, 2026-12-22; ADR-0004: do not
+build Ballista-for-writes).
 
 ## Year one
 
