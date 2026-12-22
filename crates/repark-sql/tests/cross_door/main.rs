@@ -19,4 +19,5 @@ mod struct_setop_reorder_refusal_delta2;
 mod struct_setop_type_family_1;
 mod ta_toll;
 mod timestamp_cast_ansi_door;
+mod unlisted_namespace;
 mod write_door_native;

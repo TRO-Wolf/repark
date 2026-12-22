@@ -17,6 +17,7 @@ use iceberg::{
 use serde::ser::SerializeStruct;
 use serde::{Serialize, Serializer};
 
+use super::service_error::UnlistedNamespaces;
 use crate::write::encryption::{EncryptedTableRefusal, carries_encryption_key};
 
 pub(crate) const METADATA_ONLY_UPDATES: [&str; 17] = [
@@ -48,6 +49,7 @@ static INSTALLED: LazyLock<Mutex<Vec<Weak<EncryptionGuardCatalog>>>> =
 
 pub struct EncryptionGuardCatalog {
     inner: Arc<dyn Catalog>,
+    unlisted: UnlistedNamespaces,
 }
 
 #[derive(Debug, Clone)]
@@ -71,7 +73,10 @@ impl std::fmt::Debug for EncryptionGuardCatalog {
 impl EncryptionGuardCatalog {
     #[must_use]
     pub fn install(inner: Arc<dyn Catalog>) -> Arc<dyn Catalog> {
-        let guard = Arc::new(Self { inner });
+        let guard = Arc::new(Self {
+            inner,
+            unlisted: UnlistedNamespaces::default(),
+        });
         let mut installed = INSTALLED.lock().unwrap_or_else(PoisonError::into_inner);
         installed.retain(|held| held.strong_count() > 0);
         installed.push(Arc::downgrade(&guard));
@@ -423,7 +428,8 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn list_tables(&self, namespace: &NamespaceIdent) -> Result<Vec<TableIdent>> {
-        self.inner.list_tables(namespace).await
+        let answer = self.inner.list_tables(namespace).await;
+        self.unlisted.listed(namespace, answer)
     }
 
     async fn create_table(
@@ -435,7 +441,8 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn load_table(&self, table: &TableIdent) -> Result<Table> {
-        guard_table(self.inner.load_table(table).await?)
+        let answer = self.inner.load_table(table).await;
+        guard_table(self.unlisted.loaded(table, answer)?)
     }
 
     async fn drop_table(&self, table: &TableIdent) -> Result<()> {
@@ -443,7 +450,8 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn table_exists(&self, table: &TableIdent) -> Result<bool> {
-        self.inner.table_exists(table).await
+        let answer = self.inner.table_exists(table).await;
+        self.unlisted.loaded(table, answer)
     }
 
     async fn rename_table(&self, src: &TableIdent, dest: &TableIdent) -> Result<()> {

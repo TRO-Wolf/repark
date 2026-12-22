@@ -1,3 +1,4 @@
+mod committed_outcome;
 mod staged_publish_faults;
 
 use std::collections::{BTreeSet, HashMap};
@@ -726,7 +727,7 @@ async fn the_commit_table_d2_rows_and_their_controls_hold_on_the_native_door() {
         } else if group == "D1" {
             assert_eq!(text("class"), "FAILURE_REPORTED_COMMITTED", "{view}");
             assert_eq!(text("spark"), COMMITTED, "{view}");
-            assert!(seen.failed.is_some(), "{view}");
+            assert!(seen.failed.is_none(), "{view}: {:?}", seen.failed);
             assert_eq!(seen.fresh, changed_rows(&head), "{view}");
             assert_eq!(seen.reopened, changed_rows(&head), "{view}");
         } else {
