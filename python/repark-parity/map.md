@@ -11,13 +11,14 @@ core is pure pyarrow — no Spark, no JVM — so it runs in routine CI.
 - `pyproject.toml` — hatchling package; `pyarrow>=25.0.1` (in step with the wheel, 2026-10-09) and `pydantic>=2.10,<3`
   (**PYC-4**, 2026-08-22 — harness records are BaseModel; dual-wire stays a
   dataclass because it runs as bare `python3`); `record` extra (`pyspark`) for
-  golden refresh; `live-db` extra (`psycopg[binary]`) for the C-0 live cells.
+  golden refresh; `golden` extra (`fastavro`) for the golden metadata recorder; `live-db` extra (`psycopg[binary]`) for the C-0 live cells.
 - `src/repark_parity/` — `compare.py` (the comparison core), `__init__.py`, `py.typed`.
 - `tests/` — unit tests for the comparison core **and the dataset generators**; the
   TORTURE-1 both-door suite lives in [tests/torture/](tests/torture/map.md).
   The scoreboard harness tests live in
   [tests/spark_door_scoreboard/](tests/spark_door_scoreboard/map.md) (linked here: the tests map is
-  at its line ceiling). The Iceberg matrix tests live in `tests/ice_parity_matrix/`.
+  at its line ceiling). The Iceberg matrix tests live in `tests/ice_parity_matrix/`,
+  the golden metadata tests in [tests/ice_golden/](tests/ice_golden/map.md).
 - `fixtures/` — generated-test fixture sources; the TORTURE-1 generator package
   (`repark_parity.torture`, data never committed except the ruled `data/v3_dv/`
   Spark-written fixture) lives in
@@ -78,6 +79,7 @@ core is pure pyarrow — no Spark, no JVM — so it runs in routine CI.
 | Record a Spark answer for an engine crate's test | [src/repark_parity/recorder/map.md](src/repark_parity/recorder/map.md); tests in [tests/recorder/](tests/recorder/map.md) |
 | Score the whole Spark door against Spark 4.1.2, or compare two scoreboards | [src/repark_parity/scoreboard/map.md](src/repark_parity/scoreboard/map.md) |
 | Measure Iceberg parity on the 842-cell matrix, or compare two matrices | [src/repark_parity/icematrix/map.md](src/repark_parity/icematrix/map.md) |
+| Prove that a change left every Iceberg file and metadata field alone | [src/repark_parity/icegolden/map.md](src/repark_parity/icegolden/map.md) |
 
 ## Pointers
 
