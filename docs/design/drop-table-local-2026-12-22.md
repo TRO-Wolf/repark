@@ -144,3 +144,14 @@ create the directory again.
 - **Leftovers of earlier versions.** A directory whose table was dropped by an earlier RePark stays. It is
   not a table, so `DROP TABLE` does not find it. Delete it by hand, or create a table of that name and drop
   it.
+
+## Results
+
+Measured December 22, 2026 on a wheel of this change.
+
+| Check | Result |
+|---|---|
+| The 20 `drop` cells of the parity matrix | 15 equal Spark, 5 are the refusals above. Before, 2 were equal |
+| The 963 older cells | `V3-RL-FILTER` moved to EQUAL, by another commit of the same pull request. No other cell moved |
+| A process killed at each of the 25 file-system changes of one drop | the table was whole twice and gone 23 times. The next drop and `DROP NAMESPACE` left an empty warehouse every time |
+| Four processes that drop, create, write, compact and read one name, 40 rounds | after every round the table was whole, with every snapshot readable, or absent |

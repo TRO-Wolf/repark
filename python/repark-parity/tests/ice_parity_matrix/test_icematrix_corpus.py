@@ -28,6 +28,14 @@ EXPECTED_CELLS = 983
 FIRST_MATRIX = MATRICES / "2026-12-10-a93d0bed.json.gz"
 V3_MATRIX = MATRICES / "2026-12-22-9f29821d.json.gz"
 LOCAL_MATRIX = MATRICES / "2026-12-22-local-dbcfb211.json.gz"
+PARITY1_MATRIX = MATRICES / "2026-12-22-parity1-cb582fd3.json.gz"
+DROP_REFUSALS = {
+    "LD-HOLDS-TABLE",
+    "LD-LINK-OUTSIDE",
+    "LD-LINK-TO-NAMESPACE",
+    "LD-LINK-TO-ROOT",
+    "LD-NAMESPACE-OUTSIDE",
+}
 LOCAL_REFUSALS = {
     "LC-ABSENT-NAMESPACE": "HADOOP-LOCAL-DISCOVERY-1",
     "LC-DAMAGED-GAP-WRITE": "HADOOP-LOCAL-DISCOVERY-1",
@@ -169,11 +177,28 @@ def test_the_local_matrix_moves_no_older_cell_and_refuses_only_registered_ones(c
     assert not set(rows) & set(read_overrides())
 
 
+def test_the_drop_matrix_moves_only_the_row_id_filter(cells) -> None:
+    matrix = read_json(PARITY1_MATRIX)
+    assert matrix["meta"]["commit"].startswith("cb582fd3")
+    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells}
+    moved = compare_matrices(read_json(LOCAL_MATRIX), matrix)
+    assert [row["id"] for row in moved["moved"]] == ["V3-RL-FILTER"]
+    assert moved["left_equal"] == []
+    rows = {r["id"]: r for r in matrix["cells"]}
+    assert rows["V3-RL-FILTER"]["verdict"] == "EQUAL"
+    refused = {c for c, r in rows.items() if r["why"] == "HADOOP-LOCAL-DROP-1"}
+    assert refused == DROP_REFUSALS
+    assert {rows[c]["verdict"] for c in refused} == {"REFUSED-REGISTERED"}
+    drops = {c for c, r in rows.items() if r["family"] == "drop"}
+    assert {rows[c]["verdict"] for c in drops - refused} == {"EQUAL"}
+
+
 def test_only_the_newest_matrix_must_hold_every_cell(cells, registry) -> None:
     ids = {c["id"] for c in cells}
     assert matrix_problems(FIRST_MATRIX, ids, registry, False) == []
     assert matrix_problems(V3_MATRIX, ids, registry, False) == []
-    assert matrix_problems(LOCAL_MATRIX, ids, registry, True) == []
+    assert matrix_problems(LOCAL_MATRIX, ids, registry, False) == []
+    assert matrix_problems(PARITY1_MATRIX, ids, registry, True) == []
     assert matrix_problems(V3_MATRIX, ids, registry, True)
     assert matrix_problems(V3_MATRIX, ids - {"V3-DV-DELETE"}, registry, False)
 
