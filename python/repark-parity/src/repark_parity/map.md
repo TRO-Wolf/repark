@@ -30,6 +30,8 @@ The `repark_parity` package — the parity comparison core. See [../../map.md](.
 - [icematrix/](icematrix/map.md) — the Iceberg parity matrix harness (2026-12-10): run the 842 cells
   on Spark 4.1.2 + Iceberg 1.11.0 or a RePark package over local catalogs, give each cell one
   verdict, compare two matrices.
+- [icegolden/](icegolden/map.md) — the golden metadata recorder (2026-12-22): run a fixed Iceberg script
+  on a wheel, decode every file without RePark, compare two recordings or check the committed baseline.
 - `__init__.py` — public exports, plus a checkout-only `__path__` graft: when a `fixtures/`
   directory exists beside `src/`, it joins the package path so `repark_parity.torture`
   resolves to [../../fixtures/torture/map.md](../../fixtures/torture/map.md). The
