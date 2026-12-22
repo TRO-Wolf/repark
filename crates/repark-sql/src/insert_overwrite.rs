@@ -11,7 +11,7 @@ use repark_iceberg::write::{
     OverwriteMode, OverwritePlan, commit_overwrite_by_row_filter_with_summary,
     commit_overwrite_replace_all_with_summary, commit_replace_partitions_with_summary,
     partition_overwrite_request_from_exprs, plan_overwrite, stage_overwrite_files_with,
-    stage_static_partition_overwrite_files_with, static_partition_source_columns,
+    stage_static_partition_overwrite_files_with, static_partition_source_columns, write_or_discard,
     write_overwrite_staged_files_from_stream,
 };
 
@@ -90,22 +90,25 @@ async fn execute_partition_overwrite(
     let (snapshot_extra, resolved) = repark_iceberg::write::resolve_empty_session_write(cx.ctx)?;
     let staging = (!repark_iceberg::write::session_write_conf_from_ctx(cx.ctx).is_empty())
         .then_some(resolved);
-    let staged_files = stage_partition_overwrite(
-        cx,
-        &table,
-        &overwrite_plan,
-        source_df,
-        column_names,
-        staging.as_ref(),
-    )
-    .await?;
-    commit_partition_overwrite(
-        handle,
-        &table,
-        overwrite_plan,
-        staged_files,
-        &snapshot_extra,
-    )
+    write_or_discard(table, |table| async move {
+        let staged_files = stage_partition_overwrite(
+            cx,
+            &table,
+            &overwrite_plan,
+            source_df,
+            column_names,
+            staging.as_ref(),
+        )
+        .await?;
+        commit_partition_overwrite(
+            handle,
+            &table,
+            overwrite_plan,
+            staged_files,
+            &snapshot_extra,
+        )
+        .await
+    })
     .await?;
     let leaf = ident.namespace().as_ref().last().cloned().ok_or_else(|| {
         DataFusionError::Plan(

@@ -75,6 +75,7 @@ pub(crate) fn position_delete_chunk_batch(
     )?)
 }
 
+#[cfg(test)]
 pub(crate) fn position_delete_batches(
     schema: &SchemaRef,
     pairs: &[PositionDeletePair],

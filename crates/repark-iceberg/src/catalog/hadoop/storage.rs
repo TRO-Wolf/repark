@@ -123,6 +123,10 @@ impl Storage for TableStorage {
         self.files.delete(path).await
     }
 
+    fn delete_now(&self, path: &str) -> Option<Result<()>> {
+        self.files.delete_now(path)
+    }
+
     async fn delete_prefix(&self, path: &str) -> Result<()> {
         self.files.delete_prefix(path).await
     }

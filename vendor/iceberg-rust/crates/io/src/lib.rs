@@ -17,9 +17,11 @@
 
 mod file_io;
 mod storage;
+mod write_attempt;
 
 pub use file_io::*;
 pub use storage::*;
+pub use write_attempt::WriteAttempt;
 
 pub fn is_truthy(value: &str) -> bool {
     ["true", "t", "1", "on"].contains(&value.to_lowercase().as_str())

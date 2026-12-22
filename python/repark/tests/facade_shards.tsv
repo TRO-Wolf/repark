@@ -209,6 +209,7 @@ python/repark/tests/iceberg/test_ice_mt_reader_1.py	5	1.040
 python/repark/tests/iceberg/test_ice_nan_pushdown_1.py	3	5.312
 python/repark/tests/iceberg/test_ice_nested_evo_1.py	1	4.504
 python/repark/tests/iceberg/test_ice_nested_evo_1_schema.py	0	1.223
+python/repark/tests/iceberg/test_ice_failed_row_level_1.py	2	6
 python/repark/tests/iceberg/test_ice_page_prune_1.py	6	16.790
 python/repark/tests/iceberg/test_ice_procedures_1.py	2	1.713
 python/repark/tests/iceberg/test_ice_procs_route_1.py	4	1.285
@@ -385,6 +386,7 @@ python/repark/tests/perf/test_perf_facade_cdf_1.py	3	0.555
 python/repark/tests/perf/test_perf_facade_collect_rows.py	5	0.071
 python/repark/tests/perf/test_perf_facade_logical_names.py	6	0.443
 python/repark/tests/perf/test_perf_ice_catalog_io_1.py	2	45.248
+python/repark/tests/perf/test_perf_ice_row_level_1.py	2	6
 python/repark/tests/perf/test_perf_ice_scan_1.py	5	2.350
 python/repark/tests/perf/test_perf_ice_writepath_1.py	4	26.604
 python/repark/tests/perf/test_perf_unpivot_1.py	3	1.315

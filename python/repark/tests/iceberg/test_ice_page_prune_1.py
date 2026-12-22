@@ -468,9 +468,12 @@ def test_repark_written_files_carry_page_indexes(tmp_path: Path) -> None:
         session.sql(f"CREATE NAMESPACE {_CATALOG}.{_NAMESPACE}")
         table = f"{_CATALOG}.{_NAMESPACE}.big_idx"
         _seed_big_table(session, table, "2")
-        files = session.sql(f"SELECT file_path FROM {table}.files").to_arrow()
+        session.sql(f"ALTER TABLE {table} SET TBLPROPERTIES ('write.delete.mode'='merge-on-read')")
+        session.sql(f"DELETE FROM {table} WHERE id = 250000")
+        files = session.sql(f"SELECT content, file_path FROM {table}.files").to_arrow()
+        contents = [row["content"] for row in files.to_pylist()]
         paths = [row["file_path"] for row in files.to_pylist()]
-        assert len(paths) > 4, "data plus position-delete files"
+        assert set(contents) == {0, 1}, "data plus position-delete files"
         import pyarrow.parquet as pq
 
         for path in paths:

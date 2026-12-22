@@ -1,7 +1,12 @@
+use std::sync::Arc;
+
 use datafusion::error::{DataFusionError, Result};
+use datafusion::execution::SendableRecordBatchStream;
 use datafusion::prelude::{DataFrame, SessionContext};
 use datafusion::sql::sqlparser::ast::{Insert, Statement, TableObject};
+use iceberg::Catalog;
 use repark_core::CatalogRegistry;
+use repark_iceberg::write::{WriteConcurrency, WriterStagingOverrides, write_or_discard};
 
 use crate::catalog_ops::{namespace_schema_name, refuse_read_only_dml_table_sql, reregister};
 use crate::insert_overwrite::try_resolve_iceberg_overwrite_target;
@@ -79,22 +84,8 @@ pub(crate) async fn execute_append_with_options(
         .await?;
     } else if options.is_empty() {
         staging.fork_insert_dictionary_rule = true;
-        let files = repark_iceberg::write::stage_overwrite_files_with(
-            &table,
-            stream,
-            Vec::new(),
-            concurrency,
-            &staging,
-        )
-        .await?;
-        repark_iceberg::write::commit_append_with_summary(
-            &catalog,
-            &table,
-            files,
-            &snapshot_extra,
-            branch.as_deref(),
-        )
-        .await?;
+        let write = (snapshot_extra.as_slice(), &staging, concurrency);
+        append_positional(&catalog, &table, stream, write, branch.as_deref()).await?;
     } else {
         repark_iceberg::write::append_with_statement_options(
             &catalog,
@@ -110,6 +101,38 @@ pub(crate) async fn execute_append_with_options(
     let namespace = namespace_schema_name(table.identifier().namespace());
     reregister(ctx, catalog, &catalog_name, &namespace).await?;
     ctx.read_empty()
+}
+
+async fn append_positional(
+    catalog: &Arc<dyn Catalog>,
+    table: &iceberg::table::Table,
+    stream: SendableRecordBatchStream,
+    (snapshot_extra, staging, concurrency): (
+        &[(String, String)],
+        &WriterStagingOverrides,
+        WriteConcurrency,
+    ),
+    branch: Option<&str>,
+) -> Result<iceberg::table::Table> {
+    write_or_discard(table.clone(), |table| async move {
+        let files = repark_iceberg::write::stage_overwrite_files_with(
+            &table,
+            stream,
+            Vec::new(),
+            concurrency,
+            staging,
+        )
+        .await?;
+        repark_iceberg::write::commit_append_with_summary(
+            catalog,
+            &table,
+            files,
+            snapshot_extra,
+            branch,
+        )
+        .await
+    })
+    .await
 }
 
 pub(crate) fn insert_sql_without_write_ref(

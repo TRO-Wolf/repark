@@ -41,14 +41,20 @@ impl StagedFile {
         let identity = file_identity(&self.path);
         match fs::hard_link(&self.path, &self.target) {
             Ok(()) => Ok(identity),
-            Err(error) if error.kind() == IoErrorKind::AlreadyExists => Err(Error::new(
-                ErrorKind::PreconditionFailed,
-                format!(
-                    "Cannot create {}: file already exists",
-                    self.target.display()
-                ),
-            )
-            .with_source(error)),
+            Err(error) if error.kind() == IoErrorKind::AlreadyExists => {
+                match file_identity(&self.target) {
+                    Some(existing) if Some(&existing) == identity.as_ref() => Ok(identity),
+                    Some(_) => Err(Error::new(
+                        ErrorKind::PreconditionFailed,
+                        format!(
+                            "Cannot create {}: file already exists",
+                            self.target.display()
+                        ),
+                    )
+                    .with_source(error)),
+                    None => Err(table_is_gone(&self.target)),
+                }
+            }
             Err(error) => Err(self.failure("publish", &error)),
         }
     }
@@ -86,4 +92,22 @@ pub(super) fn table_is_gone(file: &Path) -> Error {
             file.display()
         ),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_link_that_reports_its_own_file_as_existing_is_a_success() {
+        let directory = tempfile::TempDir::new().expect("directory");
+        let target = directory.path().join("v2.metadata.json");
+        let staged = StagedFile::beside(&target, b"own").expect("stage");
+        fs::hard_link(&staged.path, &target).expect("the first link");
+        assert!(staged.publish().expect("its own file").is_some());
+        let other = StagedFile::beside(&target, b"own").expect("stage");
+        let taken = other.publish().expect_err("another writer's file");
+        assert_eq!(taken.kind(), ErrorKind::PreconditionFailed);
+        assert_eq!(fs::read_dir(directory.path()).expect("list").count(), 1);
+    }
 }

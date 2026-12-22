@@ -802,9 +802,10 @@ pub(crate) async fn execute_ctas_service_managed(
         .format_version(format_version)
         .properties(properties)
         .build();
-    let table = catalog
+    let (table, attempt) = catalog
         .create_table(&ctas.namespace, creation)
         .await
+        .and_then(iceberg::table::Table::begin_write)
         .map_err(iceberg_err)?;
 
     // From here the table EXISTS in the catalog: any failure below aborts by dropping it.
@@ -863,7 +864,7 @@ pub(crate) async fn execute_ctas_service_managed(
     }
     .await;
 
-    if let Err(write_err) = write_result {
+    if let Err(write_err) = attempt.finish(write_result).await {
         if repark_iceberg::write::is_commit_state_unknown(&write_err) {
             return Err(write_err);
         }

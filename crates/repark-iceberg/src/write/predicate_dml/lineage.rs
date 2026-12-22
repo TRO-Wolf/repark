@@ -18,43 +18,6 @@ pub(super) fn push_identity_pair(pairs: &mut Vec<PositionDeletePair>, path: &str
     pairs.push((reuse.unwrap_or_else(|| Arc::<str>::from(path)), position));
 }
 
-pub(super) fn survivor_sql(
-    write_schema: &datafusion::arrow::datatypes::SchemaRef,
-    rewrite_name: &str,
-    ident_table: &str,
-    carry_lineage: bool,
-) -> String {
-    let columns = rewrite_column_names(write_schema, carry_lineage)
-        .iter()
-        .map(|name| format!("t.{}", quote_ident(name)))
-        .collect::<Vec<_>>()
-        .join(", ");
-    format!(
-        "SELECT {columns} FROM {rewrite} AS t WHERE NOT EXISTS (\
-         SELECT 1 FROM {idents} AS i WHERE i.{file} = t.{file} AND i.{pos} = t.{pos})",
-        rewrite = crate::write::merge::cow_scratch::quote_scratch_name(rewrite_name),
-        idents = crate::write::merge::cow_scratch::quote_scratch_name(ident_table),
-        file = quote_ident(FILE_PATH_COL),
-        pos = quote_ident(POS_COL),
-    )
-}
-
-pub(super) fn rewrite_column_names(
-    write_schema: &datafusion::arrow::datatypes::SchemaRef,
-    carry_lineage: bool,
-) -> Vec<String> {
-    let mut names: Vec<String> = write_schema
-        .fields()
-        .iter()
-        .map(|field| field.name().clone())
-        .collect();
-    if carry_lineage {
-        names.push(RESERVED_COL_NAME_ROW_ID.to_string());
-        names.push(RESERVED_COL_NAME_LAST_UPDATED_SEQUENCE_NUMBER.to_string());
-    }
-    names
-}
-
 pub(super) fn update_values_schema(
     write_schema: &datafusion::arrow::datatypes::SchemaRef,
     carry_lineage: bool,

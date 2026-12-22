@@ -120,8 +120,10 @@ that are gone. Four rules:
   It ends with the table or with "not found", not with an error about a missing version.
 
 A query that has started reads its data files one after the other. If the table is dropped meanwhile, it
-can fail on a missing file, as in Spark. A write that is refused leaves the data files that it wrote after
-the drop. They belong to no table, and the next drop of a table of that name removes them.
+can fail on a missing file, as in Spark. A write that is refused with "No such table" can leave the
+data files that it wrote after the drop, by the rule that
+[only a conflict proves a refusal](../perf/iceberg-row-level-writes-2026-12-22.md#files-after-a-failure).
+They belong to no table, and the next drop of a table of that name removes them.
 
 Of these, Spark has only the second. A Spark commit that races with a drop, by either engine, can still
 create the directory again.

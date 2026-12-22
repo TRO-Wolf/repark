@@ -165,15 +165,18 @@ pub(crate) async fn execute_insert_by_name(
         .await;
     }
     write_options.refuse_if_non_empty("INSERT ... BY NAME")?;
-    append_by_name_projection(
-        ctx,
-        catalogs,
-        &catalog_name,
-        &catalog,
-        &table,
-        branch.as_deref(),
-        &projection_sql,
-    )
+    repark_iceberg::write::write_or_discard(table, |table| async move {
+        append_by_name_projection(
+            ctx,
+            catalogs,
+            &catalog_name,
+            &catalog,
+            &table,
+            branch.as_deref(),
+            &projection_sql,
+        )
+        .await
+    })
     .await
 }
 

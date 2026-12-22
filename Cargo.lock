@@ -5412,6 +5412,7 @@ version = "0.9.1"
 dependencies = [
  "async-trait",
  "bytes",
+ "futures",
  "repark-iceberg-error",
  "serde",
  "tokio",
