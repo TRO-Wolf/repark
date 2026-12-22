@@ -33,8 +33,8 @@ v1 crate-root re-export lists.
   recording). MB-1 round 1 (2026-10-07) promotes `serde_json` to `[dependencies]`
   for the offset-stamp readers and writers, adds `thiserror`, and enables the `v5`
   feature on `uuid` for `QueryId::derive`; no version moved, lockfile edges only.
-  The `iceberg*` family is sourced from the owned fork via the
-  workspace `[patch.crates-io]`.
+  The `iceberg*` family is the owned fork, vendored under `vendor/iceberg-rust/` and
+  reached through the workspace `[patch.crates-io]` paths.
 - `src/lib.rs` — thin manifest: `pub mod catalog; pub mod microbatch; pub mod view; pub
   mod write;` + the union re-export lists (+ the file-backed `#[cfg(test)] mod tests;`). The
   `microbatch` line is MB-1 round 1 (2026-10-07).
@@ -67,7 +67,7 @@ v1 crate-root re-export lists.
   DataFusion (`catalog/`); the thin Spark-semantics write adapter over the owned fork (`write/`:
   RePark-owned MERGE INTO, identity DELETE (`predicate_dml`), bulk `append`, stage-then-swap
   `INSERT OVERWRITE`, partition-scoped overwrite (DML-B), `ALTER` primitives); the
-  `[patch.crates-io]` fork-pin consumers.
+  consumers of the vendored fork.
 - **Does not own:** the table-format engine (write actions, evolution, snapshots, maintenance — those
   live **in the fork**); ordinary (non-subquery) DELETE / UPDATE / INSERT (planned onto the fork's
   `TableProvider`); the session + error fold (repark-core).
@@ -87,7 +87,7 @@ v1 crate-root re-export lists.
   that will not compile against crates.io iceberg 0.9.1.
 - **Known limitations:** the merge-on-read unpartitioned multi-spec edge is guarded loud (a fork
   fast-path defect); credential handling lives inside the fork. Two fork-coupled gaps are carried
-  deliberately, and **both are re-verified at every fork repin**
+  deliberately, and **both are re-verified whenever the vendored fork changes**
   ([../../DEVELOPMENT.md](../../DEVELOPMENT.md) "Version-pin contract"):
   - **`NamespaceScopedCatalog` (in `src/catalog/provider.rs`) both-sides trait-wrapping audit
     (G17) is CLOSED.** At fork pin `fb0cacfa` (RP-6, 2026-09-01; unchanged from RP-5's

@@ -35,7 +35,7 @@ The publishing job in `release.yml` needs `permissions: id-token: write` on the 
 ## crates.io — Trusted Publishing (DEFERRED — structurally blocked)
 
 **Discovered 2026-08-14 at release-PR drafting:** the workspace sources the whole `iceberg*`
-family from the owned fork via `[patch.crates-io]` (rev-pinned). Cargo does not publish
+family from the owned fork via `[patch.crates-io]` (vendored by path). Cargo does not publish
 patches: a crate uploaded to crates.io would resolve its `iceberg 0.9.1` dependency against
 the REGISTRY release, which lacks the fork's write/commit surface — the published crates
 would not compile the engine that repark actually is. PyPI is unaffected (the cdylib links

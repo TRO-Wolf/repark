@@ -502,10 +502,6 @@ lint: ## Clippy + ruff (autofix Python)
 	@$(MAKE) rust-clippy
 	$(RUFF) check --fix .
 
-.PHONY: bump-fork-pin
-bump-fork-pin: ## Bump the iceberg-rust fork pin: make bump-fork-pin REV=<sha|branch> (docs/fork-sync.md)
-	@scripts/bump_fork_pin.sh "$(REV)"
-
 .PHONY: install-hooks
 install-hooks: ## Wire .git/hooks/pre-commit to map.md lockstep + map.md links + crate-DAG + lib.rs + rust file-size + Python thinness + docstring presence + manifest guards + cargo fmt + taplo + typos
 	@# check_python_conventions.sh left the hook at PYC-5: n=5 median 0.996 s (max
