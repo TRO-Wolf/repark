@@ -25,7 +25,7 @@ use tempfile::TempDir;
 use super::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
 use crate::catalog::{Catalog, CatalogBuilder};
 
-pub fn temp_path() -> String {
+pub(crate) fn temp_path() -> String {
     let temp_dir = TempDir::new().unwrap();
     temp_dir.path().to_str().unwrap().to_string()
 }
@@ -57,7 +57,7 @@ pub fn simple_table_schema() -> Schema {
         .unwrap()
 }
 
-pub async fn create_table<C: Catalog>(catalog: &C, table_ident: &TableIdent) -> Table {
+pub(crate) async fn create_table<C: Catalog>(catalog: &C, table_ident: &TableIdent) -> Table {
     catalog
         .create_table(
             &table_ident.namespace,

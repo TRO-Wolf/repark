@@ -49,8 +49,8 @@ use super::reader::{ArrowReader, ArrowReaderBuilder, build_field_id_map};
 use crate::arrow::row_filter_plan::leaf_count;
 use crate::scan::{FileScanTask, FileScanTaskDeleteFile, FileScanTaskStream};
 
-pub const PAGE_ROWS: usize = 64;
-pub const NUM_PAGES: usize = 8;
+pub(crate) const PAGE_ROWS: usize = 64;
+pub(crate) const NUM_PAGES: usize = 8;
 pub const ROWS: usize = PAGE_ROWS * NUM_PAGES;
 
 pub fn field(name: &str, data_type: DataType, nullable: bool, field_id: i32) -> Field {
@@ -85,7 +85,7 @@ pub fn id_s_schema() -> SchemaRef {
     ])
 }
 
-pub fn page_props() -> WriterProperties {
+pub(crate) fn page_props() -> WriterProperties {
     WriterProperties::builder()
         .set_compression(Compression::SNAPPY)
         .set_data_page_row_count_limit(PAGE_ROWS)
@@ -93,7 +93,7 @@ pub fn page_props() -> WriterProperties {
         .build()
 }
 
-pub fn write_parquet(
+pub(crate) fn write_parquet(
     path: &str,
     arrow_schema: Arc<ArrowSchema>,
     batches: &[RecordBatch],
@@ -186,7 +186,7 @@ pub fn bound(schema: &SchemaRef, predicate: Predicate) -> BoundPredicate {
     predicate.bind(schema.clone(), false).expect("bind")
 }
 
-pub async fn collect(task: FileScanTask, row_selection: bool) -> Vec<RecordBatch> {
+pub(crate) async fn collect(task: FileScanTask, row_selection: bool) -> Vec<RecordBatch> {
     let reader = ArrowReaderBuilder::new(FileIO::new_with_fs())
         .with_batch_size(37)
         .with_row_group_filtering_enabled(true)
@@ -220,7 +220,7 @@ pub async fn collect_with_io(
         .expect("collect")
 }
 
-pub fn dump(batches: &[RecordBatch]) -> Vec<Vec<String>> {
+pub(crate) fn dump(batches: &[RecordBatch]) -> Vec<Vec<String>> {
     let mut rows = Vec::new();
     for batch in batches {
         for row in 0..batch.num_rows() {
