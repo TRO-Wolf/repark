@@ -50,12 +50,8 @@ async fn register_hadoop_named_metadata_then_commit_writes_v_n_plus_one() {
                 .schema(
                     Schema::builder()
                         .with_fields(vec![
-                            NestedField::required(
-                                1,
-                                "id",
-                                Type::Primitive(PrimitiveType::Long),
-                            )
-                            .into(),
+                            NestedField::required(1, "id", Type::Primitive(PrimitiveType::Long))
+                                .into(),
                         ])
                         .build()
                         .expect("schema"),
@@ -139,12 +135,8 @@ async fn hadoop_pointer_commit_refuses_write_metadata_path() {
                 .schema(
                     Schema::builder()
                         .with_fields(vec![
-                            NestedField::required(
-                                1,
-                                "id",
-                                Type::Primitive(PrimitiveType::Long),
-                            )
-                            .into(),
+                            NestedField::required(1, "id", Type::Primitive(PrimitiveType::Long))
+                                .into(),
                         ])
                         .build()
                         .expect("schema"),

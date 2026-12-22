@@ -114,12 +114,7 @@ impl BoundPredicateVisitor for DepthCountingVisitor {
     fn not_nan(&mut self, _r: &BoundReference, _p: &BoundPredicate) -> Result<usize> {
         Ok(1)
     }
-    fn less_than(
-        &mut self,
-        _r: &BoundReference,
-        _l: &Datum,
-        _p: &BoundPredicate,
-    ) -> Result<usize> {
+    fn less_than(&mut self, _r: &BoundReference, _l: &Datum, _p: &BoundPredicate) -> Result<usize> {
         Ok(1)
     }
     fn less_than_or_eq(
@@ -149,12 +144,7 @@ impl BoundPredicateVisitor for DepthCountingVisitor {
     fn eq(&mut self, _r: &BoundReference, _l: &Datum, _p: &BoundPredicate) -> Result<usize> {
         Ok(1)
     }
-    fn not_eq(
-        &mut self,
-        _r: &BoundReference,
-        _l: &Datum,
-        _p: &BoundPredicate,
-    ) -> Result<usize> {
+    fn not_eq(&mut self, _r: &BoundReference, _l: &Datum, _p: &BoundPredicate) -> Result<usize> {
         Ok(1)
     }
     fn starts_with(

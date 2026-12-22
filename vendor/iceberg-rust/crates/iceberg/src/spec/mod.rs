@@ -47,6 +47,10 @@ mod view_metadata_builder;
 mod view_version;
 
 pub use datatypes::*;
+/// Java `ContentFileUtil.referencedDataFile` and `isDV`. Re-exported beside [`DataFile`] so an
+/// engine can apply the same file-scope / DV tests the scan uses, without `pub(crate)`
+/// `delete_file_index`.
+pub use delete_file_scope::{is_deletion_vector, referenced_data_file_location};
 pub use encrypted_key::*;
 pub use manifest::*;
 pub use manifest_list::*;
@@ -67,8 +71,3 @@ pub(crate) use values::decimal_utils;
 pub use values::*;
 pub use view_metadata::*;
 pub use view_version::*;
-
-/// Java `ContentFileUtil.referencedDataFile` and `isDV`. Re-exported beside [`DataFile`] so an
-/// engine can apply the same file-scope / DV tests the scan uses, without `pub(crate)`
-/// `delete_file_index`.
-pub use delete_file_scope::{is_deletion_vector, referenced_data_file_location};
