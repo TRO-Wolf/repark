@@ -188,4 +188,7 @@ DataFusion's role shrinks at each stage. Stages S0 to S2 are planned unit by uni
 | S7 | The server and Spark Connect | Jobs submitted to a running RePark | The PySpark client's own tests | None |
 | S8 | Streaming and change data | Change streams into Iceberg | Exactly-once tests with failures injected | None |
 
+The order of S6 and S7 is open: the owner decides it when writes run on the own engine (owner, 2026-12-22).
+The first target for S6 is Kubernetes on AWS (EKS).
+
 This document gives no dates because none have been measured.
