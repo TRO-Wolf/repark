@@ -358,6 +358,9 @@ jobs:
       - name: CI path-filter boundary guard (check_ci_path_filter)
         run: python3 scripts/check_ci_path_filter.py
 
+      - name: vendored Iceberg guard (check_iceberg_vendor)
+        run: python3 scripts/check_iceberg_vendor.py
+
       - name: facade shard table guard (facade_shards)
         run: python3 scripts/facade_shards.py check
 

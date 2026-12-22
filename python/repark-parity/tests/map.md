@@ -18,6 +18,8 @@ only above 3x measured noise floor—wide floor queues nothing.
 
 - `test_iceberg_evidence.py` rejects incomplete G8 runs and false stored equality.
 
+- `test_iceberg_vendor.py` seeds edited, missing, added and repeated files, a mode change and a copied
+  symlink against the vendored Iceberg guard, and pins its two wirings.
 - `test_safety_setup.py` checks bounded Iceberg download fallback and digest enforcement.
 - `test_silver_exposure.py` checks missing attempts, snapshot reuse with incomplete lineage, altered Arrow
   exports, duplicate dates, schema differences and redacted failures.

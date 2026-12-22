@@ -12,7 +12,7 @@ See [ROADMAP.md](ROADMAP.md) for milestones and their exit tests.
 The workspace carries eleven shipping crates and the twelve skeleton crates of RePark's own engine
 ([docs/engine/](docs/engine/map.md)): `crates/repark-common` (error seed + the
 surface-matrix registry), `crates/repark-iceberg` (catalog + write over the owned iceberg-rust
-fork, `[patch.crates-io]`-pinned), `crates/repark-connect` (database connectivity, tier 1:
+fork, vendored under `vendor/iceberg-rust/`), `crates/repark-connect` (database connectivity, tier 1:
 connection settings and the Postgres type map since C-1), `crates/repark-core` (the `ReparkSession` engine API + the
 frozen `SqlDialect` / `SessionExtension` seams + the `repark.toml` loader), `crates/repark-functions` (Spark-semantics
 scalar/aggregate function shims, tier 3), `crates/repark-spark` (the Spark-SQL door: router +
@@ -50,7 +50,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   [C-2 ledger](task/ledgers/archive/2026-10/2026-10-30-c-2-ledger.md).
   **C-2b round 2 (2026-10-07):** `rustls 0.23` (already in the lock) with no default features, so `repark-connect` can name its crypto provider (`ring`, already in its tree) for the
   `verify-full` TLS config; H-CRYPTO in the same ledger, §7.
-  The iceberg* `[patch.crates-io]` family is a single shared `rev` (five lines); each dedicated bump is one row in the [docs/fork-sync.md](docs/fork-sync.md) pin-history table.
+  The iceberg* `[patch.crates-io]` family is five `path` entries into `vendor/iceberg-rust/` since 2026-12-22. The `RP-N` notes below date from the git pin that preceded it ([pin history](docs/fork-sync.md)).
   **RP-1 (2026-08-23):** `5e7b2e4` (F-0 / F-1 / F-2 / F-8a); DataFusion family frozen.
   **RP-2 (2026-08-27):** `ce92a7bf` (F-3 / F-5 / F-13 / F-7 U1+U2); DataFusion family frozen.
   **RP-3 (2026-08-30):** `d408da42` (F-7 U3 / F-16 / F-9 / F-15 / F-14 / F-17 / H7-P1); DataFusion family frozen.
@@ -118,6 +118,8 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   **RP-52 and RP-53 uuid text (2026-09-26):** `b61c82b8` (`#357` `with_uuid_as_string` on the static and catalog providers, default off) then `96582bc2` (`#358` the deregistered provider keeps the flag; the schema advertisement folds into `scan_knobs::advertised_schema`).
   **CI-1 (2026-10-03, owner ruling point 5):** `[profile.ci]`'s `opt-level` is chosen by measurement: the lower sum of the build step and the slowest facade shard wins (then 1394 s at 1 against 1388 s at 2). **Decision 8 (owner, 2026-12-07):** measured again, workspace crates at 1 with dependencies at 2 wins (798 s against 967 s, means of three and four warm runs), and `[profile.test.package."*"]` builds the Rust tests' dependencies at 2 (test phase 255 to 377 s against 623 to 671 s). The profiles still inherit `dev`, so debug assertions and overflow checks stay on. `ci` builds the wheel of `smoke.yml`, `parity-live.yml` and `cache-warm.yml` ([.github/workflows/map.md](.github/workflows/map.md)); the facade suite and `example-coverage execute` run against it in `smoke.yml`.
 - `crates/` — the Cargo workspace members (the engine). See [crates/map.md](crates/map.md).
+- `vendor/iceberg-rust/` — the owned Iceberg fork, imported as a nested Cargo workspace. See
+  [PROVENANCE.md](vendor/iceberg-rust/PROVENANCE.md).
 - `pyproject.toml`, `.python-version`, `uv.lock` — the **uv workspace root** (virtual — not
   itself a package): the member list, the `dev` dependency group, and the Ruff config (line 100).
   Both members are declared (`python/repark`, `python/repark-parity`); the three facade

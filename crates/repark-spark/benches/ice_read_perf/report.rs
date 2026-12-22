@@ -383,12 +383,12 @@ fn command_text(program: &str, args: &[&str], directory: &Path) -> Option<String
 }
 
 fn fork_pin(workspace: &Path) -> Option<String> {
-    let manifest = std::fs::read_to_string(workspace.join("Cargo.toml")).ok()?;
-    manifest
+    let provenance = workspace.join("vendor/iceberg-rust/PROVENANCE.md");
+    std::fs::read_to_string(provenance)
+        .ok()?
         .lines()
-        .filter(|line| line.starts_with("iceberg = "))
-        .find_map(|line| line.split("rev = \"").nth(1))
-        .and_then(|rest| rest.split('"').next())
+        .find_map(|line| line.strip_prefix("| Commit | `"))
+        .and_then(|rest| rest.split('`').next())
         .map(str::to_string)
 }
 
