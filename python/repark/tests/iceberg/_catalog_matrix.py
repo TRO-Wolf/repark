@@ -20,6 +20,13 @@ from repark_parity.icematrix.services import service_answers
 
 MEMORY = Path("/dev/shm")
 KINDS = ("glue", "s3tables")
+PARTS = {
+    "ddl": (*(f"ddl#{share}/3" for share in range(3)), "props", "v3"),
+    "proc": (*(f"proc#{share}/5" for share in range(5)), "local"),
+    "read_1": tuple(f"read#{share}/10" for share in range(5)),
+    "read_2": tuple(f"read#{share}/10" for share in range(5, 10)),
+    "write": (*(f"write#{share}/3" for share in range(3)), "deep dfmerge", "edge extra misc codec"),
+}
 PATH_LOADS = {"R-DF-LOAD-PATH", "R-DF-LOAD-METADATA-JSON"}
 
 
