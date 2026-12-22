@@ -373,8 +373,8 @@ async fn test_fully_deleted_2500_row_in_band_parquet_file_ends_at_zero_delete_fi
 #[tokio::test]
 async fn test_planner_selects_bounds_only_parquet_because_referenced_data_file_location_is_set() {
     use futures::TryStreamExt;
+    use repark_iceberg_format::spec::referenced_data_file_location;
 
-    use crate::delete_file_index::referenced_data_file_location;
     use crate::maintenance::rewrite_data_files_dv::file_scoped_delete_paths;
     use crate::maintenance::rewrite_data_files_plan::{
         group_qualifies, is_candidate, too_high_delete_ratio,
@@ -447,7 +447,8 @@ async fn test_planner_selects_bounds_only_parquet_because_referenced_data_file_l
 
 #[tokio::test]
 async fn test_absent_path_bounds_two_path_parquet_pos_delete_does_not_fire_ratio() {
-    use crate::delete_file_index::referenced_data_file_location;
+    use repark_iceberg_format::spec::referenced_data_file_location;
+
     use crate::metadata_columns::RESERVED_FIELD_ID_DELETE_FILE_PATH;
 
     let (catalog, _temp) = local_fs_catalog().await;
@@ -494,7 +495,8 @@ async fn test_absent_path_bounds_two_path_parquet_pos_delete_does_not_fire_ratio
 
 #[tokio::test]
 async fn test_unequal_path_bounds_two_path_parquet_pos_delete_does_not_fire_ratio() {
-    use crate::delete_file_index::referenced_data_file_location;
+    use repark_iceberg_format::spec::referenced_data_file_location;
+
     use crate::metadata_columns::RESERVED_FIELD_ID_DELETE_FILE_PATH;
 
     let (catalog, _temp) = local_fs_catalog().await;

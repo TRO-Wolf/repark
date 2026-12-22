@@ -22,10 +22,10 @@ use std::sync::Arc;
 
 use arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray};
 use futures::TryStreamExt;
+use repark_iceberg_format::spec::referenced_data_file_location;
 use tempfile::TempDir;
 
 use super::*;
-use crate::delete_file_index::referenced_data_file_location;
 use crate::expr::Reference;
 use crate::io::LocalFsStorageFactory;
 use crate::maintenance::RewriteDataFiles;

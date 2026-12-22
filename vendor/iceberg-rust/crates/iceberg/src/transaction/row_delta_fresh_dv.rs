@@ -20,8 +20,8 @@
 use std::collections::{HashMap, HashSet};
 
 use futures::stream::{FuturesOrdered, TryStreamExt};
+use repark_iceberg_format::spec::{is_deletion_vector, referenced_data_file_location};
 
-use crate::delete_file_index::{is_deletion_vector, referenced_data_file_location};
 use crate::delete_vector_container::DV_IO_CONCURRENCY;
 use crate::spec::{DataContentType, DataFile, ManifestContentType, ManifestFile};
 use crate::table::Table;

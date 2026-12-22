@@ -66,9 +66,9 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use repark_iceberg_format::spec::is_deletion_vector;
 use uuid::Uuid;
 
-use crate::delete_file_index::is_deletion_vector;
 use crate::error::Result;
 use crate::expr::visitors::inclusive_metrics_evaluator::InclusiveMetricsEvaluator;
 use crate::expr::{Bind, Predicate};
@@ -829,9 +829,9 @@ mod tests {
 
     use arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray};
     use futures::TryStreamExt;
+    use repark_iceberg_format::spec::is_deletion_vector;
 
     use crate::arrow::caching_delete_file_loader::CachingDeleteFileLoader;
-    use crate::delete_file_index::is_deletion_vector;
     use crate::delete_vector::DeleteVector;
     use crate::expr::Reference;
     use crate::memory::fixtures::new_memory_catalog;

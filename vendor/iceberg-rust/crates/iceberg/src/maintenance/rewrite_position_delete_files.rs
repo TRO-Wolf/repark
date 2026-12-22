@@ -40,6 +40,7 @@ use arrow_array::{Array, ArrayRef, Int64Array, RecordBatch, StringArray};
 use futures::StreamExt;
 use parquet::arrow::PARQUET_FIELD_ID_META_KEY;
 use parquet::file::properties::WriterProperties;
+use repark_iceberg_format::spec::referenced_data_file_location;
 
 use super::rewrite_data_files::{
     MAX_FILE_GROUP_SIZE_BYTES_DEFAULT, MAX_FILE_SIZE_DEFAULT_RATIO, MIN_FILE_SIZE_DEFAULT_RATIO,
@@ -47,7 +48,6 @@ use super::rewrite_data_files::{
 };
 use super::rewrite_data_files_plan::{PARTIAL_PROGRESS_MAX_COMMITS_DEFAULT, plan_commit_batches};
 use crate::arrow::delete_file_loader::BasicDeleteFileLoader;
-use crate::delete_file_index::referenced_data_file_location;
 use crate::delete_vector::load_delete_vector;
 use crate::expr::visitors::expression_evaluator::ExpressionEvaluator;
 use crate::expr::visitors::inclusive_projection::InclusiveProjection;

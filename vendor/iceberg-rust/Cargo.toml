@@ -27,6 +27,7 @@ members = [
   "crates/integrations/*",
   "crates/io",
   "crates/read",
+  "crates/scan",
   "crates/sketches",
   "crates/storage/*",
   "crates/test_utils",
@@ -119,6 +120,7 @@ repark-iceberg-expr = { version = "0.9.1", path = "./crates/expr" }
 repark-iceberg-format = { version = "0.9.1", path = "./crates/format" }
 repark-iceberg-io = { version = "0.9.1", path = "./crates/io" }
 repark-iceberg-read = { version = "0.9.1", path = "./crates/read" }
+repark-iceberg-scan = { version = "0.9.1", path = "./crates/scan" }
 reqwest = { version = "0.12.12", default-features = false, features = ["json"] }
 roaring = { version = "0.11" }
 fastnum = { version = "0.7", default-features = false, features = ["std", "serde"] }

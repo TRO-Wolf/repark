@@ -232,7 +232,8 @@ async fn test_mw7_unpartitioned_single_file_partition_scoped_full_bounds_is_recl
 
 #[tokio::test]
 async fn test_mw7_unpartitioned_single_file_without_path_bounds_is_a_noop() {
-    use crate::delete_file_index::referenced_data_file_location;
+    use repark_iceberg_format::spec::referenced_data_file_location;
+
     use crate::metadata_columns::RESERVED_FIELD_ID_DELETE_FILE_PATH;
 
     let (catalog, _temp) = local_fs_catalog().await;

@@ -108,7 +108,7 @@ EXCEPTIONS: dict[str, tuple[int, int]] = {
     "task/roadmap/mid-term/map.md": (787, 149694),
     "vendor/iceberg-rust/crates/read/src/arrow/map.md": (108, 22956),
     "vendor/iceberg-rust/crates/iceberg/src/maintenance/map.md": (127, 23058),
-    "vendor/iceberg-rust/crates/iceberg/src/scan/map.md": (101, 25385),
+    "vendor/iceberg-rust/crates/scan/src/scan/map.md": (101, 25385),
     "vendor/iceberg-rust/crates/iceberg/src/transaction/map.md": (136, 51118),
     "vendor/iceberg-rust/crates/iceberg/src/writer/map.md": (102, 17082),
     "vendor/iceberg-rust/crates/iceberg/tests/map.md": (134, 68694),

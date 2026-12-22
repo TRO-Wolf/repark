@@ -18,10 +18,10 @@
 use std::collections::HashSet;
 
 use futures::{StreamExt, stream};
+use repark_iceberg_format::spec::{is_deletion_vector, referenced_data_file_location};
 
 use super::SnapshotProducer;
 use super::removal_targets::{RemovalHits, RemovalTargets};
-use crate::delete_file_index::{is_deletion_vector, referenced_data_file_location};
 use crate::error::Result;
 use crate::io::FileIO;
 use crate::spec::{

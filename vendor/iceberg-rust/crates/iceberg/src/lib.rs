@@ -66,26 +66,20 @@ extern crate core;
 
 use repark_iceberg_error::error;
 pub use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
-use repark_iceberg_read::{runtime, utils};
+pub use repark_iceberg_scan::{cache, events, inspect, metrics, scan, table, test_utils};
 
 mod catalog;
 
 pub use catalog::*;
 
-pub mod table;
 pub mod view;
 
 mod avro;
-pub mod cache;
-pub mod events;
 pub mod io;
 
-pub mod inspect;
 /// Table maintenance actions (`DeleteOrphanFiles`, …) — the engine-agnostic ports of Java's
 /// `org.apache.iceberg.actions` that operate on a committed table rather than producing a snapshot.
 pub mod maintenance;
-pub mod metrics;
-pub mod scan;
 
 pub mod expr;
 pub mod transaction;
@@ -93,15 +87,12 @@ pub mod transaction;
 pub mod arrow;
 #[cfg(test)]
 mod catalog_tests;
-pub(crate) mod delete_file_index;
 #[cfg(test)]
 mod format_tests;
-mod output_spec;
 #[cfg(test)]
 mod read_tests;
 #[cfg(test)]
 mod scan_tests;
-pub mod test_utils;
 #[cfg(test)]
 mod write_tests;
 pub mod writer;

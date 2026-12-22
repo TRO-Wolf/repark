@@ -1,0 +1,50 @@
+[package]
+name = "repark-iceberg-scan"
+edition = { workspace = true }
+homepage = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+
+description = "Iceberg tables, scan planning and metadata tables"
+license = { workspace = true }
+repository = { workspace = true }
+
+[features]
+test-support = []
+
+[dependencies]
+arrow-array = { workspace = true }
+arrow-ord = { workspace = true }
+arrow-schema = { workspace = true }
+arrow-select = { workspace = true }
+expect-test = { workspace = true }
+futures = { workspace = true }
+itertools = { workspace = true }
+moka = { version = "0.12.10", features = ["future"] }
+parquet = { workspace = true, features = ["async"] }
+repark-iceberg-error = { workspace = true }
+repark-iceberg-expr = { workspace = true }
+repark-iceberg-format = { workspace = true }
+repark-iceberg-io = { workspace = true }
+repark-iceberg-read = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+strum = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["sync"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+arrow-buffer = { workspace = true }
+arrow-cast = { workspace = true }
+async-trait = { workspace = true }
+bimap = { workspace = true }
+bytes = { workspace = true }
+iceberg = { package = "repark-iceberg-doc-names", path = "../doc_names", features = ["scan"] }
+minijinja = { workspace = true }
+repark-iceberg-format = { workspace = true, features = ["test-support"] }
+repark-iceberg-read = { workspace = true, features = ["test-support"] }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tracing-subscriber = { workspace = true }
+typetag = { workspace = true }
+uuid = { workspace = true }

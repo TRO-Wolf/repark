@@ -12,7 +12,9 @@ repository = { workspace = true }
 
 [features]
 format = ["dep:repark-iceberg-format"]
+scan = ["format", "dep:repark-iceberg-scan"]
 
 [dependencies]
 repark-iceberg-format = { workspace = true, optional = true }
 repark-iceberg-io = { workspace = true }
+repark-iceberg-scan = { workspace = true, optional = true }

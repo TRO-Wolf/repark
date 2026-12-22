@@ -21,9 +21,9 @@ use std::collections::{HashMap, HashSet};
 
 use futures::stream::FuturesOrdered;
 use futures::{StreamExt, TryStreamExt, stream};
+use repark_iceberg_format::spec::is_deletion_vector;
 use uuid::Uuid;
 
-use crate::delete_file_index::is_deletion_vector;
 use crate::delete_vector::{DeleteVector, load_delete_vector};
 use crate::io::FileIO;
 use crate::spec::{

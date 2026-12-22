@@ -76,8 +76,9 @@
 
 use std::collections::{HashMap, HashSet};
 
+use repark_iceberg_format::spec::referenced_data_file_location;
+
 use crate::Catalog;
-use crate::delete_file_index::referenced_data_file_location;
 use crate::error::Result;
 use crate::spec::{DataContentType, DataFile, DataFileFormat, Struct};
 use crate::table::Table;

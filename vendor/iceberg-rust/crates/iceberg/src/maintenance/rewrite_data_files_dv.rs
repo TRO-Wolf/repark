@@ -21,9 +21,9 @@
 use std::collections::HashSet;
 
 use futures::{StreamExt, TryStreamExt, stream};
+use repark_iceberg_format::spec::{is_deletion_vector, referenced_data_file_location};
 
 use crate::Result;
-use crate::delete_file_index::{is_deletion_vector, referenced_data_file_location};
 use crate::io::FileIO;
 use crate::spec::{
     DataContentType, DataFile, Manifest, ManifestContentType, ManifestList, SnapshotRef,

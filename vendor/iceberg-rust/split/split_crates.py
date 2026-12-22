@@ -134,6 +134,7 @@ CATALOG_API_NAMES = frozenset(
     }
 )
 TXN_MODULES = frozenset({"delete_vector_container", "delete_vector_lookup", "transaction"})
+DATA_FILE_FUNCTIONS = frozenset({"is_deletion_vector", "referenced_data_file_location"})
 TEST_GATE = 'any(test, feature = "test-support")'
 
 Segments = tuple[str, ...]
@@ -190,6 +191,8 @@ def home(segments: Segments) -> tuple[str, Segments]:
         return "format", segments
     if first == "arrow" and second in ARROW_SCHEMA_NAMES:
         return "format", segments
+    if first == "delete_file_index" and second in DATA_FILE_FUNCTIONS:
+        return "format", ("spec", *segments[1:])
     if first in CATALOG_NAMES:
         return "format", ("catalog", *segments)
     if first == "catalog" and second in CATALOG_NAMES:

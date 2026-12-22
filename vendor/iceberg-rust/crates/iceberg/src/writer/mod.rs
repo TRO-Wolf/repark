@@ -288,9 +288,9 @@ pub(crate) mod write_defaults;
 pub(crate) mod write_defaults_tests;
 
 use arrow_array::RecordBatch;
+pub use repark_iceberg_scan::output_spec::resolve_output_spec;
 
 use crate::Result;
-pub use crate::output_spec::resolve_output_spec;
 use crate::spec::{DataFile, PartitionKey};
 
 type DefaultInput = RecordBatch;

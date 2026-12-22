@@ -1537,7 +1537,8 @@ fn validate_delete_file_for_version(
     delete_file: &DataFile,
     format_version: FormatVersion,
 ) -> Result<()> {
-    use crate::delete_file_index::is_deletion_vector;
+    use repark_iceberg_format::spec::is_deletion_vector;
+
     use crate::spec::DataContentType;
 
     let is_equality_delete = delete_file.content_type() == DataContentType::EqualityDeletes;
