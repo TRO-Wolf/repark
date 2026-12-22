@@ -14229,6 +14229,36 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   engine reports is an honest count of what it wrote. Closing the row means giving the fork Java's
   `ceil(total / target)` sizing, which is fork work.
 
+### MANIFEST-4 — `rewrite_manifests` keeps row ids on a format-v3 table, Spark assigns new ones — **DECLARED 2026-12-22**: RePark follows the format
+
+- **repark** — two inserts of 3 and 2 rows read `_row_id` 0 to 4. After `CALL
+  <catalog>.system.rewrite_manifests` they still do. The new manifest holds the `first_row_id` of
+  each data file, 0 and 3. `next-row-id` goes from 5 to 10, the estimate that the format allows.
+- **Apache Spark** — after the same call the rows read 7, 8, 9, 5 and 6: the files got new
+  `first_row_id` values, 7 and 5. The ids of all rows changed although no row did. Spark reads
+  a table that RePark rewrote with ids 0 to 4. *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0,
+  2026-12-22, matrix cell `V3-RL-REWRITE-MANIFESTS`.)*
+- **What the format says** — the
+  [specification](https://github.com/apache/iceberg/blob/apache-iceberg-1.11.0/format/spec.md), the
+  file at tag `apache-iceberg-1.11.0`:
+  - First Row ID Inheritance: "The inherited value of `first_row_id` must be written into data file
+    metadata when creating existing and deleted entries."
+  - Writing v3 metadata: "When writing an existing data file into a new manifest, its `first_row_id`
+    must be written into the manifest."
+- **Why Spark differs** — a defect of its action, not a choice. `RewriteManifestsSparkAction` writes
+  each entry with `writer.existing(...)` from a `SparkContentFile`, and that class in 1.11.0 does not
+  implement `firstRowId()`, so the default of `ContentFile` returns `null`. The value is lost and the
+  next manifest list assigns a new range. Iceberg's own reader fills it in
+  (`ManifestReader.idAssigner`) and its v3 writer writes it (`V3Metadata`). Iceberg fixed the class
+  on 2026-06-09, after 1.11.0:
+  [apache/iceberg#16699](https://github.com/apache/iceberg/pull/16699), "Fix first row ID carry over
+  for manifest rewrite".
+- **Pin** — `crates/repark-spark/tests/unit/call_v3.rs::call_rewrite_manifests_on_v3_keeps_row_ids`.
+- **Rationale** — DECLARED. Nothing changes in RePark, and tables that it rewrote are right. A table
+  that Spark 1.11.0 rewrote has new row ids. No engine can restore the old ones from the current
+  snapshot. A consumer that stores row ids must read them again. The matrix cell stays DIFFERENT
+  until the oracle runs an Iceberg release with the fix.
+
 ### ICE-PROCS-ROUTE-1 — four maintenance procedures — **FIXED 2026-09-19**
 
 `ancestors_of`, `compute_table_stats`, `compute_partition_stats`, and
