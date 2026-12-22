@@ -218,6 +218,12 @@ line wrapping are set aside. It also counts the changed lines of each kind. The 
 the `mod.rs` files of `arrow`, `avro` and `catalog` in the new crates are not moves. They hold only
 module declarations and re-exports, and `is_truthy` in the I/O crate.
 
+`python3 split/split_crates.py balance 4e40836bd` covers the refactors as well. It counts every
+comment, literal and piece of code in all vendored Rust files before the split and at `HEAD`, and
+prints what is not on both sides. Of about 284,000 pieces of code the differences are the renamed
+fixture path in one test, test module headers and the place of one crate attribute. The new comments
+are the licence headers of 13 files that hold moved code, and one module line that is now in two files.
+
 ## What can be seen from outside
 
 - **Log targets.** Five `tracing::warn!` calls moved. Their target is the module path, so it is now

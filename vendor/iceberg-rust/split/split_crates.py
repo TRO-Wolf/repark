@@ -588,6 +588,43 @@ def explain(old: Shape, new: Shape) -> None:
         print(f"    import new: {leaf}")
 
 
+def layer_of(name: str) -> str:
+    crate = name.removeprefix(f"{CRATES_IN_REPO}/").split("/")[0]
+    return crate if crate in IDENT else "iceberg"
+
+
+def gather(revision: str) -> dict[str, collections.Counter[str]]:
+    listing = git("ls-tree", "-r", "--name-only", revision, "--", CRATES_IN_REPO).decode()
+    totals: dict[str, collections.Counter[str]] = {
+        name: collections.Counter() for name in ("comments", "literals", "code")
+    }
+    for name in listing.splitlines():
+        if not name.endswith(".rs"):
+            continue
+        shape = Shape(git("show", f"{revision}:{name}").decode("utf-8"), layer_of(name))
+        totals["comments"].update(shape.comments)
+        totals["literals"].update(re.sub(r"\\\n\s*", "", text) for text in shape.literals)
+        piece: list[str] = []
+        for token in [*shape.tokens, ";"]:
+            if token not in {";", "{", "}", ","}:
+                piece.append(token)
+            elif piece:
+                totals["code"][" ".join(piece)] += 1
+                piece = []
+    return totals
+
+
+def balance(base: str) -> int:
+    before, after = gather(base), gather("HEAD")
+    for name, old in before.items():
+        new = after[name]
+        print(f"{name}: {sum(old.values())} before, {sum(new.values())} after")
+        for label, difference in (("gone", old - new), ("new", new - old)):
+            for text, count in difference.items():
+                print(f"  {label} {count}: {text}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="split_crates.py")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -596,9 +633,13 @@ def main() -> int:
     checker = commands.add_parser("check")
     checker.add_argument("--verbose", action="store_true")
     commands.add_parser("widened")
+    totals = commands.add_parser("balance")
+    totals.add_argument("base")
     arguments = parser.parse_args()
     if arguments.command == "move":
         return move(arguments.layer)
+    if arguments.command == "balance":
+        return balance(arguments.base)
     if arguments.command == "widened":
         return list_widened()
     return compare(arguments.verbose)

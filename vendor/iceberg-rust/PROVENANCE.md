@@ -71,6 +71,8 @@ Behaviour did not change. Byte identity with the source ended for the files name
 - `split/split_crates.py check` compares each moved file with the file before its move. It fails if
   a comment, a literal, an import or a line of code differs beyond crate paths, visibility, the test
   gate and line wrapping. It needs the commits above in the history.
+- `split/split_crates.py balance 4e40836bd` counts all comments, literals and code in the vendored Rust
+  files before the split and now, so it covers the refactors too.
 - `crates/iceberg` keeps a facade: every public path of the source still resolves.
 - Files that stayed in `crates/iceberg` changed only where they name a moved module: `lib.rs`, the
   `mod.rs` files of `arrow`, `avro`, `catalog`, `expr` and `io`, `utils.rs`, `delete_file_index.rs`,
