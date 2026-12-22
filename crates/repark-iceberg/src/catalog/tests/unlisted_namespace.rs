@@ -129,7 +129,7 @@ fn counted(calls: &[(&'static str, usize)]) -> BTreeMap<&'static str, usize> {
 
 #[tokio::test]
 async fn a_refused_listing_costs_no_extra_call_at_session_start() {
-    for (namespaces, refused) in [(1, 1), (50, 1), (50, 50)] {
+    for (namespaces, refused) in [(1, 1), (50, 1), (50, 50), (500, 1)] {
         assert_eq!(
             calls_of_a_session_start(namespaces, refused).await,
             calls_of_a_session_start(namespaces, 0).await
