@@ -39,7 +39,16 @@ directory is the answer. The timing probes require an optimized build. The group
   grouping: the manifest ascends by content, `_row_id` tiles it contiguously, the row set and sums
   are invariant. The shape `test_perf_ice_writepath_1.py`'s ordering pin took.
 
+- [gen_orders.py](gen_orders.py) — the source of the DML cells: 15,000,000 orders-shaped rows from
+  a `range` query, the same on every run.
+- [probe_dml.py](probe_dml.py) — row-level writes at scale (2026-12-22): create, MERGE, DELETE and
+  UPDATE of 1 % of the rows on one engine (`repark` or `spark`) and one layout (`cow`, `mor`, `dv`),
+  on new tables, with processor affinity. Prints the median, minimum and spread, the files that
+  each snapshot added and removed, and the answer that both engines must agree on. Refuses a debug
+  module without `--allow-debug`. Spark needs `SPARK_ICEBERG_JAR`.
+
 ## Pointers
 
 - Up: [../map.md](../map.md)
-- Numbers: [docs/perf/iceberg-write-baseline.md](../../../../docs/perf/iceberg-write-baseline.md)
+- Numbers: [docs/perf/iceberg-write-baseline.md](../../../../docs/perf/iceberg-write-baseline.md),
+  [docs/perf/iceberg-dml-planning-2026-12-22.md](../../../../docs/perf/iceberg-dml-planning-2026-12-22.md)

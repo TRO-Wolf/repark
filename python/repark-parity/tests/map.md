@@ -898,6 +898,8 @@ both tables with the script baselines (backtick-disclosure retire).
   contract for `bench/ta` (omit knob + emit `default`; isolation emits `1` +
   `isolation=single_core`). Helper unit pins + AST scan of the six scripts.
   No engine / numpy / native module.
+- `test_iceberg_bench_cells.py` checks the summary, processor pinning and reload rules of the
+  row-level write and planning benchmarks without an engine.
 - `test_w0_window_bench.py` — **W-0:** engine-free pins for the window-shape
   bench (roster equals the charter enumeration, 1e7 unpartitioned constant,
   seeded generator, DuckDB/PySpark pins, thirteen sliding refuses including
