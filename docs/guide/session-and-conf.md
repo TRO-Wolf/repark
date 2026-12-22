@@ -337,6 +337,29 @@ or SQL SET datafusion.runtime.memory_limit = 'NG' — same pool, one truth.
 
 Setting **both** on the same builder refuses too: same pool, ambiguous initial size.
 
+## Iceberg writers
+
+| Key | Default | Meaning |
+|---|---|---|
+| `repark.write.max-concurrent-files` | `4` | How many files one statement writes at a time. Build-time |
+
+The number is a limit for some writes. For others it only chooses between one writer and many:
+
+| Write | At `1` | At `2` or more |
+|---|---|---|
+| `INSERT OVERWRITE` | one writer | at most that many |
+| New rows of a merge-on-read `UPDATE` or `MERGE`, and a `MERGE` that only inserts | one writer | at most that many |
+| Position-delete files | one at a time | at most that many at a time |
+| `CREATE TABLE AS SELECT` | one writer | one per partition of the query |
+| Copy-on-write `DELETE`, `UPDATE` and `MERGE` that rewrite files | one writer | one per rewritten file, at most `spark.sql.shuffle.partitions`, and at most one for each 10 MiB of rewritten files |
+| `INSERT INTO` | one per partition of the query | the same |
+
+So a session that sets `4` can still get 64 writers for a rewrite of 64 files on a machine with 64
+processors. Set `spark.sql.shuffle.partitions` to limit those. The number of writers has little
+effect on memory: rewriting 64 files of 26 MB peaked at 4.0 to 4.3 GiB with 26 writers at a
+time and at 4.0 GiB with one. On a partitioned table each writer has one open file per partition
+value.
+
 ## Iceberg catalog caches
 
 | Key | Alias | Meaning |

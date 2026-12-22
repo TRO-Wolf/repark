@@ -1,8 +1,10 @@
 # Row-level Iceberg writes in parallel, December 22, 2026
 
 DELETE, UPDATE and MERGE used to scan the target in one task and encode every new file in one
-task. They now do both in parallel. On 15 million rows, copy-on-write DELETE went from 24.8 to 3.6
-seconds, UPDATE from 23.4 to 3.8 and MERGE from 23.9 to 7.9. The rows are the same.
+task. They now do both in parallel. On 15 million rows, copy-on-write DELETE and UPDATE are four
+to five times faster on a loaded host and more on a quiet disk. They are level with or ahead of
+Spark only when the disk is quiet. Copy-on-write MERGE is three times faster, and the
+merge-on-read statements three to eight times. The rows are the same.
 
 ## Result
 
@@ -28,6 +30,21 @@ The table has 15,000,000 TPC-H `orders` rows in 15 files and no partitions. Each
   with a build of the same design, when the disk reached 510 to 577 MB/s in two rounds, had a
   median of 5.1, 3.8 and 4.4 seconds, and its best round took 5.1, 1.7 and 2.0.
 - Peak memory of the process during the copy-on-write DELETE fell from 7.1 GiB to 2.5 GiB.
+
+A second measurement of the same two builds, three alternating rounds on a loaded host (medians):
+
+| Statement | Before (s) | After (s) | Faster by | Spark (s) |
+|---|---:|---:|---:|---:|
+| Copy-on-write MERGE | 22.8 | 7.7 | 3.0 | 12.0 |
+| Copy-on-write DELETE | 26.4 | 5.2 | 5.1 | 3.9 |
+| Copy-on-write UPDATE | 23.6 | 4.9 | 4.8 | 3.9 |
+| Merge-on-read MERGE | 12.0 | 4.6 | 2.6 | 5.8 |
+| Merge-on-read DELETE | 4.4 | 0.56 | 7.9 | 1.3 |
+| Merge-on-read UPDATE | 5.3 | 0.96 | 5.5 | 2.1 |
+
+In its quietest round, copy-on-write DELETE and UPDATE took 1.9 and 2.1 seconds. So the disk decides
+whether these two beat Spark. The other four were ahead of Spark's earlier time in both
+measurements.
 
 The repository's probe on 16 processors, with less compressible rows (medians of three):
 
@@ -107,6 +124,57 @@ table were the other two.
   value. Many files in one partition are therefore still encoded by one task.
 - A table with a declared sort order is still sorted and written in one task.
 - If a MERGE source has no row count, the join still builds on the target, as before.
+
+## Memory and the number of writers
+
+One DELETE of 1% of 64,000,000 rows in 64 files of 26 MB, copy-on-write, `target_partitions` 64.
+The host allowed 26 processors. Every run rewrote all 64 files.
+
+| Setting | New files open at once | Files added | Peak memory (GiB) |
+|---|---:|---:|---:|
+| Default, two runs | 26 | 64 | 4.3 and 4.0 |
+| `repark.write.max-concurrent-files` = 4 | 26 | 64 | 4.0 |
+| `repark.write.max-concurrent-files` = 1 | 1 | 4 | 4.0 |
+| 4, with 64 worker threads, two runs | 63 and 46 | 64 | 6.2 and 5.1 |
+
+- The process held 0.3 to 0.5 GiB before the statement. The figures include it.
+- A limit of 4 does not limit a rewrite, and one writer needs as much memory as 26. The scan and
+  the encoders of the running tasks use it, so the number of processors decides.
+- `CREATE TABLE AS SELECT` has read the setting this way since it became parallel. The
+  [session guide](../guide/session-and-conf.md#iceberg-writers) now says which writes it limits.
+
+## Files after a failure
+
+A DELETE, UPDATE or MERGE that fails or is cancelled used to leave files that no snapshot names.
+The previous build did so too: a MERGE whose INSERT overflowed left a file of zero bytes, in both
+modes. Now the statement records every path it opens and deletes them.
+
+| How the statement ends | Files at that moment | What removes them |
+|---|---|---|
+| An error in the rows of a partition | The open file of each running writer, and every finished file | The statement, before it returns the error |
+| A read, open, write or close that fails | The same, with the file that failed | The same |
+| An error before the first row | None. A writer opens its file at its first row | Nothing to remove |
+| A step between the data files and the commit fails | All data files, perhaps delete files | The statement |
+| The commit is refused, or loses to a conflicting commit | All data and delete files, manifests and the manifest list | The statement |
+| The statement is dropped before the commit request was sent | Any of the above | The drop itself. A task that is still running cannot create another file |
+| The outcome of the commit is unknown | All of them | Nothing, on purpose. The commit may have landed |
+| The statement is dropped after the request was sent | All of them | Nothing, for the same reason |
+| The process is killed | Any of the above | Nothing. `remove_orphan_files` finds them |
+
+An object store differs, from reading the code of the S3 writer (OpenDAL 0.55). No cloud service
+was called.
+
+| File at the moment of the failure | What S3 holds | After an error | After a drop |
+|---|---|---|---|
+| Opened, second part not reached | Nothing. The writer keeps the first part, 5 MiB or more, in memory | Nothing | Nothing |
+| Opened, second part reached | An unfinished multipart upload. Listings do not show it | It stays. RePark does not abort it | It stays |
+| Finished | A complete object | Deleted | It stays: deleting needs a request, and a drop cannot wait for one. A warning names the path |
+
+There is never an empty object. A bucket rule that aborts incomplete multipart uploads removes the
+second kind, and `remove_orphan_files` the third.
+
+The tests fail or hang every storage call of each statement in turn, 3,667 calls in 90 cases, and
+compare the folder and the rows after each one.
 
 ## Checks
 
