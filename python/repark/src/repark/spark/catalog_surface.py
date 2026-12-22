@@ -29,6 +29,7 @@ from repark.spark.catalog import (
     Column,
     Function,
     Table,
+    _is_refused_listing,
     _pattern_matches,
     _require_str,
     _split_identifier,
@@ -110,20 +111,23 @@ def _resolve_table_identity(session: ReparkSession, table_name: str) -> tuple[st
 def _known_table(session: ReparkSession, resolved: str) -> bool:
     inner = session._ensure_alive()
     parts = resolved.split(".")
+    unanswered: RuntimeError | None = None
     try:
         if bool(inner.table_exists(resolved)):
             return True
     except (UnsupportedOperationException, IllegalArgumentException):
         raise
-    except RuntimeError:
-        pass
+    except RuntimeError as error:
+        unanswered = error
     namespace = ".".join(parts[1:-1])
     try:
         if parts[-1] in set(session.list_iceberg_table_names(parts[0], namespace)):
             return True
     except (UnsupportedOperationException, IllegalArgumentException):
         raise
-    except Exception:
+    except Exception as error:
+        if unanswered is not None and _is_refused_listing(error):
+            raise unanswered from error
         try:
             return parts[-1] in set(session.list_df_schema_table_names(parts[0], namespace))
         except (UnsupportedOperationException, IllegalArgumentException):

@@ -11,6 +11,7 @@ from dbt.adapters.repark.connections import ReparkConnectionManager
 from dbt.adapters.repark.relation import ReparkRelation
 from dbt.adapters.spark.column import SparkColumn
 from dbt.adapters.spark.impl import SparkAdapter, SparkConfig
+from dbt_common.exceptions import DbtRuntimeError
 
 from repark.errors import PySparkException
 
@@ -50,13 +51,17 @@ class ReparkAdapter(SparkAdapter):
         """Live table names from the RePark catalog.
 
         The facade ``Catalog`` is the listing surface. A namespace that does not exist lists
-        empty, which is what dbt asks of this method before it creates one.
+        empty, which is what dbt asks of this method before it creates one. A namespace that
+        exists and cannot be listed raises, because an empty answer would tell dbt to build
+        every incremental model from the start and replace its table.
         """
         database = schema_relation.database
         schema = schema_relation.schema
         try:
             names = self._session().list_iceberg_table_names(database, schema)
         except PySparkException as error:
+            if self._session().catalog.databaseExists(f"{database}.{schema}"):
+                raise DbtRuntimeError(f"cannot list {database}.{schema}: {error}") from error
             logger.debug(f"listing {database}.{schema} found nothing: {error}")
             return []
         return [

@@ -878,6 +878,12 @@ print([t.name for t in spark.catalog.listTables("local.sales")])
 ['orders']
 ```
 
+On a shared Glue catalog or table bucket your role may not be allowed to list every namespace. The
+session starts anyway. In a namespace that refuses, a table works by its name if the role may load it,
+and only a statement that lists the namespace fails, with the service's reason. After the permission is
+granted, the next listing works in the same session. The role still needs the permission to list the
+namespaces themselves (`glue:GetDatabases`, `s3tables:ListNamespaces`).
+
 Nested `SHOW NAMESPACES IN catalog.namespace` still refuses — registry row
 [NS-2](../spark-sql-iceberg-parity.md#ns-2--nested-show-namespaces-in-catalognamespace-is-refused).
 

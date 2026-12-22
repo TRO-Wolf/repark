@@ -255,6 +255,7 @@ python/repark/tests/iceberg/test_tblprops_1.py	3	0.152
 python/repark/tests/iceberg/test_time_travel.py	5	4.138
 python/repark/tests/iceberg/test_u11_edge_partition_field.py	1	0.056
 python/repark/tests/iceberg/test_u5_alter_ddl.py	4	0.702
+python/repark/tests/iceberg/test_unlisted_namespace_1.py	2	36.400
 python/repark/tests/iceberg/test_update_schema_batch_mismatch_1.py	1	118.509
 python/repark/tests/iceberg/test_v3_cow_dml.py	3	0.743
 python/repark/tests/iceberg/test_v3_create_opt_in.py	2	0.151
