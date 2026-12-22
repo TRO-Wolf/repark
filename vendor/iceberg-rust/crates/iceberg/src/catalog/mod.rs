@@ -35,7 +35,6 @@ use mockall::automock;
 pub use repark_iceberg_format::catalog::MetadataLocation;
 pub use repark_iceberg_format::catalog::creation::*;
 pub use repark_iceberg_format::catalog::ident::*;
-pub(crate) use repark_iceberg_format::catalog::metadata_location::write_metadata_dir;
 pub use repark_iceberg_format::catalog::update::*;
 pub use repark_iceberg_read::cache_scope::CacheScope;
 pub use table_metadata_cache::{

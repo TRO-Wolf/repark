@@ -19,9 +19,9 @@ use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::ops::RangeFrom;
 
+use repark_iceberg_format::catalog::metadata_location::write_metadata_dir;
 use uuid::Uuid;
 
-use crate::catalog::write_metadata_dir;
 use crate::error::Result;
 use crate::expr::visitors::inclusive_metrics_evaluator::InclusiveMetricsEvaluator;
 use crate::expr::visitors::residual_evaluator::ResidualEvaluator;
