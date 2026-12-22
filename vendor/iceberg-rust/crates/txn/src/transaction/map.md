@@ -17,7 +17,7 @@
   ~ under the License.
 -->
 
-# map.md — crates/iceberg/src/transaction/
+# map.md — crates/txn/src/transaction/
 
 ## Purpose
 
@@ -90,10 +90,10 @@ engine) parity work.
 
 ## Pointers
 
-- **Up:** [crates/iceberg/src/](..) (no map yet) · repo contract: [AGENTS.md](../../../../AGENTS.md)
+- **Up:** [crate](../../map.md) · repo contract: [AGENTS.md](../../../../AGENTS.md)
 - **Related:** `spec/table_metadata_builder.rs` (the low-level metadata primitives actions emit into);
-  [../writer/map.md](../writer/map.md) (produces the `DataFile`s actions commit);
-  [../../tests/map.md](../../tests/map.md) (interop tests); [dev/java-interop/map.md](../../../../dev/java-interop/map.md) (the oracle)
+  [write](../../../write/src/writer/map.md) (produces the `DataFile`s actions commit);
+  [tests](../../../iceberg/tests/map.md) (interop tests); [dev/java-interop/map.md](../../../../dev/java-interop/map.md) (the oracle)
 
 ## Debug
 

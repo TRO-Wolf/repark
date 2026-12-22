@@ -17,7 +17,7 @@
   ~ under the License.
 -->
 
-# map.md — crates/iceberg/src/inspect/
+# map.md — crates/scan/src/inspect/
 
 ## Purpose
 
@@ -38,7 +38,6 @@ point: `MetadataTable` (`metadata_table.rs`), reached via `table.inspect()`.
 | `data_file.rs` | `DataFile.getType` / `PartitionUtil.coercePartition` | shared data_file projection (`files` flattens it, `entries` nests it). Partition tuple is read BY FIELD ID against the file's OWN spec (`partition_field_ids_by_spec` + `append_partition`, PT-0 2026-08-15) — Java `StructProjection.createAllowMissing` semantics, absent projected fields null-fill. Projected type is the unified type (increment C; `append_partition` itself unchanged). Partition-struct append: `Timestamptz` / `TimestamptzNs` project (row R162); `Uuid` / `Fixed` stay `FeatureUnsupported` |
 | `count_map.rs` | `DataFile.getType` metrics maps | `append_count_map` / `append_count_map_or_null_for_pos_delete` (metrics-count maps; a position-delete row with an empty map renders NULL, split out of `data_file.rs` for the file-size ceiling) |
 | `pos_delete_counts_tests.rs` | — | **test-only** (`#[cfg(test)]`): position-delete rows render NULL field counts, data rows render empty maps as empty maps |
-| `partition_values.rs` | `PartitionUtil.coercePartition` (value half) + `Comparators.forType` | shared partition-tuple projection (`append_partition`, split out of `data_file.rs` for the file-size ceiling): field-id match against the file's own spec, per-slot legal-promotion widening (`int → long`, `float → double`) before the Arrow extract, then the `partitions` row-ordering comparators (moved from `partitions.rs`). A `binary` partition value appends through `LargeBinaryBuilder`, matching `type_to_arrow_type` (F-META-BINARY-PART-1) |
 | `manifest_source.rs` | `BaseAllMetadataTableScan.reachableManifests` | `MetadataScope {CurrentSnapshot, AllSnapshots}` — all-snapshot manifest union, dedup by `manifest_path` (files NOT deduped) |
 | `all_manifests.rs` | `AllManifestsTable` | one row per (manifest × referencing snapshot), NO dedup; `reference_snapshot_id` column |
 | `history.rs` / `refs.rs` / `metadata_log_entries.rs` | `HistoryTable` / `RefsTable` / `MetadataLogEntriesTable` | pure-metadata (no manifest IO); `is_current_ancestor` = membership in the current parent chain |
@@ -47,8 +46,8 @@ point: `MetadataTable` (`metadata_table.rs`), reached via `table.inspect()`.
 | `readable_metrics.rs` | `MetricsUtil.readableMetricsStruct` / `readableMetricsSchema` | virtual per-leaf-column typed-metrics struct; bounds decoded via `Datum::try_from_bytes`; field ids seeded at host table's `highestFieldId()`; all six metric leaves carry their Java `READABLE_METRIC_COLS` doc strings (F-1, 2026-08-15 — Java's 4-arg `optional(id, name, type, doc)`) |
 | `java_schema_shape.rs` | `MetadataTableUtils` / `BaseFilesTable.schema` / `PartitionsTable.schema` / `BaseEntriesTable.schema` / `MetricsUtil.readableMetricsSchema` | **test-only** battery: Java-cited field id/name/required pins. Increment 1 — files-family (all six analogues) + `partitions`. Increment 2 — `entries`/`all_entries` shape (`ManifestEntry.wrapFileSchema` interleave, nested `selectNot(102)`) and `readable_metrics` STRUCTURE (per-leaf-column struct, six `READABLE_METRIC_COLS`, by-name emit order, host-`highestFieldId` id seed), plus the six leaf DOC strings (F-1: found here, fixed in `readable_metrics.rs`). OUT: `position_deletes` rows, cross-spec unification. Interior field-id ORDER is a documented divergence, pinned as such (Java's HashMap order is not portable) |
 | `position_deletes.rs` | `PositionDeletesTable` (`calculateSchema` + `PositionDeletesBatchScan`) | schema: fixed `MetadataColumns` ids, partition child-id reassignment, empty-partition `partition` drop; partition type is the unified type (increment D). scan (F-POSDEL-SCAN-1): current-snapshot DELETE manifests, dual manifest evaluators (transformed-spec + own-spec), live `POSITION_DELETES` entries, per-file tasks with residuals; Puffin → `load_delete_vector`, Parquet → `BasicDeleteFileLoader` positional-delete read; `partition`/`spec_id`/`delete_file_path`/v3 DV columns are per-task constants; no filter reaches `scan()` yet — a non-`AlwaysTrue` residual would refuse loud |
-| `binary_partition_tests.rs` | — | **test-only** (`#[cfg(test)]`): `truncate[1]` over a `binary` column projects `LargeBinary` partition values through `files` / `entries` / `partitions` (F-META-BINARY-PART-1) |
-| `promoted_partition_tests.rs` | — | **test-only** (`#[cfg(test)]`): mixed-era identity-partition pins for `files` / `entries` / `partitions` after a legal `int → long` source promotion (F-PROMOTE-READ-1 L-01); lives here because the per-table test modules sit at their file-size ceilings |
+| `crates/txn/src/scan_tests/binary_partition_tests.rs` | — | **test-only**: `truncate[1]` over a `binary` column projects `LargeBinary` partition values through `files` / `entries` / `partitions` (F-META-BINARY-PART-1) |
+| `crates/txn/src/scan_tests/promoted_partition_tests.rs` | — | **test-only**: mixed-era identity-partition pins for `files` / `entries` / `partitions` after a legal `int → long` source promotion (F-PROMOTE-READ-1 L-01); lives here because the per-table test modules sit at their file-size ceilings |
 | `readable_metrics_unknown_tests.rs` | — | **test-only** (`#[cfg(test)]`, included from `readable_metrics.rs`): an `unknown` leaf column, top level (`c`) or nested (`s.a`), answers all six metrics null with `Null`-typed bounds while a known sibling (`id`, `s.b`) keeps its values |
 
 ## I want to...
@@ -63,8 +62,8 @@ point: `MetadataTable` (`metadata_table.rs`), reached via `table.inspect()`.
 
 ## Pointers
 
-- **Up:** [crates/iceberg/src/](..) · **Related:** `spec/` (manifest/entry types),
-  [../scan/map.md](../scan/map.md) (the data-path scan), [../../tests/map.md](../../tests/map.md)
+- **Up:** [crate](../../map.md) · **Related:** `spec/` (manifest/entry types),
+  [../scan/map.md](../scan/map.md) (the data-path scan), [tests](../../../iceberg/tests/map.md)
   (`interop_inspection*.rs`)
 
 ## Debug

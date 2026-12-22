@@ -17,14 +17,14 @@
   ~ under the License.
 -->
 
-# map.md — crates/iceberg/src/arrow/
+# map.md — crates/read/src/arrow/
 
 ## Purpose
 
 Arrow execution for scans: file-format readers (Parquet / Avro / ORC) that decode
 `FileScanTask`s into `RecordBatch`es, the `RowFilter` / post-decode residual that applies the
 scan predicate, schema projection/transformation onto the read schema, and merge-on-read delete
-application. Scan planning lives in `../scan/`; this directory runs the plan.
+application. Planning is in `crates/scan`; this directory runs the plan.
 
 ## Contents
 
@@ -42,12 +42,9 @@ application. Scan planning lives in `../scan/`; this directory runs the plan.
 | `null_propagation.rs` | `array_with_parent_validity`: union a struct parent's nulls into a child column (Arrow never propagates validity downward). `null_struct`: an all-NULL `StructArray` of explicit length through `try_new_with_length`, safe for an empty field list |
 | `record_batch_transformer.rs` (+ `*_tests.rs`) | `RecordBatchTransformer`: type promotion, defaults, reorder, partition constants, `_file`/`_pos`/row-lineage virtual columns. F-IDLESS-TOPLEVEL-POSITIONAL-1: `compare_schemas` compares field ids exactly, so a None against a Some is a difference, and an unmapped top-level column under a partial mapping reads NULL instead of passing through by position. F-IDLESS-TOPLEVEL-POSITIONAL-1 round 4: the Promote path calls `promote_array` (`field_id_stamping.rs`), which casts decimal to decimal and binary read as text with safe off, so a narrowed decimal that does not fit fails with `DataInvalid` instead of reading NULL. |
 | `partition_constant.rs` | `_partition` struct-constant synthesis: union partition type across specs, per-file tuple coercion, `ColumnSource::PartitionConstant` source + `StructArray` builder (NULL struct for unpartitioned tables and missing specs) |
-| `record_batch_projector.rs` | batch projection onto the read schema |
-| `record_batch_partition_splitter.rs` | split batches by partition value |
+| `partition_values.rs` | Java `PartitionUtil.coercePartition` (value half) + `Comparators.forType`: shared partition-tuple projection (`append_partition`, split out of `data_file.rs` for the file-size ceiling): field-id match against the file's own spec, per-slot legal-promotion widening (`int → long`, `float → double`) before the Arrow extract, then the `partitions` row-ordering comparators (moved from `partitions.rs`). A `binary` partition value appends through `LargeBinaryBuilder`, matching `type_to_arrow_type` (F-META-BINARY-PART-1) |
 | `nested_projection.rs` (+ `*_tests.rs`) | nested-column projection with schema evolution. A target struct with no fields plans as an empty `Struct` node, and every rebuilt struct uses `try_new_with_length`, so an emptied struct keeps the source struct's null buffer. The id-less source arm is gone (F-IDLESS-STRUCT-CHILD-REMAP-1 fix round 1, ruling 2), and it never casts by position. A source struct whose children all carry no ids fills every target child with NULL or its `initial_default` only when every child carries the stamping pass's `iceberg.reader.left-unstamped` mark, which the pass sets only on a file that carried no field ids (fix round 2, ruling 1). Any other source struct whose children all lack ids refuses `DataInvalid`, naming the struct path and that the data file must carry a field id on every nested field; a reader that runs no stamping pass (Parquet with embedded ids, Avro, ORC) takes that refusal. A struct with no source children still fills. A source struct whose children are partly stamped refuses `DataInvalid` only when a target child's name matches an unstamped sibling, and its hint no longer tells the reader to set a name mapping |
 | `value.rs` (+ `value_tests.rs`, `value_tail_tests.rs`) | Arrow value conversion. NULL struct constants (`create_primitive_array_repeated`, `create_primitive_array_single_element`) build through `null_struct`, so an empty struct type answers a typed NULL column, never a panic |
-| `partition_value_calculator.rs` | partition values from data batches; `canonical_nan_batch` / `canonical_nan_array` rewrite every NaN of a FLOAT/DOUBLE leaf (nested leaves and map values, not map keys) to Spark's canonical bits, applied to every partition value here and to Parquet/ORC data in `writer/file_writer/any_writer.rs` (NAN-WRITE-CANONICAL-1) |
-| `nan_val_cnt_visitor.rs` | NaN / null-count metric collection; the batch-as-struct view uses `try_new_with_length` with the batch's row count, so a zero-column batch views as a zero-field struct of the batch length instead of panicking; any other construction failure maps to an `Error` |
 | `delete_filter.rs` | merge-on-read delete filtering over batches; each equality-delete predicate binds against its own file's schema (dropped keys resolve by field id, never by name) |
 | `delete_file_loader.rs` / `caching_delete_file_loader.rs` | delete-file loading (+ cached). F-POSDEL-FORMAT-READ-1: position and equality deletes open with the reader for the task's `file_format` (parquet as before; Avro/ORC through the whole-file readers over the reserved `file_path`+`pos` schema / the key-column subset schema; Puffin rows refuse `FeatureUnsupported`). F-EQDEL-DROPPED-KEY-1: `equality_delete_batch_stream` returns the evolved stream plus its per-file bind schema for every format, built by `eq_delete_schema.rs` |
 | `eq_delete_schema.rs` | per-file equality-delete schema (F-EQDEL-DROPPED-KEY-1 fold-2): present ids at the same struct path keep it (the current schema pruned to them); a key the file holds at the top level gets a top-level entry (a dropped key recovered from the file, or a nested key a Rust writer flattened); an id absent from the delete file's own schema refuses `DataInvalid` naming the file and the id; a dropped nested key, a key under another struct path or inside a list/map refuses `FeatureUnsupported`. The file's own schema comes from its embedded Parquet ids, the Avro writer schema, or the ORC footer (`orc_top_level_schema`); `whole_file_equality_delete_batches` reads Avro/ORC delete files against it |
@@ -60,8 +57,8 @@ application. Scan planning lives in `../scan/`; this directory runs the plan.
 | `footer_cache.rs` (+ `footer_cache_tests.rs`, `footer_cache_v_tests.rs`, `footer_cache_r2_tests.rs`) | Parquet footer caching |
 | `ranges.rs` | byte-range fetching |
 | `int96.rs` | Int96 conversion |
-| `page_prune_fixture.rs` / `page_prune_tests.rs` / `page_prune_tests_2.rs` / `page_prune_perf_tests.rs` | **test-only** page-pruning fixtures; `page_prune_fixture.rs` holds `build_fallback_field_id_map` (positional ids, this fixture's only caller; moved from `reader.rs` by F-IDLESS-STRUCT-CHILD-REMAP-1 fix round 1) |
-| `spark_fixture_tests.rs` / `f_transform_arrow_types_1_tests.rs` | **test-only** fixtures |
+| `page_prune_fixture.rs` / `page_prune_tests.rs` / `page_prune_tests_2.rs` | **test-only** page-pruning fixtures; `page_prune_fixture.rs` holds `build_fallback_field_id_map` (positional ids, this fixture's only caller; moved from `reader.rs` by F-IDLESS-STRUCT-CHILD-REMAP-1 fix round 1) |
+| `src/read_tests/` in `write`, `scan`, `catalog/base` and `txn` | **test-only** cases that need a writer, a table or a transaction |
 
 ## I want to...
 
@@ -71,11 +68,11 @@ application. Scan planning lives in `../scan/`; this directory runs the plan.
 | Change null-predicate evaluation on batches | `record_batch_predicate.rs` (`column_at_path` resolution, `null_propagation` for NULL parents) |
 | Change id-less / name-mapped reads | `field_id_stamping.rs` (stamping) + `get_arrow_projection_mask*` (projection) + `row_filter_plan.rs` (Residual routing) + `nested_projection.rs` (the struct arm: an unstamped child reads NULL) + `reader.rs` (`build_field_id_set_and_map`, pruning on the stamped ids) |
 | Touch delete application | `delete_filter.rs`, `equality_delete_set.rs`, the delete-file loaders |
-| Touch the transformer / projection | `record_batch_transformer.rs`, `record_batch_projector.rs`, `nested_projection.rs` |
+| Touch the transformer / projection | `record_batch_transformer.rs`, `nested_projection.rs` |
 
 ## Pointers
 
-- **Up:** [crates/iceberg/src/](../) · **Related:** [../scan/map.md](../scan/map.md)
+- **Up:** [crate](../../map.md) · **Related:** [scan](../../../scan/src/scan/map.md)
   (planning + `FileScanTask`), [../expr/map.md](../../../format/src/expr/map.md) (predicates + binding),
   [visitors/map.md](../../../expr/src/visitors/map.md) (pruning evaluators)
 
@@ -90,7 +87,7 @@ application. Scan planning lives in `../scan/`; this directory runs the plan.
 | Matching rows dropped under page-index row selection | unmapped GROUP ids must fail open (`field_id_names_a_group`), never `CantMatch` (pin: M9) |
 | Library panic `use StructArray::try_new_with_length or StructArray::new_empty_fields`, or a NULL struct / list / map where the file row was non-null, after every child of a struct was dropped or, on files that carry embedded field ids, every task child of a struct is absent from the file (the id-less case is closed by F-IDLESS-STRUCT-CHILD-REMAP-1, which closes S-16 of the F-STRUCT-EMPTY-CHILD-PANIC-1 ledger) | a leafless struct dropped out of the leaf-based Parquet mask; `row_filter_plan::validity_leaves` must borrow one file leaf and `nested_projection` must emit the empty struct with the source null buffer (pins: `crates/iceberg/tests/struct_empty_child.rs`, `crates/iceberg/tests/struct_idless_child.rs` and `crates/iceberg/tests/struct_idless_child_2.rs`; ledgers F-STRUCT-EMPTY-CHILD-PANIC-1 and F-IDLESS-STRUCT-CHILD-REMAP-1) |
 | NULL struct parent reads as non-null child | Arrow validity does not propagate down; every struct descent must go through `array_with_parent_validity` |
-| Rows duplicated on AVRO/ORC splits | whole-file readers ignore byte ranges — see [../scan/map.md#debug](../scan/map.md#debug) |
+| Rows duplicated on AVRO/ORC splits | whole-file readers ignore byte ranges — see [scan](../../../scan/src/scan/map.md#debug) |
 | `FeatureUnsupported` naming dropped column ids on a `_deleted` projection or an id-less file | equality deletes on dropped keys apply only through the embedded-id `Push` path; residual and id-less reads fail loud by design (F-EQDEL-DROPPED-KEY-1) instead of silently keeping deleted rows |
 | Avro/ORC data-file scan errors after `DROP` of an equality-delete key | Avro and ORC data files refuse the schema-absent id loud with `DataInvalid` (`Projected field id ... is not present in the scan schema`), as does compaction; Parquet data files apply dropped-key deletes by field id — known residue, ledger F-EQDEL-DROPPED-KEY-1 § Follow-ups |
 
@@ -104,4 +101,4 @@ application. Scan planning lives in `../scan/`; this directory runs the plan.
 ### Escalate to
 
 - Binding/term issues → [../expr/map.md#debug](../../../format/src/expr/map.md#debug).
-- Planning/pruning divergence → [../scan/map.md#debug](../scan/map.md#debug).
+- Planning/pruning divergence → [scan](../../../scan/src/scan/map.md#debug).

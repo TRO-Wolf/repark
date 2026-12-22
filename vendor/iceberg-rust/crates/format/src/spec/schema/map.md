@@ -45,7 +45,7 @@ field-id → `StructAccessor` map that predicate binding reads, schema serde, an
 
 | I want to... | go to |
 |---|---|
-| Change which fields own accessors | `mod.rs::build_accessors` / `build_accessors_nested` — and the charge walk in `crates/iceberg/src/io/object_cache.rs`, which must match the map |
+| Change which fields own accessors | `mod.rs::build_accessors` / `build_accessors_nested` — and the charge walk in `crates/scan/src/object_cache.rs`, which must match the map |
 | Resolve a dotted column path | `field_by_name` (`mod.rs`) over `IndexByName` (`index.rs`) |
 | Add a schema traversal | `visitor.rs` (`SchemaVisitor`) |
 | Change evolution rules | `compat.rs` / `type_promotion.rs` |
@@ -54,7 +54,7 @@ field-id → `StructAccessor` map that predicate binding reads, schema serde, an
 
 - **Up:** [../](../) (spec: the on-disk format) · **Related:**
   [../../expr/map.md](../../expr/map.md) (binding + `StructAccessor`),
-  [crates/iceberg/src/io/](../../../../iceberg/src/io/) (cache charge consumer)
+  [crates/scan/src/](../../../../scan/src/) (cache charge consumer)
 
 ## Debug
 

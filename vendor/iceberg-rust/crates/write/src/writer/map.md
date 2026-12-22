@@ -17,7 +17,7 @@
   ~ under the License.
 -->
 
-# map.md — crates/iceberg/src/writer/
+# map.md — crates/write/src/writer/
 
 ## Purpose
 
@@ -29,7 +29,7 @@ The file-writing layer (Java `data/` writers): Arrow batches in → data / delet
 
 | Path | What it does |
 |---|---|
-| `mod.rs` | the `IcebergWriter` / `IcebergWriterBuilder` traits + layering docs; `resolve_output_spec(table, Option<i32>)` resolves a write's target partition spec (Java `output-spec-id`), `DataInvalid` on an unknown id |
+| `mod.rs` | the `IcebergWriter` / `IcebergWriterBuilder` traits + layering docs; `resolve_output_spec(table, Option<i32>)` (in `crates/scan`) resolves a write's target partition spec (Java `output-spec-id`), `DataInvalid` on an unknown id |
 | `base_writer/data_file_writer.rs` | plain data files. `CurrentFileStatus` is empty/zero before the first write and after `close` |
 | `base_writer/equality_delete_writer.rs` | equality-delete files (equality ids → projected schema); `EqualityDeleteWriterConfig::new` refuses an `unknown`-typed equality id with `FeatureUnsupported` naming the field (row R91) |
 | `base_writer/position_delete_writer.rs` | position-delete files: `file_path` (id 2147483546) + `pos` (id 2147483545), `content(PositionDeletes)`, **write-as-given** (no sorting/merging — Java-faithful). Both property builders disable dictionary encoding on `pos` — Spark's delete files carry INT64 columns PLAIN while INT32/BINARY stay dictionary-encoded (F-RPD-TARGET-SMALL-1) |
@@ -63,16 +63,16 @@ GAP_MATRIX row R114.
 | Write data for a partitioned table | `partitioning/` (fanout for unsorted, clustered for sorted input) |
 | Write an unpartitioned file without a `PartitionKey` | `unpartitioned()` on the base writer, then `build(None)` |
 | Persist stored `_row_id` / `_last_updated_sequence_number` on a rewrite | join them into the write schema via `metadata_columns::schema_with_row_lineage`, then `DataFileWriter` |
-| Produce position deletes for `RowDelta` | `base_writer/position_delete_writer.rs` → commit via [../transaction/map.md](../transaction/map.md) `row_delta` |
+| Produce position deletes for `RowDelta` | `base_writer/position_delete_writer.rs` → commit via [txn](../../../txn/src/transaction/map.md) `row_delta` |
 | Touch metrics written into files | `file_writer/parquet_writer.rs` + `file_writer/orc_writer/metrics.rs` — these bounds feed the metrics evaluators; exact-byte sensitive |
 | Parse parquet compression table properties | `file_writer/parquet_compression.rs` |
 | Add a new physical format | `file_writer/` behind the `FileWriter` trait |
 
 ## Pointers
 
-- **Up:** [crates/iceberg/src/](..) · **Related:** `../spec/` (`DataFile`/manifest types),
-  [../transaction/map.md](../transaction/map.md) (commits what this produces),
-  `../arrow/` (schema conversion the writers rely on)
+- **Up:** [crate](../../map.md) · **Related:** `spec` in `crates/format`,
+  [txn](../../../txn/src/transaction/map.md) (commits what this produces),
+  `arrow` in `crates/{format,read}` (conversions)
 
 ## Debug
 
@@ -98,5 +98,5 @@ GAP_MATRIX row R114.
 
 ### Escalate to
 
-- Commit-side issues → [../transaction/map.md#debug](../transaction/map.md#debug).
+- Commit-side issues → [txn](../../../txn/src/transaction/map.md#debug).
 - Cross-engine readability → [dev/java-interop/map.md#debug](../../../../dev/java-interop/map.md#debug).

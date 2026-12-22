@@ -17,7 +17,7 @@
   ~ under the License.
 -->
 
-# map.md — crates/iceberg/src/maintenance/
+# map.md — crates/maintenance/src/maintenance/
 
 ## Purpose
 
@@ -87,7 +87,7 @@ remove files. Status lives on GAP_MATRIX rows R133–R140.
 
 ## Pointers
 
-- **Up:** [crates/iceberg/src/](..) · **Related:** [../scan/map.md](../scan/map.md) (plan_files attachments), [../transaction/map.md](../transaction/map.md) (`RewriteFiles`), [../writer/map.md](../writer/map.md) (position-delete bounds), GAP_MATRIX row R135
+- **Up:** [crate](../../map.md) · **Related:** [scan](../../../scan/src/scan/map.md) (plan_files attachments), [txn](../../../txn/src/transaction/map.md) (`RewriteFiles`), [write](../../../write/src/writer/map.md) (position-delete bounds), GAP_MATRIX row R135
 
 ## Debug
 
@@ -124,4 +124,4 @@ remove files. Status lives on GAP_MATRIX rows R133–R140.
 
 ### Escalate to
 
-- GAP_MATRIX row R135 · [../scan/map.md](../scan/map.md)#debug · [../delete_file_index.rs](../delete_file_index.rs) (`referenced_data_file_location`)
+- GAP_MATRIX row R135 · [scan](../../../scan/src/scan/map.md)#debug · `referenced_data_file_location`

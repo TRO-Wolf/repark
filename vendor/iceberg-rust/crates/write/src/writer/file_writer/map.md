@@ -17,7 +17,7 @@
   ~ under the License.
 -->
 
-# map.md — crates/iceberg/src/writer/file_writer/
+# map.md — crates/write/src/writer/file_writer/
 
 ## Purpose
 
@@ -46,7 +46,7 @@ a format is chosen only by which concrete builder is instantiated.
 | `orc_writer/orc_type.rs` | Iceberg schema → the pre-order ORC type list, with Java `ORCSchemaUtil`'s attributes (`iceberg.id`, `iceberg.required`, `iceberg.long-type`, `iceberg.binary-type`, `iceberg.length`, `iceberg.timestamp-unit`). `variant` and `unknown` are refused here by name |
 | `orc_writer/encode.rs` | the ORC stream primitives: base-128 varints, byte RLE, boolean RLE, integer RLE **v1**, and the ORC compression-chunk framing (NONE and ZLIB = raw DEFLATE) |
 | `orc_writer/column.rs` | the per-column stream builders. One recursive walk over the `Literal` row fills each column's PRESENT / DATA / LENGTH / SECONDARY buffers; a child only receives a value for the rows where its parent is present, which is ORC's nesting rule |
-| `orc_writer/footer_write.rs` | the hand-rolled protobuf writer for `StripeFooter`, `Footer` and `PostScript` — the mirror image of `../../arrow/orc_reader/footer.rs`, which hand-parses them. `orc-rust` keeps its `writer` and `encoding` modules private and stamps `attributes: vec![]` on every type, so neither its writer nor its encoders can produce an Iceberg ORC file |
+| `orc_writer/footer_write.rs` | the hand-rolled protobuf writer for `StripeFooter`, `Footer` and `PostScript` — the mirror image of `crates/read/src/arrow/orc_reader/footer.rs`, which hand-parses them. `orc-rust` keeps its `writer` and `encoding` modules private and stamps `attributes: vec![]` on every type, so neither its writer nor its encoders can produce an Iceberg ORC file |
 | `orc_writer/null_repair.rs` | forces list/map `Literal` slots to null wherever the Arrow column is null, recursing into structs; `schema_has_container` gates the repair |
 | `orc_writer/metrics.rs` | the ORC manifest statistics, accumulated from the `Literal` rows and keyed by Iceberg field id, under `MetricsConfig`. Uses the same `MetricsMode::truncate_lower_bound` / `truncate_upper_bound` the parquet writer uses |
 | `orc_writer_tests.rs`, `orc_writer_layout_tests.rs`, `orc_writer_metrics_tests.rs`, `orc_writer/*_tests.rs` | the `#[cfg(test)]` cells for the ORC writer |
@@ -89,13 +89,13 @@ identical; only the byte layout differs. Clause C-002 of the ledger records the 
 | Change what statistics a data file carries | `parquet_writer.rs` (parquet); Avro carries row count + file size only, ORC adds split offsets plus the full Java column-metric set |
 | Change an ORC byte encoding | `orc_writer/encode.rs`, then re-run the round-trip tests — they decode with `orc-rust`, not with this crate's encoder |
 | Understand how a nested ORC column is laid out | `orc_writer/column.rs` — the present/length/child recursion |
-| Read an ORC file | `../../arrow/orc_reader.rs` (and its `footer.rs` for the field-id map) |
+| Read an ORC file | `crates/read/src/arrow/orc_reader.rs` (and its `footer.rs` for the field-id map) |
 
 ## Pointers
 
-- **Up:** [crates/iceberg/src/writer/](../map.md) · **Related:** `../../arrow/orc_reader/`
-  (the read half of the ORC footer contract), `../../spec/metrics_config.rs` (the metrics policy),
-  [../../transaction/map.md](../../transaction/map.md) (commits what this produces)
+- **Up:** [crates/write/src/writer/](../map.md) · **Related:** `crates/read/src/arrow/orc_reader/`
+  (the read half of the ORC footer contract), `crates/format/src/spec/metrics_config.rs` (the metrics policy),
+  [txn](../../../../txn/src/transaction/map.md) (commits what this produces)
 
 ## Debug
 
@@ -118,5 +118,5 @@ identical; only the byte layout differs. Clause C-002 of the ledger records the 
 
 ### Escalate to
 
-- Read-side questions → `../../arrow/orc_reader.rs`.
+- Read-side questions → `crates/read/src/arrow/orc_reader.rs`.
 - Cross-engine readability → [dev/java-interop/map.md#debug](../../../../../dev/java-interop/map.md#debug).
