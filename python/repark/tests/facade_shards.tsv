@@ -381,6 +381,7 @@ python/repark/tests/perf/test_perf_facade_cdf_1.py	3	0.555
 python/repark/tests/perf/test_perf_facade_collect_rows.py	5	0.071
 python/repark/tests/perf/test_perf_facade_logical_names.py	6	0.443
 python/repark/tests/perf/test_perf_ice_catalog_io_1.py	2	45.248
+python/repark/tests/perf/test_perf_ice_row_level_1.py	2	6
 python/repark/tests/perf/test_perf_ice_scan_1.py	5	2.350
 python/repark/tests/perf/test_perf_ice_writepath_1.py	4	26.604
 python/repark/tests/perf/test_perf_unpivot_1.py	3	1.315

@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::{Debug, Formatter};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use datafusion::arrow::array::{RecordBatch, UInt64Array};
 use datafusion::arrow::datatypes::{DataType, Field, Schema as ArrowSchema, SchemaRef};
@@ -15,19 +15,62 @@ use datafusion::physical_plan::{
     DisplayAs, DisplayFormatType, ExecutionPlan, ExecutionPlanProperties, PlanProperties,
     execute_stream,
 };
-use futures::StreamExt;
+use futures::{Stream, StreamExt};
 use iceberg::spec::DataFile;
 use iceberg::table::Table;
 
 use crate::write::append::write_partitioned_data_files_from_stream_with_concurrency;
 use crate::write::concurrency::{WriteConcurrency, concurrency_from_task};
 use crate::write::distribution::hash_distribution;
-use crate::write::file_order::stable_commit_order;
+use crate::write::file_order::{ascending_partition_order, stable_commit_order};
+use crate::write::merge::session_staging::write_new_data_files_from_stream_with;
 use crate::write::merge::write_data_files_from_stream_with_concurrency;
+use crate::write::write_options::WriterStagingOverrides;
 
 pub const WRITTEN_FILES_COL_NAME: &str = "written_files";
 
 type FileCollector = Arc<Mutex<BTreeMap<usize, Vec<DataFile>>>>;
+
+#[derive(Debug, Clone)]
+enum PartitionRows {
+    Append {
+        case_insensitive: bool,
+    },
+    RowLevel {
+        write_schema: SchemaRef,
+        staging: WriterStagingOverrides,
+    },
+}
+
+impl PartitionRows {
+    fn closes_files_on_failure(&self) -> bool {
+        matches!(self, Self::RowLevel { .. })
+    }
+}
+
+type SourceError = Arc<Mutex<Option<DataFusionError>>>;
+
+fn end_at_error(
+    close_files: bool,
+    source_error: &SourceError,
+    item: Result<RecordBatch>,
+) -> Option<Result<RecordBatch>> {
+    match item {
+        Err(error) if close_files => {
+            let mut held = source_error.lock().unwrap_or_else(PoisonError::into_inner);
+            *held = Some(error);
+            None
+        }
+        item => Some(item),
+    }
+}
+
+fn take_error(source_error: &SourceError) -> Option<DataFusionError> {
+    source_error
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .take()
+}
 
 pub struct IcebergPartitionWriteExec {
     table: Table,
@@ -37,7 +80,7 @@ pub struct IcebergPartitionWriteExec {
     aborted: Arc<AtomicBool>,
     result_schema: SchemaRef,
     plan_properties: Arc<PlanProperties>,
-    case_insensitive: bool,
+    rows: PartitionRows,
 }
 
 impl Debug for IcebergPartitionWriteExec {
@@ -54,7 +97,7 @@ impl Debug for IcebergPartitionWriteExec {
             .field("aborted", &self.aborted)
             .field("result_schema", &self.result_schema)
             .field("plan_properties", &self.plan_properties)
-            .field("case_insensitive", &self.case_insensitive)
+            .field("rows", &self.rows)
             .finish()
     }
 }
@@ -76,7 +119,7 @@ impl IcebergPartitionWriteExec {
         input: Arc<dyn ExecutionPlan>,
         writers: usize,
         collected: FileCollector,
-        case_insensitive: bool,
+        rows: PartitionRows,
     ) -> Self {
         let result_schema = result_schema();
         let plan_properties = Arc::new(PlanProperties::new(
@@ -93,7 +136,7 @@ impl IcebergPartitionWriteExec {
             aborted: Arc::new(AtomicBool::new(false)),
             result_schema,
             plan_properties,
-            case_insensitive,
+            rows,
         }
     }
 }
@@ -134,7 +177,7 @@ impl ExecutionPlan for IcebergPartitionWriteExec {
             child,
             self.writers,
             Arc::clone(&self.collected),
-            self.case_insensitive,
+            self.rows.clone(),
         )))
     }
 
@@ -147,13 +190,14 @@ impl ExecutionPlan for IcebergPartitionWriteExec {
         let table = self.table.clone();
         let collected = Arc::clone(&self.collected);
         let result_schema = Arc::clone(&self.result_schema);
-        let unpartitioned = table.metadata().default_partition_spec().is_unpartitioned();
         let one_writer = concurrency_from_task(&context).with_max_concurrent_files(1)?;
         let raise_abort = Arc::clone(&self.aborted);
         let observe_abort = Arc::clone(&self.aborted);
-        let case_insensitive = self.case_insensitive;
+        let writer_abort = Arc::clone(&self.aborted);
+        let rows = self.rows.clone();
 
         let written = futures::stream::once(async move {
+            let source_error = Arc::new(Mutex::new(None));
             let batches = Box::pin(
                 input
                     .execute(partition, context)?
@@ -167,30 +211,25 @@ impl ExecutionPlan for IcebergPartitionWriteExec {
                         futures::future::ready(
                             item.is_err() || !observe_abort.load(Ordering::SeqCst),
                         )
-                    }),
+                    })
+                    .scan(
+                        (rows.closes_files_on_failure(), Arc::clone(&source_error)),
+                        |(close, source_error), item| {
+                            futures::future::ready(end_at_error(*close, source_error, item))
+                        },
+                    ),
             );
-            let files = if unpartitioned {
-                write_data_files_from_stream_with_concurrency(
-                    &table,
-                    batches,
-                    one_writer,
-                    case_insensitive,
-                )
-                .await?
-            } else {
-                write_partitioned_data_files_from_stream_with_concurrency(
-                    &table,
-                    batches,
-                    one_writer,
-                    case_insensitive,
-                )
-                .await?
-            };
+            let files = write_partition_rows(&table, batches, one_writer, &rows)
+                .await
+                .inspect_err(|_| writer_abort.store(true, Ordering::SeqCst))?;
             let count = files.len() as u64;
             collected
                 .lock()
                 .map_err(|_| poisoned_collector())?
                 .insert(partition, files);
+            if let Some(error) = take_error(&source_error) {
+                return Err(error);
+            }
             RecordBatch::try_new(
                 result_schema,
                 vec![Arc::new(UInt64Array::from(vec![count]))],
@@ -202,6 +241,46 @@ impl ExecutionPlan for IcebergPartitionWriteExec {
             Arc::clone(&self.result_schema),
             written.boxed(),
         )))
+    }
+}
+
+async fn write_partition_rows<S>(
+    table: &Table,
+    batches: S,
+    one_writer: WriteConcurrency,
+    rows: &PartitionRows,
+) -> Result<Vec<DataFile>>
+where
+    S: Stream<Item = Result<RecordBatch>> + Unpin,
+{
+    match rows {
+        PartitionRows::RowLevel {
+            write_schema,
+            staging,
+        } => {
+            write_new_data_files_from_stream_with(table, write_schema, batches, one_writer, staging)
+                .await
+        }
+        PartitionRows::Append { case_insensitive }
+            if table.metadata().default_partition_spec().is_unpartitioned() =>
+        {
+            write_data_files_from_stream_with_concurrency(
+                table,
+                batches,
+                one_writer,
+                *case_insensitive,
+            )
+            .await
+        }
+        PartitionRows::Append { case_insensitive } => {
+            write_partitioned_data_files_from_stream_with_concurrency(
+                table,
+                batches,
+                one_writer,
+                *case_insensitive,
+            )
+            .await
+        }
     }
 }
 
@@ -227,17 +306,46 @@ pub async fn write_data_files_from_plan(
         (input, inputs)
     };
     let input = hash_distribution(table, input, writers)?;
+    let fresh = table.metadata().current_snapshot().is_none();
+    let rows = PartitionRows::Append { case_insensitive };
+    let files = run_partition_writes(table, input, writers, rows, context, fresh).await?;
+    Ok(stable_commit_order(files))
+}
+
+pub(crate) async fn write_row_level_files_from_plan(
+    table: &Table,
+    input: Arc<dyn ExecutionPlan>,
+    context: Arc<TaskContext>,
+    write_schema: &SchemaRef,
+    staging: &WriterStagingOverrides,
+) -> Result<Vec<DataFile>> {
+    let writers = input.output_partitioning().partition_count();
+    let rows = PartitionRows::RowLevel {
+        write_schema: Arc::clone(write_schema),
+        staging: staging.clone(),
+    };
+    let files = run_partition_writes(table, input, writers, rows, context, false).await?;
+    Ok(ascending_partition_order(files))
+}
+
+async fn run_partition_writes(
+    table: &Table,
+    input: Arc<dyn ExecutionPlan>,
+    writers: usize,
+    rows: PartitionRows,
+    context: Arc<TaskContext>,
+    fresh: bool,
+) -> Result<Vec<DataFile>> {
     let collected: FileCollector = Arc::new(Mutex::new(BTreeMap::new()));
     let exec = Arc::new(IcebergPartitionWriteExec::new(
         table.clone(),
         input,
         writers,
         Arc::clone(&collected),
-        case_insensitive,
+        rows,
     ));
 
     let data_root = data_root(table);
-    let fresh = table.metadata().current_snapshot().is_none();
     let before = if fresh {
         list_data_files(table, &data_root).await
     } else {
@@ -255,7 +363,7 @@ pub async fn write_data_files_from_plan(
     }
     let files = drain_collected(&collected)?;
     match first_error {
-        None => Ok(stable_commit_order(files)),
+        None => Ok(files),
         Some(error) => {
             delete_attempt_files(table, &data_root, fresh, &before, &files).await;
             Err(error)

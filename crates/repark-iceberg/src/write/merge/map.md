@@ -65,8 +65,8 @@ MERGE records an overwrite. Native MERGE skips empty changes.
     `affected_files`, `fold_discovery_batch_into_affected`. Reasons: match discovery is one
     grouped join that yields the cardinality check and the mutated files together; the fold
     keeps one owned path per distinct affected file, not one per matched row (PERF-01); a NULL
-    flag column fails loud because Arrow's `.value` would read it as 0; the rewrite and insert
-    streams feed concurrent file writers; the scratch guard drops the rewrite scratch tables
+    flag column fails loud because Arrow's `.value` would read it as 0; the scratch guard drops
+    the rewrite scratch tables
     on every exit, and the explicit drop orders that cleanup before the `merge.join` span
     ends; the manifest walk that resolves the affected files is serial on purpose (measured
     under a tenth of MERGE wall on a local file system) and its span is the measurement seam.
@@ -224,11 +224,12 @@ MERGE records an overwrite. Native MERGE skips empty changes.
   two routes were byte-equivalent for this scan shape (the fork's `to_arrow` builds an
   `ArrowReaderBuilder` with the same defaults, and its within-file split expansion is a no-op
   while `_pos` is projected).
-  **PERF-SCAN-1 (2026-09-03 / r2 2026-09-04):** `plan_files` + `try_collect` run once per
-  stream; later `StreamingTable` re-executes reuse the cached `FileScanTask`s. That cache
-  is concurrent-`execute` hardening, not a 3 × N → 1 × N drop on the production identity
-  DELETE (one `execute`). Registry `PERF-SCAN-3PASS-1` stays BACKLOG. Round-2 strace at
-  base `e6ebd40` and tip, N=8 and N=192: scan-to-puffin 1 × N, close 0, commit 1 × N.
+  **PERF-SCAN-1 (2026-09-03):** `plan_files` runs once per stream and later scans reuse the
+  tasks. Registry `PERF-SCAN-3PASS-1` stays BACKLOG.
+- `target_table.rs` — **ROW-LEVEL-PARALLEL-1 (2026-12-22):** the scratch target is a table
+  provider with one partition per file group (see the write map). Its row count lets the join
+  build on the smaller side. `rewrite_plan_checked` in `insert.rs` turns off round-robin
+  repartitioning, so a small source leaves each file's rows together.
 - `abort.rs` — `delete_written_files_best_effort` + `written_file_paths`. Delete
   set is threaded from writer results in hand; never re-derived from the table
   or manifests. `CommitStateUnknown` errors SKIP cleanup (the commit may have
@@ -326,7 +327,7 @@ MERGE records an overwrite. Native MERGE skips empty changes.
 - `insert.rs` — **WO NTZ-1 slice 2 (2026-09-27):** the MERGE INSERT and UPDATE SET gates
   also call `../ntz_store.rs::refuse_ntz_writes` before the ANSI matrix, so an illegal
   source into an NTZ column refuses with Spark's `CANNOT_SAFELY_CAST` text naming
-  `"TIMESTAMP_NTZ"`; `insert_stream_checked` gates the raw INSERT SQL, then streams
+  `"TIMESTAMP_NTZ"`; `insert_plan_checked` gates the raw INSERT SQL, then plans
   through a converting subquery that wraps NTZ target columns in the wall-cast UDF, so
   the gate always judges pre-wrap types and a table without NTZ columns streams its
   SQL untouched. MERGE UPDATE arms convert through `store_assignment_cast_sql`'s
@@ -346,7 +347,7 @@ MERGE records an overwrite. Native MERGE skips empty changes.
   without Iceberg field ids. With the struct-aware gate in `../store_assign.rs`, whole-struct
   SET, `UPDATE SET *` and struct INSERT values write.
 - `insert.rs` — NOT MATCHED INSERT machinery: `insert_projection` (clause→projection lowering,
-  moved from `mod.rs` 2026-08-15), the source-only execution seam (`insert_stream_checked`),
+  moved from `mod.rs` 2026-08-15), the source-only plan seam (`insert_plan_checked`),
   and the ANSI store-assignment gate (audit M4/M9). **BL-4 (2026-08-15):**
   `update_stream_checked` / `validate_update_store_assignment` plan each `UPDATE SET`
   expression in isolation (no rewrite-`CASE` unification) and run the same

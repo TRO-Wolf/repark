@@ -55,6 +55,11 @@ pub(crate) mod position_delete_batch;
 pub mod predicate_dml;
 pub mod qualifier_capture;
 pub mod resource_bound;
+mod row_level;
+#[cfg(test)]
+mod row_level_tests;
+#[cfg(test)]
+mod row_level_writer_tests;
 pub mod scan_concurrency;
 pub mod scan_prune;
 pub mod schema_evolution;
