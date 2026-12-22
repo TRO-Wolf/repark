@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Iceberg parity matrix harness (ICE-MATRIX-1, 2026-12-10): run the 963 cells on Spark 4.1.2 +
+The Iceberg parity matrix harness (ICE-MATRIX-1, 2026-12-10): run the 896 cells on Spark 4.1.2 +
 Iceberg 1.11.0 or on a RePark package over local catalogs (`sc` in-memory, `hc` Hadoop), give every
 cell one verdict against the recorded Spark answers, print the counts and splits, and compare two
 matrices cell by cell. Ported from the 2026-10-27 scratch harness with its verdict rules kept. The data and its provenance are [data/map.md](data/map.md).
@@ -15,7 +15,7 @@ engine half needs the engine's interpreter on that path too.
 | File | Role |
 |---|---|
 | `cli.py`, `__main__.py` | the commands: `run`, `compare`, `summary`, `diff`, `agree`, `cells`, `check-corpus`, `ingest`, `checksums` |
-| `cells.py` | the thirteen family names, the eleven recording runs, loading a stored family source through the `harness.cell` shim (`RegisterCell`), the source SHA-256 |
+| `cells.py` | the twelve family names, the ten recording runs, loading a stored family source through the `harness.cell` shim (`RegisterCell`), the source SHA-256 |
 | `runner.py` | the engine half: the two sessions, `norm`, `err_info`, the `Ctx` handle the cell bodies call, `run_cell`, `run_families` (one session per run, JSON lines, `.partial` then rename) |
 | `verdict.py` | the registry read from `docs/spark-sql-iceberg-parity.md`, the six normalise rules, `classify`, `matrix_row`, `check_bound`, `build_matrix` |
 | `summary.py` | the percentages, the splits (family, group, surface, format version), `compare_matrices`, `agree` |

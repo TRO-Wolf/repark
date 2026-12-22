@@ -194,7 +194,9 @@ tested here, and object stores need another commit rule.
 ## Results
 
 Measured December 22, 2026 on the hosted wheel of `dbcfb211f`, SHA-256
-`10d3e8f34a546556f7e3dce14314fde32c537e62e0a8e5628af8e68fad5107f2`.
+`10d3e8f34a546556f7e3dce14314fde32c537e62e0a8e5628af8e68fad5107f2`. The matrix, the golden check, the
+safety suite and the two-process runs were repeated on the wheel of `e8c6ffc32`, with the same verdicts and
+no lost row.
 
 | Check | Before | After |
 |---|---|---|
@@ -203,6 +205,13 @@ Measured December 22, 2026 on the hosted wheel of `dbcfb211f`, SHA-256
 | Golden metadata, exact level | equal | equal |
 | Safety suite | 923 of 923 | 923 of 923, no verdict moved |
 | Session B against Spark with the cache off, 22 steps | nothing found | equal, except `DROP NAMESPACE` after a plain `DROP TABLE` |
+
+The new cells are 31 statements by name in a session that did not create the table, 6 lists, 6 cells with
+two open sessions, 20 damaged directories and 4 creations. Spark's second session has its table cache off.
+A refusal is recorded as its reason, such as `refused: not found`, because the texts differ between the
+engines. `CREATE NAMESPACE` and `DROP NAMESPACE` are recorded as `done`, because RePark's result frame for
+them has one empty row and Spark's has none. The refused cells are `LC-ESCAPE`, `LC-DAMAGED-GAP-WRITE`
+and `LC-ABSENT-NAMESPACE` under `HADOOP-LOCAL-DISCOVERY-1` and the three `LC-NESTED-*` under `NS-2`.
 
 | Two processes on one table | Statements | Committed | Refused | Lost |
 |---|---:|---:|---:|---:|
