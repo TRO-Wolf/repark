@@ -17,10 +17,10 @@ vendor/iceberg-rust/crates/iceberg/src/transaction/map.md:../../../../AGENTS.md
 vendor/iceberg-rust/crates/iceberg/src/transaction/map.md:../../../../dev/java-interop/map.md
 vendor/iceberg-rust/crates/iceberg/src/transaction/map.md:../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/format/src/variant/map.md:../../../../dev/java-interop/map.md#debug
-vendor/iceberg-rust/crates/iceberg/src/writer/file_writer/map.md:../../../../../dev/java-interop/map.md#debug
-vendor/iceberg-rust/crates/iceberg/src/writer/file_writer/map.md:../../../../../task/f-orc-avro-write-1-ledger.md
-vendor/iceberg-rust/crates/iceberg/src/writer/file_writer/map.md:../../../../../task/pre-epoch-day-decimal-precision-ledger.md
-vendor/iceberg-rust/crates/iceberg/src/writer/map.md:../../../../dev/java-interop/map.md#debug
+vendor/iceberg-rust/crates/write/src/writer/file_writer/map.md:../../../../../dev/java-interop/map.md#debug
+vendor/iceberg-rust/crates/write/src/writer/file_writer/map.md:../../../../../task/f-orc-avro-write-1-ledger.md
+vendor/iceberg-rust/crates/write/src/writer/file_writer/map.md:../../../../../task/pre-epoch-day-decimal-precision-ledger.md
+vendor/iceberg-rust/crates/write/src/writer/map.md:../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/iceberg/tests/map.md:../../../dev/java-interop/map.md
 vendor/iceberg-rust/crates/iceberg/tests/map.md:../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/iceberg/tests/map.md:../../../docs/testing.md

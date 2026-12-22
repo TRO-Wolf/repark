@@ -20,11 +20,11 @@ use std::sync::Arc;
 
 use arrow_array::{Array, ArrayRef, Int32Array, RecordBatch, StringArray};
 use futures::TryStreamExt;
+use repark_iceberg_format::avro::schema_to_avro_schema;
 use tempfile::TempDir;
 
 use crate::arrow::avro_reader::read_avro_data_bytes;
 use crate::arrow::schema_to_arrow_schema;
-use crate::avro::schema_to_avro_schema;
 use crate::expr::Reference;
 use crate::io::{FileIO, LocalFsStorageFactory};
 use crate::memory::MemoryCatalogBuilder;

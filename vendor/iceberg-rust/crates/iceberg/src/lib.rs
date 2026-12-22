@@ -74,7 +74,6 @@ pub use catalog::*;
 
 pub mod view;
 
-mod avro;
 pub mod io;
 
 /// Table maintenance actions (`DeleteOrphanFiles`, …) — the engine-agnostic ports of Java's
@@ -95,6 +94,7 @@ mod read_tests;
 mod scan_tests;
 #[cfg(test)]
 mod write_tests;
+#[allow(missing_docs)]
 pub mod writer;
 
 mod delete_vector_lookup;

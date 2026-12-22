@@ -3341,6 +3341,7 @@ dependencies = [
  "repark-iceberg-io",
  "repark-iceberg-read",
  "repark-iceberg-scan",
+ "repark-iceberg-write",
  "reqwest",
  "roaring",
  "serde",
@@ -5505,6 +5506,34 @@ dependencies = [
  "strum",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "repark-iceberg-write"
+version = "0.9.1"
+dependencies = [
+ "apache-avro",
+ "arrow-array",
+ "arrow-buffer",
+ "arrow-cast",
+ "arrow-ord",
+ "arrow-schema",
+ "arrow-select",
+ "async-trait",
+ "bytes",
+ "flate2",
+ "futures",
+ "itertools 0.13.0",
+ "murmur3",
+ "parquet",
+ "repark-avro",
+ "repark-iceberg-error",
+ "repark-iceberg-format",
+ "repark-iceberg-io",
+ "repark-iceberg-read",
+ "serde",
+ "serde_json",
+ "uuid",
 ]
 
 [[package]]

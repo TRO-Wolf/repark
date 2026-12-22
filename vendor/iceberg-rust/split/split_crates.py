@@ -56,10 +56,9 @@ CATALOG_NAMES = frozenset(
         "ViewCreation",
         "ViewRequirement",
         "ViewUpdate",
-        "strip_trailing_slash",
-        "write_metadata_dir",
     }
 )
+LOCATION_FUNCTIONS = frozenset({"strip_trailing_slash", "write_metadata_dir"})
 ARROW_SCHEMA_NAMES = frozenset(
     {
         "DEFAULT_MAP_FIELD_NAME",
@@ -195,6 +194,8 @@ def home(segments: Segments) -> tuple[str, Segments]:
         return "format", ("spec", *segments[1:])
     if first in CATALOG_NAMES:
         return "format", ("catalog", *segments)
+    if first == "catalog" and second in LOCATION_FUNCTIONS:
+        return "format", (first, "metadata_location", *segments[1:])
     if first == "catalog" and second in CATALOG_NAMES:
         return "format", segments
     return upper_home(segments)
