@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from .corpus import INTEGER, RETRIES, Case, Record
+from .refs import classify_script, gaps
 
 REFERENCE = Path(__file__).with_name("write_reference.json")
 ABSENT = "ERR TABLE_OR_VIEW_NOT_FOUND"
@@ -58,6 +59,8 @@ def _check_write(case: Case, actual: Record, reference: list, oracle: bool) -> s
 
 def classify(case: Case, actual: Record, writes: dict[str, list], oracle: bool = False) -> str:
     """Return a named failure, match, improvement or tracked refusal."""
+    if case.steps:
+        return classify_script(case, actual, oracle)
     expected = case.spark
     baseline = case.baseline
     if actual["ok"]:
@@ -103,6 +106,7 @@ def evaluate(
     writes = load_writes()
     records = []
     failures = []
+    differences = []
     for case in cases:
         actual = observed[case.key]
         verdict = classify(case, actual, writes)
@@ -113,6 +117,9 @@ def evaluate(
             if check.startswith("FAIL"):
                 verdict = f"FAIL Spark drift: {check}"
                 record["verdict"] = verdict
+        if verdict == "DIFFERS_FROM_SPARK":
+            answer = {"spark": case.spark["chains"], "repark": actual["chains"]}
+            differences.append({"id": case.key, "reasons": gaps(case.key), **answer})
         if verdict.startswith("FAIL"):
             failures.append(case.key)
             record.update(
@@ -122,6 +129,7 @@ def evaluate(
     return {
         "passed": not failures,
         "failures": failures,
+        "differences_from_spark": differences,
         "executed": len(records),
         "counts": dict(Counter(r["verdict"] for r in records)),
         "cases": records,

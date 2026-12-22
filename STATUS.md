@@ -1,6 +1,6 @@
 # RePark status
 
-Updated December 21, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
+Updated December 22, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
 
 ## Current milestone
 
@@ -47,6 +47,14 @@ counts and both failed creates leave their default local targets absent.
 RePark alone still refused 43 reads and 38 writes. Those writes preserved
 their targets. The [exposure check](docs/cutover/silver-exposure.md)
 carries missing consumer lineage forward across snapshot reuse.
+
+The hosted wheel of `9f29821d2` contains the branch fix. It matched Spark's rows
+on every ref in all 358 [branch, tag, audit and empty-write scripts](docs/cutover/branch-refs-2026-12-22.md),
+now part of the M0 cases. In 13 its snapshot history differs: an UPDATE or a DELETE
+that matches nothing commits no snapshot, and a merge-on-read MERGE that only adds
+rows is labelled `overwrite` where Spark writes `append`. These differences are open.
+A [golden metadata check](docs/cutover/golden-metadata-2026-12-22.md) now guards
+Iceberg write code against unintended changes. The promotion hold stands.
 
 ## Next decision
 

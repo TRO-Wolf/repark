@@ -1,8 +1,9 @@
 # M0 safety replay
 
 Test one Linux x86-64 RePark wheel on the [original 445 cases](../../../../../docs/cutover/m0-qualification-2026-12-20.md),
-[48 grouping alias cases](../../../../../docs/cutover/alias-chain-2026-12-20.md) and
-[72 grouping and XOR cases](../../../../../docs/cutover/staging-review-2026-12-21.md).
+[48 grouping alias cases](../../../../../docs/cutover/alias-chain-2026-12-20.md),
+[72 grouping and XOR cases](../../../../../docs/cutover/staging-review-2026-12-21.md) and
+[358 branch, tag, write-audit-publish and empty-write scripts](../../../../../docs/cutover/branch-refs-2026-12-22.md).
 All warehouses are local and disposable. The reference uses Spark 4.1.2,
 Iceberg 1.11.0 and UTC. No AWS access is needed.
 
@@ -31,9 +32,9 @@ No candidate result is reused.
 |---|---|
 | `make qualify-safety CASE=f2-shadow` | One grouping query, no JVM |
 | `make qualify-safety CASE=integer-negation/minus_n/true/insert` | One overflow and Spark readback |
-| `make qualify-safety FAMILY=integer-negation` | 104 integer cases. Other families are `f1` through `f6`, `chain`, `grouping`, `xor` and `x`. |
+| `make qualify-safety FAMILY=integer-negation` | 104 integer cases. Other families are `f1` through `f6`, `chain`, `grouping`, `xor`, `refs` and `x`. |
 | `make qualify-safety MODE=affected BASE=origin/staging` | Narrow only explicitly mapped tests and probes. Unknown, empty or unavailable diffs run everything. |
-| `make qualify-safety` | All 565 cases against recorded answers, including 265 independent Spark write checks |
+| `make qualify-safety` | All 923 cases against recorded answers, including 623 independent Spark write checks |
 | `make qualify-safety MODE=live` | Also recompute all Spark answers and compare them with the pinned reference |
 | `make qualify-safety WORKERS=1 REUSE=0` | Isolate every case, including read-only queries, as a timing and interference control |
 
@@ -46,7 +47,7 @@ the first member of a group. The elapsed time includes startup and cleanup.
 
 ## Policy
 
-The digest covers the original, alias-chain and staging-review JSONL files in order.
+The digest covers the original, alias-chain, staging-review and branch-refs JSONL files in order.
 The two grouping regressions can refuse before execution or return the Spark answer.
 All 48 XOR cases must match Spark. Historical wrong results remain available for tests.
 
@@ -64,6 +65,13 @@ All 48 XOR cases must match Spark. Historical wrong results remain available for
   the target absent, including its directory. Repeat both recorded failures
   and verify corrected same-name retries on disposable fixtures. Spark checks
   that the original targets are absent and each retry has the two expected rows.
+- A `refs` script compares every statement's acceptance, the rows and fields on each
+  branch and tag, and each ref's snapshot operations from the root. RePark's own
+  read must equal the Spark readback. A refused statement may leave only what Spark leaves.
+- `DIFFERS_FROM_SPARK` marks 13 named `refs` cases whose history lacks or relabels
+  a snapshot with identical rows. It is neither a match nor a failure. The report
+  repeats them under `differences_from_spark` with both histories, and every run
+  prints them. Any other change in those cases fails.
 - Live runs never replace expected results. Investigate drift against the
   raw `live` observations. Review input changes, regenerate the reference
   with the pinned runtime and review each changed outcome before updating
@@ -80,6 +88,7 @@ All 48 XOR cases must match Spark. Historical wrong results remain available for
 | `dataframes.py` | Translate recorded DataFrame actions to explicit calls without executing Python text |
 | `run.py` | Isolated wheel installation, process batches with scoreboard thread limits, one Iceberg matrix Spark driver |
 | `engine.py` | SQL and DataFrame execution, retries, file checks, snapshot inspection and cross-engine readback |
+| `refs.py` | Script steps, reads of every ref, and the named differences from Spark |
 | `write_reference.json` | Live Spark field signatures and before/after snapshot counts by write ID, in that order |
 | `verdict.py` | Match results, reject missing IDs and drift, and report compatibility gaps |
 
@@ -114,6 +123,9 @@ count. The wheel cache added after this comparison keys uv's unpacked files by
 artifact digest. Each run copies the files into a new installation. A repeated
 `f2-shadow` read took 1.83s with a warm cache. The integer family took 12.23s,
 above the 10s goal. Cold starts and storage contention can take longer.
+
+With the `refs` family a recorded run took 105s and a live run 592s on a busy shared
+host on December 22, 2026. The hosted job has a limit of 30 minutes.
 
 The [published wheel](../../../../../docs/cutover/m0-qualification-2026-12-20.md#what-ran)
 failed 259 checks, including 55 wrong stored results and 37 unexpected commits.
