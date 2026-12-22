@@ -25,12 +25,12 @@ use arrow_schema::SchemaRef as ArrowSchemaRef;
 use parquet::file::metadata::KeyValue;
 use parquet::file::properties::WriterProperties;
 use parquet::schema::types::ColumnPath;
+pub use repark_iceberg_format::pos_delete_schema::pos_delete_schema;
 
 use crate::arrow::schema_to_arrow_schema;
 use crate::metadata_columns::{
     RESERVED_FIELD_ID_DELETE_FILE_PATH, RESERVED_FIELD_ID_DELETE_FILE_POS,
 };
-pub use crate::pos_delete_schema::pos_delete_schema;
 use crate::spec::{DataContentType, DataFile, PartitionKey, PartitionSpec, SchemaRef};
 use crate::writer::base_writer::data_file_writer::resolve_partition_spec_id;
 use crate::writer::file_writer::location_generator::{FileNameGenerator, LocationGenerator};

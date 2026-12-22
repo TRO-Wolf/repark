@@ -32,7 +32,6 @@ mod metrics_collector;
 mod partition_work;
 #[cfg(test)]
 pub mod partitioning_fixtures;
-mod task;
 mod task_group;
 
 use std::collections::HashMap;
@@ -43,6 +42,7 @@ use futures::channel::mpsc::{Sender, channel};
 use futures::stream::BoxStream;
 use futures::{SinkExt, StreamExt, TryStreamExt};
 pub use partition_work::*;
+pub use repark_iceberg_read::scan::task::*;
 pub use task_group::*;
 
 use crate::arrow::{ArrowReaderBuilder, TableFooterCache};
@@ -54,7 +54,6 @@ use crate::metadata_columns::{get_metadata_field_id, is_metadata_column_name};
 use crate::metrics::{MetricsReport, MetricsReporter, ScanReport, TimeUnit, TimerResult};
 use crate::runtime::spawn;
 use crate::scan::metrics_collector::ScanMetricsCollector;
-pub use crate::scan::task::*;
 use crate::spec::{DataContentType, DataFileFormat, ManifestContentType, SnapshotRef};
 
 /// True when `offsets` is strictly ascending (each value > previous). Used to gate within-file

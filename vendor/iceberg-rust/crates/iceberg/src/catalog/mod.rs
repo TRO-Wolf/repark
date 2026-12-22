@@ -17,7 +17,6 @@
 
 //! Catalog API for Apache Iceberg
 
-mod cache_scope;
 pub mod lock;
 pub mod memory;
 mod table_metadata_cache;
@@ -40,12 +39,12 @@ pub(crate) use repark_iceberg_format::catalog::metadata_location::{
     strip_trailing_slash, write_metadata_dir,
 };
 pub use repark_iceberg_format::catalog::update::*;
+pub use repark_iceberg_read::cache_scope::CacheScope;
 pub use table_metadata_cache::{
     TableMetadataCache, TableMetadataCacheStats, load_or_fetch_table_metadata,
 };
 use typed_builder::TypedBuilder;
 
-pub use crate::catalog::cache_scope::CacheScope;
 use crate::io::StorageFactory;
 use crate::table::Table;
 use crate::view::{View, ViewCommit};

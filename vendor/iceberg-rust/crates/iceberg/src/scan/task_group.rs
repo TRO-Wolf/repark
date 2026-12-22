@@ -22,9 +22,8 @@
 //! `CombinedScanTask`). `TableScan::plan_tasks` produces a stream of [`CombinedScanTask`]s; each is
 //! one bin emitted by the bin-packer, holding the file-scan tasks an executor should read together.
 
+use repark_iceberg_read::scan::task::{FileScanTask, merge_tasks};
 use serde::{Deserialize, Serialize};
-
-use crate::scan::task::{FileScanTask, merge_tasks};
 
 /// A group of scan tasks to be read together, porting Java `ScanTaskGroup<T>`.
 ///

@@ -43,10 +43,11 @@
 use std::collections::VecDeque;
 use std::sync::Arc;
 
+use repark_iceberg_read::scan::task::FileScanTask;
+
 use super::task_group::CombinedScanTask;
 use crate::Result;
 use crate::metadata_columns::{RESERVED_FIELD_ID_POS, RESERVED_FIELD_ID_ROW_ID};
-use crate::scan::task::FileScanTask;
 use crate::spec::DataFileFormat;
 
 /// One open bin: the items packed into it plus their running weight total. Mirrors Java

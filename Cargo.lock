@@ -3339,6 +3339,7 @@ dependencies = [
  "repark-iceberg-expr",
  "repark-iceberg-format",
  "repark-iceberg-io",
+ "repark-iceberg-read",
  "reqwest",
  "roaring",
  "serde",
@@ -5443,6 +5444,40 @@ dependencies = [
  "tracing",
  "typed-builder",
  "typetag",
+ "uuid",
+]
+
+[[package]]
+name = "repark-iceberg-read"
+version = "0.9.1"
+dependencies = [
+ "apache-avro",
+ "arrow-arith",
+ "arrow-array",
+ "arrow-buffer",
+ "arrow-cast",
+ "arrow-ord",
+ "arrow-schema",
+ "arrow-select",
+ "arrow-string",
+ "async-trait",
+ "bytes",
+ "flate2",
+ "fnv",
+ "futures",
+ "moka",
+ "orc-rust",
+ "parquet",
+ "repark-avro",
+ "repark-iceberg-error",
+ "repark-iceberg-expr",
+ "repark-iceberg-format",
+ "repark-iceberg-io",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "typed-builder",
  "uuid",
 ]
 

@@ -16,5 +16,5 @@
 // under the License.
 
 //! Avro related codes.
-pub(crate) use repark_avro::{name, ocf};
+pub(crate) use repark_avro::name;
 pub(crate) use repark_iceberg_format::avro::*;

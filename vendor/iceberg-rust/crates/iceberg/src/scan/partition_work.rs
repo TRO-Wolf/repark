@@ -31,12 +31,12 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use futures::{StreamExt, TryStreamExt, stream};
+use repark_iceberg_read::scan::task::FileScanTask;
 
 use super::task_group::CombinedScanTask;
 use super::{ArrowRecordBatchStream, FileScanTaskStream, TableScan};
 use crate::arrow::{ArrowReaderBuilder, TableFooterCache};
 use crate::io::FileIO;
-use crate::scan::task::FileScanTask;
 use crate::spec::Struct;
 use crate::{Error, ErrorKind, Result};
 

@@ -30,7 +30,6 @@ mod manifests;
 mod metadata_log_entries;
 mod metadata_table;
 mod partition_summary;
-pub(crate) mod partition_values;
 mod partitions;
 #[cfg(test)]
 mod pos_delete_counts_tests;

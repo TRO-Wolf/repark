@@ -70,6 +70,7 @@ repark-iceberg-error = { workspace = true }
 repark-iceberg-expr = { workspace = true }
 repark-iceberg-format = { workspace = true }
 repark-iceberg-io = { workspace = true }
+repark-iceberg-read = { workspace = true }
 reqwest = { workspace = true }
 roaring = { workspace = true }
 fastnum = { workspace = true }
@@ -96,6 +97,7 @@ pretty_assertions = { workspace = true }
 rand = { workspace = true }
 regex = { workspace = true }
 repark-iceberg-format = { workspace = true, features = ["test-support"] }
+repark-iceberg-read = { workspace = true, features = ["test-support"] }
 tempfile = { workspace = true }
 minijinja = { workspace = true }
 serde_arrow = { version = "0.14", features = ["arrow-58"] }

@@ -23,6 +23,7 @@ use arrow_array::{Array, ArrayRef, Int32Array, Int64Array, RecordBatch, StringAr
 use arrow_schema::{DataType, Fields};
 use futures::{StreamExt, TryStreamExt, stream};
 use parquet::arrow::PARQUET_FIELD_ID_META_KEY;
+use repark_iceberg_read::arrow::partition_values::append_partition;
 
 use super::data_file::partition_field_ids_by_spec;
 use super::manifest_source::{MetadataScope, collect_manifest_files};
@@ -34,7 +35,6 @@ use crate::expr::visitors::inclusive_projection::InclusiveProjection;
 use crate::expr::visitors::manifest_evaluator::ManifestEvaluator;
 use crate::expr::visitors::residual_evaluator::ResidualEvaluator;
 use crate::expr::{Bind, BoundPredicate, Predicate};
-use crate::inspect::partition_values::append_partition;
 use crate::metadata_columns::{
     RESERVED_FIELD_ID_DELETE_FILE_PATH, RESERVED_FIELD_ID_DELETE_FILE_POS,
 };
