@@ -86,6 +86,8 @@ ABSOLUTE = "is an absolute path — map links must be relative to the map"
 
 TASK_WO_PREFIX = "task/wo/"
 
+IMPORTED_PREFIX = "vendor/iceberg-rust/crates/"
+
 TASK_WO_MAPS: tuple[str, ...] = (
     "task/wo/asof-join-1/map.md",
     "task/wo/attr-view-semantics-1/map.md",
@@ -453,7 +455,11 @@ def run(repo: Path, fix: bool, strict: bool) -> int:
         print(f"ERROR: cannot list tracked files ({error})", file=sys.stderr)
         return 2
 
-    maps = [path for path in tracked if Path(path).name == MAP_NAME]
+    maps = [
+        path
+        for path in tracked
+        if Path(path).name == MAP_NAME and not path.startswith(IMPORTED_PREFIX)
+    ]
     if not maps:
         print("ERROR: no tracked map.md found — refuse to pass closed", file=sys.stderr)
         return 2
