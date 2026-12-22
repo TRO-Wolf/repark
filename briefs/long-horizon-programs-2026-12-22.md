@@ -56,10 +56,12 @@ Decisions:
 - **Out of scope until the label is back:** multi-writer commits, format
   version 4 and table encryption. One writer per table stays the policy.
 - **Upstream watch.** Yes.
-- **Promotion and AWS.** The order is: the parallel row-level writes merged, one
-  full pass of every instrument on the `staging` revision, promotion to `main`,
-  then the AWS acceptance runs. Promotion and each AWS run need the owner's
-  word at that moment.
+- **Promotion and AWS.** One round, on the release candidate: the parallel
+  row-level writes, the decimal literal fix and the Spark differences merged,
+  one full pass of every instrument on that `staging` revision, promotion to
+  `main`, then the AWS acceptance runs. About 19:13 the owner gave both words
+  in advance for that revision once the full pass is green. A release, a
+  change to IAM and any other revision still need their own word.
 
 ### B · Spark compatibility
 
@@ -99,10 +101,32 @@ with the data type under each column name, `NULL` in italics, values cut at
 N rows". The decision is about the display. It does not change the names of
 the DataFrame API.
 
+Decisions about distributed execution, about 19:10. The design is the one in the
+[engine layout](../docs/engine/architecture.md#single-process-and-distributed-are-one-design):
+one coordinator that plans and commits, workers that run plan fragments, files
+between stages first.
+
+- **The Ballista executor is frozen.** `repark-distributed` takes no new work,
+  its CI job moves to a nightly run, and the crate is deleted with DataFusion.
+- **`PROJECT.md` and ADR-0004 follow the engine layout.** The substrate is
+  RePark's own engine. The order of cluster and server is open until writes
+  run on the own engine.
+- **The first target for a cluster is Kubernetes on AWS (EKS).**
+
+What the design asks of present packages: the statement's table handle in the
+catalog-requests package is plain data; scan tasks stay sendable; the storage
+layer takes credentials from the session; the plugin contract carries function
+ids and aggregate state that can be saved and merged before it freezes.
+
 ### D · Performance lab
 
 Aim: a nightly performance record and a gate, with DuckDB as the reference and
-Spark as the floor. The targets are not decided yet.
+Spark as the floor.
+
+Decision, about 19:13: on TPC-H at scale 10, RePark takes at most 2.5 times
+DuckDB's time by the end of February 2027 and 1.5 times at the end of the
+program. Measured on 22 December on one machine: RePark 30.3 s, DuckDB 6.9 s,
+Spark 73.4 s. No paid CI runners until the free CI changes are in and measured.
 
 ### E · Indicators
 
@@ -129,6 +153,21 @@ Decisions:
   aliasing checks on. For comparison, measured on a Polars checkout of 27
   August 2026: no crate forbids `unsafe`, and 81% of its 4,002 uses sit in
   the compute and storage crates.
+- **The list and its entry bar.** Decided about 19:10. Nothing joins the list
+  now. The vendored Iceberg crates go under the workspace lint, and their two
+  uses are kept or replaced by measurement. The first entries come when reads
+  move to the own engine: construction of arrays the kernel just produced,
+  compaction writes for filter and take, row encoding for sort, group-by and
+  exchange keys, the dispatch points for vector instructions, and
+  memory-mapped spill files. Never: parser, analyzer, planners, catalogs,
+  Iceberg metadata and commit, storage, coordinator, indicators. The entry
+  bar: a safe and an unsafe version of the kernel both exist; the gain shows
+  in three builds with different code layout; it is at least 15% on the
+  kernel benchmark and visible on a workload query; the safe version stays as
+  the reference for tests. Measured on 22 December on isolated loops: only a
+  write at a data-dependent position (24% to 31%) and construction without a
+  second check (39% on a cheap function) gained, and the same code moved by
+  up to 30% between two builds from layout alone.
 
 ### G · Build and CI
 
@@ -151,13 +190,14 @@ Decisions, about 18:28:
   lanes are open.
 - **Spark's own test files** run in CI as a separate job after the wheel
   build, fetched at a pinned tag. The job is not a required check at first.
+- **The Ballista job moves to a nightly run** (about 19:10). In the sample it
+  used 469 of 3,861 runner-minutes.
 
 ## Still open
 
 | Question | State |
 |---|---|
-| Speed targets and paid runners | Pending. |
 | Who runs the exposure check on the silver job | Pending. |
-| Whether `repark.write.max-concurrent-files` becomes a true cap for rewrites | Pending. |
-| Which crates enter the kernel list first, and on what measurement | To be planned. |
-| The distributed architecture and what it asks of present work | To be discussed. |
+| Whether `repark.write.max-concurrent-files` becomes a true cap for rewrites | The owner asked for a measurement on large files first. A rewrite of 64 small files used the same memory with one writer as with 26. |
+| Which job outgrows one machine | Pending. |
+| Whether the cluster or the server is built first | Open until writes run on the own engine. |
