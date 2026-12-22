@@ -652,6 +652,24 @@ fn a_missing_required_field_fails_with_the_first_entry_only() {
 }
 
 #[test]
+fn a_default_of_the_wrong_type_does_not_matter_to_the_new_route() {
+    let (metadata, entry) = one_partition(&PrimitiveType::Int, Literal::int(7));
+    let bytes = encode(&metadata, std::slice::from_ref(&entry)).unwrap();
+    let schema = String::from_utf8(header_value(&bytes, "avro.schema")).unwrap();
+    let broken = schema.replace(
+        r#""type":"int","default":0"#,
+        r#""type":"int","default":"zero""#,
+    );
+    assert_ne!(schema, broken);
+    let broken = with_header_value(&bytes, "avro.schema", broken.as_bytes());
+    assert!(oracle::read_manifest(&broken, None).is_err());
+    assert_eq!(
+        read_manifest(&broken, None).unwrap(),
+        read_manifest(&bytes, None).unwrap()
+    );
+}
+
+#[test]
 fn a_broken_table_schema_needs_the_fallback_in_both() {
     let random = &mut Random::new(23);
     let metadata = metadata(random, FormatVersion::V2);

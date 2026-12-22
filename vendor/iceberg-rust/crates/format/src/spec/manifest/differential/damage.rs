@@ -171,6 +171,26 @@ fn blocks_that_lie_are_refused() {
 }
 
 #[test]
+fn an_entry_that_is_cut_at_its_end_is_refused_and_not_filled_with_nulls() {
+    let random = &mut Random::new(8);
+    let metadata = metadata(random, FormatVersion::V2);
+    let mut entry = entry(random, &metadata);
+    entry.data_file.referenced_data_file = None;
+    entry.data_file.content_offset = None;
+    entry.data_file.content_size_in_bytes = None;
+    let bytes = encode(&metadata, std::slice::from_ref(&entry)).unwrap();
+    let (_, entries) = read_manifest(&bytes, None).unwrap();
+    let sample = Sample { bytes, entries };
+    let (_, block) = layout(&sample.bytes).blocks.swap_remove(0);
+    for cut in 1..=3 {
+        let bytes = with_block(&sample, 1, None, &block[..block.len() - cut]);
+        let filled = oracle::read_manifest(&bytes, None).unwrap().1;
+        assert_eq!(filled, sample.entries, "{cut} bytes less");
+        refused(&bytes, "an entry without its end");
+    }
+}
+
+#[test]
 fn an_empty_block_does_not_hide_the_blocks_after_it() {
     let sample = &samples()[2];
     let (count, block) = layout(&sample.bytes).blocks.swap_remove(0);

@@ -12,7 +12,7 @@ through the generic `apache-avro` route, designs a codec for these two schemas, 
 | Unit | microseconds, the median of 21 batches of about 20 ms. The test binary uses the system allocator |
 | Input | manifests held in memory, written by RePark's own writer |
 
-An entry of these inputs has a path of 105 characters and nine columns with sizes, counts and both
+An entry of these inputs has a path of about 100 characters and nine columns with sizes, counts and both
 bounds: long, int, double, two strings, date, timestamp with zone, decimal(12,2) and boolean. The
 partitioned inputs have an identity string, a day and a bucket. RePark writes blocks uncompressed.
 The `deflate` rows hold the same entries as Iceberg Java compresses them.
@@ -47,11 +47,12 @@ The `deflate` rows hold the same entries as Iceberg Java compresses them.
   rest of the code uses.
 
 "Resolve" and "blocks to values" are differences of two measurements, so small numbers there are
-noise and an empty cell is below it. The two rows of 1,000 entries for version 2 without compression
-repeat version 3, which writes the same bytes and had the quieter run.
+noise and an empty cell is below it. A stage of 1,000 entries keeps all its results in memory, which the
+whole route does not. So these stages add up to more than the whole. For version 2, 1,000 entries
+without compression are the numbers of version 3, which had the quieter run and the same entries.
 
 **One entry costs 520 to 690 microseconds, and 90 % of that is schema handling. One more entry costs
-19 to 24 microseconds,** two thirds of it for building the value tree.
+19 to 24 microseconds,** about two thirds of it for building the value tree.
 
 The manifests of the [planning benchmark](iceberg-dml-planning-2026-12-22.md) have four columns, two
 of them with bounds:
@@ -91,7 +92,7 @@ their names and signatures.
 3. **Keep the plan.** Manifests of one table repeat the same header text. A small cache maps the texts
    of the Avro schema, the table schema, the partition spec and the other header values to the plan and
    the parsed table metadata. The key is the whole text, so an entry can never be stale. The cache holds
-   at most 64 plans and 8 MiB of text. It holds no manifest and no entry.
+   at most 64 plans and 4 MiB of text. It holds no manifest and no entry.
 4. **Decode straight into the structs.** The partition tuple is written into a vector of the right
    length, in the order of the partition type. A bound is converted from the bytes in the block to its
    typed value. No value tree and no serde step remain.
@@ -119,7 +120,7 @@ I read these sources on December 22, 2026.
 
 - **Polars** has its own container reader for Iceberg. Its decoders walk the writer schema and take or
   skip each field, matched by field id. RePark does the same, but builds a plan once instead of walking
-  the schema for every entry, and falls back on names first because older RePark files need it.
+  the schema for every entry. It matches names before ids, so that it reads every file as before.
 - **DuckDB** scans a manifest into its columnar vectors and builds entries from typed iterators. It
   keeps bounds as raw bytes. RePark's structs hold typed bounds, so it converts them while reading.
 - **Iceberg Java** builds a read plan: pairs of position and reader in file order, plus constants for
@@ -128,7 +129,7 @@ I read these sources on December 22, 2026.
 
 ### The old route as the oracle
 
-The generic route stays in the crate, compiled only for tests. Every test compares the two: the same
+The generic route stays in the crate, compiled only for tests. The tests compare the two: the same
 structs from the same bytes, the same bytes from the same structs, and an error of the same kind for
 damaged input.
 
@@ -202,7 +203,7 @@ same day on this host. Planning in RePark is still on one thread.
 ## Where the two routes differ
 
 Everything the old route read, the new one reads to the same structs, with the exceptions below. Every
-row has a test.
+row has a test, except the block over 512 MiB, which I know from the source of `apache-avro`.
 
 **Refused now.** The old route returned an answer, and it was wrong or incomplete:
 
@@ -235,13 +236,14 @@ columns of type `DECIMAL(9,2)`.
 partition spec, the old route swapped their values. The new one goes by name. No known writer
 produces such a file.
 
-**Kept on purpose.** Iceberg Java since 1.5 writes the file counts of a version 1 manifest list as
-`added_files_count`, `existing_files_count` and `deleted_files_count`. RePark knows only the older names there and
-reads the counts as unknown. The new route could find them by field id. It does not, because that would
+**Kept on purpose.** Iceberg Java 1.11.0 writes the file counts of a version 1 manifest list as
+`added_files_count`, `existing_files_count` and `deleted_files_count`. RePark knows only the older names
+there and reads the counts as unknown. The new route could find them by field id. It does not, because that would
 change what RePark writes when it copies those rows into its next manifest list.
 
-**Writing.** A decimal partition value that does not fit its type is an error. It used to be a panic. `write_data_files_to_avro` returns the number of bytes it wrote, as documented. It used
-to return the size of the last block. Nothing in RePark calls it.
+**Writing.** A decimal partition value that does not fit its type is an error. It used to be a panic.
+`write_data_files_to_avro` returns the number of bytes it wrote, as documented. It used to return the
+size of the last block. Nothing in RePark calls it.
 
 ## What today's writer gets wrong
 
