@@ -66,7 +66,6 @@ extern crate core;
 
 pub use repark_iceberg_catalog::catalog::*;
 pub use repark_iceberg_catalog::view;
-use repark_iceberg_error::error;
 pub use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
 pub use repark_iceberg_scan::{cache, events, inspect, metrics, scan, table, test_utils};
 pub use repark_iceberg_txn::delete_vector_lookup::live_deletion_vectors_by_data_file;
@@ -76,7 +75,7 @@ pub mod io;
 
 /// Table maintenance actions (`DeleteOrphanFiles`, …) — the engine-agnostic ports of Java's
 /// `org.apache.iceberg.actions` that operate on a committed table rather than producing a snapshot.
-pub mod maintenance;
+pub use repark_iceberg_maintenance::maintenance;
 
 pub mod expr;
 

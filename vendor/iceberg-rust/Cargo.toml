@@ -26,6 +26,7 @@ members = [
   "crates/iceberg",
   "crates/integrations/*",
   "crates/io",
+  "crates/maintenance",
   "crates/read",
   "crates/scan",
   "crates/sketches",
@@ -122,6 +123,7 @@ repark-iceberg-error = { version = "0.9.1", path = "./crates/error" }
 repark-iceberg-expr = { version = "0.9.1", path = "./crates/expr" }
 repark-iceberg-format = { version = "0.9.1", path = "./crates/format" }
 repark-iceberg-io = { version = "0.9.1", path = "./crates/io" }
+repark-iceberg-maintenance = { version = "0.9.1", path = "./crates/maintenance" }
 repark-iceberg-read = { version = "0.9.1", path = "./crates/read" }
 repark-iceberg-scan = { version = "0.9.1", path = "./crates/scan" }
 repark-iceberg-txn = { version = "0.9.1", path = "./crates/txn" }
