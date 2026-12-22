@@ -28,10 +28,10 @@ use parquet::schema::types::ColumnPath;
 
 use crate::arrow::schema_to_arrow_schema;
 use crate::metadata_columns::{
-    RESERVED_FIELD_ID_DELETE_FILE_PATH, RESERVED_FIELD_ID_DELETE_FILE_POS, delete_file_path_field,
-    delete_file_pos_field,
+    RESERVED_FIELD_ID_DELETE_FILE_PATH, RESERVED_FIELD_ID_DELETE_FILE_POS,
 };
-use crate::spec::{DataContentType, DataFile, PartitionKey, PartitionSpec, Schema, SchemaRef};
+pub use crate::pos_delete_schema::pos_delete_schema;
+use crate::spec::{DataContentType, DataFile, PartitionKey, PartitionSpec, SchemaRef};
 use crate::writer::base_writer::data_file_writer::resolve_partition_spec_id;
 use crate::writer::file_writer::location_generator::{FileNameGenerator, LocationGenerator};
 use crate::writer::file_writer::rolling_writer::{RollingFileWriter, RollingFileWriterBuilder};
@@ -40,17 +40,6 @@ use crate::writer::file_writer::{
 };
 use crate::writer::{IcebergWriter, IcebergWriterBuilder};
 use crate::{Error, ErrorKind, Result};
-
-/// Builds the Iceberg position-delete schema: required `file_path: string` then `pos: long`.
-/// The reserved ids come from [`crate::metadata_columns`], so they match Java.
-pub fn pos_delete_schema() -> Result<Schema> {
-    Schema::builder()
-        .with_fields(vec![
-            delete_file_path_field().clone(),
-            delete_file_pos_field().clone(),
-        ])
-        .build()
-}
 
 /// Parquet [`WriterProperties`] for position-delete files.
 ///

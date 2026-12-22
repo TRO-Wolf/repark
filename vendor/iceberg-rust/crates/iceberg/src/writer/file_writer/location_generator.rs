@@ -23,8 +23,8 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
+use crate::catalog::strip_trailing_slash;
 use crate::spec::{DataFileFormat, PartitionKey, TableMetadata, TableProperties};
-use crate::utils::strip_trailing_slash;
 use crate::{Error, ErrorKind, Result};
 
 /// `LocationGenerator` used to generate the location of data file.

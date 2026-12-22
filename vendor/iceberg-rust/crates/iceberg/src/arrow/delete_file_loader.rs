@@ -36,9 +36,9 @@ use crate::metadata_columns::{
     RESERVED_COL_NAME_DELETE_FILE_PATH, RESERVED_COL_NAME_DELETE_FILE_POS,
     RESERVED_FIELD_ID_DELETE_FILE_PATH, RESERVED_FIELD_ID_DELETE_FILE_POS,
 };
+use crate::pos_delete_schema::pos_delete_schema;
 use crate::scan::{ArrowRecordBatchStream, FileScanTaskDeleteFile};
 use crate::spec::{DataFileFormat, Schema, SchemaRef};
-use crate::writer::base_writer::position_delete_writer::pos_delete_schema;
 use crate::{Error, ErrorKind, Result};
 
 const DELETE_FILE_READ_BATCH_SIZE: usize = 1024;

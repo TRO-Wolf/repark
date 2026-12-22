@@ -17,8 +17,6 @@
 
 use std::num::NonZeroUsize;
 
-pub(crate) use crate::catalog::strip_trailing_slash;
-
 // Use a default value of 1 as the safest option.
 // See https://doc.rust-lang.org/std/thread/fn.available_parallelism.html#limitations
 // for more details.
