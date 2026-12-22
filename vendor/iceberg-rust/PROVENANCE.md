@@ -40,7 +40,7 @@ Links from the imported documents into those directories are dead here.
 |---|---|---|
 | `Cargo.toml` | Six lines removed: the members `crates/examples`, `crates/integration_tests` and `crates/sqllogictest`, and the path entries of the HMS, REST and SQL catalogs | They name crates that were left out |
 | `crates/iceberg/testdata/interop/manage_snapshots/*/java_evolved.metadata.json` (seven files) | The home directory at the start of `metadata-log[0].metadata-file` became `/workspace` | The original names a developer's machine. `interop_manage_snapshots.rs` compares refs and the current snapshot id, not this field |
-| `crates/integrations/datafusion/src/physical_plan/delete.rs`, `update.rs` and `row_lineage.rs` | Copy-on-write DELETE and UPDATE run over file groups. `cow_scan_stream` became `cow_scan`, which returns the scan | Both passes ran in one task. |
+| `crates/integrations/datafusion/src/physical_plan/delete.rs`, `update.rs` and `row_lineage.rs` | Copy-on-write DELETE and UPDATE run over file groups. `cow_scan_stream` became `cow_scan`, which returns the scan | Both passes ran in one task. See [the measurements](../../docs/perf/iceberg-row-level-writes-2026-12-22.md) |
 | `crates/integrations/datafusion/src/lib.rs`, `src/physical_plan/mod.rs` and `src/physical_plan/map.md` | The new module, the export of `split_files_by_size` and the map rows | As above |
 
 Added files, written for RePark:

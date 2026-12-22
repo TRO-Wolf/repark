@@ -130,7 +130,7 @@ where they are read. Other rows of a partitioned table are hashed by partition v
 one value has one writer. Two shapes keep the one-task writer: a declared sort order, because it
 sorts the whole input, and a partition field on a nested column, because the hash expression
 names top-level columns. A failed writer stops the others, and the files that were already
-finished are deleted.
+finished are deleted. Measurements: [the note](../../../../docs/perf/iceberg-row-level-writes-2026-12-22.md).
 
 ## I want to...
 
