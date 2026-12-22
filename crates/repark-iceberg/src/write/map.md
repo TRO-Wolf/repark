@@ -16,7 +16,7 @@ submap links its files. The pre-condensation record is
 | overwrite | [overwrite.rs](overwrite.rs), [overwrite_filter/map.md](overwrite_filter/map.md), [overwrite_filter.rs](overwrite_filter.rs), [overwrite_scope.rs](overwrite_scope.rs), [partition_overwrite.rs](partition_overwrite.rs), [partitioned_files.rs](partitioned_files.rs), [partition_write.rs](partition_write.rs) | full-table and partition overwrites, scopes |
 | predicate | [predicate_dml/map.md](predicate_dml/map.md), [predicate_dml.rs](predicate_dml.rs), [conflict_filter.rs](conflict_filter.rs), [position_delete.rs](position_delete.rs), [position_delete_batch.rs](position_delete_batch.rs), [file_scoped_rewrite.rs](file_scoped_rewrite.rs), [outer_capture.rs](outer_capture.rs), [qualifier_capture.rs](qualifier_capture.rs) | DELETE/UPDATE, conflict filters, branch-aware position deletes |
 | merge | [merge/map.md](merge/map.md) | MERGE INTO semantics |
-| row-level | [row_level.rs](row_level.rs), [row_level_tests.rs](row_level_tests.rs), [row_level_writer_tests.rs](row_level_writer_tests.rs), [partition_write.rs](partition_write.rs) | parallel writers of DELETE, UPDATE and MERGE |
+| row-level | [row_level.rs](row_level.rs), [row_level_tests.rs](row_level_tests.rs), [row_level_writer_tests.rs](row_level_writer_tests.rs), [row_level_failure_tests.rs](row_level_failure_tests.rs), [faulty_storage_tests.rs](faulty_storage_tests.rs), [partition_write.rs](partition_write.rs) | parallel writers of DELETE, UPDATE and MERGE; what a failed statement leaves |
 | statement | [statement_writes/map.md](statement_writes/map.md), [statement_writes.rs](statement_writes.rs), [insert_gate.rs](insert_gate.rs), [insert_defaults/map.md](insert_defaults/map.md), [insert_defaults.rs](insert_defaults.rs), [sql_text.rs](sql_text.rs), [static_value.rs](static_value.rs) | statement writes, INSERT gate, defaults |
 | conform | [conform.rs](conform.rs), [conform_stage/map.md](conform_stage/map.md), [conform_stage.rs](conform_stage.rs), [store_assign.rs](store_assign.rs), [store_cast.rs](store_cast.rs), [store_fold.rs](store_fold.rs), [store_overflow/map.md](store_overflow/map.md), [store_overflow.rs](store_overflow.rs), [negated_null_store.rs](negated_null_store.rs), [void_store.rs](void_store.rs), [ntz_store.rs](ntz_store.rs) | schema conform, store assignment, casts, overflow |
 | evolution | [schema_evolution/map.md](schema_evolution/map.md), [schema_evolution.rs](schema_evolution.rs), [struct_pairing/map.md](struct_pairing/map.md), [struct_pairing.rs](struct_pairing.rs), [nested_column.rs](nested_column.rs), [nested_type_sql.rs](nested_type_sql.rs), [nested_ns_gate/map.md](nested_ns_gate/map.md), [nested_ns_gate.rs](nested_ns_gate.rs), [name_resolution.rs](name_resolution.rs), [map_key_change.rs](map_key_change.rs), [column_move.rs](column_move.rs) | schema evolution, struct pairing, nested writes |
@@ -125,12 +125,22 @@ small files are merged. That is more than tidiness: a file per tiny source lets 
 empty every file it touches, and its snapshot is then `delete` where Spark records `overwrite`.
 New rows of a merge-on-read statement, and of a MERGE that rewrites nothing, are dealt batch by
 batch to `max-concurrent-files` writers, in a fixed order.
-That setting at 1 still means one writer. Rows that stay in their Iceberg partition are written
+That setting is a cap there and for position-delete files. For a rewrite, as for CTAS, it only
+chooses: 1 means one writer, and 2 or more means one per file group. The
+[session guide](../../../../docs/guide/session-and-conf.md#iceberg-writers) has the table.
+Rows that stay in their Iceberg partition are written
 where they are read. Other rows of a partitioned table are hashed by partition value first, so
 one value has one writer. Two shapes keep the one-task writer: a declared sort order, because it
 sorts the whole input, and a partition field on a nested column, because the hash expression
-names top-level columns. A failed writer stops the others, and the files that were already
-finished are deleted. Measurements: [the note](../../../../docs/perf/iceberg-row-level-writes-2026-12-22.md).
+names top-level columns. A failed writer stops the others.
+Measurements: [the note](../../../../docs/perf/iceberg-row-level-writes-2026-12-22.md).
+
+A statement that fails or is cancelled deletes every file it opened, finished or not. MERGE,
+DELETE and UPDATE write through `Table::begin_write`: its `FileIO` records each path that is
+opened, and its `WriteAttempt` deletes them when the statement returns an error or is dropped.
+Files stay once the request to the catalog was sent and not refused, because the commit may have
+landed. [The note](../../../../docs/perf/iceberg-row-level-writes-2026-12-22.md#files-after-a-failure)
+lists each case, and what an object store keeps.
 
 ## I want to...
 

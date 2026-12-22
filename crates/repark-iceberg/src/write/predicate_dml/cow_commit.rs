@@ -20,6 +20,16 @@ pub(super) struct IdentityRewrite<'a> {
     pub(super) assigned: &'a [String],
 }
 
+impl IdentityRewrite<'_> {
+    pub(super) fn without_rows(pairs: Vec<PositionDeletePair>) -> Self {
+        Self {
+            pairs,
+            updated: Vec::new(),
+            assigned: &[],
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) async fn commit_identity_cow(
     ctx: &SessionContext,

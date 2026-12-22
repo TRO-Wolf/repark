@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::{Debug, Formatter};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex};
 
 use datafusion::arrow::array::{RecordBatch, UInt64Array};
 use datafusion::arrow::datatypes::{DataType, Field, Schema as ArrowSchema, SchemaRef};
@@ -40,36 +40,6 @@ enum PartitionRows {
         write_schema: SchemaRef,
         staging: WriterStagingOverrides,
     },
-}
-
-impl PartitionRows {
-    fn closes_files_on_failure(&self) -> bool {
-        matches!(self, Self::RowLevel { .. })
-    }
-}
-
-type SourceError = Arc<Mutex<Option<DataFusionError>>>;
-
-fn end_at_error(
-    close_files: bool,
-    source_error: &SourceError,
-    item: Result<RecordBatch>,
-) -> Option<Result<RecordBatch>> {
-    match item {
-        Err(error) if close_files => {
-            let mut held = source_error.lock().unwrap_or_else(PoisonError::into_inner);
-            *held = Some(error);
-            None
-        }
-        item => Some(item),
-    }
-}
-
-fn take_error(source_error: &SourceError) -> Option<DataFusionError> {
-    source_error
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .take()
 }
 
 pub struct IcebergPartitionWriteExec {
@@ -197,7 +167,6 @@ impl ExecutionPlan for IcebergPartitionWriteExec {
         let rows = self.rows.clone();
 
         let written = futures::stream::once(async move {
-            let source_error = Arc::new(Mutex::new(None));
             let batches = Box::pin(
                 input
                     .execute(partition, context)?
@@ -211,13 +180,7 @@ impl ExecutionPlan for IcebergPartitionWriteExec {
                         futures::future::ready(
                             item.is_err() || !observe_abort.load(Ordering::SeqCst),
                         )
-                    })
-                    .scan(
-                        (rows.closes_files_on_failure(), Arc::clone(&source_error)),
-                        |(close, source_error), item| {
-                            futures::future::ready(end_at_error(*close, source_error, item))
-                        },
-                    ),
+                    }),
             );
             let files = write_partition_rows(&table, batches, one_writer, &rows)
                 .await
@@ -227,9 +190,6 @@ impl ExecutionPlan for IcebergPartitionWriteExec {
                 .lock()
                 .map_err(|_| poisoned_collector())?
                 .insert(partition, files);
-            if let Some(error) = take_error(&source_error) {
-                return Err(error);
-            }
             RecordBatch::try_new(
                 result_schema,
                 vec![Arc::new(UInt64Array::from(vec![count]))],

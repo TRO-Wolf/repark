@@ -17,6 +17,8 @@ pub mod encryption;
 #[cfg(test)]
 mod encryption_tests;
 pub mod fanout_order;
+#[cfg(test)]
+mod faulty_storage_tests;
 pub(crate) mod file_order;
 pub mod file_scoped_rewrite;
 pub mod format_version;
@@ -56,6 +58,8 @@ pub mod predicate_dml;
 pub mod qualifier_capture;
 pub mod resource_bound;
 mod row_level;
+#[cfg(test)]
+mod row_level_failure_tests;
 #[cfg(test)]
 mod row_level_tests;
 #[cfg(test)]

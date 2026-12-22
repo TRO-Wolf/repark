@@ -9,7 +9,7 @@ use datafusion::physical_plan::ExecutionPlanProperties;
 use datafusion::prelude::{SessionConfig, SessionContext};
 use futures::TryStreamExt;
 use iceberg::arrow::schema_to_arrow_schema;
-use iceberg::io::LocalFsStorageFactory;
+use iceberg::io::{LocalFsStorageFactory, StorageFactory};
 use iceberg::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
 use iceberg::spec::{
     DataFile, FormatVersion, Literal, ManifestContentType, NestedField, NullOrder, Operation,
@@ -37,17 +37,17 @@ pub(super) type Row = (i32, Option<String>, i32);
 
 pub(super) struct Fixture {
     _warehouse: TempDir,
-    root: std::path::PathBuf,
-    catalog: Arc<dyn Catalog>,
-    ident: TableIdent,
+    pub(super) root: std::path::PathBuf,
+    pub(super) catalog: Arc<dyn Catalog>,
+    pub(super) ident: TableIdent,
 }
 
 #[derive(Clone, Copy)]
 pub(super) struct Shape {
-    format: FormatVersion,
-    partitioned: bool,
-    mode: &'static str,
-    extra: Option<(&'static str, &'static str)>,
+    pub(super) format: FormatVersion,
+    pub(super) partitioned: bool,
+    pub(super) mode: &'static str,
+    pub(super) extra: Option<(&'static str, &'static str)>,
 }
 
 pub(super) const PLAIN: Shape = Shape {
@@ -88,12 +88,16 @@ fn file_of(id: i32) -> i32 {
 }
 
 pub(super) async fn fixture(shape: Shape) -> Fixture {
+    fixture_on(shape, Arc::new(LocalFsStorageFactory)).await
+}
+
+pub(super) async fn fixture_on(shape: Shape, storage: Arc<dyn StorageFactory>) -> Fixture {
     let warehouse = TempDir::new().expect("warehouse");
     let root = warehouse.path().to_path_buf();
     let path = root.to_str().expect("utf-8 path").to_string();
     let catalog: Arc<dyn Catalog> = Arc::new(
         MemoryCatalogBuilder::default()
-            .with_storage_factory(Arc::new(LocalFsStorageFactory))
+            .with_storage_factory(storage)
             .load(
                 "memory",
                 HashMap::from([(MEMORY_CATALOG_WAREHOUSE.to_string(), path)]),
@@ -167,7 +171,7 @@ impl Fixture {
         self.catalog.load_table(&self.ident).await.expect("load")
     }
 
-    async fn files(&self) -> Vec<DataFile> {
+    pub(super) async fn files(&self) -> Vec<DataFile> {
         let table = self.table().await;
         let metadata = table.metadata();
         let snapshot = metadata.current_snapshot().expect("snapshot");
@@ -250,13 +254,18 @@ impl Fixture {
         self.table().await.metadata().snapshots().count()
     }
 
-    async fn delete(&self, ctx: &SessionContext, selection: &str) -> Result<()> {
+    pub(super) async fn delete(&self, ctx: &SessionContext, selection: &str) -> Result<()> {
         let spec =
             PredicateDmlSpec::identity(self.ident.clone(), "t".to_string(), selection.to_string());
         execute_predicate_dml(ctx, &self.catalog, &spec).await
     }
 
-    async fn update(&self, ctx: &SessionContext, set: (&str, &str), selection: &str) -> Result<()> {
+    pub(super) async fn update(
+        &self,
+        ctx: &SessionContext,
+        set: (&str, &str),
+        selection: &str,
+    ) -> Result<()> {
         let mut spec =
             PredicateDmlSpec::identity(self.ident.clone(), "t".to_string(), selection.to_string());
         spec.assignments = Some(vec![(set.0.to_string(), set.1.to_string())]);
@@ -264,23 +273,33 @@ impl Fixture {
     }
 
     pub(super) fn parquet_files(&self) -> HashSet<std::path::PathBuf> {
-        let mut found = HashSet::new();
-        let mut folders = vec![self.root.clone()];
-        while let Some(folder) = folders.pop() {
-            for entry in std::fs::read_dir(folder).expect("read folder").flatten() {
-                let path = entry.path();
-                if path.is_dir() {
-                    folders.push(path);
-                } else if path
-                    .extension()
-                    .is_some_and(|extension| extension == "parquet")
-                {
-                    found.insert(path);
-                }
-            }
-        }
+        let mut found = self.every_file();
+        found.retain(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "parquet")
+        });
         found
     }
+
+    pub(super) fn every_file(&self) -> HashSet<std::path::PathBuf> {
+        files_under(&self.root)
+    }
+}
+
+pub(super) fn files_under(root: &std::path::Path) -> HashSet<std::path::PathBuf> {
+    let mut found = HashSet::new();
+    let mut folders = vec![root.to_path_buf()];
+    while let Some(folder) = folders.pop() {
+        for entry in std::fs::read_dir(folder).expect("read folder").flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                folders.push(path);
+            } else if !path.to_string_lossy().ends_with(".metadata.json") {
+                found.insert(path);
+            }
+        }
+    }
+    found
 }
 
 fn int32(batch: &RecordBatch, column: usize) -> &Int32Array {
@@ -309,7 +328,7 @@ pub(super) fn session(target_partitions: usize, writers: usize) -> SessionContex
     session_with(target_partitions, writers, 1)
 }
 
-fn session_with(
+pub(super) fn session_with(
     target_partitions: usize,
     writers: usize,
     min_group_bytes: usize,
@@ -597,7 +616,7 @@ async fn a_sorted_table_is_still_sorted_as_a_whole() {
     assert!(files.iter().all(|file| file.sort_order_id() == Some(1)));
 }
 
-fn merge(source: &str) -> MergeSpec {
+pub(super) fn merge(source: &str) -> MergeSpec {
     MergeSpec {
         target: TableIdent::new(NamespaceIdent::new("sales".to_string()), "t".to_string()),
         target_alias: "t".to_string(),
@@ -624,7 +643,7 @@ fn merge(source: &str) -> MergeSpec {
     }
 }
 
-fn register_changes(ctx: &SessionContext) {
+pub(super) fn register_changes(ctx: &SessionContext) {
     let ids: Vec<i32> = (0..FILES * ROWS + 50)
         .filter(|id| id % 10 == 3 || *id >= FILES * ROWS)
         .collect();
@@ -634,7 +653,7 @@ fn register_changes(ctx: &SessionContext) {
         .expect("register");
 }
 
-fn merged() -> Vec<Row> {
+pub(super) fn merged() -> Vec<Row> {
     let mut rows = seeded(|id| {
         let mut row = unchanged(id);
         if id % 10 == 3 {

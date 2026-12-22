@@ -183,6 +183,7 @@ async fn execute_merge_inner(
         None, // full snapshot for discovery + insert anti-join (filter may prune files/rows)
     )
     .with_partition_sink(Arc::clone(&partitions));
+    let (table, attempt) = table.begin_write().map_err(iceberg_err)?;
     let target_name = target_table::register_target_scan(ctx, scan)?;
     let target = MergeTarget {
         empty,
@@ -193,6 +194,7 @@ async fn execute_merge_inner(
         conflict_filter: merge_conflict_filter(spec, &table),
     };
     let result = plan_and_commit(ctx, catalog, spec, &target, &target_name, mode).await;
+    let result = attempt.finish(result).await;
     // Non-fatal for the MERGE result — but never silent (resource leak under repeated MERGEs).
     let _ = deregister_merge_scratch(ctx, &target_name);
     result

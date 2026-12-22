@@ -247,25 +247,22 @@ pub async fn execute_predicate_dml(
         None,
     )
     .with_partition_sink(Arc::clone(&partitions));
+    let (table, attempt) = table.begin_write().map_err(iceberg_err)?;
     let target_name = register_target_scan(ctx, scan)?;
     let result = match collect_identity_pairs(ctx, &target_name, spec).await {
         Ok(pairs) if pairs.is_empty() => Ok(()),
         Ok(pairs) => match mode {
             DeleteWriteMode::CopyOnWrite => {
-                commit_identity_cow(
+                Box::pin(commit_identity_cow(
                     ctx,
                     catalog,
                     &table,
                     &write_schema,
                     snapshot_id,
-                    IdentityRewrite {
-                        pairs,
-                        updated: Vec::new(),
-                        assigned: &[],
-                    },
+                    IdentityRewrite::without_rows(pairs),
                     &scope,
                     spec.branch.as_deref(),
-                )
+                ))
                 .await
             }
             DeleteWriteMode::MergeOnRead => {
@@ -285,7 +282,7 @@ pub async fn execute_predicate_dml(
         Err(error) => Err(error),
     };
     let _ = deregister_merge_scratch(ctx, &target_name);
-    result
+    attempt.finish(result).await
 }
 
 /// Identity UPDATE selects `(_file, _pos)` then applies `MoR` delete+append or COW rewrite.
@@ -328,6 +325,7 @@ async fn execute_identity_update(
         None,
     )
     .with_partition_sink(Arc::clone(&partitions));
+    let (table, attempt) = table.begin_write().map_err(iceberg_err)?;
     let target_name = register_target_scan(ctx, scan)?;
     let values_schema = update_values_schema(&write_schema, table_carries_merge_lineage(&table));
     let result = match collect_identity_update_rows(ctx, &target_name, spec, &values_schema).await {
@@ -336,7 +334,7 @@ async fn execute_identity_update(
             DeleteWriteMode::CopyOnWrite => {
                 let assigned: Vec<String> =
                     assignments.iter().map(|(name, _)| name.clone()).collect();
-                commit_identity_cow(
+                Box::pin(commit_identity_cow(
                     ctx,
                     catalog,
                     &table,
@@ -349,7 +347,7 @@ async fn execute_identity_update(
                     },
                     &scope,
                     spec.branch.as_deref(),
-                )
+                ))
                 .await
             }
             DeleteWriteMode::MergeOnRead => {
@@ -370,7 +368,7 @@ async fn execute_identity_update(
         Err(error) => Err(error),
     };
     let _ = deregister_merge_scratch(ctx, &target_name);
-    result
+    attempt.finish(result).await
 }
 
 /// Run `SELECT _file, _pos FROM scratch AS alias WHERE <original predicate>`.

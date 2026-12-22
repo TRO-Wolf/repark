@@ -12,6 +12,7 @@ use datafusion::physical_plan::streaming::{PartitionStream, StreamingTableExec};
 use datafusion::physical_plan::{ExecutionPlan, SendableRecordBatchStream};
 use futures::StreamExt;
 use iceberg::spec::DataFile;
+use iceberg_datafusion::IcebergCatalogProvider;
 
 use super::row_level::{RowLevelWrite, rows_in_memory};
 use super::row_level_tests::{PLAIN, arrow_schema, batch, fixture, seeded, session, unchanged};
@@ -186,6 +187,29 @@ async fn new_rows_are_dealt_to_the_writers_in_order_whatever_partition_they_come
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn only_a_session_limit_of_one_writer_limits_a_planned_statement() {
+    for (writers, expected) in [(1, 1), (2, 6), (4, 6)] {
+        let table = fixture(PLAIN).await;
+        let ctx = session(8, writers);
+        let provider = IcebergCatalogProvider::try_new(Arc::clone(&table.catalog))
+            .await
+            .expect("provider");
+        ctx.register_catalog("ice", Arc::new(provider));
+        ctx.sql("DELETE FROM ice.sales.t WHERE id % 10 IN (3, 33)")
+            .await
+            .expect("plan")
+            .collect()
+            .await
+            .expect("DELETE");
+        assert_eq!(table.files().await.len(), expected, "{writers} writers");
+        assert_eq!(
+            table.rows().await,
+            seeded(|id| (id % 10 != 3).then(|| unchanged(id)))
+        );
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_failed_partition_leaves_no_new_file_and_no_snapshot() {
     let table = fixture(PLAIN).await;
     let loaded = table.table().await;
@@ -193,7 +217,6 @@ async fn a_failed_partition_leaves_no_new_file_and_no_snapshot() {
     let staging = WriterStagingOverrides::none();
     let schema = arrow_schema();
     let ctx = session(8, 4);
-    let write = RowLevelWrite::new(&ctx, &loaded, &schema, &staging);
     let plan = || {
         scripted(vec![
             Behaviour::Rows,
@@ -202,11 +225,18 @@ async fn a_failed_partition_leaves_no_new_file_and_no_snapshot() {
             Behaviour::Rows,
         ])
     };
-    for result in [
-        write.write_rewritten_files(plan(), false).await,
-        write.write_rows(vec![plan()], 4).await,
-    ] {
-        let error = result.expect_err("the failure surfaces");
+    for keep_partition in [true, false] {
+        let (writing, attempt) = loaded.clone().begin_write().expect("attempt");
+        let write = RowLevelWrite::new(&ctx, &writing, &schema, &staging);
+        let result = if keep_partition {
+            write.write_rewritten_files(plan(), false).await
+        } else {
+            write.write_rows(vec![plan()], 4).await
+        };
+        let error = attempt
+            .finish(result)
+            .await
+            .expect_err("the failure surfaces");
         assert!(error.to_string().contains("the source failed"), "{error}");
         assert_eq!(table.parquet_files(), before);
     }
@@ -220,13 +250,16 @@ async fn dropping_a_rewrite_stops_every_partition_and_commits_nothing() {
     let staging = WriterStagingOverrides::none();
     let schema = arrow_schema();
     let ctx = session(8, 4);
-    let write = RowLevelWrite::new(&ctx, &loaded, &schema, &staging);
+    let before = table.parquet_files();
     let dropped = Arc::new(AtomicUsize::new(0));
     let plan = scripted(vec![Behaviour::NeverEnds(Arc::clone(&dropped)); 4]);
-    let cancelled = tokio::time::timeout(
-        Duration::from_millis(300),
-        write.write_rewritten_files(plan, false),
-    )
+    let cancelled = tokio::time::timeout(Duration::from_millis(300), async {
+        let (writing, attempt) = loaded.clone().begin_write().expect("attempt");
+        let written = RowLevelWrite::new(&ctx, &writing, &schema, &staging)
+            .write_rewritten_files(plan, false)
+            .await;
+        attempt.finish(written).await
+    })
     .await;
     assert!(cancelled.is_err(), "the rewrite was still running");
     for _ in 0..200 {
@@ -236,6 +269,7 @@ async fn dropping_a_rewrite_stops_every_partition_and_commits_nothing() {
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
     assert_eq!(dropped.load(Ordering::SeqCst), 4);
+    assert_eq!(table.parquet_files(), before);
     assert_eq!(table.snapshots().await, 6);
     assert_eq!(table.rows().await, seeded(|id| Some(unchanged(id))));
 }
