@@ -9,9 +9,9 @@ decision, numbered `NNNN-slug.md`. Supersede with a new ADR rather than rewritin
 ## Contents
 
 - [0001-own-iceberg-fork.md](0001-own-iceberg-fork.md) — **own** the `TRO-Wolf/iceberg-rust` fork as
-  a sibling sub-project (separate repo, never vendored; rev-pin via `[patch.crates-io]` from port
-  phase 1); its `iceberg-datafusion` consumed as a supported product surface; MERGE stays
-  RePark-owned; DataFusion never forked.
+  a sibling sub-project; its `iceberg-datafusion` consumed as a supported product surface; MERGE
+  stays RePark-owned; DataFusion never forked. Decisions 1 and 2 (separate repository, git rev pin)
+  are superseded by 0007.
 - [0002-two-sql-doors.md](0002-two-sql-doors.md) — ANSI/Trino-style native dialect + Spark-dialect
   facade; no blended parser; shared Iceberg machinery beneath both; dual-spelling rule (+ one test
   row per door) for new SQL surface. 2026-11-08 addendum (P10): the dialect is selected per session
@@ -38,6 +38,9 @@ decision, numbered `NNNN-slug.md`. Supersede with a new ADR rather than rewritin
   (both reference engines hide them; the live tier has no Iceberg and so cannot observe it), the
   rejected "keep and declare" alternative, and the fork-repin removal/breakage criteria.
   **RP-1 (2026-08-23):** last-`$` split matches the fork; `a$b` residue closed; sixteen types.
+- [0007-vendor-iceberg-fork.md](0007-vendor-iceberg-fork.md) — the fork's code is vendored under
+  `vendor/iceberg-rust/` and consumed by path; imported files keep their headers and comments;
+  supersedes decisions 1 and 2 of 0001.
 
 ## I want to...
 

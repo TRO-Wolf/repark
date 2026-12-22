@@ -358,6 +358,9 @@ jobs:
       - name: CI path-filter boundary guard (check_ci_path_filter)
         run: python3 scripts/check_ci_path_filter.py
 
+      - name: vendored Iceberg guard (check_iceberg_vendor)
+        run: python3 scripts/check_iceberg_vendor.py
+
       - name: facade shard table guard (facade_shards)
         run: python3 scripts/facade_shards.py check
 
@@ -418,5 +421,5 @@ jobs:
         run: >
           PYTHONPATH=python/repark-parity/src
           uv run --no-project --with pyarrow --with pytest --with 'pydantic>=2.10,<3'
-          --with 'pytest-xdist>=3.6,<4'
+          --with 'fastavro>=1.12,<2' --with 'pytest-xdist>=3.6,<4'
           pytest python/repark-parity/tests -q -n 4

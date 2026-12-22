@@ -9,6 +9,11 @@ named only as "the cutover pipeline" here.
 
 ## Contents
 
+- [Branches, tags, write-audit-publish and empty writes](branch-refs-2026-12-22.md) compares
+  [358 scripts](branch-refs-2026-12-22.jsonl) with Spark on every ref and names the 13 that differ.
+- [Golden metadata](golden-metadata-2026-12-22.md) describes the baseline for moving Iceberg write
+  code, its control wheel and its limits.
+
 - [Branch MERGE and empty writes](branch-merge-2026-12-21.md) covers divergent
   branches, snapshot operations, failed creates and recovery.
 

@@ -1,0 +1,60 @@
+name: Vendored Iceberg
+
+on:
+  push:
+    branches: [main, staging]
+    paths: ["vendor/iceberg-rust/**"]
+  pull_request:
+    paths: ["vendor/iceberg-rust/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: vendored Iceberg crates (tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RUSTUP_TOOLCHAIN: "1.96.0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    defaults:
+      run:
+        shell: bash
+        working-directory: vendor/iceberg-rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: free runner disk
+        run: |
+          df -h /
+          sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+        with:
+          tool: cargo-nextest@0.9.143
+      - name: prune the lockfile and keep every pinned version
+        run: |
+          grep '^checksum' Cargo.lock | sort -u > "$RUNNER_TEMP/pinned"
+          cargo metadata --format-version 1 > /dev/null
+          grep '^checksum' Cargo.lock | sort -u | comm -13 "$RUNNER_TEMP/pinned" - > "$RUNNER_TEMP/moved"
+          cat "$RUNNER_TEMP/moved"
+          test ! -s "$RUNNER_TEMP/moved"
+      - name: tests without Docker or cloud services
+        run: >
+          cargo nextest run --locked --workspace --all-features --no-fail-fast
+          -E 'not (binary(file_io_s3_test) + binary(file_io_gcs_test) + binary(glue_catalog_test))'
+      - name: doctests
+        run: cargo test --locked --workspace --all-features --doc --no-fail-fast
+      - name: disk after
+        if: always()
+        run: df -h /

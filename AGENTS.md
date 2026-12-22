@@ -22,8 +22,9 @@ For an explicit request, work on that request. Keep other work and local edits i
 
 - Keep the native and Spark SQL doors separate. Route execution through Session.
   Python builds plans. The Rust engine executes them. Keep bindings thin.
-- Use the owned Iceberg fork as a separate dependency. Do not fork DataFusion,
-  vendor the Iceberg fork or depend on Sail, PySail or lakeserve.
+- Iceberg code lives in this repository: vendored under `vendor/iceberg-rust/` and
+  consumed by path. Imported files keep their Apache licence headers and existing
+  comments. Do not fork DataFusion or depend on Sail, PySail or lakeserve.
 - Follow [development conventions](DEVELOPMENT.md#mechanical-structure-gates).
   Preserve source limits, dependency boundaries, tests and security checks.
 - Opus means `claude-opus-5-5` or above; Opus 5.0 is banned.

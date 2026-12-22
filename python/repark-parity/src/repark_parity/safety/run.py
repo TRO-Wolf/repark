@@ -27,7 +27,8 @@ def file_digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def _install(wheel: Path, package: Path) -> str:
+def install_wheel(wheel: Path, package: Path) -> str:
+    """Install one wheel offline into a private directory and return its SHA-256."""
     if not wheel.name.startswith("repark-") or wheel.suffix != ".whl":
         raise ValueError("Supply a repark wheel using WHEEL=/path/to/repark-....whl")
     digest = file_digest(wheel)
@@ -71,6 +72,7 @@ def _worker(batch: Batch, package: Path, warehouse: Path) -> dict[str, Record]:
         .config("spark.sql.caseSensitive", "false")
         .config("spark.sql.catalog.hc.type", "hadoop")
         .config("spark.sql.catalog.hc.warehouse", str(warehouse))
+        .config("repark.sql.allowCreateFormatVersion3", "true")
         .getOrCreate()
     )
     try:
@@ -89,7 +91,8 @@ def _run_batch(batch: Batch, session: Any, warehouse: Path, oracle: bool) -> dic
     return answers
 
 
-def _spark(root: Path, warehouse: Path) -> Any:
+def pinned_spark(root: Path, warehouse: Path) -> Any:
+    """Start Spark on one core with the pinned runtime and the candidate's warehouse as `rp`."""
     import pyspark
 
     if pyspark.__version__ != "4.1.2":
@@ -120,7 +123,7 @@ def execute(
     start = time.perf_counter()
     package = root / "candidate"
     warehouse = root / "tables"
-    report["wheel_sha256"] = _install(wheel, package)
+    report["wheel_sha256"] = install_wheel(wheel, package)
     report["install_s"] = round(time.perf_counter() - start, 3)
     groups = list(enumerate(group_cases(cases, reuse)))
     jobs = min(workers, len(groups))
@@ -135,7 +138,7 @@ def execute(
         ) as pool:
             tasks = [pool.submit(_worker, groups[i::jobs], package, warehouse) for i in range(jobs)]
             if live or any(c.target for c in cases):
-                spark = _spark(root, warehouse)
+                spark = pinned_spark(root, warehouse)
             if live:
                 reference = _run_batch(groups, spark, root / "hc", True)
                 inspect_writes(spark, "hc", cases, reference)
