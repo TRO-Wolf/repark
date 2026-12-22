@@ -16401,8 +16401,9 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
     `WHERE _last_updated_sequence_number = n` were refused with `Field _row_id not found in
     schema`: the scan bound the comparison to the table schema, which does not hold the two
     columns. Only comparisons on stored columns reach the scan now, and the filter above it
-    decides. The same cause broke `WHERE _change_type = 'INSERT'` on `t.changes`. A join of
-    tables with `ON`, a comma or `CROSS JOIN`, outer, semi and anti joins included, serves both
+    decides. The same cause broke `WHERE _change_type = 'INSERT'` on `t.changes`. **RePark
+    answers there and Spark does not:** Spark 4.1.2 fails with `Cannot find field '_change_type' in
+    struct`, measured the same day. A join of tables with `ON`, a comma or `CROSS JOIN`, outer, semi and anti joins included, serves both
     columns as a key, in a filter and in the select list, and hides them from `*`.
     `* EXCEPT (c)` beside a lineage column ignored the `EXCEPT` and now follows it. *(oracle:
     live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, 36 queries on 6 tables, two fresh JVMs with
