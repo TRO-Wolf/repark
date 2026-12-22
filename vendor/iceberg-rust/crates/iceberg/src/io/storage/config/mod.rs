@@ -432,6 +432,7 @@ mod tests {
             "adls.connection-string",
             "adls.account-key",
             "adls.sas-token",
+            "adls.sas-token.myaccount.dfs.core.windows.net",
             "adls.client-secret",
             // OssConfig
             "oss.access-key-secret",

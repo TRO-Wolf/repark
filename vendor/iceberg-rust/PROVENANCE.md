@@ -3,7 +3,7 @@
 | Fact | Value |
 |---|---|
 | Source repository | <https://github.com/TRO-Wolf/iceberg-rust> |
-| Commit | `bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9` (2026-12-12) |
+| Commit | `10cc46cb368314daa0e7a7d07b58c004469ff51b` (2026-12-13, the head of the fork's `main`) |
 | Upstream | [apache/iceberg-rust](https://github.com/apache/iceberg-rust), cut at `7ef4063` (2026-03-10) with the v0.9.1 release (`a78bd0d`, 2026-04-27) merged |
 | Licence | Apache-2.0, [LICENSE](LICENSE) and [NOTICE](NOTICE) |
 
@@ -44,11 +44,37 @@ Compare with the source:
 
 ```bash
 git clone https://github.com/TRO-Wolf/iceberg-rust fork
-git -C fork checkout bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9
+git -C fork checkout 10cc46cb368314daa0e7a7d07b58c004469ff51b
 diff -rq fork vendor/iceberg-rust | grep -v '^Only in fork'
 ```
 
 The output names the eight modified files, this file and the manifest.
+
+## History of the import
+
+| Date | Source commit | What |
+|---|---|---|
+| 2026-12-22 | `bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9` | First import. RePark had pinned this commit as a git dependency since 2026-12-12 |
+| 2026-12-22 | `10cc46cb368314daa0e7a7d07b58c004469ff51b` | Advanced to the head of the fork's `main` |
+
+The first commit was the head of a fork branch. That branch was cut from the head of an
+earlier fork branch, and the earlier one from `b6e578dc`, the commit RePark pinned on
+2026-11-13. Between 2026-11-29 and 2026-12-01 thirteen commits landed on the fork's `main`
+that neither branch contained, so no RePark pin ever held them. Both branches were later
+merged into `main`, so its head holds everything. The second row brings the thirteen commits
+in. It changes 31 imported files: 19 modified and 12 new.
+
+| Fork commit | Change | Built by RePark |
+|---|---|---|
+| `b9ed3116` | An INSERT commit error carries the operation id as context, and a caller can supply the id through `IcebergOperationId`; a reused id is refused. `Error::context_value` reads a context entry | yes |
+| `58e83275` | Credentials are replaced by `REDACTED` in storage error text and retry warnings: signed-URL query values, passwords in an endpoint, secrets in a location | yes |
+| `8e7358c4` | A location or a listed path whose request path an HTTP client would rewrite (a `.` or `..` segment) is refused. `delete_prefix` lists and deletes entry by entry and refuses an entry outside the prefix | yes |
+| `16e88d67`, `b2c8a815`, `3c320af5`, `2d822699`, `d44a5eb1` | Azure Data Lake: the object key is the raw location text, the operator cache is keyed on the whole location, a SAS token goes only to its host, every endpoint is https, a port is kept | no, the `opendal-azdls` feature is off |
+| `f1bb9e63`, `980254a4` | This tree's `Cargo.lock` moves to the versions RePark resolves; `sqlx` 0.9.1 in the root manifest | lockfile of the nested workspace only |
+| `ebf32186`, `1aef6d8e`, `82a79a66` | Fork documents and CI | `docs/ENGINE_CONTRACT.md` and `docs/parity/GAP_MATRIX.md` only |
+
+RePark builds this crate with the features `opendal-s3`, `opendal-fs` and `opendal-memory`.
+The same error-text and path rules reach Google Cloud Storage and OSS, which are also off.
 
 ## Building and testing
 

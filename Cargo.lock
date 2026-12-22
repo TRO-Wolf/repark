@@ -3415,6 +3415,7 @@ dependencies = [
  "reqsign",
  "reqwest",
  "serde",
+ "tracing",
  "typetag",
  "url",
 ]
