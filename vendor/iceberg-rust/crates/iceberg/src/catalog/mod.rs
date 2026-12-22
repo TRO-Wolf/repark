@@ -17,6 +17,7 @@
 
 //! Catalog API for Apache Iceberg
 
+mod cache_scope;
 pub mod lock;
 pub mod memory;
 mod table_metadata_cache;
@@ -28,6 +29,7 @@ use std::mem::take;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+pub use cache_scope::CacheScope;
 pub use lock::{InMemoryLockManager, LockConfig, LockManager, LockManagers};
 pub use memory::MemoryCatalog;
 #[cfg(test)]
@@ -40,7 +42,7 @@ pub(crate) use repark_iceberg_format::catalog::metadata_location::{
 };
 pub use repark_iceberg_format::catalog::update::*;
 pub use table_metadata_cache::{
-    CacheScope, TableMetadataCache, TableMetadataCacheStats, load_or_fetch_table_metadata,
+    TableMetadataCache, TableMetadataCacheStats, load_or_fetch_table_metadata,
 };
 use typed_builder::TypedBuilder;
 

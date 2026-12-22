@@ -15,30 +15,16 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use uuid::Uuid;
-
-use crate::io::{
-    FileIO, S3_ACCESS_KEY_ID, S3_ASSUME_ROLE_ARN, S3_ASSUME_ROLE_EXTERNAL_ID,
-    S3_ASSUME_ROLE_SESSION_NAME,
-};
+use crate::catalog::CacheScope;
+use crate::io::FileIO;
 use crate::spec::{TableMetadata, TableMetadataRef};
 use crate::{Error, Result};
 
 const DEFAULT_MAX_BYTES: u64 = 64 * 1024 * 1024;
 const ASSUMED_DOC_BYTES: u64 = 64 * 1024;
-
-const CREDENTIAL_CONTEXT_PROP_KEYS: &[&str] = &[
-    "aws_access_key_id",
-    "profile_name",
-    S3_ACCESS_KEY_ID,
-    S3_ASSUME_ROLE_ARN,
-    S3_ASSUME_ROLE_EXTERNAL_ID,
-    S3_ASSUME_ROLE_SESSION_NAME,
-];
 
 /// Snapshot of cache traffic counters (for tests / op-count pins).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -51,58 +37,6 @@ pub struct TableMetadataCacheStats {
     pub body_fetches: u64,
     #[allow(missing_docs)]
     pub evictions: u64,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-#[allow(missing_docs)]
-pub struct CacheScope {
-    catalog_identity: Arc<str>,
-    credential_context: Arc<str>,
-}
-
-#[allow(missing_docs)]
-impl CacheScope {
-    pub fn new(
-        catalog_identity: impl Into<Arc<str>>,
-        credential_context: impl Into<Arc<str>>,
-    ) -> Self {
-        Self {
-            catalog_identity: catalog_identity.into(),
-            credential_context: credential_context.into(),
-        }
-    }
-
-    pub fn isolated(catalog_identity: impl Into<Arc<str>>) -> Self {
-        Self::new(catalog_identity, Self::unique_instance_context())
-    }
-
-    pub fn unique_instance_context() -> String {
-        format!("instance:{}", Uuid::new_v4().simple())
-    }
-
-    pub fn credential_context_from_props(props: &HashMap<String, String>) -> Option<String> {
-        let mut parts: Vec<String> = CREDENTIAL_CONTEXT_PROP_KEYS
-            .iter()
-            .filter_map(|key| props.get(*key).map(|value| format!("{key}={value}")))
-            .collect();
-        parts.sort();
-        (!parts.is_empty()).then(|| parts.join(";"))
-    }
-
-    pub fn for_catalog(
-        catalog_identity: impl Into<Arc<str>>,
-        credential_context: Option<String>,
-        props: &HashMap<String, String>,
-    ) -> Self {
-        match credential_context.or_else(|| Self::credential_context_from_props(props)) {
-            Some(context) => Self::new(catalog_identity, context),
-            None => Self::isolated(catalog_identity),
-        }
-    }
-
-    pub fn catalog_identity(&self) -> &str {
-        &self.catalog_identity
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -389,9 +323,4 @@ pub async fn load_or_fetch_table_metadata(
 #[cfg(test)]
 mod tests {
     include!("table_metadata_cache_tests.rs");
-}
-
-#[cfg(test)]
-mod scope_tests {
-    include!("table_metadata_cache_scope_tests.rs");
 }

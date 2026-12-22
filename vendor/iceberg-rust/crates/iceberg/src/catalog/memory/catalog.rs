@@ -27,9 +27,8 @@ use itertools::Itertools;
 use super::metadata_naming::MetadataNaming;
 use super::namespace_state::NamespaceState;
 use crate::arrow::ParquetFooterCache;
-use crate::catalog::table_metadata_cache::{
-    CacheScope, TableMetadataCache, load_or_fetch_table_metadata,
-};
+use crate::catalog::CacheScope;
+use crate::catalog::table_metadata_cache::{TableMetadataCache, load_or_fetch_table_metadata};
 use crate::io::object_cache::ObjectCache;
 use crate::io::{FileIO, FileIOBuilder, MemoryStorageFactory, StorageFactory};
 use crate::spec::{TableMetadata, TableMetadataBuilder, ViewMetadata, ViewMetadataBuilder};
