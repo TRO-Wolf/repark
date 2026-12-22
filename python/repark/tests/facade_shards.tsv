@@ -266,6 +266,7 @@ python/repark/tests/iceberg/test_v3_lineage_columns.py	5	0.133
 python/repark/tests/iceberg/test_v3_live_file_order.py	6	0.138
 python/repark/tests/iceberg/test_v3_live_oracle.py	3	5.752
 python/repark/tests/iceberg/test_v3_multiarg_1.py	5	0.007
+python/repark/tests/iceberg/test_v3_row_id_filter_1.py	2	0
 python/repark/tests/iceberg/test_v3_statement_coverage.py	3	7.975
 python/repark/tests/iceberg/test_v3_upgrade.py	3	0.130
 python/repark/tests/iceberg/test_v3e3_fixtures.py	3	1.136

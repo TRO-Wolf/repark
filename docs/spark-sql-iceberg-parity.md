@@ -16359,14 +16359,28 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   `crates/repark-sql/src/v3/partitioned_equality_deletes.rs` ANSI lineage tests,
   `python/repark/tests/iceberg/test_v3_lineage_columns.py`.
 
-- **V3-ROWID-2** — **DECLARED (V3-4, 2026-08-31).** Lineage projection over joins, CTEs,
-  subqueries, and `VERSION AS OF` / time-travel refuses loud:
-  `[V3-ROWID-2] lineage projection over {joins|CTEs|subqueries|time-travel} is not yet
-  served; single-table reads are`. Spark serves those forms. Follow-up: snapshot-pinned
-  lineage scan (`table.scan().snapshot_id`) for time-travel; join/CTE serving. The
-  unused `try_new_with_snapshot` constructor was removed rather than left as an unwired
-  promise. Pins: join / CTE / subquery / `VERSION AS OF` tests in the three V3-ROWID-1
-  files.
+- **V3-ROWID-2** — **DECLARED (V3-4, 2026-08-31).** Lineage projection over CTEs,
+  subqueries, `VERSION AS OF` / time-travel, and `USING` or `NATURAL` joins refuses loud:
+  `[V3-ROWID-2] lineage projection over {CTEs|subqueries|time-travel|…} is not yet
+  served; single-table reads are, and joins of tables are`. Spark serves CTEs, subqueries and
+  time-travel, and a `USING` join in part. Two joined tables of one name need an alias each.
+  Follow-up: snapshot-pinned lineage scan (`table.scan().snapshot_id`) for time-travel; CTE
+  serving. The unused `try_new_with_snapshot` constructor was removed rather than left as an
+  unwired promise. Pins: CTE / subquery / `VERSION AS OF` tests in the three V3-ROWID-1 files.
+  - **Dated 2026-12-22, filters and joins FIXED.** `WHERE _row_id = n` and
+    `WHERE _last_updated_sequence_number = n` were refused with `Field _row_id not found in
+    schema`: the scan bound the comparison to the table schema, which does not hold the two
+    columns. Only comparisons on stored columns reach the scan now, and the filter above it
+    decides. The same cause broke `WHERE _change_type = 'INSERT'` on `t.changes`. A join of
+    tables with `ON`, a comma or `CROSS JOIN`, outer, semi and anti joins included, serves both
+    columns as a key, in a filter and in the select list, and hides them from `*`.
+    `* EXCEPT (c)` beside a lineage column ignored the `EXCEPT` and now follows it. *(oracle:
+    live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, 36 queries on 6 tables, two fresh JVMs with
+    equal answers, `python/repark/tests/iceberg/v3_row_id_filter_1_spark_oracle.json`.)* Pins:
+    `python/repark/tests/iceberg/test_v3_row_id_filter_1.py` (Spark's answers, and generated
+    filters compared with the unfiltered read), `crates/repark-spark/tests/unit/v3_lineage.rs`,
+    `crates/repark-sql/src/v3/partitioned_equality_deletes.rs` (native door) and matrix cell
+    `V3-RL-FILTER`.
 
 - **V3-COW-1** — measured 2026-08-24, admitted as a BACKLOG row (see §7), and **FIXED
   (V3-8, 2026-09-02)** in place there. Left this queue. Its merge-on-read residual is
