@@ -18,6 +18,7 @@ use super::publish::{StagedFile, table_is_gone};
 use super::versions::hadoop_metadata_names;
 
 const GZIP_MAGIC: [u8; 2] = [0x1f, 0x8b];
+const OPEN_ATTEMPTS: usize = 3;
 
 #[derive(Debug, Clone)]
 pub(crate) struct TableStorageFactory;
@@ -105,6 +106,11 @@ impl Storage for TableStorage {
     }
 
     async fn write(&self, path: &str, bs: Bytes) -> Result<()> {
+        for _ in 1..OPEN_ATTEMPTS {
+            if self.files.write(path, bs.clone()).await.is_ok() {
+                return Ok(());
+            }
+        }
         self.files.write(path, bs).await
     }
 
@@ -116,6 +122,11 @@ impl Storage for TableStorage {
     }
 
     async fn writer(&self, path: &str) -> Result<Box<dyn FileWrite>> {
+        for _ in 1..OPEN_ATTEMPTS {
+            if let Ok(opened) = self.files.writer(path).await {
+                return Ok(opened);
+            }
+        }
         self.files.writer(path).await
     }
 
@@ -148,4 +159,41 @@ impl Storage for TableStorage {
     }
 
     fn typetag_deserialize(&self) {}
+}
+
+#[cfg(test)]
+mod tests {
+    use tempfile::TempDir;
+
+    use super::*;
+    use crate::write::faulty_storage_tests::{Fault, Faults, FaultyFactory};
+
+    #[tokio::test]
+    async fn a_file_whose_directory_went_away_once_is_opened_at_the_next_try() {
+        let directory = TempDir::new().expect("directory");
+        let faults = Faults::default();
+        let storage = TableStorage {
+            files: FaultyFactory(faults.clone())
+                .build(&StorageConfig::default())
+                .expect("storage"),
+        };
+        let path = directory.path().join("t/data/row.parquet");
+        let path = path.to_str().expect("utf-8");
+        faults.arm(0, Fault::FailWrite);
+        storage.write(path, "rows".into()).await.expect("written");
+        assert_eq!(faults.disarm().as_deref(), Some(path));
+        assert_eq!(storage.read(path).await.expect("read"), "rows");
+        faults.arm(0, Fault::FailWrite);
+        drop(storage.writer(path).await.expect("opened"));
+        assert_eq!(faults.disarm().as_deref(), Some(path));
+        let blocked = directory.path().join("file");
+        fs::write(&blocked, "a file").expect("file");
+        let below = blocked.join("row.parquet");
+        assert!(
+            storage
+                .writer(below.to_str().expect("utf-8"))
+                .await
+                .is_err()
+        );
+    }
 }
