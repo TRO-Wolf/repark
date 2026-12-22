@@ -65,6 +65,7 @@ orc-rust = { workspace = true }
 ordered-float = { workspace = true }
 parquet = { workspace = true, features = ["async"] }
 rand = { workspace = true }
+repark-iceberg-error = { workspace = true }
 reqwest = { workspace = true }
 roaring = { workspace = true }
 fastnum = { workspace = true }

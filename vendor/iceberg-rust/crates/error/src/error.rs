@@ -373,7 +373,7 @@ impl Error {
 
 macro_rules! define_from_err {
     ($source: path, $error_kind: path, $msg: expr) => {
-        impl std::convert::From<$source> for crate::error::Error {
+        impl std::convert::From<$source> for crate::Error {
             fn from(v: $source) -> Self {
                 Self::new($error_kind, $msg).with_source(v)
             }
@@ -471,7 +471,7 @@ define_from_err!(std::io::Error, ErrorKind::Unexpected, "IO Operation failed");
 ///
 /// This function returns a `Result<DateTime<Utc>, Error>` which is `Ok` with the `DateTime<Utc>` if the conversion is successful,
 /// or an `Err` with an appropriate error if the timestamp is ambiguous or invalid.
-pub(crate) fn timestamp_ms_to_utc(timestamp_ms: i64) -> Result<DateTime<Utc>> {
+pub fn timestamp_ms_to_utc(timestamp_ms: i64) -> Result<DateTime<Utc>> {
     match Utc.timestamp_millis_opt(timestamp_ms) {
         chrono::LocalResult::Single(t) => Ok(t),
         chrono::LocalResult::Ambiguous(_, _) => Err(Error::new(

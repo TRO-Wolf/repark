@@ -66,8 +66,8 @@
 extern crate derive_builder;
 extern crate core;
 
-mod error;
-pub use error::{Error, ErrorKind, Result};
+use repark_iceberg_error::error;
+pub use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
 
 mod catalog;
 

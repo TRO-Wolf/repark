@@ -3334,6 +3334,7 @@ dependencies = [
  "ordered-float 4.6.0",
  "parquet",
  "rand 0.9.5",
+ "repark-iceberg-error",
  "reqwest",
  "roaring",
  "serde",
@@ -5345,6 +5346,22 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "repark-iceberg-error"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "apache-avro",
+ "arrow-schema",
+ "chrono",
+ "futures",
+ "parquet",
+ "reqwest",
+ "serde_json",
+ "url",
  "uuid",
 ]
 
