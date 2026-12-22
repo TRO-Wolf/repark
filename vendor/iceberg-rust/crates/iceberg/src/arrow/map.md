@@ -45,7 +45,6 @@ application. Scan planning lives in `../scan/`; this directory runs the plan.
 | `record_batch_projector.rs` | batch projection onto the read schema |
 | `record_batch_partition_splitter.rs` | split batches by partition value |
 | `nested_projection.rs` (+ `*_tests.rs`) | nested-column projection with schema evolution. A target struct with no fields plans as an empty `Struct` node, and every rebuilt struct uses `try_new_with_length`, so an emptied struct keeps the source struct's null buffer. The id-less source arm is gone (F-IDLESS-STRUCT-CHILD-REMAP-1 fix round 1, ruling 2), and it never casts by position. A source struct whose children all carry no ids fills every target child with NULL or its `initial_default` only when every child carries the stamping pass's `iceberg.reader.left-unstamped` mark, which the pass sets only on a file that carried no field ids (fix round 2, ruling 1). Any other source struct whose children all lack ids refuses `DataInvalid`, naming the struct path and that the data file must carry a field id on every nested field; a reader that runs no stamping pass (Parquet with embedded ids, Avro, ORC) takes that refusal. A struct with no source children still fills. A source struct whose children are partly stamped refuses `DataInvalid` only when a target child's name matches an unstamped sibling, and its hint no longer tells the reader to set a name mapping |
-| `schema.rs` | Arrow ↔ Iceberg schema conversion |
 | `value.rs` (+ `value_tests.rs`, `value_tail_tests.rs`) | Arrow value conversion. NULL struct constants (`create_primitive_array_repeated`, `create_primitive_array_single_element`) build through `null_struct`, so an empty struct type answers a typed NULL column, never a panic |
 | `partition_value_calculator.rs` | partition values from data batches; `canonical_nan_batch` / `canonical_nan_array` rewrite every NaN of a FLOAT/DOUBLE leaf (nested leaves and map values, not map keys) to Spark's canonical bits, applied to every partition value here and to Parquet/ORC data in `writer/file_writer/any_writer.rs` (NAN-WRITE-CANONICAL-1) |
 | `nan_val_cnt_visitor.rs` | NaN / null-count metric collection; the batch-as-struct view uses `try_new_with_length` with the batch's row count, so a zero-column batch views as a zero-field struct of the batch length instead of panicking; any other construction failure maps to an `Error` |
@@ -77,7 +76,7 @@ application. Scan planning lives in `../scan/`; this directory runs the plan.
 ## Pointers
 
 - **Up:** [crates/iceberg/src/](../) · **Related:** [../scan/map.md](../scan/map.md)
-  (planning + `FileScanTask`), [../expr/map.md](../expr/map.md) (predicates + binding),
+  (planning + `FileScanTask`), [../expr/map.md](../../../format/src/expr/map.md) (predicates + binding),
   [../expr/visitors/map.md](../expr/visitors/map.md) (pruning evaluators)
 
 ## Debug
@@ -104,5 +103,5 @@ application. Scan planning lives in `../scan/`; this directory runs the plan.
 
 ### Escalate to
 
-- Binding/term issues → [../expr/map.md#debug](../expr/map.md#debug).
+- Binding/term issues → [../expr/map.md#debug](../../../format/src/expr/map.md#debug).
 - Planning/pruning divergence → [../scan/map.md#debug](../scan/map.md#debug).

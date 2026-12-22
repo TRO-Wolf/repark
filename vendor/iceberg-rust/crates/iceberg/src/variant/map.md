@@ -21,6 +21,9 @@
 
 ## Purpose
 
+The code is in [crates/format/src/variant/](../../../format/src/variant/). File names below are
+relative to that directory.
+
 The Iceberg V3 **variant binary format** — a Rust port of Java 1.10.0
 `org.apache.iceberg.variants`: the READ side (`SerializedMetadata` / `SerializedPrimitive` /
 `SerializedShortString` / `SerializedObject` / `SerializedArray` / `Variant`, parsed EAGERLY
@@ -46,10 +49,10 @@ disagree about what counts as a variant at depth.
 SCOPE NOTE: shredded-parquet variant is NOT a parity gap — Java's is in `iceberg-parquet`, outside
 the `iceberg-core`/`iceberg-api` parity scope; the core jar's variant classes are Avro-only. See
 GAP_MATRIX row R88. The Java→Rust mapping and every
-deliberate divergence are documented in [mod.rs](mod.rs)'s module doc (read-side list),
-[write.rs](write.rs)'s module doc (write-side list), [shredded.rs](shredded.rs)'s module doc
+deliberate divergence are documented in [mod.rs](../../../format/src/variant/mod.rs)'s module doc (read-side list),
+[write.rs](../../../format/src/variant/write.rs)'s module doc (write-side list), [shredded.rs](../../../format/src/variant/shredded.rs)'s module doc
 (overlay list incl. the two probe-verified 1.10.0 bugs this port does not mirror), and
-[visitor.rs](visitor.rs)'s module doc (visitor list).
+[visitor.rs](../../../format/src/variant/visitor.rs)'s module doc (visitor list).
 
 ## Contents
 
@@ -69,19 +72,19 @@ deliberate divergence are documented in [mod.rs](mod.rs)'s module doc (read-side
 
 | I want to... | go to |
 |---|---|
-| Decode a value column's bytes | `VariantValue::parse(&metadata, bytes)` in [value.rs](value.rs) |
-| Decode a combined metadata+value buffer | `Variant::from_bytes` in [value.rs](value.rs) |
-| Build metadata from field names | `VariantMetadata::from_field_names` in [write.rs](write.rs) |
-| Construct values (`Variants.of` equivalents) | the `VariantValue::of_*` constructors in [write.rs](write.rs) |
-| Build an object / array | `VariantObjectBuilder` ([write.rs](write.rs)) / `VariantArray::new`+`push` ([value.rs](value.rs)) |
-| Partially rewrite a serialized object (override/add/remove fields) | `ShreddedObject::over_serialized_object` + `put`/`remove` in [shredded.rs](shredded.rs) — untouched fields stay byte-verbatim |
-| Walk a decoded value tree | implement `VariantVisitor`, run `visit_value`/`visit_variant` in [visitor.rs](visitor.rs) |
-| Serialize a value / metadata / whole variant | `VariantValue::to_bytes` / `VariantMetadata::to_bytes` / `Variant::to_bytes` in [write.rs](write.rs) |
+| Decode a value column's bytes | `VariantValue::parse(&metadata, bytes)` in [value.rs](../../../format/src/variant/value.rs) |
+| Decode a combined metadata+value buffer | `Variant::from_bytes` in [value.rs](../../../format/src/variant/value.rs) |
+| Build metadata from field names | `VariantMetadata::from_field_names` in [write.rs](../../../format/src/variant/write.rs) |
+| Construct values (`Variants.of` equivalents) | the `VariantValue::of_*` constructors in [write.rs](../../../format/src/variant/write.rs) |
+| Build an object / array | `VariantObjectBuilder` ([write.rs](../../../format/src/variant/write.rs)) / `VariantArray::new`+`push` ([value.rs](../../../format/src/variant/value.rs)) |
+| Partially rewrite a serialized object (override/add/remove fields) | `ShreddedObject::over_serialized_object` + `put`/`remove` in [shredded.rs](../../../format/src/variant/shredded.rs) — untouched fields stay byte-verbatim |
+| Walk a decoded value tree | implement `VariantVisitor`, run `visit_value`/`visit_variant` in [visitor.rs](../../../format/src/variant/visitor.rs) |
+| Serialize a value / metadata / whole variant | `VariantValue::to_bytes` / `VariantMetadata::to_bytes` / `Variant::to_bytes` in [write.rs](../../../format/src/variant/write.rs) |
 | Check a layout against Java | the cited `Serialized*.java` / `Variants.java` lines + `javap` notes above each fn and test |
 
 ## Pointers
 
-- **Up:** [crates/iceberg/src/](../) — wired as `pub mod variant` in `lib.rs`.
+- **Up:** [crates/iceberg/src/](../) — `lib.rs` re-exports `variant` from the format crate.
 - **Related:** `spec/datatypes.rs` (`Type::Variant`, the schema-type entry — landed F1
   2026-06-11) and `spec/schema/mod.rs` (`min_format_version`, the V3 gate);
   `docs/parity/GAP_MATRIX.md` "V3 types: variant" row (status + deferrals).
@@ -104,7 +107,7 @@ deliberate divergence are documented in [mod.rs](mod.rs)'s module doc (read-side
 
 ### First checks
 
-1. `cargo test -p iceberg --lib variant` — the fixture pins localize which layout drifted.
+1. `cargo test -p repark-iceberg-format --lib variant` — the fixture pins localize which layout drifted.
 2. Compare against the 1.10.0 BYTECODE (`javap -p -c -classpath ~/.m2/.../iceberg-api-1.10.0.jar org.apache.iceberg.variants.<Class>`; the WRITE classes — `Variants`, `PrimitiveWrapper`, `ValueArray`, `ShreddedObject`, `VariantVisitor` — live in `iceberg-core-1.10.0.jar`), not MAIN source — the jar is the pin. For `ShreddedObject` specifically, MAIN and 1.10.0 DIFFER (the two bugs in shredded.rs's module doc) — re-derive from the JAR.
 
 ### Escalate to

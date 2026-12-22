@@ -21,12 +21,11 @@ use super::bound_predicate_visitor::{BoundPredicateVisitor, visit, visit as visi
 use super::expression_evaluator::ExpressionEvaluatorVisitor;
 use super::predicate_visitor::visit as visit_unbound;
 use super::rewrite_not::RewriteNotVisitor;
-use crate::expr::predicate::MAX_PREDICATE_DEPTH;
 use crate::expr::predicate_fixtures::{
     left_folded_conjunction, nested_logical_predicate, rewrite_corpus, table_schema_simple,
     table_schema_with_containers, with_stack_for_depth,
 };
-use crate::expr::{Bind, BoundPredicate, BoundReference, Reference};
+use crate::expr::{Bind, BoundPredicate, BoundReference, MAX_PREDICATE_DEPTH, Reference};
 use crate::spec::{Datum, Literal, Struct};
 use crate::{ErrorKind, Result};
 

@@ -17,13 +17,9 @@
 
 //! Catalog API for Apache Iceberg
 
-mod creation;
-mod ident;
 pub mod lock;
 pub mod memory;
-mod metadata_location;
 mod table_metadata_cache;
-mod update;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
@@ -32,18 +28,21 @@ use std::mem::take;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-pub use creation::*;
-pub use ident::*;
 pub use lock::{InMemoryLockManager, LockConfig, LockManager, LockManagers};
 pub use memory::MemoryCatalog;
-pub use metadata_location::*;
 #[cfg(test)]
 use mockall::automock;
+pub use repark_iceberg_format::catalog::MetadataLocation;
+pub use repark_iceberg_format::catalog::creation::*;
+pub use repark_iceberg_format::catalog::ident::*;
+pub(crate) use repark_iceberg_format::catalog::metadata_location::{
+    strip_trailing_slash, write_metadata_dir,
+};
+pub use repark_iceberg_format::catalog::update::*;
 pub use table_metadata_cache::{
     CacheScope, TableMetadataCache, TableMetadataCacheStats, load_or_fetch_table_metadata,
 };
 use typed_builder::TypedBuilder;
-pub use update::*;
 
 use crate::io::StorageFactory;
 use crate::table::Table;

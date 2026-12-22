@@ -20,6 +20,7 @@ members = [
   "crates/avro",
   "crates/catalog/*",
   "crates/error",
+  "crates/format",
   "crates/iceberg",
   "crates/integrations/*",
   "crates/io",
@@ -111,6 +112,7 @@ rand = "0.9.3"
 regex = "1.11.3"
 repark-avro = { version = "0.9.1", path = "./crates/avro" }
 repark-iceberg-error = { version = "0.9.1", path = "./crates/error" }
+repark-iceberg-format = { version = "0.9.1", path = "./crates/format" }
 repark-iceberg-io = { version = "0.9.1", path = "./crates/io" }
 reqwest = { version = "0.12.12", default-features = false, features = ["json"] }
 roaring = { version = "0.11" }

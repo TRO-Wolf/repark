@@ -4,9 +4,12 @@ from __future__ import annotations
 import argparse
 import collections
 import difflib
+import itertools
 import re
 import subprocess
 import sys
+import tomllib
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -205,7 +208,23 @@ def parse_tree(text: str) -> list[Leaf]:
     return leaves
 
 
+@cache
+def renamed_dependencies(layer: str) -> dict[str, str]:
+    manifest = CRATES / layer / "Cargo.toml"
+    if not manifest.exists():
+        return {}
+    dependencies = tomllib.loads(manifest.read_text(encoding="utf-8")).get("dependencies", {})
+    return {
+        name: entry["package"].replace("-", "_")
+        for name, entry in dependencies.items()
+        if "package" in entry
+    }
+
+
 def relocate(path: Segments, layer: str) -> Segments:
+    for name, package in renamed_dependencies(layer).items():
+        if path[0] == package:
+            return (name, *path[1:])
     if path[0] != "crate" or len(path) == 1:
         return path
     owner, rest = home(path[1:])
@@ -283,7 +302,7 @@ def move(layer: str) -> int:
 
 
 TOKEN = re.compile(
-    r"[A-Za-z_][A-Za-z0-9_]*|[0-9][A-Za-z0-9_.]*|::|->|=>|\.\.=|\.\.|&&|\|\||[=!<>+\-*/%^&|]=|<<|>>|\S"
+    r"(?:r#)?[A-Za-z_][A-Za-z0-9_]*|[0-9][A-Za-z0-9_.]*|::|->|=>|\.\.=|\.\.|&&|\|\||[=!<>+\-*/%^&|]=|<<|>>|\S"
 )
 SEGMENT = re.compile(r"\s*::\s*((?:r#)?[A-Za-z_][A-Za-z0-9_]*)")
 CLOSING = frozenset({")", "]", "}", ">"})
@@ -291,7 +310,7 @@ LITERAL = "\N{SECTION SIGN}"
 MARK = "\N{PILCROW SIGN}"
 MARKED_TOKEN = re.compile(rf"{MARK}[^{MARK}]*{MARK}|{TOKEN.pattern}")
 MODULE = re.compile(
-    r"((?:#\[[^\]]*\]\s*)*)(?:\bpub(?:\s*\([^)]*\))?\s+)?\bmod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;"
+    r"((?:#\[[^\]]*\]\s*)*)((?:\bpub(?:\s*\([^)]*\))?\s+)?)\bmod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;"
 )
 VISIBILITY = re.compile(r"(?<![A-Za-z0-9_])pub(?:\s*\((?:crate|super|self|in [^)]*)\))?(?=\s)")
 
@@ -300,7 +319,7 @@ def canonical_use(path: Segments, layer: str) -> str:
     if path[0] == "crate" and len(path) > 1:
         owner, rest = home(path[1:]) if layer == "iceberg" else (layer, path[1:])
         return "::".join((IDENT[owner], *rest))
-    return "::".join(path)
+    return "::".join((renamed_dependencies(layer).get(path[0], path[0]), *path[1:]))
 
 
 def canonical_paths(body: str, layer: str) -> str:
@@ -330,30 +349,54 @@ class Shape:
         self.comments = [source[a:b].strip() for name, a, b in spans if name == "comment"]
         self.literals = [source[a:b] for name, a, b in spans if name == "literal"]
         self.uses: collections.Counter[tuple[str, str | None, bool]] = collections.Counter()
+        self.names: dict[tuple[str, str], str] = {}
         body = list(masked)
         for name, start, _ in spans:
             if name == "literal":
                 body[start] = LITERAL
         for match in USE.finditer(masked):
-            exported = bool(match.group(2).strip())
+            exposure = match.group(2).strip()
             for path, alias in parse_tree(match.group(3)):
-                self.uses[(canonical_use(path, layer), alias, exported)] += 1
+                self.uses[(canonical_use(path, layer), alias, bool(exposure))] += 1
+                if exposure:
+                    self.names[("use", "::".join(path[-2:]))] = exposure
             for index in range(match.start(), match.end()):
                 body[index] = " "
         text = canonical_paths("".join(body), layer)
         self.modules = collections.Counter(
-            (" ".join(TOKEN.findall(match.group(1))), match.group(2))
+            (" ".join(TOKEN.findall(match.group(1))), match.group(3))
             for match in MODULE.finditer(text)
         )
+        self.names |= {
+            ("mod", match.group(3)): match.group(2).strip() for match in MODULE.finditer(text)
+        }
         text = VISIBILITY.sub(marked, MODULE.sub(" ", text))
         self.tokens: list[str] = []
         self.exposure: dict[int, str] = {}
         tokens = MARKED_TOKEN.findall(text)
-        for token, following in zip(tokens, [*tokens[1:], ""], strict=True):
+        for token, following in itertools.pairwise([*tokens, ""]):
             if token.startswith(MARK):
                 self.exposure[len(self.tokens)] = token.strip(MARK).replace("_", " ")
             elif not (token == "," and following in CLOSING):
                 self.tokens.append(token)
+        self._drop_closure_braces()
+
+    def _drop_closure_braces(self) -> None:
+        dropped: set[int] = set()
+        stack: list[tuple[int, bool]] = []
+        for index, token in enumerate(self.tokens):
+            if token == "{":
+                stack.append((index, index > 0 and self.tokens[index - 1] == "|"))
+            elif token == ";" and stack:
+                stack[-1] = (stack[-1][0], False)
+            elif token == "}" and stack:
+                start, closure = stack.pop()
+                if closure:
+                    dropped |= {start, index}
+        kept = [index for index in range(len(self.tokens)) if index not in dropped]
+        position = {index: number for number, index in enumerate(kept)}
+        self.exposure = {position[index]: value for index, value in self.exposure.items()}
+        self.tokens = [self.tokens[index] for index in kept]
 
 
 CONTAINERS = ("struct", "enum", "union", "trait", "impl")
@@ -396,6 +439,8 @@ def widened(old: Shape, new: Shape) -> list[tuple[str, str]]:
         if new.exposure.get(index) == "pub" and old.exposure.get(index, "") != "pub":
             name, label = item(new.tokens, index)
             owner = next((entry for entry in reversed(stack) if entry), "")
+            if new.tokens[index - 1] == "(" and "struct" in header:
+                name, label, owner = "field", "0", container(header)
             found.append((name, f"{owner}::{label}" if owner else label))
         if token == "{":
             stack.append(container(header))
@@ -408,11 +453,26 @@ def widened(old: Shape, new: Shape) -> list[tuple[str, str]]:
             header = []
         else:
             header.append(token)
+    found += [
+        (name, label)
+        for (name, label), exposure in new.names.items()
+        if exposure == "pub" and old.names.get((name, label), "") != "pub"
+    ]
     return found
 
 
-def original(base: str, old: str) -> str:
-    return git("show", f"{base}:{CRATES_IN_REPO}/{old}").decode("utf-8")
+def original(old: str, new: str) -> str:
+    added = git(
+        "log",
+        "--no-renames",
+        "--diff-filter=A",
+        "--format=%H",
+        "-n1",
+        "--",
+        f"{CRATES_IN_REPO}/{new}",
+    )
+    revision = f"{added.decode().strip()}^" if added.strip() else "HEAD"
+    return git("show", f"{revision}:{CRATES_IN_REPO}/{old}").decode("utf-8")
 
 
 def kinds(old: str, new: str) -> collections.Counter[str]:
@@ -450,7 +510,7 @@ def kind(line: str) -> str:
     return "line wrap"
 
 
-def compare(base: str, verbose: bool) -> int:
+def compare(verbose: bool) -> int:
     failures = 0
     totals: collections.Counter[str] = collections.Counter()
     public: collections.Counter[str] = collections.Counter()
@@ -458,7 +518,7 @@ def compare(base: str, verbose: bool) -> int:
     for layer, old, new in read_moves():
         if not (CRATES / new).exists():
             continue
-        before = original(base, old)
+        before = original(old, new)
         after = (CRATES / new).read_text(encoding="utf-8")
         if before == after:
             identical += 1
@@ -496,14 +556,14 @@ def compare(base: str, verbose: bool) -> int:
     return 1 if failures else 0
 
 
-def list_widened(base: str) -> int:
+def list_widened() -> int:
     print("| File | Items now public |")
     print("|---|---|")
     for layer, old, new in read_moves():
         if not new.endswith(".rs") or not (CRATES / new).exists():
             continue
         after = (CRATES / new).read_text(encoding="utf-8")
-        items = widened(Shape(original(base, old), "iceberg"), Shape(after, layer))
+        items = widened(Shape(original(old, new), "iceberg"), Shape(after, layer))
         if items:
             grouped: dict[str, list[str]] = {}
             for name, label in items:
@@ -534,16 +594,14 @@ def main() -> int:
     mover = commands.add_parser("move")
     mover.add_argument("layer", choices=[name for name in IDENT if name != "iceberg"])
     checker = commands.add_parser("check")
-    checker.add_argument("base")
     checker.add_argument("--verbose", action="store_true")
-    lister = commands.add_parser("widened")
-    lister.add_argument("base")
+    commands.add_parser("widened")
     arguments = parser.parse_args()
     if arguments.command == "move":
         return move(arguments.layer)
     if arguments.command == "widened":
-        return list_widened(arguments.base)
-    return compare(arguments.base, arguments.verbose)
+        return list_widened()
+    return compare(arguments.verbose)
 
 
 if __name__ == "__main__":

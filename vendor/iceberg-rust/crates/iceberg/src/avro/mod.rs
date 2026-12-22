@@ -16,9 +16,5 @@
 // under the License.
 
 //! Avro related codes.
-#[cfg(test)]
-mod f_avro_name_1_ocf_tests;
-mod schema;
-pub(crate) mod schema_build;
 pub(crate) use repark_avro::{name, ocf};
-pub(crate) use schema::*;
+pub(crate) use repark_iceberg_format::avro::*;

@@ -3336,6 +3336,7 @@ dependencies = [
  "rand 0.9.5",
  "repark-avro",
  "repark-iceberg-error",
+ "repark-iceberg-format",
  "repark-iceberg-io",
  "reqwest",
  "roaring",
@@ -5374,6 +5375,46 @@ dependencies = [
  "serde_json",
  "url",
  "uuid",
+]
+
+[[package]]
+name = "repark-iceberg-format"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "apache-avro",
+ "array-init",
+ "arrow-arith",
+ "arrow-array",
+ "arrow-schema",
+ "base64 0.22.1",
+ "bimap",
+ "bytes",
+ "chrono",
+ "derive_builder",
+ "fastnum",
+ "flate2",
+ "fnv",
+ "itertools 0.13.0",
+ "murmur3",
+ "once_cell",
+ "ordered-float 4.6.0",
+ "parquet",
+ "repark-avro",
+ "repark-iceberg-error",
+ "repark-iceberg-io",
+ "roaring",
+ "serde",
+ "serde_bytes",
+ "serde_derive",
+ "serde_json",
+ "serde_repr",
+ "serde_with",
+ "tokio",
+ "tracing",
+ "typed-builder",
+ "uuid",
+ "zstd 0.13.4",
 ]
 
 [[package]]

@@ -17,8 +17,7 @@
 
 use fnv::FnvHashSet;
 
-use crate::expr::predicate::MAX_PREDICATE_DEPTH;
-use crate::expr::{BoundPredicate, BoundReference, PredicateOperator};
+use crate::expr::{BoundPredicate, BoundReference, MAX_PREDICATE_DEPTH, PredicateOperator};
 use crate::spec::Datum;
 use crate::{Error, ErrorKind, Result};
 

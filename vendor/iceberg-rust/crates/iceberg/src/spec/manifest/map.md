@@ -21,6 +21,9 @@
 
 ## Purpose
 
+The code is in [crates/format/src/spec/manifest/](../../../../format/src/spec/manifest/). File names
+below are relative to that directory.
+
 Manifest entries, data-file structs, and the V3 first-row-id reader/writer.
 
 ## Contents
