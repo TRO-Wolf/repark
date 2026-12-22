@@ -53,7 +53,7 @@ separately.
 | `SHOW TABLES IN`, `SHOW TABLE EXTENDED`, `spark.catalog.listTables` | asks the catalog, as in every namespace. A refusal is an error with the namespace's name and the service's code and message |
 | `SHOW NAMESPACES`, `USE`, `DESCRIBE NAMESPACE` | unchanged, they list no table |
 | `SHOW TABLES` of the native door and `information_schema` | lists the other namespaces in full. Of this one it shows the tables that the session has resolved by name, and a warning with the reason is logged |
-| `DROP NAMESPACE`, `CALL remove_orphan_files` | refused with the listing error, because both must see every table before they delete |
+| `DROP NAMESPACE`, and `CALL remove_orphan_files` in a local warehouse | refused with the listing error, because both must see every table before they delete |
 | A write | commits. The name refresh after it tries the listing once and does not fail the statement |
 
 `information_schema` spans every namespace, and its interface cannot report an error for one of them. The
@@ -88,8 +88,14 @@ behind the same first words. "Namespace not found" is passed on as it is.
 
 The code and the message are read from text because the catalogs keep nothing else. The alternative was a
 typed field in the vendored error. It would touch every error of both catalogs, and a catalog that
-RePark did not write would still not fill it. Two tests run the real Glue and S3 Tables clients against a
+RePark did not write would still not fill it. Tests run the real Glue and S3 Tables clients against a
 local endpoint, so an SDK that changes its text fails them.
+
+**One reason is still missing.** If the catalog service answers but storage refuses the metadata file, the
+error says "Cannot load table `other.t`: Failure in doing io operation" and not why. The table metadata cache
+of the vendored code drops the cause of a failed read (`table_metadata_cache.rs`, `load_or_fetch_table_metadata`).
+That is so in every namespace. Repairing it would change the error text of catalogs that list normally, so
+it is not part of this change.
 
 ## When the list of namespaces is refused
 

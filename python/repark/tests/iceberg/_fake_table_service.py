@@ -11,6 +11,7 @@ BUCKET = "shared-warehouse"
 DENIED = "AccessDeniedException"
 THROTTLED = "TooManyRequestsException"
 CREATED = "2026-12-20T00:00:00Z"
+STORAGE_DENIED = b"<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>"
 STATUS = {DENIED: 403, THROTTLED: 429, "NotFoundException": 404, "ConflictException": 409}
 GLUE_ACTIONS = {
     "GetDatabases": "ListNamespaces",
@@ -41,6 +42,7 @@ class FakeTableService:
         self.namespaces: dict[str, dict[str, dict[str, Any]]] = {}
         self.objects: dict[str, bytes] = {}
         self.refusals: dict[tuple[str, str], str] = {}
+        self.unreadable: set[str] = set()
         self.calls: list[tuple[str, str]] = []
         self.unknown: list[str] = []
         self.serial = 0
@@ -240,6 +242,9 @@ class FakeHandler(BaseHTTPRequestHandler):
 
     def storage(self, key: str, body: bytes) -> None:
         objects = self.service.objects
+        if key.split("/")[2] in self.service.unreadable:
+            self.reply(403, {"Content-Type": "application/xml"}, STORAGE_DENIED)
+            return
         if self.command == "PUT":
             objects[key] = body
             self.reply(200, {"ETag": '"0"'}, b"")

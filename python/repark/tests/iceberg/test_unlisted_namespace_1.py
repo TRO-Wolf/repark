@@ -224,6 +224,21 @@ def test_a_refused_load_names_the_table_and_the_reason_once(
 
 
 @pytest.mark.parametrize("kind", KINDS)
+def test_a_table_whose_files_are_refused_is_named_and_not_reported_as_absent(
+    service: FakeTableService, kind: str
+) -> None:
+    service.refuse("ListTables", "other")
+    service.unreadable.add("other")
+    session = connect(service, kind)
+    for statement in ("SELECT * FROM c.other.t", "DESCRIBE TABLE c.other.t"):
+        with pytest.raises(PySparkException, match=r"Cannot load table `other\.t`: "):
+            session.sql(statement).collect()
+    assert session.catalog.tableExists("c.other.t")
+    service.unreadable.clear()
+    assert rows(session, "c.other.t") == ROWS
+
+
+@pytest.mark.parametrize("kind", KINDS)
 def test_the_native_door_resolves_by_name(
     service: FakeTableService, kind: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
