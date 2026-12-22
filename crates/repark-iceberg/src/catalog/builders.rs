@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use datafusion::error::{DataFusionError, Result};
 use iceberg::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
-use iceberg::{Catalog, CatalogBuilder};
+use iceberg::{Catalog, CatalogBuilder, ErrorKind};
 use iceberg_catalog_glue::{GLUE_CATALOG_PROP_WAREHOUSE, GlueCatalogBuilder};
 use iceberg_catalog_s3tables::{S3TABLES_CATALOG_PROP_TABLE_BUCKET_ARN, S3TablesCatalogBuilder};
 use tracing::Instrument;
@@ -234,6 +234,21 @@ pub(crate) fn clone_props<S: BuildHasher>(
     props: &HashMap<String, String, S>,
 ) -> HashMap<String, String> {
     props.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
+}
+
+#[must_use]
+pub fn names_an_existing_object(error: &DataFusionError) -> bool {
+    let DataFusionError::External(source) = error else {
+        return false;
+    };
+    source
+        .downcast_ref::<iceberg::Error>()
+        .is_some_and(|error| {
+            matches!(
+                error.kind(),
+                ErrorKind::TableAlreadyExists | ErrorKind::NamespaceAlreadyExists
+            )
+        })
 }
 
 /// Fold an iceberg error into a DataFusion error so the session carries one engine error type.

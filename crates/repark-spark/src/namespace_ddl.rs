@@ -134,10 +134,11 @@ pub(crate) async fn execute_create_namespace(
         .map_err(DataFusionError::Plan)?;
         return ctx.read_empty();
     }
-    handle
-        .create_namespace(&ident, create.properties)
-        .await
-        .map_err(iceberg_err)?;
+    match handle.create_namespace(&ident, create.properties).await {
+        Err(error) if create.if_not_exists && error.kind() == ErrorKind::NamespaceAlreadyExists => {
+        }
+        outcome => drop(outcome.map_err(iceberg_err)?),
+    }
     reregister(ctx, handle.clone(), &create.catalog, &namespace).await?;
     ctx.read_empty()
 }

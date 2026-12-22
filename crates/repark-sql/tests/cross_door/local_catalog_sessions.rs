@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
-use std::sync::Arc;
+use std::sync::{Arc, Barrier};
 use std::time::{Duration, Instant};
 
 use datafusion::arrow::util::display::array_value_to_string;
@@ -229,6 +229,59 @@ async fn a_dropped_and_purged_table_leaves_a_namespace_that_drops() {
     run(&first, "DROP NAMESPACE hc.ns").await;
     assert!(!warehouse.path().join("ns").exists());
     assert!(run(&second, "SHOW NAMESPACES IN hc").await.is_empty());
+}
+
+async fn start_job(door: &str, namespace: &str, using: &str, warehouse: &Path, together: &Barrier) {
+    let session = open(door, warehouse).await;
+    together.wait();
+    run(&session, &format!("CREATE {namespace} IF NOT EXISTS hc.ns")).await;
+    let create = format!("CREATE TABLE IF NOT EXISTS hc.ns.t (id BIGINT){using}");
+    together.wait();
+    run(&session, &create).await;
+}
+
+#[tokio::test]
+async fn sessions_that_start_together_all_pass_create_if_not_exists() {
+    for (door, namespace, using) in [
+        ("spark", "NAMESPACE", " USING iceberg"),
+        ("ansi", "SCHEMA", ""),
+    ] {
+        for _ in 0..5 {
+            let warehouse = TempDir::new().expect("warehouse");
+            let path = warehouse.path();
+            let together = &Barrier::new(6);
+            std::thread::scope(|scope| {
+                for _ in 0..6 {
+                    scope.spawn(move || {
+                        tokio::runtime::Builder::new_current_thread()
+                            .enable_all()
+                            .build()
+                            .expect("runtime")
+                            .block_on(start_job(door, namespace, using, path, together));
+                    });
+                }
+            });
+            assert_eq!(versions(path, "ns/t"), 1, "{door}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_orphan_sweep_names_the_damaged_table_that_stops_it() {
+    let warehouse = TempDir::new().expect("warehouse");
+    let session = open("spark", warehouse.path()).await;
+    create(&session, "spark", "ns", "t").await;
+    run(&session, "CREATE TABLE hc.ns.bad (id BIGINT) USING iceberg").await;
+    let sweep = "CALL hc.system.remove_orphan_files(table => 'ns.t', dry_run => true)";
+    run(&session, sweep).await;
+    let hint = warehouse.path().join("ns/bad/metadata/version-hint.text");
+    fs::write(hint, "9").expect("damage");
+    let refused = refusal(&session, sweep).await;
+    assert!(refused.contains("table `hc.ns.bad`"), "{refused}");
+    assert!(
+        refused.contains("Metadata file for version 9 is missing"),
+        "{refused}"
+    );
 }
 
 fn wait_for(paths: &[std::path::PathBuf]) {
