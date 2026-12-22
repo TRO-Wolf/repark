@@ -26,6 +26,7 @@ For an explicit request, work on that request. Keep other work and local edits i
   vendor the Iceberg fork or depend on Sail, PySail or lakeserve.
 - Follow [development conventions](DEVELOPMENT.md#mechanical-structure-gates).
   Preserve source limits, dependency boundaries, tests and security checks.
+- Opus means `claude-opus-5-5` or above; Opus 5.0 is banned.
 
 ## Safety
 
