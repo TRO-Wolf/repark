@@ -21,11 +21,11 @@
 
 use std::fmt::{self, Debug, Formatter};
 
+use repark_iceberg_error::Result;
 use serde::{Deserialize, Serialize};
 use typed_builder::TypedBuilder;
 
 use super::StorageConfig;
-use crate::Result;
 
 /// Renders an optional secret for `Debug`: `Some(_)` becomes the redaction marker
 /// `"***"` (preserving presence) and `None` stays `None` (the value is never printed).
@@ -115,7 +115,7 @@ impl Debug for AzdlsConfig {
 }
 
 impl TryFrom<&StorageConfig> for AzdlsConfig {
-    type Error = crate::Error;
+    type Error = repark_iceberg_error::Error;
 
     fn try_from(config: &StorageConfig) -> Result<Self> {
         let props = config.props();

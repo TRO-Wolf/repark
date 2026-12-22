@@ -29,9 +29,9 @@ use bytes::Bytes;
 pub use config::*;
 pub use local_fs::{LocalFsStorage, LocalFsStorageFactory};
 pub use memory::{MemoryStorage, MemoryStorageFactory};
+use repark_iceberg_error::{Error, ErrorKind, Result};
 
 use super::{FileInfo, FileMetadata, FileRead, FileWrite, InputFile, OutputFile};
-use crate::{Error, ErrorKind, Result};
 
 /// Trait for storage operations in Iceberg.
 ///

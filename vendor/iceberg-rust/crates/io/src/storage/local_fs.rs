@@ -30,14 +30,14 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use async_trait::async_trait;
 use bytes::Bytes;
+use repark_iceberg_error::{Error, ErrorKind, Result};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::io::{
+use crate::{
     FileInfo, FileMetadata, FileRead, FileWrite, InputFile, OutputFile, Storage, StorageConfig,
     StorageFactory,
 };
-use crate::{Error, ErrorKind, Result};
 
 /// Convert a filesystem modification time into milliseconds since the Unix epoch.
 ///

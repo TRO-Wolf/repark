@@ -22,12 +22,12 @@
 
 use std::fmt::{self, Debug, Formatter};
 
+use repark_iceberg_error::{Error, ErrorKind, Result};
 use serde::{Deserialize, Serialize};
 use typed_builder::TypedBuilder;
 
 use super::StorageConfig;
-use crate::io::is_truthy;
-use crate::{Error, ErrorKind, Result};
+use crate::is_truthy;
 
 /// Renders an optional secret for `Debug`: `Some(_)` becomes the redaction marker
 /// `"***"` (preserving presence) and `None` stays `None` (the value is never printed).
@@ -175,7 +175,7 @@ impl Debug for S3Config {
 }
 
 impl TryFrom<&StorageConfig> for S3Config {
-    type Error = crate::Error;
+    type Error = repark_iceberg_error::Error;
 
     fn try_from(config: &StorageConfig) -> Result<Self> {
         let props = config.props();

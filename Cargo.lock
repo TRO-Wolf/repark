@@ -3336,6 +3336,7 @@ dependencies = [
  "rand 0.9.5",
  "repark-avro",
  "repark-iceberg-error",
+ "repark-iceberg-io",
  "reqwest",
  "roaring",
  "serde",
@@ -5372,6 +5373,21 @@ dependencies = [
  "reqwest",
  "serde_json",
  "url",
+ "uuid",
+]
+
+[[package]]
+name = "repark-iceberg-io"
+version = "0.9.1"
+dependencies = [
+ "async-trait",
+ "bytes",
+ "repark-iceberg-error",
+ "serde",
+ "tokio",
+ "tracing",
+ "typed-builder",
+ "typetag",
  "uuid",
 ]
 
