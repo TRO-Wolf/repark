@@ -175,11 +175,12 @@ stand-in, under another host name, and the run records which cell did that.
 | EQUAL | the answer of RePark on the local catalog, which is Spark's recorded answer | 819 | 802 |
 | CATALOG-DIFFERENCE | differs as the register says, for a reason of the service | 45 | 63 |
 | NOT-APPLICABLE | about the local disk, or about another catalog. Not run | 33 | 33 |
-| DIFFERENT | the local answer, and not Spark's: the local matrix's own differences | 17 | 17 |
-| DIFFERENT | a finding of section 4 | 49 | 48 |
+| DIFFERENT | the local answer, and not Spark's: the local matrix's own differences | 18 | 18 |
+| DIFFERENT | a finding of section 4 | 48 | 47 |
 | STAND-IN-GAP | the stand-in had no answer | 0 | 0 |
 
-836 cells on Glue and 819 on S3 Tables give the local answer. Before, it was 24 and 814.
+The counts are from the wheel of staging commit `1a12972f9` (#1654). 837 cells on Glue and 820 on S3 Tables
+give the local answer. Before, it was 24 and 814.
 
 | Family | Cells | Glue: equal, catalog, not applicable, different | S3 Tables: the same |
 |---|---:|---|---|
@@ -227,15 +228,17 @@ one `INT` column `id`.
 | SVC-GLUE-NAMES, 1 cell | Glue | `CREATE TABLE sc.ns.Mixed (id INT) USING iceberg`, then `SELECT * FROM sc.ns.Mixed` | the create succeeds, the read says `not found` | the table is read |
 | SVC-OTHER-SESSION-TABLE, 1 cell | both | an open session reads a table that another session has created since | `not found`, although `SHOW TABLES` lists it | the Hadoop catalog finds it |
 | SVC-SELF-READ-ORDER, 1 cell | both | `INSERT INTO t SELECT … FROM t`, format version 3 | the new rows get their `_row_id` in an order that changes from run to run | one order, in every run |
-| SVC-UPGRADED-ROW-ORDER, 1 cell | both, and local | upgrade a version 2 table to 3, then `UPDATE` | which row gets which `_row_id` changes from run to run on a busy machine | the same |
 | SVC-PATH-LOAD-SETTINGS, no cell | both | `spark.read.format("iceberg").load("s3://…")` | ignores the session's `fs.s3a.*` settings and uses the default endpoint and credentials | — |
 
 - `DELETE FROM sc.ns.t.branch_b` and every read of a branch work.
 - SVC-OTHER-SESSION-TABLE is described in [unlistable-namespace.md](unlistable-namespace.md). Its cell on
   Glue stops earlier, at SVC-GLUE-NO-LOCATION. The reproduction covers both catalogs.
-- The two order findings have no reproduction test, because one run can answer either way. The matrix
-  compares their rows without the order. Spark's own recordings of the first one vary in the same way.
-  Whether ruling C-5 covers it is the owner's decision.
+- SVC-SELF-READ-ORDER has no reproduction test, because one run can answer either way. The matrix compares
+  its rows without the order. Spark's own recordings vary in the same way. Whether ruling C-5 covers the
+  cell is the owner's decision.
+- One more order changed from run to run on the base commit, on every catalog: `V3-RL-UPGRADE-UPDATE`, an
+  `UPDATE` after an upgrade from version 2 to 3. Since #1654 it is the same in every run (540 of 540). It
+  still differs from Spark, as the local matrix records.
 - SVC-BRANCH-NAME on Glue comes from RePark's own client before any request. It does not depend on the
   model. On S3 Tables any refusal of the unknown namespace gives the same result.
 

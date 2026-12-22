@@ -686,23 +686,6 @@
     "s3tables"
    ],
    "cells": [
-    "V3-RL-UPGRADE-UPDATE"
-   ],
-   "id": "SVC-UPGRADED-ROW-ORDER",
-   "normalise": {
-    "lineage": [
-     "row_id_unordered"
-    ]
-   },
-   "unstable": true,
-   "why": "After an upgrade from version 2, which row an UPDATE gives which _row_id changes from run to run on a busy machine, on the local catalog as well. The cell differs from Spark there too."
-  },
-  {
-   "catalogs": [
-    "glue",
-    "s3tables"
-   ],
-   "cells": [
     "L-CTAS-SOURCE"
    ],
    "id": "SVC-SELF-READ-ORDER",
