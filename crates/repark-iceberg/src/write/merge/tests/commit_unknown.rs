@@ -355,11 +355,14 @@ async fn merge_overwrite_commit_unknown_leaves_written_files_on_disk() {
     let warehouse = TempDir::new().expect("temp warehouse");
     let (injector, catalog, ident) = setup(&warehouse).await;
     let table = catalog.load_table(&ident).await.expect("load table");
+    let (table, attempt) = table.begin_write().expect("attempt");
     let written = write_data_files(&table, vec![id_batch(&[99])])
         .await
         .expect("stage real data files before the commit");
     assert!(!written.is_empty(), "the writer must produce files");
-    let error = commit(&catalog, &table, None, vec![], written.clone())
+    let outcome = commit(&catalog, &table, None, vec![], written.clone()).await;
+    let error = attempt
+        .finish(outcome)
         .await
         .expect_err("the unknown commit outcome must surface");
     assert_unknown_commit(&injector, error);
@@ -377,11 +380,12 @@ async fn merge_row_delta_commit_unknown_leaves_written_files_on_disk() {
     let warehouse = TempDir::new().expect("temp warehouse");
     let (injector, catalog, ident) = setup(&warehouse).await;
     let table = catalog.load_table(&ident).await.expect("load table");
+    let (table, attempt) = table.begin_write().expect("attempt");
     let written = write_data_files(&table, vec![id_batch(&[98])])
         .await
         .expect("stage real data files before the commit");
     assert!(!written.is_empty(), "the writer must produce files");
-    let error = commit_row_delta(
+    let outcome = commit_row_delta(
         &catalog,
         &table,
         None,
@@ -389,8 +393,11 @@ async fn merge_row_delta_commit_unknown_leaves_written_files_on_disk() {
         written.clone(),
         WriteConcurrency::new(1).expect("write concurrency"),
     )
-    .await
-    .expect_err("the unknown commit outcome must surface");
+    .await;
+    let error = attempt
+        .finish(outcome)
+        .await
+        .expect_err("the unknown commit outcome must surface");
     assert_unknown_commit(&injector, error);
     for file in &written {
         assert!(

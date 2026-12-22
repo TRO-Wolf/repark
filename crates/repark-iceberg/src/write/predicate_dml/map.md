@@ -1,6 +1,6 @@
 # map — repark-iceberg/src/write/predicate_dml
 
-ICE-CATALOG-SESSION-1 S9 (2026-09-20): the identity collectors' scratch ref and `survivor_sql`'s rewrite ref quote through the split-aware scratch quoter — a 3-part MERGE scratch name renders as three segments, never one dotted identifier (fixes the count_fold reds).
+ICE-CATALOG-SESSION-1 S9 (2026-09-20): the identity collectors' scratch ref quotes through the split-aware scratch quoter — a 3-part MERGE scratch name renders as three segments, never one dotted identifier (fixes the count_fold reds).
 
 ICE-MIXED-CASE-1 (2026-09-17): predicate DML delegates column resolution to the shared scope helpers so UPDATE/DELETE WHERE folds case exactly like the SELECT door.
 
@@ -28,9 +28,9 @@ works, so the attribute is gone.
   one per row (600k rows: 31.0 → 11.5 ms, 66,000,000 → 110 B retained). It lives
   here because `predicate_dml.rs` sits at its line ceiling (1142 since RP-7). **RP-7 (2026-09-02):** `push_pairs_from_batch` moved here likewise; both collectors stream and call it per batch.
   pins: v3-8-subquery-where-lineage/C-002; v3-9-mor-predicate-dml-dv/C-009
-- `lineage.rs`, `../predicate_dml.rs` — **UPDATE-SCHEMA-BATCH-MISMATCH-1 (2026-11-13):** `project_update_data_batch` sets each value field's nullability to the declared value schema's OR the planned field of the identity stream's schema, which `collect_identity_update_rows` captures once and passes in, never from the batch's data. Every new-value batch of a statement then carries one schema, so `cow_commit.rs`'s `register_update_values_table` accepts the batches in any arrival order; before, a NULL-free batch first and a batch with a NULL later refused with `Mismatch between schema and batches`. A computed NULL into a required column still reaches the writer's NOT NULL refusal. Evidence: [task/wo/update-schema-batch-mismatch-1/](../../../../../task/wo/update-schema-batch-mismatch-1/map.md).
+- `lineage.rs`, `../predicate_dml.rs` — **UPDATE-SCHEMA-BATCH-MISMATCH-1 (2026-11-13):** `project_update_data_batch` sets each value field's nullability to the declared value schema's OR the planned field of the identity stream's schema, which `collect_identity_update_rows` captures once and passes in, never from the batch's data. Every new-value batch of a statement then carries one schema, so the rewrite accepts the batches in any arrival order; before, a NULL-free batch first and a batch with a NULL later refused with `Mismatch between schema and batches`. A computed NULL into a required column still reaches the writer's NOT NULL refusal. Evidence: [task/wo/update-schema-batch-mismatch-1/](../../../../../task/wo/update-schema-batch-mismatch-1/map.md).
   Pinned by `tests/batch_nullability.rs` and the facade file `test_update_schema_batch_mismatch_1.py`.
-- `cow_commit.rs` — **COW-UPDATE-UNMATCHED-1 (2026-12-03):** `register_update_values_table` consumes each new-value batch and casts it to `update_values_schema` (the column types and the v3 lineage pair) with `merge::cast_one_batch_to_write_schema`, the cast the writer gives merge-on-read's batches, before the `survivors UNION ALL newvals` rewrite. Both arms then carry the column type, so the union keeps the unselected rows exact; before, a `SET` whose type differed from the column's made DataFusion's union coercion pick another common type, which rounded a `DECIMAL` whose scale the `SET` cut and reparsed `STRING` text as a `DATE` (or refused). Evidence: [task/wo/cow-update-unmatched-1/](../../../../../task/wo/cow-update-unmatched-1/).
+- `rewrite.rs` — **COW-UPDATE-UNMATCHED-1 (2026-12-03):** `new_rows_by_group` casts each new-value batch to the table's column types and the v3 lineage pair with `merge::cast_one_batch_to_write_schema`. The unselected rows are never cast, so a `SET` of another type cannot change them. Evidence: [task/wo/cow-update-unmatched-1/](../../../../../task/wo/cow-update-unmatched-1/).
 - `lineage.rs`, `../predicate_dml.rs` — **ICE-TSNS-TYPE-PLANNER-1, ruling 91 (2026-10-15):**
   an identity `UPDATE … WHERE` into a `TIMESTAMP` (the microsecond instant) narrows its SET
   value as the MERGE insert arm does. `analyzed_identity_update` (here, called by the
@@ -130,12 +130,10 @@ works, so the attribute is gone.
   codec-only conf could change a plain UPDATE's committed file count), and the native door
   never consulted it at all (so `repark.sql`'s UPDATE committed unstamped where the facade
   stamped). Neither door reads the session conf to decide ownership now.
-- `cow_commit.rs` — **ICE-SESSION-WRITE-CONF-1 round 3 (2026-09-19):**
-  `commit_identity_update_cow` drives ONE rolling writer. Its rewrite stream is
-  `survivors UNION ALL new-values`, and the parallel driver opens a file per sink that
-  receives a batch, so the plan's batch count — not the data — was choosing the committed
-  layout: two data files where Spark and the unowned route both write one. The rolling writer
-  still splits on the target file size, so only the plan-shaped fan-out is gone.
+- `rewrite.rs`, `cow_commit.rs` — **ROW-LEVEL-PARALLEL-1 (2026-12-22):** the copy-on-write
+  DELETE and UPDATE share `commit_identity_cow`. `plan_file_rewrite` makes one partition per
+  file group. It reads the group, drops the selected `_pos` values and appends the group's
+  new rows. No join, so memory holds the selected rows, not the table.
 - `mor_commit.rs` — **ICE-SESSION-WRITE-CONF-1 round 1 (2026-09-19):** the merge-on-read
   arms of the identity DELETE and UPDATE (`commit_identity_delete_mor` /
   `commit_identity_update_mor`), split out of `predicate_dml.rs` along its declared seam
@@ -151,9 +149,9 @@ works, so the attribute is gone.
   and commit through `cow_commit`, so session snapshot properties and the session
   codec reach the identity path.
 
-**ICE-RESOURCE-BOUND-1 (U-11, 2026-10-26):** `cow_commit.rs` line 64 builds its `WriteConcurrency` from the session (`concurrency_from_ctx(ctx).with_max_concurrent_files(1)`), so the copy-on-write UPDATE and MERGE writers keep the ordered-input bound (PP-01). The bare `UPDATE t SET ...` with no `WHERE` takes the fork's plain path (`plain_identity_needs_fork`), whose sort is charged to the pool and never reaches the PP-01 seam; `UPDATE ... WHERE` takes the RePark-owned identity path and does reach it.
+**ICE-RESOURCE-BOUND-1 (U-11, 2026-10-26):** `../row_level.rs` builds its `WriteConcurrency` from the session, so the copy-on-write UPDATE and MERGE writers keep the ordered-input bound (PP-01). The bare `UPDATE t SET ...` with no `WHERE` takes the fork's plain path (`plain_identity_needs_fork`), whose sort is charged to the pool and never reaches the PP-01 seam; `UPDATE ... WHERE` takes the RePark-owned identity path and does reach it.
 
-**RP-POSDEL-BATCH-2 (2026-10-28, PR #1203):** `cow_commit.rs` — `commit_identity_update_cow` and `commit_identity_cow` read `position_delete_batch_rows(table.metadata().properties())` as their first fallible step and pass the bound to `register_identity_table`, so a table carrying `0` refuses the copy-on-write identity `DELETE` and `UPDATE` before any scratch table is registered. The fork's copy-on-write path does not read the property; this is a recorded behaviour change. The `DELETE` refusal is door-pinned; the `UPDATE` refusal is measured through the door at the head and not pinned (ledger C-015).
+**RP-POSDEL-BATCH-2 (2026-10-28, PR #1203):** `cow_commit.rs` — `commit_identity_cow` reads `position_delete_batch_rows(table.metadata().properties())` as its first fallible step, so a table carrying `0` refuses the copy-on-write identity `DELETE` and `UPDATE` before any scratch table is registered. The fork's copy-on-write path does not read the property; this is a recorded behaviour change. The `DELETE` refusal is door-pinned; the `UPDATE` refusal is measured through the door at the head and not pinned (ledger C-015).
 
 ## Pointers
 

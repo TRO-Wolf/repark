@@ -7,12 +7,12 @@ use datafusion::arrow::datatypes::{DataType, Field, Schema as ArrowSchema, Schem
 use datafusion::catalog::TableProvider;
 use datafusion::datasource::MemTable;
 use datafusion::error::{DataFusionError, Result};
-use datafusion::physical_plan::streaming::PartitionStream;
 use datafusion::prelude::SessionContext;
 use iceberg::table::Table;
 use uuid::Uuid;
 
-use super::{TargetScanStream, deregister_merge_scratch, register_streaming_target};
+use super::target_table::register_target_scan;
+use super::{TargetScanStream, deregister_merge_scratch};
 use crate::write::file_scoped_rewrite::allowlist_from_paths;
 use crate::write::scan_concurrency::scan_concurrency_from_ctx;
 use crate::write::scan_prune::file_scoped_rewrite_from_ctx;
@@ -128,15 +128,14 @@ pub(super) fn maybe_register_file_scoped_rewrite_target(
     let allowlist = allowlist_from_paths(affected);
     let scratch = super::row_lineage::scratch_schema_for_table(write_schema, table);
     let scan_concurrency = scan_concurrency_from_ctx(ctx);
-    let source: Arc<dyn PartitionStream> = Arc::new(TargetScanStream::new(
+    let scan = TargetScanStream::new(
         table.clone(),
         snapshot_id,
-        Arc::clone(&scratch),
+        scratch,
         write_schema,
         None,
         scan_concurrency.concurrency_limit,
         Some(allowlist),
-    ));
-    let name = register_streaming_target(ctx, scratch, source)?;
-    Ok(Some(name))
+    );
+    register_target_scan(ctx, scan).map(Some)
 }

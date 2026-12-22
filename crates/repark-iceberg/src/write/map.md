@@ -16,6 +16,7 @@ submap links its files. The pre-condensation record is
 | overwrite | [overwrite.rs](overwrite.rs), [overwrite_filter/map.md](overwrite_filter/map.md), [overwrite_filter.rs](overwrite_filter.rs), [overwrite_scope.rs](overwrite_scope.rs), [partition_overwrite.rs](partition_overwrite.rs), [partitioned_files.rs](partitioned_files.rs), [partition_write.rs](partition_write.rs) | full-table and partition overwrites, scopes |
 | predicate | [predicate_dml/map.md](predicate_dml/map.md), [predicate_dml.rs](predicate_dml.rs), [conflict_filter.rs](conflict_filter.rs), [position_delete.rs](position_delete.rs), [position_delete_batch.rs](position_delete_batch.rs), [file_scoped_rewrite.rs](file_scoped_rewrite.rs), [outer_capture.rs](outer_capture.rs), [qualifier_capture.rs](qualifier_capture.rs) | DELETE/UPDATE, conflict filters, branch-aware position deletes |
 | merge | [merge/map.md](merge/map.md) | MERGE INTO semantics |
+| row-level | [row_level.rs](row_level.rs), [row_level_tests.rs](row_level_tests.rs), [row_level_writer_tests.rs](row_level_writer_tests.rs), [row_level_failure_tests.rs](row_level_failure_tests.rs), [faulty_storage_tests.rs](faulty_storage_tests.rs), [partition_write.rs](partition_write.rs), [statement_files.rs](statement_files.rs) | parallel writers of DELETE, UPDATE and MERGE; what a failed statement leaves |
 | statement | [statement_writes/map.md](statement_writes/map.md), [statement_writes.rs](statement_writes.rs), [insert_gate.rs](insert_gate.rs), [insert_defaults/map.md](insert_defaults/map.md), [insert_defaults.rs](insert_defaults.rs), [sql_text.rs](sql_text.rs), [static_value.rs](static_value.rs) | statement writes, INSERT gate, defaults |
 | conform | [conform.rs](conform.rs), [conform_stage/map.md](conform_stage/map.md), [conform_stage.rs](conform_stage.rs), [store_assign.rs](store_assign.rs), [store_cast.rs](store_cast.rs), [store_fold.rs](store_fold.rs), [store_overflow/map.md](store_overflow/map.md), [store_overflow.rs](store_overflow.rs), [negated_null_store.rs](negated_null_store.rs), [void_store.rs](void_store.rs), [ntz_store.rs](ntz_store.rs) | schema conform, store assignment, casts, overflow |
 | evolution | [schema_evolution/map.md](schema_evolution/map.md), [schema_evolution.rs](schema_evolution.rs), [struct_pairing/map.md](struct_pairing/map.md), [struct_pairing.rs](struct_pairing.rs), [nested_column.rs](nested_column.rs), [nested_type_sql.rs](nested_type_sql.rs), [nested_ns_gate/map.md](nested_ns_gate/map.md), [nested_ns_gate.rs](nested_ns_gate.rs), [name_resolution.rs](name_resolution.rs), [map_key_change.rs](map_key_change.rs), [column_move.rs](column_move.rs) | schema evolution, struct pairing, nested writes |
@@ -112,12 +113,43 @@ with Spark's UNRESOLVED_COLUMN; `aliased_target_refusal` (native door) also
 refuses an aliased DELETE whose condition names a column through the alias. Tests
 are in `qualifier_capture/alias_path/tests.rs`.
 
+ROW-LEVEL-PARALLEL-1 (2026-12-22): a DELETE, UPDATE or MERGE reads its target in up to
+`target_partitions` file groups and writes with one task per group. The tasks come from the
+node that CTAS already used, `IcebergPartitionWriteExec` under DataFusion's
+`CoalescePartitionsExec`, so there is no spawn site here.
+[merge/target_table.rs](merge/target_table.rs) splits the files, contiguous and balanced by
+bytes, and reads only the columns a query names. [row_level.rs](row_level.rs) picks the number of writers. A rewrite of K affected files opens
+the smaller of K and `target_partitions`, so K files become about K files. A writer also gets
+at least `datafusion.optimizer.repartition_file_min_size` bytes of source files (10 MiB), so
+small files are merged. That is more than tidiness: a file per tiny source lets the next DELETE
+empty every file it touches, and its snapshot is then `delete` where Spark records `overwrite`.
+New rows of a merge-on-read statement, and of a MERGE that rewrites nothing, are dealt batch by
+batch to `max-concurrent-files` writers, in a fixed order.
+That setting is a cap there and for position-delete files. For a rewrite, as for CTAS, it only
+chooses: 1 means one writer, and 2 or more means one per file group. The
+[session guide](../../../../docs/guide/session-and-conf.md#iceberg-writers) has the table.
+Rows that stay in their Iceberg partition are written
+where they are read. Other rows of a partitioned table are hashed by partition value first, so
+one value has one writer. Two shapes keep the one-task writer: a declared sort order, because it
+sorts the whole input, and a partition field on a nested column, because the hash expression
+names top-level columns. A failed writer stops the others.
+Measurements: [the note](../../../../docs/perf/iceberg-row-level-writes-2026-12-22.md).
+
+A statement that fails or is cancelled deletes every file it opened, finished or not. MERGE,
+DELETE, UPDATE, INSERT and overwrite write through `Table::begin_write`: its `FileIO` records each
+path that is opened, and its `WriteAttempt` deletes them when the statement returns an error or is
+dropped. [statement_files.rs](statement_files.rs) `write_or_discard` wraps a write and its commit; a
+new writer needs it or `begin_write`. Once the request to the catalog was sent, the files stay unless
+the error is a commit conflict. [The note](../../../../docs/perf/iceberg-row-level-writes-2026-12-22.md#files-after-a-failure)
+lists each case, why a conflict is proof, and what an object store keeps.
+
 ## I want to...
 
 | ...do this | go to |
 |---|---|
 | Stage and commit an append or overwrite | the `append` or `overwrite` row |
 | Change identity DELETE/UPDATE or conflict scope | the `predicate` row |
+| Change how many files or tasks a row-level write uses | the `row-level` row |
 | Change MERGE INTO semantics | the `merge` row |
 | Change a statement write or the INSERT gate | the `statement` row |
 | Ask whether a type pair may be written | [store_assign.rs](store_assign.rs) (`ansi_store_assignable`) |
@@ -142,7 +174,7 @@ are in `qualifier_capture/alias_path/tests.rs`.
 | `append` rows land in one partition | fanout must pass each split group's own `PartitionKey`; inspect `DataFile.partition` |
 | Streaming CTAS OOMs | use the `_from_stream` writers over `execute_stream()`, never `collect()` |
 | A partitioned CTAS writes writers x values files | `hash_distribution` must wrap the input when the spec is partitioned and `writers > 1` |
-| MERGE OOMs on a large target | target must register as a `StreamingTable`, never a full-target `MemTable` |
+| MERGE OOMs on a large target | the target must register through `register_target_scan`, never as a full-target `MemTable`; the join must build on the smaller side, which needs the scan's row count |
 | MERGE produces duplicates | multiple-source-match must error like Spark; serializable commits carry `validate_no_conflicting_data` |
 | Rejected MERGE OCC commit left Parquet files behind | abort must `FileIO::delete` writer-result paths only, never re-derive from manifests |
 

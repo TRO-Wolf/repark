@@ -23,6 +23,7 @@ use datafusion::arrow::array::{Array, ArrayRef, RecordBatch, StringArray, UInt64
 use datafusion::arrow::datatypes::{
     DataType, Field, Schema as ArrowSchema, SchemaRef as ArrowSchemaRef,
 };
+use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion::common::{DataFusionError, Result as DFResult};
 use datafusion::execution::{SendableRecordBatchStream, TaskContext};
 use datafusion::logical_expr::dml::InsertOp;
@@ -43,6 +44,7 @@ use crate::physical_plan::delete::IsolationLevel;
 use crate::physical_plan::operation_id::{
     IcebergOperationId, commit_error, refuse_marked_operation_id, refuse_reused_operation_id,
 };
+use crate::physical_plan::write::IcebergWriteExec;
 use crate::physical_plan::{DATA_FILES_COL_NAME, WRITE_PARTITION_INDEX_COL_NAME};
 use crate::to_datafusion_error;
 
@@ -173,6 +175,17 @@ impl IcebergCommitExec {
     }
 }
 
+fn write_into(input: Arc<dyn ExecutionPlan>, table: &Table) -> DFResult<Arc<dyn ExecutionPlan>> {
+    let rebound = input.transform_down(|node| {
+        let Some(write) = node.downcast_ref::<IcebergWriteExec>() else {
+            return Ok(Transformed::no(node));
+        };
+        let write: Arc<dyn ExecutionPlan> = Arc::new(write.with_table(table.clone()));
+        Ok(Transformed::new(write, true, TreeNodeRecursion::Stop))
+    })?;
+    Ok(rebound.data)
+}
+
 impl DisplayAs for IcebergCommitExec {
     fn fmt_as(&self, t: DisplayFormatType, f: &mut Formatter) -> std::fmt::Result {
         match t {
@@ -253,8 +266,12 @@ impl ExecutionPlan for IcebergCommitExec {
             )));
         }
 
-        let table = self.table.clone();
-        let input_plan = self.input.clone();
+        let (table, attempt) = self
+            .table
+            .clone()
+            .begin_write()
+            .map_err(to_datafusion_error)?;
+        let input_plan = write_into(Arc::clone(&self.input), &table)?;
 
         let spec_id = self.output_spec.spec_id();
         let current_schema = self.table.metadata().current_schema().clone();
@@ -272,7 +289,7 @@ impl ExecutionPlan for IcebergCommitExec {
         let supplied_operation_id = session_config.get_extension::<IcebergOperationId>();
 
         // Process the input streams from all partitions and commit the data files
-        let stream = futures::stream::once(async move {
+        let insert = async move {
             let mut data_files: Vec<(u64, DataFile)> = Vec::new();
             let mut total_record_count: u64 = 0;
 
@@ -475,6 +492,10 @@ impl ExecutionPlan for IcebergCommitExec {
             committed.map_err(|error| commit_error(error, &operation_id))?;
 
             Self::make_count_batch(total_record_count)
+        };
+        let stream = futures::stream::once(async move {
+            let inserted = insert.await;
+            attempt.finish(inserted).await
         })
         .boxed();
 
