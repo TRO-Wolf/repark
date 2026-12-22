@@ -2,6 +2,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use std::sync::Arc;
 
+use datafusion::arrow::array::RecordBatch;
+use datafusion::arrow::datatypes::DataType;
+use datafusion::arrow::util::display::array_value_to_string;
 use iceberg::spec::{NestedField, PrimitiveType, Schema, Type};
 use iceberg::{NamespaceIdent, TableCreation};
 use repark_common::ErrorClass;
@@ -12,8 +15,8 @@ use serde_json::Value;
 const CELLS: &str = include_str!("../../../../docs/corpus/hadoop-discovery-cells-2026-11-03.jsonl");
 const GOLDENS: &str =
     include_str!("../../../../docs/corpus/hadoop-discovery-repark-goldens-2026-11-13.jsonl");
-const CARD: &str = "D8 HADOOP-FACADE-FRESH-SESSION-1";
 const CATALOG_ROWS: usize = 84;
+const REFUSED_ROWS: usize = 21;
 
 struct Cell {
     head: String,
@@ -21,7 +24,6 @@ struct Cell {
     fixture: String,
     ordinal: usize,
     spark: String,
-    repark_changed: usize,
 }
 
 fn text(row: &Value, key: &str) -> String {
@@ -55,21 +57,20 @@ fn catalog_cells() -> Vec<Cell> {
                 cat: text(row, "cat"),
                 ordinal: *ordinals.get(&fixture).expect("fixture ordinal"),
                 spark: text(row, "spark"),
-                repark_changed: row["repark_changed"].as_array().expect("changes").len(),
                 fixture,
             }
         })
         .collect()
 }
 
-fn goldens() -> BTreeMap<(String, String, String), (String, String)> {
+fn refusals() -> BTreeMap<(String, String, String), String> {
     rows(GOLDENS)
         .iter()
         .filter(|row| text(row, "head").starts_with("catalog_"))
         .map(|row| {
             (
                 (text(row, "head"), text(row, "cat"), text(row, "fixture")),
-                (text(row, "card"), text(row, "outcome")),
+                text(row, "outcome"),
             )
         })
         .collect()
@@ -247,50 +248,43 @@ fn door(cat: &str, warehouse: &str) -> (ReparkSession, &'static str) {
     (session, name)
 }
 
-fn class_name(error: &repark_core::Error) -> &'static str {
-    match error.exception_class() {
-        ErrorClass::Parse => "ParseException",
-        ErrorClass::Analysis => "AnalysisException",
-        ErrorClass::Arithmetic => "ArithmeticException",
-        ErrorClass::Unsupported => "UnsupportedOperationException",
-        ErrorClass::IllegalArgument => "IllegalArgumentException",
-        ErrorClass::NumberFormat => "NumberFormatException",
-        ErrorClass::CommitStateUnknown => "CommitStateUnknownException",
-        ErrorClass::Base => "PySparkException",
-    }
+fn shown(batch: &RecordBatch) -> Vec<String> {
+    let schema = batch.schema();
+    let index = ["tableName", "table_name", "id"]
+        .iter()
+        .find_map(|name| schema.index_of(name).ok())
+        .unwrap_or_else(|| panic!("no known column in {schema}"));
+    let quoted = *schema.field(index).data_type() == DataType::Utf8;
+    (0..batch.num_rows())
+        .map(|row| {
+            let value = array_value_to_string(batch.column(index), row).expect("cell");
+            if quoted { format!("{value:?}") } else { value }
+        })
+        .collect()
 }
 
-async fn outcome(session: &ReparkSession, sql: &str, warehouse: &str) -> String {
-    let refused = |error: repark_core::Error| {
-        format!(
-            "ERR {}: {}",
-            class_name(&error),
-            error.to_string().replace(warehouse, "<warehouse>")
-        )
-    };
+async fn outcome(session: &ReparkSession, sql: &str) -> String {
     let frame = match session.sql(sql).await {
         Ok(frame) => frame,
-        Err(error) => return refused(error),
+        Err(error) => return refused(&error),
     };
     match frame.collect().await {
         Ok(batches) => {
-            let mut shown: Vec<String> = batches
-                .iter()
-                .flat_map(|batch| {
-                    (0..batch.num_rows()).map(move |row| {
-                        datafusion::arrow::util::display::array_value_to_string(
-                            batch.column(batch.num_columns() - 1),
-                            row,
-                        )
-                        .expect("cell")
-                    })
-                })
-                .collect();
-            shown.sort();
-            format!("rows {shown:?}")
+            let mut rows: Vec<String> = batches.iter().flat_map(shown).collect();
+            rows.sort();
+            format!("rows [{}]", rows.join(", "))
         }
-        Err(error) => refused(repark_core::engine_err(error)),
+        Err(error) => refused(&repark_core::engine_err(error)),
     }
+}
+
+fn refused(error: &repark_core::Error) -> String {
+    let class = match error.exception_class() {
+        ErrorClass::Unsupported => "UnsupportedOperationException",
+        ErrorClass::Analysis => "AnalysisException",
+        _ => "PySparkException",
+    };
+    format!("ERR {class}: {error}")
 }
 
 fn tree(root: &Path) -> BTreeMap<String, Vec<u8>> {
@@ -312,22 +306,6 @@ fn tree(root: &Path) -> BTreeMap<String, Vec<u8>> {
         }
     }
     state
-}
-
-fn verdict(cell: &Cell, golden: Option<&(String, String)>, observed: &str) -> Option<String> {
-    let label = format!("{} {} {}", cell.head, cell.cat, cell.fixture);
-    match golden {
-        None => Some(format!("{label}: no golden; observed {observed}")),
-        Some((card, _)) if card != CARD => Some(format!("{label}: card {card}")),
-        Some((_, outcome)) if *outcome == cell.spark => {
-            Some(format!("{label}: golden restates Spark's {outcome}"))
-        }
-        Some((_, outcome)) if outcome != observed => {
-            Some(format!("{label}: expected {outcome} observed {observed}"))
-        }
-        Some(_) if cell.repark_changed != 0 => Some(format!("{label}: recorded state change")),
-        Some(_) => None,
-    }
 }
 
 async fn replay_all(cells: &[Cell]) -> (tempfile::TempDir, Vec<String>, bool) {
@@ -357,66 +335,28 @@ async fn replay_all(cells: &[Cell]) -> (tempfile::TempDir, Vec<String>, bool) {
             "catalog_show_tables" => format!("SHOW TABLES IN {namespace}"),
             other => panic!("unknown head {other}"),
         };
-        observed.push(outcome(&session, &sql, &root).await);
+        observed.push(outcome(&session, &sql).await);
     }
     let changed = tree(warehouse.path()) != before;
     (warehouse, observed, changed)
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn every_hadoop_catalog_row_keeps_its_declared_refusal_on_both_doors() {
+async fn every_hadoop_catalog_row_answers_as_spark_or_keeps_its_declared_refusal() {
     let cells = catalog_cells();
     assert_eq!(cells.len(), CATALOG_ROWS);
+    let refusals = refusals();
+    assert_eq!(refusals.len(), REFUSED_ROWS);
     let (_warehouse, observed, changed) = replay_all(&cells).await;
     assert!(!changed, "a catalog row changed the warehouse");
-    if let Ok(path) = std::env::var("REPARK_HADOOP_CATALOG_OBSERVED") {
-        let lines: Vec<String> = cells
-            .iter()
-            .zip(&observed)
-            .map(|(cell, seen)| {
-                serde_json::json!({"head": cell.head, "cat": cell.cat, "fixture": cell.fixture,
-                    "observed": seen, "spark": cell.spark})
-                .to_string()
-            })
-            .collect();
-        std::fs::write(path, lines.join("\n") + "\n").expect("observed");
-    }
-    let goldens = goldens();
-    assert_eq!(goldens.len(), CATALOG_ROWS);
     let mismatches: Vec<String> = cells
         .iter()
         .zip(&observed)
         .filter_map(|(cell, seen)| {
             let key = (cell.head.clone(), cell.cat.clone(), cell.fixture.clone());
-            verdict(cell, goldens.get(&key), seen)
+            let expected = refusals.get(&key).unwrap_or(&cell.spark);
+            (expected != seen).then(|| format!("{key:?}: expected {expected} observed {seen}"))
         })
         .collect();
     assert!(mismatches.is_empty(), "{mismatches:#?}");
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn the_catalog_checker_rejects_a_wrong_value_a_wrong_text_and_a_changed_class() {
-    let cells: Vec<Cell> = catalog_cells().into_iter().take(2).collect();
-    let goldens = goldens();
-    let (_warehouse, observed, _) = replay_all(&cells).await;
-    for (cell, seen) in cells.iter().zip(&observed) {
-        let key = (cell.head.clone(), cell.cat.clone(), cell.fixture.clone());
-        let (card, golden) = goldens.get(&key).expect("golden").clone();
-        assert_eq!(
-            verdict(cell, Some(&(card.clone(), golden.clone())), seen),
-            None
-        );
-        let wrong_text = golden.replacen("not", "never", 1);
-        let changed_class = golden.replacen("ERR AnalysisException:", "ERR PySparkException:", 1);
-        let wrong_value = "rows [\"u\"]".to_string();
-        for mutated in [wrong_text, changed_class, wrong_value] {
-            assert_ne!(mutated, golden);
-            assert!(
-                verdict(cell, Some(&(card.clone(), mutated.clone())), seen).is_some(),
-                "{mutated}"
-            );
-        }
-        assert!(verdict(cell, Some(&("D4".to_string(), golden)), seen).is_some());
-        assert!(verdict(cell, None, seen).is_some());
-    }
 }

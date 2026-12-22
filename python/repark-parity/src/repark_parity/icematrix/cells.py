@@ -17,6 +17,7 @@ FAMILIES: tuple[str, ...] = (
     "dfmerge",
     "edge",
     "extra",
+    "local",
     "misc",
     "proc",
     "props",
@@ -35,6 +36,7 @@ RECORDING_RUNS: dict[str, tuple[str, ...]] = {
     "extra": ("extra",),
     "codec": ("codec",),
     "v3": ("v3",),
+    "local": ("local",),
 }
 
 Cell = dict[str, Any]

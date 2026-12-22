@@ -52,6 +52,32 @@ pub async fn publish_applied(
     result
 }
 
+#[allow(clippy::missing_errors_doc)]
+pub fn staged_publish_table(
+    staged: &StagedTableTransaction,
+    beside_versions: bool,
+) -> Result<Table> {
+    let table = staged.table();
+    if !beside_versions || staged.mode() != StagedTableMode::Replace {
+        return Ok(table.clone());
+    }
+    let next = table.metadata_location_result()?;
+    let directory = next.rsplit_once('/').map_or("", |(directory, _)| directory);
+    let mut builder = Table::builder()
+        .file_io(table.file_io().clone())
+        .metadata(table.metadata_ref())
+        .identifier(table.identifier().clone())
+        .object_cache(table.object_cache())
+        .metadata_location(format!(
+            "{directory}/00000-{}.metadata.json",
+            uuid::Uuid::new_v4()
+        ));
+    if let Some(footer_cache) = table.footer_cache() {
+        builder = builder.footer_cache(footer_cache);
+    }
+    builder.build()
+}
+
 #[must_use]
 pub fn written_paths(data_files: &[DataFile]) -> Vec<String> {
     data_files

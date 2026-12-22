@@ -1548,6 +1548,10 @@ perfectly good read.
 - **Dated 2026-10-29, AUD-007 (second independent audit; Critical, silent wrong result; FIXED, card [ICE-HADOOP-GZIP-METADATA-1](../task/roadmap/mid-term/ice-hadoop-gzip-metadata-1-card-2026-10-29.md), grade A; fixed and merged 2026-10-29 as squash `f5a0cf88`):** on a `type=hadoop` table whose newer metadata files carry Java's gzip names (`v<N>.gz.metadata.json`, written under `write.metadata.compression-codec` = gzip), a stale `version-hint.text` still returns a deleted row: RePark answers ids 1, 2, 3, Spark answers 2, 3 on the same files. The compressed-codec names that the 2026-10-28 paragraph kept out of scope are measured here as a wrong row, not only as a different hint. Source: [the second audit report](audits/iceberg-v2-label-independent-reaudit-2026-10-29.md), AUD-007.
 - **Dated 2026-10-29, AUD-010 (second independent audit; Medium, a refusal where Spark answers; FIXED, same card; narrowed 2026-10-29 to its first shape, fixed and merged 2026-10-29 as squash `f5a0cf88`):** a gzip-named current metadata file makes the `type=hadoop` path read refuse with "version-hint.text names 'v3.metadata.json', which does not exist". Spark answers it. The refusal names a file that does not exist while the table's current metadata exists under its compressed name. The second shape, a stale hint into a version that cleanup removed, is a probe artefact and not a product divergence: the probe rewrote `version-hint.text` and left Hadoop's checksum sidecar stale, so Spark ignored the hint; with a readable hint Spark refuses too, as RePark does (ICE-HADOOP-GZIP-METADATA-1, C-006).
 - **Dated 2026-10-29, AUD-014 (second independent audit; Low; OPEN, card [ICE-HADOOP-METADATA-CLEANUP-1](../task/roadmap/mid-term/ice-hadoop-metadata-cleanup-1-card-2026-10-29.md), grade C):** `write.metadata.delete-after-commit.enabled` with `write.metadata.previous-versions-max` is ignored on RePark's hadoop-type writes. After the same DDL and five INSERT statements, RePark keeps metadata versions `v1` to `v6`, and Spark keeps `v5` and `v6`.
+- **Dated 2026-12-22, HADOOP-LOCAL-DISCOVERY-1:** a `type=hadoop` catalog over a local directory keeps no
+  pointer in memory any more. After a process dies, the next session finds the newest metadata file by
+  name, so `register_table` is not needed there. The rule itself is unchanged: that file is the commit.
+  `type=memory` and catalogs from `register_memory_catalog` keep the pointer in memory.
 - **Dated 2026-11-05, STAGED-PUBLISH-CLEANUP-1 (PR #1261, squashed to main as `ca06fec6`):** a rejected staged publish now removes its files unless the current table references them; a kill at publish still reads back as committed, unchanged.
 
 #### DML-6 — `INSERT … BY NAME`
@@ -8519,6 +8523,39 @@ the pin rather than obeying it.
 - **Rationale** — FIXED 2026-09-26 (RP-54, fork #359). BACKLOG, deliberate (INDEX 25): the
   `vN` naming mattered for `rewrite_table_path` (ipi-30-31 A-8), and the fork now publishes it.
   pins: ice-catalog-session-1/C-025
+- **Dated 2026-12-22:** on a local warehouse the type no longer registers a memory catalog. It finds its
+  tables on disk, HADOOP-LOCAL-DISCOVERY-1 below. The file names are unchanged.
+
+### HADOOP-LOCAL-DISCOVERY-1 — a `type=hadoop` catalog finds its tables in the warehouse directory — **DECLARED 2026-12-22**: the cases that do not follow Spark
+
+- **repark** — a `type=hadoop` catalog over a local directory keeps no table list. Each statement
+  finds namespaces and tables in the directory, whoever wrote them, and reads the newest version.
+  A commit is one exclusive create of the next `v<N>.metadata.json`. The measurements, the target of
+  each case and the design are in
+  [local-catalog-discovery.md](design/local-catalog-discovery.md). Five cases differ from Spark on
+  purpose:
+  1. No table cache. Spark's default cache serves old rows for up to 30 seconds. RePark answers as
+     Spark does with `cache-enabled=false`.
+  2. A write into a version gap refuses with `Cannot commit version N`. The gap is a missing `v<N>`
+     below an existing later file.
+  3. A table or namespace name with `/`, `\` or `..` refuses.
+  4. `CREATE TABLE` in a namespace that does not exist refuses with `No such namespace`.
+  5. `SHOW TABLES` lists a directory only if a read by name finds the table. The directory that a
+     dropped table leaves is not a namespace, and `DROP NAMESPACE` removes directories that hold no
+     file.
+- **Apache Spark** — on the same directories: (2) commits, and the next read takes the older file, so
+  the committed row is gone; (3) reads and writes outside the namespace or the warehouse; (4) creates
+  the namespace too; (5) lists a directory with any `*.metadata.json` file. *(oracle: live PySpark
+  4.1.2 + Iceberg 1.11.0, 2026-12-22, matrix cells `LC-DAMAGED-GAP-WRITE`, `LC-ESCAPE`,
+  `LC-ABSENT-NAMESPACE`, and the document above.)*
+- **Pin** — `crates/repark-iceberg/src/catalog/hadoop/tests.rs`,
+  `crates/repark-sql/tests/cross_door/local_catalog_sessions.rs` (both doors, two processes),
+  `crates/repark-spark/tests/writes/hadoop_discovery_catalog_cells.rs` (63 catalog rows equal to
+  Spark's answers) and the 67 `local` cells of the parity matrix.
+- **Rationale** — DECLARED. (2) and (3) are unsafe in Spark. (1) and (4) are the safer answer. (5)
+  keeps a table that is being created, or was dropped, out of the lists. With an `s3://` warehouse the
+  type still uses the memory catalog, and so does `metadata-naming=uuid`. `DROP TABLE` still leaves
+  the data files. Nested namespaces stay refused, NS-2.
 
 ### ICE-CATALOG-MEM-LAYOUT-1 — a memory catalog's location-less create lands at `<warehouse>/<ns>/<table>` — **FIXED 2026-09-23** (Q-55-7)
 
@@ -8537,6 +8574,8 @@ the pin rather than obeying it.
   test helper) keeps `<root>/repark_ctas/<catalog>/<ns>/<table>` unchanged, and the ANSI door
   (`repark_ansi_ctas`) is unchanged. Metadata file names stay `<version>-<uuid>.metadata.json`
   rather than `v<N>.metadata.json` (follow-up; ICE-CATALOG-SESSION-HADOOP-1).
+  Dated 2026-12-22: on `type=hadoop` over a local warehouse the ANSI door writes to
+  `<warehouse>/<ns>/<table>` too, because the other sessions look there (HADOOP-LOCAL-DISCOVERY-1).
 - **Apache Spark** — Java `InMemoryCatalog` / `HadoopCatalog` place a location-less table at
   `<warehouse>/<ns>/<table>`. *(oracle: recorded, PySpark Spark leg of the U1 MEM-LAYOUT
   inventory, 2026-09-23 — cells `P-TABLE-STATS-*`, `P-PART-STATS-*`, `D-SHOW-CREATE*`.)*
@@ -20472,7 +20511,7 @@ Evidence: [commit-cells-2026-11-04.jsonl](corpus/commit-cells-2026-11-04.jsonl) 
 | Exclusion | Scope | Status and reason it does not invalidate the claim |
 |---|---|---|
 | Avro and ORC delete files (AUD-003, AUD-013) | deletes | Owner, 2026-11-02: excluded from the v2 label this round; immediate follow-ups. |
-| `type=hadoop` catalog door on tables written by another process (D8) | 84 cells | Owner, 2026-11-03. RePark's `type=hadoop` is its in-process memory catalog (ICE-LOCAL-COMMIT-POINT-1); the refusal is loud, and the path read is the discovery door. |
+| `type=hadoop` catalog door on tables written by another process (D8) | 84 cells | Owner, 2026-11-03. RePark's `type=hadoop` is its in-process memory catalog (ICE-LOCAL-COMMIT-POINT-1); the refusal is loud, and the path read is the discovery door. Dated 2026-12-22: no longer a difference. HADOOP-LOCAL-DISCOVERY-1 answers 63 cells as Spark does. The other 21 are `SHOW TABLES IN` on the stock native door, which has no such statement. |
 | Path appends to an existing hadoop table (D7) | 1764 cells | Owner, 2026-11-03. The save refuses with `TABLE_OR_VIEW_NOT_FOUND` (ICE-WRITE-DF-SAVE-1); no path-append cell moves (ledger C-005). |
 | Metadata names that lie about the payload (D4; the 84 name-lying D2 cells sit inside it) | 504 cells | Owner, 2026-11-03 (ledger C-009). RePark reads the payload; no Java or RePark writer produces such names. |
 | Non-ASCII decimal digits in a version hint (C-012; card HADOOP-HINT-UNICODE-DIGITS-1) | leniency | Owner accepted, 2026-11-03. No writer produces such a hint. |
