@@ -20,6 +20,13 @@ Every probe refuses to run against a debug module or a module from another tree.
   median, min, spread, the 1-minute load at start and end, the answer, and the physical
   plan's scan count.
 
+- [gen_manifests.py](gen_manifests.py) — planning beds (2026-12-22): copies the manifest of a
+  one-row table into 1, 10, 100, 1,000 and 10,000 synthetic manifests whose data files do not
+  exist. Needs fastavro (`uv run --with fastavro`).
+- [plan_cells.py](plan_cells.py) — times one planning query on one bed and engine: `count_all`,
+  `prune_files`, `prune_manifests`. Shares the sessions of
+  [probe_dml.py](../writepath/probe_dml.py).
+
 ## Pointers
 
 - The baseline that quotes these cells:
