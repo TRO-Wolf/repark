@@ -3335,6 +3335,7 @@ dependencies = [
  "parquet",
  "rand 0.9.5",
  "repark-avro",
+ "repark-iceberg-catalog",
  "repark-iceberg-error",
  "repark-iceberg-expr",
  "repark-iceberg-format",
@@ -5363,6 +5364,27 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "repark-iceberg-catalog"
+version = "0.9.1"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "futures",
+ "itertools 0.13.0",
+ "moka",
+ "repark-iceberg-error",
+ "repark-iceberg-format",
+ "repark-iceberg-io",
+ "repark-iceberg-read",
+ "repark-iceberg-scan",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "typed-builder",
  "uuid",
 ]
 

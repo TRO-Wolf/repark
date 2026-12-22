@@ -16,12 +16,13 @@
 // under the License.
 
 use futures::lock::Mutex;
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_scan::table::Table;
 
 use super::catalog::MemoryCatalog;
 use super::metadata_naming::MetadataNaming;
 use super::namespace_state::NamespaceState;
-use crate::table::Table;
-use crate::{Catalog, Error, ErrorKind, Result};
+use crate::catalog::Catalog;
 
 pub(crate) async fn publish_create(
     catalog: &MemoryCatalog,

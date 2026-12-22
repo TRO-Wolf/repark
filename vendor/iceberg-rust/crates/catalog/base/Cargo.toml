@@ -1,0 +1,44 @@
+[package]
+name = "repark-iceberg-catalog"
+edition = { workspace = true }
+homepage = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+
+description = "The Iceberg catalog trait and the memory catalog"
+license = { workspace = true }
+repository = { workspace = true }
+
+[features]
+test-support = ["dep:mockall", "dep:tempfile"]
+
+[dependencies]
+async-trait = { workspace = true }
+chrono = { workspace = true }
+futures = { workspace = true }
+itertools = { workspace = true }
+mockall = { workspace = true, optional = true }
+moka = { version = "0.12.10", features = ["future"] }
+repark-iceberg-error = { workspace = true }
+repark-iceberg-format = { workspace = true }
+repark-iceberg-io = { workspace = true }
+repark-iceberg-read = { workspace = true }
+repark-iceberg-scan = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["sync"] }
+tracing = { workspace = true }
+typed-builder = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+arrow-array = { workspace = true }
+bytes = { workspace = true }
+mockall = { workspace = true }
+regex = { workspace = true }
+repark-iceberg-format = { workspace = true, features = ["test-support"] }
+repark-iceberg-read = { workspace = true, features = ["test-support"] }
+serde = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+typetag = { workspace = true }

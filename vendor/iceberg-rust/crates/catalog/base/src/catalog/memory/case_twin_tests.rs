@@ -17,11 +17,12 @@
 
 use std::collections::HashMap;
 
+use repark_iceberg_format::catalog::{NamespaceIdent, TableCreation, TableIdent};
+use repark_iceberg_format::spec::{NestedField, PrimitiveType, Schema, Type};
 use tempfile::TempDir;
 
 use super::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
-use crate::spec::{NestedField, PrimitiveType, Schema, Type};
-use crate::{Catalog, CatalogBuilder, NamespaceIdent, TableCreation, TableIdent};
+use crate::catalog::{Catalog, CatalogBuilder};
 
 #[tokio::test]
 async fn test_create_and_load_table_with_case_twin_columns() {

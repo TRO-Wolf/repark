@@ -66,6 +66,7 @@ ordered-float = { workspace = true }
 parquet = { workspace = true, features = ["async"] }
 rand = { workspace = true }
 repark-avro = { workspace = true }
+repark-iceberg-catalog = { workspace = true }
 repark-iceberg-error = { workspace = true }
 repark-iceberg-expr = { workspace = true }
 repark-iceberg-format = { workspace = true }
@@ -98,6 +99,7 @@ mockall = { workspace = true }
 pretty_assertions = { workspace = true }
 rand = { workspace = true }
 regex = { workspace = true }
+repark-iceberg-catalog = { workspace = true, features = ["test-support"] }
 repark-iceberg-format = { workspace = true, features = ["test-support"] }
 repark-iceberg-read = { workspace = true, features = ["test-support"] }
 repark-iceberg-scan = { workspace = true, features = ["test-support"] }

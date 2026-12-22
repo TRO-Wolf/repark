@@ -18,13 +18,14 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use repark_iceberg_format::catalog::{NamespaceIdent, TableCreation, TableIdent};
+use repark_iceberg_format::spec::{
+    NestedField, PrimitiveType, Schema, TableMetadata, TableMetadataBuilder, Type,
+};
 use tempfile::TempDir;
 
 use super::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalog, MemoryCatalogBuilder};
-use crate::spec::{NestedField, PrimitiveType, Schema, TableMetadata, TableMetadataBuilder, Type};
-use crate::{
-    Catalog, CatalogBuilder, NamespaceIdent, TableCreation, TableIdent, TableMetadataCache,
-};
+use crate::catalog::{Catalog, CatalogBuilder, TableMetadataCache};
 
 fn temp_path() -> String {
     let temp_dir = TempDir::new().expect("tempdir");

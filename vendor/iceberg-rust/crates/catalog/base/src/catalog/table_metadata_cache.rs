@@ -18,10 +18,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::catalog::CacheScope;
-use crate::io::FileIO;
-use crate::spec::{TableMetadata, TableMetadataRef};
-use crate::{Error, Result};
+use repark_iceberg_error::{Error, Result};
+use repark_iceberg_format::spec::{TableMetadata, TableMetadataRef};
+use repark_iceberg_io::FileIO;
+use repark_iceberg_read::cache_scope::CacheScope;
 
 const DEFAULT_MAX_BYTES: u64 = 64 * 1024 * 1024;
 const ASSUMED_DOC_BYTES: u64 = 64 * 1024;

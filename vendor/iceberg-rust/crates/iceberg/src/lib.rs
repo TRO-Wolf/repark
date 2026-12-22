@@ -64,15 +64,13 @@
 
 extern crate core;
 
+#[cfg(test)]
+use repark_iceberg_catalog::catalog;
+pub use repark_iceberg_catalog::catalog::*;
+pub use repark_iceberg_catalog::view;
 use repark_iceberg_error::error;
 pub use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
 pub use repark_iceberg_scan::{cache, events, inspect, metrics, scan, table, test_utils};
-
-mod catalog;
-
-pub use catalog::*;
-
-pub mod view;
 
 pub mod io;
 

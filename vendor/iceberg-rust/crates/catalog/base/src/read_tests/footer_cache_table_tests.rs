@@ -20,22 +20,23 @@ use std::sync::Arc;
 
 use arrow_array::RecordBatch;
 use futures::{TryStreamExt, stream};
-
-use crate::arrow::page_prune_fixture::*;
-use crate::arrow::{ArrowReaderBuilder, ParquetFooterCache, TableFooterCache};
-use crate::catalog::CacheScope;
-use crate::catalog::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
-use crate::io::FileIO;
-use crate::scan::{
-    CombinedScanTask, FileScanTaskStream, ScanFilterMode, assign_partition_work,
-    stream_partition_work,
-};
-use crate::spec::{
+use repark_iceberg_format::catalog::{NamespaceIdent, TableIdent};
+use repark_iceberg_format::spec::{
     FormatVersion, NestedField, PrimitiveType, Schema, SortOrder, TableMetadataBuilder, Type,
     UnboundPartitionSpec,
 };
-use crate::table::Table;
-use crate::{Catalog, CatalogBuilder, NamespaceIdent, TableIdent};
+use repark_iceberg_io::FileIO;
+use repark_iceberg_read::arrow::page_prune_fixture::*;
+use repark_iceberg_read::arrow::{ArrowReaderBuilder, ParquetFooterCache, TableFooterCache};
+use repark_iceberg_read::cache_scope::CacheScope;
+use repark_iceberg_read::scan::FileScanTaskStream;
+use repark_iceberg_scan::scan::{
+    CombinedScanTask, ScanFilterMode, assign_partition_work, stream_partition_work,
+};
+use repark_iceberg_scan::table::Table;
+
+use crate::catalog::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
+use crate::catalog::{Catalog, CatalogBuilder};
 
 #[tokio::test]
 async fn c9_no_cache_keeps_todays_counts() {
@@ -112,7 +113,7 @@ async fn c9_no_cache_keeps_todays_counts() {
     let created = catalog
         .create_table(
             &namespace,
-            crate::TableCreation::builder()
+            repark_iceberg_format::catalog::TableCreation::builder()
                 .name("t".to_string())
                 .schema(id_schema().as_ref().clone())
                 .build(),
@@ -131,7 +132,7 @@ async fn c9_no_cache_keeps_todays_counts() {
     }
 }
 
-fn minimal_metadata() -> crate::spec::TableMetadata {
+fn minimal_metadata() -> repark_iceberg_format::spec::TableMetadata {
     let schema = Schema::builder()
         .with_schema_id(1)
         .with_fields(vec![
@@ -295,7 +296,7 @@ async fn fc5_memory_catalog_attaches_footer_cache() {
     let table = catalog
         .create_table(
             &namespace,
-            crate::TableCreation::builder()
+            repark_iceberg_format::catalog::TableCreation::builder()
                 .name("t".to_string())
                 .schema(id_schema().as_ref().clone())
                 .build(),

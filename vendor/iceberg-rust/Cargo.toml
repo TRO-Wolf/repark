@@ -116,6 +116,7 @@ pretty_assertions = "1.4"
 rand = "0.9.3"
 regex = "1.11.3"
 repark-avro = { version = "0.9.1", path = "./crates/avro" }
+repark-iceberg-catalog = { version = "0.9.1", path = "./crates/catalog/base" }
 repark-iceberg-error = { version = "0.9.1", path = "./crates/error" }
 repark-iceberg-expr = { version = "0.9.1", path = "./crates/expr" }
 repark-iceberg-format = { version = "0.9.1", path = "./crates/format" }

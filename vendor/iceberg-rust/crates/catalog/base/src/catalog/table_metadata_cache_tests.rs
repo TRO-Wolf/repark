@@ -23,14 +23,15 @@ use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
 use super::*;
-use crate::io::{
-    FileInfo, FileMetadata, FileRead, FileWrite, InputFile, MemoryStorage,
-    MemoryStorageFactory, OutputFile, Storage, StorageConfig, StorageFactory,
+use repark_iceberg_io::{
+    FileInfo, FileMetadata, FileRead, FileWrite, InputFile, MemoryStorage, MemoryStorageFactory,
+    OutputFile, Storage, StorageConfig, StorageFactory,
 };
-use crate::spec::{
+use repark_iceberg_format::spec::{
     NestedField, PrimitiveType, Schema, TableMetadata, TableMetadataBuilder, Type,
 };
-use crate::{Error, ErrorKind, TableCreation};
+use repark_iceberg_error::{Error, ErrorKind};
+use repark_iceberg_format::catalog::TableCreation;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct CountingStorage {
@@ -313,7 +314,7 @@ fn test_scope() -> CacheScope {
 #[tokio::test]
 async fn two_loads_unchanged_pointer_zero_body_get_on_second() {
     let (factory, body_reads) = CountingStorageFactory::new();
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let location = "memory://warehouse/t/metadata/v1.metadata.json";
     let metadata = sample_metadata("memory://warehouse/t");
     metadata
@@ -354,7 +355,7 @@ async fn two_loads_unchanged_pointer_zero_body_get_on_second() {
 #[tokio::test]
 async fn default_off_always_body_gets() {
     let (factory, body_reads) = CountingStorageFactory::new();
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let location = "memory://warehouse/t/metadata/v1.metadata.json";
     sample_metadata("memory://warehouse/t")
         .write_to(&file_io, location)
@@ -379,7 +380,7 @@ async fn default_off_always_body_gets() {
 #[tokio::test]
 async fn object_version_mismatch_fail_closed_refetches() {
     let (factory, body_reads) = CountingStorageFactory::new();
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let location = "memory://warehouse/t/metadata/v1.metadata.json";
     sample_metadata("memory://warehouse/t")
         .write_to(&file_io, location)
@@ -434,7 +435,7 @@ async fn object_version_mismatch_fail_closed_refetches() {
 #[tokio::test]
 async fn version_mismatch_failed_refetch_evicts_stale_entry() {
     let (factory, _body_reads) = CountingStorageFactory::new();
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let location = "memory://warehouse/t/metadata/gone.metadata.json";
     sample_metadata("memory://warehouse/t")
         .write_to(&file_io, location)
@@ -478,7 +479,7 @@ async fn version_mismatch_failed_refetch_evicts_stale_entry() {
 #[tokio::test]
 async fn location_change_is_miss() {
     let factory = MemoryStorageFactory;
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let loc1 = "memory://warehouse/t/metadata/v1.metadata.json";
     let loc2 = "memory://warehouse/t/metadata/v2.metadata.json";
     let meta = sample_metadata("memory://warehouse/t");
@@ -502,7 +503,7 @@ async fn location_change_is_miss() {
 #[tokio::test]
 async fn invalidate_forces_refetch() {
     let (factory, body_reads) = CountingStorageFactory::new();
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let location = "memory://warehouse/t/metadata/v1.metadata.json";
     sample_metadata("memory://warehouse/t")
         .write_to(&file_io, location)
@@ -578,7 +579,7 @@ async fn learn_version_guard_then_mismatch_fail_closed() {
 #[tokio::test]
 async fn eviction_under_pressure_bounds_and_counts_and_never_stale() {
     let (factory, _body_reads) = CountingStorageFactory::new();
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let scope = test_scope();
     let doc_bytes = u64::from(measured_body_len(&sample_metadata("memory://warehouse/t")));
     let bound = doc_bytes * 2 + 1;
@@ -645,7 +646,7 @@ async fn eviction_under_pressure_bounds_and_counts_and_never_stale() {
 #[tokio::test]
 async fn different_scopes_same_location_never_share() {
     let (factory, body_reads) = CountingStorageFactory::new();
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let location = "memory://warehouse/t/metadata/v1.metadata.json";
     sample_metadata("memory://warehouse/t")
         .write_to(&file_io, location)
@@ -683,7 +684,7 @@ async fn different_scopes_same_location_never_share() {
 #[tokio::test]
 async fn concurrent_cold_loads_dedup_single_fetch_and_errors_reach_all() {
     let (factory, body_reads, fail_reads) = GatedStorageFactory::new(64);
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let location = "memory://warehouse/t/metadata/v1.metadata.json";
     sample_metadata("memory://warehouse/t")
         .write_to(&file_io, location)
@@ -796,7 +797,7 @@ async fn default_byte_bound_evicts_under_pressure() {
 #[tokio::test]
 async fn cancelled_initiator_does_not_poison_or_install() {
     let (factory, body_reads, gate) = GatedStorageFactory::blocking();
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let location = "memory://warehouse/t/metadata/v1.metadata.json";
     sample_metadata("memory://warehouse/t")
         .write_to(&file_io, location)
@@ -850,7 +851,7 @@ async fn cancelled_initiator_does_not_poison_or_install() {
 #[tokio::test]
 async fn version_mismatch_during_inflight_load_fail_closed_refetches() {
     let (factory, _body_reads, gate) = GatedStorageFactory::blocking();
-    let file_io = crate::io::FileIOBuilder::new(Arc::new(factory)).build();
+    let file_io = repark_iceberg_io::FileIOBuilder::new(Arc::new(factory)).build();
     let location = "memory://warehouse/t/metadata/v1.metadata.json";
     sample_metadata("memory://warehouse/t-v1")
         .write_to(&file_io, location)

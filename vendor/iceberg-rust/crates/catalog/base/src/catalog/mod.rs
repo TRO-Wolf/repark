@@ -30,26 +30,26 @@ use std::sync::Arc;
 use async_trait::async_trait;
 pub use lock::{InMemoryLockManager, LockConfig, LockManager, LockManagers};
 pub use memory::MemoryCatalog;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 use mockall::automock;
+use repark_iceberg_error::{Error, ErrorKind, Result};
 pub use repark_iceberg_format::catalog::MetadataLocation;
 pub use repark_iceberg_format::catalog::creation::*;
 pub use repark_iceberg_format::catalog::ident::*;
 pub use repark_iceberg_format::catalog::update::*;
+use repark_iceberg_io::StorageFactory;
 pub use repark_iceberg_read::cache_scope::CacheScope;
+use repark_iceberg_scan::table::Table;
 pub use table_metadata_cache::{
     TableMetadataCache, TableMetadataCacheStats, load_or_fetch_table_metadata,
 };
 use typed_builder::TypedBuilder;
 
-use crate::io::StorageFactory;
-use crate::table::Table;
 use crate::view::{View, ViewCommit};
-use crate::{Error, ErrorKind, Result};
 
 /// The catalog API for Iceberg Rust.
 #[async_trait]
-#[cfg_attr(test, automock)]
+#[cfg_attr(any(test, feature = "test-support"), automock)]
 pub trait Catalog: Debug + Sync + Send {
     /// List namespaces inside the catalog.
     async fn list_namespaces(&self, parent: Option<&NamespaceIdent>)
@@ -172,8 +172,8 @@ pub trait Catalog: Debug + Sync + Send {
     /// Publishing is all-or-nothing.
     async fn publish_create_table(
         &self,
-        table: crate::table::Table,
-    ) -> Result<crate::table::Table> {
+        table: repark_iceberg_scan::table::Table,
+    ) -> Result<repark_iceberg_scan::table::Table> {
         let location = table.metadata_location_result()?.to_string();
         self.register_table(table.identifier(), location).await
     }
@@ -185,9 +185,9 @@ pub trait Catalog: Debug + Sync + Send {
     /// [`crate::memory::MemoryCatalog`] implements the CAS under one lock.
     async fn publish_replace_table(
         &self,
-        _table: crate::table::Table,
+        _table: repark_iceberg_scan::table::Table,
         _expected_base_metadata_location: Option<String>,
-    ) -> Result<crate::table::Table> {
+    ) -> Result<repark_iceberg_scan::table::Table> {
         Err(Error::new(
             ErrorKind::FeatureUnsupported,
             "publish_replace_table is not supported by this catalog",
@@ -371,7 +371,7 @@ impl Namespace {
 /// [`TableCommit`] directly.
 /// Users are supposed to use [`crate::transaction::Transaction`] to update table.
 #[derive(Debug, TypedBuilder)]
-#[builder(build_method(vis = "pub(crate)"))]
+#[builder(build_method(vis = "pub"))]
 pub struct TableCommit {
     /// The table ident.
     ident: TableIdent,
@@ -526,13 +526,15 @@ mod tests {
     use std::fs::File;
     use std::io::BufReader;
 
-    use super::{Catalog, CommitBaseLoadPlan, UNNAMED_CATALOG, plan_commit_base_load};
-    use crate::io::FileIO;
-    use crate::spec::TableMetadata;
-    use crate::table::Table;
-    use crate::{
-        NamespaceIdent, TableCommit, TableCreation, TableIdent, TableRequirement, TableUpdate,
+    use repark_iceberg_format::catalog::{
+        NamespaceIdent, TableCreation, TableIdent, TableRequirement, TableUpdate,
     };
+    use repark_iceberg_format::spec::TableMetadata;
+    use repark_iceberg_io::FileIO;
+    use repark_iceberg_scan::table::Table;
+
+    use super::{Catalog, CommitBaseLoadPlan, UNNAMED_CATALOG, plan_commit_base_load};
+    use crate::catalog::TableCommit;
 
     #[test]
     fn test_table_commit() {
@@ -655,7 +657,10 @@ mod tests {
         let ident = TableIdent::from_strs(["ns", "t"]).expect("ident");
         let err =
             super::commit_base_conflict_error(&ident, Some("s3://b/m/v1.json"), "s3://b/m/v2.json");
-        assert_eq!(err.kind(), crate::ErrorKind::CatalogCommitConflicts);
+        assert_eq!(
+            err.kind(),
+            repark_iceberg_error::ErrorKind::CatalogCommitConflicts
+        );
         assert!(err.retryable(), "base-pointer conflict must be retryable");
         let msg = err.message();
         assert!(
@@ -675,7 +680,10 @@ mod tests {
         );
         let ident = TableIdent::from_strs(["db", "tbl"]).expect("ident");
         let err = super::commit_base_conflict_error(&ident, Some(base), service);
-        assert_eq!(err.kind(), crate::ErrorKind::CatalogCommitConflicts);
+        assert_eq!(
+            err.kind(),
+            repark_iceberg_error::ErrorKind::CatalogCommitConflicts
+        );
         assert!(err.retryable());
     }
 
@@ -718,8 +726,11 @@ mod tests {
     #[derive(Debug)]
     struct BareCatalog;
 
-    fn bare_unsupported() -> crate::Error {
-        crate::Error::new(crate::ErrorKind::FeatureUnsupported, "bare test catalog")
+    fn bare_unsupported() -> repark_iceberg_error::Error {
+        repark_iceberg_error::Error::new(
+            repark_iceberg_error::ErrorKind::FeatureUnsupported,
+            "bare test catalog",
+        )
     }
 
     #[async_trait::async_trait]
@@ -727,65 +738,78 @@ mod tests {
         async fn list_namespaces(
             &self,
             _parent: Option<&NamespaceIdent>,
-        ) -> crate::Result<Vec<NamespaceIdent>> {
+        ) -> repark_iceberg_error::Result<Vec<NamespaceIdent>> {
             Err(bare_unsupported())
         }
         async fn create_namespace(
             &self,
             _namespace: &NamespaceIdent,
             _properties: HashMap<String, String>,
-        ) -> crate::Result<super::Namespace> {
+        ) -> repark_iceberg_error::Result<super::Namespace> {
             Err(bare_unsupported())
         }
         async fn get_namespace(
             &self,
             _namespace: &NamespaceIdent,
-        ) -> crate::Result<super::Namespace> {
+        ) -> repark_iceberg_error::Result<super::Namespace> {
             Err(bare_unsupported())
         }
-        async fn namespace_exists(&self, _namespace: &NamespaceIdent) -> crate::Result<bool> {
+        async fn namespace_exists(
+            &self,
+            _namespace: &NamespaceIdent,
+        ) -> repark_iceberg_error::Result<bool> {
             Err(bare_unsupported())
         }
         async fn update_namespace(
             &self,
             _namespace: &NamespaceIdent,
             _properties: HashMap<String, String>,
-        ) -> crate::Result<()> {
+        ) -> repark_iceberg_error::Result<()> {
             Err(bare_unsupported())
         }
-        async fn drop_namespace(&self, _namespace: &NamespaceIdent) -> crate::Result<()> {
+        async fn drop_namespace(
+            &self,
+            _namespace: &NamespaceIdent,
+        ) -> repark_iceberg_error::Result<()> {
             Err(bare_unsupported())
         }
-        async fn list_tables(&self, _namespace: &NamespaceIdent) -> crate::Result<Vec<TableIdent>> {
+        async fn list_tables(
+            &self,
+            _namespace: &NamespaceIdent,
+        ) -> repark_iceberg_error::Result<Vec<TableIdent>> {
             Err(bare_unsupported())
         }
         async fn create_table(
             &self,
             _namespace: &NamespaceIdent,
             _creation: TableCreation,
-        ) -> crate::Result<Table> {
+        ) -> repark_iceberg_error::Result<Table> {
             Err(bare_unsupported())
         }
-        async fn load_table(&self, _table: &TableIdent) -> crate::Result<Table> {
+        async fn load_table(&self, _table: &TableIdent) -> repark_iceberg_error::Result<Table> {
             Err(bare_unsupported())
         }
-        async fn drop_table(&self, _table: &TableIdent) -> crate::Result<()> {
+        async fn drop_table(&self, _table: &TableIdent) -> repark_iceberg_error::Result<()> {
             Err(bare_unsupported())
         }
-        async fn table_exists(&self, _table: &TableIdent) -> crate::Result<bool> {
+        async fn table_exists(&self, _table: &TableIdent) -> repark_iceberg_error::Result<bool> {
             Err(bare_unsupported())
         }
-        async fn rename_table(&self, _src: &TableIdent, _dest: &TableIdent) -> crate::Result<()> {
+        async fn rename_table(
+            &self,
+            _src: &TableIdent,
+            _dest: &TableIdent,
+        ) -> repark_iceberg_error::Result<()> {
             Err(bare_unsupported())
         }
         async fn register_table(
             &self,
             _table: &TableIdent,
             _metadata_location: String,
-        ) -> crate::Result<Table> {
+        ) -> repark_iceberg_error::Result<Table> {
             Err(bare_unsupported())
         }
-        async fn update_table(&self, _commit: TableCommit) -> crate::Result<Table> {
+        async fn update_table(&self, _commit: TableCommit) -> repark_iceberg_error::Result<Table> {
             Err(bare_unsupported())
         }
     }

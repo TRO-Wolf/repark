@@ -71,7 +71,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::thread::{self, JoinHandle, Thread};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use crate::{Error, ErrorKind, Result};
+use repark_iceberg_error::{Error, ErrorKind, Result};
 
 /// Catalog property selecting the `LockManager` implementation (`CatalogProperties.LOCK_IMPL`).
 pub const LOCK_IMPL: &str = "lock-impl";

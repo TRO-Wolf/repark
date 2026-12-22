@@ -17,10 +17,12 @@
 
 use std::collections::HashMap;
 
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::catalog::MetadataLocation;
+use repark_iceberg_format::spec::TableMetadata;
+use repark_iceberg_io::FileIO;
+
 use super::MEMORY_CATALOG_METADATA_NAMING;
-use crate::io::FileIO;
-use crate::spec::TableMetadata;
-use crate::{Error, ErrorKind, MetadataLocation, Result};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum MetadataNaming {

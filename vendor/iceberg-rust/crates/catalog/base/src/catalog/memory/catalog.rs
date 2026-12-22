@@ -23,21 +23,24 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use futures::lock::Mutex;
 use itertools::Itertools;
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::catalog::{
+    MetadataLocation, NamespaceIdent, TableCreation, TableIdent, ViewCreation,
+};
+use repark_iceberg_format::spec::{
+    TableMetadata, TableMetadataBuilder, ViewMetadata, ViewMetadataBuilder,
+};
+use repark_iceberg_io::{FileIO, FileIOBuilder, MemoryStorageFactory, StorageFactory};
+use repark_iceberg_read::arrow::ParquetFooterCache;
+use repark_iceberg_read::cache_scope::CacheScope;
+use repark_iceberg_scan::object_cache::ObjectCache;
+use repark_iceberg_scan::table::Table;
 
 use super::metadata_naming::MetadataNaming;
 use super::namespace_state::NamespaceState;
-use crate::arrow::ParquetFooterCache;
-use crate::catalog::CacheScope;
 use crate::catalog::table_metadata_cache::{TableMetadataCache, load_or_fetch_table_metadata};
-use crate::io::object_cache::ObjectCache;
-use crate::io::{FileIO, FileIOBuilder, MemoryStorageFactory, StorageFactory};
-use crate::spec::{TableMetadata, TableMetadataBuilder, ViewMetadata, ViewMetadataBuilder};
-use crate::table::Table;
+use crate::catalog::{Catalog, CatalogBuilder, Namespace, TableCommit};
 use crate::view::{View, ViewCommit};
-use crate::{
-    Catalog, CatalogBuilder, Error, ErrorKind, MetadataLocation, Namespace, NamespaceIdent, Result,
-    TableCommit, TableCreation, TableIdent, ViewCreation,
-};
 
 /// Memory catalog warehouse location
 pub const MEMORY_CATALOG_WAREHOUSE: &str = "warehouse";
@@ -132,11 +135,11 @@ pub(crate) struct MemoryCatalogConfig {
 pub struct MemoryCatalog {
     name: String,
     root_namespace_state: Mutex<NamespaceState>,
-    pub(crate) file_io: FileIO,
+    pub file_io: FileIO,
     warehouse_location: String,
     properties: HashMap<String, String>,
     pub(crate) table_metadata_cache: Option<Arc<TableMetadataCache>>,
-    pub(crate) cache_scope: CacheScope,
+    pub cache_scope: CacheScope,
     pub(crate) shared_object_cache: Option<Arc<ObjectCache>>,
     pub(crate) shared_footer_cache: Option<Arc<ParquetFooterCache>>,
     pub(crate) metadata_naming: MetadataNaming,
@@ -776,15 +779,18 @@ pub(crate) mod tests {
     use std::vec;
 
     use regex::Regex;
+    use repark_iceberg_format::catalog::TableUpdate;
+    use repark_iceberg_format::spec::{
+        NestedField, PartitionSpec, PrimitiveType, Schema, SortOrder, Type,
+    };
     use tempfile::TempDir;
 
     use super::*;
-    use crate::memory::fixtures::{
+    use crate::catalog::UNNAMED_CATALOG;
+    use crate::catalog::memory::fixtures::{
         create_namespace, create_table, create_table_with_namespace, new_memory_catalog,
         simple_table_schema, temp_path,
     };
-    use crate::spec::{NestedField, PartitionSpec, PrimitiveType, Schema, SortOrder, Type};
-    use crate::{TableUpdate, UNNAMED_CATALOG};
 
     async fn create_namespaces<C: Catalog>(catalog: &C, namespace_idents: &Vec<&NamespaceIdent>) {
         for namespace_ident in namespace_idents {
@@ -2342,13 +2348,15 @@ pub(crate) mod tests {
             .unwrap()
     }
 
-    fn sql_representations(sql: &str) -> crate::spec::ViewRepresentations {
-        crate::spec::ViewRepresentations(vec![crate::spec::ViewRepresentation::Sql(
-            crate::spec::SqlViewRepresentation {
-                sql: sql.to_string(),
-                dialect: "spark".to_string(),
-            },
-        )])
+    fn sql_representations(sql: &str) -> repark_iceberg_format::spec::ViewRepresentations {
+        repark_iceberg_format::spec::ViewRepresentations(vec![
+            repark_iceberg_format::spec::ViewRepresentation::Sql(
+                repark_iceberg_format::spec::SqlViewRepresentation {
+                    sql: sql.to_string(),
+                    dialect: "spark".to_string(),
+                },
+            ),
+        ])
     }
 
     async fn create_view<C: Catalog>(catalog: &C, view_ident: &TableIdent, sql: &str) -> View {

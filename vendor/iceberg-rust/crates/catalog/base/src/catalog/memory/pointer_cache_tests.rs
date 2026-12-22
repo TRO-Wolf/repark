@@ -18,12 +18,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use repark_iceberg_format::catalog::{NamespaceIdent, TableIdent, TableUpdate};
+
 use super::fixtures::{create_table_with_namespace, new_memory_catalog, temp_path};
 use super::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalog, MemoryCatalogBuilder};
-use crate::{
-    Catalog, CatalogBuilder, NamespaceIdent, TableCommit, TableIdent, TableMetadataCache,
-    TableUpdate,
-};
+use crate::catalog::{Catalog, CatalogBuilder, TableCommit, TableMetadataCache};
 
 async fn new_memory_catalog_with_cache(cache: Arc<TableMetadataCache>) -> MemoryCatalog {
     let warehouse_location = temp_path();

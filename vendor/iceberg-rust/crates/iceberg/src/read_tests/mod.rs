@@ -1,3 +1,2 @@
 mod changelog_reader_tests;
 mod f_transform_arrow_types_1_tests;
-mod footer_cache_table_tests;

@@ -18,10 +18,11 @@
 use std::collections::{HashMap, hash_map};
 
 use itertools::Itertools;
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::catalog::{NamespaceIdent, TableIdent};
+use repark_iceberg_scan::table::Table;
 
 use super::metadata_naming::MetadataNaming;
-use crate::table::Table;
-use crate::{Error, ErrorKind, NamespaceIdent, Result, TableIdent};
 
 // Represents the state of a namespace
 #[derive(Debug, Clone, Default)]

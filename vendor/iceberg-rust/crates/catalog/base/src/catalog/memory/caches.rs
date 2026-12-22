@@ -17,12 +17,13 @@
 
 use std::sync::Arc;
 
+use repark_iceberg_format::spec::TableMetadataRef;
+use repark_iceberg_io::FileIO;
+use repark_iceberg_read::arrow::{ParquetFooterCache, TableFooterCache};
+use repark_iceberg_scan::object_cache::ObjectCache;
+use repark_iceberg_scan::table::{Table, TableBuilder};
+
 use super::catalog::{MemoryCatalog, MemoryCatalogBuilder};
-use crate::arrow::{ParquetFooterCache, TableFooterCache};
-use crate::io::FileIO;
-use crate::io::object_cache::ObjectCache;
-use crate::spec::TableMetadataRef;
-use crate::table::{Table, TableBuilder};
 
 impl MemoryCatalogBuilder {
     /// Share ONE manifest [`ObjectCache`] of `bytes` across every table this catalog loads.

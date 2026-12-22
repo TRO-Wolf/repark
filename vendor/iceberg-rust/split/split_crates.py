@@ -135,6 +135,8 @@ CATALOG_API_NAMES = frozenset(
 TXN_MODULES = frozenset({"delete_vector_container", "delete_vector_lookup", "transaction"})
 DATA_FILE_FUNCTIONS = frozenset({"is_deletion_vector", "referenced_data_file_location"})
 TEST_GATE = 'any(test, feature = "test-support")'
+CRATE_BUILDER = 'build_method(vis = "pub(crate)")'
+OPEN_BUILDER = 'build_method(vis = "pub")'
 
 Segments = tuple[str, ...]
 
@@ -432,7 +434,8 @@ def marked(match: re.Match[str]) -> str:
 
 class Shape:
     def __init__(self, source: str, layer: str) -> None:
-        source = source.replace(TEST_GATE, "test")
+        self.open_builders = source.count(OPEN_BUILDER)
+        source = source.replace(TEST_GATE, "test").replace(CRATE_BUILDER, OPEN_BUILDER)
         spans = opaque(source)
         masked = mask(source)
         self.comments = [source[a:b].strip() for name, a, b in spans if name == "comment"]
@@ -542,6 +545,7 @@ def widened(old: Shape, new: Shape) -> list[tuple[str, str]]:
             header = []
         else:
             header.append(token)
+    found += [("fn", "build of a derived builder")] * (new.open_builders - old.open_builders)
     found += [
         (name, label)
         for (name, label), exposure in new.names.items()

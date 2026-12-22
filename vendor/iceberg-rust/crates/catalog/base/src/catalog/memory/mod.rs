@@ -21,8 +21,8 @@ mod caches;
 #[cfg(test)]
 mod case_twin_tests;
 mod catalog;
-#[cfg(test)]
-pub(crate) mod fixtures;
+#[cfg(any(test, feature = "test-support"))]
+pub mod fixtures;
 mod metadata_naming;
 mod namespace_state;
 #[cfg(test)]

@@ -35,13 +35,14 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use chrono::Utc;
-
-use crate::catalog::{ViewRequirement, ViewUpdate};
-use crate::io::FileIO;
-use crate::spec::{
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::catalog::{
+    MetadataLocation, NamespaceIdent, TableIdent, ViewRequirement, ViewUpdate,
+};
+use repark_iceberg_format::spec::{
     Schema, ViewMetadata, ViewMetadataRef, ViewRepresentation, ViewRepresentations, ViewVersion,
 };
-use crate::{Error, ErrorKind, MetadataLocation, NamespaceIdent, Result, TableIdent};
+use repark_iceberg_io::FileIO;
 
 /// Builder for a [`View`].
 #[derive(Debug)]
@@ -329,7 +330,7 @@ impl ReplaceViewVersionAction {
     /// Add a SQL query for the given dialect (Java `VersionBuilder.withQuery`).
     pub fn with_query(mut self, dialect: impl Into<String>, sql: impl Into<String>) -> Self {
         self.representations.push(ViewRepresentation::Sql(
-            crate::spec::SqlViewRepresentation {
+            repark_iceberg_format::spec::SqlViewRepresentation {
                 dialect: dialect.into(),
                 sql: sql.into(),
             },
@@ -512,14 +513,14 @@ impl UpdateViewPropertiesAction {
 mod tests {
     use std::sync::Arc;
 
-    use uuid::Uuid;
-
-    use super::*;
-    use crate::spec::{
+    use repark_iceberg_format::catalog::{NamespaceIdent, TableIdent, ViewCreation};
+    use repark_iceberg_format::spec::{
         NestedField, PrimitiveType, SqlViewRepresentation, Type, ViewMetadataBuilder,
         ViewRepresentations,
     };
-    use crate::{NamespaceIdent, TableIdent, ViewCreation};
+    use uuid::Uuid;
+
+    use super::*;
 
     fn test_schema() -> Schema {
         Schema::builder()
@@ -608,7 +609,10 @@ mod tests {
                     .to_string(),
             )
             .file_io(
-                crate::io::FileIOBuilder::new(Arc::new(crate::io::MemoryStorageFactory)).build(),
+                repark_iceberg_io::FileIOBuilder::new(Arc::new(
+                    repark_iceberg_io::MemoryStorageFactory,
+                ))
+                .build(),
             )
             .build()
             .unwrap();
