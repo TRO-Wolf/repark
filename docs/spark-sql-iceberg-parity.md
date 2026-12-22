@@ -5701,8 +5701,9 @@ still open is `isModifiable`.
   `task/wo/double-decimal-store-round-1/evidence/`.)*
 - **Still unlike Spark** — on the Spark door the written casts and the `INSERT … VALUES` cell the planner types to
   the target round the text since DECIMAL-DOUBLE-UNION-COERCION-1 part 1 (below); the native door's written casts
-  keep DataFusion's binary rounding (Q2); NaN and ±Infinity refuse where Spark stores NULL (CAST-INFINITY-TO-DECIMAL-NULL-1); `F.expr`
-  float literals and `fillna` on a DECIMAL column (DOUBLE-DECIMAL-DATAFRAME-1); struct, array and map leaves
+  keep DataFusion's binary rounding (Q2); NaN and ±Infinity refuse where Spark stores NULL (CAST-INFINITY-TO-DECIMAL-NULL-1); `fillna`
+  on a DECIMAL column (DOUBLE-DECIMAL-DATAFRAME-1; its `F.expr` door is fixed,
+  [2026-12-22](design/fexpr-decimal-literal-2026-12-22.md)); struct, array and map leaves
   (DOUBLE-DECIMAL-NESTED-LEAF-1).
 - **Pin** — `python/repark/tests/sql/test_double_decimal_store_round_1.py` (the store doors × 12 cells and the
   native-door stores, both ANSI modes, every value measured on Spark; the written-cast and VALUES doors pass since
@@ -5797,7 +5798,8 @@ still open is `isModifiable`.
     ([DISTINCT-FROM-LITERAL-LEFT-1](../task/roadmap/mid-term/distinct-from-literal-left-1-card-2026-11-15.md));
   - a native-door frame over an `F.expr` `VALUES` subquery keeps DataFusion's `decimal(30,15)` (Q2, Q4);
   - nested leaves (DECIMAL-DOUBLE-NESTED-1);
-  - `decimal + FLOAT` (DECIMAL-FLOAT-ARITH-1);
+  - `decimal + FLOAT` (DECIMAL-FLOAT-ARITH-1), fixed on the Spark door
+    [2026-12-22](design/fexpr-decimal-literal-2026-12-22.md);
   - a select-list `IN (subquery)` (IN-SUBQUERY-PROJECTION-1);
   - `UPDATE … WHERE v IN (w)` over DOUBLE columns with `-0.0` (SIGNED-ZERO-UPDATE-IN-LIST-1);
   - an E-notation STRING to DECIMAL (STRING-DECIMAL-EXPONENT-1);
@@ -5905,7 +5907,8 @@ still open is `isModifiable`.
     with ANSI off (DECIMAL-LITERAL-OVERFLOW-1, carded by ruling 6); under the legacy flag the 28
     overflowing cells raise where Spark answers NULL with ANSI off (LEGACY-DECIMAL-TRUNCATE-OVERFLOW-1, S3);
   - found by this build, for the records clerk: a `map` built above a filter the planner placed after it meets a
-    filtered-out NULL key (MAP-FILTER-ORDER); `F.expr("a = 1.25")` types the literal as `double` (FEXPR-DECIMAL-LITERAL);
+    filtered-out NULL key (MAP-FILTER-ORDER); `F.expr("a = 1.25")` typed the literal as `double` (FEXPR-DECIMAL-LITERAL, fixed
+    [2026-12-22](design/fexpr-decimal-literal-2026-12-22.md));
     a filter over a `BIGINT`-edge cast to a wide decimal raises DataFusion's selectivity assertion
     (DECIMAL-CAST-SELECTIVITY). Each answers alike for user-written same-type casts on main.
 - **Pin** — `python/repark/tests/types/test_decimal_common_type_1.py` (651 cells, both ANSI modes, against

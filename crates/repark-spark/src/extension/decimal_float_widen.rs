@@ -18,6 +18,7 @@ use super::decimal_common_type::{
     Mode, Target, array_contains_target, conform_insert, in_subquery_target, literal_digits,
     retarget, retarget_typed, target_of, target_of_types, widen_array_contains,
 };
+use super::decimal_operands::{self, Typing};
 
 const ALL_ARGUMENTS: &[&str] = &[
     "coalesce",
@@ -38,11 +39,11 @@ pub struct SparkDecimalFloatWiden;
 
 impl AnalyzerRule for SparkDecimalFloatWiden {
     fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
-        let decimals = repark_functions::decimal_legacy::spark_decimal_rule_enabled(config);
-        if !plan_widens(&plan, decimals)? {
+        let typing = Typing::of(config);
+        if !plan_widens(&plan, typing.decimals)? {
             return Ok(plan);
         }
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, decimals))
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, typing))
             .data()
     }
 
@@ -85,7 +86,7 @@ fn expr_class(expr: &Expr, schema: &DFSchema) -> Class {
         .map_or(Class::Other, |data_type| class_of(&data_type))
 }
 
-fn is_comparison(op: Operator) -> bool {
+pub(super) fn is_comparison(op: Operator) -> bool {
     matches!(
         op,
         Operator::Eq
@@ -99,7 +100,7 @@ fn is_comparison(op: Operator) -> bool {
     )
 }
 
-fn function_groups(name: &str, arity: usize) -> Option<Vec<Vec<usize>>> {
+pub(super) fn function_groups(name: &str, arity: usize) -> Option<Vec<Vec<usize>>> {
     if ALL_ARGUMENTS.contains(&name) {
         return Some(vec![(0..arity).collect()]);
     }
@@ -252,12 +253,17 @@ fn merged_input_schema(plan: &LogicalPlan) -> DFSchema {
 fn node_widens(plan: &LogicalPlan, decimals: bool) -> Result<bool> {
     match plan {
         LogicalPlan::Union(union) => return Ok(!union_targets(union, decimals).is_empty()),
-        LogicalPlan::Join(join) if !join_widening(join, decimals).is_empty() => return Ok(true),
+        LogicalPlan::Join(join)
+            if decimal_operands::keys_retype(join) || !join_widening(join, decimals).is_empty() =>
+        {
+            return Ok(true);
+        }
         _ => {}
     }
     let mut candidate = false;
     plan.apply_expressions(|expr| {
-        candidate = expr.exists(|node| Ok(is_candidate(node)))?;
+        candidate =
+            expr.exists(|node| Ok(is_candidate(node) || decimal_operands::is_candidate(node)))?;
         Ok(if candidate {
             TreeNodeRecursion::Stop
         } else {
@@ -270,7 +276,11 @@ fn node_widens(plan: &LogicalPlan, decimals: bool) -> Result<bool> {
     let schema = merged_input_schema(plan);
     let mut found = false;
     plan.apply_expressions(|expr| {
-        found = expr.exists(|node| Ok(expr_widens(node, &schema, decimals)))?;
+        found = expr.exists(|node| {
+            Ok(expr_widens(node, &schema, decimals)
+                || (decimal_operands::is_candidate(node)
+                    && decimal_operands::retypes(node, &schema)))
+        })?;
         Ok(if found {
             TreeNodeRecursion::Stop
         } else {
@@ -477,7 +487,12 @@ fn rewrite_join(mut join: Join, decimals: bool) -> Result<Transformed<LogicalPla
     }
 }
 
-fn widen_pair(left: Expr, right: Expr, schema: &DFSchema, decimals: bool) -> (Expr, Expr) {
+pub(super) fn widen_pair(
+    left: Expr,
+    right: Expr,
+    schema: &DFSchema,
+    decimals: bool,
+) -> (Expr, Expr) {
     match pair_target(&left, &right, schema, decimals) {
         Some(target) => (
             retarget(left, schema, &target),
@@ -497,7 +512,7 @@ fn widen_all(exprs: Vec<Expr>, schema: &DFSchema, mode: Mode, decimals: bool) ->
         .collect()
 }
 
-fn compare(left: Expr, op: Operator, right: Expr) -> Expr {
+pub(super) fn compare(left: Expr, op: Operator, right: Expr) -> Expr {
     Expr::BinaryExpr(BinaryExpr::new(Box::new(left), op, Box::new(right)))
 }
 
@@ -699,10 +714,11 @@ fn widen_expr(expr: Expr, schema: &DFSchema, decimals: bool) -> Result<Transform
     Ok(Transformed::yes(widened))
 }
 
-fn rewrite_plan(plan: LogicalPlan, decimals: bool) -> Result<Transformed<LogicalPlan>> {
+fn rewrite_plan(plan: LogicalPlan, typing: Typing) -> Result<Transformed<LogicalPlan>> {
+    let decimals = typing.decimals;
     let plan = match plan {
         LogicalPlan::Union(union) => return rewrite_union(union, decimals),
-        LogicalPlan::Join(join) => rewrite_join(join, decimals)?,
+        LogicalPlan::Join(join) => rewrite_join(decimal_operands::rewrite_keys(join), decimals)?,
         LogicalPlan::Dml(dml) if decimals && matches!(dml.op, WriteOp::Insert(_)) => {
             return conform_insert(dml);
         }
@@ -714,10 +730,18 @@ fn rewrite_plan(plan: LogicalPlan, decimals: bool) -> Result<Transformed<Logical
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
-        let widened = expr.transform_up(|node| widen_expr(node, &schema, decimals))?;
+        let widened = expr.transform_up(|node| {
+            decimal_operands::rewrite_expr(node, &schema, typing)?
+                .transform_data(|node| widen_expr(node, &schema, decimals))
+        })?;
         Ok(widened.update_data(|node| saved_name.restore(node)))
     })?;
     let changed = keyed || transformed.transformed;
+    if transformed.transformed
+        && let LogicalPlan::Values(values) = transformed.data
+    {
+        return decimal_operands::typed_values(values).map(Transformed::yes);
+    }
     let recomputed = transformed.data.recompute_schema()?;
     Ok(Transformed::new(
         recomputed,

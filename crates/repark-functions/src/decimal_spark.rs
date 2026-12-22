@@ -407,7 +407,7 @@ fn eval_one(
     let Some(right_value) = right else {
         return Ok(None);
     };
-    if operator == Operator::Divide && right_value == 0 {
+    if matches!(operator, Operator::Divide | Operator::Modulo) && right_value == 0 {
         if ansi_enabled {
             return Err(divide_by_zero_error());
         }
@@ -427,6 +427,7 @@ fn eval_one(
         }
         Operator::Multiply => checked_mul(left_value, left_meta, right_value, right_meta, result)?,
         Operator::Divide => checked_div(left_value, left_meta, right_value, right_meta, result)?,
+        Operator::Modulo => checked_rem(left_value, left_meta, right_value, right_meta, result)?,
         _ => {
             return exec_err!("spark decimal UDF does not implement {operator}");
         }
@@ -487,6 +488,22 @@ fn checked_mul(
         })?;
     let product_scale = i32::from(left_meta.1) + i32::from(right_meta.1);
     scale_unscaled(product, product_scale, i32::from(result.1))
+}
+
+fn checked_rem(
+    left: i128,
+    left_meta: (u8, i8),
+    right: i128,
+    right_meta: (u8, i8),
+    result: (u8, i8),
+) -> Result<i256> {
+    let scale = i32::from(left_meta.1.max(right_meta.1));
+    let left_scaled = scale_unscaled(i256::from_i128(left), i32::from(left_meta.1), scale)?;
+    let right_scaled = scale_unscaled(i256::from_i128(right), i32::from(right_meta.1), scale)?;
+    let remainder = left_scaled.checked_rem(right_scaled).ok_or_else(|| {
+        DataFusionError::Execution("decimal remainder overflowed i256".to_string())
+    })?;
+    scale_unscaled(remainder, scale, i32::from(result.1))
 }
 
 fn checked_div(

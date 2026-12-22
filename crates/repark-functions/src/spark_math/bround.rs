@@ -357,11 +357,10 @@ impl ScalarUDFImpl for SparkBround {
             .map(|field| field.data_type().clone())
             .collect();
         plan_bround(&declared)?;
-        let scale = args
-            .scalar_arguments
-            .get(1)
-            .and_then(|scalar| scalar.as_ref())
-            .and_then(|scalar| scalar_to_scale(scalar));
+        let scale = match args.scalar_arguments.get(1) {
+            None => Some(0),
+            Some(scalar) => scalar.as_ref().and_then(|scalar| scalar_to_scale(scalar)),
+        };
         let data_type = bround_output_type(&declared[0], scale);
         Ok(Arc::new(Field::new("bround", data_type, true)))
     }
@@ -655,6 +654,22 @@ mod tests {
             .downcast_ref::<Decimal128Array>()
             .expect("decimal output");
         assert_eq!(values.value(0), 1_234_568);
+        for (sql, precision, want) in [
+            ("SELECT bround(CAST(2.5 AS DECIMAL(2,1)))", 2, 2),
+            ("SELECT bround(CAST(3.5 AS DECIMAL(2,1)))", 2, 4),
+            ("SELECT bround(CAST(-1.25 AS DECIMAL(10,2)))", 9, -1),
+        ] {
+            let batches = batches_of(&ctx, sql).await;
+            let column = batches[0].column(0);
+            assert_eq!(
+                column.data_type(),
+                &DataType::Decimal128(precision, 0),
+                "{sql}"
+            );
+            assert_eq!(batches[0].schema().field(0).data_type(), column.data_type());
+            let values = column.as_primitive::<datafusion::arrow::datatypes::Decimal128Type>();
+            assert_eq!(values.value(0), want, "{sql}");
+        }
         let batches =
             batches_of(&ctx, "SELECT bround(CAST(12345.6789 AS DECIMAL(10,4)), -2)").await;
         assert_eq!(

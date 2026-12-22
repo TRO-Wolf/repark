@@ -10,6 +10,7 @@ use repark_ta::TaExtension;
 
 pub(crate) mod decimal_common_type;
 pub(crate) mod decimal_float_widen;
+mod decimal_operands;
 pub mod session_catalog;
 
 pub use crate::normalize::struct_position;
