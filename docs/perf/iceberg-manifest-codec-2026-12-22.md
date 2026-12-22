@@ -9,7 +9,7 @@ through the generic `apache-avro` route, designs a codec for these two schemas, 
 | Code measured first | `af4b486b4`, the vendored crates as they were before this change |
 | Profile | `release` with thin LTO and one codegen unit, as RePark's published wheels |
 | Host | 64 processors, 125 GB memory, shared with other builds. One idle core by affinity |
-| Unit | microseconds, the median of 21 batches of about 20 ms |
+| Unit | microseconds, the median of 21 batches of about 20 ms. The test binary uses the system allocator |
 | Input | manifests held in memory, written by RePark's own writer |
 
 An entry of these inputs has a path of 105 characters and nine columns with sizes, counts and both
@@ -64,11 +64,11 @@ of them with bounds:
 | 1,000 | 11,456 | 17,910 |
 
 The route is 82 % of the fixed cost of planning a manifest. It is about 10 of the 18 to 22
-microseconds that an entry costs there, which is half and not the 70 % that the plan for this work
-assumed. The other half is the planner: file tasks, evaluation of the bounds, and building and
-dropping the maps of each entry. Reading the file, about 130 microseconds, is the rest of the fixed
-cost. If decoding became free, `count_all` over 1,000 manifests of 10 would still take about 230 ms
-and `prune_files` over 10,000 about 1,700 ms.
+microseconds that an entry costs there. That is half, and not the 70 % that the plan for this work
+assumed. The rest is the planner: opening files, file tasks, evaluation of the bounds. From this I
+expected that a codec without any cost would leave about 230 ms for `count_all` over 1,000 manifests
+of 10, and 1,700 ms for `prune_files` over 10,000. [The result](#after) is better than that. The old
+route evidently cost more inside the planner than in a loop over one manifest in memory.
 
 Writing 10,000 entries took 481 to 557 ms.
 
@@ -132,6 +132,73 @@ The generic route stays in the crate, compiled only for tests. Every test compar
 structs from the same bytes, the same bytes from the same structs, and an error of the same kind for
 damaged input.
 
+## After
+
+Same host and method. The two routes are timed in one binary, one after the other. "Plan built" is the
+first manifest with a new header text, "plan known" every later one. Microseconds:
+
+| Version | Partitioned | Entries | Codec | Generic route | New, plan built | New, plan known |
+|---|---|---:|---|---:|---:|---:|
+| 1 | no | 1 | null | 529 | 74 | 4.1 |
+| 1 | yes | 1 | null | 589 | 81 | 4.5 |
+| 2 | no | 1 | null | 632 | 85 | 4.1 |
+| 2 | no | 1 | deflate | 632 | 87 | 7.8 |
+| 2 | no | 10 | null | 825 | 119 | 39 |
+| 2 | no | 1,000 | null | 20,128 | 4,189 | 4,110 |
+| 2 | no | 1,000 | deflate | 21,006 | 4,730 | 4,650 |
+| 2 | yes | 1 | null | 680 | 93 | 4.6 |
+| 2 | yes | 10 | null | 900 | 128 | 41 |
+| 2 | yes | 1,000 | null | 23,184 | 4,400 | 4,313 |
+| 3 | no | 1 | null | 624 | 84 | 4.2 |
+| 3 | yes | 1 | null | 676 | 91 | 4.5 |
+| 3 | yes | 1,000 | null | 22,815 | 4,394 | 4,307 |
+
+One more entry with bounds on nine columns costs 4.1 to 4.4 microseconds, 4.6 to 4.9 with `deflate`. In a
+second run with more load on the host, four of the twelve cells of 1,000 entries rose to between 5.3
+and 6.7. The generic route rose by up to a sixth in the same cells.
+
+A manifest list, in microseconds. The paths in it are random texts of up to 100 characters:
+
+| Version | Manifests | Generic route | New |
+|---|---:|---:|---:|
+| 1 | 1,000 | 5,443 | 1,210 |
+| 2 | 1,000 | 6,228 | 1,424 |
+| 3 | 1,000 | 13,675 | 2,556 |
+| 2 | 10,000 | 63,948 | 12,595 |
+
+Writing 10,000 entries takes 14 to 15 ms. The generic route needed 464 to 533 ms in the same run.
+
+### Planning
+
+`plan_cells.py` on two release-profile wheels, built with the same command: `daf89bf88`, which has the
+generic route, and `4712246c6`, which has the codec. Three rounds, the wheels in turn, sixteen processors by
+affinity. Each number is the median of three medians of five repeats, in milliseconds. The one-minute
+load was 22 to 45, from other builds on the host.
+
+| Manifests | Entries each | Cell | Before | After | Spark 4.1.2 |
+|---:|---:|---|---:|---:|---:|
+| 1,000 | 1 | `count_all` | 730 | 42 | |
+| 1,000 | 10 | `count_all` | 923 | 106 | 460 |
+| 1,000 | 100 | `count_all` | 2,825 | 933 | |
+| 100 | 1,000 | `count_all` | 1,931 | 947 | |
+| 10,000 | 10 | `count_all` | 6,547 | 636 | 3,362 |
+| 1,000 | 10 | `prune_files` | 931 | 115 | 459 |
+| 10,000 | 10 | `prune_files` | 9,168 | 1,115 | 3,292 |
+| 10,000 | 10 | `prune_manifests` | 29 | 14 | 147 |
+
+The Spark column is from the [planning benchmark](iceberg-dml-planning-2026-12-22.md), measured earlier the
+same day on this host. Planning in RePark is still on one thread.
+
+### Targets
+
+| Measure | Before | Target | Now |
+|---|---:|---:|---:|
+| Decode of a one-entry manifest in memory | 529 to 680 µs | at most 100 µs, 5 times faster | 74 to 93 µs with a new plan, 4.1 to 4.6 µs with a known one |
+| One more entry with bounds on nine columns | 19.5 to 22.8 µs | at most 5 µs, 4 times faster | 4.1 to 4.4 µs, 4.7 to 5.2 times faster |
+| `count_all`, 1,000 manifests of 10 | 923 ms | at most 250 ms | 106 ms |
+| `prune_files`, 10,000 manifests of 10 | 9,168 ms | at most 2,500 ms | 1,115 ms |
+| Write of 10,000 entries | 464 to 533 ms | no slower | 14 to 15 ms |
+
 ## Where the two routes differ
 
 Everything the old route read, the new one reads to the same structs, with the exceptions below. Every
@@ -189,3 +256,45 @@ The bytes are unchanged. Each of these needs a decision:
 
 Iceberg Java 1.11.0 has a defect of its own: it writes a fixed partition value with a length in front,
 which the Avro schema in the same file does not announce. Neither route can read that.
+
+## The comparison of the two routes
+
+Sizes of the runs in CI, and of one local run with 300 times as many seeds:
+
+| Test | In CI | Local run |
+|---|---:|---:|
+| Generated manifests written by both routes: equal bytes, and each route reads both files | 442 with 3,219 entries | 133,021 with 1,000,754 entries |
+| The same with `deflate` and `zstandard`, read by both | 442 | 133,021 |
+| Manifests with changed writer schemas: fields added, removed, moved, widened, made optional | 354 | 106,413 |
+| Generated manifest lists, written by both and read as each version | 450 | 135,000 |
+| Changed bytes in blocks: refused, or read as before | 1,500 | 450,000 |
+| Changed bytes in headers: no crash | 3,000 | 900,000 |
+| Changed bytes in manifest lists | 2,400 | 720,000 |
+| Fixtures in the repository | 54 manifests, 23 lists | the same |
+| Files of Spark 4.1.2, Iceberg Java 1.11.0 and PyIceberg 0.12.0 made for this comparison | 21 and 10 of them are fixtures | 135 manifests, 96 lists |
+
+Of the 135 foreign manifests 27 are read by the new route only, all because of the first or third row of
+the table "Read now". For the Spark tables they belong to, 120 filtered queries gave the same counts
+and sums as live Spark.
+
+## Reproduce
+
+In a copy of the vendored workspace, as [its provenance file](../../vendor/iceberg-rust/PROVENANCE.md#building-and-testing)
+describes:
+
+```sh
+export CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+cargo test --release -p repark-iceberg-format --lib -- --ignored --nocapture --test-threads 1 codec_timing
+MANIFEST_TIMING_FILES=a.avro:b.avro cargo test --release -p repark-iceberg-format --lib -- \
+  --ignored --nocapture time_the_stages_on_given_files
+MANIFEST_DIFFERENTIAL_SCALE=300 cargo test --release -p repark-iceberg-format --lib -- --nocapture differential
+MANIFEST_DIFFERENTIAL_DIRS=table1:table2 cargo test --release -p repark-iceberg-format --lib -- \
+  --ignored --nocapture both_routes_read_given_directories_alike
+```
+
+Planning, with the beds of the [planning benchmark](iceberg-dml-planning-2026-12-22.md#reproduce):
+
+```sh
+(cd python/repark && uvx maturin@1.14.1 build --release)
+python python/repark-parity/bench/icescan/plan_cells.py --engine repark --cell prune_files --bed beds/m10000
+```
