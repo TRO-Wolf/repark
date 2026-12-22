@@ -1,8 +1,13 @@
-# Split plan: the bottom layers of the `iceberg` crate
+# Split plan: the layers of the `iceberg` crate
 
-The vendored `iceberg` crate had 333,859 lines in `src/`. This plan moved its lowest layers into
+The vendored `iceberg` crate had 333,859 lines in `src/`. This plan moves its layers into
 crates of their own. `iceberg` stays, and re-exports every path that is public today,
 so nothing outside `vendor/iceberg-rust/` changes its source. No behaviour changes.
+
+The work has two parts. [Part 1](#part-1-the-bottom-layers) moved the five bottom layers.
+[Part 2](#part-2-the-upper-layers) moves the rest and leaves `iceberg` as a facade.
+
+# Part 1: the bottom layers
 
 ## Crates and dependencies
 
@@ -254,3 +259,138 @@ else changed in them.
 - `io/object_cache.rs` and `cache.rs` belong to the scan or catalog layer.
 - The documents under `docs/parity/` and some comments name the old file paths. `split/moves.tsv` maps
   each old path to the new one.
+
+# Part 2: the upper layers
+
+## Crates
+
+| Crate | Directory | Contents | Lines today |
+|---|---|---|---:|
+| `repark-iceberg-read` | `crates/read` | `arrow/` without its four writer helpers, the scan task types, the footer cache with its `CacheScope`, `runtime/`, `available_parallelism` | 44,700 |
+| `repark-iceberg-scan` | `crates/scan` | `table.rs`, `scan/`, `inspect/`, `delete_file_index.rs`, the manifest cache, `cache.rs`, `events/`, `metrics/`, `test_utils.rs` | 36,200 |
+| `repark-iceberg-write` | `crates/write` | `writer/` and from `arrow/` the partition splitter, the partition value calculator, the batch projector and the NaN counter | 25,900 |
+| `repark-iceberg-catalog` | `crates/catalog/base` | the `Catalog` trait, `TableCommit`, the memory catalog, locks, the metadata cache, `view.rs` | 11,600 |
+| `repark-iceberg-txn` | `crates/txn` | `transaction/`, `delete_vector_container/`, `delete_vector_lookup.rs` | 61,300 |
+| `repark-iceberg-maintenance` | `crates/maintenance` | `maintenance/` | 48,100 |
+| `iceberg` | `crates/iceberg` | re-exports, integration tests and fixtures | 100 |
+
+`crates/catalog/` already holds the Glue and S3 Tables catalogs, so the trait goes beside them.
+
+```mermaid
+flowchart BT
+  low[error, avro, io, format, expr]
+  read[repark-iceberg-read] --> low
+  scan[repark-iceberg-scan] --> read
+  write[repark-iceberg-write] --> read
+  cat[repark-iceberg-catalog] --> scan
+  txn[repark-iceberg-txn] --> cat & write
+  maint[repark-iceberg-maintenance] --> txn
+  ice[iceberg] --> maint
+```
+
+An arrow stands for the direct dependency on the layer below. A crate may also use every crate
+under it. `write` and `scan` do not know each other.
+
+## Where `Table` lives
+
+`Table` lives in `repark-iceberg-scan`. Its public inherent methods and its fields decide that:
+
+| Member of `Table` | Type it names | Where that type is |
+|---|---|---|
+| `scan`, `batch_scan`, `incremental_append_scan`, `incremental_changelog_scan` | builders that hold a `&Table` | scan |
+| `inspect` | `MetadataTable`, which holds a `&Table` | scan |
+| `can_delete_using_metadata` | plans a scan in its body | scan |
+| `reader_builder` | `ArrowReaderBuilder` | read |
+| `footer_cache`, a field and a method | `TableFooterCache` | read |
+| `object_cache`, a field and a method | `ObjectCache` for manifests | scan |
+
+An inherent method must be in the crate of its type, and `table.scan()` must work without a new
+import. So `Table`, the scan builders and the metadata tables are one crate, and the reader is
+below it. No method of `Table` names a writer, a catalog or a transaction. `Transaction::new` takes
+the table, not the other way round. The `Catalog` trait returns `Table`, so it is above.
+
+## Where this differs from the design
+
+1. **`read` is below `scan`.** `Table::reader_builder` and `TableScan::to_arrow` use the reader, and
+   the reader never plans. It takes `FileScanTask` values, so the task types go down with it.
+   The planner and the reader still have a crate each.
+2. **`Table` is in `scan`**, not in `catalog` or `txn`. The section above gives the reason.
+3. **`events/` and `metrics/` are in `scan`**, the lowest crate that reports them. `txn` uses them too.
+4. **The deletion-vector container is in `txn`, not in `write`.** It takes a `Table`, reads the
+   manifests of its snapshot and prepares the files of one commit. In `write` it would make the
+   writers depend on scan planning. Its tests commit transactions. `delete_vector_lookup.rs` goes
+   with it.
+5. **Views are in `catalog`.** `Catalog::update_view` takes a `ViewCommit` and returns a `View`.
+6. **`write` depends on `read`.** The writers use the conversions between Arrow and Iceberg values,
+   and the Parquet writer reads footers through `ArrowFileReader`. The four files under `arrow/`
+   that no reader uses go to `write`.
+
+## References that point up
+
+Production code, measured as before. No other reference points up.
+
+| From | To | Resolution |
+|---|---|---|
+| `arrow` (5 files) | `scan::ArrowRecordBatchStream` | the alias moves beside the other stream aliases in `scan/task.rs` |
+| `arrow` (10 files) | the types in `scan/task.rs` | the file goes to `read` |
+| `arrow/partition_constant.rs` | `inspect/partition_values.rs` | the file goes to `read` |
+| `arrow/footer_cache.rs` | `catalog::CacheScope` | the type gets a file of its own and goes to `read` |
+| `arrow/delete_file_loader.rs` | `pos_delete_schema` in the position-delete writer | the function reads two reserved columns. It goes to `format` |
+| `writer/mod.rs` | `Table`, in `resolve_output_spec` | the function reads the metadata of one table. It goes to `scan` |
+
+The two functions keep their public paths under `iceberg::writer` through re-exports.
+
+A scan of every `impl` header finds no inherent and no foreign impl that would leave the crate of
+its type.
+
+## Tests that point up
+
+A test that needs a layer above its own goes to the lowest crate that has everything it uses. No
+crate gets a dev-dependency on a layer above it for its unit tests, because the crate would then be
+compiled twice and its types would not match.
+
+| Tests | Need | Go to |
+|---|---|---|
+| `arrow/changelog_reader_tests.rs`, `arrow/f_transform_arrow_types_1_tests.rs` | transactions, memory catalog | `txn/src/read_tests/` |
+| `arrow/page_prune_tests.rs`, `arrow/page_prune_perf_tests.rs`, the Avro and ORC cases in `arrow/delete_file_loader.rs` | writers | `write/src/read_tests/` |
+| `arrow/footer_cache_tests.rs` | `Table`, memory catalog | `catalog/base/src/read_tests/` |
+| `arrow/spark_fixture_tests.rs` | `Table` | `scan/src/read_tests/` |
+| `scan/evo_scan_tests.rs`, `scan/incremental/window_tests.rs`, most tests in `scan/incremental.rs`, `inspect/binary_partition_tests.rs`, `inspect/promoted_partition_tests.rs` | transactions, memory catalog | `txn/src/scan_tests/` |
+| `writer/base_writer/position_delete_writer_spec_stamp.rs` | transactions, memory catalog | `txn/src/write_tests/` |
+| the `hadoop_*` tests of the memory catalog, three tests in `catalog/memory/catalog.rs` | transactions | `txn/src/catalog_tests/` |
+| `iceberg/src/format_tests/` | writers, transactions, memory catalog | `txn/src/format_tests/` |
+
+Helpers that tests of a crate above use get the gate `any(test, feature = "test-support")`: the
+memory catalog helpers, the mock of `Catalog`, and the page-pruning fixture. Each new crate has that
+feature only if it needs it.
+
+## Items that must become public
+
+Named items that production code of a crate above uses today through `pub(crate)`. Methods and fields
+follow from the compiler. The final list is generated by `split_crates.py widened`.
+
+| Now in | Items | Needed by |
+|---|---|---|
+| `arrow/` | `BasicDeleteFileLoader`, `CachingDeleteFileLoader`, `ParquetReadOptions`, `evaluate_predicate_to_mask`, `create_primitive_array_repeated`, `create_primitive_array_single_element`, `array_with_parent_validity`, `unified_partition_type` | scan, write, txn, maintenance |
+| `scan/task.rs` | `DeleteFileContext`, `merge_tasks` | scan, maintenance |
+| `scan/` | `PROPERTY_SPLIT_LOOKBACK_DEFAULT`, `PackingIterator`, `parse_name_mapping` | maintenance |
+| `inspect/partition_values.rs` | `append_partition`, `compare_partition_values` | scan |
+| `runtime/`, `utils.rs` | `spawn`, `spawn_blocking`, `available_parallelism` | scan |
+| `table.rs` | `Table::with_metadata`, `Table::with_metadata_location` | catalog |
+
+Items that part 1 made public stay so where a crate above still reads them. An item that no crate
+above uses any more becomes private again.
+
+## Documentation examples
+
+The examples say `use iceberg::…`. `repark-iceberg-doc-names` stays for the crates whose examples
+need few names, and gets a feature for `scan`. The examples of `writer/` and `maintenance/` use
+catalogs, transactions and writers together. `iceberg` is now only re-exports, so these two crates
+have it as a dev-dependency.
+
+## Order
+
+1. Refactors inside `iceberg`, one small commit each, so that the moves touch only paths and
+   visibility: the types and functions in the tables above, the fixtures, the tests.
+2. One commit for each crate, from the bottom: read, scan, write, catalog, txn, maintenance.
+3. The facade, the unused dependencies, and what can be private again.
