@@ -18,8 +18,7 @@
 //! Avro related codes.
 #[cfg(test)]
 mod f_avro_name_1_ocf_tests;
-pub(crate) mod name;
-pub(crate) mod ocf;
 mod schema;
 pub(crate) mod schema_build;
+pub(crate) use repark_avro::{name, ocf};
 pub(crate) use schema::*;

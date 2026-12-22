@@ -3334,6 +3334,7 @@ dependencies = [
  "ordered-float 4.6.0",
  "parquet",
  "rand 0.9.5",
+ "repark-avro",
  "repark-iceberg-error",
  "reqwest",
  "roaring",
@@ -5121,6 +5122,15 @@ dependencies = [
  "repark-plan-spec",
  "repark-testkit",
  "repark-types",
+]
+
+[[package]]
+name = "repark-avro"
+version = "0.9.1"
+dependencies = [
+ "apache-avro",
+ "repark-iceberg-error",
+ "serde_json",
 ]
 
 [[package]]

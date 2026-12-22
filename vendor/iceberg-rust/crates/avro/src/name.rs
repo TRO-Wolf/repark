@@ -535,7 +535,7 @@ fn sanitize_name(
     Cow::Owned(out)
 }
 
-pub(crate) fn java_avro_name(name: &str) -> Cow<'_, str> {
+pub fn java_avro_name(name: &str) -> Cow<'_, str> {
     if is_apache_avro_name(name) {
         return Cow::Borrowed(name);
     }
@@ -560,7 +560,7 @@ pub(crate) fn is_apache_avro_name(name: &str) -> bool {
     chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-pub(crate) fn sanitize_avro_value_names(mut value: AvroValue) -> AvroValue {
+pub fn sanitize_avro_value_names(mut value: AvroValue) -> AvroValue {
     sanitize_avro_value_names_in_place(&mut value);
     value
 }
@@ -586,7 +586,7 @@ fn sanitize_avro_value_names_in_place(value: &mut AvroValue) {
     }
 }
 
-pub(crate) fn uniquified_avro_names(fields: &[(String, String)]) -> Vec<String> {
+pub fn uniquified_avro_names(fields: &[(String, String)]) -> Vec<String> {
     let keeper = |(name, original): &(String, String)| {
         original == name && repair_target_name(original) == *name
     };
@@ -614,7 +614,7 @@ pub(crate) fn uniquified_avro_names(fields: &[(String, String)]) -> Vec<String> 
         .collect()
 }
 
-pub(crate) fn strictify_avro_field_names(schema: &mut AvroSchema) {
+pub fn strictify_avro_field_names(schema: &mut AvroSchema) {
     strictify_avro_names(schema);
 }
 
@@ -674,7 +674,7 @@ pub(crate) fn repair_target_name(original: &str) -> Cow<'_, str> {
     }
 }
 
-pub(crate) fn avro_field_name(
+pub fn avro_field_name(
     field_name: &str,
     custom_attributes: &mut BTreeMap<String, JsonValue>,
 ) -> String {
@@ -688,13 +688,13 @@ pub(crate) fn avro_field_name(
     avro_name.into_owned()
 }
 
-pub(crate) fn set_record_name(schema: &mut AvroSchema, name: String) {
+pub fn set_record_name(schema: &mut AvroSchema, name: String) {
     if let AvroSchema::Record(record) = schema {
         record.name = Name::from(name.as_str());
     }
 }
 
-pub(crate) fn iceberg_field_name(field: &AvroRecordField) -> &str {
+pub fn iceberg_field_name(field: &AvroRecordField) -> &str {
     field
         .custom_attributes
         .get(ICEBERG_FIELD_NAME_PROP)

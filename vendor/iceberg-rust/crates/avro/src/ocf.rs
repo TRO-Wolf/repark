@@ -18,22 +18,22 @@
 use std::borrow::Cow;
 use std::io::{BufReader, Chain, Cursor, Read};
 
+use repark_iceberg_error::{Error, ErrorKind, Result};
 use serde_json::Value as JsonValue;
 
-use crate::avro::name::{ICEBERG_FIELD_NAME_PROP, repair_target_name, uniquified_avro_names};
-use crate::{Error, ErrorKind, Result};
+use crate::name::{ICEBERG_FIELD_NAME_PROP, repair_target_name, uniquified_avro_names};
 
 const OCF_MAGIC: &[u8; 4] = b"Obj\x01";
 const OCF_MAX_HEADER_LEN: usize = 64 * 1024 * 1024;
 const AVRO_SCHEMA_META_KEY: &[u8] = b"avro.schema";
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 thread_local! {
     static OCF_JSON_PARSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-#[cfg(test)]
-pub(crate) fn ocf_json_parse_count() -> usize {
+#[cfg(any(test, feature = "test-support"))]
+pub fn ocf_json_parse_count() -> usize {
     OCF_JSON_PARSES.with(|c| c.get())
 }
 
@@ -414,7 +414,7 @@ fn patch_schema_node(node: &mut JsonValue) -> bool {
     }
 }
 
-pub(crate) fn repair_avro_container(bs: &[u8]) -> Result<Cow<'_, [u8]>> {
+pub fn repair_avro_container(bs: &[u8]) -> Result<Cow<'_, [u8]>> {
     if !bs.starts_with(OCF_MAGIC) {
         return Ok(Cow::Borrowed(bs));
     }
@@ -432,7 +432,7 @@ pub(crate) fn repair_avro_container(bs: &[u8]) -> Result<Cow<'_, [u8]>> {
     if !schema_names_need_repair(schema_bytes) {
         return Ok(Cow::Borrowed(bs));
     }
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     OCF_JSON_PARSES.with(|c| c.set(c.get() + 1));
     let Ok(mut json) = serde_json::from_slice::<JsonValue>(schema_bytes) else {
         return Ok(Cow::Borrowed(bs));
@@ -484,14 +484,14 @@ pub(crate) fn repair_ocf_container_header(bs: &[u8]) -> Result<Option<(Vec<u8>, 
     Ok(repair_ocf_header(&bs[..end])?.map(|h| (h, end)))
 }
 
-pub(crate) fn repaired_ocf_parts<'a>(bs: &'a [u8]) -> Result<(Cow<'a, [u8]>, &'a [u8])> {
+pub fn repaired_ocf_parts<'a>(bs: &'a [u8]) -> Result<(Cow<'a, [u8]>, &'a [u8])> {
     Ok(match repair_ocf_container_header(bs)? {
         Some((h, off)) => (Cow::Owned(h), &bs[off..]),
         None => (Cow::Borrowed(&[][..]), bs),
     })
 }
 
-pub(crate) fn ocf_repaired_stream<'a, R: Read>(reader: &'a mut R) -> Result<OcfStream<'a, R>> {
+pub fn ocf_repaired_stream<'a, R: Read>(reader: &'a mut R) -> Result<OcfStream<'a, R>> {
     let mut buffered = BufReader::new(reader);
     let header = read_ocf_header(&mut buffered)?;
     let bytes = if header.complete {

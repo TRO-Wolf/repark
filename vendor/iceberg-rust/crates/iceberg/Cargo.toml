@@ -65,6 +65,7 @@ orc-rust = { workspace = true }
 ordered-float = { workspace = true }
 parquet = { workspace = true, features = ["async"] }
 rand = { workspace = true }
+repark-avro = { workspace = true }
 repark-iceberg-error = { workspace = true }
 reqwest = { workspace = true }
 roaring = { workspace = true }
@@ -90,6 +91,7 @@ iceberg_test_utils = { path = "../test_utils", features = ["tests"] }
 mockall = { workspace = true }
 pretty_assertions = { workspace = true }
 rand = { workspace = true }
+repark-avro = { workspace = true, features = ["test-support"] }
 regex = { workspace = true }
 tempfile = { workspace = true }
 minijinja = { workspace = true }
