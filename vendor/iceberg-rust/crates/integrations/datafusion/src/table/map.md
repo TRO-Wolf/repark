@@ -55,7 +55,7 @@ DataFusion `TableProvider` implementations. Metadata-table `scan` honors `projec
 ## Pointers
 
 - **Up:** [../map.md](../map.md) · **Related:** [../physical_plan/map.md](../physical_plan/map.md),
-  [../../../../iceberg/src/inspect/map.md](../../../../iceberg/src/inspect/map.md)
+  [../../../../scan/src/inspect/map.md](../../../../scan/src/inspect/map.md)
 
 ## Debug
 

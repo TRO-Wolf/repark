@@ -1,0 +1,25 @@
+[package]
+name = "repark-iceberg-error"
+edition = { workspace = true }
+homepage = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+
+description = "Error type, error kinds and result alias of the Iceberg crates"
+license = { workspace = true }
+repository = { workspace = true }
+
+[dependencies]
+anyhow = { workspace = true }
+apache-avro = { workspace = true }
+arrow-schema = { workspace = true }
+chrono = { workspace = true }
+futures = { workspace = true }
+parquet = { workspace = true }
+reqwest = { workspace = true }
+serde_json = { workspace = true }
+url = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

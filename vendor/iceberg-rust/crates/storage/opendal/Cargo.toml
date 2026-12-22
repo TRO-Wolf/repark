@@ -47,11 +47,13 @@ bytes = { workspace = true }
 reqsign = { version = "0.16.3", optional = true, default-features = false }
 reqwest = { workspace = true }
 serde = { workspace = true }
+tracing = { workspace = true }
 typetag = { workspace = true }
 url = { workspace = true }
 
 [dev-dependencies]
 async-trait = { workspace = true }
+http = { workspace = true }
 iceberg_test_utils = { path = "../../test_utils", features = ["tests"] }
 reqsign = { version = "0.16.3", default-features = false }
 reqwest = { workspace = true }

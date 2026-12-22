@@ -32,7 +32,10 @@ pub use reqsign::{AwsCredential, AwsCredentialLoad};
 use reqwest::Client;
 use url::Url;
 
-use crate::utils::{from_opendal_error, is_truthy, scheme_relative_path};
+use crate::utils::{
+    HttpBackend, checked_relative_path, from_opendal_error, is_truthy, location_bucket,
+    redacted_location,
+};
 
 /// Parse iceberg props to s3 config.
 pub(crate) fn s3_config_parse(mut m: HashMap<String, String>) -> Result<S3Config> {
@@ -127,7 +130,10 @@ pub(crate) fn s3_config_build(
     let bucket = url.host_str().ok_or_else(|| {
         Error::new(
             ErrorKind::DataInvalid,
-            format!("Invalid s3 url: {path}, missing bucket"),
+            format!(
+                "Invalid s3 url: {}, missing bucket",
+                redacted_location(path)
+            ),
         )
     })?;
 
@@ -165,8 +171,31 @@ pub(crate) const S3_SCHEME_ALIASES: [&str; 3] = ["s3", "s3a", "s3n"];
 /// fixed/mismatched length would silently corrupt every key. Returns `None` when
 /// the location is for a different bucket or carries a non-S3 scheme, so the
 /// caller can reject it loudly.
-pub(crate) fn s3_relative_path<'a>(path: &'a str, bucket: &str) -> Option<&'a str> {
-    scheme_relative_path(path, &S3_SCHEME_ALIASES, bucket)
+pub(crate) fn s3_relative_path<'a>(path: &'a str, bucket: &str) -> Result<Option<&'a str>> {
+    checked_relative_path(HttpBackend::S3, path, &S3_SCHEME_ALIASES, bucket)
+}
+
+pub(crate) fn s3_resolve<'a>(
+    location: &'a str,
+    configured_scheme: &str,
+) -> Result<(String, &'a str)> {
+    let bucket = location_bucket(location, "s3", "missing bucket")?;
+    let Some(relative_path) = s3_relative_path(location, &bucket)? else {
+        let accepted = S3_SCHEME_ALIASES
+            .iter()
+            .map(|&scheme| format!("{scheme}://{bucket}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        return Err(Error::new(
+            ErrorKind::DataInvalid,
+            format!(
+                "Invalid s3 url: {}, should be one of [{accepted}] or a path under it (storage \
+                 configured for scheme {configured_scheme})",
+                redacted_location(location)
+            ),
+        ));
+    };
+    Ok((bucket, relative_path))
 }
 
 /// Custom AWS credential loader.
@@ -216,7 +245,7 @@ mod tests {
         for scheme in S3_SCHEME_ALIASES {
             let path = format!("{scheme}://other-bucket/some/key");
             assert_eq!(
-                s3_relative_path(&path, "my-bucket"),
+                s3_relative_path(&path, "my-bucket").expect("the key has no dot segment"),
                 None,
                 "{path} must be rejected for configured bucket my-bucket"
             );
@@ -234,7 +263,7 @@ mod tests {
         for scheme in S3_SCHEME_ALIASES {
             let path = format!("{scheme}://warehouse/{expected_key}");
             assert_eq!(
-                s3_relative_path(&path, "warehouse"),
+                s3_relative_path(&path, "warehouse").expect("the key has no dot segment"),
                 Some(expected_key),
                 "{scheme}:// must strip to the exact key via the matched prefix length"
             );
@@ -242,9 +271,12 @@ mod tests {
 
         // A single-character key makes an off-by-one strip visible as a leading
         // slash rather than a dropped character.
-        assert_eq!(s3_relative_path("s3://warehouse/k", "warehouse"), Some("k"));
         assert_eq!(
-            s3_relative_path("s3a://warehouse/k", "warehouse"),
+            s3_relative_path("s3://warehouse/k", "warehouse").expect("the key has no dot segment"),
+            Some("k")
+        );
+        assert_eq!(
+            s3_relative_path("s3a://warehouse/k", "warehouse").expect("the key has no dot segment"),
             Some("k")
         );
     }
@@ -254,13 +286,13 @@ mod tests {
         for scheme in S3_SCHEME_ALIASES {
             let bare = format!("{scheme}://mybucket");
             assert_eq!(
-                s3_relative_path(&bare, "mybucket"),
+                s3_relative_path(&bare, "mybucket").expect("the root has no dot segment"),
                 Some(""),
                 "{bare} must resolve to the empty key"
             );
             let slash = format!("{scheme}://mybucket/");
             assert_eq!(
-                s3_relative_path(&slash, "mybucket"),
+                s3_relative_path(&slash, "mybucket").expect("the root has no dot segment"),
                 Some(""),
                 "{slash} must resolve to the empty key"
             );
@@ -272,13 +304,13 @@ mod tests {
         for scheme in S3_SCHEME_ALIASES {
             let longer = format!("{scheme}://mybucketx");
             assert_eq!(
-                s3_relative_path(&longer, "mybucket"),
+                s3_relative_path(&longer, "mybucket").expect("the key has no dot segment"),
                 None,
                 "{longer} must not resolve for bucket mybucket"
             );
             let other = format!("{scheme}://mybucket-other/key");
             assert_eq!(
-                s3_relative_path(&other, "mybucket"),
+                s3_relative_path(&other, "mybucket").expect("the key has no dot segment"),
                 None,
                 "{other} must not resolve for bucket mybucket"
             );
@@ -328,5 +360,81 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[tokio::test]
+    async fn test_send_failure_error_text_redacts_an_endpoint_user_info_password() {
+        use std::collections::HashMap;
+        use std::sync::Arc;
+
+        use iceberg::io::{
+            S3_ACCESS_KEY_ID, S3_DISABLE_CONFIG_LOAD, S3_DISABLE_EC2_METADATA, S3_ENDPOINT,
+            S3_REGION, S3_SECRET_ACCESS_KEY, Storage,
+        };
+        use opendal::layers::HttpClientLayer;
+        use opendal::raw::HttpClient;
+
+        use crate::utils::test_support::{closed_local_port, error_renderings};
+        use crate::{OpenDalStorage, OperatorCache};
+
+        let port = closed_local_port();
+        let props = HashMap::from([
+            (
+                S3_ENDPOINT.to_string(),
+                format!("http://user:UserInfoPasswordSecret@127.0.0.1:{port}"),
+            ),
+            (S3_ACCESS_KEY_ID.to_string(), "test-access-key".to_string()),
+            (
+                S3_SECRET_ACCESS_KEY.to_string(),
+                "test-secret-key".to_string(),
+            ),
+            (S3_REGION.to_string(), "us-east-1".to_string()),
+            (S3_DISABLE_CONFIG_LOAD.to_string(), "true".to_string()),
+            (S3_DISABLE_EC2_METADATA.to_string(), "true".to_string()),
+        ]);
+        let operator_cache = OperatorCache::default();
+        let storage = OpenDalStorage::S3 {
+            configured_scheme: "s3".to_string(),
+            config: Arc::new(s3_config_parse(props).expect("s3 properties parse")),
+            customized_credential_load: None,
+            operator_cache: operator_cache.clone(),
+        };
+        let location = "s3://bucket/key.parquet";
+        let (operator, _) = storage
+            .create_operator(&location)
+            .expect("the location resolves");
+        let client = reqwest::Client::builder()
+            .no_proxy()
+            .build()
+            .expect("the test http client builds");
+        for cached_operator in operator_cache
+            .inner
+            .lock()
+            .expect("operator cache lock is not poisoned")
+            .values_mut()
+        {
+            *cached_operator = operator
+                .clone()
+                .layer(HttpClientLayer::new(HttpClient::with(client.clone())));
+        }
+
+        let Err(error) = storage.metadata(location).await else {
+            panic!("nothing listens on port {port}, so the stat must fail");
+        };
+
+        for rendering in error_renderings(&error) {
+            assert!(
+                !rendering.contains("UserInfoPasswordSecret"),
+                "the endpoint password is in the error text: {rendering}"
+            );
+        }
+        let display = format!("{error}");
+        assert!(
+            display.contains(&format!(
+                "url: http://user:REDACTED@127.0.0.1:{port}/bucket/key.parquet, "
+            )),
+            "{display}"
+        );
+        assert_eq!(error.kind(), iceberg::ErrorKind::Unexpected);
     }
 }

@@ -43,14 +43,15 @@ use crate::table::IcebergTableProvider;
 
 // A mock execution plan that returns record batches with serialized data files
 #[derive(Debug)]
-struct MockWriteExec {
+pub(crate) struct MockWriteExec {
     schema: Arc<ArrowSchema>,
     data_files_json: Vec<String>,
     plan_properties: Arc<PlanProperties>,
+    executions: Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl MockWriteExec {
-    fn new(data_files_json: Vec<String>) -> Self {
+    pub(crate) fn new(data_files_json: Vec<String>) -> Self {
         let schema = Arc::new(ArrowSchema::new(vec![
             Field::new(DATA_FILES_COL_NAME, DataType::Utf8, false),
             Field::new(WRITE_PARTITION_INDEX_COL_NAME, DataType::UInt64, false),
@@ -67,7 +68,12 @@ impl MockWriteExec {
             schema,
             data_files_json,
             plan_properties,
+            executions: Arc::default(),
         }
+    }
+
+    pub(crate) fn executions(&self) -> Arc<std::sync::atomic::AtomicUsize> {
+        Arc::clone(&self.executions)
     }
 }
 
@@ -100,6 +106,8 @@ impl ExecutionPlan for MockWriteExec {
         _partition: usize,
         _context: Arc<TaskContext>,
     ) -> datafusion::common::Result<SendableRecordBatchStream> {
+        self.executions
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         // Create a record batch with the serialized data files
         let array = Arc::new(StringArray::from(self.data_files_json.clone())) as ArrayRef;
         let index = Arc::new(UInt64Array::from(vec![0; self.data_files_json.len()])) as ArrayRef;

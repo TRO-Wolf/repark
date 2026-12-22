@@ -17,12 +17,23 @@
 
 [workspace]
 members = [
+  "crates/avro",
   "crates/catalog/*",
+  "crates/doc_names",
+  "crates/error",
+  "crates/expr",
+  "crates/format",
   "crates/iceberg",
   "crates/integrations/*",
+  "crates/io",
+  "crates/maintenance",
+  "crates/read",
+  "crates/scan",
   "crates/sketches",
   "crates/storage/*",
   "crates/test_utils",
+  "crates/txn",
+  "crates/write",
 ]
 resolver = "2"
 
@@ -106,6 +117,17 @@ pilota = "0.11.10"
 pretty_assertions = "1.4"
 rand = "0.9.3"
 regex = "1.11.3"
+repark-avro = { version = "0.9.1", path = "./crates/avro" }
+repark-iceberg-catalog = { version = "0.9.1", path = "./crates/catalog/base" }
+repark-iceberg-error = { version = "0.9.1", path = "./crates/error" }
+repark-iceberg-expr = { version = "0.9.1", path = "./crates/expr" }
+repark-iceberg-format = { version = "0.9.1", path = "./crates/format" }
+repark-iceberg-io = { version = "0.9.1", path = "./crates/io" }
+repark-iceberg-maintenance = { version = "0.9.1", path = "./crates/maintenance" }
+repark-iceberg-read = { version = "0.9.1", path = "./crates/read" }
+repark-iceberg-scan = { version = "0.9.1", path = "./crates/scan" }
+repark-iceberg-txn = { version = "0.9.1", path = "./crates/txn" }
+repark-iceberg-write = { version = "0.9.1", path = "./crates/write" }
 reqwest = { version = "0.12.12", default-features = false, features = ["json"] }
 roaring = { version = "0.11" }
 fastnum = { version = "0.7", default-features = false, features = ["std", "serde"] }
@@ -116,7 +138,7 @@ serde_json = "1.0.142"
 serde_repr = "0.1.16"
 serde_with = "3.4"
 sqllogictest = "0.29"
-sqlx = { version = "0.8.1", default-features = false }
+sqlx = { version = "0.9.1", default-features = false }
 stacker = "0.1.20"
 strum = "0.27.2"
 tempfile = "3.18"
