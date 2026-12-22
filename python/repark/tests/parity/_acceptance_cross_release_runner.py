@@ -81,7 +81,7 @@ def table_name(spec: dict[str, Any]) -> str:
 
 def adopt(spark: ReparkSession, spec: dict[str, Any]) -> None:
     table_dir = spec.get("adopt_dir")
-    if table_dir is None:
+    if table_dir is None or spark.catalog.tableExists(table_name(spec)):
         return
     spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {spec['catalog']}.{spec['namespace']}")
     if spec["op"] == "create" and not (Path(table_dir) / "metadata").exists():
