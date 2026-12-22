@@ -18,6 +18,7 @@ use crate::write::staged_publish_table;
 
 #[cfg(unix)]
 mod drops;
+mod lost;
 mod races;
 
 struct Bed {

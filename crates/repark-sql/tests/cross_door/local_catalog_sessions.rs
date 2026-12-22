@@ -430,3 +430,69 @@ async fn a_drop_deletes_the_directory_and_nothing_outside_through_either_door() 
         assert!(!warehouse.join("ns").exists(), "{door}");
     }
 }
+
+fn lose_partition_one(warehouse: &Path, table: &str) {
+    let directory = warehouse.join("lf").join(table).join("data/p=1");
+    let files: Vec<_> = fs::read_dir(&directory)
+        .expect("partition directory")
+        .map(|entry| entry.expect("entry").path())
+        .collect();
+    assert_eq!(files.len(), 1, "{table}");
+    for file in files {
+        fs::remove_file(file).expect("lost by hand");
+    }
+}
+
+#[tokio::test]
+async fn a_table_that_lost_a_data_file_takes_writes_to_its_other_partitions() {
+    let warehouse = TempDir::new().expect("warehouse");
+    let session = open("spark", warehouse.path()).await;
+    run(&session, "CREATE NAMESPACE hc.lf").await;
+    let columns = "(id BIGINT, p INT) USING iceberg PARTITIONED BY (p)";
+    run(&session, &format!("CREATE TABLE hc.lf.t {columns}")).await;
+    let first = "INSERT INTO hc.lf.t VALUES (1, 1), (2, 2), (3, 3), (5, 3)";
+    run(&session, first).await;
+    run(&session, "INSERT INTO hc.lf.t VALUES (4, 2)").await;
+    lose_partition_one(warehouse.path(), "t");
+    run(&session, "DELETE FROM hc.lf.t WHERE p = 3").await;
+    run(&session, "INSERT INTO hc.lf.t VALUES (6, 2)").await;
+    let rewritten = run(&session, "CALL hc.system.rewrite_manifests('lf.t')").await;
+    assert_eq!(rewritten, ["3|1"]);
+    run(
+        &session,
+        "MERGE INTO hc.lf.t t USING (SELECT CAST(2 AS BIGINT) AS id) s \
+         ON t.p = 2 AND t.id = s.id WHEN MATCHED THEN UPDATE SET t.id = 20",
+    )
+    .await;
+    let compacted = run(
+        &session,
+        "CALL hc.system.rewrite_data_files(table => 'lf.t', where => 'p = 2', \
+         options => map('min-input-files', '2'))",
+    )
+    .await;
+    assert!(
+        compacted.len() == 1 && compacted[0].starts_with("3|1|"),
+        "{compacted:?}"
+    );
+    let expired = run(
+        &session,
+        "CALL hc.system.expire_snapshots(table => 'lf.t', \
+         older_than => TIMESTAMP '2999-01-01 00:00:00', retain_last => 1)",
+    )
+    .await;
+    assert_eq!(expired, ["5|0|0|7|6|0"]);
+    let rows = run(&session, "SELECT id, p FROM hc.lf.t WHERE p >= 2").await;
+    assert_eq!(rows, ["20|2", "4|2", "6|2"]);
+    let merged = "TBLPROPERTIES ('commit.manifest.min-count-to-merge'='2')";
+    run(
+        &session,
+        &format!("CREATE TABLE hc.lf.m {columns} {merged}"),
+    )
+    .await;
+    run(&session, "INSERT INTO hc.lf.m VALUES (1, 1)").await;
+    lose_partition_one(warehouse.path(), "m");
+    run(&session, "INSERT INTO hc.lf.m VALUES (2, 2)").await;
+    run(&session, "INSERT INTO hc.lf.m VALUES (3, 3)").await;
+    let rows = run(&session, "SELECT id, p FROM hc.lf.m WHERE p >= 2").await;
+    assert_eq!(rows, ["2|2", "3|3"]);
+}

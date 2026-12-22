@@ -8586,6 +8586,27 @@ the pin rather than obeying it.
   a killed process, two processes) and the 20 `drop` cells of the parity matrix.
 - **Rationale** — DECLARED, by the owner's rule of 2026-12-22 that a drop never deletes outside the
   table's own directory and never deletes another table.
+- **Dated 2026-12-22, a table that lost a data file FIXED.** The commit check of this change refused
+  every commit that rewrote a manifest naming a data file that was already gone, for example removed by
+  hand, with "No such table": a `DELETE` of another partition, an `INSERT` that merges manifests,
+  `rewrite_manifests`. It now checks only the files a commit wrote: the manifest list, the new manifests
+  and the files they add. An entry carried over as `EXISTING` is not checked. If one of the commit's own
+  files is gone, the error names it, and "No such table" means that the base version or the directory
+  is gone. A `DELETE` of another partition, an `INSERT` that merges manifests, `rewrite_manifests`,
+  `MERGE`, `rewrite_data_files`, `expire_snapshots` and `INSERT OVERWRITE` commit as in Spark, and reads
+  of the other partitions answer. **Not fixed, on `staging` too:** a row-level `UPDATE` or `DELETE`
+  with a partition predicate, such as `UPDATE t SET id = id + 10 WHERE p = 2` or `DELETE FROM t WHERE
+  p = 2 AND id = 2`, opens the data files of the other partitions as well and fails on the lost one,
+  in both write modes. Spark answers. *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, 48
+  cells, two fresh JVMs with equal answers,
+  `python/repark/tests/iceberg/local_lost_file_spark_oracle.json`.)* To record it again, run `python
+  python/repark/tests/iceberg/_record_local_lost_file_oracle.py --rewrite` with Java 17, PySpark 4.1.2,
+  `SPARK_LOCAL_IP=127.0.0.1` and `SPARK_ICEBERG_JAR` naming the Iceberg 1.11.0 runtime jar. Without
+  `--rewrite` it compares with the stored answers and exits 1 on a difference. Pytest does not collect
+  it. Pins: `python/repark/tests/iceberg/test_local_lost_file.py` (the row-level cells as a strict
+  `xfail`), `crates/repark-iceberg/src/catalog/hadoop/tests/lost.rs`,
+  `crates/repark-sql/tests/cross_door/local_catalog_sessions.rs` and the design note's section "What
+  the commit check reads".
 
 ### ICE-CATALOG-MEM-LAYOUT-1 — a memory catalog's location-less create lands at `<warehouse>/<ns>/<table>` — **FIXED 2026-09-23** (Q-55-7)
 

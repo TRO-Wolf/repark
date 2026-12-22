@@ -112,10 +112,13 @@ that are gone. Four rules:
 - **A change stays with the table it was prepared for.** If the table was dropped and created again
   meanwhile, the commit is refused with Java's text, "Table UUID does not match". RePark used to put the
   change into the new table. This check is in the vendored transaction and covers Hadoop version names only.
-- **A commit checks its new files before it publishes them.** They must exist at that moment, in the same
-  directory. `CREATE TABLE … AS SELECT` needs this most: its data files lie in the table's directory before
-  the table exists. If another session creates and drops a table of that name meanwhile, they go with it.
-  The statement then fails instead of publishing a table without data.
+- **A commit checks the files it wrote before it publishes them.** These are the manifest list of each new
+  snapshot, the manifests that snapshot wrote, and the data and delete files those manifests add for it.
+  Each must exist at that moment, if it lies in the table's directory. `CREATE TABLE … AS SELECT` needs
+  this most: its data files lie in the table's directory before the table exists. If another session
+  creates and drops a table of that name meanwhile, they go with it. The statement then fails instead of
+  publishing a table without data. If the base version or the table's directory is gone too, the error is
+  "No such table". Otherwise it names the missing file.
 - **A read that finds a file missing looks again.** If the directory changed since, the lookup starts over.
   It ends with the table or with "not found", not with an error about a missing version.
 
@@ -127,6 +130,46 @@ They belong to no table, and the next drop of a table of that name removes them.
 
 Of these, Spark has only the second. A Spark commit that races with a drop, by either engine, can still
 create the directory again.
+
+### What the commit check reads
+
+An entry that a manifest carries over from an older snapshot, with the status `EXISTING`, is not checked.
+A merge of manifests, a `DELETE`, `rewrite_manifests` or `rewrite_data_files` copies every entry of each
+manifest it rewrites. The first version of this check looked at those entries too. A table that had lost
+one data file earlier, by hand or in a partial restore, then refused every such commit with "No such
+table", while Spark commits them. Measured on 2026-12-22, and fixed the same day: such a table now takes
+the writes to its other partitions as Spark does, and reads of those partitions answer.
+
+| Part of the check | The race it closes | Test |
+|---|---|---|
+| The data and delete files a new snapshot adds | `CREATE TABLE … AS SELECT` wrote its data files before another session created and dropped a table of that name. An append of a file that went with a drop | `a_create_that_lost_its_files_to_a_drop_is_refused` and `an_append_whose_file_went_with_a_drop_is_refused` in `hadoop/tests/races.rs`. The `CREATE TABLE … AS SELECT` rounds of `test_a_session_uses_a_table_that_another_process_drops_and_creates` |
+| The manifest list and the manifests a new snapshot wrote | Two `CREATE TABLE … AS SELECT` of one name with a drop between: the drop takes the first one's manifest list, the second one makes the directory again | `a_create_whose_manifest_list_went_with_a_drop_is_refused` in `hadoop/tests/races.rs` |
+
+A carried-over entry closes no race. It belongs to the base snapshot, and a commit only lands on its own
+base: the version file must still be there, and the table must have the same UUID. A drop that moves the
+directory away takes the base version with it.
+
+The two-process test meets the first part of the check with another error than before. An `INSERT` wrote
+its data file into the directory of one table, a drop took the file away, and the commit was then built
+on the table of that name that the other process had created since: the commit's base table had the UUID
+of that later table, which was created about 0.1 s after the data file. Its base version is there, so the
+error names the missing file, where it used to say "No such table". The commit is refused either way.
+That a commit can be built on a later table of the name is older than this check, and the UUID rule does
+not see it. If the data file had been written after the drop, the row would land in the later table. This
+was read from a diagnostic build and the code, and not measured. It is open.
+
+The check reads back the manifest list and every manifest that the commit wrote, and asks the file system
+about each file it adds. Counted with `strace` on 2026-12-22, from staging the version file to linking it:
+
+| Statement | Files read | `stat` on a path | `stat` on an open file | The first version |
+|---|---|---|---|---|
+| `INSERT` of one row, one data file | 2 | 3 | 2 | the same |
+| `INSERT` of 2,000 data files, one manifest | 2 | 2,002 | 2 | the same |
+| `DELETE` of one row of a table with one manifest of 10,000 entries | 3, one of them the 10,000 entries | 4 | 3 | 10,003 `stat` on a path |
+
+The `DELETE` writes two manifests: the old one again, with 9,999 entries `EXISTING` and one `DELETED`, and
+one with the rewritten file. Besides the check, the same span has one `stat` of the base version and one of
+the staged version file.
 
 ## Limits
 

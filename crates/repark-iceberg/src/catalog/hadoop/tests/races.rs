@@ -127,7 +127,7 @@ async fn a_staged_version_needs_the_table_it_was_staged_on() {
     }
 }
 
-fn data_file(path: &Path) -> DataFile {
+pub(super) fn data_file(path: &Path) -> DataFile {
     fs::create_dir_all(path.parent().expect("parent")).expect("directory");
     fs::write(path, "rows").expect("file");
     DataFileBuilder::default()
@@ -165,6 +165,7 @@ async fn a_create_that_lost_its_files_to_a_drop_is_refused() {
         .await
         .expect("stage");
         let file = data_file(&bed.path("ns/t/data/row.parquet"));
+        let path = file.file_path().to_string();
         if lost {
             let other = bed.catalog().await;
             other
@@ -176,10 +177,7 @@ async fn a_create_that_lost_its_files_to_a_drop_is_refused() {
         let published = staged.add_data_files([file]).commit(catalog.as_ref()).await;
         if lost {
             let refused = published.expect_err("no data");
-            assert!(
-                refused.message().contains("another session removed"),
-                "{refused}"
-            );
+            assert!(refused.message().contains(&path), "{refused}");
             assert_only_the_new_table(&bed, Meanwhile::Dropped).await;
         } else {
             published.expect("published");
@@ -188,12 +186,65 @@ async fn a_create_that_lost_its_files_to_a_drop_is_refused() {
     }
 }
 
+async fn written_create(bed: &Bed, catalog: &HadoopCatalog, file: &str) -> Table {
+    let location = bed.path("ns/t").to_str().expect("utf-8").to_string();
+    let creation_here = TableCreation {
+        location: Some(location),
+        ..creation("t")
+    };
+    let staged =
+        StagedTableTransaction::begin_create(catalog.file_io.clone(), name("t"), creation_here)
+            .await
+            .expect("stage");
+    let transaction = Transaction::new(staged.table());
+    transaction
+        .fast_append()
+        .add_data_files([data_file(&bed.path(file))])
+        .apply(transaction)
+        .expect("append")
+        .apply_locally()
+        .await
+        .expect("written")
+}
+
+#[tokio::test]
+async fn a_create_whose_manifest_list_went_with_a_drop_is_refused() {
+    let bed = Bed::new();
+    let catalog = bed.catalog().await;
+    catalog
+        .create_namespace(&space("ns"), HashMap::new())
+        .await
+        .expect("namespace");
+    let first = written_create(&bed, &catalog, "ns/t/data/first.parquet").await;
+    let snapshot = first.metadata().current_snapshot().expect("snapshot");
+    let list = snapshot.manifest_list().to_string();
+    let other = bed.catalog().await;
+    other
+        .create_table(&space("ns"), creation("t"))
+        .await
+        .expect("create");
+    other.drop_table(&name("t")).await.expect("drop");
+    let second = written_create(&bed, &catalog, "ns/t/data/second.parquet").await;
+    let refused = catalog
+        .publish_create_table(first)
+        .await
+        .expect_err("its files went with the drop");
+    assert!(refused.message().contains(&list), "{refused}");
+    assert!(bed.versions("ns/t").is_empty());
+    let published = catalog.publish_create_table(second).await.expect("whole");
+    assert_eq!(bed.versions("ns/t"), ["v1.metadata.json"]);
+    let loaded = bed.catalog().await.load_table(&name("t")).await;
+    let current = loaded.expect("load").metadata().current_snapshot_id();
+    assert_eq!(current, published.metadata().current_snapshot_id());
+}
+
 #[tokio::test]
 async fn an_append_whose_file_went_with_a_drop_is_refused() {
     for lost in [false, true] {
         let bed = Bed::new();
         let catalog = bed.with_table().await;
         let file = data_file(&bed.path("ns/t/data/row.parquet"));
+        let path = file.file_path().to_string();
         if lost {
             drop_and_maybe_create(&bed, Meanwhile::Replaced).await;
         }
@@ -208,7 +259,8 @@ async fn an_append_whose_file_went_with_a_drop_is_refused() {
             .await;
         if lost {
             let refused = committed.expect_err("the file is gone");
-            assert_eq!(refused.kind(), ErrorKind::TableNotFound, "{refused}");
+            assert_eq!(refused.kind(), ErrorKind::DataInvalid, "{refused}");
+            assert!(refused.message().contains(&path), "{refused}");
             assert_only_the_new_table(&bed, Meanwhile::Replaced).await;
         } else {
             committed.expect("committed");

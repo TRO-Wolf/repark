@@ -37,7 +37,7 @@ USER = (
     OPEN
     + """
 GONE = ("not found", "cannot be found", "No such table", "No such file", "concurrently modified")
-GONE += ("already exists", "UUID does not match")
+GONE += ("already exists", "UUID does not match", "this commit adds it")
 (root / "ready").write_text("")
 kept = 0
 while not (root / "stop").exists():

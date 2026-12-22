@@ -1,6 +1,6 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use iceberg::spec::{TableMetadata, TableMetadataRef};
+use iceberg::spec::{ManifestStatus, TableMetadata, TableMetadataRef};
 use iceberg::table::Table;
 use iceberg::{Error, ErrorKind, Result, TableCommit, TableIdent};
 
@@ -145,8 +145,14 @@ impl HadoopCatalog {
         if let Some((file, identity)) = base {
             staged.require(file, identity)?;
         }
-        if self.lost_a_new_file(ident, &metadata, known).await? {
-            return Err(table_is_gone(Path::new(&location)));
+        if let Some(missing) = self.missing_own_file(ident, &metadata, known).await? {
+            if let Some((file, identity)) = base {
+                staged.require(file, identity)?;
+            }
+            if !self.layout.table_path(ident)?.is_dir() {
+                return Err(table_is_gone(Path::new(&location)));
+            }
+            return Err(own_file_missing(ident, &missing));
         }
         let identity = staged.publish().map_err(|error| match error.kind() {
             ErrorKind::PreconditionFailed => version_taken(&location, &location).with_source(error),
@@ -161,44 +167,47 @@ impl HadoopCatalog {
             .record_path(IcebergIoOp::Write, location, 1, bytes);
     }
 
-    async fn lost_a_new_file(
+    async fn missing_own_file(
         &self,
         ident: &TableIdent,
         metadata: &TableMetadata,
         known: Option<&TableMetadata>,
-    ) -> Result<bool> {
+    ) -> Result<Option<PathBuf>> {
         let table = self.layout.table_path(ident)?;
-        let lost = |location: &str| {
+        let missing = |location: &str| {
             let path = local_path(location);
-            path.starts_with(&table) && !path.exists()
+            (path.starts_with(&table) && !path.exists()).then_some(path)
         };
         for snapshot in metadata.snapshots() {
             let id = snapshot.snapshot_id();
             if known.is_some_and(|known| known.snapshot_by_id(id).is_some()) {
                 continue;
             }
-            if lost(snapshot.manifest_list()) {
-                return Ok(true);
+            if let Some(path) = missing(snapshot.manifest_list()) {
+                return Ok(Some(path));
             }
             let manifests = snapshot.load_manifest_list(&self.file_io, metadata).await?;
             for manifest in manifests.entries() {
                 if manifest.added_snapshot_id != id {
                     continue;
                 }
-                if lost(&manifest.manifest_path) {
-                    return Ok(true);
+                if let Some(path) = missing(&manifest.manifest_path) {
+                    return Ok(Some(path));
                 }
                 let files = manifest.load_manifest(&self.file_io).await?;
-                if files
+                let lost = files
                     .entries()
                     .iter()
-                    .any(|entry| entry.is_alive() && lost(entry.data_file().file_path()))
-                {
-                    return Ok(true);
+                    .filter(|entry| {
+                        entry.status() == ManifestStatus::Added && entry.snapshot_id() == Some(id)
+                    })
+                    .find_map(|entry| missing(entry.data_file().file_path()));
+                if lost.is_some() {
+                    return Ok(lost);
                 }
             }
         }
-        Ok(false)
+        Ok(None)
     }
 
     async fn identity_of(&self, location: &str, own: &TableMetadata) -> Option<String> {
@@ -341,6 +350,18 @@ fn version_taken(location: &str, existing: &str) -> Error {
         ),
     )
     .with_retryable(true)
+}
+
+fn own_file_missing(ident: &TableIdent, file: &Path) -> Error {
+    Error::new(
+        ErrorKind::DataInvalid,
+        format!(
+            "Cannot commit to table {ident}: {} does not exist, and this commit adds it. \
+             Another session dropped the table while this statement wrote it, or removed the \
+             file. Nothing was committed",
+            file.display()
+        ),
+    )
 }
 
 fn lost_files(ident: &TableIdent) -> Error {
