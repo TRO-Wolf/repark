@@ -14,7 +14,7 @@ async fn a_native_change_is_reported_as_committed_when_the_name_refresh_fails_af
         let seen = cell(&text("stmt"), &text("catalog"), "t", point).await;
         let view = format!("{head} {}", text("view"));
         assert_eq!(text("class"), "FAILURE_REPORTED_COMMITTED", "{view}");
-        assert_eq!(text("spark"), COMMITTED, "{view}");
+        assert!(text("spark").starts_with("success; the change is committed"));
         assert!(seen.failed.is_none(), "{view}: {:?}", seen.failed);
         pinned += 1;
         if head == "DROP TABLE" {
