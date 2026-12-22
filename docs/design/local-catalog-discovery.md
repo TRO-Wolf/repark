@@ -88,7 +88,8 @@ That stays the only judge.
 
 | State of `<table>/metadata` | Spark reads | Spark writes | Target |
 |---|---|---|---|
-| Version hint missing, empty, not a number, or a directory | the highest `vN` | next version, repairs the hint | as Spark |
+| Version hint missing, empty or not a number | the highest `vN` | next version, repairs the hint | as Spark |
+| A directory in place of the version hint | the highest `vN` | next version, replaces the directory | as Spark, but the directory stays and each lookup lists `metadata/` |
 | Hint `3` with a trailing newline | v3 | as above | as Spark |
 | Hint behind the files | walks to the newest | next version | as Spark |
 | Hint names a version that does not exist, or a negative one | refuses, "Metadata file for version 9 is missing" | refuses | as Spark |
@@ -143,6 +144,10 @@ version, and read the file's identity. Only a missing or unreadable hint lists t
 directory. No lookup lists the namespace or the warehouse. The DataFusion provider asks the catalog by
 name too, where the other catalogs take a list of names when they register.
 
+`CALL remove_orphan_files` is the exception. Before it deletes anything it loads every table of the
+catalog, to see that no other table keeps files under the swept path. That check existed. It now covers
+the whole warehouse, and a table that does not load stops the call.
+
 **What is cached.** Parsed metadata, footers and manifests, in the session caches that exist already.
 Hadoop names repeat after a drop, so the entry of a metadata file carries the file's inode, size and
 modification time. Another file under the same name is another entry. There is no time limit, because
@@ -160,6 +165,12 @@ matter once another session can look at the directory:
   takes N+1 with the exclusive create and removes the staged file. This statement no longer leaves a
   gap in the version numbers.
 
+If two sessions create one name at the same time, one of them wins. `IF NOT EXISTS` passes in both.
+
+`register_table` writes the given metadata as version 1 of the new name, as Spark does, so that other
+sessions see it. A name that is on disk already is refused. A script that reopened its own table with
+`register_table` no longer needs to.
+
 **Remote warehouses.** With an `s3://` warehouse the type keeps the memory catalog. It could not be
 tested here, and object stores need another commit rule.
 
@@ -175,6 +186,37 @@ tested here, and object stores need another commit rule.
 | `SHOW TABLES` | lists directories that it cannot read by name | lists what a read by name finds | a staged create has such a file for a moment |
 | Left-over directory of a dropped table | a namespace | not a namespace | RePark's `DROP TABLE` leaves it |
 | `DROP NAMESPACE` with only empty directories | refuses | drops them | `DROP TABLE … PURGE` leaves them |
+| `listTables` with one damaged table in the namespace | fails | lists the names | a list reads no table |
 | `CREATE TABLE` in a missing namespace | creates the namespace | refuses | unchanged, and it protects against a misspelled name |
 | Nested namespaces | supported | refused, NS-2 | open card, owner ruling C-2 |
 | Views | refused | session only | unchanged |
+
+## Results
+
+Measured December 22, 2026 on the hosted wheel of `dbcfb211f`, SHA-256
+`10d3e8f34a546556f7e3dce14314fde32c537e62e0a8e5628af8e68fad5107f2`.
+
+| Check | Before | After |
+|---|---|---|
+| 67 new `local` cells of the parity matrix, Spark's answers equal in two fresh JVMs | 3 EQUAL | 61 EQUAL, 6 refused with a registered reason |
+| 896 older cells | — | none moved |
+| Golden metadata, exact level | equal | equal |
+| Safety suite | 923 of 923 | 923 of 923, no verdict moved |
+| Session B against Spark with the cache off, 22 steps | nothing found | equal, except `DROP NAMESPACE` after a plain `DROP TABLE` |
+
+| Two processes on one table | Statements | Committed | Refused | Lost |
+|---|---:|---:|---:|---:|
+| RePark and RePark, `INSERT` | 400 | 395 | 5 | 0 |
+| RePark and RePark, `DELETE` of rows in shared files | 400 | 283 | 117 | 0 |
+| RePark and RePark, `UPDATE` of rows in shared files | 400 | 293 | 107 | 0 |
+| RePark and Spark, `INSERT` | 500 | 496 | 4 | 0 |
+| RePark and Spark, `DELETE` of rows in shared files | 500 | 474 | 26 | 0 |
+
+No refused statement left a change. The refusals are version conflicts after the last retry, or
+"Found conflicting files" when the other process rewrote the file that holds the row.
+
+In a namespace with 5,001 tables, beside 2,000 other namespaces, six reads of one table opened no
+directory of the warehouse for listing. `SHOW TABLES` opened one.
+
+A commit that races with a `DROP TABLE` of another session can bring the table back, because no lock spans
+the two.
