@@ -79,6 +79,4 @@ skip-tree = []
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-# No git source is sanctioned. The owned iceberg-rust fork — the [patch.crates-io] source for the
-# iceberg* family — is vendored under vendor/iceberg-rust/ and consumed by path.
 allow-git = []
