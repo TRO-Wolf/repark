@@ -3,12 +3,11 @@
 | Fact | Value |
 |---|---|
 | Source repository | <https://github.com/TRO-Wolf/iceberg-rust> |
-| Commit | `bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9` (2026-12-12) |
+| Commit | `10cc46cb368314daa0e7a7d07b58c004469ff51b` (2026-12-13, the head of the fork's `main`) |
 | Upstream | [apache/iceberg-rust](https://github.com/apache/iceberg-rust), cut at `7ef4063` (2026-03-10) with the v0.9.1 release (`a78bd0d`, 2026-04-27) merged |
 | Licence | Apache-2.0, [LICENSE](LICENSE) and [NOTICE](NOTICE) |
 
-Every file here except this one, `MANIFEST.sha256` and the files listed as added comes from that
-commit.
+The tree was imported from that commit and then [split into more crates](#split-into-crates).
 `make check-iceberg-vendor` compares the tree with the manifest. Do not edit
 an imported file without recording it below and running
 `python3 scripts/check_iceberg_vendor.py --write`.
@@ -19,8 +18,13 @@ an imported file without recording it below and running
   `iceberg-catalog-glue`, `iceberg-catalog-s3tables` and `iceberg-storage-opendal`.
 - `iceberg-sketches`, which `iceberg` depends on.
 - `iceberg_test_utils`, a dev-dependency of four of those crates.
+- Eleven crates split out of `iceberg` here: `repark-iceberg-error`, `repark-avro`,
+  `repark-iceberg-io`, `repark-iceberg-format`, `repark-iceberg-expr`, `repark-iceberg-read`,
+  `repark-iceberg-scan`, `repark-iceberg-write`, `repark-iceberg-catalog`, `repark-iceberg-txn` and
+  `repark-iceberg-maintenance`. A twelfth, `repark-iceberg-doc-names`, only serves documentation tests.
 - The root manifest, `Cargo.lock`, `rust-toolchain.toml`, `LICENSE` and `NOTICE`.
 - `docs/ENGINE_CONTRACT.md` and `docs/parity/`.
+- RePark's own `docs/split-plan.md` and `split/`.
 
 ## What was left out
 
@@ -40,10 +44,84 @@ Links from the imported documents into those directories are dead here.
 |---|---|---|
 | `Cargo.toml` | Six lines removed: the members `crates/examples`, `crates/integration_tests` and `crates/sqllogictest`, and the path entries of the HMS, REST and SQL catalogs | They name crates that were left out |
 | `crates/iceberg/testdata/interop/manage_snapshots/*/java_evolved.metadata.json` (seven files) | The home directory at the start of `metadata-log[0].metadata-file` became `/workspace` | The original names a developer's machine. `interop_manage_snapshots.rs` compares refs and the current snapshot id, not this field |
+
+Commit `ab08b7aab` (#1652) holds the tree with only these changes. Compare it with the source:
+
+```bash
+git clone https://github.com/TRO-Wolf/iceberg-rust fork
+git -C fork checkout 10cc46cb368314daa0e7a7d07b58c004469ff51b
+mkdir imported && git archive ab08b7aab vendor/iceberg-rust | tar -x -C imported
+diff -rq fork imported/vendor/iceberg-rust | grep -v '^Only in fork'
+```
+
+The output names the eight modified files, this file and the manifest.
+
+## History of the import
+
+| Date | Source commit | What |
+|---|---|---|
+| 2026-12-22 | `bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9` | First import. RePark had pinned this commit as a git dependency since 2026-12-12 |
+| 2026-12-22 | `10cc46cb368314daa0e7a7d07b58c004469ff51b` | Advanced to the head of the fork's `main` |
+
+The first commit was the head of a fork branch. That branch was cut from the head of an
+earlier fork branch, and the earlier one from `b6e578dc`, the commit RePark pinned on
+2026-11-13. Between 2026-11-29 and 2026-12-01 thirteen commits landed on the fork's `main`
+that neither branch contained, so no RePark pin ever held them. Both branches were later
+merged into `main`, so its head holds everything. The second row brings the thirteen commits
+in. It changes 31 imported files: 19 modified and 12 new.
+
+| Fork commit | Change | Built by RePark |
+|---|---|---|
+| `b9ed3116` | An INSERT commit error carries the operation id as context, and a caller can supply the id through `IcebergOperationId`; a reused id is refused. `Error::context_value` reads a context entry | yes |
+| `58e83275` | Credentials are replaced by `REDACTED` in storage error text and retry warnings: signed-URL query values, passwords in an endpoint, secrets in a location | yes |
+| `8e7358c4` | A location or a listed path whose request path an HTTP client would rewrite (a `.` or `..` segment) is refused. `delete_prefix` lists and deletes entry by entry and refuses an entry outside the prefix | yes |
+| `16e88d67`, `b2c8a815`, `3c320af5`, `2d822699`, `d44a5eb1` | Azure Data Lake: the object key is the raw location text, the operator cache is keyed on the whole location, a SAS token goes only to its host, every endpoint is https, a port is kept | no, the `opendal-azdls` feature is off |
+| `f1bb9e63`, `980254a4` | This tree's `Cargo.lock` moves to the versions RePark resolves; `sqlx` 0.9.1 in the root manifest | lockfile of the nested workspace only |
+| `ebf32186`, `1aef6d8e`, `82a79a66` | Fork documents and CI | `docs/ENGINE_CONTRACT.md` and `docs/parity/GAP_MATRIX.md` only |
+
+RePark builds this crate with the features `opendal-s3`, `opendal-fs` and `opendal-memory`.
+The same error-text and path rules reach Google Cloud Storage and OSS, which are also off.
+
+## Split into crates
+
+On 2026-12-22 the `iceberg` crate was split into eleven crates, in two parts. What is left of it is a
+facade. The [split plan](docs/split-plan.md) gives the layers, the reasons and every item that became
+public. Behaviour did not change. Byte identity with the source ended for the files named here.
+
+| Commit | What changed |
+|---|---|
+| `e41eb97a4`, `4f09d20a2`, `db241edad`, `fc9837248`, `bd8319aeb`, `7a6358994` | Part 1, refactors inside `iceberg`. Items and tests moved between files, so that the later moves touch only paths and visibility |
+| `935ca0cb0` | `split/split_crates.py` and `split/moves.tsv` |
+| `b75d860a5`, `1bd3b99bd`, `ffc233e54`, `463ad7e7e`, `52aa07140` | One crate each: error, Avro, I/O, format, expressions. The maps of `variant` and `spec/manifest` followed later |
+| `a509a4cac` | The second import row, merged. `error.rs` and `io/storage/config/mod.rs` had moved to `crates/error` and `crates/io`, and have its changes there |
+| `9db42455a`, `1feeed772`, `13333e612`, `ae9376d64`, `26706abf5`, `ec2a6fc51`, `b3899a736` | Part 2, refactors inside `iceberg` |
+| `09375c5eb` | The script and the list of moves, extended to the upper crates |
+| `92fc8f72f`, `7ac4a9d6f`, `b122fbd7c`, `8e9302660`, `223db790c`, `8ddf99529` | One crate each: reader, scan, writers, catalog, transactions, maintenance |
+
+- `split/moves.tsv` lists the 480 moved files.
+- `split/split_crates.py move` ran `git mv` and rewrote the crate paths. The files were then formatted
+  with the `rustfmt` and the settings of the source repository.
+- `split/split_crates.py check` compares each moved file with the file before its move. It fails if
+  a comment, a literal, an import or a line of code differs beyond crate paths, visibility, the test
+  gate and line wrapping. It needs the commits above in the history.
+- `split/split_crates.py balance ab08b7aab` counts all comments, literals and code in the vendored Rust
+  files before the split and now, so it covers the refactors too.
+- `crates/iceberg` is the facade: every public path of the source still resolves.
+- No Rust file of the source is left in `crates/iceberg/src` except `lib.rs`, `io/mod.rs` and
+  `arrow/mod.rs`, which hold re-exports. The integration tests and `testdata/` did not change.
+- The crates beside `iceberg` did not change, except for paths in three maps.
+
+## Changes after the split
+
+RePark changed these files for its own work. The paths are those of today.
+
+| Files | Change | Reason |
+|---|---|---|
 | `crates/integrations/datafusion/src/physical_plan/delete.rs`, `update.rs` and `row_lineage.rs` | Copy-on-write DELETE and UPDATE run over file groups. `cow_scan_stream` became `cow_scan`, which returns the scan | Both passes ran in one task. See [the measurements](../../docs/perf/iceberg-row-level-writes-2026-12-22.md) |
 | `crates/integrations/datafusion/src/lib.rs`, `src/physical_plan/mod.rs` and `src/physical_plan/map.md` | The new module, its exports and the map rows | As above |
-| `crates/iceberg/src/io/file_io.rs`, `io/mod.rs`, `src/table.rs` and `src/transaction/mod.rs` | `begin_write` on `FileIO` and `Table`. A commit reports to the write attempt when its request is sent and when it is refused | A failed or cancelled DELETE, UPDATE or MERGE left files behind |
-| `crates/iceberg/src/io/storage/mod.rs` and `io/storage/local_fs.rs` | `Storage::delete_now`, for storage that deletes without waiting | A cancelled statement cannot wait |
+| `crates/io/src/file_io.rs`, `crates/io/src/lib.rs`, `crates/scan/src/table.rs` and `crates/txn/src/transaction/mod.rs` | `begin_write` on `FileIO` and `Table`. A commit reports to the write attempt when its request is sent and when it is refused | A failed or cancelled DELETE, UPDATE or MERGE left files behind |
+| `crates/io/src/storage/mod.rs` and `storage/local_fs.rs` | `Storage::delete_now`, for storage that deletes without waiting | A cancelled statement cannot wait |
+| `crates/io/Cargo.toml` and `crates/io/map.md` | `futures` is a dependency and no longer only a dev-dependency. The map rows | The write attempt deletes several files at a time |
 | `crates/integrations/datafusion/tests/shared_puffin_dv/extra.rs` | Three tests that expected files to be left after a failure were replaced by three that expect none | As above |
 
 Added files, written for RePark:
@@ -52,27 +130,19 @@ Added files, written for RePark:
 |---|---|
 | `crates/integrations/datafusion/src/physical_plan/file_groups.rs` | Reads and rewrites file groups as DataFusion partitions |
 | `crates/integrations/datafusion/src/physical_plan/file_groups_tests.rs` | Its tests |
-| `crates/iceberg/src/io/write_attempt.rs` | Records the files a statement opens and deletes them unless its commit was sent |
-| `crates/iceberg/src/io/write_attempt_tests.rs` | Its tests |
+| `crates/io/src/write_attempt.rs` | Records the files a statement opens and deletes them unless its commit was sent |
+| `crates/io/src/write_attempt_tests.rs` | Its tests |
 
-Compare with the source:
-
-```bash
-git clone https://github.com/TRO-Wolf/iceberg-rust fork
-git -C fork checkout bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9
-diff -rq fork vendor/iceberg-rust | grep -v '^Only in fork'
-```
-
-The output names the 21 modified files, the four added files, this file and the manifest.
+The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 
 ## Building and testing
 
 This is a workspace of its own. RePark excludes it and builds the crates as path
 dependencies with RePark's lockfile, toolchain and profiles.
 
-`Cargo.lock` is the source commit's file and still lists the packages of the crates left
-out, so `--locked` fails until Cargo prunes it. Pruning keeps every version. Test a copy so
-that the tree stays equal to the manifest:
+`Cargo.lock` is the source commit's file. It still lists the packages of the crates left
+out and does not list the new crates, so `--locked` fails until Cargo updates it. The
+update keeps every version. Test a copy so that the tree stays equal to the manifest:
 
 ```bash
 copy=$(mktemp -d)
@@ -87,5 +157,4 @@ cargo test --locked --workspace --all-features --doc
 
 The three excluded test binaries need the Docker services of the source repository.
 [The workflow](../../.github/workflows/iceberg-vendor.yml) runs the same commands. These
-tests resolve the versions in this `Cargo.lock`, which are older than RePark's for some
-packages, such as Arrow 58.4.0 against 58.4.2.
+tests resolve the versions in this `Cargo.lock`, not those in RePark's.

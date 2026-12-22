@@ -1,0 +1,57 @@
+[package]
+name = "repark-iceberg-format"
+edition = { workspace = true }
+homepage = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+
+description = "Iceberg specification types and codecs"
+license = { workspace = true }
+repository = { workspace = true }
+
+[features]
+test-support = []
+
+[dependencies]
+anyhow = { workspace = true }
+apache-avro = { workspace = true }
+array-init = { workspace = true }
+arrow-arith = { workspace = true }
+arrow-array = { workspace = true }
+arrow-schema = { workspace = true }
+base64 = { workspace = true }
+bimap = { workspace = true }
+bytes = { workspace = true }
+chrono = { workspace = true }
+derive_builder = { workspace = true }
+fastnum = { workspace = true }
+flate2 = { workspace = true }
+fnv = { workspace = true }
+itertools = { workspace = true }
+murmur3 = { workspace = true }
+once_cell = { workspace = true }
+ordered-float = { workspace = true }
+parquet = { workspace = true }
+repark-avro = { workspace = true }
+repark-iceberg-error = { workspace = true }
+repark-iceberg-io = { workspace = true }
+roaring = { workspace = true }
+serde = { workspace = true }
+serde_bytes = { workspace = true }
+serde_derive = { workspace = true }
+serde_json = { workspace = true }
+serde_repr = { workspace = true }
+serde_with = { workspace = true }
+tokio = { workspace = true, features = ["sync"] }
+tracing = { workspace = true }
+typed-builder = { workspace = true }
+uuid = { workspace = true }
+zstd = { workspace = true }
+
+[dev-dependencies]
+arrow-cast = { workspace = true }
+iceberg = { package = "repark-iceberg-doc-names", path = "../doc_names", features = ["format"] }
+pretty_assertions = { workspace = true }
+repark-avro = { workspace = true, features = ["test-support"] }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }

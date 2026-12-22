@@ -306,7 +306,7 @@ const fn kind_code(kind: CatalogKind) -> u8 {
     match kind {
         CatalogKind::Glue => KIND_GLUE,
         CatalogKind::S3Tables => KIND_S3_TABLES,
-        CatalogKind::Memory => KIND_MEMORY,
+        CatalogKind::Memory | CatalogKind::Hadoop => KIND_MEMORY,
         CatalogKind::Postgres => KIND_POSTGRES,
         CatalogKind::Refused => KIND_REFUSED,
     }
@@ -775,6 +775,7 @@ fn catalog_spec_from_debug(name: &str, debug: &str) -> Result<CatalogSpec> {
         .unwrap_or(rest.len());
     let kind = match &rest[..end] {
         "MemoryCatalog" => CatalogKind::Memory,
+        "HadoopCatalog" => CatalogKind::Hadoop,
         "GlueCatalog" => CatalogKind::Glue,
         "S3TablesCatalog" => CatalogKind::S3Tables,
         "PostgresCatalog" => CatalogKind::Postgres,

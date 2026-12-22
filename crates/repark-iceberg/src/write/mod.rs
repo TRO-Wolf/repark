@@ -179,7 +179,7 @@ pub use session_write_conf::{
     with_session_write_conf,
 };
 pub use staged_publish::{
-    commit_staged, discard_unpublished_create, publish_applied, written_paths,
+    commit_staged, discard_unpublished_create, publish_applied, staged_publish_table, written_paths,
 };
 pub use store_assign::{
     WRITE_SPARK_CLASS, ansi_store_assignable, normalize_for_assignment,

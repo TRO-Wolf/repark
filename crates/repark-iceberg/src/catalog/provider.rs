@@ -16,6 +16,8 @@ use iceberg::{
 };
 use iceberg_datafusion::IcebergCatalogProvider;
 
+use super::live_provider::LiveCatalogProvider;
+
 /// Boxed future returned by desugared [`Catalog`] methods (no `async-trait` dep).
 type BoxedCatalogFuture<'a, T> = Pin<Box<dyn Future<Output = iceberg::Result<T>> + Send + 'a>>;
 
@@ -152,6 +154,19 @@ impl CatalogProvider for ReparkCatalogProvider {
     }
 }
 
+fn is_live(provider: &dyn CatalogProvider) -> bool {
+    provider.downcast_ref::<LiveCatalogProvider>().is_some()
+}
+
+pub(super) fn already_live(ctx: &SessionContext, catalog: &Arc<dyn Catalog>, name: &str) -> bool {
+    ctx.catalog(name).is_some_and(|existing| {
+        existing
+            .as_ref()
+            .downcast_ref::<LiveCatalogProvider>()
+            .is_some_and(|live| live.serves(catalog))
+    })
+}
+
 /// Full O(databases) rebuild and `register_catalog` — initial register + explicit refresh.
 /// # Errors
 /// Provider build / registration failures.
@@ -160,6 +175,9 @@ pub async fn rebuild_catalog_provider(
     catalog: Arc<dyn Catalog>,
     name: &str,
 ) -> Result<()> {
+    if already_live(ctx, &catalog, name) {
+        return Ok(());
+    }
     // Prefer in-place full refresh when this provider is registered and bound to the same handle.
     if let Some(existing) = ctx.catalog(name)
         && let Some(repark) = existing.as_ref().downcast_ref::<ReparkCatalogProvider>()
@@ -192,6 +210,9 @@ pub async fn invalidate_catalog_namespaces(
             "catalog `{catalog_name}` is not registered; cannot invalidate namespaces"
         )));
     };
+    if is_live(existing.as_ref()) {
+        return Ok(());
+    }
     if let Some(repark) = existing.as_ref().downcast_ref::<ReparkCatalogProvider>() {
         // Prepare every namespace off the map lock first.
         let mut prepared: Vec<(String, Option<Arc<dyn SchemaProvider>>)> =
@@ -261,6 +282,9 @@ pub async fn drop_catalog_namespace_from_provider(
             "catalog `{catalog_name}` is not registered; cannot drop namespace from provider"
         )));
     };
+    if is_live(existing.as_ref()) {
+        return Ok(());
+    }
     if let Some(repark) = existing.as_ref().downcast_ref::<ReparkCatalogProvider>() {
         repark.drop_namespace_entry(namespace);
         return Ok(());
@@ -402,12 +426,29 @@ fn namespace_schema_name(namespace: &NamespaceIdent) -> String {
 pub(crate) struct NamespaceScopedCatalog {
     inner: Arc<dyn Catalog>,
     only: NamespaceIdent,
+    named: Option<Vec<TableIdent>>,
 }
 
 impl NamespaceScopedCatalog {
     /// Wrap `inner` so root `list_namespaces` reports only `only` (if it exists).
     pub(crate) fn new(inner: Arc<dyn Catalog>, only: NamespaceIdent) -> Self {
-        Self { inner, only }
+        Self {
+            inner,
+            only,
+            named: None,
+        }
+    }
+
+    pub(crate) fn naming(
+        inner: Arc<dyn Catalog>,
+        only: NamespaceIdent,
+        named: Vec<TableIdent>,
+    ) -> Self {
+        Self {
+            inner,
+            only,
+            named: Some(named),
+        }
     }
 }
 
@@ -509,6 +550,9 @@ impl Catalog for NamespaceScopedCatalog {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
+        if let Some(named) = &self.named {
+            return Box::pin(std::future::ready(Ok(named.clone())));
+        }
         self.inner.list_tables(namespace)
     }
 

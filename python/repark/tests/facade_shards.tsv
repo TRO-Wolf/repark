@@ -233,6 +233,7 @@ python/repark/tests/iceberg/test_ice_views_6_temp.py	4	0.961
 python/repark/tests/iceberg/test_ice_views_6_temp_errors.py	0	2.574
 python/repark/tests/iceberg/test_iceberg_hygiene.py	0	0.157
 python/repark/tests/iceberg/test_iceberg_load_path.py	5	3.346
+python/repark/tests/iceberg/test_local_catalog_discovery.py	2	8.0
 python/repark/tests/iceberg/test_local_drop_recreate_stale_write_1.py	0	0.756
 python/repark/tests/iceberg/test_maintenance_call.py	0	0.597
 python/repark/tests/iceberg/test_maintenance_policy_1.py	6	0.131

@@ -5,7 +5,7 @@ use std::borrow::Cow;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::DataFrame;
 use datafusion::sql::parser::Statement as DFStatement;
-use datafusion::sql::sqlparser::ast::{Insert, ObjectType, Statement, TableObject};
+use datafusion::sql::sqlparser::ast::{CreateTable, Insert, ObjectType, Statement, TableObject};
 use repark_core::EngineContext;
 use repark_iceberg::write::insert_defaults;
 use repark_iceberg::write::predicate_dml::subquery_where::refuse_dml_subquery_predicate;
@@ -127,7 +127,7 @@ async fn execute_time_travelled(
     crate::declared_refuse::refuse_in_statement(statement.as_ref())?;
 
     match statement.as_ref() {
-        Statement::CreateTable(create) => create_table::execute_create_table(cx, create).await,
+        Statement::CreateTable(create) => create_table_unless_raced(cx, create).await,
         Statement::CreateSchema {
             schema_name,
             if_not_exists,
@@ -189,6 +189,22 @@ async fn execute_time_travelled(
             )
             .await
         }
+    }
+}
+
+async fn create_table_unless_raced(
+    cx: &EngineContext<'_>,
+    create: &CreateTable,
+) -> Result<DataFrame> {
+    match create_table::execute_create_table(cx, create).await {
+        Err(error)
+            if create.if_not_exists
+                && create.query.is_none()
+                && repark_iceberg::catalog::names_an_existing_object(&error) =>
+        {
+            cx.ctx.read_empty()
+        }
+        outcome => outcome,
     }
 }
 

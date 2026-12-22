@@ -33,67 +33,31 @@ default = []
 
 
 [dependencies]
-anyhow = { workspace = true }
-apache-avro = { workspace = true }
-array-init = { workspace = true }
-arrow-arith = { workspace = true }
+repark-iceberg-catalog = { workspace = true }
+repark-iceberg-error = { workspace = true }
+repark-iceberg-format = { workspace = true }
+repark-iceberg-io = { workspace = true }
+repark-iceberg-maintenance = { workspace = true }
+repark-iceberg-read = { workspace = true }
+repark-iceberg-scan = { workspace = true }
+repark-iceberg-txn = { workspace = true }
+repark-iceberg-write = { workspace = true }
+
+[dev-dependencies]
 arrow-array = { workspace = true }
 arrow-buffer = { workspace = true }
 arrow-cast = { workspace = true }
-arrow-ord = { workspace = true }
 arrow-schema = { workspace = true }
 arrow-select = { workspace = true }
-arrow-string = { workspace = true }
-as-any = { workspace = true }
-async-trait = { workspace = true }
-backon = { workspace = true }
-base64 = { workspace = true }
-bimap = { workspace = true }
 bytes = { workspace = true }
-chrono = { workspace = true }
-derive_builder = { workspace = true }
-expect-test = { workspace = true }
-flate2 = { workspace = true }
-fnv = { workspace = true }
 futures = { workspace = true }
 iceberg-sketches = { workspace = true }
-itertools = { workspace = true }
-moka = { version = "0.12.10", features = ["future"] }
-murmur3 = { workspace = true }
-once_cell = { workspace = true }
-orc-rust = { workspace = true }
-ordered-float = { workspace = true }
 parquet = { workspace = true, features = ["async"] }
-rand = { workspace = true }
-reqwest = { workspace = true }
-roaring = { workspace = true }
-fastnum = { workspace = true }
 serde = { workspace = true }
-serde_bytes = { workspace = true }
-serde_derive = { workspace = true }
 serde_json = { workspace = true }
-serde_repr = { workspace = true }
-serde_with = { workspace = true }
-strum = { workspace = true, features = ["derive"] }
-tokio = { workspace = true, optional = false, features = ["sync"] }
-tracing = { workspace = true }
-typed-builder = { workspace = true }
-typetag = { workspace = true }
-url = { workspace = true }
-uuid = { workspace = true }
-zstd = { workspace = true }
-
-[dev-dependencies]
-expect-test = { workspace = true }
-iceberg_test_utils = { path = "../test_utils", features = ["tests"] }
-mockall = { workspace = true }
-pretty_assertions = { workspace = true }
-rand = { workspace = true }
-regex = { workspace = true }
 tempfile = { workspace = true }
-minijinja = { workspace = true }
-serde_arrow = { version = "0.14", features = ["arrow-58"] }
-tracing-subscriber = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+uuid = { workspace = true }
 
 [package.metadata.cargo-machete]
 # These dependencies are added to ensure minimal dependency version

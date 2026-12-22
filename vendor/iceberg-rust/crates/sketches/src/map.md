@@ -63,8 +63,8 @@ COMPACT sketch's estimate (the standard estimator, NOT the Alpha update sampling
 ## Pointers
 
 - **Up:** [crates/](../../) — a workspace member (`crates/sketches` in the root `Cargo.toml`).
-- **Related:** `crates/iceberg/src/puffin/blob.rs` (the `APACHE_DATASKETCHES_THETA_V1` blob-type
-  constant), `crates/iceberg/src/transaction/update_statistics.rs` (the existing
+- **Related:** `crates/format/src/puffin/blob.rs` (the `APACHE_DATASKETCHES_THETA_V1` blob-type
+  constant), `crates/txn/src/transaction/update_statistics.rs` (the existing
   `UpdateStatisticsAction` Y2 will register the blob through);
   `docs/parity/GAP_MATRIX.md` "ComputeTableStats" row.
 

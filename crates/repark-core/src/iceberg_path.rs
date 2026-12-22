@@ -9,13 +9,14 @@ use iceberg::table::StaticTable;
 use iceberg::{NamespaceIdent, TableIdent};
 use iceberg_datafusion::IcebergStaticTableProvider;
 use repark_common::{Error, Result};
+use repark_iceberg::catalog::hadoop_versions::{
+    HADOOP_METADATA_SUFFIXES, HINT_WALK_LIMIT, TableVersion, hadoop_metadata_file,
+    newest_listed_version, newest_version_after, read_version_hint,
+};
+#[cfg(test)]
+use repark_iceberg::catalog::hadoop_versions::{hadoop_listing_stem, java_hint_version};
 
 use crate::{ReparkSession, engine_err, iceberg_err};
-
-const HINT_WALK_LIMIT: u64 = 10_000;
-
-const HADOOP_METADATA_SUFFIXES: [&str; 3] =
-    [".metadata.json", ".gz.metadata.json", ".metadata.json.gz"];
 
 impl ReparkSession {
     #[allow(clippy::missing_errors_doc)]
@@ -105,7 +106,9 @@ async fn resolve_metadata_location(file_io: &FileIO, location: &str, path: &str)
     let (version, found) = if let Some(version) = read_version_hint(file_io, &metadata_dir).await {
         (
             version,
-            hadoop_metadata_file(file_io, location, version).await?,
+            hadoop_metadata_file(file_io, &metadata_dir, version)
+                .await
+                .map_err(iceberg_err)?,
         )
     } else {
         let files = list_metadata_dir(file_io, &metadata_dir).await?;
@@ -123,7 +126,16 @@ async fn resolve_metadata_location(file_io: &FileIO, location: &str, path: &str)
             missing_version_error(path, version)
         });
     };
-    newest_from_hint(file_io, location, version, found, path).await
+    let hinted_name = found.rsplit('/').next().unwrap_or(&found).to_string();
+    let found = TableVersion {
+        version,
+        location: found,
+    };
+    newest_version_after(file_io, &metadata_dir, found)
+        .await
+        .map_err(iceberg_err)?
+        .map(|newest| newest.location)
+        .ok_or_else(|| hint_walk_limit_error(path, &hinted_name))
 }
 
 async fn list_metadata_dir(file_io: &FileIO, metadata_dir: &str) -> Result<Vec<FileInfo>> {
@@ -136,85 +148,14 @@ async fn list_metadata_dir(file_io: &FileIO, metadata_dir: &str) -> Result<Vec<F
         .collect())
 }
 
-async fn newest_from_hint(
-    file_io: &FileIO,
-    location: &str,
-    hinted_version: i32,
-    hinted: String,
-    path: &str,
-) -> Result<String> {
-    let hinted_name = hinted.rsplit('/').next().unwrap_or(&hinted).to_string();
-    let mut version = hinted_version;
-    let mut newest = hinted;
-    for _ in 0..=HINT_WALK_LIMIT {
-        let Some(next_version) = version.checked_add(1) else {
-            return Ok(newest);
-        };
-        let Some(next) = hadoop_metadata_file(file_io, location, next_version).await? else {
-            return Ok(newest);
-        };
-        version = next_version;
-        newest = next;
-    }
-    Err(hint_walk_limit_error(path, &hinted_name))
-}
-
-fn hadoop_metadata_names(version: i32) -> [String; 3] {
-    HADOOP_METADATA_SUFFIXES.map(|suffix| format!("v{version}{suffix}"))
-}
-
-async fn hadoop_metadata_file(
-    file_io: &FileIO,
-    location: &str,
-    version: i32,
-) -> Result<Option<String>> {
-    for name in hadoop_metadata_names(version) {
-        let candidate = format!("{location}/metadata/{name}");
-        if file_io.exists(&candidate).await.map_err(iceberg_err)? {
-            return Ok(Some(candidate));
-        }
-    }
-    Ok(None)
-}
-
-async fn read_version_hint(file_io: &FileIO, metadata_dir: &str) -> Option<i32> {
-    let input = file_io
-        .new_input(format!("{metadata_dir}/version-hint.text"))
-        .ok()?;
-    java_hint_version(&input.read().await.ok()?)
-}
-
-fn java_hint_version(raw: &[u8]) -> Option<i32> {
-    String::from_utf8_lossy(raw)
-        .split(['\n', '\r'])
-        .next()
-        .and_then(|line| line.parse::<i32>().ok())
-}
-
 fn listed_hadoop_version(files: &[FileInfo]) -> Option<(i32, String)> {
-    let listed: HashMap<&str, &str> = files
+    let name_of = |file: &FileInfo| file.location.rsplit('/').next().map(str::to_string);
+    let names: Vec<String> = files.iter().filter_map(name_of).collect();
+    let (version, newest) = newest_listed_version(names.iter().map(String::as_str))?;
+    files
         .iter()
-        .filter_map(|file| {
-            let name = file.location.rsplit('/').next()?;
-            Some((name, file.location.as_str()))
-        })
-        .collect();
-    listed
-        .keys()
-        .filter_map(|name| hadoop_listing_stem(name))
-        .filter(|version| *version >= 0)
-        .filter_map(|version| {
-            hadoop_metadata_names(version)
-                .iter()
-                .find_map(|name| listed.get(name.as_str()))
-                .map(|location| (version, (*location).to_string()))
-        })
-        .max_by_key(|(version, _)| *version)
-}
-
-fn hadoop_listing_stem(name: &str) -> Option<i32> {
-    let (stem, _) = name.strip_prefix('v')?.split_once('.')?;
-    stem.parse().ok()
+        .find(|file| file.location.rsplit('/').next() == Some(newest.as_str()))
+        .map(|file| (version, file.location.clone()))
 }
 
 fn java_int_version(digits: &str) -> Option<u64> {

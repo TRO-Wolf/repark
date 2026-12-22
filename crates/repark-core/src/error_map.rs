@@ -7,6 +7,7 @@ use datafusion::sql::sqlparser::parser::ParserError;
 use iceberg::ErrorKind;
 use repark_common::{Error, Result};
 use repark_iceberg::write::CommitStateUnknownError;
+use repark_iceberg::write::merge::OPERATION_ID_PROP;
 #[cfg(test)]
 use repark_iceberg::write::unsupported_error;
 pub use repark_iceberg::write::{
@@ -293,9 +294,27 @@ pub(crate) fn resolve_s3_region_override(
     }
 }
 
+fn iceberg_message(error: &iceberg::Error) -> String {
+    let text = error.to_string();
+    let Some(id) = error.context_value(OPERATION_ID_PROP) else {
+        return text;
+    };
+    let entry = format!("{OPERATION_ID_PROP}: {id}");
+    let alone = format!(", context: {{ {entry} }}");
+    let leading = format!("{{ {entry}, ");
+    let following = format!(", {entry}");
+    if text.contains(&alone) {
+        text.replacen(&alone, "", 1)
+    } else if text.contains(&leading) {
+        text.replacen(&leading, "{ ", 1)
+    } else {
+        text.replacen(&following, "", 1)
+    }
+}
+
 /// Classify a live [`iceberg::Error`] by structured [`iceberg::ErrorKind`] before choosing
 pub(crate) fn classify_iceberg_error(error: &iceberg::Error) -> Error {
-    let message = error.to_string();
+    let message = iceberg_message(error);
     match error.kind() {
         ErrorKind::FeatureUnsupported => Error::NotImplemented(message),
         ErrorKind::TableNotFound
@@ -690,5 +709,85 @@ mod tests {
         );
         assert!(matches!(engine_err(context), Error::Parse(message) if message == payload));
         assert!(matches!(engine_err(diagnostic), Error::Parse(message) if message == payload));
+    }
+
+    fn conflict() -> iceberg::Error {
+        iceberg::Error::new(
+            ErrorKind::CatalogCommitConflicts,
+            "Cannot commit table metadata to /w/ns/t/metadata/v3.metadata.json: version file already exists",
+        )
+    }
+
+    fn iceberg_text(error: iceberg::Error) -> String {
+        match engine_err(DataFusionError::External(Box::new(error))) {
+            Error::Iceberg(message) => message,
+            other => panic!("expected an Iceberg error, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn insert_commit_conflict_keeps_its_kind_led_message() {
+        let plain = conflict().to_string();
+        let stamped =
+            conflict().with_context(OPERATION_ID_PROP, "67151db5-15c0-4db3-93dd-9b5ea145d121");
+        assert_ne!(stamped.to_string(), plain);
+        let message = iceberg_text(stamped);
+        assert_eq!(message, plain);
+        assert_eq!(message.split(" => ").next(), Some("CatalogCommitConflicts"));
+    }
+
+    #[test]
+    fn operation_id_leaves_the_message_and_other_context_stays() {
+        let first = conflict()
+            .with_context(OPERATION_ID_PROP, "op-1")
+            .with_context("table", "ns.t");
+        assert_eq!(
+            iceberg_text(first),
+            conflict().with_context("table", "ns.t").to_string()
+        );
+        let last = conflict()
+            .with_context("table", "ns.t")
+            .with_context(OPERATION_ID_PROP, "op-1");
+        assert_eq!(
+            iceberg_text(last),
+            conflict().with_context("table", "ns.t").to_string()
+        );
+        let middle = conflict()
+            .with_context("table", "ns.t")
+            .with_context(OPERATION_ID_PROP, "op-1")
+            .with_context("branch", "main");
+        assert_eq!(
+            iceberg_text(middle),
+            conflict()
+                .with_context("table", "ns.t")
+                .with_context("branch", "main")
+                .to_string()
+        );
+    }
+
+    #[test]
+    fn message_without_an_operation_id_is_the_display() {
+        let other = conflict().with_context("table", "ns.t");
+        let expected = other.to_string();
+        assert_eq!(iceberg_text(other), expected);
+        assert_eq!(iceberg_text(conflict()), conflict().to_string());
+    }
+
+    #[test]
+    fn unknown_outcome_keeps_its_message_and_reports_no_operation_id() {
+        let plain = iceberg::Error::new(ErrorKind::CommitStateUnknown, "commit outcome unknown");
+        let expected = plain.to_string();
+        let stamped = iceberg::Error::new(ErrorKind::CommitStateUnknown, "commit outcome unknown")
+            .with_context(OPERATION_ID_PROP, "op-1");
+        match engine_err(DataFusionError::External(Box::new(stamped))) {
+            Error::CommitStateUnknown {
+                message,
+                operation_id,
+            } => {
+                assert_eq!(message, expected);
+                assert_eq!(operation_id, None);
+            }
+            other => panic!("expected an unknown outcome, got {other:?}"),
+        }
     }
 }

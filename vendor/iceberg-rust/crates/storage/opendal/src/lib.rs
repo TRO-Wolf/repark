@@ -40,7 +40,7 @@ use opendal::layers::{ConcurrentLimitLayer, RetryLayer};
 use opendal::raw::ConcurrentTasks;
 use opendal::{Executor, Operator};
 use serde::{Deserialize, Serialize};
-use utils::from_opendal_error;
+use utils::{RedactingRetryInterceptor, from_opendal_error};
 
 /// Per-operator concurrent request cap applied once when an Operator is first cached.
 ///
@@ -140,25 +140,25 @@ pub(crate) async fn stat_incomplete_list_entries(
 ///
 /// Never re-apply on a cache hit: a stacked `RetryLayer` multiplies retries.
 fn finish_operator(op: Operator) -> Operator {
-    op.layer(RetryLayer::new())
+    op.layer(RetryLayer::new().with_notify(RedactingRetryInterceptor))
         .layer(ConcurrentLimitLayer::new(OPERATOR_CONCURRENT_LIMIT))
 }
 
 /// Thread-safe cache of finished OpenDAL [`Operator`]s, keyed by backend name
-/// (S3/GCS/OSS bucket, AzDLS filesystem, or a fixed key for FS / Memory).
+/// (S3/GCS/OSS bucket, or a fixed key for FS / Memory).
 ///
 /// Cloning shares the map through [`Arc`], so per-file `OpenDalStorage` clones reuse Operators.
 /// It also carries [`OperatorCache::list_stat_concurrency`], because every variant holds a
 /// cache. Public only because it appears on enum fields.
 #[derive(Clone)]
 #[doc(hidden)]
-pub struct OperatorCache {
-    inner: Arc<Mutex<HashMap<String, Operator>>>,
+pub struct OperatorCache<K = String> {
+    inner: Arc<Mutex<HashMap<K, Operator>>>,
     /// Max concurrent `stat` HEADs for incomplete list entries (FK4.2).
     list_stat_concurrency: usize,
 }
 
-impl Default for OperatorCache {
+impl<K> Default for OperatorCache<K> {
     fn default() -> Self {
         Self {
             inner: Arc::new(Mutex::new(HashMap::new())),
@@ -167,7 +167,7 @@ impl Default for OperatorCache {
     }
 }
 
-impl std::fmt::Debug for OperatorCache {
+impl<K> std::fmt::Debug for OperatorCache<K> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let len = self.inner.lock().map(|g| g.len()).unwrap_or(0);
         f.debug_struct("OperatorCache")
@@ -177,7 +177,7 @@ impl std::fmt::Debug for OperatorCache {
     }
 }
 
-impl OperatorCache {
+impl<K: Eq + std::hash::Hash> OperatorCache<K> {
     /// Set list incomplete-entry `stat` concurrency (clamped to at least 1).
     fn with_list_stat_concurrency(mut self, n: usize) -> Self {
         self.list_stat_concurrency = n.max(1);
@@ -187,7 +187,7 @@ impl OperatorCache {
     /// Return a cached finished Operator for `key`, building and finishing it on miss.
     fn get_or_insert_with(
         &self,
-        key: String,
+        key: K,
         build: impl FnOnce() -> Result<Operator>,
     ) -> Result<Operator> {
         {
@@ -210,7 +210,7 @@ impl OperatorCache {
 }
 
 /// Build an [`OperatorCache`] from FileIO [`StorageConfig`] props (list-stat knob).
-fn operator_cache_from_config(config: &StorageConfig) -> OperatorCache {
+fn operator_cache_from_config<K: Eq + std::hash::Hash>(config: &StorageConfig) -> OperatorCache<K> {
     OperatorCache::default().with_list_stat_concurrency(parse_list_stat_concurrency(config.props()))
 }
 
@@ -331,7 +331,7 @@ pub enum OpenDalStorageFactory {
 impl StorageFactory for OpenDalStorageFactory {
     #[allow(unused_variables)]
     fn build(&self, config: &StorageConfig) -> Result<Arc<dyn Storage>> {
-        let operator_cache = operator_cache_from_config(config);
+        let operator_cache: OperatorCache = operator_cache_from_config(config);
         match self {
             #[cfg(feature = "opendal-memory")]
             OpenDalStorageFactory::Memory => Ok(Arc::new(OpenDalStorage::Memory {
@@ -362,11 +362,7 @@ impl StorageFactory for OpenDalStorageFactory {
             })),
             #[cfg(feature = "opendal-azdls")]
             OpenDalStorageFactory::Azdls { configured_scheme } => {
-                Ok(Arc::new(OpenDalStorage::Azdls {
-                    configured_scheme: configured_scheme.clone(),
-                    config: azdls_config_parse(config.props().clone())?.into(),
-                    operator_cache,
-                }))
+                Ok(Arc::new(azdls_storage(configured_scheme, config)?))
             }
             #[cfg(all(
                 not(feature = "opendal-memory"),
@@ -454,9 +450,10 @@ pub enum OpenDalStorage {
         configured_scheme: AzureStorageScheme,
         /// Azure DLS configuration.
         config: Arc<AzdlsConfig>,
-        /// Operators keyed by filesystem name. Shared on clone.
+        #[serde(default)]
+        sas_tokens_by_host: AzureSasTokens,
         #[serde(skip, default)]
-        operator_cache: OperatorCache,
+        operator_cache: OperatorCache<AzureStoragePath>,
     },
 }
 
@@ -530,44 +527,8 @@ impl OpenDalStorage {
                 customized_credential_load,
                 operator_cache,
             } => {
-                // Derive the bucket from the URL host without building an Operator,
-                // so cache hits skip `s3_config_build` entirely.
-                let url = url::Url::parse(path).map_err(|e| {
-                    Error::new(
-                        ErrorKind::DataInvalid,
-                        format!("Invalid s3 url: {path}: {e}"),
-                    )
-                })?;
-                let bucket = url.host_str().ok_or_else(|| {
-                    Error::new(
-                        ErrorKind::DataInvalid,
-                        format!("Invalid s3 url: {path}, missing bucket"),
-                    )
-                })?;
-
-                // `s3`, `s3a` and `s3n` are aliases of one object store, as in Java
-                // `S3FileIO`. A location resolves under any alias, whichever one the
-                // storage was configured with.
-                let relative_path = match s3_relative_path(path, bucket) {
-                    Some(relative_path) => relative_path,
-                    None => {
-                        let accepted = S3_SCHEME_ALIASES
-                            .iter()
-                            .map(|&scheme| format!("{scheme}://{bucket}"))
-                            .collect::<Vec<_>>()
-                            .join(", ");
-                        return Err(Error::new(
-                            ErrorKind::DataInvalid,
-                            format!(
-                                "Invalid s3 url: {path}, should be one of \
-                                 [{accepted}] or a path under it (storage \
-                                 configured for scheme {configured_scheme})"
-                            ),
-                        ));
-                    }
-                };
-
-                let op = operator_cache.get_or_insert_with(bucket.to_string(), || {
+                let (bucket, relative_path) = s3_resolve(path, configured_scheme)?;
+                let op = operator_cache.get_or_insert_with(bucket, || {
                     s3_config_build(config, customized_credential_load, path)
                 })?;
                 Ok((op, relative_path))
@@ -577,27 +538,9 @@ impl OpenDalStorage {
                 config,
                 operator_cache,
             } => {
-                let url = url::Url::parse(path).map_err(|e| {
-                    Error::new(
-                        ErrorKind::DataInvalid,
-                        format!("Invalid gcs url: {path}: {e}"),
-                    )
-                })?;
-                let bucket = url.host_str().ok_or_else(|| {
-                    Error::new(
-                        ErrorKind::DataInvalid,
-                        format!("Invalid gcs url: {path}, bucket is required"),
-                    )
-                })?;
-                let relative_path = crate::utils::scheme_relative_path(path, &["gs"], bucket)
-                    .ok_or_else(|| {
-                        Error::new(
-                            ErrorKind::DataInvalid,
-                            format!("Invalid gcs url: {path}, should be under gs://{bucket}"),
-                        )
-                    })?;
-                let op = operator_cache
-                    .get_or_insert_with(bucket.to_string(), || gcs_config_build(config, path))?;
+                let (bucket, relative_path) = gcs_resolve(path)?;
+                let op =
+                    operator_cache.get_or_insert_with(bucket, || gcs_config_build(config, path))?;
                 Ok((op, relative_path))
             }
             #[cfg(feature = "opendal-oss")]
@@ -605,43 +548,22 @@ impl OpenDalStorage {
                 config,
                 operator_cache,
             } => {
-                let url = url::Url::parse(path).map_err(|e| {
-                    Error::new(
-                        ErrorKind::DataInvalid,
-                        format!("Invalid oss url: {path}: {e}"),
-                    )
-                })?;
-                let bucket = url.host_str().ok_or_else(|| {
-                    Error::new(
-                        ErrorKind::DataInvalid,
-                        format!("Invalid oss url: {path}, missing bucket"),
-                    )
-                })?;
-                let relative_path = crate::utils::scheme_relative_path(path, &["oss"], bucket)
-                    .ok_or_else(|| {
-                        Error::new(
-                            ErrorKind::DataInvalid,
-                            format!("Invalid oss url: {path}, should be under oss://{bucket}"),
-                        )
-                    })?;
-                let op = operator_cache
-                    .get_or_insert_with(bucket.to_string(), || oss_config_build(config, path))?;
+                let (bucket, relative_path) = oss_resolve(path)?;
+                let op =
+                    operator_cache.get_or_insert_with(bucket, || oss_config_build(config, path))?;
                 Ok((op, relative_path))
             }
             #[cfg(feature = "opendal-azdls")]
             OpenDalStorage::Azdls {
                 configured_scheme,
                 config,
+                sas_tokens_by_host,
                 operator_cache,
             } => {
                 // Parse/validate first so cache hits never construct an Operator.
-                // Key by filesystem name (OpenDAL `info().name()`); build only on miss.
                 let resolved = azdls_resolve(path, config, configured_scheme)?;
-                let relative_path = resolved.relative_path;
-                let op = operator_cache.get_or_insert_with(resolved.filesystem.clone(), || {
-                    resolved.build_operator(config)
-                })?;
-                Ok((op, relative_path))
+                let op = resolved.cached_operator(config, sas_tokens_by_host, operator_cache)?;
+                Ok((op, resolved.relative_path))
             }
             #[cfg(all(
                 not(feature = "opendal-s3"),
@@ -828,6 +750,7 @@ mod tests {
         let storage = OpenDalStorage::Azdls {
             configured_scheme: AzureStorageScheme::Abfss,
             config: std::sync::Arc::new(config),
+            sas_tokens_by_host: AzureSasTokens::default(),
             operator_cache: OperatorCache::default(),
         };
 
@@ -1401,11 +1324,11 @@ mod tests {
             DEFAULT_LIST_STAT_CONCURRENCY
         );
         assert_eq!(
-            OperatorCache::default().list_stat_concurrency,
+            <OperatorCache>::default().list_stat_concurrency,
             DEFAULT_LIST_STAT_CONCURRENCY
         );
         assert_eq!(
-            OperatorCache::default()
+            <OperatorCache>::default()
                 .with_list_stat_concurrency(0)
                 .list_stat_concurrency,
             1

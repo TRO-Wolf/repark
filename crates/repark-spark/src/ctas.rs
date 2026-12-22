@@ -357,6 +357,7 @@ pub(crate) async fn execute_ctas(
         options,
         ctas.or_replace,
         local_create,
+        catalogs.is_path_based(&ctas.catalog),
     )
     .await?;
 
@@ -443,13 +444,15 @@ async fn prepare_ctas_commit(
     query: DataFrame,
     options: &crate::write_options::StatementWriteOptions,
     replace_write: bool,
+    path_based: bool,
 ) -> Result<CtasCommit> {
     let session = repark_iceberg::write::session_write_conf_from_ctx(ctx);
     let plain = options.is_empty() && session.is_empty();
     let (snapshot_extra, mut staging) = options.resolve_with_session(ctx)?;
     staging.case_sensitive = !crate::spark_door_case_insensitive(ctx.state().config().options());
     let concurrency = repark_iceberg::write::concurrency_from_ctx(ctx);
-    let staged_table = staged.table();
+    let staged_table =
+        &repark_iceberg::write::staged_publish_table(staged, path_based).map_err(iceberg_err)?;
     let data_files = if plain {
         write_ctas_query(ctx, staged_table, query).await?
     } else {
@@ -515,8 +518,10 @@ async fn finish_ctas_staged_commit(
     options: &crate::write_options::StatementWriteOptions,
     replace_write: bool,
     local_create: Option<LocalCreate>,
+    path_based: bool,
 ) -> Result<()> {
-    let outcome = prepare_ctas_commit(ctx, &staged, query, options, replace_write).await;
+    let outcome =
+        prepare_ctas_commit(ctx, &staged, query, options, replace_write, path_based).await;
     let (table, written) = match outcome {
         Ok(CtasCommit::Applied(table, written)) => (*table, written),
         Ok(CtasCommit::Staged(data_files)) => {
@@ -650,6 +655,8 @@ pub(crate) async fn resolve_create_plan_for(
             .get_namespace(namespace)
             .await
             .map_err(iceberg_err)?;
+        let ident = TableIdent::new(namespace.clone(), table.to_string());
+        catalogs.refuse_custom_location(catalog_name, &ident, location)?;
         let file_io =
             repark_iceberg::catalog::file_io_for_location(location, catalog.properties())?;
         return Ok(CreatePlan {

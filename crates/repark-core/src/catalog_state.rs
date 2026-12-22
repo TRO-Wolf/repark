@@ -7,7 +7,7 @@ use std::sync::{Arc, RwLock};
 
 use datafusion::catalog::{CatalogProvider, SchemaProvider};
 use datafusion::prelude::SessionContext;
-use iceberg::Catalog;
+use iceberg::{Catalog, TableIdent};
 use repark_common::SourceKind;
 use repark_iceberg::catalog::{CatalogCaches, IcebergCacheSettings};
 
@@ -67,6 +67,7 @@ struct CatalogEntry {
     location_policy: LocationPolicy,
     table_props: HashMap<String, String>,
     warehouse_layout_root: Option<PathBuf>,
+    path_based: bool,
 }
 
 const TABLE_DEFAULT_PREFIX: &str = "table-default.";
@@ -176,8 +177,41 @@ impl CatalogRegistry {
                 location_policy: policy,
                 table_props: HashMap::new(),
                 warehouse_layout_root: None,
+                path_based: false,
             },
         );
+    }
+
+    pub(crate) fn set_path_based(&mut self, name: &str) {
+        if let Some(entry) = self.entries.get_mut(name) {
+            entry.path_based = true;
+        }
+    }
+
+    #[must_use]
+    pub fn is_path_based(&self, name: &str) -> bool {
+        self.entries.get(name).is_some_and(|entry| entry.path_based)
+    }
+
+    #[allow(clippy::missing_errors_doc)]
+    pub fn refuse_custom_location(
+        &self,
+        name: &str,
+        table: &TableIdent,
+        location: &str,
+    ) -> datafusion::error::Result<()> {
+        let Some(entry) = self.entries.get(name).filter(|entry| entry.path_based) else {
+            return Ok(());
+        };
+        let Some(mut expected) = entry.warehouse_layout_root.clone() else {
+            return Ok(());
+        };
+        expected.extend(table.namespace().as_ref());
+        expected.push(table.name());
+        match repark_iceberg::catalog::custom_location_refusal(&expected, location) {
+            Some(refusal) => Err(crate::illegal_argument_error(refusal)),
+            None => Ok(()),
+        }
     }
 
     pub fn set_warehouse_layout_root(&mut self, name: &str, root: PathBuf) {

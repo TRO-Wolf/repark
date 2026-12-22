@@ -1,0 +1,28 @@
+[package]
+name = "repark-iceberg-expr"
+edition = { workspace = true }
+homepage = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+
+description = "Projections and evaluators over Iceberg predicates"
+license = { workspace = true }
+repository = { workspace = true }
+
+[dependencies]
+fnv = { workspace = true }
+ordered-float = { workspace = true }
+parquet = { workspace = true }
+repark-iceberg-error = { workspace = true }
+repark-iceberg-format = { workspace = true }
+serde_bytes = { workspace = true }
+
+[dev-dependencies]
+arrow-array = { workspace = true }
+arrow-schema = { workspace = true }
+rand = { workspace = true }
+repark-iceberg-format = { workspace = true, features = ["test-support"] }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }
+uuid = { workspace = true }

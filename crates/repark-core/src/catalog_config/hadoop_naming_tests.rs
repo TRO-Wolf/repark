@@ -24,14 +24,14 @@ fn single_spec(config: &HashMap<String, String>) -> CatalogSpec {
 #[test]
 fn hadoop_type_selects_hadoop_metadata_naming() {
     let spec = single_spec(&memory_block(&[("type", "hadoop")]));
-    assert_eq!(spec.kind, CatalogKind::Memory);
+    assert_eq!(spec.kind, CatalogKind::Hadoop);
     assert_eq!(spec.props.get(NAMING).map(String::as_str), Some("hadoop"));
 }
 
 #[test]
 fn hadoop_type_is_trimmed_and_case_insensitive() {
     let spec = single_spec(&memory_block(&[("type", " Hadoop ")]));
-    assert_eq!(spec.kind, CatalogKind::Memory);
+    assert_eq!(spec.kind, CatalogKind::Hadoop);
     assert_eq!(spec.props.get(NAMING).map(String::as_str), Some("hadoop"));
 }
 
@@ -76,6 +76,7 @@ fn in_memory_catalog_impl_adds_no_metadata_naming() {
 #[test]
 fn explicit_metadata_naming_wins_over_hadoop_type() {
     let spec = single_spec(&memory_block(&[("type", "hadoop"), (NAMING, "uuid")]));
+    assert_eq!(spec.kind, CatalogKind::Memory);
     assert_eq!(spec.props.get(NAMING).map(String::as_str), Some("uuid"));
 }
 
@@ -116,4 +117,23 @@ fn bare_hadoop_catalog_value_adds_no_metadata_naming() {
     let spec = single_spec(&config);
     assert_eq!(spec.kind, CatalogKind::Memory);
     assert!(!spec.props.contains_key(NAMING), "{spec:?}");
+}
+
+#[test]
+fn only_the_plain_hadoop_type_finds_tables_on_disk() {
+    let in_memory = (
+        "catalog-impl",
+        "org.apache.iceberg.inmemory.InMemoryCatalog",
+    );
+    for pairs in [
+        vec![("type", "hadoop"), in_memory],
+        vec![("type", "memory"), (NAMING, "hadoop")],
+    ] {
+        let mut block = memory_block(&pairs);
+        block.insert(
+            "repark.sql.catalogExtensions".to_string(),
+            "true".to_string(),
+        );
+        assert_eq!(single_spec(&block).kind, CatalogKind::Memory, "{pairs:?}");
+    }
 }

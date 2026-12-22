@@ -28,6 +28,7 @@ pub use physical_plan::{
     DataFileCommitOrder, IcebergScanOptions, IcebergTableScan, SingleRewriteWriter,
     ensure_iceberg_scan_options, split_files_by_size,
 };
+pub use physical_plan::{IcebergOperationId, OperationIdReused, commit_operation_id};
 mod schema;
 pub mod table;
 pub use table::table_provider_factory::IcebergTableProviderFactory;

@@ -39,6 +39,21 @@ pub(crate) fn is_hadoop_type(value: &str) -> bool {
     value.trim().eq_ignore_ascii_case("hadoop")
 }
 
+pub(crate) fn kind_of_block(
+    kind: CatalogKind,
+    hadoop_type: bool,
+    named_impl: bool,
+    props: &HashMap<String, String>,
+) -> CatalogKind {
+    let hadoop_naming = props
+        .get(MEMORY_CATALOG_METADATA_NAMING)
+        .is_some_and(|naming| naming == HADOOP_METADATA_NAMING);
+    if kind == CatalogKind::Memory && hadoop_type && !named_impl && hadoop_naming {
+        return CatalogKind::Hadoop;
+    }
+    kind
+}
+
 pub(crate) fn with_type_naming(
     mut props: HashMap<String, String>,
     hadoop_type: bool,
