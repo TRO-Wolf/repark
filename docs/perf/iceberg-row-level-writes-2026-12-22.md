@@ -42,9 +42,10 @@ A second measurement of the same two builds, three alternating rounds on a loade
 | Merge-on-read DELETE | 4.4 | 0.56 | 7.9 | 1.3 |
 | Merge-on-read UPDATE | 5.3 | 0.96 | 5.5 | 2.1 |
 
-In its quietest round, copy-on-write DELETE and UPDATE took 1.9 and 2.1 seconds. So the disk decides
-whether these two beat Spark. The other four were ahead of Spark's earlier time in both
-measurements.
+In its quietest round, copy-on-write DELETE and UPDATE took 1.9 and 2.1 seconds. Three more rounds
+with the cleanup of failed statements, on a faster disk, had medians of 1.6 and 1.8, against 24.1
+and 21.4 before. So the disk decides whether these two beat Spark. The other four were ahead of
+Spark's earlier time in every measurement.
 
 The repository's probe on 16 processors, with less compressible rows (medians of three):
 
@@ -132,12 +133,12 @@ The host allowed 26 processors. Every run rewrote all 64 files.
 
 | Setting | New files open at once | Files added | Peak memory (GiB) |
 |---|---:|---:|---:|
-| Default, two runs | 26 | 64 | 4.3 and 4.0 |
-| `repark.write.max-concurrent-files` = 4 | 26 | 64 | 4.0 |
-| `repark.write.max-concurrent-files` = 1 | 1 | 4 | 4.0 |
-| 4, with 64 worker threads, two runs | 63 and 46 | 64 | 6.2 and 5.1 |
+| Default, three runs | 26 | 64 | 4.0, 4.3 and 4.3 |
+| `repark.write.max-concurrent-files` = 4, two runs | 26 | 64 | 4.0 and 4.2 |
+| `repark.write.max-concurrent-files` = 1, two runs | 1 | 4 | 4.0 and 4.3 |
+| 4, with 64 worker threads, three runs | 46, 63 and 64 | 64 | 5.1, 6.2 and 7.2 |
 
-- The process held 0.3 to 0.5 GiB before the statement. The figures include it.
+- The process held 0.3 to 0.6 GiB before the statement. The figures include it.
 - A limit of 4 does not limit a rewrite, and one writer needs as much memory as 26. The scan and
   the encoders of the running tasks use it, so the number of processors decides.
 - `CREATE TABLE AS SELECT` has read the setting this way since it became parallel. The

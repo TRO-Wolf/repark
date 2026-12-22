@@ -355,9 +355,10 @@ The number is a limit for some writes. For others it only chooses between one wr
 | `INSERT INTO` | one per partition of the query | the same |
 
 So a session that sets `4` can still get 64 writers for a rewrite of 64 files on a machine with 64
-processors. Set `spark.sql.shuffle.partitions` to limit those. The number of writers has little
-effect on memory: rewriting 64 files of 26 MB peaked at 4.0 to 4.3 GiB with 26 writers at a
-time and at 4.0 GiB with one. On a partitioned table each writer has one open file per partition
+processors. Set `spark.sql.shuffle.partitions` to limit those. Fewer writers do not mean less
+memory: rewriting 64 files of 26 MB with 26 processors peaked at 4.0 to 4.3 GiB with 26 writers at a
+time, and at the same with one. The number of processors decides: with 64 worker threads the peak was
+5.1 to 7.2 GiB. On a partitioned table each writer has one open file per partition
 value.
 
 ## Iceberg catalog caches
