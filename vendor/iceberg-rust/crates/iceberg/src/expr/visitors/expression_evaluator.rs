@@ -264,14 +264,13 @@ mod tests {
     use std::sync::Arc;
 
     use fnv::FnvHashSet;
-    use predicate::SetExpression;
 
     use super::ExpressionEvaluator;
     use crate::Result;
     use crate::expr::visitors::inclusive_projection::InclusiveProjection;
     use crate::expr::{
         BinaryExpression, Bind, BoundPredicate, Predicate, PredicateOperator, Reference,
-        UnaryExpression, predicate,
+        SetExpression, UnaryExpression,
     };
     use crate::spec::{
         DataContentType, DataFile, DataFileFormat, Datum, Literal, NestedField, PartitionSpec,

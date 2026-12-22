@@ -1912,7 +1912,7 @@ mod tests {
     ) -> (String, i64, i64) {
         use crate::puffin::{Blob, CompressionCodec, PuffinReader, PuffinWriter};
 
-        let blob_bytes = crate::delete_vector::tests::encode_deletion_vector_v1(positions);
+        let blob_bytes = crate::delete_vector::fixtures::encode_deletion_vector_v1(positions);
         let puffin_path = dir
             .join(file_name)
             .to_str()
@@ -1978,7 +1978,7 @@ mod tests {
             .await
             .expect("create puffin writer");
         for (referenced_data_file, positions) in vectors {
-            let blob_bytes = crate::delete_vector::tests::encode_deletion_vector_v1(positions);
+            let blob_bytes = crate::delete_vector::fixtures::encode_deletion_vector_v1(positions);
             writer
                 .add(
                     Blob::builder()

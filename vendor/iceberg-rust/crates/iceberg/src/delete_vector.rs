@@ -611,7 +611,22 @@ impl BitOrAssign for DeleteVector {
 }
 
 #[cfg(test)]
+pub(crate) mod fixtures {
+    use super::*;
+
+    /// Encodes a NON-EMPTY position set through the production serializer, so the fixtures carry
+    /// Java's dense layout.
+    pub(crate) fn encode_deletion_vector_v1(positions: &[u64]) -> Vec<u8> {
+        let treemap: RoaringTreemap = positions.iter().copied().collect();
+        DeleteVector::new(treemap)
+            .serialize_deletion_vector_v1()
+            .expect("serialize test positions")
+    }
+}
+
+#[cfg(test)]
 pub(crate) mod tests {
+    use super::fixtures::encode_deletion_vector_v1;
     use super::*;
 
     /// Frames `bitmap_bytes` as a `deletion-vector-v1` blob, to synthesize fixtures. The inverse
@@ -633,15 +648,6 @@ pub(crate) mod tests {
         blob.extend_from_slice(&bitmap_data);
         blob.extend_from_slice(&crc.sum().to_be_bytes());
         blob
-    }
-
-    /// Encodes a NON-EMPTY position set through the production serializer, so the fixtures carry
-    /// Java's dense layout.
-    pub(crate) fn encode_deletion_vector_v1(positions: &[u64]) -> Vec<u8> {
-        let treemap: RoaringTreemap = positions.iter().copied().collect();
-        DeleteVector::new(treemap)
-            .serialize_deletion_vector_v1()
-            .expect("serialize test positions")
     }
 
     /// Encodes explicit (key, 32-bit bitmap) pairs, for run-container and malformed-order
