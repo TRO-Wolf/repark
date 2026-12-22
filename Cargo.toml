@@ -45,6 +45,7 @@ members = [
   "crates/repark-fn-cast",
   "crates/repark-fn-aggregate",
 ]
+exclude = ["vendor/iceberg-rust"]
 
 [workspace.package]
 edition = "2024"
@@ -71,7 +72,7 @@ pedantic = { level = "warn", priority = -1 }
 # Pins carried from the private v1 repository (verified there against crates.io for the
 # iceberg 0.9.1 release line and the DF 54.1 / Arrow 58.4 family catch-up); live pins below
 # are the SSOT:
-#   iceberg 0.9.1            → arrow-* ^58.4, parquet ^58.4  (via owned fork rev)
+#   iceberg 0.9.1            → arrow-* ^58.4, parquet ^58.4  (via the vendored fork)
 #   iceberg-datafusion 0.9.1 → datafusion ^54.1, parquet ^58.4
 #   datafusion 54.1.0        → arrow ^58.4, parquet ^58.4
 #   datafusion-spark 54.1.0  → datafusion ^54.1
@@ -195,19 +196,19 @@ repark-fn-cast = { path = "crates/repark-fn-cast", default-features = false }
 repark-fn-aggregate = { path = "crates/repark-fn-aggregate", default-features = false }
 
 # -------------------------------------------------------------------------------------------
-# The owned iceberg-rust fork: the whole iceberg* family is sourced from the owned fork, whose
-# main has been the owned 0.9.1 base (same DF 54.1 / arrow 58.4 family). The rev is pinned;
-# bump it together with datafusion/arrow/parquet per the version-pin contract.
+# The owned iceberg-rust fork: the whole iceberg* family is vendored under vendor/iceberg-rust/
+# on the owned 0.9.1 base (same DF 54.1 / arrow 58.4 family) and consumed by path. See
+# DEVELOPMENT.md "Version-pin contract".
 # pins: rp-3-fork-repin/C-001, C-002 (family freeze: DF/arrow/parquet/toolchain unchanged)
 # iceberg-catalog-glue / -s3tables are patched for family consistency and consumed by the
 # repark-iceberg catalog module (Glue primary + S3 Tables secondary builders).
 # -------------------------------------------------------------------------------------------
 [patch.crates-io]
-iceberg = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
-iceberg-datafusion = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
-iceberg-catalog-glue = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
-iceberg-catalog-s3tables = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
-iceberg-storage-opendal = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
+iceberg = { path = "vendor/iceberg-rust/crates/iceberg" }
+iceberg-datafusion = { path = "vendor/iceberg-rust/crates/integrations/datafusion" }
+iceberg-catalog-glue = { path = "vendor/iceberg-rust/crates/catalog/glue" }
+iceberg-catalog-s3tables = { path = "vendor/iceberg-rust/crates/catalog/s3tables" }
+iceberg-storage-opendal = { path = "vendor/iceberg-rust/crates/storage/opendal" }
 
 # -------------------------------------------------------------------------------------------
 # Build profiles (carried from the private v1 repository). Profiles are architecture — every

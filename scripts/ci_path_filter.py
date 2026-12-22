@@ -29,6 +29,7 @@ EVERY_JOB: tuple[str, ...] = (
 
 RUST_BUILD: tuple[str, ...] = (
     "crates/**",
+    "vendor/iceberg-rust/**",
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",

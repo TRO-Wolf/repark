@@ -28,7 +28,7 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "object_store"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      # iceberg* resolves to the fork rev via [patch.crates-io] — registry bumps are noise.
+      # iceberg* resolves to vendor/iceberg-rust via [patch.crates-io] — registry bumps are noise.
       - dependency-name: "iceberg*"
 
   # The `uv` package-ecosystem entry returns in phase 3, when the uv workspace members and the
