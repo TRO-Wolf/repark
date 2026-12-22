@@ -27,6 +27,7 @@ pub mod physical_plan;
 pub use physical_plan::{
     DataFileCommitOrder, IcebergScanOptions, IcebergTableScan, ensure_iceberg_scan_options,
 };
+pub use physical_plan::{IcebergOperationId, OperationIdReused, commit_operation_id};
 mod schema;
 pub mod table;
 pub use table::table_provider_factory::IcebergTableProviderFactory;

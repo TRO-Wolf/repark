@@ -15,21 +15,26 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use std::collections::HashMap;
 use std::fmt::Display;
 use std::str::FromStr;
 
-use iceberg::io::{
-    ADLS_ACCOUNT_KEY, ADLS_ACCOUNT_NAME, ADLS_AUTHORITY_HOST, ADLS_CLIENT_ID, ADLS_CLIENT_SECRET,
-    ADLS_CONNECTION_STRING, ADLS_SAS_TOKEN, ADLS_TENANT_ID,
-};
 use iceberg::{Error, ErrorKind, Result};
 use opendal::Configurator;
 use opendal::services::AzdlsConfig;
 use serde::{Deserialize, Serialize};
 use url::Url;
 
-use crate::utils::from_opendal_error;
+use crate::OperatorCache;
+use crate::utils::{HttpBackend, from_opendal_error, redacted_location, reject_dot_segments};
+
+#[cfg(test)]
+mod endpoint_tests;
+mod properties;
+#[cfg(test)]
+mod wire_path_tests;
+
+use properties::config_for_location;
+pub(crate) use properties::{AzureSasTokens, azdls_storage};
 
 /// Local version of `ensure_data_valid` macro since the iceberg crate's macro
 /// uses `$crate::error::Error` paths that don't resolve from external crates
@@ -42,64 +47,23 @@ macro_rules! ensure_data_valid {
     };
 }
 
-/// Parses adls.* prefixed configuration properties.
-pub(crate) fn azdls_config_parse(mut properties: HashMap<String, String>) -> Result<AzdlsConfig> {
-    let mut config = AzdlsConfig::default();
-
-    if let Some(_conn_str) = properties.remove(ADLS_CONNECTION_STRING) {
-        return Err(Error::new(
-            ErrorKind::FeatureUnsupported,
-            "Azdls: connection string currently not supported",
-        ));
-    }
-
-    if let Some(account_name) = properties.remove(ADLS_ACCOUNT_NAME) {
-        config.account_name = Some(account_name);
-    }
-
-    if let Some(account_key) = properties.remove(ADLS_ACCOUNT_KEY) {
-        config.account_key = Some(account_key);
-    }
-
-    if let Some(sas_token) = properties.remove(ADLS_SAS_TOKEN) {
-        config.sas_token = Some(sas_token);
-    }
-
-    if let Some(tenant_id) = properties.remove(ADLS_TENANT_ID) {
-        config.tenant_id = Some(tenant_id);
-    }
-
-    if let Some(client_id) = properties.remove(ADLS_CLIENT_ID) {
-        config.client_id = Some(client_id);
-    }
-
-    if let Some(client_secret) = properties.remove(ADLS_CLIENT_SECRET) {
-        config.client_secret = Some(client_secret);
-    }
-
-    if let Some(authority_host) = properties.remove(ADLS_AUTHORITY_HOST) {
-        config.authority_host = Some(authority_host);
-    }
-
-    Ok(config)
-}
-
 /// Parsed + validated AzDLS location, ready for operator build / cache keying.
-///
-/// Separates path validation from Operator construction so the Wave C operator
-/// cache can key on `filesystem` and build only on a cache miss.
 pub(crate) struct AzdlsResolved<'a> {
-    /// Cache key / OpenDAL filesystem name.
-    pub filesystem: String,
     /// Operator-relative path (suffix of the absolute location).
     pub relative_path: &'a str,
     path: AzureStoragePath,
 }
 
 impl AzdlsResolved<'_> {
-    /// Build a raw (unlayered) OpenDAL Operator for this filesystem.
-    pub(crate) fn build_operator(&self, config: &AzdlsConfig) -> Result<opendal::Operator> {
-        azdls_config_build(config, &self.path)
+    pub(crate) fn cached_operator(
+        &self,
+        config: &AzdlsConfig,
+        sas_tokens_by_host: &AzureSasTokens,
+        operator_cache: &OperatorCache<AzureStoragePath>,
+    ) -> Result<opendal::Operator> {
+        operator_cache.get_or_insert_with(self.path.clone(), || {
+            azdls_config_build(config, sas_tokens_by_host, &self.path)
+        })
     }
 }
 
@@ -115,15 +79,15 @@ pub(crate) fn azdls_resolve<'a>(
     let path = absolute_path.parse::<AzureStoragePath>()?;
     match_path_with_config(&path, config, configured_scheme)?;
 
-    // Paths to files in ADLS tend to be written in fully qualified form,
-    // including their filesystem and account name.
-    // OpenDAL's operator methods expect only the relative path, so we split it
-    // off and save it for later use.
-    let relative_path_len = path.path.len();
-    let (_, relative_path) = absolute_path.split_at(absolute_path.len() - relative_path_len);
+    let relative_path = raw_path_after_authority(absolute_path, &path.scheme)?;
+    reject_dot_segments(
+        HttpBackend::Azdls,
+        absolute_path,
+        &path.filesystem,
+        relative_path,
+    )?;
 
     Ok(AzdlsResolved {
-        filesystem: path.filesystem.clone(),
         relative_path,
         path,
     })
@@ -140,7 +104,7 @@ pub(crate) fn azdls_create_operator<'a>(
     configured_scheme: &AzureStorageScheme,
 ) -> Result<(opendal::Operator, &'a str)> {
     let resolved = azdls_resolve(absolute_path, config, configured_scheme)?;
-    let op = resolved.build_operator(config)?;
+    let op = azdls_config_build(config, &AzureSasTokens::default(), &resolved.path)?;
     Ok((op, resolved.relative_path))
 }
 
@@ -149,7 +113,7 @@ pub(crate) fn azdls_create_operator<'a>(
 ///   paths are expected to contain the `dfs` storage service.
 /// - `wasb[s]` is used to refer to files in Blob Storage directly; paths are
 ///   expected to contain the `blob` storage service.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum AzureStorageScheme {
     Abfs,
     Abfss,
@@ -222,7 +186,7 @@ fn match_path_with_config(
         ensure_data_valid!(
             configured_endpoint.starts_with(passed_http_scheme),
             "Storage::Azdls: Endpoint {} does not use the expected http scheme {}.",
-            configured_endpoint,
+            redacted_location(configured_endpoint),
             passed_http_scheme
         );
 
@@ -233,15 +197,19 @@ fn match_path_with_config(
             ends_with_expected_suffix,
             "Storage::Azdls: Endpoint suffix {} used with configured endpoint {}.",
             path.endpoint_suffix,
-            configured_endpoint,
+            redacted_location(configured_endpoint),
         );
     }
 
     Ok(())
 }
 
-fn azdls_config_build(config: &AzdlsConfig, path: &AzureStoragePath) -> Result<opendal::Operator> {
-    let mut builder = config.clone().into_builder();
+fn azdls_config_build(
+    config: &AzdlsConfig,
+    sas_tokens_by_host: &AzureSasTokens,
+    path: &AzureStoragePath,
+) -> Result<opendal::Operator> {
+    let mut builder = config_for_location(config, sas_tokens_by_host, path)?.into_builder();
 
     if config.endpoint.is_none() {
         // If no endpoint is provided, we construct it from the fully-qualified path.
@@ -255,8 +223,8 @@ fn azdls_config_build(config: &AzdlsConfig, path: &AzureStoragePath) -> Result<o
 }
 
 /// Represents a fully qualified path to blob/ file in Azure Storage.
-#[derive(Debug, PartialEq)]
-struct AzureStoragePath {
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct AzureStoragePath {
     /// The scheme of the URL, e.g., `abfss`, `abfs`, `wasbs`, or `wasb`.
     scheme: AzureStorageScheme,
 
@@ -269,10 +237,7 @@ struct AzureStoragePath {
     /// endpoint.
     endpoint_suffix: String,
 
-    /// Path to the file.
-    ///
-    /// It is relative to the `root` of the `AzdlsConfig`.
-    path: String,
+    port: Option<String>,
 }
 
 impl AzureStoragePath {
@@ -280,12 +245,18 @@ impl AzureStoragePath {
     ///
     /// This is possible because the path is fully qualified.
     fn as_endpoint(&self) -> String {
+        let port = self
+            .endpoint_port()
+            .map(|port| format!(":{port}"))
+            .unwrap_or_default();
         format!(
-            "{}://{}.dfs.{}",
-            self.scheme.as_http_scheme(),
-            self.account_name,
-            self.endpoint_suffix
+            "https://{}.dfs.{}{port}",
+            self.account_name, self.endpoint_suffix
         )
+    }
+
+    fn endpoint_port(&self) -> Option<&str> {
+        self.port.as_deref().filter(|port| !port.is_empty())
     }
 }
 
@@ -299,20 +270,71 @@ impl FromStr for AzureStoragePath {
         ensure_data_valid!(
             !filesystem.is_empty(),
             "AzureStoragePath: No container or filesystem name in path: {}",
-            path
+            redacted_location(path)
         );
 
         let (account_name, storage_service, endpoint_suffix) = parse_azure_storage_endpoint(&url)?;
         let scheme = validate_storage_and_scheme(storage_service, url.scheme())?;
+        let (raw_authority, _) = split_raw_authority(path, &scheme)?;
+        let port = raw_location_port(raw_authority, path)?;
 
         Ok(AzureStoragePath {
             scheme,
             filesystem: filesystem.to_string(),
             account_name: account_name.to_string(),
             endpoint_suffix: endpoint_suffix.to_string(),
-            path: url.path().to_string(),
+            port,
         })
     }
+}
+
+const JAVA_REGEX_LINE_TERMINATORS: [char; 5] = ['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}'];
+
+fn split_raw_authority<'a>(
+    location: &'a str,
+    scheme: &AzureStorageScheme,
+) -> Result<(&'a str, &'a str)> {
+    let scheme_prefix = format!("{scheme}://");
+    let authority_and_path = location
+        .strip_prefix(scheme_prefix.as_str())
+        .ok_or_else(|| {
+            Error::new(
+                ErrorKind::DataInvalid,
+                format!(
+                    "AzureStoragePath: Path does not start with {scheme_prefix}: {}",
+                    redacted_location(location)
+                ),
+            )
+        })?;
+    let authority_end = authority_and_path
+        .find(['/', '?', '#'])
+        .unwrap_or(authority_and_path.len());
+    Ok(authority_and_path.split_at(authority_end))
+}
+
+fn raw_location_port(raw_authority: &str, location: &str) -> Result<Option<String>> {
+    let host_and_port = raw_authority
+        .rsplit_once('@')
+        .map_or(raw_authority, |(_, host_and_port)| host_and_port);
+    let Some((_, port)) = host_and_port.rsplit_once(':') else {
+        return Ok(None);
+    };
+    ensure_data_valid!(
+        port.bytes().all(|byte| byte.is_ascii_digit()),
+        "AzureStoragePath: Port has a character that is not an ASCII digit: {}",
+        redacted_location(location)
+    );
+    Ok(Some(port.to_string()))
+}
+
+fn raw_path_after_authority<'a>(location: &'a str, scheme: &AzureStorageScheme) -> Result<&'a str> {
+    let (_, path) = split_raw_authority(location, scheme)?;
+    ensure_data_valid!(
+        !path.contains(JAVA_REGEX_LINE_TERMINATORS),
+        "AzureStoragePath: Line terminator in path: {}",
+        redacted_location(location)
+    );
+    Ok(path)
 }
 
 fn parse_azure_storage_endpoint(url: &Url) -> Result<(&str, &str, &str)> {
@@ -367,70 +389,9 @@ fn validate_storage_and_scheme(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
-
     use opendal::services::AzdlsConfig;
 
-    use super::{AzureStoragePath, AzureStorageScheme, azdls_config_parse, azdls_create_operator};
-
-    #[test]
-    fn test_azdls_config_parse() {
-        let test_cases = vec![
-            (
-                "account name and key",
-                HashMap::from([
-                    (super::ADLS_ACCOUNT_NAME.to_string(), "test".to_string()),
-                    (super::ADLS_ACCOUNT_KEY.to_string(), "secret".to_string()),
-                ]),
-                Some(AzdlsConfig {
-                    account_name: Some("test".to_string()),
-                    account_key: Some("secret".to_string()),
-                    ..Default::default()
-                }),
-            ),
-            (
-                "account name and SAS token",
-                HashMap::from([
-                    (super::ADLS_ACCOUNT_NAME.to_string(), "test".to_string()),
-                    (super::ADLS_SAS_TOKEN.to_string(), "token".to_string()),
-                ]),
-                Some(AzdlsConfig {
-                    account_name: Some("test".to_string()),
-                    sas_token: Some("token".to_string()),
-                    ..Default::default()
-                }),
-            ),
-            (
-                "account name and ADD credentials",
-                HashMap::from([
-                    (super::ADLS_ACCOUNT_NAME.to_string(), "test".to_string()),
-                    (super::ADLS_CLIENT_ID.to_string(), "abcdef".to_string()),
-                    (super::ADLS_CLIENT_SECRET.to_string(), "secret".to_string()),
-                    (super::ADLS_TENANT_ID.to_string(), "12345".to_string()),
-                ]),
-                Some(AzdlsConfig {
-                    account_name: Some("test".to_string()),
-                    client_id: Some("abcdef".to_string()),
-                    client_secret: Some("secret".to_string()),
-                    tenant_id: Some("12345".to_string()),
-                    ..Default::default()
-                }),
-            ),
-        ];
-
-        for (name, properties, expected) in test_cases {
-            let config = azdls_config_parse(properties);
-            match expected {
-                Some(expected_config) => {
-                    assert!(config.is_ok(), "Test case {name} failed: {config:?}");
-                    assert_eq!(config.unwrap(), expected_config, "Test case: {name}");
-                }
-                None => {
-                    assert!(config.is_err(), "Test case {name} expected error.");
-                }
-            }
-        }
-    }
+    use super::{AzureStoragePath, AzureStorageScheme, azdls_create_operator};
 
     #[test]
     fn test_azdls_create_operator() {
@@ -550,6 +511,199 @@ mod tests {
         assert_eq!(rel, "");
     }
 
+    fn resolve_relative_path(
+        location: &str,
+        scheme: AzureStorageScheme,
+    ) -> iceberg::Result<String> {
+        let config = AzdlsConfig {
+            account_name: Some("myaccount".to_string()),
+            ..Default::default()
+        };
+        let (op, relative_path) = azdls_create_operator(location, &config, &scheme)?;
+        assert_eq!(op.info().name(), "myfs", "filesystem of {location:?}");
+        Ok(relative_path.to_string())
+    }
+
+    fn assert_abfss_relative_path(path_after_authority: &str) {
+        let location = format!("abfss://myfs@myaccount.dfs.core.windows.net{path_after_authority}");
+        let relative_path = resolve_relative_path(&location, AzureStorageScheme::Abfss)
+            .unwrap_or_else(|e| panic!("resolve {location:?}: {e}"));
+        assert_eq!(relative_path, path_after_authority, "location {location:?}");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_plain_ascii_is_raw_suffix() {
+        assert_abfss_relative_path("/dir/file.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_keeps_caret_unencoded() {
+        assert_abfss_relative_path("/dir^x/file.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_keeps_space_unencoded() {
+        assert_abfss_relative_path("/dir x/file.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_keeps_non_ascii_unencoded() {
+        assert_abfss_relative_path("/données/file.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_keeps_hash_as_path_text() {
+        assert_abfss_relative_path("/dir/a#b.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_keeps_question_mark_as_path_text() {
+        assert_abfss_relative_path("/dir/a?b.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_keeps_question_mark_and_hash_as_path_text() {
+        assert_abfss_relative_path("/dir/a?b#c.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_long_non_ascii_resolves_without_panic() {
+        assert_abfss_relative_path("/数据数据数据数据/f.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_keeps_percent_encoding_verbatim() {
+        assert_abfss_relative_path("/dir/a%20b.parquet");
+        assert_abfss_relative_path("/dir/city=S%C3%A3o+Paulo/f.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_keeps_tab_as_path_text() {
+        assert_abfss_relative_path("/a\tb.parquet");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_query_or_fragment_right_after_authority_is_path_text() {
+        assert_abfss_relative_path("?x");
+        assert_abfss_relative_path("#x");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_filesystem_root_with_trailing_slash() {
+        assert_abfss_relative_path("/");
+        assert_abfss_relative_path("");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_other_schemes_keep_raw_suffix() {
+        let cases = [
+            (
+                "abfs://myfs@myaccount.dfs.core.windows.net/dir x/a?b.parquet",
+                AzureStorageScheme::Abfs,
+                "/dir x/a?b.parquet",
+            ),
+            (
+                "wasbs://myfs@myaccount.blob.core.windows.net/dir x/a?b.parquet",
+                AzureStorageScheme::Wasbs,
+                "/dir x/a?b.parquet",
+            ),
+            (
+                "wasb://myfs@myaccount.blob.core.windows.net/dir x/a?b.parquet",
+                AzureStorageScheme::Wasb,
+                "/dir x/a?b.parquet",
+            ),
+            (
+                "wasbs://myfs@myaccount.blob.core.windows.net/données/a#b.parquet",
+                AzureStorageScheme::Wasbs,
+                "/données/a#b.parquet",
+            ),
+        ];
+        for (location, scheme, expected) in cases {
+            let relative_path = resolve_relative_path(location, scheme)
+                .unwrap_or_else(|e| panic!("resolve {location:?}: {e}"));
+            assert_eq!(relative_path, expected, "location {location:?}");
+        }
+    }
+
+    #[test]
+    fn test_azdls_relative_path_rejects_java_line_terminators() {
+        for terminator in ["\n", "\r", "\u{85}", "\u{2028}", "\u{2029}"] {
+            let location =
+                format!("abfss://myfs@myaccount.dfs.core.windows.net/a{terminator}b.parquet");
+            let err = resolve_relative_path(&location, AzureStorageScheme::Abfss)
+                .expect_err("a line terminator in the path must be rejected");
+            assert_eq!(err.kind(), iceberg::ErrorKind::DataInvalid, "{location:?}");
+            assert!(
+                err.message().contains("Line terminator in path"),
+                "{location:?}: {err}"
+            );
+        }
+    }
+
+    fn assert_rejected_before_authority(location: &str, scheme: AzureStorageScheme) {
+        let err = resolve_relative_path(location, scheme).expect_err(&format!(
+            "{location:?} must be rejected: it does not start with the exact scheme and '://'"
+        ));
+        assert_eq!(err.kind(), iceberg::ErrorKind::DataInvalid, "{location:?}");
+        assert!(
+            err.message().contains("does not start with"),
+            "{location:?}: {err}"
+        );
+        assert!(!err.message().contains('\n'), "{location:?}: {err}");
+    }
+
+    #[test]
+    fn test_azdls_relative_path_rejects_control_character_in_scheme_separator() {
+        for location in [
+            "abfss:\t//myfs@myaccount.dfs.core.windows.net/wh/a://b/data/f.parquet",
+            "abfss:/\t/myfs@myaccount.dfs.core.windows.net/wh/a://b",
+            "abfss:\n//myfs@myaccount.dfs.core.windows.net/wh/a://b/c",
+            "abfss:/\t/myfs@myaccount.dfs.core.windows.net/dir/file.parquet",
+            "abfss\t://myfs@myaccount.dfs.core.windows.net/dir/file.parquet",
+            "ab\tfss://myfs@myaccount.dfs.core.windows.net/dir/file.parquet",
+        ] {
+            assert_rejected_before_authority(location, AzureStorageScheme::Abfss);
+        }
+    }
+
+    #[test]
+    fn test_azdls_relative_path_rejects_scheme_not_exact_lowercase_at_start() {
+        let cases = [
+            (
+                "ABFSS://myfs@myaccount.dfs.core.windows.net/dir/file.parquet",
+                AzureStorageScheme::Abfss,
+            ),
+            (
+                "Abfss://myfs@myaccount.dfs.core.windows.net/dir/file.parquet",
+                AzureStorageScheme::Abfss,
+            ),
+            (
+                " abfss://myfs@myaccount.dfs.core.windows.net/dir/file.parquet",
+                AzureStorageScheme::Abfss,
+            ),
+            (
+                "ABFS://myfs@myaccount.dfs.core.windows.net/dir/file.parquet",
+                AzureStorageScheme::Abfs,
+            ),
+            (
+                "WASBS://myfs@myaccount.blob.core.windows.net/dir/file.parquet",
+                AzureStorageScheme::Wasbs,
+            ),
+            (
+                "WASB://myfs@myaccount.blob.core.windows.net/dir/file.parquet",
+                AzureStorageScheme::Wasb,
+            ),
+        ];
+        for (location, scheme) in cases {
+            assert_rejected_before_authority(location, scheme);
+        }
+    }
+
+    #[test]
+    fn test_azdls_relative_path_keeps_scheme_separator_inside_path() {
+        assert_abfss_relative_path("/wh/x://y/f");
+    }
+
     #[test]
     fn test_azure_storage_path_parse() {
         let test_cases = vec![
@@ -561,7 +715,7 @@ mod tests {
                     filesystem: "somefs".to_string(),
                     account_name: "myaccount".to_string(),
                     endpoint_suffix: "core.windows.net".to_string(),
-                    path: "/path/to/file.parquet".to_string(),
+                    port: None,
                 }),
             ),
             (
@@ -597,45 +751,25 @@ mod tests {
 
     #[test]
     fn test_azure_storage_path_endpoint() {
-        let test_cases = vec![
-            (
-                "abfss uses https",
-                AzureStoragePath {
-                    scheme: AzureStorageScheme::Abfss,
-                    filesystem: "myfs".to_string(),
-                    account_name: "myaccount".to_string(),
-                    endpoint_suffix: "core.windows.net".to_string(),
-                    path: "/path/to/file.parquet".to_string(),
-                },
-                "https://myaccount.dfs.core.windows.net",
-            ),
-            (
-                "abfs uses http",
-                AzureStoragePath {
-                    scheme: AzureStorageScheme::Abfs,
-                    filesystem: "myfs".to_string(),
-                    account_name: "myaccount".to_string(),
-                    endpoint_suffix: "core.windows.net".to_string(),
-                    path: "/path/to/file.parquet".to_string(),
-                },
-                "http://myaccount.dfs.core.windows.net",
-            ),
-            (
-                "wasbs uses https and dfs",
-                AzureStoragePath {
-                    scheme: AzureStorageScheme::Abfss,
-                    filesystem: "myfs".to_string(),
-                    account_name: "myaccount".to_string(),
-                    endpoint_suffix: "core.windows.net".to_string(),
-                    path: "/path/to/file.parquet".to_string(),
-                },
-                "https://myaccount.dfs.core.windows.net",
-            ),
-        ];
+        for scheme in [
+            AzureStorageScheme::Abfss,
+            AzureStorageScheme::Abfs,
+            AzureStorageScheme::Wasbs,
+            AzureStorageScheme::Wasb,
+        ] {
+            let path = AzureStoragePath {
+                scheme: scheme.clone(),
+                filesystem: "myfs".to_string(),
+                account_name: "myaccount".to_string(),
+                endpoint_suffix: "core.chinacloudapi.cn".to_string(),
+                port: None,
+            };
 
-        for (name, path, expected) in test_cases {
-            let endpoint = path.as_endpoint();
-            assert_eq!(endpoint, expected, "Test case: {name}");
+            assert_eq!(
+                path.as_endpoint(),
+                "https://myaccount.dfs.core.chinacloudapi.cn",
+                "{scheme}"
+            );
         }
     }
 }

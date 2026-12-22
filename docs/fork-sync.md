@@ -3,7 +3,9 @@
 Until 2026-12-22 RePark consumed the `iceberg*` family from `TRO-Wolf/iceberg-rust` by one pinned git
 revision. The last pin, `bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9`, is now vendored under
 `vendor/iceberg-rust/` ([provenance](../vendor/iceberg-rust/PROVENANCE.md),
-[ADR-0007](adr/0007-vendor-iceberg-fork.md)). `make bump-fork-pin` and the weekly `fork-sync-drift`
+[ADR-0007](adr/0007-vendor-iceberg-fork.md)). The vendored tree was then advanced to the head of the
+fork's `main`, `10cc46cb368314daa0e7a7d07b58c004469ff51b`, which holds thirteen commits that no pin
+ever had; the provenance file lists them. `make bump-fork-pin` and the weekly `fork-sync-drift`
 workflow were removed with the pin. Change the vendored code in this repository, under the
 [version-pin contract](../DEVELOPMENT.md#version-pin-contract). No job reports upstream drift.
 

@@ -21,6 +21,7 @@ FAMILIES: tuple[str, ...] = (
     "proc",
     "props",
     "read",
+    "v3",
     "write",
 )
 RECORDING_RUNS: dict[str, tuple[str, ...]] = {
@@ -33,6 +34,7 @@ RECORDING_RUNS: dict[str, tuple[str, ...]] = {
     "edge": ("edge",),
     "extra": ("extra",),
     "codec": ("codec",),
+    "v3": ("v3",),
 }
 
 Cell = dict[str, Any]
