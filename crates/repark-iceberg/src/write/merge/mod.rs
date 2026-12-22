@@ -105,6 +105,24 @@ pub async fn execute_merge(
     catalog: &Arc<dyn Catalog>,
     spec: &MergeSpec,
 ) -> Result<()> {
+    execute_merge_inner(ctx, catalog, spec, false).await
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub async fn execute_spark_merge(
+    ctx: &SessionContext,
+    catalog: &Arc<dyn Catalog>,
+    spec: &MergeSpec,
+) -> Result<()> {
+    execute_merge_inner(ctx, catalog, spec, true).await
+}
+
+async fn execute_merge_inner(
+    ctx: &SessionContext,
+    catalog: &Arc<dyn Catalog>,
+    spec: &MergeSpec,
+    spark: bool,
+) -> Result<()> {
     // Serialize merge under `cfg(test)` so concurrent MERGEs do not interleave on shared fixtures.
     #[cfg(test)]
     let _merge_serialize = {
@@ -116,6 +134,21 @@ pub async fn execute_merge(
         .await
         .map_err(iceberg_err)?;
     let mode = resolve_merge_mode(&table)?;
+    let empty = if !spark {
+        EmptyMerge::Skip
+    } else if spec.matched.is_empty()
+        && !not_matched_by_source::is_present(spec)
+        && !spec.not_matched.is_empty()
+    {
+        EmptyMerge::Append
+    } else {
+        EmptyMerge::Overwrite
+    };
+    let mode = if empty == EmptyMerge::Append {
+        MergeMode::CopyOnWrite
+    } else {
+        mode
+    };
     let table = if spec.schema_evolution && spec.assigns_columns() {
         union_source_schema(ctx, catalog, &table, spec).await?
     } else {
@@ -151,6 +184,7 @@ pub async fn execute_merge(
     );
     let target_name = register_streaming_target(ctx, Arc::clone(&scratch), source)?;
     let target = MergeTarget {
+        empty,
         table: &table,
         write_schema: &write_schema,
         snapshot_id,
@@ -461,8 +495,16 @@ pub(super) fn register_streaming_target(
     cow_scratch::register_scratch_provider(ctx, Arc::new(provider), "merge_target")
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum EmptyMerge {
+    Skip,
+    Append,
+    Overwrite,
+}
+
 /// The merge pipeline over the registered scratch target.
 struct MergeTarget<'a> {
+    empty: EmptyMerge,
     /// The loaded Iceberg target table.
     table: &'a Table,
     /// The target's Arrow write schema (the Iceberg current schema, Arrow-converted).

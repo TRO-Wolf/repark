@@ -81,8 +81,26 @@ pub(crate) fn parse_delete_granularity(raw: Option<&str>) -> Result<DeleteGranul
     )))
 }
 
+#[cfg(test)]
 pub(crate) async fn write_position_deletes(
     table: &Table,
+    pairs: &[PositionDeletePair],
+    concurrency: WriteConcurrency,
+    staging: &crate::write::write_options::WriterStagingOverrides,
+) -> Result<Vec<DataFile>> {
+    write_position_deletes_at(
+        table,
+        table.metadata().current_snapshot_id(),
+        pairs,
+        concurrency,
+        staging,
+    )
+    .await
+}
+
+pub(crate) async fn write_position_deletes_at(
+    table: &Table,
+    snapshot_id: Option<i64>,
     pairs: &[PositionDeletePair],
     concurrency: WriteConcurrency,
     staging: &crate::write::write_options::WriterStagingOverrides,
@@ -92,7 +110,7 @@ pub(crate) async fn write_position_deletes(
     }
     let batch_rows = position_delete_batch_rows(table.metadata().properties())?;
     let config = PositionDeleteWriterConfig::new().map_err(iceberg_err)?;
-    let prepared = prepare_position_delete_groups(table, pairs).await?;
+    let prepared = prepare_position_delete_groups(table, snapshot_id, pairs).await?;
 
     let max_concurrent = concurrency.max_concurrent_files.max(1);
     if max_concurrent == 1 || prepared.len() <= 1 {
@@ -143,10 +161,17 @@ pub(crate) async fn write_position_deletes(
 }
 
 /// Map every live data-file path to the `(spec_id, partition)` it was written under.
-async fn data_file_partitions(table: &Table) -> Result<HashMap<String, (i32, Struct)>> {
+async fn data_file_partitions(
+    table: &Table,
+    snapshot_id: Option<i64>,
+) -> Result<HashMap<String, (i32, Struct)>> {
     let metadata = table.metadata();
     let mut partitions = HashMap::new();
-    let Some(snapshot) = metadata.current_snapshot() else {
+    let snapshot = match snapshot_id {
+        Some(id) => metadata.snapshot_by_id(id),
+        None => metadata.current_snapshot(),
+    };
+    let Some(snapshot) = snapshot else {
         return Ok(partitions);
     };
     let manifest_list = snapshot
@@ -177,6 +202,7 @@ async fn data_file_partitions(table: &Table) -> Result<HashMap<String, (i32, Str
 /// Group pairs by [`parse_delete_granularity`], sort each group, and stamp the data-file partition.
 async fn prepare_position_delete_groups(
     table: &Table,
+    snapshot_id: Option<i64>,
     pairs: &[PositionDeletePair],
 ) -> Result<
     Vec<(
@@ -192,7 +218,7 @@ async fn prepare_position_delete_groups(
             .get(DELETE_GRANULARITY_PROP)
             .map(String::as_str),
     )?;
-    let partitions = data_file_partitions(table).await?;
+    let partitions = data_file_partitions(table, snapshot_id).await?;
     let mut groups: HashMap<PositionDeleteGroupKey, Vec<PositionDeletePair>> = HashMap::new();
     for pair in pairs {
         let (spec_id, partition) = partitions.get(pair.0.as_ref()).cloned().ok_or_else(|| {

@@ -13,7 +13,7 @@ _ANNEXES = ("annex-followup", "annex-jobs", "annex-scalars", "annex-settings")
 _LOCAL = "38bfe3295862cdeacdd769db6837143d6ae169cbe43cfc6036579468c0393c77"
 _IDENTITIES = "a0e5afb48aba278da0fb058b89eb505f116a7c004ca784cd3425151183df45d3"
 _SPARK = "c4d2fb09a85a630ff45efed3f88adbb8328f2891155288389f7cd92048cf8d61"
-_STATEMENTS = "e6e64df5fabb2722f6e8efff5c1e3c10119f91f4a96febc60cbab621f824513a"
+_STATEMENTS = "8e11bac2f888c5d219ee04854789cefe58535098881680a535eb0fbe2ac739e6"
 _CLASSES = {
     "EQUAL",
     "BOTH-REFUSED",

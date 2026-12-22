@@ -10,8 +10,6 @@ from pathlib import Path
 from .corpus import INTEGER, RETRIES, Case, Record
 
 REFERENCE = Path(__file__).with_name("write_reference.json")
-EMPTY_CREATES = {"f4-w-ctas-p0n", "f4-w-save-p0n"}
-EMPTY_MERGES = {"f4-w-merge-p0n-cow", "f4-w-merge-p0n-mor"}
 ABSENT = "ERR TABLE_OR_VIEW_NOT_FOUND"
 
 
@@ -37,29 +35,13 @@ def _check_write(case: Case, actual: Record, reference: list, oracle: bool) -> s
         if actual["fields"] != fields:
             return "wrong stored schema"
         if len(after) != end:
-            if (
-                not oracle
-                and case.key in EMPTY_CREATES
-                and not after
-                and not actual["tree_unchanged"]
-            ):
-                return None
-            if (
-                not oracle
-                and case.key in EMPTY_MERGES
-                and after == before
-                and actual["tree_unchanged"]
-            ):
-                return None
             return "unexpected snapshot count"
         if actual["tree_unchanged"]:
             return "missing write"
         return None
     if before != after:
         return "committed on refusal"
-    if not actual["tree_unchanged"] and (
-        oracle or case.key not in RETRIES or not actual.get("empty_directory")
-    ):
+    if not actual["tree_unchanged"] or actual.get("empty_directory"):
         return "mutated target on refusal"
     if case.key in RETRIES and actual.get("retry_result") != {
         "stored": [["2", "2"], ["3", "3"]],
@@ -100,13 +82,9 @@ def classify(case: Case, actual: Record, writes: dict[str, list], oracle: bool =
     if actual["ok"]:
         if not baseline["ok"] and not oracle:
             return "IMPROVED"
-        if case.target and len(actual["snapshots_after"]) != writes[case.key][2]:
-            return "MATCH_WITH_EMPTY_WRITE_DIFFERENCE"
         return "MATCH"
     if case.family == INTEGER:
         return "EXPECTED_OVERFLOW"
-    if actual.get("empty_directory"):
-        return "DIRECTORY_RESIDUE"
     return "REPARK_REFUSES" if expected["ok"] else "BOTH_REFUSE"
 
 

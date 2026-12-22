@@ -15,9 +15,8 @@ accuracy contracts restored in condensed form (see the unit ledger's findings di
 
 ## Purpose
 
-Spark `MERGE INTO` adapter (copy-on-write + merge-on-read). The former `merge.rs` monolith
-lives as this module directory (move-only; pub surface frozen).
-Source comments retain OCC, streaming, and cleanup invariants; implementation narration is omitted.
+Spark insert-only MERGE uses the append path in both modes. Empty matched
+MERGE records an overwrite. Native MERGE skips empty changes.
 
 ## Contents
 
@@ -240,7 +239,7 @@ Source comments retain OCC, streaming, and cleanup invariants; implementation na
   pins in `tests/commit_unknown.rs` — mutation-proven (deleting the early return
   reds both).
 - `not_matched_by_source.rs` — **DML-A:** `WHEN NOT MATCHED BY SOURCE` types, SQL
-  fragments, full-snapshot path listing, MOR work SQL. COW rewrite applies the arm
+  fragments, pinned branch file listing, MOR work SQL. COW rewrite applies the arm
   through `rewrite_column` ELSE / combined DELETE.
 - `row_lineage.rs` — V3-7: v3 MERGE write schema (`schema_with_row_lineage`), scratch
   lineage columns, rewrite SQL that keeps `_row_id` and nulls last-updated on UPDATE,

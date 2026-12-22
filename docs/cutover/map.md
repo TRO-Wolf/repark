@@ -9,6 +9,9 @@ named only as "the cutover pipeline" here.
 
 ## Contents
 
+- [Branch MERGE and empty writes](branch-merge-2026-12-21.md) covers divergent
+  branches, snapshot operations, failed creates and recovery.
+
 - [Staging review](staging-review-2026-12-21.md) records the grouping refusals,
   nullable XOR fix and [72 regression cases](staging-review-2026-12-21.jsonl).
 

@@ -55,6 +55,10 @@ stored views and extracted CTAS queries await it before execution.
 a create or replace location. This catches grouping collisions even when Spark DDL
 around the query prevented an earlier parse of the full statement.
 
+Empty staged CTAS writes an append snapshot. Failed queries clean up only
+new, empty local warehouse directories before publication. Spark MERGE
+passes its empty-write policy to the Iceberg executor.
+
 CONT1 (2026-12-18): in `ctas.rs` (DML-CORRELATED-NOT-IN-NULL-KEY-1 and
 NOT-IN-SUBQUERY-DISJUNCT-1), `refuse_not_in_subquery_before_create` runs after the
 existence checks and before any location is resolved; when the query text holds

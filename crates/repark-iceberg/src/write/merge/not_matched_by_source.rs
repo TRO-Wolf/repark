@@ -190,12 +190,18 @@ pub(super) fn mor_work_sql(sql: &MergeSql<'_>, write_schema: &ArrowSchema) -> St
     )
 }
 
-/// Every live data-file path in the current snapshot (full-table rewrite when NMBS is present).
-pub(super) async fn all_current_data_file_paths(table: &Table) -> Result<Vec<String>> {
+/// Every live data-file path in the pinned snapshot (full-table rewrite when NMBS is present).
+pub(super) async fn all_data_file_paths(
+    table: &Table,
+    snapshot_id: Option<i64>,
+) -> Result<Vec<String>> {
     let metadata = table.metadata();
-    let Some(snapshot) = metadata.current_snapshot() else {
+    let Some(id) = snapshot_id else {
         return Ok(Vec::new());
     };
+    let snapshot = metadata
+        .snapshot_by_id(id)
+        .ok_or_else(|| DataFusionError::Internal(format!("missing MERGE target snapshot {id}")))?;
     let manifest_list = snapshot
         .load_manifest_list(table.file_io(), metadata)
         .await

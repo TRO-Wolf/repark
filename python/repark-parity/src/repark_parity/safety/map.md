@@ -60,11 +60,10 @@ All 48 XOR cases must match Spark. Historical wrong results remain available for
 - A new refusal or changed recorded error category fails. Both-refused cases
   track compatibility separately. They do not establish identical diagnostics.
   Integer overflow must match Spark and preserve the seed and snapshot IDs.
-- Only the two recorded failed creates may leave an empty metadata directory.
-  Repeat the failure and verify a corrected same-name retry on a second
-  disposable fixture. Spark checks the original name is absent and the retry
-  has the two expected rows. Four named empty writes have different snapshot
-  counts from Spark. These differences remain visible in the report.
+- Empty writes must match Spark's snapshot count. Failed creates must leave
+  the target absent, including its directory. Repeat both recorded failures
+  and verify corrected same-name retries on disposable fixtures. Spark checks
+  that the original targets are absent and each retry has the two expected rows.
 - Live runs never replace expected results. Investigate drift against the
   raw `live` observations. Review input changes, regenerate the reference
   with the pinned runtime and review each changed outcome before updating

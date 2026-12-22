@@ -354,6 +354,8 @@ def test_every_write_kind_stores_sparks_rows(session: Any, key: str, mode: str) 
     seed(session, mode, with_null=True)
     session.sql(sql).collect()
     assert stored(session, target) == ordered(spark_rows)
+    if key == "merge_source_one_row":
+        assert snapshot_operations(session, target) == ["append", "append"]
 
 
 @pytest.mark.parametrize("mode", MODES)
@@ -404,19 +406,100 @@ def test_a_create_table_as_select_stores_sparks_rows(session: Any) -> None:
     assert stored(session, "t3") == ordered([(1, 1), (3, 3)])
 
 
-def test_a_two_row_create_table_as_select_fails_and_leaves_no_table(
-    session: Any, warehouse: Path
+def create_from_scalar(session: Any, query: str, save: bool) -> None:
+    select = f"SELECT * FROM t WHERE x NOT IN (({query}))"
+    if save:
+        session.sql(select).write.saveAsTable("hc.ns.t3")
+    else:
+        session.sql(f"CREATE TABLE t3 USING iceberg AS {select}").collect()
+
+
+def snapshot_operations(session: Any, table: str) -> list[str]:
+    return sorted(
+        row[0] for row in session.sql(f"SELECT operation FROM hc.ns.{table}.snapshots").collect()
+    )
+
+
+@pytest.mark.parametrize("save", [False, True])
+def test_failed_create_preserves_target_and_allows_retry(
+    session: Any, warehouse: Path, save: bool
 ) -> None:
     seed(session, with_null=True)
+    root = warehouse / "ns" / "t3"
+    for _ in range(2):
+        with pytest.raises(Exception, match=TOO_MANY_ROWS):
+            create_from_scalar(session, Q2, save)
+        assert "t3" not in {row[1] for row in session.sql("SHOW TABLES IN hc.ns").collect()}
+        assert not root.exists()
+    create_from_scalar(session, Q1, save)
+    assert stored(session, "t3") == [(1, 1), (3, 3)]
+    assert snapshot_operations(session, "t3") == ["append"]
+
+
+@pytest.mark.parametrize("existing", ["empty", "marker", "metadata"])
+@pytest.mark.parametrize("save", [False, True])
+def test_failed_create_preserves_existing_directories(
+    session: Any, warehouse: Path, existing: str, save: bool
+) -> None:
+    seed(session)
+    root = warehouse / "ns" / "t3"
+    root.mkdir()
+    if existing == "metadata":
+        (root / "metadata").mkdir()
+    if existing != "empty":
+        (root / "keep").write_bytes(b"existing")
+    before = set(root.rglob("*"))
     with pytest.raises(Exception, match=TOO_MANY_ROWS):
-        session.sql(
-            f"CREATE TABLE t3 USING iceberg AS SELECT * FROM t WHERE x NOT IN (({Q2}))"
-        ).collect()
-    with pytest.raises(Exception, match=TOO_MANY_ROWS):
-        session.sql(f"SELECT * FROM t WHERE x NOT IN (({Q2}))").write.saveAsTable("hc.ns.t4")
-    names = {row[1] for row in session.sql("SHOW TABLES IN hc.ns").collect()}
-    assert not names & {"t3", "t4"}
-    assert not list((warehouse / "ns" / "t3").rglob("*.metadata.json"))
+        create_from_scalar(session, Q2, save)
+    assert root.is_dir() and set(root.rglob("*")) == before
+    if existing != "empty":
+        assert (root / "keep").read_bytes() == b"existing"
+
+
+@pytest.mark.parametrize("save", [False, True])
+@pytest.mark.parametrize("existing", [False, True])
+def test_empty_create_has_one_append_snapshot(
+    session: Any, warehouse: Path, save: bool, existing: bool
+) -> None:
+    seed(session)
+    if existing:
+        (warehouse / "ns" / "t3" / "metadata").mkdir(parents=True)
+    create_from_scalar(session, Q0, save)
+    assert stored(session, "t3") == []
+    assert snapshot_operations(session, "t3") == ["append"]
+    metadata = warehouse / "ns" / "t3" / "metadata"
+    assert len(list(metadata.glob("*.metadata.json"))) == 1
+    before = metadata_state(warehouse, "t3")
+    session.sql("CREATE TABLE IF NOT EXISTS t3 USING iceberg AS SELECT * FROM t").collect()
+    assert metadata_state(warehouse, "t3") == before
+    assert stored(session, "t3") == []
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize(
+    ("source", "clauses", "operation"),
+    [
+        (f"WHERE x NOT IN (({Q0}))", "WHEN NOT MATCHED THEN INSERT *", "append"),
+        ("WHERE id = 9", "WHEN NOT MATCHED THEN INSERT *", "append"),
+        ("", "WHEN NOT MATCHED AND q.id < 0 THEN INSERT *", "append"),
+        (
+            "WHERE id < 0",
+            "WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *",
+            "overwrite",
+        ),
+        ("", "WHEN MATCHED THEN DELETE", "overwrite"),
+    ],
+)
+def test_empty_merge_records_spark_operation(
+    session: Any, mode: str, source: str, clauses: str, operation: str
+) -> None:
+    seed(session, mode)
+    source_table = "t2" if source == "WHERE id = 9" else "t"
+    sql = f"MERGE INTO t2 USING (SELECT * FROM {source_table} {source}) q ON t2.id=q.id {clauses}"
+    for count in (1, 2):
+        session.sql(sql).collect()
+        assert stored(session, "t2") == [(9, 9)]
+        assert snapshot_operations(session, "t2") == ["append", *([operation] * count)]
 
 
 def native_door(root: Path) -> Any:

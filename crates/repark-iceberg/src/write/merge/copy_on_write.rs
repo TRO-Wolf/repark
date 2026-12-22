@@ -34,15 +34,14 @@ pub(super) async fn plan_and_commit_cow(
         table,
         write_schema,
         snapshot_id,
-        partitions: _,
-        conflict_filter: _,
+        ..
     } = *target;
     let (affected, new_files, snapshot_extra) = async {
         let affected = if not_matched_by_source::is_present(spec) {
             if !spec.matched.is_empty() {
                 let _ = affected_files(ctx, sql, skip_cardinality(spec)).await?;
             }
-            not_matched_by_source::all_current_data_file_paths(table).await?
+            not_matched_by_source::all_data_file_paths(table, snapshot_id).await?
         } else if spec.matched.is_empty() {
             Vec::new()
         } else {
@@ -94,6 +93,15 @@ pub(super) async fn plan_and_commit_cow(
     .instrument(tracing::info_span!("merge.join"))
     .await?;
 
+    if affected.is_empty() && new_files.is_empty() && target.empty != super::EmptyMerge::Skip {
+        return super::snapshot_commit::commit_empty_merge(
+            catalog,
+            target,
+            spec.commit_branch.as_deref(),
+            &snapshot_extra,
+        )
+        .await;
+    }
     let file_count = new_files.len() as u64;
     let affected_entries = resolve_affected_data_files(table, snapshot_id, &affected).await?;
     tracing::info_span!("merge.write_data", files = file_count).in_scope(|| ());
