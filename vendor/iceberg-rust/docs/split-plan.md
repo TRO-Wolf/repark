@@ -1,19 +1,22 @@
 # Split plan: the bottom layers of the `iceberg` crate
 
-The vendored `iceberg` crate is one crate of 333,859 lines in `src/`. This plan moves its lowest
+The vendored `iceberg` crate is one crate of 333,859 lines in `src/`. This plan moved its lowest
 layers into crates of their own. `iceberg` stays, and re-exports every path that is public today,
 so nothing outside `vendor/iceberg-rust/` changes its source. No behaviour changes.
 
 ## Crates and dependencies
 
-| Crate | Directory | Contents | Files | Lines |
-|---|---|---|---:|---:|
-| `repark-iceberg-error` | `crates/error` | `error.rs`: `Error`, `ErrorKind`, `Result`, `ensure_data_valid!`, the `From` conversions | 1 | 633 |
-| `repark-avro` | `crates/avro` | `avro/ocf.rs` (object-container headers) and `avro/name.rs` (Avro names) | 2 | 1,206 |
-| `repark-iceberg-io` | `crates/io` | `io/file_io.rs` and `io/storage/` | 11 | 4,620 |
-| `repark-iceberg-format` | `crates/format` | `spec/`, `transform/`, `puffin/`, `variant/`, `compression.rs`, `metadata_columns.rs`, `delete_vector.rs`, the Avro and Arrow schema conversions, the predicate types and their JSON codec, table identifiers, updates and requirements | about 105 | about 82,000 |
-| `repark-iceberg-expr` | `crates/expr` | `expr/visitors/`: projections, evaluators, residuals, aggregates | 17 | 19,165 |
-| `iceberg` | `crates/iceberg` | everything else, and the facade | about 320 | about 226,000 |
+| Crate | Directory | Contents | Rust files | Lines | Tests |
+|---|---|---|---:|---:|---:|
+| `repark-iceberg-error` | `crates/error` | `Error`, `ErrorKind`, `Result`, `ensure_data_valid!`, the `From` conversions | 2 | 636 | 6 |
+| `repark-avro` | `crates/avro` | object-container headers and Avro names | 3 | 1,208 | 0 |
+| `repark-iceberg-io` | `crates/io` | `FileIO` and `storage/` | 11 | 4,582 | 97 |
+| `repark-iceberg-format` | `crates/format` | `spec/`, `transform/`, `puffin/`, `variant/`, `compression`, `metadata_columns`, `delete_vector`, the Avro and Arrow schema conversions, the predicate types and their JSON codec, table identifiers, updates and requirements | 109 | 80,331 | 1,332 |
+| `repark-iceberg-expr` | `crates/expr` | `visitors/`: projections, evaluators, residuals, aggregates | 19 | 19,437 | 274 |
+| `iceberg` | `crates/iceberg` | everything else, and the facade | 328 | 227,986 | 3,004 |
+
+Lines and tests are those in `src/`, tests counted by attribute. The tests of `repark-avro` need
+schemas and manifests, so they are in the crates above it.
 
 ```mermaid
 flowchart BT
@@ -101,7 +104,7 @@ Test code that points up stays above, and is taken out of the file it is in:
 | three async tests in `catalog/metadata_location.rs` | transactions, memory catalog | same |
 | two tests in `spec/table_metadata_builder.rs` | `Table` | same |
 | `loader_tests` in `delete_vector.rs` | `DVFileWriter` | same |
-| four tests in `expr/predicate.rs`, one in `expr/predicate_container_tests.rs` | visitors | `crates/expr/src/visitors/` |
+| four tests in `expr/predicate.rs`, one in `expr/predicate_container_tests.rs` | visitors | `crates/expr/src/visitors/predicate_walk_tests.rs` |
 
 ## Inherent and foreign impls that would leave the crate of their type
 
@@ -128,107 +131,120 @@ that stay in `iceberg` keep their `crate::spec::…` paths, which resolve throug
 - The documentation examples say `use iceberg::spec::…`. They keep that text. The format crate has a
   dev-dependency on itself under the name `iceberg`, so the examples compile against the crate they
   document. It is not an edge to the `iceberg` package.
-- Some helpers are compiled only under `cfg(test)` and are used by tests that are now in a crate
+- Some helpers were compiled only under `cfg(test)` and are used by tests that are now in a crate
   above: `Snapshot::parent_snapshot`, `new_unchecked` of three predicate types, the parse counter in
-  `ocf.rs`, the predicate fixtures, and the sort in `to_i64_entry` that makes written manifests
-  repeatable in tests. Their gate becomes `any(test, feature = "test-support")`. Only
-  dev-dependencies turn that feature on. RePark never does.
+  `ocf.rs`, the predicate and deletion-vector fixtures, and the sort in `to_i64_entry` that makes
+  written manifests repeatable in tests. Their gate became `any(test, feature = "test-support")`, in
+  ten places. Only dev-dependencies turn that feature on. RePark never does.
+- Every test function of the source is still there, by name and by count.
 
 ## Visibility
 
-`pub(crate)` ends at the crate, so what a crate above uses becomes `pub`. The table lists the
-candidates, found by name. The compiler decides which are really needed, and this table is then
-replaced by the final list. The new crates do not set `deny(missing_docs)`, because a widened item
+`pub(crate)` ends at the crate, so what a crate above uses became `pub`. The table lists all 195
+items. The compiler named each one: an item was widened only when a check of the crate above, or of
+its tests, failed without it. The new crates do not set `deny(missing_docs)`, because a widened item
 may have no documentation and this package adds no comments.
 
-Widened methods and fields can be reached through `iceberg` as well. They are not part of its
-supported interface.
+Widened items can be reached through `iceberg` as well, for example `iceberg::spec::MetricsByFieldId`
+or the fields of `TableMetadata`. They are not part of its supported interface.
 
-| File | Items |
+| File | Items now public |
 |---|---|
-| `compression.rs` | fn: `decompress`, `is_none` |
-| `delete_vector.rs` | field: `referenced_data_file`, `content_offset`, `content_size_in_bytes`; fn: `validate_delete_vector_coordinates`, `encode_deletion_vector_v1` |
-| `error.rs` | fn: `timestamp_ms_to_utc` |
-| `metadata_columns.rs` | fn: `schema_with_partition` |
-| `transform/mod.rs` | fn: `new` |
-| `catalog/metadata_location.rs` | fn: `write_metadata_dir`, `for_hadoop_metadata`, `rebased`, `hadoop_version_hint`, `hadoop_version`, `hadoop_version_siblings`, `from_file_path` |
-| `avro/mod.rs` | mod: `name`, `ocf`; use: `schema` |
-| `avro/name.rs` | fn: `java_avro_name`, `sanitize_avro_value_names`, `uniquified_avro_names`, `strictify_avro_field_names`, `avro_field_name`, `set_record_name`, `iceberg_field_name` |
-| `avro/ocf.rs` | fn: `ocf_json_parse_count`, `repair_avro_container`, `repaired_ocf_parts`, `ocf_repaired_stream`; field: `bytes`, `complete` |
-| `avro/schema.rs` | fn: `schema_to_avro_schema`, `visit`, `avro_schema_to_schema` |
-| `spec/datatypes.rs` | fn: `with_id` |
-| `spec/encrypted_key.rs` | field: `key_id`, `encrypted_key_metadata`, `encrypted_by_id`, `properties` |
-| `spec/manifest_list.rs` | fn: `load_manifest_parts_with_schema_fallback` |
-| `spec/metrics_config.rs` | struct: `MetricsByFieldId`; field: `stats_eligible`; fn: `new`, `mode_for` |
-| `spec/mod.rs` | use: `table_metadata_builder`, `values` |
-| `spec/partition.rs` | fn: `from_fields_unchecked`; field: `spec_id`, `fields` |
-| `spec/promotion.rs` | fn: `promoted_to`, `promoted_lower_bound`, `promoted_upper_bound`, `current_partition_key`, `with_promoted_partition` |
-| `spec/snapshot.rs` | field: `snapshot_id`, `parent_snapshot_id`, `sequence_number`, `timestamp_ms`, `manifest_list`, `summary`, `schema_id`, `encryption_key_id`, `row_range`; fn: `parent_snapshot`, `log` |
-| `spec/snapshot_summary.rs` | fn: `update_snapshot_summaries` |
-| `spec/table_metadata.rs` | field: `INITIAL_SEQUENCE_NUMBER`, `format_version`, `table_uuid`, `location`, `last_sequence_number`, `last_updated_ms`, `last_column_id`, `schemas`, `current_schema_id`, `partition_specs`, `default_spec`, `default_partition_type`, `last_partition_id`, `properties`, `current_snapshot_id`, `snapshots`, `snapshot_log`, `metadata_log`, `sort_orders`, `default_sort_order_id`, `refs`, `statistics`, `partition_statistics`, `encryption_keys`, `next_row_id` |
-| `spec/table_metadata_commit.rs` | fn: `branch_retention` |
-| `spec/table_properties.rs` | fn: `persisted_properties` |
-| `spec/view_metadata.rs` | field: `format_version`, `location`, `current_version_id`, `versions`, `schemas`, `properties`; fn: `validate` |
-| `spec/view_version.rs` | fn: `log`; field: `Vec` |
-| `spec/name_mapping/create.rs` | fn: `nested_mapping` |
-| `spec/name_mapping/mod.rs` | use: `create` |
-| `spec/manifest/data_file.rs` | field: `content`, `file_path`, `file_format`, `partition`, `record_count`, `file_size_in_bytes`, `column_sizes`, `value_counts`, `null_value_counts`, `nan_value_counts`, `lower_bounds`, `upper_bounds`, `key_metadata`, `split_offsets`, `equality_ids`, `sort_order_id`, `first_row_id`, `partition_spec_id`, `referenced_data_file`, `content_offset`, `content_size_in_bytes` |
-| `spec/manifest/entry.rs` | fn: `apply_manifest_list_context` |
-| `spec/manifest/mod.rs` | fn: `try_from_avro_bytes` |
-| `spec/manifest/writer.rs` | fn: `new`, `add_entry`, `add_delete_entry`, `add_existing_entry`, `update`, `finish` |
-| `spec/values/datum.rs` | fn: `new` |
-| `spec/values/literal.rs` | fn: `timestamp_nano`, `timestamptz_nano` |
-| `spec/values/map.rs` | fn: `pairs`, `storage_capacities` |
-| `spec/values/mod.rs` | mod: `datum`, `decimal_utils`, `serde`; use: `serde` |
-| `spec/values/primitive.rs` | fn: `promote_to` |
-| `spec/values/temporal.rs` | mod: `date`, `time`, `timestamp`, `timestamptz` |
-| `spec/schema/cache_charge.rs` | fn: `alias_entries`, `name_index_entries`, `lowercase_name_index_entries`, `hidden_index_capacities`, `accessor_entries`, `identifier_storage_capacity` |
-| `spec/schema/mod.rs` | fn: `is_same_schema`, `with_schema_id` |
-| `spec/schema/visitor.rs` | fn: `visit_type_with_partner` |
-| `arrow/schema.rs` | fn: `variant_path_within`, `visit_schema`, `get_field_id_from_metadata`, `get_arrow_datum`, `get_parquet_stat_min_as_datum`, `get_parquet_stat_max_as_datum` |
-| `variant/metadata.rs` | fn: `dictionary` |
-| `variant/util.rs` | fn: `slice`, `find` |
-| `variant/value.rs` | fn: `from_fields` |
-| `variant/write.rs` | field: `JAVA_INT_MAX` |
-| `puffin/blob.rs` | field: `r`, `fields`, `snapshot_id`, `sequence_number`, `data`, `properties` |
-| `puffin/metadata.rs` | field: `r`, `fields`, `snapshot_id`, `sequence_number`, `offset`, `length`, `properties`, `blobs`; fn: `read` |
-| `expr/accessor.rs` | fn: `new`, `position`, `r`, `is_optional`, `is_nested`, `inner`, `is_present`, `get` |
-| `expr/mod.rs` | mod: `accessor`, `visitors` |
-| `expr/predicate.rs` | field: `MAX_PREDICATE_DEPTH`; fn: `new`, `new_unchecked`, `and`, `or`, `negate`, `test_bound_predicate_serialize_diserialize` |
-| `expr/visitors/aggregate_evaluator.rs` | fn: `count`, `min`, `max`, `op`, `term`, `new`, `create`, `update`, `results` |
-| `expr/visitors/bound_predicate_visitor.rs` | fn: `visit` |
-| `expr/visitors/expression_evaluator.rs` | struct: `ExpressionEvaluator`; fn: `new`, `eval` |
-| `expr/visitors/inclusive_metrics_evaluator.rs` | struct: `InclusiveMetricsEvaluator`; fn: `eval` |
-| `expr/visitors/inclusive_projection.rs` | struct: `InclusiveProjection`; fn: `new`, `project` |
-| `expr/visitors/manifest_evaluator.rs` | fn: `new`, `build`, `builder`, `eval`; struct: `ManifestEvaluator` |
-| `expr/visitors/mod.rs` | mod: `bound_predicate_visitor`, `expression_evaluator`, `inclusive_metrics_evaluator`, `inclusive_projection`, `manifest_evaluator`, `page_index_evaluator`, `residual_evaluator`, `rewrite_not`, `row_group_metrics_evaluator`, `strict_metrics_evaluator`, `strict_projection` |
-| `expr/visitors/page_index_evaluator.rs` | enum: `PageNullCount`; struct: `PageIndexEvaluator`; fn: `new`, `eval`, `eq_keeps_page`, `in_keeps_page`, `predicate_can_prune_pages` |
-| `expr/visitors/predicate_visitor.rs` | fn: `visit` |
-| `expr/visitors/residual_evaluator.rs` | struct: `ResidualEvaluator`; fn: `unpartitioned`, `of`, `residual_for`, `residual_bound_for` |
-| `expr/visitors/row_group_metrics_evaluator.rs` | struct: `RowGroupMetricsEvaluator`; fn: `eval` |
-| `expr/visitors/strict_metrics_evaluator.rs` | struct: `StrictMetricsEvaluator`; fn: `eval` |
-| `expr/visitors/strict_projection.rs` | struct: `StrictProjection`; fn: `new`, `strict_project` |
-| `io/mod.rs` | fn: `is_truthy` |
-| `io/storage/memory.rs` | fn: `created_at_millis` |
+| `crates/error/src/error.rs` | fn: `timestamp_ms_to_utc` |
+| `crates/avro/src/name.rs` | fn: `java_avro_name`, `sanitize_avro_value_names`, `uniquified_avro_names`, `strictify_avro_field_names`, `avro_field_name`, `set_record_name`, `iceberg_field_name` |
+| `crates/avro/src/ocf.rs` | fn: `ocf_json_parse_count`, `repair_avro_container`, `repaired_ocf_parts`, `ocf_repaired_stream` |
+| `crates/format/src/spec/datatypes.rs` | fn: `NestedField::with_id` |
+| `crates/format/src/spec/manifest_list.rs` | fn: `ManifestFile::load_manifest_parts_with_schema_fallback` |
+| `crates/format/src/spec/metrics_config.rs` | struct: `MetricsByFieldId`; field: `MetricsByFieldId::stats_eligible`; fn: `MetricsByFieldId::new`, `MetricsByFieldId::mode_for` |
+| `crates/format/src/spec/mod.rs` | use: `values::decimal_utils` |
+| `crates/format/src/spec/partition.rs` | fn: `PartitionSpec::from_fields_unchecked`; field: `UnboundPartitionSpec::spec_id`, `UnboundPartitionSpec::fields` |
+| `crates/format/src/spec/promotion.rs` | fn: `DataFile::promoted_lower_bound`, `DataFile::promoted_upper_bound`, `Struct::promoted_to`, `TableMetadata::current_partition_key`, `ManifestEntry::with_promoted_partition` |
+| `crates/format/src/spec/snapshot.rs` | field: `Snapshot::manifest_list`, `Snapshot::summary`; fn: `Snapshot::parent_snapshot` |
+| `crates/format/src/spec/snapshot_summary.rs` | fn: `update_snapshot_summaries` |
+| `crates/format/src/spec/table_metadata.rs` | static: `INITIAL_SEQUENCE_NUMBER`; field: `TableMetadata::format_version`, `TableMetadata::table_uuid`, `TableMetadata::location`, `TableMetadata::last_sequence_number`, `TableMetadata::last_updated_ms`, `TableMetadata::last_column_id`, `TableMetadata::schemas`, `TableMetadata::current_schema_id`, `TableMetadata::partition_specs`, `TableMetadata::default_spec`, `TableMetadata::default_partition_type`, `TableMetadata::last_partition_id`, `TableMetadata::properties`, `TableMetadata::current_snapshot_id`, `TableMetadata::snapshots`, `TableMetadata::snapshot_log`, `TableMetadata::metadata_log`, `TableMetadata::sort_orders`, `TableMetadata::default_sort_order_id`, `TableMetadata::refs`, `TableMetadata::statistics`, `TableMetadata::partition_statistics`, `TableMetadata::encryption_keys`, `TableMetadata::next_row_id` |
+| `crates/format/src/spec/table_metadata_commit.rs` | fn: `TableMetadata::branch_retention` |
+| `crates/format/src/spec/table_metadata_measured.rs` | fn: `TableMetadata::read_from_measured` |
+| `crates/format/src/spec/table_properties.rs` | fn: `TableProperties::persisted_properties` |
+| `crates/format/src/spec/view_version.rs` | field: `ViewRepresentations::0` |
+| `crates/format/src/spec/manifest/data_file.rs` | field: `DataFile::content`, `DataFile::file_path`, `DataFile::file_format`, `DataFile::partition`, `DataFile::record_count`, `DataFile::file_size_in_bytes`, `DataFile::column_sizes`, `DataFile::value_counts`, `DataFile::null_value_counts`, `DataFile::nan_value_counts`, `DataFile::lower_bounds`, `DataFile::upper_bounds`, `DataFile::key_metadata`, `DataFile::split_offsets`, `DataFile::equality_ids`, `DataFile::sort_order_id`, `DataFile::first_row_id`, `DataFile::partition_spec_id`, `DataFile::referenced_data_file`, `DataFile::content_offset`, `DataFile::content_size_in_bytes` |
+| `crates/format/src/spec/manifest/entry.rs` | fn: `apply_manifest_list_context` |
+| `crates/format/src/spec/manifest/mod.rs` | fn: `Manifest::try_from_avro_bytes` |
+| `crates/format/src/spec/manifest/writer.rs` | fn: `ManifestWriter::add_entry`, `ManifestWriter::add_delete_entry`, `ManifestWriter::add_existing_entry` |
+| `crates/format/src/spec/name_mapping/create.rs` | fn: `nested_mapping` |
+| `crates/format/src/spec/name_mapping/mod.rs` | use: `create::nested_mapping` |
+| `crates/format/src/spec/schema/cache_charge.rs` | fn: `Schema::alias_entries`, `Schema::name_index_entries`, `Schema::lowercase_name_index_entries`, `Schema::hidden_index_capacities`, `Schema::accessor_entries`, `Schema::identifier_storage_capacity` |
+| `crates/format/src/spec/schema/mod.rs` | fn: `Schema::is_same_schema` |
+| `crates/format/src/spec/schema/visitor.rs` | fn: `visit_type_with_partner` |
+| `crates/format/src/spec/values/datum.rs` | fn: `Datum::new` |
+| `crates/format/src/spec/values/literal.rs` | fn: `Literal::timestamp_nano`, `Literal::timestamptz_nano` |
+| `crates/format/src/spec/values/map.rs` | fn: `Map::pairs`, `Map::storage_capacities` |
+| `crates/format/src/spec/values/mod.rs` | use: `_serde::RawLiteral`; mod: `decimal_utils` |
+| `crates/format/src/spec/values/primitive.rs` | fn: `PrimitiveLiteral::promote_to` |
+| `crates/format/src/puffin/metadata.rs` | fn: `FileMetadata::read` |
+| `crates/format/src/metadata_columns.rs` | fn: `schema_with_partition` |
+| `crates/format/src/delete_vector.rs` | struct: `DeleteVectorCoordinates`; field: `DeleteVectorCoordinates::referenced_data_file`, `DeleteVectorCoordinates::content_offset`, `DeleteVectorCoordinates::content_size_in_bytes`; fn: `validate_delete_vector_coordinates`, `encode_deletion_vector_v1`; mod: `fixtures` |
+| `crates/format/src/arrow/schema.rs` | fn: `variant_path_within`, `visit_schema`, `get_field_id_from_metadata`, `get_arrow_datum`, `get_parquet_stat_min_as_datum`, `get_parquet_stat_max_as_datum` |
+| `crates/format/src/avro/schema.rs` | fn: `schema_to_avro_schema`, `avro_schema_to_schema` |
+| `crates/format/src/catalog/metadata_location.rs` | field: `MetadataLocation::version`; fn: `write_metadata_dir`, `strip_trailing_slash`, `MetadataLocation::for_hadoop_metadata`, `MetadataLocation::rebased`, `MetadataLocation::hadoop_version_hint`, `MetadataLocation::hadoop_version`, `MetadataLocation::hadoop_version_siblings`, `MetadataLocation::from_file_path` |
+| `crates/format/src/expr/accessor.rs` | fn: `StructAccessor::new`, `StructAccessor::position`, `StructAccessor::r#type`, `StructAccessor::is_nested`, `StructAccessor::inner`, `StructAccessor::is_present`, `StructAccessor::get` |
+| `crates/format/src/expr/mod.rs` | mod: `accessor`, `predicate_fixtures` |
+| `crates/format/src/expr/predicate.rs` | const: `MAX_PREDICATE_DEPTH`; fn: `LogicalExpression::new`, `UnaryExpression::new_unchecked`, `BinaryExpression::new_unchecked`, `SetExpression::new_unchecked`, `BoundPredicate::and`, `BoundPredicate::or`, `BoundPredicate::negate` |
+| `crates/format/src/expr/predicate_fixtures.rs` | fn: `table_schema_simple`, `nested_logical_predicate`, `with_stack_for_depth`, `left_folded_conjunction`, `rewrite_corpus`, `table_schema_with_containers` |
+| `crates/expr/src/visitors/bound_predicate_visitor.rs` | fn: `visit` |
+| `crates/expr/src/visitors/expression_evaluator.rs` | struct: `ExpressionEvaluator`; fn: `ExpressionEvaluator::new`, `ExpressionEvaluator::eval` |
+| `crates/expr/src/visitors/inclusive_metrics_evaluator.rs` | struct: `InclusiveMetricsEvaluator`; fn: `InclusiveMetricsEvaluator::eval` |
+| `crates/expr/src/visitors/inclusive_projection.rs` | struct: `InclusiveProjection`; fn: `InclusiveProjection::new`, `InclusiveProjection::project` |
+| `crates/expr/src/visitors/manifest_evaluator.rs` | struct: `ManifestEvaluatorBuilder`, `ManifestEvaluator`; fn: `ManifestEvaluatorBuilder::build`, `ManifestEvaluator::builder`, `ManifestEvaluator::eval` |
+| `crates/expr/src/visitors/mod.rs` | mod: `bound_predicate_visitor`, `expression_evaluator`, `inclusive_metrics_evaluator`, `inclusive_projection`, `manifest_evaluator`, `page_index_evaluator`, `residual_evaluator`, `row_group_metrics_evaluator`, `strict_metrics_evaluator`, `strict_projection` |
+| `crates/expr/src/visitors/page_index_evaluator.rs` | enum: `PageNullCount`; struct: `PageIndexEvaluator`; fn: `PageIndexEvaluator::eval`, `PageIndexEvaluator::eq_keeps_page`, `PageIndexEvaluator::in_keeps_page`, `predicate_can_prune_pages` |
+| `crates/expr/src/visitors/residual_evaluator.rs` | struct: `ResidualEvaluator`; fn: `ResidualEvaluator::unpartitioned`, `ResidualEvaluator::of`, `ResidualEvaluator::residual_for`, `ResidualEvaluator::residual_bound_for` |
+| `crates/expr/src/visitors/row_group_metrics_evaluator.rs` | struct: `RowGroupMetricsEvaluator`; fn: `RowGroupMetricsEvaluator::eval` |
+| `crates/expr/src/visitors/strict_metrics_evaluator.rs` | struct: `StrictMetricsEvaluator`; fn: `StrictMetricsEvaluator::eval` |
+| `crates/expr/src/visitors/strict_projection.rs` | struct: `StrictProjection`; fn: `StrictProjection::new`, `StrictProjection::strict_project` |
 
-## Order of work
+`python3 split/split_crates.py widened` prints this table.
+
+## What was done in which order
 
 1. Refactors inside `iceberg`, one commit each: catalog value types into files of their own, the two
-   delete-file functions, `strip_trailing_slash`, `read_from_measured`, the tests that need an upper
-   layer.
-2. One commit for each crate, from the bottom: error, Avro, I/O, format, expressions. Files move with
-   `git mv` and `split/split_crates.py` rewrites their paths.
-3. `split/split_crates.py check` compares every moved file with its original.
+   delete-file functions, `strip_trailing_slash` and `read_from_measured`, the tests that need an
+   upper layer, the predicate tests that need a visitor, the deletion-vector fixture.
+2. One commit for each crate, from the bottom: error, Avro, I/O, format, expressions. Files moved
+   with `git mv`, and `split/split_crates.py` rewrote their paths.
+
+`python3 split/split_crates.py check` compares every moved file with the file it was before its move.
+Comments, literals, imports and code must be equal once crate paths, visibility, the test gate and
+line wrapping are set aside. It also counts the changed lines of each kind. The files `lib.rs` and
+the `mod.rs` files of `arrow`, `avro` and `catalog` in the new crates are not moves. They hold only
+module declarations and re-exports, and `is_truthy` in the I/O crate.
+
+## What can be seen from outside
+
+- **Log targets.** Five `tracing::warn!` calls moved. Their target is the module path, so it is now
+  `repark_iceberg_format::spec::…` or `repark_iceberg_io::storage::…` in place of `iceberg::…`. A
+  filter that names `iceberg` alone no longer selects them. RePark sets no such filter. A user who
+  sets `RUST_LOG=iceberg=…` has to add the two new names.
+- **Names in backtraces** change in the same way.
 
 ## Constraints that shaped the result
 
 - **Two maps stay where they are.** `crates/iceberg/src/spec/manifest/map.md` and
   `crates/iceberg/src/variant/map.md` have rows in `scripts/docs_links_allowlist.txt`, and that check
   fails on a row whose file has gone. This package does not edit files outside the vendored tree. The
-  two maps keep their place and link to the new one. The other maps move with their code.
+  two maps keep their place and link to the new one. The other maps moved with their code.
 - **One dependency has a second name in the format crate.** `.typos.toml` excludes `spec/schema/mod.rs`
   by its exact path, because the spelling check takes the name of the bidirectional-map crate for a
-  mistake. The moved file is no longer excluded, so the format manifest declares that dependency as
+  mistake. The moved file is not excluded, so the format manifest declares that dependency as
   `bidirectional_map`. Package and version are the same.
 
 Both go away when the three path rows in those two files follow the move.
+
+## Left for later
+
+- `iceberg` still declares twelve dependencies that its own code no longer uses: `array-init`,
+  `base64`, `derive_builder`, `fastnum`, `once_cell`, `ordered-float`, `reqwest`, `serde_bytes`,
+  `serde_derive`, `serde_repr`, `serde_with` and `url`. Removing them edits the `iceberg` entry of
+  RePark's lockfile, which this package keeps to additions.
+- `io/object_cache.rs` and `cache.rs` belong to the scan or catalog layer.
+- The documents under `docs/parity/` and some comments name the old file paths. `split/moves.tsv` maps
+  each old path to the new one.

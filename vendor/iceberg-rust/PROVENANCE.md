@@ -7,7 +7,7 @@
 | Upstream | [apache/iceberg-rust](https://github.com/apache/iceberg-rust), cut at `7ef4063` (2026-03-10) with the v0.9.1 release (`a78bd0d`, 2026-04-27) merged |
 | Licence | Apache-2.0, [LICENSE](LICENSE) and [NOTICE](NOTICE) |
 
-Every file here except this one and `MANIFEST.sha256` comes from that commit.
+The tree was imported from that commit and then [split into more crates](#split-into-crates).
 `make check-iceberg-vendor` compares the tree with the manifest. Do not edit
 an imported file without recording it below and running
 `python3 scripts/check_iceberg_vendor.py --write`.
@@ -18,8 +18,11 @@ an imported file without recording it below and running
   `iceberg-catalog-glue`, `iceberg-catalog-s3tables` and `iceberg-storage-opendal`.
 - `iceberg-sketches`, which `iceberg` depends on.
 - `iceberg_test_utils`, a dev-dependency of four of those crates.
+- Five crates split out of `iceberg` here: `repark-iceberg-error`, `repark-avro`,
+  `repark-iceberg-io`, `repark-iceberg-format` and `repark-iceberg-expr`.
 - The root manifest, `Cargo.lock`, `rust-toolchain.toml`, `LICENSE` and `NOTICE`.
 - `docs/ENGINE_CONTRACT.md` and `docs/parity/`.
+- RePark's own `docs/split-plan.md` and `split/`.
 
 ## What was left out
 
@@ -40,24 +43,48 @@ Links from the imported documents into those directories are dead here.
 | `Cargo.toml` | Six lines removed: the members `crates/examples`, `crates/integration_tests` and `crates/sqllogictest`, and the path entries of the HMS, REST and SQL catalogs | They name crates that were left out |
 | `crates/iceberg/testdata/interop/manage_snapshots/*/java_evolved.metadata.json` (seven files) | The home directory at the start of `metadata-log[0].metadata-file` became `/workspace` | The original names a developer's machine. `interop_manage_snapshots.rs` compares refs and the current snapshot id, not this field |
 
-Compare with the source:
+Commit `4e40836bd` (#1648) holds the tree with only these changes. Compare it with the source:
 
 ```bash
 git clone https://github.com/TRO-Wolf/iceberg-rust fork
 git -C fork checkout bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9
-diff -rq fork vendor/iceberg-rust | grep -v '^Only in fork'
+mkdir imported && git archive 4e40836bd vendor/iceberg-rust | tar -x -C imported
+diff -rq fork imported/vendor/iceberg-rust | grep -v '^Only in fork'
 ```
 
 The output names the eight modified files, this file and the manifest.
+
+## Split into crates
+
+On 2026-12-22 the lowest layers of the `iceberg` crate moved into five crates. The
+[split plan](docs/split-plan.md) gives the layers, the reasons and every item that became public.
+Behaviour did not change. Byte identity with the source ended for the files named here.
+
+| Commit | What changed |
+|---|---|
+| `e41eb97a4`, `4f09d20a2`, `db241edad`, `fc9837248`, `bd8319aeb`, `7a6358994` | Refactors inside `iceberg`. Items and tests moved between files, so that the later moves touch only paths and visibility |
+| `935ca0cb0` | `split/split_crates.py` and `split/moves.tsv`, which lists the 139 moved files |
+| `b75d860a5`, `1bd3b99bd`, `ffc233e54`, `463ad7e7e`, `52aa07140` | One crate each: error, Avro, I/O, format, expressions |
+
+- `split/split_crates.py move` ran `git mv` and rewrote the crate paths. The files were then formatted
+  with the `rustfmt` and the settings of the source repository.
+- `split/split_crates.py check` compares each moved file with the file before its move. It fails if
+  a comment, a literal, an import or a line of code differs beyond crate paths, visibility, the test
+  gate and line wrapping. It needs the commits above in the history.
+- `crates/iceberg` keeps a facade: every public path of the source still resolves.
+- Files that stayed in `crates/iceberg` changed only where they name a moved module: `lib.rs`, the
+  `mod.rs` files of `arrow`, `avro`, `catalog`, `expr` and `io`, `utils.rs`, `delete_file_index.rs`,
+  `catalog/table_metadata_cache.rs`, one test in `arrow/caching_delete_file_loader.rs`, four maps and
+  `Cargo.toml`.
 
 ## Building and testing
 
 This is a workspace of its own. RePark excludes it and builds the crates as path
 dependencies with RePark's lockfile, toolchain and profiles.
 
-`Cargo.lock` is the source commit's file and still lists the packages of the crates left
-out, so `--locked` fails until Cargo prunes it. Pruning keeps every version. Test a copy so
-that the tree stays equal to the manifest:
+`Cargo.lock` is the source commit's file. It still lists the packages of the crates left
+out and does not list the five new crates, so `--locked` fails until Cargo updates it. The
+update keeps every version. Test a copy so that the tree stays equal to the manifest:
 
 ```bash
 copy=$(mktemp -d)

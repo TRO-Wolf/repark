@@ -1,0 +1,13 @@
+# map.md — crates/io (`repark-iceberg-io`)
+
+`FileIO` and its storage back ends. It depends on [the error crate](../error/map.md).
+
+| Path | What it is |
+|---|---|
+| `src/file_io.rs` | `FileIO`, its builder, `InputFile`, `OutputFile`, `FileRead`, `FileWrite` |
+| `src/storage/mod.rs` | The `Storage` and `StorageFactory` traits |
+| `src/storage/{local_fs,memory}.rs` | The two back ends in this crate. OpenDAL is `crates/storage/opendal`. |
+| `src/storage/config/` | Property names and parsing for S3, GCS, OSS and Azure |
+
+- The manifest cache needs manifests: `crates/iceberg/src/io/object_cache.rs`.
+- Layers: [split plan](../../docs/split-plan.md).
