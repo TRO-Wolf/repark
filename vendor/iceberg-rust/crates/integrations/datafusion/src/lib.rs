@@ -25,7 +25,8 @@ pub use error::*;
 pub mod physical_plan;
 /// Multi-partition scan knobs (pin 13 off-switch + pin 14 distinct `L`) and the scan plan node.
 pub use physical_plan::{
-    DataFileCommitOrder, IcebergScanOptions, IcebergTableScan, ensure_iceberg_scan_options,
+    DataFileCommitOrder, IcebergScanOptions, IcebergTableScan, SingleRewriteWriter,
+    ensure_iceberg_scan_options, split_files_by_size,
 };
 pub use physical_plan::{IcebergOperationId, OperationIdReused, commit_operation_id};
 mod schema;

@@ -205,16 +205,11 @@ impl Storage for LocalFsStorage {
     }
 
     async fn delete(&self, path: &str) -> Result<()> {
-        let path = Self::normalize_path(path);
-        if path.exists() {
-            fs::remove_file(&path).map_err(|e| {
-                Error::new(
-                    ErrorKind::Unexpected,
-                    format!("Failed to delete file {}: {}", path.display(), e),
-                )
-            })?;
-        }
-        Ok(())
+        remove_file_if_present(path)
+    }
+
+    fn delete_now(&self, path: &str) -> Option<Result<()>> {
+        Some(remove_file_if_present(path))
     }
 
     async fn delete_prefix(&self, path: &str) -> Result<()> {
@@ -340,6 +335,19 @@ impl Storage for LocalFsStorage {
     fn new_output(&self, path: &str) -> Result<OutputFile> {
         Ok(OutputFile::new(Arc::new(self.clone()), path.to_string()))
     }
+}
+
+fn remove_file_if_present(path: &str) -> Result<()> {
+    let path = LocalFsStorage::normalize_path(path);
+    if path.exists() {
+        fs::remove_file(&path).map_err(|e| {
+            Error::new(
+                ErrorKind::Unexpected,
+                format!("Failed to delete file {}: {}", path.display(), e),
+            )
+        })?;
+    }
+    Ok(())
 }
 
 fn staged_temp_path(dest: &std::path::Path) -> Result<PathBuf> {

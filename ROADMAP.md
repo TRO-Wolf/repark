@@ -120,6 +120,27 @@ interfaces before removing the final DataFusion dependency.
 | Multi-writer Iceberg (1.13) and distributed execution | Prove conflict recovery separately. Distribution follows the server core and requires a retry-safe coordinator commit and a workload exceeding one host. |
 | ML and broader serving | Revisit with a second production workload and measured demand. |
 
+## Programs beside the milestones
+
+On 22 December 2026 the owner adopted seven programs that run beside the
+milestones. The [program slate](briefs/long-horizon-programs-2026-12-22.md) records
+their scope, each decision and what is still open. A milestone is still
+earned only by its exit test.
+
+| Program | Serves | Ends when |
+|---|---|---|
+| A · Iceberg in the workspace | M0, M1 | The production label is earned on Iceberg code the project owns, with one storage layer. |
+| B · Spark compatibility | M3 | The campaigns are done and the scoreboard's three numbers come from CI. |
+| C · The own engine | M3, M4 | Every route runs on RePark's analyzer and execution, and DataFusion is deleted. |
+| D · Performance lab | M2, M4 | A nightly record and a gate hold the agreed targets. |
+| E · Indicators | M5 | All 158 TA-Lib functions run bit-exact through the engine. |
+| F · Extensibility | M5 | Indicators, ML and catalogs ship as extensions on one frozen contract. |
+| G · Build and CI | all | A round from push to green is short enough that a large pull request is safe to merge. |
+
+Free seats fill in this order: catalogs and Iceberg, build and CI, the engine's
+`SELECT` route, Spark compatibility, indicators. AWS Glue and S3 Tables are the
+two primary catalogs and come first on the Iceberg side.
+
 ## Keeping the plan current
 
 The person delivering a change updates [status](STATUS.md) when the evidence,

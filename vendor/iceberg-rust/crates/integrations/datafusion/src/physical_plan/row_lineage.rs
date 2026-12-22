@@ -151,12 +151,12 @@ pub(super) fn attach_update_lineage(
     attach_lineage(rewritten, row_id, last_updated)
 }
 
-pub(super) async fn cow_scan_stream(
+pub(super) fn cow_scan(
     table: &Table,
     table_schema: &SchemaRef,
     scan_snapshot_id: Option<i64>,
     prune: Option<Predicate>,
-) -> DFResult<iceberg::scan::ArrowRecordBatchStream> {
+) -> DFResult<iceberg::scan::TableScan> {
     let mut projection: Vec<String> = table_schema
         .fields()
         .iter()
@@ -172,12 +172,7 @@ pub(super) async fn cow_scan_stream(
     if let Some(prune) = prune {
         builder = builder.with_file_prune_only(prune);
     }
-    builder
-        .build()
-        .map_err(crate::to_datafusion_error)?
-        .to_arrow()
-        .await
-        .map_err(crate::to_datafusion_error)
+    builder.build().map_err(crate::to_datafusion_error)
 }
 
 pub(super) fn attach_lineage(

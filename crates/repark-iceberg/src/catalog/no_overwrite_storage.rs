@@ -115,6 +115,10 @@ impl Storage for NoOverwriteStorage {
         self.inner.delete(path).await
     }
 
+    fn delete_now(&self, path: &str) -> Option<Result<()>> {
+        self.inner.delete_now(path)
+    }
+
     async fn delete_prefix(&self, path: &str) -> Result<()> {
         self.inner.delete_prefix(path).await
     }

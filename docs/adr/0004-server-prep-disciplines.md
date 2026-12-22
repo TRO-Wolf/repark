@@ -78,3 +78,10 @@ any test is a hard failure. The first version of the switch read the environment
 arm, at query time; the owner ruled on 2026-10-21 to keep the switch and move the read.
 
 **Addendum, 2026-11-08 (owner):** distribution is a planned shape after the server core (1.12); the coordinator-side commit constraint above stands.
+
+**Addendum, 2026-12-22 (owner):** the engine behind distributed execution is chosen: RePark's own engine, as the
+[engine layout](../engine/architecture.md#single-process-and-distributed-are-one-design) of 2026-12-06 defines it. Distribution
+over DataFusion and a Ballista cluster are no longer candidates. The Ballista executor in `repark-distributed` is frozen: no
+new work, its tests move to a nightly run, and the crate is deleted with DataFusion. The order of server mode and
+distributed execution is open until writes run on the own engine, which replaces "after the server core" above. The first
+target for a cluster is Kubernetes on AWS (EKS). Decisions 1 to 3 are unchanged, and the one commit stays with the coordinator.

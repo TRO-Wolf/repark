@@ -2,12 +2,14 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use datafusion::arrow::datatypes::SchemaRef;
+use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::error::DataFusionError;
 use datafusion::execution::TaskContext;
 use datafusion::physical_plan::SendableRecordBatchStream;
 use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
 use datafusion::physical_plan::streaming::PartitionStream;
 use datafusion::prelude::SessionContext;
+use futures::stream::BoxStream;
 use futures::{StreamExt, TryStreamExt};
 use iceberg::arrow::ArrowReaderBuilder;
 use iceberg::expr::Predicate;
@@ -234,6 +236,78 @@ impl TargetScanStream {
         self.partition_sink = Some(sink);
         self
     }
+
+    pub(crate) fn scan_schema(&self) -> &SchemaRef {
+        &self.scratch_schema
+    }
+
+    pub(crate) fn file_concurrency(&self) -> Option<usize> {
+        self.concurrency_limit
+    }
+
+    pub(crate) async fn planned_tasks(&self) -> Result<Arc<Vec<FileScanTask>>, DataFusionError> {
+        let Some(pin) = self.snapshot_id else {
+            return Ok(Arc::new(Vec::new()));
+        };
+        let tasks = planned_or_plan(
+            &self.planned_file_tasks,
+            &self.table,
+            pin,
+            self.select_columns.clone(),
+            self.filter.clone(),
+            self.concurrency_limit,
+            self.file_path_allowlist.as_deref(),
+        )
+        .await?;
+        if let Some(sink) = self.partition_sink.as_ref() {
+            record_scanned_partitions(sink, tasks.as_ref());
+        }
+        Ok(tasks)
+    }
+
+    pub(crate) fn read_columns(
+        &self,
+        tasks: Vec<FileScanTask>,
+        columns: &[usize],
+        files_at_once: usize,
+        batch_size: usize,
+    ) -> Result<BoxStream<'static, Result<RecordBatch, DataFusionError>>, DataFusionError> {
+        let schema = Arc::new(self.scratch_schema.project(columns)?);
+        let tasks = tasks
+            .into_iter()
+            .map(|task| project_task(task, columns))
+            .collect::<Result<Vec<_>, _>>()?;
+        let reader = ArrowReaderBuilder::new(self.table.file_io().clone())
+            .with_data_file_concurrency_limit(files_at_once)
+            .with_batch_size(batch_size)
+            .build();
+        let batches = tracing::info_span!(parent: self.trace_parent.id(), "merge.target_scan")
+            .in_scope(|| reader.read(Box::pin(futures::stream::iter(tasks.into_iter().map(Ok)))))
+            .map_err(iceberg_err)?;
+        Ok(batches
+            .map(move |batch| conform_scan_batch(&schema, &batch.map_err(iceberg_err)?))
+            .boxed())
+    }
+}
+
+fn project_task(
+    mut task: FileScanTask,
+    columns: &[usize],
+) -> Result<FileScanTask, DataFusionError> {
+    let planned = Arc::clone(&task.project_field_ids);
+    task.project_field_ids = columns
+        .iter()
+        .map(|column| {
+            planned.get(*column).copied().ok_or_else(|| {
+                DataFusionError::Internal(format!(
+                    "target scan column {column} is outside the {} planned columns",
+                    planned.len()
+                ))
+            })
+        })
+        .collect::<Result<Vec<i32>, _>>()?
+        .into();
+    Ok(task)
 }
 
 impl PartitionStream for TargetScanStream {

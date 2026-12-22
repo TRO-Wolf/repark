@@ -89,11 +89,35 @@ async fn write_hadoop_version_bytes(
             }
         }
     }
-    match file_io.write_new(location, payload).await {
+    match file_io.write_new(location, payload.clone()).await {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == ErrorKind::PreconditionFailed => {
-            Err(version_exists_conflict(location, location).with_source(error))
+            accept_own_version(file_io, location, &payload, error).await
         }
         Err(error) => Err(error),
+    }
+}
+
+async fn accept_own_version(
+    file_io: &FileIO,
+    location: &str,
+    payload: &Bytes,
+    refusal: Error,
+) -> Result<()> {
+    let stored = match file_io.new_input(location) {
+        Ok(version_file) => version_file.read().await,
+        Err(error) => Err(error),
+    };
+    match stored {
+        Ok(stored) if stored == *payload => Ok(()),
+        Ok(_) => Err(version_exists_conflict(location, location).with_source(refusal)),
+        Err(error) => Err(Error::new(
+            ErrorKind::CommitStateUnknown,
+            format!(
+                "Commit outcome unknown for {location}: the version file exists, and reading it \
+                 back to see whether this commit wrote it failed"
+            ),
+        )
+        .with_source(error)),
     }
 }

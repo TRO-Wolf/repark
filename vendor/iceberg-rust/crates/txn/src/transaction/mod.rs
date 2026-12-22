@@ -506,7 +506,11 @@ impl Transaction {
         // to content equality as a defensive check against a malformed catalog.
         if is_transaction_base_stale(&self.table, &refreshed) {
             // current base is stale, use refreshed as base and re-apply transaction actions
-            self.table = refreshed;
+            let written_with = self.table.file_io().clone();
+            self.table = match written_with.attempt() {
+                Some(_) => refreshed.with_file_io(written_with),
+                None => refreshed,
+            };
         }
         let mut current_table = self.table.clone();
         let mut existing_updates: Vec<TableUpdate> = vec![];
@@ -572,7 +576,20 @@ impl Transaction {
             .base_table(Some(self.table.clone()))
             .build();
 
-        let committed = catalog.update_table(table_commit).await?;
+        let attempt = self.table.file_io().attempt().cloned();
+        if let Some(attempt) = &attempt {
+            attempt.commit_sent();
+        }
+        let committed = catalog
+            .update_table(table_commit)
+            .await
+            .inspect_err(|error| {
+                if let Some(attempt) = &attempt
+                    && error.kind() == repark_iceberg_error::ErrorKind::CatalogCommitConflicts
+                {
+                    attempt.commit_refused();
+                }
+            })?;
 
         // Notify listeners ONLY after the commit succeeded (Java fires from `commit()` after
         // `ops.commit`). BEST-EFFORT: a notification failure must NEVER fail a committed

@@ -5,7 +5,9 @@ use std::sync::Arc;
 #[cfg(test)]
 use datafusion::arrow::array::Array;
 use datafusion::arrow::array::RecordBatch;
+#[cfg(test)]
 use datafusion::arrow::datatypes::{DataType, Field, Schema as ArrowSchema};
+#[cfg(test)]
 use datafusion::datasource::MemTable;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::SessionContext;
@@ -22,17 +24,19 @@ use iceberg::{Catalog, NamespaceIdent, TableIdent};
 use crate::write::conflict_filter::for_identity_dml;
 use crate::write::file_scoped_rewrite::allowlist_from_paths;
 use crate::write::merge::row_lineage::{scratch_schema_for_table, table_carries_merge_lineage};
+use crate::write::merge::target_table::register_target_scan;
 use crate::write::merge::{
     CommitScope, FILE_PATH_COL, IsolationLevel, POS_COL, TargetScanStream, dedup_key,
     deregister_merge_scratch, drain_partition_sink, iceberg_err, new_partition_sink, quote_ident,
-    register_streaming_target, reserved_name_guard, resolve_write_column, scratch_schema,
+    reserved_name_guard, resolve_write_column, scratch_schema,
 };
 use crate::write::position_delete::PositionDeletePair;
+#[cfg(test)]
 use crate::write::position_delete_batch::position_delete_batches;
 use crate::write::predicate_dml::lineage::{project_update_data_batch, update_values_schema};
 use crate::write::predicate_dml::residual::identity_scan_residual;
 use crate::write::scan_concurrency::scan_concurrency_from_ctx;
-use cow_commit::{commit_identity_cow, commit_identity_update_cow};
+use cow_commit::{IdentityRewrite, commit_identity_cow};
 
 /// Iceberg standard table property selecting the DELETE write strategy.
 const WRITE_DELETE_MODE: &str = "write.delete.mode";
@@ -233,33 +237,32 @@ pub async fn execute_predicate_dml(
     let scan_concurrency = scan_concurrency_from_ctx(ctx);
     let residual = identity_scan_residual(ctx, spec, write_schema.as_ref()).await;
     let partitions = new_partition_sink();
-    let source: Arc<dyn datafusion::physical_plan::streaming::PartitionStream> = Arc::new(
-        TargetScanStream::new(
-            table.clone(),
-            snapshot_id,
-            Arc::clone(&scratch),
-            &write_schema,
-            residual,
-            scan_concurrency.concurrency_limit,
-            None,
-        )
-        .with_partition_sink(Arc::clone(&partitions)),
-    );
-    let target_name = register_streaming_target(ctx, Arc::clone(&scratch), source)?;
+    let scan = TargetScanStream::new(
+        table.clone(),
+        snapshot_id,
+        scratch,
+        &write_schema,
+        residual,
+        scan_concurrency.concurrency_limit,
+        None,
+    )
+    .with_partition_sink(Arc::clone(&partitions));
+    let (table, attempt) = table.begin_write().map_err(iceberg_err)?;
+    let target_name = register_target_scan(ctx, scan)?;
     let result = match collect_identity_pairs(ctx, &target_name, spec).await {
         Ok(pairs) if pairs.is_empty() => Ok(()),
         Ok(pairs) => match mode {
             DeleteWriteMode::CopyOnWrite => {
-                commit_identity_cow(
+                Box::pin(commit_identity_cow(
                     ctx,
                     catalog,
                     &table,
                     &write_schema,
                     snapshot_id,
-                    &pairs,
+                    IdentityRewrite::without_rows(pairs),
                     &scope,
                     spec.branch.as_deref(),
-                )
+                ))
                 .await
             }
             DeleteWriteMode::MergeOnRead => {
@@ -279,7 +282,7 @@ pub async fn execute_predicate_dml(
         Err(error) => Err(error),
     };
     let _ = deregister_merge_scratch(ctx, &target_name);
-    result
+    attempt.finish(result).await
 }
 
 /// Identity UPDATE selects `(_file, _pos)` then applies `MoR` delete+append or COW rewrite.
@@ -312,34 +315,39 @@ async fn execute_identity_update(
     let scan_concurrency = scan_concurrency_from_ctx(ctx);
     let residual = identity_scan_residual(ctx, spec, write_schema.as_ref()).await;
     let partitions = new_partition_sink();
-    let source: Arc<dyn datafusion::physical_plan::streaming::PartitionStream> = Arc::new(
-        TargetScanStream::new(
-            table.clone(),
-            snapshot_id,
-            Arc::clone(&scratch),
-            &write_schema,
-            residual,
-            scan_concurrency.concurrency_limit,
-            None,
-        )
-        .with_partition_sink(Arc::clone(&partitions)),
-    );
-    let target_name = register_streaming_target(ctx, Arc::clone(&scratch), source)?;
+    let scan = TargetScanStream::new(
+        table.clone(),
+        snapshot_id,
+        scratch,
+        &write_schema,
+        residual,
+        scan_concurrency.concurrency_limit,
+        None,
+    )
+    .with_partition_sink(Arc::clone(&partitions));
+    let (table, attempt) = table.begin_write().map_err(iceberg_err)?;
+    let target_name = register_target_scan(ctx, scan)?;
     let values_schema = update_values_schema(&write_schema, table_carries_merge_lineage(&table));
     let result = match collect_identity_update_rows(ctx, &target_name, spec, &values_schema).await {
         Ok((pairs, _)) if pairs.is_empty() => Ok(()),
         Ok((pairs, data_batches)) => match mode {
             DeleteWriteMode::CopyOnWrite => {
-                commit_identity_update_cow(
+                let assigned: Vec<String> =
+                    assignments.iter().map(|(name, _)| name.clone()).collect();
+                Box::pin(commit_identity_cow(
                     ctx,
                     catalog,
                     &table,
                     &write_schema,
                     snapshot_id,
-                    (pairs, data_batches),
+                    IdentityRewrite {
+                        pairs,
+                        updated: data_batches,
+                        assigned: &assigned,
+                    },
                     &scope,
                     spec.branch.as_deref(),
-                )
+                ))
                 .await
             }
             DeleteWriteMode::MergeOnRead => {
@@ -360,7 +368,7 @@ async fn execute_identity_update(
         Err(error) => Err(error),
     };
     let _ = deregister_merge_scratch(ctx, &target_name);
-    result
+    attempt.finish(result).await
 }
 
 /// Run `SELECT _file, _pos FROM scratch AS alias WHERE <original predicate>`.
@@ -459,6 +467,7 @@ fn validate_update_assignments(
     Ok(())
 }
 
+#[cfg(test)]
 pub(super) fn register_identity_table(
     ctx: &SessionContext,
     pairs: &[PositionDeletePair],
@@ -477,27 +486,22 @@ pub(super) fn register_identity_table(
     )
 }
 
-pub(super) fn register_affected_rewrite_target(
+fn affected_rewrite_scan(
     ctx: &SessionContext,
     table: &Table,
     snapshot_id: Option<i64>,
     write_schema: &datafusion::arrow::datatypes::SchemaRef,
     affected: &[String],
-) -> Result<String> {
-    let allowlist = allowlist_from_paths(affected);
-    let scratch = scratch_schema_for_table(write_schema, table);
-    let scan_concurrency = scan_concurrency_from_ctx(ctx);
-    let source: Arc<dyn datafusion::physical_plan::streaming::PartitionStream> =
-        Arc::new(TargetScanStream::new(
-            table.clone(),
-            snapshot_id,
-            Arc::clone(&scratch),
-            write_schema,
-            None,
-            scan_concurrency.concurrency_limit,
-            Some(allowlist),
-        ));
-    register_streaming_target(ctx, scratch, source)
+) -> TargetScanStream {
+    TargetScanStream::new(
+        table.clone(),
+        snapshot_id,
+        scratch_schema_for_table(write_schema, table),
+        write_schema,
+        None,
+        scan_concurrency_from_ctx(ctx).concurrency_limit,
+        Some(allowlist_from_paths(affected)),
+    )
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -986,6 +990,7 @@ mod mor_commit;
 pub mod plain;
 pub use plain::{try_allowed_plain_update, try_allowed_update_in};
 mod residual;
+mod rewrite;
 pub mod subquery_where;
 pub(crate) mod target_scope;
 

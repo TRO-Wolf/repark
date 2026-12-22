@@ -10,9 +10,9 @@ This file closes when the H-3 campaign archives to `docs/history/`.
 
 ## Contents
 
-- [iceberg-dml-planning-2026-12-22.md](iceberg-dml-planning-2026-12-22.md) — row-level writes on
-  15,000,000 rows and planning over 1 to 10,000 manifests, on the hosted `ci` profile wheel. For
-  comparing wheels of that profile. Not a comparison with Spark.
+- [iceberg-row-level-writes-2026-12-22.md](iceberg-row-level-writes-2026-12-22.md) — parallel DML.
+- [iceberg-dml-planning-2026-12-22.md](iceberg-dml-planning-2026-12-22.md) — DML and planning, `ci`
+  profile wheel. Not a comparison with Spark.
 - [production-performance-audit-2026-10-11.md](production-performance-audit-2026-10-11.md) —
   **Production audit (2026-10-11):** current-source review of speed and memory across planning,
   Arrow/Python export, caches, Iceberg scans/writes/MERGE, Postgres, microbatch and optional
