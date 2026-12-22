@@ -5,7 +5,7 @@ import hashlib
 import sys
 import types
 from collections.abc import Callable, Sequence
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -90,6 +90,7 @@ def read_source(family: str) -> str:
     return gzip.decompress(source_path(family).read_bytes()).decode("utf-8")
 
 
+@cache
 def source_digest(family: str) -> str:
     """Return the SHA-256 of one family's cell source text."""
     return hashlib.sha256(read_source(family).encode("utf-8")).hexdigest()

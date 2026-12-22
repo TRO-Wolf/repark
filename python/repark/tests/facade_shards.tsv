@@ -182,6 +182,12 @@ python/repark/tests/iceberg/held_frame/test_ice_held_frame_snapshot_1_live_twin.
 python/repark/tests/iceberg/held_frame/test_ice_held_frame_snapshot_1b.py	6	11.109
 python/repark/tests/iceberg/held_frame/test_ice_held_frame_snapshot_1b_d1.py	3	3.653
 python/repark/tests/iceberg/test_alter_table.py	4	0.281
+python/repark/tests/iceberg/test_catalog_findings.py	5	8.000
+python/repark/tests/iceberg/test_catalog_matrix_ddl.py	4	85.000
+python/repark/tests/iceberg/test_catalog_matrix_proc.py	3	89.000
+python/repark/tests/iceberg/test_catalog_matrix_read_1.py	2	145.000
+python/repark/tests/iceberg/test_catalog_matrix_read_2.py	5	137.000
+python/repark/tests/iceberg/test_catalog_matrix_write.py	1	92.000
 python/repark/tests/iceberg/test_ctas_query_failure_cleanup_1.py	5	5.622
 python/repark/tests/iceberg/test_describe_table.py	0	0.558
 python/repark/tests/iceberg/test_empty_projection_count_1.py	6	2.268
@@ -250,6 +256,7 @@ python/repark/tests/iceberg/test_rp3_c009_write_default.py	4	1.063
 python/repark/tests/iceberg/test_rp4_c004_to_branch.py	3	0.708
 python/repark/tests/iceberg/test_show_create_table.py	6	0.285
 python/repark/tests/iceberg/test_sql_harden_cutover.py	5	9.345
+python/repark/tests/iceberg/test_stand_in.py	4	12.000
 python/repark/tests/iceberg/test_tblprops_1.py	3	0.152
 python/repark/tests/iceberg/test_time_travel.py	5	4.138
 python/repark/tests/iceberg/test_u11_edge_partition_field.py	1	0.056
