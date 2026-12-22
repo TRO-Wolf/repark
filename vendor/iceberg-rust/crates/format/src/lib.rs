@@ -8,6 +8,7 @@ pub mod compression;
 pub mod delete_vector;
 pub mod expr;
 pub mod metadata_columns;
+pub mod pos_delete_schema;
 pub mod puffin;
 pub mod spec;
 pub mod transform;

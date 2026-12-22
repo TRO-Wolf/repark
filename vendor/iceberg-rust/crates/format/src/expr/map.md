@@ -50,7 +50,7 @@ predicates live in `crates/expr/src/visitors/`.
 
 - **Up:** [crates/format/src/](../) · **Related:** [visitors/map.md](../../../expr/src/visitors/map.md)
   (evaluators), [../spec/schema/map.md](../spec/schema/map.md) (schema + accessor map),
-  [../scan/map.md](../../../iceberg/src/scan/map.md) (scan planning consumer)
+  [../scan/map.md](../../../scan/src/scan/map.md) (scan planning consumer)
 
 ## Debug
 

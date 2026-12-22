@@ -53,8 +53,8 @@ predicate types are in `crates/format/src/expr/`.
 ## Pointers
 
 - **Predicate trees and binding:** [crates/format/src/expr/map.md](../../../format/src/expr/map.md) · **Related:**
-  [scan/map.md](../../../iceberg/src/scan/map.md) (consumer), `crates/format/src/transform/` (`project`/`strict_project`),
-  [transaction/map.md](../../../iceberg/src/transaction/map.md) (conflict validation consumer)
+  [scan/map.md](../../../scan/src/scan/map.md) (consumer), `crates/format/src/transform/` (`project`/`strict_project`),
+  [transaction/map.md](../../../txn/src/transaction/map.md) (conflict validation consumer)
 
 ## Debug
 

@@ -51,6 +51,5 @@
 //! - `new_output`: Create output file for writing.
 
 pub use repark_iceberg_io::*;
-
 /// Shareable cache of manifests and manifest lists, keyed by their immutable paths.
-pub mod object_cache;
+pub use repark_iceberg_scan::object_cache;

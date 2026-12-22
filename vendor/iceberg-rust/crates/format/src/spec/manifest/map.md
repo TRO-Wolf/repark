@@ -41,7 +41,7 @@ Manifest entries, data-file structs, and the V3 first-row-id reader/writer.
 
 ## Pointers
 
-- **Up:** [../map.md](../map.md) if present · **Related:** [transaction/map.md](../../../../iceberg/src/transaction/map.md)
+- **Up:** [../map.md](../map.md) if present · **Related:** [transaction/map.md](../../../../txn/src/transaction/map.md)
 
 ## Debug
 

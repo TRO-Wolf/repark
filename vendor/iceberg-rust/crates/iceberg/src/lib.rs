@@ -64,44 +64,23 @@
 
 extern crate core;
 
-use repark_iceberg_error::error;
+pub use repark_iceberg_catalog::catalog::*;
+pub use repark_iceberg_catalog::view;
 pub use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
+pub use repark_iceberg_scan::{cache, events, inspect, metrics, scan, table, test_utils};
+pub use repark_iceberg_txn::delete_vector_lookup::live_deletion_vectors_by_data_file;
+pub use repark_iceberg_txn::{delete_vector_container, transaction};
 
-mod catalog;
-
-pub use catalog::*;
-
-pub mod table;
-pub mod view;
-
-mod avro;
-pub mod cache;
-pub mod events;
 pub mod io;
 
-pub mod inspect;
 /// Table maintenance actions (`DeleteOrphanFiles`, …) — the engine-agnostic ports of Java's
 /// `org.apache.iceberg.actions` that operate on a committed table rather than producing a snapshot.
-pub mod maintenance;
-pub mod metrics;
-pub mod scan;
-
-pub mod expr;
-pub mod transaction;
-
-mod runtime;
+pub use repark_iceberg_maintenance::maintenance;
 
 pub mod arrow;
-pub(crate) mod delete_file_index;
-#[cfg(test)]
-mod format_tests;
-pub mod test_utils;
-mod utils;
+#[allow(missing_docs)]
 pub mod writer;
 
-mod delete_vector_lookup;
-pub use delete_vector_lookup::live_deletion_vectors_by_data_file;
-pub mod delete_vector_container;
 pub use repark_iceberg_format::{
-    compression, delete_vector, metadata_columns, puffin, spec, transform, variant,
+    compression, delete_vector, expr, metadata_columns, puffin, spec, transform, variant,
 };

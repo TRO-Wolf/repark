@@ -38,7 +38,7 @@ extend-exclude = [
   "crates/repark-semantics-spark/tests/fixtures/sorted.answers.txt",
   "crates/repark-semantics-spark/tests/fixtures/joined.answers.txt",
   "crates/repark-semantics-spark/tests/fixtures/subqueried.answers.txt",
-  "vendor/iceberg-rust/crates/iceberg/src/io/object_cache_tests.rs",
+  "vendor/iceberg-rust/crates/scan/src/object_cache_tests.rs",
   "vendor/iceberg-rust/crates/format/src/spec/schema/mod.rs",
   "vendor/iceberg-rust/crates/iceberg/testdata/interop/page_prune/ns/del_v2/metadata/285c74ce-1271-4cf9-80af-a0949dfcebe5-m0.avro",
   "vendor/iceberg-rust/crates/iceberg/testdata/interop/page_prune/ns/del_v2/metadata/snap-3314212875756066325-1-8abdb2cf-8606-4450-9307-bde5504ce7ca.avro",

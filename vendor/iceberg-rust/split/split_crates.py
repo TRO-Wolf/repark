@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import collections
 import difflib
+import functools
 import itertools
 import re
 import subprocess
@@ -22,8 +23,15 @@ IDENT = {
     "io": "repark_iceberg_io",
     "format": "repark_iceberg_format",
     "expr": "repark_iceberg_expr",
+    "read": "repark_iceberg_read",
+    "scan": "repark_iceberg_scan",
+    "write": "repark_iceberg_write",
+    "catalog": "repark_iceberg_catalog",
+    "txn": "repark_iceberg_txn",
+    "maintenance": "repark_iceberg_maintenance",
     "iceberg": "iceberg",
 }
+DIRECTORY = {name: "catalog/base" if name == "catalog" else name for name in IDENT}
 
 ERROR_NAMES = frozenset({"Error", "ErrorKind", "Result", "ensure_data_valid"})
 FORMAT_MODULES = frozenset(
@@ -48,24 +56,123 @@ CATALOG_NAMES = frozenset(
         "ViewCreation",
         "ViewRequirement",
         "ViewUpdate",
-        "strip_trailing_slash",
-        "write_metadata_dir",
     }
 )
+LOCATION_FUNCTIONS = frozenset({"strip_trailing_slash", "write_metadata_dir"})
 ARROW_SCHEMA_NAMES = frozenset(
     {
+        "DEFAULT_MAP_FIELD_NAME",
+        "UTC_OFFSET_TIME_ZONE",
+        "UTC_TIME_ZONE",
         "arrow_schema_to_schema",
+        "arrow_type_to_type",
+        "datum_to_arrow_type_with_ree",
         "get_arrow_datum",
+        "get_field_id_from_metadata",
         "get_parquet_stat_max_as_datum",
         "get_parquet_stat_min_as_datum",
+        "is_utc_time_zone",
         "schema",
         "schema_to_arrow_schema",
         "type_to_arrow_type",
+        "variant_path_within",
     }
 )
+ARROW_WRITER_NAMES = frozenset(
+    {
+        "NanValueCountVisitor",
+        "PartitionValueCalculator",
+        "RecordBatchPartitionSplitter",
+        "nan_val_cnt_visitor",
+        "partition_value_calculator",
+        "record_batch_partition_splitter",
+        "record_batch_projector",
+        "schema_needs_nan_value_counts",
+    }
+)
+SCAN_TASK_NAMES = frozenset(
+    {
+        "ArrowRecordBatchStream",
+        "ChangelogOperation",
+        "ChangelogScanTask",
+        "ChangelogScanTaskStream",
+        "ChangelogTaskKind",
+        "DeleteFileContext",
+        "FileScanTask",
+        "FileScanTaskDeleteFile",
+        "FileScanTaskStream",
+        "merge_tasks",
+        "task",
+    }
+)
+SCAN_MODULES = frozenset(
+    {
+        "cache",
+        "delete_file_index",
+        "events",
+        "inspect",
+        "metrics",
+        "output_spec",
+        "scan",
+        "table",
+        "test_utils",
+    }
+)
+CATALOG_API_NAMES = frozenset(
+    {
+        "Catalog",
+        "CatalogBuilder",
+        "MemoryCatalog",
+        "MockCatalog",
+        "Namespace",
+        "TableCommit",
+        "TableMetadataCache",
+        "TableMetadataCacheStats",
+        "UNNAMED_CATALOG",
+        "memory",
+    }
+)
+TXN_MODULES = frozenset({"delete_vector_container", "delete_vector_lookup", "transaction"})
+DATA_FILE_FUNCTIONS = frozenset({"is_deletion_vector", "referenced_data_file_location"})
 TEST_GATE = 'any(test, feature = "test-support")'
+CRATE_BUILDER = 'build_method(vis = "pub(crate)")'
+OPEN_BUILDER = 'build_method(vis = "pub")'
+BUILDER_OWNER = re.compile(rf"{re.escape(OPEN_BUILDER)}[^{{]*?struct (\w+)")
+COMMON_NAMES = frozenset({"build", "eval", "get", "lock", "new"})
 
 Segments = tuple[str, ...]
+
+
+def upper_home(segments: Segments) -> tuple[str, Segments]:
+    first = segments[0]
+    second = segments[1] if len(segments) > 1 else ""
+    if first == "arrow" and second in ARROW_WRITER_NAMES:
+        return "write", segments
+    if first in {"arrow", "runtime", "utils"}:
+        return "read", segments
+    if first == "scan" and second in SCAN_TASK_NAMES:
+        return "read", segments
+    if first == "inspect" and second == "partition_values":
+        return "read", ("arrow", *segments[1:])
+    if first == "catalog" and second in {"cache_scope", "CacheScope"}:
+        return "read", ("cache_scope", "CacheScope", *segments[3:])
+    if first == "io":
+        return "scan", segments[1:]
+    if first == "writer" and second == "resolve_output_spec":
+        return "scan", ("output_spec", second)
+    if first in SCAN_MODULES:
+        return "scan", segments
+    if first == "writer":
+        return "write", segments
+    if first in CATALOG_API_NAMES:
+        return "catalog", ("catalog", *segments)
+    if first in {"catalog", "view"}:
+        return "catalog", segments
+    if first in TXN_MODULES:
+        return "txn", segments
+    if first == "maintenance":
+        return "maintenance", segments
+    return "iceberg", segments
 
 
 def home(segments: Segments) -> tuple[str, Segments]:
@@ -78,20 +185,24 @@ def home(segments: Segments) -> tuple[str, Segments]:
     if first == "avro" and second:
         return ("avro", segments[1:]) if second in {"name", "ocf"} else ("format", segments)
     if first == "io" and second:
-        return ("iceberg", segments) if second == "object_cache" else ("io", segments[1:])
+        return upper_home(segments) if second == "object_cache" else ("io", segments[1:])
     if first == "expr" and second == "visitors":
         return "expr", segments[1:]
     if first == "expr" and second == "predicate":
         return "format", ("expr", *segments[2:])
-    if first in FORMAT_MODULES or first == "expr":
+    if first in FORMAT_MODULES or first in {"expr", "pos_delete_schema"}:
         return "format", segments
     if first == "arrow" and second in ARROW_SCHEMA_NAMES:
         return "format", segments
+    if first == "delete_file_index" and second in DATA_FILE_FUNCTIONS:
+        return "format", ("spec", *segments[1:])
     if first in CATALOG_NAMES:
         return "format", ("catalog", *segments)
+    if first == "catalog" and second in LOCATION_FUNCTIONS:
+        return "format", (first, "metadata_location", *segments[1:])
     if first == "catalog" and second in CATALOG_NAMES:
         return "format", segments
-    return "iceberg", segments
+    return upper_home(segments)
 
 
 RAW_STRING = re.compile(r'b?r(#*)"')
@@ -271,7 +382,7 @@ def git(*arguments: str) -> bytes:
 
 
 def move(layer: str) -> int:
-    rows = [row for row in read_moves() if row[0] == layer]
+    rows = [row for row in read_moves() if row[0] == layer and not (CRATES / row[2]).exists()]
     for _, old, new in rows:
         target = CRATES / new
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -325,7 +436,8 @@ def marked(match: re.Match[str]) -> str:
 
 class Shape:
     def __init__(self, source: str, layer: str) -> None:
-        source = source.replace(TEST_GATE, "test")
+        self.builders = frozenset(BUILDER_OWNER.findall(source))
+        source = source.replace(TEST_GATE, "test").replace(CRATE_BUILDER, OPEN_BUILDER)
         spans = opaque(source)
         masked = mask(source)
         self.comments = [source[a:b].strip() for name, a, b in spans if name == "comment"]
@@ -435,6 +547,7 @@ def widened(old: Shape, new: Shape) -> list[tuple[str, str]]:
             header = []
         else:
             header.append(token)
+    found += [("fn", f"{owner}::builder().build") for owner in new.builders - old.builders]
     found += [
         (name, label)
         for (name, label), exposure in new.names.items()
@@ -443,7 +556,13 @@ def widened(old: Shape, new: Shape) -> list[tuple[str, str]]:
     return found
 
 
+def descends(commit: str, ancestor: str) -> bool:
+    command = ["git", "merge-base", "--is-ancestor", ancestor, commit]
+    return subprocess.run(command, cwd=REPO, check=False).returncode == 0
+
+
 def original(old: str, new: str) -> str:
+    source = f"{CRATES_IN_REPO}/{old}"
     added = git(
         "log",
         "--no-renames",
@@ -453,8 +572,27 @@ def original(old: str, new: str) -> str:
         "--",
         f"{CRATES_IN_REPO}/{new}",
     )
-    revision = f"{added.decode().strip()}^" if added.strip() else "HEAD"
-    return git("show", f"{revision}:{CRATES_IN_REPO}/{old}").decode("utf-8")
+    moved = added.decode().strip()
+    if not moved:
+        return git("show", f"HEAD:{source}").decode("utf-8")
+    later = git("rev-list", "--full-history", "HEAD", f"^{moved}", "--", source).decode().split()
+    merged_in = [commit for commit in later if not descends(commit, moved)]
+    revision = merged_in[0] if merged_in else f"{moved}^"
+    return git("show", f"{revision}:{source}").decode("utf-8")
+
+
+@functools.cache
+def facade_exports() -> frozenset[Leaf]:
+    exports: set[Leaf] = set()
+    for path in sorted((CRATES / "iceberg/src").rglob("*.rs")):
+        shape = Shape(path.read_text(encoding="utf-8"), "iceberg")
+        exports |= {(tuple(name.split("::")), alias) for name, alias, seen in shape.uses if seen}
+    return frozenset(exports)
+
+
+def now_in_facade(old: Shape, new: Shape) -> list[tuple[str, str | None, bool]]:
+    gone = [leaf for leaf in (old.uses - new.uses).elements() if leaf[2]]
+    return [leaf for leaf in gone if (tuple(leaf[0].split("::")), leaf[1]) in facade_exports()]
 
 
 def kinds(old: str, new: str) -> collections.Counter[str]:
@@ -510,6 +648,10 @@ def compare(verbose: bool) -> int:
             print(f"document edited: {new}")
             continue
         old_shape, new_shape = Shape(before, "iceberg"), Shape(after, layer)
+        for leaf in now_in_facade(old_shape, new_shape):
+            old_shape.uses[leaf] -= 1
+            print(f"export now made by the facade: {new}: {leaf[0]}")
+        old_shape.uses = +old_shape.uses
         problems = [
             name
             for name in ("comments", "literals", "tokens", "uses")
@@ -538,9 +680,25 @@ def compare(verbose: bool) -> int:
     return 1 if failures else 0
 
 
+def names_by_crate() -> dict[str, frozenset[str]]:
+    found: dict[str, set[str]] = collections.defaultdict(set)
+    for path in sorted(CRATES.rglob("*.rs")):
+        layer = layer_of(f"{CRATES_IN_REPO}/{path.relative_to(CRATES)}")
+        if layer != "iceberg":
+            found[layer] |= set(NAME.findall(mask(path.read_text(encoding="utf-8"))))
+    return {layer: frozenset(names) for layer, names in found.items()}
+
+
+def search_name(label: str) -> str:
+    parts = [part for part in re.split(r"::|\(\)\.", label) if part != "builder"]
+    return next((part for part in reversed(parts) if part not in COMMON_NAMES), "")
+
+
 def list_widened() -> int:
-    print("| File | Items now public |")
-    print("|---|---|")
+    print("| File | Items now public | Named in |")
+    print("|---|---|---|")
+    named = names_by_crate()
+    order = list(IDENT)
     for layer, old, new in read_moves():
         if not new.endswith(".rs") or not (CRATES / new).exists():
             continue
@@ -551,7 +709,10 @@ def list_widened() -> int:
             for name, label in items:
                 grouped.setdefault(name, []).append(f"`{label}`")
             text = "; ".join(f"{name}: {', '.join(labels)}" for name, labels in grouped.items())
-            print(f"| `crates/{new}` | {text} |")
+            wanted = {search_name(label) for _, label in items}
+            above = order[order.index(layer) + 1 :]
+            users = [crate for crate in above if wanted & named.get(crate, frozenset())]
+            print(f"| `crates/{new}` | {text} | {', '.join(users)} |")
     return 0
 
 
@@ -571,8 +732,9 @@ def explain(old: Shape, new: Shape) -> None:
 
 
 def layer_of(name: str) -> str:
-    crate = name.removeprefix(f"{CRATES_IN_REPO}/").split("/")[0]
-    return crate if crate in IDENT else "iceberg"
+    inside = name.removeprefix(f"{CRATES_IN_REPO}/")
+    owners = [layer for layer, path in DIRECTORY.items() if inside.startswith(f"{path}/")]
+    return owners[0] if owners else "iceberg"
 
 
 def gather(revision: str) -> dict[str, collections.Counter[str]]:

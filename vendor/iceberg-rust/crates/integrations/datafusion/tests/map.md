@@ -87,7 +87,7 @@ Integration tests for `iceberg-datafusion`. They register an `IcebergTableProvid
 
 ## Pointers
 
-- **Up:** [crates/integrations/datafusion/](..) · **Related:** [crates/iceberg/src/scan/map.md](../../../iceberg/src/scan/map.md), [crates/iceberg/src/transaction/map.md](../../../iceberg/src/transaction/map.md), [task/f6c-branch-following-reads-ledger.md](../../../../task/f6c-branch-following-reads-ledger.md)
+- **Up:** [crates/integrations/datafusion/](..) · **Related:** [crates/scan/src/scan/map.md](../../../scan/src/scan/map.md), [crates/txn/src/transaction/map.md](../../../txn/src/transaction/map.md), [task/f6c-branch-following-reads-ledger.md](../../../../task/f6c-branch-following-reads-ledger.md)
 
 ## Debug
 
@@ -106,4 +106,4 @@ Integration tests for `iceberg-datafusion`. They register an `IcebergTableProvid
 
 ### Escalate to
 
-- [../../iceberg/src/scan/map.md#debug](../../../iceberg/src/scan/map.md#debug)
+- [../../iceberg/src/scan/map.md#debug](../../../scan/src/scan/map.md#debug)

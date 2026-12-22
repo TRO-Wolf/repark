@@ -18,9 +18,10 @@ an imported file without recording it below and running
   `iceberg-catalog-glue`, `iceberg-catalog-s3tables` and `iceberg-storage-opendal`.
 - `iceberg-sketches`, which `iceberg` depends on.
 - `iceberg_test_utils`, a dev-dependency of four of those crates.
-- Five crates split out of `iceberg` here: `repark-iceberg-error`, `repark-avro`,
-  `repark-iceberg-io`, `repark-iceberg-format` and `repark-iceberg-expr`. A sixth,
-  `repark-iceberg-doc-names`, only serves their documentation tests.
+- Eleven crates split out of `iceberg` here: `repark-iceberg-error`, `repark-avro`,
+  `repark-iceberg-io`, `repark-iceberg-format`, `repark-iceberg-expr`, `repark-iceberg-read`,
+  `repark-iceberg-scan`, `repark-iceberg-write`, `repark-iceberg-catalog`, `repark-iceberg-txn` and
+  `repark-iceberg-maintenance`. A twelfth, `repark-iceberg-doc-names`, only serves documentation tests.
 - The root manifest, `Cargo.lock`, `rust-toolchain.toml`, `LICENSE` and `NOTICE`.
 - `docs/ENGINE_CONTRACT.md` and `docs/parity/`.
 - RePark's own `docs/split-plan.md` and `split/`.
@@ -83,28 +84,32 @@ The same error-text and path rules reach Google Cloud Storage and OSS, which are
 
 ## Split into crates
 
-On 2026-12-22 the lowest layers of the `iceberg` crate moved into five crates. The
-[split plan](docs/split-plan.md) gives the layers, the reasons and every item that became public.
-Behaviour did not change. Byte identity with the source ended for the files named here.
+On 2026-12-22 the `iceberg` crate was split into eleven crates, in two parts. What is left of it is a
+facade. The [split plan](docs/split-plan.md) gives the layers, the reasons and every item that became
+public. Behaviour did not change. Byte identity with the source ended for the files named here.
 
 | Commit | What changed |
 |---|---|
-| `e41eb97a4`, `4f09d20a2`, `db241edad`, `fc9837248`, `bd8319aeb`, `7a6358994` | Refactors inside `iceberg`. Items and tests moved between files, so that the later moves touch only paths and visibility |
-| `935ca0cb0` | `split/split_crates.py` and `split/moves.tsv`, which lists the 141 moved files |
+| `e41eb97a4`, `4f09d20a2`, `db241edad`, `fc9837248`, `bd8319aeb`, `7a6358994` | Part 1, refactors inside `iceberg`. Items and tests moved between files, so that the later moves touch only paths and visibility |
+| `935ca0cb0` | `split/split_crates.py` and `split/moves.tsv` |
 | `b75d860a5`, `1bd3b99bd`, `ffc233e54`, `463ad7e7e`, `52aa07140` | One crate each: error, Avro, I/O, format, expressions. The maps of `variant` and `spec/manifest` followed later |
+| `a509a4cac` | The second import row, merged. `error.rs` and `io/storage/config/mod.rs` had moved to `crates/error` and `crates/io`, and have its changes there |
+| `9db42455a`, `1feeed772`, `13333e612`, `ae9376d64`, `26706abf5`, `ec2a6fc51`, `b3899a736` | Part 2, refactors inside `iceberg` |
+| `09375c5eb` | The script and the list of moves, extended to the upper crates |
+| `92fc8f72f`, `7ac4a9d6f`, `b122fbd7c`, `8e9302660`, `223db790c`, `8ddf99529` | One crate each: reader, scan, writers, catalog, transactions, maintenance |
 
+- `split/moves.tsv` lists the 480 moved files.
 - `split/split_crates.py move` ran `git mv` and rewrote the crate paths. The files were then formatted
   with the `rustfmt` and the settings of the source repository.
 - `split/split_crates.py check` compares each moved file with the file before its move. It fails if
   a comment, a literal, an import or a line of code differs beyond crate paths, visibility, the test
   gate and line wrapping. It needs the commits above in the history.
-- `split/split_crates.py balance 4e40836bd` counts all comments, literals and code in the vendored Rust
+- `split/split_crates.py balance ab08b7aab` counts all comments, literals and code in the vendored Rust
   files before the split and now, so it covers the refactors too.
-- `crates/iceberg` keeps a facade: every public path of the source still resolves.
-- Files that stayed in `crates/iceberg` changed only where they name a moved module: `lib.rs`, the
-  `mod.rs` files of `arrow`, `avro`, `catalog`, `expr` and `io`, `utils.rs`, `delete_file_index.rs`,
-  `catalog/table_metadata_cache.rs`, one test in `arrow/caching_delete_file_loader.rs`, two maps and
-  `Cargo.toml`.
+- `crates/iceberg` is the facade: every public path of the source still resolves.
+- No Rust file of the source is left in `crates/iceberg/src` except `lib.rs`, `io/mod.rs` and
+  `arrow/mod.rs`, which hold re-exports. The integration tests and `testdata/` did not change.
+- The crates beside `iceberg` did not change, except for paths in three maps.
 
 ## Building and testing
 
@@ -128,5 +133,4 @@ cargo test --locked --workspace --all-features --doc
 
 The three excluded test binaries need the Docker services of the source repository.
 [The workflow](../../.github/workflows/iceberg-vendor.yml) runs the same commands. These
-tests resolve the versions in this `Cargo.lock`, which are older than RePark's for some
-packages, such as Arrow 58.4.0 against 58.4.2.
+tests resolve the versions in this `Cargo.lock`, not those in RePark's.
