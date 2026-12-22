@@ -30,8 +30,6 @@ mod partition;
 mod partition_key_new_tests;
 mod partitioning;
 mod promotion;
-#[cfg(test)]
-mod promotion_tests;
 mod schema;
 mod snapshot;
 mod snapshot_summary;

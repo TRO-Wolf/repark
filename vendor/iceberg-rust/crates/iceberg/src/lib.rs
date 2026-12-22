@@ -98,6 +98,8 @@ mod runtime;
 
 pub mod arrow;
 pub(crate) mod delete_file_index;
+#[cfg(test)]
+mod format_tests;
 pub mod test_utils;
 mod utils;
 pub mod writer;
