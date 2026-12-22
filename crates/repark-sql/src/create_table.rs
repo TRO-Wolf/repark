@@ -279,6 +279,7 @@ async fn execute_staged_create(
             &snapshot_extra,
             replace_write,
             replace_base,
+            cx.catalogs.is_path_based(&target.catalog_name),
         )
         .await?;
     }
@@ -292,10 +293,12 @@ async fn publish_staged_with_summary(
     snapshot_extra: &[(String, String)],
     replace_write: bool,
     replace_base: Option<String>,
+    path_based: bool,
 ) -> Result<()> {
     use iceberg::transaction::{ApplyTransactionAction, Transaction};
 
-    let staged_table = staged.table().clone();
+    let staged_table =
+        repark_iceberg::write::staged_publish_table(&staged, path_based).map_err(iceberg_err)?;
     let mode = staged.mode();
     let written = repark_iceberg::write::written_paths(&data_files);
     let tx = Transaction::new(&staged_table);
@@ -382,6 +385,7 @@ async fn resolve_placement(
     }
 
     let location = resolve_location(target, properties, policy).await?;
+    catalogs.refuse_custom_location(&target.catalog_name, &target.ident(), &location)?;
     let file_io =
         repark_iceberg::catalog::file_io_for_location(&location, target.catalog.properties())?;
     Ok(Placement::StagedCreate {

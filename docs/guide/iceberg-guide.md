@@ -63,17 +63,18 @@ written to `local.ns.t` is now reachable only as `local.ns.t`, exactly as in Spa
 
 ## Catalogs
 
-Four catalog kinds are recognized. Two are for AWS, one is for local work, one is not Iceberg at
+Five catalog kinds are recognized. Two are for AWS, two are for local work, one is not Iceberg at
 all:
 
 | `type` | What it is |
 |---|---|
 | `glue` | AWS Glue Data Catalog — the **primary** production catalog |
 | `s3tables` | Amazon S3 Tables — the **secondary** one |
+| `hadoop` | a local warehouse directory that sessions share, with each other and with Spark's `HadoopCatalog` |
 | `memory` | repark's own in-process catalog over a warehouse directory: local development and tests, no AWS |
 | `postgres` / `postgresql` / `jdbc` | a **non-Iceberg** JDBC read catalog; the config parses, engine-core registration is not implemented |
 
-Anything else — `rest`, `hadoop`, `hive`, a misspelling — refuses at `getOrCreate` naming the key,
+Anything else — `rest`, `hive`, a misspelling — refuses at `getOrCreate` naming the key,
 the value it did not recognize, and the set it accepts:
 
 ```python
@@ -88,8 +89,15 @@ the value it did not recognize, and the set it accepts:
 ```text
 IllegalArgumentException: repark config error: spark.sql.catalog.warehouse_only.type /
 repark.sql.catalog.warehouse_only.type has an unrecognized value 'hive' (expected 'glue',
-'s3tables', 'memory', 'postgres', or 'jdbc')
+'s3tables', 'memory', 'hadoop', 'postgres', or 'jdbc')
 ```
+
+With `type` set to `hadoop`, a new session finds the tables that are already in the warehouse, and an
+open one reads what another session commits at its next statement. Two sessions can write one table:
+the first commit of a version wins, and the other writer retries on top of it. A namespace is a
+directory, so it takes no comment, properties or location, and neither does a table `LOCATION`. Use
+`memory` for those. The table list of a `memory` catalog ends with its session. The cases that differ
+from Spark are in the registry row `HADOOP-LOCAL-DISCOVERY-1`.
 
 ### The conf keys
 
@@ -99,9 +107,9 @@ same property *different* values under both fails loud naming both keys rather t
 
 | Key | Meaning |
 |---|---|
-| `spark.sql.catalog.<name>.type` | `glue` / `s3tables` / `memory` / `postgres` |
+| `spark.sql.catalog.<name>.type` | `glue` / `s3tables` / `hadoop` / `memory` / `postgres` |
 | `spark.sql.catalog.<name>.catalog-impl` | the Java class-name spelling, if that is what your existing config carries; the suffix decides the kind |
-| `spark.sql.catalog.<name>.warehouse` | warehouse location — **required** for `memory` and for `glue` |
+| `spark.sql.catalog.<name>.warehouse` | warehouse location — **required** for `hadoop`, `memory` and `glue` |
 | `spark.sql.catalog.<name>.table_bucket_arn` | S3 Tables' table-bucket ARN. If it is absent and `warehouse` holds an ARN, the ARN is carried across |
 | `spark.sql.catalog.<name>.catalog_id` | Glue: the AWS account that owns the catalog (this is the key, not `glue.id`) |
 | `spark.sql.catalog.<name>.uri` | Glue: an endpoint override |

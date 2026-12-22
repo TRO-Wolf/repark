@@ -120,5 +120,12 @@ pub fn file_io_for_location<S: BuildHasher>(
     props: &HashMap<String, String, S>,
 ) -> Result<FileIO> {
     let factory = storage_factory_for_location(location)?;
-    Ok(FileIOBuilder::new(factory).with_props(props.iter()).build())
+    Ok(file_io_from(factory, props))
+}
+
+pub(crate) fn file_io_from<S: BuildHasher>(
+    factory: Arc<dyn StorageFactory>,
+    props: &HashMap<String, String, S>,
+) -> FileIO {
+    FileIOBuilder::new(factory).with_props(props.iter()).build()
 }

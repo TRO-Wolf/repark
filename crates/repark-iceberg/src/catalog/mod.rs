@@ -17,9 +17,11 @@ mod changelog_view;
 mod counting_storage;
 mod encryption_guard;
 mod files;
+mod hadoop;
 mod incremental_append;
 mod io_stats;
 pub(crate) mod lineage_columns;
+mod live_provider;
 mod location;
 mod metadata_columns;
 mod no_overwrite_storage;
@@ -36,7 +38,7 @@ pub use provider::{
 };
 // Engine-side adapter for session `refresh_catalog_provider`, hoisted from v1 catalog_ops.
 pub use builders::{
-    glue_catalog, glue_catalog_counted, iceberg_to_datafusion, memory_catalog,
+    glue_catalog, glue_catalog_counted, hadoop_catalog, iceberg_to_datafusion, memory_catalog,
     memory_catalog_cached, memory_catalog_cached_with_props, s3tables_catalog,
     s3tables_catalog_counted,
 };
@@ -59,6 +61,7 @@ pub use encryption_guard::{
     EncryptionGuardCatalog, GuardedCatalog, begin_staged_create, guard_table,
 };
 pub use files::write_text_file;
+pub use hadoop::{custom_location_refusal, is_local_warehouse, versions as hadoop_versions};
 pub use iceberg::TableMetadataCacheStats;
 pub use iceberg::arrow::ParquetFooterCacheStats;
 pub use incremental_append::{AppendWindow, IncrementalAppendTableProvider};
@@ -69,6 +72,7 @@ pub use io_stats::{
 pub use lineage_columns::{
     LineageColumnsTableProvider, table_serves_row_lineage, user_field_names,
 };
+pub use live_provider::{LiveCatalogProvider, SchemaWrap};
 pub use location::{
     NAMESPACE_LOCATION_PROPERTY, NAMESPACE_LOCATION_URI_PROPERTY, file_io_for_location,
     mirror_namespace_location_keys, resolve_namespace_location, storage_factory_for_location,
@@ -214,6 +218,9 @@ pub async fn register_iceberg_catalog(
     name: &str,
     catalog: Arc<dyn Catalog>,
 ) -> Result<()> {
+    if provider::already_live(ctx, &catalog, name) {
+        return Ok(());
+    }
     let provider = build_iceberg_catalog_provider(catalog).await?;
     ctx.register_catalog(name, provider);
     Ok(())

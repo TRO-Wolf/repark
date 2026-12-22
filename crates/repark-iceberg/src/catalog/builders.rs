@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 use std::hash::BuildHasher;
+use std::path::Path;
 use std::sync::Arc;
 
 use datafusion::error::{DataFusionError, Result};
@@ -17,7 +18,8 @@ use crate::catalog::counting_storage::{
     CountingStorageFactory, glue_default_storage_factory, s3tables_default_storage_factory,
 };
 use crate::catalog::encryption_guard::EncryptionGuardCatalog;
-use crate::catalog::location::storage_factory_for_location;
+use crate::catalog::hadoop::HadoopCatalog;
+use crate::catalog::location::{file_io_from, storage_factory_for_location};
 
 /// Build the AWS-free in-memory catalog over `warehouse` for local development and tests.
 /// # Errors
@@ -90,6 +92,39 @@ pub(crate) async fn memory_catalog_wired(
         .await
         .map_err(iceberg_to_datafusion)?;
     Ok(EncryptionGuardCatalog::install(Arc::new(catalog)))
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub async fn hadoop_catalog<S: BuildHasher>(
+    warehouse: &str,
+    root: &Path,
+    caches: &CatalogCaches,
+    props: &HashMap<String, String, S>,
+) -> Result<Arc<dyn Catalog>> {
+    let catalog = path_catalog(warehouse, root, caches, clone_props(props)).await?;
+    Ok(EncryptionGuardCatalog::install(Arc::new(catalog)))
+}
+
+pub(crate) async fn path_catalog(
+    warehouse: &str,
+    root: &Path,
+    caches: &CatalogCaches,
+    props: HashMap<String, String>,
+) -> Result<HadoopCatalog> {
+    let factory = Arc::new(CountingStorageFactory::new(
+        storage_factory_for_location(warehouse)?,
+        caches.io_counters(),
+    ));
+    let file_io = file_io_from(factory.clone(), &props);
+    let mut view_props = props.clone();
+    view_props.insert(MEMORY_CATALOG_WAREHOUSE.to_string(), warehouse.to_string());
+    let views = MemoryCatalogBuilder::default()
+        .with_storage_factory(factory)
+        .load("hadoop", view_props)
+        .await
+        .map_err(iceberg_to_datafusion)?;
+    HadoopCatalog::new(warehouse, root, caches, props, file_io, views)
+        .map_err(iceberg_to_datafusion)
 }
 
 /// Build the AWS Glue catalog from `props`.

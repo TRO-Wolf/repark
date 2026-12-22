@@ -101,7 +101,7 @@ See [../map.md](../map.md).
 
 - [staged_publish_cleanup.rs](staged_publish_cleanup.rs) — **STAGED-PUBLISH-CLEANUP-1 (2026-11-04):** the Spark door's staged CTAS, RTAS and CREATE TABLE publishes (the D2 table and nine probes); `pins: staged-publish-cleanup-1/C-001`. CORPUS-CHECKER-REPAIR-1 (2026-11-13): all 39 rows, kill and rename emulated.
 
-- [hadoop_discovery_catalog_cells.rs](hadoop_discovery_catalog_cells.rs) — **CORPUS-CHECKER-REPAIR-1 (2026-11-13):** 84 hadoop-discovery catalog rows (D8), both doors, exact class-and-text goldens, no state change, negative controls.
+- [hadoop_discovery_catalog_cells.rs](hadoop_discovery_catalog_cells.rs) — 84 hadoop-discovery catalog rows (D8), both doors, no state change. Since 2026-12-22 (HADOOP-LOCAL-DISCOVERY-1) 63 equal Spark's recorded answers and 21, `SHOW TABLES IN` on the stock native door, keep their golden refusal.
 
 - [ctas_query_failure_cleanup.rs](ctas_query_failure_cleanup.rs) — **CTAS-QUERY-FAILURE-CLEANUP-1 (2026-11-11):** failing CTAS creates (F1–F6 × sql/cor × hadoop/memory × v2/v3) leave no metadata and refuse on every read (RePark text); fast path leaves no data; K1 writes nothing, K2 keeps success metadata, K4 keeps the live table, K3 keeps the options stray.
 

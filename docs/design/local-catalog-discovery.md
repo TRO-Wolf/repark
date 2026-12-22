@@ -118,6 +118,7 @@ next to `CaseName`. Names with a space, a dot, a percent sign or an accent work.
 | `DROP NAMESPACE` with a table or any other content | "Namespace n is not empty", `CASCADE` too | the same for tables | as Spark, see below |
 | `CREATE TABLE hc.absent.t` | creates the namespace too | namespace not found | unchanged |
 | `CREATE VIEW hc.n.v` | not supported | works for the session | unchanged |
+| `CREATE TABLE` through RePark's native SQL door | — | writes to `<warehouse>/repark_ansi_ctas/hc/n/t` | `<warehouse>/n/t`, where the other sessions look |
 
 ## `DROP TABLE`
 
@@ -153,9 +154,11 @@ matter once another session can look at the directory:
 
 - The hint is written to a temporary file and renamed. Two sessions that write `9` and `10` into one open
   file can leave `90`, and a hint that names a missing version makes the table unreadable.
-- `CREATE OR REPLACE … AS SELECT` with writer options stages version N+2 and leaves N+1 free. The publish
-  now takes N+1 with an exclusive create and removes the staged file, so that no other commit fits in
-  between.
+- `CREATE OR REPLACE … AS SELECT` with writer options staged its metadata as version N+2 and left N+1
+  free. If another session commits N+1, its next reader walks on to the staged file and the commit is
+  gone. The staged file now has a name that is no version, like the one of a new table. The publish
+  takes N+1 with the exclusive create and removes the staged file. This statement no longer leaves a
+  gap in the version numbers.
 
 **Remote warehouses.** With an `s3://` warehouse the type keeps the memory catalog. It could not be
 tested here, and object stores need another commit rule.
