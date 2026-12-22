@@ -128,9 +128,12 @@ that stay in `iceberg` keep their `crate::spec::…` paths, which resolve throug
 
 - `testdata/` stays in `crates/iceberg`, because its integration tests read most of it. The format
   crate gets a symbolic link to it.
-- The documentation examples say `use iceberg::spec::…`. They keep that text. The format crate has a
-  dev-dependency on itself under the name `iceberg`, so the examples compile against the crate they
-  document. It is not an edge to the `iceberg` package.
+- The documentation examples say `use iceberg::spec::…` and `use iceberg::io::…`. They keep that text,
+  so the format and I/O crates need something named `iceberg` in their tests. `crates/doc_names`
+  re-exports the two crates under those paths, and both have it as a dev-dependency renamed to
+  `iceberg`. A dev-dependency on the real `iceberg` crate would point up the graph and would build
+  everything to test the smallest crate. A dev-dependency of the format crate on itself does not
+  work, because Cargo ignores its new name.
 - Some helpers were compiled only under `cfg(test)` and are used by tests that are now in a crate
   above: `Snapshot::parent_snapshot`, `new_unchecked` of three predicate types, the parse counter in
   `ocf.rs`, the predicate and deletion-vector fixtures, and the sort in `to_i64_entry` that makes

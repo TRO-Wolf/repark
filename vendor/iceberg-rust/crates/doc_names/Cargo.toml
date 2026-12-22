@@ -1,0 +1,18 @@
+[package]
+name = "repark-iceberg-doc-names"
+edition = { workspace = true }
+homepage = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+publish = false
+
+description = "Gives documentation examples of the lower crates the paths of the iceberg crate"
+license = { workspace = true }
+repository = { workspace = true }
+
+[features]
+format = ["dep:repark-iceberg-format"]
+
+[dependencies]
+repark-iceberg-format = { workspace = true, optional = true }
+repark-iceberg-io = { workspace = true }

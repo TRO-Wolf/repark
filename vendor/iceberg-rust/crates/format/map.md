@@ -13,6 +13,6 @@ Iceberg specification types and their codecs. It depends on [error](../error/map
 | `src/puffin/`, `src/delete_vector.rs`, `src/variant/` | Puffin files, deletion vectors, the variant format ([map](src/variant/map.md)) |
 
 - `testdata` is a link to `crates/iceberg/testdata`.
-- The dev-dependency `iceberg` is this crate under another name. The documentation examples need it.
+- The dev-dependency `iceberg` is [doc_names](../doc_names/map.md). The documentation examples need it.
 - The `test-support` feature opens test helpers to the crates above. Only dev-dependencies set it.
 - Layers: [split plan](../../docs/split-plan.md).

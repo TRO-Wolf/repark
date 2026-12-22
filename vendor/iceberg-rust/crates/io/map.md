@@ -9,5 +9,6 @@
 | `src/storage/{local_fs,memory}.rs` | The two back ends in this crate. OpenDAL is `crates/storage/opendal`. |
 | `src/storage/config/` | Property names and parsing for S3, GCS, OSS and Azure |
 
+- The dev-dependency `iceberg` is [doc_names](../doc_names/map.md), for the documentation examples.
 - The manifest cache needs manifests: `crates/iceberg/src/io/object_cache.rs`.
 - Layers: [split plan](../../docs/split-plan.md).

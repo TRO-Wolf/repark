@@ -19,7 +19,8 @@ an imported file without recording it below and running
 - `iceberg-sketches`, which `iceberg` depends on.
 - `iceberg_test_utils`, a dev-dependency of four of those crates.
 - Five crates split out of `iceberg` here: `repark-iceberg-error`, `repark-avro`,
-  `repark-iceberg-io`, `repark-iceberg-format` and `repark-iceberg-expr`.
+  `repark-iceberg-io`, `repark-iceberg-format` and `repark-iceberg-expr`. A sixth,
+  `repark-iceberg-doc-names`, only serves their documentation tests.
 - The root manifest, `Cargo.lock`, `rust-toolchain.toml`, `LICENSE` and `NOTICE`.
 - `docs/ENGINE_CONTRACT.md` and `docs/parity/`.
 - RePark's own `docs/split-plan.md` and `split/`.
@@ -85,7 +86,7 @@ This is a workspace of its own. RePark excludes it and builds the crates as path
 dependencies with RePark's lockfile, toolchain and profiles.
 
 `Cargo.lock` is the source commit's file. It still lists the packages of the crates left
-out and does not list the five new crates, so `--locked` fails until Cargo updates it. The
+out and does not list the new crates, so `--locked` fails until Cargo updates it. The
 update keeps every version. Test a copy so that the tree stays equal to the manifest:
 
 ```bash

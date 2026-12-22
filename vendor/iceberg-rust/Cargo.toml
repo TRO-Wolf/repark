@@ -19,6 +19,7 @@
 members = [
   "crates/avro",
   "crates/catalog/*",
+  "crates/doc_names",
   "crates/error",
   "crates/expr",
   "crates/format",

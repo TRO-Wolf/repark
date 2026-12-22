@@ -50,7 +50,7 @@ zstd = { workspace = true }
 
 [dev-dependencies]
 arrow-cast = { workspace = true }
-iceberg = { package = "repark-iceberg-format", path = "." }
+iceberg = { package = "repark-iceberg-doc-names", path = "../doc_names", features = ["format"] }
 pretty_assertions = { workspace = true }
 repark-avro = { workspace = true, features = ["test-support"] }
 tempfile = { workspace = true }
