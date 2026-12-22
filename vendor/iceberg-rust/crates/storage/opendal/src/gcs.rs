@@ -27,7 +27,10 @@ use opendal::Operator;
 use opendal::services::GcsConfig;
 use url::Url;
 
-use crate::utils::{from_opendal_error, is_truthy};
+use crate::utils::{
+    HttpBackend, checked_relative_path, from_opendal_error, is_truthy, location_bucket,
+    redacted_location,
+};
 
 /// Parse iceberg properties to [`GcsConfig`].
 pub(crate) fn gcs_config_parse(mut m: HashMap<String, String>) -> Result<GcsConfig> {
@@ -70,13 +73,31 @@ pub(crate) fn gcs_config_parse(mut m: HashMap<String, String>) -> Result<GcsConf
     Ok(cfg)
 }
 
+pub(crate) fn gcs_resolve(location: &str) -> Result<(String, &str)> {
+    let bucket = location_bucket(location, "gcs", "bucket is required")?;
+    let relative_path = checked_relative_path(HttpBackend::Gcs, location, &["gs"], &bucket)?
+        .ok_or_else(|| {
+            Error::new(
+                ErrorKind::DataInvalid,
+                format!(
+                    "Invalid gcs url: {}, should be under gs://{bucket}",
+                    redacted_location(location)
+                ),
+            )
+        })?;
+    Ok((bucket, relative_path))
+}
+
 /// Build a new OpenDAL [`Operator`] based on a provided [`GcsConfig`].
 pub(crate) fn gcs_config_build(cfg: &GcsConfig, path: &str) -> Result<Operator> {
     let url = Url::parse(path)?;
     let bucket = url.host_str().ok_or_else(|| {
         Error::new(
             ErrorKind::DataInvalid,
-            format!("Invalid gcs url: {path}, bucket is required"),
+            format!(
+                "Invalid gcs url: {}, bucket is required",
+                redacted_location(path)
+            ),
         )
     })?;
 

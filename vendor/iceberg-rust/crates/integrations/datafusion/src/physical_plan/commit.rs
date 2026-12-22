@@ -40,6 +40,9 @@ use iceberg::writer::partitioning::fanout_writer::ascending_partition_order;
 
 use crate::physical_plan::commit_order::apply_commit_order;
 use crate::physical_plan::delete::IsolationLevel;
+use crate::physical_plan::operation_id::{
+    IcebergOperationId, commit_error, refuse_marked_operation_id, refuse_reused_operation_id,
+};
 use crate::physical_plan::{DATA_FILES_COL_NAME, WRITE_PARTITION_INDEX_COL_NAME};
 use crate::to_datafusion_error;
 
@@ -266,11 +269,16 @@ impl ExecutionPlan for IcebergCommitExec {
         let stage_only = self.stage_only;
         let caller_properties = self.snapshot_properties.clone();
         let session_config = context.session_config().clone();
+        let supplied_operation_id = session_config.get_extension::<IcebergOperationId>();
 
         // Process the input streams from all partitions and commit the data files
         let stream = futures::stream::once(async move {
             let mut data_files: Vec<(u64, DataFile)> = Vec::new();
             let mut total_record_count: u64 = 0;
+
+            if let Some(supplied) = &supplied_operation_id {
+                refuse_marked_operation_id(&table, supplied.as_str())?;
+            }
 
             // Execute and collect results from the input coalesced plan
             let mut batch_stream = input_plan.execute(0, context)?;
@@ -369,9 +377,15 @@ impl ExecutionPlan for IcebergCommitExec {
             // summaries for this id before re-running. The id is action state, so the transaction's
             // internal refresh-re-apply loop reuses the SAME id — a retried attempt can never mint a
             // second stamp (the idempotency evidence stays unique).
-            let operation_id = uuid::Uuid::new_v4().to_string();
+            let operation_id = match supplied_operation_id {
+                Some(supplied) => {
+                    refuse_reused_operation_id(catalog.as_ref(), &table, supplied.as_str()).await?;
+                    supplied.as_str().to_string()
+                }
+                None => uuid::Uuid::new_v4().to_string(),
+            };
             let snapshot_properties =
-                HashMap::from([(OPERATION_ID_PROP.to_string(), operation_id)]);
+                HashMap::from([(OPERATION_ID_PROP.to_string(), operation_id.clone())]);
 
             // Create a transaction and commit the data files per the DML write operation.
             let tx = Transaction::new(&table);
@@ -398,7 +412,7 @@ impl ExecutionPlan for IcebergCommitExec {
                     );
                     action
                         .apply(tx)
-                        .map_err(to_datafusion_error)?
+                        .map_err(|error| commit_error(error, &operation_id))?
                         .commit(catalog.as_ref())
                         .await
                 }
@@ -446,7 +460,7 @@ impl ExecutionPlan for IcebergCommitExec {
                     );
                     action
                         .apply(tx)
-                        .map_err(to_datafusion_error)?
+                        .map_err(|error| commit_error(error, &operation_id))?
                         .commit(catalog.as_ref())
                         .await
                 }
@@ -458,7 +472,7 @@ impl ExecutionPlan for IcebergCommitExec {
                     ));
                 }
             };
-            committed.map_err(to_datafusion_error)?;
+            committed.map_err(|error| commit_error(error, &operation_id))?;
 
             Self::make_count_batch(total_record_count)
         })
@@ -471,6 +485,9 @@ impl ExecutionPlan for IcebergCommitExec {
     }
 }
 
+#[cfg(test)]
+#[path = "commit_operation_id_tests.rs"]
+mod operation_id_tests;
 #[cfg(test)]
 #[path = "commit_snapshot_properties_tests.rs"]
 mod snapshot_properties_tests;

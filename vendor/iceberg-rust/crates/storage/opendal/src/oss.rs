@@ -23,7 +23,9 @@ use opendal::services::OssConfig;
 use opendal::{Configurator, Operator};
 use url::Url;
 
-use crate::utils::from_opendal_error;
+use crate::utils::{
+    HttpBackend, checked_relative_path, from_opendal_error, location_bucket, redacted_location,
+};
 
 /// Parse iceberg props to oss config.
 pub(crate) fn oss_config_parse(mut m: HashMap<String, String>) -> Result<OssConfig> {
@@ -41,13 +43,31 @@ pub(crate) fn oss_config_parse(mut m: HashMap<String, String>) -> Result<OssConf
     Ok(cfg)
 }
 
+pub(crate) fn oss_resolve(location: &str) -> Result<(String, &str)> {
+    let bucket = location_bucket(location, "oss", "missing bucket")?;
+    let relative_path = checked_relative_path(HttpBackend::Oss, location, &["oss"], &bucket)?
+        .ok_or_else(|| {
+            Error::new(
+                ErrorKind::DataInvalid,
+                format!(
+                    "Invalid oss url: {}, should be under oss://{bucket}",
+                    redacted_location(location)
+                ),
+            )
+        })?;
+    Ok((bucket, relative_path))
+}
+
 /// Build new opendal operator from give path.
 pub(crate) fn oss_config_build(cfg: &OssConfig, path: &str) -> Result<Operator> {
     let url = Url::parse(path)?;
     let bucket = url.host_str().ok_or_else(|| {
         Error::new(
             ErrorKind::DataInvalid,
-            format!("Invalid oss url: {path}, missing bucket"),
+            format!(
+                "Invalid oss url: {}, missing bucket",
+                redacted_location(path)
+            ),
         )
     })?;
 
