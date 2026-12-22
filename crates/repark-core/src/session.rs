@@ -7,7 +7,6 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 use aws_config::{BehaviorVersion, SdkConfig};
 use datafusion::execution::runtime_env::RuntimeEnvBuilder;
 use datafusion::prelude::{DataFrame, SessionConfig, SessionContext};
-use iceberg::memory::MEMORY_CATALOG_METADATA_NAMING;
 use iceberg::{Catalog, NamespaceIdent, TableIdent};
 use repark_common::{Error, Result};
 use repark_iceberg::catalog::session_tables::session_catalog_provider;
@@ -514,21 +513,8 @@ impl ReparkSession {
     /// Build and register one parsed [`CatalogSpec`] via its matching `repark-catalog` builder.
     async fn register_catalog_spec(&self, spec: &CatalogSpec) -> Result<()> {
         match spec.kind {
-            CatalogKind::Memory => {
-                // Parsing guarantees a non-empty `warehouse` prop for the memory kind.
-                let warehouse = spec
-                    .props
-                    .get(catalog_config::WAREHOUSE_PROP)
-                    .map(String::as_str)
-                    .unwrap_or_default();
-                let props = spec
-                    .props
-                    .get_key_value(MEMORY_CATALOG_METADATA_NAMING)
-                    .map(|(key, value)| (key.clone(), value.clone()))
-                    .into_iter()
-                    .collect();
-                self.register_memory_catalog_with_props(&spec.name, warehouse, props)
-                    .await
+            CatalogKind::Memory | CatalogKind::Hadoop => {
+                self.register_warehouse_catalog(spec).await
             }
             CatalogKind::Glue => {
                 let catalog = repark_iceberg::catalog::glue_catalog_counted(

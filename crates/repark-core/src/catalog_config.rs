@@ -30,6 +30,7 @@ pub enum CatalogKind {
     S3Tables,
     /// The AWS-free in-memory catalog over a local-filesystem warehouse.
     Memory,
+    Hadoop,
     /// PostgreSQL read catalog.
     Postgres,
     Refused,
@@ -239,6 +240,12 @@ impl Block {
         }
 
         let mut props = crate::catalog_kind::with_type_naming(self.props, self.hadoop_type);
+        let kind = crate::catalog_kind::kind_of_block(
+            kind,
+            self.hadoop_type,
+            self.kind_from_impl.is_some(),
+            &props,
+        );
         if kind == CatalogKind::S3Tables {
             translate_s3tables_arn(&name, &mut props)?;
         }

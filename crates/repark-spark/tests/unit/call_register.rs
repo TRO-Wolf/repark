@@ -569,3 +569,42 @@ async fn call_unknown_procedure_lists_register_table() {
         "supported-procedure list must include register_table: {message}"
     );
 }
+
+#[tokio::test]
+async fn a_table_that_spark_wrote_is_read_and_written_by_name_in_its_warehouse() {
+    let fixture = materialize_spark_v3_fixture();
+    let (parent, table) = SPARK_V3_WAREHOUSE.rsplit_once('/').expect("a path");
+    let namespace = parent.trim_start_matches('/');
+    let name = format!("hc.{namespace}.`{table}`");
+    let mut counts = Vec::new();
+    for statement in [
+        None,
+        Some("INSERT INTO {T} SELECT * FROM {T} LIMIT 1"),
+        None,
+    ] {
+        let session = repark_core::ReparkSession::builder()
+            .with_extension(Arc::new(crate::SparkExtension))
+            .with_sql_dialect(Arc::new(crate::SparkDialect))
+            .config("spark.sql.catalog.hc.type", "hadoop")
+            .config("spark.sql.catalog.hc.warehouse", "/")
+            .build()
+            .expect("session");
+        session
+            .register_configured_catalogs()
+            .await
+            .expect("catalogs");
+        if let Some(statement) = statement {
+            let sql = statement.replace("{T}", &name);
+            let frame = session.sql(&sql).await.expect("insert");
+            frame.collect().await.expect("insert");
+        }
+        let frame = session
+            .sql(&format!("SELECT * FROM {name}"))
+            .await
+            .expect("select");
+        counts.push(frame.count().await.expect("count"));
+    }
+    assert_eq!(counts, [37, 38, 38]);
+    let next = fixture.metadata_file.replace("v8.metadata", "v9.metadata");
+    assert!(Path::new(&next).is_file());
+}

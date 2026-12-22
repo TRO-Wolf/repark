@@ -185,11 +185,12 @@ def _reopened_state(warehouse: Path, catalog: str, table: str) -> TableState:
     )
     fresh = _open(warehouse)
     try:
-        fresh.sql(f"CREATE NAMESPACE {catalog}.ns").collect()
-        fresh.sql(
-            f"CALL {catalog}.system.register_table("
-            f"table => 'ns.{table}', metadata_file => '{metadata}')"
-        ).collect()
+        if catalog != "hd":
+            fresh.sql(f"CREATE NAMESPACE {catalog}.ns").collect()
+            fresh.sql(
+                f"CALL {catalog}.system.register_table("
+                f"table => 'ns.{table}', metadata_file => '{metadata}')"
+            ).collect()
         return _state(fresh, catalog, table)
     finally:
         fresh.stop()
