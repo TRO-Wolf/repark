@@ -420,14 +420,6 @@ impl NamespaceScopedCatalog {
         Self::listing(inner, only, TableListing::Live)
     }
 
-    pub(crate) fn naming(
-        inner: Arc<dyn Catalog>,
-        only: NamespaceIdent,
-        named: Vec<TableIdent>,
-    ) -> Self {
-        Self::listing(inner, only, TableListing::Named(named))
-    }
-
     pub(crate) fn listing(
         inner: Arc<dyn Catalog>,
         only: NamespaceIdent,

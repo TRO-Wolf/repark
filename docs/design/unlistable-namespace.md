@@ -1,6 +1,6 @@
 # A session beside a namespace it cannot list
 
-Written December 22, 2026, before the code.
+Written December 22, 2026, before the code, and completed with it.
 
 ## The failure
 
@@ -10,8 +10,8 @@ its own namespaces cannot use RePark on a shared catalog. The nightly AWS accept
 this since December 20, 2026: another namespace appeared in the table bucket, and its listing answers
 `AccessDeniedException`.
 
-The same happens for one throttled or timed-out listing, and in every call that builds the provider
-again: `refresh_catalog_provider`, `spark.catalog.refreshTable`, and the name refresh after a write.
+The same happens for one throttled or timed-out listing, and in the calls that list again:
+`refresh_catalog_provider`, `create_namespace`, and the native door's name refresh after a write.
 
 ## What registration does
 
@@ -40,8 +40,8 @@ Glue and S3 Tables answer the second row without a request, so the service sees 
 on first use, `SparkCatalog.initialize` lists nothing, and each `SHOW TABLES` asks again. The vendored
 provider lists a namespace on its first use. For RePark it would save `N` requests per session. It would
 also change an answer: today a table that another process creates after the session started is not found
-by `SELECT` until `REFRESH TABLE` or a refresh of the catalog, and with a late listing it would be found
-if nobody had named the namespace yet. Two tests pin the present answer. The owner can decide on it
+by `SELECT` until the catalog is refreshed, and with a late listing it would be found if nobody had named
+the namespace yet. Two tests pin the present answer. The owner can decide on it
 separately.
 
 ## What a statement does in an unlisted namespace
@@ -74,8 +74,8 @@ an old list.
 ## The error text
 
 The two AWS catalogs put the debug form of the whole SDK response into their error: the message three
-times, all headers and the raw body. For a failed listing, and for a failed load in an
-unlisted namespace, RePark reads the code and the message out of it:
+times, all headers and the raw body. For a failed listing, and for a failed load in an unlisted
+namespace, RePark reads the code and the message out of it:
 
 ```
 Unexpected => Cannot list the tables of namespace `other`: AccessDeniedException: User: … is not
@@ -119,6 +119,18 @@ fails:
 | `listTables` when the listing fails | the names from the last refresh, without a word | the error |
 | `tableExists` when the check of the namespace fails | that error | the answer of the check of the table |
 | The dbt adapter, when the listing of an existing schema fails | an empty schema. dbt then builds an incremental model from the start and replaces its table | an error |
+
+## What a live AWS proof needs
+
+Nothing here was run against AWS. The tests use a scripted catalog and the real Glue and S3 Tables
+clients against a local endpoint. One cell in the acceptance module could prove it live. It needs:
+
+- a namespace in the acceptance table bucket for which the role has no `s3tables:ListTables`, with one
+  table that the role may read (`s3tables:GetTable`, `s3tables:GetTableData`);
+- for Glue, a database for which the role has no `glue:GetTables`, with one table that it may read.
+
+The cell starts a session, reads that table by name, and expects `SHOW TABLES IN` and `listTables` on the
+namespace to raise with `AccessDeniedException` while the role's own namespace lists.
 
 ## Where each part is
 

@@ -92,7 +92,15 @@ pub(super) fn unlisted_schema(
     })))
 }
 
-fn schema_over(
+pub(super) fn base_table(namespace: &NamespaceIdent, name: &str) -> TableIdent {
+    let base = name
+        .rsplit_once('$')
+        .filter(|(base, kind)| !base.is_empty() && MetadataTableType::try_from(*kind).is_ok())
+        .map_or(name, |(base, _)| base);
+    TableIdent::new(namespace.clone(), base.to_string())
+}
+
+pub(super) fn schema_over(
     catalog: &Arc<dyn Catalog>,
     namespace: &NamespaceIdent,
     listing: TableListing,
@@ -124,14 +132,6 @@ impl UnlistedSchema {
         self.resolved.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn base_table(&self, name: &str) -> TableIdent {
-        let base = name
-            .rsplit_once('$')
-            .filter(|(base, kind)| !base.is_empty() && MetadataTableType::try_from(*kind).is_ok())
-            .map_or(name, |(base, _)| base);
-        TableIdent::new(self.namespace.clone(), base.to_string())
-    }
-
     async fn missing_or(
         &self,
         error: iceberg::Error,
@@ -159,7 +159,7 @@ impl SchemaProvider for UnlistedSchema {
         if self.is_listed() {
             return self.directory.table(name).await;
         }
-        let table = self.base_table(name);
+        let table = base_table(&self.namespace, name);
         let named = self.schema(TableListing::Named(vec![table.clone()]))?;
         let failure = match named.table(name).await {
             Err(DataFusionError::External(failure)) => failure,
@@ -183,7 +183,7 @@ impl SchemaProvider for UnlistedSchema {
         if self.is_listed() {
             return self.directory.register_table(name, table);
         }
-        self.schema(TableListing::Present(self.base_table(&name)))?
+        self.schema(TableListing::Present(base_table(&self.namespace, &name)))?
             .register_table(name, table)
     }
 
@@ -191,7 +191,7 @@ impl SchemaProvider for UnlistedSchema {
         if self.is_listed() {
             return self.directory.deregister_table(name);
         }
-        self.schema(TableListing::Present(self.base_table(name)))?
+        self.schema(TableListing::Present(base_table(&self.namespace, name)))?
             .deregister_table(name)
     }
 
@@ -199,7 +199,7 @@ impl SchemaProvider for UnlistedSchema {
         if self.is_listed() {
             return self.directory.table_exist(name);
         }
-        self.schema(TableListing::NotAbsent(self.base_table(name)))
+        self.schema(TableListing::NotAbsent(base_table(&self.namespace, name)))
             .is_ok_and(|schema| schema.table_exist(name))
     }
 }
