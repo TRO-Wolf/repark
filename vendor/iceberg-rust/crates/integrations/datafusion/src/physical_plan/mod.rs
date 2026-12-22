@@ -26,6 +26,9 @@ pub(crate) mod delete_legacy_merge;
 #[cfg(test)]
 mod exact_count_tests;
 pub(crate) mod expr_to_predicate;
+pub(crate) mod file_groups;
+#[cfg(test)]
+mod file_groups_tests;
 #[cfg(test)]
 mod list_null_tests;
 pub(crate) mod metadata_scan;
@@ -51,5 +54,6 @@ pub(crate) const DATA_FILES_COL_NAME: &str = "data_files";
 pub(crate) const WRITE_PARTITION_INDEX_COL_NAME: &str = "write_partition_index";
 
 pub use commit_order::DataFileCommitOrder;
+pub use file_groups::split_files_by_size;
 pub use project::project_with_partition;
 pub use scan::{IcebergScanOptions, IcebergTableScan, ensure_iceberg_scan_options};

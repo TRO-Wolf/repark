@@ -38,8 +38,8 @@ use std::sync::Arc;
 use datafusion::arrow::array::{
     Array, ArrayRef, BooleanArray, Int64Array, RecordBatch, StringArray, UInt64Array,
 };
-use datafusion::arrow::compute::filter_record_batch;
 use datafusion::arrow::compute::kernels::zip::zip;
+use datafusion::arrow::compute::{filter_record_batch, not};
 use datafusion::arrow::datatypes::{DataType, Field, Schema as ArrowSchema, SchemaRef};
 use datafusion::common::{DataFusionError, Result as DFResult};
 use datafusion::execution::{SendableRecordBatchStream, TaskContext};
@@ -68,9 +68,10 @@ use iceberg::writer::file_writer::rolling_writer::RollingFileWriterBuilder;
 use iceberg::writer::{IcebergWriter, IcebergWriterBuilder};
 
 use super::cow_affected::{live_data_file_partitions, resolve_affected_data_files};
+use super::file_groups::{CopyOnWriteFiles, MatchedRows, RewriteRows};
 use super::row_lineage::{
-    StreamingDataFileWriter, attach_lineage, attach_update_lineage, cow_scan_stream,
-    filter_lineage_columns, push_lineage_scan_columns,
+    StreamingDataFileWriter, attach_lineage, attach_update_lineage, filter_lineage_columns,
+    push_lineage_scan_columns,
 };
 use super::snapshot_target::{
     maybe_to_branch, maybe_validate_from_snapshot, resolve_scan_snapshot_id,
@@ -277,7 +278,7 @@ impl ExecutionPlan for IcebergDeleteExec {
     fn execute(
         &self,
         partition: usize,
-        _context: Arc<TaskContext>,
+        context: Arc<TaskContext>,
     ) -> DFResult<SendableRecordBatchStream> {
         if partition != 0 {
             return Err(DataFusionError::Internal(format!(
@@ -319,6 +320,7 @@ impl ExecutionPlan for IcebergDeleteExec {
                         isolation,
                         commit_branch.as_deref(),
                         partition_spec,
+                        &context,
                     )
                     .await?
                 }
@@ -576,38 +578,22 @@ async fn copy_on_write_delete(
     isolation: IsolationLevel,
     commit_branch: Option<&str>,
     partition_spec: PartitionSpecRef,
+    context: &Arc<TaskContext>,
 ) -> DFResult<u64> {
     let scan_snapshot_id =
         resolve_scan_snapshot_id(table, commit_branch).map_err(to_datafusion_error)?;
 
-    let mut stream = cow_scan_stream(table, table_schema, scan_snapshot_id, prune.clone()).await?;
-    let mut deleted: u64 = 0;
-    let mut affected: HashSet<String> = HashSet::new();
-
-    while let Some(batch) = stream.try_next().await.map_err(to_datafusion_error)? {
-        let file_col = batch
-            .column_by_name(RESERVED_COL_NAME_FILE)
-            .ok_or_else(|| {
-                DataFusionError::Internal("delete scan missing _file column".to_string())
-            })?;
-        let table_batch = table_column_batch(&batch, table_schema)?;
-        // `match_mask` collapses NULL → false (3VL) and is all-true when there is no predicate.
-        let mask = match_mask(&predicate, &table_batch)?;
-
-        let paths = decode_file_paths_batch(file_col)?;
-        for (row, path) in paths.iter().enumerate() {
-            if mask.value(row) {
-                deleted += 1;
-                if !affected.contains(*path) {
-                    affected.insert((*path).to_string());
-                }
-            }
-        }
-    }
-
-    // Rust drops a shadowed value at scope end, not at the shadowing point. Release pass 1's scan
-    // state explicitly, so the peak really is one scan plus one batch.
-    drop(stream);
+    let files = CopyOnWriteFiles::plan(
+        table,
+        table_schema,
+        scan_snapshot_id,
+        prune.clone(),
+        Arc::clone(context),
+    )
+    .await?;
+    let (deleted, affected) = files
+        .matched_rows(matched_rows_by_file(predicate.clone(), table_schema))
+        .await?;
 
     // No deleted rows → no-op. This also skips the second scan: a zero-match DELETE reads once.
     if deleted == 0 {
@@ -622,55 +608,14 @@ async fn copy_on_write_delete(
     let new_files = if predicate.is_none() {
         Vec::new()
     } else {
-        let mut stream =
-            cow_scan_stream(table, table_schema, scan_snapshot_id, prune.clone()).await?;
-        // Build the writer on the first batch that HAS survivors. A DELETE that empties every
-        // affected file must not fail inside a constructor it never needed.
-        let mut data_writer: Option<StreamingDataFileWriter> = None;
-
-        while let Some(batch) = stream.try_next().await.map_err(to_datafusion_error)? {
-            let num_rows = batch.num_rows();
-            let file_col = batch
-                .column_by_name(RESERVED_COL_NAME_FILE)
-                .ok_or_else(|| {
-                    DataFusionError::Internal("delete scan missing _file column".to_string())
-                })?;
-            let table_batch = table_column_batch(&batch, table_schema)?;
-            // Pass 2 is an independent scan, so no per-batch state from pass 1 aligns with it.
-            let delete_mask = match_mask(&predicate, &table_batch)?;
-
-            let paths = decode_file_paths_batch(file_col)?;
-            let keep: BooleanArray = (0..num_rows)
-                .map(|row| !delete_mask.value(row) && affected.contains(paths[row]))
-                .collect();
-            if keep.true_count() == 0 {
-                continue;
-            }
-
-            let mut surviving = filter_record_batch(&table_batch, &keep)
-                .map_err(|e| DataFusionError::ArrowError(Box::new(e), None))?;
-            if let Some((row_id, last_updated)) = filter_lineage_columns(&batch, &keep)? {
-                surviving = attach_lineage(surviving, row_id, last_updated)?;
-            }
-            if data_writer.is_none() {
-                data_writer = Some(StreamingDataFileWriter::try_new(
-                    table,
-                    partition_spec.clone(),
-                )?);
-            }
-            let Some(writer) = data_writer.as_mut() else {
-                return Err(DataFusionError::Internal(
-                    "copy-on-write DELETE writer was not initialized".to_string(),
-                ));
-            };
-            writer.write_batch(surviving).await?;
-        }
-
-        // No survivors ⇒ no writer was built ⇒ an empty Vec, so no empty data file is committed.
-        match data_writer {
-            Some(writer) => writer.finish().await?,
-            None => Vec::new(),
-        }
+        files
+            .rewrite(
+                &affected,
+                partition_spec,
+                &[],
+                surviving_rows(predicate, table_schema),
+            )
+            .await?
     };
 
     // Commit: remove the affected source files, add the rewritten ones. The removals carry FULL
@@ -702,6 +647,71 @@ async fn copy_on_write_delete(
         .map_err(to_datafusion_error)?;
 
     Ok(deleted)
+}
+
+fn matched_rows_by_file(
+    predicate: Option<Arc<dyn PhysicalExpr>>,
+    table_schema: &SchemaRef,
+) -> MatchedRows {
+    let table_schema = Arc::clone(table_schema);
+    Arc::new(move |batch| {
+        let mask = match_mask(&predicate, &table_column_batch(batch, &table_schema)?)?;
+        let mut matched: HashMap<String, u64> = HashMap::new();
+        if mask.true_count() == 0 {
+            return Ok(matched);
+        }
+        let file_col = batch
+            .column_by_name(RESERVED_COL_NAME_FILE)
+            .ok_or_else(|| {
+                DataFusionError::Internal("copy-on-write scan missing _file column".to_string())
+            })?;
+        for (row, path) in decode_file_paths_batch(file_col)?.into_iter().enumerate() {
+            if mask.value(row) {
+                match matched.get_mut(path) {
+                    Some(rows) => *rows += 1,
+                    None => {
+                        matched.insert(path.to_string(), 1);
+                    }
+                }
+            }
+        }
+        Ok(matched)
+    })
+}
+
+fn surviving_rows(
+    predicate: Option<Arc<dyn PhysicalExpr>>,
+    table_schema: &SchemaRef,
+) -> RewriteRows {
+    let table_schema = Arc::clone(table_schema);
+    Arc::new(move |batch| {
+        let table_batch = table_column_batch(batch, &table_schema)?;
+        let keep = not(&match_mask(&predicate, &table_batch)?)?;
+        if keep.true_count() == 0 {
+            return Ok(None);
+        }
+        let surviving = filter_record_batch(&table_batch, &keep)?;
+        Ok(Some(match filter_lineage_columns(batch, &keep)? {
+            Some((row_id, last_updated)) => attach_lineage(surviving, row_id, last_updated)?,
+            None => surviving,
+        }))
+    })
+}
+
+fn updated_rows(
+    predicate: Option<Arc<dyn PhysicalExpr>>,
+    assignments: &[(usize, Arc<dyn PhysicalExpr>)],
+    table_schema: &SchemaRef,
+) -> RewriteRows {
+    let table_schema = Arc::clone(table_schema);
+    let assignments = assignments.to_vec();
+    Arc::new(move |batch| {
+        let table_batch = table_column_batch(batch, &table_schema)?;
+        let mask = match_mask(&predicate, &table_batch)?;
+        let rewritten = apply_assignments(&table_batch, &assignments, &table_schema, Some(&mask))?;
+        let every_row = BooleanArray::from(vec![true; batch.num_rows()]);
+        attach_update_lineage(batch, &every_row, rewritten, Some(&mask)).map(Some)
+    })
 }
 
 /// Evaluate the `WHERE` predicate (or all-true when `None`) over `table_batch` to a NULL-free keep mask
@@ -923,37 +933,22 @@ pub(crate) async fn copy_on_write_update(
     isolation: IsolationLevel,
     commit_branch: Option<&str>,
     partition_spec: PartitionSpecRef,
+    context: &Arc<TaskContext>,
 ) -> DFResult<u64> {
     let scan_snapshot_id =
         resolve_scan_snapshot_id(table, commit_branch).map_err(to_datafusion_error)?;
 
-    let mut stream = cow_scan_stream(table, table_schema, scan_snapshot_id, prune.clone()).await?;
-    let mut updated: u64 = 0;
-    let mut affected: HashSet<String> = HashSet::new();
-
-    while let Some(batch) = stream.try_next().await.map_err(to_datafusion_error)? {
-        let file_col = batch
-            .column_by_name(RESERVED_COL_NAME_FILE)
-            .ok_or_else(|| {
-                DataFusionError::Internal("update scan missing _file column".to_string())
-            })?;
-        let table_batch = table_column_batch(&batch, table_schema)?;
-        let mask = match_mask(&predicate, &table_batch)?;
-
-        let paths = decode_file_paths_batch(file_col)?;
-        for (row, path) in paths.iter().enumerate() {
-            // A row is updated iff the predicate is TRUE (`match_mask` already coerced NULL → false).
-            if mask.value(row) {
-                updated += 1;
-                if !affected.contains(*path) {
-                    affected.insert((*path).to_string());
-                }
-            }
-        }
-    }
-
-    // Release pass 1's exhausted scan: a shadowed binding keeps its state alive for all of pass 2.
-    drop(stream);
+    let files = CopyOnWriteFiles::plan(
+        table,
+        table_schema,
+        scan_snapshot_id,
+        prune.clone(),
+        Arc::clone(context),
+    )
+    .await?;
+    let (updated, affected) = files
+        .matched_rows(matched_rows_by_file(predicate.clone(), table_schema))
+        .await?;
 
     // No updated rows → no-op, and the second scan is skipped.
     if updated == 0 {
@@ -962,55 +957,18 @@ pub(crate) async fn copy_on_write_update(
 
     // Pass 2 — re-scan and rewrite affected files only. Matched rows take the new SET values; other
     // rows of the SAME affected file keep their original values. Nothing accumulates.
-    let mut stream = cow_scan_stream(table, table_schema, scan_snapshot_id, prune.clone()).await?;
-    // Eager construction is safe here, unlike the DELETE path: `updated > 0` means at least one file
-    // is affected, and every row of an affected file is rewritten.
-    let mut data_writer = StreamingDataFileWriter::try_new(table, partition_spec)?;
-
-    while let Some(batch) = stream.try_next().await.map_err(to_datafusion_error)? {
-        let num_rows = batch.num_rows();
-        let file_col = batch
-            .column_by_name(RESERVED_COL_NAME_FILE)
-            .ok_or_else(|| {
-                DataFusionError::Internal("update scan missing _file column".to_string())
-            })?;
-
-        let table_batch = table_column_batch(&batch, table_schema)?;
-
-        let paths = decode_file_paths_batch(file_col)?;
-        let keep_affected: BooleanArray = (0..num_rows)
-            .map(|row| affected.contains(paths[row]))
-            .collect();
-        if keep_affected.true_count() == 0 {
-            continue;
-        }
-
-        let affected_batch = filter_record_batch(&table_batch, &keep_affected)
-            .map_err(|e| DataFusionError::ArrowError(Box::new(e), None))?;
-
-        // Evaluate the mask over `affected_batch` instead of caching pass 1's. The old cache was
-        // indexed by batch POSITION, and pass 2 is an independent scan whose batch boundaries need
-        // not match, so it could apply one batch's mask to another batch's rows.
-        let affected_match_mask = match_mask(&predicate, &affected_batch)?;
-
-        let rewritten = apply_assignments(
-            &affected_batch,
-            assignments,
-            table_schema,
-            Some(&affected_match_mask),
-        )?;
-        let rewritten = attach_update_lineage(
-            &batch,
-            &keep_affected,
-            rewritten,
-            Some(&affected_match_mask),
-        )?;
-        data_writer.write_batch(rewritten).await?;
-    }
-
-    // The writer routes each row by its POST-assignment values, so a partition-key-changing UPDATE
-    // moves the row to the new partition.
-    let new_files = data_writer.finish().await?;
+    let assigned: Vec<String> = assignments
+        .iter()
+        .map(|(column, _)| table_schema.field(*column).name().clone())
+        .collect();
+    let new_files = files
+        .rewrite(
+            &affected,
+            partition_spec,
+            &assigned,
+            updated_rows(predicate, assignments, table_schema),
+        )
+        .await?;
 
     // Commit: remove the affected source files, add the rewritten ones. The removals carry FULL
     // metadata, not bare paths, because the §5 conflicting-deletes check needs partition and metrics.

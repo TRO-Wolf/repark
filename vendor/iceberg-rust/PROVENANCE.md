@@ -7,7 +7,8 @@
 | Upstream | [apache/iceberg-rust](https://github.com/apache/iceberg-rust), cut at `7ef4063` (2026-03-10) with the v0.9.1 release (`a78bd0d`, 2026-04-27) merged |
 | Licence | Apache-2.0, [LICENSE](LICENSE) and [NOTICE](NOTICE) |
 
-Every file here except this one and `MANIFEST.sha256` comes from that commit.
+Every file here except this one, `MANIFEST.sha256` and the files listed as added comes from that
+commit.
 `make check-iceberg-vendor` compares the tree with the manifest. Do not edit
 an imported file without recording it below and running
 `python3 scripts/check_iceberg_vendor.py --write`.
@@ -39,6 +40,15 @@ Links from the imported documents into those directories are dead here.
 |---|---|---|
 | `Cargo.toml` | Six lines removed: the members `crates/examples`, `crates/integration_tests` and `crates/sqllogictest`, and the path entries of the HMS, REST and SQL catalogs | They name crates that were left out |
 | `crates/iceberg/testdata/interop/manage_snapshots/*/java_evolved.metadata.json` (seven files) | The home directory at the start of `metadata-log[0].metadata-file` became `/workspace` | The original names a developer's machine. `interop_manage_snapshots.rs` compares refs and the current snapshot id, not this field |
+| `crates/integrations/datafusion/src/physical_plan/delete.rs`, `update.rs` and `row_lineage.rs` | Copy-on-write DELETE and UPDATE run over file groups. `cow_scan_stream` became `cow_scan`, which returns the scan | Both passes ran in one task. |
+| `crates/integrations/datafusion/src/lib.rs`, `src/physical_plan/mod.rs` and `src/physical_plan/map.md` | The new module, the export of `split_files_by_size` and the map rows | As above |
+
+Added files, written for RePark:
+
+| File | Purpose |
+|---|---|
+| `crates/integrations/datafusion/src/physical_plan/file_groups.rs` | Reads and rewrites file groups as DataFusion partitions |
+| `crates/integrations/datafusion/src/physical_plan/file_groups_tests.rs` | Its tests |
 
 Compare with the source:
 
@@ -48,7 +58,7 @@ git -C fork checkout bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9
 diff -rq fork vendor/iceberg-rust | grep -v '^Only in fork'
 ```
 
-The output names the eight modified files, this file and the manifest.
+The output names the 14 modified files, the two added files, this file and the manifest.
 
 ## Building and testing
 

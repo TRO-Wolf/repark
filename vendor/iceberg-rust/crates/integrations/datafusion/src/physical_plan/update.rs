@@ -134,7 +134,7 @@ impl ExecutionPlan for IcebergUpdateExec {
     fn execute(
         &self,
         partition: usize,
-        _context: Arc<TaskContext>,
+        context: Arc<TaskContext>,
     ) -> DFResult<SendableRecordBatchStream> {
         if partition != 0 {
             return Err(DataFusionError::Internal(format!(
@@ -180,6 +180,7 @@ impl ExecutionPlan for IcebergUpdateExec {
                         isolation,
                         commit_branch.as_deref(),
                         partition_spec,
+                        &context,
                     )
                     .await?
                 }
