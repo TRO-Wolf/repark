@@ -137,6 +137,8 @@ DATA_FILE_FUNCTIONS = frozenset({"is_deletion_vector", "referenced_data_file_loc
 TEST_GATE = 'any(test, feature = "test-support")'
 CRATE_BUILDER = 'build_method(vis = "pub(crate)")'
 OPEN_BUILDER = 'build_method(vis = "pub")'
+BUILDER_OWNER = re.compile(rf"{re.escape(OPEN_BUILDER)}[^{{]*?struct (\w+)")
+COMMON_NAMES = frozenset({"build", "eval", "get", "lock", "new"})
 
 Segments = tuple[str, ...]
 
@@ -434,7 +436,7 @@ def marked(match: re.Match[str]) -> str:
 
 class Shape:
     def __init__(self, source: str, layer: str) -> None:
-        self.open_builders = source.count(OPEN_BUILDER)
+        self.builders = frozenset(BUILDER_OWNER.findall(source))
         source = source.replace(TEST_GATE, "test").replace(CRATE_BUILDER, OPEN_BUILDER)
         spans = opaque(source)
         masked = mask(source)
@@ -545,7 +547,7 @@ def widened(old: Shape, new: Shape) -> list[tuple[str, str]]:
             header = []
         else:
             header.append(token)
-    found += [("fn", "build of a derived builder")] * (new.open_builders - old.open_builders)
+    found += [("fn", f"{owner}::builder().build") for owner in new.builders - old.builders]
     found += [
         (name, label)
         for (name, label), exposure in new.names.items()
@@ -678,9 +680,25 @@ def compare(verbose: bool) -> int:
     return 1 if failures else 0
 
 
+def names_by_crate() -> dict[str, frozenset[str]]:
+    found: dict[str, set[str]] = collections.defaultdict(set)
+    for path in sorted(CRATES.rglob("*.rs")):
+        layer = layer_of(f"{CRATES_IN_REPO}/{path.relative_to(CRATES)}")
+        if layer != "iceberg":
+            found[layer] |= set(NAME.findall(mask(path.read_text(encoding="utf-8"))))
+    return {layer: frozenset(names) for layer, names in found.items()}
+
+
+def search_name(label: str) -> str:
+    parts = [part for part in re.split(r"::|\(\)\.", label) if part != "builder"]
+    return next((part for part in reversed(parts) if part not in COMMON_NAMES), "")
+
+
 def list_widened() -> int:
-    print("| File | Items now public |")
-    print("|---|---|")
+    print("| File | Items now public | Named in |")
+    print("|---|---|---|")
+    named = names_by_crate()
+    order = list(IDENT)
     for layer, old, new in read_moves():
         if not new.endswith(".rs") or not (CRATES / new).exists():
             continue
@@ -691,7 +709,10 @@ def list_widened() -> int:
             for name, label in items:
                 grouped.setdefault(name, []).append(f"`{label}`")
             text = "; ".join(f"{name}: {', '.join(labels)}" for name, labels in grouped.items())
-            print(f"| `crates/{new}` | {text} |")
+            wanted = {search_name(label) for _, label in items}
+            above = order[order.index(layer) + 1 :]
+            users = [crate for crate in above if wanted & named.get(crate, frozenset())]
+            print(f"| `crates/{new}` | {text} | {', '.join(users)} |")
     return 0
 
 
