@@ -137,10 +137,12 @@ pub(super) fn discard(holder: &Path, table: &Path) {
     let Err(error) = fs::remove_dir_all(holder) else {
         return;
     };
-    for entry in fs::read_dir(table).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if fs::remove_dir_all(&path).is_err() {
-            let _ = fs::remove_file(&path);
+    if fs::symlink_metadata(table).is_ok_and(|kind| kind.is_dir()) {
+        for entry in fs::read_dir(table).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if fs::remove_dir_all(&path).is_err() {
+                let _ = fs::remove_file(&path);
+            }
         }
     }
     if fs::remove_dir_all(holder).is_err() && fs::symlink_metadata(holder).is_ok() {

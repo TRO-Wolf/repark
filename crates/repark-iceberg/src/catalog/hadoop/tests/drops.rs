@@ -551,3 +551,27 @@ async fn a_directory_that_is_already_gone_is_no_error() {
     assert_eq!(gone.kind(), ErrorKind::TableNotFound);
     assert!(dropped(&bed).is_empty());
 }
+
+#[tokio::test]
+async fn a_link_in_the_place_of_the_moved_directory_is_not_followed() {
+    let bed = Bed::new();
+    let outside = TempDir::new().expect("directory");
+    put(&outside.path().join("kept/file"));
+    put(&outside.path().join("kept/inner/file"));
+    let before = tree(outside.path());
+    let holder = bed.path("ns/.repark-dropped-link");
+    fs::create_dir_all(&holder).expect("holder");
+    let table = holder.join("t");
+    symlink(outside.path().join("kept"), &table).expect("link");
+    mode(&holder, 0o555);
+    let writable = fs::write(holder.join("probe"), "").is_ok();
+    if !writable {
+        discard(&holder, &table);
+        assert!(table.is_symlink());
+    }
+    mode(&holder, 0o755);
+    assert_eq!(tree(outside.path()), before);
+    discard(&holder, &table);
+    assert!(!holder.exists());
+    assert_eq!(tree(outside.path()), before);
+}
