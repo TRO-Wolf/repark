@@ -211,7 +211,7 @@ impl Catalog for FaultCatalog {
 
     async fn drop_table(&self, table: &TableIdent) -> iceberg::Result<()> {
         self.fault()?;
-        self.inner.drop_table(table).await
+        self.published(self.inner.drop_table(table).await)
     }
 
     async fn table_exists(&self, table: &TableIdent) -> iceberg::Result<bool> {

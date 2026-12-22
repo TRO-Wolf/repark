@@ -20,7 +20,7 @@ GLUE_ACTIONS = {
 }
 
 
-class Refused(Exception):
+class RefusedError(Exception):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
@@ -75,17 +75,17 @@ class FakeTableService:
         code = self.refusals.get((action, namespace))
         if code is None:
             return
-        raise Refused(code, denial(action) if code == DENIED else "Rate exceeded")
+        raise RefusedError(code, denial(action) if code == DENIED else "Rate exceeded")
 
     def tables(self, namespace: str) -> dict[str, dict[str, Any]]:
         if namespace not in self.namespaces:
-            raise Refused("NotFoundException", f"The namespace {namespace} does not exist.")
+            raise RefusedError("NotFoundException", f"The namespace {namespace} does not exist.")
         return self.namespaces[namespace]
 
     def table(self, namespace: str, name: str) -> dict[str, Any]:
         found = self.tables(namespace).get(name)
         if found is None:
-            raise Refused("NotFoundException", f"The table {name} does not exist.")
+            raise RefusedError("NotFoundException", f"The table {name} does not exist.")
         return found
 
     def next_token(self) -> str:
@@ -155,12 +155,12 @@ class FakeTableService:
                 self.tables(namespace).pop(name, None)
                 return {}
         self.unknown.append(f"{method} {path}")
-        raise Refused("NotFoundException", f"unscripted {method} {path}")
+        raise RefusedError("NotFoundException", f"unscripted {method} {path}")
 
     def create_table(self, namespace: str, name: str) -> dict[str, Any]:
         tables = self.tables(namespace)
         if name in tables:
-            raise Refused("ConflictException", f"The table {name} already exists.")
+            raise RefusedError("ConflictException", f"The table {name} already exists.")
         tables[name] = {
             "versionToken": self.next_token(),
             "warehouseLocation": f"s3://{BUCKET}/{namespace}/{name}",
@@ -170,7 +170,7 @@ class FakeTableService:
     def update_location(self, namespace: str, name: str, sent: dict[str, Any]) -> dict[str, Any]:
         table = self.table(namespace, name)
         if sent["versionToken"] != table["versionToken"]:
-            raise Refused("ConflictException", "stale version token")
+            raise RefusedError("ConflictException", "stale version token")
         table["versionToken"] = self.next_token()
         table["metadataLocation"] = sent["metadataLocation"]
         return {
@@ -207,7 +207,7 @@ class FakeTableService:
                     }
                 }
         self.unknown.append(target)
-        raise Refused("NotFoundException", f"unscripted {target}")
+        raise RefusedError("NotFoundException", f"unscripted {target}")
 
 
 class FakeHandler(BaseHTTPRequestHandler):
@@ -226,6 +226,17 @@ class FakeHandler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
+
+    def listing(self, query: str) -> None:
+        prefix = f"/{BUCKET}/" + parse_qs(query).get("prefix", [""])[0]
+        found = [
+            f"<Contents><Key>{key.removeprefix(f'/{BUCKET}/')}</Key><Size>{len(held)}</Size>"
+            f'<LastModified>{CREATED}</LastModified><ETag>"0"</ETag></Contents>'
+            for key, held in sorted(self.service.objects.items())
+            if key.startswith(prefix)
+        ]
+        body = "".join(["<ListBucketResult>", *found, "</ListBucketResult>"])
+        self.reply(200, {"Content-Type": "application/xml"}, body.encode())
 
     def storage(self, key: str, body: bytes) -> None:
         objects = self.service.objects
@@ -256,6 +267,9 @@ class FakeHandler(BaseHTTPRequestHandler):
         split = urlsplit(self.path)
         target = self.headers.get("x-amz-target")
         with self.service.lock:
+            if split.path.rstrip("/") == f"/{BUCKET}":
+                self.listing(split.query)
+                return
             if split.path.startswith(f"/{BUCKET}/"):
                 self.storage(unquote(split.path), body)
                 return
@@ -265,12 +279,12 @@ class FakeHandler(BaseHTTPRequestHandler):
                 else:
                     query = {name: values[0] for name, values in parse_qs(split.query).items()}
                     answer = self.service.s3tables(self.command, split.path, query, body)
-            except Refused as refused:
+            except RefusedError as refused:
                 self.refusal(refused, target is not None)
                 return
         self.reply(200, {"Content-Type": "application/json"}, json.dumps(answer).encode())
 
-    def refusal(self, refused: Refused, glue: bool) -> None:
+    def refusal(self, refused: RefusedError, glue: bool) -> None:
         code = refused.code
         if glue:
             code = "EntityNotFoundException" if code == "NotFoundException" else code

@@ -52,12 +52,13 @@ separately.
 | … and the load fails | if the catalog says that the table does not exist: "not found", as always. Otherwise an error with the table's name and the service's code and message |
 | `SHOW TABLES IN`, `SHOW TABLE EXTENDED`, `spark.catalog.listTables` | asks the catalog, as in every namespace. A refusal is an error with the namespace's name and the service's code and message |
 | `SHOW NAMESPACES`, `USE`, `DESCRIBE NAMESPACE` | unchanged, they list no table |
-| `SHOW TABLES` of the native door and `information_schema` | lists the other namespaces. The rows of this one are missing, and a warning with the reason is logged |
+| `SHOW TABLES` of the native door and `information_schema` | lists the other namespaces in full. Of this one it shows the tables that the session has resolved by name, and a warning with the reason is logged |
 | `DROP NAMESPACE`, `CALL remove_orphan_files` | refused with the listing error, because both must see every table before they delete |
 | A write | commits. The name refresh after it tries the listing once and does not fail the statement |
 
-`information_schema` spans every namespace and its interface has no way to report an error for one of
-them. It shows what the role may see, as the SQL standard has it.
+`information_schema` spans every namespace, and its interface cannot report an error for one of them. The
+resolved names are in it because the native door answers `SHOW COLUMNS FROM t` and `SHOW CREATE TABLE t`
+from it: without them both would return no row for a table that exists.
 
 ## What is kept, and for how long
 
@@ -72,8 +73,8 @@ an old list.
 
 ## The error text
 
-The two AWS catalogs put the debug form of the whole SDK response into their error: the code and the
-message three times, all headers and the raw body. For a failed listing, and for a failed load in an
+The two AWS catalogs put the debug form of the whole SDK response into their error: the message three
+times, all headers and the raw body. For a failed listing, and for a failed load in an
 unlisted namespace, RePark reads the code and the message out of it:
 
 ```
@@ -90,6 +91,35 @@ typed field in the vendored error. It would touch every error of both catalogs, 
 RePark did not write would still not fill it. Two tests run the real Glue and S3 Tables clients against a
 local endpoint, so an SDK that changes its text fails them.
 
+## When the list of namespaces is refused
+
+| | Spark | RePark, before and after |
+|---|---|---|
+| Session start | works, the catalog is not even loaded | fails with the service's error |
+| `SHOW NAMESPACES` | fails | — |
+| A table by name | works | — |
+
+The Spark column is read from the sources of Spark 4.1.2 (`CatalogManager.catalog`,
+`ShowNamespacesCommand`) and Iceberg 1.11.0 (`SparkCatalog.initialize`, `listNamespaces`, `load`). It was not
+measured, because a local catalog cannot be made to refuse. The other statements about Spark in this
+document come from the same reading.
+
+This stays as it is. It needs another mechanism: RePark would have to accept any namespace name without
+knowing that it exists, and it would no longer notice a wrong account, region or table bucket when the
+session starts.
+
+## What changes for a catalog whose namespaces all list
+
+No listing, no name resolution and no error text. Four answers change when a call of such a catalog
+fails:
+
+| Case | Before | After |
+|---|---|---|
+| The name refresh after a committed change fails, native door | the statement reports a failure although its change is committed | it succeeds, as on the Spark door and as in Spark |
+| `listTables` when the listing fails | the names from the last refresh, without a word | the error |
+| `tableExists` when the check of the namespace fails | that error | the answer of the check of the table |
+| The dbt adapter, when the listing of an existing schema fails | an empty schema. dbt then builds an incremental model from the start and replaces its table | an error |
+
 ## Where each part is
 
 | Part | File |
@@ -97,7 +127,9 @@ local endpoint, so an SDK that changes its text fails them.
 | Registration, refresh, and the fallback to an unlisted namespace | `crates/repark-iceberg/src/catalog/provider.rs` |
 | Resolution by name | `crates/repark-iceberg/src/catalog/unlisted_schema.rs` |
 | The error text | `crates/repark-iceberg/src/catalog/service_error.rs` |
-| The same error text for statements that load without the provider, such as `DESCRIBE` and the writes | `crates/repark-iceberg/src/catalog/session_tables/mod.rs` |
+| The same error text for statements that load without the provider, such as `DESCRIBE` and the writes | `EncryptionGuardCatalog` in `crates/repark-iceberg/src/catalog/encryption_guard.rs`, the wrapper around every catalog that RePark builds |
+| `listTables`, `getTable` and `listColumns` no longer read a refusal as "no tables" or "not found" | `python/repark/src/repark/spark/catalog.py`, `catalog_surface.py` |
+| The dbt adapter raises when an existing schema cannot be listed | `python/dbt-repark/src/dbt/adapters/repark/impl.py` |
 
 `unlisted_namespace_schema` and `defer_namespace_listings` existed. The Spark door used them when the name
 refresh after a commit failed. They did not fit as they were: the schema they built listed the namespace
