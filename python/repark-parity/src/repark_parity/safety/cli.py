@@ -20,6 +20,7 @@ LOG = logging.getLogger(__name__)
 GROUPING = {"f1", "f2", "f3", "chain", "grouping", "xor"}
 COVERAGE = {
     "python/repark/tests/types/test_integer_negation_parity.py": {INTEGER},
+    "python/repark/tests/writes/test_ice_wap_branch_1.py": {"refs"},
     "python/repark/tests/writes/test_standard_grouping_keys.py": GROUPING,
     "python/repark-parity/bench/writepath/probe_grouping_sets.py": GROUPING,
 }
@@ -129,6 +130,8 @@ def main() -> int:
         report.get("counts", {}),
         path,
     )
+    for item in report.get("differences_from_spark", []):
+        LOG.warning("Differs from Spark: %s (%s)", item["id"], "; ".join(item["reasons"]))
     for key in report.get("failures", [])[:10]:
         LOG.error("Reproduce with CASE=%s", key)
     return 0 if report["passed"] else 1

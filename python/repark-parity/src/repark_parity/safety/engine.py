@@ -15,6 +15,7 @@ from repark_parity.icematrix.runner import err_info
 
 from .corpus import INTEGER, RETRIES, Case, Record
 from .dataframes import run_frame
+from .refs import read_refs, run_script
 
 
 def _settings(warehouse: Path, ansi: str) -> dict[str, str]:
@@ -140,6 +141,13 @@ def read_table(spark: Any, name: str, integer: bool) -> Record:
     return {"stored": _rows(table.collect(), integer), "fields": _shape(table)}
 
 
+def _run_refs(session: Any, case: Case, ns: str, path: Path) -> Record:
+    result = run_script(session, case, ns, path, _error, _tree)
+    listed = (path / "metadata" / "version-hint.text").is_file()
+    own = read_refs(session, f"hc.{ns}.{case.target}", result["chains"], _rows) if listed else {}
+    return {**result, "ns": ns, "own": own}
+
+
 def _run_write(session: Any, case: Case, ns: str, warehouse: Path, oracle: bool) -> Record:
     if not case.target:
         raise ValueError(case.key)
@@ -190,6 +198,12 @@ def inspect_writes(spark: Any, catalog: str, cases: list[Case], answers: dict[st
         start = time.perf_counter()
         value = answers[case.key]
         table = f"{catalog}.{value['ns']}.{case.target}"
+        if case.steps:
+            fields = read_table(spark, table, False)["fields"]
+            rows = {} if fields is None else read_refs(spark, table, value["chains"], _rows)
+            value.update(listed=fields is not None, fields=fields, rows=rows)
+            value["readback_ms"] = round((time.perf_counter() - start) * 1000, 3)
+            continue
         observed = read_table(spark, table, case.family == INTEGER)
         if value.get("retry_ns"):
             retry = read_table(spark, f"{catalog}.{value['retry_ns']}.{case.target}", False)
@@ -218,7 +232,9 @@ def run_group(
         original = [_tree(path) for path in inputs]
         for case in cases:
             start = time.perf_counter()
-            if case.target:
+            if case.steps:
+                result = _run_refs(session, case, ns, warehouse / ns / str(case.target))
+            elif case.target:
                 result = _run_write(session, case, ns, warehouse, oracle)
             else:
                 result = _execute(session, case, ns, oracle)
