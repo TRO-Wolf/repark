@@ -16403,7 +16403,9 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
     columns. Only comparisons on stored columns reach the scan now, and the filter above it
     decides. The same cause broke `WHERE _change_type = 'INSERT'` on `t.changes`. **RePark
     answers there and Spark does not:** Spark 4.1.2 fails with `Cannot find field '_change_type' in
-    struct`, measured the same day. A join of tables with `ON`, a comma or `CROSS JOIN`, outer, semi and anti joins included, serves both
+    struct`, measured the same day. **The same holds for an aggregate over a lineage column**, such
+    as `SELECT count(*), min(_row_id) FROM t`: Spark 4.1.2 fails with `ValidationException: Cannot
+    find field '_row_id' in struct`, and RePark answers. Measured on three tables on 2026-12-22. A join of tables with `ON`, a comma or `CROSS JOIN`, outer, semi and anti joins included, serves both
     columns as a key, in a filter and in the select list, and hides them from `*`.
     `* EXCEPT (c)` beside a lineage column ignored the `EXCEPT` and now follows it. *(oracle:
     live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, 36 queries on 6 tables, two fresh JVMs with
