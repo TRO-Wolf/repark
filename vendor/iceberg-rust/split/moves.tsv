@@ -118,6 +118,8 @@ format	iceberg/src/expr/predicate.rs	format/src/expr/predicate.rs
 format	iceberg/src/expr/predicate_container_tests.rs	format/src/expr/predicate_container_tests.rs
 format	iceberg/src/expr/predicate_fixtures.rs	format/src/expr/predicate_fixtures.rs
 format	iceberg/src/expr/term.rs	format/src/expr/term.rs
+format	iceberg/src/spec/manifest/map.md	format/src/spec/manifest/map.md
+format	iceberg/src/variant/map.md	format/src/variant/map.md
 expr	iceberg/src/expr/visitors/aggregate_evaluator.rs	expr/src/visitors/aggregate_evaluator.rs
 expr	iceberg/src/expr/visitors/bound_predicate_visitor.rs	expr/src/visitors/bound_predicate_visitor.rs
 expr	iceberg/src/expr/visitors/expression_evaluator.rs	expr/src/visitors/expression_evaluator.rs

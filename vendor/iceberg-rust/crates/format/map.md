@@ -5,12 +5,12 @@ Iceberg specification types and their codecs. It depends on [error](../error/map
 
 | Path | What it is |
 |---|---|
-| `src/spec/` | Schemas ([map](src/spec/schema/map.md)), partition specs, snapshots, table and view metadata, manifests ([map](../iceberg/src/spec/manifest/map.md)), values |
+| `src/spec/` | Schemas ([map](src/spec/schema/map.md)), partition specs, snapshots, table and view metadata, manifests ([map](src/spec/manifest/map.md)), values |
 | `src/transform/` | Partition transforms over Arrow arrays |
 | `src/expr/` | Predicate types, binding, accessors and the JSON codec ([map](src/expr/map.md)). Evaluators are in [the expression crate](../expr/map.md). |
 | `src/catalog/` | Table identifiers, creations, updates, requirements and metadata locations. The `Catalog` trait is in `crates/iceberg/src/catalog/`. |
 | `src/avro/`, `src/arrow/` | Conversion of an Iceberg schema to and from Avro and Arrow |
-| `src/puffin/`, `src/delete_vector.rs`, `src/variant/` | Puffin files, deletion vectors, the variant format ([map](../iceberg/src/variant/map.md)) |
+| `src/puffin/`, `src/delete_vector.rs`, `src/variant/` | Puffin files, deletion vectors, the variant format ([map](src/variant/map.md)) |
 
 - `testdata` is a link to `crates/iceberg/testdata`.
 - The dev-dependency `iceberg` is this crate under another name. The documentation examples need it.

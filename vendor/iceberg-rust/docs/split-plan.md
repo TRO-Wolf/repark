@@ -232,18 +232,15 @@ are the licence headers of 13 files that hold moved code, and one module line th
   sets `RUST_LOG=iceberg=…` has to add the two new names.
 - **Names in backtraces** change in the same way.
 
-## Constraints that shaped the result
+## Rows outside this tree that followed a move
 
-- **Two maps stay where they are.** `crates/iceberg/src/spec/manifest/map.md` and
-  `crates/iceberg/src/variant/map.md` have rows in `scripts/docs_links_allowlist.txt`, and that check
-  fails on a row whose file has gone. This package does not edit files outside the vendored tree. The
-  two maps keep their place and link to the new one. The other maps moved with their code.
-- **One dependency has a second name in the format crate.** `.typos.toml` excludes `spec/schema/mod.rs`
-  by its exact path, because the spelling check takes the name of the bidirectional-map crate for a
-  mistake. The moved file is not excluded, so the format manifest declares that dependency as
-  `bidirectional_map`. Package and version are the same.
+Three rows in RePark's gates name a moved file by its exact path. They have the new path and nothing
+else changed in them.
 
-Both go away when the three path rows in those two files follow the move.
+| File | Row |
+|---|---|
+| `.typos.toml` | `spec/schema/mod.rs` |
+| `scripts/docs_links_allowlist.txt` | `spec/manifest/map.md`, `variant/map.md` |
 
 ## Left for later
 

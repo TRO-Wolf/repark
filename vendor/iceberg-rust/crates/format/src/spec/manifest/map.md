@@ -17,12 +17,9 @@
   ~ under the License.
 -->
 
-# map.md — crates/iceberg/src/spec/manifest/
+# map.md — crates/format/src/spec/manifest/
 
 ## Purpose
-
-The code is in [crates/format/src/spec/manifest/](../../../../format/src/spec/manifest/). File names
-below are relative to that directory.
 
 Manifest entries, data-file structs, and the V3 first-row-id reader/writer.
 
@@ -44,7 +41,7 @@ Manifest entries, data-file structs, and the V3 first-row-id reader/writer.
 
 ## Pointers
 
-- **Up:** [../map.md](../map.md) if present · **Related:** [../../transaction/map.md](../../transaction/map.md)
+- **Up:** [../map.md](../map.md) if present · **Related:** [transaction/map.md](../../../../iceberg/src/transaction/map.md)
 
 ## Debug
 

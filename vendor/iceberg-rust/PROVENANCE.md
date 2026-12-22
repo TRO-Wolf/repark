@@ -63,8 +63,8 @@ Behaviour did not change. Byte identity with the source ended for the files name
 | Commit | What changed |
 |---|---|
 | `e41eb97a4`, `4f09d20a2`, `db241edad`, `fc9837248`, `bd8319aeb`, `7a6358994` | Refactors inside `iceberg`. Items and tests moved between files, so that the later moves touch only paths and visibility |
-| `935ca0cb0` | `split/split_crates.py` and `split/moves.tsv`, which lists the 139 moved files |
-| `b75d860a5`, `1bd3b99bd`, `ffc233e54`, `463ad7e7e`, `52aa07140` | One crate each: error, Avro, I/O, format, expressions |
+| `935ca0cb0` | `split/split_crates.py` and `split/moves.tsv`, which lists the 141 moved files |
+| `b75d860a5`, `1bd3b99bd`, `ffc233e54`, `463ad7e7e`, `52aa07140` | One crate each: error, Avro, I/O, format, expressions. The maps of `variant` and `spec/manifest` followed later |
 
 - `split/split_crates.py move` ran `git mv` and rewrote the crate paths. The files were then formatted
   with the `rustfmt` and the settings of the source repository.
@@ -76,7 +76,7 @@ Behaviour did not change. Byte identity with the source ended for the files name
 - `crates/iceberg` keeps a facade: every public path of the source still resolves.
 - Files that stayed in `crates/iceberg` changed only where they name a moved module: `lib.rs`, the
   `mod.rs` files of `arrow`, `avro`, `catalog`, `expr` and `io`, `utils.rs`, `delete_file_index.rs`,
-  `catalog/table_metadata_cache.rs`, one test in `arrow/caching_delete_file_loader.rs`, four maps and
+  `catalog/table_metadata_cache.rs`, one test in `arrow/caching_delete_file_loader.rs`, two maps and
   `Cargo.toml`.
 
 ## Building and testing

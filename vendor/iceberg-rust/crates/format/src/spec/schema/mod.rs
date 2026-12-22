@@ -35,7 +35,7 @@ mod id_reassigner;
 mod index;
 mod prune_columns;
 mod type_promotion;
-use bidirectional_map::BiHashMap;
+use bimap::BiHashMap;
 use itertools::{Itertools, zip_eq};
 use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
 use serde::{Deserialize, Serialize};
@@ -629,7 +629,7 @@ impl Display for Schema {
 mod tests {
     use std::collections::HashMap;
 
-    use bidirectional_map::BiHashMap;
+    use bimap::BiHashMap;
 
     use crate::spec::Literal;
     use crate::spec::datatypes::Type::{List, Map, Primitive, Struct};

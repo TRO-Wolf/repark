@@ -8,8 +8,6 @@ import itertools
 import re
 import subprocess
 import sys
-import tomllib
-from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -208,23 +206,7 @@ def parse_tree(text: str) -> list[Leaf]:
     return leaves
 
 
-@cache
-def renamed_dependencies(layer: str) -> dict[str, str]:
-    manifest = CRATES / layer / "Cargo.toml"
-    if not manifest.exists():
-        return {}
-    dependencies = tomllib.loads(manifest.read_text(encoding="utf-8")).get("dependencies", {})
-    return {
-        name: entry["package"].replace("-", "_")
-        for name, entry in dependencies.items()
-        if "package" in entry
-    }
-
-
 def relocate(path: Segments, layer: str) -> Segments:
-    for name, package in renamed_dependencies(layer).items():
-        if path[0] == package:
-            return (name, *path[1:])
     if path[0] != "crate" or len(path) == 1:
         return path
     owner, rest = home(path[1:])
@@ -319,7 +301,7 @@ def canonical_use(path: Segments, layer: str) -> str:
     if path[0] == "crate" and len(path) > 1:
         owner, rest = home(path[1:]) if layer == "iceberg" else (layer, path[1:])
         return "::".join((IDENT[owner], *rest))
-    return "::".join((renamed_dependencies(layer).get(path[0], path[0]), *path[1:]))
+    return "::".join(path)
 
 
 def canonical_paths(body: str, layer: str) -> str:
