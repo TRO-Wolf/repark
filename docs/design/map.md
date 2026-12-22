@@ -10,9 +10,6 @@ changing a decision here means a new dated design pass, not an in-place edit.
 
 ## Contents
 
-- [catalog-stand-in-2026-12-22.md](catalog-stand-in-2026-12-22.md) — the parity matrix through the
-  real Glue and S3 Tables clients on the local stand-in: what it models and from which source, the
-  counts, and the open findings.
 - [distributed-m1.md](distributed-m1.md) — **BALLISTA-M1 (2026-09-10):** what Milestone 1
   delivers (`DistributedExecutor`, local and in-process cluster executors, multi-stage
   reads, per-stage `Completed` metrics, Iceberg reads through `IcebergScanSpec`) and the

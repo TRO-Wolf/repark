@@ -200,12 +200,12 @@ def service_answers(
             for cell in cells:
                 if cell["id"] in skipped:
                     continue
-                service.unknown.clear()
-                service.unconfigured.clear()
                 record = run_cell(session, engine, wh, cell, partial(ServiceCtx, service))
                 record["source_sha256"] = source_digest(cell["family"])
                 record["unanswered"] = sorted(set(service.unknown))
                 record["unconfigured"] = len(service.unconfigured)
+                service.unknown.clear()
+                service.unconfigured.clear()
                 yield encode_answer(record, wh)
     finally:
         service.close()

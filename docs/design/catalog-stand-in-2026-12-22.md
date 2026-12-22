@@ -281,7 +281,8 @@ Iceberg has no S3 Tables catalog in these jars, so there is no such run for S3 T
 The facade suite runs the whole matrix on three catalogs: the local one, Glue and S3 Tables. The five
 `test_catalog_matrix_*.py` files are in five shards. `test_stand_in.py` tests the stand-in through the real
 clients: a stale commit, refused changes, listings of several pages. No workflow changed. All of it takes
-2 min 13 s to 2 min 16 s with four workers on four processors (three runs, on a machine under load).
+2 min 8 s to 2 min 9 s with four workers on four processors (three runs), and up to 3 min 25 s when a build
+runs on the same processors.
 
 A failure names the catalog, the cell and what differs. If a change is meant to alter an answer on every
 catalog, these tests stay green, because the local answer is computed in the same run. A change that alters
