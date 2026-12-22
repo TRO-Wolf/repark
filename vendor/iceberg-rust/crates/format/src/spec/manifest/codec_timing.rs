@@ -26,8 +26,9 @@ use apache_avro::{Codec, Reader as AvroReader, Writer as AvroWriter, from_value}
 use repark_iceberg_io::FileIO;
 
 use super::_serde::{ManifestEntryV1, ManifestEntryV2};
+use super::codec::ManifestEncoder;
 use super::*;
-use crate::spec::{Literal, NestedField, SchemaRef, StructType, Transform, Type};
+use crate::spec::{Literal, ManifestList, NestedField, SchemaRef, Transform, Type};
 
 const BATCHES: usize = 21;
 const BATCH_TIME: Duration = Duration::from_millis(20);
@@ -212,15 +213,6 @@ struct OldStages {
     whole: f64,
 }
 
-fn read_schema(partition_type: &StructType, version: FormatVersion) -> apache_avro::Schema {
-    let mut schema = match version {
-        FormatVersion::V1 => manifest_schema_v1(partition_type, true).unwrap(),
-        FormatVersion::V2 | FormatVersion::V3 => manifest_schema_v2(partition_type, true).unwrap(),
-    };
-    repark_avro::name::strictify_avro_field_names(&mut schema);
-    schema
-}
-
 fn old_stages(bs: &[u8]) -> OldStages {
     let (head, body) = repark_avro::ocf::repaired_ocf_parts(bs).unwrap();
     let stream = || head.as_ref().chain(body);
@@ -231,7 +223,7 @@ fn old_stages(bs: &[u8]) -> OldStages {
         .partition_spec
         .partition_type(&metadata.schema)
         .unwrap();
-    let avro_schema = read_schema(&partition_type, version);
+    let avro_schema = oracle::manifest_schema(&partition_type, version, true).unwrap();
 
     let user_metadata = AvroReader::new(stream()).unwrap().user_metadata().clone();
     let table_metadata = median_micros(|| ManifestMetadata::parse(&user_metadata).unwrap());
@@ -240,7 +232,7 @@ fn old_stages(bs: &[u8]) -> OldStages {
             .partition_spec
             .partition_type(&metadata.schema)
             .unwrap();
-        read_schema(&partition_type, version)
+        oracle::manifest_schema(&partition_type, version, true).unwrap()
     });
     let second_header = median_micros(|| {
         AvroReader::with_schema(&avro_schema, stream())
@@ -286,7 +278,10 @@ fn old_stages(bs: &[u8]) -> OldStages {
             })
             .collect::<Vec<ManifestEntry>>()
     });
-    let whole = median_micros(|| Manifest::parse_avro(bs).unwrap());
+    let whole = median_micros(|| {
+        let (metadata, entries) = oracle::read_manifest(bs, None).unwrap();
+        Manifest::new(metadata, entries)
+    });
     OldStages {
         first_header,
         table_metadata,
@@ -317,87 +312,162 @@ fn manifest_bytes(version: FormatVersion, partitioned: bool, count: i64) -> Vec<
     write_manifest(version, partitioned, entries)
 }
 
+fn print_generic_header(first: &str) {
+    println!(
+        "| {first} | Bytes | Header | Table metadata | Reader schema | Second header | Blocks to values | Resolve | Values to serde | Serde to structs | Whole |"
+    );
+    let columns = first.matches('|').count() + 11;
+    println!("{}|", "|---:".repeat(columns));
+}
+
+fn print_generic_stages(first: &str, bs: &[u8]) {
+    let stages = old_stages(bs);
+    println!(
+        "| {first} | {} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} |",
+        bs.len(),
+        stages.first_header,
+        stages.table_metadata,
+        stages.reader_schema,
+        stages.second_header,
+        stages.blocks_to_values,
+        stages.resolve,
+        stages.values_to_serde,
+        stages.serde_to_structs,
+        stages.whole,
+    );
+}
+
+fn labelled_inputs() -> impl Iterator<Item = (String, Vec<u8>)> {
+    cases()
+        .into_iter()
+        .flat_map(|(version, partitioned, count)| {
+            let plain = manifest_bytes(version, partitioned, count);
+            let packed = deflated(&plain);
+            [("null", plain), ("deflate", packed)].map(|(codec, bs)| {
+                let partitioned = if partitioned { "yes" } else { "no" };
+                let label = format!("{} | {partitioned} | {count} | {codec}", version as u8);
+                (label, bs)
+            })
+        })
+}
+
+fn named_files() -> impl Iterator<Item = (String, Vec<u8>)> {
+    let files = std::env::var("MANIFEST_TIMING_FILES").unwrap_or_default();
+    let files: Vec<String> = files.split(':').map(str::to_string).collect();
+    files
+        .into_iter()
+        .filter(|file| !file.is_empty())
+        .map(|file| (file.clone(), std::fs::read(file).unwrap()))
+}
+
 #[test]
 #[ignore = "prints timings; run it alone on a release build"]
 fn time_the_stages_of_the_generic_route() {
+    print_generic_header("Version | Partitioned | Entries | Codec");
+    labelled_inputs().for_each(|(label, bs)| print_generic_stages(&label, &bs));
+}
+
+#[test]
+#[ignore = "prints timings of the files that MANIFEST_TIMING_FILES names"]
+fn time_the_stages_on_given_files() {
+    print_generic_header("File");
+    named_files().for_each(|(label, bs)| print_generic_stages(&label, &bs));
+}
+
+#[test]
+#[ignore = "prints timings; run it alone on a release build"]
+fn time_manifest_reads() {
     println!(
-        "| Version | Partitioned | Entries | Codec | Bytes | Header | Table metadata | Reader schema | Second header | Blocks to values | Resolve | Values to serde | Serde to structs | Whole |"
+        "| Version | Partitioned | Entries | Codec | Generic route | New, plan built | New, plan known | Ratio |"
     );
-    println!("|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
-    for (version, partitioned, count) in cases() {
-        let plain = manifest_bytes(version, partitioned, count);
-        for (codec, bs) in [("null", plain.clone()), ("deflate", deflated(&plain))] {
-            let stages = old_stages(&bs);
+    println!("{}|", "|---:".repeat(8));
+    for (label, bs) in labelled_inputs().chain(named_files()) {
+        let old = median_micros(|| {
+            let (metadata, entries) = oracle::read_manifest(&bs, None).unwrap();
+            Manifest::new(metadata, entries)
+        });
+        let plan = median_micros(|| codec::plan_manifest(&bs).unwrap());
+        let new = median_micros(|| Manifest::parse_avro(&bs).unwrap());
+        println!(
+            "| {label} | {old:.1} | {:.1} | {new:.1} | {:.1} |",
+            new + plan,
+            old / new
+        );
+    }
+}
+
+fn median_millis(mut run: impl FnMut() -> usize) -> f64 {
+    let mut samples: Vec<f64> = (0..11)
+        .map(|_| {
+            let started = Instant::now();
+            black_box(run());
+            started.elapsed().as_secs_f64() * 1e3
+        })
+        .collect();
+    samples.sort_by(f64::total_cmp);
+    samples[samples.len() / 2]
+}
+
+#[test]
+#[ignore = "prints timings; run it alone on a release build"]
+fn time_manifest_writes() {
+    println!("| Version | Partitioned | Entries | Generic route (ms) | New (ms) |");
+    println!("{}|", "|---:".repeat(5));
+    for version in [FormatVersion::V1, FormatVersion::V2, FormatVersion::V3] {
+        for partitioned in [false, true] {
+            let entries: Vec<ManifestEntry> = (0..10_000).map(|n| entry(n, partitioned)).collect();
+            let schema = table_schema();
+            let metadata = ManifestMetadata {
+                schema_id: 0,
+                partition_spec: partition_spec(&schema, partitioned),
+                schema,
+                format_version: version,
+                content: ManifestContentType::Data,
+            };
+            let partition_type = metadata
+                .partition_spec
+                .partition_type(&metadata.schema)
+                .unwrap();
+            let old = median_millis(|| {
+                oracle::write_manifest(&metadata, entries.clone(), Codec::Null)
+                    .unwrap()
+                    .len()
+            });
+            let copy = median_millis(|| entries.clone().len());
+            let new = median_millis(|| {
+                let mut encoder = ManifestEncoder::new(&metadata, &partition_type).unwrap();
+                for entry in entries.clone() {
+                    encoder.append(&entry).unwrap();
+                }
+                encoder.finish().len()
+            });
             println!(
-                "| {} | {} | {count} | {codec} | {} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} |",
+                "| {} | {} | 10000 | {:.1} | {:.1} |",
                 version as u8,
                 if partitioned { "yes" } else { "no" },
-                bs.len(),
-                stages.first_header,
-                stages.table_metadata,
-                stages.reader_schema,
-                stages.second_header,
-                stages.blocks_to_values,
-                stages.resolve,
-                stages.values_to_serde,
-                stages.serde_to_structs,
-                stages.whole,
+                old - copy,
+                new - copy
             );
         }
     }
 }
 
 #[test]
-#[ignore = "prints timings of the files that MANIFEST_TIMING_FILES names"]
-fn time_the_stages_on_given_files() {
-    let files = std::env::var("MANIFEST_TIMING_FILES").unwrap_or_default();
-    println!(
-        "| File | Bytes | Header | Table metadata | Reader schema | Second header | Blocks to values | Resolve | Values to serde | Serde to structs | Whole |"
-    );
-    println!("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
-    for file in files.split(':').filter(|file| !file.is_empty()) {
-        let bs = std::fs::read(file).unwrap();
-        let stages = old_stages(&bs);
-        println!(
-            "| {} | {} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} | {:.1} |",
-            file.rsplit('/').next().unwrap(),
-            bs.len(),
-            stages.first_header,
-            stages.table_metadata,
-            stages.reader_schema,
-            stages.second_header,
-            stages.blocks_to_values,
-            stages.resolve,
-            stages.values_to_serde,
-            stages.serde_to_structs,
-            stages.whole,
-        );
-    }
-}
-
-#[test]
 #[ignore = "prints timings; run it alone on a release build"]
-fn time_manifest_writes() {
-    println!("| Version | Partitioned | Entries | Milliseconds |");
-    println!("|---|---|---:|---:|");
+fn time_manifest_list_reads() {
+    use crate::spec::manifest_list::oracle as list_oracle;
+    println!("| Version | Manifests | Generic route | New |");
+    println!("{}|", "|---:".repeat(4));
     for version in [FormatVersion::V1, FormatVersion::V2, FormatVersion::V3] {
-        for partitioned in [false, true] {
-            let entries: Vec<ManifestEntry> = (0..10_000).map(|n| entry(n, partitioned)).collect();
-            let mut samples: Vec<f64> = (0..11)
-                .map(|_| {
-                    let input = entries.clone();
-                    let started = Instant::now();
-                    black_box(write_manifest(version, partitioned, input));
-                    started.elapsed().as_secs_f64() * 1e3
-                })
+        for count in [1, 1_000, 10_000] {
+            let random = &mut super::differential::generator::Random::new(1);
+            let manifests: Vec<_> = (0..count)
+                .map(|_| super::differential::generator::manifest_file(random, version))
                 .collect();
-            samples.sort_by(f64::total_cmp);
-            println!(
-                "| {} | {} | 10000 | {:.1} |",
-                version as u8,
-                if partitioned { "yes" } else { "no" },
-                samples[samples.len() / 2]
-            );
+            let bs = list_oracle::write_list([], manifests, version, Codec::Null).unwrap();
+            let old = median_micros(|| list_oracle::read_list(&bs, version).unwrap());
+            let new = median_micros(|| ManifestList::parse_with_version(&bs, version).unwrap());
+            println!("| {} | {count} | {old:.1} | {new:.1} |", version as u8);
         }
     }
 }

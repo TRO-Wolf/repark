@@ -62,7 +62,15 @@ impl ManifestMetadata {
         meta: &HashMap<String, Vec<u8>>,
         schema_fallback: Option<SchemaRef>,
     ) -> Result<Self> {
-        let (schema, used_fallback) = match resolve_manifest_schema(meta, schema_fallback)? {
+        Self::parse_values(&|key| meta.get(key).map(Vec::as_slice), schema_fallback)
+            .map(|(metadata, _)| metadata)
+    }
+
+    pub(super) fn parse_values<'a>(
+        value: &dyn Fn(&str) -> Option<&'a [u8]>,
+        schema_fallback: Option<SchemaRef>,
+    ) -> Result<(Self, bool)> {
+        let (schema, used_fallback) = match resolve_manifest_schema(value, schema_fallback)? {
             ResolvedManifestSchema::Embedded(s) => (s, false),
             ResolvedManifestSchema::Fallback(s) => (s, true),
         };
@@ -72,7 +80,7 @@ impl ManifestMetadata {
         let schema_id: i32 = if used_fallback {
             schema.schema_id()
         } else {
-            meta.get("schema-id")
+            value("schema-id")
                 .map(|bs| {
                     String::from_utf8_lossy(bs).parse().map_err(|err| {
                         Error::new(
@@ -87,7 +95,7 @@ impl ManifestMetadata {
         };
         let partition_spec = {
             let fields = {
-                let bs = meta.get("partition-spec").ok_or_else(|| {
+                let bs = value("partition-spec").ok_or_else(|| {
                     Error::new(
                         ErrorKind::DataInvalid,
                         "partition-spec is required in manifest metadata but not found",
@@ -101,8 +109,7 @@ impl ManifestMetadata {
                     .with_source(err)
                 })?
             };
-            let spec_id = meta
-                .get("partition-spec-id")
+            let spec_id = value("partition-spec-id")
                 .map(|bs| {
                     String::from_utf8_lossy(bs).parse().map_err(|err| {
                         Error::new(
@@ -119,7 +126,7 @@ impl ManifestMetadata {
                 .add_unbound_fields(fields.into_iter().map(|f| f.into_unbound()))?
                 .build()?
         };
-        let format_version = if let Some(bs) = meta.get("format-version") {
+        let format_version = if let Some(bs) = value("format-version") {
             serde_json::from_slice::<FormatVersion>(bs).map_err(|err| {
                 Error::new(
                     ErrorKind::DataInvalid,
@@ -130,19 +137,20 @@ impl ManifestMetadata {
         } else {
             FormatVersion::V1
         };
-        let content = if let Some(v) = meta.get("content") {
+        let content = if let Some(v) = value("content") {
             let v = String::from_utf8_lossy(v);
             v.parse()?
         } else {
             ManifestContentType::Data
         };
-        Ok(ManifestMetadata {
+        let metadata = ManifestMetadata {
             schema,
             schema_id,
             partition_spec,
             format_version,
             content,
-        })
+        };
+        Ok((metadata, used_fallback))
     }
 
     /// Get the schema of table at the time manifest was written
@@ -180,11 +188,11 @@ enum ResolvedManifestSchema {
 /// Strictly parse the embedded `"schema"` key, or fall back to `schema_fallback` on failure.
 ///
 /// Never attempts a lenient / partial decode of a non-conforming payload.
-fn resolve_manifest_schema(
-    meta: &HashMap<String, Vec<u8>>,
+fn resolve_manifest_schema<'a>(
+    value: &dyn Fn(&str) -> Option<&'a [u8]>,
     schema_fallback: Option<SchemaRef>,
 ) -> Result<ResolvedManifestSchema> {
-    let Some(bs) = meta.get("schema") else {
+    let Some(bs) = value("schema") else {
         return match schema_fallback {
             Some(fallback) => {
                 tracing::warn!(
