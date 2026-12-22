@@ -361,6 +361,15 @@ time, and at the same with one. The number of processors decides: with 64 worker
 5.1 to 7.2 GiB. On a partitioned table each writer has one open file per partition
 value.
 
+### Files after a failed write
+
+An `INSERT`, `INSERT OVERWRITE`, `DELETE`, `UPDATE`, `MERGE` or DataFrame write that fails deletes the
+files it created. There is one exception. When the catalog answers the commit with an error that
+does not prove a refusal, such as a timeout, the commit may have landed. Then the files stay, and
+`remove_orphan_files` reclaims them if no snapshot names them. Only a commit conflict proves a
+refusal. [The details](../perf/iceberg-row-level-writes-2026-12-22.md#files-after-a-failure) cover
+cancelled statements and object stores.
+
 ## Iceberg catalog caches
 
 | Key | Alias | Meaning |

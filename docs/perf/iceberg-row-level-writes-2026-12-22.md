@@ -146,21 +146,65 @@ The host allowed 26 processors. Every run rewrote all 64 files.
 
 ## Files after a failure
 
-A DELETE, UPDATE or MERGE that fails or is cancelled used to leave files that no snapshot names.
-The previous build did so too: a MERGE whose INSERT overflowed left a file of zero bytes, in both
-modes. Now the statement records every path it opens and deletes them.
+A DELETE, UPDATE, MERGE, INSERT or INSERT OVERWRITE that failed or was cancelled used to leave files
+that no snapshot names. The previous build did so too: a MERGE whose INSERT overflowed left a file
+of zero bytes, and a failed INSERT left one for each writer. Now the statement records every path it
+opens and deletes them. The DataFrame writers use the same statements.
 
 | How the statement ends | Files at that moment | What removes them |
 |---|---|---|
 | An error in the rows of a partition | The open file of each running writer, and every finished file | The statement, before it returns the error |
 | A read, open, write or close that fails | The same, with the file that failed | The same |
 | An error before the first row | None. A writer opens its file at its first row | Nothing to remove |
-| A step between the data files and the commit fails | All data files, perhaps delete files | The statement |
-| The commit is refused, or loses to a conflicting commit | All data and delete files, manifests and the manifest list | The statement |
-| The statement is dropped before the commit request was sent | Any of the above | The drop itself. A task that is still running cannot create another file |
-| The outcome of the commit is unknown | All of them | Nothing, on purpose. The commit may have landed |
-| The statement is dropped after the request was sent | All of them | Nothing, for the same reason |
-| The process is killed | Any of the above | Nothing. `remove_orphan_files` finds them |
+| A step between the data files and the commit fails, also the check for conflicts | All data files, perhaps delete files | The statement |
+| The catalog reports a conflict, and no retry succeeds | All data and delete files, manifests and the manifest list | The statement |
+| The statement is dropped before the commit request was sent, or after a conflict | Any of the above | The drop itself. A task that is still running cannot create another file |
+| Any other error from the catalog, also an unknown outcome | All of them | Nothing, on purpose. The commit may have landed |
+| The statement is dropped while the request is under way | All of them | Nothing, for the same reason |
+| The process is killed | Any of the above | Nothing |
+
+`remove_orphan_files` reclaims what the last three rows leave.
+
+**After a commit error that does not prove a refusal, the files stay.** A deleted file under a
+committed snapshot cannot be repaired, and an orphan file only costs space. Spark's writer has the
+same rule: it cleans up after a `CleanableFailure` only.
+
+### Why a conflict is proof
+
+`CatalogCommitConflicts` is the only error kind that counts as a refusal. It is proof in every
+catalog that RePark ships:
+
+| Catalog | Why a conflict means that this commit is not in place |
+|---|---|
+| Glue | The update is sent once, with the retry of the AWS SDK switched off. RePark sends it again only after a throttle, which Glue answers before it works on the request. So the conflict is about another commit |
+| S3 Tables | The same, with the version token of the table |
+| Memory | It compares its pointer with the base of the commit, in process, before it moves the pointer. If a version file is already in place when the comparison fails, the error is "commit state unknown" and not a conflict |
+| Local, `type=hadoop` on a local path | It compares the base before it writes, and creates the version file with one hard link. Nothing fails after that |
+| A version file `vN.metadata.json` on any store | "The file exists" is checked by reading the file back |
+
+Other kinds are not proof. Access denied, a timeout and a server error can each follow a request
+that was applied. A version gap in the local catalog is certain and is `DataInvalid`, a kind that
+other catalogs use for other things, so its files stay too.
+
+### Why the version file is read back
+
+The exclusive create can say "the file exists" about its own file. OpenDAL sends a conditional put
+again when the reply to the first one is lost, and the second one meets the first. A test with the
+real S3 client and a local server shows it: one put is stored and its reply cut, the client sends
+the put again and gets 412. The commit then failed although its version file was in place, and the
+session kept pointing at the version before it. A hard link over NFS can do the same.
+
+So the commit reads the file back. Equal bytes mean that this commit wrote it, and the commit
+succeeds. Other bytes are a conflict. If the read fails, the outcome is unknown.
+
+Equal bytes identify the commit. The metadata of a commit that adds a snapshot holds the random id of
+that snapshot, the name of its manifest list, which has a random UUID, and the time of the commit in
+`last-updated-ms`. Two writers can produce equal bytes in one case: both make the same change that
+adds no snapshot, for example the same table property, on the same version and in the same
+millisecond. Both are told that they succeeded. That is right, because the table is in the state
+that each asked for, and such a commit has no data files.
+
+### Object stores
 
 An object store differs, from reading the code of the S3 writer (OpenDAL 0.55). No cloud service
 was called.
@@ -172,9 +216,10 @@ was called.
 | Finished | A complete object | Deleted | It stays: deleting needs a request, and a drop cannot wait for one. A warning names the path |
 
 There is never an empty object. A bucket rule that aborts incomplete multipart uploads removes the
-second kind, and `remove_orphan_files` the third.
+second kind, and `remove_orphan_files` the third. An INSERT that fails stops its other writers and
+does not wait for them, so a request that is under way can still finish a file after the cleanup.
 
-The tests fail or hang every storage call of each statement in turn, 3,667 calls in 90 cases, and
+The tests fail or hang every storage call of each statement in turn, 4,115 calls in 106 cases, and
 compare the folder and the rows after each one.
 
 ## Checks
