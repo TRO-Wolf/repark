@@ -28,8 +28,8 @@ use arrow_buffer::Buffer;
 use arrow_schema::{DataType, FieldRef, TimeUnit};
 use uuid::Uuid;
 
-use super::get_field_id_from_metadata;
 use super::null_propagation::null_struct;
+use crate::arrow::get_field_id_from_metadata;
 use crate::spec::{
     ListType, Literal, Map, MapType, NestedField, PartnerAccessor, PrimitiveLiteral, PrimitiveType,
     SchemaWithPartnerVisitor, Struct, StructType, Type, visit_struct_with_partner,
