@@ -17,6 +17,5 @@
 
 //! This module contains expressions.
 
+pub(crate) use repark_iceberg_expr::visitors;
 pub use repark_iceberg_format::expr::*;
-
-pub(crate) mod visitors;

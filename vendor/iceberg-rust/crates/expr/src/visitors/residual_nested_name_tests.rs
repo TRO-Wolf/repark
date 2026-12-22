@@ -17,12 +17,13 @@
 mod tests {
     use std::sync::Arc;
 
-    use crate::expr::visitors::residual_evaluator::ResidualEvaluator;
-    use crate::expr::{Bind, BoundPredicate, Reference};
-    use crate::spec::{
+    use repark_iceberg_format::expr::{Bind, BoundPredicate, Reference};
+    use repark_iceberg_format::spec::{
         Literal, NestedField, PartitionSpec, PrimitiveType, Schema, SchemaRef, Struct, StructType,
         Transform, Type, UnboundPartitionField,
     };
+
+    use crate::visitors::residual_evaluator::ResidualEvaluator;
 
     fn nested_name_schema() -> SchemaRef {
         Arc::new(

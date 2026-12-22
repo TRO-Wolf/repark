@@ -17,9 +17,9 @@
 
 use std::cmp::Ordering;
 
-use crate::expr::BoundReference;
-use crate::spec::{DataFile, Datum, PrimitiveLiteral};
-use crate::{Error, ErrorKind, Result};
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::expr::BoundReference;
+use repark_iceberg_format::spec::{DataFile, Datum, PrimitiveLiteral};
 
 fn may_contain_null(data_file: &DataFile, field_id: i32) -> bool {
     match data_file.null_value_counts.get(&field_id) {

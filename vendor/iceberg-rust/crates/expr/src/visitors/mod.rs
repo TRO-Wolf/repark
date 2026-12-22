@@ -16,12 +16,12 @@
 // under the License.
 
 pub(crate) mod aggregate_evaluator;
-pub(crate) mod bound_predicate_visitor;
-pub(crate) mod expression_evaluator;
-pub(crate) mod inclusive_metrics_evaluator;
-pub(crate) mod inclusive_projection;
-pub(crate) mod manifest_evaluator;
-pub(crate) mod page_index_evaluator;
+pub mod bound_predicate_visitor;
+pub mod expression_evaluator;
+pub mod inclusive_metrics_evaluator;
+pub mod inclusive_projection;
+pub mod manifest_evaluator;
+pub mod page_index_evaluator;
 #[cfg(test)]
 mod page_index_evaluator_tests;
 /// The **unbound** predicate visitor is test-only as of the iterative `rewrite_not` rewrite.
@@ -37,12 +37,12 @@ mod page_index_evaluator_tests;
 pub(crate) mod predicate_visitor;
 #[cfg(test)]
 mod predicate_walk_tests;
-pub(crate) mod residual_evaluator;
+pub mod residual_evaluator;
 #[cfg(test)]
 mod residual_nested_name_tests;
 #[cfg(test)]
 pub(crate) mod rewrite_not;
-pub(crate) mod row_group_metrics_evaluator;
-pub(crate) mod strict_metrics_evaluator;
+pub mod row_group_metrics_evaluator;
+pub mod strict_metrics_evaluator;
 pub(crate) mod strict_prefix_eval;
-pub(crate) mod strict_projection;
+pub mod strict_projection;

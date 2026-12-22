@@ -68,9 +68,9 @@
 
 use std::fmt::{Display, Formatter};
 
-use crate::expr::{Bind, BoundReference, Reference};
-use crate::spec::{DataFile, Datum, PrimitiveType, SchemaRef, Type};
-use crate::{Error, ErrorKind, Result};
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::expr::{Bind, BoundReference, Reference};
+use repark_iceberg_format::spec::{DataFile, Datum, PrimitiveType, SchemaRef, Type};
 
 /// The aggregate operation, mirroring the aggregate arms of Java
 /// `Expression.Operation` (`COUNT`, `COUNT_STAR`, `MAX`, `MIN`).
@@ -508,11 +508,12 @@ mod tests {
     use std::collections::HashMap;
     use std::sync::Arc;
 
-    use super::*;
-    use crate::spec::{
+    use repark_iceberg_format::spec::{
         DataContentType, DataFileBuilder, DataFileFormat, NestedField, PrimitiveType, Schema,
         SchemaRef, Struct, Type,
     };
+
+    use super::*;
 
     fn schema() -> SchemaRef {
         Arc::new(

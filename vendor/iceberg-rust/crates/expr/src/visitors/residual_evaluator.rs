@@ -37,21 +37,21 @@ use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 
 use fnv::FnvHashSet;
-
-use crate::Result;
-use crate::expr::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
-use crate::expr::visitors::expression_evaluator::ExpressionEvaluatorVisitor;
-use crate::expr::{
+use repark_iceberg_error::Result;
+use repark_iceberg_format::expr::{
     BinaryExpression, Bind, BoundPredicate, BoundReference, Predicate, Reference, SetExpression,
     UnaryExpression,
 };
-use crate::spec::{Datum, PartitionSpecRef, Schema, SchemaRef, Struct};
+use repark_iceberg_format::spec::{Datum, PartitionSpecRef, Schema, SchemaRef, Struct};
+
+use crate::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
+use crate::visitors::expression_evaluator::ExpressionEvaluatorVisitor;
 
 /// Computes the residual of a row filter for a given partition's values. Mirrors Java
 /// `ResidualEvaluator`. The filter is a [`BoundPredicate`] and the residual is an unbound
 /// [`Predicate`].
 #[derive(Debug)]
-pub(crate) struct ResidualEvaluator {
+pub struct ResidualEvaluator {
     /// `Some(spec, partition_schema)` for a partitioned spec; `None` for an
     /// unpartitioned spec (the residual is then always the whole filter).
     partitioned: Option<PartitionedState>,
@@ -80,7 +80,7 @@ impl ResidualEvaluator {
     /// Returns an evaluator for an unpartitioned spec. Every residual is the
     /// whole filter (Java `ResidualEvaluator.unpartitioned`). `case_sensitive`
     /// is stored to keep the memo contract.
-    pub(crate) fn unpartitioned(filter: BoundPredicate, case_sensitive: bool) -> Self {
+    pub fn unpartitioned(filter: BoundPredicate, case_sensitive: bool) -> Self {
         Self {
             partitioned: None,
             filter,
@@ -95,7 +95,7 @@ impl ResidualEvaluator {
     /// `ResidualEvaluator.of`). `schema` is the table schema the filter binds
     /// against. It gives the partition type, which the Rust `PartitionSpec`
     /// does not carry.
-    pub(crate) fn of(
+    pub fn of(
         spec: PartitionSpecRef,
         schema: &Schema,
         filter: BoundPredicate,
@@ -126,7 +126,7 @@ impl ResidualEvaluator {
     ///
     /// `partition` is the partition tuple (Java `StructLike partitionData`). An
     /// unpartitioned evaluator returns the filter verbatim.
-    pub(crate) fn residual_for(&self, partition: &Struct) -> Result<Predicate> {
+    pub fn residual_for(&self, partition: &Struct) -> Result<Predicate> {
         let Some(state) = &self.partitioned else {
             return bound_to_unbound(&self.filter);
         };
@@ -142,7 +142,7 @@ impl ResidualEvaluator {
     /// Returns the residual of the filter for `partition`, already bound to `snapshot_schema` under
     /// `bind_case_sensitive`. The memo keys on the partition tuple only. It is valid only while the
     /// filter and partition state stay fixed and `bind_case_sensitive` matches the first insert.
-    pub(crate) fn residual_bound_for(
+    pub fn residual_bound_for(
         &self,
         partition: &Struct,
         snapshot_schema: SchemaRef,
@@ -504,11 +504,12 @@ mod tests {
     use std::ops::Not;
     use std::sync::Arc;
 
-    use super::*;
-    use crate::spec::{
+    use repark_iceberg_format::spec::{
         Literal, NestedField, PartitionSpec, PrimitiveLiteral, PrimitiveType, Transform, Type,
         UnboundPartitionField,
     };
+
+    use super::*;
 
     /// Columns `ts` (id 1), `id` (id 2), and optional `name` (id 3).
     fn day_example_schema() -> SchemaRef {
@@ -728,7 +729,7 @@ mod tests {
 
     #[test]
     fn test_bucket_partition_keeps_predicate_unchanged() {
-        use crate::transform::create_transform_function;
+        use repark_iceberg_format::transform::create_transform_function;
 
         let schema = identity_schema();
         let spec = Arc::new(
@@ -1110,7 +1111,7 @@ mod tests {
 
     /// The `year(ts)` partition value for a UTC date-time.
     fn year_partition_value(datetime: &str) -> i32 {
-        use crate::transform::create_transform_function;
+        use repark_iceberg_format::transform::create_transform_function;
         match create_transform_function(&Transform::Year)
             .unwrap()
             .transform_literal(&Datum::timestamp_micros(micros(datetime)))
@@ -1598,7 +1599,7 @@ mod tests {
 
         // Partition struct order follows spec field order: [bucket(category), category].
         let bucket_value = {
-            use crate::transform::create_transform_function;
+            use repark_iceberg_format::transform::create_transform_function;
             match create_transform_function(&Transform::Bucket(16))
                 .unwrap()
                 .transform_literal(&Datum::int(5))

@@ -77,7 +77,7 @@ application. Scan planning lives in `../scan/`; this directory runs the plan.
 
 - **Up:** [crates/iceberg/src/](../) · **Related:** [../scan/map.md](../scan/map.md)
   (planning + `FileScanTask`), [../expr/map.md](../../../format/src/expr/map.md) (predicates + binding),
-  [../expr/visitors/map.md](../expr/visitors/map.md) (pruning evaluators)
+  [visitors/map.md](../../../expr/src/visitors/map.md) (pruning evaluators)
 
 ## Debug
 

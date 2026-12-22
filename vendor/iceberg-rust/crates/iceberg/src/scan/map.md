@@ -49,7 +49,7 @@ propagation, and opt-in scan-metrics reporting.
 |---|---|
 | Touch split / bin-pack grouping (`plan_tasks`) | `task.rs::split` + `weight` (Java `BaseContentScanTask.split` / `lambda$planTasks$3`), `bin_pack.rs` (Java `BinPacking.PackingIterable`), and `mod.rs::plan_tasks` (drives `plan_files` UNCHANGED, then split + pack). The split target/lookback/open-file-cost resolve from table props + scan-option overrides (Java `BaseScan.targetSplitSize`/`splitLookback`/`splitOpenFileCost`). Cross-engine pinned by `tests/interop_scan_plan.rs` + `dev/java-interop/run-interop-scan-plan.sh` |
 | Parallel reads inside one multi-RG Parquet file | `TableScanBuilder::with_within_file_read_parallelism` (default on) + data-file concurrency > 1: `to_arrow` expands whole-file tasks with `split_offsets` into concurrent ranged sub-tasks. Column-chunk range fetch: `with_range_fetch_concurrency` / `ArrowFileReader::get_byte_ranges`. Suppressed when projecting `_pos`. Which row groups a ranged task actually decodes is decided by `../arrow/reader.rs::filter_row_groups_by_byte_range` — a row group is kept iff its **midpoint** (real footer offset + `compressed_size / 2`) lands in `[start, start+length)`, parquet-mr's `filterFileMetaDataByMidpoint` |
-| Change manifest/file pruning | `context.rs` (evaluator construction + the prune point) and [../expr/visitors/map.md](../expr/visitors/map.md) for the evaluators themselves |
+| Change manifest/file pruning | `context.rs` (evaluator construction + the prune point) and [visitors/map.md](../../../expr/src/visitors/map.md) for the evaluators |
 | File prune without residual (COW MERGE) | `TableScanBuilder::with_file_prune_only` — plan-time partition + inclusive-metrics prune only; `PlanContext.apply_residual_filter = false` so tasks carry `predicate: None` (survivors kept). Do **not** use `with_filter` for COW target scans |
 | Multi-partition DF SELECT (`plan_tasks` → N) | `partition_work.rs` + DF `IcebergTableScan::plan` — fixed-T RR assignment; knobs `iceberg.multi_partition_scan` / `iceberg.data_file_concurrency` (`T`/`L`/`P`) |
 | Scan a named branch from DataFusion | `IcebergTableProvider::with_commit_branch` resolves `snapshot_for_ref` and passes that id to `IcebergTableScan::plan` (row R168). A missing ref is `DataInvalid` (`snapshot ref '{name}' not found`), matching `TableScanBuilder::use_ref`. Advertised schema stays current; field-id bind null-fills columns the branch snapshot lacks. `validate_from_snapshot` is that same scanned id so OCC start agrees with the read |
@@ -60,7 +60,7 @@ propagation, and opt-in scan-metrics reporting.
 
 ## Pointers
 
-- **Up:** [crates/iceberg/src/](..) · **Related:** [../expr/visitors/map.md](../expr/visitors/map.md)
+- **Up:** [crates/iceberg/src/](..) · **Related:** [visitors/map.md](../../../expr/src/visitors/map.md)
   (evaluators), `../arrow/` (batch reading + delete application), `../metrics/` (report model),
   [../../tests/map.md](../../tests/map.md) (`interop_scan_exec.rs` — the data-level MoR interop)
 
@@ -96,6 +96,6 @@ propagation, and opt-in scan-metrics reporting.
 
 ### Escalate to
 
-- Evaluator semantics → [../expr/visitors/map.md#debug](../expr/visitors/map.md#debug).
+- Evaluator semantics → [visitors/map.md#debug](../../../expr/src/visitors/map.md#debug).
 - Cross-engine result divergence → the scan-exec interop harness,
   [dev/java-interop/map.md#debug](../../../../dev/java-interop/map.md#debug).

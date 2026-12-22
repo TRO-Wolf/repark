@@ -22,12 +22,12 @@ use std::collections::HashMap;
 use fnv::FnvHashSet;
 use parquet::file::metadata::RowGroupMetaData;
 use parquet::file::statistics::Statistics;
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::arrow::{get_parquet_stat_max_as_datum, get_parquet_stat_min_as_datum};
+use repark_iceberg_format::expr::{BoundPredicate, BoundReference};
+use repark_iceberg_format::spec::{Datum, PrimitiveLiteral, PrimitiveType, Schema};
 
-use crate::arrow::{get_parquet_stat_max_as_datum, get_parquet_stat_min_as_datum};
-use crate::expr::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
-use crate::expr::{BoundPredicate, BoundReference};
-use crate::spec::{Datum, PrimitiveLiteral, PrimitiveType, Schema};
-use crate::{Error, ErrorKind, Result};
+use crate::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
 
 fn literal_prefix_bytes<'a>(literal: &'a PrimitiveLiteral, err_msg: &str) -> Result<&'a [u8]> {
     match literal {
@@ -37,7 +37,7 @@ fn literal_prefix_bytes<'a>(literal: &'a PrimitiveLiteral, err_msg: &str) -> Res
     }
 }
 
-pub(crate) struct RowGroupMetricsEvaluator<'a> {
+pub struct RowGroupMetricsEvaluator<'a> {
     row_group_metadata: &'a RowGroupMetaData,
     iceberg_field_id_to_parquet_column_index: &'a HashMap<i32, usize>,
     snapshot_schema: &'a Schema,
@@ -64,7 +64,7 @@ impl<'a> RowGroupMetricsEvaluator<'a> {
     /// provided [`RowGroupMetaData`]'. Used by [`ArrowReader`] to
     /// see if a Parquet file RowGroup could possibly contain data that matches
     /// the scan's filter.
-    pub(crate) fn eval(
+    pub fn eval(
         filter: &'a BoundPredicate,
         row_group_metadata: &'a RowGroupMetaData,
         field_id_map: &'a HashMap<i32, usize>,
@@ -505,11 +505,11 @@ mod tests {
         ColumnDescriptor, ColumnPath, SchemaDescriptor, Type as parquetSchemaType,
     };
     use rand::Rng;
+    use repark_iceberg_error::Result;
+    use repark_iceberg_format::expr::{Bind, Reference};
+    use repark_iceberg_format::spec::{Datum, NestedField, PrimitiveType, Schema, Type};
 
     use super::RowGroupMetricsEvaluator;
-    use crate::Result;
-    use crate::expr::{Bind, Reference};
-    use crate::spec::{Datum, NestedField, PrimitiveType, Schema, Type};
 
     #[test]
     fn eval_matches_no_rows_for_empty_row_group() -> Result<()> {

@@ -16,18 +16,20 @@
 // under the License.
 
 use fnv::FnvHashSet;
+use repark_iceberg_error::{ErrorKind, Result};
+use repark_iceberg_format::expr::predicate_fixtures::{
+    left_folded_conjunction, nested_logical_predicate, rewrite_corpus, table_schema_simple,
+    table_schema_with_containers, with_stack_for_depth,
+};
+use repark_iceberg_format::expr::{
+    Bind, BoundPredicate, BoundReference, MAX_PREDICATE_DEPTH, Reference,
+};
+use repark_iceberg_format::spec::{Datum, Literal, Struct};
 
 use super::bound_predicate_visitor::{BoundPredicateVisitor, visit, visit as visit_bound};
 use super::expression_evaluator::ExpressionEvaluatorVisitor;
 use super::predicate_visitor::visit as visit_unbound;
 use super::rewrite_not::RewriteNotVisitor;
-use crate::expr::predicate_fixtures::{
-    left_folded_conjunction, nested_logical_predicate, rewrite_corpus, table_schema_simple,
-    table_schema_with_containers, with_stack_for_depth,
-};
-use crate::expr::{Bind, BoundPredicate, BoundReference, MAX_PREDICATE_DEPTH, Reference};
-use crate::spec::{Datum, Literal, Struct};
-use crate::{ErrorKind, Result};
 
 /// Regression pin: 512 equality-delete files, each with a 12-level fold, must BIND and VISIT.
 /// Java reads this table, so failing it is a parity break. RED below depth 524.

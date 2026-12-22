@@ -24,7 +24,7 @@
 Predicate trees and binding (Java `api/.../expressions/`): unbound `Predicate` / `Reference`
 terms, `bind` to a schema producing `BoundPredicate` / `BoundReference`, position accessors for
 reading values out of `Struct`s, and the expression parser. Pruning evaluators over bound
-predicates live in `crates/iceberg/src/expr/visitors/`.
+predicates live in `crates/expr/src/visitors/`.
 
 ## Contents
 
@@ -44,11 +44,11 @@ predicates live in `crates/iceberg/src/expr/visitors/`.
 | Change binding or the null fold | `predicate.rs::bind_leaf` (fold needs leaf AND all ancestors required) + `term.rs` (`Reference::bind`) |
 | Change what an accessor reads | `accessor.rs` (`get` for values, `is_present` for null tests); the map itself is built in `../spec/schema/` (`build_accessors`) |
 | Change predicate JSON | `predicate.rs` + `term.rs` + `accessor.rs` serde impls; the frozen optional-primitive string in `predicate_container_tests.rs` must stay byte-identical to `main` |
-| Evaluate a predicate against data or stats | [visitors/map.md](../../../iceberg/src/expr/visitors/map.md) (partition / manifest / metrics / parquet evaluators) |
+| Evaluate a predicate against data or stats | [visitors/map.md](../../../expr/src/visitors/map.md) (partition / manifest / metrics / parquet evaluators) |
 
 ## Pointers
 
-- **Up:** [crates/format/src/](../) · **Related:** [visitors/map.md](../../../iceberg/src/expr/visitors/map.md)
+- **Up:** [crates/format/src/](../) · **Related:** [visitors/map.md](../../../expr/src/visitors/map.md)
   (evaluators), [../spec/schema/map.md](../spec/schema/map.md) (schema + accessor map),
   [../scan/map.md](../../../iceberg/src/scan/map.md) (scan planning consumer)
 
@@ -61,7 +61,7 @@ predicates live in `crates/iceberg/src/expr/visitors/`.
 | `DataInvalid: Accessor for Field ... not found` on a legal path | list element / map key / map value ids own no accessor (Java parity — bind must fail); anything else means `build_accessors` regressed (pins: M1/M13) |
 | Required-under-optional null test folds to a constant | the fold must consult the accessor's ancestor-ORed `is_optional`, not the leaf's `required` flag (pin: M2) |
 | `BoundPredicate` JSON gains/loses a key | `is_optional` serializes only when non-default; required primitives carry explicit `false` (pins: M16/M17) |
-| Evaluator panics on NOT | run `rewrite_not` first — see [visitors/map.md#debug](../../../iceberg/src/expr/visitors/map.md#debug) |
+| Evaluator panics on NOT | run `rewrite_not` first — see [visitors/map.md#debug](../../../expr/src/visitors/map.md#debug) |
 
 ### First checks
 
@@ -73,4 +73,4 @@ predicates live in `crates/iceberg/src/expr/visitors/`.
 ### Escalate to
 
 - Accessor-map construction → [../spec/schema/map.md#debug](../spec/schema/map.md#debug).
-- Pruning/evaluator semantics → [visitors/map.md#debug](../../../iceberg/src/expr/visitors/map.md#debug).
+- Pruning/evaluator semantics → [visitors/map.md#debug](../../../expr/src/visitors/map.md#debug).

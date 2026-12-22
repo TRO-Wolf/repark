@@ -67,6 +67,7 @@ parquet = { workspace = true, features = ["async"] }
 rand = { workspace = true }
 repark-avro = { workspace = true }
 repark-iceberg-error = { workspace = true }
+repark-iceberg-expr = { workspace = true }
 repark-iceberg-format = { workspace = true }
 repark-iceberg-io = { workspace = true }
 reqwest = { workspace = true }

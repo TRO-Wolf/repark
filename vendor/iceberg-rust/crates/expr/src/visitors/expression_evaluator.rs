@@ -16,11 +16,11 @@
 // under the License.
 
 use fnv::FnvHashSet;
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::expr::{BoundPredicate, BoundReference};
+use repark_iceberg_format::spec::{DataFile, Datum, PrimitiveLiteral, Struct};
 
 use super::bound_predicate_visitor::{BoundPredicateVisitor, visit};
-use crate::expr::{BoundPredicate, BoundReference};
-use crate::spec::{DataFile, Datum, PrimitiveLiteral, Struct};
-use crate::{Error, ErrorKind, Result};
 
 /// Evaluates a [`DataFile`]'s partition [`Struct`] to check
 /// if the partition tuples match the given [`BoundPredicate`].
@@ -28,14 +28,14 @@ use crate::{Error, ErrorKind, Result};
 /// Use within [`TableScan`] to prune the list of [`DataFile`]s
 /// that could potentially match the TableScan's filter.
 #[derive(Debug)]
-pub(crate) struct ExpressionEvaluator {
+pub struct ExpressionEvaluator {
     /// The provided partition filter.
     partition_filter: BoundPredicate,
 }
 
 impl ExpressionEvaluator {
     /// Creates a new [`ExpressionEvaluator`].
-    pub(crate) fn new(partition_filter: BoundPredicate) -> Self {
+    pub fn new(partition_filter: BoundPredicate) -> Self {
         Self { partition_filter }
     }
 
@@ -43,7 +43,7 @@ impl ExpressionEvaluator {
     /// the provided [`DataFile`]'s partition [`Struct`]. Used by [`TableScan`]
     /// to see if this [`DataFile`] could possibly contain data that matches
     /// the scan's filter.
-    pub(crate) fn eval(&self, data_file: &DataFile) -> Result<bool> {
+    pub fn eval(&self, data_file: &DataFile) -> Result<bool> {
         let mut visitor = ExpressionEvaluatorVisitor::new(data_file.partition());
 
         visit(&mut visitor, &self.partition_filter)
@@ -264,19 +264,19 @@ mod tests {
     use std::sync::Arc;
 
     use fnv::FnvHashSet;
-
-    use super::ExpressionEvaluator;
-    use crate::Result;
-    use crate::expr::visitors::inclusive_projection::InclusiveProjection;
-    use crate::expr::{
+    use repark_iceberg_error::Result;
+    use repark_iceberg_format::expr::{
         BinaryExpression, Bind, BoundPredicate, Predicate, PredicateOperator, Reference,
         SetExpression, UnaryExpression,
     };
-    use crate::spec::{
+    use repark_iceberg_format::spec::{
         DataContentType, DataFile, DataFileFormat, Datum, Literal, NestedField, PartitionSpec,
         PartitionSpecRef, PrimitiveLiteral, PrimitiveType, Schema, SchemaRef, Struct, Transform,
         Type, UnboundPartitionField,
     };
+
+    use super::ExpressionEvaluator;
+    use crate::visitors::inclusive_projection::InclusiveProjection;
 
     fn create_partition_spec(r#type: PrimitiveType) -> Result<(PartitionSpecRef, SchemaRef)> {
         let schema = Schema::builder()

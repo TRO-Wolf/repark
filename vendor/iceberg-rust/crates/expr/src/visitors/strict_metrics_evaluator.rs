@@ -16,12 +16,12 @@
 // under the License.
 
 use fnv::FnvHashSet;
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::expr::{BoundPredicate, BoundReference};
+use repark_iceberg_format::spec::{DataFile, Datum};
 
-use crate::expr::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
-use crate::expr::visitors::strict_prefix_eval;
-use crate::expr::{BoundPredicate, BoundReference};
-use crate::spec::{DataFile, Datum};
-use crate::{Error, ErrorKind, Result};
+use crate::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
+use crate::visitors::strict_prefix_eval;
 
 const ROWS_MUST_MATCH: Result<bool> = Ok(true);
 const ROWS_MIGHT_NOT_MATCH: Result<bool> = Ok(false);
@@ -34,7 +34,7 @@ const ROWS_MIGHT_NOT_MATCH: Result<bool> = Ok(false);
 ///
 /// Files are passed to `eval(DataFile)`, which returns true if all rows in the file
 /// must contain matching rows and false if the file may contain rows that do not match.
-pub(crate) struct StrictMetricsEvaluator<'a> {
+pub struct StrictMetricsEvaluator<'a> {
     data_file: &'a DataFile,
 }
 
@@ -47,7 +47,10 @@ impl<'a> StrictMetricsEvaluator<'a> {
     /// provided [`DataFile`]'s metrics. Used by [`TableScan`] to
     /// see if this `DataFile` contains data that could match
     /// the scan's filter.
-    pub(crate) fn eval(filter: &'a BoundPredicate, data_file: &'a DataFile) -> crate::Result<bool> {
+    pub fn eval(
+        filter: &'a BoundPredicate,
+        data_file: &'a DataFile,
+    ) -> repark_iceberg_error::Result<bool> {
         if data_file.record_count == 0 {
             return ROWS_MUST_MATCH;
         }
@@ -129,7 +132,7 @@ impl<'a> StrictMetricsEvaluator<'a> {
         datum: &Datum,
         cmp_fn: fn(&Datum, &Datum) -> bool,
         use_lower_bound: bool,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if self.cannot_prove_match(reference) {
             return ROWS_MIGHT_NOT_MATCH;
         }
@@ -153,23 +156,23 @@ impl<'a> StrictMetricsEvaluator<'a> {
 impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
     type T = bool;
 
-    fn always_true(&mut self) -> crate::Result<bool> {
+    fn always_true(&mut self) -> repark_iceberg_error::Result<bool> {
         ROWS_MUST_MATCH
     }
 
-    fn always_false(&mut self) -> crate::Result<bool> {
+    fn always_false(&mut self) -> repark_iceberg_error::Result<bool> {
         ROWS_MIGHT_NOT_MATCH
     }
 
-    fn and(&mut self, lhs: bool, rhs: bool) -> crate::Result<bool> {
+    fn and(&mut self, lhs: bool, rhs: bool) -> repark_iceberg_error::Result<bool> {
         Ok(lhs && rhs)
     }
 
-    fn or(&mut self, lhs: bool, rhs: bool) -> crate::Result<bool> {
+    fn or(&mut self, lhs: bool, rhs: bool) -> repark_iceberg_error::Result<bool> {
         Ok(lhs || rhs)
     }
 
-    fn not(&mut self, _inner: bool) -> crate::Result<bool> {
+    fn not(&mut self, _inner: bool) -> repark_iceberg_error::Result<bool> {
         Err(Error::new(
             ErrorKind::DataInvalid,
             "NOT should be rewritten",
@@ -180,7 +183,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         &mut self,
         reference: &BoundReference,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if !reference.accessor().is_nested() && self.contains_nulls_only(reference.field().id) {
             return ROWS_MUST_MATCH;
         }
@@ -192,7 +195,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         &mut self,
         reference: &BoundReference,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if !reference.accessor().is_nested()
             && self.null_count(reference.field().id).copied() == Some(0)
         {
@@ -206,7 +209,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         &mut self,
         reference: &BoundReference,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if self.contains_nans_only(reference.field().id) {
             return ROWS_MUST_MATCH;
         }
@@ -218,7 +221,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         &mut self,
         reference: &BoundReference,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         let field_id = reference.field().id;
 
         if self.nan_count(field_id).copied() == Some(0) || self.contains_nulls_only(field_id) {
@@ -233,7 +236,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         self.visit_inequality(reference, datum, PartialOrd::lt, false)
     }
 
@@ -242,7 +245,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         self.visit_inequality(reference, datum, PartialOrd::le, false)
     }
 
@@ -251,7 +254,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if let Some(lower) = self.lower(reference)
             && lower.is_nan()
         {
@@ -266,7 +269,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         // Java `gtEq` (StrictMetricsEvaluator.java L285-291 @ 1.10.0, bytecode offsets
         // 93-105): a NaN lower bound indicates unreliable bounds (the ORC caveat in Java's
         // class javadoc) and can never prove a strict match. Without this guard `Datum`'s
@@ -286,7 +289,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if self.cannot_prove_match(reference) {
             return ROWS_MIGHT_NOT_MATCH;
         }
@@ -306,7 +309,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if !reference.accessor().is_nested()
             && (self.contains_nulls_only(reference.field().id)
                 || self.contains_nans_only(reference.field().id))
@@ -340,7 +343,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         strict_prefix_eval::eval_starts_with(self.data_file, reference, datum)
     }
 
@@ -349,7 +352,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         strict_prefix_eval::eval_not_starts_with(self.data_file, reference, datum)
     }
 
@@ -358,7 +361,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         literals: &FnvHashSet<Datum>,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if self.cannot_prove_match(reference) {
             return ROWS_MIGHT_NOT_MATCH;
         }
@@ -379,7 +382,7 @@ impl BoundPredicateVisitor for StrictMetricsEvaluator<'_> {
         reference: &BoundReference,
         literals: &FnvHashSet<Datum>,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if !reference.accessor().is_nested()
             && (self.contains_nulls_only(reference.field().id)
                 || self.contains_nans_only(reference.field().id))
@@ -418,20 +421,20 @@ mod test {
     use std::sync::Arc;
 
     use fnv::FnvHashSet;
-
-    use crate::expr::PredicateOperator::{
+    use repark_iceberg_format::expr::PredicateOperator::{
         Eq, GreaterThan, GreaterThanOrEq, In, IsNan, IsNull, LessThan, LessThanOrEq, NotEq, NotIn,
         NotNan, NotNull, NotStartsWith, StartsWith,
     };
-    use crate::expr::visitors::strict_metrics_evaluator::StrictMetricsEvaluator;
-    use crate::expr::{
+    use repark_iceberg_format::expr::{
         BinaryExpression, Bind, BoundPredicate, Predicate, Reference, SetExpression,
         UnaryExpression,
     };
-    use crate::spec::{
+    use repark_iceberg_format::spec::{
         DataContentType, DataFile, DataFileFormat, Datum, NestedField, PrimitiveType, Schema,
         Struct, Type,
     };
+
+    use crate::visitors::strict_metrics_evaluator::StrictMetricsEvaluator;
 
     const INT_MIN_VALUE: i32 = 30;
     const INT_MAX_VALUE: i32 = 79;

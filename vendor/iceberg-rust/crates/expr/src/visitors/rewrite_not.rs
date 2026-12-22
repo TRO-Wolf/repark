@@ -16,12 +16,12 @@
 // under the License.
 
 use fnv::FnvHashSet;
+use repark_iceberg_error::Result;
+use repark_iceberg_format::expr::{BoundPredicate, BoundReference, Predicate, Reference};
+use repark_iceberg_format::spec::Datum;
 
-use crate::Result;
-use crate::expr::visitors::bound_predicate_visitor::BoundPredicateVisitor;
-use crate::expr::visitors::predicate_visitor::PredicateVisitor;
-use crate::expr::{BoundPredicate, BoundReference, Predicate, Reference};
-use crate::spec::Datum;
+use crate::visitors::bound_predicate_visitor::BoundPredicateVisitor;
+use crate::visitors::predicate_visitor::PredicateVisitor;
 
 /// A visitor that rewrites predicates by removing `NOT` predicates and
 /// directly negating the inner expressions instead. This applies logical
@@ -321,9 +321,10 @@ mod tests {
     use std::ops::Not;
     use std::sync::Arc;
 
+    use repark_iceberg_format::expr::Bind;
+    use repark_iceberg_format::spec::{NestedField, PrimitiveType, Schema, SchemaRef, Type};
+
     use super::*;
-    use crate::expr::Bind;
-    use crate::spec::{NestedField, PrimitiveType, Schema, SchemaRef, Type};
 
     fn create_test_schema() -> SchemaRef {
         Arc::new(

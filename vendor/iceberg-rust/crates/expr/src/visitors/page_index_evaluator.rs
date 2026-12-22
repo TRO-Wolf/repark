@@ -25,11 +25,11 @@ use parquet::arrow::arrow_reader::{RowSelection, RowSelector};
 use parquet::file::metadata::RowGroupMetaData;
 use parquet::file::page_index::column_index::ColumnIndexMetaData;
 use parquet::file::page_index::offset_index::OffsetIndexMetaData;
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::expr::{BoundPredicate, BoundReference};
+use repark_iceberg_format::spec::{Datum, PrimitiveLiteral, PrimitiveType, Schema};
 
-use crate::expr::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
-use crate::expr::{BoundPredicate, BoundReference};
-use crate::spec::{Datum, PrimitiveLiteral, PrimitiveType, Schema};
-use crate::{Error, ErrorKind, Result};
+use crate::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
 
 type OffsetIndex = Vec<OffsetIndexMetaData>;
 
@@ -40,7 +40,7 @@ enum MissingColBehavior {
     MightMatch,
 }
 
-pub(crate) enum PageNullCount {
+pub enum PageNullCount {
     AllNull,
     NoneNull,
     SomeNull,
@@ -66,7 +66,7 @@ fn literal_prefix_bytes<'a>(literal: &'a PrimitiveLiteral, err_msg: &str) -> Res
     }
 }
 
-pub(crate) struct PageIndexEvaluator<'a> {
+pub struct PageIndexEvaluator<'a> {
     column_index: &'a [ColumnIndexMetaData],
     offset_index: &'a OffsetIndex,
     row_group_metadata: &'a RowGroupMetaData,
@@ -98,7 +98,7 @@ impl<'a> PageIndexEvaluator<'a> {
     /// [`ArrowReader`] uses the resulting [`RowSelection`] to reject
     /// pages within a parquet file's row group that cannot contain rows
     /// matching the filter predicate.
-    pub(crate) fn eval(
+    pub fn eval(
         filter: &'a BoundPredicate,
         column_index: &'a [ColumnIndexMetaData],
         offset_index: &'a OffsetIndex,
@@ -367,7 +367,7 @@ impl<'a> PageIndexEvaluator<'a> {
         Datum::try_from_bytes(bytes, field_type.clone()).ok()
     }
 
-    pub(crate) fn eq_keeps_page(
+    pub fn eq_keeps_page(
         min: Option<Datum>,
         max: Option<Datum>,
         nulls: PageNullCount,
@@ -399,7 +399,7 @@ impl<'a> PageIndexEvaluator<'a> {
         true
     }
 
-    pub(crate) fn in_keeps_page(
+    pub fn in_keeps_page(
         min: Option<Datum>,
         max: Option<Datum>,
         nulls: PageNullCount,
@@ -915,6 +915,6 @@ impl BoundPredicateVisitor for PrunableLeafVisitor {
     }
 }
 
-pub(crate) fn predicate_can_prune_pages(predicate: &BoundPredicate) -> bool {
+pub fn predicate_can_prune_pages(predicate: &BoundPredicate) -> bool {
     visit(&mut PrunableLeafVisitor, predicate).unwrap_or(true)
 }

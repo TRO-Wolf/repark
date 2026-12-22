@@ -3336,6 +3336,7 @@ dependencies = [
  "rand 0.9.5",
  "repark-avro",
  "repark-iceberg-error",
+ "repark-iceberg-expr",
  "repark-iceberg-format",
  "repark-iceberg-io",
  "reqwest",
@@ -5375,6 +5376,18 @@ dependencies = [
  "serde_json",
  "url",
  "uuid",
+]
+
+[[package]]
+name = "repark-iceberg-expr"
+version = "0.9.1"
+dependencies = [
+ "fnv",
+ "ordered-float 4.6.0",
+ "parquet",
+ "repark-iceberg-error",
+ "repark-iceberg-format",
+ "serde_bytes",
 ]
 
 [[package]]

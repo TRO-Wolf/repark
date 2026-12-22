@@ -16,24 +16,24 @@
 // under the License.
 
 use fnv::FnvHashSet;
+use repark_iceberg_error::{Error, ErrorKind};
+use repark_iceberg_format::expr::{BoundPredicate, BoundReference};
+use repark_iceberg_format::spec::{DataFile, Datum, PrimitiveLiteral};
 
-use crate::expr::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
-use crate::expr::{BoundPredicate, BoundReference};
-use crate::spec::{DataFile, Datum, PrimitiveLiteral};
-use crate::{Error, ErrorKind};
+use crate::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
 
 const IN_PREDICATE_LIMIT: usize = 200;
-const ROWS_MIGHT_MATCH: crate::Result<bool> = Ok(true);
-const ROWS_CANNOT_MATCH: crate::Result<bool> = Ok(false);
+const ROWS_MIGHT_MATCH: repark_iceberg_error::Result<bool> = Ok(true);
+const ROWS_CANNOT_MATCH: repark_iceberg_error::Result<bool> = Ok(false);
 
-pub(crate) struct InclusiveMetricsEvaluator<'a> {
+pub struct InclusiveMetricsEvaluator<'a> {
     data_file: &'a DataFile,
 }
 
 fn literal_prefix_bytes<'a>(
     literal: &'a PrimitiveLiteral,
     err_msg: &str,
-) -> crate::Result<&'a [u8]> {
+) -> repark_iceberg_error::Result<&'a [u8]> {
     match literal {
         PrimitiveLiteral::String(s) => Ok(s.as_bytes()),
         PrimitiveLiteral::Binary(b) => Ok(b.as_slice()),
@@ -50,11 +50,11 @@ impl<'a> InclusiveMetricsEvaluator<'a> {
     /// provided [`DataFile`]'s metrics. Used by [`TableScan`] to
     /// see if this `DataFile` contains data that could match
     /// the scan's filter.
-    pub(crate) fn eval(
+    pub fn eval(
         filter: &'a BoundPredicate,
         data_file: &'a DataFile,
         include_empty_files: bool,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if !include_empty_files && data_file.record_count == 0 {
             return ROWS_CANNOT_MATCH;
         }
@@ -113,7 +113,7 @@ impl<'a> InclusiveMetricsEvaluator<'a> {
         datum: &Datum,
         cmp_fn: fn(&Datum, &Datum) -> bool,
         use_lower_bound: bool,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         let field_id = reference.field().id;
 
         if self.contains_nulls_only(field_id) || self.contains_nans_only(field_id) {
@@ -143,23 +143,23 @@ impl<'a> InclusiveMetricsEvaluator<'a> {
 impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
     type T = bool;
 
-    fn always_true(&mut self) -> crate::Result<bool> {
+    fn always_true(&mut self) -> repark_iceberg_error::Result<bool> {
         ROWS_MIGHT_MATCH
     }
 
-    fn always_false(&mut self) -> crate::Result<bool> {
+    fn always_false(&mut self) -> repark_iceberg_error::Result<bool> {
         ROWS_CANNOT_MATCH
     }
 
-    fn and(&mut self, lhs: bool, rhs: bool) -> crate::Result<bool> {
+    fn and(&mut self, lhs: bool, rhs: bool) -> repark_iceberg_error::Result<bool> {
         Ok(lhs && rhs)
     }
 
-    fn or(&mut self, lhs: bool, rhs: bool) -> crate::Result<bool> {
+    fn or(&mut self, lhs: bool, rhs: bool) -> repark_iceberg_error::Result<bool> {
         Ok(lhs || rhs)
     }
 
-    fn not(&mut self, inner: bool) -> crate::Result<bool> {
+    fn not(&mut self, inner: bool) -> repark_iceberg_error::Result<bool> {
         Ok(!inner)
     }
 
@@ -167,7 +167,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         &mut self,
         reference: &BoundReference,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         let field_id = reference.field().id;
 
         match self.null_count(field_id) {
@@ -181,7 +181,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         &mut self,
         reference: &BoundReference,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         Ok(!self.contains_nulls_only(reference.field().id))
     }
 
@@ -189,7 +189,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         &mut self,
         reference: &BoundReference,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         let field_id = reference.field().id;
 
         match self.nan_count(field_id) {
@@ -203,7 +203,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         &mut self,
         reference: &BoundReference,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         let field_id = reference.field().id;
 
         if self.contains_nans_only(field_id) {
@@ -218,7 +218,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         self.visit_inequality(reference, datum, PartialOrd::lt, true)
     }
 
@@ -227,7 +227,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         self.visit_inequality(reference, datum, PartialOrd::le, true)
     }
 
@@ -236,7 +236,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         self.visit_inequality(reference, datum, PartialOrd::gt, false)
     }
 
@@ -245,7 +245,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         self.visit_inequality(reference, datum, PartialOrd::ge, false)
     }
 
@@ -254,7 +254,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         let field_id = reference.field().id;
 
         if self.contains_nulls_only(field_id) || self.contains_nans_only(field_id) {
@@ -289,7 +289,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if let Some(value) = self.unique_value(reference)
             && value.as_ref().partial_cmp(datum) == Some(std::cmp::Ordering::Equal)
         {
@@ -303,7 +303,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         let field_id = reference.field().id;
 
         if self.contains_nulls_only(field_id) {
@@ -343,7 +343,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         datum: &Datum,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         let field_id = reference.field().id;
 
         if self.may_contain_null(field_id) {
@@ -398,7 +398,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         literals: &FnvHashSet<Datum>,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         let field_id = reference.field().id;
 
         if self.contains_nulls_only(field_id) || self.contains_nans_only(field_id) {
@@ -442,7 +442,7 @@ impl BoundPredicateVisitor for InclusiveMetricsEvaluator<'_> {
         reference: &BoundReference,
         literals: &FnvHashSet<Datum>,
         _predicate: &BoundPredicate,
-    ) -> crate::Result<bool> {
+    ) -> repark_iceberg_error::Result<bool> {
         if let Some(value) = self.unique_value(reference)
             && literals.contains(&*value)
         {
@@ -459,21 +459,21 @@ mod test {
     use std::sync::Arc;
 
     use fnv::FnvHashSet;
-
-    use crate::expr::PredicateOperator::{
+    use repark_iceberg_format::expr::PredicateOperator::{
         Eq, GreaterThan, GreaterThanOrEq, In, IsNan, IsNull, LessThan, LessThanOrEq, NotEq, NotIn,
         NotNan, NotNull, NotStartsWith, StartsWith,
     };
-    use crate::expr::visitors::inclusive_metrics_evaluator::InclusiveMetricsEvaluator;
-    use crate::expr::{
+    use repark_iceberg_format::expr::{
         BinaryExpression, Bind, BoundPredicate, Predicate, Reference, SetExpression,
         UnaryExpression,
     };
-    use crate::spec::{
+    use repark_iceberg_format::spec::{
         DataContentType, DataFile, DataFileFormat, Datum, NestedField, PartitionSpec,
         PartitionSpecRef, PrimitiveType, Schema, SchemaRef, Struct, Transform, Type,
         UnboundPartitionField,
     };
+
+    use crate::visitors::inclusive_metrics_evaluator::InclusiveMetricsEvaluator;
 
     const INT_MIN_VALUE: i32 = 30;
     const INT_MAX_VALUE: i32 = 79;

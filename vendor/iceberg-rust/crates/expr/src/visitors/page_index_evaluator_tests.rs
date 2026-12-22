@@ -27,12 +27,12 @@ mod tests {
     use parquet::file::metadata::{PageIndexPolicy, ParquetMetaData};
     use parquet::file::properties::WriterProperties;
     use rand::Rng;
+    use repark_iceberg_error::{ErrorKind, Result};
+    use repark_iceberg_format::expr::{Bind, Reference};
+    use repark_iceberg_format::spec::{Datum, NestedField, PrimitiveType, Schema, Type};
     use tempfile::NamedTempFile;
 
-    use crate::expr::visitors::page_index_evaluator::{PageIndexEvaluator, PageNullCount};
-    use crate::expr::{Bind, Reference};
-    use crate::spec::{Datum, NestedField, PrimitiveType, Schema, Type};
-    use crate::{ErrorKind, Result};
+    use crate::visitors::page_index_evaluator::{PageIndexEvaluator, PageNullCount};
 
     fn create_test_parquet_file() -> Result<(Arc<ParquetMetaData>, NamedTempFile)> {
         let arrow_schema = Arc::new(ArrowSchema::new(vec![

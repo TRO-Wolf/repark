@@ -18,19 +18,19 @@
 use std::collections::HashMap;
 
 use fnv::FnvHashSet;
+use repark_iceberg_error::{Error, ErrorKind};
+use repark_iceberg_format::expr::{BoundPredicate, BoundReference, Predicate};
+use repark_iceberg_format::spec::{Datum, PartitionField, PartitionSpecRef};
 
-use crate::expr::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
-use crate::expr::{BoundPredicate, BoundReference, Predicate};
-use crate::spec::{Datum, PartitionField, PartitionSpecRef};
-use crate::{Error, ErrorKind};
+use crate::visitors::bound_predicate_visitor::{BoundPredicateVisitor, visit};
 
-pub(crate) struct InclusiveProjection {
+pub struct InclusiveProjection {
     partition_spec: PartitionSpecRef,
     cached_parts: HashMap<i32, Vec<PartitionField>>,
 }
 
 impl InclusiveProjection {
-    pub(crate) fn new(partition_spec: PartitionSpecRef) -> Self {
+    pub fn new(partition_spec: PartitionSpecRef) -> Self {
         Self {
             partition_spec,
             cached_parts: HashMap::new(),
@@ -52,7 +52,10 @@ impl InclusiveProjection {
         &self.cached_parts[&field_id]
     }
 
-    pub(crate) fn project(&mut self, predicate: &BoundPredicate) -> crate::Result<Predicate> {
+    pub fn project(
+        &mut self,
+        predicate: &BoundPredicate,
+    ) -> repark_iceberg_error::Result<Predicate> {
         visit(self, predicate)
     }
 
@@ -85,23 +88,23 @@ impl InclusiveProjection {
 impl BoundPredicateVisitor for InclusiveProjection {
     type T = Predicate;
 
-    fn always_true(&mut self) -> crate::Result<Self::T> {
+    fn always_true(&mut self) -> repark_iceberg_error::Result<Self::T> {
         Ok(Predicate::AlwaysTrue)
     }
 
-    fn always_false(&mut self) -> crate::Result<Self::T> {
+    fn always_false(&mut self) -> repark_iceberg_error::Result<Self::T> {
         Ok(Predicate::AlwaysFalse)
     }
 
-    fn and(&mut self, lhs: Self::T, rhs: Self::T) -> crate::Result<Self::T> {
+    fn and(&mut self, lhs: Self::T, rhs: Self::T) -> repark_iceberg_error::Result<Self::T> {
         Ok(lhs.and(rhs))
     }
 
-    fn or(&mut self, lhs: Self::T, rhs: Self::T) -> crate::Result<Self::T> {
+    fn or(&mut self, lhs: Self::T, rhs: Self::T) -> repark_iceberg_error::Result<Self::T> {
         Ok(lhs.or(rhs))
     }
 
-    fn not(&mut self, _inner: Self::T) -> crate::Result<Self::T> {
+    fn not(&mut self, _inner: Self::T) -> repark_iceberg_error::Result<Self::T> {
         Err(Error::new(
             ErrorKind::Unexpected,
             "InclusiveProjection should not be performed against Predicates that contain a Not operator. Ensure that \"Rewrite Not\" gets applied to the originating Predicate before binding it.",
@@ -112,7 +115,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         &mut self,
         reference: &BoundReference,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -120,7 +123,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         &mut self,
         reference: &BoundReference,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -128,7 +131,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         &mut self,
         reference: &BoundReference,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -136,7 +139,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         &mut self,
         reference: &BoundReference,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -145,7 +148,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literal: &Datum,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -154,7 +157,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literal: &Datum,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -163,7 +166,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literal: &Datum,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -172,7 +175,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literal: &Datum,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -181,7 +184,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literal: &Datum,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -190,7 +193,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literal: &Datum,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -199,7 +202,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literal: &Datum,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -208,7 +211,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literal: &Datum,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -217,7 +220,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literals: &FnvHashSet<Datum>,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 
@@ -226,7 +229,7 @@ impl BoundPredicateVisitor for InclusiveProjection {
         reference: &BoundReference,
         _literals: &FnvHashSet<Datum>,
         predicate: &BoundPredicate,
-    ) -> crate::Result<Self::T> {
+    ) -> repark_iceberg_error::Result<Self::T> {
         self.get_parts(reference, predicate)
     }
 }
@@ -235,12 +238,13 @@ impl BoundPredicateVisitor for InclusiveProjection {
 mod tests {
     use std::sync::Arc;
 
-    use crate::expr::visitors::inclusive_projection::InclusiveProjection;
-    use crate::expr::{Bind, Predicate, Reference};
-    use crate::spec::{
+    use repark_iceberg_format::expr::{Bind, Predicate, Reference};
+    use repark_iceberg_format::spec::{
         Datum, NestedField, PartitionSpec, PrimitiveType, Schema, Transform, Type,
         UnboundPartitionField,
     };
+
+    use crate::visitors::inclusive_projection::InclusiveProjection;
 
     fn build_test_schema() -> Schema {
         Schema::builder()
