@@ -65,6 +65,11 @@ orc-rust = { workspace = true }
 ordered-float = { workspace = true }
 parquet = { workspace = true, features = ["async"] }
 rand = { workspace = true }
+repark-avro = { workspace = true }
+repark-iceberg-error = { workspace = true }
+repark-iceberg-expr = { workspace = true }
+repark-iceberg-format = { workspace = true }
+repark-iceberg-io = { workspace = true }
 reqwest = { workspace = true }
 roaring = { workspace = true }
 fastnum = { workspace = true }
@@ -90,6 +95,7 @@ mockall = { workspace = true }
 pretty_assertions = { workspace = true }
 rand = { workspace = true }
 regex = { workspace = true }
+repark-iceberg-format = { workspace = true, features = ["test-support"] }
 tempfile = { workspace = true }
 minijinja = { workspace = true }
 serde_arrow = { version = "0.14", features = ["arrow-58"] }

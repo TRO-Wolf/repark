@@ -62,12 +62,10 @@
 
 #![deny(missing_docs)]
 
-#[macro_use]
-extern crate derive_builder;
 extern crate core;
 
-mod error;
-pub use error::{Error, ErrorKind, Result};
+use repark_iceberg_error::error;
+pub use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
 
 mod catalog;
 
@@ -78,10 +76,8 @@ pub mod view;
 
 mod avro;
 pub mod cache;
-pub mod compression;
 pub mod events;
 pub mod io;
-pub mod spec;
 
 pub mod inspect;
 /// Table maintenance actions (`DeleteOrphanFiles`, …) — the engine-agnostic ports of Java's
@@ -92,20 +88,20 @@ pub mod scan;
 
 pub mod expr;
 pub mod transaction;
-pub mod transform;
 
 mod runtime;
 
 pub mod arrow;
 pub(crate) mod delete_file_index;
+#[cfg(test)]
+mod format_tests;
 pub mod test_utils;
 mod utils;
 pub mod writer;
 
-pub mod delete_vector;
 mod delete_vector_lookup;
 pub use delete_vector_lookup::live_deletion_vectors_by_data_file;
 pub mod delete_vector_container;
-pub mod metadata_columns;
-pub mod puffin;
-pub mod variant;
+pub use repark_iceberg_format::{
+    compression, delete_vector, metadata_columns, puffin, spec, transform, variant,
+};

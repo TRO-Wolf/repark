@@ -1,0 +1,18 @@
+[package]
+name = "repark-avro"
+edition = { workspace = true }
+homepage = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+
+description = "Avro object-container headers and Avro name rules"
+license = { workspace = true }
+repository = { workspace = true }
+
+[features]
+test-support = []
+
+[dependencies]
+apache-avro = { workspace = true }
+repark-iceberg-error = { workspace = true }
+serde_json = { workspace = true }

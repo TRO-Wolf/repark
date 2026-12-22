@@ -3334,6 +3334,11 @@ dependencies = [
  "ordered-float 4.6.0",
  "parquet",
  "rand 0.9.5",
+ "repark-avro",
+ "repark-iceberg-error",
+ "repark-iceberg-expr",
+ "repark-iceberg-format",
+ "repark-iceberg-io",
  "reqwest",
  "roaring",
  "serde",
@@ -5124,6 +5129,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "repark-avro"
+version = "0.9.1"
+dependencies = [
+ "apache-avro",
+ "repark-iceberg-error",
+ "serde_json",
+]
+
+[[package]]
 name = "repark-bridge-datafusion"
 version = "1.5.13"
 dependencies = [
@@ -5346,6 +5360,89 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "repark-iceberg-error"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "apache-avro",
+ "arrow-schema",
+ "chrono",
+ "futures",
+ "parquet",
+ "reqwest",
+ "serde_json",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "repark-iceberg-expr"
+version = "0.9.1"
+dependencies = [
+ "fnv",
+ "ordered-float 4.6.0",
+ "parquet",
+ "repark-iceberg-error",
+ "repark-iceberg-format",
+ "serde_bytes",
+]
+
+[[package]]
+name = "repark-iceberg-format"
+version = "0.9.1"
+dependencies = [
+ "anyhow",
+ "apache-avro",
+ "array-init",
+ "arrow-arith",
+ "arrow-array",
+ "arrow-schema",
+ "base64 0.22.1",
+ "bimap",
+ "bytes",
+ "chrono",
+ "derive_builder",
+ "fastnum",
+ "flate2",
+ "fnv",
+ "itertools 0.13.0",
+ "murmur3",
+ "once_cell",
+ "ordered-float 4.6.0",
+ "parquet",
+ "repark-avro",
+ "repark-iceberg-error",
+ "repark-iceberg-io",
+ "roaring",
+ "serde",
+ "serde_bytes",
+ "serde_derive",
+ "serde_json",
+ "serde_repr",
+ "serde_with",
+ "tokio",
+ "tracing",
+ "typed-builder",
+ "uuid",
+ "zstd 0.13.4",
+]
+
+[[package]]
+name = "repark-iceberg-io"
+version = "0.9.1"
+dependencies = [
+ "async-trait",
+ "bytes",
+ "repark-iceberg-error",
+ "serde",
+ "tokio",
+ "tracing",
+ "typed-builder",
+ "typetag",
  "uuid",
 ]
 

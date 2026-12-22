@@ -12,11 +12,11 @@ task/ledgers/archive/2026-08/2026-08-23-dl-2-ledger-grammar-charter-ledger.md:..
 task/ledgers/archive/2026-09/2026-09-02-api-freeze-ledger.md:…
 vendor/iceberg-rust/crates/iceberg/src/inspect/map.md:../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/iceberg/src/scan/map.md:../../../../dev/java-interop/map.md#debug
-vendor/iceberg-rust/crates/iceberg/src/spec/manifest/map.md:../map.md
+vendor/iceberg-rust/crates/format/src/spec/manifest/map.md:../map.md
 vendor/iceberg-rust/crates/iceberg/src/transaction/map.md:../../../../AGENTS.md
 vendor/iceberg-rust/crates/iceberg/src/transaction/map.md:../../../../dev/java-interop/map.md
 vendor/iceberg-rust/crates/iceberg/src/transaction/map.md:../../../../dev/java-interop/map.md#debug
-vendor/iceberg-rust/crates/iceberg/src/variant/map.md:../../../../dev/java-interop/map.md#debug
+vendor/iceberg-rust/crates/format/src/variant/map.md:../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/iceberg/src/writer/file_writer/map.md:../../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/iceberg/src/writer/file_writer/map.md:../../../../../task/f-orc-avro-write-1-ledger.md
 vendor/iceberg-rust/crates/iceberg/src/writer/file_writer/map.md:../../../../../task/pre-epoch-day-decimal-precision-ledger.md

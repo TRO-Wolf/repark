@@ -17,8 +17,8 @@
 
 //! Conversion between Iceberg and Arrow schema
 
-mod schema;
-pub use schema::*;
+pub(crate) use repark_iceberg_format::arrow::schema;
+pub use repark_iceberg_format::arrow::schema::*;
 
 pub(crate) mod avro_reader;
 
