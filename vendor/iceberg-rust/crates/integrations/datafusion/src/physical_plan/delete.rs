@@ -298,6 +298,7 @@ impl ExecutionPlan for IcebergDeleteExec {
         let partition_spec = self.partition_spec.clone();
 
         let stream = futures::stream::once(async move {
+            let (table, attempt) = table.begin_write().map_err(to_datafusion_error)?;
             let deleted = match mode {
                 WriteMode::MergeOnRead => merge_on_read_delete(
                     &table,
@@ -309,7 +310,7 @@ impl ExecutionPlan for IcebergDeleteExec {
                     commit_branch.as_deref(),
                 )
                 .await
-                .map(|(deleted, _)| deleted)?,
+                .map(|(deleted, _)| deleted),
                 WriteMode::CopyOnWrite => {
                     copy_on_write_delete(
                         &table,
@@ -322,9 +323,10 @@ impl ExecutionPlan for IcebergDeleteExec {
                         partition_spec,
                         &context,
                     )
-                    .await?
+                    .await
                 }
             };
+            let deleted = attempt.finish(deleted).await?;
             Self::make_count_batch(count_schema, deleted)
         });
 

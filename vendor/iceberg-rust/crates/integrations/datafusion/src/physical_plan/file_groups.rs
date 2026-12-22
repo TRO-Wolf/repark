@@ -35,6 +35,9 @@ type RunGroup = Arc<
         + Sync,
 >;
 
+#[derive(Clone, Copy, Debug)]
+pub struct SingleRewriteWriter;
+
 pub fn split_files_by_size(
     tasks: &[FileScanTask],
     max_groups: usize,
@@ -161,7 +164,10 @@ impl CopyOnWriteFiles {
             .filter(|task| affected.contains(task.data_file_path()))
             .cloned()
             .collect();
-        let writers = if self.writes_in_partitions(&tasks, &partition_spec, assigned) {
+        let session = self.context.session_config();
+        let one_writer = session.get_extension::<SingleRewriteWriter>().is_some();
+        let writers = if !one_writer && self.writes_in_partitions(&tasks, &partition_spec, assigned)
+        {
             self.partitions()
         } else {
             1
@@ -179,30 +185,13 @@ impl CopyOnWriteFiles {
                 let partition_spec = partition_spec.clone();
                 let rewrite = Arc::clone(&rewrite);
                 futures::stream::once(async move {
-                    let mut writer = None;
-                    let rewritten = write_group(
-                        &mut writer,
-                        &table,
-                        partition_spec,
-                        batches,
-                        &rewrite,
-                        &stop,
-                    )
-                    .await;
-                    let closed = match writer {
-                        Some(writer) => writer.finish().await,
-                        None => Ok(Vec::new()),
-                    };
-                    let recorded = closed.and_then(|files| {
-                        written
-                            .lock()
-                            .map_err(|_| poisoned_collector())?
-                            .insert(index, files);
-                        Ok(())
-                    });
-                    rewritten
-                        .and(recorded)
+                    let files = write_group(&table, partition_spec, batches, &rewrite, &stop)
+                        .await
                         .inspect_err(|_| stop.store(true, Ordering::SeqCst))?;
+                    written
+                        .lock()
+                        .map_err(|_| poisoned_collector())?
+                        .insert(index, files);
                     Ok(RecordBatch::new_empty(Arc::new(ArrowSchema::empty())))
                 })
                 .boxed()
@@ -222,18 +211,9 @@ impl CopyOnWriteFiles {
                 outcome = result.map(|_| ());
             }
         }
-        let files: Vec<DataFile> =
-            std::mem::take(&mut *written.lock().map_err(|_| poisoned_collector())?)
-                .into_values()
-                .flatten()
-                .collect();
-        if let Err(error) = outcome {
-            for file in &files {
-                let _ = self.table.file_io().delete(file.file_path()).await;
-            }
-            return Err(error);
-        }
-        Ok(files)
+        outcome?;
+        let written = std::mem::take(&mut *written.lock().map_err(|_| poisoned_collector())?);
+        Ok(written.into_values().flatten().collect())
     }
 
     fn partitions(&self) -> usize {
@@ -364,13 +344,13 @@ impl PartitionStream for FileGroup {
 }
 
 async fn write_group(
-    writer: &mut Option<StreamingDataFileWriter>,
     table: &Table,
     partition_spec: PartitionSpecRef,
     mut batches: ArrowRecordBatchStream,
     rewrite: &RewriteRows,
     stop: &AtomicBool,
-) -> DFResult<()> {
+) -> DFResult<Vec<DataFile>> {
+    let mut writer: Option<StreamingDataFileWriter> = None;
     while !stop.load(Ordering::SeqCst)
         && let Some(batch) = batches.try_next().await.map_err(to_datafusion_error)?
     {
@@ -386,7 +366,10 @@ async fn write_group(
         };
         open.write_batch(rows).await?;
     }
-    Ok(())
+    match writer {
+        Some(writer) if !stop.load(Ordering::SeqCst) => writer.finish().await,
+        _ => Ok(Vec::new()),
+    }
 }
 
 fn unexpected_column(name: &str) -> DataFusionError {

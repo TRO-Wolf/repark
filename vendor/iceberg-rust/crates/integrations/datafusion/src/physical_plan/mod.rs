@@ -54,6 +54,6 @@ pub(crate) const DATA_FILES_COL_NAME: &str = "data_files";
 pub(crate) const WRITE_PARTITION_INDEX_COL_NAME: &str = "write_partition_index";
 
 pub use commit_order::DataFileCommitOrder;
-pub use file_groups::split_files_by_size;
+pub use file_groups::{SingleRewriteWriter, split_files_by_size};
 pub use project::project_with_partition;
 pub use scan::{IcebergScanOptions, IcebergTableScan, ensure_iceberg_scan_options};

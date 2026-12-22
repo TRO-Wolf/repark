@@ -52,9 +52,11 @@
 
 mod file_io;
 mod storage;
+mod write_attempt;
 
 pub use file_io::*;
 pub use storage::*;
+pub use write_attempt::WriteAttempt;
 
 /// Shareable cache of manifests and manifest lists, keyed by their immutable paths.
 pub mod object_cache;

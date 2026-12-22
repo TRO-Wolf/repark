@@ -23,6 +23,7 @@ use bytes::Bytes;
 use super::storage::{
     LocalFsStorageFactory, MemoryStorageFactory, Storage, StorageConfig, StorageFactory,
 };
+use super::write_attempt::{AttemptFiles, RecordingStorage, WriteAttempt};
 use crate::Result;
 
 /// FileIO implementation, used to manipulate files in underlying storage.
@@ -65,7 +66,13 @@ pub struct FileIO {
     /// Factory for creating storage instances
     factory: Arc<dyn StorageFactory>,
     /// Cached storage instance (lazily initialized)
-    storage: Arc<OnceLock<Arc<dyn Storage>>>,
+    storage: Arc<StorageCell>,
+}
+
+#[derive(Debug, Default)]
+struct StorageCell {
+    built: OnceLock<Arc<dyn Storage>>,
+    attempt: Option<Arc<AttemptFiles>>,
 }
 
 impl FileIO {
@@ -76,7 +83,7 @@ impl FileIO {
         Self {
             config: StorageConfig::new(),
             factory: Arc::new(MemoryStorageFactory),
-            storage: Arc::new(OnceLock::new()),
+            storage: Arc::default(),
         }
     }
 
@@ -87,7 +94,7 @@ impl FileIO {
         Self {
             config: StorageConfig::new(),
             factory: Arc::new(LocalFsStorageFactory),
-            storage: Arc::new(OnceLock::new()),
+            storage: Arc::default(),
         }
     }
 
@@ -102,7 +109,7 @@ impl FileIO {
     /// for all subsequent operations.
     fn get_storage(&self) -> Result<Arc<dyn Storage>> {
         // Check if already initialized
-        if let Some(storage) = self.storage.get() {
+        if let Some(storage) = self.storage.built.get() {
             return Ok(storage.clone());
         }
 
@@ -110,10 +117,33 @@ impl FileIO {
         let storage = self.factory.build(&self.config)?;
 
         // Try to set it (another thread might have set it first)
-        let _ = self.storage.set(storage.clone());
+        let _ = self.storage.built.set(storage.clone());
 
         // Return whatever is in the cell (either ours or another thread's)
-        Ok(self.storage.get().unwrap().clone())
+        Ok(self.storage.built.get().unwrap().clone())
+    }
+
+    #[allow(missing_docs)]
+    pub fn begin_write(&self) -> Result<(FileIO, WriteAttempt)> {
+        let storage = match self.attempt() {
+            Some(attempt) => attempt.storage(),
+            None => self.get_storage()?,
+        };
+        let (attempt, files) = WriteAttempt::begin(storage);
+        let recording: Arc<dyn Storage> = Arc::new(RecordingStorage::new(Arc::clone(&files)));
+        let file_io = Self {
+            config: self.config.clone(),
+            factory: Arc::clone(&self.factory),
+            storage: Arc::new(StorageCell {
+                built: OnceLock::from(recording),
+                attempt: Some(files),
+            }),
+        };
+        Ok((file_io, attempt))
+    }
+
+    pub(crate) fn attempt(&self) -> Option<&Arc<AttemptFiles>> {
+        self.storage.attempt.as_ref()
     }
 
     /// Deletes file.
@@ -256,7 +286,7 @@ impl FileIOBuilder {
         FileIO {
             config: self.config,
             factory: self.factory,
-            storage: Arc::new(OnceLock::new()),
+            storage: Arc::default(),
         }
     }
 }

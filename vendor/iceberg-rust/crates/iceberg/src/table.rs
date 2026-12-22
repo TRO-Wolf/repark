@@ -28,8 +28,8 @@ use crate::expr::visitors::strict_metrics_evaluator::StrictMetricsEvaluator;
 use crate::expr::visitors::strict_projection::StrictProjection;
 use crate::expr::{Bind, Predicate};
 use crate::inspect::MetadataTable;
-use crate::io::FileIO;
 use crate::io::object_cache::ObjectCache;
+use crate::io::{FileIO, WriteAttempt};
 use crate::scan::{
     BatchScan, IncrementalAppendScanBuilder, IncrementalChangelogScanBuilder, TableScanBuilder,
 };
@@ -266,6 +266,17 @@ impl Table {
     /// Returns file io used in this table.
     pub fn file_io(&self) -> &FileIO {
         &self.file_io
+    }
+
+    pub(crate) fn with_file_io(mut self, file_io: FileIO) -> Self {
+        self.file_io = file_io;
+        self
+    }
+
+    #[allow(missing_docs)]
+    pub fn begin_write(self) -> Result<(Table, WriteAttempt)> {
+        let (file_io, attempt) = self.file_io.begin_write()?;
+        Ok((self.with_file_io(file_io), attempt))
     }
 
     /// Returns this table's object cache

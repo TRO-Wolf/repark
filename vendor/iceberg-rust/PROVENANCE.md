@@ -41,7 +41,10 @@ Links from the imported documents into those directories are dead here.
 | `Cargo.toml` | Six lines removed: the members `crates/examples`, `crates/integration_tests` and `crates/sqllogictest`, and the path entries of the HMS, REST and SQL catalogs | They name crates that were left out |
 | `crates/iceberg/testdata/interop/manage_snapshots/*/java_evolved.metadata.json` (seven files) | The home directory at the start of `metadata-log[0].metadata-file` became `/workspace` | The original names a developer's machine. `interop_manage_snapshots.rs` compares refs and the current snapshot id, not this field |
 | `crates/integrations/datafusion/src/physical_plan/delete.rs`, `update.rs` and `row_lineage.rs` | Copy-on-write DELETE and UPDATE run over file groups. `cow_scan_stream` became `cow_scan`, which returns the scan | Both passes ran in one task. See [the measurements](../../docs/perf/iceberg-row-level-writes-2026-12-22.md) |
-| `crates/integrations/datafusion/src/lib.rs`, `src/physical_plan/mod.rs` and `src/physical_plan/map.md` | The new module, the export of `split_files_by_size` and the map rows | As above |
+| `crates/integrations/datafusion/src/lib.rs`, `src/physical_plan/mod.rs` and `src/physical_plan/map.md` | The new module, its exports and the map rows | As above |
+| `crates/iceberg/src/io/file_io.rs`, `io/mod.rs`, `src/table.rs` and `src/transaction/mod.rs` | `begin_write` on `FileIO` and `Table`. A commit reports to the write attempt when its request is sent and when it is refused | A failed or cancelled DELETE, UPDATE or MERGE left files behind |
+| `crates/iceberg/src/io/storage/mod.rs` and `io/storage/local_fs.rs` | `Storage::delete_now`, for storage that deletes without waiting | A cancelled statement cannot wait |
+| `crates/integrations/datafusion/tests/shared_puffin_dv/extra.rs` | Three tests that expected files to be left after a failure were replaced by three that expect none | As above |
 
 Added files, written for RePark:
 
@@ -49,6 +52,8 @@ Added files, written for RePark:
 |---|---|
 | `crates/integrations/datafusion/src/physical_plan/file_groups.rs` | Reads and rewrites file groups as DataFusion partitions |
 | `crates/integrations/datafusion/src/physical_plan/file_groups_tests.rs` | Its tests |
+| `crates/iceberg/src/io/write_attempt.rs` | Records the files a statement opens and deletes them unless its commit was sent |
+| `crates/iceberg/src/io/write_attempt_tests.rs` | Its tests |
 
 Compare with the source:
 
@@ -58,7 +63,7 @@ git -C fork checkout bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9
 diff -rq fork vendor/iceberg-rust | grep -v '^Only in fork'
 ```
 
-The output names the 14 modified files, the two added files, this file and the manifest.
+The output names the 21 modified files, the four added files, this file and the manifest.
 
 ## Building and testing
 

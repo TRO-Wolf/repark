@@ -13,7 +13,7 @@ use iceberg::spec::{
 use iceberg::{Catalog, CatalogBuilder, NamespaceIdent, TableCreation, TableIdent};
 use tempfile::TempDir;
 
-use crate::IcebergCatalogProvider;
+use crate::{IcebergCatalogProvider, SingleRewriteWriter};
 
 const FILES: i32 = 6;
 const ROWS: i32 = 50;
@@ -375,14 +375,32 @@ async fn an_update_that_moves_rows_or_a_sorted_table_uses_one_writer() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_statement_that_fails_commits_nothing_and_leaves_no_file() {
+async fn a_session_with_a_single_writer_rewrites_every_file_into_one() {
     let table = fixture(Shape::default(), 8).await;
-    let (snapshots, files) = (table.snapshots().await, table.parquet_files());
-    table
-        .run("UPDATE ice.ns.t SET v = CAST(1 / (id - 299) AS VARCHAR) WHERE id IN (1, 60, 299)")
-        .await
-        .expect_err("the last file divides by zero");
-    assert_eq!(table.snapshots().await, snapshots);
-    assert_eq!(table.parquet_files(), files);
-    assert_eq!(table.rows().await, expected(|id| Some(unchanged(id))));
+    let state = table.ctx.state_ref();
+    state
+        .write()
+        .config_mut()
+        .set_extension(Arc::new(SingleRewriteWriter));
+    table.run(DELETE).await.expect("DELETE");
+    assert_eq!(source_files(&table.files().await), vec![(0, 5, 270)]);
+    assert_eq!(
+        table.rows().await,
+        expected(|id| (id % 10 != 3).then(|| unchanged(id)))
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_statement_that_fails_commits_nothing_and_leaves_no_file() {
+    for min_group_bytes in [1, 10 * 1024 * 1024] {
+        let table = fixture_with(Shape::default(), 8, min_group_bytes).await;
+        let (snapshots, files) = (table.snapshots().await, table.parquet_files());
+        table
+            .run("UPDATE ice.ns.t SET v = CAST(1 / (id - 299) AS VARCHAR) WHERE id IN (1, 60, 299)")
+            .await
+            .expect_err("the last file divides by zero");
+        assert_eq!(table.snapshots().await, snapshots);
+        assert_eq!(table.parquet_files(), files);
+        assert_eq!(table.rows().await, expected(|id| Some(unchanged(id))));
+    }
 }
