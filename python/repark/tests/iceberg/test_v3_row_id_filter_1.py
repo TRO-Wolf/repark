@@ -1,9 +1,3 @@
-"""Filters and join keys on `_row_id` and `_last_updated_sequence_number` answer as Spark does.
-
-The first test compares with recorded Spark answers. The second generates tables and filters and
-compares each filtered read with the unfiltered read of the same table.
-"""
-
 from __future__ import annotations
 
 import json
@@ -31,7 +25,6 @@ FILTERS = 40
 
 @pytest.fixture
 def session(tmp_path: Path) -> Iterator[Any]:
-    """Yield a session with a local catalog."""
     opened = (
         ReparkSession.builder.config("repark.sql.allowCreateFormatVersion3", "true")
         .config("spark.sql.catalog.rec.type", "hadoop")

@@ -1,13 +1,3 @@
-"""Record Spark's answers for `test_v3_row_id_filter_1.py`. Pytest does not collect this module.
-
-Run it with Java 17 and an interpreter that has PySpark 4.1.2::
-
-    SPARK_LOCAL_IP=127.0.0.1 SPARK_ICEBERG_JAR=<jar> \\
-        python python/repark/tests/iceberg/_record_v3_row_id_filter_1_oracle.py --rewrite
-
-Without `--rewrite` it compares with the stored answers and fails on a difference.
-"""
-
 from __future__ import annotations
 
 import json
@@ -25,7 +15,6 @@ ORACLE = HERE / "v3_row_id_filter_1_spark_oracle.json"
 
 
 def main() -> int:
-    """Record or compare every cell."""
     from pyspark.sql import SparkSession
 
     catalog = "spark.sql.catalog.rec"

@@ -157,7 +157,6 @@ def _assert_v3_rowid2(message: str, kind: str) -> None:
 
 
 def test_facade_join_naming_lineage_hides_it_from_the_wildcard(tmp_path: Path) -> None:
-    """A join may name a lineage column. `*` gives the columns of both tables in their order."""
     from repark import ReparkSession
 
     session = ReparkSession.builder.appName("v3-4-join-lineage").getOrCreate()

@@ -62,9 +62,6 @@ pub fn sql_mentions_lineage_columns(sql: &str, dialect: &dyn Dialect) -> bool {
 
 /// Pin v3 Iceberg FROM tables to a lineage-serving temp view when the query names those columns.
 ///
-/// The rewrite fires only for a single-table statement. JOIN, CTE, subquery, and time-travel
-/// forms that name a lineage column refuse loud (`V3-ROWID-2`).
-///
 /// # Errors
 /// Catalog load, composed-statement refusal, or temp-view registration fails.
 pub async fn prepare_lineage_sql(

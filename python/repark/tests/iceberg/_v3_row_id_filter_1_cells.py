@@ -1,5 +1,3 @@
-"""Tables and queries of `test_v3_row_id_filter_1.py`, run on both engines."""
-
 from __future__ import annotations
 
 import json
@@ -84,7 +82,6 @@ QUERIES: dict[str, str] = {
 
 
 def prepare(session: Any, space: str) -> None:
-    """Create the tables and the two views."""
     session.sql(f"CREATE NAMESPACE {space}")
     session.sql(f"CREATE TABLE {space}.k (r BIGINT, x STRING) USING iceberg")
     session.sql(f"INSERT INTO {space}.k VALUES (0, 'zero'), (2, 'two'), (5, 'five'), (77, 'none')")
@@ -105,7 +102,6 @@ def prepare(session: Any, space: str) -> None:
 
 
 def answer(session: Any, space: str, table: str, query: str) -> dict[str, Any]:
-    """Return one query's column names and sorted rows."""
     text = QUERIES[query].replace("{T}", f"{space}.{table}").replace("{N}", space)
     frame = session.sql(text)
     rows = sorted((list(row) for row in frame.collect()), key=json.dumps)

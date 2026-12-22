@@ -1,8 +1,3 @@
-"""`DROP TABLE` on a local `type=hadoop` warehouse deletes the table's directory and nothing else.
-
-Every warehouse is in the directory that pytest made for the test. Two tests use other processes.
-"""
-
 from __future__ import annotations
 
 import random

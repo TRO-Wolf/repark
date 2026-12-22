@@ -16407,7 +16407,11 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
     columns as a key, in a filter and in the select list, and hides them from `*`.
     `* EXCEPT (c)` beside a lineage column ignored the `EXCEPT` and now follows it. *(oracle:
     live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, 36 queries on 6 tables, two fresh JVMs with
-    equal answers, `python/repark/tests/iceberg/v3_row_id_filter_1_spark_oracle.json`.)* Pins:
+    equal answers, `python/repark/tests/iceberg/v3_row_id_filter_1_spark_oracle.json`.)* To record
+    the answers again, run `python python/repark/tests/iceberg/_record_v3_row_id_filter_1_oracle.py
+    --rewrite` with Java 17, PySpark 4.1.2, `SPARK_LOCAL_IP=127.0.0.1` and `SPARK_ICEBERG_JAR`
+    naming the Iceberg 1.11.0 runtime jar. Without `--rewrite` it compares with the stored answers
+    and exits 1 on a difference. Pytest does not collect it. Pins:
     `python/repark/tests/iceberg/test_v3_row_id_filter_1.py` (Spark's answers, and generated
     filters compared with the unfiltered read), `crates/repark-spark/tests/unit/v3_lineage.rs`,
     `crates/repark-sql/src/v3/partitioned_equality_deletes.rs` (native door) and matrix cell
