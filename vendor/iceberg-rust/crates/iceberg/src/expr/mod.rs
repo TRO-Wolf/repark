@@ -25,6 +25,8 @@ pub mod expression_parser;
 mod predicate;
 #[cfg(test)]
 mod predicate_container_tests;
+#[cfg(test)]
+pub(crate) mod predicate_fixtures;
 pub(crate) mod visitors;
 use std::fmt::{Display, Formatter};
 

@@ -15,59 +15,11 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use std::sync::Arc;
-
 use super::predicate::tests::test_bound_predicate_serialize_diserialize;
-use super::visitors::bound_predicate_visitor::visit;
-use super::visitors::expression_evaluator::ExpressionEvaluatorVisitor;
+use super::predicate_fixtures::table_schema_with_containers;
 use crate::ErrorKind;
 use crate::expr::{Bind, BoundPredicate, Reference};
-use crate::spec::{
-    Datum, ListType, Literal, MapType, NestedField, PrimitiveType, Schema, SchemaRef, Struct,
-    StructType, Type,
-};
-
-fn table_schema_with_containers() -> SchemaRef {
-    Arc::new(
-        Schema::builder()
-            .with_schema_id(1)
-            .with_fields(vec![
-                NestedField::required(1, "id", Type::Primitive(PrimitiveType::Long)).into(),
-                NestedField::optional(
-                    2,
-                    "xs",
-                    Type::List(ListType::new(
-                        NestedField::optional(3, "element", Type::Primitive(PrimitiveType::Int))
-                            .into(),
-                    )),
-                )
-                .into(),
-                NestedField::optional(
-                    4,
-                    "mp",
-                    Type::Map(MapType::new(
-                        NestedField::required(5, "key", Type::Primitive(PrimitiveType::String))
-                            .into(),
-                        NestedField::optional(6, "value", Type::Primitive(PrimitiveType::Int))
-                            .into(),
-                    )),
-                )
-                .into(),
-                NestedField::optional(
-                    7,
-                    "person",
-                    Type::Struct(StructType::new(vec![
-                        NestedField::optional(8, "name", Type::Primitive(PrimitiveType::String))
-                            .into(),
-                        NestedField::required(9, "age", Type::Primitive(PrimitiveType::Int)).into(),
-                    ])),
-                )
-                .into(),
-            ])
-            .build()
-            .unwrap(),
-    )
-}
+use crate::spec::Datum;
 
 #[test]
 fn test_bind_is_null_on_container_columns() {
@@ -180,46 +132,4 @@ fn test_required_primitive_bound_predicate_json_carries_explicit_is_optional() {
         .expect("`id > 1` must bind");
     let json = serde_json::to_string(&bound).expect("serialize the bound predicate");
     assert_eq!(json.matches("\"is_optional\":false").count(), 1);
-}
-
-#[test]
-fn test_partition_evaluator_answers_container_null_tests_through_presence() {
-    let schema = table_schema_with_containers();
-    let is_null = Reference::new("xs")
-        .is_null()
-        .bind(schema.clone(), true)
-        .expect("`xs IS NULL` must bind");
-    let is_not_null = Reference::new("xs")
-        .is_not_null()
-        .bind(schema, true)
-        .expect("`xs IS NOT NULL` must bind");
-
-    let present_list = Struct::from_iter([
-        Some(Literal::long(1)),
-        Some(Literal::List(vec![Some(Literal::int(1))])),
-        None,
-        None,
-    ]);
-    let null_list = Struct::from_iter([Some(Literal::long(2)), None, None, None]);
-
-    let mut present_visitor = ExpressionEvaluatorVisitor::new(&present_list);
-    assert!(
-        !visit(&mut present_visitor, &is_null).expect("a present list must evaluate"),
-        "a present list is not null"
-    );
-    let mut present_visitor = ExpressionEvaluatorVisitor::new(&present_list);
-    assert!(
-        visit(&mut present_visitor, &is_not_null).expect("a present list must evaluate"),
-        "a present list is not-null"
-    );
-    let mut null_visitor = ExpressionEvaluatorVisitor::new(&null_list);
-    assert!(
-        visit(&mut null_visitor, &is_null).expect("a null list must evaluate"),
-        "a null list is null"
-    );
-    let mut null_visitor = ExpressionEvaluatorVisitor::new(&null_list);
-    assert!(
-        !visit(&mut null_visitor, &is_not_null).expect("a null list must evaluate"),
-        "a null list is not not-null"
-    );
 }

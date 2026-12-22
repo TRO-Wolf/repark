@@ -35,6 +35,8 @@ mod page_index_evaluator_tests;
 /// unaffected — a dozen evaluators still drive it in production.
 #[cfg(test)]
 pub(crate) mod predicate_visitor;
+#[cfg(test)]
+mod predicate_walk_tests;
 pub(crate) mod residual_evaluator;
 #[cfg(test)]
 mod residual_nested_name_tests;
