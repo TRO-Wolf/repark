@@ -41,11 +41,12 @@ layer and no DataFusion inside it, and the production label earned on that code.
 Decisions:
 
 - **Earn the production label back on this code.** Yes, about 18:09. It needs
-  three things from the owner: authorization for each live AWS run, the choice
-  of release candidate, and the deployed plans and run history of the scheduled
-  silver dimensions job for the [exposure check](../docs/cutover/silver-exposure.md).
-  Proposed candidate: the `staging` revision that holds the parallel row-level
-  writes, the decimal literal fix and the Spark differences.
+  three things from the owner. Two are given: the release candidate is the
+  `staging` revision that holds the parallel row-level writes, the decimal
+  literal fix and the Spark differences, and the AWS round on it is
+  authorized (see "Promotion and AWS"). The third is open: the deployed plans
+  and run history of the scheduled silver dimensions job for the
+  [exposure check](../docs/cutover/silver-exposure.md).
 - **One storage layer.** Yes, about 18:09, on two conditions: performance stays
   solid, and the same Spark SQL statements and API calls keep working. Both are
   proofs that package must carry.
