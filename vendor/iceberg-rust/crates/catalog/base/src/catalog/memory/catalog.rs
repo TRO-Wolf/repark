@@ -237,6 +237,22 @@ impl MemoryCatalog {
     }
 }
 
+fn unknown_if_version_file(new_metadata_location: &str, conflict: Error) -> Error {
+    let version_file = MetadataLocation::from_file_path(new_metadata_location)
+        .is_ok_and(|location| location.is_hadoop_convention());
+    if !version_file {
+        return conflict;
+    }
+    Error::new(
+        ErrorKind::CommitStateUnknown,
+        format!(
+            "Commit outcome unknown for {new_metadata_location}: the version file is in place, \
+             but the catalog now points to another table version"
+        ),
+    )
+    .with_source(conflict)
+}
+
 /// Optimistic-concurrency CAS for the in-process catalog. Ports the location-equality check in Java
 /// `InMemoryTableOperations.doCommit`, which throws a retryable `CommitFailedException` on a
 /// mismatch. # Notes A stored location equal to the commit base means the commit is current.
@@ -596,7 +612,8 @@ impl Catalog for MemoryCatalog {
             &stored_now,
             base_metadata_location.as_deref(),
             &new_metadata_location,
-        )?;
+        )
+        .map_err(|conflict| unknown_if_version_file(&new_metadata_location, conflict))?;
         let updated_table = root_namespace_state.commit_table_update(staged_table)?;
         self.metadata_naming
             .advance_version_hint(&self.file_io, &new_metadata_location)

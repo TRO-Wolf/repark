@@ -585,7 +585,7 @@ impl Transaction {
             .await
             .inspect_err(|error| {
                 if let Some(attempt) = &attempt
-                    && error.kind() != repark_iceberg_error::ErrorKind::CommitStateUnknown
+                    && error.kind() == repark_iceberg_error::ErrorKind::CatalogCommitConflicts
                 {
                     attempt.commit_refused();
                 }

@@ -13,7 +13,6 @@ const DELETES_AT_ONCE: usize = 16;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase {
     Writing,
-    Refused,
     Committing,
     Kept,
     Discarded,
@@ -52,7 +51,7 @@ impl AttemptFiles {
 
     pub fn commit_sent(&self) {
         let mut opened = self.lock();
-        if matches!(opened.phase, Phase::Writing | Phase::Refused) {
+        if opened.phase == Phase::Writing {
             opened.phase = Phase::Committing;
         }
     }
@@ -60,14 +59,14 @@ impl AttemptFiles {
     pub fn commit_refused(&self) {
         let mut opened = self.lock();
         if opened.phase == Phase::Committing {
-            opened.phase = Phase::Refused;
+            opened.phase = Phase::Writing;
         }
     }
 
     fn record(&self, path: &str) -> Result<()> {
         let mut opened = self.lock();
         match opened.phase {
-            Phase::Writing | Phase::Refused => opened.paths.push(path.to_string()),
+            Phase::Writing => opened.paths.push(path.to_string()),
             Phase::Committing | Phase::Kept => {}
             Phase::Discarded => return Err(attempt_ended(path)),
         }

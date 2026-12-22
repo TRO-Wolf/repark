@@ -82,7 +82,7 @@ async fn a_dropped_statement_deletes_its_files_unless_its_commit_was_sent() {
     drop(attempt);
     assert_eq!(files(folder.path()), NOTHING);
 
-    for refused in [false, true] {
+    for (refused, left) in [(false, &WRITTEN[..]), (true, &NOTHING[..])] {
         let folder = TempDir::new().expect("folder");
         let (file_io, attempt) = FileIO::new_with_fs().begin_write().expect("attempt");
         let _open = one_closed_and_one_open(&file_io, folder.path()).await;
@@ -92,7 +92,7 @@ async fn a_dropped_statement_deletes_its_files_unless_its_commit_was_sent() {
             sent.commit_refused();
         }
         drop(attempt);
-        assert_eq!(files(folder.path()), WRITTEN, "refused={refused}");
+        assert_eq!(files(folder.path()), left, "refused={refused}");
     }
 }
 

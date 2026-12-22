@@ -119,7 +119,10 @@ RePark changed these files for its own work. The paths are those of today.
 |---|---|---|
 | `crates/integrations/datafusion/src/physical_plan/delete.rs`, `update.rs` and `row_lineage.rs` | Copy-on-write DELETE and UPDATE run over file groups. `cow_scan_stream` became `cow_scan`, which returns the scan | Both passes ran in one task. See [the measurements](../../docs/perf/iceberg-row-level-writes-2026-12-22.md) |
 | `crates/integrations/datafusion/src/lib.rs`, `src/physical_plan/mod.rs` and `src/physical_plan/map.md` | The new module, its exports and the map rows | As above |
-| `crates/io/src/file_io.rs`, `crates/io/src/lib.rs`, `crates/scan/src/table.rs` and `crates/txn/src/transaction/mod.rs` | `begin_write` on `FileIO` and `Table`. A commit reports to the write attempt when its request is sent and when it is refused | A failed or cancelled DELETE, UPDATE or MERGE left files behind |
+| `crates/io/src/file_io.rs`, `crates/io/src/lib.rs`, `crates/scan/src/table.rs` and `crates/txn/src/transaction/mod.rs` | `begin_write` on `FileIO` and `Table`. A commit reports to the write attempt when its request is sent, and when the catalog answers with a conflict | A failed or cancelled statement left files behind. See [the rule](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#files-after-a-failure) |
+| `crates/integrations/datafusion/src/physical_plan/commit.rs` and `write.rs` | Each execution of an INSERT writes through `begin_write` | As above |
+| `crates/format/src/spec/table_metadata_commit.rs` | A version file that exists is read back. Equal bytes are this commit, other bytes a conflict, and a failed read is an unknown outcome | An object store can answer "exists" for the file that the same request wrote |
+| `crates/catalog/base/src/catalog/memory/catalog.rs` | A commit whose version file is in place is not called a conflict when the pointer has moved | A conflict must prove that the commit is not in place |
 | `crates/io/src/storage/mod.rs` and `storage/local_fs.rs` | `Storage::delete_now`, for storage that deletes without waiting | A cancelled statement cannot wait |
 | `crates/io/Cargo.toml` and `crates/io/map.md` | `futures` is a dependency and no longer only a dev-dependency. The map rows | The write attempt deletes several files at a time |
 | `crates/integrations/datafusion/tests/shared_puffin_dv/extra.rs` | Three tests that expected files to be left after a failure were replaced by three that expect none | As above |
@@ -132,6 +135,8 @@ Added files, written for RePark:
 | `crates/integrations/datafusion/src/physical_plan/file_groups_tests.rs` | Its tests |
 | `crates/io/src/write_attempt.rs` | Records the files a statement opens and deletes them unless its commit was sent |
 | `crates/io/src/write_attempt_tests.rs` | Its tests |
+| `crates/txn/src/catalog_tests/version_file_reply_tests.rs` | Commits over a store that loses, delays or falsifies the reply for a version file. `mod.rs` beside it names it |
+| `crates/storage/opendal/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 
