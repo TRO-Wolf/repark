@@ -68,11 +68,12 @@ def cited_rows(matrix: Mapping[str, Any]) -> set[str]:
     return rows | hints
 
 
-def matrix_problems(path: Path, ids: set[str], registry: Registry) -> list[str]:
-    """Return a committed matrix's cell-set and registry-citation problems."""
+def matrix_problems(path: Path, ids: set[str], registry: Registry, newest: bool) -> list[str]:
+    """Return a matrix's problems. Only the newest must hold the cells that were added later."""
     matrix = read_json(path)
     cells = {r["id"] for r in matrix["cells"]}
-    problems = [f"{path.name}: cell set differs from the corpus"] if cells != ids else []
+    holds = cells == ids if newest else cells < ids or cells == ids
+    problems = [] if holds else [f"{path.name}: cell set differs from the corpus"]
     missing = sorted(r for r in cited_rows(matrix) if r not in registry)
     return problems + [f"{path.name}: cites registry row {r}, not in the registry" for r in missing]
 
@@ -95,8 +96,9 @@ def check_corpus(registry: Registry) -> list[str]:
         answers = {}
     problems += [f"spark answers: none for {c}" for c in sorted(ids - set(answers))]
     problems += override_problems(read_overrides(), ids, registry)
-    for path in sorted(MATRICES.glob("*.json.gz")):
-        problems += matrix_problems(path, ids, registry)
+    matrices = sorted(MATRICES.glob("*.json.gz"))
+    for path in matrices:
+        problems += matrix_problems(path, ids, registry, path == matrices[-1])
     for path in stored_files():
         problems += machine_path_problems(path)
     return problems
