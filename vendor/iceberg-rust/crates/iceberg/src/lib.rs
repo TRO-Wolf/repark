@@ -77,12 +77,10 @@ pub mod io;
 /// `org.apache.iceberg.actions` that operate on a committed table rather than producing a snapshot.
 pub use repark_iceberg_maintenance::maintenance;
 
-pub mod expr;
-
 pub mod arrow;
 #[allow(missing_docs)]
 pub mod writer;
 
 pub use repark_iceberg_format::{
-    compression, delete_vector, metadata_columns, puffin, spec, transform, variant,
+    compression, delete_vector, expr, metadata_columns, puffin, spec, transform, variant,
 };
