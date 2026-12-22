@@ -1,7 +1,7 @@
 # Split plan: the bottom layers of the `iceberg` crate
 
-The vendored `iceberg` crate is one crate of 333,859 lines in `src/`. This plan moved its lowest
-layers into crates of their own. `iceberg` stays, and re-exports every path that is public today,
+The vendored `iceberg` crate had 333,859 lines in `src/`. This plan moved its lowest layers into
+crates of their own. `iceberg` stays, and re-exports every path that is public today,
 so nothing outside `vendor/iceberg-rust/` changes its source. No behaviour changes.
 
 ## Crates and dependencies
@@ -141,7 +141,7 @@ that stay in `iceberg` keep their `crate::spec::…` paths, which resolve throug
 ## Visibility
 
 `pub(crate)` ends at the crate, so what a crate above uses became `pub`. The table lists all 195
-items. The compiler named each one: an item was widened only when a check of the crate above, or of
+items in moved files. `is_truthy`, now in `crates/io/src/lib.rs`, is one more. The compiler named each one: an item was widened only when a check of the crate above, or of
 its tests, failed without it. The new crates do not set `deny(missing_docs)`, because a widened item
 may have no documentation and this package adds no comments.
 
