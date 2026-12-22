@@ -17,6 +17,7 @@
 
 use std::sync::Arc;
 
+use arrow_array::RecordBatch;
 use futures::stream::BoxStream;
 use serde::{Deserialize, Serialize, Serializer};
 
@@ -51,6 +52,9 @@ fn reader_honors_byte_range(format: DataFileFormat) -> bool {
 fn is_strictly_ascending(values: &[i64]) -> bool {
     values.windows(2).all(|pair| pair[0] < pair[1])
 }
+
+/// A stream of arrow [`RecordBatch`]es.
+pub type ArrowRecordBatchStream = BoxStream<'static, Result<RecordBatch>>;
 
 /// A stream of [`FileScanTask`].
 pub type FileScanTaskStream = BoxStream<'static, Result<FileScanTask>>;

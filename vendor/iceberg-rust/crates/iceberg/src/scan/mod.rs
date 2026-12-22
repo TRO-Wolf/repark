@@ -41,7 +41,6 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-use arrow_array::RecordBatch;
 use futures::channel::mpsc::{Sender, channel};
 use futures::stream::BoxStream;
 use futures::{SinkExt, StreamExt, TryStreamExt};
@@ -68,9 +67,6 @@ fn is_strictly_ascending_offsets(offsets: &[i64]) -> bool {
 use crate::table::Table;
 use crate::utils::available_parallelism;
 use crate::{Error, ErrorKind, Result};
-
-/// A stream of arrow [`RecordBatch`]es.
-pub type ArrowRecordBatchStream = BoxStream<'static, Result<RecordBatch>>;
 
 /// A stream of [`CombinedScanTask`]s — the output of [`TableScan::plan_tasks`].
 pub type CombinedScanTaskStream = BoxStream<'static, Result<CombinedScanTask>>;
