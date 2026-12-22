@@ -15,7 +15,7 @@ use datafusion::sql::sqlparser::parser::{Parser, ParserError};
 use datafusion::sql::sqlparser::tokenizer::{Token, TokenWithSpan, Tokenizer, Word};
 use iceberg::expr::Predicate;
 use iceberg::spec::DataFile;
-use iceberg::{NamespaceIdent, TableIdent};
+use iceberg::{Catalog, NamespaceIdent, TableIdent};
 use repark_core::CatalogRegistry;
 
 use super::{PreparedInsert, deduplicate_source_names, reparse_insert_sql, reparsed};
@@ -258,34 +258,58 @@ pub(crate) async fn execute_replace_where(
         &as_written(&replace.predicate),
         table.metadata().current_schema(),
     )?;
-    let staged = stage_source(ctx, &table, source_df, options).await?;
-    let (snapshot_extra, _) = options.resolve_with_session(ctx)?;
-    if matches!(filter, Predicate::AlwaysFalse) {
-        repark_iceberg::write::commit_append_with_summary(
-            &catalog,
-            &table,
-            staged,
-            &snapshot_extra,
-            branch.as_deref(),
-        )
-        .await?;
-    } else {
-        repark_iceberg::write::commit_overwrite_by_filter_with_summary(
-            &catalog,
+    let writer = &catalog;
+    repark_iceberg::write::write_or_discard(table, |table| async move {
+        let staged = stage_source(ctx, &table, source_df, options).await?;
+        commit_replace_where(
+            ctx,
+            writer,
             &table,
             staged,
             filter,
             branch.as_deref(),
-            &snapshot_extra,
-            repark_iceberg::write::FilterValidation {
-                isolation: options.isolation.as_deref(),
-                validate_from_snapshot_id: options.validate_from_snapshot_id.as_deref(),
-            },
+            options,
         )
-        .await?;
-    }
+        .await
+    })
+    .await?;
     reregister(ctx, Arc::clone(&catalog), &catalog_name, &namespace).await?;
     ctx.read_empty()
+}
+
+async fn commit_replace_where(
+    ctx: &SessionContext,
+    catalog: &Arc<dyn Catalog>,
+    table: &iceberg::table::Table,
+    staged: Vec<DataFile>,
+    filter: Predicate,
+    branch: Option<&str>,
+    options: &StatementWriteOptions,
+) -> Result<iceberg::table::Table> {
+    let (snapshot_extra, _) = options.resolve_with_session(ctx)?;
+    if matches!(filter, Predicate::AlwaysFalse) {
+        return repark_iceberg::write::commit_append_with_summary(
+            catalog,
+            table,
+            staged,
+            &snapshot_extra,
+            branch,
+        )
+        .await;
+    }
+    repark_iceberg::write::commit_overwrite_by_filter_with_summary(
+        catalog,
+        table,
+        staged,
+        filter,
+        branch,
+        &snapshot_extra,
+        repark_iceberg::write::FilterValidation {
+            isolation: options.isolation.as_deref(),
+            validate_from_snapshot_id: options.validate_from_snapshot_id.as_deref(),
+        },
+    )
+    .await
 }
 
 async fn by_name_source(

@@ -93,8 +93,7 @@ pub(super) async fn fixture(shape: Shape) -> Fixture {
 
 pub(super) async fn fixture_on(shape: Shape, storage: Arc<dyn StorageFactory>) -> Fixture {
     let warehouse = TempDir::new().expect("warehouse");
-    let root = warehouse.path().to_path_buf();
-    let path = root.to_str().expect("utf-8 path").to_string();
+    let path = warehouse.path().to_str().expect("utf-8 path").to_string();
     let catalog: Arc<dyn Catalog> = Arc::new(
         MemoryCatalogBuilder::default()
             .with_storage_factory(storage)
@@ -105,6 +104,15 @@ pub(super) async fn fixture_on(shape: Shape, storage: Arc<dyn StorageFactory>) -
             .await
             .expect("memory catalog"),
     );
+    fixture_in(shape, warehouse, catalog).await
+}
+
+pub(super) async fn fixture_in(
+    shape: Shape,
+    warehouse: TempDir,
+    catalog: Arc<dyn Catalog>,
+) -> Fixture {
+    let root = warehouse.path().to_path_buf();
     let namespace = NamespaceIdent::new("sales".to_string());
     catalog
         .create_namespace(&namespace, HashMap::new())

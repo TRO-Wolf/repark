@@ -553,10 +553,11 @@ async fn create_first_service_managed(
         None,
         None,
     );
-    let table = target
+    let (table, attempt) = target
         .catalog
         .create_table(&target.namespace, creation)
         .await
+        .and_then(Table::begin_write)
         .map_err(iceberg_err)?;
 
     let write: Result<()> = async {
@@ -587,7 +588,7 @@ async fn create_first_service_managed(
     }
     .await;
 
-    if let Err(write_err) = write {
+    if let Err(write_err) = attempt.finish(write).await {
         if repark_iceberg::write::is_commit_state_unknown(&write_err) {
             return Err(write_err);
         }

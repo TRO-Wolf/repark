@@ -30,6 +30,7 @@ use crate::write::output_spec::staging_table;
 use crate::write::overwrite::{OverwriteIsolation, parse_overwrite_isolation};
 use crate::write::partition_overwrite::{PartitionEquality, StaticPartitionOverwrite};
 use crate::write::sink_offsets::{SCOPE_TOKEN_KEY, SiteStamp};
+use crate::write::statement_files::write_or_discard;
 use crate::write::summary_collision::EngineSummary;
 use crate::write::writer_props::{target_file_size_with, writer_properties_with};
 
@@ -113,29 +114,35 @@ pub async fn append_with_statement_options<S>(
 where
     S: Stream<Item = Result<RecordBatch>> + Unpin,
 {
-    let target = staging_table(table, staging)?;
-    let new_files = if target
-        .metadata()
-        .default_partition_spec()
-        .is_unpartitioned()
-    {
-        stage_unpartitioned_stream_with_overrides(&target, stream, concurrency, staging).await?
-    } else {
-        let current_schema = target.metadata().current_schema();
-        let write_schema = Arc::new(schema_to_arrow_schema(current_schema).map_err(iceberg_err)?);
-        let write_default_columns = write_default_column_names(current_schema);
-        let case_insensitive = !staging.case_sensitive;
-        let conformed = stream.map(move |item| {
-            crate::write::conform::conform_batch_scoped(
-                &write_schema,
-                &write_default_columns,
-                &item?,
-                case_insensitive,
-            )
-        });
-        stage_partitioned_stream_with_overrides(&target, conformed, staging, concurrency).await?
-    };
-    commit_append_with_summary(catalog, table, new_files, summary_extra, branch).await
+    write_or_discard(table.clone(), |written| async move {
+        let table = &written;
+        let target = staging_table(table, staging)?;
+        let new_files = if target
+            .metadata()
+            .default_partition_spec()
+            .is_unpartitioned()
+        {
+            stage_unpartitioned_stream_with_overrides(&target, stream, concurrency, staging).await?
+        } else {
+            let current_schema = target.metadata().current_schema();
+            let write_schema =
+                Arc::new(schema_to_arrow_schema(current_schema).map_err(iceberg_err)?);
+            let write_default_columns = write_default_column_names(current_schema);
+            let case_insensitive = !staging.case_sensitive;
+            let conformed = stream.map(move |item| {
+                crate::write::conform::conform_batch_scoped(
+                    &write_schema,
+                    &write_default_columns,
+                    &item?,
+                    case_insensitive,
+                )
+            });
+            stage_partitioned_stream_with_overrides(&target, conformed, staging, concurrency)
+                .await?
+        };
+        commit_append_with_summary(catalog, table, new_files, summary_extra, branch).await
+    })
+    .await
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -380,40 +387,46 @@ pub async fn append_staged_with_options<S>(
 where
     S: Stream<Item = Result<RecordBatch>> + Unpin,
 {
-    let target = staging_table(table, staging)?;
-    let new_files = if let Some(columns) = positional_columns {
-        stage_overwrite_files_with(&target, stream, columns, concurrency, staging).await?
-    } else if target
-        .metadata()
-        .default_partition_spec()
-        .is_unpartitioned()
-    {
-        stage_unpartitioned_stream_with_overrides(&target, stream, concurrency, staging).await?
-    } else {
-        let current_schema = target.metadata().current_schema();
-        let write_schema = Arc::new(schema_to_arrow_schema(current_schema).map_err(iceberg_err)?);
-        let write_default_columns = write_default_column_names(current_schema);
-        let case_insensitive = !staging.case_sensitive;
-        let conformed = stream.map(move |item| {
-            crate::write::conform::conform_batch_scoped(
-                &write_schema,
-                &write_default_columns,
-                &item?,
-                case_insensitive,
-            )
-        });
-        stage_partitioned_stream_with_overrides(&target, conformed, staging, concurrency).await?
-    };
-    let engine = EngineSummary::for_append(table, &new_files, None);
-    let (operation_id, summary) = summary_with_extras(summary_extra, &engine)?;
-    let tx = Transaction::new(table);
-    let action = tx
-        .fast_append()
-        .add_data_files(new_files)
-        .set_snapshot_properties(summary)
-        .stage_only();
-    let tx = action.apply(tx).map_err(iceberg_err)?;
-    commit_result(tx.commit(catalog.as_ref()).await, &operation_id)
+    write_or_discard(table.clone(), |written| async move {
+        let table = &written;
+        let target = staging_table(table, staging)?;
+        let new_files = if let Some(columns) = positional_columns {
+            stage_overwrite_files_with(&target, stream, columns, concurrency, staging).await?
+        } else if target
+            .metadata()
+            .default_partition_spec()
+            .is_unpartitioned()
+        {
+            stage_unpartitioned_stream_with_overrides(&target, stream, concurrency, staging).await?
+        } else {
+            let current_schema = target.metadata().current_schema();
+            let write_schema =
+                Arc::new(schema_to_arrow_schema(current_schema).map_err(iceberg_err)?);
+            let write_default_columns = write_default_column_names(current_schema);
+            let case_insensitive = !staging.case_sensitive;
+            let conformed = stream.map(move |item| {
+                crate::write::conform::conform_batch_scoped(
+                    &write_schema,
+                    &write_default_columns,
+                    &item?,
+                    case_insensitive,
+                )
+            });
+            stage_partitioned_stream_with_overrides(&target, conformed, staging, concurrency)
+                .await?
+        };
+        let engine = EngineSummary::for_append(table, &new_files, None);
+        let (operation_id, summary) = summary_with_extras(summary_extra, &engine)?;
+        let tx = Transaction::new(table);
+        let action = tx
+            .fast_append()
+            .add_data_files(new_files)
+            .set_snapshot_properties(summary)
+            .stage_only();
+        let tx = action.apply(tx).map_err(iceberg_err)?;
+        commit_result(tx.commit(catalog.as_ref()).await, &operation_id)
+    })
+    .await
 }
 
 #[allow(clippy::missing_errors_doc)]

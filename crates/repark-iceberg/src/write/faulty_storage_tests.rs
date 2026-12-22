@@ -1,4 +1,5 @@
 use std::ops::Range;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
@@ -29,6 +30,7 @@ struct Script {
 pub(super) struct Faults {
     script: Arc<Mutex<Script>>,
     hung: Arc<Notify>,
+    open_writers: Arc<AtomicUsize>,
 }
 
 impl Faults {
@@ -41,6 +43,10 @@ impl Faults {
 
     pub(super) fn disarm(&self) -> Option<String> {
         std::mem::take(&mut *self.script.lock().expect("script")).hit
+    }
+
+    pub(super) fn open_writers(&self) -> usize {
+        self.open_writers.load(Ordering::SeqCst)
     }
 
     pub(super) async fn hung(&self) {
@@ -130,6 +136,12 @@ struct FaultyWrite {
     faults: Faults,
 }
 
+impl Drop for FaultyWrite {
+    fn drop(&mut self) {
+        self.faults.open_writers.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
 #[async_trait]
 impl FileWrite for FaultyWrite {
     async fn write(&mut self, bs: Bytes) -> Result<()> {
@@ -180,8 +192,10 @@ impl Storage for FaultyStorage {
 
     async fn writer(&self, path: &str) -> Result<Box<dyn FileWrite>> {
         self.faults.call(path, false).await?;
+        let inner = self.inner.writer(path).await?;
+        self.faults.open_writers.fetch_add(1, Ordering::SeqCst);
         Ok(Box::new(FaultyWrite {
-            inner: self.inner.writer(path).await?,
+            inner,
             path: path.to_string(),
             faults: self.faults.clone(),
         }))
