@@ -31,6 +31,7 @@ members = [
   "crates/sketches",
   "crates/storage/*",
   "crates/test_utils",
+  "crates/txn",
   "crates/write",
 ]
 resolver = "2"
@@ -123,6 +124,7 @@ repark-iceberg-format = { version = "0.9.1", path = "./crates/format" }
 repark-iceberg-io = { version = "0.9.1", path = "./crates/io" }
 repark-iceberg-read = { version = "0.9.1", path = "./crates/read" }
 repark-iceberg-scan = { version = "0.9.1", path = "./crates/scan" }
+repark-iceberg-txn = { version = "0.9.1", path = "./crates/txn" }
 repark-iceberg-write = { version = "0.9.1", path = "./crates/write" }
 reqwest = { version = "0.12.12", default-features = false, features = ["json"] }
 roaring = { version = "0.11" }

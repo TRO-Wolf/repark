@@ -64,13 +64,13 @@
 
 extern crate core;
 
-#[cfg(test)]
-use repark_iceberg_catalog::catalog;
 pub use repark_iceberg_catalog::catalog::*;
 pub use repark_iceberg_catalog::view;
 use repark_iceberg_error::error;
 pub use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
 pub use repark_iceberg_scan::{cache, events, inspect, metrics, scan, table, test_utils};
+pub use repark_iceberg_txn::delete_vector_lookup::live_deletion_vectors_by_data_file;
+pub use repark_iceberg_txn::{delete_vector_container, transaction};
 
 pub mod io;
 
@@ -79,25 +79,11 @@ pub mod io;
 pub mod maintenance;
 
 pub mod expr;
-pub mod transaction;
 
 pub mod arrow;
-#[cfg(test)]
-mod catalog_tests;
-#[cfg(test)]
-mod format_tests;
-#[cfg(test)]
-mod read_tests;
-#[cfg(test)]
-mod scan_tests;
-#[cfg(test)]
-mod write_tests;
 #[allow(missing_docs)]
 pub mod writer;
 
-mod delete_vector_lookup;
-pub use delete_vector_lookup::live_deletion_vectors_by_data_file;
-pub mod delete_vector_container;
 pub use repark_iceberg_format::{
     compression, delete_vector, metadata_columns, puffin, spec, transform, variant,
 };

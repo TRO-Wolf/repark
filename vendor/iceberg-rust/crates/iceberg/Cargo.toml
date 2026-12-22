@@ -73,6 +73,7 @@ repark-iceberg-format = { workspace = true }
 repark-iceberg-io = { workspace = true }
 repark-iceberg-read = { workspace = true }
 repark-iceberg-scan = { workspace = true }
+repark-iceberg-txn = { workspace = true }
 repark-iceberg-write = { workspace = true }
 reqwest = { workspace = true }
 roaring = { workspace = true }

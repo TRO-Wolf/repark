@@ -13,9 +13,9 @@ task/ledgers/archive/2026-09/2026-09-02-api-freeze-ledger.md:…
 vendor/iceberg-rust/crates/scan/src/inspect/map.md:../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/scan/src/scan/map.md:../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/format/src/spec/manifest/map.md:../map.md
-vendor/iceberg-rust/crates/iceberg/src/transaction/map.md:../../../../AGENTS.md
-vendor/iceberg-rust/crates/iceberg/src/transaction/map.md:../../../../dev/java-interop/map.md
-vendor/iceberg-rust/crates/iceberg/src/transaction/map.md:../../../../dev/java-interop/map.md#debug
+vendor/iceberg-rust/crates/txn/src/transaction/map.md:../../../../AGENTS.md
+vendor/iceberg-rust/crates/txn/src/transaction/map.md:../../../../dev/java-interop/map.md
+vendor/iceberg-rust/crates/txn/src/transaction/map.md:../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/format/src/variant/map.md:../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/write/src/writer/file_writer/map.md:../../../../../dev/java-interop/map.md#debug
 vendor/iceberg-rust/crates/write/src/writer/file_writer/map.md:../../../../../task/f-orc-avro-write-1-ledger.md

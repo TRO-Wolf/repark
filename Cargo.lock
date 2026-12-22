@@ -3342,6 +3342,7 @@ dependencies = [
  "repark-iceberg-io",
  "repark-iceberg-read",
  "repark-iceberg-scan",
+ "repark-iceberg-txn",
  "repark-iceberg-write",
  "reqwest",
  "roaring",
@@ -5528,6 +5529,32 @@ dependencies = [
  "strum",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "repark-iceberg-txn"
+version = "0.9.1"
+dependencies = [
+ "arrow-array",
+ "as-any",
+ "async-trait",
+ "backon",
+ "chrono",
+ "futures",
+ "parquet",
+ "rand 0.9.5",
+ "repark-iceberg-catalog",
+ "repark-iceberg-error",
+ "repark-iceberg-expr",
+ "repark-iceberg-format",
+ "repark-iceberg-io",
+ "repark-iceberg-read",
+ "repark-iceberg-scan",
+ "repark-iceberg-write",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]
