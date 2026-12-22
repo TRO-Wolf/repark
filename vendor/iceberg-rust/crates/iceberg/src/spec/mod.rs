@@ -19,6 +19,7 @@
 
 mod datatypes;
 mod datatypes_de;
+mod delete_file_scope;
 mod encrypted_key;
 mod manifest;
 mod manifest_list;
@@ -71,4 +72,4 @@ pub use view_version::*;
 /// Java `ContentFileUtil.referencedDataFile` and `isDV`. Re-exported beside [`DataFile`] so an
 /// engine can apply the same file-scope / DV tests the scan uses, without `pub(crate)`
 /// `delete_file_index`.
-pub use crate::delete_file_index::{is_deletion_vector, referenced_data_file_location};
+pub use delete_file_scope::{is_deletion_vector, referenced_data_file_location};
