@@ -111,6 +111,21 @@ public. Behaviour did not change. Byte identity with the source ended for the fi
   `arrow/mod.rs`, which hold re-exports. The integration tests and `testdata/` did not change.
 - The crates beside `iceberg` did not change, except for paths in three maps.
 
+## Changes after the split
+
+RePark changed these files for its own work. The paths are those of today.
+
+| Files | Change | Reason |
+|---|---|---|
+| `crates/txn/src/transaction/mod.rs` and `staged_table.rs` | `Transaction::do_commit` refuses when the catalog answers with a table of another UUID and Hadoop version names. `hadoop_staged_location` is visible to its parent module | A table that is dropped and created again keeps its directory. A change prepared for the first table names files that went with it. Java refuses with the same text, "Table UUID does not match". See [the design](../../docs/design/drop-table-local-2026-12-22.md#sessions-that-use-the-table-meanwhile) |
+| `crates/txn/src/catalog_tests/hadoop_naming_tests.rs` | Two lines at the end name the new test module | As above |
+
+Added files, written for RePark:
+
+| File | Purpose |
+|---|---|
+| `crates/txn/src/catalog_tests/hadoop_recreated_table_tests.rs` | The refusal, and that the other metadata naming keeps its behaviour |
+
 ## Building and testing
 
 This is a workspace of its own. RePark excludes it and builds the crates as path

@@ -3,6 +3,7 @@
  "cells/ddl.py.gz": "eaf88b0b6946ce61d4ac952f9de2c7e31b71ebfc7505f3b3f01e79f40a13d9fd",
  "cells/deep.py.gz": "0548dd4403a9f5e07c519e507ea7ba2eecf89698041103ffe4f0ce212d9ced8f",
  "cells/dfmerge.py.gz": "69902c57332c04ba0923b40ab57b326d89e405d8527066542285c85156c86bbf",
+ "cells/drop.py.gz": "980c71501bc559ed5426f9964c62afb076d87c7b72e410f4d099bc4f7afe0b1c",
  "cells/edge.py.gz": "9f45fc6ab2d1d2955045c39cabd161a0ba556e05c52921b95a394c9951b1c954",
  "cells/extra.py.gz": "069b273a19d5c3a8b749cd2ed9265e166a072469912f24837212ca5706f4dc7c",
  "cells/local.py.gz": "e4357eca792946e504eac1bc13eee6b3a7ee032023a7c4eb7a47e9bcb6460f35",
@@ -19,5 +20,5 @@
  "matrices/2026-12-22-local-dbcfb211.json.gz": "0966de3d3435874ab790df7fd0768fb69b0f7f8a7c0764431e4119e41c9f95a0",
  "matrices/2026-12-22-local-dbcfb211.md": "dc94af65641f36822bc6ae4bc3471df9e50003a3b59f809f42c1a97eeceb2fcd",
  "overrides.json": "ff2bd016d1bbdb7e113e7c4348a99b1f7d394f8dfde0a7d84961d961da38d787",
- "spark.jsonl.gz": "836b4c3ac49bc0bc8ddd8f96d3fd6b19ece83974275c0dabdf35d0433c82d340"
+ "spark.jsonl.gz": "4214056fb36aed92f1a0c7799e6a90b5bf29613b31d76a13b9371852f1982105"
 }

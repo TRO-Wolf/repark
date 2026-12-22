@@ -996,3 +996,6 @@ async fn test_hadoop_rename_of_missing_source_is_refused_first() {
 
 #[path = "hadoop_drop_tests.rs"]
 mod drop_tests;
+
+#[path = "hadoop_recreated_table_tests.rs"]
+mod recreated_table_tests;

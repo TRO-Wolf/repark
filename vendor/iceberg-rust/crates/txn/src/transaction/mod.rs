@@ -496,6 +496,7 @@ impl Transaction {
     async fn do_commit(&mut self, catalog: &dyn Catalog) -> Result<Table> {
         self.latest_attempt_snapshot_ids.clear();
         let refreshed = catalog.load_table(self.table.identifier()).await?;
+        refuse_another_table_of_the_name(&self.table, &refreshed)?;
         if commit_status::rejected_attempt_landed(&refreshed, &self.sent_ids) {
             return Ok(refreshed);
         }
@@ -619,6 +620,24 @@ impl Transaction {
 
         Ok(committed)
     }
+}
+
+fn refuse_another_table_of_the_name(started_on: &Table, refreshed: &Table) -> Result<()> {
+    let in_one_directory = refreshed
+        .metadata_location()
+        .is_some_and(staged_table::hadoop_staged_location);
+    let (current, found) = (started_on.metadata().uuid(), refreshed.metadata().uuid());
+    if current == found || !in_one_directory {
+        return Ok(());
+    }
+    Err(Error::new(
+        repark_iceberg_error::ErrorKind::DataInvalid,
+        format!(
+            "Table UUID does not match: current={current} != refreshed={found}. Table {} was \
+             dropped and created again while this change was prepared",
+            refreshed.identifier()
+        ),
+    ))
 }
 
 /// Whether a transaction must re-base onto a catalog refresh before re-applying actions.

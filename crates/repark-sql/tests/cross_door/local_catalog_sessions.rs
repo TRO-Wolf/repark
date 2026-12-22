@@ -379,3 +379,54 @@ async fn two_processes_that_write_one_table_lose_no_committed_row() {
     assert_eq!(versions(&warehouse, "ns/t"), 1 + committed.len());
     assert!(committed.len() >= usize::try_from(WRITER_ROWS).expect("rows"));
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_drop_deletes_the_directory_and_nothing_outside_through_either_door() {
+    for door in DOORS {
+        let bed = TempDir::new().expect("directory");
+        let (warehouse, outside) = (bed.path().join("wh"), bed.path().join("outside"));
+        let session = open(door, &warehouse).await;
+        let reader = open(door, &warehouse).await;
+        create(&session, door, "ns", "t").await;
+        run(&session, "INSERT INTO hc.ns.t VALUES (1), (2)").await;
+        fs::write(warehouse.join("ns/t/notes.txt"), "mine").expect("file");
+        fs::create_dir(&outside).expect("directory");
+        fs::write(outside.join("file"), "theirs").expect("file");
+        std::os::unix::fs::symlink(&outside, warehouse.join("ns/t/elsewhere")).expect("link");
+        run(&session, "DROP TABLE hc.ns.t").await;
+        assert!(!warehouse.join("ns/t").exists(), "{door}");
+        assert!(outside.join("file").exists(), "{door}");
+        assert!(answer(&reader, "SELECT * FROM hc.ns.t").await.is_err());
+        refusal(&session, "DROP TABLE hc.ns.t").await;
+        run(&session, "DROP TABLE IF EXISTS hc.ns.t").await;
+
+        fs::rename(&outside, bed.path().join("kept")).expect("rename");
+        let using = if door == "spark" {
+            " USING iceberg"
+        } else {
+            ""
+        };
+        run(
+            &session,
+            &format!("CREATE TABLE hc.ns.t (id BIGINT){using}"),
+        )
+        .await;
+        assert!(run(&reader, "SELECT * FROM hc.ns.t").await.is_empty());
+        fs::rename(warehouse.join("ns/t"), &outside).expect("rename");
+        std::os::unix::fs::symlink(&outside, warehouse.join("ns/t")).expect("link");
+        let refused = refusal(&session, "DROP TABLE hc.ns.t").await;
+        let path = fs::canonicalize(&outside).expect("path");
+        assert!(refused.contains(path.to_str().expect("utf-8")), "{refused}");
+        assert!(refused.contains("Nothing was deleted"), "{refused}");
+        assert!(run(&reader, "SELECT * FROM hc.ns.t").await.is_empty());
+        fs::remove_file(warehouse.join("ns/t")).expect("remove");
+        let space = if door == "spark" {
+            "NAMESPACE"
+        } else {
+            "SCHEMA"
+        };
+        run(&session, &format!("DROP {space} hc.ns")).await;
+        assert!(!warehouse.join("ns").exists(), "{door}");
+    }
+}

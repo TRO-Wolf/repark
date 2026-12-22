@@ -2028,6 +2028,10 @@ perfectly good read.
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-19/20 — inventory cells
   `D-DROP-TABLE-PURGE`, `D-DROP-TABLE-NO-PURGE`, `TP-GC-DISABLED-PURGE` and probe `p3.json`
   keys `E.drop_table_purge_missing`, `E.drop_table_if_exists_purge`.)*
+- **Dated 2026-12-22, HADOOP-LOCAL-DROP-1:** on a `type=hadoop` catalog over a local directory both
+  forms delete the table's directory and nothing outside it, as Spark's Hadoop catalog does. `PURGE`
+  no longer sweeps the files that the metadata reaches there. That sweep deleted files taken in with
+  `add_files`, and the files of the source of a registered table. The `gc.enabled` refusal stays.
 - **Pin** — `crates/repark-spark/tests/unit/purge.rs` (both arms of the purge branch in one pin,
   the `gc.enabled` refusal, the `IF EXISTS` composition, and the delete-failure posture);
   `python/repark/tests/iceberg/test_ice_small_parser_1.py::{test_drop_table_purge_deletes_data_files,test_drop_table_without_purge_keeps_data_files,test_drop_table_purge_gc_disabled_refuses,test_drop_expander_emits_purge}`.
@@ -8555,8 +8559,33 @@ the pin rather than obeying it.
   Spark's answers) and the 67 `local` cells of the parity matrix.
 - **Rationale** — DECLARED. (2) and (3) are unsafe in Spark. (1) and (4) are the safer answer. (5)
   keeps a table that is being created, or was dropped, out of the lists. With an `s3://` warehouse the
-  type still uses the memory catalog, and so does `metadata-naming=uuid`. `DROP TABLE` still leaves
-  the data files. Nested namespaces stay refused, NS-2.
+  type still uses the memory catalog, and so does `metadata-naming=uuid`. `DROP TABLE` deletes the
+  table's directory, HADOOP-LOCAL-DROP-1 below. Nested namespaces stay refused, NS-2.
+
+### HADOOP-LOCAL-DROP-1 — `DROP TABLE` on a local `type=hadoop` warehouse deletes the table's directory — **DECLARED 2026-12-22**: the cases it refuses
+
+- **repark** — `DROP TABLE`, with or without `PURGE`, deletes the directory `<warehouse>/<ns>/<table>`
+  with every file in it, on both doors. Files outside that directory stay, whatever the metadata
+  says: a `write.data.path` elsewhere, files taken in with `add_files`, the targets of links. The
+  directory is renamed first and deleted then, so a process that dies half way leaves no table that
+  lists and does not load. The measurements, the steps and what a crash leaves are in
+  [drop-table-local-2026-12-22.md](design/drop-table-local-2026-12-22.md). It refuses, names the
+  path and deletes nothing in these cases:
+  1. The directory is a link to the warehouse root, to a namespace directory or out of the warehouse.
+  2. The namespace is a link out of the warehouse.
+  3. The directory holds another table, at any depth.
+  4. The directory cannot be moved, for example without the right to write in the namespace.
+- **Apache Spark** — deletes the directory in place. In (1) it removes the link and keeps the target.
+  In (2) and (3) it deletes the directory, with the other table. In (4) it deletes what it can and
+  reports success. *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, two fresh JVMs with
+  equal answers, matrix cells `LD-LINK-TO-ROOT`, `LD-LINK-TO-NAMESPACE`, `LD-LINK-OUTSIDE`,
+  `LD-NAMESPACE-OUTSIDE`, `LD-HOLDS-TABLE`, and the document above.)*
+- **Pin** — `crates/repark-iceberg/src/catalog/hadoop/tests/drops.rs` (every refusal, and a stop at
+  each step), `crates/repark-iceberg/src/catalog/hadoop/tests/races.rs` (commits, replacements and
+  creates that race with a drop), `python/repark/tests/iceberg/test_local_drop_table.py` (both doors,
+  a killed process, two processes) and the 20 `drop` cells of the parity matrix.
+- **Rationale** — DECLARED, by the owner's rule of 2026-12-22 that a drop never deletes outside the
+  table's own directory and never deletes another table.
 
 ### ICE-CATALOG-MEM-LAYOUT-1 — a memory catalog's location-less create lands at `<warehouse>/<ns>/<table>` — **FIXED 2026-09-23** (Q-55-7)
 

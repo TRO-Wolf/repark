@@ -4,12 +4,15 @@ use std::io::ErrorKind as IoErrorKind;
 use std::path::{Component, Path, PathBuf};
 
 use iceberg::{Error, ErrorKind, NamespaceIdent, Result, TableIdent};
+use uuid::Uuid;
 
 use super::versions::hadoop_listing_stem;
 use crate::write::idents::path_escape_kind;
 
 const METADATA: &str = "metadata";
 const METADATA_JSON: &str = ".metadata.json";
+const DROPPED: &str = ".repark-dropped-";
+const WHOLE_TABLE: &str = "table-";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DirectoryKind {
@@ -27,6 +30,10 @@ pub(crate) struct WarehouseLayout {
 impl WarehouseLayout {
     pub(crate) fn new(root: PathBuf) -> Self {
         Self { root }
+    }
+
+    pub(crate) fn root(&self) -> &Path {
+        &self.root
     }
 
     pub(crate) fn namespace_path(&self, namespace: &NamespaceIdent) -> Result<PathBuf> {
@@ -92,6 +99,74 @@ pub(crate) fn metadata_directory(table: &Path) -> PathBuf {
     table.join(METADATA)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct DroppedDirectory {
+    pub(crate) holder: PathBuf,
+    pub(crate) table: Option<PathBuf>,
+}
+
+pub(crate) fn dropped_holder(namespace: &Path) -> PathBuf {
+    namespace.join(format!("{DROPPED}{}", Uuid::new_v4()))
+}
+
+pub(crate) fn dropped_without_holder(namespace: &Path) -> PathBuf {
+    namespace.join(format!("{DROPPED}{WHOLE_TABLE}{}", Uuid::new_v4()))
+}
+
+pub(crate) fn dropped_directories(namespace: &Path) -> Result<Vec<DroppedDirectory>> {
+    let mut found = Vec::new();
+    for entry in entries(namespace)? {
+        let name = entry.file_name();
+        let Some(id) = name.to_str().and_then(|name| name.strip_prefix(DROPPED)) else {
+            continue;
+        };
+        let holder = entry.path();
+        if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            continue;
+        }
+        let table = match id.strip_prefix(WHOLE_TABLE) {
+            Some(id) if Uuid::parse_str(id).is_ok() => Some(holder.clone()),
+            None if Uuid::parse_str(id).is_ok() => match entries(&holder)?.as_slice() {
+                [only] if only.file_type().is_ok_and(|kind| kind.is_dir()) => Some(only.path()),
+                _ => None,
+            },
+            _ => continue,
+        };
+        found.push(DroppedDirectory { holder, table });
+    }
+    Ok(found)
+}
+
+pub(crate) fn holds_table_metadata(directory: &Path) -> Result<bool> {
+    let metadata = metadata_directory(directory);
+    if !metadata.is_dir() {
+        return Ok(false);
+    }
+    Ok(file_names(&metadata)?
+        .iter()
+        .any(|name| name.ends_with(METADATA_JSON) || is_version_file(name)))
+}
+
+pub(crate) fn table_below(directory: &Path) -> Result<Option<PathBuf>> {
+    let mut pending = vec![directory.to_path_buf()];
+    while let Some(directory) = pending.pop() {
+        for entry in entries(&directory)? {
+            let path = entry.path();
+            let kind = entry
+                .file_type()
+                .map_err(|error| io_failure("look at", &path, &error))?;
+            if !kind.is_dir() {
+                continue;
+            }
+            if holds_table_metadata(&path)? {
+                return Ok(Some(path));
+            }
+            pending.push(path);
+        }
+    }
+    Ok(None)
+}
+
 pub(crate) fn path_text(path: &Path) -> Result<String> {
     path.to_str().map(str::to_string).ok_or_else(|| {
         Error::new(
@@ -102,6 +177,15 @@ pub(crate) fn path_text(path: &Path) -> Result<String> {
 }
 
 pub(crate) fn safe_segment<'name>(name: &'name str, kind: &str) -> Result<&'name str> {
+    if name.starts_with(DROPPED) {
+        return Err(Error::new(
+            ErrorKind::DataInvalid,
+            format!(
+                "Invalid {kind} name {name:?}: names that start with {DROPPED:?} are reserved for \
+                 the directories of dropped tables"
+            ),
+        ));
+    }
     let stays_inside = !name.is_empty()
         && !name.contains('\0')
         && path_escape_kind(name).is_none()
@@ -120,15 +204,16 @@ pub(crate) fn safe_segment<'name>(name: &'name str, kind: &str) -> Result<&'name
     ))
 }
 
-pub(crate) fn same_path(expected: &Path, location: &str) -> bool {
+pub(crate) fn local_path(location: &str) -> PathBuf {
     let bare = location
         .strip_prefix("file://")
         .or_else(|| location.strip_prefix("file:"))
         .unwrap_or(location);
-    Path::new("/")
-        .join(bare)
-        .components()
-        .eq(expected.components())
+    Path::new("/").join(bare)
+}
+
+pub(crate) fn same_path(expected: &Path, location: &str) -> bool {
+    local_path(location).components().eq(expected.components())
 }
 
 pub(crate) fn file_names(directory: &Path) -> Result<Vec<String>> {
@@ -204,6 +289,7 @@ fn child_directories(directory: &Path) -> Result<Vec<(String, PathBuf)>> {
         .into_iter()
         .filter(|entry| entry.path().is_dir())
         .filter_map(|entry| Some((entry.file_name().into_string().ok()?, entry.path())))
+        .filter(|(name, _)| !name.starts_with(DROPPED))
         .collect())
 }
 

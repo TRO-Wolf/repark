@@ -441,7 +441,7 @@ fn fresh_replacement(
     Ok((fresh, partition_spec, sort_order))
 }
 
-fn hadoop_staged_location(metadata_location: &str) -> bool {
+pub(super) fn hadoop_staged_location(metadata_location: &str) -> bool {
     MetadataLocation::from_file_path(metadata_location)
         .is_ok_and(|parsed| parsed.is_hadoop_convention())
 }

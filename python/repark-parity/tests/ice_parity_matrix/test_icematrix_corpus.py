@@ -24,7 +24,7 @@ from repark_parity.icematrix.store import (
 from repark_parity.icematrix.summary import compare_matrices
 from repark_parity.icematrix.verdict import Registry, read_registry
 
-EXPECTED_CELLS = 963
+EXPECTED_CELLS = 983
 FIRST_MATRIX = MATRICES / "2026-12-10-a93d0bed.json.gz"
 V3_MATRIX = MATRICES / "2026-12-22-9f29821d.json.gz"
 LOCAL_MATRIX = MATRICES / "2026-12-22-local-dbcfb211.json.gz"
@@ -62,7 +62,7 @@ def registry() -> Registry:
     return read_registry()
 
 
-def test_corpus_holds_963_cells_with_unique_ids(cells) -> None:
+def test_corpus_holds_983_cells_with_unique_ids(cells) -> None:
     ids = [c["id"] for c in cells]
     assert len(ids) == EXPECTED_CELLS
     assert len(set(ids)) == EXPECTED_CELLS
@@ -133,14 +133,16 @@ def test_the_first_committed_matrix_holds_the_cells_before_v3(cells) -> None:
     }
     assert [r["id"] for r in matrix["cells"] if r["verdict"] == "DIFFERENT"] == ["L-CTAS-SOURCE"]
     assert {r["id"] for r in matrix["cells"]} == {
-        c["id"] for c in cells if c["family"] not in {"v3", "local"}
+        c["id"] for c in cells if c["family"] not in {"v3", "local", "drop"}
     }
 
 
 def test_the_v3_matrix_moves_no_older_cell_and_reports_every_gap(cells) -> None:
     matrix = read_json(V3_MATRIX)
     assert matrix["meta"]["commit"].startswith("9f29821d")
-    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells if c["family"] != "local"}
+    assert {r["id"] for r in matrix["cells"]} == {
+        c["id"] for c in cells if c["family"] not in {"local", "drop"}
+    }
     moved = compare_matrices(read_json(FIRST_MATRIX), matrix)
     assert moved["moved"] == []
     assert moved["left_equal"] == []
@@ -155,7 +157,7 @@ def test_the_v3_matrix_moves_no_older_cell_and_reports_every_gap(cells) -> None:
 def test_the_local_matrix_moves_no_older_cell_and_refuses_only_registered_ones(cells) -> None:
     matrix = read_json(LOCAL_MATRIX)
     assert matrix["meta"]["commit"].startswith("dbcfb211")
-    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells}
+    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells if c["family"] != "drop"}
     moved = compare_matrices(read_json(V3_MATRIX), matrix)
     assert moved["moved"] == []
     assert moved["left_equal"] == []
@@ -191,6 +193,11 @@ def test_local_cells_cover_names_lists_sessions_damage_and_creation(cells) -> No
         "LOCAL-DAMAGED": 20,
         "LOCAL-CREATION": 4,
     }
+
+
+def test_drop_cells_cover_files_followers_and_refusals(cells) -> None:
+    groups = Counter(c["group"] for c in cells if c["family"] == "drop")
+    assert groups == {"DROP-FILES": 11, "DROP-AFTER": 4, "DROP-REFUSED": 5}
 
 
 def test_a_machine_path_in_stored_text_is_found(tmp_path: Path) -> None:
