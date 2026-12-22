@@ -338,7 +338,7 @@ fn setup_writes_exactly_n_files_and_every_mode_runs_on_them() {
         assert_eq!(document["mode"], mode);
         assert_eq!(document["repeat"], 2);
         let environment = &document["environment"];
-        assert!(environment["fork_pin"].is_string());
+        assert_eq!(environment["fork_pin"].as_str().map(str::len), Some(40));
         assert!(environment["rustc_version"].is_string());
         assert_eq!(environment["os_page_cache"], "not_dropped");
         let cold = mode == "cold" || mode == "concurrent-cold";

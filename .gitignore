@@ -3,6 +3,7 @@
 
 # Rust
 /target/
+/vendor/iceberg-rust/target/
 **/*.rs.bk
 
 # Python / uv

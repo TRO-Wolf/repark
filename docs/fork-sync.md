@@ -1,45 +1,16 @@
-# Fork sync — keeping repark and TRO-Wolf/iceberg-rust aligned
+# Fork sync — the retired iceberg-rust git pin
 
-RePark consumes the whole `iceberg*` family from the owned fork via `[patch.crates-io]`,
-**rev-pinned**: five `rev = "…"` lines in the root [Cargo.toml](../Cargo.toml) that must stay
-byte-identical (the **single-writer-per-pin** invariant). This page is the *sync contract* —
-the structural decision that the fork stays a sibling repo is
-[ADR-0001](adr/0001-own-iceberg-fork.md) and is not restated here.
-
-## The three rules
-
-1. **The pin moves only via its own PR.** `make bump-fork-pin REV=<sha|branch>` rewrites all
-   five rev lines + `Cargo.lock` and prints the fork changelog URL for the PR body;
-   `make preflight` gates the PR like any other. Never bump the pin as a side effect of an
-   unrelated change.
-2. **Fork main must be green before it is pinnable.** The fork's own CI decides; a red fork
-   main is not a valid `REV`.
-3. **Upstream flows through the fork, never directly.** `apache/iceberg-rust` improvements
-   merge fork-side first, then reach repark as an ordinary pin bump (rule 1). RePark never
-   patches Iceberg semantics locally — engine-agnostic table-format work lives in the fork
-   (see [contributor guide](../AGENTS.md)).
-
-## Drift visibility
-
-The weekly **`fork-sync-drift`** workflow
-([.github/workflows/fork-sync-drift.yml](../.github/workflows/fork-sync-drift.yml); also
-manually dispatchable) reports three numbers in its run summary, so nobody has to remember
-to check:
-
-| Number | Meaning |
-|---|---|
-| Fork main ahead of pin | commits on the fork's `main` that repark does not consume yet |
-| Upstream ahead of fork | commits on `apache/iceberg-rust` `main` past the fork's merge-base |
-| Pin reachability | whether the pinned rev still exists on the fork (force-push guard) |
-
-**Soft thresholds:** fork **>10** commits ahead of the pin → schedule a pin bump; upstream
-**>50** ahead of the fork → schedule a fork-side upstream merge in the next planning pass.
-**Hard stop:** the pin going unreachable — investigate before any other fork action.
+Until 2026-12-22 RePark consumed the `iceberg*` family from `TRO-Wolf/iceberg-rust` by one pinned git
+revision. The last pin, `bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9`, is now vendored under
+`vendor/iceberg-rust/` ([provenance](../vendor/iceberg-rust/PROVENANCE.md),
+[ADR-0007](adr/0007-vendor-iceberg-fork.md)). `make bump-fork-pin` and the weekly `fork-sync-drift`
+workflow were removed with the pin. Change the vendored code in this repository, under the
+[version-pin contract](../DEVELOPMENT.md#version-pin-contract). No job reports upstream drift.
 
 ## Pin history
 
-The live pin is the five identical `rev` lines in the root [Cargo.toml](../Cargo.toml).
-This table is append-only: one row per dedicated pin-bump PR (rule 1). Started 2026-08-15.
+One row per dedicated pin bump from 2026-08-15 to 2026-11-03. Later bumps are in the history of the
+root [Cargo.toml](../Cargo.toml).
 
 | Date | Old pin | New pin | Notes |
 |---|---|---|---|
@@ -111,17 +82,4 @@ Riders on the 2026-08-15 row (FW-0's nine main-side commits plus `#192`–`#195`
 
 Equivalence (FW-0, copy-true): pin `b009ac15` (18-commit DF54 side branch) is content-equivalent on `1dae9b66` via `#182` (scan/`plan_tasks`/`with_file_prune_only`) + `#187` (DF54 family + `PageIndexPolicy` + nested-insert re-pin); six `docs(task)` tip-stamps are SHA-unique and not product content. This bump then carries `#192`–`#195` on top of that equivalent main.
 
-## Open fork asks
-
-Table-format behaviour RePark measured against Spark and cannot fix locally (rule 3): each ask is
-named here with its measurement, and lands as a fork PR that reaches RePark through an ordinary
-pin bump (rule 1). An ask leaves this list when its PR is named in a pin-history row above.
-
-| Ask | Fork seam | Measured Spark answer vs the fork's | Filed by |
-|---|---|---|---|
-
-## Debug
-
-First checks: dispatch `fork-sync-drift` manually and read the run summary; locally,
-`grep -oE 'rev = "[0-9a-f]{40}"' Cargo.toml | sort -u` must print exactly one line.
 Escalate to: [map.md](map.md#debug).

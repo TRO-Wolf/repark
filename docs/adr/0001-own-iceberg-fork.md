@@ -1,7 +1,9 @@
 # ADR 0001 — Own the iceberg-rust fork; never fork DataFusion
 
 - **Status:** Accepted (2026-08-06; carries forward decisions made 2026-06-06 and 2026-07-01 in the
-  private v1 repository — this ADR condenses that history for the public repo).
+  private v1 repository — this ADR condenses that history for the public repo). Decisions 1 and 2
+  (separate repository, git rev pin) are superseded by
+  [ADR-0007](0007-vendor-iceberg-fork.md) (2026-12-22).
 - **Deciders:** project owner + Claude
 - **Related:** [../../PROJECT.md](../../PROJECT.md), [../../AGENTS.md](../../AGENTS.md),
   [../../DEVELOPMENT.md](../../DEVELOPMENT.md) "Version-pin contract", and — in the fork repo `TRO-Wolf/iceberg-rust` —

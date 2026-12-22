@@ -198,7 +198,7 @@ would change what "four at once" measures for the other four (their timings and 
   expected data files and rows (from the manifest locally, from `--files` / `--rows-per-file` on
   AWS) and no delete file. Otherwise the query constants would be wrong, so it fails loud.
 - **Output:** one JSON document (`--out`, else stdout) with the H-3 environment header (git head
-  and dirty flag, fork pin read from the workspace `Cargo.toml`, profile, CPU count and model,
+  and dirty flag, fork pin in `vendor/iceberg-rust/PROVENANCE.md`, profile, CPU count, model,
   kernel, load average, UTC date, `rustc_version` — `rustc --version` resolved in the workspace
   at run time — `cold_kind`, `concurrent_kind`, `os_page_cache`, `peak_rss_kind`,
   `first_batch_kind`), then the markdown table and `run_io_total` on stdout.

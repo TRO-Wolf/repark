@@ -151,6 +151,9 @@ The Makefile and CI run the following checks unless noted otherwise.
   naming is review.
 - *Structural truth* (`repo-manifest.toml` + `scripts/check_manifest.py`) — a MIRROR of the
   crate-DAG SSOT; it checks hand-written maps and never writes one.
+- *Vendored Iceberg* (`scripts/check_iceberg_vendor.py`) — every file under `vendor/iceberg-rust/`
+  matches its recorded SHA-256 and mode. The clippy, panic-ban, rustfmt and file-size gates do not
+  cover that tree.
 - *parity-live dual-wire* (`scripts/check_parity_live_dual_wire.py`) — the `make` target and the
   workflow compared on load-bearing tokens, and every live facade test module in exactly one
   shard; fail-closed on a parse miss.
@@ -172,15 +175,23 @@ Moved from `AGENTS.md` on 2026-12-06.
 
 Pin **one** DataFusion version across `datafusion` + `datafusion-spark` + `iceberg*`.
 **The live `Cargo.toml` is the SSOT for every pin** — prose tables are orientation only; verify against
-`Cargo.toml` before ANY family bump. The `iceberg*` family comes from the **owned fork**, so a
-"bump" is re-pinning the `[patch.crates-io]` rev plus `datafusion` + `datafusion-spark` +
-`arrow*`/`parquet` + `rust-toolchain.toml`, re-resolving with `cargo update`. `Cargo.lock` is
-checked in. Upstream family bumps are **skipped** until the fork moves its base — record a dated
-take/skip decision per release. Never merge a Dependabot PR that bundles a safe bump with a
+`Cargo.toml` before ANY family bump. The `iceberg*` family is the **owned fork**, vendored under
+`vendor/iceberg-rust/` and consumed through five `path` entries in `[patch.crates-io]`. It is a
+Cargo workspace of its own, excluded from RePark's, and
+[PROVENANCE.md](vendor/iceberg-rust/PROVENANCE.md) names its source commit. A "bump" moves its
+workspace manifest together with `datafusion` + `datafusion-spark` + `arrow*`/`parquet` +
+`rust-toolchain.toml`, re-resolving with `cargo update`. `Cargo.lock` is checked in. Upstream
+family bumps are **skipped** until the vendored code moves its base — record a dated take/skip
+decision per release. Never merge a Dependabot PR that bundles a safe bump with a
 DataFusion/arrow family major — split it.
 
-**Every fork repin also re-verifies what we built on top of the old rev.** The duties (and the
-defects that motivate them) live on the crate that owns the code:
+`make check-iceberg-vendor` fails when a vendored file differs from
+`vendor/iceberg-rust/MANIFEST.sha256`. A deliberate change records its reason in PROVENANCE.md and
+the new hashes with `python3 scripts/check_iceberg_vendor.py --write`. The vendored crates' own
+tests run in `iceberg-vendor.yml`; PROVENANCE.md has the local commands.
+
+**Every change to the vendored code also re-verifies what we built on top of it.** The duties (and
+the defects that motivate them) live on the crate that owns the code:
 [crates/repark-iceberg/map.md](crates/repark-iceberg/map.md) "Known limitations".
 
 ## Resource discipline — disk and artifacts
@@ -225,6 +236,8 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
   tests and the Python parity step, and the engine crates' own two jobs (the DataFusion bridge
   crate alone, every other engine crate in the second), which a change under an engine crate
   runs instead of the old Rust and wheel jobs.
+- `iceberg-vendor.yml` — the vendored Iceberg crates' own tests, only when `vendor/iceberg-rust/`
+  changes. Not a required check.
 - `taplo.yml`, `typos.yml`, `zizmor.yml` (workflow linter, blocking), `cargo-deny.yml`,
   `pip-audit.yml` — the format/lint/security panels `make preflight` also runs.
 

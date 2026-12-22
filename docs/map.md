@@ -43,10 +43,8 @@ repo.
   capability, the attribute-and-evidence table, anti-patterns, five review questions and the
   reference projects. Sits under PROJECT.md "What production-grade means"; adds no gate, ledger
   or required artifact.
-- [fork-sync.md](fork-sync.md) — the iceberg-rust fork **sync contract**: pin-bump procedure
-  (`make bump-fork-pin`), green-before-pinnable, upstream-flows-through-the-fork, the
-  weekly `fork-sync-drift` drift report with its thresholds, and the dated **pin-history**
-  table (one row per dedicated bump PR; started 2026-08-15; live pin RP-60 `ea0b7741` on 2026-10-27).
+- [fork-sync.md](fork-sync.md) — the retired git pin of the iceberg-rust fork and its dated
+  **pin-history** table (2026-08-15 to 2026-11-03). The code is vendored since 2026-12-22.
 - [spark-sql-iceberg-parity.md](spark-sql-iceberg-parity.md) — the **divergence registry**: the
   single home for how repark differs from Apache Spark. ICE-COMMIT-UNKNOWN-1 carries U9's dated
   live proof and measurement limits (updated 2026-10-23). **2026-10-27 (RP-60):** the bulk merge-on-read `DELETE` past one position-delete batch is registry row POSDEL-BATCH-1 in §2.3, beside ICE-META-DELETE-1. **2026-10-28 (RP-POSDEL-BATCH-2):** RePark's own position-delete writers are registry row POSDEL-BATCH-2 in §2.3, beside POSDEL-BATCH-1. **2026-10-27 (NESTED-LITERAL-SEAM-1):** the conform stage seams the nested literal and constant shapes, the D3 map-key literals and columns, the D10 `TRY_CAST` date and wall leaves, and the read-path `CAST` of a map with a timestamp key; the status line under the conform-stage row near R-013 records the cells. **2026-10-22 (ZONE-SEAM-1, PR #1139):**

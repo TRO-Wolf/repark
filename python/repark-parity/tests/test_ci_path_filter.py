@@ -84,6 +84,8 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("engine-crate-a-shipping-crate-builds", ("crates/repark-types/src/lib.rs",), ALL),
     ("engine-crate-the-shadow-builds", ("crates/repark-bridge-datafusion/src/lib.rs",), ALL),
     ("root-manifest", ("Cargo.toml",), ALL),
+    ("vendored-iceberg", ("vendor/iceberg-rust/crates/iceberg/src/lib.rs",), BOTH),
+    ("vendored-iceberg-lockfile", ("vendor/iceberg-rust/Cargo.lock",), BOTH),
     ("lint-configuration", ("clippy.toml",), RUST_AND_ENGINE),
     ("crate-graph-gate", ("scripts/check_crate_dag.py",), RUST_AND_ENGINE),
     ("engine-documents", ("docs/engine/architecture.md", "docs/engine/map.md"), NEITHER),
@@ -117,6 +119,7 @@ INVENTORY: tuple[tuple[str, dict[str, bool]], ...] = (
     ("python/repark/tests/writes/u8_write_sql_spark_oracle.json", BOTH),
     ("task/ledgers/archive/2026-08/2026-08-31-v3-4-serve-lineage-columns-ledger.md", RUST_ONLY),
     ("task/todo.md", RUST_ONLY),
+    ("vendor/iceberg-rust/PROVENANCE.md", BOTH),
 )
 
 

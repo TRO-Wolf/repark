@@ -3,7 +3,12 @@
 # reordered (Cargo.toml section order is meaningful and hand-arranged).
 
 include = ["**/*.toml"]
-exclude = ["target/**", ".venv/**"]
+exclude = [
+  "target/**",
+  ".venv/**",
+  "vendor/iceberg-rust/Cargo.toml",
+  "vendor/iceberg-rust/crates/storage/opendal/Cargo.toml",
+]
 
 [formatting]
 align_entries = false

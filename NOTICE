@@ -10,3 +10,13 @@ Apache Spark
 Copyright 2014 and onwards The Apache Software Foundation.
 Apache Spark is licensed under the Apache License, Version 2.0.
 https://spark.apache.org/
+
+The Iceberg crates under vendor/iceberg-rust are a modified copy of Apache
+Iceberg Rust, licensed under the Apache License, Version 2.0. Their origin and
+the changes made here are recorded in vendor/iceberg-rust/PROVENANCE.md.
+
+Apache Iceberg Rust
+Copyright 2023-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).

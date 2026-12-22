@@ -10,7 +10,8 @@ change read [AGENTS.md](AGENTS.md).
 ## Component boundaries + dependency direction
 
 repark is one Cargo workspace. The eleven crates that ship are layered on Apache DataFusion + Arrow +
-the owned `iceberg-rust` fork; twelve more are the skeletons of RePark's own engine
+the owned `iceberg-rust` fork, which is vendored under `vendor/iceberg-rust/` as a workspace of its
+own; twelve more are the skeletons of RePark's own engine
 ([below](#the-engine-being-built)). Dependencies point **one way, down the tiers** — no cycles, no door-to-door
 edge, bindings reach inward only. Four more crates are **pre-declared** — tier, role and edges in
 `scripts/check_crate_dag.py`, `planned` rows in `repo-manifest.toml`, no directory until their first
@@ -67,7 +68,7 @@ Rules that hold at every tier (the enforced ones point at their SSOT — prose n
   deliberately does **not** edge to `repark-sql` (no ANSI surface from Python) or `repark-iceberg`
   (Iceberg is reached only through `ReparkSession` and SQL text).
 - **`repark-common` depends on nothing internal** — it is the bottom that keeps the DAG acyclic.
-- **The table-format engine lives in the owned fork, not here.** `repark-iceberg` is catalog
+- **The table-format engine lives in the vendored fork, not in a `repark-*` crate.** `repark-iceberg` is catalog
   wiring plus a Spark-semantics write layer (MERGE INTO, append, overwrite, ALTER) over the fork;
   DELETE/UPDATE/INSERT are planned onto the fork's `iceberg-datafusion` `TableProvider`. The write
   layer is not thin: about 4,500 product lines of Spark store-assignment semantics across twelve
