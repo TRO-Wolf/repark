@@ -25,8 +25,8 @@ use arrow_schema::ArrowError;
 use arrow_select::filter::filter_record_batch;
 use arrow_select::take::{take, take_record_batch};
 
-use super::arrow_struct_to_literal;
 use super::partition_value_calculator::PartitionValueCalculator;
+use crate::arrow::arrow_struct_to_literal;
 use crate::spec::{
     Literal, PartitionKey, PartitionSpecRef, PrimitiveType, SchemaRef, Struct, StructType, Type,
 };

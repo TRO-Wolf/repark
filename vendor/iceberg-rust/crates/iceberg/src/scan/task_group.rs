@@ -24,7 +24,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::task::{FileScanTask, merge_tasks};
+use crate::scan::task::{FileScanTask, merge_tasks};
 
 /// A group of scan tasks to be read together, porting Java `ScanTaskGroup<T>`.
 ///

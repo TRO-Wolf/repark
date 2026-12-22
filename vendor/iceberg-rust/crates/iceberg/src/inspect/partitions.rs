@@ -53,8 +53,8 @@ use arrow_array::{ArrayRef, RecordBatch};
 use arrow_schema::{DataType, Fields};
 use futures::{StreamExt, stream};
 
-use super::partition_values::{append_partition, compare_partition_values};
 use crate::arrow::{UTC_TIME_ZONE, schema_to_arrow_schema};
+use crate::inspect::partition_values::{append_partition, compare_partition_values};
 use crate::scan::ArrowRecordBatchStream;
 use crate::spec::{
     DataContentType, NestedField, PrimitiveType, Schema, Struct, StructType, Type,

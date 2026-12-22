@@ -32,8 +32,7 @@ use arrow_buffer::ScalarBuffer;
 use arrow_schema::{DataType, SchemaRef};
 
 use super::record_batch_projector::RecordBatchProjector;
-use super::type_to_arrow_type;
-use crate::arrow::schema::schema_to_arrow_schema;
+use crate::arrow::schema::{schema_to_arrow_schema, type_to_arrow_type};
 use crate::spec::{PartitionSpec, Schema, StructType, Type};
 use crate::transform::{BoxedTransformFunction, create_transform_function};
 use crate::{Error, ErrorKind, Result};

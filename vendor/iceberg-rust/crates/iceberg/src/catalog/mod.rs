@@ -29,7 +29,6 @@ use std::mem::take;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-pub use cache_scope::CacheScope;
 pub use lock::{InMemoryLockManager, LockConfig, LockManager, LockManagers};
 pub use memory::MemoryCatalog;
 #[cfg(test)]
@@ -46,6 +45,7 @@ pub use table_metadata_cache::{
 };
 use typed_builder::TypedBuilder;
 
+pub use crate::catalog::cache_scope::CacheScope;
 use crate::io::StorageFactory;
 use crate::table::Table;
 use crate::view::{View, ViewCommit};

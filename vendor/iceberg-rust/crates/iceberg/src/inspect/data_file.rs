@@ -46,7 +46,7 @@ use arrow_array::builder::{
 use arrow_schema::Fields;
 
 use super::count_map::{append_count_map, append_count_map_or_null_for_pos_delete};
-use super::partition_values::append_partition;
+use crate::inspect::partition_values::append_partition;
 use crate::spec::{
     DataContentType, Datum, ListType, MapType, NestedField, NestedFieldRef, PrimitiveType, Schema,
     StructType, TableMetadata, Type, select_not,
@@ -531,9 +531,9 @@ mod tests {
     use arrow_schema::{DataType, TimeUnit};
     use futures::TryStreamExt;
 
-    use super::super::partition_values::append_partition;
     use super::data_file_fields;
     use crate::arrow::{UTC_TIME_ZONE, schema_to_arrow_schema};
+    use crate::inspect::partition_values::append_partition;
     use crate::scan::tests::TableTestFixture;
     use crate::spec::{
         DataContentType, DataFileBuilder, DataFileFormat, Literal, ManifestEntry,
