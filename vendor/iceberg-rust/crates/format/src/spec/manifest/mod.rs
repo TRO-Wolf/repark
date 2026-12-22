@@ -16,6 +16,8 @@
 // under the License.
 
 mod _serde;
+#[cfg(test)]
+mod codec_timing;
 mod data_file;
 pub use data_file::*;
 mod entry;
