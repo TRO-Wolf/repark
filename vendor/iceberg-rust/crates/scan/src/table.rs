@@ -31,7 +31,7 @@ use repark_iceberg_format::expr::{Bind, Predicate};
 use repark_iceberg_format::spec::{
     Schema, SchemaRef, SnapshotReference, TableMetadata, TableMetadataRef,
 };
-use repark_iceberg_io::FileIO;
+use repark_iceberg_io::{FileIO, WriteAttempt};
 use repark_iceberg_read::arrow::{ArrowReaderBuilder, TableFooterCache};
 
 use crate::inspect::MetadataTable;
@@ -270,6 +270,17 @@ impl Table {
     /// Returns file io used in this table.
     pub fn file_io(&self) -> &FileIO {
         &self.file_io
+    }
+
+    pub fn with_file_io(mut self, file_io: FileIO) -> Self {
+        self.file_io = file_io;
+        self
+    }
+
+    #[allow(missing_docs)]
+    pub fn begin_write(self) -> Result<(Table, WriteAttempt)> {
+        let (file_io, attempt) = self.file_io.begin_write()?;
+        Ok((self.with_file_io(file_io), attempt))
     }
 
     /// Returns this table's object cache

@@ -9,14 +9,12 @@ use iceberg::table::Table;
 use iceberg::transaction::RowDeltaAction;
 
 use super::KnownPartitions;
-use super::abort;
 use super::iceberg_err;
 use crate::write::concurrency::WriteConcurrency;
 use crate::write::position_delete::PositionDeletePair;
 
 pub(super) struct PreparedDeletes {
     pub referenced: HashSet<String>,
-    pub abort_paths: Vec<String>,
     pub arm_validate_deleted_files_on_delete: bool,
     pub(super) kind: PreparedKind,
 }
@@ -50,10 +48,8 @@ pub(super) async fn prepare_row_delta_deletes(
                 staging,
             )
             .await?;
-            let abort_paths = abort::written_file_paths(&delete_files);
             Ok(PreparedDeletes {
                 referenced,
-                abort_paths,
                 arm_validate_deleted_files_on_delete: false,
                 kind: PreparedKind::PositionDeletes(delete_files),
             })
@@ -62,21 +58,13 @@ pub(super) async fn prepare_row_delta_deletes(
             if pairs.is_empty() {
                 return Ok(PreparedDeletes {
                     referenced: HashSet::new(),
-                    abort_paths: Vec::new(),
                     arm_validate_deleted_files_on_delete: true,
                     kind: PreparedKind::PositionDeletes(Vec::new()),
                 });
             }
             let plan = plan_deletion_vectors(table, pairs, known_partitions, snapshot_id).await?;
-            let abort_paths = plan
-                .close
-                .added
-                .iter()
-                .map(|file| file.file_path().to_string())
-                .collect();
             Ok(PreparedDeletes {
                 referenced: plan.referenced,
-                abort_paths,
                 arm_validate_deleted_files_on_delete: true,
                 kind: PreparedKind::DeletionVectors(plan.close),
             })

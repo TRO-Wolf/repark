@@ -120,6 +120,17 @@ impl IcebergWriteExec {
         }
     }
 
+    pub(crate) fn with_table(&self, table: Table) -> Self {
+        Self::new_with_requirements(
+            table,
+            Arc::clone(&self.input),
+            self.input_distribution.clone(),
+            self.input_ordering.clone(),
+            self.partition_spec.clone(),
+            self.sort_order_id,
+        )
+    }
+
     fn input_requirements(
         table: &Table,
         input: &Arc<dyn ExecutionPlan>,
