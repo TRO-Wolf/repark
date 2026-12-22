@@ -58,20 +58,18 @@ pub(crate) fn ensure_view_wrappers(ctx: &SessionContext, catalogs: &CatalogRegis
             continue;
         };
         if let Some(live) = provider.as_ref().downcast_ref::<LiveCatalogProvider>() {
-            live.wrap_schemas(|| {
-                let (ctx, catalogs) = (ctx.clone(), catalogs.clone());
-                let (name, handle) = (name.clone(), handle.clone());
-                Arc::new(move |schema_name, inner| {
-                    Arc::new(ViewSchemaProvider {
-                        inner,
-                        catalog_name: name.clone(),
-                        catalog: handle.clone(),
-                        namespace: schema_name.to_string(),
-                        ctx: ctx.clone(),
-                        catalogs: catalogs.clone(),
-                    })
+            let (ctx, catalogs) = (ctx.clone(), catalogs.clone());
+            let (name, handle) = (name.clone(), handle.clone());
+            live.wrap_schemas(Arc::new(move |schema_name, inner| {
+                Arc::new(ViewSchemaProvider {
+                    inner,
+                    catalog_name: name.clone(),
+                    catalog: handle.clone(),
+                    namespace: schema_name.to_string(),
+                    ctx: ctx.clone(),
+                    catalogs: catalogs.clone(),
                 })
-            });
+            }));
             continue;
         }
         for schema_name in provider.schema_names() {

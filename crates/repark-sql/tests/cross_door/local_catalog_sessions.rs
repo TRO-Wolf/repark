@@ -88,6 +88,12 @@ async fn create(session: &ReparkSession, door: &str, namespace: &str, table: &st
     .await;
 }
 
+async fn create_in(session: &ReparkSession, namespace: &str, table: &str) {
+    run(session, &format!("CREATE NAMESPACE {namespace}")).await;
+    let create = format!("CREATE TABLE {namespace}.{table} (id BIGINT) USING iceberg");
+    run(session, &create).await;
+}
+
 fn versions(warehouse: &Path, table: &str) -> usize {
     fs::read_dir(warehouse.join(table).join("metadata"))
         .expect("metadata directory")
@@ -264,6 +270,22 @@ async fn sessions_that_start_together_all_pass_create_if_not_exists() {
             assert_eq!(versions(path, "ns/t"), 1, "{door}");
         }
     }
+}
+
+#[tokio::test]
+async fn a_view_reads_a_catalog_that_was_registered_after_the_first_statement() {
+    let warehouse = TempDir::new().expect("warehouse");
+    let session = open("spark", &warehouse.path().join("hc")).await;
+    create(&session, "spark", "ns", "t").await;
+    let later = warehouse.path().join("later");
+    session
+        .register_memory_catalog("mem", later.to_str().expect("utf-8"))
+        .await
+        .expect("a later catalog");
+    create_in(&session, "mem.ns", "src").await;
+    run(&session, "INSERT INTO mem.ns.src VALUES (4)").await;
+    run(&session, "CREATE VIEW hc.ns.v AS SELECT * FROM mem.ns.src").await;
+    assert_eq!(run(&session, "SELECT * FROM hc.ns.v").await, ["4"]);
 }
 
 #[tokio::test]

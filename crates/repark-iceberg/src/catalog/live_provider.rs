@@ -1,10 +1,10 @@
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::fmt;
-use std::sync::{Arc, PoisonError, RwLock};
+use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use async_trait::async_trait;
 use datafusion::catalog::{CatalogProvider, SchemaProvider, TableProvider};
-use datafusion::common::internal_datafusion_err;
+use datafusion::common::{exec_err, internal_datafusion_err, not_impl_err};
 use datafusion::error::{DataFusionError, Result};
 use datafusion::logical_expr::TableType;
 use futures::FutureExt;
@@ -30,6 +30,7 @@ pub struct LiveCatalogProvider {
 #[derive(Default)]
 struct Schemas {
     asked: HashMap<String, Arc<dyn SchemaProvider>>,
+    registered: HashMap<String, Arc<dyn SchemaProvider>>,
     wrap: Option<SchemaWrap>,
 }
 
@@ -51,52 +52,59 @@ impl LiveCatalogProvider {
         }
     }
 
-    pub fn wrap_schemas(&self, wrap: impl FnOnce() -> SchemaWrap) {
-        let mut schemas = self.schemas.write().unwrap_or_else(PoisonError::into_inner);
-        if schemas.wrap.is_none() {
-            schemas.wrap = Some(wrap());
-            schemas.asked.clear();
-        }
+    pub fn wrap_schemas(&self, wrap: SchemaWrap) {
+        let mut schemas = self.write();
+        schemas.wrap = Some(wrap);
+        schemas.asked.clear();
     }
 
     pub(super) fn serves(&self, catalog: &Arc<dyn Catalog>) -> bool {
         Arc::ptr_eq(&self.catalog, catalog)
     }
-}
 
-impl CatalogProvider for LiveCatalogProvider {
-    fn schema_names(&self) -> Vec<String> {
-        match block_on(self.catalog.list_namespaces(None)) {
-            Ok(namespaces) => namespaces
-                .iter()
-                .map(NamespaceIdent::to_url_string)
-                .collect(),
-            Err(error) => {
-                tracing::warn!(?error, "could not list the namespaces of the catalog");
-                Vec::new()
-            }
-        }
+    fn read(&self) -> RwLockReadGuard<'_, Schemas> {
+        self.schemas.read().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn schema(&self, name: &str) -> Option<Arc<dyn SchemaProvider>> {
-        let schemas = self.schemas.read().unwrap_or_else(PoisonError::into_inner);
-        if let Some(schema) = schemas.asked.get(name) {
-            return Some(Arc::clone(schema));
+    fn write(&self) -> RwLockWriteGuard<'_, Schemas> {
+        self.schemas.write().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn live_schema(&self, name: &str, namespace: NamespaceIdent) -> Arc<dyn SchemaProvider> {
+        if let Some(schema) = self.read().asked.get(name) {
+            return Arc::clone(schema);
         }
-        drop(schemas);
-        let namespace = NamespaceIdent::from_strs(name.split(NAMESPACE_SEPARATOR)).ok()?;
         let live: Arc<dyn SchemaProvider> = Arc::new(LiveSchemaProvider {
             catalog: Arc::clone(&self.catalog),
             namespace,
         });
-        let mut schemas = self.schemas.write().unwrap_or_else(PoisonError::into_inner);
+        let mut schemas = self.write();
         let schema = match &schemas.wrap {
             Some(wrap) => wrap(name, live),
             None => live,
         };
-        Some(Arc::clone(
-            schemas.asked.entry(name.to_string()).or_insert(schema),
-        ))
+        Arc::clone(schemas.asked.entry(name.to_string()).or_insert(schema))
+    }
+}
+
+impl CatalogProvider for LiveCatalogProvider {
+    fn schema_names(&self) -> Vec<String> {
+        let mut names: BTreeSet<String> = self.read().registered.keys().cloned().collect();
+        match block_on(self.catalog.list_namespaces(None)) {
+            Ok(namespaces) => names.extend(namespaces.iter().map(NamespaceIdent::to_url_string)),
+            Err(error) => {
+                tracing::warn!(?error, "could not list the namespaces of the catalog");
+            }
+        }
+        names.into_iter().collect()
+    }
+
+    fn schema(&self, name: &str) -> Option<Arc<dyn SchemaProvider>> {
+        let namespace = NamespaceIdent::from_strs(name.split(NAMESPACE_SEPARATOR)).ok()?;
+        match block_on(self.catalog.namespace_exists(&namespace)) {
+            Ok(false) => self.read().registered.get(name).cloned(),
+            Ok(true) | Err(_) => Some(self.live_schema(name, namespace)),
+        }
     }
 
     fn register_schema(
@@ -104,8 +112,27 @@ impl CatalogProvider for LiveCatalogProvider {
         name: &str,
         schema: Arc<dyn SchemaProvider>,
     ) -> Result<Option<Arc<dyn SchemaProvider>>> {
-        let mut schemas = self.schemas.write().unwrap_or_else(PoisonError::into_inner);
-        Ok(schemas.asked.insert(name.to_string(), schema))
+        Ok(self.write().registered.insert(name.to_string(), schema))
+    }
+
+    fn deregister_schema(
+        &self,
+        name: &str,
+        cascade: bool,
+    ) -> Result<Option<Arc<dyn SchemaProvider>>> {
+        let Some(schema) = self.read().registered.get(name).cloned() else {
+            return not_impl_err!(
+                "DROP SCHEMA {name}: this statement does not drop a namespace of the warehouse"
+            );
+        };
+        let tables = schema.table_names();
+        if !cascade && !tables.is_empty() {
+            return exec_err!(
+                "Cannot drop schema {name} because other tables depend on it: {}",
+                tables.join(", ")
+            );
+        }
+        Ok(self.write().registered.remove(name))
     }
 }
 

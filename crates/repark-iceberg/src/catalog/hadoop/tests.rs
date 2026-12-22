@@ -762,6 +762,39 @@ async fn the_stock_statements_create_and_drop_a_table_on_disk() {
     assert!(context.sql(create).await.is_err());
     context.sql("DROP TABLE hc.ns.stock").await.expect("drop");
     assert!(!other.table_exists(&name("stock")).await.expect("exists"));
+    assert!(context.sql("CREATE SCHEMA hc.ns").await.is_err());
+    assert!(context.sql("DROP SCHEMA hc.ns").await.is_err());
+    assert!(bed.path("ns/t").is_dir());
+}
+
+#[tokio::test]
+async fn a_stock_schema_lives_in_the_session_until_its_directory_appears() {
+    let bed = Bed::new();
+    let context = SessionContext::new();
+    let (_, provider) = live_session_catalog_provider(&context, "hc", bed.catalog().await);
+    context.register_catalog("hc", Arc::clone(&provider));
+    assert!(provider.schema("ns").is_none());
+    for statement in [
+        "CREATE SCHEMA hc.ns",
+        "CREATE TABLE hc.ns.t AS SELECT 1 AS id",
+    ] {
+        context.sql(statement).await.expect(statement);
+    }
+    assert!(!bed.path("ns").exists());
+    assert_eq!(provider.schema_names(), ["ns"]);
+    let rows = |context: SessionContext| async move {
+        let frame = context.sql("SELECT * FROM hc.ns.t").await.expect("select");
+        frame.count().await.expect("count")
+    };
+    assert_eq!(rows(context.clone()).await, 1);
+    assert!(context.sql("DROP SCHEMA hc.ns").await.is_err());
+    bed.with_table().await;
+    assert_eq!(rows(context.clone()).await, 0);
+    context
+        .sql("DROP SCHEMA hc.ns CASCADE")
+        .await
+        .expect("the session schema");
+    assert!(bed.path("ns/t").is_dir());
 }
 
 #[test]
