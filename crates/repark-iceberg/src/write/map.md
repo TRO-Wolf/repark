@@ -138,7 +138,7 @@ Measurements: [the note](../../../../docs/perf/iceberg-row-level-writes-2026-12-
 A statement that fails or is cancelled deletes every file it opened, finished or not. MERGE,
 DELETE, UPDATE, INSERT and overwrite write through `Table::begin_write`: its `FileIO` records each
 path that is opened, and its `WriteAttempt` deletes them when the statement returns an error or is
-dropped. [statement_files.rs](statement_files.rs) `write_or_discard` wraps a write and its commit; a
+dropped. After an error it first waits for the storage calls under way and refuses later ones. [statement_files.rs](statement_files.rs) `write_or_discard` wraps a write and its commit; a
 new writer needs it or `begin_write`. Once the request to the catalog was sent, the files stay unless
 the error is a commit conflict. [The note](../../../../docs/perf/iceberg-row-level-writes-2026-12-22.md#files-after-a-failure)
 lists each case, why a conflict is proof, and what an object store keeps.

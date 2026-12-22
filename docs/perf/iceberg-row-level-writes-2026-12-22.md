@@ -216,8 +216,28 @@ was called.
 | Finished | A complete object | Deleted | It stays: deleting needs a request, and a drop cannot wait for one. A warning names the path |
 
 There is never an empty object. A bucket rule that aborts incomplete multipart uploads removes the
-second kind, and `remove_orphan_files` the third. An INSERT that fails stops its other writers and
-does not wait for them, so a request that is under way can still finish a file after the cleanup.
+second kind, and `remove_orphan_files` the third. An INSERT that fails stops its other writers. Its
+cleanup waits for every storage request of the statement that is under way and refuses every later
+one, also the `close` that would finish an upload. A request whose task was dropped while the request
+was under way cannot be waited for. S3 may still complete it after the cleanup.
+
+### A writer that is still running
+
+A failed INSERT into a partitioned table at times left a Parquet file of zero bytes in
+[its test](../../python/repark/tests/iceberg/test_ice_failed_row_level_1.py) on four busy
+processors. A trace of the system calls showed the order. A writer task of `IcebergWriteExec` had
+recorded the path of its first file and was still in `mkdir` for the partition directory, 10 ms on a
+busy processor. Meanwhile the statement failed. Its cleanup found no file at that path and returned
+the error. Then the writer created the file, saw that the statement had ended and deleted it 3 ms
+later. The test listed the folder in between.
+
+So `WriteAttempt::finish` now waits. It marks the attempt as discarded, waits until no storage call
+of the attempt is under way, and then deletes the recorded paths. A call that starts later is
+refused. This covers `writer`, `write` and `write_new` of the recording storage, and `write` and
+`close` of each writer it returns. A successful statement does not wait. The wait lasts as long as
+the slowest call under way, so a request that hangs delays the error of its statement until the
+request returns or times out. A dropped statement cannot wait. There the call under way deletes its
+own file when it returns.
 
 The tests fail or hang every storage call of each statement in turn, 4,115 calls in 106 cases, and
 compare the folder and the rows after each one.

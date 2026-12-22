@@ -126,6 +126,7 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/io/src/storage/mod.rs` and `storage/local_fs.rs` | `Storage::delete_now`, for storage that deletes without waiting | A cancelled statement cannot wait |
 | `crates/io/Cargo.toml` and `crates/io/map.md` | `futures` is a dependency and no longer only a dev-dependency. The map rows | The write attempt deletes several files at a time |
 | `crates/integrations/datafusion/tests/shared_puffin_dv/extra.rs` | Three tests that expected files to be left after a failure were replaced by three that expect none | As above |
+| `crates/io/src/write_attempt.rs` and `write_attempt_tests.rs` | A failed statement waits for the storage calls of its attempt that are under way before it deletes its files, and refuses later calls. The writers that the recording storage returns are wrapped, so a late `write` or `close` is refused too. Tests over a storage double that holds a call at a gate | A writer that still ran after its statement had failed created its file after the cleanup. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-writer-that-is-still-running) |
 
 Added files, written for RePark:
 

@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use async_trait::async_trait;
 use bytes::Bytes;
 use futures::StreamExt;
+use futures::channel::oneshot;
 use repark_iceberg_error::{Error, ErrorKind, Result};
 use serde::{Serialize, Serializer};
 
@@ -22,6 +23,39 @@ enum Phase {
 struct Opened {
     phase: Phase,
     paths: Vec<String>,
+    in_flight: usize,
+    settled: Vec<oneshot::Sender<()>>,
+}
+
+impl Opened {
+    fn settled(&mut self) -> Option<oneshot::Receiver<()>> {
+        if self.in_flight == 0 {
+            return None;
+        }
+        let (sender, receiver) = oneshot::channel();
+        self.settled.push(sender);
+        Some(receiver)
+    }
+}
+
+struct InFlight<'a> {
+    files: &'a AttemptFiles,
+}
+
+impl Drop for InFlight<'_> {
+    fn drop(&mut self) {
+        let settled = {
+            let mut opened = self.files.lock();
+            opened.in_flight = opened.in_flight.saturating_sub(1);
+            if opened.in_flight > 0 {
+                return;
+            }
+            std::mem::take(&mut opened.settled)
+        };
+        for sender in settled {
+            let _ = sender.send(());
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -37,6 +71,8 @@ impl AttemptFiles {
             opened: Mutex::new(Opened {
                 phase: Phase::Writing,
                 paths: Vec::new(),
+                in_flight: 0,
+                settled: Vec::new(),
             }),
         }
     }
@@ -63,14 +99,33 @@ impl AttemptFiles {
         }
     }
 
-    fn record(&self, path: &str) -> Result<()> {
+    fn enter(&self, path: &str, record: bool) -> Result<InFlight<'_>> {
+        let mut opened = self.lock();
+        match opened.phase {
+            Phase::Writing if record => opened.paths.push(path.to_string()),
+            Phase::Writing | Phase::Committing | Phase::Kept => {}
+            Phase::Discarded => return Err(attempt_ended(path)),
+        }
+        opened.in_flight += 1;
+        Ok(InFlight { files: self })
+    }
+
+    fn record_created(&self, path: &str) -> bool {
         let mut opened = self.lock();
         match opened.phase {
             Phase::Writing => opened.paths.push(path.to_string()),
             Phase::Committing | Phase::Kept => {}
-            Phase::Discarded => return Err(attempt_ended(path)),
+            Phase::Discarded => return false,
         }
-        Ok(())
+        true
+    }
+
+    async fn unless_ended<T>(&self, path: &str, outcome: Result<T>) -> Result<T> {
+        if self.lock().phase == Phase::Discarded {
+            self.storage.delete(path).await?;
+            return Err(attempt_ended(path));
+        }
+        outcome
     }
 
     async fn create<T: Send>(
@@ -78,13 +133,23 @@ impl AttemptFiles {
         path: &str,
         creation: impl Future<Output = Result<T>> + Send,
     ) -> Result<T> {
-        self.record(path)?;
+        let _in_flight = self.enter(path, true)?;
         let created = creation.await;
-        if self.lock().phase == Phase::Discarded {
-            self.storage.delete(path).await?;
-            return Err(attempt_ended(path));
+        self.unless_ended(path, created).await
+    }
+
+    async fn create_new(
+        &self,
+        path: &str,
+        creation: impl Future<Output = Result<()>> + Send,
+    ) -> Result<()> {
+        let _in_flight = self.enter(path, false)?;
+        creation.await?;
+        if self.record_created(path) {
+            return Ok(());
         }
-        created
+        self.storage.delete(path).await?;
+        Err(attempt_ended(path))
     }
 }
 
@@ -116,7 +181,7 @@ impl WriteAttempt {
         self,
         outcome: std::result::Result<T, E>,
     ) -> std::result::Result<T, E> {
-        {
+        let settled = {
             let mut opened = self.files.lock();
             if outcome.is_ok() || opened.phase == Phase::Committing {
                 opened.phase = Phase::Kept;
@@ -124,6 +189,10 @@ impl WriteAttempt {
                 return outcome;
             }
             opened.phase = Phase::Discarded;
+            opened.settled()
+        };
+        if let Some(settled) = settled {
+            let _ = settled.await;
         }
         Box::pin(self.delete_opened()).await;
         outcome
@@ -206,13 +275,18 @@ impl Storage for RecordingStorage {
     }
 
     async fn write_new(&self, path: &str, bs: Bytes) -> Result<()> {
-        self.files.storage.write_new(path, bs).await?;
-        self.files.create(path, std::future::ready(Ok(()))).await
+        let written = self.files.storage.write_new(path, bs);
+        self.files.create_new(path, written).await
     }
 
     async fn writer(&self, path: &str) -> Result<Box<dyn FileWrite>> {
         let opened = self.files.storage.writer(path);
-        self.files.create(path, opened).await
+        let inner = self.files.create(path, opened).await?;
+        Ok(Box::new(RecordingWrite {
+            inner,
+            files: Arc::clone(&self.files),
+            path: path.to_string(),
+        }))
     }
 
     async fn delete(&self, path: &str) -> Result<()> {
@@ -244,6 +318,27 @@ impl Storage for RecordingStorage {
     }
 
     fn typetag_deserialize(&self) {}
+}
+
+struct RecordingWrite {
+    inner: Box<dyn FileWrite>,
+    files: Arc<AttemptFiles>,
+    path: String,
+}
+
+#[async_trait]
+impl FileWrite for RecordingWrite {
+    async fn write(&mut self, bs: Bytes) -> Result<()> {
+        let _in_flight = self.files.enter(&self.path, false)?;
+        let written = self.inner.write(bs).await;
+        self.files.unless_ended(&self.path, written).await
+    }
+
+    async fn close(&mut self) -> Result<()> {
+        let _in_flight = self.files.enter(&self.path, false)?;
+        let closed = self.inner.close().await;
+        self.files.unless_ended(&self.path, closed).await
+    }
 }
 
 #[cfg(test)]

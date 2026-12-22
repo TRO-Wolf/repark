@@ -1,10 +1,12 @@
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 
 use bytes::Bytes;
+use futures::poll;
 use tempfile::TempDir;
 
 use super::*;
-use crate::FileIO;
+use crate::{FileIO, LocalFsStorage, MemoryStorage};
 
 type Outcome = std::result::Result<(), &'static str>;
 
@@ -160,4 +162,221 @@ async fn a_storage_that_must_wait_to_delete_is_cleaned_after_a_failure_only() {
     drop(one_closed_and_one_open(&file_io, folder).await);
     assert_eq!(attempt.finish(FAILED).await, FAILED);
     assert!(!plain.exists(file).await.expect("exists"));
+}
+
+#[derive(Debug, Default)]
+struct Gates(Mutex<VecDeque<oneshot::Receiver<()>>>);
+
+impl Gates {
+    fn hold(&self) -> oneshot::Sender<()> {
+        let (open, gate) = oneshot::channel();
+        self.0.lock().expect("gates").push_back(gate);
+        open
+    }
+
+    async fn pass(&self) {
+        let gate = self.0.lock().expect("gates").pop_front();
+        if let Some(gate) = gate {
+            gate.await.expect("opened");
+        }
+    }
+}
+
+#[derive(Debug)]
+struct GatedStorage {
+    inner: Arc<dyn Storage>,
+    gates: Arc<Gates>,
+}
+
+impl Serialize for GatedStorage {
+    fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
+        self.inner.serialize(serializer)
+    }
+}
+
+#[async_trait]
+impl Storage for GatedStorage {
+    async fn exists(&self, path: &str) -> Result<bool> {
+        self.inner.exists(path).await
+    }
+
+    async fn metadata(&self, path: &str) -> Result<FileMetadata> {
+        self.inner.metadata(path).await
+    }
+
+    async fn read(&self, path: &str) -> Result<Bytes> {
+        self.inner.read(path).await
+    }
+
+    async fn reader(&self, path: &str) -> Result<Box<dyn FileRead>> {
+        self.inner.reader(path).await
+    }
+
+    async fn write(&self, path: &str, bs: Bytes) -> Result<()> {
+        self.gates.pass().await;
+        self.inner.write(path, bs).await
+    }
+
+    async fn write_new(&self, path: &str, bs: Bytes) -> Result<()> {
+        self.gates.pass().await;
+        self.inner.write_new(path, bs).await
+    }
+
+    async fn writer(&self, path: &str) -> Result<Box<dyn FileWrite>> {
+        self.gates.pass().await;
+        let inner = self.inner.writer(path).await?;
+        self.gates.pass().await;
+        Ok(Box::new(GatedWrite {
+            inner,
+            gates: Arc::clone(&self.gates),
+        }))
+    }
+
+    async fn delete(&self, path: &str) -> Result<()> {
+        self.inner.delete(path).await
+    }
+
+    async fn delete_prefix(&self, path: &str) -> Result<()> {
+        self.inner.delete_prefix(path).await
+    }
+
+    fn new_input(&self, path: &str) -> Result<InputFile> {
+        self.inner.new_input(path)
+    }
+
+    fn new_output(&self, path: &str) -> Result<OutputFile> {
+        self.inner.new_output(path)
+    }
+
+    fn typetag_name(&self) -> &'static str {
+        "GatedStorage"
+    }
+
+    fn typetag_deserialize(&self) {}
+}
+
+struct GatedWrite {
+    inner: Box<dyn FileWrite>,
+    gates: Arc<Gates>,
+}
+
+#[async_trait]
+impl FileWrite for GatedWrite {
+    async fn write(&mut self, bs: Bytes) -> Result<()> {
+        self.inner.write(bs).await
+    }
+
+    async fn close(&mut self) -> Result<()> {
+        self.gates.pass().await;
+        self.inner.close().await
+    }
+}
+
+fn gated(inner: Arc<dyn Storage>) -> (WriteAttempt, RecordingStorage, Arc<Gates>) {
+    let gates = Arc::new(Gates::default());
+    let storage = Arc::new(GatedStorage {
+        inner,
+        gates: Arc::clone(&gates),
+    });
+    let (attempt, files) = WriteAttempt::begin(storage);
+    (attempt, RecordingStorage::new(files), gates)
+}
+
+#[tokio::test]
+async fn a_failed_statement_ends_after_the_file_it_was_still_creating_is_gone() {
+    let folder = TempDir::new().expect("folder");
+    let (attempt, storage, gates) = gated(Arc::new(LocalFsStorage::new()));
+    let (before, after) = (gates.hold(), gates.hold());
+    let file = path(folder.path(), "late");
+    let file = file.to_str().expect("utf-8");
+    let mut creating = storage.writer(file);
+    assert!(poll!(creating.as_mut()).is_pending());
+    let mut finishing = Box::pin(attempt.finish(FAILED));
+    let ended = poll!(finishing.as_mut()).is_ready();
+    before.send(()).expect("open");
+    assert!(poll!(creating.as_mut()).is_pending());
+    assert!(
+        !(ended && Path::new(file).exists()),
+        "a file appeared after its failed statement had ended"
+    );
+    after.send(()).expect("open");
+    let error = creating.await.err().expect("the statement has ended");
+    assert!(error.to_string().contains("has ended"), "{error}");
+    assert_eq!(finishing.await, FAILED);
+    assert_eq!(files(folder.path()), NOTHING);
+    assert!(storage.writer(file).await.is_err());
+    assert_eq!(files(folder.path()), NOTHING);
+}
+
+#[tokio::test]
+async fn a_cancelled_creation_does_not_hold_its_failed_statement() {
+    let folder = TempDir::new().expect("folder");
+    let (attempt, storage, gates) = gated(Arc::new(LocalFsStorage::new()));
+    let _held = gates.hold();
+    let file = path(folder.path(), "cancelled");
+    let file = file.to_str().expect("utf-8");
+    let mut creating = storage.writer(file);
+    assert!(poll!(creating.as_mut()).is_pending());
+    let mut finishing = Box::pin(attempt.finish(FAILED));
+    assert!(poll!(finishing.as_mut()).is_pending());
+    drop(creating);
+    assert_eq!(finishing.await, FAILED);
+    assert!(!Path::new(file).exists());
+}
+
+#[tokio::test]
+async fn a_file_written_new_while_its_statement_fails_is_removed() {
+    let folder = TempDir::new().expect("folder");
+    std::fs::create_dir_all(folder.path().join("data")).expect("data");
+    let (attempt, storage, gates) = gated(Arc::new(LocalFsStorage::new()));
+    let open = gates.hold();
+    let file = path(folder.path(), "new");
+    let file = file.to_str().expect("utf-8");
+    let mut writing = storage.write_new(file, Bytes::from_static(b"1"));
+    assert!(poll!(writing.as_mut()).is_pending());
+    let mut finishing = Box::pin(attempt.finish(FAILED));
+    let ended = poll!(finishing.as_mut()).is_ready();
+    open.send(()).expect("open");
+    let written = writing.await;
+    assert!(
+        !(ended && Path::new(file).exists()),
+        "a file written after its failed statement had ended stayed"
+    );
+    assert!(written.is_err());
+    assert_eq!(finishing.await, FAILED);
+    assert_eq!(files(folder.path()), NOTHING);
+}
+
+#[tokio::test]
+async fn an_upload_that_completes_after_its_statement_failed_leaves_no_object() {
+    let memory: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+    let (attempt, storage, gates) = gated(Arc::clone(&memory));
+    let (late, landing) = ("/warehouse/data/late", "/warehouse/data/landing");
+    let mut late_writer = storage.writer(late).await.expect("open");
+    late_writer
+        .write(Bytes::from_static(b"1"))
+        .await
+        .expect("write");
+    let mut landing_writer = storage.writer(landing).await.expect("open");
+    landing_writer
+        .write(Bytes::from_static(b"2"))
+        .await
+        .expect("write");
+    let open = gates.hold();
+    let mut closing = landing_writer.close();
+    assert!(poll!(closing.as_mut()).is_pending());
+    let mut finishing = Box::pin(attempt.finish(FAILED));
+    let ended = poll!(finishing.as_mut()).is_ready();
+    open.send(()).expect("open");
+    let closed = closing.await;
+    assert!(
+        !(ended && memory.exists(landing).await.expect("exists")),
+        "an upload completed after its failed statement had ended"
+    );
+    assert!(closed.is_err());
+    assert_eq!(finishing.await, FAILED);
+    assert!(late_writer.close().await.is_err());
+    for object in [late, landing] {
+        assert!(!memory.exists(object).await.expect("exists"), "{object}");
+    }
 }
