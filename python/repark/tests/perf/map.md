@@ -25,6 +25,7 @@ pins.
 - [test_perf_facade_collect_rows.py](test_perf_facade_collect_rows.py) — PERF-FACADE-COLLECT-1 — the native row fast path equals the Python converter, cell for cell.
 - [test_perf_facade_logical_names.py](test_perf_facade_logical_names.py) — PERF-FACADE-WITHCOLUMN-1 — logical-schema column names are byte-equal to the analyzed names.
 - [test_perf_ice_catalog_io_1.py](test_perf_ice_catalog_io_1.py) — PERF-ICE-CATALOG-IO-1 memory pin: repeated reads and DML parse no metadata document beyond the commit.
+- [test_perf_ice_row_level_1.py](test_perf_ice_row_level_1.py) — PERF-ICE-ROW-LEVEL-1 — DELETE, UPDATE and MERGE on six files: exact rows, and copy-on-write replaces six files with six files.
 - [test_perf_ice_scan_1.py](test_perf_ice_scan_1.py) — PERF-ICE-SCAN-1 — count(*) folds without a scan; small tables scan in parallel.
 - [test_perf_ice_writepath_1.py](test_perf_ice_writepath_1.py) — PERF-ICE-WRITEPATH-1 — the CTAS write node: file layout, determinism, and wall.
 - [test_perf_unpivot_1.py](test_perf_unpivot_1.py) — PERF-UNPIVOT-1 — native stack() unpivot; step 2 puts describe back on a pure plan.

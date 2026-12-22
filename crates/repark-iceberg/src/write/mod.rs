@@ -17,6 +17,8 @@ pub mod encryption;
 #[cfg(test)]
 mod encryption_tests;
 pub mod fanout_order;
+#[cfg(test)]
+mod faulty_storage_tests;
 pub(crate) mod file_order;
 pub mod file_scoped_rewrite;
 pub mod format_version;
@@ -55,6 +57,13 @@ pub(crate) mod position_delete_batch;
 pub mod predicate_dml;
 pub mod qualifier_capture;
 pub mod resource_bound;
+mod row_level;
+#[cfg(test)]
+mod row_level_failure_tests;
+#[cfg(test)]
+mod row_level_tests;
+#[cfg(test)]
+mod row_level_writer_tests;
 pub mod scan_concurrency;
 pub mod scan_prune;
 pub mod schema_evolution;
@@ -66,6 +75,7 @@ pub mod snapshot_refs;
 pub mod sort_order;
 pub mod sql_text;
 mod staged_publish;
+mod statement_files;
 pub mod statement_writes;
 mod static_value;
 /// The ANSI store-assignment matrix — ONE home for MERGE and the non-MERGE insert/append lowerings.
@@ -172,6 +182,7 @@ pub use session_write_conf::{
 pub use staged_publish::{
     commit_staged, discard_unpublished_create, publish_applied, staged_publish_table, written_paths,
 };
+pub use statement_files::write_or_discard;
 pub use store_assign::{
     WRITE_SPARK_CLASS, ansi_store_assignable, normalize_for_assignment,
     refuse_unless_ansi_store_assignable,

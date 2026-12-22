@@ -35,6 +35,7 @@ use iceberg::table::Table;
 use super::delete::{
     IcebergDeleteExec, IsolationLevel, WriteMode, copy_on_write_update, merge_on_read_update,
 };
+use crate::to_datafusion_error;
 
 /// `UPDATE … SET … WHERE` plan. It applies the assignments, commits, and counts the rows.
 pub(crate) struct IcebergUpdateExec {
@@ -134,7 +135,7 @@ impl ExecutionPlan for IcebergUpdateExec {
     fn execute(
         &self,
         partition: usize,
-        _context: Arc<TaskContext>,
+        context: Arc<TaskContext>,
     ) -> DFResult<SendableRecordBatchStream> {
         if partition != 0 {
             return Err(DataFusionError::Internal(format!(
@@ -155,6 +156,7 @@ impl ExecutionPlan for IcebergUpdateExec {
         let partition_spec = self.partition_spec.clone();
 
         let stream = futures::stream::once(async move {
+            let (table, attempt) = table.begin_write().map_err(to_datafusion_error)?;
             let updated = match mode {
                 WriteMode::MergeOnRead => merge_on_read_update(
                     &table,
@@ -168,7 +170,7 @@ impl ExecutionPlan for IcebergUpdateExec {
                     partition_spec,
                 )
                 .await
-                .map(|(updated, _)| updated)?,
+                .map(|(updated, _)| updated),
                 WriteMode::CopyOnWrite => {
                     copy_on_write_update(
                         &table,
@@ -180,10 +182,12 @@ impl ExecutionPlan for IcebergUpdateExec {
                         isolation,
                         commit_branch.as_deref(),
                         partition_spec,
+                        &context,
                     )
-                    .await?
+                    .await
                 }
             };
+            let updated = attempt.finish(updated).await?;
             IcebergDeleteExec::make_count_batch(count_schema, updated)
         });
 

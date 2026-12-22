@@ -15,7 +15,6 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use std::collections::HashSet;
 use std::sync::Arc;
 
 use datafusion::arrow::array::{ArrayRef, Int32Array, RecordBatch, StringArray};
@@ -239,9 +238,8 @@ async fn delete_pre_output_failure_is_a_byte_noop() {
     assert_eq!(list_table_files(&table), files_before);
 }
 
-/// T20: a rejected DELETE after Puffin close leaves exactly that Puffin unreferenced.
 #[tokio::test]
-async fn delete_post_output_commit_failure_leaves_one_orphan_puffin() {
+async fn a_rejected_delete_leaves_no_file() {
     let harness = harness().await;
     let (a, _b) = seed_two_file_shared_puffin(&harness).await;
     set_snapshot_isolation(&harness).await;
@@ -252,36 +250,22 @@ async fn delete_post_output_commit_failure_leaves_one_orphan_puffin() {
     .await;
     let table = load_table(&harness.catalog).await;
     rewrite_data_file(&harness.catalog, &table, &a).await;
-    let table = load_table(&harness.catalog).await;
     let snap_before = snapshot_id(&harness.catalog).await;
-    let puffins_before = puffin_paths(&list_table_files(&table));
+    let files_before = list_table_files(&table);
     collect(plan, harness.ctx.task_ctx())
         .await
         .expect_err("DELETE commit must fail after the Puffin is written");
-    let table = load_table(&harness.catalog).await;
     assert_eq!(snapshot_id(&harness.catalog).await, snap_before);
-    let puffins_after = puffin_paths(&list_table_files(&table));
-    let new_puffins: Vec<_> = puffins_after.difference(&puffins_before).cloned().collect();
-    assert_eq!(
-        new_puffins.len(),
-        1,
-        "exactly one replacement Puffin, got {new_puffins:?}"
-    );
-    let live = live_delete_files(&table).await;
-    assert!(
-        live.iter().all(|file| file.file_path() != new_puffins[0]),
-        "the new Puffin must be unreferenced"
-    );
+    assert_eq!(list_table_files(&table), files_before);
 }
 
-/// T21: UPDATE fails before the Puffin opens; one unreferenced data file, no Puffin.
 #[tokio::test]
-async fn update_pre_puffin_failure_leaves_one_orphan_data_file() {
+async fn an_update_that_fails_before_its_puffin_leaves_no_file() {
     let harness = harness().await;
     seed_two_file_shared_puffin(&harness).await;
     let table = load_table(&harness.catalog).await;
     let snap_before = snapshot_id(&harness.catalog).await;
-    let files_before: HashSet<_> = list_table_files(&table).into_iter().collect();
+    let files_before = list_table_files(&table);
     let _arm = arm_fail_before_container_write();
     let err = harness
         .ctx
@@ -299,32 +283,12 @@ async fn update_pre_puffin_failure_leaves_one_orphan_data_file() {
         "container-close precondition, got {err}"
     );
     drop(_arm);
-    let table = load_table(&harness.catalog).await;
     assert_eq!(snapshot_id(&harness.catalog).await, snap_before);
-    let files_after: HashSet<_> = list_table_files(&table).into_iter().collect();
-    let new_files: Vec<_> = files_after.difference(&files_before).cloned().collect();
-    let new_puffins: Vec<_> = new_files
-        .iter()
-        .filter(|path| path.ends_with(".puffin"))
-        .collect();
-    let new_parquet: Vec<_> = new_files
-        .iter()
-        .filter(|path| path.ends_with(".parquet"))
-        .collect();
-    assert!(
-        new_puffins.is_empty(),
-        "no Puffin before the writer opens, got {new_puffins:?}"
-    );
-    assert_eq!(
-        new_parquet.len(),
-        1,
-        "exactly one replacement data file, got {new_parquet:?}"
-    );
+    assert_eq!(list_table_files(&table), files_before);
 }
 
-/// T22: a rejected UPDATE after both writers close leaves one data file and one Puffin.
 #[tokio::test]
-async fn update_post_output_commit_failure_leaves_data_and_puffin_orphans() {
+async fn a_rejected_update_leaves_no_file() {
     let harness = harness().await;
     let (a, _b) = seed_two_file_shared_puffin(&harness).await;
     set_snapshot_isolation(&harness).await;
@@ -342,36 +306,13 @@ async fn update_post_output_commit_failure_leaves_data_and_puffin_orphans() {
         .commit(harness.catalog.as_ref())
         .await
         .expect("concurrent DeleteFiles of A");
-    let table = load_table(&harness.catalog).await;
     let snap_before = snapshot_id(&harness.catalog).await;
-    let files_before: HashSet<_> = list_table_files(&table).into_iter().collect();
+    let files_before = list_table_files(&table);
     collect(plan, harness.ctx.task_ctx())
         .await
         .expect_err("UPDATE commit must fail after both writers close");
-    let table = load_table(&harness.catalog).await;
     assert_eq!(snapshot_id(&harness.catalog).await, snap_before);
-    let files_after: HashSet<_> = list_table_files(&table).into_iter().collect();
-    let new_files: Vec<_> = files_after.difference(&files_before).cloned().collect();
-    let new_puffins: Vec<_> = new_files
-        .iter()
-        .filter(|path| path.ends_with(".puffin"))
-        .cloned()
-        .collect();
-    let new_parquet: Vec<_> = new_files
-        .iter()
-        .filter(|path| path.ends_with(".parquet"))
-        .cloned()
-        .collect();
-    assert_eq!(
-        new_puffins.len(),
-        1,
-        "exactly one replacement Puffin, got {new_puffins:?}"
-    );
-    assert_eq!(
-        new_parquet.len(),
-        1,
-        "exactly one replacement data file, got {new_parquet:?}"
-    );
+    assert_eq!(list_table_files(&table), files_before);
 }
 
 async fn seed_two_separate_puffins(harness: &Harness) -> (String, String, String, String) {
@@ -559,12 +500,4 @@ async fn rewrite_data_file(catalog: &MemoryCatalog, table: &Table, path: &str) {
         .commit(catalog)
         .await
         .expect("commit rewrite");
-}
-
-fn puffin_paths(files: &[String]) -> HashSet<String> {
-    files
-        .iter()
-        .filter(|path| path.ends_with(".puffin"))
-        .cloned()
-        .collect()
 }

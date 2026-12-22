@@ -7,6 +7,7 @@ use datafusion::common::extensions_options;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::execution::TaskContext;
 use datafusion::prelude::{SessionConfig, SessionContext};
+use iceberg_datafusion::SingleRewriteWriter;
 
 use crate::write::resource_bound::ResourceBounds;
 
@@ -92,11 +93,15 @@ pub fn with_write_concurrency(
     config: SessionConfig,
     concurrency: WriteConcurrency,
 ) -> SessionConfig {
-    config
+    let config = config
         .with_option_extension(ReparkWriteConfig {
             max_concurrent_files: concurrency.max_concurrent_files,
         })
-        .with_extension(Arc::new(concurrency.resource_bounds))
+        .with_extension(Arc::new(concurrency.resource_bounds));
+    if concurrency.max_concurrent_files > 1 {
+        return config;
+    }
+    config.with_extension(Arc::new(SingleRewriteWriter))
 }
 
 /// Resolve write concurrency from a live [`SessionContext`] (extension or default).

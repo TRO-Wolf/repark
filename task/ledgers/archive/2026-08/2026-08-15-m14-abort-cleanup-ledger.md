@@ -53,7 +53,7 @@ commit arms and inherits the abort.
 
 ## 1. Implementation
 
-- New [`abort.rs`](../../../../crates/repark-iceberg/src/write/merge/abort.rs):
+- New [`abort.rs`](../../../../crates/repark-iceberg/src/write/merge/map.md):
   `written_file_paths` + `delete_written_files_best_effort`.
 - `mod abort;` at the top of `merge/mod.rs` (T5-owned decl). T3 adds no
   mod decls; no collision.

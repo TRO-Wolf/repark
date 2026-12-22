@@ -101,6 +101,11 @@ pub trait Storage: Debug + Send + Sync {
     /// Delete a file at the given path
     async fn delete(&self, path: &str) -> Result<()>;
 
+    #[allow(missing_docs)]
+    fn delete_now(&self, _path: &str) -> Option<Result<()>> {
+        None
+    }
+
     /// Delete all files with the given prefix
     async fn delete_prefix(&self, path: &str) -> Result<()>;
 

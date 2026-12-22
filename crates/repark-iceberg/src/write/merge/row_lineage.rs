@@ -53,23 +53,29 @@ pub(super) fn scratch_schema_with_lineage(
     write_schema: &SchemaRef,
     carry_lineage: bool,
 ) -> SchemaRef {
-    let mut fields: Vec<Field> = write_schema
-        .fields()
-        .iter()
-        .map(|field| field.as_ref().clone())
-        .collect();
+    let rows = rows_schema_with_lineage(write_schema, carry_lineage);
+    let mut fields: Vec<Arc<Field>> = rows.fields().iter().cloned().collect();
+    fields.push(Arc::new(Field::new(FILE_PATH_COL, DataType::Utf8, false)));
+    fields.push(Arc::new(Field::new(POS_COL, DataType::Int64, false)));
+    Arc::new(ArrowSchema::new(fields))
+}
+
+pub(crate) fn rows_schema_for_table(write_schema: &SchemaRef, table: &Table) -> SchemaRef {
+    rows_schema_with_lineage(write_schema, table_carries_merge_lineage(table))
+}
+
+fn rows_schema_with_lineage(write_schema: &SchemaRef, carry_lineage: bool) -> SchemaRef {
+    let mut fields: Vec<Arc<Field>> = write_schema.fields().iter().cloned().collect();
     if carry_lineage {
-        fields.push(lineage_arrow_field(
+        fields.push(Arc::new(lineage_arrow_field(
             RESERVED_COL_NAME_ROW_ID,
             RESERVED_FIELD_ID_ROW_ID,
-        ));
-        fields.push(lineage_arrow_field(
+        )));
+        fields.push(Arc::new(lineage_arrow_field(
             RESERVED_COL_NAME_LAST_UPDATED_SEQUENCE_NUMBER,
             RESERVED_FIELD_ID_LAST_UPDATED_SEQUENCE_NUMBER,
-        ));
+        )));
     }
-    fields.push(Field::new(FILE_PATH_COL, DataType::Utf8, false));
-    fields.push(Field::new(POS_COL, DataType::Int64, false));
     Arc::new(ArrowSchema::new(fields))
 }
 

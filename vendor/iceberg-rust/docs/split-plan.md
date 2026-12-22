@@ -495,3 +495,19 @@ which one of the names occurs. It is found by name, so it can list a crate too m
 | `crates/catalog/base/src/catalog/mod.rs` | fn: `TableCommit::builder().build` | txn |
 | `crates/txn/src/transaction/merge_append.rs` | fn: `MergeAppendAction::with_trust_partition_metrics` | maintenance |
 | `crates/txn/src/transaction/rewrite_manifests.rs` | fn: `RewriteManifestsAction::new` | maintenance |
+
+# Items opened after the split
+
+The parallel row-level writes added `crates/io/src/write_attempt.rs`. It records the files of one
+statement. The transaction, two crates above, tells it when a commit was sent and when it was refused.
+So five items are `pub` that were `pub(crate)` while all of this was one crate. The compiler named each.
+The tables above describe the split and do not count them.
+
+| File | Items now public | Named in |
+|---|---|---|
+| `crates/io/src/file_io.rs` | fn: `FileIO::attempt` | txn |
+| `crates/io/src/write_attempt.rs` | struct: `AttemptFiles`; fn: `AttemptFiles::commit_sent`, `AttemptFiles::commit_refused` | txn |
+| `crates/scan/src/table.rs` | fn: `Table::with_file_io` | txn |
+
+The module `write_attempt` is private, so a crate above can use an `AttemptFiles` that `FileIO::attempt`
+gives it and cannot name the type.

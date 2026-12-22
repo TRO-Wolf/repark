@@ -502,7 +502,7 @@ async fn adopted_v3_cow_merge_mixed_keeps_updated_row_id_and_assigns_insert() {
             snapshot_added_rows: Some(2),
         }
     );
-    assert_file_layout(&catalogs, "adopt_mix", 2, 0, 2).await;
+    assert_file_layout(&catalogs, "adopt_mix", 1, 0, 2).await;
 }
 
 #[tokio::test]

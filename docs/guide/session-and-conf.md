@@ -337,6 +337,39 @@ or SQL SET datafusion.runtime.memory_limit = 'NG' — same pool, one truth.
 
 Setting **both** on the same builder refuses too: same pool, ambiguous initial size.
 
+## Iceberg writers
+
+| Key | Default | Meaning |
+|---|---|---|
+| `repark.write.max-concurrent-files` | `4` | How many files one statement writes at a time. Build-time |
+
+The number is a limit for some writes. For others it only chooses between one writer and many:
+
+| Write | At `1` | At `2` or more |
+|---|---|---|
+| `INSERT OVERWRITE` | one writer | at most that many |
+| New rows of a merge-on-read `UPDATE` or `MERGE`, and a `MERGE` that only inserts | one writer | at most that many |
+| Position-delete files | one at a time | at most that many at a time |
+| `CREATE TABLE AS SELECT` | one writer | one per partition of the query |
+| Copy-on-write `DELETE`, `UPDATE` and `MERGE` that rewrite files | one writer | one per rewritten file, at most `spark.sql.shuffle.partitions`, and at most one for each 10 MiB of rewritten files |
+| `INSERT INTO` | one per partition of the query | the same |
+
+So a session that sets `4` can still get 64 writers for a rewrite of 64 files on a machine with 64
+processors. Set `spark.sql.shuffle.partitions` to limit those. Fewer writers do not mean less
+memory: rewriting 64 files of 26 MB with 26 processors peaked at 4.0 to 4.3 GiB with 26 writers at a
+time, and at the same with one. The number of processors decides: with 64 worker threads the peak was
+5.1 to 7.2 GiB. On a partitioned table each writer has one open file per partition
+value.
+
+### Files after a failed write
+
+An `INSERT`, `INSERT OVERWRITE`, `DELETE`, `UPDATE`, `MERGE` or DataFrame write that fails deletes the
+files it created. There is one exception. When the catalog answers the commit with an error that
+does not prove a refusal, such as a timeout, the commit may have landed. Then the files stay, and
+`remove_orphan_files` reclaims them if no snapshot names them. Only a commit conflict proves a
+refusal. [The details](../perf/iceberg-row-level-writes-2026-12-22.md#files-after-a-failure) cover
+cancelled statements and object stores.
+
 ## Iceberg catalog caches
 
 | Key | Alias | Meaning |
