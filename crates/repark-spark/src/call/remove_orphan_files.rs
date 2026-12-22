@@ -76,7 +76,7 @@ pub(crate) async fn refuse_scan_over_other_tables(
                 .await
                 .map_err(iceberg_err)?,
         );
-        for ident in catalog.list_tables(&namespace).await.map_err(iceberg_err)? {
+        for ident in repark_iceberg::catalog::list_table_idents(catalog, &namespace).await? {
             if &ident == swept {
                 continue;
             }

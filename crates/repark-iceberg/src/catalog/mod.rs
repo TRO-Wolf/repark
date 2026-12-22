@@ -5,7 +5,7 @@ use std::sync::Arc;
 use datafusion::catalog::CatalogProvider;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::SessionContext;
-use iceberg::{Catalog, NamespaceIdent};
+use iceberg::{Catalog, NamespaceIdent, TableIdent};
 
 // === incremental catalog provider PERF-07 hook API (invalidate / rebuild).
 mod builders;
@@ -27,8 +27,10 @@ mod metadata_columns;
 mod no_overwrite_storage;
 mod provider;
 pub(crate) mod scan_batches;
+mod service_error;
 pub mod session_tables;
 mod snapshot_metadata_table;
+mod unlisted_schema;
 pub mod uuid_presentation;
 
 // Public product surface (order: provider → builders → location).
@@ -113,14 +115,20 @@ pub const CATALOG_LISTING_STRATEGY: &str = "list-on-access";
 )]
 pub async fn list_table_names(catalog: &dyn Catalog, namespace: &str) -> Result<Vec<String>> {
     let namespace_ident = NamespaceIdent::new(namespace.to_string());
-    let tables = catalog
-        .list_tables(&namespace_ident)
-        .await
-        .map_err(iceberg_to_datafusion)?;
+    let tables = list_table_idents(catalog, &namespace_ident).await?;
     Ok(tables
         .into_iter()
         .map(|ident| ident.name().to_string())
         .collect())
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub async fn list_table_idents(
+    catalog: &dyn Catalog,
+    namespace: &NamespaceIdent,
+) -> Result<Vec<TableIdent>> {
+    let listed = catalog.list_tables(namespace).await;
+    listed.map_err(|error| iceberg_to_datafusion(service_error::listing_failure(error, namespace)))
 }
 
 #[must_use]
@@ -145,10 +153,7 @@ pub async fn refuse_non_empty_namespace_drop(
     namespace: &NamespaceIdent,
     display: &str,
 ) -> Result<()> {
-    let tables = catalog
-        .list_tables(namespace)
-        .await
-        .map_err(builders::iceberg_to_datafusion)?;
+    let tables = list_table_idents(catalog, namespace).await?;
     if !tables.is_empty() {
         return Err(DataFusionError::Plan(format!(
             "Namespace {display} is not empty. Contains {} table(s).",

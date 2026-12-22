@@ -4,18 +4,15 @@ use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use async_trait::async_trait;
 use datafusion::catalog::{CatalogProvider, SchemaProvider, TableProvider};
-use datafusion::common::{exec_err, internal_datafusion_err, not_impl_err};
+use datafusion::common::{exec_err, not_impl_err};
 use datafusion::error::{DataFusionError, Result};
 use datafusion::logical_expr::TableType;
-use futures::FutureExt;
 use futures::executor::block_on;
-use iceberg::inspect::MetadataTableType;
-use iceberg::{Catalog, ErrorKind, NamespaceIdent, TableIdent};
-use iceberg_datafusion::IcebergCatalogProvider;
+use iceberg::{Catalog, NamespaceIdent, TableIdent};
 
-use super::iceberg_to_datafusion;
-use super::provider::NamespaceScopedCatalog;
+use super::service_error::is_absent;
 use super::session_tables::capturing_schema;
+use super::unlisted_schema::{TableListing, base_table, schema_over};
 
 const NAMESPACE_SEPARATOR: char = '\u{1f}';
 
@@ -143,36 +140,15 @@ struct LiveSchemaProvider {
 }
 
 impl LiveSchemaProvider {
-    fn base_table(&self, name: &str) -> TableIdent {
-        let base = name
-            .rsplit_once('$')
-            .filter(|(base, kind)| !base.is_empty() && MetadataTableType::try_from(*kind).is_ok())
-            .map_or(name, |(base, _)| base);
-        TableIdent::new(self.namespace.clone(), base.to_string())
-    }
-
-    fn schema_naming(&self, tables: Vec<TableIdent>) -> Result<Option<Arc<dyn SchemaProvider>>> {
-        let scoped: Arc<dyn Catalog> = Arc::new(NamespaceScopedCatalog::naming(
-            Arc::clone(&self.catalog),
-            self.namespace.clone(),
-            tables,
-        ));
-        let provider =
-            IcebergCatalogProvider::try_new_with_namespace_scope(scoped, [self.namespace.clone()])
-                .now_or_never()
-                .ok_or_else(|| internal_datafusion_err!("naming one table waited for the catalog"))?
-                .map_err(iceberg_to_datafusion)?
-                .with_uuid_as_string(true);
-        Ok(provider
-            .schema(&self.namespace.to_url_string())
-            .map(capturing_schema))
+    fn schema_naming(&self, tables: Vec<TableIdent>) -> Result<Arc<dyn SchemaProvider>> {
+        schema_over(&self.catalog, &self.namespace, TableListing::Named(tables))
+            .map(capturing_schema)
     }
 
     fn schema_on_disk(&self, name: &str) -> Result<Arc<dyn SchemaProvider>> {
-        let mut tables = vec![self.base_table(name)];
+        let mut tables = vec![base_table(&self.namespace, name)];
         tables.retain(|_| self.table_exist(name));
-        self.schema_naming(tables)?
-            .ok_or_else(|| internal_datafusion_err!("no schema for {}", self.namespace))
+        self.schema_naming(tables)
     }
 }
 
@@ -193,9 +169,7 @@ impl SchemaProvider for LiveSchemaProvider {
     }
 
     async fn table(&self, name: &str) -> Result<Option<Arc<dyn TableProvider>>> {
-        let Some(schema) = self.schema_naming(vec![self.base_table(name)])? else {
-            return Ok(None);
-        };
+        let schema = self.schema_naming(vec![base_table(&self.namespace, name)])?;
         match schema.table(name).await {
             Err(error) if names_nothing(&error) => Ok(None),
             resolved => resolved,
@@ -219,18 +193,14 @@ impl SchemaProvider for LiveSchemaProvider {
     }
 
     fn table_exist(&self, name: &str) -> bool {
-        match block_on(self.catalog.table_exists(&self.base_table(name))) {
+        match block_on(
+            self.catalog
+                .table_exists(&base_table(&self.namespace, name)),
+        ) {
             Ok(exists) => exists,
             Err(error) => !is_absent(&error),
         }
     }
-}
-
-fn is_absent(error: &iceberg::Error) -> bool {
-    matches!(
-        error.kind(),
-        ErrorKind::NamespaceNotFound | ErrorKind::TableNotFound
-    )
 }
 
 fn names_nothing(error: &DataFusionError) -> bool {

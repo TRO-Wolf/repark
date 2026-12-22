@@ -726,11 +726,7 @@ impl ReparkSession {
                 }
                 let handle = self.catalog_handle(catalog)?;
                 let namespace = NamespaceIdent::new(namespace.clone());
-                if !handle
-                    .namespace_exists(&namespace)
-                    .await
-                    .map_err(iceberg_err)?
-                {
+                if matches!(handle.namespace_exists(&namespace).await, Ok(false)) {
                     return Ok(false);
                 }
                 handle
