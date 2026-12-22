@@ -111,6 +111,22 @@ public. Behaviour did not change. Byte identity with the source ended for the fi
   `arrow/mod.rs`, which hold re-exports. The integration tests and `testdata/` did not change.
 - The crates beside `iceberg` did not change, except for paths in three maps.
 
+## Codec for manifests
+
+On 2026-12-22 manifests and manifest lists got a decoder and an encoder of their own. Until then
+they went through `apache-avro` value trees and serde. The written bytes and the public functions did
+not change. [The measurements and the design](../../docs/perf/iceberg-manifest-codec-2026-12-22.md)
+list every input that the two routes treat differently.
+
+| Files | Change |
+|---|---|
+| `crates/avro/src/{container,decode,encode,schema,source}.rs` | New: the container, the primitive encodings, a model of the writer schema, and typed sources for its fields |
+| `crates/avro/src/{name,ocf}.rs` | The functions on `apache-avro` types moved to `crates/format/src/avro/names.rs`. Two items became visible to the new files |
+| `crates/format/src/spec/manifest/codec/`, `spec/manifest_list/codec.rs`, `spec/plan_cache.rs`, `spec/avro_text.rs` | New: the plans, the encoders and the schema text of both files |
+| `crates/format/src/spec/manifest/{mod,data_file,entry,metadata,writer,_serde}.rs`, `spec/manifest_list.rs` | The public functions call the codec. The schemas and serde types of the old route are compiled for tests only. Its field schemas moved from `entry.rs` to `entry_schema.rs` |
+| `crates/format/src/spec/manifest/{oracle,codec_timing}.rs`, `spec/manifest/differential/`, `spec/manifest_list/{oracle,differential}.rs` | New: the old route as the oracle, the tests that compare both, and the timings |
+| `crates/{avro,format,read,write}/Cargo.toml` | `repark-avro` no longer uses `apache-avro`. In `repark-iceberg-format` it is behind the feature `avro-schema`, which the crates for Avro data files enable |
+
 ## Building and testing
 
 This is a workspace of its own. RePark excludes it and builds the crates as path

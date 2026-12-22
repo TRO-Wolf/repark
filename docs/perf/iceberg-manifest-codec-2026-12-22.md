@@ -131,3 +131,61 @@ I read these sources on December 22, 2026.
 The generic route stays in the crate, compiled only for tests. Every test compares the two: the same
 structs from the same bytes, the same bytes from the same structs, and an error of the same kind for
 damaged input.
+
+## Where the two routes differ
+
+Everything the old route read, the new one reads to the same structs, with the exceptions below. Every
+row has a test.
+
+**Refused now.** The old route returned an answer, and it was wrong or incomplete:
+
+| Input | Old route |
+|---|---|
+| A block that holds more entries than it claims, or claims none and holds some | Dropped the rest without a word. After a block that claims none it also dropped every later block |
+| A file cut inside the count of its next block | Ended as if the file were complete |
+| A last entry cut inside its block | Read missing strings and optional values as null |
+| A 64-bit value in a 32-bit field, out of range | Wrapped it |
+| A double in a float partition field | Rounded it |
+| A list of integers in place of bytes | Converted it. No writer does this |
+
+**Read now.** The old route refused these files:
+
+| Input | Written by |
+|---|---|
+| Two partition fields with the same decimal type | Spark and Iceberg Java, which name the type at its second use |
+| Two partition fields with the same fixed type | Iceberg Java, in the schema. See the note on fixed values below |
+| A partition field of type UUID | Iceberg Java, as sixteen raw bytes |
+| A field whose name differs but whose Iceberg field id matches | No known writer |
+| An optional manifest list field without a union, in version 2 or 3 | No known writer |
+| An empty block before other blocks | No known writer. The old route ended there |
+| A schema that breaks an Avro rule the reader does not need, such as a default of the wrong type | No known writer |
+| A block over 512 MiB | No known writer |
+
+The first row matters to users: RePark could not open a table that Spark 4.1.2 had partitioned by two
+columns of type `DECIMAL(9,2)`.
+
+**Read differently.** If a file lists two partition fields of one type in another order than its
+partition spec, the old route swapped their values. The new one goes by name. No known writer
+produces such a file.
+
+**Kept on purpose.** Iceberg Java since 1.5 writes the file counts of a version 1 manifest list as
+`added_files_count`, `existing_files_count` and `deleted_files_count`. RePark knows only the older names there and
+reads the counts as unknown. The new route could find them by field id. It does not, because that would
+change what RePark writes when it copies those rows into its next manifest list.
+
+**Writing.** A decimal partition value that does not fit its type is an error. It used to be a panic. `write_data_files_to_avro` returns the number of bytes it wrote, as documented. It used
+to return the size of the last block. Nothing in RePark calls it.
+
+## What today's writer gets wrong
+
+The bytes are unchanged. Each of these needs a decision:
+
+- **A UUID partition value is written as text.** Iceberg writes sixteen raw bytes. Iceberg Java 1.11.0
+  cannot read a manifest with the text form.
+- **Two partition fields with the same fixed type cannot be written.** The Avro type would be defined
+  twice, and the writer refuses.
+- **Two partition fields with the same decimal type define the Avro type twice.** Spark 4.1.2 reads such a
+  table, and PyIceberg writes the same form. Stricter readers such as `fastavro` refuse it.
+
+Iceberg Java 1.11.0 has a defect of its own: it writes a fixed partition value with a length in front,
+which the Avro schema in the same file does not announce. Neither route can read that.
