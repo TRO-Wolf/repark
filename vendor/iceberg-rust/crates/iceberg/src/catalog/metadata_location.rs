@@ -22,7 +22,6 @@ use std::str::FromStr;
 use uuid::Uuid;
 
 use crate::spec::{TableMetadata, TableProperties};
-use crate::utils::strip_trailing_slash;
 use crate::{Error, ErrorKind, Result};
 
 /// Helper for parsing a metadata JSON location under `<table>/metadata/`.
@@ -45,6 +44,20 @@ pub(crate) fn write_metadata_dir(
         Some(dir) => strip_trailing_slash(dir).map(str::to_string),
         None => Ok(format!("{table_location}/metadata")),
     }
+}
+
+pub(crate) fn strip_trailing_slash(path: &str) -> Result<&str> {
+    if path.is_empty() {
+        return Err(Error::new(
+            ErrorKind::DataInvalid,
+            "path must not be null or empty",
+        ));
+    }
+    let mut stripped = path;
+    while stripped.ends_with('/') && !stripped.ends_with("://") {
+        stripped = &stripped[..stripped.len() - 1];
+    }
+    Ok(stripped)
 }
 
 impl MetadataLocation {

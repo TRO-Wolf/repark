@@ -21,45 +21,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use uuid::Uuid;
 
-use crate::compression::CompressionCodec;
 use crate::io::{
     FileIO, S3_ACCESS_KEY_ID, S3_ASSUME_ROLE_ARN, S3_ASSUME_ROLE_EXTERNAL_ID,
     S3_ASSUME_ROLE_SESSION_NAME,
 };
 use crate::spec::{TableMetadata, TableMetadataRef};
-use crate::{Error, ErrorKind, Result};
-
-impl TableMetadata {
-    #[allow(missing_docs)]
-    pub(crate) async fn read_from_measured(
-        file_io: &FileIO,
-        metadata_location: impl AsRef<str>,
-    ) -> Result<(TableMetadata, u64)> {
-        let metadata_location = metadata_location.as_ref();
-        let input_file = file_io.new_input(metadata_location)?;
-        let metadata_content = input_file.read().await?;
-        let body_len = metadata_content.len() as u64;
-        let metadata = if metadata_content.len() > 2
-            && metadata_content[0] == 0x1F
-            && metadata_content[1] == 0x8B
-        {
-            let decompressed_data = CompressionCodec::Gzip
-                .decompress(metadata_content.to_vec())
-                .map_err(|e| {
-                    Error::new(
-                        ErrorKind::DataInvalid,
-                        "Trying to read compressed metadata file",
-                    )
-                    .with_context("file_path", metadata_location)
-                    .with_source(e)
-                })?;
-            serde_json::from_slice(&decompressed_data)?
-        } else {
-            serde_json::from_slice(&metadata_content)?
-        };
-        Ok((metadata, body_len))
-    }
-}
+use crate::{Error, Result};
 
 const DEFAULT_MAX_BYTES: u64 = 64 * 1024 * 1024;
 const ASSUMED_DOC_BYTES: u64 = 64 * 1024;
