@@ -11,8 +11,9 @@ ROOT = Path(__file__).resolve().parents[5]
 EVIDENCE = ROOT / "docs/cutover/m0-qualification-2026-12-20.jsonl"
 ALIAS_CHAIN = ROOT / "docs/cutover/alias-chain-2026-12-20.jsonl"
 REVIEW = ROOT / "docs/cutover/staging-review-2026-12-21.jsonl"
-CASE_COUNT = 565
-DIGEST = "a6c40f1bb1d7bb01361e76006f62067b28c52f5c320e33f65f7c37775d6be78a"
+REFS = ROOT / "docs/cutover/branch-refs-2026-12-22.jsonl"
+CASE_COUNT = 923
+DIGEST = "dc0e34344a5029b3c15baa3a630e84b8b18b012088e71b338139683e77264ea3"
 JAR_DIGEST = "d6ea6c5d099288daeb7d5a92061bd3d7d8f296492632b42378e5f2f0e3066242"
 INTEGER = "integer-negation"
 RETRIES = {"f4-w-ctas-p2n", "f4-w-save-p2n"}
@@ -38,6 +39,7 @@ class Case(NamedTuple):
     target: str | None
     spark: Record
     baseline: Record
+    steps: tuple[Record, ...] = ()
 
 
 def _integer_answer(value: Record) -> Record:
@@ -74,7 +76,7 @@ def _integer_case(item: Record) -> Case:
 
 def load_cases() -> list[Case]:
     """Refuse edited or incomplete input, including changes to the historical baseline."""
-    raw = EVIDENCE.read_bytes() + ALIAS_CHAIN.read_bytes() + REVIEW.read_bytes()
+    raw = EVIDENCE.read_bytes() + ALIAS_CHAIN.read_bytes() + REVIEW.read_bytes() + REFS.read_bytes()
     if hashlib.sha256(raw).hexdigest() != DIGEST:
         raise ValueError("M0 evidence changed. Review the inputs and regenerate live references.")
     cases = []
@@ -90,12 +92,13 @@ def load_cases() -> list[Case]:
                 data["id"],
                 data["family"],
                 data["kind"],
-                data["sql"],
+                data.get("sql", ""),
                 tuple(data["setup"]),
                 data.get("conf", {}).get("spark.sql.ansi.enabled", "true"),
                 data.get("table"),
                 expected["spark"],
                 expected.get("policy", expected["staging"]),
+                tuple(data.get("steps", ())),
             )
         )
     if len(cases) != CASE_COUNT or len({c.key for c in cases}) != len(cases):

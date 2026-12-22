@@ -14,10 +14,10 @@ from repark_parity.safety.verdict import classify, evaluate, load_writes
 def test_load_every_measured_case() -> None:
     """Include both formerly contaminated setups and every integer operation."""
     cases = load_cases()
-    assert len({c.key for c in cases}) == len(cases) == 565
-    assert sum(c.target is not None for c in cases) == 265
+    assert len({c.key for c in cases}) == len(cases) == 923
+    assert sum(c.target is not None for c in cases) == 623
     assert Counter(c.family for c in cases)["integer-negation"] == 104
-    assert all("ok" in c.baseline for c in cases)
+    assert all("ok" in c.baseline or c.steps for c in cases)
 
 
 def _case(key: str) -> Case:
@@ -39,8 +39,8 @@ def test_isolate_fixtures_and_keep_unique_targets() -> None:
     cases = load_cases()
     groups = group_cases(cases)
     assert len(groups) < len(cases) == len(group_cases(cases, False))
-    assert len(groups) == 268
-    assert set(load_writes()) == {case.key for case in cases if case.target}
+    assert len(groups) == 626
+    assert set(load_writes()) == {case.key for case in cases if case.target and not case.steps}
     for group in groups:
         assert len({(case.setup, case.ansi) for case in group}) == 1
         targets = [c.target for c in group if c.target]
