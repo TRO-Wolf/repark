@@ -656,7 +656,7 @@ pub(crate) mod tests {
     use std::collections::HashSet;
 
     use super::RewriteManifestsAction;
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{
         DataContentType, DataFile, DataFileBuilder, DataFileFormat, Literal, ManifestContentType,
         ManifestEntry, ManifestFile, ManifestStatus, Operation, Struct, UNASSIGNED_SEQUENCE_NUMBER,

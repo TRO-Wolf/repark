@@ -361,7 +361,7 @@ mod tests {
     use futures::TryStreamExt;
 
     use crate::expr::{Predicate, Reference};
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{
         DataContentType, DataFile, DataFileBuilder, DataFileFormat, Datum, Literal,
         ManifestContentType, ManifestStatus, Operation, Struct,

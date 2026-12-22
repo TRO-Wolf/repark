@@ -363,7 +363,7 @@ mod tests {
     // -----------------------------------------------------------------------------------------------
 
     use crate::Catalog;
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{ManifestContentType, ManifestFile, ManifestStatus};
     use crate::table::Table;
     use crate::transaction::ApplyTransactionAction;

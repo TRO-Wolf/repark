@@ -19,7 +19,7 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::sync::Arc;
 
-use arrow_array::{ArrayRef, Int32Array, Int64Array, RecordBatch, StringArray};
+use arrow_array::{ArrayRef, Int32Array, Int64Array, RecordBatch};
 use arrow_schema::{DataType, Schema as ArrowSchema};
 use futures::TryStreamExt;
 use parquet::file::metadata::{PageIndexPolicy, ParquetMetaDataReader};
@@ -34,66 +34,7 @@ use crate::metadata_columns::{
     RESERVED_FIELD_ID_ROW_ID,
 };
 use crate::scan::FileScanTaskStream;
-use crate::spec::{DataFileFormat, Datum, NestedField, PrimitiveType, Type};
-use crate::writer::base_writer::data_file_writer::DataFileWriterBuilder;
-use crate::writer::file_writer::ParquetWriterBuilder;
-use crate::writer::file_writer::location_generator::{
-    DefaultFileNameGenerator, DefaultLocationGenerator,
-};
-use crate::writer::file_writer::rolling_writer::RollingFileWriterBuilder;
-use crate::writer::{IcebergWriter, IcebergWriterBuilder};
-
-#[tokio::test]
-async fn w_data_file_writer_emits_column_and_offset_index() {
-    let tmp = tmpdir();
-    let file_io = FileIO::new_with_fs();
-    let location_gen = DefaultLocationGenerator::with_data_location(
-        tmp.path().to_str().expect("utf8").to_string(),
-    );
-    let file_name_gen =
-        DefaultFileNameGenerator::new("w".to_string(), None, DataFileFormat::Parquet);
-    let schema = iceberg_schema(vec![
-        NestedField::required(1, "id", Type::Primitive(PrimitiveType::Int)),
-        NestedField::required(2, "s", Type::Primitive(PrimitiveType::String)),
-    ]);
-    let parquet_builder =
-        ParquetWriterBuilder::new(WriterProperties::builder().build(), schema.clone());
-    let rolling = RollingFileWriterBuilder::new_with_default_file_size(
-        parquet_builder,
-        file_io.clone(),
-        location_gen,
-        file_name_gen,
-    );
-    let mut writer = DataFileWriterBuilder::new(rolling)
-        .unpartitioned()
-        .build(None)
-        .await
-        .expect("writer");
-    let arrow_schema = Arc::new(ArrowSchema::new(vec![
-        field("id", DataType::Int32, false, 1),
-        field("s", DataType::Utf8, false, 2),
-    ]));
-    let batch = RecordBatch::try_new(arrow_schema, vec![
-        Arc::new(Int32Array::from((0..400).collect::<Vec<i32>>())) as ArrayRef,
-        Arc::new(StringArray::from(
-            (0..400).map(|i| format!("v{i}")).collect::<Vec<String>>(),
-        )) as ArrayRef,
-    ])
-    .expect("batch");
-    writer.write(batch).await.expect("write");
-    let data_files = writer.close().await.expect("close");
-    assert_eq!(data_files.len(), 1);
-    let metadata = file_metadata(&data_files[0].file_path);
-    let column_index = metadata.column_index().expect("column index");
-    let offset_index = metadata.offset_index().expect("offset index");
-    assert_eq!(column_index.len(), metadata.num_row_groups());
-    assert_eq!(offset_index.len(), metadata.num_row_groups());
-    for group in 0..metadata.num_row_groups() {
-        let columns = metadata.row_group(group).columns().len();
-        assert_eq!(column_index[group].len(), columns);
-        assert_eq!(offset_index[group].len(), columns);
-    }
-}
+use crate::spec::{Datum, NestedField, PrimitiveType, Type};
 
 #[tokio::test]
 async fn m_filtered_scan_succeeds_without_any_page_index() {
@@ -446,27 +387,6 @@ async fn d_equality_deletes_keyset_path() {
         Reference::new("id").greater_than_or_equal_to(Datum::int(256)),
     );
     let delete = write_eq_delete_file(&del_path, &[Some(300), Some(500)], vec![1]);
-    let t = with_deletes(task(&data_path, schema, &[1], Some(predicate)), vec![
-        delete,
-    ]);
-    let rows = on_off(t).await;
-    assert_eq!(rows.len(), ROWS - 256 - 2);
-}
-
-#[tokio::test]
-async fn d_deletion_vector_inside_kept_and_skipped_pages() {
-    let tmp = tmpdir();
-    let data_path = path(&tmp, "data.parquet");
-    let dv_path = path(&tmp, "deletes.puffin");
-    let ids: Vec<i32> = (0..ROWS as i32).collect();
-    write_id_pages(&data_path, &ids);
-    let schema = id_schema();
-    let predicate = bound(
-        &schema,
-        Reference::new("id").greater_than_or_equal_to(Datum::int(256)),
-    );
-    let file_io = FileIO::new_with_fs();
-    let delete = write_dv_delete_file(&file_io, &dv_path, &data_path, &[5, 100, 300, 500]).await;
     let t = with_deletes(task(&data_path, schema, &[1], Some(predicate)), vec![
         delete,
     ]);

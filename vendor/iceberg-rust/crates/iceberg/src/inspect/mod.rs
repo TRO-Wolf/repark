@@ -18,8 +18,6 @@
 //! Metadata table APIs.
 
 mod all_manifests;
-#[cfg(test)]
-mod binary_partition_tests;
 mod count_map;
 mod data_file;
 mod entries;
@@ -37,8 +35,6 @@ mod partitions;
 #[cfg(test)]
 mod pos_delete_counts_tests;
 mod position_deletes;
-#[cfg(test)]
-mod promoted_partition_tests;
 mod readable_metrics;
 mod refs;
 mod snapshots;

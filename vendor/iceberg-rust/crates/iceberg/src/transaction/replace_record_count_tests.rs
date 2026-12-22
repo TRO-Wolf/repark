@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex};
 use crate::Catalog;
 use crate::catalog::MockCatalog;
 use crate::error::{Error, ErrorKind};
-use crate::memory::tests::new_memory_catalog;
+use crate::memory::fixtures::new_memory_catalog;
 use crate::spec::{
     DataContentType, DataFile, DataFileBuilder, DataFileFormat, Literal, Operation, Struct,
 };

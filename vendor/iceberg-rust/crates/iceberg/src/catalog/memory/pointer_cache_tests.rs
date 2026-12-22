@@ -18,7 +18,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use super::catalog::tests::{create_table_with_namespace, new_memory_catalog, temp_path};
+use super::fixtures::{create_table_with_namespace, new_memory_catalog, temp_path};
 use super::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalog, MemoryCatalogBuilder};
 use crate::{
     Catalog, CatalogBuilder, NamespaceIdent, TableCommit, TableIdent, TableMetadataCache,

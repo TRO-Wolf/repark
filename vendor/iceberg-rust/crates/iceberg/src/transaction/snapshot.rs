@@ -2248,7 +2248,7 @@ mod multispec_tests {
     use std::collections::HashMap;
 
     use super::FirstRowIdPolicy;
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{
         DataContentType, DataFile, DataFileBuilder, DataFileFormat, Literal, ManifestContentType,
         ManifestStatus, Struct,
@@ -3080,7 +3080,7 @@ mod validate_partition_value_tests {
 
     use super::SnapshotProducer;
     use crate::ErrorKind;
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{
         DataContentType, DataFileBuilder, DataFileFormat, Literal, NestedField, PrimitiveType,
         Struct, StructType, Type,

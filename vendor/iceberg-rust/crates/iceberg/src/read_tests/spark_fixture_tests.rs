@@ -25,9 +25,8 @@ use futures::TryStreamExt;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::page_prune_fixture::{field_id_map, file_metadata, selected_rows};
-use crate::arrow::footer_cache::{ParquetFooterCache, TableFooterCache};
-use crate::arrow::reader::ArrowReader;
+use crate::arrow::page_prune_fixture::{field_id_map, file_metadata, selected_rows};
+use crate::arrow::{ArrowReader, ParquetFooterCache, TableFooterCache};
 use crate::catalog::CacheScope;
 use crate::expr::{Bind, Predicate, Reference};
 use crate::io::{

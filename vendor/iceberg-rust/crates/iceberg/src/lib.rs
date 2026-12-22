@@ -92,13 +92,21 @@ pub mod transaction;
 mod runtime;
 
 pub mod arrow;
+#[cfg(test)]
+mod catalog_tests;
 pub(crate) mod delete_file_index;
 #[cfg(test)]
 mod format_tests;
 mod output_spec;
 mod pos_delete_schema;
+#[cfg(test)]
+mod read_tests;
+#[cfg(test)]
+mod scan_tests;
 pub mod test_utils;
 mod utils;
+#[cfg(test)]
+mod write_tests;
 pub mod writer;
 
 mod delete_vector_lookup;

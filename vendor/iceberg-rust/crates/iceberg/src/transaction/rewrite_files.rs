@@ -531,7 +531,7 @@ mod tests {
     use arrow_array::{ArrayRef, Int64Array, RecordBatch};
     use futures::TryStreamExt;
 
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{
         DataContentType, DataFile, DataFileBuilder, DataFileFormat, Literal, Manifest,
         ManifestStatus, Operation, Struct,

@@ -97,7 +97,7 @@ fn partition_might_match(
 mod tests {
     use super::first_conflicting_file;
     use crate::expr::Reference;
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{DataContentType, DataFileBuilder, DataFileFormat, Datum, Literal, Struct};
     use crate::transaction::tests::make_v2_minimal_table_in_catalog;
 

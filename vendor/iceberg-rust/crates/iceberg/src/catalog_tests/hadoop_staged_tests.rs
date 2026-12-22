@@ -22,10 +22,10 @@ use std::sync::Arc;
 use regex::Regex;
 use tempfile::TempDir;
 
-use super::{
+use crate::io::{FileIOBuilder, LocalFsStorageFactory};
+use crate::memory::{
     MEMORY_CATALOG_METADATA_NAMING, MEMORY_CATALOG_WAREHOUSE, MemoryCatalog, MemoryCatalogBuilder,
 };
-use crate::io::{FileIOBuilder, LocalFsStorageFactory};
 use crate::spec::{
     DataContentType, DataFile, DataFileBuilder, DataFileFormat, NestedField, PrimitiveType, Schema,
     Struct, Type,

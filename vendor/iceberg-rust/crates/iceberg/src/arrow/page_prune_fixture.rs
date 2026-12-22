@@ -25,7 +25,7 @@ use arrow_array::{ArrayRef, Int32Array, Int64Array, RecordBatch, StringArray};
 use arrow_schema::{DataType, Field, Schema as ArrowSchema};
 use async_trait::async_trait;
 use bytes::Bytes;
-use futures::TryStreamExt;
+use futures::{TryStreamExt, stream};
 use parquet::arrow::arrow_reader::RowSelection;
 use parquet::arrow::{ArrowWriter, PARQUET_FIELD_ID_META_KEY};
 use parquet::basic::Compression;
@@ -35,6 +35,7 @@ use parquet::schema::types::SchemaDescriptor;
 use serde::{Deserialize, Serialize};
 use tempfile::TempDir;
 
+use super::footer_cache::TableFooterCache;
 use super::reader::{ArrowReader, ArrowReaderBuilder, build_field_id_map};
 use crate::Result;
 use crate::arrow::row_filter_plan::leaf_count;
@@ -43,12 +44,10 @@ use crate::io::{
     FileIO, FileIOBuilder, FileInfo, FileMetadata, FileRead, FileWrite, InputFile, LocalFsStorage,
     OutputFile, Storage, StorageConfig, StorageFactory,
 };
-use crate::puffin::PuffinReader;
 use crate::scan::{FileScanTask, FileScanTaskDeleteFile, FileScanTaskStream};
 use crate::spec::{
     DataContentType, DataFileFormat, NestedField, PrimitiveType, Schema, SchemaRef, Type,
 };
-use crate::writer::base_writer::deletion_vector_writer::DVFileWriter;
 
 pub(crate) const PAGE_ROWS: usize = 64;
 pub(crate) const NUM_PAGES: usize = 8;
@@ -374,38 +373,6 @@ pub(crate) fn write_eq_delete_file(
     }
 }
 
-pub(crate) async fn write_dv_delete_file(
-    file_io: &FileIO,
-    path: &str,
-    data_path: &str,
-    positions: &[u64],
-) -> FileScanTaskDeleteFile {
-    let output = file_io.new_output(path).expect("dv output");
-    let mut writer = DVFileWriter::new(output).unpartitioned();
-    for position in positions {
-        writer
-            .delete(data_path, *position, None)
-            .expect("dv delete");
-    }
-    writer.close().await.expect("dv close");
-    let input = file_io.new_input(path).expect("dv input");
-    let puffin_reader = PuffinReader::new(input);
-    let footer = puffin_reader.file_metadata().await.expect("dv footer");
-    let blob = footer.blobs().first().expect("dv blob");
-    FileScanTaskDeleteFile {
-        file_path: path.to_string(),
-        file_size_in_bytes: std::fs::metadata(path).expect("stat").len(),
-        file_type: DataContentType::PositionDeletes,
-        partition_spec_id: 0,
-        equality_ids: None,
-        file_format: DataFileFormat::Puffin,
-        referenced_data_file: Some(data_path.to_string()),
-        content_offset: Some(i64::try_from(blob.offset()).expect("offset")),
-        content_size_in_bytes: Some(i64::try_from(blob.length()).expect("length")),
-        record_count: Some(positions.len() as u64),
-    }
-}
-
 pub(crate) fn with_deletes(
     mut task: FileScanTask,
     deletes: Vec<FileScanTaskDeleteFile>,
@@ -592,4 +559,46 @@ fn build_fallback_field_id_map(parquet_schema: &SchemaDescriptor) -> HashMap<i32
     }
 
     column_map
+}
+
+pub(crate) fn footer_reads(
+    ranges: &Mutex<Vec<(String, Range<u64>)>>,
+    path: &str,
+    file_size: u64,
+) -> usize {
+    ranges
+        .lock()
+        .expect("read ranges")
+        .iter()
+        .filter(|(p, r)| p == path && r.end == file_size)
+        .count()
+}
+
+pub(crate) async fn read_tasks(
+    tasks: Vec<FileScanTask>,
+    file_io: FileIO,
+    footer_cache: Option<TableFooterCache>,
+    concurrency: usize,
+    row_selection: bool,
+) -> crate::Result<Vec<RecordBatch>> {
+    let mut builder = ArrowReaderBuilder::new(file_io)
+        .with_batch_size(37)
+        .with_row_group_filtering_enabled(true)
+        .with_row_selection_enabled(row_selection)
+        .with_data_file_concurrency_limit(concurrency.max(1));
+    if let Some(cache) = footer_cache {
+        builder = builder.with_footer_cache(cache);
+    }
+    builder
+        .build()
+        .read(Box::pin(stream::iter(tasks.into_iter().map(Ok))) as FileScanTaskStream)?
+        .try_collect::<Vec<RecordBatch>>()
+        .await
+}
+
+pub(crate) fn id_tasks(paths: &[String], schema: &Arc<Schema>) -> Vec<FileScanTask> {
+    paths
+        .iter()
+        .map(|p| task(p, schema.clone(), &[1], None))
+        .collect()
 }

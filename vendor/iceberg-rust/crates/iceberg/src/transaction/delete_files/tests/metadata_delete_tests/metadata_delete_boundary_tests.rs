@@ -25,7 +25,7 @@ use super::{
 };
 use crate::expr::visitors::strict_metrics_evaluator::StrictMetricsEvaluator;
 use crate::expr::{Bind, Predicate, Reference};
-use crate::memory::tests::new_memory_catalog;
+use crate::memory::fixtures::new_memory_catalog;
 use crate::spec::{
     DataContentType, DataFile, Datum, FormatVersion, NestedField, PrimitiveLiteral, PrimitiveType,
     Schema, Struct, StructType, Type,

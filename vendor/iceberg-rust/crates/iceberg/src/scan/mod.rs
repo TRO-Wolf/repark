@@ -23,13 +23,11 @@ mod cache;
 use cache::*;
 pub(crate) mod context;
 use context::*;
-mod incremental;
+pub(crate) mod incremental;
 pub use batch::*;
 pub use incremental::*;
 #[cfg(test)]
 mod container_null_tests;
-#[cfg(test)]
-mod evo_scan_tests;
 mod metrics_collector;
 mod partition_work;
 #[cfg(test)]

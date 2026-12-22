@@ -24,9 +24,8 @@ use arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray};
 use futures::TryStreamExt;
 use parquet::file::properties::WriterProperties;
 
-use super::{PositionDeleteFileWriterBuilder, PositionDeleteWriterConfig};
 use crate::arrow::{arrow_schema_to_schema, schema_to_arrow_schema};
-use crate::memory::tests::new_memory_catalog;
+use crate::memory::fixtures::new_memory_catalog;
 use crate::spec::{
     DataFile, DataFileFormat, FormatVersion, Literal, NestedField, PartitionKey, PartitionSpec,
     PrimitiveType, Schema, SchemaRef, Struct, Transform, Type, UnboundPartitionField,
@@ -36,6 +35,9 @@ use crate::transaction::{ApplyTransactionAction, Transaction};
 use crate::writer::base_writer::data_file_writer::DataFileWriterBuilder;
 use crate::writer::base_writer::equality_delete_writer::{
     EqualityDeleteFileWriterBuilder, EqualityDeleteWriterConfig,
+};
+use crate::writer::base_writer::position_delete_writer::{
+    PositionDeleteFileWriterBuilder, PositionDeleteWriterConfig,
 };
 use crate::writer::file_writer::ParquetWriterBuilder;
 use crate::writer::file_writer::location_generator::{

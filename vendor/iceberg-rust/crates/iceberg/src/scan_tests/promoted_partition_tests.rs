@@ -25,7 +25,7 @@ use arrow_schema::DataType;
 use futures::TryStreamExt;
 use tempfile::TempDir;
 
-use super::{EntriesTable, FilesTable, PartitionsTable};
+use crate::inspect::{EntriesTable, FilesTable, PartitionsTable};
 use crate::io::LocalFsStorageFactory;
 use crate::memory::MemoryCatalogBuilder;
 use crate::scan::ArrowRecordBatchStream;

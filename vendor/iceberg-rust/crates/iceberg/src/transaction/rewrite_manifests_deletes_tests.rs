@@ -18,7 +18,7 @@
 use std::collections::HashSet;
 
 use crate::Catalog;
-use crate::memory::tests::new_memory_catalog;
+use crate::memory::fixtures::new_memory_catalog;
 use crate::spec::{
     DataFile, Literal, ManifestContentType, ManifestFile, ManifestStatus, Operation, Struct,
 };

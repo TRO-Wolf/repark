@@ -15,7 +15,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use crate::memory::tests::new_memory_catalog;
+use crate::memory::fixtures::new_memory_catalog;
 use crate::spec::{DataContentType, DataFile, DataFileBuilder, DataFileFormat, Literal, Struct};
 use crate::transaction::tests::make_v3_minimal_table_in_catalog;
 use crate::transaction::{ApplyTransactionAction, Transaction};

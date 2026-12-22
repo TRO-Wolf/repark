@@ -73,9 +73,7 @@ mod footer_cache_tests;
 #[cfg(test)]
 mod open_parquet_tests;
 #[cfg(test)]
-mod page_prune_fixture;
-#[cfg(test)]
-mod page_prune_perf_tests;
+pub(crate) mod page_prune_fixture;
 #[cfg(test)]
 mod page_prune_tests;
 #[cfg(test)]
@@ -86,11 +84,4 @@ pub mod record_batch_partition_splitter;
 mod record_batch_predicate_container_tests;
 #[cfg(test)]
 mod row_filter_nested_tests;
-#[cfg(test)]
-mod spark_fixture_tests;
 pub use record_batch_partition_splitter::*;
-
-#[cfg(test)]
-mod changelog_reader_tests;
-#[cfg(test)]
-mod f_transform_arrow_types_1_tests;

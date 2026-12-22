@@ -21,10 +21,9 @@ use std::io::BufReader;
 
 use futures::TryStreamExt;
 
-use super::IncrementalAppendScanBuilder;
-use super::window::{NonAppendPolicy, appends_between};
-use crate::memory::tests::new_memory_catalog;
-use crate::scan::FileScanTask;
+use crate::memory::fixtures::new_memory_catalog;
+use crate::scan::incremental::window::{NonAppendPolicy, appends_between};
+use crate::scan::{FileScanTask, IncrementalAppendScan, IncrementalAppendScanBuilder};
 use crate::spec::{
     DataContentType, DataFile, DataFileBuilder, DataFileFormat, FormatVersion, Literal, Operation,
     Struct, TableMetadata,
@@ -155,7 +154,7 @@ fn window(
     from_exclusive: i64,
     to: i64,
     configure: impl FnOnce(IncrementalAppendScanBuilder<'_>) -> IncrementalAppendScanBuilder<'_>,
-) -> super::IncrementalAppendScan {
+) -> IncrementalAppendScan {
     configure(
         lineage
             .table
@@ -167,7 +166,7 @@ fn window(
     .unwrap()
 }
 
-async fn planned(scan: &super::IncrementalAppendScan) -> Result<HashSet<String>, Error> {
+async fn planned(scan: &IncrementalAppendScan) -> Result<HashSet<String>, Error> {
     let tasks: Vec<FileScanTask> = scan.plan_files().await?.try_collect().await?;
     Ok(tasks
         .into_iter()

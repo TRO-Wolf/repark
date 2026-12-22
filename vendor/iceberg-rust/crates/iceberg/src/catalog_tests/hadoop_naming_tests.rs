@@ -28,12 +28,12 @@ use serde::{Deserialize, Serialize};
 use tempfile::TempDir;
 use tokio::sync::Notify;
 
-use super::{
-    MEMORY_CATALOG_METADATA_NAMING, MEMORY_CATALOG_WAREHOUSE, MemoryCatalog, MemoryCatalogBuilder,
-};
 use crate::io::{
     FileInfo, FileMetadata, FileRead, FileWrite, InputFile, LocalFsStorageFactory, MemoryStorage,
     OutputFile, Storage, StorageConfig, StorageFactory,
+};
+use crate::memory::{
+    MEMORY_CATALOG_METADATA_NAMING, MEMORY_CATALOG_WAREHOUSE, MemoryCatalog, MemoryCatalogBuilder,
 };
 use crate::spec::{
     NestedField, PrimitiveType, Schema, TableMetadata, TableMetadataBuilder, TableProperties, Type,

@@ -80,7 +80,7 @@ impl DeleteFilesAction {
 mod tests {
     use std::collections::HashMap;
 
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{
         DataContentType, DataFile, DataFileBuilder, DataFileFormat, FormatVersion, Literal,
         MAIN_BRANCH, Struct,

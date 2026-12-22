@@ -19,7 +19,7 @@ use std::collections::HashSet;
 
 use super::{BinDisposition, bin_disposition};
 use crate::Catalog;
-use crate::memory::tests::new_memory_catalog;
+use crate::memory::fixtures::new_memory_catalog;
 use crate::spec::{
     DataContentType, DataFile, DataFileBuilder, DataFileFormat, Literal, ManifestContentType,
     ManifestFile, ManifestStatus, Operation, Struct,

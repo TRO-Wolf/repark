@@ -749,7 +749,3 @@ mod test {
         Ok(())
     }
 }
-
-#[cfg(test)]
-#[path = "position_delete_writer_spec_stamp.rs"]
-mod spec_stamp_e2e_test;

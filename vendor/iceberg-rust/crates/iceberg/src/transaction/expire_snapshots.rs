@@ -1323,7 +1323,7 @@ mod tests {
     /// expire to the head: exactly one snapshot and one log entry survive.
     #[tokio::test]
     async fn test_expire_through_catalog_commit_end_to_end() {
-        use crate::memory::tests::new_memory_catalog;
+        use crate::memory::fixtures::new_memory_catalog;
         use crate::spec::{DataContentType, DataFileBuilder, DataFileFormat, Literal, Struct};
         use crate::transaction::tests::make_v2_minimal_table_in_catalog;
 

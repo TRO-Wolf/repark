@@ -212,7 +212,7 @@ mod tests {
 
     use as_any::Downcast;
 
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{
         NestedField, NullOrder, PrimitiveType, Schema, SortDirection, StructType, Transform, Type,
     };

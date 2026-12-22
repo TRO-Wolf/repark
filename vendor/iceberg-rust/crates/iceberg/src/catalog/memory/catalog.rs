@@ -779,33 +779,12 @@ pub(crate) mod tests {
     use tempfile::TempDir;
 
     use super::*;
-    use crate::io::FileIO;
+    use crate::memory::fixtures::{
+        create_namespace, create_table, create_table_with_namespace, new_memory_catalog,
+        simple_table_schema, temp_path,
+    };
     use crate::spec::{NestedField, PartitionSpec, PrimitiveType, Schema, SortOrder, Type};
-    use crate::transaction::{ApplyTransactionAction, Transaction};
     use crate::{TableUpdate, UNNAMED_CATALOG};
-
-    pub(crate) fn temp_path() -> String {
-        let temp_dir = TempDir::new().unwrap();
-        temp_dir.path().to_str().unwrap().to_string()
-    }
-
-    pub(crate) async fn new_memory_catalog() -> impl Catalog {
-        let warehouse_location = temp_path();
-        MemoryCatalogBuilder::default()
-            .load(
-                "memory",
-                HashMap::from([(MEMORY_CATALOG_WAREHOUSE.to_string(), warehouse_location)]),
-            )
-            .await
-            .unwrap()
-    }
-
-    async fn create_namespace<C: Catalog>(catalog: &C, namespace_ident: &NamespaceIdent) {
-        let _ = catalog
-            .create_namespace(namespace_ident, HashMap::new())
-            .await
-            .unwrap();
-    }
 
     async fn create_namespaces<C: Catalog>(catalog: &C, namespace_idents: &Vec<&NamespaceIdent>) {
         for namespace_ident in namespace_idents {
@@ -817,40 +796,10 @@ pub(crate) mod tests {
         HashSet::from_iter(vec)
     }
 
-    fn simple_table_schema() -> Schema {
-        Schema::builder()
-            .with_fields(vec![
-                NestedField::required(1, "foo", Type::Primitive(PrimitiveType::Int)).into(),
-            ])
-            .build()
-            .unwrap()
-    }
-
-    async fn create_table<C: Catalog>(catalog: &C, table_ident: &TableIdent) -> Table {
-        catalog
-            .create_table(
-                &table_ident.namespace,
-                TableCreation::builder()
-                    .name(table_ident.name().into())
-                    .schema(simple_table_schema())
-                    .build(),
-            )
-            .await
-            .unwrap()
-    }
-
     async fn create_tables<C: Catalog>(catalog: &C, table_idents: Vec<&TableIdent>) {
         for table_ident in table_idents {
             create_table(catalog, table_ident).await;
         }
-    }
-
-    pub(crate) async fn create_table_with_namespace<C: Catalog>(catalog: &C) -> Table {
-        let namespace_ident = NamespaceIdent::new("abc".into());
-        create_namespace(catalog, &namespace_ident).await;
-
-        let table_ident = TableIdent::new(namespace_ident, "test".to_string());
-        create_table(catalog, &table_ident).await
     }
 
     fn assert_table_eq(table: &Table, expected_table_ident: &TableIdent, expected_schema: &Schema) {
@@ -2381,92 +2330,6 @@ pub(crate) mod tests {
         );
     }
 
-    #[tokio::test]
-    async fn test_update_table() {
-        let catalog = new_memory_catalog().await;
-
-        let table = create_table_with_namespace(&catalog).await;
-
-        // Assert the table doesn't contain the update yet
-        assert!(!table.metadata().properties().contains_key("key"));
-
-        // Update table metadata
-        let tx = Transaction::new(&table);
-        let updated_table = tx
-            .update_table_properties()
-            .set("key".to_string(), "value".to_string())
-            .apply(tx)
-            .unwrap()
-            .commit(&catalog)
-            .await
-            .unwrap();
-
-        assert_eq!(
-            updated_table.metadata().properties().get("key").unwrap(),
-            "value"
-        );
-
-        assert_eq!(table.identifier(), updated_table.identifier());
-        assert_eq!(table.metadata().uuid(), updated_table.metadata().uuid());
-        // `last_updated_ms` is millisecond-precision wall-clock; a fast update can land in the same
-        // millisecond as table creation, so this must be `<=` (strict `<` is flaky under parallel
-        // test load). That an update actually occurred is asserted via the metadata-log growth below.
-        assert!(table.metadata().last_updated_ms() <= updated_table.metadata().last_updated_ms());
-        assert_ne!(table.metadata_location(), updated_table.metadata_location());
-
-        assert!(
-            table.metadata().metadata_log().len() < updated_table.metadata().metadata_log().len()
-        );
-    }
-
-    #[tokio::test]
-    async fn test_update_table_fails_if_table_doesnt_exist() {
-        let catalog = new_memory_catalog().await;
-
-        let namespace_ident = NamespaceIdent::new("a".into());
-        create_namespace(&catalog, &namespace_ident).await;
-
-        // This table is not known to the catalog.
-        let table_ident = TableIdent::new(namespace_ident, "test".to_string());
-        let table = build_table(table_ident);
-
-        let tx = Transaction::new(&table);
-        let err = tx
-            .update_table_properties()
-            .set("key".to_string(), "value".to_string())
-            .apply(tx)
-            .unwrap()
-            .commit(&catalog)
-            .await
-            .unwrap_err();
-        assert_eq!(err.kind(), ErrorKind::TableNotFound);
-    }
-
-    fn build_table(ident: TableIdent) -> Table {
-        let file_io = FileIO::new_with_fs();
-
-        let temp_dir = TempDir::new().unwrap();
-        let location = temp_dir.path().to_str().unwrap().to_string();
-
-        let table_creation = TableCreation::builder()
-            .name(ident.name().to_string())
-            .schema(simple_table_schema())
-            .location(location)
-            .build();
-        let metadata = TableMetadataBuilder::from_table_creation(table_creation)
-            .unwrap()
-            .build()
-            .unwrap()
-            .metadata;
-
-        Table::builder()
-            .identifier(ident)
-            .metadata(metadata)
-            .file_io(file_io)
-            .build()
-            .unwrap()
-    }
-
     // View CRUD lifecycle tests (the MemoryCatalog view surface).
 
     fn simple_view_schema() -> Schema {
@@ -2889,54 +2752,6 @@ pub(crate) mod tests {
         let updated = catalog.update_table(commit).await.unwrap();
         assert_eq!(updated.metadata().properties().get("key").unwrap(), "value");
         assert_ne!(updated.metadata_location(), table.metadata_location());
-    }
-
-    // RISK: a stale transaction must RECOVER end-to-end. Two `Transaction`s start from the same base
-    // table; the first commits, then the second commits. The transaction's `do_commit` reloads the
-    // (now-advanced) base before building its `TableCommit`, so the location-CAS passes against the
-    // refreshed base and the second commit lands on TOP of the winner — refresh-and-retry resilience
-    // through the real commit machinery, not a silent last-write-win. Both properties survive.
-    #[tokio::test]
-    async fn test_table_two_transactions_from_same_base_both_land_via_refresh() {
-        let catalog = new_memory_catalog().await;
-        let table = create_table_with_namespace(&catalog).await;
-
-        // First transaction commits a property.
-        let tx_first = Transaction::new(&table);
-        let after_first = tx_first
-            .update_table_properties()
-            .set("first".to_string(), "1".to_string())
-            .apply(tx_first)
-            .unwrap()
-            .commit(&catalog)
-            .await
-            .unwrap();
-        assert_eq!(
-            after_first.metadata().properties().get("first").unwrap(),
-            "1"
-        );
-
-        // Second transaction is built from the STALE original `table` handle, but its `do_commit`
-        // refreshes to the winner's base before committing — so it succeeds and the first property
-        // is preserved (the refresh re-applied on top of the winner, no clobber).
-        let tx_second = Transaction::new(&table);
-        let after_second = tx_second
-            .update_table_properties()
-            .set("second".to_string(), "2".to_string())
-            .apply(tx_second)
-            .unwrap()
-            .commit(&catalog)
-            .await
-            .unwrap();
-        assert_eq!(
-            after_second.metadata().properties().get("second").unwrap(),
-            "2"
-        );
-
-        // Both writes survive end-to-end — the second did not last-write-win over the first.
-        let loaded = catalog.load_table(table.identifier()).await.unwrap();
-        assert_eq!(loaded.metadata().properties().get("first").unwrap(), "1");
-        assert_eq!(loaded.metadata().properties().get("second").unwrap(), "2");
     }
 
     #[tokio::test]

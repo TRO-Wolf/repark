@@ -834,7 +834,7 @@ mod tests {
     use crate::delete_file_index::is_deletion_vector;
     use crate::delete_vector::DeleteVector;
     use crate::expr::Reference;
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::metadata_columns::RESERVED_FIELD_ID_DELETE_FILE_PATH;
     use crate::scan::FileScanTaskDeleteFile;
     use crate::spec::{

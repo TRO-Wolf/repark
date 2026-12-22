@@ -92,7 +92,7 @@ mod tests {
 
     use super::live_deletion_vectors_by_data_file;
     use crate::io::FileIO;
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{
         DataContentType, DataFileBuilder, DataFileFormat, FormatVersion, NestedField,
         PrimitiveType, Schema, Struct, Type, is_deletion_vector, referenced_data_file_location,

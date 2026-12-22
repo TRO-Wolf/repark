@@ -20,10 +20,10 @@ use std::sync::Arc;
 
 use tempfile::TempDir;
 
-use super::{
+use crate::io::LocalFsStorageFactory;
+use crate::memory::{
     MEMORY_CATALOG_METADATA_NAMING, MEMORY_CATALOG_WAREHOUSE, MemoryCatalog, MemoryCatalogBuilder,
 };
-use crate::io::LocalFsStorageFactory;
 use crate::spec::{
     DataContentType, DataFile, DataFileBuilder, DataFileFormat, NestedField, PrimitiveType, Schema,
     Struct, Type,

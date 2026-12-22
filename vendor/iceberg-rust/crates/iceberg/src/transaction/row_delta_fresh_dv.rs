@@ -171,7 +171,7 @@ mod tests {
     use crate::delete_vector_container::counting::{
         CountingStorageFactory, append, synthetic_data_file as counting_data_file,
     };
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalog, MemoryCatalogBuilder};
     use crate::spec::{
         DataContentType, DataFile, DataFileBuilder, DataFileFormat, FormatVersion, Literal, Struct,

@@ -29,7 +29,7 @@ use parquet::basic::Compression;
 use parquet::file::properties::WriterProperties;
 
 use crate::arrow::{ArrowReaderBuilder, ChangelogReader, changelog_arrow_fields};
-use crate::memory::tests::new_memory_catalog;
+use crate::memory::fixtures::new_memory_catalog;
 use crate::metadata_columns::{
     RESERVED_FIELD_ID_CHANGE_ORDINAL, RESERVED_FIELD_ID_CHANGE_TYPE,
     RESERVED_FIELD_ID_COMMIT_SNAPSHOT_ID,

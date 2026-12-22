@@ -20,7 +20,7 @@ use std::sync::{Arc, Mutex};
 
 use super::occ_scoped_tests::{data_file, live_file_paths, snapshot_len};
 use crate::catalog::MockCatalog;
-use crate::memory::tests::new_memory_catalog;
+use crate::memory::fixtures::new_memory_catalog;
 use crate::table::Table;
 use crate::transaction::tests::make_v2_minimal_table_in_catalog;
 use crate::transaction::{ApplyTransactionAction, Transaction};

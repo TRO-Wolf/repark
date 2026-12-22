@@ -32,11 +32,11 @@ use parquet::file::metadata::{PageIndexPolicy, ParquetMetaDataReader};
 use parquet::file::properties::WriterProperties;
 use tempfile::TempDir;
 
-use super::page_prune_fixture::{
+use crate::arrow::page_prune_fixture::{
     bound, collect_with_io, field, field_id_map, file_metadata, iceberg_schema, index_byte_ranges,
     recording_io, selected_rows, task, tmpdir,
 };
-use super::reader::{ArrowFileReader, ArrowReader, ArrowReaderBuilder};
+use crate::arrow::{ArrowFileReader, ArrowReader, ArrowReaderBuilder};
 use crate::expr::Reference;
 use crate::io::{FileIO, FileMetadata};
 use crate::scan::{FileScanTask, FileScanTaskStream};

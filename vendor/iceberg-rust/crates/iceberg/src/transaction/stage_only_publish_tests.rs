@@ -24,7 +24,7 @@ use super::stage_only_tests::{
     stage_merge_append, stage_overwrite_files, stage_replace_partitions, stage_row_delta,
     staged_base,
 };
-use crate::memory::tests::new_memory_catalog;
+use crate::memory::fixtures::new_memory_catalog;
 use crate::spec::{MAIN_BRANCH, ManifestContentType, Operation};
 use crate::transaction::action::TransactionAction;
 use crate::transaction::tests::make_v3_minimal_table_in_catalog;

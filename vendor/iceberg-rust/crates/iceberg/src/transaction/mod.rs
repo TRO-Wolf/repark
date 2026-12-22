@@ -1023,7 +1023,7 @@ pub(crate) mod tests {
     /// 4. The reconciliation is observable: exactly one extra `load_table`.
     #[tokio::test]
     async fn test_unknown_outcome_landed_commit_reconciles_to_success_without_reapply() {
-        use crate::memory::tests::new_memory_catalog;
+        use crate::memory::fixtures::new_memory_catalog;
         use crate::spec::{DataContentType, DataFileBuilder, DataFileFormat, Literal, Struct};
 
         let memory_catalog = Arc::new(new_memory_catalog().await);
@@ -1226,7 +1226,7 @@ pub(crate) mod tests {
     /// snapshot and ours is its parent, and the commit must still resolve LANDED with no re-apply.
     #[tokio::test]
     async fn test_unknown_outcome_commit_buried_by_concurrent_writer_still_reconciles_landed() {
-        use crate::memory::tests::new_memory_catalog;
+        use crate::memory::fixtures::new_memory_catalog;
         use crate::spec::{DataContentType, DataFileBuilder, DataFileFormat, Literal, Struct};
 
         let memory_catalog = Arc::new(new_memory_catalog().await);
@@ -1355,7 +1355,7 @@ pub(crate) mod tests {
     /// successful read DECIDES — no absent-polling).
     #[tokio::test]
     async fn test_unknown_outcome_absent_commit_surfaces_unknown_never_success_or_retry() {
-        use crate::memory::tests::new_memory_catalog;
+        use crate::memory::fixtures::new_memory_catalog;
 
         let memory_catalog = Arc::new(new_memory_catalog().await);
         let (table, data_file, _) = setup_reconciliation_table(memory_catalog.as_ref()).await;
@@ -1421,7 +1421,7 @@ pub(crate) mod tests {
     /// a renamed/ignored knob changes the observable attempt count.
     #[tokio::test]
     async fn test_unknown_outcome_status_checks_bounded_by_num_retries_property() {
-        use crate::memory::tests::new_memory_catalog;
+        use crate::memory::fixtures::new_memory_catalog;
 
         let memory_catalog = Arc::new(new_memory_catalog().await);
         let (table, data_file, _) = setup_reconciliation_table(memory_catalog.as_ref()).await;
@@ -1509,7 +1509,7 @@ pub(crate) mod tests {
     /// ZERO reconciliation reads — a reconcile-on-every-error mutation adds a 4th load).
     #[tokio::test]
     async fn test_definite_commit_failed_never_triggers_reconciliation() {
-        use crate::memory::tests::new_memory_catalog;
+        use crate::memory::fixtures::new_memory_catalog;
 
         let memory_catalog = Arc::new(new_memory_catalog().await);
         let (table, data_file, _) = setup_reconciliation_table(memory_catalog.as_ref()).await;
@@ -1626,7 +1626,7 @@ pub(crate) mod tests {
     /// unknown state — the Rust seam deliberately keeps the unknown outcome visible.)
     #[tokio::test]
     async fn test_unknown_outcome_invalid_status_check_property_surfaces_unknown() {
-        use crate::memory::tests::new_memory_catalog;
+        use crate::memory::fixtures::new_memory_catalog;
 
         let memory_catalog = Arc::new(new_memory_catalog().await);
         let (table, data_file, _) = setup_reconciliation_table(memory_catalog.as_ref()).await;
@@ -1733,7 +1733,7 @@ mod test_create_snapshot_event {
     use tracing_subscriber::registry::LookupSpan;
 
     use crate::events::{self, CreateSnapshotEvent, Listener};
-    use crate::memory::tests::new_memory_catalog;
+    use crate::memory::fixtures::new_memory_catalog;
     use crate::spec::{
         DataContentType, DataFile, DataFileBuilder, DataFileFormat, Literal, Struct,
     };
