@@ -31,7 +31,7 @@ rule to the 64 remaining banner files. Ledger:
 | Crate | Responsibility |
 |---|---|
 | [repark-common](repark-common/map.md) | Shared error-seed types (`Error` / `ErrorClass` / `Result`) + the dialect-neutral SQL surface registry (`surfaces`) both doors' `matrix.rs` audits against. Bottom of the DAG. |
-| [repark-iceberg](repark-iceberg/map.md) | Iceberg surface (tier 1): Glue + S3 Tables catalog wiring for DataFusion (`catalog/`) + the Spark-semantics write adapter — MERGE INTO, append, overwrite, ALTER — over the owned fork (`write/`). Carries the `[patch.crates-io]` fork pin's consumers. |
+| [repark-iceberg](repark-iceberg/map.md) | Iceberg surface (tier 1): Glue + S3 Tables catalog wiring for DataFusion (`catalog/`) + the Spark-semantics write adapter — MERGE INTO, append, overwrite, ALTER — over the owned fork (`write/`), which is vendored under `vendor/iceberg-rust/`. |
 | [repark-connect](repark-connect/map.md) | Database connectivity (tier 1, role `table service`, peer of repark-iceberg; card 1.6): connection settings with the reserved auth-method field and the Postgres ↔ Arrow type map since C-1 (2026-10-05). Providers, pushdown, reads and writes arrive with C-2 onward. |
 | [repark-core](repark-core/map.md) | The Session-centric engine API (tier 2): `ReparkSession` over a DataFusion `SessionContext` + the `ExecutionBackend` / `SqlDialect` / `SessionExtension` seams (delivered; phase-1 PR-C). |
 | [repark-functions](repark-functions/map.md) | Spark-compatible function registry (tier 3): `datafusion-spark` registration + the Spark-semantics date shim + analyzer rules. DataFusion-native — no `repark-core` dep. |

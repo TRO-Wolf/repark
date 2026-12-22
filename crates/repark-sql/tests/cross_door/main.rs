@@ -6,6 +6,7 @@ mod empty_dml_shared_guard;
 mod eqdel_dropped_key_door;
 mod ice_tsns_type_planner_1_lattice;
 mod idless_toplevel_door;
+mod local_catalog_sessions;
 mod map_struct_key_subscript;
 mod map_struct_key_subscript_2;
 mod session_timestamp_type_ansi_door;

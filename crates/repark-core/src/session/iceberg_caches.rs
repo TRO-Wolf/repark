@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use iceberg::Catalog;
@@ -26,6 +27,18 @@ impl ReparkSession {
     ) -> Result<Arc<dyn Catalog>> {
         let caches = caches_of(&self.catalogs);
         repark_iceberg::catalog::memory_catalog_cached_with_props(warehouse, &caches, &props)
+            .await
+            .map_err(engine_err)
+    }
+
+    pub(crate) async fn hadoop_catalog_handle(
+        &self,
+        warehouse: &str,
+        root: &Path,
+        props: &HashMap<String, String>,
+    ) -> Result<Arc<dyn Catalog>> {
+        let caches = caches_of(&self.catalogs);
+        repark_iceberg::catalog::hadoop_catalog(warehouse, root, &caches, props)
             .await
             .map_err(engine_err)
     }

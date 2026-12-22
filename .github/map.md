@@ -14,7 +14,7 @@ CI/CD, dependency automation and Rust dependency caches. Tier 1 (every PR, no se
 - `dependabot.yml` — weekly grouped dependency PRs (cargo + uv + github-actions; docker added
   later). Carries the DataFusion-family rule: never merge a bundled DF/Arrow major bump — split
   it. Since 2026-08-13 the rule is enforced by a cargo `ignore` block (DF/arrow/parquet majors,
-  `object_store` minors, `iceberg*` entirely — the fork rev is the real source).
+  `object_store` minors, `iceberg*` entirely — `vendor/iceberg-rust/` is the real source).
 - `zizmor.yml` — zizmor config: accepted-risk suppressions (if any); currently empty. The gate
   is otherwise blocking.
 

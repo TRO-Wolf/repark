@@ -28,7 +28,7 @@ use iceberg::{
 };
 use iceberg_datafusion::IcebergTableProvider;
 
-use super::{EncryptionGuardCatalog, GuardedCatalog};
+use super::{EncryptionGuardCatalog, GuardedCatalog, LiveCatalogProvider};
 
 type TableKey = (String, TableIdent);
 type Slot = Arc<Mutex<Option<Resolved>>>;
@@ -265,17 +265,36 @@ pub async fn session_catalog_provider(
     name: &str,
     catalog: Arc<dyn Catalog>,
 ) -> DataFusionResult<(Arc<dyn Catalog>, Arc<dyn CatalogProvider>)> {
+    let catalog = session_catalog(context, name, catalog);
+    let provider = super::build_iceberg_catalog_provider(Arc::clone(&catalog)).await?;
+    Ok((catalog, provider))
+}
+
+#[must_use]
+pub fn live_session_catalog_provider(
+    context: &SessionContext,
+    name: &str,
+    catalog: Arc<dyn Catalog>,
+) -> (Arc<dyn Catalog>, Arc<dyn CatalogProvider>) {
+    let catalog = session_catalog(context, name, catalog);
+    let provider = Arc::new(LiveCatalogProvider::new(Arc::clone(&catalog)));
+    (catalog, provider)
+}
+
+fn session_catalog(
+    context: &SessionContext,
+    name: &str,
+    catalog: Arc<dyn Catalog>,
+) -> Arc<dyn Catalog> {
     let tables = context
         .state_ref()
         .read()
         .config()
         .get_extension::<SessionTables>();
-    let catalog = match (tables, EncryptionGuardCatalog::guarded(&catalog)) {
+    match (tables, EncryptionGuardCatalog::guarded(&catalog)) {
         (Some(tables), Some(guarded)) => SessionTablesCatalog::over(guarded, name, tables),
         _ => catalog,
-    };
-    let provider = super::build_iceberg_catalog_provider(Arc::clone(&catalog)).await?;
-    Ok((catalog, provider))
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -760,9 +779,18 @@ impl Catalog for SessionTablesCatalog {
     }
 
     async fn drop_table(&self, ident: &TableIdent) -> Result<()> {
-        self.inner().drop_table(ident).await?;
-        self.tables.record(&self.name, ident, TableState::Dropped);
-        Ok(())
+        let outcome = self.inner().drop_table(ident).await;
+        let gone = match &outcome {
+            Ok(()) => true,
+            Err(error) => {
+                error.kind() == ErrorKind::TableNotFound
+                    && self.tables.current(&self.name, ident).is_some()
+            }
+        };
+        if gone {
+            self.tables.record(&self.name, ident, TableState::Dropped);
+        }
+        outcome
     }
 
     async fn table_exists(&self, ident: &TableIdent) -> Result<bool> {

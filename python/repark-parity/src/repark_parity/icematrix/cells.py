@@ -17,10 +17,12 @@ FAMILIES: tuple[str, ...] = (
     "dfmerge",
     "edge",
     "extra",
+    "local",
     "misc",
     "proc",
     "props",
     "read",
+    "v3",
     "write",
 )
 RECORDING_RUNS: dict[str, tuple[str, ...]] = {
@@ -33,6 +35,8 @@ RECORDING_RUNS: dict[str, tuple[str, ...]] = {
     "edge": ("edge",),
     "extra": ("extra",),
     "codec": ("codec",),
+    "v3": ("v3",),
+    "local": ("local",),
 }
 
 Cell = dict[str, Any]

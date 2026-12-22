@@ -212,7 +212,7 @@ py-format-check: ## ruff format --check
 py-test: ## Parity-harness tests (isolated env; no native build) — mirrors ci.yml python step
 	PYTHONPATH=python/repark-parity/src \
 		uv run --no-project --with pyarrow --with pytest --with 'pydantic>=2.10,<3' \
-		--with 'pytest-xdist>=3.6,<4' \
+		--with 'fastavro>=1.12,<2' --with 'pytest-xdist>=3.6,<4' \
 		pytest python/repark-parity/tests -q -n 4
 
 .PHONY: parity
@@ -223,10 +223,11 @@ SAFETY_PYTHON ?= $(SAFETY_DIR)/venv/bin/python
 SPARK_ICEBERG_JAR ?= $(SAFETY_DIR)/iceberg-spark-runtime-4.1_2.13-1.11.0.jar
 MODE ?= full
 REPORT ?= $(SAFETY_DIR)/report.json
+LEVEL ?= exact
 
 .PHONY: safety-setup
 safety-setup: ## Prepare the locked local Spark environment for offline safety checks
-	UV_PROJECT_ENVIRONMENT="$(SAFETY_DIR)/venv" uv sync --locked --python 3.12 --package repark-parity --extra record --no-dev --no-install-project
+	UV_PROJECT_ENVIRONMENT="$(SAFETY_DIR)/venv" uv sync --locked --python 3.12 --package repark-parity --extra record --extra golden --no-dev --no-install-project
 	PYTHONPATH="$(REPO_ROOT)/python/repark-parity/src" "$(SAFETY_PYTHON)" -m repark_parity.safety.prepare "$(SPARK_ICEBERG_JAR)"
 
 .PHONY: qualify-safety
@@ -235,6 +236,12 @@ qualify-safety: ## Verify a supplied WHEEL offline, optionally with CASE, FAMILY
 	SAFETY_CACHE="$(SAFETY_DIR)/wheel-cache" SPARK_LOCAL_IP=127.0.0.1 SPARK_ICEBERG_JAR="$(abspath $(SPARK_ICEBERG_JAR))" PYTHONPATH="$(REPO_ROOT)/python/repark-parity/src" \
 		"$(SAFETY_PYTHON)" -m repark_parity.safety --wheel "$(WHEEL)" --report "$(REPORT)" \
 		--case "$(CASE)" --family "$(FAMILY)" --mode "$(MODE)" --base "$(BASE)" $(if $(WORKERS),--workers "$(WORKERS)") $(if $(filter 0,$(REUSE)),--no-reuse)
+
+.PHONY: golden-check
+golden-check:
+	@test -x "$(SAFETY_PYTHON)" || { echo 'Run make safety-setup first'; exit 2; }
+	SAFETY_CACHE="$(SAFETY_DIR)/wheel-cache" PYTHONPATH="$(REPO_ROOT)/python/repark-parity/src" \
+		"$(SAFETY_PYTHON)" -m repark_parity.icegolden check --wheel "$(WHEEL)" --level "$(LEVEL)" $(if $(OUT),--out "$(OUT)")
 
 .PHONY: py-test-torture
 py-test-torture: ## Torture-suite doors at the $(TORTURE_TIER) tier (native module required; TORTURE_TIER=full for 1M rows) — never a preflight member; see python/repark-parity/tests/torture/map.md
@@ -408,6 +415,12 @@ check-engine-state:
 check-engine-size:
 	python3 scripts/check_engine_size.py
 
+.PHONY: check-iceberg-vendor
+check-iceberg-vendor:
+	python3 scripts/check_iceberg_vendor.py
+
+ci: check-iceberg-vendor
+
 .PHONY: check-docs-compaction
 check-docs-compaction: ## Check the size and presence of working documents
 	python3 scripts/check_docs_compaction.py
@@ -495,10 +508,6 @@ format: ## Autoformat Rust + Python
 lint: ## Clippy + ruff (autofix Python)
 	@$(MAKE) rust-clippy
 	$(RUFF) check --fix .
-
-.PHONY: bump-fork-pin
-bump-fork-pin: ## Bump the iceberg-rust fork pin: make bump-fork-pin REV=<sha|branch> (docs/fork-sync.md)
-	@scripts/bump_fork_pin.sh "$(REV)"
 
 .PHONY: install-hooks
 install-hooks: ## Wire .git/hooks/pre-commit to map.md lockstep + map.md links + crate-DAG + lib.rs + rust file-size + Python thinness + docstring presence + manifest guards + cargo fmt + taplo + typos

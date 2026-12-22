@@ -18,11 +18,14 @@ only above 3x measured noise floor—wide floor queues nothing.
 
 - `test_iceberg_evidence.py` rejects incomplete G8 runs and false stored equality.
 
+- `test_iceberg_vendor.py` seeds edited, missing, added and repeated files, a mode change and a copied
+  symlink against the vendored Iceberg guard, and pins its two wirings.
 - `test_safety_setup.py` checks bounded Iceberg download fallback and digest enforcement.
 - `test_silver_exposure.py` checks missing attempts, snapshot reuse with incomplete lineage, altered Arrow
   exports, duplicate dates, schema differences and redacted failures.
-- `test_safety_replay.py` protects the 565 case IDs, fixture isolation, read and
+- `test_safety_replay.py` protects the 923 case IDs, fixture isolation, read and
   write comparisons, snapshot checks, retries, selection and live workflow calls.
+  `test_safety_refs.py` protects the branch, tag, audit and empty-write scripts.
   `test_ci_path_filter.py` checks the M0 dependencies and the required smoke gate.
 
 - [cast/](cast/map.md) — **PERF-CAST-1 step 1 (2026-09-12):** CAST-cost
@@ -898,6 +901,8 @@ both tables with the script baselines (backtick-disclosure retire).
   contract for `bench/ta` (omit knob + emit `default`; isolation emits `1` +
   `isolation=single_core`). Helper unit pins + AST scan of the six scripts.
   No engine / numpy / native module.
+- `test_iceberg_bench_cells.py` checks the summary, processor pinning and reload rules of the
+  row-level write and planning benchmarks without an engine.
 - `test_w0_window_bench.py` — **W-0:** engine-free pins for the window-shape
   bench (roster equals the charter enumeration, 1e7 unpartitioned constant,
   seeded generator, DuckDB/PySpark pins, thirteen sliding refuses including

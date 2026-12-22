@@ -166,12 +166,10 @@ names its evidence; a differentiator without a pointer is aspirational and says 
 ## Non-negotiable invariants (do not undo)
 
 - **iceberg-rust is forked & owned; DataFusion is built ON (not forked).** The
-  `TRO-Wolf/iceberg-rust` fork is a **sibling sub-project we own** (1:1 Java `iceberg-core`
-  parity), a **separate repo, never vendored**; the engine-agnostic table-format work lives in the
-  fork. `[patch.crates-io]` + rev-pin is the wiring (from phase 1). See
-  [docs/adr/0001-own-iceberg-fork.md](docs/adr/0001-own-iceberg-fork.md). Ownership carries
-  the sync obligations in [docs/fork-sync.md](docs/fork-sync.md): pin bumps only by their own PR,
-  upstream drift tracked against its thresholds.
+  fork (1:1 Java `iceberg-core` parity) is **vendored under `vendor/iceberg-rust/`** and consumed by
+  path through `[patch.crates-io]`; the engine-agnostic table-format work lives there. See
+  [docs/adr/0001-own-iceberg-fork.md](docs/adr/0001-own-iceberg-fork.md) and
+  [docs/adr/0007-vendor-iceberg-fork.md](docs/adr/0007-vendor-iceberg-fork.md).
 - **Two honest SQL doors, no blended parser** —
   [docs/adr/0002-two-sql-doors.md](docs/adr/0002-two-sql-doors.md).
 - **Server-prep disciplines from day one** (everything-through-Session, bindings-as-thin-adapter) —
@@ -268,7 +266,7 @@ Moved from `AGENTS.md` on 2026-12-06.
 
 Upstream-mergeability with `apache/iceberg-rust` is **not a constraint** — upstreaming a primitive
 is **optional/opportunistic**, not an obligation. We still **cherry-pick upstream improvements**
-into the fork when useful.
+into the vendored code when useful.
 
 ## Distributed posture
 

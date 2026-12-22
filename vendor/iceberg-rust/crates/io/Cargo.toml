@@ -1,0 +1,28 @@
+[package]
+name = "repark-iceberg-io"
+edition = { workspace = true }
+homepage = { workspace = true }
+rust-version = { workspace = true }
+version = { workspace = true }
+
+description = "FileIO and its storage back ends"
+license = { workspace = true }
+repository = { workspace = true }
+
+[dependencies]
+async-trait = { workspace = true }
+bytes = { workspace = true }
+repark-iceberg-error = { workspace = true }
+serde = { workspace = true }
+tokio = { workspace = true, features = ["rt"] }
+tracing = { workspace = true }
+typed-builder = { workspace = true }
+typetag = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+futures = { workspace = true }
+iceberg = { package = "repark-iceberg-doc-names", path = "../doc_names" }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }

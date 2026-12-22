@@ -29,10 +29,10 @@ repark-parity slice.
 - `aws_acceptance_published_wheel.py` — **CI speed packet 1, decision 3a:** `fetch-published` refuses a version
   that is not X.Y.Z or the workspace version, or a missing SHA-256, downloads that wheel from PyPI, and accepts
   it only with that hash, `Name` `repark`, version and the runner's tags. Tests: `…/tests/test_aws_acceptance_published_wheel.py`.
-- `bump_fork_pin.sh` — bumps the iceberg-rust fork `[patch.crates-io]` pin: rewrites all five
-  `rev` lines + `Cargo.lock` together (single-writer-per-pin invariant-checked), prints the
-  fork changelog URL for the PR body. Wrapped by `make bump-fork-pin REV=<sha|branch>`;
-  contract in [../docs/fork-sync.md](../docs/fork-sync.md).
+- `check_iceberg_vendor.py` — compares every file under `vendor/iceberg-rust/` with the SHA-256 and
+  mode in its `MANIFEST.sha256`; a changed, missing or unlisted file fails. `--write` records the
+  tree. `make check-iceberg-vendor`, in `make ci` and ci.yml's `guards` job.
+  Tests: `…/tests/test_iceberg_vendor.py`.
 - `check_map_md.sh` — the map.md **lockstep** advisory (MAP-PR-GATE-1; a warning since MAP-GOVERNANCE-1). Bare mode reads `git diff --cached`; `--base <ref>` reads `<ref>...HEAD`, so a map that lands in any commit of the branch satisfies it. An added or renamed `.rs`, `.py`, `Cargo.toml` or `pyproject.toml` outside `task/wo/` (lockfiles excluded; root-level manifests map to `map.md`) whose directory's `map.md` does not change in the same diff prints a `WARNING:` line. Both modes exit 0; the map gates are `check_map_size.py` and `sync_map_md.py --check`. Invoked by `.pre-commit-config.yaml`, the hook `make install-hooks` writes, `make check-map-md` and ci.yml's `map.md guard` step. Proofs: `python/repark-parity/tests/test_map_pr_gate_1.py`, `test_map_governance_1.py`.
 - `sync_map_md.py` — the map.md **content** guard, companion to the `check_map_md.sh` warning
   and the SSOT for its rules.

@@ -6,7 +6,7 @@ use std::sync::Arc;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::DataFrame;
 use datafusion::sql::sqlparser::ast::{Expr, ObjectName, SqlOption, Value};
-use iceberg::{Catalog, NamespaceIdent, TableIdent};
+use iceberg::{Catalog, ErrorKind, NamespaceIdent, TableIdent};
 use repark_core::{CatalogRegistry, EngineContext};
 
 /// The curated `CREATE SCHEMA … WITH (…)` vocabulary.
@@ -37,10 +37,10 @@ pub(crate) async fn execute_create_schema(
         .map_err(DataFusionError::Plan)?;
         return cx.ctx.read_empty();
     }
-    handle
-        .create_namespace(&ident, properties)
-        .await
-        .map_err(iceberg_err)?;
+    match handle.create_namespace(&ident, properties).await {
+        Err(error) if if_not_exists && error.kind() == ErrorKind::NamespaceAlreadyExists => {}
+        outcome => drop(outcome.map_err(iceberg_err)?),
+    }
     let leaf = namespace.last().cloned().unwrap_or_default();
     repark_iceberg::catalog::invalidate_catalog_namespaces(
         cx.ctx,

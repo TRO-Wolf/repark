@@ -1,0 +1,64 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+[package]
+edition = { workspace = true }
+homepage = { workspace = true }
+name = "iceberg"
+rust-version = { workspace = true }
+version = { workspace = true }
+
+categories = ["database"]
+description = "Apache Iceberg Rust implementation"
+keywords = ["iceberg"]
+license = { workspace = true }
+repository = { workspace = true }
+
+[features]
+default = []
+
+
+[dependencies]
+repark-iceberg-catalog = { workspace = true }
+repark-iceberg-error = { workspace = true }
+repark-iceberg-format = { workspace = true }
+repark-iceberg-io = { workspace = true }
+repark-iceberg-maintenance = { workspace = true }
+repark-iceberg-read = { workspace = true }
+repark-iceberg-scan = { workspace = true }
+repark-iceberg-txn = { workspace = true }
+repark-iceberg-write = { workspace = true }
+
+[dev-dependencies]
+arrow-array = { workspace = true }
+arrow-buffer = { workspace = true }
+arrow-cast = { workspace = true }
+arrow-schema = { workspace = true }
+arrow-select = { workspace = true }
+bytes = { workspace = true }
+futures = { workspace = true }
+iceberg-sketches = { workspace = true }
+parquet = { workspace = true, features = ["async"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+uuid = { workspace = true }
+
+[package.metadata.cargo-machete]
+# These dependencies are added to ensure minimal dependency version
+ignored = ["tap"]
