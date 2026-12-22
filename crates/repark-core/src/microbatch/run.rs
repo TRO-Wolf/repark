@@ -8,6 +8,7 @@ use futures::FutureExt;
 use iceberg::table::Table;
 use repark_common::Generation;
 use repark_common::redaction::mask_value_credentials;
+use repark_iceberg::catalog::iceberg_to_datafusion;
 use repark_iceberg::microbatch::error::{MicroBatchError, RecoveryReason};
 use repark_iceberg::microbatch::offset::{
     Epoch, InputOffset, OffsetFormatVersion, OffsetVector, SinkDoor, SinkRecord, SnapshotId,
@@ -465,6 +466,21 @@ impl Run {
     }
 
     async fn append(
+        &self,
+        batch: &SessionContext,
+        stamp: &CommitStamp,
+        sink: &Table,
+        frame: DataFrame,
+    ) -> Result<(u64, SnapshotId), MicroBatchError> {
+        let (sink, attempt) = sink
+            .clone()
+            .begin_write()
+            .map_err(|error| engine_error(&iceberg_to_datafusion(error)))?;
+        let appended = Box::pin(self.append_rows(batch, stamp, &sink, frame)).await;
+        attempt.finish(appended).await
+    }
+
+    async fn append_rows(
         &self,
         batch: &SessionContext,
         stamp: &CommitStamp,

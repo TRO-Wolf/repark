@@ -8,6 +8,8 @@ over historical sequencing or assignments in a brief.
 
 ## Contents
 
+- [long-horizon-programs-2026-12-22.md](long-horizon-programs-2026-12-22.md) — seven programs beside the milestones, the owner's decisions of 22 December 2026 and what is still open.
+
 - [next-sequence.md](next-sequence.md) — points to STATUS. The [archived queue](../docs/history/delivery-2026-12-18.md) followed the **FNP-15/16** merge.
 
 - [example-backfill.md](example-backfill.md) — the **v0.7 example backfill** campaign slate:

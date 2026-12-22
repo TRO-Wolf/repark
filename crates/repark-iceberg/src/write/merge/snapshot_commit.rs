@@ -8,7 +8,6 @@ use iceberg::table::Table;
 use iceberg::transaction::{ApplyTransactionAction, Transaction};
 use tracing::Instrument;
 
-use super::abort;
 use super::dv_close;
 use super::iceberg_err;
 use super::{EmptyMerge, KnownPartitions, MergeTarget};
@@ -205,7 +204,6 @@ pub(crate) async fn commit_overwrite_on_ref(
         return Ok(());
     }
     crate::write::refuse_encrypted_table(table)?;
-    let new_file_paths = abort::written_file_paths(&new_files);
     let stamp = SiteStamp::claim_isolated(table, branch, summary_extra, scope)?;
     let summary_extra = stamp.extras(summary_extra)?;
     let engine = crate::write::summary_collision::EngineSummary::for_changes(
@@ -266,10 +264,7 @@ pub(crate) async fn commit_overwrite_on_ref(
     let tx = stamp.transaction(tx)?;
     match tx.commit(catalog.as_ref()).await {
         Ok(committed) => stamp.record(&committed),
-        Err(error) => {
-            abort::delete_written_files_best_effort(table, &new_file_paths, &error).await;
-            Err(commit_err(error, &operation_id))
-        }
+        Err(error) => Err(commit_err(error, &operation_id)),
     }
 }
 
@@ -427,7 +422,6 @@ pub(crate) async fn commit_row_delta_kind_on_ref(
         return Ok(());
     }
     crate::write::refuse_encrypted_table(table)?;
-    let data_file_paths = abort::written_file_paths(&data_files);
     let stamp = SiteStamp::claim_isolated(table, branch, summary_extra, &policy.scope)?;
     let pair_count = pairs.len() as u64;
     let data_file_count = data_files.len() as u64;
@@ -445,11 +439,10 @@ pub(crate) async fn commit_row_delta_kind_on_ref(
     ))
     .await?;
     let referenced = std::mem::take(&mut prepared.referenced);
-    let delete_file_paths = std::mem::take(&mut prepared.abort_paths);
-    let delete_file_count = delete_file_paths.len() as u64;
     let arm_deleted_on_delete = prepared.arm_validate_deleted_files_on_delete;
 
     let (added_deletes, removed_deletes) = prepared.delete_file_changes();
+    let delete_file_count = added_deletes.len() as u64;
     let mut added_files = data_files.clone();
     added_files.extend(added_deletes.iter().cloned());
     let summary_extra = stamp.extras(summary_extra)?;
@@ -496,11 +489,6 @@ pub(crate) async fn commit_row_delta_kind_on_ref(
         .await
     {
         Ok(committed) => stamp.record(&committed),
-        Err(error) => {
-            let mut abort_paths = data_file_paths;
-            abort_paths.extend(delete_file_paths);
-            abort::delete_written_files_best_effort(table, &abort_paths, &error).await;
-            Err(commit_err(error, &operation_id))
-        }
+        Err(error) => Err(commit_err(error, &operation_id)),
     }
 }

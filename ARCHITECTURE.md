@@ -46,6 +46,9 @@ scheduler, executor at 54.1.0) sits behind `features = ["cluster"]`, off by defa
 `make verify` and the wheel stay single-node. It depends on `repark-core`; nothing below tier 3
 depends on it; `repark-python` and the planned server crates may. Writes and commits stay
 coordinator-side ([docs/adr/0004-server-prep-disciplines.md](docs/adr/0004-server-prep-disciplines.md)).
+The owner froze the Ballista executor on 2026-12-22: no new work, its tests move to a nightly run,
+and the crate is deleted with DataFusion. Distributed execution is built on RePark's own engine
+([docs/engine/architecture.md](docs/engine/architecture.md#single-process-and-distributed-are-one-design)).
 
 Rules that hold at every tier (the enforced ones point at their SSOT — prose never restates it):
 

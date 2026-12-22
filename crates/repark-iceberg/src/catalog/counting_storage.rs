@@ -163,6 +163,12 @@ impl Storage for CountingStorage {
         self.inner.delete(path).await
     }
 
+    fn delete_now(&self, path: &str) -> Option<Result<()>> {
+        let deleted = self.inner.delete_now(path)?;
+        self.record(IcebergIoOp::Delete, path, 0);
+        Some(deleted)
+    }
+
     async fn delete_prefix(&self, path: &str) -> Result<()> {
         self.record(IcebergIoOp::Delete, path, 0);
         self.inner.delete_prefix(path).await
