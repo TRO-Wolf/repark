@@ -36,7 +36,7 @@ use crate::write::position_delete_batch::position_delete_batches;
 use crate::write::predicate_dml::lineage::{project_update_data_batch, update_values_schema};
 use crate::write::predicate_dml::residual::identity_scan_residual;
 use crate::write::scan_concurrency::scan_concurrency_from_ctx;
-use cow_commit::{IdentityRewrite, commit_identity_cow};
+use cow_commit::{IdentityRewrite, commit_identity_cow, commit_unchanged};
 
 /// Iceberg standard table property selecting the DELETE write strategy.
 const WRITE_DELETE_MODE: &str = "write.delete.mode";
@@ -249,8 +249,9 @@ pub async fn execute_predicate_dml(
     .with_partition_sink(Arc::clone(&partitions));
     let (table, attempt) = table.begin_write().map_err(iceberg_err)?;
     let target_name = register_target_scan(ctx, scan)?;
+    let nothing = commit_unchanged(ctx, catalog, &table, &scope, &target_name, spec);
     let result = match collect_identity_pairs(ctx, &target_name, spec).await {
-        Ok(pairs) if pairs.is_empty() => Ok(()),
+        Ok(pairs) if pairs.is_empty() => nothing.await,
         Ok(pairs) => match mode {
             DeleteWriteMode::CopyOnWrite => {
                 Box::pin(commit_identity_cow(
@@ -328,8 +329,9 @@ async fn execute_identity_update(
     let (table, attempt) = table.begin_write().map_err(iceberg_err)?;
     let target_name = register_target_scan(ctx, scan)?;
     let values_schema = update_values_schema(&write_schema, table_carries_merge_lineage(&table));
+    let nothing = commit_unchanged(ctx, catalog, &table, &scope, &target_name, spec);
     let result = match collect_identity_update_rows(ctx, &target_name, spec, &values_schema).await {
-        Ok((pairs, _)) if pairs.is_empty() => Ok(()),
+        Ok((pairs, _)) if pairs.is_empty() => nothing.await,
         Ok((pairs, data_batches)) => match mode {
             DeleteWriteMode::CopyOnWrite => {
                 let assigned: Vec<String> =
