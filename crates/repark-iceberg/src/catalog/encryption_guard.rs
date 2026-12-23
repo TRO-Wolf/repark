@@ -22,6 +22,7 @@ use super::service_error::{
     UnlistedNamespaces, dumped_load_failure, load_failure, placed_failure, placed_load_failure,
     says_absent, start_failure,
 };
+use super::service_names::ServiceNames;
 use super::session_tables::{Known, StatementLoads};
 use crate::write::encryption::{EncryptedTableRefusal, carries_encryption_key};
 
@@ -58,6 +59,7 @@ pub struct EncryptionGuardCatalog {
     loads: StatementLoads,
     place: OnceLock<String>,
     started_unlisted: OnceLock<String>,
+    names: OnceLock<ServiceNames>,
 }
 
 #[derive(Debug, Clone)]
@@ -87,6 +89,7 @@ impl EncryptionGuardCatalog {
             loads: StatementLoads::default(),
             place: OnceLock::new(),
             started_unlisted: OnceLock::new(),
+            names: OnceLock::new(),
         });
         let mut installed = INSTALLED.lock().unwrap_or_else(PoisonError::into_inner);
         installed.retain(|held| held.strong_count() > 0);
@@ -106,6 +109,19 @@ impl EncryptionGuardCatalog {
     pub fn locate(handle: &Arc<dyn Catalog>, place: String) {
         if let Some(guard) = Self::installed(handle) {
             guard.place.get_or_init(|| place);
+        }
+    }
+
+    pub fn follow_names(handle: &Arc<dyn Catalog>, names: ServiceNames) {
+        if let Some(guard) = Self::installed(handle) {
+            guard.names.get_or_init(|| names);
+        }
+    }
+
+    fn named(&self, refusal: impl FnOnce(ServiceNames) -> Option<iceberg::Error>) -> Result<()> {
+        match self.names.get().and_then(|names| refusal(*names)) {
+            Some(error) => Err(error),
+            None => Ok(()),
         }
     }
 
@@ -507,15 +523,23 @@ impl Catalog for EncryptionGuardCatalog {
         namespace: &NamespaceIdent,
         properties: HashMap<String, String>,
     ) -> Result<Namespace> {
+        self.named(|names| names.nested_namespace(namespace))?;
         self.inner.create_namespace(namespace, properties).await
     }
 
     async fn get_namespace(&self, namespace: &NamespaceIdent) -> Result<Namespace> {
+        self.named(|names| names.absent_namespace(namespace))?;
         let answer = self.inner.get_namespace(namespace).await;
         self.placed(answer)
     }
 
     async fn namespace_exists(&self, namespace: &NamespaceIdent) -> Result<bool> {
+        if self
+            .named(|names| names.absent_namespace(namespace))
+            .is_err()
+        {
+            return Ok(false);
+        }
         let answer = self.inner.namespace_exists(namespace).await;
         self.placed(answer)
     }
@@ -560,10 +584,12 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn drop_namespace(&self, namespace: &NamespaceIdent) -> Result<()> {
+        self.named(|names| names.absent_namespace(namespace))?;
         self.inner.drop_namespace(namespace).await
     }
 
     async fn list_tables(&self, namespace: &NamespaceIdent) -> Result<Vec<TableIdent>> {
+        self.named(|names| names.absent_namespace(namespace))?;
         let answer = self.inner.list_tables(namespace).await;
         self.unlisted.listed(namespace, self.placed(answer))
     }
@@ -573,12 +599,15 @@ impl Catalog for EncryptionGuardCatalog {
         namespace: &NamespaceIdent,
         creation: TableCreation,
     ) -> Result<Table> {
-        self.forgotten(&TableIdent::new(namespace.clone(), creation.name.clone()));
+        let table = TableIdent::new(namespace.clone(), creation.name.clone());
+        self.named(|names| names.absent_namespace(namespace))?;
+        self.forgotten(&table);
         let created = self.inner.create_table(namespace, creation).await;
         self.kept(self.placed(created))
     }
 
     async fn load_table(&self, table: &TableIdent) -> Result<Table> {
+        self.named(|names| names.absent_table(table))?;
         match self.loads.known(self.address(), table) {
             Some(Known::Present(held)) => return Ok(*held),
             Some(Known::Absent) => return Err(absent_table(table)),
@@ -591,12 +620,16 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn drop_table(&self, table: &TableIdent) -> Result<()> {
+        self.named(|names| names.absent_table(table))?;
         self.forgotten(table);
         let answer = self.inner.drop_table(table).await;
         self.placed(answer)
     }
 
     async fn table_exists(&self, table: &TableIdent) -> Result<bool> {
+        if self.named(|names| names.absent_table(table)).is_err() {
+            return Ok(false);
+        }
         match self.loads.known(self.address(), table) {
             Some(Known::Present(_)) => return Ok(true),
             Some(Known::Absent) => return Ok(false),
@@ -618,6 +651,8 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn rename_table(&self, src: &TableIdent, dest: &TableIdent) -> Result<()> {
+        self.named(|names| names.absent_table(src))?;
+        self.named(|names| names.absent_namespace(dest.namespace()))?;
         self.forgotten(src);
         self.forgotten(dest);
         self.inner.rename_table(src, dest).await
@@ -644,6 +679,7 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn publish_create_table(&self, table: Table) -> Result<Table> {
+        self.named(|names| names.absent_namespace(table.identifier().namespace()))?;
         self.forgotten(table.identifier());
         refuse_keyed_publish(&table)?;
         guard_table(self.inner.publish_create_table(table).await?)
