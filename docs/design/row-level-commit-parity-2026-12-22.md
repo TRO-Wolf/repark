@@ -162,6 +162,13 @@ After: 70 of the 75 scenarios equal. The other 5 are copies (`INSERT INTO t SELE
 same set in another order across source files. The ruling covers copies of a table into itself;
 the copy into another table reads the same way and is the same case.
 
+The matrix cell `L-CTAS-SOURCE` is such a copy. Its four new rows take the ids 4 to 7 on both
+engines. Spark gives them in the order of the source rows, and RePark gives the row from the second
+source file the first id. Its override compares the lineage with `row_id_unordered`, as the override of
+`L-INSERT-OVERWRITE` does under ruling C-5. That rule is coarser than the one above. It
+compares the set of ids and every other column exactly, but it does not pair an id with its row for
+the rows the copy kept. The generated check does that.
+
 ### The generated check
 
 `python/repark/tests/iceberg/test_v3_lineage_sequences.py` generates 40 sequences from seed

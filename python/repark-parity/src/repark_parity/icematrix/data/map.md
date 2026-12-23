@@ -13,7 +13,7 @@ Iceberg 1.11.0.
 |---|---|
 | `cells/<family>.py.gz` | the twelve family sources; 896 cells |
 | `spark.jsonl.gz` | 896 Spark 4.1.2 + Iceberg 1.11.0 answers, sorted-key ASCII JSON lines, each with `family` and `source_sha256` |
-| `overrides.json` | 25 entries: `verdict` or `normalise`, `why`, `ruling`, `record`, and `registry` where the reason cites a row |
+| `overrides.json` | 26 entries: `verdict` or `normalise`, `why`, `ruling`, `record`, and `registry` where the reason cites a row |
 | `matrices/<date>-<sha8>.json.gz` + `.md` | one matrix: every cell's verdict, and its counts and splits |
 | `checksums.json` | the SHA-256 of every file above; `check-corpus` fails on a difference; `ingest` and `checksums` rewrite it |
 
