@@ -1,7 +1,10 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
+use uuid::Uuid;
+
 use super::races::is_gone;
 use super::*;
+use crate::catalog::hadoop::identity::VersionFile;
 
 #[derive(Clone, Copy, Debug)]
 enum Entry {
@@ -100,4 +103,82 @@ async fn every_lookup_ends_with_the_table_that_is_there_or_none_while_the_name_i
     last.drop_namespace(&space("ns"))
         .await
         .expect("nothing is left");
+}
+
+#[tokio::test]
+async fn a_version_gap_is_a_damaged_table_only_while_the_base_is_the_file_the_commit_read() {
+    let bed = Bed::new();
+    let catalog = bed.with_table().await;
+    let first = catalog.load_table(&name("t")).await.expect("load");
+    let second = set_property(catalog.as_ref(), &first, "second")
+        .await
+        .expect("commit");
+    set_property(catalog.as_ref(), &second, "third")
+        .await
+        .expect("commit");
+    fs::remove_file(bed.path("ns/t/metadata/v2.metadata.json")).expect("remove");
+    let base = bed.path("ns/t/metadata/v1.metadata.json");
+    let identity = VersionFile::read(&base)
+        .expect("read")
+        .expect("present")
+        .object_version();
+    let gap = catalog
+        .refuse_version_gap(&name("t"), 2, (&base, identity.as_deref()))
+        .await
+        .expect_err("a gap");
+    assert!(gap.message().contains("this commit would be lost"), "{gap}");
+    let text = fs::read_to_string(&base).expect("read");
+    let uuid = first.metadata().uuid().to_string();
+    fs::write(&base, text.replace(&uuid, &Uuid::from_u128(7).to_string())).expect("write");
+    let replaced = catalog
+        .refuse_version_gap(&name("t"), 2, (&base, identity.as_deref()))
+        .await
+        .expect_err("another table");
+    fs::remove_file(&base).expect("remove");
+    let dropped = catalog
+        .refuse_version_gap(&name("t"), 2, (&base, identity.as_deref()))
+        .await
+        .expect_err("no table");
+    for refused in [replaced, dropped] {
+        assert_eq!(refused.kind(), ErrorKind::TableNotFound, "{refused}");
+    }
+}
+
+#[tokio::test]
+async fn a_replacement_never_deletes_a_version_of_the_table_created_since() {
+    let bed = Bed::new();
+    let catalog = bed.with_table().await;
+    let base = catalog.load_table(&name("t")).await.expect("load");
+    let base_location = base.metadata_location().map(str::to_string);
+    let staged = StagedTableTransaction::begin_replace(&base, creation("t"))
+        .await
+        .expect("stage");
+    let other = bed.catalog().await;
+    other.drop_table(&name("t")).await.expect("drop");
+    let created = other
+        .create_table(&space("ns"), creation("t"))
+        .await
+        .expect("create");
+    let second = set_property(other.as_ref(), &created, "second")
+        .await
+        .expect("commit");
+    set_property(other.as_ref(), &second, "third")
+        .await
+        .expect("commit");
+    let written = bed.path("ns/t/metadata/v2.metadata.json");
+    let kept = fs::read(&written).expect("read");
+    let replacement = staged
+        .table()
+        .clone()
+        .with_metadata_location(written.to_str().expect("utf-8").to_string());
+    let refused = catalog
+        .publish_replace_table(replacement, base_location)
+        .await
+        .expect_err("the base table is gone");
+    assert_eq!(refused.kind(), ErrorKind::TableNotFound, "{refused}");
+    assert_eq!(fs::read(&written).expect("read"), kept);
+    assert_eq!(
+        bed.versions("ns/t"),
+        ["v1.metadata.json", "v2.metadata.json", "v3.metadata.json"]
+    );
 }

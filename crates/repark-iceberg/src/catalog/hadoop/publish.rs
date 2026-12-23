@@ -31,14 +31,10 @@ impl StagedFile {
     }
 
     pub(super) fn require(&self, file: &Path, identity: Option<&str>) -> Result<()> {
-        match VersionFile::read(file) {
-            Ok(Some(found))
-                if identity
-                    .is_none_or(|identity| found.object_version().as_deref() == Some(identity)) =>
-            {
-                Ok(())
-            }
-            _ => Err(table_is_gone(&self.target)),
+        if VersionFile::still_at(file, identity) {
+            Ok(())
+        } else {
+            Err(table_is_gone(&self.target))
         }
     }
 

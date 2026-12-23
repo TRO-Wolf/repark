@@ -58,10 +58,16 @@ impl HadoopCatalog {
         let location = staged.metadata_location_result()?.to_string();
         let version =
             version_of(&location).ok_or_else(|| outside_version_names(&ident, &location))?;
-        self.refuse_version_gap(&ident, version).await?;
-        let base = Some((Path::new(&current.location), identity.as_deref()));
+        let base = (Path::new(&current.location), identity.as_deref());
+        self.refuse_version_gap(&ident, version, base).await?;
         let table = self
-            .publish(&ident, version, staged.metadata_ref(), base, Some(&known))
+            .publish(
+                &ident,
+                version,
+                staged.metadata_ref(),
+                Some(base),
+                Some(&known),
+            )
             .await?;
         self.forget(&current.location).await;
         Ok(table)
@@ -86,6 +92,9 @@ impl HadoopCatalog {
             if let Some(later) = self.later_version(&ident, version).await?
                 && !self.follows(&later, &location, staged.metadata()).await?
             {
+                if identity_of(&location, staged.metadata()).is_none() {
+                    return Err(table_is_gone(Path::new(&location)));
+                }
                 self.file_io.delete(&location).await?;
                 return Err(version_gap(&ident, version, &later));
             }
@@ -116,11 +125,11 @@ impl HadoopCatalog {
         if recreated || current.version.location != base {
             return Err(moved_since(ident, Some(base), &current.version.location));
         }
-        self.refuse_version_gap(ident, version).await?;
-        let base = Some((Path::new(base), current.identity.as_deref()));
+        let base = (Path::new(base), current.identity.as_deref());
+        self.refuse_version_gap(ident, version, base).await?;
         let known = Some(current.table.metadata());
         let table = self
-            .publish(ident, version, staged.metadata_ref(), base, known)
+            .publish(ident, version, staged.metadata_ref(), Some(base), known)
             .await?;
         self.discard_staged(staged.metadata_location_result()?)
             .await;
@@ -271,14 +280,28 @@ impl HadoopCatalog {
         staged.replace()
     }
 
-    async fn refuse_version_gap(&self, ident: &TableIdent, version: i32) -> Result<()> {
+    pub(super) async fn refuse_version_gap(
+        &self,
+        ident: &TableIdent,
+        version: i32,
+        (base, identity): (&Path, Option<&str>),
+    ) -> Result<()> {
         let Some(later) = self.later_version(ident, version).await? else {
             return Ok(());
         };
         let metadata_dir = path_text(&self.metadata_directory(ident)?)?;
-        match hadoop_metadata_file(&self.file_io, &metadata_dir, version).await? {
-            Some(_) => Ok(()),
-            None => Err(version_gap(ident, version, &later)),
+        if hadoop_metadata_file(&self.file_io, &metadata_dir, version)
+            .await?
+            .is_some()
+        {
+            return Ok(());
+        }
+        if VersionFile::still_at(base, identity) {
+            Err(version_gap(ident, version, &later))
+        } else {
+            Err(table_is_gone(Path::new(
+                &self.version_location(ident, version)?,
+            )))
         }
     }
 
@@ -291,7 +314,13 @@ impl HadoopCatalog {
     }
 
     async fn follows(&self, later: &str, location: &str, own: &TableMetadata) -> Result<bool> {
-        let metadata = TableMetadata::read_from(&self.file_io, later).await?;
+        let metadata = match TableMetadata::read_from(&self.file_io, later).await {
+            Ok(metadata) => metadata,
+            Err(_) if matches!(VersionFile::read(Path::new(later)), Ok(None)) => {
+                return Ok(false);
+            }
+            Err(error) => return Err(error),
+        };
         Ok(metadata.metadata_log().iter().any(|entry| {
             entry.timestamp_ms == own.last_updated_ms()
                 && same_path(Path::new(location), &entry.metadata_file)

@@ -62,6 +62,15 @@ impl VersionFile {
     pub(super) fn describes(&self, metadata: &TableMetadata) -> bool {
         self.head.is_none_or(|head| head == TableHead::of(metadata))
     }
+
+    pub(super) fn still_at(path: &Path, identity: Option<&str>) -> bool {
+        match Self::read(path) {
+            Ok(Some(found)) => {
+                identity.is_none_or(|identity| found.object_version().as_deref() == Some(identity))
+            }
+            _ => false,
+        }
+    }
 }
 
 #[cfg(unix)]
