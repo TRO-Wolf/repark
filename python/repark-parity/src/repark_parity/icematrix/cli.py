@@ -10,6 +10,8 @@ from pathlib import Path
 from repark_parity.icematrix.cells import FAMILIES, load_cells, source_digest
 from repark_parity.icematrix.corpus import check_corpus, ingest
 from repark_parity.icematrix.runner import ENGINES, run_families
+from repark_parity.icematrix.service_verdict import judge_all, render_judgements
+from repark_parity.icematrix.services import KINDS, run_service_families
 from repark_parity.icematrix.store import (
     OVERRIDES,
     SPARK_ANSWERS,
@@ -30,6 +32,7 @@ from repark_parity.icematrix.summary import (
 from repark_parity.icematrix.verdict import REGISTRY_PATH, build_matrix, check_bound, read_registry
 
 LOGGER = logging.getLogger("repark_parity.icematrix")
+LOCAL = "local"
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -43,6 +46,12 @@ def _parser() -> argparse.ArgumentParser:
         "--root", type=Path, required=True, help="scratch root; tables go under <root>/wh"
     )
     run.add_argument("--only", default="", help="comma-separated cell ids or groups")
+    run.add_argument(
+        "--catalog",
+        choices=(LOCAL, *KINDS),
+        default=LOCAL,
+        help="local catalogs, or a service's client on the local stand-in",
+    )
     run.add_argument("--iceberg-jar", default=os.environ.get("SPARK_ICEBERG_JAR"))
     compare = commands.add_parser("compare", help="classify every cell into a new matrix file")
     compare.add_argument("--repark", type=Path, nargs="+", required=True)
@@ -56,6 +65,10 @@ def _parser() -> argparse.ArgumentParser:
     compare.add_argument("--date", required=True, help="UTC date of the RePark answers")
     compare.add_argument("--commit", required=True, help="RePark commit the package was built from")
     compare.add_argument("--profile", required=True, help="package build profile")
+    judged = commands.add_parser("judge", help="compare a service's answers with the local ones")
+    judged.add_argument("--catalog", choices=tuple(KINDS), required=True)
+    judged.add_argument("--local", type=Path, nargs="+", required=True)
+    judged.add_argument("--service", type=Path, nargs="+", required=True)
     summary = commands.add_parser("summary", help="print a matrix's counts, percentages and splits")
     summary.add_argument("matrix", type=Path)
     diff = commands.add_parser("diff", help="compare two matrices cell by cell")
@@ -81,6 +94,13 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> int:
     only = [i for i in args.only.split(",") if i]
+    if args.catalog != LOCAL:
+        jars = (args.iceberg_jar or "") if args.engine == "spark" else ""
+        if args.engine == "spark" and (KINDS[args.catalog] != "glue" or "," not in jars):
+            raise ValueError("Spark needs stand-in-glue, and --iceberg-jar RUNTIME,AWS_BUNDLE")
+        count = run_service_families(args.catalog, args.families, args.out, args.root, only, jars)
+        LOGGER.info("%s: %d answers in %s", args.catalog, count, args.out)
+        return 0
     count = run_families(args.engine, args.families, args.out, args.root, args.iceberg_jar, only)
     LOGGER.info("%s: %d answers in %s", args.engine, count, args.out)
     return 0
@@ -112,6 +132,13 @@ def _compare(args: argparse.Namespace) -> int:
         write_text(args.markdown, text + "\n")
     print(text)
     return 0
+
+
+def _judge(args: argparse.Namespace) -> int:
+    local, service = read_answers(args.local), read_answers(args.service)
+    rows = judge_all(KINDS[args.catalog], load_cells(FAMILIES), local, service)
+    print(render_judgements(args.catalog, rows))
+    return 1 if any(row.unexpected() for row in rows) else 0
 
 
 def _agree(args: argparse.Namespace) -> int:
@@ -168,6 +195,7 @@ HANDLERS = {
     "summary": _summary,
     "diff": _diff,
     "agree": _agree,
+    "judge": _judge,
     "cells": _cells,
     "check-corpus": _check_corpus,
     "ingest": _ingest,
