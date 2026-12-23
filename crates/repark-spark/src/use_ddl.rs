@@ -117,8 +117,10 @@ pub(crate) async fn rename_error(
     src: &TableIdent,
     dest: &TableIdent,
 ) -> DataFusionError {
-    let missing_target_namespace = matches!(error.kind(), ErrorKind::NamespaceNotFound)
-        && catalog.table_exists(src).await.unwrap_or(false)
+    let missing_target_namespace = matches!(
+        error.kind(),
+        ErrorKind::NamespaceNotFound | ErrorKind::TableNotFound
+    ) && catalog.table_exists(src).await.unwrap_or(false)
         && !catalog
             .namespace_exists(dest.namespace())
             .await
@@ -138,7 +140,7 @@ pub(crate) async fn rename_error(
                  or add the IF NOT EXISTS clause to tolerate pre-existing objects. SQLSTATE: 42P07"
             ))
         }
-        ErrorKind::NamespaceNotFound if missing_target_namespace => {
+        _ if missing_target_namespace => {
             let namespace = dest.namespace().join(".");
             DataFusionError::Execution(format!(
                 "Cannot rename {}.{} to {namespace}.{}. Namespace does not exist: {namespace}",

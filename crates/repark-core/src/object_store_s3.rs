@@ -9,6 +9,10 @@ use aws_credential_types::provider::{ProvideCredentials, SharedCredentialsProvid
 use datafusion::execution::object_store::ObjectStoreUrl;
 use datafusion::prelude::SessionContext;
 use futures::StreamExt;
+use iceberg::io::{
+    S3_ACCESS_KEY_ID, S3_ENDPOINT, S3_PATH_STYLE_ACCESS, S3_REGION, S3_SECRET_ACCESS_KEY,
+    S3_SESSION_TOKEN,
+};
 use object_store::CredentialProvider;
 use object_store::ObjectStore;
 use object_store::ObjectStoreExt;
@@ -191,6 +195,53 @@ pub(crate) fn resolve_endpoint_from_dump(
         .map(|row| (row.0.clone(), row.1.clone()))
         .collect();
     resolve_endpoint_config(&config)
+}
+
+const S3A_CREDENTIAL_KEYS: [(&str, &str, &str); 3] = [
+    (
+        "repark.hadoop.fs.s3a.access.key",
+        "spark.hadoop.fs.s3a.access.key",
+        S3_ACCESS_KEY_ID,
+    ),
+    (
+        "repark.hadoop.fs.s3a.secret.key",
+        "spark.hadoop.fs.s3a.secret.key",
+        S3_SECRET_ACCESS_KEY,
+    ),
+    (
+        "repark.hadoop.fs.s3a.session.token",
+        "spark.hadoop.fs.s3a.session.token",
+        S3_SESSION_TOKEN,
+    ),
+];
+
+pub(crate) fn path_file_io_settings(
+    rows: &[(String, String, String)],
+    region: Option<&str>,
+) -> Result<HashMap<String, String>> {
+    let config: HashMap<String, String> = rows
+        .iter()
+        .map(|row| (row.0.clone(), row.1.clone()))
+        .collect();
+    let mut settings = HashMap::new();
+    if let Some(endpoint) = resolve_endpoint_config(&config)? {
+        if let Some(raw) = &endpoint.endpoint {
+            let normalized = normalize_endpoint(raw, endpoint.ssl_enabled)?;
+            settings.insert(S3_ENDPOINT.to_string(), normalized);
+        }
+        if let Some(path_style) = endpoint.path_style_access {
+            settings.insert(S3_PATH_STYLE_ACCESS.to_string(), path_style.to_string());
+        }
+    }
+    if let Some(region) = region {
+        settings.insert(S3_REGION.to_string(), region.to_string());
+    }
+    for (repark_key, spark_key, setting) in S3A_CREDENTIAL_KEYS {
+        if let Some(value) = dual_key_raw(&config, repark_key, spark_key)? {
+            settings.insert(setting.to_string(), value);
+        }
+    }
+    Ok(settings)
 }
 
 pub(crate) fn has_s3_endpoint_keys(config: &HashMap<String, String>) -> bool {
@@ -581,6 +632,40 @@ mod tests {
         assert_eq!(resolved.endpoint.as_deref(), Some("http://127.0.0.1:5599"));
         assert_eq!(resolved.path_style_access, None);
         assert_eq!(resolved.ssl_enabled, Some(false));
+    }
+
+    #[test]
+    fn a_path_load_takes_the_s3a_settings_of_the_session() {
+        let row =
+            |key: &str, value: &str| (key.to_string(), value.to_string(), "builder".to_string());
+        let rows = vec![
+            row(S3A_ENDPOINT_CONFIG_KEY, "127.0.0.1:5599"),
+            row(S3A_SSL_ENABLED_CONFIG_KEY, "false"),
+            row(S3A_PATH_STYLE_CONFIG_KEY, "true"),
+            row("spark.hadoop.fs.s3a.access.key", "key"),
+            row("spark.hadoop.fs.s3a.secret.key", "secret"),
+        ];
+        let settings = path_file_io_settings(&rows, Some("eu-west-1")).unwrap();
+        let expected = [
+            (S3_ENDPOINT, "http://127.0.0.1:5599"),
+            (S3_PATH_STYLE_ACCESS, "true"),
+            (S3_REGION, "eu-west-1"),
+            (S3_ACCESS_KEY_ID, "key"),
+            (S3_SECRET_ACCESS_KEY, "secret"),
+        ];
+        assert_eq!(
+            settings,
+            expected
+                .iter()
+                .map(|(key, value)| ((*key).to_string(), (*value).to_string()))
+                .collect::<HashMap<_, _>>()
+        );
+        assert!(path_file_io_settings(&[], None).unwrap().is_empty());
+        let conflicting = vec![
+            row("spark.hadoop.fs.s3a.access.key", "one"),
+            row("repark.hadoop.fs.s3a.access.key", "two"),
+        ];
+        assert!(path_file_io_settings(&conflicting, None).is_err());
     }
 
     async fn prefix_context(keys: &[&str]) -> SessionContext {

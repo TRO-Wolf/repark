@@ -19,12 +19,9 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
 
-use apache_avro::Schema as AvroSchema;
-use apache_avro::schema::{Name, RecordField as AvroRecordField, UnionSchema};
-use apache_avro::types::Value as AvroValue;
 use serde_json::Value as JsonValue;
 
-pub(crate) const ICEBERG_FIELD_NAME_PROP: &str = "iceberg-field-name";
+pub const ICEBERG_FIELD_NAME_PROP: &str = "iceberg-field-name";
 
 static JAVA_LETTER_RANGES: &[(u16, u16)] = &[
     (0x0041, 0x005A),
@@ -560,32 +557,6 @@ pub(crate) fn is_apache_avro_name(name: &str) -> bool {
     chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-pub fn sanitize_avro_value_names(mut value: AvroValue) -> AvroValue {
-    sanitize_avro_value_names_in_place(&mut value);
-    value
-}
-
-fn sanitize_avro_value_names_in_place(value: &mut AvroValue) {
-    match value {
-        AvroValue::Record(fields) => {
-            for (name, field) in fields.iter_mut() {
-                if let Cow::Owned(renamed) = java_avro_name(name) {
-                    *name = renamed;
-                }
-                sanitize_avro_value_names_in_place(field);
-            }
-        }
-        AvroValue::Array(items) => items
-            .iter_mut()
-            .for_each(sanitize_avro_value_names_in_place),
-        AvroValue::Map(map) => map
-            .values_mut()
-            .for_each(sanitize_avro_value_names_in_place),
-        AvroValue::Union(_, inner) => sanitize_avro_value_names_in_place(inner),
-        _ => {}
-    }
-}
-
 pub fn uniquified_avro_names(fields: &[(String, String)]) -> Vec<String> {
     let keeper = |(name, original): &(String, String)| {
         original == name && repair_target_name(original) == *name
@@ -614,57 +585,6 @@ pub fn uniquified_avro_names(fields: &[(String, String)]) -> Vec<String> {
         .collect()
 }
 
-pub fn strictify_avro_field_names(schema: &mut AvroSchema) {
-    strictify_avro_names(schema);
-}
-
-fn strictify_avro_names(schema: &mut AvroSchema) -> bool {
-    match schema {
-        AvroSchema::Record(record) => {
-            let entries: Vec<(String, String)> = record
-                .fields
-                .iter()
-                .map(|field| (field.name.clone(), iceberg_field_name(field).to_string()))
-                .collect();
-            let mut changed = false;
-            for (field, name) in record
-                .fields
-                .iter_mut()
-                .zip(uniquified_avro_names(&entries))
-            {
-                if field.name != name {
-                    field.name = name;
-                    changed = true;
-                }
-                changed |= strictify_avro_names(&mut field.schema);
-            }
-            if changed {
-                record.lookup = record
-                    .fields
-                    .iter()
-                    .enumerate()
-                    .map(|(i, f)| (f.name.clone(), i))
-                    .collect();
-            }
-            changed
-        }
-        AvroSchema::Union(union) => {
-            let mut variants = union.variants().to_vec();
-            let mut changed = false;
-            for variant in &mut variants {
-                changed |= strictify_avro_names(variant);
-            }
-            if changed && let Ok(union) = UnionSchema::new(variants) {
-                *schema = AvroSchema::Union(union);
-            }
-            changed
-        }
-        AvroSchema::Array(array) => strictify_avro_names(&mut array.items),
-        AvroSchema::Map(map) => strictify_avro_names(&mut map.types),
-        _ => false,
-    }
-}
-
 pub(crate) fn repair_target_name(original: &str) -> Cow<'_, str> {
     let canonical = java_avro_name(original);
     if is_apache_avro_name(&canonical) {
@@ -686,18 +606,4 @@ pub fn avro_field_name(
         );
     }
     avro_name.into_owned()
-}
-
-pub fn set_record_name(schema: &mut AvroSchema, name: String) {
-    if let AvroSchema::Record(record) = schema {
-        record.name = Name::from(name.as_str());
-    }
-}
-
-pub fn iceberg_field_name(field: &AvroRecordField) -> &str {
-    field
-        .custom_attributes
-        .get(ICEBERG_FIELD_NAME_PROP)
-        .and_then(|value| value.as_str())
-        .unwrap_or(field.name.as_str())
 }

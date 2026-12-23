@@ -4447,9 +4447,11 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 name = "repark-avro"
 version = "0.9.1"
 dependencies = [
- "apache-avro",
+ "flate2",
+ "rand 0.9.5",
  "repark-iceberg-error",
  "serde_json",
+ "zstd 0.13.4",
 ]
 
 [[package]]
@@ -4753,7 +4755,6 @@ dependencies = [
  "orc-rust",
  "parquet",
  "rand 0.9.5",
- "repark-avro",
  "repark-iceberg-error",
  "repark-iceberg-format",
  "repark-iceberg-io",

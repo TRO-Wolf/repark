@@ -1005,12 +1005,12 @@
   {
    "catalog": "glue",
    "cell": "capitals",
-   "error_condition": null,
-   "error_text": "Unexpected => Operation failed for hitting aws sdk error, source: aws sdk error: ServiceError(ServiceError { source: EntityNotFoundException(EntityNotFoundException { message: Some(\"Entity Not Found: table <prefix>capitals_mixed\"), from_federation_source: None, meta: ErrorMetadata { code: Some(\"EntityNotFoundException\"), message: Some(\"Entity Not Found: table <prefix>capitals_mixed\"), extras: None } }), raw: Response { status: StatusCode(400), headers: {} } })",
-   "error_type": "PySparkException",
+   "error_condition": "TABLE_OR_VIEW_NOT_FOUND",
+   "error_text": "Error during planning: [TABLE_OR_VIEW_NOT_FOUND] The table or view `glue_catalog`.`testing_repark_acceptance`.`<prefix>capitals_mixed` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name with a schema, verify the current_schema() output, or qualify the name with the correct schema and catalog. To tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS. SQLSTATE: 42P01",
+   "error_type": "AnalysisException",
    "leg": "stand-in-assumptions",
    "ok": false,
-   "service_error": "EntityNotFoundException",
+   "service_error": null,
    "statement": "DROP TABLE glue_catalog.testing_repark_acceptance.`<prefix>capitals_mixed`",
    "step": "drop in lower case",
    "table": "<prefix>capitals_Mixed",
@@ -1056,7 +1056,7 @@
    "s3:PutObject (warehouse)"
   ],
   "drop": [
-   "s3:GetObject (table bucket, the default endpoint)",
+   "s3:GetObject (table bucket)",
    "s3:PutObject (table bucket)",
    "s3tables:CreateTable",
    "s3tables:DeleteTable",

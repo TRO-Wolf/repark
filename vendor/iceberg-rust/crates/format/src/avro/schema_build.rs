@@ -19,18 +19,22 @@ use apache_avro::Schema as AvroSchema;
 use apache_avro::schema::{
     DecimalSchema, FixedSchema, Name, RecordField as AvroRecordField, RecordSchema, UnionSchema,
 };
-use repark_avro::name::{iceberg_field_name, uniquified_avro_names};
+#[cfg(test)]
+use repark_avro::name::uniquified_avro_names;
 use repark_iceberg_error::{Error, ErrorKind, Result};
+
+use crate::avro::names::iceberg_field_name;
 
 #[derive(Clone, Copy)]
 pub(crate) enum AvroNameCollision {
     Fail,
+    #[cfg(test)]
     Uniquify,
 }
 
 pub(crate) fn avro_record_schema(
     name: &str,
-    mut fields: Vec<AvroRecordField>,
+    fields: Vec<AvroRecordField>,
     collision: AvroNameCollision,
 ) -> Result<AvroSchema> {
     match collision {
@@ -49,14 +53,17 @@ pub(crate) fn avro_record_schema(
                 }
             }
         }
+        #[cfg(test)]
         AvroNameCollision::Uniquify => {
             let entries: Vec<(String, String)> = fields
                 .iter()
                 .map(|f| (f.name.clone(), iceberg_field_name(f).to_string()))
                 .collect();
+            let mut fields = fields;
             for (field, name) in fields.iter_mut().zip(uniquified_avro_names(&entries)) {
                 field.name = name;
             }
+            return avro_record_schema(name, fields, AvroNameCollision::Fail);
         }
     }
     let lookup = fields

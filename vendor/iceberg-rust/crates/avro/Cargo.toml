@@ -5,7 +5,7 @@ homepage = { workspace = true }
 rust-version = { workspace = true }
 version = { workspace = true }
 
-description = "Avro object-container headers and Avro name rules"
+description = "Avro containers, writer schemas and name rules"
 license = { workspace = true }
 repository = { workspace = true }
 
@@ -13,9 +13,11 @@ repository = { workspace = true }
 test-support = []
 
 [dependencies]
-apache-avro = { workspace = true }
+flate2 = { workspace = true }
+rand = { workspace = true }
 repark-iceberg-error = { workspace = true }
 serde_json = { workspace = true }
+zstd = { workspace = true }
 
 [lints]
 workspace = true
