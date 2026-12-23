@@ -16,20 +16,28 @@
 // under the License.
 
 mod _serde;
+mod codec;
+#[cfg(test)]
+mod codec_timing;
 mod data_file;
 pub use data_file::*;
+#[cfg(test)]
+pub(crate) mod differential;
 mod entry;
 pub use entry::*;
+#[cfg(test)]
+mod entry_schema;
 mod metadata;
 pub use metadata::*;
+#[cfg(test)]
+pub(crate) mod oracle;
 mod writer;
-use std::io::Read;
 use std::sync::Arc;
 
-use apache_avro::Reader as AvroReader;
 use repark_iceberg_error::{Error, ErrorKind, Result};
 pub use writer::*;
 
+use self::codec::read_manifest;
 use super::{
     Datum, FormatVersion, ManifestContentType, PartitionSpec, PrimitiveType, Schema, Struct,
     UNASSIGNED_SEQUENCE_NUMBER,
@@ -55,18 +63,7 @@ impl Manifest {
         bs: &[u8],
         schema_fallback: Option<crate::spec::SchemaRef>,
     ) -> Result<(ManifestMetadata, Vec<ManifestEntry>)> {
-        let (head, body) = repark_avro::ocf::repaired_ocf_parts(bs)?;
-
-        let reader = AvroReader::new(head.as_ref().chain(body))?;
-
-        // Parse manifest metadata
-        let meta = reader.user_metadata();
-        let metadata = ManifestMetadata::parse_with_schema_fallback(meta, schema_fallback)?;
-
-        // Parse manifest entries
-        let entries = entry::manifest_entries_from_avro(head.as_ref().chain(body), &metadata)?;
-
-        Ok((metadata, entries))
+        read_manifest(bs, schema_fallback)
     }
 
     /// Parse manifest from bytes of avro file.

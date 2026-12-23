@@ -5087,9 +5087,11 @@ dependencies = [
 name = "repark-avro"
 version = "0.9.1"
 dependencies = [
- "apache-avro",
+ "flate2",
+ "rand 0.9.5",
  "repark-iceberg-error",
  "serde_json",
+ "zstd 0.13.4",
 ]
 
 [[package]]
@@ -5552,7 +5554,6 @@ dependencies = [
  "itertools 0.13.0",
  "murmur3",
  "parquet",
- "repark-avro",
  "repark-iceberg-error",
  "repark-iceberg-format",
  "repark-iceberg-io",

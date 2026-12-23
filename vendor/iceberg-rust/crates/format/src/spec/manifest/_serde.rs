@@ -22,12 +22,15 @@ use repark_iceberg_error::{Error, ErrorKind};
 use serde_derive::{Deserialize, Serialize};
 use serde_with::serde_as;
 
-use super::{Datum, ManifestEntry, Schema, Struct};
+#[cfg(test)]
+use super::ManifestEntry;
+use super::{Datum, Schema, Struct};
 use crate::metadata_columns;
 use crate::spec::{
     FormatVersion, Literal, PrimitiveLiteral, PrimitiveType, RawLiteral, StructType, Type,
 };
 
+#[cfg(test)]
 #[derive(Serialize, Deserialize)]
 pub(super) struct ManifestEntryV2 {
     status: i32,
@@ -37,6 +40,7 @@ pub(super) struct ManifestEntryV2 {
     data_file: DataFileSerde,
 }
 
+#[cfg(test)]
 impl ManifestEntryV2 {
     pub fn try_from(value: ManifestEntry, partition_type: &StructType) -> Result<Self, Error> {
         Ok(Self {
@@ -66,6 +70,7 @@ impl ManifestEntryV2 {
     }
 }
 
+#[cfg(test)]
 #[derive(Serialize, Deserialize)]
 pub(super) struct ManifestEntryV1 {
     status: i32,
@@ -73,6 +78,7 @@ pub(super) struct ManifestEntryV1 {
     data_file: DataFileSerde,
 }
 
+#[cfg(test)]
 impl ManifestEntryV1 {
     pub fn try_from(value: ManifestEntry, partition_type: &StructType) -> Result<Self, Error> {
         Ok(Self {
@@ -359,27 +365,39 @@ struct BytesEntry {
 fn parse_bytes_entry(v: Vec<BytesEntry>, schema: &Schema) -> Result<HashMap<i32, Datum>, Error> {
     let mut m = HashMap::with_capacity(v.len());
     for entry in v {
-        // First try to find the field in the schema, or check if it's a reserved metadata field
-        let field = schema
-            .field_by_id(entry.key)
-            .or_else(|| metadata_columns::get_metadata_field(entry.key).ok());
-
-        if let Some(field) = field {
-            let data_type = field
-                .field_type
-                .as_primitive_type()
-                .ok_or_else(|| {
-                    Error::new(
-                        ErrorKind::DataInvalid,
-                        format!("field {} is not a primitive type", field.name),
-                    )
-                })?
-                .clone();
-            m.insert(entry.key, Datum::try_from_bytes(&entry.value, data_type)?);
-        }
-        // We ignore the entry if the field is not found in schema or metadata columns (schema evolution).
+        insert_bound(&mut m, entry.key, &entry.value, schema)?;
     }
     Ok(m)
+}
+
+pub(super) fn insert_bound(
+    bounds: &mut HashMap<i32, Datum>,
+    key: i32,
+    value: &[u8],
+    schema: &Schema,
+) -> Result<(), Error> {
+    // First try to find the field in the schema, or check if it's a reserved metadata field
+    let field = schema.field_by_id(key).or_else(|| {
+        metadata_columns::is_metadata_field(key)
+            .then(|| metadata_columns::get_metadata_field(key).ok())
+            .flatten()
+    });
+
+    if let Some(field) = field {
+        let data_type = field
+            .field_type
+            .as_primitive_type()
+            .ok_or_else(|| {
+                Error::new(
+                    ErrorKind::DataInvalid,
+                    format!("field {} is not a primitive type", field.name),
+                )
+            })?
+            .clone();
+        bounds.insert(key, Datum::try_from_bytes(value, data_type)?);
+    }
+    // We ignore the entry if the field is not found in schema or metadata columns (schema evolution).
+    Ok(())
 }
 
 fn to_bytes_entry(v: impl IntoIterator<Item = (i32, Datum)>) -> Result<Vec<BytesEntry>, Error> {
