@@ -103,7 +103,11 @@ public. Behaviour did not change. Byte identity with the source ended for the fi
   with the `rustfmt` and the settings of the source repository.
 - `split/split_crates.py check` compares each moved file with the file before its move. It fails if
   a comment, a literal, an import or a line of code differs beyond crate paths, visibility, the test
-  gate and line wrapping. It needs the commits above in the history.
+  gate and line wrapping. The squash merges of #1651 and #1653 left the commits above out of the
+  history of `staging`, so it reads them, and each moved file, from the last commit of the split,
+  `32f464044`. GitHub keeps that commit under `refs/pull/1653/head`; fetch it with
+  `git fetch origin pull/1653/head`. The check first proves that the crates of the squash
+  `f5138762c` equal those of `32f464044`.
 - `split/split_crates.py balance ab08b7aab` counts all comments, literals and code in the vendored Rust
   files before the split and now, so it covers the refactors too.
 - `crates/iceberg` is the facade: every public path of the source still resolves.
@@ -143,6 +147,15 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/catalog/s3tables/src/utils.rs` and `catalog.rs` | The same for `NotFoundException` and `ConflictException`, and `NamespaceNotEmpty` for a namespace that still holds tables. `create_namespace` refuses a namespace property and names it. Tests | As above. The service keeps no namespace property, and the catalog dropped COMMENT, LOCATION and DBPROPERTIES without a word |
 | `crates/catalog/glue/src/catalog.rs` and `utils.rs` | The builder no longer requires `warehouse`. A table created without a location in a database without one is refused with Iceberg's text, "Cannot derive default warehouse location, warehouse path must not be null or empty", where an empty warehouse gave the location `/<database>.db/<table>`. Tests | Iceberg's Java `GlueCatalog` registers without a warehouse and needs it only for that create. Spark on the stand-in answers so. See [the stand-in design](../../docs/design/catalog-stand-in-2026-12-22.md#9-names-resolved-as-the-catalog-has-them-now) |
 | `crates/maintenance/src/maintenance/rewrite_table_path.rs` and `rewrite_table_path_tests.rs` | Each manifest and position-delete file is staged once, however many snapshots hold it. The manifest list keeps the entry of each manifest, with its snapshot, sequence numbers and first row id, and takes the new path and length. A test | A table bucket refuses a second write of the same key, so the action failed on a table with two snapshots. Java stages each file once and copies the entry of each manifest with its new path |
+| `split/split_crates.py` | `check` reads the moved files and their history from the last commit of the split and first compares its crates with the squash on `staging` | The squash merges left the commits of the split out of the history, and `check` stopped on the first file that did not exist before its squash |
+| `Cargo.lock` | Brought up to date with the manifests: the packages of the crates left out are gone, the twelve split crates are listed, and no version moved | `cargo metadata --locked` refused the lockfile on `staging` |
+| `crates/txn/src/transaction/rewrite_manifests.rs` | `RewriteManifestsAction` implements `Default` through `new` | The split made `new` public for the maintenance crate, and Clippy's `new_without_default` warns on a public `new` without `Default`. It was the one Clippy warning of the vendored workspace apart from the `disallowed_methods` that RePark's `clippy.toml` adds |
+| `crates/integrations/datafusion/src/physical_plan/conform.rs` | `strip_nested_metadata_from_column` builds the relabelled column with the checked `build()` instead of `build_unchecked()` | The `unsafe` block did not pass RePark's bar for `unsafe` code: no workload query shows its gain. See [the measurements](../../docs/perf/vendored-unsafe-2026-12-23.md) |
+| `crates/write/src/writer/write_defaults.rs` | `relabel_column` builds with the checked `build()`. Where a required list element or map entry has nulls under null or sliced-away rows, which the checked build refuses and this function accepts, it builds a nullable element first and drops the hidden values with `take` | As above. The unchecked build made an array that `validate_full` refuses in that case. See [the measurements](../../docs/perf/vendored-unsafe-2026-12-23.md#behaviour) |
+| `crates/integrations/datafusion/src/physical_plan/mod.rs` and `crates/write/src/writer/mod.rs` | Name the two new test modules | As above |
+| `Cargo.toml` and the `Cargo.toml` of every crate | `[workspace.lints.rust] unsafe_code = "forbid"`, and `[lints] workspace = true` in every crate but `iceberg-datafusion`, whose manifest denies `unsafe_code` | RePark's workspace lint did not reach this workspace, and a path dependency keeps the lints of its own workspace. See [the measurements](../../docs/perf/vendored-unsafe-2026-12-23.md) |
+| `crates/integrations/datafusion/src/lib.rs` | `#![forbid(unsafe_code)]` | The library of `iceberg-datafusion` forbids `unsafe` code like the other crates; its manifest only denies it, for the two tests below |
+| `crates/integrations/datafusion/tests/cow_memory_bound.rs` and `tests/shared_puffin_dv/extra.rs` | `#![allow(unsafe_code)]` | The first counts allocations with a global allocator, the second sets and removes an environment variable. Both need `unsafe`; the other tests of the crate stay under the denial |
 
 Added files, written for RePark:
 
@@ -163,6 +176,8 @@ Added files, written for RePark:
 | `crates/scan/src/scan/plan_stream.rs` | Plans each manifest in a task of its own: at most the planning limit of them run, in an ordered window of four times the limit |
 | `crates/scan/src/scan/plan_stream_fixture.rs` | Seeded tables and a storage that counts, delays and fails calls, for its tests |
 | `crates/scan/src/scan/plan_stream_tests.rs` | Its tests |
+| `crates/integrations/datafusion/src/physical_plan/conform_relabel_tests.rs` | The relabelled scan columns keep their buffers and stay valid, on generated nested columns |
+| `crates/write/src/writer/write_defaults_relabel_tests.rs` | The relabelled write columns keep their buffers and stay valid, hidden nulls under a required element are dropped, and a hidden entry that breaks a required field is still refused |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 
@@ -187,9 +202,13 @@ list every input that the two routes treat differently.
 This is a workspace of its own. RePark excludes it and builds the crates as path
 dependencies with RePark's lockfile, toolchain and profiles.
 
-`Cargo.lock` is the source commit's file. It still lists the packages of the crates left
-out and does not list the new crates, so `--locked` fails until Cargo updates it. The
-update keeps every version. Test a copy so that the tree stays equal to the manifest:
+`Cargo.lock` lists the crates of this tree and no crate that was left out, so
+`cargo metadata --locked` passes. Until 2026-12-23 it was the source commit's file, and no gate
+noticed: the workflow runs `cargo metadata` without `--locked` first and checks only that no
+new checksum appears, so it prunes a stale lockfile in its checkout before the `--locked` test
+runs read it, and the commands below do the same. Twelve
+packages resolve to an older patch version here than in RePark's `Cargo.lock`, among them
+`bytes`, `serde` and `uuid`. Test a copy so that the tree stays equal to the manifest:
 
 ```bash
 copy=$(mktemp -d)

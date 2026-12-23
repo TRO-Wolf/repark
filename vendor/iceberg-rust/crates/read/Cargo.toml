@@ -51,3 +51,6 @@ serde_arrow = { version = "0.14", features = ["arrow-58"] }
 tempfile = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 typetag = { workspace = true }
+
+[lints]
+workspace = true

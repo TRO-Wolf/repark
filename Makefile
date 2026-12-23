@@ -435,6 +435,12 @@ check-iceberg-vendor:
 
 ci: check-iceberg-vendor
 
+.PHONY: check-unsafe-register
+check-unsafe-register: ## Every unsafe block outside test code has a row in its crate's UNSAFE.md, and every row an unsafe block
+	python3 scripts/check_unsafe_register.py
+
+ci: check-unsafe-register
+
 .PHONY: check-docs-compaction
 check-docs-compaction: ## Check the size and presence of working documents
 	python3 scripts/check_docs_compaction.py
