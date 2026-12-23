@@ -30,7 +30,7 @@ jobs:
           sparse-checkout: scripts
       - id: diff
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: python3 scripts/ci_path_filter.py --base "$BASE" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
@@ -125,7 +125,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -225,6 +225,24 @@ jobs:
     uses: ./.github/workflows/safety.yml
     with:
       mode: ${{ github.event_name == 'pull_request' && 'affected' || 'full' }}
+
+  cache-prune:
+    name: Prune the wheel build caches this push superseded
+    needs: build
+    if: always() && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: delete the wheel builds older than the newest on this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci_cache_prune.py --family wheel
 
   smoke:
     name: build + import smoke (debug, host)

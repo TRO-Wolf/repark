@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import math
 import re
+import statistics
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -84,10 +85,16 @@ def _findings(root: Path) -> tuple[list[_Row], list[int], list[str]]:
     for row in rows:
         if row.shard not in loads:
             problems.append(f"{row.path} is in shard {row.shard}, which no facade job runs")
-    for shard in shards:
-        if not any(row.shard == shard for row in rows):
-            problems.append(f"shard {shard} has no file, so its job would collect nothing")
+    problems.extend(_empty_shards(rows, shards))
     return rows, shards, problems
+
+
+def _empty_shards(rows: Sequence[_Row], shards: Sequence[int]) -> list[str]:
+    return [
+        f"shard {shard} has no file, so its job would collect nothing"
+        for shard in shards
+        if not any(row.shard == shard for row in rows)
+    ]
 
 
 def _report(rows: Sequence[_Row], shard: int, report: Path) -> None:
@@ -104,8 +111,7 @@ def _report(rows: Sequence[_Row], shard: int, report: Path) -> None:
         print(f"facade-time\t{path}\t{shard}\t{seconds:.3f}")
 
 
-def _rebalance(rows: Sequence[_Row], shards: Sequence[int], log: Path) -> list[_Row]:
-    expected = {row.path: row.shard for row in rows}
+def _timings(log: Path, expected: dict[str, int]) -> dict[str, float]:
     costs: dict[str, float] = {}
     with log.open(encoding="utf-8") as lines:
         for line in lines:
@@ -114,16 +120,28 @@ def _rebalance(rows: Sequence[_Row], shards: Sequence[int], log: Path) -> list[_
                 continue
             match = ROW.fullmatch(data.rstrip())
             if match is None:
-                raise ValueError(f"invalid timing record: {data!r}")
+                raise ValueError(f"invalid timing record in {log}: {data!r}")
             path, shard, seconds = match.groups()
-            if path in costs or expected.get(path) != int(shard):
-                raise ValueError(f"duplicate or stale timing for {path}")
+            if path in costs or expected.get(path, int(shard)) != int(shard):
+                raise ValueError(f"duplicate or stale timing for {path} in {log}")
+            if path not in expected:
+                continue
             costs[path] = float(seconds)
             if not math.isfinite(costs[path]):
-                raise ValueError(f"invalid duration for {path}")
-    missing = expected.keys() - costs.keys()
+                raise ValueError(f"invalid duration for {path} in {log}")
+    return costs
+
+
+def _rebalance(rows: Sequence[_Row], shards: Sequence[int], logs: Sequence[Path]) -> list[_Row]:
+    expected = {row.path: row.shard for row in rows}
+    recorded: dict[str, list[float]] = {}
+    for log in logs:
+        for path, seconds in _timings(log, expected).items():
+            recorded.setdefault(path, []).append(seconds)
+    missing = expected.keys() - recorded.keys()
     if missing:
         raise ValueError(f"missing timings for {len(missing)} files, including {min(missing)}")
+    costs = {path: statistics.median(values) for path, values in recorded.items()}
     loads = dict.fromkeys(shards, 0.0)
     counts = dict.fromkeys(shards, 0)
     assigned: dict[str, int] = {}
@@ -145,15 +163,18 @@ def _parse_arguments(argv: Sequence[str]) -> argparse.Namespace:
     report.add_argument("shard", type=int)
     report.add_argument("xml", type=Path)
     balance = commands.add_parser(
-        "rebalance", help="update the shard table from one full smoke log"
+        "rebalance", help="update the shard table from the full logs of smoke runs"
     )
-    balance.add_argument("log", type=Path)
+    balance.add_argument("logs", type=Path, nargs="+")
     return parser.parse_args(argv)
 
 
 def _main(root: Path, argv: Sequence[str]) -> int:
     arguments = _parse_arguments(argv)
     rows, shards, problems = _findings(root)
+    if arguments.command == "rebalance":
+        empty = set(_empty_shards(rows, shards))
+        problems = [problem for problem in problems if problem not in empty]
     for problem in problems:
         print(f"ERROR: {problem}", file=sys.stderr)
     if problems:
@@ -172,7 +193,7 @@ def _main(root: Path, argv: Sequence[str]) -> int:
         return 0
     if arguments.command == "rebalance":
         try:
-            rows = _rebalance(rows, shards, arguments.log)
+            rows = _rebalance(rows, shards, arguments.logs)
         except ValueError as error:
             print(f"ERROR: {error}", file=sys.stderr)
             return 1

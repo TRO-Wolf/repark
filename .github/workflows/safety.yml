@@ -46,7 +46,7 @@ jobs:
       - name: Check the supplied wheel
         env:
           MODE: ${{ inputs.mode }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) || github.event.before }}
         run: |
           set -euo pipefail
           wheels=(python/repark/dist/repark-*.whl)
