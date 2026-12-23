@@ -771,6 +771,36 @@
    ],
    "id": "local-checkpoint",
    "why": "The cell makes a checkpoint directory on the local disk. RePark refuses readStream after that on every catalog."
+  },
+  {
+   "catalogs": [
+    "glue",
+    "s3tables"
+   ],
+   "cells": [
+    "LD-PLAIN",
+    "LD-PURGE",
+    "LD-FOREIGN-FILES",
+    "LD-DATA-PATH",
+    "LD-ADD-FILES",
+    "LD-INNER-LINKS",
+    "LD-LINK-TO-TABLE",
+    "LD-REGISTERED",
+    "LD-GC-DISABLED",
+    "LD-DAMAGED",
+    "LD-ABSENT",
+    "LD-THEN-NAMESPACE",
+    "LD-PURGE-THEN-NAMESPACE",
+    "LD-THEN-CREATE",
+    "LD-THEN-CTAS",
+    "LD-LINK-TO-ROOT",
+    "LD-LINK-TO-NAMESPACE",
+    "LD-LINK-OUTSIDE",
+    "LD-NAMESPACE-OUTSIDE",
+    "LD-HOLDS-TABLE"
+   ],
+   "id": "drop-directories",
+   "why": "The cell looks at the directories and links that a drop leaves in a Hadoop warehouse on the local disk."
   }
  ]
 }

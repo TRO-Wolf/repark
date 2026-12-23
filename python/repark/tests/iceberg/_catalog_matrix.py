@@ -25,7 +25,7 @@ PARTS = {
     "proc": (*(f"proc#{share}/5" for share in range(5)), "local"),
     "read_1": tuple(f"read#{share}/10" for share in range(5)),
     "read_2": tuple(f"read#{share}/10" for share in range(5, 10)),
-    "write": (*(f"write#{share}/3" for share in range(3)), "deep dfmerge", "edge extra misc codec"),
+    "write": (*(f"write#{share}/3" for share in range(3)), "deep dfmerge drop", "edge extra misc codec"),
 }
 PATH_LOADS = {"R-DF-LOAD-PATH", "R-DF-LOAD-METADATA-JSON"}
 

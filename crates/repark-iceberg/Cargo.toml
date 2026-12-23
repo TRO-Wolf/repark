@@ -39,6 +39,7 @@ uuid = { workspace = true, features = ["v5"] }
 # Catalog-edge spans; failed MERGE scratch-table deregister surfaces via `tracing::warn!`.
 tracing.workspace = true
 bytes.workspace = true
+flate2.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 serde_json.workspace = true
