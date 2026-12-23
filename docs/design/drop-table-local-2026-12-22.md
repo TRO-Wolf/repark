@@ -319,6 +319,15 @@ drops and creates the name 300 times. Before this change a lookup was handed "Fa
 …/v1.metadata.json" or "Metadata file for version 1 is missing", or `CREATE TABLE` "Failed to create
 directory": "File exists" or "No such file or directory".
 
+Since #1672 (2026-12-23) the two collision tests make their collision and no longer wait for the file
+system to bring it about. Before the drop a second hard link keeps the dropped version file's inode.
+Once the table exists again, the new version file's bytes are written into that inode, it is moved onto
+the version file's name and given the old modification time, and the four values are asserted before
+the statement under test, on ext4 and on tmpfs alike. The session test compares two tables made by
+`CREATE TABLE` alone and tells them apart by column name (`id`, then `nr`), because a version file
+written after an insert carries a random snapshot id whose number of digits changes the file's length.
+The counts in the paragraph above were taken with the tests as they were before.
+
 The two-process race of the review kit, 100 rounds of an `INSERT` writer against a drop, and against a
 drop and a create, gave `PROBLEMS 0` on every wheel of this change. Its writer was refused with "not
 found" or "No such table", and on tmpfs once on the `ci` wheel of `0a0df9a52` (3 times on that of the
