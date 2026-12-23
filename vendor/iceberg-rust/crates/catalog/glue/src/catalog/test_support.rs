@@ -58,6 +58,7 @@ impl GlueCatalog {
             cache_scope: CacheScope::isolated("glue:test"),
             shared_object_cache: None,
             shared_footer_cache: None,
+            commit_pointers: CommitPointers::default(),
             outcome_harness: Some(harness),
             pointer_source: None,
             drop_source: None,

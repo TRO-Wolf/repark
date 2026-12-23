@@ -114,7 +114,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use backon::RetryableWithContext;
-use repark_iceberg_catalog::catalog::{Catalog, TableCommit};
+use repark_iceberg_catalog::catalog::{Catalog, TableCommit, fresh_load};
 use repark_iceberg_error::{Error, Result};
 use repark_iceberg_format::catalog::{TableRequirement, TableUpdate};
 use repark_iceberg_format::spec::{Snapshot, TableProperties};
@@ -495,7 +495,7 @@ impl Transaction {
 
     async fn do_commit(&mut self, catalog: &dyn Catalog) -> Result<Table> {
         self.latest_attempt_snapshot_ids.clear();
-        let refreshed = catalog.load_table(self.table.identifier()).await?;
+        let refreshed = fresh_load(catalog.load_table(self.table.identifier())).await?;
         if commit_status::rejected_attempt_landed(&refreshed, &self.sent_ids) {
             return Ok(refreshed);
         }

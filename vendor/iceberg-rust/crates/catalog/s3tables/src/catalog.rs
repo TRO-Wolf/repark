@@ -31,10 +31,10 @@ use iceberg::io::{FileIO, FileIOBuilder, StorageFactory};
 use iceberg::spec::TableMetadataBuilder;
 use iceberg::table::Table;
 use iceberg::{
-    CacheScope, Catalog, CatalogBuilder, CommitBaseLoadPlan, Error, ErrorKind, MetadataLocation,
-    Namespace, NamespaceIdent, Result, TableCommit, TableCreation, TableIdent, TableMetadataCache,
-    UNNAMED_CATALOG, commit_base_conflict_error, load_or_fetch_table_metadata,
-    plan_commit_base_load,
+    CacheScope, Catalog, CatalogBuilder, CommitBaseLoadPlan, CommitPointers, Error, ErrorKind,
+    MetadataLocation, Namespace, NamespaceIdent, Result, TableCommit, TableCreation, TableIdent,
+    TableMetadataCache, UNNAMED_CATALOG, commit_base_conflict_error,
+    load_or_fetch_table_metadata, plan_commit_base_load,
 };
 use iceberg_storage_opendal::OpenDalStorageFactory;
 
@@ -233,6 +233,7 @@ pub struct S3TablesCatalog {
     pub(crate) cache_scope: CacheScope,
     pub(crate) shared_object_cache: Option<Arc<ObjectCache>>,
     pub(crate) shared_footer_cache: Option<Arc<ParquetFooterCache>>,
+    commit_pointers: CommitPointers,
     #[cfg(test)]
     pub(crate) pointer_source: Option<PointerSource>,
     #[cfg(test)]
@@ -297,6 +298,7 @@ impl S3TablesCatalog {
             cache_scope,
             shared_object_cache: None,
             shared_footer_cache: None,
+            commit_pointers: CommitPointers::default(),
             #[cfg(test)]
             pointer_source: None,
             #[cfg(test)]
@@ -366,6 +368,7 @@ impl S3TablesCatalog {
             cache_scope: CacheScope::isolated("s3tables:test"),
             shared_object_cache: None,
             shared_footer_cache: None,
+            commit_pointers: CommitPointers::default(),
             pointer_source: None,
             drop_source: None,
             outcome_harness: Some(harness),
@@ -406,6 +409,8 @@ impl S3TablesCatalog {
                 ),
             )
         })?;
+        self.commit_pointers
+            .note(table_ident, metadata_location, Some(&resp.version_token));
         Ok((metadata_location.to_string(), resp.version_token))
     }
 
@@ -464,8 +469,14 @@ impl S3TablesCatalog {
         table_ident: &TableIdent,
         commit: &mut TableCommit,
     ) -> Result<(Table, String /* version_token */)> {
-        let (service_location, version_token) = self.get_table_pointer(table_ident).await?;
         let base_loc = commit.base_metadata_location().map(str::to_string);
+        let (service_location, version_token) = match self
+            .commit_pointers
+            .token_for(table_ident, base_loc.as_deref())
+        {
+            Some(token) => (base_loc.clone().unwrap_or_default(), token),
+            None => self.get_table_pointer(table_ident).await?,
+        };
         let provided = commit.take_base_table();
         let provided_loc = provided
             .as_ref()
@@ -760,11 +771,15 @@ impl Catalog for S3TablesCatalog {
 
     /// Drops an existing table from the s3tables catalog.
     async fn drop_table(&self, table: &TableIdent) -> Result<()> {
-        let dropped_location = self
-            .get_table_pointer(table)
-            .await
-            .ok()
-            .map(|(location, _)| location);
+        let dropped_location = match self.commit_pointers.location_of(table) {
+            Some(location) => Some(location),
+            None => self
+                .get_table_pointer(table)
+                .await
+                .ok()
+                .map(|(location, _)| location),
+        };
+        self.commit_pointers.forget(table);
 
         #[cfg(test)]
         if let Some(source) = &self.drop_source {
@@ -872,7 +887,7 @@ impl Catalog for S3TablesCatalog {
             .write_commit_metadata(staged_table.file_io(), staged_metadata_location)
             .await?;
 
-        let new_version = self
+        let sent = self
             .cas_update_metadata_location(
                 &table_ident,
                 table_namespace,
@@ -880,7 +895,9 @@ impl Catalog for S3TablesCatalog {
                 staged_metadata_location,
                 Some(&staged_table),
             )
-            .await?;
+            .await;
+        self.commit_pointers.forget(&table_ident);
+        let new_version = sent?;
 
         self.cache_put(
             staged_metadata_location,
@@ -922,7 +939,7 @@ impl Catalog for S3TablesCatalog {
         let new_metadata_location = table.metadata_location_result()?.to_string();
         ensure_write_paths_under_warehouse(table.metadata(), &new_metadata_location)?;
         // The staged replace already wrote the new metadata file. Only the pointer CAS remains.
-        let new_version = self
+        let sent = self
             .cas_update_metadata_location(
                 &table_ident,
                 table_namespace,
@@ -930,7 +947,9 @@ impl Catalog for S3TablesCatalog {
                 &new_metadata_location,
                 Some(&table),
             )
-            .await?;
+            .await;
+        self.commit_pointers.forget(&table_ident);
+        let new_version = sent?;
 
         self.cache_put(&new_metadata_location, table.metadata_ref(), new_version)
             .await;

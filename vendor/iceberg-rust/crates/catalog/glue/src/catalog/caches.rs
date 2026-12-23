@@ -171,6 +171,8 @@ impl GlueCatalog {
 
         let version_id = glue_table.version_id.clone();
         let metadata_location = get_metadata_location(&glue_table.parameters)?;
+        self.commit_pointers
+            .note(table, &metadata_location, version_id.as_deref());
         Ok((metadata_location, version_id))
     }
 
@@ -236,8 +238,14 @@ impl GlueCatalog {
         table_ident: &TableIdent,
         commit: &mut TableCommit,
     ) -> Result<(Table, Option<String>, String)> {
-        let (service_location, version_id) = self.get_table_pointer(table_ident).await?;
         let base_loc = commit.base_metadata_location().map(str::to_string);
+        let (service_location, version_id) = match self
+            .commit_pointers
+            .token_for(table_ident, base_loc.as_deref())
+        {
+            Some(token) => (base_loc.clone().unwrap_or_default(), Some(token)),
+            None => self.get_table_pointer(table_ident).await?,
+        };
         let provided = commit.take_base_table();
         let provided_loc = provided
             .as_ref()

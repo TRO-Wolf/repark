@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 use aws_config::{BehaviorVersion, SdkConfig};
 use datafusion::execution::runtime_env::RuntimeEnvBuilder;
 use datafusion::prelude::{DataFrame, SessionConfig, SessionContext};
-use iceberg::{Catalog, NamespaceIdent, TableIdent};
+use iceberg::{Catalog, ErrorKind, NamespaceIdent, TableIdent};
 use repark_common::{Error, Result};
 use repark_iceberg::catalog::session_tables::session_catalog_provider;
 
@@ -57,6 +57,7 @@ use df_guards::{
 };
 pub use df_guards::{case_bind as frame_names, insert_struct_setop_after_coercion, struct_walk};
 pub use df_guards::{cast_shield_udf, scalar_nullable};
+pub use repark_iceberg::catalog::session_tables::statement;
 pub(crate) use spill::BYTES_PER_GB;
 pub use spill::REPARK_OWNED_DATAFUSION_PSEUDO_KEYS;
 #[cfg(test)]
@@ -726,13 +727,15 @@ impl ReparkSession {
                 }
                 let handle = self.catalog_handle(catalog)?;
                 let namespace = NamespaceIdent::new(namespace.clone());
-                if matches!(handle.namespace_exists(&namespace).await, Ok(false)) {
-                    return Ok(false);
+                let table = TableIdent::new(namespace.clone(), table.clone());
+                match handle.table_exists(&table).await {
+                    Ok(found) => Ok(found),
+                    Err(error) if error.kind() == ErrorKind::NamespaceNotFound => Ok(false),
+                    Err(error) => match handle.namespace_exists(&namespace).await {
+                        Ok(false) => Ok(false),
+                        _ => Err(iceberg_err(error)),
+                    },
                 }
-                handle
-                    .table_exists(&TableIdent::new(namespace, table.clone()))
-                    .await
-                    .map_err(iceberg_err)
             }
             _ => Err(Error::DataFusion(format!(
                 "tableExists supports `catalog.namespace.table` or a bare temp-view name, \
