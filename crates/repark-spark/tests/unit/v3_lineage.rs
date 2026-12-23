@@ -498,32 +498,178 @@ async fn row_id_values(ctx: &SessionContext, catalogs: &CatalogRegistry, sql: &s
     values
 }
 
-#[tokio::test]
-async fn join_naming_lineage_refuses_v3_rowid2() {
-    let warehouse = TempDir::new().unwrap();
-    let (ctx, catalogs) = setup_allow_create_format_version_3(&warehouse).await;
-    run(
-        &ctx,
-        &catalogs,
+async fn answer(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    sql: &str,
+) -> (Vec<String>, Vec<String>) {
+    use datafusion::arrow::util::display::array_value_to_string;
+
+    let frame = execute(ctx, catalogs, sql)
+        .await
+        .unwrap_or_else(|err| panic!("{sql}: {err}"));
+    let names = frame
+        .schema()
+        .fields()
+        .iter()
+        .map(|field| field.name().clone())
+        .collect();
+    let mut rows = Vec::new();
+    for batch in frame.collect().await.expect(sql) {
+        for row in 0..batch.num_rows() {
+            let cells: Vec<String> = batch
+                .columns()
+                .iter()
+                .map(|column| array_value_to_string(column, row).expect("cell"))
+                .collect();
+            rows.push(cells.join("|"));
+        }
+    }
+    rows.sort();
+    (names, rows)
+}
+
+async fn with_two_commits(ctx: &SessionContext, catalogs: &CatalogRegistry) {
+    for statement in [
         "CREATE TABLE ice.sales.lin3 (id INT, name STRING) USING iceberg \
          TBLPROPERTIES ('format-version'='3')",
-    )
-    .await;
+        "INSERT INTO ice.sales.lin3 VALUES (1, 'a'), (2, 'b'), (3, 'c')",
+        "INSERT INTO ice.sales.lin3 VALUES (4, 'd')",
+        "CREATE TABLE ice.sales.keys (r BIGINT, x STRING) USING iceberg",
+        "INSERT INTO ice.sales.keys VALUES (0, 'zero'), (3, 'three'), (9, 'none')",
+    ] {
+        run(ctx, catalogs, statement).await;
+    }
+}
+
+#[tokio::test]
+async fn a_filter_on_a_lineage_column_answers() {
+    let warehouse = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup_allow_create_format_version_3(&warehouse).await;
+    with_two_commits(&ctx, &catalogs).await;
+    for (filter, expected) in [
+        ("_row_id = 2", vec!["3"]),
+        ("2 = _row_id", vec!["3"]),
+        ("_row_id = 99", vec![]),
+        ("_row_id = 2 AND id = 3", vec!["3"]),
+        ("_row_id = 2 AND id = 1", vec![]),
+        ("_row_id = 2 OR id = 1", vec!["1", "3"]),
+        ("NOT (_row_id = 2)", vec!["1", "2", "4"]),
+        ("_row_id IN (0, 3)", vec!["1", "4"]),
+        ("_last_updated_sequence_number = 2", vec!["4"]),
+        (
+            "_last_updated_sequence_number = 1 AND _row_id = 0",
+            vec!["1"],
+        ),
+    ] {
+        let sql = format!("SELECT id FROM ice.sales.lin3 WHERE {filter}");
+        assert_eq!(answer(&ctx, &catalogs, &sql).await.1, expected, "{filter}");
+    }
+}
+
+#[tokio::test]
+async fn a_join_on_a_lineage_column_answers_and_hides_it_from_a_wildcard() {
+    let warehouse = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup_allow_create_format_version_3(&warehouse).await;
+    with_two_commits(&ctx, &catalogs).await;
+    let two = "ice.sales.lin3 a JOIN ice.sales.keys k ON a._row_id = k.r";
+    for (sql, names, rows) in [
+        (
+            format!("SELECT * FROM {two}"),
+            vec!["id", "name", "r", "x"],
+            vec!["1|a|0|zero", "4|d|3|three"],
+        ),
+        (
+            format!("SELECT a.*, k.x, a._row_id FROM {two}"),
+            vec!["id", "name", "x", "_row_id"],
+            vec!["1|a|zero|0", "4|d|three|3"],
+        ),
+        (
+            format!("SELECT k.*, a.id FROM {two} WHERE _last_updated_sequence_number = 2"),
+            vec!["r", "x", "id"],
+            vec!["3|three|4"],
+        ),
+        (
+            "SELECT lin3.id, x FROM ice.sales.lin3 JOIN ice.sales.keys ON _row_id = r".to_string(),
+            vec!["id", "x"],
+            vec!["1|zero", "4|three"],
+        ),
+        (
+            "SELECT * FROM ice.sales.lin3 a LEFT SEMI JOIN ice.sales.keys k ON a._row_id = k.r"
+                .to_string(),
+            vec!["id", "name"],
+            vec!["1|a", "4|d"],
+        ),
+        (
+            "SELECT a.id, b.id FROM ice.sales.lin3 a JOIN ice.sales.lin3 b \
+             ON a._row_id = b._row_id + 1"
+                .to_string(),
+            vec!["id", "id"],
+            vec!["2|1", "3|2", "4|3"],
+        ),
+        (
+            "SELECT * EXCEPT (name), _row_id FROM ice.sales.lin3 WHERE _row_id > 1".to_string(),
+            vec!["id", "_row_id"],
+            vec!["3|2", "4|3"],
+        ),
+    ] {
+        let (seen_names, seen_rows) = answer(&ctx, &catalogs, &sql).await;
+        assert_eq!(seen_names, names, "{sql}");
+        assert_eq!(seen_rows, rows, "{sql}");
+    }
+}
+
+#[tokio::test]
+async fn a_join_that_cannot_be_served_still_refuses() {
+    let warehouse = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup_allow_create_format_version_3(&warehouse).await;
+    with_two_commits(&ctx, &catalogs).await;
+    run(&ctx, &catalogs, "CREATE NAMESPACE ice.other").await;
     run(
         &ctx,
         &catalogs,
-        "INSERT INTO ice.sales.lin3 SELECT * FROM src",
+        "CREATE TABLE ice.other.lin3 (id INT) USING iceberg",
     )
     .await;
-    let err = execute(
+    for (sql, kind) in [
+        (
+            "SELECT a._row_id FROM ice.sales.lin3 a JOIN ice.sales.lin3 b USING (id)",
+            "USING",
+        ),
+        (
+            "SELECT a._row_id FROM ice.sales.lin3 a NATURAL JOIN ice.sales.keys",
+            "NATURAL",
+        ),
+        (
+            "SELECT * EXCEPT (x) FROM ice.sales.lin3 a JOIN ice.sales.keys k ON a._row_id = k.r",
+            "EXCEPT",
+        ),
+        (
+            "SELECT 1 FROM ice.sales.lin3 JOIN ice.other.lin3 ON _row_id = 1",
+            "without an alias",
+        ),
+        (
+            "SELECT 1 FROM ice.sales.lin3 a JOIN (SELECT 1 AS r) q ON a._row_id = q.r",
+            "subqueries",
+        ),
+    ] {
+        let error = execute(&ctx, &catalogs, sql)
+            .await
+            .expect_err("not served")
+            .to_string();
+        assert_v3_rowid2(&error, kind);
+    }
+    let ambiguous = execute(
         &ctx,
         &catalogs,
-        "SELECT * FROM ice.sales.lin3 a JOIN ice.sales.lin3 b ON a.id = b.id \
-         WHERE a._row_id IS NOT NULL",
+        "SELECT a.id FROM ice.sales.lin3 a JOIN ice.sales.lin3 b ON a.id = b.id WHERE _row_id = 2",
     )
     .await
-    .expect_err("join plus lineage must refuse, not emit HashMap-ordered columns");
-    assert_v3_rowid2(&err.to_string(), "joins");
+    .expect_err("two tables serve the column");
+    assert!(
+        ambiguous.to_string().to_lowercase().contains("ambiguous"),
+        "{ambiguous}"
+    );
 }
 
 #[tokio::test]

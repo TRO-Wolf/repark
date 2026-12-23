@@ -8,6 +8,7 @@ use datafusion::error::{DataFusionError, Result};
 use datafusion::logical_expr::{Expr, Operator};
 use iceberg::expr::{Predicate, Reference};
 use iceberg::spec::Datum;
+use iceberg::table::Table;
 
 use crate::catalog::uuid_presentation::convert_uuid_column;
 
@@ -71,12 +72,17 @@ pub fn conform_batch(
 }
 
 #[must_use]
-pub fn iceberg_predicate_from_filters(filters: &[Expr]) -> Option<Predicate> {
-    let converted: Vec<Predicate> = filters.iter().filter_map(equality_predicate).collect();
-    converted.into_iter().reduce(Predicate::and)
+pub fn iceberg_predicate_from_filters(table: &Table, filters: &[Expr]) -> Option<Predicate> {
+    let schema = table.metadata().current_schema();
+    filters
+        .iter()
+        .filter_map(|filter| {
+            equality_on_a_column(filter, |name| schema.field_by_name(name).is_some())
+        })
+        .reduce(Predicate::and)
 }
 
-fn equality_predicate(expr: &Expr) -> Option<Predicate> {
+fn equality_on_a_column(expr: &Expr, is_stored: impl Fn(&str) -> bool) -> Option<Predicate> {
     let Expr::BinaryExpr(binary) = expr else {
         return None;
     };
@@ -84,7 +90,8 @@ fn equality_predicate(expr: &Expr) -> Option<Predicate> {
         return None;
     }
     let (name, literal) = column_eq_literal(binary.left.as_ref(), binary.right.as_ref())
-        .or_else(|| column_eq_literal(binary.right.as_ref(), binary.left.as_ref()))?;
+        .or_else(|| column_eq_literal(binary.right.as_ref(), binary.left.as_ref()))
+        .filter(|(name, _)| is_stored(name))?;
     let datum = scalar_to_datum(literal)?;
     Some(Reference::new(name).equal_to(datum))
 }

@@ -235,7 +235,9 @@ python/repark/tests/iceberg/test_ice_views_6_temp_errors.py	0	2.574
 python/repark/tests/iceberg/test_iceberg_hygiene.py	0	0.157
 python/repark/tests/iceberg/test_iceberg_load_path.py	5	3.346
 python/repark/tests/iceberg/test_local_catalog_discovery.py	2	8.0
+python/repark/tests/iceberg/test_local_drop_table.py	2	0
 python/repark/tests/iceberg/test_local_drop_recreate_stale_write_1.py	0	0.756
+python/repark/tests/iceberg/test_local_lost_file.py	1	0
 python/repark/tests/iceberg/test_maintenance_call.py	0	0.597
 python/repark/tests/iceberg/test_maintenance_policy_1.py	6	0.131
 python/repark/tests/iceberg/test_map_key_union_1.py	1	0.112
@@ -267,6 +269,7 @@ python/repark/tests/iceberg/test_v3_lineage_columns.py	5	0.133
 python/repark/tests/iceberg/test_v3_live_file_order.py	6	0.138
 python/repark/tests/iceberg/test_v3_live_oracle.py	3	5.752
 python/repark/tests/iceberg/test_v3_multiarg_1.py	5	0.007
+python/repark/tests/iceberg/test_v3_row_id_filter_1.py	2	0
 python/repark/tests/iceberg/test_v3_statement_coverage.py	3	7.975
 python/repark/tests/iceberg/test_v3_upgrade.py	3	0.130
 python/repark/tests/iceberg/test_v3e3_fixtures.py	3	1.136

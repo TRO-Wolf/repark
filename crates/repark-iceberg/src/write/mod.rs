@@ -18,7 +18,7 @@ pub mod encryption;
 mod encryption_tests;
 pub mod fanout_order;
 #[cfg(test)]
-mod faulty_storage_tests;
+pub(crate) mod faulty_storage_tests;
 pub(crate) mod file_order;
 pub mod file_scoped_rewrite;
 pub mod format_version;
