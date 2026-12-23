@@ -1,0 +1,21 @@
+name: RePark Rust build cache save
+description: Save the build of a trusted run with the manifest of the sources it compiled.
+inputs:
+  key:
+    required: true
+    description: The key output of the restore action.
+  save:
+    required: true
+    description: The save output of the restore action.
+runs:
+  using: composite
+  steps:
+    - id: record
+      if: inputs.save == 'true'
+      shell: bash
+      run: python3 scripts/ci_rust_cache.py record >> "$GITHUB_OUTPUT"
+    - if: inputs.save == 'true' && steps.record.outputs.save == 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ${{ steps.record.outputs.paths }}
+        key: ${{ inputs.key }}

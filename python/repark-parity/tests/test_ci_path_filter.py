@@ -573,12 +573,18 @@ OUTCOMES = ("success", "failure")
 
 
 def _test_gate_passes(
-    changes: str, rust: str, run: str, engine: str, engine_run: str, bridge_run: str
+    changes: str,
+    rust: str,
+    run: str,
+    partitions: str,
+    engine: str,
+    engine_run: str,
+    bridge_run: str,
 ) -> bool:
     if changes != "success" or engine not in ("true", "false") or rust not in ("true", "false"):
         return False
     engine_ok = engine == "false" or (engine_run == "success" and bridge_run == "success")
-    return engine_ok and (rust == "false" or run == "success")
+    return engine_ok and (rust == "false" or (run == "success" and partitions == "success"))
 
 
 def test_rust_test_gate_on_the_real_job_graph_with_both_engine_jobs() -> None:
@@ -586,6 +592,7 @@ def test_rust_test_gate_on_the_real_job_graph_with_both_engine_jobs() -> None:
     gate = _job_block(text, "rust-test-gate")
     engine = _job_block(text, "engine")
     bridge = _job_block(text, "engine-bridge")
+    partitions = _job_block(text, "rust-test-run")
     rust_if = _field(_job_block(text, "rust-test"), "if")
     engine_if = _field(engine, "if")
     bridge_if = _field(bridge, "if")
@@ -594,37 +601,72 @@ def test_rust_test_gate_on_the_real_job_graph_with_both_engine_jobs() -> None:
     assert bridge_if == engine_if
     assert _field(engine, "needs") == "changes"
     assert _field(bridge, "needs") == "changes"
-    assert _field(gate, "needs") == "[changes, rust-test, engine, engine-bridge]"
+    assert _field(partitions, "needs") == "rust-test"
+    assert re.search(r"(?m)^    if:", partitions) is None
+    assert "fail-fast: false" in partitions
+    assert _field(gate, "needs") == "[changes, rust-test, rust-test-run, engine, engine-bridge]"
     assert _field(gate, "if") == "always()"
     assert _gate_env(gate) == {
         "RUST": "needs.changes.outputs.rust",
         "CHANGES": "needs.changes.result",
         "RUN": "needs.rust-test.result",
+        "PARTITIONS": "needs.rust-test-run.result",
         "ENGINE": "needs.changes.outputs.engine",
         "ENGINE_RUN": "needs.engine.result",
         "BRIDGE_RUN": "needs.engine-bridge.result",
     }
     script = _gate_script(gate)
-    outcomes = list(itertools.product(OUTCOMES, repeat=3))
+    outcomes = list(itertools.product(OUTCOMES, RESULTS, OUTCOMES, OUTCOMES))
     for changes in RESULTS:
         for rust in CLASSIFIER:
             for engine_output in CLASSIFIER:
-                for rust_outcome, engine_outcome, bridge_outcome in outcomes:
+                for rust_outcome, part_outcome, engine_outcome, bridge_outcome in outcomes:
                     run = _run_job_result(changes, rust, rust_if, rust_outcome)
+                    parts = part_outcome if run == "success" else "skipped"
                     engine_run = _run_job_result(changes, engine_output, engine_if, engine_outcome)
                     bridge_run = _run_job_result(changes, engine_output, bridge_if, bridge_outcome)
                     env = {
                         "CHANGES": changes,
                         "RUST": rust,
                         "RUN": run,
+                        "PARTITIONS": parts,
                         "ENGINE": engine_output,
                         "ENGINE_RUN": engine_run,
                         "BRIDGE_RUN": bridge_run,
                     }
                     expected = _test_gate_passes(
-                        changes, rust, run, engine_output, engine_run, bridge_run
+                        changes, rust, run, parts, engine_output, engine_run, bridge_run
                     )
                     assert _gate_passes(script, env) is expected, env
+
+
+def test_the_partitions_cover_every_slice_of_one_archive() -> None:
+    text = (_WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+    build = _job_block(text, "rust-test")
+    partitions = _job_block(text, "rust-test-run")
+    matrix = re.search(r"(?m)^        partition: \[([\d, ]+)\]$", partitions)
+    assert matrix is not None
+    numbers = [int(number) for number in matrix.group(1).split(",")]
+    command = re.search(r'TEST_PARTITION="\$PARTITION/(\d+)"', partitions)
+    assert command is not None
+    count = int(command.group(1))
+    assert numbers == list(range(1, count + 1))
+    assert f"partition ${{{{ matrix.partition }}}} of {count})" in partitions
+    archive = 'NEXTEST_ARCHIVE="$RUNNER_TEMP/workspace-tests.tar.zst"'
+    assert f"run: make rust-test-archive {archive}" in build
+    assert "run: python3 scripts/run_doctests.py" in build
+    assert "run: ./scripts/check_matrix_test_liveness.sh" in build
+    assert "name: rust-tests\n          path: ${{ runner.temp }}/workspace-tests.tar.zst" in build
+    assert "name: rust-tests\n          path: ${{ runner.temp }}/rust-tests" in partitions
+    assert 'NEXTEST_ARCHIVE="$RUNNER_TEMP/rust-tests/workspace-tests.tar.zst"' in partitions
+    makefile = (_REPO / "Makefile").read_text(encoding="utf-8")
+    for recipe in (
+        "cargo nextest archive --locked --workspace $(ENGINE_EXCLUDES) "
+        "--archive-file $(NEXTEST_ARCHIVE)",
+        "cargo nextest run --archive-file $(NEXTEST_ARCHIVE) --workspace-remap . "
+        "--partition count:$(TEST_PARTITION)",
+    ):
+        assert f"\t{recipe}\n" in makefile, recipe
 
 
 def test_rust_test_gate_fails_on_either_engine_job_and_passes_when_both_are_skipped() -> None:
@@ -639,8 +681,10 @@ def test_rust_test_gate_fails_on_either_engine_job_and_passes_when_both_are_skip
             assert not _gate_passes(script, {**base, **ran, job: result}), (job, result)
     skipped = {"ENGINE": "false", "ENGINE_RUN": "skipped", "BRIDGE_RUN": "skipped"}
     assert _gate_passes(script, {**base, **skipped})
-    rust = {"CHANGES": "success", "RUST": "true", "RUN": "success"}
+    rust = {"CHANGES": "success", "RUST": "true", "RUN": "success", "PARTITIONS": "success"}
     assert _gate_passes(script, {**rust, **skipped})
+    for result in ("failure", "cancelled", "skipped"):
+        assert not _gate_passes(script, {**rust, **skipped, "PARTITIONS": result}), result
 
 
 def test_the_engine_jobs_and_their_warm_jobs_spell_no_crate_name() -> None:

@@ -23,23 +23,16 @@ def _job(workflow: str, name: str) -> str:
 
 def test_cache_policy_requires_a_trusted_event_and_ref() -> None:
     action = _ACTION.read_text(encoding="utf-8")
+    rust_cache = importlib.import_module("ci_rust_cache")
     assert 'default: "false"' in action.split("  writer:", 1)[1]
-    assert " ".join(action.split("save-if: >-", 1)[1].split("}}", 1)[0].split()) == (
-        "${{ inputs.writer == 'true' && "
-        "(github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging') && "
-        "(github.event_name == 'push' || github.event_name == 'schedule' || "
-        "github.event_name == 'workflow_dispatch')"
+    assert {"refs/heads/main", "refs/heads/staging"} == rust_cache.TRUSTED_REFS
+    assert {"push", "schedule", "workflow_dispatch"} == rust_cache.TRUSTED_EVENTS
+    assert "WRITER: ${{ inputs.writer }}" in action
+    assert "FAMILY: ${{ inputs.family }}" in action
+    assert rust_cache.WHEEL_FILES == ("python/repark/pyproject.toml",)
+    assert {"Cargo.lock", "rust-toolchain.toml", ".cargo/config.toml"} <= set(
+        rust_cache.GRAPH_FILES
     )
-    for setting in (
-        "shared-key: ${{ inputs.family }}",
-        "add-rust-environment-hash-key: true",
-        "cache-workspace-crates: false",
-        "cache-bin: false",
-        "hashFiles('Cargo.toml')",
-        "hashFiles('python/repark/pyproject.toml')",
-        "env-vars: REPARK_WORKSPACE REPARK_WHEEL",
-    ):
-        assert setting in action
     assert "github.sha" not in action
 
 
@@ -49,7 +42,7 @@ def test_cache_policy_requires_a_trusted_event_and_ref() -> None:
         ("smoke", "build", "warm-wheel", "wheel"),
         ("ci", "rust-lint", "warm-lint", "lint"),
         ("ci", "rust-test", "warm-test", "test"),
-        ("ci", "rust-test-cluster", "warm-cluster", "test-cluster"),
+        ("cluster-nightly", "cluster", "warm-cluster", "test-cluster"),
         ("ci", "engine", "warm-engine", "engine"),
         ("ci", "engine-bridge", "warm-engine-bridge", "engine-bridge"),
     ],
@@ -172,8 +165,9 @@ def test_only_the_engine_grids_use_optimized_test_binaries() -> None:
     setting = 'CARGO_PROFILE_TEST_OPT_LEVEL: "1"'
     assert setting in _job("ci", "engine")
     assert setting in _job("cache-warm", "warm-engine")
-    for name in ("engine-bridge", "rust-test", "rust-test-cluster"):
+    for name in ("engine-bridge", "rust-test"):
         assert "CARGO_PROFILE_TEST_OPT_LEVEL:" not in _job("ci", name)
+    assert "CARGO_PROFILE_TEST_OPT_LEVEL:" not in _job("cluster-nightly", "cluster")
 
 
 def test_long_engine_checks_start_first_without_changing_test_selection() -> None:
