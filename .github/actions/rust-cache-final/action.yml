@@ -1,0 +1,43 @@
+name: RePark Rust build cache
+description: Restore the newest compatible build of a family, its dependencies and path crates, and give unchanged sources the time that build compiled them.
+inputs:
+  family:
+    required: true
+    description: Build configuration shared by the consumer and its warmer.
+  writer:
+    required: false
+    default: "false"
+    description: Allow a successful integration build or trusted warmer to save its build.
+outputs:
+  cache-hit:
+    description: The restored build has the same dependency graph, toolchain and build environment.
+    value: ${{ steps.stamp.outputs.cache-hit }}
+  key:
+    description: Key a trusted run saves its build under.
+    value: ${{ steps.key.outputs.key }}
+  save:
+    description: Whether this run may save its build.
+    value: ${{ steps.key.outputs.save }}
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      env:
+        FAMILY: ${{ inputs.family }}
+        WRITER: ${{ inputs.writer }}
+      run: python3 scripts/ci_rust_cache.py key >> "$GITHUB_OUTPUT"
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      id: restore
+      with:
+        path: ${{ steps.key.outputs.paths }}
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.restore-keys }}
+    - id: stamp
+      shell: bash
+      env:
+        MATCHED: ${{ steps.restore.outputs.cache-matched-key }}
+        GRAPH: ${{ steps.key.outputs.graph }}
+      run: python3 scripts/ci_rust_cache.py stamp >> "$GITHUB_OUTPUT"
+    - shell: bash
+      run: touch "$RUNNER_TEMP/repark-cache-restored"

@@ -257,3 +257,6 @@ debug = true
 strip = false
 lto = false
 codegen-units = 16
+
+[workspace.metadata.ci1]
+probe = 1
