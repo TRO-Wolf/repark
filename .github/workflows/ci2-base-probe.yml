@@ -1,0 +1,36 @@
+name: ci2 base probe
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: github.head_ref == 'ci2/scratch-base'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: scripts
+      - env:
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ github.sha }}
+          ACTION: ${{ github.event.action }}
+          ROUND: "1"
+        run: |
+          echo "round=$ROUND action=$ACTION event-base=$EVENT_BASE event-head=$EVENT_HEAD merge=$HEAD_SHA"
+          git log -1 --format='merge parents: %P' "$HEAD_SHA"
+          echo "origin/staging: $(git rev-parse origin/staging)"
+          echo "paths from the event base: $(git diff --name-only "$EVENT_BASE" "$HEAD_SHA" | wc -l)"
+          echo "paths from the merge's first parent: $(git diff --name-only "$HEAD_SHA^1" "$HEAD_SHA" | wc -l)"
+          echo "classifier from the event base:"
+          python3 scripts/ci_path_filter.py --base "$EVENT_BASE" --head "$HEAD_SHA" 2>/dev/null
+          echo "classifier from the merge's first parent:"
+          python3 scripts/ci_path_filter.py --base "$HEAD_SHA^1" --head "$HEAD_SHA" 2>/dev/null
