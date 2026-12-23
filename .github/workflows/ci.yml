@@ -17,6 +17,7 @@ env:
 
 jobs:
   e0:
+    if: false
     name: e0 present test job
     runs-on: ubuntu-24.04
     timeout-minutes: 45

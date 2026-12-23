@@ -108,4 +108,4 @@ mod tests {
     }
 }
 
-const _CI1_PROBE: u8 = 1;
+const _CI1_PROBE: u8 = 2;
