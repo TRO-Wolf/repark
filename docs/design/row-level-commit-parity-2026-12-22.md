@@ -117,3 +117,80 @@ Registered, not changed: a `DELETE` that empties every data file it touches is `
 layout gives each touched file its own rows and `overwrite` when survivors share a file. RePark keeps
 files apart that Spark merged when a file is larger than 10 MiB or `repartition_file_min_size` is 1.
 The layout decides the label; the label is not a reason to change the layout.
+
+## 3. Row ids on format version 3
+
+### The rules
+
+- A row written by an `INSERT`, or a new row of a `MERGE`, has a null `_row_id` and a null
+  `_last_updated_sequence_number` in the file; it reads as `first_row_id + position` and the sequence
+  number of its file.
+- A row a statement changed is written with its `_row_id` and a null sequence number.
+- A row a statement copied unchanged is written with both values.
+- After an upgrade from version 2, the files written before it have no `first_row_id`; their rows read
+  null. The first version-3 snapshot gives every such data manifest a `first_row_id`, so their rows
+  then read `first_row_id + position`. A copy-on-write rewrite of such a file must keep the position
+  of every row, or the inherited ids move.
+- Spark does not fix the order across source files. Within one source file, rows keep their order:
+  copy-on-write writes the file's rows in place, and merge-on-read writes the changed rows in scan
+  order. Across files, the order is Spark's planning order. Two Spark runs of the same 40 generated
+  sequences gave different ids in 6 of them, and every other column was equal: four copies of a table
+  into itself, one merge-on-read `UPDATE` and one partitioned copy-on-write `UPDATE` after an
+  upgrade. A probe of 12 files written before an upgrade, with one row changed in each, gave the
+  changed rows neither the order of the file names nor the order in which the files were written.
+- So RePark keeps this rule, and the generated check holds both engines to it: the rows that take an
+  id in a statement get the same set of ids as in Spark, and their ids increase with their position in
+  the file they came from. Every other value is compared exactly, and an id given that way is then
+  compared through the pairing of that statement.
+
+### What Spark answers, and RePark before and after
+
+75 scenarios, 62 equal before.
+
+| Case | Spark | RePark before | RePark after |
+|---|---|---|---|
+| copy-on-write `UPDATE`, `MERGE` after an upgrade, unpartitioned and partitioned, after a version-2 delete, twice | the changed row keeps its place in the rewritten file | changed rows are written after the kept rows, so the inherited ids of the rows behind them move | every row keeps its place |
+| `INSERT INTO t SELECT ... FROM t` after such an `UPDATE` | new ids in the source order | follows the order above | follows the kept order |
+| merge-on-read and non-upgraded tables | — | equal | equal |
+| `INSERT OVERWRITE t SELECT ... FROM t` partitioned, and a merge-on-read self insert | new ids in Spark's task order | new ids in partition order | the same set of ids in RePark's order, which the ruling of 2026-12-22 counts as equal |
+| `CREATE TABLE ... AS SELECT _row_id ...`, `INSERT ... SELECT _row_id ...` | answers; the copy holds the source ids as data, its own ids are new | refused | answers as Spark does, the same set of new ids |
+| lineage columns with `VERSION AS OF`, `TIMESTAMP AS OF`, a branch, a tag, with a projection and a filter | answers from that snapshot | refused, `V3-ROWID-2` | answers from that snapshot, equal |
+
+After: 70 of the 75 scenarios equal. The other 5 are copies (`INSERT INTO t SELECT ... FROM t`,
+`INSERT OVERWRITE t SELECT ... FROM t` and `INSERT INTO c SELECT ... FROM t`) whose new ids are the
+same set in another order across source files. The ruling covers copies of a table into itself;
+the copy into another table reads the same way and is the same case.
+
+### The generated check
+
+`python/repark/tests/iceberg/test_v3_lineage_sequences.py` generates 40 sequences from seed
+`20261223` (`_v3_lineage_sequences_cells.py`): a table of version 3, or of version 2 upgraded to 3,
+copy-on-write or merge-on-read, partitioned or not, and four to seven random `INSERT`, `UPDATE`,
+`DELETE`, `MERGE` and copy statements. It reads every row with `_row_id`,
+`_last_updated_sequence_number`, `_file` and `_pos` after each statement and checks that no two
+live rows share an id, that a row a statement did not change keeps both values, that rows which take
+an id keep the order of their source file, and that rows and lineage equal Spark's recorded
+answers under the rule above. `_record_v3_lineage_sequences_oracle.py --rewrite` records Spark's
+answers with Java 17, PySpark 4.1.2 and `SPARK_ICEBERG_JAR` naming the Iceberg 1.11.0 runtime;
+without `--rewrite` it compares and exits 1 on a difference. Pytest does not collect it.
+
+Spark satisfied the rule for all 98 rows that took an id in a statement. The wheel of the base
+failed the file-order check and 11 of 40 sequences: seven copy-on-write sequences after an upgrade,
+where the ids did not keep the order of their file, and four merge-on-read sequences whose sequence
+numbers were lower than Spark's, because RePark did not commit the statements that changed nothing.
+The head passes all 40, on four processors.
+
+### Tables RePark already wrote
+
+The wheel of the base passed both invariants on all 40 sequences: no two live rows shared an id, and
+a row a statement did not change kept its id and sequence number. What differs in a table it wrote:
+
+- a copy-on-write `UPDATE` or `MERGE`, a `MERGE` that deletes included, that rewrote a file written before an upgrade to
+  version 3, as the first version-3 commit to touch that file, gave the rows of that file their ids
+  in another order than their positions: the changed rows took the last ids. Seven of the 40 base
+  sequences show it. The ids are unique and
+  stay as they read now; this change does not rewrite them.
+- statements that changed nothing committed no snapshot, so later sequence numbers are lower than
+  Spark's would be. That is history, not a fault in the rows.
+- reads of lineage columns under time travel, and copies that read them, were refused, so no table
+  holds a wrong value from them.

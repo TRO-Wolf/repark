@@ -16472,6 +16472,19 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
     filters compared with the unfiltered read), `crates/repark-spark/tests/unit/v3_lineage.rs`,
     `crates/repark-sql/src/v3/partitioned_equality_deletes.rs` (native door) and matrix cell
     `V3-RL-FILTER`.
+  - **Dated 2026-12-23, time travel, `INSERT … SELECT` and CTAS FIXED on the Spark door.** A
+    read of `_row_id` or `_last_updated_sequence_number` under `VERSION AS OF` a snapshot, a tag or
+    a branch, `TIMESTAMP AS OF`, `t.branch_b` and `t.tag_t1`, with a projection and a filter,
+    answers from the pinned snapshot as Spark does; a tag or snapshot reads that snapshot's
+    schema, a branch the table's current one. `INSERT INTO`, `INSERT OVERWRITE … SELECT` and
+    `CREATE TABLE … AS SELECT` that read the two columns store their values as data, and the rows
+    they write take new ids. CTEs, subqueries and `USING` joins still refuse, and the native door
+    still refuses time travel. Measured against live PySpark 4.1.2 + Iceberg 1.11.0 on
+    2026-12-22 ([row-level commit parity](design/row-level-commit-parity-2026-12-22.md#3-row-ids-on-format-version-3)).
+    Pins: `crates/repark-spark/tests/unit/v3_lineage.rs`
+    `time_travel_naming_lineage_reads_the_pinned_snapshot`,
+    `python/repark/tests/iceberg/test_v3_lineage_columns.py` and
+    `python/repark/tests/iceberg/test_v3_lineage_sequences.py`.
 
 - **V3-COW-1** — measured 2026-08-24, admitted as a BACKLOG row (see §7), and **FIXED
   (V3-8, 2026-09-02)** in place there. Left this queue. Its merge-on-read residual is

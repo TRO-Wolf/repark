@@ -9,7 +9,7 @@ use datafusion::physical_plan::ExecutionPlan;
 use datafusion::prelude::SessionContext;
 use futures::StreamExt;
 use iceberg::Catalog;
-use iceberg::spec::{DataFile, ManifestContentType};
+use iceberg::spec::{DataFile, FormatVersion, ManifestContentType};
 use iceberg::table::Table;
 use repark_common::spark_error;
 use tracing::Instrument;
@@ -49,6 +49,7 @@ pub(super) async fn plan_and_commit_cow(
         };
         let mut rows: Vec<Arc<dyn ExecutionPlan>> = Vec::new();
         let mut rewrite_scratches = cow_scratch::MergeScratchGuard::new(ctx);
+        let affected_files = resolve_affected_data_files(table, snapshot_id, &affected).await?;
         if !affected.is_empty() {
             let rewrite_scratch = cow_scratch::maybe_register_file_scoped_rewrite_target(
                 ctx,
@@ -65,6 +66,11 @@ pub(super) async fn plan_and_commit_cow(
                 rewrite_scratches.push(path_table.clone());
                 sql.rewrite_sql_path_semijoin(sql.target_name, &path_table, write_schema)
             };
+            let rewrite_sql = if rows_inherit_their_position(table, &affected_files) {
+                sql.in_file_order(rewrite_sql)
+            } else {
+                rewrite_sql
+            };
             rows.push(rewrite_plan_checked(ctx, sql, &rewrite_sql, write_schema).await?);
         }
         for index in 0..spec.not_matched.len() {
@@ -73,7 +79,7 @@ pub(super) async fn plan_and_commit_cow(
         }
         let (snapshot_extra, staging) = resolve_empty_session_write(ctx)?;
         let write = RowLevelWrite::new(ctx, table, write_schema, &staging);
-        let affected = resolve_affected_data_files(table, snapshot_id, &affected).await?;
+        let affected = affected_files;
         let write_result = if affected.is_empty() {
             write.write_new_rows(rows).await
         } else {
@@ -110,6 +116,11 @@ pub(super) async fn plan_and_commit_cow(
     )
     .instrument(tracing::info_span!("merge.commit", files = file_count))
     .await
+}
+
+fn rows_inherit_their_position(table: &Table, affected: &[DataFile]) -> bool {
+    table.metadata().format_version() >= FormatVersion::V3
+        && affected.iter().any(|file| file.first_row_id().is_none())
 }
 
 pub(crate) async fn resolve_affected_data_files(

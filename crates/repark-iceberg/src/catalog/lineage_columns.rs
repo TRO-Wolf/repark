@@ -56,6 +56,13 @@ pub fn user_field_names(table: &Table) -> Vec<String> {
 pub struct LineageColumnsTableProvider {
     table: Table,
     schema: SchemaRef,
+    pinned: Option<PinnedRead>,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct PinnedRead {
+    snapshot_id: i64,
+    current_schema: bool,
 }
 
 impl LineageColumnsTableProvider {
@@ -69,6 +76,36 @@ impl LineageColumnsTableProvider {
         Ok(Self {
             table,
             schema: Arc::new(schema),
+            pinned: None,
+        })
+    }
+
+    #[allow(clippy::missing_errors_doc)]
+    pub fn try_new_at(table: Table, snapshot_id: i64, current_schema: bool) -> Result<Self> {
+        let metadata = table.metadata();
+        let read_schema = if current_schema {
+            metadata.current_schema().clone()
+        } else {
+            metadata
+                .snapshot_by_id(snapshot_id)
+                .ok_or_else(|| {
+                    datafusion::error::DataFusionError::Plan(format!(
+                        "snapshot id {snapshot_id} not found in table {}",
+                        table.identifier().name()
+                    ))
+                })?
+                .schema(metadata)
+                .map_err(iceberg_to_datafusion)?
+        };
+        let user = presented_arrow_schema(&read_schema).map_err(iceberg_to_datafusion)?;
+        let schema = append_lineage_fields(&user);
+        Ok(Self {
+            table,
+            schema: Arc::new(schema),
+            pinned: Some(PinnedRead {
+                snapshot_id,
+                current_schema,
+            }),
         })
     }
 }
@@ -132,9 +169,16 @@ impl TableProvider for LineageColumnsTableProvider {
             .collect();
         let partition = Arc::new(LineagePartition {
             table: self.table.clone(),
+            pinned: self.pinned,
             column_names,
             schema: Arc::clone(&output_schema),
-            filter: iceberg_predicate_from_filters(&self.table, filters),
+            filter: match self.pinned {
+                Some(PinnedRead {
+                    current_schema: false,
+                    ..
+                }) => None,
+                _ => iceberg_predicate_from_filters(&self.table, filters),
+            },
         });
         Ok(Arc::new(StreamingTableExec::try_new(
             output_schema,
@@ -150,6 +194,7 @@ impl TableProvider for LineageColumnsTableProvider {
 #[derive(Debug)]
 struct LineagePartition {
     table: Table,
+    pinned: Option<PinnedRead>,
     column_names: Vec<String>,
     schema: SchemaRef,
     filter: Option<Predicate>,
@@ -165,11 +210,12 @@ impl PartitionStream for LineagePartition {
         _ctx: Arc<TaskContext>,
     ) -> datafusion::physical_plan::SendableRecordBatchStream {
         let table = self.table.clone();
+        let pinned = self.pinned;
         let column_names = self.column_names.clone();
         let schema = Arc::clone(&self.schema);
         let filter = self.filter.clone();
         let stream = futures::stream::once(async move {
-            scan_lineage_batches(table, column_names, schema, filter).await
+            scan_lineage_batches(table, pinned, column_names, schema, filter).await
         })
         .try_flatten();
         Box::pin(RecordBatchStreamAdapter::new(
@@ -181,11 +227,26 @@ impl PartitionStream for LineagePartition {
 
 async fn scan_lineage_batches(
     table: Table,
+    pinned: Option<PinnedRead>,
     column_names: Vec<String>,
     schema: SchemaRef,
     filter: Option<Predicate>,
 ) -> Result<datafusion::physical_plan::SendableRecordBatchStream> {
-    let mut builder = table.scan().select(column_names).project_current_schema();
+    let mut builder = table.scan().select(column_names);
+    builder = match pinned {
+        None => builder.project_current_schema(),
+        Some(PinnedRead {
+            snapshot_id,
+            current_schema,
+        }) => {
+            let builder = builder.snapshot_id(snapshot_id);
+            if current_schema {
+                builder.project_current_schema()
+            } else {
+                builder
+            }
+        }
+    };
     if let Some(predicate) = filter {
         builder = builder.with_filter(predicate);
     }
