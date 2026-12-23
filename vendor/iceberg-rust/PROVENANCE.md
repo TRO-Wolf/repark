@@ -103,7 +103,11 @@ public. Behaviour did not change. Byte identity with the source ended for the fi
   with the `rustfmt` and the settings of the source repository.
 - `split/split_crates.py check` compares each moved file with the file before its move. It fails if
   a comment, a literal, an import or a line of code differs beyond crate paths, visibility, the test
-  gate and line wrapping. It needs the commits above in the history.
+  gate and line wrapping. The squash merges of #1651 and #1653 left the commits above out of the
+  history of `staging`, so it reads them, and each moved file, from the last commit of the split,
+  `32f464044`. GitHub keeps that commit under `refs/pull/1653/head`; fetch it with
+  `git fetch origin pull/1653/head`. The check first proves that the crates of the squash
+  `f5138762c` equal those of `32f464044`.
 - `split/split_crates.py balance ab08b7aab` counts all comments, literals and code in the vendored Rust
   files before the split and now, so it covers the refactors too.
 - `crates/iceberg` is the facade: every public path of the source still resolves.
@@ -138,6 +142,7 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/txn/src/transaction/row_delta.rs`, `overwrite_files_operation.rs` and `mod.rs` | The operation of a row delta and of an overwrite comes from one function that follows Iceberg 1.11.0: a row delta that only adds data files is `append` | A merge-on-read MERGE that only adds rows was labelled `overwrite`, where Spark writes `append`. See [the design](../../docs/design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit) |
 | `crates/txn/src/transaction/offset_property_retry_tests.rs` and `stage_only_publish_tests.rs` | The tests that pinned the 1.10.0 label expect `append`, and a staged data-only row delta replays onto a moved head | As above |
 | `crates/io/src/write_attempt.rs` and `crates/txn/src/transaction/mod.rs` | A commit that lands tells the write attempt, which forgets the files it recorded until then | A statement that committed once and then failed deleted files of the commit that had landed. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-commit-that-landed) |
+| `split/split_crates.py` | `check` reads the moved files and their history from the last commit of the split and first compares its crates with the squash on `staging` | The squash merges left the commits of the split out of the history, and `check` stopped on the first file that did not exist before its squash |
 
 Added files, written for RePark:
 
