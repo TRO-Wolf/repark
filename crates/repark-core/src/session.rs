@@ -527,7 +527,8 @@ impl ReparkSession {
                 let policy = spec
                     .props
                     .get(crate::catalog_config::WAREHOUSE_PROP)
-                    .map_or(LocationPolicy::RequireExplicitLocation, |warehouse| {
+                    .filter(|warehouse| !warehouse.trim().is_empty())
+                    .map_or(LocationPolicy::DatabaseLocationOnly, |warehouse| {
                         LocationPolicy::DatabaseUnderWarehouse {
                             warehouse: warehouse.clone(),
                         }

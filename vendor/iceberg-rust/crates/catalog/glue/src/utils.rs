@@ -208,20 +208,24 @@ pub(crate) fn get_default_table_location(
     db_name: impl AsRef<str>,
     table_name: impl AsRef<str>,
     warehouse: impl AsRef<str>,
-) -> String {
+) -> Result<String> {
     let properties = namespace.properties();
 
     match properties.get(LOCATION) {
-        Some(location) => format!("{}/{}", location, table_name.as_ref()),
+        Some(location) => Ok(format!("{}/{}", location, table_name.as_ref())),
+        None if warehouse.as_ref().trim().is_empty() => Err(Error::new(
+            ErrorKind::DataInvalid,
+            "Cannot derive default warehouse location, warehouse path must not be null or empty",
+        )),
         None => {
             let warehouse_location = warehouse.as_ref().trim_end_matches('/');
 
-            format!(
+            Ok(format!(
                 "{}/{}.db/{}",
                 warehouse_location,
                 db_name.as_ref(),
                 table_name.as_ref()
-            )
+            ))
         }
     }
 }
@@ -357,9 +361,13 @@ mod tests {
 
         let expected = "db_location/my_table";
         let result =
-            get_default_table_location(&namespace, db_name, table_name, "warehouse_location");
+            get_default_table_location(&namespace, db_name, table_name, "warehouse_location")?;
 
         assert_eq!(expected, result);
+        assert_eq!(
+            get_default_table_location(&namespace, "my_db", table_name, "")?,
+            expected
+        );
 
         Ok(())
     }
@@ -372,9 +380,27 @@ mod tests {
 
         let expected = "warehouse_location/default.db/my_table";
         let result =
-            get_default_table_location(&namespace, db_name, table_name, "warehouse_location");
+            get_default_table_location(&namespace, db_name, table_name, "warehouse_location")?;
 
         assert_eq!(expected, result);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_get_default_table_location_without_warehouse() -> Result<()> {
+        let namespace = Namespace::new(NamespaceIdent::new("default".into()));
+        let db_name = validate_namespace(namespace.name())?;
+
+        for warehouse in ["", "  "] {
+            let refused = get_default_table_location(&namespace, &db_name, "my_table", warehouse)
+                .expect_err("no location can be derived");
+            assert_eq!(refused.kind(), ErrorKind::DataInvalid);
+            assert_eq!(
+                refused.message(),
+                "Cannot derive default warehouse location, warehouse path must not be null or empty"
+            );
+        }
 
         Ok(())
     }
