@@ -7,7 +7,7 @@ import warnings
 from typing import TYPE_CHECKING, Any
 
 from repark.errors import PySparkTypeError
-from repark.spark.dataframe import cache_handle
+from repark.spark.dataframe import cache_handle, notebook_html
 from repark.spark.dataframe.plan_collapse import (
     _box_rule,
     _column_widths,
@@ -250,6 +250,61 @@ def _repr_html(frame: DataFrame) -> str | None:
     if has_more:
         html = f"{html}\nonly showing top {max_rows} row" + ("s" if max_rows != 1 else "")
     return html
+
+
+def _notebook_html(frame: DataFrame) -> str | None:
+    if "display_style" not in frame._alive_token:
+        return _native_notebook_html(frame)
+    if _resolve_display_style(frame) == "spark":
+        return _repr_html(frame)
+    return _spark_notebook_html(frame)
+
+
+def _notebook_preview(frame: DataFrame, limit: int) -> Any:
+    if _use_bridge_peek(frame):
+        return frame._consume_map_in_arrow_batches(max_output_rows=limit)
+    return frame.limit(limit).to_arrow()
+
+
+def _native_notebook_html(frame: DataFrame) -> str:
+    max_rows = 20
+    try:
+        table = _notebook_preview(frame, max_rows + 1)
+    except RuntimeError as error:
+        return notebook_html._format_html_notice(f"DataFrame[<error>: {error}]")
+    has_more = table.num_rows > max_rows
+    shown = table.slice(0, max_rows)
+    return notebook_html._format_html_table(
+        list(shown.schema.names),
+        [str(field.type) for field in shown.schema],
+        notebook_html._native_rows(shown),
+        has_more=has_more,
+        max_rows=max_rows,
+    )
+
+
+def _spark_notebook_html(frame: DataFrame) -> str | None:
+    if not frame._alive_token.get("alive", True):
+        return notebook_html._format_html_notice("DataFrame[<closed session>]")
+    enabled = _conf_lookup(frame, "spark.sql.repl.eagerEval.enabled")
+    if enabled is not None and enabled.strip().lower() == "false":
+        return None
+    max_rows, truncate = _eager_eval_limits(frame)
+    try:
+        table = _notebook_preview(frame, max_rows + 1)
+        types = [type_text for _, type_text in frame.dtypes]
+    except RuntimeError as error:
+        return notebook_html._format_html_notice(f"DataFrame[<error>: {error}]")
+    has_more = table.num_rows > max_rows
+    shown = table.slice(0, max_rows)
+    return notebook_html._format_html_table(
+        list(shown.column_names),
+        types,
+        notebook_html._spark_rows(shown),
+        truncate=truncate,
+        has_more=has_more,
+        max_rows=max_rows,
+    )
 
 
 def _use_bridge_peek(frame: DataFrame) -> bool:

@@ -6665,6 +6665,27 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   FA-6 was withdrawn (2026-10-08)"; the open ask is
   `task/roadmap/mid-term/fa-6-duplicate-view-schemas-card-2026-10-08.md`.
 
+### FA-7 — a notebook shows the RePark table by default; PySpark shows no HTML until eagerEval is on
+
+- **repark** — under the default display style `polars`, and under `duckdb`, `DataFrame._repr_html_()` returns the
+  table of `TRO-Wolf/repark-dotnet` byte for byte: each column name with its type text under it, `NULL` in
+  italics, cells cut at `spark.sql.repl.eagerEval.truncate` (20), at most `spark.sql.repl.eagerEval.maxNumRows`
+  (20) rows and a row-count footer. A notebook cell that ends with a DataFrame therefore runs its plan for 21 rows.
+  `spark.sql.repl.eagerEval.enabled = false` returns `None`. A `repark.sql()` frame always shows the table. Design,
+  measurement and the cases where the table prints a value unlike `show()`:
+  [design/notebook-display-2026-12-22.md](design/notebook-display-2026-12-22.md).
+- **Apache Spark** — `DataFrame._repr_html_()` returns `None` unless `spark.sql.repl.eagerEval.enabled` is true, so
+  a notebook shows `DataFrame[...]` and runs nothing; with it on, an HTML `<table border='1'>` with no type row.
+  *(oracle: documented — the `spark.sql.repl.eagerEval.enabled` documentation and PySpark's `_repr_html_`; the
+  `spark` style's answers are pinned unchanged.)*
+- **Pin** — `python/repark/tests/dataframe/test_notebook_display.py::test_the_notebook_table_is_the_reference_table`,
+  `::test_styled_repr_html_follows_eager_eval_enabled`, `::test_spark_style_keeps_pyspark_answers` and
+  `::test_spark_style_keeps_pyspark_table`.
+- **Rationale** — DECLARED, owner decision (2026-12-22): "I want it ours to look exactly like the reparkdotnet one
+  when I look at a dataframe in a jupyter notebook"; "mostly I want that formatting as I absolutely love that."
+  `repark.display.style = spark` (or `REPARK_DISPLAY_STYLE=spark`) restores PySpark's answer on the Spark door. The
+  native door has no PySpark answer to restore.
+
 ### DF-STREAM-1 — `dropDuplicatesWithinWatermark` drops the appended plan dump
 
 - **repark** — raises `AnalysisException` with errorClass `_LEGACY_ERROR_TEMP_3102` at the call,

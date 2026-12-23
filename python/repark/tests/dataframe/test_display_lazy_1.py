@@ -401,8 +401,8 @@ def test_spark_door_and_str_and_html_unchanged() -> None:
         try:
             frame = _spied_frame(session, calls)
             assert str(frame) == schema_form
-            assert frame._repr_html_() is None
             if style == "spark":
+                assert frame._repr_html_() is None
                 assert repr(frame) == schema_form
         finally:
             session.stop()

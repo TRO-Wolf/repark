@@ -680,6 +680,7 @@ EXPECTED_NEW_PACKAGE_SUBMODULES: set[str] = {
     "grouped_udf",
     "io_declared",
     "join_attr_tokens",
+    "notebook_html",
     "plan_introspect",
     "polars_cells",
     "repartition_ops",

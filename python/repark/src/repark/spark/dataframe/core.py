@@ -1880,7 +1880,7 @@ class DataFrame:
 
     def _repr_html_(self) -> str | None:
         """HTML table under spark with eager eval; ``None`` under polars and duckdb."""
-        return display._repr_html(self)
+        return display._notebook_html(self)
 
     def toDF(  # noqa: N802 — PySpark method name
         self, *cols: str

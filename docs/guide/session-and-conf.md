@@ -537,16 +537,49 @@ shape: (1, 1)
 
 `repr(df)` of a lazy frame prints only its schema under `polars` and `duckdb` — the
 column names and dtypes in the data table's own header box, but no rows and no row
-count — so a bare `df.withColumns(...)` at the end of a notebook cell never runs the
-plan. This reverses the shipped DISPLAY-POLARS-1 D-4 behaviour under ruling R-22: the
+count — so a bare `df.withColumns(...)` at the end of a terminal REPL line never runs the
+plan (a notebook asks for HTML first: see below). This reverses the shipped DISPLAY-POLARS-1 D-4 behaviour under ruling R-22: the
 old default rendered rows with a count, which executed the plan twice (one `count()`,
 one head/tail fetch) on every bare expression and made a lazy engine look eager. To see
 rows, run the plan one of three ways: `.eager()` (or `.compute()`), an action such as
 `show()` or `collect()`, or set `spark.sql.repl.eagerEval.enabled`, under which a lazy
 `repr` renders rows through the same path as `show(eagerEval.maxNumRows)`. Eager,
-cached, and checkpointed frames keep the data render with at most one `count()`. Under
-those two styles `_repr_html_` returns `None`, so a notebook shows the text table. Under
-`spark` the existing eagerEval behaviour is unchanged.
+cached, and checkpointed frames keep the data render with at most one `count()`.
+
+### In a notebook
+
+A Jupyter notebook asks a DataFrame for HTML (`_repr_html_`) before its text. Under `polars`, the
+default, and `duckdb` the answer is the table of `TRO-Wolf/repark-dotnet`: each column name with
+its type under it in smaller, lighter text, `NULL` in italics, values cut at 20 characters with
+`...`, at most 20 rows and a footer (`2 rows`, or `only showing top 20 rows`). Every style is
+inline and the font is the notebook's code font:
+
+```python
+spark.createDataFrame([(1, "a"), (2, None)], ["id", "name"])._repr_html_()
+```
+
+```html
+<div style="overflow-x:auto;"><table style="border-collapse:collapse;font-family:var(--jp-code-font-family,monospace);font-size:0.9em;"><thead><tr><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #999;"><div>id</div><div style="font-weight:normal;font-size:0.85em;opacity:0.7;">bigint</div></th><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #999;"><div>name</div><div style="font-weight:normal;font-size:0.85em;opacity:0.7;">string</div></th></tr></thead><tbody><tr style="border-bottom:1px solid #ddd;"><td style="padding:4px 8px;">1</td><td style="padding:4px 8px;">a</td></tr><tr style="border-bottom:1px solid #ddd;"><td style="padding:4px 8px;">2</td><td style="padding:4px 8px;font-style:italic;opacity:0.65;">NULL</td></tr></tbody></table><div style="font-size:0.85em;opacity:0.75;margin-top:4px;">2 rows</div></div>
+```
+
+**Displaying a frame in a notebook runs its plan for 21 rows.** This is a change: before
+2026-12-23 a notebook cell that ended with a lazy frame showed its schema header and ran nothing.
+The display writes nothing and leaves the frame lazy: `repr` stays the schema header and the
+next action runs the plan again. A frame with `cache()` requested is filled by its first
+display, as `show()` fills it. A plan that fails shows `DataFrame[<error>: …]`, and a frame of a
+stopped session `DataFrame[<closed session>]`.
+
+`spark.sql.repl.eagerEval.maxNumRows` sets the row limit, `spark.sql.repl.eagerEval.truncate` the
+cut (`0` keeps whole values), and `spark.sql.repl.eagerEval.enabled = false` turns the table off,
+so the notebook shows the text `repr` again. Under `spark` the eagerEval behaviour is PySpark's:
+no HTML unless `spark.sql.repl.eagerEval.enabled` is on, and then PySpark's table. That is the
+setting that restores PySpark's answer ([FA-7](../spark-sql-iceberg-parity.md#fa-7--a-notebook-shows-the-repark-table-by-default-pyspark-shows-no-html-until-eagereval-is-on)).
+
+The cells are the reference's text, not `show()`'s: `True` for a boolean, `{'a': 1}` for a map,
+`Row(a=1, b='x')` for a struct, a zoned timestamp as its UTC wall clock without the zone. A
+frame of `repark.sql()` shows the reference's native table, with Arrow's type names (`int64`,
+`date32[day]`) and no setting. The full list of differences and the measurement:
+[notebook-display-2026-12-22.md](../design/notebook-display-2026-12-22.md).
 
 ## The measured `read` and `write` profiles
 
