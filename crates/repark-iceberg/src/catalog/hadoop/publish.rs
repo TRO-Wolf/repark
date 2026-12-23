@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use iceberg::{Error, ErrorKind, Result};
 use uuid::Uuid;
 
-use super::file_identity;
+use super::identity::VersionFile;
 use super::layout::io_failure;
 
 #[derive(Debug)]
@@ -31,32 +31,57 @@ impl StagedFile {
     }
 
     pub(super) fn require(&self, file: &Path, identity: Option<&str>) -> Result<()> {
-        match file_identity(file) {
-            Some(found) if identity.is_none_or(|identity| identity == found) => Ok(()),
-            _ => Err(table_is_gone(&self.target)),
+        if VersionFile::still_at(file, identity) {
+            Ok(())
+        } else {
+            Err(table_is_gone(&self.target))
         }
     }
 
-    pub(super) fn publish(self) -> Result<Option<String>> {
-        let identity = file_identity(&self.path);
+    pub(super) fn publish(self) -> Result<Option<fs::Metadata>> {
+        let written = fs::metadata(&self.path).ok();
         match fs::hard_link(&self.path, &self.target) {
-            Ok(()) => Ok(identity),
+            Ok(()) => Ok(written),
             Err(error) if error.kind() == IoErrorKind::AlreadyExists => {
-                match file_identity(&self.target) {
-                    Some(existing) if Some(&existing) == identity.as_ref() => Ok(identity),
-                    Some(_) => Err(Error::new(
-                        ErrorKind::PreconditionFailed,
-                        format!(
-                            "Cannot create {}: file already exists",
-                            self.target.display()
-                        ),
-                    )
-                    .with_source(error)),
-                    None => Err(table_is_gone(&self.target)),
+                if written
+                    .as_ref()
+                    .is_some_and(|written| self.is_linked(written))
+                {
+                    return Ok(written);
                 }
+                if fs::metadata(&self.target).is_err() {
+                    return Err(table_is_gone(&self.target));
+                }
+                Err(Error::new(
+                    ErrorKind::PreconditionFailed,
+                    format!(
+                        "Cannot create {}: file already exists",
+                        self.target.display()
+                    ),
+                )
+                .with_source(error))
             }
             Err(error) => Err(self.failure("publish", &error)),
         }
+    }
+
+    #[cfg(unix)]
+    fn is_linked(&self, written: &fs::Metadata) -> bool {
+        use std::os::unix::fs::MetadataExt;
+
+        let leads_to_written = |path: &Path| {
+            fs::metadata(path)
+                .is_ok_and(|found| (found.dev(), found.ino()) == (written.dev(), written.ino()))
+        };
+        leads_to_written(&self.target) && leads_to_written(&self.path)
+    }
+
+    #[cfg(not(unix))]
+    fn is_linked(&self, _written: &fs::Metadata) -> bool {
+        matches!(
+            (fs::read(&self.target), fs::read(&self.path)),
+            (Ok(target), Ok(own)) if target == own
+        )
     }
 
     pub(super) fn replace(self) -> Result<()> {
@@ -109,5 +134,49 @@ mod tests {
         let taken = other.publish().expect_err("another writer's file");
         assert_eq!(taken.kind(), ErrorKind::PreconditionFailed);
         assert_eq!(fs::read_dir(directory.path()).expect("list").count(), 1);
+    }
+
+    fn version_text(uuid: &str) -> String {
+        format!(r#"{{"format-version":2,"table-uuid":"{uuid}","last-updated-ms":1766400000000}}"#)
+    }
+
+    fn rewrite_in_place(file: &Path, text: &str) {
+        let before = fs::metadata(file).expect("metadata");
+        let mut opened = OpenOptions::new().write(true).open(file).expect("open");
+        opened.write_all(text.as_bytes()).expect("write");
+        opened
+            .set_modified(before.modified().expect("time"))
+            .expect("time");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_base_rewritten_with_the_same_four_values_is_another_file() {
+        use std::os::unix::fs::MetadataExt;
+
+        let four = |file: &Path| {
+            let found = fs::metadata(file).expect("metadata");
+            (found.dev(), found.ino(), found.len(), found.modified().ok())
+        };
+        let directory = tempfile::TempDir::new().expect("directory");
+        let base = directory.path().join("v1.metadata.json");
+        let first = version_text("0f0e0d0c-0b0a-4908-8706-050403020100");
+        fs::write(&base, &first).expect("write");
+        let seen = VersionFile::read(&base).expect("read").expect("present");
+        let identity = seen.object_version();
+        let before = four(&base);
+        rewrite_in_place(&base, &version_text("1f1e1d1c-1b1a-4918-8716-151413121110"));
+        assert_eq!(four(&base), before);
+        let staged =
+            StagedFile::beside(&directory.path().join("v2.metadata.json"), b"next").expect("stage");
+        let refused = staged
+            .require(&base, identity.as_deref())
+            .expect_err("another table's file");
+        assert_eq!(refused.kind(), ErrorKind::TableNotFound);
+        rewrite_in_place(&base, &first);
+        assert_eq!(four(&base), before);
+        staged
+            .require(&base, identity.as_deref())
+            .expect("the file it read");
     }
 }
