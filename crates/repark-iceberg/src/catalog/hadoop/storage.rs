@@ -1,5 +1,5 @@
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -12,7 +12,7 @@ use iceberg::io::{
 };
 use serde::{Deserialize, Serialize, Serializer};
 
-use super::commit::version_of;
+use super::commit::{version_gap_at, version_of};
 use super::layout::local_path;
 use super::publish::{StagedFile, table_is_gone};
 use super::versions::hadoop_metadata_names;
@@ -69,8 +69,20 @@ fn table_uuid(metadata: &[u8]) -> Result<Option<String>> {
     Ok(identity.uuid)
 }
 
+fn later_than_missing(target: &Path, version: i32) -> Option<PathBuf> {
+    let present = |version: i32| {
+        hadoop_metadata_names(version)
+            .iter()
+            .map(|name| target.with_file_name(name))
+            .find(|file| file.exists())
+    };
+    let later = present(version.checked_add(1)?)?;
+    present(version).is_none().then_some(later)
+}
+
 fn publish_next_version(target: &Path, version: i32, bytes: &[u8]) -> Result<()> {
     let staged = StagedFile::beside(target, bytes)?;
+    let gap = later_than_missing(target, version);
     let base = hadoop_metadata_names(version - 1)
         .iter()
         .find_map(|name| fs::read(target.with_file_name(name)).ok());
@@ -83,6 +95,9 @@ fn publish_next_version(target: &Path, version: i32, bytes: &[u8]) -> Result<()>
     };
     if !follows {
         return Err(table_is_gone(target));
+    }
+    if let Some(later) = gap {
+        return Err(version_gap_at(target, version, &later));
     }
     staged.publish().map(|_| ())
 }
@@ -163,10 +178,43 @@ impl Storage for TableStorage {
 
 #[cfg(test)]
 mod tests {
+    use iceberg::ErrorKind;
     use tempfile::TempDir;
 
     use super::*;
     use crate::write::faulty_storage_tests::{Fault, Faults, FaultyFactory};
+
+    fn version_text(uuid: &str) -> String {
+        format!(r#"{{"format-version":2,"table-uuid":"{uuid}","last-updated-ms":1766400000000}}"#)
+    }
+
+    #[test]
+    fn a_next_version_is_not_written_into_a_gap_below_a_later_version() {
+        let own = version_text("0f0e0d0c-0b0a-4908-8706-050403020100");
+        let other = version_text("1f1e1d1c-1b1a-4918-8716-151413121110");
+        let directory = TempDir::new().expect("directory");
+        let metadata = directory.path().join("t/metadata");
+        fs::create_dir_all(&metadata).expect("directory");
+        let later = metadata.join("v3.metadata.json");
+        let next = metadata.join("v2.metadata.json");
+        fs::write(metadata.join("v1.metadata.json"), &own).expect("write");
+        fs::write(&later, &own).expect("write");
+        let refused = publish_next_version(&next, 2, own.as_bytes()).expect_err("a gap");
+        assert_eq!(refused.kind(), ErrorKind::DataInvalid);
+        assert!(!refused.retryable());
+        for part in ["this commit would be lost", "v3.metadata.json exists"] {
+            assert!(refused.message().contains(part), "{refused}");
+        }
+        let gone = publish_next_version(&next, 2, other.as_bytes()).expect_err("another table");
+        assert_eq!(gone.kind(), ErrorKind::TableNotFound);
+        assert_eq!(fs::read_dir(&metadata).expect("list").count(), 2);
+        fs::remove_file(&later).expect("remove");
+        publish_next_version(&next, 2, own.as_bytes()).expect("the next version");
+        fs::write(&later, &own).expect("write");
+        let taken = publish_next_version(&next, 2, own.as_bytes()).expect_err("a taken name");
+        assert_eq!(taken.kind(), ErrorKind::PreconditionFailed);
+        assert_eq!(fs::read_dir(&metadata).expect("list").count(), 3);
+    }
 
     #[tokio::test]
     async fn a_file_whose_directory_went_away_once_is_opened_at_the_next_try() {
