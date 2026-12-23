@@ -80,8 +80,8 @@ What stays different:
   statement that changes nothing, and it is not changed here.
 - The native doors, which keep the ruling of 2026-11-08 and commit nothing.
 
-The owner's brief of 2026-12-22 asks the Spark door to commit what Spark commits; it supersedes
-ruling D of 2026-11-08 there.
+This follows the release owner's approval of 2026-12-22 to fix the measured differences from Spark.
+On the Spark door it replaces what ruling D of 2026-11-08 declared; the flag below switches it.
 
 ### How it is built
 
