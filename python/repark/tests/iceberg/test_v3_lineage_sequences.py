@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -61,7 +62,7 @@ def in_file_order(before: list[Row], after: list[Row], keys: list[int]) -> bool:
         group = (earlier[key][5], later[key][5])
         files.setdefault(group, []).append((earlier[key][6], later[key][3]))
     return all(
-        all(left[1] < right[1] for left, right in zip(rows, rows[1:]))
+        all(left[1] < right[1] for left, right in pairwise(rows))
         for rows in (sorted(group) for group in files.values())
     )
 
@@ -105,7 +106,7 @@ def test_rows_and_lineage_equal_spark(answers: dict[str, Any], sequence: dict[st
     assert ours["errors"] == spark["errors"]
     assert len(ours["states"]) == len(spark["states"])
     renamed: dict[int, int] = {}
-    for step, (mine, theirs) in enumerate(zip(ours["states"], spark["states"])):
+    for step, (mine, theirs) in enumerate(zip(ours["states"], spark["states"], strict=True)):
         assert copied(mine) == copied(theirs), step
         left, right = kept(mine), kept(theirs)
         assert [row[:3] + row[4:5] for row in left.values()] == [
