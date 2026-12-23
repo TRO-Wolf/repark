@@ -836,7 +836,7 @@ mod tests {
 
     #[test]
     fn fold_b_accepts_supplementary_cased_pair() {
-        assert!(!fold_b_equal("\u{10400}", "\u{10428}"));
+        assert!(fold_b_equal("\u{10400}", "\u{10428}"));
         assert!(fold_b_equal("\u{10428}", "\u{10400}"));
     }
 
