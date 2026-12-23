@@ -1,5 +1,3 @@
-pub const CI2_SCRATCH_ROUND: u32 = 5;
-
 const UPPER_IDENTITY: &[char] = &[
     '\u{19b}',
     '\u{264}',
