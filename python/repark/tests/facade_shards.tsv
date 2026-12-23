@@ -218,6 +218,7 @@ python/repark/tests/iceberg/test_ice_nan_pushdown_1.py	3	5.312
 python/repark/tests/iceberg/test_ice_nested_evo_1.py	1	4.504
 python/repark/tests/iceberg/test_ice_nested_evo_1_schema.py	0	1.223
 python/repark/tests/iceberg/test_ice_failed_row_level_1.py	2	6
+python/repark/tests/iceberg/test_ice_failed_store_write_1.py	2	4
 python/repark/tests/iceberg/test_ice_page_prune_1.py	6	16.790
 python/repark/tests/iceberg/test_ice_procedures_1.py	2	1.713
 python/repark/tests/iceberg/test_ice_procs_route_1.py	4	1.285
