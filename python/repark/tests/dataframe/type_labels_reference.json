@@ -1,0 +1,2686 @@
+{
+ "polars": "2.2.0",
+ "duckdb": "2.0.1",
+ "pyarrow": "27.0.0",
+ "duckdb_keywords": [
+  "abort",
+  "absolute",
+  "access",
+  "action",
+  "add",
+  "admin",
+  "after",
+  "aggregate",
+  "all",
+  "also",
+  "alter",
+  "always",
+  "analyse",
+  "analyze",
+  "and",
+  "anti",
+  "any",
+  "approx",
+  "array",
+  "as",
+  "asc",
+  "asof",
+  "assertion",
+  "assignment",
+  "asymmetric",
+  "at",
+  "attach",
+  "attribute",
+  "authorization",
+  "backward",
+  "before",
+  "begin",
+  "between",
+  "bigint",
+  "binary",
+  "bit",
+  "boolean",
+  "both",
+  "by",
+  "cache",
+  "call",
+  "called",
+  "cascade",
+  "cascaded",
+  "case",
+  "cast",
+  "catalog",
+  "centuries",
+  "century",
+  "chain",
+  "char",
+  "character",
+  "characteristics",
+  "check",
+  "checkpoint",
+  "class",
+  "close",
+  "cluster",
+  "coalesce",
+  "collate",
+  "collation",
+  "column",
+  "columns",
+  "comment",
+  "comments",
+  "commit",
+  "committed",
+  "compression",
+  "concurrently",
+  "configuration",
+  "conflict",
+  "connect",
+  "connection",
+  "constraint",
+  "constraints",
+  "content",
+  "continue",
+  "conversion",
+  "copy",
+  "cost",
+  "create",
+  "cross",
+  "csv",
+  "cube",
+  "current",
+  "cursor",
+  "cycle",
+  "data",
+  "database",
+  "day",
+  "days",
+  "deallocate",
+  "dec",
+  "decade",
+  "decades",
+  "decimal",
+  "declare",
+  "default",
+  "defaults",
+  "deferrable",
+  "deferred",
+  "definer",
+  "delete",
+  "delimiter",
+  "delimiters",
+  "depends",
+  "desc",
+  "describe",
+  "destroy",
+  "detach",
+  "dictionary",
+  "disable",
+  "discard",
+  "disconnect",
+  "distance",
+  "distinct",
+  "do",
+  "document",
+  "domain",
+  "double",
+  "drop",
+  "each",
+  "else",
+  "enable",
+  "encoding",
+  "encrypted",
+  "end",
+  "enum",
+  "error",
+  "escape",
+  "event",
+  "exact",
+  "except",
+  "exclude",
+  "excluding",
+  "exclusive",
+  "execute",
+  "exists",
+  "explain",
+  "export",
+  "export_state",
+  "extension",
+  "extensions",
+  "external",
+  "extract",
+  "false",
+  "family",
+  "fetch",
+  "filter",
+  "first",
+  "float",
+  "following",
+  "for",
+  "force",
+  "foreign",
+  "forward",
+  "freeze",
+  "from",
+  "full",
+  "function",
+  "functions",
+  "generated",
+  "glob",
+  "global",
+  "grant",
+  "granted",
+  "group",
+  "grouping",
+  "grouping_id",
+  "groups",
+  "handler",
+  "having",
+  "header",
+  "hold",
+  "hour",
+  "hours",
+  "identity",
+  "if",
+  "ignore",
+  "ilike",
+  "immediate",
+  "immutable",
+  "implicit",
+  "import",
+  "in",
+  "include",
+  "including",
+  "increment",
+  "index",
+  "indexes",
+  "inherit",
+  "inherits",
+  "initially",
+  "inline",
+  "inner",
+  "inout",
+  "input",
+  "insensitive",
+  "insert",
+  "install",
+  "instead",
+  "int",
+  "integer",
+  "intersect",
+  "interval",
+  "into",
+  "invoker",
+  "is",
+  "isnull",
+  "isolation",
+  "join",
+  "json",
+  "key",
+  "label",
+  "lambda",
+  "language",
+  "large",
+  "last",
+  "lateral",
+  "leading",
+  "leakproof",
+  "left",
+  "level",
+  "like",
+  "limit",
+  "listen",
+  "load",
+  "local",
+  "location",
+  "lock",
+  "locked",
+  "logged",
+  "macro",
+  "map",
+  "mapping",
+  "match",
+  "matched",
+  "materialized",
+  "maxvalue",
+  "merge",
+  "method",
+  "microsecond",
+  "microseconds",
+  "millennia",
+  "millennium",
+  "millisecond",
+  "milliseconds",
+  "minute",
+  "minutes",
+  "minvalue",
+  "mode",
+  "month",
+  "months",
+  "move",
+  "name",
+  "names",
+  "national",
+  "natural",
+  "nchar",
+  "nearest",
+  "new",
+  "next",
+  "no",
+  "none",
+  "not",
+  "nothing",
+  "notify",
+  "notnull",
+  "nowait",
+  "null",
+  "nullif",
+  "nulls",
+  "numeric",
+  "object",
+  "of",
+  "off",
+  "offset",
+  "oids",
+  "old",
+  "on",
+  "only",
+  "operator",
+  "option",
+  "options",
+  "or",
+  "order",
+  "ordinality",
+  "others",
+  "out",
+  "outer",
+  "over",
+  "overlaps",
+  "overlay",
+  "overriding",
+  "owned",
+  "owner",
+  "parallel",
+  "parser",
+  "partial",
+  "partition",
+  "partitioned",
+  "passing",
+  "password",
+  "percent",
+  "persistent",
+  "pivot",
+  "pivot_longer",
+  "pivot_wider",
+  "placing",
+  "plans",
+  "policy",
+  "position",
+  "positional",
+  "pragma",
+  "preceding",
+  "precision",
+  "prepare",
+  "prepared",
+  "preserve",
+  "primary",
+  "prior",
+  "privileges",
+  "procedural",
+  "procedure",
+  "program",
+  "publication",
+  "qualify",
+  "quarter",
+  "quarters",
+  "quote",
+  "range",
+  "read",
+  "real",
+  "reassign",
+  "recheck",
+  "recursive",
+  "ref",
+  "references",
+  "referencing",
+  "refresh",
+  "register",
+  "reindex",
+  "relative",
+  "release",
+  "rename",
+  "repeatable",
+  "replace",
+  "replica",
+  "reset",
+  "resource",
+  "resources",
+  "respect",
+  "restart",
+  "restrict",
+  "returning",
+  "returns",
+  "revoke",
+  "right",
+  "role",
+  "rollback",
+  "rollup",
+  "row",
+  "rows",
+  "rule",
+  "sample",
+  "savepoint",
+  "schema",
+  "schemas",
+  "scope",
+  "scroll",
+  "search",
+  "second",
+  "seconds",
+  "secret",
+  "secure",
+  "security",
+  "select",
+  "semi",
+  "sequence",
+  "sequences",
+  "serializable",
+  "server",
+  "session",
+  "set",
+  "setof",
+  "sets",
+  "share",
+  "show",
+  "similar",
+  "similarity",
+  "simple",
+  "skip",
+  "smallint",
+  "snapshot",
+  "some",
+  "sorted",
+  "source",
+  "sql",
+  "stable",
+  "standalone",
+  "start",
+  "statement",
+  "statistics",
+  "stdin",
+  "stdout",
+  "storage",
+  "stored",
+  "strict",
+  "strip",
+  "struct",
+  "subscription",
+  "substring",
+  "summarize",
+  "symmetric",
+  "sysid",
+  "system",
+  "table",
+  "tables",
+  "tablesample",
+  "tablespace",
+  "target",
+  "temp",
+  "template",
+  "temporary",
+  "text",
+  "then",
+  "ties",
+  "time",
+  "timestamp",
+  "to",
+  "trailing",
+  "transaction",
+  "transform",
+  "treat",
+  "trigger",
+  "trim",
+  "true",
+  "truncate",
+  "trusted",
+  "try_cast",
+  "tuple",
+  "type",
+  "types",
+  "unbounded",
+  "uncommitted",
+  "unencrypted",
+  "union",
+  "unique",
+  "unknown",
+  "unlisten",
+  "unlogged",
+  "unpack",
+  "unpivot",
+  "until",
+  "update",
+  "use",
+  "user",
+  "using",
+  "vacuum",
+  "valid",
+  "validate",
+  "validator",
+  "value",
+  "values",
+  "varchar",
+  "variable",
+  "variadic",
+  "varying",
+  "verbose",
+  "version",
+  "view",
+  "views",
+  "virtual",
+  "volatile",
+  "week",
+  "weeks",
+  "when",
+  "where",
+  "whitespace",
+  "window",
+  "with",
+  "within",
+  "without",
+  "work",
+  "wrapper",
+  "write",
+  "xml",
+  "xmlattributes",
+  "xmlconcat",
+  "xmlelement",
+  "xmlexists",
+  "xmlforest",
+  "xmlnamespaces",
+  "xmlparse",
+  "xmlpi",
+  "xmlroot",
+  "xmlserialize",
+  "xmltable",
+  "year",
+  "years",
+  "yes",
+  "zone"
+ ],
+ "entries": {
+  "null": {
+   "arrow": "null",
+   "polars": {
+    "label": "null"
+   },
+   "duckdb": {
+    "label": "\"null\""
+   }
+  },
+  "bool": {
+   "arrow": "bool",
+   "polars": {
+    "label": "bool"
+   },
+   "duckdb": {
+    "label": "boolean"
+   }
+  },
+  "int8": {
+   "arrow": "int8",
+   "polars": {
+    "label": "i8"
+   },
+   "duckdb": {
+    "label": "int8"
+   }
+  },
+  "int16": {
+   "arrow": "int16",
+   "polars": {
+    "label": "i16"
+   },
+   "duckdb": {
+    "label": "int16"
+   }
+  },
+  "int32": {
+   "arrow": "int32",
+   "polars": {
+    "label": "i32"
+   },
+   "duckdb": {
+    "label": "int32"
+   }
+  },
+  "int64": {
+   "arrow": "int64",
+   "polars": {
+    "label": "i64"
+   },
+   "duckdb": {
+    "label": "int64"
+   }
+  },
+  "uint8": {
+   "arrow": "uint8",
+   "polars": {
+    "label": "u8"
+   },
+   "duckdb": {
+    "label": "uint8"
+   }
+  },
+  "uint16": {
+   "arrow": "uint16",
+   "polars": {
+    "label": "u16"
+   },
+   "duckdb": {
+    "label": "uint16"
+   }
+  },
+  "uint32": {
+   "arrow": "uint32",
+   "polars": {
+    "label": "u32"
+   },
+   "duckdb": {
+    "label": "uint32"
+   }
+  },
+  "uint64": {
+   "arrow": "uint64",
+   "polars": {
+    "label": "u64"
+   },
+   "duckdb": {
+    "label": "uint64"
+   }
+  },
+  "float16": {
+   "arrow": "halffloat",
+   "polars": {
+    "label": "f16"
+   },
+   "duckdb": {
+    "label": "f16",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal(37,20)",
+    "holes": [
+     {
+      "arrow": "halffloat",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+      "label": "f16",
+      "from": "polars",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "float32": {
+   "arrow": "float",
+   "polars": {
+    "label": "f32"
+   },
+   "duckdb": {
+    "label": "float"
+   }
+  },
+  "float64": {
+   "arrow": "double",
+   "polars": {
+    "label": "f64"
+   },
+   "duckdb": {
+    "label": "double"
+   }
+  },
+  "decimal32(5,2)": {
+   "arrow": "decimal32(5, 2)",
+   "polars": {
+    "label": "decimal[5,2]"
+   },
+   "duckdb": {
+    "label": "decimal(5,2)"
+   }
+  },
+  "decimal64(12,2)": {
+   "arrow": "decimal64(12, 2)",
+   "polars": {
+    "label": "decimal[12,2]"
+   },
+   "duckdb": {
+    "label": "decimal(12,2)"
+   }
+  },
+  "decimal128(1,0)": {
+   "arrow": "decimal128(1, 0)",
+   "polars": {
+    "label": "decimal[1,0]"
+   },
+   "duckdb": {
+    "label": "decimal(1,0)"
+   }
+  },
+  "decimal128(10,2)": {
+   "arrow": "decimal128(10, 2)",
+   "polars": {
+    "label": "decimal[10,2]"
+   },
+   "duckdb": {
+    "label": "decimal(10,2)"
+   }
+  },
+  "decimal128(38,10)": {
+   "arrow": "decimal128(38, 10)",
+   "polars": {
+    "label": "decimal[38,10]"
+   },
+   "duckdb": {
+    "label": "decimal(38,10)"
+   }
+  },
+  "decimal256(20,2)": {
+   "arrow": "decimal256(20, 2)",
+   "polars": {
+    "label": "decimal[20,2]",
+    "error": "PanicException: operator does not support primitive `Int256`",
+    "loaded_as": "decimal128(20, 2)",
+    "printed": "decimal[20,2]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "decimal(20,2)",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:20,2,256",
+    "loaded_as": "decimal128(20, 2)",
+    "printed": "decimal(20,2)",
+    "holes": []
+   }
+  },
+  "decimal256(38,2)": {
+   "arrow": "decimal256(38, 2)",
+   "polars": {
+    "label": "decimal[38,2]",
+    "error": "PanicException: operator does not support primitive `Int256`",
+    "loaded_as": "decimal128(38, 2)",
+    "printed": "decimal[38,2]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "decimal(38,2)",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:38,2,256",
+    "loaded_as": "decimal128(38, 2)",
+    "printed": "decimal(38,2)",
+    "holes": []
+   }
+  },
+  "decimal256(50,2)": {
+   "arrow": "decimal256(50, 2)",
+   "polars": {
+    "label": "decimal(50,2)",
+    "error": "PanicException: operator does not support primitive `Int256`",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal[37,20]",
+    "holes": [
+     {
+      "arrow": "decimal256(50, 2)",
+      "error": "PanicException: operator does not support primitive `Int256`",
+      "label": "decimal(50,2)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "decimal(50,2)",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:50,2,256",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal(37,20)",
+    "holes": [
+     {
+      "arrow": "decimal256(50, 2)",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:50,2,256",
+      "label": "decimal(50,2)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "decimal256(76,10)": {
+   "arrow": "decimal256(76, 10)",
+   "polars": {
+    "label": "decimal(76,10)",
+    "error": "PanicException: operator does not support primitive `Int256`",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal[37,20]",
+    "holes": [
+     {
+      "arrow": "decimal256(76, 10)",
+      "error": "PanicException: operator does not support primitive `Int256`",
+      "label": "decimal(76,10)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "decimal(76,10)",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:76,10,256",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal(37,20)",
+    "holes": [
+     {
+      "arrow": "decimal256(76, 10)",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:76,10,256",
+      "label": "decimal(76,10)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "string": {
+   "arrow": "string",
+   "polars": {
+    "label": "str"
+   },
+   "duckdb": {
+    "label": "varchar"
+   }
+  },
+  "large_string": {
+   "arrow": "large_string",
+   "polars": {
+    "label": "str"
+   },
+   "duckdb": {
+    "label": "varchar"
+   }
+  },
+  "string_view": {
+   "arrow": "string_view",
+   "polars": {
+    "label": "str"
+   },
+   "duckdb": {
+    "label": "varchar"
+   }
+  },
+  "binary": {
+   "arrow": "binary",
+   "polars": {
+    "label": "binary"
+   },
+   "duckdb": {
+    "label": "blob"
+   }
+  },
+  "large_binary": {
+   "arrow": "large_binary",
+   "polars": {
+    "label": "binary"
+   },
+   "duckdb": {
+    "label": "blob"
+   }
+  },
+  "binary_view": {
+   "arrow": "binary_view",
+   "polars": {
+    "label": "binary"
+   },
+   "duckdb": {
+    "label": "blob"
+   }
+  },
+  "fixed_size_binary(2)": {
+   "arrow": "fixed_size_binary[2]",
+   "polars": {
+    "label": "binary"
+   },
+   "duckdb": {
+    "label": "blob"
+   }
+  },
+  "fixed_size_binary(16)": {
+   "arrow": "fixed_size_binary[16]",
+   "polars": {
+    "label": "binary"
+   },
+   "duckdb": {
+    "label": "blob"
+   }
+  },
+  "date32": {
+   "arrow": "date32[day]",
+   "polars": {
+    "label": "date"
+   },
+   "duckdb": {
+    "label": "date"
+   }
+  },
+  "date64": {
+   "arrow": "date64[ms]",
+   "polars": {
+    "label": "datetime[ms]"
+   },
+   "duckdb": {
+    "label": "date"
+   }
+  },
+  "time32[s]": {
+   "arrow": "time32[s]",
+   "polars": {
+    "label": "time"
+   },
+   "duckdb": {
+    "label": "time"
+   }
+  },
+  "time32[ms]": {
+   "arrow": "time32[ms]",
+   "polars": {
+    "label": "time"
+   },
+   "duckdb": {
+    "label": "time"
+   }
+  },
+  "time64[us]": {
+   "arrow": "time64[us]",
+   "polars": {
+    "label": "time"
+   },
+   "duckdb": {
+    "label": "time"
+   }
+  },
+  "time64[ns]": {
+   "arrow": "time64[ns]",
+   "polars": {
+    "label": "time"
+   },
+   "duckdb": {
+    "label": "time_ns"
+   }
+  },
+  "timestamp[s]": {
+   "arrow": "timestamp[s]",
+   "polars": {
+    "label": "datetime[ms]"
+   },
+   "duckdb": {
+    "label": "timestamp_s"
+   }
+  },
+  "timestamp[ms]": {
+   "arrow": "timestamp[ms]",
+   "polars": {
+    "label": "datetime[ms]"
+   },
+   "duckdb": {
+    "label": "timestamp_ms"
+   }
+  },
+  "timestamp[us]": {
+   "arrow": "timestamp[us]",
+   "polars": {
+    "label": "datetime[μs]"
+   },
+   "duckdb": {
+    "label": "timestamp"
+   }
+  },
+  "timestamp[ns]": {
+   "arrow": "timestamp[ns]",
+   "polars": {
+    "label": "datetime[ns]"
+   },
+   "duckdb": {
+    "label": "timestamp_ns"
+   }
+  },
+  "timestamp[s, UTC]": {
+   "arrow": "timestamp[s, tz=UTC]",
+   "polars": {
+    "label": "datetime[ms, UTC]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[ms, UTC]": {
+   "arrow": "timestamp[ms, tz=UTC]",
+   "polars": {
+    "label": "datetime[ms, UTC]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, UTC]": {
+   "arrow": "timestamp[us, tz=UTC]",
+   "polars": {
+    "label": "datetime[μs, UTC]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[ns, UTC]": {
+   "arrow": "timestamp[ns, tz=UTC]",
+   "polars": {
+    "label": "datetime[ns, UTC]"
+   },
+   "duckdb": {
+    "label": "timestamptz_ns"
+   }
+  },
+  "timestamp[us, utc]": {
+   "arrow": "timestamp[us, tz=utc]",
+   "polars": {
+    "label": "datetime[μs, UTC]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, +00:00]": {
+   "arrow": "timestamp[us, tz=+00:00]",
+   "polars": {
+    "label": "datetime[μs, UTC]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, -00:00]": {
+   "arrow": "timestamp[us, tz=-00:00]",
+   "polars": {
+    "label": "datetime[μs, Etc/GMT+0]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, +0000]": {
+   "arrow": "timestamp[us, tz=+0000]",
+   "polars": {
+    "label": "datetime[μs, Etc/GMT-0]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, +05:00]": {
+   "arrow": "timestamp[us, tz=+05:00]",
+   "polars": {
+    "label": "datetime[μs, Etc/GMT-5]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, +0500]": {
+   "arrow": "timestamp[us, tz=+0500]",
+   "polars": {
+    "label": "datetime[μs, Etc/GMT-5]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, -08:00]": {
+   "arrow": "timestamp[us, tz=-08:00]",
+   "polars": {
+    "label": "datetime[μs, Etc/GMT+8]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, +14:00]": {
+   "arrow": "timestamp[us, tz=+14:00]",
+   "polars": {
+    "label": "datetime[μs, Etc/GMT-14]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, -12:00]": {
+   "arrow": "timestamp[us, tz=-12:00]",
+   "polars": {
+    "label": "datetime[μs, Etc/GMT+12]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, +15:00]": {
+   "arrow": "timestamp[us, tz=+15:00]",
+   "polars": {
+    "label": "timestamp with time zone",
+    "error": "ComputeError: unable to parse time zone: '+15:00'. Please check the Time Zone Database for a list of available time zones.",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal[37,20]",
+    "holes": [
+     {
+      "arrow": "timestamp[us, tz=+15:00]",
+      "error": "ComputeError: unable to parse time zone: '+15:00'. Please check the Time Zone Database for a list of available time zones.",
+      "label": "timestamp with time zone",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, -13:00]": {
+   "arrow": "timestamp[us, tz=-13:00]",
+   "polars": {
+    "label": "timestamp with time zone",
+    "error": "ComputeError: unable to parse time zone: '-13:00'. Please check the Time Zone Database for a list of available time zones.",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal[37,20]",
+    "holes": [
+     {
+      "arrow": "timestamp[us, tz=-13:00]",
+      "error": "ComputeError: unable to parse time zone: '-13:00'. Please check the Time Zone Database for a list of available time zones.",
+      "label": "timestamp with time zone",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, +05:30]": {
+   "arrow": "timestamp[us, tz=+05:30]",
+   "polars": {
+    "label": "timestamp with time zone",
+    "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal[37,20]",
+    "holes": [
+     {
+      "arrow": "timestamp[us, tz=+05:30]",
+      "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+      "label": "timestamp with time zone",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[ns, +05:30]": {
+   "arrow": "timestamp[ns, tz=+05:30]",
+   "polars": {
+    "label": "timestamptz_ns",
+    "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal[37,20]",
+    "holes": [
+     {
+      "arrow": "timestamp[ns, tz=+05:30]",
+      "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+      "label": "timestamptz_ns",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "timestamptz_ns"
+   }
+  },
+  "timestamp[us, +00]": {
+   "arrow": "timestamp[us, tz=+00]",
+   "polars": {
+    "label": "timestamp with time zone",
+    "error": "ComputeError: unable to parse time zone: '+00'. Please check the Time Zone Database for a list of available time zones.",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal[37,20]",
+    "holes": [
+     {
+      "arrow": "timestamp[us, tz=+00]",
+      "error": "ComputeError: unable to parse time zone: '+00'. Please check the Time Zone Database for a list of available time zones.",
+      "label": "timestamp with time zone",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, +5:00]": {
+   "arrow": "timestamp[us, tz=+5:00]",
+   "polars": {
+    "label": "timestamp with time zone",
+    "error": "ComputeError: unable to parse time zone: '+5:00'. Please check the Time Zone Database for a list of available time zones.",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal[37,20]",
+    "holes": [
+     {
+      "arrow": "timestamp[us, tz=+5:00]",
+      "error": "ComputeError: unable to parse time zone: '+5:00'. Please check the Time Zone Database for a list of available time zones.",
+      "label": "timestamp with time zone",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, America/New_York]": {
+   "arrow": "timestamp[us, tz=America/New_York]",
+   "polars": {
+    "label": "datetime[μs, America/New_York]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[ns, America/New_York]": {
+   "arrow": "timestamp[ns, tz=America/New_York]",
+   "polars": {
+    "label": "datetime[ns, America/New_York]"
+   },
+   "duckdb": {
+    "label": "timestamptz_ns"
+   }
+  },
+  "timestamp[ms, Europe/London]": {
+   "arrow": "timestamp[ms, tz=Europe/London]",
+   "polars": {
+    "label": "datetime[ms, Europe/London]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, Etc/UTC]": {
+   "arrow": "timestamp[us, tz=Etc/UTC]",
+   "polars": {
+    "label": "datetime[μs, Etc/UTC]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "timestamp[us, GMT]": {
+   "arrow": "timestamp[us, tz=GMT]",
+   "polars": {
+    "label": "datetime[μs, GMT]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone"
+   }
+  },
+  "duration[s]": {
+   "arrow": "duration[s]",
+   "polars": {
+    "label": "duration[ms]"
+   },
+   "duckdb": {
+    "label": "interval"
+   }
+  },
+  "duration[ms]": {
+   "arrow": "duration[ms]",
+   "polars": {
+    "label": "duration[ms]"
+   },
+   "duckdb": {
+    "label": "interval"
+   }
+  },
+  "duration[us]": {
+   "arrow": "duration[us]",
+   "polars": {
+    "label": "duration[μs]"
+   },
+   "duckdb": {
+    "label": "interval"
+   }
+  },
+  "duration[ns]": {
+   "arrow": "duration[ns]",
+   "polars": {
+    "label": "duration[ns]"
+   },
+   "duckdb": {
+    "label": "interval"
+   }
+  },
+  "month_day_nano_interval": {
+   "arrow": "month_day_nano_interval",
+   "polars": {
+    "label": "interval",
+    "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+    "loaded_as": "decimal128(37, 20)",
+    "printed": "decimal[37,20]",
+    "holes": [
+     {
+      "arrow": "month_day_nano_interval",
+      "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+      "label": "interval",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "interval"
+   }
+  },
+  "dictionary<int32, string>": {
+   "arrow": "dictionary<values=string, indices=int32, ordered=0>",
+   "polars": {
+    "label": "cat"
+   },
+   "duckdb": {
+    "label": "varchar"
+   }
+  },
+  "dictionary<int8, large_string>": {
+   "arrow": "dictionary<values=large_string, indices=int8, ordered=0>",
+   "polars": {
+    "label": "cat"
+   },
+   "duckdb": {
+    "label": "varchar"
+   }
+  },
+  "dictionary<uint8, string>": {
+   "arrow": "dictionary<values=string, indices=uint8, ordered=0>",
+   "polars": {
+    "label": "cat"
+   },
+   "duckdb": {
+    "label": "varchar"
+   }
+  },
+  "dictionary<int32, string, ordered>": {
+   "arrow": "dictionary<values=string, indices=int32, ordered=1>",
+   "polars": {
+    "label": "cat"
+   },
+   "duckdb": {
+    "label": "varchar"
+   }
+  },
+  "dictionary<int32, int32>": {
+   "arrow": "dictionary<values=int32, indices=int32, ordered=0>",
+   "polars": {
+    "label": "i32"
+   },
+   "duckdb": {
+    "label": "int32"
+   }
+  },
+  "dictionary<int8, int64>": {
+   "arrow": "dictionary<values=int64, indices=int8, ordered=0>",
+   "polars": {
+    "label": "i64"
+   },
+   "duckdb": {
+    "label": "int64"
+   }
+  },
+  "dictionary<int16, binary>": {
+   "arrow": "dictionary<values=binary, indices=int16, ordered=0>",
+   "polars": {
+    "label": "binary"
+   },
+   "duckdb": {
+    "label": "blob"
+   }
+  },
+  "list<int32>": {
+   "arrow": "list<item: int32>",
+   "polars": {
+    "label": "list[i32]"
+   },
+   "duckdb": {
+    "label": "int32[]"
+   }
+  },
+  "list<element: int32>": {
+   "arrow": "list<element: int32>",
+   "polars": {
+    "label": "list[i32]"
+   },
+   "duckdb": {
+    "label": "int32[]"
+   }
+  },
+  "list<int64>": {
+   "arrow": "list<item: int64>",
+   "polars": {
+    "label": "list[i64]"
+   },
+   "duckdb": {
+    "label": "int64[]"
+   }
+  },
+  "list<int8>": {
+   "arrow": "list<item: int8>",
+   "polars": {
+    "label": "list[i8]"
+   },
+   "duckdb": {
+    "label": "int8[]"
+   }
+  },
+  "list<int16>": {
+   "arrow": "list<item: int16>",
+   "polars": {
+    "label": "list[i16]"
+   },
+   "duckdb": {
+    "label": "int16[]"
+   }
+  },
+  "list<uint8>": {
+   "arrow": "list<item: uint8>",
+   "polars": {
+    "label": "list[u8]"
+   },
+   "duckdb": {
+    "label": "uint8[]"
+   }
+  },
+  "list<uint64>": {
+   "arrow": "list<item: uint64>",
+   "polars": {
+    "label": "list[u64]"
+   },
+   "duckdb": {
+    "label": "uint64[]"
+   }
+  },
+  "list<float16>": {
+   "arrow": "list<item: halffloat>",
+   "polars": {
+    "label": "list[f16]"
+   },
+   "duckdb": {
+    "label": "f16[]",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+    "loaded_as": "list<item: decimal128(37, 20)>",
+    "printed": "decimal(37,20)[]",
+    "holes": [
+     {
+      "arrow": "halffloat",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+      "label": "f16",
+      "from": "polars",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "list<float32>": {
+   "arrow": "list<item: float>",
+   "polars": {
+    "label": "list[f32]"
+   },
+   "duckdb": {
+    "label": "float[]"
+   }
+  },
+  "list<float64>": {
+   "arrow": "list<item: double>",
+   "polars": {
+    "label": "list[f64]"
+   },
+   "duckdb": {
+    "label": "double[]"
+   }
+  },
+  "list<bool>": {
+   "arrow": "list<item: bool>",
+   "polars": {
+    "label": "list[bool]"
+   },
+   "duckdb": {
+    "label": "boolean[]"
+   }
+  },
+  "list<string>": {
+   "arrow": "list<item: string>",
+   "polars": {
+    "label": "list[str]"
+   },
+   "duckdb": {
+    "label": "varchar[]"
+   }
+  },
+  "list<large_string>": {
+   "arrow": "list<item: large_string>",
+   "polars": {
+    "label": "list[str]"
+   },
+   "duckdb": {
+    "label": "varchar[]"
+   }
+  },
+  "list<binary>": {
+   "arrow": "list<item: binary>",
+   "polars": {
+    "label": "list[binary]"
+   },
+   "duckdb": {
+    "label": "blob[]"
+   }
+  },
+  "list<fixed_size_binary(4)>": {
+   "arrow": "list<item: fixed_size_binary[4]>",
+   "polars": {
+    "label": "list[binary]"
+   },
+   "duckdb": {
+    "label": "blob[]"
+   }
+  },
+  "list<null>": {
+   "arrow": "list<item: null>",
+   "polars": {
+    "label": "list[null]"
+   },
+   "duckdb": {
+    "label": "\"null\"[]"
+   }
+  },
+  "list<date32>": {
+   "arrow": "list<item: date32[day]>",
+   "polars": {
+    "label": "list[date]"
+   },
+   "duckdb": {
+    "label": "date[]"
+   }
+  },
+  "list<date64>": {
+   "arrow": "list<item: date64[ms]>",
+   "polars": {
+    "label": "list[datetime[ms]]"
+   },
+   "duckdb": {
+    "label": "date[]"
+   }
+  },
+  "list<time32[s]>": {
+   "arrow": "list<item: time32[s]>",
+   "polars": {
+    "label": "list[time]"
+   },
+   "duckdb": {
+    "label": "time[]"
+   }
+  },
+  "list<time64[ns]>": {
+   "arrow": "list<item: time64[ns]>",
+   "polars": {
+    "label": "list[time]"
+   },
+   "duckdb": {
+    "label": "time_ns[]"
+   }
+  },
+  "list<decimal128(10,2)>": {
+   "arrow": "list<element: decimal128(10, 2)>",
+   "polars": {
+    "label": "list[decimal[10,2]]"
+   },
+   "duckdb": {
+    "label": "decimal(10,2)[]"
+   }
+  },
+  "list<decimal256(20,2)>": {
+   "arrow": "list<item: decimal256(20, 2)>",
+   "polars": {
+    "label": "list[decimal[20,2]]",
+    "error": "PanicException: operator does not support primitive `Int256`",
+    "loaded_as": "list<item: decimal128(20, 2)>",
+    "printed": "list[decimal[20,2]]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "decimal(20,2)[]",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:20,2,256",
+    "loaded_as": "list<item: decimal128(20, 2)>",
+    "printed": "decimal(20,2)[]",
+    "holes": []
+   }
+  },
+  "list<decimal256(50,2)>": {
+   "arrow": "list<item: decimal256(50, 2)>",
+   "polars": {
+    "label": "list[decimal(50,2)]",
+    "error": "PanicException: operator does not support primitive `Int256`",
+    "loaded_as": "list<item: decimal128(37, 20)>",
+    "printed": "list[decimal[37,20]]",
+    "holes": [
+     {
+      "arrow": "decimal256(50, 2)",
+      "error": "PanicException: operator does not support primitive `Int256`",
+      "label": "decimal(50,2)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "decimal(50,2)[]",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:50,2,256",
+    "loaded_as": "list<item: decimal128(37, 20)>",
+    "printed": "decimal(37,20)[]",
+    "holes": [
+     {
+      "arrow": "decimal256(50, 2)",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:50,2,256",
+      "label": "decimal(50,2)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "list<timestamp[s]>": {
+   "arrow": "list<item: timestamp[s]>",
+   "polars": {
+    "label": "list[datetime[ms]]"
+   },
+   "duckdb": {
+    "label": "timestamp_s[]"
+   }
+  },
+  "list<timestamp[us]>": {
+   "arrow": "list<element: timestamp[us]>",
+   "polars": {
+    "label": "list[datetime[μs]]"
+   },
+   "duckdb": {
+    "label": "timestamp[]"
+   }
+  },
+  "list<timestamp[ns]>": {
+   "arrow": "list<item: timestamp[ns]>",
+   "polars": {
+    "label": "list[datetime[ns]]"
+   },
+   "duckdb": {
+    "label": "timestamp_ns[]"
+   }
+  },
+  "list<timestamp[us, UTC]>": {
+   "arrow": "list<element: timestamp[us, tz=UTC]>",
+   "polars": {
+    "label": "list[datetime[μs, UTC]]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone[]"
+   }
+  },
+  "list<timestamp[ns, UTC]>": {
+   "arrow": "list<item: timestamp[ns, tz=UTC]>",
+   "polars": {
+    "label": "list[datetime[ns, UTC]]"
+   },
+   "duckdb": {
+    "label": "timestamptz_ns[]"
+   }
+  },
+  "list<timestamp[us, America/New_York]>": {
+   "arrow": "list<item: timestamp[us, tz=America/New_York]>",
+   "polars": {
+    "label": "list[datetime[μs, America/New_York]]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone[]"
+   }
+  },
+  "list<timestamp[us, +05:00]>": {
+   "arrow": "list<item: timestamp[us, tz=+05:00]>",
+   "polars": {
+    "label": "list[datetime[μs, Etc/GMT-5]]"
+   },
+   "duckdb": {
+    "label": "timestamp with time zone[]"
+   }
+  },
+  "list<timestamp[us, +05:30]>": {
+   "arrow": "list<item: timestamp[us, tz=+05:30]>",
+   "polars": {
+    "label": "list[timestamp with time zone]",
+    "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+    "loaded_as": "list<item: decimal128(37, 20)>",
+    "printed": "list[decimal[37,20]]",
+    "holes": [
+     {
+      "arrow": "timestamp[us, tz=+05:30]",
+      "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+      "label": "timestamp with time zone",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "timestamp with time zone[]"
+   }
+  },
+  "list<duration[us]>": {
+   "arrow": "list<item: duration[us]>",
+   "polars": {
+    "label": "list[duration[μs]]"
+   },
+   "duckdb": {
+    "label": "interval[]"
+   }
+  },
+  "list<duration[ns]>": {
+   "arrow": "list<item: duration[ns]>",
+   "polars": {
+    "label": "list[duration[ns]]"
+   },
+   "duckdb": {
+    "label": "interval[]"
+   }
+  },
+  "list<month_day_nano_interval>": {
+   "arrow": "list<element: month_day_nano_interval>",
+   "polars": {
+    "label": "list[interval]",
+    "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+    "loaded_as": "list<element: decimal128(37, 20)>",
+    "printed": "list[decimal[37,20]]",
+    "holes": [
+     {
+      "arrow": "month_day_nano_interval",
+      "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+      "label": "interval",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "interval[]"
+   }
+  },
+  "list<dictionary<int32, string>>": {
+   "arrow": "list<item: dictionary<values=string, indices=int32, ordered=0>>",
+   "polars": {
+    "label": "list[cat]"
+   },
+   "duckdb": {
+    "label": "varchar[]"
+   }
+  },
+  "list<list<int32>>": {
+   "arrow": "list<element: list<element: int32>>",
+   "polars": {
+    "label": "list[list[i32]]"
+   },
+   "duckdb": {
+    "label": "int32[][]"
+   }
+  },
+  "list<list<string>>": {
+   "arrow": "list<item: list<item: string>>",
+   "polars": {
+    "label": "list[list[str]]"
+   },
+   "duckdb": {
+    "label": "varchar[][]"
+   }
+  },
+  "list<list<decimal128(5,1)>>": {
+   "arrow": "list<item: list<item: decimal128(5, 1)>>",
+   "polars": {
+    "label": "list[list[decimal[5,1]]]"
+   },
+   "duckdb": {
+    "label": "decimal(5,1)[][]"
+   }
+  },
+  "list<list<month_day_nano_interval>>": {
+   "arrow": "list<item: list<item: month_day_nano_interval>>",
+   "polars": {
+    "label": "list[list[interval]]",
+    "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+    "loaded_as": "list<item: list<item: decimal128(37, 20)>>",
+    "printed": "list[list[decimal[37,20]]]",
+    "holes": [
+     {
+      "arrow": "month_day_nano_interval",
+      "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+      "label": "interval",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "interval[][]"
+   }
+  },
+  "list<struct<a: int64>>": {
+   "arrow": "list<item: struct<a: int64>>",
+   "polars": {
+    "label": "list[struct[1]]"
+   },
+   "duckdb": {
+    "label": "struct(a bigint)[]"
+   }
+  },
+  "list<struct<a: int32, b: string>>": {
+   "arrow": "list<element: struct<a: int32, b: string>>",
+   "polars": {
+    "label": "list[struct[2]]"
+   },
+   "duckdb": {
+    "label": "struct(a integer, b varchar)[]"
+   }
+  },
+  "list<struct<i: month_day_nano_interval>>": {
+   "arrow": "list<item: struct<i: month_day_nano_interval>>",
+   "polars": {
+    "label": "list[struct[1]]",
+    "error": "PanicException: operator does not support primitive `MonthDayNano`",
+    "loaded_as": "list<item: struct<i: decimal128(37, 20)>>",
+    "printed": "list[struct[1]]",
+    "holes": [
+     {
+      "arrow": "month_day_nano_interval",
+      "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+      "label": "interval",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "struct(i interval)[]"
+   }
+  },
+  "list<map<string, int32>>": {
+   "arrow": "list<element: map<string, int32>>",
+   "polars": {
+    "label": "list[map[str, i32]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, integer)[]"
+   }
+  },
+  "list<map<string, list<int64>>>": {
+   "arrow": "list<item: map<string, list<item: int64>>>",
+   "polars": {
+    "label": "list[map[str, list[i64]]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, bigint[])[]"
+   }
+  },
+  "large_list<int64>": {
+   "arrow": "large_list<item: int64>",
+   "polars": {
+    "label": "list[i64]"
+   },
+   "duckdb": {
+    "label": "int64[]"
+   }
+  },
+  "large_list<string>": {
+   "arrow": "large_list<item: string>",
+   "polars": {
+    "label": "list[str]"
+   },
+   "duckdb": {
+    "label": "varchar[]"
+   }
+  },
+  "large_list<month_day_nano_interval>": {
+   "arrow": "large_list<item: month_day_nano_interval>",
+   "polars": {
+    "label": "list[interval]",
+    "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+    "loaded_as": "large_list<item: decimal128(37, 20)>",
+    "printed": "list[decimal[37,20]]",
+    "holes": [
+     {
+      "arrow": "month_day_nano_interval",
+      "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+      "label": "interval",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "interval[]"
+   }
+  },
+  "list_view<int64>": {
+   "arrow": "list_view<item: int64>",
+   "polars": {
+    "label": "list[i64]",
+    "error": "ComputeError: The datatype \"+vl\" is still not supported in Rust implementation",
+    "loaded_as": "list<item: int64>",
+    "printed": "list[i64]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "int64[]"
+   }
+  },
+  "list_view<string>": {
+   "arrow": "list_view<item: string>",
+   "polars": {
+    "label": "list[str]",
+    "error": "ComputeError: The datatype \"+vl\" is still not supported in Rust implementation",
+    "loaded_as": "list<item: string>",
+    "printed": "list[str]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "varchar[]"
+   }
+  },
+  "list_view<month_day_nano_interval>": {
+   "arrow": "list_view<item: month_day_nano_interval>",
+   "polars": {
+    "label": "list[interval]",
+    "error": "ComputeError: The datatype \"+vl\" is still not supported in Rust implementation",
+    "loaded_as": "list<item: decimal128(37, 20)>",
+    "printed": "list[decimal[37,20]]",
+    "holes": [
+     {
+      "arrow": "month_day_nano_interval",
+      "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+      "label": "interval",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "interval[]"
+   }
+  },
+  "large_list_view<int64>": {
+   "arrow": "large_list_view<item: int64>",
+   "polars": {
+    "label": "list[i64]",
+    "error": "ComputeError: The datatype \"+vL\" is still not supported in Rust implementation",
+    "loaded_as": "large_list<item: int64>",
+    "printed": "list[i64]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "int64[]"
+   }
+  },
+  "list<list_view<int64>>": {
+   "arrow": "list<item: list_view<item: int64>>",
+   "polars": {
+    "label": "list[list[i64]]",
+    "error": "ComputeError: The datatype \"+vl\" is still not supported in Rust implementation",
+    "loaded_as": "list<item: list<item: int64>>",
+    "printed": "list[list[i64]]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "int64[][]"
+   }
+  },
+  "fixed_size_list<int64>[2]": {
+   "arrow": "fixed_size_list<item: int64>[2]",
+   "polars": {
+    "label": "array[i64, 2]"
+   },
+   "duckdb": {
+    "label": "bigint[2]"
+   }
+  },
+  "fixed_size_list<string>[3]": {
+   "arrow": "fixed_size_list<item: string>[3]",
+   "polars": {
+    "label": "array[str, 3]"
+   },
+   "duckdb": {
+    "label": "varchar[3]"
+   }
+  },
+  "fixed_size_list<null>[1]": {
+   "arrow": "fixed_size_list<item: null>[1]",
+   "polars": {
+    "label": "array[null, 1]"
+   },
+   "duckdb": {
+    "label": "\"null\"[1]"
+   }
+  },
+  "fixed_size_list<float16>[2]": {
+   "arrow": "fixed_size_list<item: halffloat>[2]",
+   "polars": {
+    "label": "array[f16, 2]"
+   },
+   "duckdb": {
+    "label": "f16[2]",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+    "loaded_as": "fixed_size_list<item: decimal128(37, 20)>[2]",
+    "printed": "decimal(37,20)[2]",
+    "holes": [
+     {
+      "arrow": "halffloat",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+      "label": "f16",
+      "from": "polars",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "fixed_size_list<decimal128(5,1)>[2]": {
+   "arrow": "fixed_size_list<item: decimal128(5, 1)>[2]",
+   "polars": {
+    "label": "array[decimal[5,1], 2]"
+   },
+   "duckdb": {
+    "label": "decimal(5,1)[2]"
+   }
+  },
+  "fixed_size_list<month_day_nano_interval>[2]": {
+   "arrow": "fixed_size_list<item: month_day_nano_interval>[2]",
+   "polars": {
+    "label": "array[interval, 2]",
+    "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+    "loaded_as": "fixed_size_list<item: decimal128(37, 20)>[2]",
+    "printed": "array[decimal[37,20], 2]",
+    "holes": [
+     {
+      "arrow": "month_day_nano_interval",
+      "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+      "label": "interval",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "interval[2]"
+   }
+  },
+  "fixed_size_list<struct<a: int64>>[2]": {
+   "arrow": "fixed_size_list<item: struct<a: int64>>[2]",
+   "polars": {
+    "label": "array[struct[1], 2]"
+   },
+   "duckdb": {
+    "label": "struct(a bigint)[2]"
+   }
+  },
+  "fixed_size_list<list<int64>>[2]": {
+   "arrow": "fixed_size_list<item: list<item: int64>>[2]",
+   "polars": {
+    "label": "array[list[i64], 2]"
+   },
+   "duckdb": {
+    "label": "bigint[][2]"
+   }
+  },
+  "fixed_size_list<fixed_size_list<int64>[3]>[2]": {
+   "arrow": "fixed_size_list<item: fixed_size_list<item: int64>[3]>[2]",
+   "polars": {
+    "label": "array[i64, (2, 3)]"
+   },
+   "duckdb": {
+    "label": "bigint[3][2]"
+   }
+  },
+  "fixed_size_list<fixed_size_list<fixed_size_list<int64>[4]>[3]>[2]": {
+   "arrow": "fixed_size_list<item: fixed_size_list<item: fixed_size_list<item: int64>[4]>[3]>[2]",
+   "polars": {
+    "label": "array[i64, (2, 3, 4)]"
+   },
+   "duckdb": {
+    "label": "bigint[4][3][2]"
+   }
+  },
+  "list<fixed_size_list<int64>[2]>": {
+   "arrow": "list<item: fixed_size_list<item: int64>[2]>",
+   "polars": {
+    "label": "list[array[i64, 2]]"
+   },
+   "duckdb": {
+    "label": "bigint[2][]"
+   }
+  },
+  "list<fixed_size_list<fixed_size_list<int64>[3]>[2]>": {
+   "arrow": "list<item: fixed_size_list<item: fixed_size_list<item: int64>[3]>[2]>",
+   "polars": {
+    "label": "list[array[i64, (2, 3)]]"
+   },
+   "duckdb": {
+    "label": "bigint[3][2][]"
+   }
+  },
+  "struct<>": {
+   "arrow": "struct<>",
+   "polars": {
+    "label": "struct[0]"
+   },
+   "duckdb": {
+    "label": "struct"
+   }
+  },
+  "struct<a: int32, b: string>": {
+   "arrow": "struct<a: int32, b: string>",
+   "polars": {
+    "label": "struct[2]"
+   },
+   "duckdb": {
+    "label": "struct(a integer, b varchar)"
+   }
+  },
+  "struct<a: int64, b: string>": {
+   "arrow": "struct<a: int64, b: string>",
+   "polars": {
+    "label": "struct[2]"
+   },
+   "duckdb": {
+    "label": "struct(a bigint, b varchar)"
+   }
+  },
+  "struct<c0: int64, c1: string>": {
+   "arrow": "struct<c0: int64, c1: string>",
+   "polars": {
+    "label": "struct[2]"
+   },
+   "duckdb": {
+    "label": "struct(c0 bigint, c1 varchar)"
+   }
+  },
+  "struct<scalars>": {
+   "arrow": "struct<a: int8, b: int16, c: int64, e: float, f: double, g: bool, h: date32[day], i: binary, j: uint8, k: uint16, l: uint32, m: uint64>",
+   "polars": {
+    "label": "struct[12]"
+   },
+   "duckdb": {
+    "label": "struct(a tinyint, b smallint, c bigint, e float, f double, g boolean, h date, i blob, j utinyint, k usmallint, l uinteger, m ubigint)"
+   }
+  },
+  "struct<temporal>": {
+   "arrow": "struct<t: timestamp[us, tz=UTC], n: timestamp[us], s: timestamp[s], ms: timestamp[ms], ns: timestamp[ns], z: timestamp[ns, tz=UTC], ny: timestamp[us, tz=America/New_York], p: timestamp[us, tz=+05:30], t32: time32[ms], t64: time64[ns], d64: date64[ms], du: duration[us], iv: month_day_nano_interval>",
+   "polars": {
+    "label": "struct[13]",
+    "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+    "loaded_as": "struct<t: timestamp[us, tz=UTC], n: timestamp[us], s: timestamp[s], ms: timestamp[ms], ns: timestamp[ns], z: timestamp[ns, tz=UTC], ny: timestamp[us, tz=America/New_York], p: decimal128(37, 20), t32: time32[ms], t64: time64[ns], d64: date64[ms], du: duration[us], iv: decimal128(37, 21)>",
+    "printed": "struct[13]",
+    "holes": [
+     {
+      "arrow": "timestamp[us, tz=+05:30]",
+      "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+      "label": "timestamp with time zone",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     },
+     {
+      "arrow": "month_day_nano_interval",
+      "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+      "label": "interval",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 21)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "struct(t timestamp with time zone, n timestamp, s timestamp_s, ms timestamp_ms, ns timestamp_ns, z timestamptz_ns, ny timestamp with time zone, p timestamp with time zone, t32 time, t64 time_ns, d64 date, du interval, iv interval)"
+   }
+  },
+  "struct<ts: timestamp[us, UTC], d: decimal128(3,1), day: date32>": {
+   "arrow": "struct<ts: timestamp[us, tz=UTC], d: decimal128(3, 1), day: date32[day]>",
+   "polars": {
+    "label": "struct[3]"
+   },
+   "duckdb": {
+    "label": "struct(ts timestamp with time zone, d decimal(3,1), \"day\" date)"
+   }
+  },
+  "struct<strings>": {
+   "arrow": "struct<s: string, ls: large_string, vs: string_view, lb: large_binary, vb: binary_view, fb: fixed_size_binary[2]>",
+   "polars": {
+    "label": "struct[6]"
+   },
+   "duckdb": {
+    "label": "struct(s varchar, ls varchar, vs varchar, lb blob, vb blob, fb blob)"
+   }
+  },
+  "struct<n: null>": {
+   "arrow": "struct<n: null>",
+   "polars": {
+    "label": "struct[1]"
+   },
+   "duckdb": {
+    "label": "struct(n \"null\")"
+   }
+  },
+  "struct<h: float16>": {
+   "arrow": "struct<h: halffloat>",
+   "polars": {
+    "label": "struct[1]"
+   },
+   "duckdb": {
+    "label": "struct(h f16)",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+    "loaded_as": "struct<h: decimal128(37, 20)>",
+    "printed": "struct(h decimal(37,20))",
+    "holes": [
+     {
+      "arrow": "halffloat",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+      "label": "f16",
+      "from": "polars",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "struct<x: decimal32(5,2)>": {
+   "arrow": "struct<x: decimal32(5, 2)>",
+   "polars": {
+    "label": "struct[1]"
+   },
+   "duckdb": {
+    "label": "struct(x decimal(5,2))"
+   }
+  },
+  "struct<x: decimal256(20,2)>": {
+   "arrow": "struct<x: decimal256(20, 2)>",
+   "polars": {
+    "label": "struct[1]",
+    "error": "PanicException: operator does not support primitive `Int256`",
+    "loaded_as": "struct<x: decimal128(20, 2)>",
+    "printed": "struct[1]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "struct(x decimal(20,2))",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:20,2,256",
+    "loaded_as": "struct<x: decimal128(20, 2)>",
+    "printed": "struct(x decimal(20,2))",
+    "holes": []
+   }
+  },
+  "struct<x: decimal256(50,2)>": {
+   "arrow": "struct<x: decimal256(50, 2)>",
+   "polars": {
+    "label": "struct[1]",
+    "error": "PanicException: operator does not support primitive `Int256`",
+    "loaded_as": "struct<x: decimal128(37, 20)>",
+    "printed": "struct[1]",
+    "holes": [
+     {
+      "arrow": "decimal256(50, 2)",
+      "error": "PanicException: operator does not support primitive `Int256`",
+      "label": "decimal(50,2)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "struct(x decimal(50,2))",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:50,2,256",
+    "loaded_as": "struct<x: decimal128(37, 20)>",
+    "printed": "struct(x decimal(37,20))",
+    "holes": [
+     {
+      "arrow": "decimal256(50, 2)",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:50,2,256",
+      "label": "decimal(50,2)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "struct<l: list<int32>>": {
+   "arrow": "struct<l: list<item: int32>>",
+   "polars": {
+    "label": "struct[1]"
+   },
+   "duckdb": {
+    "label": "struct(l integer[])"
+   }
+  },
+  "struct<l: list<null>>": {
+   "arrow": "struct<l: list<item: null>>",
+   "polars": {
+    "label": "struct[1]"
+   },
+   "duckdb": {
+    "label": "struct(l \"null\"[])"
+   }
+  },
+  "struct<l: list<list<string>>>": {
+   "arrow": "struct<l: list<item: list<item: string>>>",
+   "polars": {
+    "label": "struct[1]"
+   },
+   "duckdb": {
+    "label": "struct(l varchar[][])"
+   }
+  },
+  "struct<f: fixed_size_list<int64>[2]>": {
+   "arrow": "struct<f: fixed_size_list<item: int64>[2]>",
+   "polars": {
+    "label": "struct[1]"
+   },
+   "duckdb": {
+    "label": "struct(f bigint[2])"
+   }
+  },
+  "struct<v: list_view<int64>>": {
+   "arrow": "struct<v: list_view<item: int64>>",
+   "polars": {
+    "label": "struct[1]",
+    "error": "ComputeError: The datatype \"+vl\" is still not supported in Rust implementation",
+    "loaded_as": "struct<v: list<item: int64>>",
+    "printed": "struct[1]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "struct(v bigint[])"
+   }
+  },
+  "struct<d: dictionary<int32, string>>": {
+   "arrow": "struct<d: dictionary<values=string, indices=int32, ordered=0>>",
+   "polars": {
+    "label": "struct[1]",
+    "error": "PanicException: assertion failed: i < self.len()",
+    "loaded_as": "struct<d: string>",
+    "printed": "struct[1]",
+    "holes": []
+   },
+   "duckdb": {
+    "label": "struct(d varchar)"
+   }
+  },
+  "struct<s: struct<x: int64>>": {
+   "arrow": "struct<s: struct<x: int64>>",
+   "polars": {
+    "label": "struct[1]"
+   },
+   "duckdb": {
+    "label": "struct(s struct(x bigint))"
+   }
+  },
+  "struct<inner: struct<x: int64>, arr: list<int64>>": {
+   "arrow": "struct<inner: struct<x: int64>, arr: list<item: int64>>",
+   "polars": {
+    "label": "struct[2]"
+   },
+   "duckdb": {
+    "label": "struct(\"inner\" struct(x bigint), arr bigint[])"
+   }
+  },
+  "struct<m: map<string, list<int64>>>": {
+   "arrow": "struct<m: map<string, list<item: int64>>>",
+   "polars": {
+    "label": "struct[1]"
+   },
+   "duckdb": {
+    "label": "struct(m map(varchar, bigint[]))"
+   }
+  },
+  "struct<keywords>": {
+   "arrow": "struct<key: int32, value: int32, name: int32, type: int32, day: int32, dec: int32, select: int32, inner: int32, order: int32, map: int32, time: int32, year: int32, data: int32, text: int32, user: int32, json: int32, interval: int32>",
+   "polars": {
+    "label": "struct[17]"
+   },
+   "duckdb": {
+    "label": "struct(\"key\" integer, \"value\" integer, \"name\" integer, \"type\" integer, \"day\" integer, \"dec\" integer, \"select\" integer, \"inner\" integer, \"order\" integer, \"map\" integer, \"time\" integer, \"year\" integer, \"data\" integer, \"text\" integer, \"user\" integer, \"json\" integer, \"interval\" integer)"
+   }
+  },
+  "struct<plain names>": {
+   "arrow": "struct<id: int32, ts: int32, x: int32, arr: int32, list: int32, date: int32, count: int32, sum: int32, _x: int32, _: int32, a1: int32, z_9: int32>",
+   "polars": {
+    "label": "struct[12]"
+   },
+   "duckdb": {
+    "label": "struct(id integer, ts integer, x integer, arr integer, list integer, date integer, count integer, sum integer, _x integer, _ integer, a1 integer, z_9 integer)"
+   }
+  },
+  "struct<quoted names>": {
+   "arrow": "struct<1a: int32, 1: int32, a-b: int32, a b: int32, a.b: int32, a$: int32, q\"q: int32, É: int32, aé: int32, <a&b>: int32>",
+   "polars": {
+    "label": "struct[10]"
+   },
+   "duckdb": {
+    "label": "struct(\"1a\" integer, \"1\" integer, \"a-b\" integer, \"a b\" integer, \"a.b\" integer, \"a$\" integer, \"q\"\"q\" integer, \"É\" integer, \"aé\" integer, \"<a&b>\" integer)"
+   }
+  },
+  "struct<cased names>": {
+   "arrow": "struct<A: int32, Abc: int32, MiXed_9: int32, Key: int32, SELECT: int32, A b: int32>",
+   "polars": {
+    "label": "struct[6]"
+   },
+   "duckdb": {
+    "label": "struct(a integer, abc integer, mixed_9 integer, \"key\" integer, \"select\" integer, \"a b\" integer)"
+   }
+  },
+  "struct<a: string, empty name: int32>": {
+   "arrow": "struct<a: string, : int32>",
+   "polars": {
+    "label": "struct[2]"
+   },
+   "duckdb": {
+    "label": "struct(a varchar, \"\" integer)"
+   }
+  },
+  "map<string, int32>": {
+   "arrow": "map<string, int32>",
+   "polars": {
+    "label": "map[str, i32]"
+   },
+   "duckdb": {
+    "label": "map(varchar, integer)"
+   }
+  },
+  "map<string, int64>": {
+   "arrow": "map<string, int64>",
+   "polars": {
+    "label": "map[str, i64]"
+   },
+   "duckdb": {
+    "label": "map(varchar, bigint)"
+   }
+  },
+  "map<int32, string>": {
+   "arrow": "map<int32, string>",
+   "polars": {
+    "label": "map[i32, str]"
+   },
+   "duckdb": {
+    "label": "map(integer, varchar)"
+   }
+  },
+  "map<uint8, int8>": {
+   "arrow": "map<uint8, int8>",
+   "polars": {
+    "label": "map[u8, i8]"
+   },
+   "duckdb": {
+    "label": "map(utinyint, tinyint)"
+   }
+  },
+  "map<string, null>": {
+   "arrow": "map<string, null>",
+   "polars": {
+    "label": "map[str, null]"
+   },
+   "duckdb": {
+    "label": "map(varchar, \"null\")"
+   }
+  },
+  "map<string, float16>": {
+   "arrow": "map<string, halffloat>",
+   "polars": {
+    "label": "map[str, f16]"
+   },
+   "duckdb": {
+    "label": "map(varchar, f16)",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+    "loaded_as": "map<string, decimal128(37, 20)>",
+    "printed": "map(varchar, decimal(37,20))",
+    "holes": [
+     {
+      "arrow": "halffloat",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type e",
+      "label": "f16",
+      "from": "polars",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "map<string, decimal128(10,2)>": {
+   "arrow": "map<string, decimal128(10, 2)>",
+   "polars": {
+    "label": "map[str, decimal[10,2]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, decimal(10,2))"
+   }
+  },
+  "map<string, decimal256(50,2)>": {
+   "arrow": "map<string, decimal256(50, 2)>",
+   "polars": {
+    "label": "map[str, decimal(50,2)]",
+    "error": "PanicException: operator does not support primitive `Int256`",
+    "loaded_as": "map<string, decimal128(37, 20)>",
+    "printed": "map[str, decimal[37,20]]",
+    "holes": [
+     {
+      "arrow": "decimal256(50, 2)",
+      "error": "PanicException: operator does not support primitive `Int256`",
+      "label": "decimal(50,2)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "map(varchar, decimal(50,2))",
+    "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:50,2,256",
+    "loaded_as": "map<string, decimal128(37, 20)>",
+    "printed": "map(varchar, decimal(37,20))",
+    "holes": [
+     {
+      "arrow": "decimal256(50, 2)",
+      "error": "NotImplementedException: Not implemented Error: Unsupported Internal Arrow Type for Decimal d:50,2,256",
+      "label": "decimal(50,2)",
+      "from": "spark",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   }
+  },
+  "map<string, timestamp[us, UTC]>": {
+   "arrow": "map<string, timestamp[us, tz=UTC]>",
+   "polars": {
+    "label": "map[str, datetime[μs, UTC]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, timestamp with time zone)"
+   }
+  },
+  "map<string, timestamp[us, +05:00]>": {
+   "arrow": "map<string, timestamp[us, tz=+05:00]>",
+   "polars": {
+    "label": "map[str, datetime[μs, Etc/GMT-5]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, timestamp with time zone)"
+   }
+  },
+  "map<string, timestamp[us, +05:30]>": {
+   "arrow": "map<string, timestamp[us, tz=+05:30]>",
+   "polars": {
+    "label": "map[str, timestamp with time zone]",
+    "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+    "loaded_as": "map<string, decimal128(37, 20)>",
+    "printed": "map[str, decimal[37,20]]",
+    "holes": [
+     {
+      "arrow": "timestamp[us, tz=+05:30]",
+      "error": "ComputeError: unable to parse time zone: '+05:30'. Please check the Time Zone Database for a list of available time zones.",
+      "label": "timestamp with time zone",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "map(varchar, timestamp with time zone)"
+   }
+  },
+  "map<string, timestamp[ns]>": {
+   "arrow": "map<string, timestamp[ns]>",
+   "polars": {
+    "label": "map[str, datetime[ns]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, timestamp_ns)"
+   }
+  },
+  "map<string, duration[ms]>": {
+   "arrow": "map<string, duration[ms]>",
+   "polars": {
+    "label": "map[str, duration[ms]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, interval)"
+   }
+  },
+  "map<string, month_day_nano_interval>": {
+   "arrow": "map<string, month_day_nano_interval>",
+   "polars": {
+    "label": "map[str, interval]",
+    "error": "PanicException: operator does not support primitive `MonthDayNano`",
+    "loaded_as": "map<string, decimal128(37, 20)>",
+    "printed": "map[str, decimal[37,20]]",
+    "holes": [
+     {
+      "arrow": "month_day_nano_interval",
+      "error": "ComputeError: could not import from `month_day_nano_interval` type. Hint: This can be imported by setting POLARS_IMPORT_INTERVAL_AS_STRUCT=1 in the environment. Note however ",
+      "label": "interval",
+      "from": "duckdb",
+      "stand_in": "decimal128(37, 20)"
+     }
+    ]
+   },
+   "duckdb": {
+    "label": "map(varchar, interval)"
+   }
+  },
+  "map<string, dictionary<int32, string>>": {
+   "arrow": "map<string, dictionary<values=string, indices=int32, ordered=0>>",
+   "polars": {
+    "label": "map[str, cat]"
+   },
+   "duckdb": {
+    "label": "map(varchar, varchar)"
+   }
+  },
+  "map<string_view, binary_view>": {
+   "arrow": "map<string_view, binary_view>",
+   "polars": {
+    "label": "map[str, binary]"
+   },
+   "duckdb": {
+    "label": "map(varchar, blob)"
+   }
+  },
+  "map<large_string, large_binary>": {
+   "arrow": "map<large_string, large_binary>",
+   "polars": {
+    "label": "map[str, binary]"
+   },
+   "duckdb": {
+    "label": "map(varchar, blob)"
+   }
+  },
+  "map<string, fixed_size_binary(4)>": {
+   "arrow": "map<string, fixed_size_binary[4]>",
+   "polars": {
+    "label": "map[str, binary]"
+   },
+   "duckdb": {
+    "label": "map(varchar, blob)"
+   }
+  },
+  "map<string, list<int32>>": {
+   "arrow": "map<string, list<element: int32>>",
+   "polars": {
+    "label": "map[str, list[i32]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, integer[])"
+   }
+  },
+  "map<string, list<list<int64>>>": {
+   "arrow": "map<string, list<item: list<item: int64>>>",
+   "polars": {
+    "label": "map[str, list[list[i64]]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, bigint[][])"
+   }
+  },
+  "map<string, fixed_size_list<int64>[2]>": {
+   "arrow": "map<string, fixed_size_list<item: int64>[2]>",
+   "polars": {
+    "label": "map[str, array[i64, 2]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, bigint[2])"
+   }
+  },
+  "map<string, struct<x: float64>>": {
+   "arrow": "map<string, struct<x: double>>",
+   "polars": {
+    "label": "map[str, struct[1]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, struct(x double))"
+   }
+  },
+  "map<string, map<string, int64>>": {
+   "arrow": "map<string, map<string, int64>>",
+   "polars": {
+    "label": "map[str, map[str, i64]]"
+   },
+   "duckdb": {
+    "label": "map(varchar, map(varchar, bigint))"
+   }
+  },
+  "map<struct<a: int32>, string>": {
+   "arrow": "map<struct<a: int32>, string>",
+   "polars": {
+    "label": "map[struct[1], str]"
+   },
+   "duckdb": {
+    "label": "map(struct(a integer), varchar)"
+   }
+  },
+  "map<list<int32>, string>": {
+   "arrow": "map<list<element: int32>, string>",
+   "polars": {
+    "label": "map[list[i32], str]"
+   },
+   "duckdb": {
+    "label": "map(integer[], varchar)"
+   }
+  }
+ }
+}
