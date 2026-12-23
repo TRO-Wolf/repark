@@ -18,8 +18,11 @@ use crate::write::staged_publish_table;
 
 #[cfg(unix)]
 mod drops;
+mod lookups;
 mod lost;
 mod races;
+#[cfg(unix)]
+mod recreated;
 
 struct Bed {
     warehouse: TempDir,

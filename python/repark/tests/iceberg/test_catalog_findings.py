@@ -62,7 +62,6 @@ def test_a_glue_database_without_a_location_uses_the_warehouse(tmp_path: Path) -
         assert numbers(session, "sc.plain.t") == []
 
 
-@open_finding("SVC-GLUE-NAMES")
 def test_a_glue_name_with_capitals_is_refused_or_found_again(tmp_path: Path) -> None:
     with stand_in(tmp_path, "glue") as (session, _):
         try:
@@ -92,7 +91,6 @@ def test_rewrite_table_path_stages_each_manifest_once(tmp_path: Path) -> None:
         run(session, f"CALL sc.system.rewrite_table_path({call})")
 
 
-@open_finding("SVC-OTHER-SESSION-TABLE")
 @pytest.mark.parametrize("kind", KINDS)
 def test_an_open_session_finds_a_table_that_another_one_created(tmp_path: Path, kind: str) -> None:
     with stand_in(tmp_path, kind) as (session, _):
@@ -100,6 +98,16 @@ def test_an_open_session_finds_a_table_that_another_one_created(tmp_path: Path, 
         run(other, "SHOW TABLES IN sc.ns")
         run(session, "CREATE TABLE sc.ns.t (id INT) USING iceberg")
         assert numbers(other) == []
+
+
+@open_finding("SVC-OTHER-SESSION-NAMESPACE")
+def test_an_open_session_finds_a_table_in_a_namespace_that_another_one_created(
+    tmp_path: Path,
+) -> None:
+    with stand_in(tmp_path, "s3tables") as (session, _):
+        other = session.newSession()
+        run(session, "CREATE NAMESPACE sc.later", "CREATE TABLE sc.later.t (id INT) USING iceberg")
+        assert numbers(other, "sc.later.t") == []
 
 
 @open_finding("SVC-PATH-LOAD-SETTINGS")

@@ -234,7 +234,9 @@ impl Catalog for AppendFence {
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
         let refusal = match commit.base_table() {
             Some(refreshed) => self.refuse(refreshed),
-            None => self.refuse(&self.inner.load_table(commit.identifier()).await?),
+            None => {
+                self.refuse(&iceberg::fresh_load(self.inner.load_table(commit.identifier())).await?)
+            }
         };
         match refusal {
             Some(refusal) => Err(refusal),

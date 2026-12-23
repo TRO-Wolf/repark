@@ -4,6 +4,7 @@ use std::sync::Arc;
 use datafusion::error::DataFusionError;
 use datafusion::prelude::DataFrame;
 use repark_common::{Error, Result};
+use repark_iceberg::catalog::session_tables::{current_statement, with_statement};
 
 use crate::dialect::{EngineContext, SqlDialect, StatementOrigin};
 use crate::error_map::engine_err_for_sql;
@@ -167,9 +168,13 @@ impl ReparkSession {
             cx.origin = StatementOrigin::User;
             cx.original_text = Some(original);
         }
-        dialect
+        let frame = dialect
             .execute_with_write_options(cx, query, options)
             .await
-            .map_err(|error| engine_err_for_sql(query, error))
+            .map_err(|error| engine_err_for_sql(query, error))?;
+        Ok(match current_statement() {
+            Some(statement) => with_statement(frame, statement),
+            None => frame,
+        })
     }
 }

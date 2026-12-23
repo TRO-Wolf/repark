@@ -17,6 +17,7 @@
 
 //! Catalog API for Apache Iceberg
 
+mod commit_freshness;
 pub mod lock;
 pub mod memory;
 mod table_metadata_cache;
@@ -28,6 +29,7 @@ use std::mem::take;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+pub use commit_freshness::{CommitPointers, FreshLoad, fresh_load, wants_fresh_table};
 pub use lock::{InMemoryLockManager, LockConfig, LockManager, LockManagers};
 pub use memory::MemoryCatalog;
 #[cfg(any(test, feature = "test-support"))]

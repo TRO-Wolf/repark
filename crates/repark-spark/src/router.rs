@@ -575,12 +575,12 @@ async fn describe_namespace_preparse(
     )
 }
 
-async fn describe_table_resolves_in_session(ctx: &SessionContext, table: &str) -> bool {
+async fn describe_table_names_a_view_in_session(ctx: &SessionContext, table: &str) -> bool {
     ctx.table_provider(TableReference::Bare {
         table: table.into(),
     })
     .await
-    .is_ok()
+    .is_ok_and(|provider| provider.table_type() != datafusion::logical_expr::TableType::Base)
 }
 
 async fn try_describe_table_intercept(
@@ -602,7 +602,7 @@ async fn try_describe_table_intercept(
     };
     let shadowed = describe_table.catalog.is_empty()
         && describe_table.namespace.is_empty()
-        && describe_table_resolves_in_session(ctx, &describe_table.table).await;
+        && describe_table_names_a_view_in_session(ctx, &describe_table.table).await;
     describe_table.complete_from_session(ctx);
     if shadowed || catalogs.get(&describe_table.catalog).is_none() {
         return None;

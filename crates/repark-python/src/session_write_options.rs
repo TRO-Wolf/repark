@@ -482,7 +482,11 @@ fn last_write_doors(session: &PyReparkSession) -> Vec<String> {
 #[path = "session_write_options_tests.rs"]
 mod tests;
 
+#[path = "statement_scope.rs"]
+mod statement_scope;
+
 pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_class::<statement_scope::StatementScope>()?;
     module.add_function(wrap_pyfunction!(session_sql_with_write_options, module)?)?;
     module.add_function(wrap_pyfunction!(write_doors, module)?)?;
     module.add_function(wrap_pyfunction!(write_door_of, module)?)?;

@@ -680,10 +680,14 @@ async fn refresh_table_rebuilds_provider_and_answers_empty() {
         .schema("sales")
         .unwrap()
         .table_names();
-    assert!(!names.iter().any(|name| name == "oob"));
-    execute(&ctx, &catalogs, "SELECT * FROM ice.sales.oob")
+    assert!(names.iter().any(|name| name == "oob"));
+    let before = execute(&ctx, &catalogs, "SELECT * FROM ice.sales.oob")
         .await
-        .expect_err("the stale provider must miss the out-of-band table");
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    assert!(before.iter().all(|batch| batch.num_rows() == 0));
     let batches = execute(&ctx, &catalogs, "REFRESH TABLE ice.sales.oob")
         .await
         .unwrap()

@@ -237,6 +237,21 @@ def run_through_temp_view(
         session.drop_temp_view(view_name)
 
 
+def existing_table_ref(writer: DataFrameWriterV2) -> tuple[Any, str]:
+    """Return session and quoted name after checking the target (or its ref's table) exists."""
+    writer._dataframe._ensure_alive()
+    session = writer._dataframe._session
+    _refuse_temp_view_write_target(session, writer._table)
+    qualified, table_ref = writer._resolved_table()
+    if not session.table_exists(table_of_ref_target(qualified)):
+        raise AnalysisException(
+            f"[TABLE_OR_VIEW_NOT_FOUND] Cannot write to table {writer._table!r} because it "
+            "does not exist. Use create() or createOrReplace() first. SQLSTATE: 42P01"
+        )
+    refuse_replanned_frame(writer._dataframe, "named")
+    return session, table_ref
+
+
 def run_overwrite_partitions(writer: DataFrameWriterV2, build_sql: Callable[[str], str]) -> None:
     """Run ``writeTo(t).overwritePartitions()`` as a dynamic overwrite, its source bound by name."""
     run_through_temp_view(
