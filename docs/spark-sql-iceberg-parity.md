@@ -371,6 +371,22 @@ Supported surface, for reference:
   plumbed unless `writeTo` already funnels into this SQL path; BACKLOG if still missing.
   pins: rp-5-fork-repin/C-004
 
+#### REF-DELETE-SUBQUERY-1 — a `DELETE` on a branch whose condition holds a subquery fails — **OPEN 2026-12-23**
+
+- **repark** — `DELETE FROM t.branch_b WHERE id IN (SELECT id FROM s)` fails with
+  ``Error during planning: unknown catalog `datafusion` `` and writes nothing: `main` and the
+  branch keep their rows. The same holds when the subquery matches no row, and for a correlated
+  `EXISTS`. The same `DELETE` on `main` succeeds, and so does a `DELETE` on the branch with a
+  list of values. Measured on format versions 2 and 3, copy-on-write and merge-on-read, on
+  v1.5.13, on `04e1841b5` and on `staging` with #1677 (2026-12-23). `UPDATE` and `MERGE` on a
+  branch with a subquery were not measured.
+- **Apache Spark** — runs the three statements on the four table kinds. After the first the
+  branch has lost the matching row and `main` keeps its rows; the two others then succeed and
+  remove nothing more. *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, `local[1]`, 2026-12-23.)*
+- **Pin** — none yet.
+- **Rationale** — OPEN, not rated. Found on 2026-12-23 in the review of #1677, which does not
+  change it. A refusal, not a wrong value: nothing is written.
+
 #### REF-2 — `IF EXISTS` / `IF NOT EXISTS` on ref DDL — **FIXED 2026-09-20, IPI-42**
 
 - **repark** — `IF NOT EXISTS` is an optional **infix** between `CREATE BRANCH|TAG` and the ref
@@ -12637,6 +12653,28 @@ the pin rather than obeying it.
   stays until co-tenant tables on one warehouse get separate directories. Ledger:
   [../task/ledgers/staging/u1-mem-layout-1-ledger.md](../task/ledgers/staging/u1-mem-layout-1-ledger.md)
   C-011 to C-013, C-015 to C-017, C-019, C-020, C-023, C-024, C-026, C-027, C-029 to C-032, C-034.
+
+### ORPHAN-5 — on a `hadoop` catalog, `remove_orphan_files` can refuse while another session creates, replaces or drops a table — **OPEN 2026-12-23**
+
+- **repark** — Before it sweeps, `CALL <catalog>.system.remove_orphan_files` walks every
+  namespace of a `TempFallbackAllowed` catalog and loads every other table, so that it can
+  refuse a sweep over another table's files (ORPHAN-3). Any error of that walk ends the call.
+  A `hadoop` catalog reads its warehouse directory, where a directory without table metadata
+  is a namespace. While another session creates, replaces or drops a table in the same
+  warehouse, that table's directory exists for a moment without metadata, and the call can fail
+  although the swept table is untouched: with `NamespaceNotFound => No such namespace: …`, or
+  with `refuses to sweep …: it cannot tell where table … keeps its files, because that table
+  does not load`. Nothing is deleted. Measured 2026-12-23 with a second process that creates,
+  replaces and drops a table of another namespace in a loop for 40 seconds: 1 of 13,419
+  `dry_run` calls refused on `staging` at `3280b4bd8`, and 6 of 13,341 with #1674; none of
+  5,304 with no second process. The golden metadata check met it once in three runs, because
+  its worker processes share one warehouse. A `memory` catalog was not measured.
+- **Apache Spark** — 33 calls under the same second process all succeeded. That is too few to
+  compare rates. *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, `local[1]`, 2026-12-23; the
+  second process was a RePark session.)*
+- **Pin** — none yet.
+- **Rationale** — OPEN, not rated. A refusal, not a wrong value. The walk dates from IPI-30
+  (2026-09-23); the catalog reads the warehouse directory since #1656.
 
 ### ORPHAN-S3TABLES-1 — `remove_orphan_files` on an S3 Tables table: the bare-bucket parser half FIXED (RP-19), the 405 listing refusal stays open
 
