@@ -62,12 +62,25 @@ def _fetch(url, path, start, end):
         os.close(descriptor)
 
 
+def _unzip(zipped, destination):
+    with zipfile.ZipFile(zipped) as archive:
+        member = archive.namelist()[0]
+        with archive.open(member) as source, open(destination, "wb") as target:
+            while True:
+                chunk = source.read(16 << 20)
+                if not chunk:
+                    break
+                target.write(chunk)
+
+
 def _main():
     name, destination, connections = sys.argv[1], sys.argv[2], int(sys.argv[3])
     began = time.monotonic()
-    artifacts = _api(f"actions/runs/{RUN}/artifacts?per_page=100")["artifacts"]
-    artifact = next(item for item in artifacts if item["name"] == name)
-    url = _blob_url(artifact["id"])
+    if name.isdigit():
+        url = _blob_url(name)
+    else:
+        artifacts = _api(f"actions/runs/{RUN}/artifacts?per_page=100")["artifacts"]
+        url = _blob_url(next(item for item in artifacts if item["name"] == name)["id"])
     size = _total_size(url)
     zipped = destination + ".zip"
     with open(zipped, "wb") as handle:
@@ -78,15 +91,13 @@ def _main():
         for future in [pool.submit(_fetch, url, zipped, *part) for part in ranges]:
             future.result()
     fetched = time.monotonic()
-    with zipfile.ZipFile(zipped) as archive:
-        member = archive.namelist()[0]
-        with archive.open(member) as source, open(destination, "wb") as target:
-            while True:
-                chunk = source.read(16 << 20)
-                if not chunk:
-                    break
-                target.write(chunk)
-    os.remove(zipped)
+    with open(zipped, "rb") as handle:
+        zipped_file = handle.read(4) == b"PK\x03\x04"
+    if zipped_file:
+        _unzip(zipped, destination)
+        os.remove(zipped)
+    else:
+        os.replace(zipped, destination)
     done = time.monotonic()
     print(
         f"ci2-fetch {name}: {size} bytes over {connections} connections, "
