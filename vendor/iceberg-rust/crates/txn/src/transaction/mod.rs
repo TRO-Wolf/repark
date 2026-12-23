@@ -380,6 +380,7 @@ impl Transaction {
         let table_props = self.table.metadata().table_properties()?;
 
         let backoff = Self::build_backoff(table_props);
+        let attempt = self.table.file_io().attempt().cloned();
         let tx = self;
 
         let (tx, result) = (|mut tx: Transaction| async {
@@ -401,7 +402,7 @@ impl Transaction {
         .when(|e| e.retryable() && e.kind() != repark_iceberg_error::ErrorKind::CommitStateUnknown)
         .await;
 
-        match result {
+        let committed = match result {
             // ONLY the unknown-outcome kind is reconciled. A definite failure (e.g. a
             // CommitFailed-class conflict) proves the commit did NOT land — Java rethrows it
             // without ever invoking checkCommitStatus (`GlueTableOperations.doCommit` L162-163:
@@ -410,7 +411,13 @@ impl Transaction {
                 tx.reconcile_unknown_commit_outcome(catalog, error).await
             }
             other => other,
+        };
+        if committed.is_ok()
+            && let Some(attempt) = &attempt
+        {
+            attempt.commit_landed();
         }
+        committed
     }
 
     /// Resolve a [`ErrorKind::CommitStateUnknown`](crate::ErrorKind::CommitStateUnknown) outcome by
@@ -1763,6 +1770,9 @@ pub(crate) mod tests {
 
 #[cfg(test)]
 mod transaction_row_lineage_tests;
+
+#[cfg(test)]
+mod landed_commit_tests;
 
 #[cfg(test)]
 mod test_create_snapshot_event {

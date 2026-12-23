@@ -253,6 +253,17 @@ dropped statement cannot wait. There the call under way deletes its own file whe
 The tests fail or hang every storage call of each statement in turn, 4,115 calls in 106 cases, and
 compare the folder and the rows after each one.
 
+### A commit that landed
+
+A write attempt kept every path it had recorded until the statement ended. A statement that commits
+twice in one attempt, and whose second commit the catalog refuses, then deleted the files of the
+first commit: its manifest list, manifests and data files, which a snapshot names. Since December 23
+a commit that lands tells the attempt, which forgets the paths recorded until then and records the
+files of the next commit afresh. A refused second commit deletes only its own files. A statement
+that fails after a landed commit keeps that commit's files. The tests in
+`vendor/iceberg-rust/crates/txn/src/transaction/landed_commit_tests.rs` fail without the change:
+the first commit's manifest list is gone, and a file of the refused commit stays.
+
 ## Checks
 
 - The [golden recording](../cutover/golden-metadata-2026-12-22.md) is equal at the logical level.
