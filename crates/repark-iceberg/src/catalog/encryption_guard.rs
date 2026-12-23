@@ -20,7 +20,7 @@ use serde::{Serialize, Serializer};
 
 use super::service_error::{
     UnlistedNamespaces, dumped_load_failure, load_failure, placed_failure, placed_load_failure,
-    says_absent, start_failure,
+    refused_request, says_absent, start_failure,
 };
 use super::service_names::ServiceNames;
 use super::session_tables::{Known, StatementLoads};
@@ -58,6 +58,7 @@ pub struct EncryptionGuardCatalog {
     unlisted: UnlistedNamespaces,
     loads: StatementLoads,
     place: OnceLock<String>,
+    called: OnceLock<String>,
     started_unlisted: OnceLock<String>,
     names: OnceLock<ServiceNames>,
 }
@@ -88,6 +89,7 @@ impl EncryptionGuardCatalog {
             unlisted: UnlistedNamespaces::default(),
             loads: StatementLoads::default(),
             place: OnceLock::new(),
+            called: OnceLock::new(),
             started_unlisted: OnceLock::new(),
             names: OnceLock::new(),
         });
@@ -109,6 +111,27 @@ impl EncryptionGuardCatalog {
     pub fn locate(handle: &Arc<dyn Catalog>, place: String) {
         if let Some(guard) = Self::installed(handle) {
             guard.place.get_or_init(|| place);
+        }
+    }
+
+    pub fn call(handle: &Arc<dyn Catalog>, name: &str) {
+        if let Some(guard) = Self::installed(handle) {
+            guard.called.get_or_init(|| name.to_string());
+        }
+    }
+
+    fn described(&self) -> Option<String> {
+        match (self.called.get(), self.place.get()) {
+            (Some(name), Some(place)) => Some(format!("catalog `{name}` at {place}")),
+            (None, Some(place)) => Some(place.clone()),
+            (_, None) => None,
+        }
+    }
+
+    fn refused<T>(&self, asked: impl FnOnce() -> String, answer: Result<T>) -> Result<T> {
+        match (answer, self.described()) {
+            (Err(error), Some(described)) => Err(refused_request(error, &asked(), &described)),
+            (answer, _) => answer,
         }
     }
 
@@ -524,7 +547,8 @@ impl Catalog for EncryptionGuardCatalog {
         properties: HashMap<String, String>,
     ) -> Result<Namespace> {
         self.named(|names| names.nested_namespace(namespace))?;
-        self.inner.create_namespace(namespace, properties).await
+        let created = self.inner.create_namespace(namespace, properties).await;
+        self.refused(|| format!("create namespace `{namespace}`"), created)
     }
 
     async fn get_namespace(&self, namespace: &NamespaceIdent) -> Result<Namespace> {
@@ -585,7 +609,8 @@ impl Catalog for EncryptionGuardCatalog {
 
     async fn drop_namespace(&self, namespace: &NamespaceIdent) -> Result<()> {
         self.named(|names| names.absent_namespace(namespace))?;
-        self.inner.drop_namespace(namespace).await
+        let dropped = self.inner.drop_namespace(namespace).await;
+        self.refused(|| format!("drop namespace `{namespace}`"), dropped)
     }
 
     async fn list_tables(&self, namespace: &NamespaceIdent) -> Result<Vec<TableIdent>> {
@@ -603,7 +628,8 @@ impl Catalog for EncryptionGuardCatalog {
         self.named(|names| names.absent_namespace(namespace))?;
         self.forgotten(&table);
         let created = self.inner.create_table(namespace, creation).await;
-        self.kept(self.placed(created))
+        let created = self.refused(|| format!("create table `{table}`"), self.placed(created));
+        self.kept(created)
     }
 
     async fn load_table(&self, table: &TableIdent) -> Result<Table> {
@@ -623,7 +649,7 @@ impl Catalog for EncryptionGuardCatalog {
         self.named(|_| ServiceNames::absent_table(table))?;
         self.forgotten(table);
         let answer = self.inner.drop_table(table).await;
-        self.placed(answer)
+        self.refused(|| format!("drop table `{table}`"), self.placed(answer))
     }
 
     async fn table_exists(&self, table: &TableIdent) -> Result<bool> {
@@ -655,13 +681,14 @@ impl Catalog for EncryptionGuardCatalog {
         self.named(|names| names.absent_namespace(dest.namespace()))?;
         self.forgotten(src);
         self.forgotten(dest);
-        self.inner.rename_table(src, dest).await
+        let renamed = self.inner.rename_table(src, dest).await;
+        self.refused(|| format!("rename table `{src}` to `{dest}`"), renamed)
     }
 
     async fn register_table(&self, table: &TableIdent, metadata_location: String) -> Result<Table> {
         self.forgotten(table);
         let registered = self.inner.register_table(table, metadata_location).await;
-        self.kept(registered)
+        self.kept(self.refused(|| format!("register table `{table}`"), registered))
     }
 
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
@@ -675,7 +702,9 @@ impl Catalog for EncryptionGuardCatalog {
         if keyed && !is_metadata_only(&format!("{commit:#?}")) {
             return Err(EncryptedTableRefusal::of(commit.identifier()).into_iceberg());
         }
-        guard_table(self.inner.update_table(commit).await?)
+        let table = commit.identifier().clone();
+        let updated = self.inner.update_table(commit).await;
+        guard_table(self.refused(|| format!("commit to table `{table}`"), updated)?)
     }
 
     async fn publish_create_table(&self, table: Table) -> Result<Table> {

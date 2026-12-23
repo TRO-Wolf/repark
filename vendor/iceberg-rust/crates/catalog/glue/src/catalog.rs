@@ -147,13 +147,6 @@ impl CatalogBuilder for GlueCatalogBuilder {
                     "Catalog name is required",
                 ));
             }
-            if self.config.warehouse.is_empty() {
-                return Err(Error::new(
-                    ErrorKind::DataInvalid,
-                    "Catalog warehouse is required",
-                ));
-            }
-
             GlueCatalog::new(self.config, self.storage_factory)
                 .await
                 .map(|catalog| {
@@ -639,7 +632,7 @@ impl Catalog for GlueCatalog {
                 &db_name,
                 &table_name,
                 &self.config.warehouse,
-            ));
+            )?);
         }
         let metadata = TableMetadataBuilder::from_table_creation(creation)?
             .build()?

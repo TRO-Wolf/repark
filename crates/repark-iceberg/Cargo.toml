@@ -41,6 +41,7 @@ flate2.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 serde_json.workspace = true
+tokio.workspace = true
 
 [dev-dependencies]
 # In-memory Iceberg catalog + temp warehouse for AWS-free CTAS/read + transaction tests.
