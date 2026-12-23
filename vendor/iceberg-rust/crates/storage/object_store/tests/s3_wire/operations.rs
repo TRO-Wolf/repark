@@ -510,3 +510,36 @@ async fn a_listed_key_outside_its_prefix_or_with_a_dot_segment_is_refused_before
         server.clear_faults();
     }
 }
+
+#[tokio::test]
+async fn two_hundred_writers_and_readers_open_at_once_all_finish() {
+    let server = FakeS3::start();
+    let io = file_io(base_props(&server));
+    let opened = run(&server, async {
+        let mut writers = Vec::new();
+        for index in 0..200 {
+            let mut writer = io
+                .new_output(location(&format!("many/{index:03}.bin")))?
+                .writer()
+                .await?;
+            writer.write(Bytes::from(vec![1_u8; 10])).await?;
+            writers.push(writer);
+        }
+        for writer in &mut writers {
+            writer.close().await?;
+        }
+        let mut readers = Vec::new();
+        for index in 0..200 {
+            let input = io.new_input(location(&format!("many/{index:03}.bin")))?;
+            readers.push(input.reader().await?);
+        }
+        let mut read = 0;
+        for reader in &readers {
+            read += reader.read(0..10).await?.len();
+        }
+        Ok(read)
+    })
+    .await;
+    assert_eq!(opened.value(), 2000);
+    assert_eq!(server.keys(BUCKET).len(), 200);
+}

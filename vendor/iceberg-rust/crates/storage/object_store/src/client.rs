@@ -25,6 +25,8 @@ use object_store::aws::{
 use object_store::client::{HttpClient, HttpConnector};
 use object_store::{BackoffConfig, ClientOptions, CredentialProvider, RetryConfig};
 
+use crate::location::without_user_info;
+
 pub type AwsCredentialProvider = Arc<dyn CredentialProvider<Credential = AwsCredential>>;
 
 static SHARED_HTTP: LazyLock<reqwest::Client> = LazyLock::new(reqwest::Client::new);
@@ -121,7 +123,7 @@ pub fn build_s3_client(settings: &S3ClientSettings) -> object_store::Result<Amaz
         .with_allow_http(settings.allow_http)
         .with_conditional_put(S3ConditionalPut::ETagMatch);
     if let Some(endpoint) = &settings.endpoint {
-        builder = builder.with_endpoint(endpoint);
+        builder = builder.with_endpoint(without_user_info(endpoint));
     }
     builder = match &settings.credentials {
         S3Credentials::Provider(provider) => builder.with_credentials(Arc::clone(provider)),

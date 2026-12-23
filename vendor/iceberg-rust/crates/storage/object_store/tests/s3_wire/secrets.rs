@@ -18,10 +18,16 @@
 use std::collections::HashMap;
 use std::error::Error as StdError;
 use std::fmt::Write as _;
-use std::sync::{Mutex, Once};
+use std::sync::{Arc, Mutex, Once};
 use std::time::Duration;
 
 use bytes::Bytes;
+use iceberg_storage_object_store::{
+    S3ClientSettings, S3Credentials, S3Encryption, S3Transport, build_s3_client,
+};
+use object_store::aws::AwsCredential;
+use object_store::path::Path;
+use object_store::{ObjectStoreExt, PutPayload, StaticCredentialProvider};
 
 use crate::fake_s3::{Action, FakeS3, s3_error};
 use crate::{BUCKET, base_props, file_io, location, run, write_with};
@@ -256,6 +262,43 @@ async fn planted_credentials_reach_no_error_and_no_log_line_at_any_level() {
         texts.extend(renderings(&error));
         checked += 1;
     }
+    let engine = build_s3_client(&S3ClientSettings {
+        bucket: BUCKET.to_string(),
+        region: "us-east-1".to_string(),
+        endpoint: Some(format!(
+            "http://probeuser:{PLANTED_PASSWORD}@{}",
+            server.address
+        )),
+        virtual_hosted_style: false,
+        allow_http: true,
+        credentials: S3Credentials::Provider(Arc::new(StaticCredentialProvider::new(
+            AwsCredential {
+                key_id: PLANTED_KEY.to_string(),
+                secret_key: PLANTED_SECRET.to_string(),
+                token: Some(PLANTED_TOKEN.to_string()),
+            },
+        ))),
+        encryption: S3Encryption::None,
+        transport: S3Transport::Engine,
+    })
+    .expect("engine client");
+    engine
+        .put(&Path::from("engine.bin"), PutPayload::from_static(b"e"))
+        .await
+        .expect("engine put");
+    let fetched = engine
+        .get(&Path::from("engine.bin"))
+        .await
+        .expect("engine get")
+        .bytes()
+        .await
+        .expect("engine body");
+    assert_eq!(&fetched[..], b"e");
+    let absent = engine
+        .get(&Path::from("absent.bin"))
+        .await
+        .expect_err("an absent object");
+    texts.extend(renderings(&absent));
     let captured = std::mem::take(
         &mut *CAPTURED
             .lock()
