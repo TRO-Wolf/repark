@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -19,10 +20,28 @@ cache = importlib.import_module("ci_rust_cache")
 _RESTORE = _ROOT / ".github/actions/rust-cache/action.yml"
 _SAVE = _ROOT / ".github/actions/rust-cache/save/action.yml"
 _OLD = 1_000_000_000_000_000_000
+_SECOND = 1_000_000_000
 
 
 def _git(root: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+
+
+def _names(root: Path) -> list[str]:
+    listed = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True
+    ).stdout
+    return [entry.decode() for entry in listed.split(b"\0") if entry]
+
+
+def _touch_all(root: Path, stamp: int) -> None:
+    for name in _names(root):
+        os.utime(root / name, ns=(stamp, stamp))
+
+
+def _entries(root: Path, manifest: Path) -> dict[str, int]:
+    lines = [line for line in (root / manifest).read_bytes().split(b"\0") if line]
+    return {line.split(b"\t", 2)[2].decode(): int(line.split(b"\t")[1]) for line in lines}
 
 
 def _repository(tmp_path: Path) -> Path:
@@ -94,30 +113,55 @@ def test_the_graph_hash_follows_manifests_lockfile_toolchain_and_environment(
 def test_a_restored_build_sees_unchanged_files_at_their_recorded_time(tmp_path: Path) -> None:
     root = _repository(tmp_path)
     manifest = Path("target/.repark-sources")
-    for name in ("crates/low/src/lib.rs", "crates/high/src/lib.rs"):
-        os.utime(root / name, ns=(_OLD, _OLD))
     assert cache.stamp(root, manifest) == (0, 6)
     assert cache.record(root, manifest) == 6
+    recorded = _entries(root, manifest)["crates/low/src/lib.rs"]
     (root / "crates/high/src/lib.rs").write_text("pub fn changed() {}\n", encoding="utf-8")
     _git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "two")
     for name in ("crates/low/src/lib.rs", "crates/high/src/lib.rs"):
         os.utime(root / name)
-    checkout = _mtime(root, "crates/high/src/lib.rs")
     assert cache.stamp(root, manifest) == (5, 1)
-    assert _mtime(root, "crates/low/src/lib.rs") == _OLD
-    assert _mtime(root, "crates/high/src/lib.rs") == checkout
+    assert _mtime(root, "crates/low/src/lib.rs") == recorded
+    stamped = _mtime(root, "crates/high/src/lib.rs")
     assert cache.record(root, manifest) == 6
-    lines = [line for line in (root / manifest).read_bytes().split(b"\0") if line]
-    entries = {line.rsplit(b"\t", 1)[1]: int(line.split(b"\t")[1]) for line in lines}
-    assert entries[b"crates/low/src/lib.rs"] == _OLD
-    assert entries[b"crates/high/src/lib.rs"] == checkout
+    entries = _entries(root, manifest)
+    assert entries["crates/low/src/lib.rs"] == recorded
+    assert entries["crates/high/src/lib.rs"] == stamped
 
 
-def test_without_a_manifest_every_file_keeps_its_checkout_time(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "offset",
+    [60 * _SECOND, -5 * _SECOND],
+    ids=["checked-out-after-the-recorded-time", "checked-out-before-the-recorded-time"],
+)
+def test_a_changed_or_new_file_is_never_older_than_the_stamp(tmp_path: Path, offset: int) -> None:
     root = _repository(tmp_path)
-    before = _mtime(root, "crates/low/src/lib.rs")
+    manifest = Path("target/.repark-sources")
+    _touch_all(root, _OLD)
+    assert cache.record(root, manifest) == 6
+    (root / "crates/high/src/lib.rs").write_text("pub fn changed() {}\n", encoding="utf-8")
+    (root / "crates/high/src/new.rs").write_text("pub fn new() {}\n", encoding="utf-8")
+    _git(root, "add", "crates/high/src/new.rs")
+    _git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "two")
+    _touch_all(root, _OLD + offset)
+    called = time.time_ns()
+    assert cache.stamp(root, manifest) == (5, 2)
+    changed = ("crates/high/src/lib.rs", "crates/high/src/new.rs")
+    assert {name: _mtime(root, name) >= called for name in changed} == dict.fromkeys(changed, True)
+    for name in ("Cargo.toml", "Cargo.lock", "crates/low/src/lib.rs", "crates/high/Cargo.toml"):
+        assert _mtime(root, name) == _OLD, name
+    stamped = {name: _mtime(root, name) for name in _names(root)}
+    assert cache.record(root, manifest) == 7
+    assert _entries(root, manifest) == stamped
+
+
+def test_without_a_manifest_every_file_is_never_older_than_the_stamp(tmp_path: Path) -> None:
+    root = _repository(tmp_path)
+    _touch_all(root, _OLD)
+    called = time.time_ns()
     assert cache.stamp(root, Path("target/.repark-sources")) == (0, 6)
-    assert _mtime(root, "crates/low/src/lib.rs") == before
+    names = _names(root)
+    assert {name: _mtime(root, name) >= called for name in names} == dict.fromkeys(names, True)
 
 
 def test_a_tree_changed_during_the_job_is_never_recorded(tmp_path: Path) -> None:

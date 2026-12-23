@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -85,7 +86,8 @@ def _recorded(manifest: Path) -> dict[bytes, tuple[bytes, int]]:
 
 
 def stamp(root: Path, manifest: Path) -> tuple[int, int]:
-    """Set each file the manifest lists unchanged to its recorded time; count both kinds."""
+    """Give unchanged files their recorded time and the rest the current time; count both."""
+    now = time.time_ns()
     recorded = _recorded(root / manifest)
     same = 0
     changed = 0
@@ -95,6 +97,7 @@ def stamp(root: Path, manifest: Path) -> tuple[int, int]:
             os.utime(root / path.decode(), ns=(entry[1], entry[1]), follow_symlinks=False)
             same += 1
         else:
+            os.utime(root / path.decode(), ns=(now, now), follow_symlinks=False)
             changed += 1
     return same, changed
 
