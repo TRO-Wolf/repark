@@ -16,6 +16,8 @@ use super::refusing_catalog::{
     levels, service_error,
 };
 
+type Failure = Box<dyn Fn() -> iceberg::Error + Send + Sync>;
+
 const ARN: &str = "arn:aws:s3tables:us-east-1:000000000000:bucket/shared";
 
 async fn s3tables_at(url: String) -> Arc<dyn Catalog> {
@@ -502,7 +504,7 @@ async fn a_catalog_whose_namespaces_fail_for_another_reason_still_fails_the_regi
              source: ConnectorError { kind: Io, source: Connection refused } })",
         )
     };
-    let failures: [(&str, Box<dyn Fn() -> iceberg::Error + Send + Sync>); 4] = [
+    let failures: [(&str, Failure); 4] = [
         (
             "UnrecognizedClientException",
             Box::new(|| {
