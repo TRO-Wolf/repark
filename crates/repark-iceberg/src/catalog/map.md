@@ -15,9 +15,10 @@ Source comments retain only API and safety contracts; implementation narration i
 ## Contents
 
 - `mod.rs` (v1 `lib.rs`) — `register_iceberg_catalog(ctx, name, catalog)` via
-  `build_iceberg_catalog_provider` → [`ReparkCatalogProvider`] (full snapshot at register; free
-  SQL needs invalidation after mutations; product DDL invalidates the touched namespace only at
-  O(1) via `invalidate_catalog_namespaces`). Live list-on-access helpers `list_table_names` /
+  `build_iceberg_catalog_provider` → [`ReparkCatalogProvider`] (full snapshot at register; a name the
+  snapshot lacks is asked of the catalog and kept once the namespace exists; product DDL invalidates
+  the touched namespace only at O(1) via `invalidate_catalog_namespaces`). Live list-on-access helpers
+  `list_table_names` /
   `list_namespace_names` (no DF snapshot; `CATALOG_LISTING_STRATEGY = "list-on-access"`) power
   the Spark Catalog facade. `refuse_non_empty_namespace_drop` lists tables (then child
   namespaces) and refuses a non-empty drop with Spark's `Namespace <ns> is not empty` text
@@ -38,34 +39,23 @@ Source comments retain only API and safety contracts; implementation narration i
   rest of that v1 file (P11 refusals, namespace resolution, O(1) reregister helpers) ports with
   the SQL layer in phase 2. No direct tests here — v1 coverage is session-level and ports in
   PR-C.
-- `builders.rs` — `memory_catalog(warehouse)` (AWS-free in-memory catalog over a local-FS
-  warehouse), `glue_catalog(props)` (primary; `warehouse` required), `s3tables_catalog(props)`
-  (secondary; `table_bucket_arn` required) — both AWS builders validate the required prop
-  fail-loud (naming the key) before construction, then pass every other prop through to Iceberg
-  `FileIO`; prop helpers + the `iceberg_to_datafusion` error map (`External(iceberg::Error)`
-  so `classify_datafusion_error` still peels Iceberg). Hadoop `vN.metadata.json` writes now
-  bump to `v(N+1).metadata.json` (registry `V3-ADOPT-1` FIXED, RP-3 / fork #235). S3 Tables
-  `register_table` still refuses naming fork row R126.
-  Catalog-edge spans record **prop key names only**, never values.
-  **ICE-READ-PERF-0:** `memory_catalog_cached` wraps `storage_factory_for_location(warehouse)` in
-  a `CountingStorageFactory` over `caches.io_counters()`; `glue_catalog_counted(props, counters)`
-  and `s3tables_catalog_counted(props, counters)` pass `with_storage_factory(<counting wrapper
-  over the fork default>)`; the unsuffixed `glue_catalog` / `s3tables_catalog` call them with a
-  fresh counter set.
-  **ICE-CATALOG-CACHE-1 (2026-09-19):** the counted AWS builders now take `caches:
-  &CatalogCaches` (its `io_counters()` replace the former `counters` argument) and, like
-  `memory_catalog_cached`, run the builder through `cache_wiring.rs::wire_caches`, so Glue and
-  S3 Tables receive the session's metadata handle, manifest byte budget and credential context.
-  The unsuffixed `glue_catalog` / `s3tables_catalog` pass `CatalogCaches::disabled()` (no
-  handles, as before). `memory_catalog_cached` delegates to the crate-private
-  `memory_catalog_wired(warehouse, caches, props)`, whose extra props are the offline stand-in
-  the scope pins drive.
-  **ICE-FOOTER-CACHE-1 (2026-09-19):** the same `wire_caches` call now also hands all three
-  builders the session's footer cache; `memory_catalog_cached`'s span records `footer_cache`
-  (on/off).
-  No product behaviour changes: the wrapper only delegates and counts.
-  **SOURCE-URL-REDACT-1 fold 1 (2026-10-06):** the three `catalog.memory_catalog*` spans record `warehouse` through
-  `repark_common::redaction::mask_value_credentials` (the edge exists).
+- `builders.rs` — `memory_catalog(warehouse)` (AWS-free in-memory catalog over a local-FS warehouse),
+  `glue_catalog(props)` (primary; checks no prop, and its span records whether `warehouse` is set) and
+  `s3tables_catalog(props)` (secondary; `table_bucket_arn` is checked fail-loud, naming the key, before
+  construction). The AWS builders pass every prop to the fork's builder. Prop helpers and the
+  `iceberg_to_datafusion` error map (`External(iceberg::Error)`, so `classify_datafusion_error` still
+  peels Iceberg). Hadoop writes bump `vN.metadata.json` to `v(N+1).metadata.json`. S3 Tables
+  `register_table` refuses, naming fork row R126. Catalog-edge spans record **prop key names only**,
+  never values. The `catalog.memory_catalog*` spans record `warehouse` through
+  `repark_common::redaction::mask_value_credentials`.
+  `memory_catalog_cached` wraps `storage_factory_for_location(warehouse)` in a `CountingStorageFactory`
+  over `caches.io_counters()`. `glue_catalog_counted(props, caches)` and
+  `s3tables_catalog_counted(props, caches)` pass `with_storage_factory(<counting wrapper over the fork
+  default>)` and run the builder through `cache_wiring.rs::wire_caches`, which also hands all three
+  builders the footer cache. The unsuffixed `glue_catalog` / `s3tables_catalog` pass
+  `CatalogCaches::disabled()`. `memory_catalog_cached` delegates to the crate-private
+  `memory_catalog_wired(warehouse, caches, props)`, whose extra props are the offline stand-in the scope
+  pins drive.
 - `io_stats.rs` — **ICE-READ-PERF-0 (2026-09-19):** the Iceberg I/O counters. `IcebergIoCounters`
   holds one pair of relaxed `AtomicU64` (requests, bytes) per operation kind (`IcebergIoOp`:
   exists, metadata/HEAD, whole read, ranged read, footer read, write, delete, list) and per file class
@@ -134,7 +124,9 @@ Source comments retain only API and safety contracts; implementation narration i
   `FileIO` whose storage refuses `write`, `write_new` and `writer`. Every data file, delete
   file, puffin file, manifest, manifest list and stats file of this tree and of the fork is
   opened through the table handle's `FileIO`, so a refused write opens no file and leaves no
-  orphan. Reads, `exists`, `list` and deletes delegate unchanged (expiry and orphan sweeps
+  orphan. Reads, `exists`, `list` and deletes pass the answer through, but a service refusal comes
+  back as one message with the service's own code and message (`service_error.rs`), and a name the
+  service would refuse (`service_names.rs`) is refused before the call; expiry and orphan sweeps
   still run). **The one exception, named narrowly:** a table-metadata JSON file (fold 2 below binds it to
   the table's metadata directory) is written. That is the table-metadata JSON of the
   commits the interim ruling allows (expiry, ref moves, ALTER, UNSET of the key itself); the
@@ -239,174 +231,65 @@ Source comments retain only API and safety contracts; implementation narration i
   `file_size_in_bytes`, the same scope the metadata cache uses, so a footer-only session must
   separate credential contexts exactly as a metadata session does. The manifest cache stays
   unscoped (one `ObjectCache` per catalog instance).
-- `caches.rs` — **PERF-ICE-CATALOG-IO-1 (2026-09-05):** the session-scoped Iceberg cache handles
-  and their knobs. **ICE-READ-PERF-0:** `CatalogCaches` also owns the session's
-  `Arc<IcebergIoCounters>` (one set per session, cumulative, shared by clones) with
-  `io_counters()`, `io_stats()` and `reset_io_stats()`.
-  `IcebergCacheSettings::from_config_map` reads
-  `repark.iceberg.metadataCache` (default **true**) and `repark.iceberg.metadataCacheEntries`
-  (default 512), both with an underscore alias; a bad value fails loud naming BOTH the key the
-  user set and the canonical spelling it aliases.
-  `CatalogCaches` owns the fork's opt-in `TableMetadataCache` (`catalog/table_metadata_cache.rs`)
-  keyed by **metadata-file location string**. What makes that safe across a commit is
-  **evict-on-commit plus evict-on-drop**: `MemoryCatalog` drops the pointer it replaced and seeds
-  the new one, and `drop_table` evicts. It is NOT the uuid in the file name — round 2 measured a
-  Hadoop pointer adopted through `CALL register_table` committing deterministic
-  `v(N+1).metadata.json` with no uuid, and the safety property holds there too
-  (`a_hadoop_pointer_adopted_by_register_table_stays_correct_across_commits`).
-  The cache never decides WHICH location is current — the catalog pointer read still happens on
-  every `load_table`; the cache only skips the body GET and the re-parse for a location already
-  parsed. `CatalogCaches::disabled()` is the pre-unit path the before/after measurement runs in
-  the same process.
+- `caches.rs` — the session-scoped Iceberg cache handles and their knobs. `CatalogCaches` owns the
+  session's `Arc<IcebergIoCounters>` (one set per session, shared by clones; `io_counters()`,
+  `io_stats()`, `reset_io_stats()`) and the fork's opt-in `TableMetadataCache`
+  (`catalog/table_metadata_cache.rs`), keyed by metadata-file location string. Safety across a commit
+  comes from evict-on-commit and evict-on-drop (`MemoryCatalog` drops the pointer it replaced and seeds
+  the new one; `drop_table` evicts), not from the uuid in the file name.
+  `a_hadoop_pointer_adopted_by_register_table_stays_correct_across_commits` pins a Hadoop pointer adopted
+  through `CALL register_table`. The cache never picks the current location: `load_table` still reads the
+  catalog pointer, and the cache only skips the body fetch and the re-parse. `CatalogCaches::disabled()`
+  turns it off.
 
-  **ICE-CATALOG-CACHE-1 (2026-09-19):** the fork cache is now a bounded moka cache weighed by
-  document bytes; `CatalogCaches::new` builds it with `TableMetadataCache::with_max_entries(entries)`
-  (the fork's mapping: entries × 64 KiB, so the default 512 is 32 MiB), which bounds retention by
-  document bytes whenever moka's maintenance runs, within a statement too, and makes evictions observable
-  (`metadata_stats().evictions`, advisory until moka's pending tasks run). The door `trim` below
-  still runs; a trim is an explicit clear, not an eviction. `TableMetadataCacheStats` is
-  re-exported from `mod.rs` for the session report.
-  `settle()` runs the cache's pending tasks; `settled_metadata_len()` is the accurate count;
-  `trim()` is async — it settles, counts, and after a clear settles again — because moka's
-  entry count lags its writes. `metadata_len()` stays sync and approximate.
-  **ICE-FOOTER-CACHE-1 (2026-09-19):** `IcebergCacheSettings::footer_cache_bytes` reads
-  `repark.iceberg.footerCacheBytes` (alias `repark.iceberg.footer_cache_bytes`, default
-  `67108864` = 64 MiB, `0` disables), parsed and failing loud exactly like `manifestCacheBytes`.
-  `CatalogCaches` owns one `Arc<ParquetFooterCache>` built `with_max_bytes(bytes)` (`None` at
-  `0` and in `disabled()`); `footer_cache()` hands the `Arc` out and `footer_stats()` returns the
-  fork's `ParquetFooterCacheStats` (hits, misses, fetches, upgrades, evictions — re-exported from
-  `mod.rs`). Why 64 MiB and not the fork's 256 MiB default: the orchestrator's ruling Q-24a-5 —
-  the budget is per session, and 64 MiB holds the parsed footers of thousands of ordinary data
-  files while staying a small share of the default memory pool. The budget is moka weight over
-  each footer's `ParquetMetaData::memory_size()`, not a resident-bytes ceiling. The user-facing
-  row and paragraph live beside `manifestCacheBytes` in `docs/guide/session-and-conf.md`
-  ("Iceberg catalog caches").
-  **The bound's scope is the statement door, not the load.** Before ICE-CATALOG-CACHE-1 the fork's
-  cache was an unbounded `HashMap`, so `trim()` clears it once the retained-location count passes the knob, and the
-  session calls `trim` at the statement door (`session.rs::sql_with`). That bounds what a session
-  ACCUMULATES across commits — measured: eight CREATEs at `entries=1` leave 2 retained and the
-  next door clears to 0. The door alone does NOT bound retention *within* one statement (the
-  byte budget above does, for large documents): an 8-way `UNION ALL` of small tables
-  at `entries=1` retains 8 (measured; pinned by
-  `one_statement_over_many_tables_retains_one_entry_each_until_the_next_door` and its Python
-  twin). That residue is one entry per distinct table the statement names — live working set the
-  planner needs, bounded by the statement's table count and cleared at the next door — not the
-  accumulation the knob exists to stop. The within-statement bound is the fork's byte budget
-  (fork `#311`, ask `F-CATIO-BOUND`); registry row `PERF-CATALOG-CACHE-BOUND-1` is FIXED by it
-  (ICE-CATALOG-CACHE-1) and records both halves: moka's per-entry byte eviction and this door
-  clear.
+  `IcebergCacheSettings::from_config_map` reads `repark.iceberg.metadataCache` (default **true**) and
+  `repark.iceberg.metadataCacheEntries` (default 512), each with an underscore alias; a bad value fails
+  loud, naming both spellings. `CatalogCaches::new` builds the cache with
+  `TableMetadataCache::with_max_entries(entries)` (entries × 64 KiB, so 512 is 32 MiB): a moka cache
+  weighed by document bytes, whose evictions show in `metadata_stats().evictions`. `trim()` clears it at
+  the statement door (`session.rs::sql_with`), as an explicit clear and not an eviction; `settle()` runs
+  moka's pending tasks, `settled_metadata_len()` is the exact count, and `metadata_len()` is approximate.
+  `TableMetadataCacheStats` is re-exported from `mod.rs`. The door bounds what a session accumulates
+  across commits; within one statement the byte budget bounds large documents, and
+  `one_statement_over_many_tables_retains_one_entry_each_until_the_next_door` pins the residue: one entry
+  per table the statement names, cleared at the next door.
 
-  **`memory_catalog(warehouse)` keeps its v1 signature but is no longer cache-free** — it now
-  builds a private, always-on `CatalogCaches` per call, which nothing trims because no session
-  owns it. `memory_catalog_cached(warehouse, caches)` is the session's entry; a caller wanting
-  the pre-unit behaviour passes `CatalogCaches::disabled()`.
+  `memory_catalog(warehouse)` keeps its v1 signature and builds a private, always-on `CatalogCaches`
+  that nothing trims. `memory_catalog_cached(warehouse, caches)` is the session entry, and
+  `memory_catalog_cached_with_props(warehouse, caches, props)` is its props-taking twin over
+  `memory_catalog_wired`; it passes only the `metadata-naming` prop, and its span never records props,
+  which can carry credentials.
 
-  **PR-B hadoop naming (2026-09-24):** `memory_catalog_cached_with_props(warehouse, caches,
-  props)` is the public props-taking twin over `memory_catalog_wired`. The session now enters
-  here and passes only the `metadata-naming` prop. Its span records the same fields as
-  `memory_catalog_cached` and never the props, because a props map can carry credentials.
+  Footer cache: `IcebergCacheSettings::footer_cache_bytes` reads `repark.iceberg.footerCacheBytes`
+  (alias `repark.iceberg.footer_cache_bytes`, default `67108864` = 64 MiB, `0` disables), parsed like
+  `manifestCacheBytes`. `CatalogCaches` owns one `Arc<ParquetFooterCache>` built `with_max_bytes(bytes)`
+  (`None` at `0` and in `disabled()`); `footer_cache()` hands it out and `footer_stats()` returns
+  `ParquetFooterCacheStats`. The budget is moka weight over each footer's `ParquetMetaData::memory_size()`,
+  not a resident-bytes ceiling. It is per session, so 64 MiB rather than the fork's 256 MiB default. The
+  user-facing row lives in `docs/guide/session-and-conf.md` ("Iceberg catalog caches").
 
-  **PERF-ICE-CATALOG-IO-2 (2026-09-05, landed default-OFF per the round-2 ruling):**
-  a third knob, `repark.iceberg.manifestCacheBytes` (default `0` = off; set bytes to opt
-  A value that is not an integer in `[0, 2^64)` is refused naming both spellings (a u64 overflow is refused as such, not as a negative).
-  in — `33554432` is the measured value) with an underscore alias, sizes the fork's shared
-  manifest `ObjectCache` for the memory catalog; a bad value fails loud naming both
-  spellings, exactly like the entries knob. `builders.rs` passes nonzero bytes to
-  `MemoryCatalogBuilder::with_shared_object_cache_bytes`, which builds ONE cache per
-  catalog that every table the catalog materializes carries. The unit HALTED mid-flight on
-  a fork-side cache-key defect and landed with the default OFF so main serves no wrong
-  answer: the manifest FILE is immutable at its path, but the PARSED object embeds the
-  caller's list-entry lineage range, which the fork's `(path, schema)` key does not carry
-  — so a v2-context parse poisons later v3 reads of the same path and upgrade-boundary
-  tables serve `_row_id` NULL (4 facade tests red with the knob on, green with it off).
-  Filed `PERF-CATALOG-LINEAGE-CACHE-1` / `F-CATIO-KEY`; the default-ON flip waits for the
-  fork key fix plus the four red tests passing knob-on, and the two lineage detector pins
-  in `test_perf_ice_catalog_io_1.py` hold the defect's shape meanwhile. The 10×
-  measurement (115.81 → 10.95 ms) was taken with the knob set explicitly to 32 MiB.
-  Carries, not always reads: the fork's scan path (`plan_files`) consults the
-  cache, but the fork's transaction, maintenance and inspect paths load manifests straight
-  from `FileIO` (0 cached reads against 166 direct loads in `transaction/` at this pin) — so
-  a repeated SELECT opens nothing while a DML statement keeps its commit-side opens and saves
-  only its read-side repeats. Measured: DELETE 4/8 → 3/6 lists/manifests, UPDATE 5/15 → 4/12,
-  MERGE 4/8 → 4/8, INSERT 2/1 → 2/1. That is a filed fork ask
-  (`PERF-CATALOG-COMMIT-CACHE-1` / `F-CATIO-COMMIT`), not a wiring defect: a bypassing path
-  re-reads, it never serves stale. `memory_catalog(warehouse)` keeps its signature and
-  builds NO shared manifest cache (the default is off); the always-on, never-trimmed shape
-  IO-1 recorded now covers the metadata cache only. A caller that wants the shared manifest
-  cache passes an explicit byte budget through `memory_catalog_cached`. The funnel was read
-  at fork pin `79119643`: the
-  memory catalog assembles a `Table` in exactly three places (`load_table_from_location`,
-  `create_table`, `register_table`), and all three go through its `table_builder()`, which
-  injects the shared cache; the only direct `Table::builder()` in the memory catalog is a
-  `#[cfg(test)]` fixture. Named non-members, all correct-but-uncached (a private cache
-  re-reads, it never serves stale): catalog-detached `StaticTable::from_metadata*`, staged
-  create/replace transactions (RePark uses them write-side for CTAS/replace), the
-  `delete_reachable_files` maintenance walk, and every non-memory catalog (Glue, S3 Tables,
-  REST, HMS, SQL build per-table caches — their builders have no
-  `with_shared_object_cache_bytes` at this pin, so `glue_catalog` / `s3tables_catalog`
-  are unchanged again). RePark itself builds no `Table` directly: every read goes
-  through `catalog.load_table`, and time-travel wraps the loaded table. **Repin duty:**
-  re-read the funnel — a new assembly path that bypasses `table_builder()` silently
-  un-shares the cache, and the delete-manifest pins in the Spark tests map are the detector;
-  re-check the key — a fork key that carries the assignment input, with the four
-  upgrade-lineage tests green knob-on, is what the default-ON flip unit waits for.
+  Manifest cache: `repark.iceberg.manifestCacheBytes` defaults to `DEFAULT_MANIFEST_CACHE_BYTES`
+  (`33554432`, 32 MiB, the fork's `DEFAULT_CACHE_SIZE_BYTES`); `0` turns it off, and a value that is not
+  an integer in `[0, 2^64)` is refused, naming both spellings. It sizes one shared manifest `ObjectCache`
+  per memory catalog, set through `MemoryCatalogBuilder::with_shared_object_cache_bytes` in `builders.rs`,
+  and every table the catalog materializes carries it. The budget is moka `max_capacity` over entry
+  weight; the weigher charges each retained parsed object graph, about 4 KiB per small-manifest table on
+  the measured 256-table shape. A budget far below the working set churns, so below about 1 MiB prefer
+  `"0"`. The memory catalog assembles a `Table` in three places (`load_table_from_location`,
+  `create_table`, `register_table`), all through `table_builder()`, which injects the shared cache. The
+  only direct `Table::builder()` is a `#[cfg(test)]` fixture. A new assembly path that bypasses
+  `table_builder()` silently un-shares the cache: that is the repin duty, with the delete-manifest pins in
+  the Spark tests map as the detector. Correct but uncached: `StaticTable::from_metadata*`, staged create
+  and replace transactions, `delete_reachable_files`, and the AWS builders, which have no shared manifest
+  cache at this pin. The scan path (`plan_files`) consults the cache; the fork's `transaction/` path loads
+  manifests straight from `FileIO`, so DML keeps its commit-side reads, and a bypassing path re-reads and
+  never serves stale. Pinned by `test_perf_ice_catalog_io_1.py`.
 
-  **PERF-ICE-CATALOG-IO-3 (2026-09-05):** the default-ON flip IO-2's round-2 ruling named
-  as the follow-up. `DEFAULT_MANIFEST_CACHE_BYTES` is `33554432` (32 MiB): every default
-  session's memory catalog now shares one manifest `ObjectCache`, and an explicit
-  `repark.iceberg.manifestCacheBytes = "0"` turns it off (a bad value still fails loud
-  naming both spellings). The size is the measured value, not a guess: IO-1's override
-  read 120.01 → 11.33 ms at 32 MiB, IO-2's real pin read 115.81 → 10.95 ms with the knob
-  set explicitly to 32 MiB, and 32 MiB is the fork's own `DEFAULT_CACHE_SIZE_BYTES` — the
-  default agrees with the fork instead of inventing a second number. The budget is moka
-  `max_capacity` over entry weight, TinyLFU admission with rejection. Through IO-3 the
-  weigher was the fork's estimate (768 B per manifest entry, 256 B per list entry,
-  floored at one entry), so the 193-manifest `t_many` weighed roughly 150 KB. **RP-16
-  (2026-09-11)** at pin `090bc821` (fork `#274` F-CATIO-WEIGHT): the weigher charges
-  each retained parsed object graph. Registry `PERF-CATALOG-CACHE-WEIGHT-1` is FIXED.
-  Measured on the 256-table pin shape: smallest retaining round budget 1,071,000,
-  largest evicting round budget 1,070,000 (~4,184 B charged per small table); the
-  retain pin uses 1,250,000 (headroom above the 1,071,000 edge); the old 280000
-  budget now evicts. The 32 MiB is NOT a resident-bytes ceiling: round 2
-  measured ~7.5 KB resident per cached small manifest+list at 2,000–8,000 tables
-  against the old estimate (the estimate sat below the objects' own file bytes). The
-  ceiling is per memory
-  catalog: one shared `ObjectCache` per catalog handle, so a session that registers one
-  memory catalog (the usual shape) is budgeted 32 MiB of manifest weight, and N catalogs
-  N × 32 MiB; the metadata cache keeps its own high-water bound (512 retained locations,
-  cleared at the statement door). Size the budget to the working set (about 4 KiB of
-  charged weight per small-manifest table as measured): a budget far under it churns —
-  repeat reads
-  over an over-budget working set miss (pinned: at 128 KiB over 256 tables with every
-  manifest deleted, cold tables miss while hot tables still hit), so a second pass over
-  2,000 tables costs what explicit `"0"` costs (8.1 s vs 8.2 s, against 5.6 s cached);
-  below ~1 MiB prefer `"0"`.
-  Measured: 500 small tables hold within 64 MB of peak RSS over explicit `0` (the
-  subprocess `ru_maxrss` leg), every table row-correct in both columns — that leg proves
-  no retention outside the cache, not the weight bound, which at the old estimate was
-  unexercised (8 MB charged of 32 MB at 8,000 tables). The flip is safe
-  because RP-13 landed the fork key fix first (`F-CATIO-KEY`: the cache stores the
-  context-free parse and applies each caller's list-entry inheritance and `first_row_id`
-  assignment per read): the four HALT tests, the full staleness battery and the lineage
-  pins all run on default sessions and are green. The funnel was re-read at pin
-  `2ed39cb0`: the memory catalog still assembles a `Table` in exactly the same three
-  places (`load_table_from_location`, `create_table`, `register_table`), all through
-  `table_builder()`, and the only direct `Table::builder()` is still a `#[cfg(test)]`
-  fixture. The commit-path bypass persists at the new pin (`transaction/` still loads
-  straight from `FileIO`), so `PERF-CATALOG-COMMIT-CACHE-1` / `F-CATIO-COMMIT` stays open
-  and DML still saves read-side repeats only.
+  Glue and S3 Tables: `glue_catalog_counted` and `s3tables_catalog_counted` receive the session's
+  `CatalogCaches` through `cache_wiring.rs::wire_caches`; their effect is unmeasured.
 
-  **Glue and S3 Tables: wired, unmeasured.** At IO-1 (pin `189a73ed`) the AWS builders took no
-  cache and every number in that unit is the memory catalog. Since ICE-CATALOG-CACHE-1
-  (2026-09-19, fork `#311` at `27e0d5fa`) `glue_catalog_counted` / `s3tables_catalog_counted`
-  receive the session `CatalogCaches` through `cache_wiring.rs::wire_caches`; the AWS effect is
-  unmeasured (the AWS bench is blocked on an IAM grant). Registry row `PERF-CATALOG-AWS-CACHE-1`.
-
-  **Creation is not cacheable.** `CREATE TABLE` and CTAS read back the metadata document they just
-  wrote (the catalog proves reachability before claiming the pointer), so their census is 1
-  metadata read with the cache ON and OFF — measured on both knob settings.
-
-  Every reason for this module is written here rather than in the code, and the maps this unit
+  Creation is not cacheable: `CREATE TABLE` and CTAS read back the metadata document they wrote, so each
+  makes one metadata read with the cache on or off.
   touched move in the commits that touched their directories.
 - `location.rs` — namespace-location key identity (`NAMESPACE_LOCATION_PROPERTY` `"location"` /
   `NAMESPACE_LOCATION_URI_PROPERTY` `"location_uri"`; `resolve_namespace_location` read
@@ -565,6 +448,29 @@ Source comments retain only API and safety contracts; implementation narration i
   `INSERT INTO` and the fork-path identity DELETE / UPDATE; the `UuidTextSchemaProvider` shim
   (`uuid_text_schema.rs`) is deleted, its F-UUID-CATALOG-OPTION-1 removal condition met.
 - `provider.rs` — **ICE-POST-PUBLISH-OUTCOME-1 (2026-10-28):** `invalidate_catalog_namespaces_after_commit` runs the normal invalidation after a catalog commit. A failed refresh installs an unlisted namespace provider for each named namespace (`unlisted_namespace_schema`, built through `NamespaceScopedCatalog`, so no catalog call) and logs a warning. It returns an error that begins `committed:` only when no deferred provider can be installed. `catalog_ops.rs` is the only caller.
+- `live_provider.rs` — `LiveCatalogProvider`, a DataFusion `CatalogProvider` with no name snapshot:
+  `schema_names` lists the catalog's namespaces; `schema(name)` asks `namespace_exists` on each lookup
+  and returns a schema per name that reads the catalog at each call (`asked` caches those, `registered`
+  holds names registered by hand, `SchemaWrap` wraps them). `session_tables/mod.rs` builds it;
+  `provider.rs` and `repark-spark`'s `view_ddl/read.rs` downcast to it.
+- `service_error.rs` — turns a catalog service's own failure into the message RePark shows:
+  `listing_failure`, `load_failure`, `placed_load_failure`, `placed_failure`, `refused_request` and
+  `start_failure` restate an `Unexpected` or `DataInvalid` error with the service's code and message
+  (its HTTP status when it sends no code). `refused_for_permission` returns the access-denied text;
+  `is_absent` and `says_absent` tell a not-found answer from a failure. `UnlistedNamespaces` remembers
+  the namespaces whose listing the service refused, and a load failure in one of them is restated with
+  its table name.
+- `service_names.rs` — `ServiceNames` (Glue or S3 Tables) and the name checks made before a call:
+  `absent_table` refuses a table identifier whose namespace is not one part (`Invalid table identifier`);
+  for S3 Tables, `absent_namespace` refuses a namespace that is not one part and `nested_namespace`
+  refuses hierarchical names. `encryption_guard.rs` makes these checks.
+- `unlisted_schema.rs` — `unlisted_schema` builds the namespace schema whose tables are not listed up
+  front: `table(name)` asks the catalog for that one table, and `table_names` returns the namespace's last
+  listing (kept in `KeptListings`) plus the tables this session has resolved. `TableListing` names what a
+  scoped catalog may ask (a full listing, named tables or a presence check); `base_table` drops a
+  metadata-table suffix such as `$snapshots`; `schema_over` builds the one-namespace provider. A failed
+  listing is warned once per namespace and then shows only the names this session has named.
+- [session_tables/](session_tables/map.md) — the session's own record of each Iceberg table it has seen; its own map.
 - **PERF-ICE-SCAN-1 (2026-09-05):** `count(*)` folds and small tables scan in parallel,
   both fork-side (F-27) and consumed here through the unchanged `IcebergTableScan` path — no
   code in this directory changed. The fork reads row counts through an empty projection mask,
@@ -574,6 +480,18 @@ Source comments retain only API and safety contracts; implementation narration i
   `_pos`/`_row_id`/empty projections and file-prune-only scans never re-split. The RePark
   pins skip until the RP-14 pin bump carries F-27; the bump is the orchestrator's step, not
   this unit's.
+- `hadoop/` — the Hadoop-layout warehouse catalog (`HadoopCatalog`, built by `path_catalog`): each table is a directory of version files under `metadata/`, found through `version-hint.text`. Its files:
+  - `mod.rs` — `HadoopCatalog`, its lookups (`find`, `load_once`, `current`) and its metadata, manifest and footer cache handles.
+  - `catalog_impl.rs` — the `Catalog` trait for `HadoopCatalog`: namespace, table and view operations.
+  - `layout.rs` — `WarehouseLayout`, its directory kinds (`DirectoryKind`), dropped-directory names and path checks (`safe_segment`).
+  - `versions.rs` — the metadata file names, the hint read (`read_version_hint`) and the newest listed version.
+  - `storage.rs` — `TableStorageFactory` and `TableStorage`; `publish_next_version` writes the next version exclusively.
+  - `commit.rs` — the commit path: `publish_beside` writes a new version, and `refuse_version_gap` refuses a commit into a gap.
+  - `publish.rs` — `StagedFile::beside`, which stages bytes next to their target; `require` checks the file still has its recorded identity.
+  - `drop.rs` — `remove_table`, which unlinks a linked table or sets an own directory aside and discards it.
+  - `identity.rs` — `VersionFile`, a version file's stat and header, used to tell whether it is still the same file.
+  - `tests.rs` — the `Bed` fixture and catalog-level tests: a second catalog reading the same tables, concurrent commits, version gaps, namespaces.
+  - `tests/` — `drops.rs` (drops, links and namespace paths), `lookups.rs` (lookups while a name is dropped or created), `lost.rs` (tables that lost a file), `races.rs` (drops and creates racing commits and staged versions), `recreated.rs` (a dropped and recreated table; a change prepared on the old one is refused).
 - [tests/](tests/map.md) — G17 wrapper pins and the file-backed unit battery (all AWS-free): CTAS reality, AWS-builder
   validation + namespace construction, live-list staleness pins, O(1) invalidation pins,
   scheme-selection + key-identity partitions, span secret-hygiene pins, the fork-patch
@@ -615,8 +533,8 @@ SQL interception layer (phase-2 door). Locked down by tests here.
 | Symptom | First check |
 |---|---|
 | CTAS errors "does not support tables with data" | expected — decompose into `CREATE (cols)` + `INSERT INTO` (SQL layer) |
-| Table created after register not found in SQL | provider name directory is snapshotted; product DDL invalidates the touched namespace; OOB DDL needs refresh / full rebuild. Facade listing is live (`list_table_names`) |
-| Builder returns "requires a non-empty `…` property" | Glue needs `warehouse`, S3 Tables needs `table_bucket_arn` |
+| Table created after register missing from `SHOW TABLES` | a namespace's table listing is kept until product DDL invalidates it or a full rebuild runs; a table named in SQL is asked of the catalog by name. Facade listing is live (`list_table_names`) |
+| Builder returns "requires a non-empty `…` property" | S3 Tables needs `table_bucket_arn`; Glue checks no prop |
 | A `load_table` reads `metadata.json` when you expected a cache hit | the location moved (any commit does that) or the entry bound tripped `CatalogCaches::trim`; `ReparkSession::iceberg_metadata_cache_stats` reports hits / misses / body fetches |
 | Constructing Glue/S3 Tables in a test without AWS | pin `region_name` so SDK-config load skips the IMDS region probe; creds resolve lazily on first request |
 | S3 Tables `301`/region errors | pass explicit `region_name`; ARN region must match SDK region |
