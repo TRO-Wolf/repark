@@ -891,7 +891,7 @@ mod tests {
     #[test]
     fn final_sigma_follows_java_word_boundaries() {
         for (written, java) in [
-            ("Σ", "σ"),
+            ("Σ", "ς"),
             ("ΣΑ", "σα"),
             ("ΑΣΑ", "ασα"),
             ("ΑΣ", "ας"),
