@@ -134,6 +134,10 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/catalog/s3tables/src/catalog.rs` | `get_table_pointer` records the location it read; `update_table`, `publish_replace_table` and `drop_table` forget the record; `drop_table` takes the location to evict from it | `DROP TABLE` read the pointer only to evict the cache. `resolve_commit_base` still reads the pointer before every update: a version token alone does not tell a table that was dropped and created again apart. See [the design](../../docs/design/catalog-requests-2026-12-22.md#the-pointer-read-before-the-update) |
 | `crates/catalog/glue/src/catalog.rs`, `catalog/caches.rs`, `catalog/replace_publish.rs` and `catalog/test_support.rs` | The same for Glue | As above; Glue numbers the versions of a table that is created again from the start |
 | `crates/io/src/write_attempt.rs` and `write_attempt_tests.rs` | A failed statement waits for the storage calls of its attempt that are under way before it deletes its files, and refuses later calls. The writers that the recording storage returns are wrapped, so a late `write` or `close` is refused too. `write`, `write_new` and `close` run as tasks of their own, so a stopped writer task does not abandon a request it sent. Tests over a storage double that holds a call at a gate | A writer that still ran after its statement had failed created its file after the cleanup. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-writer-that-is-still-running) |
+| `crates/integrations/datafusion/src/physical_plan/delete.rs`, `update.rs` and `mod.rs` | A DELETE or UPDATE that changes no row commits an empty `OverwriteFiles` through its write attempt when the session carries `CommitWhenNothingChanges`. The flag is exported | Spark commits an empty `overwrite` for such a statement. See [the design](../../docs/design/row-level-commit-parity-2026-12-22.md#1-a-statement-that-changes-nothing) |
+| `crates/txn/src/transaction/row_delta.rs`, `overwrite_files_operation.rs` and `mod.rs` | The operation of a row delta and of an overwrite comes from one function that follows Iceberg 1.11.0: a row delta that only adds data files is `append` | A merge-on-read MERGE that only adds rows was labelled `overwrite`, where Spark writes `append`. See [the design](../../docs/design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit) |
+| `crates/txn/src/transaction/offset_property_retry_tests.rs` and `stage_only_publish_tests.rs` | The tests that pinned the 1.10.0 label expect `append`, and a staged data-only row delta replays onto a moved head | As above |
+| `crates/io/src/write_attempt.rs` and `crates/txn/src/transaction/mod.rs` | A commit that lands tells the write attempt, which forgets the files it recorded until then | A statement that committed once and then failed deleted files of the commit that had landed. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-commit-that-landed) |
 
 Added files, written for RePark:
 
@@ -146,6 +150,10 @@ Added files, written for RePark:
 | `crates/txn/src/catalog_tests/version_file_reply_tests.rs` | Commits over a store that loses, delays or falsifies the reply for a version file. `mod.rs` beside it names it |
 | `crates/storage/opendal/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply |
 | `crates/txn/src/catalog_tests/hadoop_recreated_table_tests.rs` | The refusal, and that the other metadata naming keeps its behaviour |
+| `crates/integrations/datafusion/src/physical_plan/nothing_changed.rs` | The session flag and the empty commit of a DELETE or UPDATE that changes no row |
+| `crates/integrations/datafusion/src/physical_plan/nothing_changed_tests.rs` | Its tests |
+| `crates/txn/src/transaction/commit_operation.rs` | The operation of a row-level commit, with its tests |
+| `crates/txn/src/transaction/landed_commit_tests.rs` | Two commits in one write attempt, the second refused |
 | `crates/catalog/base/src/catalog/commit_freshness.rs` | `fresh_load`, which marks a load that must ask the catalog, and `CommitPointers`, the record of the last pointer read of each table, with their tests |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.

@@ -278,6 +278,7 @@ python/repark/tests/iceberg/test_v3_dv_compaction.py	0	0.479
 python/repark/tests/iceberg/test_v3_dv_container_close.py	4	0.420
 python/repark/tests/iceberg/test_v3_legacy_delete_merge.py	0	0.314
 python/repark/tests/iceberg/test_v3_lineage_columns.py	5	0.133
+python/repark/tests/iceberg/test_v3_lineage_sequences.py	1	0
 python/repark/tests/iceberg/test_v3_live_file_order.py	6	0.138
 python/repark/tests/iceberg/test_v3_live_oracle.py	3	5.752
 python/repark/tests/iceberg/test_v3_multiarg_1.py	5	0.007

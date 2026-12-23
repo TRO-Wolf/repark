@@ -13,6 +13,7 @@ pub(crate) mod conform;
 pub mod conform_stage;
 pub mod data_format;
 pub(crate) mod distribution;
+pub mod empty_commit;
 pub mod encryption;
 #[cfg(test)]
 mod encryption_tests;

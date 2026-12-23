@@ -754,36 +754,125 @@ async fn cte_and_subquery_naming_lineage_refuse_v3_rowid2() {
 }
 
 #[tokio::test]
-async fn version_as_of_naming_lineage_refuses_v3_rowid2() {
+async fn time_travel_naming_lineage_reads_the_pinned_snapshot() {
     let warehouse = TempDir::new().unwrap();
     let (ctx, catalogs) = setup_allow_create_format_version_3(&warehouse).await;
-    run(
-        &ctx,
-        &catalogs,
-        "CREATE TABLE ice.sales.lin3 (id INT, name STRING) USING iceberg \
-         TBLPROPERTIES ('format-version'='3')",
-    )
-    .await;
-    run(
-        &ctx,
-        &catalogs,
-        "INSERT INTO ice.sales.lin3 SELECT * FROM src",
-    )
-    .await;
-    let snapshot = load_sales_table(&catalogs, "lin3")
+    with_two_commits(&ctx, &catalogs).await;
+    let first = load_sales_table(&catalogs, "lin3")
         .await
         .metadata()
-        .current_snapshot()
+        .snapshots()
+        .min_by_key(|snapshot| snapshot.sequence_number())
         .expect("snapshot")
         .snapshot_id();
-    let err = execute(
+    for statement in [
+        "ALTER TABLE ice.sales.lin3 CREATE TAG t1",
+        "ALTER TABLE ice.sales.lin3 CREATE BRANCH b",
+        "UPDATE ice.sales.lin3.branch_b SET name = 'u' WHERE id = 1",
+        "UPDATE ice.sales.lin3 SET name = 'm' WHERE id = 2",
+    ] {
+        run(&ctx, &catalogs, statement).await;
+    }
+    let lineage = "id, _row_id, _last_updated_sequence_number";
+    for (query, expected) in [
+        (
+            format!("SELECT {lineage} FROM ice.sales.lin3 VERSION AS OF {first}"),
+            vec!["1|0|1", "2|1|1", "3|2|1"],
+        ),
+        (
+            format!("SELECT id FROM ice.sales.lin3 VERSION AS OF {first} WHERE _row_id >= 1"),
+            vec!["2", "3"],
+        ),
+        (
+            format!("SELECT {lineage} FROM ice.sales.lin3 VERSION AS OF 't1'"),
+            vec!["1|0|1", "2|1|1", "3|2|1", "4|3|2"],
+        ),
+        (
+            "SELECT id FROM ice.sales.lin3.tag_t1 WHERE _last_updated_sequence_number = 2"
+                .to_owned(),
+            vec!["4"],
+        ),
+        (
+            format!("SELECT {lineage} FROM ice.sales.lin3.branch_b"),
+            vec!["1|0|3", "2|1|1", "3|2|1", "4|3|2"],
+        ),
+        (
+            "SELECT id FROM ice.sales.lin3 VERSION AS OF 'b' WHERE _row_id = 1".to_owned(),
+            vec!["2"],
+        ),
+        (
+            format!("SELECT {lineage} FROM ice.sales.lin3 TIMESTAMP AS OF '2999-01-01 00:00:00'"),
+            vec!["1|0|1", "2|1|4", "3|2|1", "4|3|2"],
+        ),
+    ] {
+        assert_eq!(answer(&ctx, &catalogs, &query).await.1, expected, "{query}");
+    }
+}
+
+#[tokio::test]
+async fn insert_select_and_ctas_reading_lineage_store_its_values_and_take_new_ids() {
+    let warehouse = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup_allow_create_format_version_3(&warehouse).await;
+    with_two_commits(&ctx, &catalogs).await;
+    run(
         &ctx,
         &catalogs,
-        &format!("SELECT _row_id FROM ice.sales.lin3 VERSION AS OF {snapshot}"),
+        "CREATE TABLE ice.sales.c3 USING iceberg TBLPROPERTIES ('format-version'='3') AS \
+         SELECT id, _row_id AS src_row, _last_updated_sequence_number AS src_seq \
+         FROM ice.sales.lin3",
     )
-    .await
-    .expect_err("time-travel plus lineage must refuse");
-    assert_v3_rowid2(&err.to_string(), "time-travel");
+    .await;
+    assert_eq!(
+        answer(
+            &ctx,
+            &catalogs,
+            "SELECT id, src_row, src_seq FROM ice.sales.c3"
+        )
+        .await
+        .1,
+        vec!["1|0|1", "2|1|1", "3|2|1", "4|3|2"]
+    );
+    assert_eq!(
+        answer(
+            &ctx,
+            &catalogs,
+            "SELECT _row_id, _last_updated_sequence_number FROM ice.sales.c3"
+        )
+        .await
+        .1,
+        vec!["0|1", "1|1", "2|1", "3|1"]
+    );
+    for statement in [
+        "CREATE TABLE ice.sales.k3 (id INT, src_row BIGINT) USING iceberg \
+         TBLPROPERTIES ('format-version'='3')",
+        "INSERT INTO ice.sales.k3 SELECT id, _row_id FROM ice.sales.lin3",
+    ] {
+        run(&ctx, &catalogs, statement).await;
+    }
+    let copy = "SELECT id, src_row FROM ice.sales.k3";
+    let lineage = "SELECT _row_id, _last_updated_sequence_number FROM ice.sales.k3";
+    assert_eq!(
+        answer(&ctx, &catalogs, copy).await.1,
+        vec!["1|0", "2|1", "3|2", "4|3"]
+    );
+    assert_eq!(
+        answer(&ctx, &catalogs, lineage).await.1,
+        vec!["0|1", "1|1", "2|1", "3|1"]
+    );
+    run(
+        &ctx,
+        &catalogs,
+        "INSERT OVERWRITE ice.sales.k3 SELECT id, _row_id + 100 FROM ice.sales.lin3",
+    )
+    .await;
+    assert_eq!(
+        answer(&ctx, &catalogs, copy).await.1,
+        vec!["1|100", "2|101", "3|102", "4|103"]
+    );
+    assert_eq!(
+        answer(&ctx, &catalogs, lineage).await.1,
+        vec!["4|2", "5|2", "6|2", "7|2"]
+    );
 }
 
 #[tokio::test]

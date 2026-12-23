@@ -101,9 +101,13 @@ fn snapshots_carrying_epoch(table: &Table) -> usize {
         .count()
 }
 
-fn assert_offset_commit(table: &Table) {
+fn assert_offset_commit(table: &Table, writer: Writer) {
     let current = table.metadata().current_snapshot().unwrap();
-    assert_eq!(current.summary().operation, Operation::Overwrite);
+    let operation = match writer {
+        Writer::RowDelta => Operation::Append,
+        Writer::Overwrite => Operation::Overwrite,
+    };
+    assert_eq!(current.summary().operation, operation);
     let extras = &current.summary().additional_properties;
     assert_eq!(extras.get(EPOCH_KEY).map(String::as_str), Some("7"));
     assert_eq!(extras.get(OFFSET_KEY).map(String::as_str), Some("src=42"));
@@ -132,9 +136,9 @@ async fn combined_commit_is_one_metadata_version(writer: Writer) {
         committed.metadata_location_result().unwrap(),
         base.metadata_location_result().unwrap()
     );
-    assert_offset_commit(&committed);
+    assert_offset_commit(&committed, writer);
     let reloaded = catalog.load_table(base.identifier()).await.unwrap();
-    assert_offset_commit(&reloaded);
+    assert_offset_commit(&reloaded, writer);
 }
 
 #[tokio::test]
@@ -220,12 +224,12 @@ async fn retried_commit_carries_both_exactly_once(writer: Writer) {
         parent.parent_snapshot_id(),
         base.metadata().current_snapshot_id()
     );
-    assert_offset_commit(&committed);
+    assert_offset_commit(&committed, writer);
     let live = live_file_paths(&committed).await;
     assert!(live.contains("test/concurrent.parquet"));
     assert!(live.contains("test/batch.parquet"));
     let reloaded = memory.load_table(base.identifier()).await.unwrap();
-    assert_offset_commit(&reloaded);
+    assert_offset_commit(&reloaded, writer);
 }
 
 #[tokio::test]
@@ -268,7 +272,7 @@ async fn same_key_race(with_append: bool) {
     assert_eq!(racing.update_calls.load(Ordering::SeqCst), 2);
     assert_eq!(committed.metadata().metadata_log().len(), base_log + 2);
     let reloaded = memory.load_table(base.identifier()).await.unwrap();
-    assert_offset_commit(&reloaded);
+    assert_offset_commit(&reloaded, Writer::RowDelta);
     let history = reloaded.metadata().metadata_log();
     let racer_version = &history[history.len() - 1];
     let racer_metadata = repark_iceberg_format::spec::TableMetadata::read_from(
