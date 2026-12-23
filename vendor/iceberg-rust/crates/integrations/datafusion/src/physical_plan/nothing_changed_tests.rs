@@ -25,6 +25,7 @@ use datafusion::datasource::TableProvider;
 use datafusion::execution::config::SessionConfig;
 use datafusion::physical_plan::collect;
 use datafusion::prelude::{Expr, SessionContext, col, lit};
+use iceberg::io::LocalFsStorageFactory;
 use iceberg::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
 use iceberg::spec::{FormatVersion, NestedField, Operation, PrimitiveType, Schema, Type};
 use iceberg::table::Table;
@@ -142,6 +143,7 @@ async fn fixture(mode: &str) -> Fixture {
     let path = warehouse.path().to_str().unwrap().to_string();
     let catalog: Arc<dyn Catalog> = Arc::new(
         MemoryCatalogBuilder::default()
+            .with_storage_factory(Arc::new(LocalFsStorageFactory))
             .load(
                 "memory",
                 HashMap::from([(MEMORY_CATALOG_WAREHOUSE.to_string(), path.clone())]),
