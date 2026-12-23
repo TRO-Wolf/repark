@@ -161,6 +161,18 @@ def test_test_modules_are_not_scanned(repo: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
+def test_a_test_gate_inside_an_inline_module_does_not_hide_a_file_of_that_name(repo: Path) -> None:
+    _write(
+        repo,
+        "crates/clean/src/lib.rs",
+        "mod shared;\nmod outer {\n    #[cfg(test)]\n    mod shared;\n}\n",
+    )
+    _write(repo, "crates/clean/src/shared.rs", "fn a() { unsafe {} }\n")
+    result = _run(repo)
+    assert result.returncode == 1
+    assert "crates/clean/src/shared.rs: 1 unsafe in `a`" in result.stderr
+
+
 def test_code_that_also_builds_outside_tests_is_scanned(repo: Path) -> None:
     _write(
         repo,

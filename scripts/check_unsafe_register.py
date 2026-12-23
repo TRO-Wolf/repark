@@ -265,7 +265,7 @@ def _scan(source: str, file: str) -> _Scan:
             continue
         if state.test_next:
             module = _module_at(tokens, index)
-            if module is not None:
+            if module is not None and state.depth == 0:
                 state.test_modules.append((module, state.path_next))
             index = _item_end(tokens, index)
             state.test_next = False
