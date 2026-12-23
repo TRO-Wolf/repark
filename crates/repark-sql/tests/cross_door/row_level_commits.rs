@@ -53,7 +53,9 @@ fn cases() -> Vec<Case> {
         row_level_deletes(),
         updates_and_merges(),
     ]
-    .concat()
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
 fn metadata_deletes() -> Vec<Case> {
