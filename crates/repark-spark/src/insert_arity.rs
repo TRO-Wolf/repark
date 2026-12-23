@@ -107,5 +107,3 @@ mod tests {
         assert!(text.contains("SQLSTATE: 21S01"));
     }
 }
-
-const _CI1_PROBE: u8 = 2;

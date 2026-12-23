@@ -74,5 +74,3 @@ pub fn format_iso_local_date(date: NaiveDate) -> String {
         format!("-{abs:04}-{month:02}-{day:02}", abs = year.unsigned_abs())
     }
 }
-
-const _CI1_PROBE: u8 = 1;
