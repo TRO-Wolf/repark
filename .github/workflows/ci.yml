@@ -159,7 +159,7 @@ jobs:
           save: ${{ steps.dependencies.outputs.save }}
 
   rust-test-run:
-    name: Rust test run (workspace, partition ${{ matrix.partition }} of 6)
+    name: Rust test run (workspace, partition ${{ matrix.partition }} of 8)
     needs: rust-test
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -169,7 +169,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partition: [1, 2, 3, 4, 5, 6]
+        partition: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -189,7 +189,7 @@ jobs:
       - name: test
         env:
           PARTITION: ${{ matrix.partition }}
-        run: make rust-test-partition NEXTEST_ARCHIVE="$RUNNER_TEMP/workspace-tests.tar.zst" TEST_PARTITION="$PARTITION/6"
+        run: make rust-test-partition NEXTEST_ARCHIVE="$RUNNER_TEMP/workspace-tests.tar.zst" TEST_PARTITION="$PARTITION/8"
 
   rust-reads:
     name: Rust test run (the binaries that read the changed files)
