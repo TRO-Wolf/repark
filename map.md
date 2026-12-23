@@ -151,7 +151,9 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `ENGINE_SET=without-bridge` for the two CI sets); the old Rust targets exclude them. **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
   --workspace` (profile in [.config/nextest.toml](.config/nextest.toml)) and then
   `scripts/run_doctests.py`; `NEXTEST_VERSION` is the one pin,
-  installed on demand. `rust-test-cluster` stays on `cargo test`.
+  installed on demand. `rust-test-cluster` stays on `cargo test`. **CI-1 (2026-12-23):** CI builds the
+  same test set once with `rust-test-archive` and runs it as three `rust-test-partition` slices;
+  `rust-test-cluster` runs nightly ([.github/workflows/map.md](.github/workflows/map.md)).
   The tier-2 `parity-live` target is dual-wired with
   [.github/workflows/parity-live.yml](.github/workflows/parity-live.yml) step, Ivy warm and shard, including
   its `uv sync` flag set, which is load-bearing rather than cosmetic (`uv sync` is exact: a missing

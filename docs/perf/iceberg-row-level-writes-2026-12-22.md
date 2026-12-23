@@ -216,11 +216,82 @@ was called.
 | Finished | A complete object | Deleted | It stays: deleting needs a request, and a drop cannot wait for one. A warning names the path |
 
 There is never an empty object. A bucket rule that aborts incomplete multipart uploads removes the
-second kind, and `remove_orphan_files` the third. An INSERT that fails stops its other writers and
-does not wait for them, so a request that is under way can still finish a file after the cleanup.
+second kind, and `remove_orphan_files` the third. An INSERT that fails stops its other writers. Its
+cleanup waits for every storage request of the statement that is under way and refuses every later
+one, also the `close` that would finish an upload. A request keeps running when the writer task that
+sent it is stopped, so the cleanup waits for it too.
+
+### A writer that is still running
+
+A failed INSERT into a partitioned table at times left a Parquet file of zero bytes in
+[its test](../../python/repark/tests/iceberg/test_ice_failed_row_level_1.py) on four busy
+processors. A trace of the system calls showed the order. A writer task of `IcebergWriteExec` had
+recorded the path of its first file and was still in `mkdir` for the partition directory, 10 ms on a
+busy processor. Meanwhile the statement failed. Its cleanup found no file at that path and returned
+the error. Then the writer created the file, saw that the statement had ended and deleted it 3 ms
+later. The test listed the folder in between.
+
+On an object store the same order left a complete object for good. The test of the
+[S3 Tables stand-in](../../python/repark/tests/iceberg/test_ice_failed_store_write_1.py) left one in
+1 of 50 runs. The INSERT stops its other writer tasks when the first one fails. A task stopped while
+its `close` was waiting for the reply dropped that request, but the store had received it. The cleanup
+deleted the path before the store wrote the object.
+
+So `WriteAttempt::finish` now waits. It marks the attempt as discarded, waits until no storage call
+of the attempt is under way, and then deletes the recorded paths. A call that starts later is
+refused. This covers `writer`, `write` and `write_new` of the recording storage, and `write` and
+`close` of each writer it returns. `write`, `write_new` and `close` can make an object appear, so each
+runs as a task of its own on the runtime. A writer task that is stopped no longer stops the request
+it sent. The request finishes, finds the attempt discarded and deletes what it made, and `finish`
+waits for it. `writer` and the `write` of a writer create no object on a store. The local file system
+creates the file inside one poll, so a stopped task cannot leave a creation half done.
+
+A successful statement does not wait. The wait lasts as long as the slowest call under way, so a
+request that hangs delays the error of its statement until the request returns or times out. A
+dropped statement cannot wait. There the call under way deletes its own file when it returns.
 
 The tests fail or hang every storage call of each statement in turn, 4,115 calls in 106 cases, and
 compare the folder and the rows after each one.
+
+### A commit that landed
+
+A write attempt kept every path it had recorded until the statement ended. A statement that commits
+twice in one attempt, and whose second commit the catalog refuses, then deleted the files of the
+first commit: its manifest list, manifests and data files, which a snapshot names. Since December 23
+a commit that lands tells the attempt, which forgets the paths recorded until then and records the
+files of the next commit afresh. A refused second commit deletes only its own files. A statement
+that fails after a landed commit keeps that commit's files. The tests in
+`vendor/iceberg-rust/crates/txn/src/transaction/landed_commit_tests.rs` fail without the change:
+the first commit's manifest list is gone, and a file of the refused commit stays.
+
+### The row-level commit parity of December 23
+
+[#1677](../design/row-level-commit-parity-2026-12-22.md) changes what a statement that changes
+nothing commits, the operation label, and the order of rows in a copy-on-write rewrite of a file
+written before an upgrade. The repository's probe ran on release builds: the base wheel of
+`04e1841b5` and a release build of the branch at `e43f0e801`. Each did three rounds of
+`probe_dml.py --reps 1 --cpus 16`, alternating, on the 15-million-row table. The host was not
+quiet: its one-minute load was 34 to 51 on 64 processors during the runs. Medians of three, in
+seconds:
+
+| Layout | Statement | Base | Head | Head / base | Files added, removed, delete files |
+|---|---|---:|---:|---:|---|
+| Copy-on-write, version 2 | MERGE | 16.2 | 15.3 | 0.94 | 15, 15, 0 on both |
+| | DELETE | 12.0 | 11.8 | 0.98 | 15, 15, 0 on both |
+| | UPDATE | 12.9 | 12.6 | 0.98 | 15, 15, 0 on both |
+| Merge-on-read, version 2 | MERGE | 4.17 | 3.98 | 0.96 | 4, 0, 15 on both |
+| | DELETE | 0.38 | 0.37 | 0.98 | 0, 0, 15 on both |
+| | UPDATE | 1.28 | 1.15 | 0.90 | 4, 0, 15 on both |
+
+- The two builds are level. The head is not slower on any statement. Every difference between
+  the medians is smaller than the spread of one build's three runs, for example merge-on-read
+  UPDATE: 0.13 against 1.14 to 1.63 seconds for the head.
+- The answers are the same on both builds and in every round: count, sums and keys.
+- The labels are the same too: every statement changes rows, so none takes the empty commit.
+- The times are higher than in the table above because of the load, not the build. The base ran in
+  the same rounds.
+- The golden baseline that the first check below calls for replacing was replaced on December 23
+  ([golden metadata](../cutover/golden-metadata-2026-12-22.md#the-baseline-of-december-23)).
 
 ## Checks
 

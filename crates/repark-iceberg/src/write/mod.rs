@@ -13,12 +13,13 @@ pub(crate) mod conform;
 pub mod conform_stage;
 pub mod data_format;
 pub(crate) mod distribution;
+pub mod empty_commit;
 pub mod encryption;
 #[cfg(test)]
 mod encryption_tests;
 pub mod fanout_order;
 #[cfg(test)]
-mod faulty_storage_tests;
+pub(crate) mod faulty_storage_tests;
 pub(crate) mod file_order;
 pub mod file_scoped_rewrite;
 pub mod format_version;
@@ -39,6 +40,7 @@ pub mod nested_column;
 pub mod nested_ns_gate;
 pub mod nested_type_sql;
 pub mod ntz_store;
+pub mod operand_types;
 pub mod outer_capture;
 pub mod output_spec;
 /// OV1 exclusive full-table overwrite commit (stage-then-swap).

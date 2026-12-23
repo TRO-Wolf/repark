@@ -17,8 +17,8 @@ use crate::catalog::caches::{CatalogCaches, IcebergCacheSettings};
 use crate::catalog::counting_storage::{
     CountingStorageFactory, glue_default_storage_factory, s3tables_default_storage_factory,
 };
-use crate::catalog::encryption_guard::EncryptionGuardCatalog;
-use crate::catalog::hadoop::HadoopCatalog;
+use crate::catalog::encryption_guard::{EncryptionGuardCatalog, glue_place, s3tables_place};
+use crate::catalog::hadoop::{HadoopCatalog, TableStorageFactory};
 use crate::catalog::location::{file_io_from, storage_factory_for_location};
 
 /// Build the AWS-free in-memory catalog over `warehouse` for local development and tests.
@@ -115,7 +115,8 @@ pub(crate) async fn path_catalog(
         storage_factory_for_location(warehouse)?,
         caches.io_counters(),
     ));
-    let file_io = file_io_from(factory.clone(), &props);
+    let tables = CountingStorageFactory::new(Arc::new(TableStorageFactory), caches.io_counters());
+    let file_io = file_io_from(Arc::new(tables), &props);
     let mut view_props = props.clone();
     view_props.insert(MEMORY_CATALOG_WAREHOUSE.to_string(), warehouse.to_string());
     let views = MemoryCatalogBuilder::default()
@@ -158,7 +159,9 @@ pub async fn glue_catalog_counted<S: BuildHasher>(
             .load("glue", clone_props(props))
             .await
             .map_err(iceberg_to_datafusion)?;
-        Ok(EncryptionGuardCatalog::install(Arc::new(catalog)))
+        let guarded = EncryptionGuardCatalog::install(Arc::new(catalog));
+        EncryptionGuardCatalog::locate(&guarded, glue_place(props));
+        Ok(guarded)
     }
     .instrument(tracing::info_span!(
         "catalog.glue_catalog",
@@ -198,7 +201,9 @@ pub async fn s3tables_catalog_counted<S: BuildHasher>(
             .load("s3tables", clone_props(props))
             .await
             .map_err(iceberg_to_datafusion)?;
-        Ok(EncryptionGuardCatalog::install(Arc::new(catalog)))
+        let guarded = EncryptionGuardCatalog::install(Arc::new(catalog));
+        EncryptionGuardCatalog::locate(&guarded, s3tables_place(props));
+        Ok(guarded)
     }
     .instrument(tracing::info_span!(
         "catalog.s3tables_catalog",

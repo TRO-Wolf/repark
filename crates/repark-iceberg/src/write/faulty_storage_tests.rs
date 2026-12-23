@@ -13,7 +13,7 @@ use serde::{Serialize, Serializer};
 use tokio::sync::Notify;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Fault {
+pub(crate) enum Fault {
     FailRead,
     FailWrite,
     HangWrite,
@@ -27,29 +27,32 @@ struct Script {
 }
 
 #[derive(Clone, Debug, Default)]
-pub(super) struct Faults {
+pub(crate) struct Faults {
     script: Arc<Mutex<Script>>,
     hung: Arc<Notify>,
+    released: Arc<Notify>,
     open_writers: Arc<AtomicUsize>,
 }
 
 impl Faults {
-    pub(super) fn arm(&self, call: usize, fault: Fault) {
+    pub(crate) fn arm(&self, call: usize, fault: Fault) {
         *self.script.lock().expect("script") = Script {
             armed: Some((call, fault)),
             ..Script::default()
         };
     }
 
-    pub(super) fn disarm(&self) -> Option<String> {
-        std::mem::take(&mut *self.script.lock().expect("script")).hit
+    pub(crate) fn disarm(&self) -> Option<String> {
+        let hit = std::mem::take(&mut *self.script.lock().expect("script")).hit;
+        self.released.notify_waiters();
+        hit
     }
 
-    pub(super) fn open_writers(&self) -> usize {
+    pub(crate) fn open_writers(&self) -> usize {
         self.open_writers.load(Ordering::SeqCst)
     }
 
-    pub(super) async fn hung(&self) {
+    pub(crate) async fn hung(&self) {
         self.hung.notified().await;
     }
 
@@ -70,8 +73,11 @@ impl Faults {
             fault
         };
         if fault == Fault::HangWrite {
+            let released = self.released.notified();
+            tokio::pin!(released);
+            released.as_mut().enable();
             self.hung.notify_one();
-            std::future::pending::<()>().await;
+            released.await;
         }
         Err(Error::new(
             ErrorKind::Unexpected,
@@ -81,7 +87,7 @@ impl Faults {
 }
 
 #[derive(Debug)]
-pub(super) struct FaultyFactory(pub(super) Faults);
+pub(crate) struct FaultyFactory(pub(crate) Faults);
 
 impl Serialize for FaultyFactory {
     fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {

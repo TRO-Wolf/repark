@@ -1,0 +1,50 @@
+name: cluster nightly
+
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cluster-nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cluster:
+    name: Rust test (cluster feature)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'schedule' && 'staging' || github.ref }}
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
+        with:
+          family: test-cluster
+          writer: "true"
+      - name: test
+        run: make rust-test-cluster
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
+      - name: disk after
+        if: always()
+        run: df -h /
+      - uses: ./.github/actions/rust-cache/save
+        with:
+          key: ${{ steps.dependencies.outputs.key }}
+          save: ${{ steps.dependencies.outputs.save }}

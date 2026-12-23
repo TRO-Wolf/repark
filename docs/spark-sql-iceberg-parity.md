@@ -1163,6 +1163,13 @@ perfectly good read.
 
 #### DML-4 — insert-only `MERGE` snapshot operation stamp
 
+- **Dated 2026-12-23, merge-on-read now `append`.** Iceberg 1.11.0 labels a row delta that only
+  adds data `append`; 1.10.0 labelled it `overwrite`. Spark 4.1.2 with the 1.11.0 runtime commits
+  `append` for an insert-only merge-on-read `MERGE` (8 combinations of version, layout and ref,
+  measured 2026-12-22, [row-level commit parity](design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit)).
+  RePark derives the label in one place, `commit_operation.rs` in the vendored transaction crate,
+  and an insert-only `MERGE` is `append` in both modes. The text below is the record before that
+  date; the mode knob no longer moves an insert-only commit between `append` and `overwrite`.
 - **repark** — an insert-only `MERGE` (no `WHEN MATCHED` arm) commits with operation `append`
   under copy-on-write and `overwrite` under merge-on-read, inherited from the Java-faithful
   commit classification (`commit_overwrite` vs the row-delta path).
@@ -1171,7 +1178,7 @@ perfectly good read.
   consumer) sees, so the stamp is a visibility contract worth declaring. *(oracle: documented —
   audit M20.)*
 - **Pin** — `crates/repark-iceberg/src/write/merge/tests/occ_conflict.rs`
-  `merge_insert_only_cow_stamps_append_m20` / `merge_insert_only_mor_stamps_overwrite_m20`
+  `merge_insert_only_cow_stamps_append_m20` / `merge_insert_only_mor_stamps_append_m20`
   (plus the mixed/delete-only stamps in the same battery).
 - **Rationale** — DECLARED. The stamps match Spark class-for-class; the row exists to warn CDC
   consumers that the mode knob moves insert-only commits between `append` and `overwrite`
@@ -1804,6 +1811,24 @@ perfectly good read.
   `UNRESOLVED_COLUMN` for the field name (UPDATE) retire on the Spark door. The native ANSI
   door keeps its nested-assignment refusal (`crates/repark-sql/src/merge.rs`).
 
+#### DML-10 — a `DELETE` that empties every file it touches is `delete` or `overwrite` by file layout — **DECLARED 2026-12-23**
+
+- **repark** — the operation of a row-level commit follows from what it holds, as in Iceberg 1.11.0:
+  `delete` when it removes data files and adds none, `overwrite` when it removes some and adds
+  others. A copy-on-write `DELETE` whose rows fill whole files removes those files and adds none,
+  so it is `delete`; when a surviving row shares a file with a deleted one, the rewrite adds a
+  file and the commit is `overwrite`. RePark keeps a file per file in a rewrite, and keeps files
+  apart that Spark would plan together when a file is larger than 10 MiB or
+  `repartition_file_min_size` is 1.
+- **Apache Spark** — the same rule. Which files hold which rows depends on how each engine wrote
+  them, so the same statement can be `delete` on one engine and `overwrite` on the other. *(oracle:
+  live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, the `s_two_files_*` and `s_del_all_rows_of_files`
+  scenarios of [row-level commit parity](design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit).)*
+- **Pin** — `vendor/iceberg-rust/crates/txn/src/transaction/commit_operation.rs`, the table of
+  every combination.
+- **Rationale** — DECLARED. The label follows the files, and the layout is not changed to chase a
+  label.
+
 #### EMPTY-DML-SHARED-GUARD-1-D1 — a no-op UPDATE, and `DELETE … WHERE NULL` on v2-cow and v3, commit an empty snapshot on Spark and nothing on RePark — **DECLARED 2026-11-08**
 
 - **repark** — a DELETE or UPDATE whose WHERE folds to no rows answers count 0, commits no snapshot and writes no data file, on v2-cow, v2-mor and v3, on the SQL doors and the facade. The predicates are those of the Step 0.3 table: `WHERE false`, `NULL`, `arr[1] = 1 AND 1 = 0`, the struct spelling, `1 = 0`, `prim_col = NULL` and `id IS NULL` on a required column. The metadata-delete residue of `DELETE … WHERE id IS NULL` on the facade is not this row.
@@ -1811,6 +1836,7 @@ perfectly good read.
 - **Pin** — `python/repark/tests/writes/test_empty_dml_shared_guard_1.py::test_an_empty_dml_writes_and_commits_nothing`, the snapshot expectation over the same cells on every kind.
   pins: empty-dml-shared-guard-1/C-009
 - **Rationale** — DECLARED under ruling D of 2026-11-08 ("A-D defaults"): the guard writes and commits nothing, and Spark's empty-snapshot commits are the declared difference. The ruling names no table kind; the measured cells show the empty commit on v2-mor for UPDATE as well, and this row covers it.
+- **Dated 2026-12-23, the Spark door commits as Spark does for every `UPDATE`.** This follows the release owner's approval of 2026-12-22 to fix the measured differences from Spark; on the Spark door it replaces what ruling D declared. On the Spark door and the facade every `UPDATE` above now commits an empty `overwrite` with no file, on v2-cow, v2-mor and v3. A `DELETE` whose condition folds to `false` or to a typed `NULL` still commits nothing, as in Spark, and `DELETE … WHERE id IS NULL` on a required column, the metadata-delete residue, no longer commits on either door. What stays different: `DELETE … WHERE NULL` with an untyped `NULL` on v2-cow and v3, where Spark commits `overwrite` and RePark commits nothing; and the native doors, which keep ruling D and commit nothing for every cell. The measured tables and the rule are in [row-level commit parity](design/row-level-commit-parity-2026-12-22.md#1-a-statement-that-changes-nothing). *(oracle: the same cells, and live PySpark 4.1.2 + Iceberg 1.11.0 on 2026-12-22, 56 guard scenarios.)*
 
 #### EMPTY-DML-SHARED-GUARD-1-D2 — `UPDATE … WHERE NULL` and `DELETE … WHERE NULL` on v2 are refused by Spark, and answer count 0 on RePark — **DECLARED 2026-11-08**
 
@@ -1819,6 +1845,7 @@ perfectly good read.
 - **Pin** — `python/repark/tests/writes/test_empty_dml_shared_guard_1.py::test_an_empty_dml_writes_and_commits_nothing`, the `a-null` cells of both verbs on every kind.
   pins: empty-dml-shared-guard-1/C-010
 - **Rationale** — DECLARED under ruling D of 2026-11-08 ("A-D defaults"), which names Spark's INTERNAL_ERROR and FILTER_NOT_BOOLEAN cells. The guard answers the statement as a zero-count no-op; Spark's refusal class is the declared difference, not a parity claim.
+- **Dated 2026-12-23.** On the Spark door and the facade, `UPDATE … WHERE NULL` now answers count 0 and commits an empty `overwrite`, as every other `UPDATE` that changes nothing does, where Spark refuses. `DELETE … WHERE NULL` on v2-mor still answers count 0 and commits nothing. The native doors are unchanged.
 
 #### RTAS-OPS-1 — `[CREATE OR ]REPLACE TABLE [… AS SELECT]` snapshot operation stamps
 
@@ -2028,6 +2055,10 @@ perfectly good read.
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-19/20 — inventory cells
   `D-DROP-TABLE-PURGE`, `D-DROP-TABLE-NO-PURGE`, `TP-GC-DISABLED-PURGE` and probe `p3.json`
   keys `E.drop_table_purge_missing`, `E.drop_table_if_exists_purge`.)*
+- **Dated 2026-12-22, HADOOP-LOCAL-DROP-1:** on a `type=hadoop` catalog over a local directory both
+  forms delete the table's directory and nothing outside it, as Spark's Hadoop catalog does. `PURGE`
+  no longer sweeps the files that the metadata reaches there. That sweep deleted files taken in with
+  `add_files`, and the files of the source of a registered table. The `gc.enabled` refusal stays.
 - **Pin** — `crates/repark-spark/tests/unit/purge.rs` (both arms of the purge branch in one pin,
   the `gc.enabled` refusal, the `IF EXISTS` composition, and the delete-failure posture);
   `python/repark/tests/iceberg/test_ice_small_parser_1.py::{test_drop_table_purge_deletes_data_files,test_drop_table_without_purge_keeps_data_files,test_drop_table_purge_gc_disabled_refuses,test_drop_expander_emits_purge}`.
@@ -5701,8 +5732,9 @@ still open is `isModifiable`.
   `task/wo/double-decimal-store-round-1/evidence/`.)*
 - **Still unlike Spark** — on the Spark door the written casts and the `INSERT … VALUES` cell the planner types to
   the target round the text since DECIMAL-DOUBLE-UNION-COERCION-1 part 1 (below); the native door's written casts
-  keep DataFusion's binary rounding (Q2); NaN and ±Infinity refuse where Spark stores NULL (CAST-INFINITY-TO-DECIMAL-NULL-1); `F.expr`
-  float literals and `fillna` on a DECIMAL column (DOUBLE-DECIMAL-DATAFRAME-1); struct, array and map leaves
+  keep DataFusion's binary rounding (Q2); NaN and ±Infinity refuse where Spark stores NULL (CAST-INFINITY-TO-DECIMAL-NULL-1); `fillna`
+  on a DECIMAL column (DOUBLE-DECIMAL-DATAFRAME-1; its `F.expr` door is fixed,
+  [2026-12-22](design/fexpr-decimal-literal-2026-12-22.md)); struct, array and map leaves
   (DOUBLE-DECIMAL-NESTED-LEAF-1).
 - **Pin** — `python/repark/tests/sql/test_double_decimal_store_round_1.py` (the store doors × 12 cells and the
   native-door stores, both ANSI modes, every value measured on Spark; the written-cast and VALUES doors pass since
@@ -5797,7 +5829,8 @@ still open is `isModifiable`.
     ([DISTINCT-FROM-LITERAL-LEFT-1](../task/roadmap/mid-term/distinct-from-literal-left-1-card-2026-11-15.md));
   - a native-door frame over an `F.expr` `VALUES` subquery keeps DataFusion's `decimal(30,15)` (Q2, Q4);
   - nested leaves (DECIMAL-DOUBLE-NESTED-1);
-  - `decimal + FLOAT` (DECIMAL-FLOAT-ARITH-1);
+  - `decimal + FLOAT` (DECIMAL-FLOAT-ARITH-1), fixed on the Spark door
+    [2026-12-22](design/fexpr-decimal-literal-2026-12-22.md);
   - a select-list `IN (subquery)` (IN-SUBQUERY-PROJECTION-1);
   - `UPDATE … WHERE v IN (w)` over DOUBLE columns with `-0.0` (SIGNED-ZERO-UPDATE-IN-LIST-1);
   - an E-notation STRING to DECIMAL (STRING-DECIMAL-EXPONENT-1);
@@ -5905,7 +5938,8 @@ still open is `isModifiable`.
     with ANSI off (DECIMAL-LITERAL-OVERFLOW-1, carded by ruling 6); under the legacy flag the 28
     overflowing cells raise where Spark answers NULL with ANSI off (LEGACY-DECIMAL-TRUNCATE-OVERFLOW-1, S3);
   - found by this build, for the records clerk: a `map` built above a filter the planner placed after it meets a
-    filtered-out NULL key (MAP-FILTER-ORDER); `F.expr("a = 1.25")` types the literal as `double` (FEXPR-DECIMAL-LITERAL);
+    filtered-out NULL key (MAP-FILTER-ORDER); `F.expr("a = 1.25")` typed the literal as `double` (FEXPR-DECIMAL-LITERAL, fixed
+    [2026-12-22](design/fexpr-decimal-literal-2026-12-22.md));
     a filter over a `BIGINT`-edge cast to a wide decimal raises DataFusion's selectivity assertion
     (DECIMAL-CAST-SELECTIVITY). Each answers alike for user-written same-type casts on main.
 - **Pin** — `python/repark/tests/types/test_decimal_common_type_1.py` (651 cells, both ANSI modes, against
@@ -6004,7 +6038,10 @@ still open is `isModifiable`.
     digits than the dividend (`F.pmod(F.lit(-3), d)`, `F.pmod(d10_2, int column)`), and an integer `F.pmod`'s
     intermediate sum raises `ARITHMETIC_OVERFLOW` with ANSI on where Spark wraps (proposed cards, `bar.md`);
   - `round(d / 3, s)` keeps its input type (DECIMAL-ROUND-RESULT-TYPE-1, S3), so `round(d38_10 / 3, 6)` comparisons
-    keep main's rows; `try_*` with a decimal and an integer (TRY-ARITH-DECIMAL-INT-1, S1);
+    keep main's rows; `try_*` with a decimal and an integer answer Spark's type on the Spark door since
+    [2026-12-22](design/fexpr-decimal-literal-2026-12-22.md), except a text operand that does not parse (ANSI on raises
+    `CAST_INVALID_INPUT`, Spark answers NULL) and a NULL literal partner (`int`, Spark `decimal(11,2)`)
+    (TRY-ARITH-DECIMAL-INT-1, S1);
     `allowPrecisionLoss=false` (DECIMAL-PRECISION-LOSS-CONF-1, S2); `d38_10 * 3` and ANSI-off `d38_0 * 3` raise
     Arrow's overflow (its S2 card); a temp view created before a runtime `SET` of `pickMinimumPrecision` and read
     after it refuses `CANNOT_UP_CAST_DATATYPE` where Spark answers with the creation setting (the view re-plans
@@ -6654,6 +6691,29 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   The refusal stays. Record: `task/ledgers/staging/fa-5-6-ledger.md`, "Why
   FA-6 was withdrawn (2026-10-08)"; the open ask is
   `task/roadmap/mid-term/fa-6-duplicate-view-schemas-card-2026-10-08.md`.
+
+### FA-7 — a notebook shows the RePark table by default; PySpark shows no HTML until eagerEval is on
+
+- **repark** — under the default display style `polars`, and under `duckdb`, `DataFrame._repr_html_()` returns the
+  table of `TRO-Wolf/repark-dotnet` byte for byte: each column name with its type under it, `NULL` in
+  italics, cells cut at `spark.sql.repl.eagerEval.truncate` (20), at most `spark.sql.repl.eagerEval.maxNumRows`
+  (20) rows and a row-count footer. The type under each name is the label the type row of `show()` prints under
+  that style, Polars's name or DuckDB's (since 2026-12-23), not the reference's type text. A notebook cell that ends with a DataFrame therefore runs its plan for 21 rows.
+  `spark.sql.repl.eagerEval.enabled = false` returns `None`. A `repark.sql()` frame always shows the table. Design,
+  measurement and the cases where the table prints a value unlike `show()`:
+  [design/notebook-display-2026-12-22.md](design/notebook-display-2026-12-22.md).
+- **Apache Spark** — `DataFrame._repr_html_()` returns `None` unless `spark.sql.repl.eagerEval.enabled` is true, so
+  a notebook shows `DataFrame[...]` and runs nothing; with it on, an HTML `<table border='1'>` with no type row.
+  *(oracle: documented — the `spark.sql.repl.eagerEval.enabled` documentation and PySpark's `_repr_html_`; the
+  `spark` style's answers are pinned unchanged.)*
+- **Pin** — `python/repark/tests/dataframe/test_notebook_display.py::test_the_notebook_table_is_the_reference_table`,
+  `::test_the_type_line_is_the_type_row_of_show`, `::test_styled_repr_html_follows_eager_eval_enabled`,
+  `::test_spark_style_keeps_pyspark_answers` and `::test_spark_style_keeps_pyspark_table`;
+  `test_display_type_labels.py` for the labels.
+- **Rationale** — DECLARED, owner decision (2026-12-22): "I want it ours to look exactly like the reparkdotnet one
+  when I look at a dataframe in a jupyter notebook"; "mostly I want that formatting as I absolutely love that."
+  `repark.display.style = spark` (or `REPARK_DISPLAY_STYLE=spark`) restores PySpark's answer on the Spark door. The
+  native door has no PySpark answer to restore.
 
 ### DF-STREAM-1 — `dropDuplicatesWithinWatermark` drops the appended plan dump
 
@@ -8555,8 +8615,73 @@ the pin rather than obeying it.
   Spark's answers) and the 67 `local` cells of the parity matrix.
 - **Rationale** — DECLARED. (2) and (3) are unsafe in Spark. (1) and (4) are the safer answer. (5)
   keeps a table that is being created, or was dropped, out of the lists. With an `s3://` warehouse the
-  type still uses the memory catalog, and so does `metadata-naming=uuid`. `DROP TABLE` still leaves
-  the data files. Nested namespaces stay refused, NS-2.
+  type still uses the memory catalog, and so does `metadata-naming=uuid`. `DROP TABLE` deletes the
+  table's directory, HADOOP-LOCAL-DROP-1 below. Nested namespaces stay refused, NS-2.
+
+### HADOOP-LOCAL-DROP-1 — `DROP TABLE` on a local `type=hadoop` warehouse deletes the table's directory — **DECLARED 2026-12-22**: the cases it refuses
+
+- **repark** — `DROP TABLE`, with or without `PURGE`, deletes the directory `<warehouse>/<ns>/<table>`
+  with every file in it, on both doors. Files outside that directory stay, whatever the metadata
+  says: a `write.data.path` elsewhere, files taken in with `add_files`, the targets of links. The
+  directory is renamed first and deleted then, so a process that dies half way leaves no table that
+  lists and does not load. The measurements, the steps and what a crash leaves are in
+  [drop-table-local-2026-12-22.md](design/drop-table-local-2026-12-22.md). It refuses, names the
+  path and deletes nothing in these cases:
+  1. The directory is a link to the warehouse root, to a namespace directory or out of the warehouse.
+  2. The namespace is a link out of the warehouse.
+  3. The directory holds another table, at any depth.
+  4. The directory cannot be moved, for example without the right to write in the namespace.
+- **Apache Spark** — deletes the directory in place. In (1) it removes the link and keeps the target.
+  In (2) and (3) it deletes the directory, with the other table. In (4) it deletes what it can and
+  reports success. *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, two fresh JVMs with
+  equal answers, matrix cells `LD-LINK-TO-ROOT`, `LD-LINK-TO-NAMESPACE`, `LD-LINK-OUTSIDE`,
+  `LD-NAMESPACE-OUTSIDE`, `LD-HOLDS-TABLE`, and the document above.)*
+- **Pin** — `crates/repark-iceberg/src/catalog/hadoop/tests/drops.rs` (every refusal, and a stop at
+  each step), `crates/repark-iceberg/src/catalog/hadoop/tests/races.rs` (commits, replacements and
+  creates that race with a drop), `python/repark/tests/iceberg/test_local_drop_table.py` (both doors,
+  a killed process, two processes) and the 20 `drop` cells of the parity matrix.
+- **Rationale** — DECLARED, by the owner's rule of 2026-12-22 that a drop never deletes outside the
+  table's own directory and never deletes another table.
+- **Dated 2026-12-22, a table that lost a data file FIXED.** The commit check of this change refused
+  every commit that rewrote a manifest naming a data file that was already gone, for example removed by
+  hand, with "No such table": a `DELETE` of another partition, an `INSERT` that merges manifests,
+  `rewrite_manifests`. It now checks only the files a commit wrote: the manifest list, the new manifests
+  and the files they add. An entry carried over as `EXISTING` is not checked. If one of the commit's own
+  files is gone, the error names it, and "No such table" means that the base version or the directory
+  is gone. A `DELETE` of another partition, an `INSERT` that merges manifests, `rewrite_manifests`,
+  `MERGE`, `rewrite_data_files`, `expire_snapshots` and `INSERT OVERWRITE` commit as in Spark, and reads
+  of the other partitions answer. **Not fixed, on `staging` too:** a row-level `UPDATE` or `DELETE`
+  with a partition predicate, such as `UPDATE t SET id = id + 10 WHERE p = 2` or `DELETE FROM t WHERE
+  p = 2 AND id = 2`, opens the data files of the other partitions as well and fails on the lost one,
+  in both write modes. Spark answers. *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, 48
+  cells, two fresh JVMs with equal answers,
+  `python/repark/tests/iceberg/local_lost_file_spark_oracle.json`.)* To record it again, run `python
+  python/repark/tests/iceberg/_record_local_lost_file_oracle.py --rewrite` with Java 17, PySpark 4.1.2,
+  `SPARK_LOCAL_IP=127.0.0.1` and `SPARK_ICEBERG_JAR` naming the Iceberg 1.11.0 runtime jar. Without
+  `--rewrite` it compares with the stored answers and exits 1 on a difference. Pytest does not collect
+  it. Pins: `python/repark/tests/iceberg/test_local_lost_file.py` (the row-level cells as a strict
+  `xfail`), `crates/repark-iceberg/src/catalog/hadoop/tests/lost.rs`,
+  `crates/repark-sql/tests/cross_door/local_catalog_sessions.rs` and the design note's section "What
+  the commit check reads".
+- **Dated 2026-12-22, a table dropped and created again FIXED.** The catalog recognised a version file by
+  device, inode number, length and modification time. On ext4 a table that is dropped and created again
+  gets files with the same four values, so a session that held the dropped table read its metadata for
+  the new file. A commit or a staged replace prepared on the dropped table was then published on the
+  new one, where Spark refuses with "Table UUID does not match". A lookup that raced a drop could also
+  answer with a missing version file. A version file is now recognised by those values with the
+  `table-uuid` and `last-updated-ms` read from it, a lookup that meets a missing file looks again, and
+  a commit's version-gap check and a replacement's successor check ask for the table's UUID too.
+  Counts of the tests of #1659 in `crates/repark-iceberg/src/catalog/hadoop/tests/races.rs` on
+  2026-12-23 (UTC), a test binary of `staging` `83881e438` before and of `0a0df9a52` after:
+  `a_commit_never_brings_a_dropped_table_back` 110 of 2,000 runs before and 0 of 5,000 after on ext4,
+  0 of 2,000 and 0 of 5,000 on tmpfs; `a_staged_version_needs_the_table_it_was_staged_on` 153 of 2,000
+  and 0 of 5,000 on ext4, 0 and 0 on tmpfs;
+  `sessions_that_use_a_table_while_another_drops_it_see_a_whole_table_or_none` 9 of 2,000 and
+  0 of 5,000 on ext4, 12 of 2,000 and 0 of 5,000 on tmpfs. The test that meets
+  the collision in every run, `a_change_prepared_on_a_dropped_table_is_refused_by_a_new_file_with_its_four_values`,
+  failed 1,000 of 1,000 runs on ext4 before and 0 of 1,000 after. Pins:
+  `crates/repark-iceberg/src/catalog/hadoop/tests/recreated.rs`, `…/tests/lookups.rs`, `races.rs` and
+  the design note's section "How the catalog tells one file from another".
 
 ### ICE-CATALOG-MEM-LAYOUT-1 — a memory catalog's location-less create lands at `<warehouse>/<ns>/<table>` — **FIXED 2026-09-23** (Q-55-7)
 
@@ -14200,6 +14325,36 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   engine reports is an honest count of what it wrote. Closing the row means giving the fork Java's
   `ceil(total / target)` sizing, which is fork work.
 
+### MANIFEST-4 — `rewrite_manifests` keeps row ids on a format-v3 table, Spark assigns new ones — **DECLARED 2026-12-22**: RePark follows the format
+
+- **repark** — two inserts of 3 and 2 rows read `_row_id` 0 to 4. After `CALL
+  <catalog>.system.rewrite_manifests` they still do. The new manifest holds the `first_row_id` of
+  each data file, 0 and 3. `next-row-id` goes from 5 to 10, the estimate that the format allows.
+- **Apache Spark** — after the same call the rows read 7, 8, 9, 5 and 6: the files got new
+  `first_row_id` values, 7 and 5. The ids of all rows changed although no row did. Spark reads
+  a table that RePark rewrote with ids 0 to 4. *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0,
+  2026-12-22, matrix cell `V3-RL-REWRITE-MANIFESTS`.)*
+- **What the format says** — the
+  [specification](https://github.com/apache/iceberg/blob/apache-iceberg-1.11.0/format/spec.md), the
+  file at tag `apache-iceberg-1.11.0`:
+  - First Row ID Inheritance: "The inherited value of `first_row_id` must be written into data file
+    metadata when creating existing and deleted entries."
+  - Writing v3 metadata: "When writing an existing data file into a new manifest, its `first_row_id`
+    must be written into the manifest."
+- **Why Spark differs** — a defect of its action, not a choice. `RewriteManifestsSparkAction` writes
+  each entry with `writer.existing(...)` from a `SparkContentFile`, and that class in 1.11.0 does not
+  implement `firstRowId()`, so the default of `ContentFile` returns `null`. The value is lost and the
+  next manifest list assigns a new range. Iceberg's own reader fills it in
+  (`ManifestReader.idAssigner`) and its v3 writer writes it (`V3Metadata`). Iceberg fixed the class
+  on 2026-06-09, after 1.11.0:
+  [apache/iceberg#16699](https://github.com/apache/iceberg/pull/16699), "Fix first row ID carry over
+  for manifest rewrite".
+- **Pin** — `crates/repark-spark/tests/unit/call_v3.rs::call_rewrite_manifests_on_v3_keeps_row_ids`.
+- **Rationale** — DECLARED. Nothing changes in RePark, and tables that it rewrote are right. A table
+  that Spark 1.11.0 rewrote has new row ids. No engine can restore the old ones from the current
+  snapshot. A consumer that stores row ids must read them again. The matrix cell stays DIFFERENT
+  until the oracle runs an Iceberg release with the fix.
+
 ### ICE-PROCS-ROUTE-1 — four maintenance procedures — **FIXED 2026-09-19**
 
 `ancestors_of`, `compute_table_stats`, `compute_partition_stats`, and
@@ -16330,14 +16485,48 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   `crates/repark-sql/src/v3/partitioned_equality_deletes.rs` ANSI lineage tests,
   `python/repark/tests/iceberg/test_v3_lineage_columns.py`.
 
-- **V3-ROWID-2** — **DECLARED (V3-4, 2026-08-31).** Lineage projection over joins, CTEs,
-  subqueries, and `VERSION AS OF` / time-travel refuses loud:
-  `[V3-ROWID-2] lineage projection over {joins|CTEs|subqueries|time-travel} is not yet
-  served; single-table reads are`. Spark serves those forms. Follow-up: snapshot-pinned
-  lineage scan (`table.scan().snapshot_id`) for time-travel; join/CTE serving. The
-  unused `try_new_with_snapshot` constructor was removed rather than left as an unwired
-  promise. Pins: join / CTE / subquery / `VERSION AS OF` tests in the three V3-ROWID-1
-  files.
+- **V3-ROWID-2** — **DECLARED (V3-4, 2026-08-31).** Lineage projection over CTEs,
+  subqueries, `VERSION AS OF` / time-travel, and `USING` or `NATURAL` joins refuses loud:
+  `[V3-ROWID-2] lineage projection over {CTEs|subqueries|time-travel|…} is not yet
+  served; single-table reads are, and joins of tables are`. Spark serves CTEs, subqueries and
+  time-travel, and a `USING` join in part. Two joined tables of one name need an alias each.
+  Follow-up: snapshot-pinned lineage scan (`table.scan().snapshot_id`) for time-travel; CTE
+  serving. The unused `try_new_with_snapshot` constructor was removed rather than left as an
+  unwired promise. Pins: CTE / subquery / `VERSION AS OF` tests in the three V3-ROWID-1 files.
+  - **Dated 2026-12-22, filters and joins FIXED.** `WHERE _row_id = n` and
+    `WHERE _last_updated_sequence_number = n` were refused with `Field _row_id not found in
+    schema`: the scan bound the comparison to the table schema, which does not hold the two
+    columns. Only comparisons on stored columns reach the scan now, and the filter above it
+    decides. The same cause broke `WHERE _change_type = 'INSERT'` on `t.changes`. **RePark
+    answers there and Spark does not:** Spark 4.1.2 fails with `Cannot find field '_change_type' in
+    struct`, measured the same day. **The same holds for an aggregate over a lineage column**, such
+    as `SELECT count(*), min(_row_id) FROM t`: Spark 4.1.2 fails with `ValidationException: Cannot
+    find field '_row_id' in struct`, and RePark answers. Measured on three tables on 2026-12-22. A join of tables with `ON`, a comma or `CROSS JOIN`, outer, semi and anti joins included, serves both
+    columns as a key, in a filter and in the select list, and hides them from `*`.
+    `* EXCEPT (c)` beside a lineage column ignored the `EXCEPT` and now follows it. *(oracle:
+    live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, 36 queries on 6 tables, two fresh JVMs with
+    equal answers, `python/repark/tests/iceberg/v3_row_id_filter_1_spark_oracle.json`.)* To record
+    the answers again, run `python python/repark/tests/iceberg/_record_v3_row_id_filter_1_oracle.py
+    --rewrite` with Java 17, PySpark 4.1.2, `SPARK_LOCAL_IP=127.0.0.1` and `SPARK_ICEBERG_JAR`
+    naming the Iceberg 1.11.0 runtime jar. Without `--rewrite` it compares with the stored answers
+    and exits 1 on a difference. Pytest does not collect it. Pins:
+    `python/repark/tests/iceberg/test_v3_row_id_filter_1.py` (Spark's answers, and generated
+    filters compared with the unfiltered read), `crates/repark-spark/tests/unit/v3_lineage.rs`,
+    `crates/repark-sql/src/v3/partitioned_equality_deletes.rs` (native door) and matrix cell
+    `V3-RL-FILTER`.
+  - **Dated 2026-12-23, time travel, `INSERT … SELECT` and CTAS FIXED on the Spark door.** A
+    read of `_row_id` or `_last_updated_sequence_number` under `VERSION AS OF` a snapshot, a tag or
+    a branch, `TIMESTAMP AS OF`, `t.branch_b` and `t.tag_t1`, with a projection and a filter,
+    answers from the pinned snapshot as Spark does; a tag or snapshot reads that snapshot's
+    schema, a branch the table's current one. `INSERT INTO`, `INSERT OVERWRITE … SELECT` and
+    `CREATE TABLE … AS SELECT` that read the two columns store their values as data, and the rows
+    they write take new ids. CTEs, subqueries and `USING` joins still refuse, and the native door
+    still refuses time travel. Measured against live PySpark 4.1.2 + Iceberg 1.11.0 on
+    2026-12-22 ([row-level commit parity](design/row-level-commit-parity-2026-12-22.md#3-row-ids-on-format-version-3)).
+    Pins: `crates/repark-spark/tests/unit/v3_lineage.rs`
+    `time_travel_naming_lineage_reads_the_pinned_snapshot`,
+    `python/repark/tests/iceberg/test_v3_lineage_columns.py` and
+    `python/repark/tests/iceberg/test_v3_lineage_sequences.py`.
 
 - **V3-COW-1** — measured 2026-08-24, admitted as a BACKLOG row (see §7), and **FIXED
   (V3-8, 2026-09-02)** in place there. Left this queue. Its merge-on-read residual is

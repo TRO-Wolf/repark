@@ -1,6 +1,6 @@
 # RePark status
 
-Updated December 22, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
+Updated December 23, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
 
 ## Current milestone
 
@@ -25,19 +25,34 @@ quarter-end flags on every date in the default 2025–2035 range. Both engines
 did this. Check the [calendar independently](docs/cutover/silver-exposure.md#calendar-check)
 before trusting an equal replay. Actual deployment and historical exposure remain unknown.
 
-**Hold promotion of `7681a8f07`.** Both this build and v1.5.13 can skip
-branch-only rows during a copy-on-write MERGE with unmatched-source actions.
-Keep affected writes paused or on verified Spark, including during rollback.
-The [branch fix](docs/cutover/branch-merge-2026-12-21.md) matched Spark in 16
-local branch cases. Verify the integrated artifact before changing that advice.
+**`04e1841b5` is the candidate for `main`.** It holds the
+[branch fix](docs/cutover/branch-merge-2026-12-21.md). Its hosted wheel gave the
+expected verdict in all 923 M0 cases; of the 358 branch scripts 329 match Spark,
+both engines refuse 16, and 13 differ in snapshot history.
+The [candidate check](docs/cutover/candidate-2026-12-23.md) records what was run,
+what differs from Spark and which defects are open. The release owner approved
+the promotion on December 22, on condition that those checks pass; it publishes
+nothing and changes no label. `7681a8f07` and v1.5.13 can skip branch-only rows
+during a copy-on-write MERGE with unmatched-source actions. Keep affected writes
+paused or on verified Spark for released builds, including during rollback.
 
-**Keep affected DataFrame decimal filters on Spark.** With `d` set to
+**Keep affected DataFrame decimal filters on Spark for released builds.** With `d` set to
 `DECIMAL(10,2) 0.30` or `DOUBLE 0.3`, `F.expr("d = 0.1 + 0.2")` lost the
 expected row on an Iceberg write. Independent Spark readback confirmed
 the empty result in both ANSI modes on v1.5.13, `7681a8f07` and the local
 branch fix. Spark retained the row. The nearby `d IN (0.3, 0.1)` decimal
-control matched. The [decimal literal issue](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md)
-remains open. Preserve inputs and replay suspect filters on a separate target.
+control matched. [#1661](docs/design/fexpr-decimal-literal-2026-12-22.md) fixes
+the defect on `staging` from its merge on. Every released build up to v1.5.13 still
+has it. Preserve inputs and replay suspect filters on a separate target.
+
+**Two more defects store wrong values, in v1.5.13 and in the candidate.** A DATE
+joined with a TIMESTAMP inside an array, struct or map (`CASE`, `if`, `coalesce`,
+`array_union`, `UNION ALL`) becomes a nanosecond timestamp, and on a release build
+a date outside 1677 to 2262 wraps: `DATE '9999-12-31'` was stored as 1816-03-29.
+A decimal of about 17 or more significant digits stored into a DOUBLE column by a
+filtered UPDATE, a MERGE or an INSERT OVERWRITE can be off in its last digit.
+Neither is rated or fixed. Keep such writes on Spark. Both are measured in the
+[candidate check](docs/cutover/candidate-2026-12-23.md#open-defects).
 
 The [staging review](docs/cutover/staging-review-2026-12-21.md) fixed grouping
 and XOR writes in #1645. The follow-up CI-profile wheel passed all 565
@@ -52,9 +67,11 @@ The hosted wheel of `9f29821d2` contains the branch fix. It matched Spark's rows
 on every ref in all 358 [branch, tag, audit and empty-write scripts](docs/cutover/branch-refs-2026-12-22.md),
 now part of the M0 cases. In 13 its snapshot history differs: an UPDATE or a DELETE
 that matches nothing commits no snapshot, and a merge-on-read MERGE that only adds
-rows is labelled `overwrite` where Spark writes `append`. These differences are open.
+rows is labelled `overwrite` where Spark writes `append`. #1677 closes these
+differences on `staging`; the candidate still holds them.
 A [golden metadata check](docs/cutover/golden-metadata-2026-12-22.md) now guards
-Iceberg write code against unintended changes. The promotion hold stands.
+Iceberg write code against unintended changes. #1677 records its baseline again; the
+recordings were identical on 4, 26 and 64 processors.
 
 ## Next decision
 
@@ -93,12 +110,12 @@ Prior data remains unassessed. No release or label change follows from this run.
 |---|---|---|
 | Scheduled jobs migrated | No verified numerator or agreed denominator yet | Confirm the [inventory](docs/cutover/inventory.md), then qualify one silver job with output, runtime, peak memory and retry evidence. |
 | Workload replay | `5f46c4e85` candidate, 2,022/2,510 cells equal | Recheck the release revision. Require stored-row equality and classify every difference. |
-| Spark compatibility | 9,408/16,645 equal on the [December 13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md). The 1,397 silent ANSI-on differences were counted December 1. | Remeasure on the same corpus before comparing. |
-| Iceberg parity | 704/710 Spark-answerable cells equal out of 842 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells | Count refusals and Spark-unanswerable cells separately. |
+| Spark compatibility | 9,506/16,645 equal in a replay of the same corpus on `83881e438`, December 23, not filed as a scoreboard. The [December 13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md) had 9,408. The 1,397 silent ANSI-on differences were counted December 1. | Remeasure on the same corpus before comparing. |
+| Iceberg parity | 820/850 Spark-answerable cells equal out of 983 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells on `04e1841b5`; 13 different, 17 refused | Count refusals and Spark-unanswerable cells separately. |
 | Owned engine | `c620832cf` bound 28,755/40,150 user statements, excluding 30,051 internal scans. Zero of four statement groups serving results. | Track routing, equality, fallback and latency per group. |
 
-These [historical measures](docs/history/delivery-2026-12-18.md) have not been
-repeated on the staging wheel.
+The other three [historical measures](docs/history/delivery-2026-12-18.md) have
+not been repeated on the staging wheel.
 
 ## Active workstreams
 
@@ -116,7 +133,9 @@ Only **Now** is in progress. Revisit these dependencies when the evidence change
 The [grouping protections](python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md)
 are temporary. Equivalent keys and alias collisions still need full Spark behavior.
 See the [previous issue inventory](docs/history/delivery-2026-12-18.md#known-correctness-issues)
-and the registry for current scope.
+and the registry for current scope. Nine defects measured on the candidate have no
+registry row yet; the [candidate check](docs/cutover/candidate-2026-12-23.md#open-defects)
+lists them.
 
 | Registry | Scope |
 |---|---|

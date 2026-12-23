@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::fmt::Debug;
 use std::future::Future;
 use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
 
 use datafusion::catalog::{CatalogProvider, SchemaProvider};
@@ -16,9 +17,11 @@ use iceberg::{
 };
 use iceberg_datafusion::IcebergCatalogProvider;
 
+use super::encryption_guard::EncryptionGuardCatalog;
 use super::live_provider::LiveCatalogProvider;
-use super::service_error::listing_failure;
-use super::unlisted_schema::{TableListing, unlisted_schema};
+use super::service_error::refused_for_permission;
+use super::session_tables::{StatementTables, current_statement, in_statement, notice};
+use super::unlisted_schema::{KeptListings, TableListing, unlisted_schema};
 
 /// Boxed future returned by desugared [`Catalog`] methods (no `async-trait` dep).
 type BoxedCatalogFuture<'a, T> = Pin<Box<dyn Future<Output = iceberg::Result<T>> + Send + 'a>>;
@@ -30,6 +33,10 @@ pub struct ReparkCatalogProvider {
     catalog: Arc<dyn Catalog>,
     /// Namespace → schema provider snapshot (fork `IcebergSchemaProvider` behind the trait).
     schemas: RwLock<HashMap<String, Arc<dyn SchemaProvider>>>,
+    open: AtomicBool,
+    name: String,
+    guard: Arc<dyn Catalog>,
+    listings: Arc<KeptListings>,
 }
 
 impl ReparkCatalogProvider {
@@ -37,24 +44,57 @@ impl ReparkCatalogProvider {
     /// # Errors
     /// Propagates Iceberg listing failures as DataFusion plan errors.
     pub async fn try_new(catalog: Arc<dyn Catalog>) -> Result<Self> {
-        let schemas = snapshot_all_schemas(catalog.clone()).await?;
+        let name = catalog.name().to_string();
+        Self::try_new_named(catalog, name).await
+    }
+
+    #[allow(clippy::missing_errors_doc)]
+    pub async fn try_new_named(catalog: Arc<dyn Catalog>, name: String) -> Result<Self> {
+        let guard = Arc::clone(&catalog);
+        Self::try_new_over(catalog, name, guard).await
+    }
+
+    #[allow(clippy::missing_errors_doc)]
+    pub async fn try_new_over(
+        catalog: Arc<dyn Catalog>,
+        name: String,
+        guard: Arc<dyn Catalog>,
+    ) -> Result<Self> {
+        let listings = Arc::new(KeptListings::default());
+        let (schemas, open) =
+            snapshot_all_schemas(catalog.clone(), &name, &guard, &listings).await?;
         Ok(Self {
             catalog,
             schemas: RwLock::new(schemas),
+            open: AtomicBool::new(open),
+            name,
+            guard,
+            listings,
         })
+    }
+
+    fn holds(&self, namespace: &str) -> bool {
+        self.schemas
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains_key(namespace)
     }
 
     /// Rebuild one namespace name directory via `list_tables` (and at most one `namespace_exists`).
     /// # Errors
     /// Propagates Iceberg / provider-build failures.
     pub async fn refresh_namespace(&self, namespace: &str) -> Result<()> {
-        let prepared = prepare_namespace_schema(self.catalog.clone(), namespace).await?;
+        self.listings.forget(namespace);
+        let prepared =
+            prepare_namespace_schema(self.catalog.clone(), &self.name, namespace, &self.listings)
+                .await?;
         apply_namespace_schema(&self.schemas, namespace, prepared);
         Ok(())
     }
 
     /// Drop a namespace entry from the DF name directory without listing (after product `DROP NAMESPACE`
     pub fn drop_namespace_entry(&self, namespace: &str) {
+        self.listings.forget(namespace);
         let mut guard = self
             .schemas
             .write()
@@ -66,12 +106,20 @@ impl ReparkCatalogProvider {
     /// # Errors
     /// Propagates Iceberg listing failures.
     pub async fn refresh_all(&self) -> Result<()> {
-        let schemas = snapshot_all_schemas(self.catalog.clone()).await?;
+        self.listings.forget_all();
+        let (schemas, open) = snapshot_all_schemas(
+            self.catalog.clone(),
+            &self.name,
+            &self.guard,
+            &self.listings,
+        )
+        .await?;
         let mut guard = self
             .schemas
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         *guard = schemas;
+        self.open.store(open, Ordering::Release);
         Ok(())
     }
 
@@ -92,11 +140,29 @@ impl CatalogProvider for ReparkCatalogProvider {
     }
 
     fn schema(&self, name: &str) -> Option<Arc<dyn SchemaProvider>> {
-        let guard = self
+        let found = self
             .schemas
             .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(name)
+            .cloned();
+        if found.is_some() || !self.open.load(Ordering::Acquire) {
+            return found;
+        }
+        let namespace = NamespaceIdent::from_strs(name.split(NAMESPACE_SEPARATOR)).ok()?;
+        let mut guard = self
+            .schemas
+            .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        guard.get(name).cloned()
+        let schema = guard.entry(name.to_string()).or_insert_with(|| {
+            unlisted_schema(
+                Arc::clone(&self.catalog),
+                &self.name,
+                namespace,
+                Arc::clone(&self.listings),
+            )
+        });
+        Some(Arc::clone(schema))
     }
 
     fn register_schema(
@@ -172,7 +238,7 @@ pub async fn rebuild_catalog_provider(
         repark.refresh_all().await?;
         return Ok(());
     }
-    let provider = ReparkCatalogProvider::try_new(catalog).await?;
+    let provider = ReparkCatalogProvider::try_new_named(catalog, name.to_string()).await?;
     ctx.register_catalog(name, Arc::new(provider));
     Ok(())
 }
@@ -204,7 +270,17 @@ pub async fn invalidate_catalog_namespaces(
         let mut prepared: Vec<(String, Option<Arc<dyn SchemaProvider>>)> =
             Vec::with_capacity(namespaces.len());
         for namespace in namespaces {
-            let schema = prepare_namespace_schema(repark.catalog_handle(), namespace).await?;
+            repark.listings.forget(namespace);
+            if repark.holds(namespace) {
+                continue;
+            }
+            let schema = prepare_namespace_schema(
+                repark.catalog_handle(),
+                &repark.name,
+                namespace,
+                &repark.listings,
+            )
+            .await?;
             prepared.push(((*namespace).to_string(), schema));
         }
         let mut guard = repark
@@ -263,74 +339,79 @@ pub async fn drop_catalog_namespace_from_provider(
     rebuild_catalog_provider(ctx, catalog, catalog_name).await
 }
 
+type NamedSchemas = HashMap<String, Arc<dyn SchemaProvider>>;
+
 /// Snapshot every namespace via the fork provider, then extract schema handles.
 async fn snapshot_all_schemas(
     catalog: Arc<dyn Catalog>,
-) -> Result<HashMap<String, Arc<dyn SchemaProvider>>> {
-    let iceberg = IcebergCatalogProvider::try_new(Arc::clone(&catalog))
-        .await
-        .map_err(super::iceberg_to_datafusion)?
-        .with_uuid_as_string(true);
+    catalog_name: &str,
+    guard: &Arc<dyn Catalog>,
+    listings: &Arc<KeptListings>,
+) -> Result<(NamedSchemas, bool)> {
+    let iceberg = match IcebergCatalogProvider::try_new(Arc::clone(&catalog)).await {
+        Ok(iceberg) => iceberg,
+        Err(error) => {
+            if EncryptionGuardCatalog::started_unlisted(guard) {
+                return Ok((HashMap::new(), true));
+            }
+            let Some(reason) = refused_for_permission(&error) else {
+                let error = EncryptionGuardCatalog::failed_start(guard, catalog_name, error);
+                return Err(super::iceberg_to_datafusion(error));
+            };
+            let described = EncryptionGuardCatalog::start_unlisted(guard, catalog_name);
+            notice(format!(
+                "The {described} refused the list of its namespaces, so this session looks up \
+                 each namespace by name when a statement names it and cannot list the \
+                 namespaces of this catalog: {reason}"
+            ));
+            return Ok((HashMap::new(), true));
+        }
+    };
     let mut schemas = HashMap::new();
     for name in iceberg.schema_names() {
-        if let Some(schema) = iceberg.schema(&name) {
-            let namespace = NamespaceIdent::from_strs(name.split(NAMESPACE_SEPARATOR))
-                .map_err(super::iceberg_to_datafusion)?;
-            let schema = match present_fork_schema(schema).await {
-                Ok(listed) => listed,
-                Err(failure) => without_listing(&catalog, namespace, failure)?,
-            };
-            schemas.insert(name, schema);
-        }
+        let namespace = NamespaceIdent::from_strs(name.split(NAMESPACE_SEPARATOR))
+            .map_err(super::iceberg_to_datafusion)?;
+        let schema = unlisted_schema(
+            Arc::clone(&catalog),
+            catalog_name,
+            namespace,
+            Arc::clone(listings),
+        );
+        schemas.insert(name, schema);
     }
-    Ok(schemas)
-}
-
-fn without_listing(
-    catalog: &Arc<dyn Catalog>,
-    namespace: NamespaceIdent,
-    failure: DataFusionError,
-) -> Result<Arc<dyn SchemaProvider>> {
-    let failure = match failure {
-        DataFusionError::External(source) => match source.downcast::<iceberg::Error>() {
-            Ok(error) => super::iceberg_to_datafusion(listing_failure(*error, &namespace)),
-            Err(source) => DataFusionError::External(source),
-        },
-        other => other,
-    };
-    tracing::warn!(
-        %namespace,
-        error = %failure,
-        "this namespace is registered without a listing and its tables resolve by name"
-    );
-    unlisted_schema(Arc::clone(catalog), namespace)
+    Ok((schemas, false))
 }
 
 /// Prepare one namespace schema.
 async fn prepare_namespace_schema(
     catalog: Arc<dyn Catalog>,
+    catalog_name: &str,
     namespace: &str,
+    listings: &Arc<KeptListings>,
 ) -> Result<Option<Arc<dyn SchemaProvider>>> {
     let namespace_ident = NamespaceIdent::new(namespace.to_string());
-    match listed_namespace_schema(&catalog, &namespace_ident).await {
-        Ok(schema) => Ok(schema),
-        Err(failure) => without_listing(&catalog, namespace_ident, failure).map(Some),
+    match catalog.namespace_exists(&namespace_ident).await {
+        Ok(true) => Ok(Some(unlisted_schema(
+            catalog,
+            catalog_name,
+            namespace_ident,
+            Arc::clone(listings),
+        ))),
+        Ok(false) => Ok(None),
+        Err(error) => {
+            tracing::warn!(
+                namespace = %namespace_ident,
+                %error,
+                "the namespace could not be checked and its tables resolve by name"
+            );
+            Ok(Some(unlisted_schema(
+                catalog,
+                catalog_name,
+                namespace_ident,
+                Arc::clone(listings),
+            )))
+        }
     }
-}
-
-async fn listed_namespace_schema(
-    catalog: &Arc<dyn Catalog>,
-    namespace: &NamespaceIdent,
-) -> Result<Option<Arc<dyn SchemaProvider>>> {
-    let exists = catalog
-        .namespace_exists(namespace)
-        .await
-        .map_err(super::iceberg_to_datafusion)?;
-    if !exists {
-        return Ok(None);
-    }
-    let schema = build_namespace_schema(Arc::clone(catalog), namespace).await?;
-    Ok(Some(schema))
 }
 
 fn apply_namespace_schema(
@@ -359,52 +440,7 @@ fn apply_namespace_schema_locked(
     }
 }
 
-/// Build a write-capable schema provider for one namespace so sibling databases are not listed.
-async fn build_namespace_schema(
-    catalog: Arc<dyn Catalog>,
-    namespace: &NamespaceIdent,
-) -> Result<Arc<dyn SchemaProvider>> {
-    let schema_name = namespace_schema_name(namespace);
-    let scoped: Arc<dyn Catalog> =
-        Arc::new(NamespaceScopedCatalog::new(catalog, namespace.clone()));
-    let iceberg = IcebergCatalogProvider::try_new(scoped)
-        .await
-        .map_err(super::iceberg_to_datafusion)?
-        .with_uuid_as_string(true);
-    let schema = iceberg.schema(&schema_name).ok_or_else(|| {
-        DataFusionError::Plan(format!(
-            "namespace `{schema_name}` exists in the Iceberg catalog but produced no DF schema \
-             provider after scoped rebuild"
-        ))
-    })?;
-    present_fork_schema(schema).await
-}
-
-async fn present_fork_schema(schema: Arc<dyn SchemaProvider>) -> Result<Arc<dyn SchemaProvider>> {
-    freeze_fork_name_directory(schema.as_ref()).await?;
-    Ok(super::session_tables::capturing_schema(schema))
-}
-
-/// Name used only to drive [`SchemaProvider::table`] through the fork's `ensure_tables_listed`.
-const FORK_NAME_DIRECTORY_PROBE: &str = "__repark_snapshot_probe";
-
-/// pins: rp-1-fork-repin/C-011
-/// Capture the fork schema-provider's table-name directory at snapshot time.
-async fn freeze_fork_name_directory(schema: &dyn SchemaProvider) -> Result<()> {
-    let _ = schema.table(FORK_NAME_DIRECTORY_PROBE).await?;
-    Ok(())
-}
-
 const NAMESPACE_SEPARATOR: char = '\u{1f}';
-
-/// Leaf schema name matching `IcebergCatalogProvider::try_new`'s flat-map of namespace parts.
-fn namespace_schema_name(namespace: &NamespaceIdent) -> String {
-    namespace
-        .as_ref()
-        .last()
-        .cloned()
-        .unwrap_or_else(|| namespace.to_url_string())
-}
 
 /// Catalog view that reports one namespace from `list_namespaces` for `try_new`.
 #[derive(Debug)]
@@ -412,10 +448,12 @@ pub(crate) struct NamespaceScopedCatalog {
     inner: Arc<dyn Catalog>,
     only: NamespaceIdent,
     listing: TableListing,
+    statement: Option<Arc<StatementTables>>,
 }
 
 impl NamespaceScopedCatalog {
     /// Wrap `inner` so root `list_namespaces` reports only `only` (if it exists).
+    #[cfg(test)]
     pub(crate) fn new(inner: Arc<dyn Catalog>, only: NamespaceIdent) -> Self {
         Self::listing(inner, only, TableListing::Live)
     }
@@ -429,6 +467,14 @@ impl NamespaceScopedCatalog {
             inner,
             only,
             listing,
+            statement: current_statement(),
+        }
+    }
+
+    fn scoped<'a, T: 'a>(&self, inner: BoxedCatalogFuture<'a, T>) -> BoxedCatalogFuture<'a, T> {
+        match &self.statement {
+            Some(statement) => Box::pin(in_statement(Arc::clone(statement), inner)),
+            None => inner,
         }
     }
 }
@@ -532,7 +578,9 @@ impl Catalog for NamespaceScopedCatalog {
         Self: 'async_trait,
     {
         let listing = self.listing.clone();
-        Box::pin(listing.tables(Arc::clone(&self.inner), namespace.clone()))
+        self.scoped(Box::pin(
+            listing.tables(Arc::clone(&self.inner), namespace.clone()),
+        ))
     }
 
     fn create_table<'life0, 'life1, 'async_trait>(
@@ -545,7 +593,7 @@ impl Catalog for NamespaceScopedCatalog {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.create_table(namespace, creation)
+        self.scoped(self.inner.create_table(namespace, creation))
     }
 
     fn load_table<'life0, 'life1, 'async_trait>(
@@ -557,7 +605,7 @@ impl Catalog for NamespaceScopedCatalog {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.load_table(table)
+        self.scoped(self.inner.load_table(table))
     }
 
     fn drop_table<'life0, 'life1, 'async_trait>(
@@ -569,7 +617,7 @@ impl Catalog for NamespaceScopedCatalog {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.drop_table(table)
+        self.scoped(self.inner.drop_table(table))
     }
 
     fn table_exists<'life0, 'life1, 'async_trait>(
@@ -581,7 +629,7 @@ impl Catalog for NamespaceScopedCatalog {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.table_exists(table)
+        self.scoped(self.inner.table_exists(table))
     }
 
     fn rename_table<'life0, 'life1, 'life2, 'async_trait>(
@@ -595,7 +643,7 @@ impl Catalog for NamespaceScopedCatalog {
         'life2: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.rename_table(src, dest)
+        self.scoped(self.inner.rename_table(src, dest))
     }
 
     fn register_table<'life0, 'life1, 'async_trait>(
@@ -608,7 +656,7 @@ impl Catalog for NamespaceScopedCatalog {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.register_table(table, metadata_location)
+        self.scoped(self.inner.register_table(table, metadata_location))
     }
 
     fn update_table<'life0, 'async_trait>(
@@ -619,7 +667,7 @@ impl Catalog for NamespaceScopedCatalog {
         'life0: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.update_table(commit)
+        self.scoped(self.inner.update_table(commit))
     }
 
     fn publish_create_table<'life0, 'async_trait>(
@@ -630,7 +678,7 @@ impl Catalog for NamespaceScopedCatalog {
         'life0: 'async_trait,
         Self: 'async_trait,
     {
-        self.inner.publish_create_table(table)
+        self.scoped(self.inner.publish_create_table(table))
     }
 
     fn publish_replace_table<'life0, 'async_trait>(
@@ -643,8 +691,10 @@ impl Catalog for NamespaceScopedCatalog {
         Self: 'async_trait,
     {
         // HIGH (G17): trait default is FeatureUnsupported; MemoryCatalog implements CAS replace.
-        self.inner
-            .publish_replace_table(table, expected_base_metadata_location)
+        self.scoped(
+            self.inner
+                .publish_replace_table(table, expected_base_metadata_location),
+        )
     }
 
     fn list_views<'life0, 'life1, 'async_trait>(

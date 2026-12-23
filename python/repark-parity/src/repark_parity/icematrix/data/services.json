@@ -1,0 +1,813 @@
+{
+ "differences": [
+  {
+   "catalogs": [
+    "glue",
+    "s3tables"
+   ],
+   "cells": [
+    "LC-SELECT",
+    "LC-COUNT",
+    "LC-INSERT",
+    "LC-DELETE",
+    "LC-UPDATE",
+    "LC-MERGE",
+    "LC-INSERT-OVERWRITE",
+    "LC-TRUNCATE",
+    "LC-ADD-COLUMN",
+    "LC-SET-PROPERTY",
+    "LC-PARTITION-FIELD",
+    "LC-DESCRIBE",
+    "LC-SNAPSHOTS",
+    "LC-FILES",
+    "LC-REWRITE",
+    "LC-EXPIRE",
+    "LC-CREATE-IF-NOT-EXISTS",
+    "LC-RTAS",
+    "LC-TIME-TRAVEL",
+    "LC-DF-APPEND",
+    "LC-DF-OVERWRITE",
+    "LC-DF-SAVE-AS-TABLE",
+    "LC-DF-REPLACE",
+    "LC-CREATE-EXISTING",
+    "LC-BOTH-WRITE"
+   ],
+   "evidence": "docs/spark-sql-iceberg-parity.md: Glue and S3 Tables follow the catalog pointer",
+   "id": "hadoop-files",
+   "stops": "/metadata/vNone.metadata.json",
+   "why": "The cell ends by reading the version files that only a Hadoop catalog keeps. A service keeps a pointer instead. Everything the cell observed before that is compared.",
+   "without": "disk."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "LC-CREATE-NAMESPACE",
+    "LC-DESCRIBE-NAMESPACE",
+    "LC-RENAME",
+    "LC-TABLE-LOCATION"
+   ],
+   "evidence": "Spark on the stand-in: Iceberg's Glue catalog does the same",
+   "id": "hadoop-rules-glue",
+   "obs": {
+    "LC-CREATE-NAMESPACE": {
+     "alter": "done",
+     "comment": "done",
+     "directory": false,
+     "kept": [
+      "m_t_lc_create_namespace",
+      "m_t_lc_create_namespace_c",
+      "m_t_lc_create_namespace_l",
+      "m_t_lc_create_namespace_p"
+     ],
+     "location": "done",
+     "properties": "done"
+    },
+    "LC-DESCRIBE-NAMESPACE": {
+     "extended": [
+      [
+       "Catalog Name",
+       "hc"
+      ],
+      [
+       "Namespace Name",
+       "d_t_lc_describe_namespace"
+      ],
+      [
+       "Properties",
+       ""
+      ]
+     ],
+     "plain": [
+      [
+       "Catalog Name",
+       "hc"
+      ],
+      [
+       "Namespace Name",
+       "d_t_lc_describe_namespace"
+      ]
+     ]
+    },
+    "LC-RENAME": {
+     "rename": [
+      []
+     ]
+    },
+    "LC-TABLE-LOCATION": {
+     "create": [
+      []
+     ],
+     "ctas": "refused: exists",
+     "written": true
+    }
+   },
+   "why": "A Hadoop catalog cannot rename a table, place it outside its warehouse or keep namespace properties, and its namespaces are directories. Glue can, and its databases have no directory."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "LC-DESCRIBE-NAMESPACE",
+    "LC-RENAME"
+   ],
+   "evidence": "the S3 Tables service model: RenameTable, GetNamespace",
+   "id": "hadoop-rules-s3tables",
+   "obs": {
+    "LC-DESCRIBE-NAMESPACE": {
+     "extended": [
+      [
+       "Catalog Name",
+       "hc"
+      ],
+      [
+       "Namespace Name",
+       "d_t_lc_describe_namespace"
+      ],
+      [
+       "Properties",
+       ""
+      ]
+     ],
+     "plain": [
+      [
+       "Catalog Name",
+       "hc"
+      ],
+      [
+       "Namespace Name",
+       "d_t_lc_describe_namespace"
+      ]
+     ]
+    },
+    "LC-RENAME": {
+     "rename": [
+      []
+     ]
+    }
+   },
+   "why": "A Hadoop catalog cannot rename a table, and its namespaces are directories. S3 Tables renames, and its namespaces have no location."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "D-CREATE-LOCATION",
+    "D-CTAS-LOCATION"
+   ],
+   "error": [
+    "UnsupportedOperationException",
+    "the service assigns the table location"
+   ],
+   "evidence": "the S3 Tables service model: CreateTable takes no location, GetTable returns warehouseLocation",
+   "id": "location-refused",
+   "why": "S3 Tables chooses the table location, so RePark refuses LOCATION before any request."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "LC-TABLE-LOCATION"
+   ],
+   "evidence": "as location-refused",
+   "id": "location-refused-write",
+   "obs": {
+    "LC-TABLE-LOCATION": {
+     "create": "refused: not supported",
+     "ctas": "refused: not supported"
+    }
+   },
+   "why": "As location-refused. The Hadoop catalog refuses with another reason."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "TP-DATA-PATH-2",
+    "TP-METADATA-PATH"
+   ],
+   "error": [
+    "DataInvalid => S3 Tables generates the table warehouse"
+   ],
+   "evidence": "docs/spark-sql-iceberg-parity.md S3T-1: the metadata location must be under the table warehouse",
+   "id": "paths-refused",
+   "why": "A data or metadata path outside the table's own bucket cannot be honoured, so RePark refuses the property."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "D-SET-LOCATION"
+   ],
+   "error": [
+    "BadRequestException",
+    "The specified metadata location is not valid."
+   ],
+   "evidence": "docs/spark-sql-iceberg-parity.md S3T-1; the wording is assumed",
+   "id": "location-move-refused",
+   "why": "The service refuses a metadata location outside the table's own bucket."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "P-ORPHAN-DEFAULT",
+    "P-ORPHAN-DRY-RUN",
+    "P-ORPHAN-LOCATION",
+    "P-ORPHAN-MAX-CONCURRENT",
+    "P-ORPHAN-PREFIX-MODE",
+    "P-ORPHAN-EQUAL-SCHEMES",
+    "P-ORPHAN-PREFIX-LISTING",
+    "P-ORPHAN-STREAM-RESULTS",
+    "P-ORPHAN-FILE-LIST-VIEW"
+   ],
+   "evidence": "docs/tier2-aws.md: a Glue table lies under the database's LocationUri",
+   "id": "location-shown-glue",
+   "rules": [
+    "home"
+   ],
+   "why": "The answer names a file by its address, and the table lies elsewhere."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "D-SHOW-CREATE",
+    "D-SHOW-CREATE-PLAIN",
+    "P-TABLE-STATS-DEFAULT",
+    "P-TABLE-STATS-SNAPSHOT",
+    "P-TABLE-STATS-COLUMNS",
+    "P-PART-STATS-DEFAULT",
+    "P-PART-STATS-SNAPSHOT",
+    "W-DF-V2-OVERWRITE-COND",
+    "W-CONCURRENT-VALIDATE-ERR"
+   ],
+   "evidence": "docs/spark-sql-iceberg-parity.md ORPHAN-S3TABLES-1: every table location is a bucket s3://<id>--table-s3",
+   "id": "location-shown-s3tables",
+   "rules": [
+    "home"
+   ],
+   "why": "The answer names the table location or a file in it, and the service chose that location."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "P-RTP-DEFAULT",
+    "P-RTP-STAGING",
+    "P-RTP-NO-FILE-LIST",
+    "P-RTP-MISSING-PREFIX-ERR"
+   ],
+   "evidence": "Spark on the stand-in names the files the same way; docs/spark-sql-iceberg-parity.md: Glue and S3 Tables name files with a uuid",
+   "id": "metadata-names-glue",
+   "rules": [
+    "home",
+    "metadata_file"
+   ],
+   "why": "The answer names the metadata file. A Hadoop catalog calls it v<N>, a service gets <N>-<uuid>."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "P-RTP-STAGING",
+    "P-RTP-MISSING-PREFIX-ERR"
+   ],
+   "evidence": "as metadata-names-glue",
+   "id": "metadata-names-s3tables",
+   "rules": [
+    "home",
+    "metadata_file"
+   ],
+   "why": "As metadata-names-glue."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "E-QUOTED-TABLE-NAME",
+    "LC-QUOTED",
+    "LC-SHOW-TABLES"
+   ],
+   "error": [
+    "BadRequestException",
+    "The specified table name is not valid."
+   ],
+   "evidence": "assumed: no source in the repository or the service model",
+   "id": "names-refused",
+   "why": "The service takes lower-case letters, digits and underscores in a table name."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "D-DROP-TABLE-NO-PURGE"
+   ],
+   "evidence": "assumed: no source in the repository or the service model",
+   "id": "drop-removes-files",
+   "obs": {
+    "D-DROP-TABLE-NO-PURGE": {
+     "data_files_exist_after": [
+      false
+     ]
+    }
+   },
+   "why": "The table's bucket goes with the table."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "D-NS-ALTER-PROPS"
+   ],
+   "error": [
+    "UnsupportedOperationException",
+    "Update namespace is not supported for s3tables catalog"
+   ],
+   "evidence": "the S3 Tables service model: no UpdateNamespace",
+   "id": "no-namespace-update",
+   "why": "The service has no operation that changes a namespace."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "P-REGISTER-TABLE",
+    "P-REGISTER-TABLE-EXISTS-ERR"
+   ],
+   "error": [
+    "UnsupportedOperationException",
+    "S3 Tables has no register-by-metadata-location operation"
+   ],
+   "evidence": "docs/spark-sql-iceberg-parity.md S3T-1",
+   "id": "no-register",
+   "why": "The service cannot adopt a metadata file."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "P-ORPHAN-DEFAULT",
+    "P-ORPHAN-DRY-RUN",
+    "P-ORPHAN-OLDER-THAN",
+    "P-ORPHAN-YOUNG",
+    "P-ORPHAN-LOCATION",
+    "P-ORPHAN-MAX-CONCURRENT",
+    "P-ORPHAN-PREFIX-MODE",
+    "P-ORPHAN-EQUAL-SCHEMES",
+    "P-ORPHAN-PREFIX-LISTING",
+    "P-ORPHAN-STREAM-RESULTS",
+    "P-ORPHAN-FILE-LIST-VIEW"
+   ],
+   "error": [
+    "AnalysisException",
+    "the bucket answers ListObjectsV2 with 405 MethodNotAllowed"
+   ],
+   "evidence": "docs/spark-sql-iceberg-parity.md ORPHAN-S3TABLES-1, measured on 2026-09-12",
+   "id": "no-listing-sweep",
+   "why": "A table bucket cannot be listed, so RePark refuses the sweep before any request."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "R-DF-LOAD-PATH"
+   ],
+   "error": [
+    "at list",
+    "status: 405"
+   ],
+   "evidence": "docs/spark-sql-iceberg-parity.md ORPHAN-S3TABLES-1, measured on 2026-09-12",
+   "id": "no-listing-load",
+   "why": "A load by the table's path needs a listing of its metadata directory, which a table bucket refuses."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "D-RENAME-TABLE"
+   ],
+   "error": [
+    "DataInvalid",
+    "hierarchical namespaces are not supported"
+   ],
+   "evidence": "Spark on the stand-in: Cannot convert namespace sc.ns to Glue database name",
+   "id": "single-level",
+   "why": "Both refuse a rename to sc.ns.name. Glue's client says that a database name has one level."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "LC-ABSENT-NAMESPACE"
+   ],
+   "error": [
+    "PySparkException",
+    "EntityNotFoundException"
+   ],
+   "evidence": "Spark on the stand-in: Iceberg's Glue catalog passes the same EntityNotFoundException on",
+   "id": "absent-database",
+   "why": "CREATE TABLE in a missing database carries the service's own error."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "P-REGISTER-TABLE-EXISTS-ERR"
+   ],
+   "error": [
+    "AnalysisException: TableAlreadyExists",
+    "AlreadyExistsException"
+   ],
+   "evidence": "Spark on the stand-in raises AlreadyExistsException",
+   "id": "service-wording",
+   "why": "The same refusal, with the service's own text behind it."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "LC-QUOTED"
+   ],
+   "evidence": "the stand-in keeps Glue names in lower case and finds any spelling of them; an assumption, see section 7 of docs/design/catalog-stand-in-2026-12-22.md",
+   "id": "glue-names-lower-case",
+   "obs": {
+    "LC-QUOTED": {
+     "other case": [
+      [
+       4,
+       "q"
+      ]
+     ]
+    }
+   },
+   "why": "Glue keeps a name in lower case, so a table created as CaseName is read as casename as well. The Hadoop catalog keeps the case and does not find it. Spark refuses the name at CREATE with Invalid table identifier, and RePark keeps it and finds it again."
+  }
+ ],
+ "findings": [
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "P-EXPIRE-BRANCH-RETENTION",
+    "LC-BRANCH",
+    "P-ROLLBACK-SNAPSHOT-NONANCESTOR-ERR",
+    "P-SET-CURRENT-NONANCESTOR",
+    "P-CHERRYPICK-BRANCH-APPEND",
+    "P-CHERRYPICK-OVERWRITE",
+    "P-FAST-FORWARD",
+    "P-FAST-FORWARD-DIVERGED-ERR",
+    "R-REF-VERSION-TAG",
+    "R-REF-VERSION-BRANCH",
+    "R-REF-SEL-BRANCH",
+    "R-REF-SEL-TAG",
+    "R-REF-SEL-MAIN",
+    "R-REF-VERSION-MISSING-REF-ERR",
+    "R-REF-BRANCH-META-SNAPSHOTS",
+    "R-REF-BRANCH-FILES",
+    "R-MT-WRITE-ERR",
+    "V3-RL-BRANCH",
+    "V3-RL-CHERRYPICK",
+    "W-INSERT-BRANCH",
+    "W-INSERT-BRANCH-MISSING",
+    "W-INSERT-TAG-ERR",
+    "W-UPDATE-BRANCH",
+    "W-MERGE-BRANCH",
+    "W-DF-V2-APPEND-BRANCH-NAME"
+   ],
+   "error": [
+    "Invalid database name: NamespaceIdent([\"ns\", \"",
+    "hierarchical namespaces are not supported"
+   ],
+   "id": "SVC-BRANCH-NAME",
+   "why": "INSERT, UPDATE and MERGE on t.branch_b, t.tag_t or t.snapshots look for a table in the namespace ns.t and stop at the client's refusal. Spark on the stand-in writes the branch."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "P-EXPIRE-BRANCH-RETENTION",
+    "LC-BRANCH",
+    "P-ROLLBACK-SNAPSHOT-NONANCESTOR-ERR",
+    "P-SET-CURRENT-NONANCESTOR",
+    "P-CHERRYPICK-BRANCH-APPEND",
+    "P-CHERRYPICK-OVERWRITE",
+    "P-FAST-FORWARD",
+    "P-FAST-FORWARD-DIVERGED-ERR",
+    "R-REF-VERSION-TAG",
+    "R-REF-VERSION-BRANCH",
+    "R-REF-SEL-BRANCH",
+    "R-REF-SEL-TAG",
+    "R-REF-SEL-MAIN",
+    "R-REF-VERSION-MISSING-REF-ERR",
+    "R-REF-BRANCH-META-SNAPSHOTS",
+    "R-REF-BRANCH-FILES",
+    "R-MT-WRITE-ERR",
+    "V3-RL-BRANCH",
+    "V3-RL-CHERRYPICK",
+    "W-INSERT-BRANCH",
+    "W-INSERT-BRANCH-MISSING",
+    "W-INSERT-TAG-ERR",
+    "W-UPDATE-BRANCH",
+    "W-MERGE-BRANCH",
+    "W-DF-V2-APPEND-BRANCH-NAME"
+   ],
+   "error": [
+    "NotFoundException",
+    "The namespace ns\\u{1f}"
+   ],
+   "id": "SVC-BRANCH-NAME-S3T",
+   "why": "As SVC-BRANCH-NAME. The client sends the name ns, a unit separator and the table name as a namespace, and the service refuses it."
+  },
+  {
+   "catalogs": [
+    "glue",
+    "s3tables"
+   ],
+   "cells": [
+    "D-VIEW-CREATE",
+    "D-VIEW-CREATE-OR-REPLACE",
+    "D-VIEW-SHOW-DROP",
+    "D-VIEW-ALTER-PROPS",
+    "V-PROPS-COMMENT",
+    "V-IF-NOT-EXISTS",
+    "V-SHOW-CREATE",
+    "V-DESCRIBE",
+    "V-DESCRIBE-EXTENDED",
+    "V-SHOW-TBLPROPERTIES",
+    "V-ALTER-UNSET",
+    "V-ALTER-AS",
+    "V-TIME-TRAVEL-INSIDE"
+   ],
+   "error": [
+    "AnalysisException",
+    "the catalog warehouse is empty"
+   ],
+   "id": "SVC-VIEW-REFUSAL",
+   "why": "Neither catalog has views. RePark names a warehouse as the reason, where ruling ice-views-1/C-005 and Spark on the stand-in say 'Creating a view is not supported by catalog'."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "D-DROP-TABLE-MISSING-ERR"
+   ],
+   "error": [
+    "PySparkException",
+    "EntityNotFoundException"
+   ],
+   "id": "SVC-NOT-FOUND",
+   "why": "DROP TABLE of a missing table comes back as the SDK's debug text and a PySparkException. Spark on the stand-in raises TABLE_OR_VIEW_NOT_FOUND, as on the local catalog."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "D-DROP-TABLE-MISSING-ERR",
+    "D-RENAME-TABLE",
+    "LC-ABSENT-NAMESPACE"
+   ],
+   "error": [
+    "PySparkException",
+    "NotFoundException"
+   ],
+   "id": "SVC-NOT-FOUND-S3T",
+   "why": "As SVC-NOT-FOUND, and the same for a missing namespace."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "D-NS-DROP-CASCADE",
+    "D-NS-DROP-CASCADE-HADOOP",
+    "D-NS-DROP-NONEMPTY-ERR",
+    "D-NS-DROP-NONEMPTY-HADOOP",
+    "LC-CREATED",
+    "LC-DROPPED",
+    "LC-SHOW-TABLES"
+   ],
+   "error": [
+    "AnalysisException",
+    "cannot resolve a storage location for create target"
+   ],
+   "id": "SVC-GLUE-NO-LOCATION",
+   "why": "A table cannot be created in a Glue database without LocationUri, although the catalog has a warehouse. Spark on the stand-in puts it under <warehouse>/<database>.db/<table>."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "D-NS-CREATE-PROPS",
+    "LC-CREATE-NAMESPACE"
+   ],
+   "id": "SVC-NAMESPACE-PROPERTIES",
+   "obs": {
+    "D-NS-CREATE-PROPS": {
+     "rows": [
+      [
+       "Namespace Name",
+       "nsp_t_d_ns_create_props"
+      ],
+      [
+       "Properties",
+       ""
+      ]
+     ]
+    },
+    "LC-CREATE-NAMESPACE": {
+     "comment": "done",
+     "directory": false,
+     "kept": [
+      "m_t_lc_create_namespace",
+      "m_t_lc_create_namespace_c",
+      "m_t_lc_create_namespace_l",
+      "m_t_lc_create_namespace_p"
+     ],
+     "location": "done",
+     "properties": "done"
+    }
+   },
+   "why": "CREATE NAMESPACE drops COMMENT, LOCATION and DBPROPERTIES without a word."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "P-RTP-DEFAULT",
+    "P-RTP-NO-FILE-LIST"
+   ],
+   "error": [
+    "ConditionNotMatch",
+    "/metadata/copy-table-staging-",
+    "status: 412"
+   ],
+   "id": "SVC-PATH-REWRITE-TWICE",
+   "why": "rewrite_table_path stages a manifest once for each snapshot that holds it. A table bucket refuses the second write of the same key."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "LC-CREATED"
+   ],
+   "id": "SVC-OTHER-SESSION-NAMESPACE",
+   "obs": {
+    "LC-CREATED": {
+     "empty": "refused: not found",
+     "rows": "refused: not found"
+    }
+   },
+   "why": "An open session does not find a table in a namespace that another session created after it started, although SHOW TABLES lists it. The session resolves the namespaces it listed at start, and a table in any of them by name."
+  },
+  {
+   "catalogs": [
+    "glue",
+    "s3tables"
+   ],
+   "cells": [
+    "L-CTAS-SOURCE"
+   ],
+   "id": "SVC-SELF-READ-ORDER",
+   "normalise": {
+    "lineage": [
+     "row_id_unordered"
+    ]
+   },
+   "unstable": true,
+   "why": "Which new row gets which _row_id changes from run to run. Spark's own recordings change the same way. Whether ruling C-5 covers this cell is the owner's decision."
+  }
+ ],
+ "not_applicable": [
+  {
+   "catalogs": [
+    "glue",
+    "s3tables"
+   ],
+   "cells": [
+    "LC-DAMAGED-HINT-MISSING",
+    "LC-DAMAGED-HINT-EMPTY",
+    "LC-DAMAGED-HINT-TEXT",
+    "LC-DAMAGED-HINT-NEWLINE",
+    "LC-DAMAGED-HINT-BEHIND",
+    "LC-DAMAGED-HINT-DIRECTORY",
+    "LC-DAMAGED-HINT-AHEAD",
+    "LC-DAMAGED-HINT-NEGATIVE",
+    "LC-DAMAGED-LEFT-SPARK",
+    "LC-DAMAGED-LEFT-REPARK",
+    "LC-DAMAGED-CUT-SHORT",
+    "LC-DAMAGED-ZERO-BYTES",
+    "LC-DAMAGED-GZIP",
+    "LC-DAMAGED-VERSION-ZERO",
+    "LC-DAMAGED-GAP-READ",
+    "LC-DAMAGED-NO-VERSIONS",
+    "LC-DAMAGED-EMPTY-METADATA",
+    "LC-DAMAGED-UUID-NAMES",
+    "LC-DAMAGED-GAP-WRITE"
+   ],
+   "id": "version-files",
+   "why": "The cell damages the version files of a Hadoop catalog on the local disk."
+  },
+  {
+   "catalogs": [
+    "glue",
+    "s3tables"
+   ],
+   "cells": [
+    "LC-NOT-A-TABLE",
+    "LC-SHOW-NAMESPACES",
+    "LC-NESTED-SHOW-NAMESPACES",
+    "LC-NESTED-SHOW-TABLES",
+    "LC-NESTED-SELECT",
+    "LC-DROP-NAMESPACE",
+    "LC-ESCAPE"
+   ],
+   "id": "directories",
+   "why": "The cell puts directories, files or links into the warehouse on the local disk, or names one."
+  },
+  {
+   "catalogs": [
+    "glue",
+    "s3tables"
+   ],
+   "cells": [
+    "CAT-TYPE-HADOOP",
+    "CAT-TYPE-REST-UNREACHABLE-ERR",
+    "CAT-TYPE-HIVE-NO-METASTORE-ERR",
+    "CAT-CATALOG-IMPL-INMEMORY",
+    "CAT-TYPE-MEMORY",
+    "CAT-TABLE-DEFAULT-OVERRIDE"
+   ],
+   "id": "own-catalog",
+   "why": "The cell configures another catalog of its own, so no service takes part."
+  },
+  {
+   "catalogs": [
+    "glue",
+    "s3tables"
+   ],
+   "cells": [
+    "W-STREAM-WRITE"
+   ],
+   "id": "local-checkpoint",
+   "why": "The cell makes a checkpoint directory on the local disk. RePark refuses readStream after that on every catalog."
+  },
+  {
+   "catalogs": [
+    "glue",
+    "s3tables"
+   ],
+   "cells": [
+    "LD-PLAIN",
+    "LD-PURGE",
+    "LD-FOREIGN-FILES",
+    "LD-DATA-PATH",
+    "LD-ADD-FILES",
+    "LD-INNER-LINKS",
+    "LD-LINK-TO-TABLE",
+    "LD-REGISTERED",
+    "LD-GC-DISABLED",
+    "LD-DAMAGED",
+    "LD-ABSENT",
+    "LD-THEN-NAMESPACE",
+    "LD-PURGE-THEN-NAMESPACE",
+    "LD-THEN-CREATE",
+    "LD-THEN-CTAS",
+    "LD-LINK-TO-ROOT",
+    "LD-LINK-TO-NAMESPACE",
+    "LD-LINK-OUTSIDE",
+    "LD-NAMESPACE-OUTSIDE",
+    "LD-HOLDS-TABLE"
+   ],
+   "id": "drop-directories",
+   "why": "The cell looks at the directories and links that a drop leaves in a Hadoop warehouse on the local disk."
+  }
+ ]
+}

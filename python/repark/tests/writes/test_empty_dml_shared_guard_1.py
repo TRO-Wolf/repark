@@ -37,7 +37,6 @@ KINDS = {
 }
 FACADE_KINDS = ("v2-cow", "v2-mor", "v3")
 NATIVE_KINDS = ("v2-cow",)
-METADATA_DELETE_RESIDUE = {("facade", "u-required-is-null", "DELETE")}
 SEED_ROWS = [(1, 10, "a", 1, 1), (2, 20, "b", 2, 2)]
 SEEDED = [(1, "a"), (2, "b"), (3, "c")]
 
@@ -192,7 +191,7 @@ def test_an_empty_dml_writes_and_commits_nothing(door: Door, cell: str, verb: st
         table = f"t_{cell.replace('-', '_')}_{verb.lower()}_{kind.replace('-', '_')}"
         sql = statement(table, verb, EMPTY_PREDICATES[cell])
         before, after, answer = run_cell(door, kind, table, sql)
-        residue = (door.name, cell, verb) in METADATA_DELETE_RESIDUE
+        commits = door.facade is not None and verb == "UPDATE"
         observed = {
             "rows": classify_rows(after["rows"]),
             "snapshot_changed": after["snapshot"] != before["snapshot"],
@@ -201,7 +200,7 @@ def test_an_empty_dml_writes_and_commits_nothing(door: Door, cell: str, verb: st
         }
         expected = {
             "rows": "unchanged",
-            "snapshot_changed": residue,
+            "snapshot_changed": commits,
             "files_changed": bool(spark["files_changed"]),
             "counts": [0] * len(observed["counts"]),
         }
@@ -282,7 +281,7 @@ def test_a_uuid_table_keeps_its_rows_for_an_empty_dml_and_loses_one_for_a_select
             )
             expected = (
                 reference["rows"],
-                cell == "c-selective",
+                cell == "c-selective" or verb == "UPDATE",
                 bool(reference["files_changed"]),
             )
             if observed != expected:

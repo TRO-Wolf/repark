@@ -10,6 +10,8 @@ use repark_ta::TaExtension;
 
 pub(crate) mod decimal_common_type;
 pub(crate) mod decimal_float_widen;
+mod decimal_operands;
+mod decimal_store;
 pub mod session_catalog;
 
 pub use crate::normalize::struct_position;
@@ -152,6 +154,7 @@ fn install_spark_session_conf(
         config,
         shuffle_partitions,
     );
+    config = repark_iceberg::write::empty_commit::with_spark_empty_commits(config);
     config = repark_iceberg::write::negated_null_store::with_view_definition_plans(
         config,
         crate::view_ddl::temp_view::definition_plan,

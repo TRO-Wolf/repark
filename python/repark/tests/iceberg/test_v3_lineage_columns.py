@@ -156,8 +156,7 @@ def _assert_v3_rowid2(message: str, kind: str) -> None:
     assert "single-table reads are" in message, message
 
 
-def test_facade_join_naming_lineage_refuses_v3_rowid2(tmp_path: Path) -> None:
-    """JOIN plus a lineage identifier must refuse, not emit HashMap-ordered columns."""
+def test_facade_join_naming_lineage_hides_it_from_the_wildcard(tmp_path: Path) -> None:
     from repark import ReparkSession
 
     session = ReparkSession.builder.appName("v3-4-join-lineage").getOrCreate()
@@ -169,12 +168,17 @@ def test_facade_join_naming_lineage_refuses_v3_rowid2(tmp_path: Path) -> None:
                 "CALL ice.system.register_table("
                 f"table => 'sales.partdv', metadata_file => '{metadata_file}')"
             )
+            joined = session.sql(
+                "SELECT * FROM ice.sales.partdv a JOIN ice.sales.partdv b "
+                "ON a.id = b.id WHERE a._row_id IS NOT NULL"
+            )
+            assert joined.columns == ["id", "name", "part", "id", "name", "part"]
+            assert sorted(row[0] for row in joined.collect()) == [1, 3, 4, 6]
             with pytest.raises(Exception, match="V3-ROWID-2") as raised:
                 session.sql(
-                    "SELECT * FROM ice.sales.partdv a JOIN ice.sales.partdv b "
-                    "ON a.id = b.id WHERE a._row_id IS NOT NULL"
+                    "SELECT a._row_id FROM ice.sales.partdv a JOIN ice.sales.partdv b USING (id)"
                 ).collect()
-            _assert_v3_rowid2(str(raised.value), "joins")
+            _assert_v3_rowid2(str(raised.value), "USING")
     finally:
         session.stop()
 
@@ -209,8 +213,7 @@ def test_facade_qualified_and_aliased_single_table_lineage(tmp_path: Path) -> No
         session.stop()
 
 
-def test_facade_cte_subquery_and_time_travel_refuse_v3_rowid2(tmp_path: Path) -> None:
-    """CTE, subquery, and VERSION AS OF forms naming lineage refuse V3-ROWID-2."""
+def test_facade_cte_and_subquery_refuse_v3_rowid2_and_time_travel_answers(tmp_path: Path) -> None:
     from repark import ReparkSession
 
     session = ReparkSession.builder.appName("v3-4-composed-lineage").getOrCreate()
@@ -232,13 +235,19 @@ def test_facade_cte_subquery_and_time_travel_refuse_v3_rowid2(tmp_path: Path) ->
                     "SELECT _row_id FROM (SELECT _row_id FROM ice.sales.partdv) s"
                 ).collect()
             _assert_v3_rowid2(str(subquery.value), "subqueries")
-            snaps = session.sql("SELECT snapshot_id FROM ice.sales.partdv.snapshots").to_arrow()
-            snapshot = snaps.column(0).to_pylist()[-1]
-            with pytest.raises(Exception, match="V3-ROWID-2") as travel:
+            snaps = session.sql(
+                "SELECT snapshot_id FROM ice.sales.partdv.snapshots ORDER BY committed_at"
+            ).to_arrow()
+            answers = [
                 session.sql(
-                    f"SELECT _row_id FROM ice.sales.partdv VERSION AS OF {snapshot}"
-                ).collect()
-            _assert_v3_rowid2(str(travel.value), "time-travel")
+                    f"SELECT _row_id FROM ice.sales.partdv VERSION AS OF {snapshot} ORDER BY 1"
+                )
+                .to_arrow()
+                .column(0)
+                .to_pylist()
+                for snapshot in snaps.column(0).to_pylist()
+            ]
+            assert answers == [[0, 1, 2, 3, 4, 5], [0, 2, 3, 5]]
     finally:
         session.stop()
 

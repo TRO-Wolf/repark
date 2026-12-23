@@ -24,10 +24,19 @@ from repark_parity.icematrix.store import (
 from repark_parity.icematrix.summary import compare_matrices
 from repark_parity.icematrix.verdict import Registry, read_registry
 
-EXPECTED_CELLS = 963
+EXPECTED_CELLS = 983
 FIRST_MATRIX = MATRICES / "2026-12-10-a93d0bed.json.gz"
 V3_MATRIX = MATRICES / "2026-12-22-9f29821d.json.gz"
 LOCAL_MATRIX = MATRICES / "2026-12-22-local-dbcfb211.json.gz"
+PARITY1_MATRIX = MATRICES / "2026-12-22-parity1-cb582fd3.json.gz"
+ROW_LEVEL_MATRIX = MATRICES / "2026-12-23-ipar2-e43f0e80.json.gz"
+DROP_REFUSALS = {
+    "LD-HOLDS-TABLE",
+    "LD-LINK-OUTSIDE",
+    "LD-LINK-TO-NAMESPACE",
+    "LD-LINK-TO-ROOT",
+    "LD-NAMESPACE-OUTSIDE",
+}
 LOCAL_REFUSALS = {
     "LC-ABSENT-NAMESPACE": "HADOOP-LOCAL-DISCOVERY-1",
     "LC-DAMAGED-GAP-WRITE": "HADOOP-LOCAL-DISCOVERY-1",
@@ -35,6 +44,23 @@ LOCAL_REFUSALS = {
     "LC-NESTED-SELECT": "NS-2",
     "LC-NESTED-SHOW-NAMESPACES": "NS-2",
     "LC-NESTED-SHOW-TABLES": "NS-2",
+}
+NANOSECOND_CELLS = {
+    "V3-NS-ADD-COLUMN",
+    "V3-NS-CREATE",
+    "V3-NS-CREATE-TZ",
+    "V3-NS-DELETE",
+    "V3-NS-INSERT",
+    "V3-NS-PARTITION-DAY",
+}
+ROW_LEVEL_CLOSED = {
+    "L-CTAS-SOURCE",
+    "V3-DV-DELETE-NO-MATCH",
+    "V3-DV-DELETE-SAME-ROW",
+    "V3-DV-MERGE-ONLY-ADDS",
+    "V3-DV-UPDATE-NO-MATCH",
+    "V3-RL-BRANCH",
+    "V3-RL-UPGRADE-UPDATE",
 }
 KNOWN_V3_GAPS = {
     "V3-DV-DELETE-NO-MATCH",
@@ -62,7 +88,7 @@ def registry() -> Registry:
     return read_registry()
 
 
-def test_corpus_holds_963_cells_with_unique_ids(cells) -> None:
+def test_corpus_holds_983_cells_with_unique_ids(cells) -> None:
     ids = [c["id"] for c in cells]
     assert len(ids) == EXPECTED_CELLS
     assert len(set(ids)) == EXPECTED_CELLS
@@ -133,14 +159,16 @@ def test_the_first_committed_matrix_holds_the_cells_before_v3(cells) -> None:
     }
     assert [r["id"] for r in matrix["cells"] if r["verdict"] == "DIFFERENT"] == ["L-CTAS-SOURCE"]
     assert {r["id"] for r in matrix["cells"]} == {
-        c["id"] for c in cells if c["family"] not in {"v3", "local"}
+        c["id"] for c in cells if c["family"] not in {"v3", "local", "drop"}
     }
 
 
 def test_the_v3_matrix_moves_no_older_cell_and_reports_every_gap(cells) -> None:
     matrix = read_json(V3_MATRIX)
     assert matrix["meta"]["commit"].startswith("9f29821d")
-    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells if c["family"] != "local"}
+    assert {r["id"] for r in matrix["cells"]} == {
+        c["id"] for c in cells if c["family"] not in {"local", "drop"}
+    }
     moved = compare_matrices(read_json(FIRST_MATRIX), matrix)
     assert moved["moved"] == []
     assert moved["left_equal"] == []
@@ -149,13 +177,23 @@ def test_the_v3_matrix_moves_no_older_cell_and_reports_every_gap(cells) -> None:
     assert {c for c, v in verdicts.items() if v == "DIFFERENT"} == KNOWN_V3_GAPS
     refused = {c for c, v in verdicts.items() if v == "REFUSED-UNREGISTERED"}
     assert refused == {"V3-RL-BRANCH", "V3-RL-FILTER"}
-    assert not set(verdicts) & set(read_overrides())
+    assert set(verdicts) & set(read_overrides()) == NANOSECOND_CELLS
+
+
+def test_the_nanosecond_cells_are_the_extension_the_owner_approved() -> None:
+    overrides = read_overrides()
+    for cell in NANOSECOND_CELLS:
+        entry = overrides[cell]
+        assert entry["verdict"] == "SPARK-CANNOT", cell
+        assert entry["ruling"] == "owner, 2026-12-07", cell
+        assert entry["registry"] == ["ICE-TSNS-SQL-1"], cell
+        assert entry["record"] == "docs/design/row-level-commit-parity-2026-12-22.md", cell
 
 
 def test_the_local_matrix_moves_no_older_cell_and_refuses_only_registered_ones(cells) -> None:
     matrix = read_json(LOCAL_MATRIX)
     assert matrix["meta"]["commit"].startswith("dbcfb211")
-    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells}
+    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells if c["family"] != "drop"}
     moved = compare_matrices(read_json(V3_MATRIX), matrix)
     assert moved["moved"] == []
     assert moved["left_equal"] == []
@@ -167,11 +205,50 @@ def test_the_local_matrix_moves_no_older_cell_and_refuses_only_registered_ones(c
     assert not set(rows) & set(read_overrides())
 
 
+def test_the_drop_matrix_moves_only_the_row_id_filter(cells) -> None:
+    matrix = read_json(PARITY1_MATRIX)
+    assert matrix["meta"]["commit"].startswith("cb582fd3")
+    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells}
+    moved = compare_matrices(read_json(LOCAL_MATRIX), matrix)
+    assert [row["id"] for row in moved["moved"]] == ["V3-RL-FILTER"]
+    assert moved["left_equal"] == []
+    rows = {r["id"]: r for r in matrix["cells"]}
+    assert rows["V3-RL-FILTER"]["verdict"] == "EQUAL"
+    refused = {c for c, r in rows.items() if r["why"] == "HADOOP-LOCAL-DROP-1"}
+    assert refused == DROP_REFUSALS
+    assert {rows[c]["verdict"] for c in refused} == {"REFUSED-REGISTERED"}
+    drops = {c for c, r in rows.items() if r["family"] == "drop"}
+    assert {rows[c]["verdict"] for c in drops - refused} == {"EQUAL"}
+
+
+def test_the_row_level_matrix_moves_only_the_cells_it_closes_and_registers(cells) -> None:
+    matrix = read_json(ROW_LEVEL_MATRIX)
+    assert matrix["meta"]["commit"].startswith("e43f0e80")
+    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells}
+    moved = compare_matrices(read_json(PARITY1_MATRIX), matrix)
+    assert moved["left_equal"] == []
+    assert {row["id"]: row["to"] for row in moved["moved"]} == {
+        **dict.fromkeys(ROW_LEVEL_CLOSED, "EQUAL"),
+        **dict.fromkeys(NANOSECOND_CELLS, "SPARK-CANNOT"),
+    }
+    assert [r["id"] for r in matrix["cells"] if r["verdict"] == "DIFFERENT"] == [
+        "V3-RL-REWRITE-MANIFESTS"
+    ]
+    assert matrix["counts"] == {
+        "EQUAL": 827,
+        "DIFFERENT": 1,
+        "REFUSED-REGISTERED": 16,
+        "SPARK-CANNOT": 139,
+    }
+
+
 def test_only_the_newest_matrix_must_hold_every_cell(cells, registry) -> None:
     ids = {c["id"] for c in cells}
     assert matrix_problems(FIRST_MATRIX, ids, registry, False) == []
     assert matrix_problems(V3_MATRIX, ids, registry, False) == []
-    assert matrix_problems(LOCAL_MATRIX, ids, registry, True) == []
+    assert matrix_problems(LOCAL_MATRIX, ids, registry, False) == []
+    assert matrix_problems(PARITY1_MATRIX, ids, registry, False) == []
+    assert matrix_problems(ROW_LEVEL_MATRIX, ids, registry, True) == []
     assert matrix_problems(V3_MATRIX, ids, registry, True)
     assert matrix_problems(V3_MATRIX, ids - {"V3-DV-DELETE"}, registry, False)
 
@@ -191,6 +268,11 @@ def test_local_cells_cover_names_lists_sessions_damage_and_creation(cells) -> No
         "LOCAL-DAMAGED": 20,
         "LOCAL-CREATION": 4,
     }
+
+
+def test_drop_cells_cover_files_followers_and_refusals(cells) -> None:
+    groups = Counter(c["group"] for c in cells if c["family"] == "drop")
+    assert groups == {"DROP-FILES": 11, "DROP-AFTER": 4, "DROP-REFUSED": 5}
 
 
 def test_a_machine_path_in_stored_text_is_found(tmp_path: Path) -> None:

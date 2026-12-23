@@ -1,5 +1,6 @@
 mod ctas_query_failure_cleanup;
 mod ddl_sessions;
+mod decimal_float_store;
 mod declared_sorted_tighten;
 mod delete_format_guard;
 mod dml_sessions;

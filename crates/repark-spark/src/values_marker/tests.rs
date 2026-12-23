@@ -274,11 +274,20 @@ fn a_decided_mixed_column_is_cast_to_double_in_the_ast_and_a_fragment_marks_it()
     assert_eq!(text.matches(super::values_cell_name()).count(), 8, "{text}");
     let mut plain = state
         .sql_to_statement(
-            "SELECT * FROM (VALUES (1, 0.5), (2, 0.25)) AS t(a, b)",
+            "SELECT * FROM (VALUES (1, 'a'), (2, 'b')) AS t(a, b)",
             &Dialect::Generic,
         )
         .unwrap();
     assert!(!mark_fragment_statement(&mut plain));
+    for sql in [
+        "SELECT * FROM (VALUES (1, 0.5), (2, 0.25)) AS t(a, b)",
+        "SELECT * FROM (VALUES (1.5), (2)) AS t(a)",
+    ] {
+        let mut numbers = state.sql_to_statement(sql, &Dialect::Generic).unwrap();
+        assert!(mark_fragment_statement(&mut numbers), "{sql}");
+        let text = numbers.to_string();
+        assert_eq!(text.matches(super::values_cell_name()).count(), 2, "{text}");
+    }
 }
 
 #[tokio::test]

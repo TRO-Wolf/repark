@@ -16,6 +16,14 @@ use crate::catalog::caches::{CatalogCaches, IcebergCacheSettings};
 use crate::catalog::session_tables::live_session_catalog_provider;
 use crate::write::staged_publish_table;
 
+#[cfg(unix)]
+mod drops;
+mod lookups;
+mod lost;
+mod races;
+#[cfg(unix)]
+mod recreated;
+
 struct Bed {
     warehouse: TempDir,
 }
@@ -576,11 +584,11 @@ async fn a_namespace_drop_never_deletes_a_file() {
         .await
         .expect_err("table");
     assert_eq!(refused.kind(), ErrorKind::NamespaceNotEmpty);
+    catalog.drop_table(&name("t")).await.expect("drop");
+    assert!(!bed.path("ns/t").exists());
+    fs::create_dir_all(bed.path("ns/t/metadata")).expect("directory");
     fs::create_dir_all(bed.path("ns/t/data")).expect("directory");
     fs::write(bed.path("ns/t/data/kept.parquet"), "rows").expect("file");
-    catalog.drop_table(&name("t")).await.expect("drop");
-    assert!(bed.versions("ns/t").is_empty());
-    assert!(!bed.hint("ns/t").exists());
     let refused = catalog
         .drop_namespace(&space("ns"))
         .await
@@ -698,21 +706,24 @@ async fn a_staged_replacement_takes_the_next_version_exclusively() {
 }
 
 #[tokio::test]
-async fn a_replacement_staged_under_a_later_version_name_is_refused_and_removed() {
+async fn a_replacement_is_never_staged_under_a_later_version_name() {
     let bed = Bed::new();
     let catalog = bed.with_table().await;
     let base = catalog.load_table(&name("t")).await.expect("load");
-    let base_location = base.metadata_location().map(str::to_string);
     let staged = StagedTableTransaction::begin_replace(&base, creation("t"))
         .await
         .expect("stage");
-    let skipped = staged_property(staged.table()).await;
-    assert_eq!(version_name(&skipped), "v3.metadata.json");
-    let refused = catalog
-        .publish_replace_table(skipped, base_location)
+    let transaction = Transaction::new(staged.table());
+    let refused = transaction
+        .update_table_properties()
+        .set("replaced".to_string(), "yes".to_string())
+        .apply(transaction)
+        .expect("action")
+        .apply_locally()
         .await
         .expect_err("version 2 is next");
     assert!(!refused.retryable());
+    assert!(refused.message().contains("v3.metadata.json"), "{refused}");
     assert_eq!(bed.versions("ns/t"), ["v1.metadata.json"]);
 }
 

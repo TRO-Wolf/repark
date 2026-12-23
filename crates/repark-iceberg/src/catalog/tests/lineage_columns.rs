@@ -188,15 +188,45 @@ async fn filter_on_id_keeps_matching_lineage_row() {
     assert_eq!(lineage_pairs(&batches), vec![(1, Some(777))]);
 }
 
+#[tokio::test]
+async fn a_filter_on_a_stored_or_derived_lineage_value_keeps_only_its_row() {
+    let warehouse = TempDir::new().expect("warehouse");
+    let catalog = memory_catalog(warehouse.path().to_str().expect("utf8"))
+        .await
+        .expect("catalog");
+    let table = stored_row_id_table(&catalog).await;
+    let provider = LineageColumnsTableProvider::try_new(table).expect("provider");
+    let ctx = SessionContext::new();
+    ctx.register_table("stored", Arc::new(provider))
+        .expect("register");
+    let rows = async |filter: &str| {
+        let sql = format!("SELECT id, _row_id FROM stored {filter}");
+        let frame = ctx.sql(&sql).await.expect("sql");
+        lineage_pairs(&frame.collect().await.expect("collect"))
+    };
+    let all = rows("").await;
+    for (id, row_id) in &all {
+        let row_id = row_id.expect("a row id");
+        for filter in [
+            format!("WHERE _row_id = {row_id}"),
+            format!("WHERE {row_id} = _row_id AND id = {id}"),
+            format!("WHERE _row_id = {row_id} AND _last_updated_sequence_number IS NOT NULL"),
+        ] {
+            assert_eq!(rows(&filter).await, [(*id, Some(row_id))], "{filter}");
+        }
+        let other = format!("WHERE _row_id = {row_id} AND id = {}", id + 1);
+        assert!(rows(&other).await.is_empty(), "{other}");
+    }
+    assert!(rows("WHERE _row_id = -1").await.is_empty());
+}
+
 #[test]
-fn try_new_with_snapshot_is_removed() {
+fn try_new_with_snapshot_is_removed_and_a_pin_comes_only_from_try_new_at() {
     let source = include_str!("../lineage_columns.rs");
     assert!(
         !source.contains("try_new_with_snapshot"),
         "dead snapshot constructor must not remain as an unwired promise"
     );
-    assert!(
-        !source.contains("snapshot_id"),
-        "current-snapshot provider must not carry a snapshot pin"
-    );
+    assert!(source.contains("pub fn try_new_at("));
+    assert_eq!(source.matches("pinned: Some(").count(), 1);
 }

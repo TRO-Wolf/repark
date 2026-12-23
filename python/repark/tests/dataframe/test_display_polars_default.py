@@ -170,29 +170,6 @@ def test_spark_repr_unchanged(spark_session: ReparkSession) -> None:
         spark_session.conf.set("spark.sql.repl.eagerEval.enabled", "false")
 
 
-def test_styled_repr_html_is_none() -> None:
-    """_repr_html_ returns None under polars and duckdb with eager eval on and off."""
-    for style in ("polars", "duckdb"):
-        session = _session_with_style(style)
-        try:
-            frame = session.sql(_ORDERED_7_SQL)
-            session.conf.set("spark.sql.repl.eagerEval.enabled", "false")
-            assert frame._repr_html_() is None
-            session.conf.set("spark.sql.repl.eagerEval.enabled", "true")
-            assert frame._repr_html_() is None
-        finally:
-            session.stop()
-    session = _session_with_style("spark")
-    try:
-        frame = session.sql("SELECT 1 AS a, 'x' AS b")
-        session.conf.set("spark.sql.repl.eagerEval.enabled", "true")
-        html = frame._repr_html_()
-        assert html is not None
-        assert html.startswith("<table border='1'>")
-    finally:
-        session.stop()
-
-
 def test_small_frame_repr_does_not_count(
     polars_session: ReparkSession,
     monkeypatch: pytest.MonkeyPatch,

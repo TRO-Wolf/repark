@@ -55,7 +55,8 @@ pub(super) struct Refusals {
     loads: HashSet<String>,
     reads: HashSet<String>,
     lookups: HashSet<String>,
-    root: bool,
+    absences: HashSet<String>,
+    root: Option<Script>,
 }
 
 pub(super) struct RefusingCatalog {
@@ -109,8 +110,18 @@ impl RefusingCatalog {
         locked(&self.refusals).lookups.insert(namespace.to_string());
     }
 
+    pub(super) fn answer_absence_as_the_service(&self, namespace: &str) {
+        locked(&self.refusals)
+            .absences
+            .insert(namespace.to_string());
+    }
+
     pub(super) fn refuse_root(&self) {
-        locked(&self.refusals).root = true;
+        self.fail_root(|| service_error(DENIED, &denial("ListNamespaces")));
+    }
+
+    pub(super) fn fail_root(&self, script: impl Fn() -> Error + Send + Sync + 'static) {
+        locked(&self.refusals).root = Some(Box::new(script));
     }
 
     pub(super) fn allow_all(&self) {
@@ -161,8 +172,10 @@ impl Catalog for RefusingCatalog {
         } else {
             "list_namespaces(root)"
         });
-        if parent.is_none() && locked(&self.refusals).root {
-            return Err(service_error(DENIED, &denial("ListNamespaces")));
+        if parent.is_none()
+            && let Some(script) = &locked(&self.refusals).root
+        {
+            return Err(script());
         }
         self.inner.list_namespaces(parent).await
     }
@@ -222,7 +235,21 @@ impl Catalog for RefusingCatalog {
         {
             return Err(Error::new(ErrorKind::Unexpected, STORAGE_DENIED));
         }
-        self.inner.load_table(table).await
+        let answered = self.inner.load_table(table).await;
+        match answered {
+            Err(error)
+                if error.kind() == ErrorKind::TableNotFound
+                    && locked(&self.refusals)
+                        .absences
+                        .contains(&key(table.namespace())) =>
+            {
+                Err(service_error(
+                    "EntityNotFoundException",
+                    &format!("Table {} not found.", table.name()),
+                ))
+            }
+            answered => answered,
+        }
     }
 
     async fn drop_table(&self, table: &TableIdent) -> Result<()> {

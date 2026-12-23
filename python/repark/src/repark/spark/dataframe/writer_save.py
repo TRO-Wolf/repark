@@ -71,6 +71,13 @@ def write_table(
     writer: DataFrameWriter, action: str, target: str, qualified: str | None, table_ref: str
 ) -> None:
     """Run the kernel's statement for a ``saveAsTable`` or ``save(name)`` table write."""
+    with _native.StatementScope():
+        _write_table(writer, action, target, qualified, table_ref)
+
+
+def _write_table(
+    writer: DataFrameWriter, action: str, target: str, qualified: str | None, table_ref: str
+) -> None:
     statement = plan_statement(writer, action, target, qualified)
     if statement == "skip":
         return

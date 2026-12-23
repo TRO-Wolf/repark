@@ -112,7 +112,10 @@ pub(crate) async fn execute_drop_table(
         if if_exists && !handle.table_exists(&ident).await.map_err(iceberg_err)? {
             continue;
         }
-        handle.drop_table(&ident).await.map_err(iceberg_err)?;
+        match handle.drop_table(&ident).await {
+            Err(error) if if_exists && error.kind() == ErrorKind::TableNotFound => {}
+            outcome => outcome.map_err(iceberg_err)?,
+        }
         let leaf = namespace.last().cloned().unwrap_or_default();
         repark_iceberg::catalog::invalidate_catalog_namespaces(
             cx.ctx,

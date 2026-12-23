@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::future::Future;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -15,21 +16,41 @@ use iceberg::{
 
 use crate::catalog::cache_wiring::cache_credential_context;
 use crate::catalog::caches::CatalogCaches;
+use crate::catalog::io_stats::IcebergIoCounters;
 use crate::catalog::location::{LocationBackend, classify_location_backend};
 
 mod catalog_impl;
 mod commit;
+mod drop;
+mod identity;
 mod layout;
+mod publish;
+mod storage;
 pub mod versions;
 
 pub use commit::custom_location_refusal;
+use identity::VersionFile;
 use layout::{WarehouseLayout, metadata_directory, path_text};
+pub(crate) use storage::TableStorageFactory;
 use versions::{
     TableVersion, hadoop_metadata_file, newest_listed_version, newest_version_after,
     read_version_hint,
 };
 
 const NAMESPACE_LOCATION: &str = "location";
+const LOOKUP_ATTEMPTS: usize = 8;
+
+struct CurrentTable {
+    version: TableVersion,
+    identity: Option<String>,
+    table: Table,
+}
+
+enum Lookup<T> {
+    Found(T),
+    Absent,
+    Missed(Error),
+}
 
 pub(crate) struct HadoopCatalog {
     warehouse: String,
@@ -41,6 +62,7 @@ pub(crate) struct HadoopCatalog {
     metadata_cache: Option<Arc<TableMetadataCache>>,
     manifest_cache: Option<Arc<ObjectCache>>,
     footer_cache: Option<Arc<ParquetFooterCache>>,
+    io_counters: Arc<IcebergIoCounters>,
 }
 
 impl std::fmt::Debug for HadoopCatalog {
@@ -101,6 +123,7 @@ impl HadoopCatalog {
             metadata_cache: caches.metadata_cache(),
             manifest_cache,
             footer_cache: caches.footer_cache(),
+            io_counters: caches.io_counters(),
         })
     }
 
@@ -108,23 +131,23 @@ impl HadoopCatalog {
         Ok(metadata_directory(&self.layout.table_path(ident)?))
     }
 
-    async fn find(&self, ident: &TableIdent) -> Result<Option<TableVersion>> {
+    async fn find_once(&self, ident: &TableIdent) -> Result<Lookup<TableVersion>> {
         let directory = self.metadata_directory(ident)?;
         if !directory.is_dir() {
-            return Ok(None);
+            return Ok(Lookup::Absent);
         }
         let metadata_dir = path_text(&directory)?;
         let found = if let Some(version) = read_version_hint(&self.file_io, &metadata_dir).await {
             match hadoop_metadata_file(&self.file_io, &metadata_dir, version).await? {
                 Some(location) => TableVersion { version, location },
-                None if version == 0 => return Ok(None),
-                None => return Err(missing_version(version, &metadata_dir)),
+                None if version == 0 => return Ok(Lookup::Absent),
+                None => return Ok(Lookup::Missed(missing_version(version, &metadata_dir))),
             }
         } else {
             let names = layout::file_names(&directory)?;
             let Some((version, name)) = newest_listed_version(names.iter().map(String::as_str))
             else {
-                return Ok(None);
+                return Ok(Lookup::Absent);
             };
             TableVersion {
                 version,
@@ -134,7 +157,7 @@ impl HadoopCatalog {
         let hinted = found.version;
         newest_version_after(&self.file_io, &metadata_dir, found)
             .await?
-            .map(Some)
+            .map(Lookup::Found)
             .ok_or_else(|| {
                 Error::new(
                     ErrorKind::DataInvalid,
@@ -147,8 +170,26 @@ impl HadoopCatalog {
             })
     }
 
-    async fn find_existing(&self, ident: &TableIdent) -> Result<TableVersion> {
-        match self.find(ident).await? {
+    async fn load_once(&self, ident: &TableIdent) -> Result<Lookup<CurrentTable>> {
+        match self.find_once(ident).await? {
+            Lookup::Found(version) => self.read_version(ident, version).await,
+            Lookup::Absent => Ok(Lookup::Absent),
+            Lookup::Missed(error) => Ok(Lookup::Missed(error)),
+        }
+    }
+
+    async fn find(&self, ident: &TableIdent) -> Result<Option<TableVersion>> {
+        let directory = self.metadata_directory(ident)?;
+        settle(&directory, || self.find_once(ident)).await
+    }
+
+    async fn current(&self, ident: &TableIdent) -> Result<Option<CurrentTable>> {
+        let directory = self.metadata_directory(ident)?;
+        settle(&directory, || self.load_once(ident)).await
+    }
+
+    async fn existing(&self, ident: &TableIdent) -> Result<CurrentTable> {
+        match self.current(ident).await? {
             Some(found) => Ok(found),
             None => Err(self.absent(ident)?),
         }
@@ -156,10 +197,7 @@ impl HadoopCatalog {
 
     fn absent(&self, ident: &TableIdent) -> Result<Error> {
         if self.layout.holds_namespace(ident.namespace())? {
-            return Ok(Error::new(
-                ErrorKind::TableNotFound,
-                format!("No such table: {ident:?}"),
-            ));
+            return Ok(no_such_table(ident));
         }
         Ok(no_such_namespace(ident.namespace()))
     }
@@ -171,19 +209,45 @@ impl HadoopCatalog {
         Err(no_such_namespace(namespace))
     }
 
-    async fn read_version(&self, ident: &TableIdent, found: &TableVersion) -> Result<Table> {
-        let identity = file_identity(&found.location);
-        let metadata = load_or_fetch_table_metadata(
+    async fn read_version(
+        &self,
+        ident: &TableIdent,
+        version: TableVersion,
+    ) -> Result<Lookup<CurrentTable>> {
+        let path = Path::new(&version.location);
+        let file = match VersionFile::read(path) {
+            Ok(Some(file)) => Some(file),
+            Ok(None) => return Ok(Lookup::Missed(vanished(&version.location))),
+            Err(_) => None,
+        };
+        let identity = file.as_ref().and_then(VersionFile::object_version);
+        let loaded = load_or_fetch_table_metadata(
             &self.file_io,
             &self.scope,
-            &found.location,
+            &version.location,
             self.metadata_cache
                 .as_deref()
                 .filter(|_| identity.is_some()),
             identity.as_deref(),
         )
-        .await?;
-        self.table(ident, &found.location, metadata)
+        .await;
+        let metadata = match loaded {
+            Ok(metadata) if file.as_ref().is_none_or(|file| file.describes(&metadata)) => metadata,
+            Ok(_) => {
+                self.forget(&version.location).await;
+                return Ok(Lookup::Missed(changed_while_read(&version.location)));
+            }
+            Err(error) if VersionFile::read(path).ok().flatten() != file => {
+                return Ok(Lookup::Missed(error));
+            }
+            Err(error) => return Err(error),
+        };
+        let table = self.table(ident, &version.location, metadata)?;
+        Ok(Lookup::Found(CurrentTable {
+            version,
+            identity,
+            table,
+        }))
     }
 
     fn table(
@@ -213,10 +277,8 @@ impl HadoopCatalog {
         }
     }
 
-    async fn remember(&self, location: &str, metadata: TableMetadataRef) {
-        if let Some(cache) = &self.metadata_cache
-            && let Some(identity) = file_identity(location)
-        {
+    async fn remember(&self, location: &str, identity: String, metadata: TableMetadataRef) {
+        if let Some(cache) = &self.metadata_cache {
             cache
                 .put(&self.scope, location, metadata, Some(identity), None)
                 .await;
@@ -224,27 +286,30 @@ impl HadoopCatalog {
     }
 }
 
-#[cfg(unix)]
-fn file_identity(location: &str) -> Option<String> {
-    use std::os::unix::fs::MetadataExt;
-
-    let file = std::fs::metadata(location).ok()?;
-    Some(format!(
-        "{}:{}:{}:{}.{}",
-        file.dev(),
-        file.ino(),
-        file.len(),
-        file.mtime(),
-        file.mtime_nsec()
-    ))
+async fn settle<T, Attempt, Outcome>(directory: &Path, attempt: Attempt) -> Result<Option<T>>
+where
+    Attempt: Fn() -> Outcome,
+    Outcome: Future<Output = Result<Lookup<T>>>,
+{
+    let mut missed = None;
+    for _ in 0..LOOKUP_ATTEMPTS {
+        match attempt().await? {
+            Lookup::Found(found) => return Ok(Some(found)),
+            Lookup::Absent => return Ok(None),
+            Lookup::Missed(error) => missed = Some(error),
+        }
+    }
+    match missed {
+        Some(error) if directory.is_dir() => Err(error),
+        _ => Ok(None),
+    }
 }
 
-#[cfg(not(unix))]
-fn file_identity(location: &str) -> Option<String> {
-    let file = std::fs::metadata(location).ok()?;
-    let modified = file.modified().ok()?;
-    let since_epoch = modified.duration_since(std::time::UNIX_EPOCH).ok()?;
-    Some(format!("{}:{}", file.len(), since_epoch.as_nanos()))
+fn no_such_table(ident: &TableIdent) -> Error {
+    Error::new(
+        ErrorKind::TableNotFound,
+        format!("No such table: {ident:?}"),
+    )
 }
 
 fn no_such_namespace(namespace: &NamespaceIdent) -> Error {
@@ -258,6 +323,20 @@ fn missing_version(version: i32, metadata_dir: &str) -> Error {
     Error::new(
         ErrorKind::DataInvalid,
         format!("Metadata file for version {version} is missing under {metadata_dir}"),
+    )
+}
+
+fn vanished(location: &str) -> Error {
+    Error::new(
+        ErrorKind::DataInvalid,
+        format!("Metadata file {location} is missing"),
+    )
+}
+
+fn changed_while_read(location: &str) -> Error {
+    Error::new(
+        ErrorKind::DataInvalid,
+        format!("Metadata file {location} was replaced while it was read"),
     )
 }
 
