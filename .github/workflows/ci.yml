@@ -60,6 +60,7 @@ jobs:
           retention-days: 1
 
   e1:
+    if: false
     name: e1 path crates cached by content
     runs-on: ubuntu-24.04
     timeout-minutes: 50
@@ -251,7 +252,7 @@ jobs:
         run: python3 scripts/ci_build_metrics.py
       - name: sizes
         run: |
-          du -sh target ~/.cargo/registry ~/.cargo/git
+          du -sh target ~/.cargo/registry
           df -h /
       - uses: ./.github/actions/rust-cache/save
         with:
