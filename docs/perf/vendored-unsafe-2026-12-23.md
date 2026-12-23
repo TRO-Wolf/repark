@@ -56,6 +56,32 @@ it as it is. The checked build validates every offset of a list or map, so it co
 and 17 instructions per row of each nested level. The unchecked build costs the same whatever the
 number of rows. The last row is the rare case the safe version of use 2 compacts (below).
 
+The spread is the fastest and the slowest of the 15 repetitions, in nanoseconds per row. The load is
+the one-minute load of each run, given as "unsafe,safe" where the two runs differ.
+
+| Use | Column | Unsafe, A / B / C | Safe, A / B / C | Load, A / B / C |
+|---|---|---|---|---|
+| 1 | `string` | 0.002–0.002 / 0.002–0.002 / 0.002–0.002 | 0.002–0.003 / 0.002–0.002 / 0.002–0.003 | 47 / 47,49 / 48 |
+| 1 | `struct<int, string>` | 0.159–0.222 / 0.126–0.169 / 0.156–0.203 | 0.207–0.243 / 0.179–0.211 / 0.209–0.272 | 47 / 47 / 48 |
+| 1 | `list<int>` | 0.090–0.147 / 0.076–0.102 / 0.099–0.123 | 1.694–1.865 / 1.379–1.646 / 2.087–2.249 | 47 / 47 / 48 |
+| 1 | `list<string>` | 0.104–0.233 / 0.084–0.110 / 0.108–0.112 | 1.652–1.844 / 1.210–1.507 / 2.113–2.300 | 47 / 47 / 48 |
+| 1 | `map<string, long>` | 0.376–0.466 / 0.385–0.453 / 0.393–0.449 | 2.057–2.299 / 1.487–2.181 / 2.395–2.608 | 47 / 45,47 / 48 |
+| 1 | `list<struct<int, string>>` | 0.382–0.455 / 0.378–0.415 / 0.378–0.455 | 2.030–2.147 / 1.963–2.162 / 2.450–2.635 | 46 / 45 / 49,48 |
+| 1 | `struct<list<string>, map<string, string>>` | 0.947–1.034 / 0.984–1.091 / 0.977–1.131 | 3.277–4.326 / 4.263–4.582 / 4.063–5.400 | 46 / 48,47 / 49 |
+| 2 | `string` | 0.002–0.002 / 0.002–0.004 / 0.002–0.003 | 0.002–0.002 / 0.002–0.004 / 0.002–0.002 | 44 / 48 / 47 |
+| 2 | `struct<int, string>` | 0.127–0.173 / 0.166–0.177 / 0.133–0.173 | 0.164–0.219 / 0.210–0.268 / 0.158–0.218 | 44 / 48 / 47 |
+| 2 | `list<int>` | 0.075–0.112 / 0.101–0.106 / 0.089–0.107 | 1.602–1.759 / 1.703–1.858 / 1.470–2.197 | 44 / 48 / 46,47 |
+| 2 | `list<string>` | 0.090–0.116 / 0.102–0.117 / 0.109–0.159 | 1.651–1.847 / 1.724–1.879 / 2.115–2.271 | 44 / 48 / 46 |
+| 2 | `map<string, long>` | 0.378–0.450 / 0.389–0.436 / 0.366–0.480 | 2.035–2.165 / 2.074–2.216 / 2.461–2.676 | 46 / 48 / 46 |
+| 2 | `list<struct<int, string>>` | 0.391–0.482 / 0.328–0.422 / 0.408–0.454 | 2.042–2.215 / 1.932–2.184 / 2.405–2.648 | 46 / 48 / 46 |
+| 2 | `struct<list<string>, map<string, string>>` | 0.978–1.061 / 0.746–1.028 / 1.016–1.093 | 4.410–4.652 / 3.143–4.403 / 5.287–5.708 | 48 / 48,46 / 47 |
+| 2 | `timestamptz`, `+00:00` to `UTC` | 0.035–0.042 / 0.034–0.044 / 0.035–0.043 | 0.060–0.067 / 0.056–0.068 / 0.056–0.066 | 48 / 46 / 47,48 |
+| 2 | `list<int>`, element required | 0.095–0.104 / 0.100–0.152 / 0.093–0.106 | 1.667–1.817 / 1.647–1.816 / 2.056–2.218 | 49 / 46 / 48 |
+| 2 | `list<int>`, element required, hidden nulls | 16.998–22.114 / 15.860–18.897 / 15.680–16.490 | 58.198–67.300 / 61.999–70.652 / 51.055–62.872 | 49 / 48,46 / 48 |
+
+The ranges of `struct<int, string>` overlap at the edges in build A of use 1 and in builds A and C
+of use 2. Every other row's ranges are apart in all three builds.
+
 ## Workload
 
 A DataFusion driver over the vendored `IcebergCatalogProvider`, built with RePark's release profile
