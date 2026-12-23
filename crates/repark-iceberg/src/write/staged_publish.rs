@@ -20,6 +20,13 @@ pub async fn commit_staged(
     let base = staged.table().clone();
     let mode = staged.mode();
     let written = written_paths(&data_files);
+    if let Some(gap) = base
+        .metadata_location()
+        .and_then(crate::catalog::staged_version_gap)
+    {
+        discard_rejected(catalog, mode, &base, None, &written, &gap).await;
+        return Err(gap);
+    }
     let capture = PublishCapture {
         inner: catalog,
         handed: Mutex::new(None),

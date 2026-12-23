@@ -5,11 +5,11 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use bytes::Bytes;
 use flate2::read::GzDecoder;
-use iceberg::Result;
 use iceberg::io::{
     FileInfo, FileMetadata, FileRead, FileWrite, InputFile, LocalFsStorageFactory, OutputFile,
     Storage, StorageConfig, StorageFactory,
 };
+use iceberg::{Error, Result};
 use serde::{Deserialize, Serialize, Serializer};
 
 use super::commit::{version_gap_at, version_of};
@@ -78,6 +78,12 @@ fn later_than_missing(target: &Path, version: i32) -> Option<PathBuf> {
     };
     let later = present(version.checked_add(1)?)?;
     present(version).is_none().then_some(later)
+}
+
+pub(crate) fn staged_version_gap(location: &str) -> Option<Error> {
+    let version = version_of(location).filter(|version| *version > 1)?;
+    let target = local_path(location);
+    later_than_missing(&target, version).map(|later| version_gap_at(&target, version, &later))
 }
 
 fn publish_next_version(target: &Path, version: i32, bytes: &[u8]) -> Result<()> {

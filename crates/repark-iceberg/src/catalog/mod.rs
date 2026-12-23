@@ -64,6 +64,7 @@ pub use encryption_guard::{
     EncryptionGuardCatalog, GuardedCatalog, begin_staged_create, guard_table,
 };
 pub use files::write_text_file;
+pub(crate) use hadoop::staged_version_gap;
 pub use hadoop::{custom_location_refusal, is_local_warehouse, versions as hadoop_versions};
 pub use iceberg::TableMetadataCacheStats;
 pub use iceberg::arrow::ParquetFooterCacheStats;
