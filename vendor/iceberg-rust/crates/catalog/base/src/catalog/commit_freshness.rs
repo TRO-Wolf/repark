@@ -113,7 +113,11 @@ mod tests {
             pointers.note(&table(&format!("t{index}")), "s3://b/m.json");
         }
         assert!(pointers.seen().len() <= POINTER_CAPACITY);
-        assert!(pointers.location_of(&table(&format!("t{POINTER_CAPACITY}"))).is_some());
+        assert!(
+            pointers
+                .location_of(&table(&format!("t{POINTER_CAPACITY}")))
+                .is_some()
+        );
     }
 
     #[tokio::test]

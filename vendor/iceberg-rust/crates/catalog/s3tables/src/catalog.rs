@@ -33,8 +33,8 @@ use iceberg::table::Table;
 use iceberg::{
     CacheScope, Catalog, CatalogBuilder, CommitBaseLoadPlan, CommitPointers, Error, ErrorKind,
     MetadataLocation, Namespace, NamespaceIdent, Result, TableCommit, TableCreation, TableIdent,
-    TableMetadataCache, UNNAMED_CATALOG, commit_base_conflict_error,
-    load_or_fetch_table_metadata, plan_commit_base_load,
+    TableMetadataCache, UNNAMED_CATALOG, commit_base_conflict_error, load_or_fetch_table_metadata,
+    plan_commit_base_load,
 };
 use iceberg_storage_opendal::OpenDalStorageFactory;
 
