@@ -102,5 +102,6 @@ depend on the number of processors. It does not cover concurrent writers.
 | `data/manifest.json` | Origin and SHA-256 of both committed recordings |
 | `data/staging.json.xz` | The baseline |
 | `data/spark.json.xz` | The logical form of the same script on Spark 4.1.2 with Iceberg 1.11.0 |
+| `__init__.py` | Empty; it makes the directory an importable package |
 
 Tests: [ice_golden](../../../tests/ice_golden/map.md). Up: [package map](../map.md).
