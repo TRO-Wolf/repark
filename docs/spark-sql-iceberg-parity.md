@@ -8613,6 +8613,25 @@ the pin rather than obeying it.
   `xfail`), `crates/repark-iceberg/src/catalog/hadoop/tests/lost.rs`,
   `crates/repark-sql/tests/cross_door/local_catalog_sessions.rs` and the design note's section "What
   the commit check reads".
+- **Dated 2026-12-22, a table dropped and created again FIXED.** The catalog recognised a version file by
+  device, inode number, length and modification time. On ext4 a table that is dropped and created again
+  gets files with the same four values, so a session that held the dropped table read its metadata for
+  the new file. A commit or a staged replace prepared on the dropped table was then published on the
+  new one, where Spark refuses with "Table UUID does not match". A lookup that raced a drop could also
+  answer with a missing version file. A version file is now recognised by those values with the
+  `table-uuid` and `last-updated-ms` read from it, a lookup that meets a missing file looks again, and
+  a commit's version-gap check and a replacement's successor check ask for the table's UUID too.
+  Counts of the tests of #1659 in `crates/repark-iceberg/src/catalog/hadoop/tests/races.rs` on
+  2026-12-23 (UTC), a test binary of `staging` `83881e438` before and of `0a0df9a52` after:
+  `a_commit_never_brings_a_dropped_table_back` 110 of 2,000 runs before and 0 of 5,000 after on ext4,
+  0 of 2,000 and 0 of 5,000 on tmpfs; `a_staged_version_needs_the_table_it_was_staged_on` 153 of 2,000
+  and 0 of 5,000 on ext4, 0 and 0 on tmpfs;
+  `sessions_that_use_a_table_while_another_drops_it_see_a_whole_table_or_none` 9 of 2,000 and
+  0 of 5,000 on ext4, 12 of 2,000 and 0 of 5,000 on tmpfs. The test that meets
+  the collision in every run, `a_change_prepared_on_a_dropped_table_is_refused_by_a_new_file_with_its_four_values`,
+  failed 1,000 of 1,000 runs on ext4 before and 0 of 1,000 after. Pins:
+  `crates/repark-iceberg/src/catalog/hadoop/tests/recreated.rs`, `…/tests/lookups.rs`, `races.rs` and
+  the design note's section "How the catalog tells one file from another".
 
 ### ICE-CATALOG-MEM-LAYOUT-1 — a memory catalog's location-less create lands at `<warehouse>/<ns>/<table>` — **FIXED 2026-09-23** (Q-55-7)
 
