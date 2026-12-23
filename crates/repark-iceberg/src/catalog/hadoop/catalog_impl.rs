@@ -9,6 +9,7 @@ use iceberg::{
     TableIdent, ViewCreation,
 };
 
+use super::drop::{finish_drops_in_namespace, remove_table};
 use super::layout::{first_file, io_failure, path_text, remove_empty_tree, same_path};
 use super::{HadoopCatalog, NAMESPACE_LOCATION, no_such_namespace};
 use crate::catalog::location::NAMESPACE_LOCATION_URI_PROPERTY;
@@ -158,10 +159,10 @@ impl Catalog for HadoopCatalog {
         {
             return Err(not_empty(String::new()));
         }
+        finish_drops_in_namespace(self.layout.root(), &path);
         if let Some(file) = first_file(&path)? {
             return Err(not_empty(format!(
-                " It holds {}. DROP TABLE keeps the data files of a table, so the directory of a \
-                 dropped table can remain. Remove what is left under {} first",
+                " It holds {}, which belongs to no table. Remove what is left under {} first",
                 file.display(),
                 path.display()
             )));
@@ -199,27 +200,26 @@ impl Catalog for HadoopCatalog {
             .build()?
             .metadata;
         self.refuse_custom_location(&ident, &metadata)?;
-        self.commit_first_version(&ident, metadata.into()).await
+        self.commit_first_version(&ident, metadata.into(), false)
+            .await
     }
 
     async fn load_table(&self, ident: &TableIdent) -> Result<Table> {
-        let found = self.find_existing(ident).await?;
-        self.read_version(ident, &found).await
+        Ok(self.existing(ident).await?.table)
     }
 
     async fn drop_table(&self, ident: &TableIdent) -> Result<()> {
-        let found = self.find_existing(ident).await?;
-        self.remove_versions(ident, &found.location).await
+        let found = self.existing(ident).await?;
+        remove_table(&self.layout, ident)?;
+        self.forget(&found.version.location).await;
+        Ok(())
     }
 
     async fn table_exists(&self, ident: &TableIdent) -> Result<bool> {
         if !self.layout.holds_namespace(ident.namespace())? {
             return Err(no_such_namespace(ident.namespace()));
         }
-        match self.find(ident).await? {
-            Some(found) => self.read_version(ident, &found).await.map(|_| true),
-            None => Ok(false),
-        }
+        Ok(self.current(ident).await?.is_some())
     }
 
     async fn rename_table(&self, _src: &TableIdent, _dest: &TableIdent) -> Result<()> {
@@ -231,7 +231,8 @@ impl Catalog for HadoopCatalog {
 
     async fn register_table(&self, ident: &TableIdent, metadata_location: String) -> Result<Table> {
         let metadata = TableMetadata::read_from(&self.file_io, &metadata_location).await?;
-        self.commit_first_version(ident, metadata.into()).await
+        self.commit_first_version(ident, metadata.into(), false)
+            .await
     }
 
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
@@ -242,7 +243,7 @@ impl Catalog for HadoopCatalog {
         let staged_location = table.metadata_location_result()?.to_string();
         self.refuse_custom_location(table.identifier(), table.metadata())?;
         let published = self
-            .commit_first_version(table.identifier(), table.metadata_ref())
+            .commit_first_version(table.identifier(), table.metadata_ref(), true)
             .await?;
         self.discard_staged(&staged_location).await;
         Ok(published)

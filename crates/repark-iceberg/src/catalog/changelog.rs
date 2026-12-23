@@ -131,7 +131,7 @@ impl TableProvider for ChangelogTableProvider {
             table: self.table.clone(),
             window: self.window,
             schema: Arc::clone(&output_schema),
-            filter: iceberg_predicate_from_filters(filters),
+            filter: iceberg_predicate_from_filters(&self.table, filters),
         });
         Ok(Arc::new(StreamingTableExec::try_new(
             output_schema,
