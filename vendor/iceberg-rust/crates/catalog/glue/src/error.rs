@@ -19,7 +19,8 @@ use std::fmt::Debug;
 
 use anyhow::anyhow;
 use aws_sdk_glue::config::http::HttpResponse;
-use iceberg::{Error, ErrorKind};
+use aws_sdk_glue::error::{ProvideErrorMetadata, SdkError};
+use iceberg::{Error, ErrorKind, NamespaceIdent, TableIdent};
 
 /// Format AWS SDK error into iceberg error
 pub(crate) fn from_aws_sdk_error<T>(error: aws_sdk_glue::error::SdkError<T>) -> Error
@@ -29,6 +30,59 @@ where T: Debug {
         "Operation failed for hitting aws sdk error".to_string(),
     )
     .with_source(anyhow!("aws sdk error: {error:?}"))
+}
+
+const ENTITY_NOT_FOUND: &str = "EntityNotFoundException";
+const ALREADY_EXISTS: &str = "AlreadyExistsException";
+
+#[derive(Clone, Copy)]
+pub(crate) enum Asked<'a> {
+    Namespace(&'a NamespaceIdent),
+    NewNamespace(&'a NamespaceIdent),
+    Table(&'a TableIdent),
+    NewTable(&'a TableIdent),
+}
+
+pub(crate) fn from_glue_answer<T>(error: SdkError<T>, asked: Asked<'_>) -> Error
+where T: ProvideErrorMetadata + Debug {
+    let code = error
+        .as_service_error()
+        .and_then(ProvideErrorMetadata::code);
+    let answered = match (asked, code) {
+        (Asked::Namespace(namespace), Some(ENTITY_NOT_FOUND)) => no_such_namespace(namespace),
+        (Asked::NewTable(table), Some(ENTITY_NOT_FOUND)) => no_such_namespace(table.namespace()),
+        (Asked::Table(table), Some(ENTITY_NOT_FOUND)) => no_such_table(table),
+        (Asked::NewNamespace(namespace), Some(ALREADY_EXISTS)) => namespace_exists(namespace),
+        (Asked::NewTable(table), Some(ALREADY_EXISTS)) => table_exists(table),
+        _ => return from_aws_sdk_error(error),
+    };
+    tracing::debug!(?error, "the service answer behind {answered}");
+    answered
+}
+
+pub(crate) fn no_such_namespace(namespace: &NamespaceIdent) -> Error {
+    Error::new(
+        ErrorKind::NamespaceNotFound,
+        format!("No such namespace: {namespace:?}"),
+    )
+}
+
+pub(crate) fn no_such_table(table: &TableIdent) -> Error {
+    Error::new(ErrorKind::TableNotFound, format!("No such table: {table:?}"))
+}
+
+fn namespace_exists(namespace: &NamespaceIdent) -> Error {
+    Error::new(
+        ErrorKind::NamespaceAlreadyExists,
+        format!("Cannot create namespace {namespace:?}. Namespace already exists."),
+    )
+}
+
+fn table_exists(table: &TableIdent) -> Error {
+    Error::new(
+        ErrorKind::TableAlreadyExists,
+        format!("Cannot create table {table:?}. Table already exists."),
+    )
 }
 
 /// Format AWS Build error into iceberg error
@@ -214,5 +268,68 @@ mod tests {
             classify_commit_send_disposition(&reset),
             CommitSendDisposition::MaybeSent
         ));
+    }
+
+    #[test]
+    fn test_service_answers_map_to_the_local_catalog_errors_without_the_sdk_text() {
+        use aws_sdk_glue::error::ErrorMetadata;
+        use aws_sdk_glue::operation::get_table::GetTableError;
+
+        let answer = |code: &str| {
+            SdkError::service_error(
+                GetTableError::generic(
+                    ErrorMetadata::builder()
+                        .code(code)
+                        .message("said by the service")
+                        .build(),
+                ),
+                response(400),
+            )
+        };
+        let namespace = NamespaceIdent::new("ns".to_string());
+        let table = TableIdent::new(namespace.clone(), "t".to_string());
+        let cases = [
+            (
+                ENTITY_NOT_FOUND,
+                Asked::Table(&table),
+                ErrorKind::TableNotFound,
+                format!("No such table: {table:?}"),
+            ),
+            (
+                ENTITY_NOT_FOUND,
+                Asked::Namespace(&namespace),
+                ErrorKind::NamespaceNotFound,
+                format!("No such namespace: {namespace:?}"),
+            ),
+            (
+                ENTITY_NOT_FOUND,
+                Asked::NewTable(&table),
+                ErrorKind::NamespaceNotFound,
+                format!("No such namespace: {namespace:?}"),
+            ),
+            (
+                ALREADY_EXISTS,
+                Asked::NewTable(&table),
+                ErrorKind::TableAlreadyExists,
+                format!("Cannot create table {table:?}. Table already exists."),
+            ),
+            (
+                ALREADY_EXISTS,
+                Asked::NewNamespace(&namespace),
+                ErrorKind::NamespaceAlreadyExists,
+                format!("Cannot create namespace {namespace:?}. Namespace already exists."),
+            ),
+        ];
+        for (code, asked, kind, message) in cases {
+            let error = from_glue_answer(answer(code), asked);
+            assert_eq!(error.kind(), kind);
+            assert_eq!(error.message(), message);
+            assert!(!error.to_string().contains("said by the service"));
+        }
+        let other = from_glue_answer(answer("AccessDeniedException"), Asked::Table(&table));
+        assert_eq!(other.kind(), ErrorKind::Unexpected);
+        assert!(other.to_string().contains("AccessDeniedException"));
+        let unasked = from_glue_answer(answer(ALREADY_EXISTS), Asked::Table(&table));
+        assert_eq!(unasked.kind(), ErrorKind::Unexpected);
     }
 }

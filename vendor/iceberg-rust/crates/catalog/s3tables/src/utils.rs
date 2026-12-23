@@ -19,8 +19,9 @@ use std::collections::HashMap;
 
 use aws_config::{BehaviorVersion, Region, SdkConfig};
 use aws_sdk_s3tables::config::Credentials;
+use aws_sdk_s3tables::error::{ProvideErrorMetadata, SdkError};
 use iceberg::spec::{TableMetadata, TableProperties};
-use iceberg::{Error, ErrorKind, Result};
+use iceberg::{Error, ErrorKind, NamespaceIdent, Result, TableIdent};
 
 /// Property aws profile name
 pub const AWS_PROFILE_NAME: &str = "profile_name";
@@ -80,6 +81,74 @@ where T: std::fmt::Debug {
     )
 }
 
+const NOT_FOUND: &str = "NotFoundException";
+const CONFLICT: &str = "ConflictException";
+
+#[derive(Clone, Copy)]
+pub(crate) enum Asked<'a> {
+    Namespace(&'a NamespaceIdent),
+    NewNamespace(&'a NamespaceIdent),
+    EmptyNamespace(&'a NamespaceIdent),
+    Table(&'a TableIdent),
+    NewTable(&'a TableIdent),
+    Renamed(&'a TableIdent, &'a TableIdent),
+}
+
+pub(crate) fn from_s3tables_answer<T>(error: SdkError<T>, asked: Asked<'_>) -> Error
+where T: ProvideErrorMetadata + std::fmt::Debug {
+    let code = error
+        .as_service_error()
+        .and_then(ProvideErrorMetadata::code);
+    match (asked, code) {
+        (Asked::Namespace(namespace) | Asked::EmptyNamespace(namespace), Some(NOT_FOUND)) => {
+            no_such_namespace(namespace)
+        }
+        (Asked::NewTable(table), Some(NOT_FOUND)) => no_such_namespace(table.namespace()),
+        (Asked::Table(table) | Asked::Renamed(table, _), Some(NOT_FOUND)) => no_such_table(table),
+        (Asked::NewNamespace(namespace), Some(CONFLICT)) => Error::new(
+            ErrorKind::NamespaceAlreadyExists,
+            format!("Cannot create namespace {namespace:?}. Namespace already exists."),
+        ),
+        (Asked::EmptyNamespace(namespace), Some(CONFLICT)) => Error::new(
+            ErrorKind::NamespaceNotEmpty,
+            format!("Namespace {} is not empty.", namespace.join(".")),
+        ),
+        (Asked::NewTable(table) | Asked::Renamed(_, table), Some(CONFLICT)) => Error::new(
+            ErrorKind::TableAlreadyExists,
+            format!("Cannot create table {table:?}. Table already exists."),
+        ),
+        _ => from_aws_sdk_error(error),
+    }
+}
+
+pub(crate) fn no_such_namespace(namespace: &NamespaceIdent) -> Error {
+    Error::new(
+        ErrorKind::NamespaceNotFound,
+        format!("No such namespace: {namespace:?}"),
+    )
+}
+
+pub(crate) fn no_such_table(table: &TableIdent) -> Error {
+    Error::new(ErrorKind::TableNotFound, format!("No such table: {table:?}"))
+}
+
+pub(crate) fn refuse_namespace_properties(
+    namespace: &NamespaceIdent,
+    properties: &HashMap<String, String>,
+) -> Result<()> {
+    let Some(property) = properties.keys().min() else {
+        return Ok(());
+    };
+    Err(Error::new(
+        ErrorKind::FeatureUnsupported,
+        format!(
+            "Cannot create namespace {}: the s3tables catalog keeps no namespace properties, so \
+             property `{property}` is not supported",
+            namespace.join(".")
+        ),
+    ))
+}
+
 fn under_warehouse(path: &str, warehouse: &str) -> bool {
     let warehouse = warehouse.trim_end_matches('/');
     let path = path.trim_end_matches('/');
@@ -130,4 +199,80 @@ pub(crate) fn ensure_no_write_path_override(properties: &HashMap<String, String>
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use aws_sdk_s3tables::config::http::HttpResponse;
+    use aws_sdk_s3tables::error::ErrorMetadata;
+    use aws_sdk_s3tables::operation::get_table::GetTableError;
+
+    use super::*;
+
+    fn answer(code: &str) -> SdkError<GetTableError> {
+        SdkError::service_error(
+            GetTableError::generic(
+                ErrorMetadata::builder()
+                    .code(code)
+                    .message("said by the service")
+                    .build(),
+            ),
+            HttpResponse::new(400.try_into().expect("a valid HTTP status"), "".into()),
+        )
+    }
+
+    #[test]
+    fn test_service_answers_map_to_the_local_catalog_errors_without_the_sdk_text() {
+        let namespace = NamespaceIdent::new("ns".to_string());
+        let table = TableIdent::new(namespace.clone(), "t".to_string());
+        let other = TableIdent::new(namespace.clone(), "u".to_string());
+        let cases = [
+            (NOT_FOUND, Asked::Table(&table), ErrorKind::TableNotFound),
+            (NOT_FOUND, Asked::Renamed(&table, &other), ErrorKind::TableNotFound),
+            (NOT_FOUND, Asked::Namespace(&namespace), ErrorKind::NamespaceNotFound),
+            (NOT_FOUND, Asked::EmptyNamespace(&namespace), ErrorKind::NamespaceNotFound),
+            (NOT_FOUND, Asked::NewTable(&table), ErrorKind::NamespaceNotFound),
+            (CONFLICT, Asked::NewTable(&table), ErrorKind::TableAlreadyExists),
+            (CONFLICT, Asked::Renamed(&table, &other), ErrorKind::TableAlreadyExists),
+            (CONFLICT, Asked::NewNamespace(&namespace), ErrorKind::NamespaceAlreadyExists),
+            (CONFLICT, Asked::EmptyNamespace(&namespace), ErrorKind::NamespaceNotEmpty),
+        ];
+        for (code, asked, kind) in cases {
+            let error = from_s3tables_answer(answer(code), asked);
+            assert_eq!(error.kind(), kind, "{code}");
+            assert!(!error.to_string().contains("said by the service"));
+        }
+        assert_eq!(
+            from_s3tables_answer(answer(NOT_FOUND), Asked::Table(&table)).message(),
+            format!("No such table: {table:?}")
+        );
+        assert_eq!(
+            from_s3tables_answer(answer(CONFLICT), Asked::Renamed(&table, &other)).message(),
+            format!("Cannot create table {other:?}. Table already exists.")
+        );
+        assert_eq!(
+            from_s3tables_answer(answer(CONFLICT), Asked::EmptyNamespace(&namespace)).message(),
+            "Namespace ns is not empty."
+        );
+        let refused = from_s3tables_answer(answer("BadRequestException"), Asked::Table(&table));
+        assert_eq!(refused.kind(), ErrorKind::Unexpected);
+        assert!(refused.to_string().contains("BadRequestException"));
+    }
+
+    #[test]
+    fn test_a_namespace_property_is_refused_by_name() {
+        let namespace = NamespaceIdent::new("ns".to_string());
+        assert!(refuse_namespace_properties(&namespace, &HashMap::new()).is_ok());
+        let properties = HashMap::from([
+            ("location".to_string(), "s3://b/ns".to_string()),
+            ("comment".to_string(), "why".to_string()),
+        ]);
+        let error = refuse_namespace_properties(&namespace, &properties).expect_err("refused");
+        assert_eq!(error.kind(), ErrorKind::FeatureUnsupported);
+        assert_eq!(
+            error.message(),
+            "Cannot create namespace ns: the s3tables catalog keeps no namespace properties, so \
+             property `comment` is not supported"
+        );
+    }
 }

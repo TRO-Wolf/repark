@@ -762,6 +762,9 @@ pub(crate) async fn resolve_table_create_location(
             "create location resolver reached for service-managed catalog `{catalog_name}` — \
              create-first routing bug"
         ))),
+        LocationPolicy::DatabaseUnderWarehouse { warehouse } => Ok(
+            LocationPolicy::database_table_location(&warehouse, namespace_ident, table),
+        ),
         LocationPolicy::RequireExplicitLocation => Err(DataFusionError::Plan(format!(
             "cannot resolve a storage location for create target `{full_name}`: namespace \
              `{namespace_ident}` in catalog `{catalog_name}` has no `location` (or \

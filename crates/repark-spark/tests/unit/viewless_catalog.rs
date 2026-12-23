@@ -204,3 +204,61 @@ async fn test_views_refuse_on_glue_and_s3tables() {
         assert_view_unsupported(error, name, false);
     }
 }
+
+#[tokio::test]
+async fn test_views_refuse_on_service_catalogs_without_a_view_warehouse() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, mut catalogs) = setup(&wh).await;
+    let policies = [
+        (
+            "gc",
+            LocationPolicy::DatabaseUnderWarehouse {
+                warehouse: "s3://bucket/warehouse".to_string(),
+            },
+        ),
+        ("sc", LocationPolicy::ServiceManagedLocation),
+        ("rc", LocationPolicy::RequireExplicitLocation),
+    ];
+    for (name, policy) in policies {
+        let warehouse = wh.path().join(name);
+        std::fs::create_dir_all(&warehouse).unwrap();
+        let inner: Arc<dyn Catalog> = Arc::new(
+            MemoryCatalogBuilder::default()
+                .with_storage_factory(Arc::new(LocalFsStorageFactory))
+                .load(
+                    "viewless",
+                    HashMap::from([(
+                        MEMORY_CATALOG_WAREHOUSE.to_string(),
+                        warehouse.to_str().unwrap().to_string(),
+                    )]),
+                )
+                .await
+                .unwrap(),
+        );
+        inner
+            .create_namespace(&NamespaceIdent::new("ns".to_string()), HashMap::new())
+            .await
+            .unwrap();
+        let stub: Arc<dyn Catalog> = Arc::new(ViewlessCatalog { inner });
+        repark_iceberg::catalog::register_iceberg_catalog(&ctx, name, stub.clone())
+            .await
+            .unwrap();
+        catalogs.insert(name.to_string(), stub, policy);
+        let error = execute(
+            &ctx,
+            &catalogs,
+            &format!("CREATE VIEW {name}.ns.v AS SELECT 1 AS id"),
+        )
+        .await
+        .expect_err("CREATE VIEW on a viewless service catalog must refuse");
+        assert_view_unsupported(error, name, false);
+        let error = execute(
+            &ctx,
+            &catalogs,
+            &format!("CREATE OR REPLACE VIEW {name}.ns.v AS SELECT 1 AS id"),
+        )
+        .await
+        .expect_err("CREATE OR REPLACE VIEW on a viewless service catalog must refuse");
+        assert_view_unsupported(error, name, true);
+    }
+}
