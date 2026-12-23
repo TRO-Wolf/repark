@@ -153,7 +153,7 @@ The Makefile and CI run the following checks unless noted otherwise.
   crate-DAG SSOT; it checks hand-written maps and never writes one.
 - *Vendored Iceberg* (`scripts/check_iceberg_vendor.py`) — every file under `vendor/iceberg-rust/`
   matches its recorded SHA-256 and mode. The clippy, panic-ban, rustfmt and file-size gates do not
-  cover that tree.
+  cover that tree; the `unsafe_code` lint does (see "Formatting + house style").
 - *parity-live dual-wire* (`scripts/check_parity_live_dual_wire.py`) — the `make` target and the
   workflow compared on load-bearing tokens, and every live facade test module in exactly one
   shard; fail-closed on a parse miss.
@@ -216,7 +216,9 @@ disk that fills halts a campaign mid-unit.
 
 - **Rust:** rustfmt `max_width = 100`, edition 2024 (`rustfmt.toml`); one blank line between
   top-level items; clippy `all` + `pedantic`, `-D warnings`; `unsafe_code = "forbid"` everywhere
-  except `repark-python`. Keep existing section banners and use the per-crate maps.
+  except `repark-python`. The vendored Iceberg workspace forbids it too, in its own build and when
+  RePark builds its crates by path; `iceberg-datafusion` forbids it in its library and denies it in
+  its tests, two of which allow it. Keep existing section banners and use the per-crate maps.
 - **Python:** ruff lint + format, `line-length = 100`; type hints on every signature; Pydantic v2
   for structured config; `pathlib`; `logging` not `print`; never a bare `except`.
 - **TOML:** taplo format + lint. **Spelling:** typos (domain vocabulary is allow-listed in

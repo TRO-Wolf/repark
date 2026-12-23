@@ -16,3 +16,6 @@ test-support = []
 apache-avro = { workspace = true }
 repark-iceberg-error = { workspace = true }
 serde_json = { workspace = true }
+
+[lints]
+workspace = true

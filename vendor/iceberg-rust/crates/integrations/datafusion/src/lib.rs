@@ -15,6 +15,8 @@
 // specific language governing permissions and limitations
 // under the License.
 
+#![forbid(unsafe_code)]
+
 mod catalog;
 pub use catalog::*;
 mod catalog_uuid_text;
