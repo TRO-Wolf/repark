@@ -276,7 +276,7 @@ def _native_notebook_html(frame: DataFrame) -> str:
     shown = table.slice(0, max_rows)
     return notebook_html._format_html_table(
         list(shown.schema.names),
-        [str(field.type) for field in shown.schema],
+        _display_type_labels_from_arrow(shown, style="polars"),
         notebook_html._native_rows(shown),
         has_more=has_more,
         max_rows=max_rows,
@@ -292,14 +292,13 @@ def _spark_notebook_html(frame: DataFrame) -> str | None:
     max_rows, truncate = _eager_eval_limits(frame)
     try:
         table = _notebook_preview(frame, max_rows + 1)
-        types = [type_text for _, type_text in frame.dtypes]
     except RuntimeError as error:
         return notebook_html._format_html_notice(f"DataFrame[<error>: {error}]")
     has_more = table.num_rows > max_rows
     shown = table.slice(0, max_rows)
     return notebook_html._format_html_table(
         list(shown.column_names),
-        types,
+        _display_type_labels_from_arrow(shown, style=_resolve_display_style(frame)),
         notebook_html._spark_rows(shown),
         truncate=truncate,
         has_more=has_more,

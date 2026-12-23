@@ -6668,9 +6668,10 @@ pattern): the claim is about the *error class hierarchy*, not a value.
 ### FA-7 — a notebook shows the RePark table by default; PySpark shows no HTML until eagerEval is on
 
 - **repark** — under the default display style `polars`, and under `duckdb`, `DataFrame._repr_html_()` returns the
-  table of `TRO-Wolf/repark-dotnet` byte for byte: each column name with its type text under it, `NULL` in
+  table of `TRO-Wolf/repark-dotnet` byte for byte: each column name with its type under it, `NULL` in
   italics, cells cut at `spark.sql.repl.eagerEval.truncate` (20), at most `spark.sql.repl.eagerEval.maxNumRows`
-  (20) rows and a row-count footer. A notebook cell that ends with a DataFrame therefore runs its plan for 21 rows.
+  (20) rows and a row-count footer. The type under each name is the label the type row of `show()` prints under
+  that style, Polars's name or DuckDB's (since 2026-12-23), not the reference's type text. A notebook cell that ends with a DataFrame therefore runs its plan for 21 rows.
   `spark.sql.repl.eagerEval.enabled = false` returns `None`. A `repark.sql()` frame always shows the table. Design,
   measurement and the cases where the table prints a value unlike `show()`:
   [design/notebook-display-2026-12-22.md](design/notebook-display-2026-12-22.md).
@@ -6679,8 +6680,9 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   *(oracle: documented — the `spark.sql.repl.eagerEval.enabled` documentation and PySpark's `_repr_html_`; the
   `spark` style's answers are pinned unchanged.)*
 - **Pin** — `python/repark/tests/dataframe/test_notebook_display.py::test_the_notebook_table_is_the_reference_table`,
-  `::test_styled_repr_html_follows_eager_eval_enabled`, `::test_spark_style_keeps_pyspark_answers` and
-  `::test_spark_style_keeps_pyspark_table`.
+  `::test_the_type_line_is_the_type_row_of_show`, `::test_styled_repr_html_follows_eager_eval_enabled`,
+  `::test_spark_style_keeps_pyspark_answers` and `::test_spark_style_keeps_pyspark_table`;
+  `test_display_type_labels.py` for the labels.
 - **Rationale** — DECLARED, owner decision (2026-12-22): "I want it ours to look exactly like the reparkdotnet one
   when I look at a dataframe in a jupyter notebook"; "mostly I want that formatting as I absolutely love that."
   `repark.display.style = spark` (or `REPARK_DISPLAY_STYLE=spark`) restores PySpark's answer on the Spark door. The

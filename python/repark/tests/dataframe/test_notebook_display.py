@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import functools
+import html
 import io
 import json
+import re
 from collections.abc import Iterator
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -15,6 +17,7 @@ import pytest
 import repark
 from repark import ReparkSession
 from repark import functions as F  # noqa: N812
+from repark.spark.dataframe import display
 from repark.spark.session import _DISPLAY_STYLE_KEY
 
 _RECORDED = json.loads(
@@ -23,6 +26,10 @@ _RECORDED = json.loads(
 _TABLE = '<div style="overflow-x:auto;"><table style="border-collapse:collapse;'
 _NOTICE = '<pre style="font-family:var(--jp-code-font-family,monospace);font-size:0.9em;">'
 _TOP_20 = 'margin-top:4px;">only showing top 20 rows</div></div>'
+_TYPE_LINE = re.compile(
+    r'(<div style="font-weight:normal;font-size:0\.85em;opacity:0\.7;">)(.*?)(</div>)'
+)
+_WIDE = (("repark.display.max_cols", "100"),)
 
 
 def _session(
@@ -40,8 +47,48 @@ def _frame(case: cases.Case, session: ReparkSession) -> Any:
     return frame.drop(*case.drop) if case.drop else frame
 
 
-def _recorded(name: str) -> Any:
-    return _RECORDED["cases"][name]["html"]
+def _recorded(name: str, labels: list[str]) -> Any:
+    return _with_type_line(_RECORDED["cases"][name]["html"], labels)
+
+
+def _first_round_types(spark_types: list[str] | None, table: pa.Table, *, style: str) -> list[str]:
+    if spark_types is not None:
+        return list(spark_types)
+    return [str(field.type) for field in table.schema]
+
+
+def _type_texts(monkeypatch: pytest.MonkeyPatch, spark_types: list[str] | None) -> None:
+    monkeypatch.setattr(
+        display,
+        "_display_type_labels_from_arrow",
+        functools.partial(_first_round_types, spark_types),
+    )
+
+
+def _type_line(page: str) -> list[str]:
+    return [html.unescape(match.group(2)) for match in _TYPE_LINE.finditer(page)]
+
+
+def _with_type_line(page: str, labels: list[str]) -> str:
+    texts = iter(labels)
+    return _TYPE_LINE.sub(
+        lambda match: match.group(1) + html.escape(next(texts)) + match.group(3), page
+    )
+
+
+def _show_type_row(rendered: str, style: str) -> list[str]:
+    lines = rendered.split("\n")
+    if style == "polars":
+        rows = [lines[at + 1] for at, line in enumerate(lines) if line.startswith("│ ---")]
+        separator = "┆"
+    else:
+        rows = lines[2:3] if lines[0].startswith("┌─") else []
+        separator = "│"
+    return [cell.strip() for row in rows for cell in row.strip("│").split(separator)]
+
+
+def _wide_session_ints(frame: Any) -> tuple[int, int, int]:
+    return (20, 100, 20)
 
 
 def _spied(calls: list[int], value: int | None) -> int | None:
@@ -116,7 +163,50 @@ def test_the_notebook_table_is_the_reference_table(
                 frame._repr_html_()
             assert f"ValueError: {caught.value}" == recorded["raises"]
         else:
-            assert frame._repr_html_() == recorded["html"]
+            with monkeypatch.context() as patch:
+                _type_texts(patch, case.types if case.door == "spark" else None)
+                assert frame._repr_html_() == recorded["html"]
+            if recorded["html"] is not None and case.error is None and not case.closed:
+                style = "duckdb" if ("repark.display.style", "duckdb") in case.builder else "polars"
+                labels = display._display_type_labels_from_arrow(cases.table(case), style=style)
+                assert frame._repr_html_() == _with_type_line(recorded["html"], labels)
+    finally:
+        session.stop()
+
+
+_TYPE_LINE_RUNS = [
+    (case, style)
+    for case in cases.CASES
+    if case.error is None
+    and not case.closed
+    and _RECORDED["cases"][case.name].get("html") is not None
+    for style in (("polars", "duckdb") if case.door == "spark" else ("native",))
+]
+
+
+@pytest.mark.parametrize(
+    ("case", "style"),
+    _TYPE_LINE_RUNS,
+    ids=[f"{case.name}-{style}" for case, style in _TYPE_LINE_RUNS],
+)
+def test_the_type_line_is_the_type_row_of_show(
+    case: cases.Case, style: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    chosen = () if style == "native" else (("repark.display.style", style),)
+    session = _session(monkeypatch, (*case.builder, *_WIDE, *chosen))
+    try:
+        frame = _frame(case, session)
+        if style == "native":
+            monkeypatch.setattr(display, "_display_session_ints", _wide_session_ints)
+            rendered, _ = display._render_styled_show(frame, "polars", n=20, truncate_at=20)
+        else:
+            buffer = io.StringIO()
+            with redirect_stdout(buffer):
+                frame.show()
+            rendered = buffer.getvalue()
+        line = _type_line(frame._repr_html_())
+        assert line == _show_type_row(rendered, "polars" if style == "native" else style)
+        assert len(line) == len(case.schema)
     finally:
         session.stop()
 
@@ -125,8 +215,12 @@ def test_a_fresh_session_shows_the_table_on_both_doors(monkeypatch: pytest.Monke
     session = _session(monkeypatch)
     try:
         assert session.display_style == "polars"
-        assert session.sql("SELECT id FROM range(25)")._repr_html_() == _recorded("spark_rows_25")
-        assert repark.sql("SELECT * FROM range(25)")._repr_html_() == _recorded("native_rows_25")
+        assert session.sql("SELECT id FROM range(25)")._repr_html_() == _recorded(
+            "spark_rows_25", ["i64"]
+        )
+        assert repark.sql("SELECT * FROM range(25)")._repr_html_() == _recorded(
+            "native_rows_25", ["i64"]
+        )
     finally:
         session.stop()
 
@@ -138,16 +232,16 @@ def test_runtime_settings_switch_the_table_as_builder_settings_do(
     try:
         frame = session.sql("SELECT id FROM range(21)")
         session.conf.set("spark.sql.repl.eagerEval.maxNumRows", 5)
-        assert frame._repr_html_() == _recorded("spark_max_rows_5")
+        assert frame._repr_html_() == _recorded("spark_max_rows_5", ["i64"])
         session.conf.set("spark.sql.repl.eagerEval.enabled", False)
         assert frame._repr_html_() is None
         session.conf.set("spark.sql.repl.eagerEval.enabled", "auto")
-        assert frame._repr_html_() == _recorded("spark_max_rows_5")
+        assert frame._repr_html_() == _recorded("spark_max_rows_5", ["i64"])
         session.conf.unset("spark.sql.repl.eagerEval.maxNumRows")
-        assert frame._repr_html_() == _recorded("spark_rows_21")
+        assert frame._repr_html_() == _recorded("spark_rows_21", ["i64"])
         session.conf.set("spark.sql.repl.eagerEval.truncate", 5)
         assert session.sql(cases.SPARK_CASES[0].query)._repr_html_() == _recorded(
-            "spark_truncate_5"
+            "spark_truncate_5", ["str"] * 9
         )
     finally:
         session.stop()
@@ -163,7 +257,9 @@ def test_styled_repr_html_follows_eager_eval_enabled(
         session.conf.set("spark.sql.repl.eagerEval.enabled", "false")
         assert frame._repr_html_() is None
         session.conf.set("spark.sql.repl.eagerEval.enabled", "true")
-        assert frame._repr_html_() == _recorded("spark_rows_25")
+        assert frame._repr_html_() == _recorded(
+            "spark_rows_25", ["i64" if style == "polars" else "int64"]
+        )
     finally:
         session.stop()
 
@@ -200,7 +296,9 @@ def test_the_native_door_shows_the_table_under_every_style_setting(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("REPARK_DISPLAY_STYLE", "spark")
-    assert repark.sql("SELECT * FROM range(25)")._repr_html_() == _recorded("native_rows_25")
+    assert repark.sql("SELECT * FROM range(25)")._repr_html_() == _recorded(
+        "native_rows_25", ["i64"]
+    )
 
 
 def test_displaying_a_frame_writes_nothing(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

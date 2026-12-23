@@ -36,6 +36,7 @@ python/repark/tests/dataframe/test_display_bridge_1.py	2	0.153
 python/repark/tests/dataframe/test_display_lazy_1.py	3	1.051
 python/repark/tests/dataframe/test_display_polars_default.py	1	0.604
 python/repark/tests/dataframe/test_display_styles.py	1	0.372
+python/repark/tests/dataframe/test_display_type_labels.py	1	0
 python/repark/tests/dataframe/test_drop_duplicates_schema.py	1	0.712
 python/repark/tests/dataframe/test_dynamic_flatten.py	4	2.317
 python/repark/tests/dataframe/test_dynamic_flatten_divergences.py	1	0.166

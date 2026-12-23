@@ -26,6 +26,10 @@ what the reference passes in through the matching door:
 - the native door (`repark.sql()`) follows the reference's own module: type text `str(field.type)`, cells
   `str(value)` of `to_pylist()`, 20 rows cut at 20, no setting.
 
+Since 2026-12-23 the type text is no longer the reference's: under each name the table prints the display
+style's name for the type, the label `show()` prints ([the type line follows the display style](#2026-12-23-the-type-line-follows-the-display-style)).
+Everything else is still the reference's bytes.
+
 ## Design
 
 1. **Where the HTML is built.** `python/repark/src/repark/spark/dataframe/notebook_html.py` holds the
@@ -48,11 +52,14 @@ what the reference passes in through the matching door:
 6. **A failing plan** (`RuntimeError`, which every engine and bridge error of RePark is) shows the notice
    `DataFrame[<error>: <message>]`. A stopped Spark-door session shows `DataFrame[<closed session>]`. A
    `ValueError` while converting rows propagates, as in the reference.
-7. **Spark-door type text** is `frame.dtypes`: RePark's `simpleString()`, which equals the reference's for
-   every type the reference can name (measured below), and names the four it cannot (`tinyint`, `smallint`,
-   `void`, `array<void>`).
-8. **Text output does not move.** `show()`, `repr()`, `printSchema()` and `explain()` are untouched; only
-   `_repr_html_` changes.
+7. **Type text** is, since 2026-12-23, the display style's name for the type: the labels of
+   `_display_type_labels_from_arrow`, the function `show()` uses ([the type line follows the display
+   style](#2026-12-23-the-type-line-follows-the-display-style)). Until then the Spark door printed `frame.dtypes`, RePark's `simpleString()`, which equals
+   the reference's for every type the reference can name (measured below) and names the four it cannot
+   (`tinyint`, `smallint`, `void`, `array<void>`); the native door printed Arrow's `str(field.type)`.
+8. **Text output does not move**, with one exception from 2026-12-23: under `polars` and `duckdb` the type row of
+   `show()` and of a lazy `repr()` prints the corrected labels. `printSchema()` and `explain()` are untouched, and
+   so is every text under `spark`.
 
 ## Lines taken from the reference
 
@@ -243,12 +250,13 @@ the default `polars`:
    day=datetime.date(2024, 1, 2))`; `show()` prints the `dict` with the same reprs.
 6. Against `polars` only: `nan` (`NaN`), `1e+20` (`1.0000e20`), `1e-07` (`0.0000001`), `0.30000000000000004`
    (`0.3`), `1.100000023841858` for a FLOAT 1.1 (`1.1`), `['a', '<b>']` (`["a", "<b>"]`), `[1, None]`
-   (`[1, null]`), `NULL` (`null`), a cut at 20 with `...` (30 with `…`), and the type text `bigint`, `string`,
-   `decimal(10,2)` (`i64`, `str`, `decimal[10,2]`; `duckdb` prints `int64`, `varchar`).
+   (`[1, null]`), `NULL` (`null`), and a cut at 20 with `...` (30 with `…`). Until 2026-12-23 the type text
+   differed too (`bigint`, `string`, `decimal(10,2)` against `i64`, `str`, `decimal[10,2]`); it is now the
+   label `show()` prints ([the type line follows the display style](#2026-12-23-the-type-line-follows-the-display-style)).
 
-Native door, against its `show()` (the `spark` style): booleans `True` / `False` against `true` / `false`; the type
-text is Arrow's (`int64`, `date32[day]`, `list<item: int64>`, `decimal128(10, 2)`, `timestamp[us, tz=UTC]`), which
-`show()` does not print. Every other measured cell is the same text.
+Native door, against its `show()` (the `spark` style): booleans `True` / `False` against `true` / `false`. Its
+type line was Arrow's text until 2026-12-23 (`int64`, `date32[day]`, `list<item: int64>`); it is now the Polars
+names (`i64`, `date`, `list[i64]`). Every other measured cell is the same text.
 
 ## Questions about the reference
 
@@ -258,7 +266,10 @@ The notebook follows the reference in each case; the owner decides whether the r
    `null`, and `_repr_html_` does not catch it, so its notebook shows a traceback and the text repr. Its engine never
    produces these; RePark's does (`CAST(x AS TINYINT)`, `SMALLINT`, `NULL AS v`, `array()`). RePark shows the table
    with its own `simpleString()`: `tinyint`, `smallint`, `void`, `array<void>`. The record marks these columns
-   (`types_the_reference_cannot_name`).
+   (`types_the_reference_cannot_name`). **Answered 2026-12-23** by the owner's word on the type line: RePark no
+   longer prints Spark's names there; it prints the display style's (`i8`, `i16`, `null`, `list[null]` under
+   `polars`; `int8`, `int16`, `"null"`, `"null"[]` under `duckdb`), so no type is left without a name
+   ([the type line follows the display style](#2026-12-23-the-type-line-follows-the-display-style)).
 2. **A map whose keys are arrays** (`map(array(1), 'x')`): the reference's `_row_converter` raises `ValueError: Spark
    map conversion requires hashable keys; use toArrow() to preserve entries` out of `_repr_html_`. RePark raises the
    same. A struct with two fields of one name fails the same way inside pyarrow's `to_pylist`.
@@ -275,6 +286,8 @@ The notebook follows the reference in each case; the owner decides whether the r
    `{a -> 1}`, `{1, x}`.
 7. **The native module's** structs are `dict` text (`{'a': 1, 'b': 'x'}`), its maps lists of pairs
    (`[('a', 1), ('b', 2)]`), and its type text Arrow's (`int64`, `list<item: int64>`), unlike its Spark module.
+   Since 2026-12-23 RePark's native door prints the Polars names on the type line instead; the cells are
+   unchanged.
 8. **The native module has no switch.** Neither `repark.display.style`, `REPARK_DISPLAY_STYLE` nor the eagerEval keys
    reach `repark.sql()` frames, so displaying one always runs its plan for 21 rows.
 
@@ -295,8 +308,10 @@ rows. Registered as [FA-7](../spark-sql-iceberg-parity.md#fa-7--a-notebook-shows
 
 ## Tests and re-recording
 
-- `python/repark/tests/dataframe/test_notebook_display.py`: byte equality for every case, both doors; the input
-  table and the Spark type text each case is measured on; the switches set at run time; the `spark` style;
+- `python/repark/tests/dataframe/test_notebook_display.py`: byte equality for every case, both doors, with the
+  first round's type texts put back (since 2026-12-23), and the same page with the style's labels on its type line;
+  the type line equal to the type row of `show()` per case and style; the input table and the Spark type text each
+  case is measured on; the switches set at run time; the `spark` style;
   writes nothing (files and snapshots of an Iceberg table, the result of an `INSERT`); a lazy frame stays lazy; a
   requested cache fills once; the bounded bridge peek; the error notices; `show()`, `repr()`, `printSchema()` and
   `explain()` unchanged by a display.
@@ -304,8 +319,13 @@ rows. Registered as [FA-7](../spark-sql-iceberg-parity.md#fa-7--a-notebook-shows
   `python python/repark/tests/dataframe/_record_notebook_display.py <checkout of TRO-Wolf/repark-dotnet> <commit>
   python/repark/tests/dataframe/notebook_display_reference.json`. Moving to a new commit means changing
   `REFERENCE_COMMIT` in `_notebook_display_cases.py` as well.
+- `python/repark/tests/dataframe/test_display_type_labels.py`: every label of `type_labels_reference.json`, both
+  styles, recorded from the real Polars and DuckDB by `_record_type_labels.py` over `_type_label_cases.py`
+  (command in [How the labels were measured](#how-the-labels-were-measured)).
 - The side-by-side page of ten cases:
-  `python python/repark/tests/dataframe/_write_notebook_display_proof.py <out.html>` with RePark installed.
+  `python python/repark/tests/dataframe/_write_notebook_display_proof.py <out.html>` with RePark installed. Since
+  2026-12-23 a heading reads `identical bytes but the type line, now …` when the page equals the reference's once
+  the first round's type texts are put back, and names the new labels.
 
 ## Pins retired by this change
 
@@ -315,3 +335,324 @@ rows. Registered as [FA-7](../spark-sql-iceberg-parity.md#fa-7--a-notebook-shows
   `test_notebook_display.py::test_spark_style_keeps_pyspark_table`.
 - `test_display_lazy_1.py::test_spark_door_and_str_and_html_unchanged` now asserts `_repr_html_() is None` under
   `spark` only; its `str`, `repr` and zero-UDF-call assertions are unchanged.
+
+## 2026-12-23: the type line follows the display style
+
+The owner, 2026-12-23: "can we keep the styling and output of the dataframe but for the types, can we have
+the types match or mimic polars and or duckdb? ie there wouldn't be void, it would be whatever the schema type
+is?"
+
+### The rule
+
+1. The table keeps its look and its cells byte for byte: the HTML and its styles, `NULL` in italics, the cut at
+   20 characters, the row limit, the footer, the notices, and a lazy frame stays lazy. Only the small type line
+   under each column name changes.
+2. The type line prints the display style's name for the type:
+   - `repark.display.style = polars` (the default): the name Polars prints;
+   - `repark.display.style = duckdb`: the name DuckDB prints;
+   - `repark.display.style = spark`: nothing changes; PySpark's HTML has no type line;
+   - a frame with no session style (the native door, `repark.sql()`): the Polars names.
+3. The type line and the type row of `show()` print the same labels for one frame and one style, by
+   construction: `_spark_notebook_html` and `_native_notebook_html` take the labels from
+   `_display_type_labels_from_arrow` over the preview table, the function `show()` and a lazy `repr()` already use.
+4. That function, through `polars_cells._arrow_pa_type_label`, now prints what Polars 2.2.0 and DuckDB 2.0.1
+   print for every Arrow type shape it handles. A type the style's library does not have is named by the other
+   library, else by Spark; never by Arrow's own text. A layout the library cannot import whose logical type it
+   has is named as that type: a list view as a list, a `decimal256` of precision 38 or less as that decimal, and a
+   struct holding a dictionary (Polars 2.2.0 panics importing it) as Polars's `struct[n]`.
+5. Because the function is shared, the type row of `show()` and of a lazy `repr()` changes under `polars` and
+   `duckdb` for exactly the types whose label was corrected. A `show()` column is as wide as its widest text, so a
+   shorter or longer label moves that column's border and padding; no cell text changes. Nothing changes under
+   `spark`: its `show()`, `repr()` and HTML print no type labels and do not call the function.
+
+### How the labels were measured
+
+`python/repark/tests/dataframe/_record_type_labels.py` loads a one-row column of each of the 192 Arrow types in
+`_type_label_cases.py` into the real Polars (`pl.from_arrow`, header row at full width, checked against the
+dtype's own text) and the real DuckDB (`duckdb.from_arrow(...).show(max_width=100000, max_col_width=100000)`, the
+type row of its box), and writes `type_labels_reference.json` with both versions, pyarrow's, and DuckDB's
+502 keywords. Where a library cannot load a type, the record says why (`error`), what it loaded instead
+(`loaded_as`) and which leaf it could not hold (`holes`): that leaf is replaced by a stand-in
+`decimal128(37, 20+i)`, the library prints the whole type around it, and the stand-in's text is replaced by the
+other library's name for the leaf (DuckDB's top-level name, Polars's name) or, where neither has it, Spark's. Run:
+
+```text
+uv run --no-project --python 3.12 --with duckdb==2.0.1 --with polars==2.2.0 --with pyarrow==27.0.0 \
+  python python/repark/tests/dataframe/_record_type_labels.py python/repark/tests/dataframe/type_labels_reference.json
+```
+
+The Arrow types RePark's engine returns were probed on both doors before choosing the list: the Spark door gives
+`int8` to `int64`, `float`, `double`, `decimal128`, `string`, `binary`, `date32[day]`, `timestamp[us, tz=UTC]`,
+`timestamp[us]`, `time64[ns]` (`TIME`), `month_day_nano_interval` (`INTERVAL '1' YEAR`, `INTERVAL '1' DAY`,
+`make_interval`), `null`, and lists (`element`), maps and structs of them; the native door also gives `uint8` to
+`uint64`, `halffloat`, `decimal32`, `decimal64`, `decimal256`, `large_string`, `large_binary`,
+`fixed_size_binary[n]`, `date64[ms]`, `time32[s]`, `time64[us]`, timestamps of every unit and zone
+(`arrow_cast`), `duration[s|ms|us|ns]`, dictionaries, `large_list`, `list_view`, `large_list_view` and
+`fixed_size_list`. Neither door returns a year-month or day-time interval (`arrow_cast` to them is refused); both
+carry intervals as `month_day_nano_interval`.
+
+### The names each library prints
+
+Polars 2.2.0: `i8` to `i64`, `u8` to `u64`, `f16`, `f32`, `f64`, `bool`, `null`, `decimal[p,s]`, `str` for every
+string layout, `cat` for a dictionary of strings and the value's name for any other dictionary, `binary` for every
+binary layout, `date`, `datetime[ms]` for a `date64`, `time` for every time unit, `datetime[unit]` and
+`datetime[unit, zone]` with unit `ms` for seconds and milliseconds, `μs` for microseconds, `ns` for nanoseconds;
+`duration[unit]` with the same units; `list[x]` for every variable-size list, `array[x, n]` for a fixed-size list
+and `array[x, (n1, n2)]` for fixed-size lists inside fixed-size lists; `struct[n]` with the field count;
+`map[k, v]`. A zone prints as given, except `+00:00` and `utc` (`UTC`), and a whole-hour offset `±HH:00` or
+`±HH00` (`Etc/GMT∓h`, from `+14` to `-12`; `+0000` is `Etc/GMT-0`, `-00:00` is `Etc/GMT+0`).
+
+DuckDB 2.0.1 names a type differently by position. At the top level and as the element of a list: `int8` to
+`int64`, `uint8` to `uint64`. Inside a struct, a map or a fixed-size list: `tinyint`, `smallint`, `integer`,
+`bigint`, `utinyint`, `usmallint`, `uinteger`, `ubigint`. Everywhere: `"null"`, `boolean`, `float`, `double`,
+`decimal(p,s)`, `varchar` for every string layout and a dictionary of strings, `blob` for every binary layout,
+`date` (`date32` and `date64`), `time`, `time_ns` (nanoseconds), `timestamp_s`, `timestamp_ms`, `timestamp`,
+`timestamp_ns`, `timestamp with time zone` for any zone and unit but nanoseconds, `timestamptz_ns`, `interval` for
+every duration and interval; `x[]` for a list, `x[n]` for a fixed-size list (`bigint[3][2]` for two of three);
+`struct(name type, …)` and `struct` with no fields; `map(k, v)`. A struct field name is written in double quotes
+when it is empty, starts with a digit, holds a character outside ASCII letters, digits and `_`, or is one of
+DuckDB's 502 keywords (`key`, `value`, `name`, `type`, `day`, …); a quote inside it is doubled; then ASCII
+letters are lowercased (`Key` prints `"key"`, `Abc` prints `abc`, `É` stays).
+
+### Where the style's library has no such type
+
+| Style | Arrow type | Printed | From |
+|---|---|---|---|
+| `polars` | `month_day_nano_interval` (every interval RePark returns) | `interval` | DuckDB |
+| `polars` | a timestamp whose zone is an offset that is not whole hours, or out of `+14` to `-12`, or malformed (`+05:30`, `+15:00`, `-13:00`, `+00`, `+5:00`) | `timestamp with time zone`, `timestamptz_ns` for nanoseconds | DuckDB |
+| `polars` | a decimal of precision over 38 (`decimal256(50, 2)`) | `decimal(50,2)` | Spark |
+| `duckdb` | `halffloat` | `f16` | Polars |
+| `duckdb` | a decimal of precision over 38 | `decimal(50,2)` | Spark |
+
+Inside a list, a struct or a map the same leaf takes the same name: `list[interval]`, `map[str, interval]`,
+`f16[]`, `struct(h f16)`, `list[decimal(50,2)]`.
+
+### What the function does not follow
+
+- Polars refuses a zone it does not know (`america/new_york`, `Utc`, `Z`); RePark has no time-zone database at
+  this point and prints such a zone as given. RePark's Spark door always returns `UTC`.
+- DuckDB prints `tuple(integer)` for a struct whose fields all have empty names; RePark prints
+  `struct("" integer)`. No RePark door makes such a struct: `named_struct` refuses an empty field name.
+- DuckDB cuts a long type text in its own box to the terminal width; RePark prints it whole.
+- Union, run-end-encoded and extension types: no RePark door returns them (`arrow_cast` refuses `Union` and
+  `RunEndEncoded`); the function keeps its previous text for them.
+
+### Labels per style
+
+Generated from `type_labels_reference.json`. ¹ the library cannot load the type; the leaf it cannot hold is named
+by the other library. ² as ¹, named by Spark. ³ the library cannot import this layout; named as the logical type.
+"was" is the label before this change.
+
+| Arrow type | `polars` | `duckdb` |
+|---|---|---|
+| `null` | `null` | `"null"` (was `null`) |
+| `bool` | `bool` | `boolean` |
+| `int8` | `i8` | `int8` |
+| `int16` | `i16` | `int16` |
+| `int32` | `i32` | `int32` |
+| `int64` | `i64` | `int64` |
+| `uint8` | `u8` | `uint8` |
+| `uint16` | `u16` | `uint16` |
+| `uint32` | `u32` | `uint32` |
+| `uint64` | `u64` | `uint64` |
+| `halffloat` | `f16` (was `f32`) | `f16` ¹ (was `float`) |
+| `float` | `f32` | `float` |
+| `double` | `f64` | `double` |
+| `decimal32(5, 2)` | `decimal[5,2]` | `decimal(5,2)` |
+| `decimal64(12, 2)` | `decimal[12,2]` | `decimal(12,2)` |
+| `decimal128(1, 0)` | `decimal[1,0]` | `decimal(1,0)` |
+| `decimal128(10, 2)` | `decimal[10,2]` | `decimal(10,2)` |
+| `decimal128(38, 10)` | `decimal[38,10]` | `decimal(38,10)` |
+| `decimal256(20, 2)` | `decimal[20,2]` ³ | `decimal(20,2)` ³ |
+| `decimal256(38, 2)` | `decimal[38,2]` ³ | `decimal(38,2)` ³ |
+| `decimal256(50, 2)` | `decimal(50,2)` ² (was `decimal[50,2]`) | `decimal(50,2)` ² |
+| `decimal256(76, 10)` | `decimal(76,10)` ² (was `decimal[76,10]`) | `decimal(76,10)` ² |
+| `string` | `str` | `varchar` |
+| `large_string` | `str` | `varchar` |
+| `string_view` | `str` | `varchar` |
+| `binary` | `binary` | `blob` (was `binary`) |
+| `large_binary` | `binary` (was `large_binary`) | `blob` (was `large_binary`) |
+| `binary_view` | `binary` (was `binary_view`) | `blob` (was `binary_view`) |
+| `fixed_size_binary[2]` | `binary` (was `fixed_size_binary[2]`) | `blob` (was `fixed_size_binary[2]`) |
+| `fixed_size_binary[16]` | `binary` (was `fixed_size_binary[16]`) | `blob` (was `fixed_size_binary[16]`) |
+| `date32[day]` | `date` | `date` |
+| `date64[ms]` | `datetime[ms]` (was `date`) | `date` |
+| `time32[s]` | `time` | `time` (was `time32[s]`) |
+| `time32[ms]` | `time` | `time` (was `time32[ms]`) |
+| `time64[us]` | `time` | `time` (was `time64[us]`) |
+| `time64[ns]` | `time` | `time_ns` (was `time64[ns]`) |
+| `timestamp[s]` | `datetime[ms]` | `timestamp_s` (was `timestamp`) |
+| `timestamp[ms]` | `datetime[ms]` | `timestamp_ms` (was `timestamp`) |
+| `timestamp[us]` | `datetime[μs]` | `timestamp` |
+| `timestamp[ns]` | `datetime[ns]` | `timestamp_ns` (was `timestamp`) |
+| `timestamp[s, tz=UTC]` | `datetime[ms, UTC]` | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[ms, tz=UTC]` | `datetime[ms, UTC]` | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=UTC]` | `datetime[μs, UTC]` | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[ns, tz=UTC]` | `datetime[ns, UTC]` | `timestamptz_ns` (was `timestamp`) |
+| `timestamp[us, tz=utc]` | `datetime[μs, UTC]` (was `datetime[μs, utc]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=+00:00]` | `datetime[μs, UTC]` (was `datetime[μs, +00:00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=-00:00]` | `datetime[μs, Etc/GMT+0]` (was `datetime[μs, -00:00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=+0000]` | `datetime[μs, Etc/GMT-0]` (was `datetime[μs, +0000]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=+05:00]` | `datetime[μs, Etc/GMT-5]` (was `datetime[μs, +05:00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=+0500]` | `datetime[μs, Etc/GMT-5]` (was `datetime[μs, +0500]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=-08:00]` | `datetime[μs, Etc/GMT+8]` (was `datetime[μs, -08:00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=+14:00]` | `datetime[μs, Etc/GMT-14]` (was `datetime[μs, +14:00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=-12:00]` | `datetime[μs, Etc/GMT+12]` (was `datetime[μs, -12:00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=+15:00]` | `timestamp with time zone` ¹ (was `datetime[μs, +15:00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=-13:00]` | `timestamp with time zone` ¹ (was `datetime[μs, -13:00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=+05:30]` | `timestamp with time zone` ¹ (was `datetime[μs, +05:30]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[ns, tz=+05:30]` | `timestamptz_ns` ¹ (was `datetime[ns, +05:30]`) | `timestamptz_ns` (was `timestamp`) |
+| `timestamp[us, tz=+00]` | `timestamp with time zone` ¹ (was `datetime[μs, +00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=+5:00]` | `timestamp with time zone` ¹ (was `datetime[μs, +5:00]`) | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=America/New_York]` | `datetime[μs, America/New_York]` | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[ns, tz=America/New_York]` | `datetime[ns, America/New_York]` | `timestamptz_ns` (was `timestamp`) |
+| `timestamp[ms, tz=Europe/London]` | `datetime[ms, Europe/London]` | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=Etc/UTC]` | `datetime[μs, Etc/UTC]` | `timestamp with time zone` (was `timestamp`) |
+| `timestamp[us, tz=GMT]` | `datetime[μs, GMT]` | `timestamp with time zone` (was `timestamp`) |
+| `duration[s]` | `duration[ms]` (was `duration[s]`) | `interval` (was `duration[s]`) |
+| `duration[ms]` | `duration[ms]` | `interval` (was `duration[ms]`) |
+| `duration[us]` | `duration[μs]` (was `duration[us]`) | `interval` (was `duration[us]`) |
+| `duration[ns]` | `duration[ns]` | `interval` (was `duration[ns]`) |
+| `month_day_nano_interval` | `interval` ¹ (was `month_day_nano_interval`) | `interval` (was `month_day_nano_interval`) |
+| `dictionary<values=string, indices=int32, ordered=0>` | `cat` (was `dictionary<values=string, indices=int32, ordered=0>`) | `varchar` (was `dictionary<values=string, indices=int32, ordered=0>`) |
+| `dictionary<values=large_string, indices=int8, ordered=0>` | `cat` (was `dictionary<values=large_string, indices=int8, ordered=0>`) | `varchar` (was `dictionary<values=large_string, indices=int8, ordered=0>`) |
+| `dictionary<values=string, indices=uint8, ordered=0>` | `cat` (was `dictionary<values=string, indices=uint8, ordered=0>`) | `varchar` (was `dictionary<values=string, indices=uint8, ordered=0>`) |
+| `dictionary<values=string, indices=int32, ordered=1>` | `cat` (was `dictionary<values=string, indices=int32, ordered=1>`) | `varchar` (was `dictionary<values=string, indices=int32, ordered=1>`) |
+| `dictionary<values=int32, indices=int32, ordered=0>` | `i32` (was `dictionary<values=int32, indices=int32, ordered=0>`) | `int32` (was `dictionary<values=int32, indices=int32, ordered=0>`) |
+| `dictionary<values=int64, indices=int8, ordered=0>` | `i64` (was `dictionary<values=int64, indices=int8, ordered=0>`) | `int64` (was `dictionary<values=int64, indices=int8, ordered=0>`) |
+| `dictionary<values=binary, indices=int16, ordered=0>` | `binary` (was `dictionary<values=binary, indices=int16, ordered=0>`) | `blob` (was `dictionary<values=binary, indices=int16, ordered=0>`) |
+| `list<item: int32>` | `list[i32]` | `int32[]` (was `list<item: int32>`) |
+| `list<element: int32>` | `list[i32]` | `int32[]` (was `list<element: int32>`) |
+| `list<item: int64>` | `list[i64]` | `int64[]` (was `list<item: int64>`) |
+| `list<item: int8>` | `list[i8]` | `int8[]` (was `list<item: int8>`) |
+| `list<item: int16>` | `list[i16]` | `int16[]` (was `list<item: int16>`) |
+| `list<item: uint8>` | `list[u8]` | `uint8[]` (was `list<item: uint8>`) |
+| `list<item: uint64>` | `list[u64]` | `uint64[]` (was `list<item: uint64>`) |
+| `list<item: halffloat>` | `list[f16]` (was `list[f32]`) | `f16[]` ¹ (was `list<item: halffloat>`) |
+| `list<item: float>` | `list[f32]` | `float[]` (was `list<item: float>`) |
+| `list<item: double>` | `list[f64]` | `double[]` (was `list<item: double>`) |
+| `list<item: bool>` | `list[bool]` | `boolean[]` (was `list<item: bool>`) |
+| `list<item: string>` | `list[str]` | `varchar[]` (was `list<item: string>`) |
+| `list<item: large_string>` | `list[str]` | `varchar[]` (was `list<item: large_string>`) |
+| `list<item: binary>` | `list[binary]` | `blob[]` (was `list<item: binary>`) |
+| `list<item: fixed_size_binary[4]>` | `list[binary]` (was `list[fixed_size_binary[4]]`) | `blob[]` (was `list<item: fixed_size_binary[4]>`) |
+| `list<item: null>` | `list[null]` | `"null"[]` (was `list<item: null>`) |
+| `list<item: date32[day]>` | `list[date]` | `date[]` (was `list<item: date32[day]>`) |
+| `list<item: date64[ms]>` | `list[datetime[ms]]` (was `list[date]`) | `date[]` (was `list<item: date64[ms]>`) |
+| `list<item: time32[s]>` | `list[time]` | `time[]` (was `list<item: time32[s]>`) |
+| `list<item: time64[ns]>` | `list[time]` | `time_ns[]` (was `list<item: time64[ns]>`) |
+| `list<element: decimal128(10, 2)>` | `list[decimal[10,2]]` | `decimal(10,2)[]` (was `list<element: decimal128(10, 2)>`) |
+| `list<item: decimal256(20, 2)>` | `list[decimal[20,2]]` ³ | `decimal(20,2)[]` ³ (was `list<item: decimal256(20, 2)>`) |
+| `list<item: decimal256(50, 2)>` | `list[decimal(50,2)]` ² (was `list[decimal[50,2]]`) | `decimal(50,2)[]` ² (was `list<item: decimal256(50, 2)>`) |
+| `list<item: timestamp[s]>` | `list[datetime[ms]]` | `timestamp_s[]` (was `list<item: timestamp[s]>`) |
+| `list<element: timestamp[us]>` | `list[datetime[μs]]` | `timestamp[]` (was `list<element: timestamp[us]>`) |
+| `list<item: timestamp[ns]>` | `list[datetime[ns]]` | `timestamp_ns[]` (was `list<item: timestamp[ns]>`) |
+| `list<element: timestamp[us, tz=UTC]>` | `list[datetime[μs, UTC]]` | `timestamp with time zone[]` (was `list<element: timestamp[us, tz=utc]>`) |
+| `list<item: timestamp[ns, tz=UTC]>` | `list[datetime[ns, UTC]]` | `timestamptz_ns[]` (was `list<item: timestamp[ns, tz=utc]>`) |
+| `list<item: timestamp[us, tz=America/New_York]>` | `list[datetime[μs, America/New_York]]` | `timestamp with time zone[]` (was `list<item: timestamp[us, tz=america/new_york]>`) |
+| `list<item: timestamp[us, tz=+05:00]>` | `list[datetime[μs, Etc/GMT-5]]` (was `list[datetime[μs, +05:00]]`) | `timestamp with time zone[]` (was `list<item: timestamp[us, tz=+05:00]>`) |
+| `list<item: timestamp[us, tz=+05:30]>` | `list[timestamp with time zone]` ¹ (was `list[datetime[μs, +05:30]]`) | `timestamp with time zone[]` (was `list<item: timestamp[us, tz=+05:30]>`) |
+| `list<item: duration[us]>` | `list[duration[μs]]` (was `list[duration[us]]`) | `interval[]` (was `list<item: duration[us]>`) |
+| `list<item: duration[ns]>` | `list[duration[ns]]` | `interval[]` (was `list<item: duration[ns]>`) |
+| `list<element: month_day_nano_interval>` | `list[interval]` ¹ (was `list[month_day_nano_interval]`) | `interval[]` (was `list<element: month_day_nano_interval>`) |
+| `list<item: dictionary<values=string, indices=int32, ordered=0>>` | `list[cat]` (was `list[dictionary<values=string, indices=int32, ordered=0>]`) | `varchar[]` (was `list<item: dictionary<values=string, indices=int32, ordered=0>>`) |
+| `list<element: list<element: int32>>` | `list[list[i32]]` | `int32[][]` (was `list<element: list<element: int32>>`) |
+| `list<item: list<item: string>>` | `list[list[str]]` | `varchar[][]` (was `list<item: list<item: string>>`) |
+| `list<item: list<item: decimal128(5, 1)>>` | `list[list[decimal[5,1]]]` | `decimal(5,1)[][]` (was `list<item: list<item: decimal128(5, 1)>>`) |
+| `list<item: list<item: month_day_nano_interval>>` | `list[list[interval]]` ¹ (was `list[list[month_day_nano_interval]]`) | `interval[][]` (was `list<item: list<item: month_day_nano_interval>>`) |
+| `list<item: struct<a: int64>>` | `list[struct[1]]` | `struct(a bigint)[]` (was `list<item: struct<a: int64>>`) |
+| `list<element: struct<a: int32, b: string>>` | `list[struct[2]]` | `struct(a integer, b varchar)[]` (was `list<element: struct<a: int32, b: string>>`) |
+| `list<item: struct<i: month_day_nano_interval>>` | `list[struct[1]]` ¹ | `struct(i interval)[]` (was `list<item: struct<i: month_day_nano_interval>>`) |
+| `list<element: map<string, int32>>` | `list[map[str, i32]]` (was `list[map<string, int32>]`) | `map(varchar, integer)[]` (was `list<element: map<string, int32>>`) |
+| `list<item: map<string, list<item: int64>>>` | `list[map[str, list[i64]]]` (was `list[map<string, list<item: int64>>]`) | `map(varchar, bigint[])[]` (was `list<item: map<string, list<item: int64>>>`) |
+| `large_list<item: int64>` | `list[i64]` | `int64[]` (was `large_list<item: int64>`) |
+| `large_list<item: string>` | `list[str]` | `varchar[]` (was `large_list<item: string>`) |
+| `large_list<item: month_day_nano_interval>` | `list[interval]` ¹ (was `list[month_day_nano_interval]`) | `interval[]` (was `large_list<item: month_day_nano_interval>`) |
+| `list_view<item: int64>` | `list[i64]` ³ (was `list_view<item: int64>`) | `int64[]` (was `list_view<item: int64>`) |
+| `list_view<item: string>` | `list[str]` ³ (was `list_view<item: string>`) | `varchar[]` (was `list_view<item: string>`) |
+| `list_view<item: month_day_nano_interval>` | `list[interval]` ¹ (was `list_view<item: month_day_nano_interval>`) | `interval[]` (was `list_view<item: month_day_nano_interval>`) |
+| `large_list_view<item: int64>` | `list[i64]` ³ (was `large_list_view<item: int64>`) | `int64[]` (was `large_list_view<item: int64>`) |
+| `list<item: list_view<item: int64>>` | `list[list[i64]]` ³ (was `list[list_view<item: int64>]`) | `int64[][]` (was `list<item: list_view<item: int64>>`) |
+| `fixed_size_list<item: int64>[2]` | `array[i64, 2]` (was `list[i64]`) | `bigint[2]` (was `fixed_size_list<item: int64>[2]`) |
+| `fixed_size_list<item: string>[3]` | `array[str, 3]` (was `list[str]`) | `varchar[3]` (was `fixed_size_list<item: string>[3]`) |
+| `fixed_size_list<item: null>[1]` | `array[null, 1]` (was `list[null]`) | `"null"[1]` (was `fixed_size_list<item: null>[1]`) |
+| `fixed_size_list<item: halffloat>[2]` | `array[f16, 2]` (was `list[f32]`) | `f16[2]` ¹ (was `fixed_size_list<item: halffloat>[2]`) |
+| `fixed_size_list<item: decimal128(5, 1)>[2]` | `array[decimal[5,1], 2]` (was `list[decimal[5,1]]`) | `decimal(5,1)[2]` (was `fixed_size_list<item: decimal128(5, 1)>[2]`) |
+| `fixed_size_list<item: month_day_nano_interval>[2]` | `array[interval, 2]` ¹ (was `list[month_day_nano_interval]`) | `interval[2]` (was `fixed_size_list<item: month_day_nano_interval>[2]`) |
+| `fixed_size_list<item: struct<a: int64>>[2]` | `array[struct[1], 2]` (was `list[struct[1]]`) | `struct(a bigint)[2]` (was `fixed_size_list<item: struct<a: int64>>[2]`) |
+| `fixed_size_list<item: list<item: int64>>[2]` | `array[list[i64], 2]` (was `list[list[i64]]`) | `bigint[][2]` (was `fixed_size_list<item: list<item: int64>>[2]`) |
+| `fixed_size_list<item: fixed_size_list<item: int64>[3]>[2]` | `array[i64, (2, 3)]` (was `list[list[i64]]`) | `bigint[3][2]` (was `fixed_size_list<item: fixed_size_list<item: int64>[3]>[2]`) |
+| `fixed_size_list<item: fixed_size_list<item: fixed_size_list<item: int64>[4]>[3]>[2]` | `array[i64, (2, 3, 4)]` (was `list[list[list[i64]]]`) | `bigint[4][3][2]` (was `fixed_size_list<item: fixed_size_list<item: fixed_size_list<item: int64>[4]>[3]>[2]`) |
+| `list<item: fixed_size_list<item: int64>[2]>` | `list[array[i64, 2]]` (was `list[list[i64]]`) | `bigint[2][]` (was `list<item: fixed_size_list<item: int64>[2]>`) |
+| `list<item: fixed_size_list<item: fixed_size_list<item: int64>[3]>[2]>` | `list[array[i64, (2, 3)]]` (was `list[list[list[i64]]]`) | `bigint[3][2][]` (was `list<item: fixed_size_list<item: fixed_size_list<item: int64>[3]>[2]>`) |
+| `struct<>` | `struct[0]` | `struct` (was `struct<>`) |
+| `struct<a: int32, b: string>` | `struct[2]` | `struct(a integer, b varchar)` (was `struct<a: int32, b: string>`) |
+| `struct<a: int64, b: string>` | `struct[2]` | `struct(a bigint, b varchar)` (was `struct<a: int64, b: string>`) |
+| `struct<c0: int64, c1: string>` | `struct[2]` | `struct(c0 bigint, c1 varchar)` (was `struct<c0: int64, c1: string>`) |
+| `struct<a: int8, b: int16, c: int64, e: float, f: double, g: bool, h: date32[day], i: binary, j: uint8, k: uint16, l: uint32, m: uint64>` | `struct[12]` | `struct(a tinyint, b smallint, c bigint, e float, f double, g boolean, h date, i blob, j utinyint, k usmallint, l uinteger, m ubigint)` (was `struct<a: int8, b: int16, c: int64, e: float, f: double, g: bool, h: date32[day], i: binary, j: uint8, k: uint16, l: uint32, m: uint64>`) |
+| `struct<t: timestamp[us, tz=UTC], n: timestamp[us], s: timestamp[s], ms: timestamp[ms], ns: timestamp[ns], z: timestamp[ns, tz=UTC], ny: timestamp[us, tz=America/New_York], p: timestamp[us, tz=+05:30], t32: time32[ms], t64: time64[ns], d64: date64[ms], du: duration[us], iv: month_day_nano_interval>` | `struct[13]` ¹ | `struct(t timestamp with time zone, n timestamp, s timestamp_s, ms timestamp_ms, ns timestamp_ns, z timestamptz_ns, ny timestamp with time zone, p timestamp with time zone, t32 time, t64 time_ns, d64 date, du interval, iv interval)` (was `struct<t: timestamp[us, tz=utc], n: timestamp[us], s: timestamp[s], ms: timestamp[ms], ns: timestamp[ns], z: timestamp[ns, tz=utc], ny: timestamp[us, tz=america/new_york], p: timestamp[us, tz=+05:30], t32: time32[ms], t64: time64[ns], d64: date64[ms], du: duration[us], iv: month_day_nano_interval>`) |
+| `struct<ts: timestamp[us, tz=UTC], d: decimal128(3, 1), day: date32[day]>` | `struct[3]` | `struct(ts timestamp with time zone, d decimal(3,1), "day" date)` (was `struct<ts: timestamp[us, tz=utc], d: decimal128(3, 1), day: date32[day]>`) |
+| `struct<s: string, ls: large_string, vs: string_view, lb: large_binary, vb: binary_view, fb: fixed_size_binary[2]>` | `struct[6]` | `struct(s varchar, ls varchar, vs varchar, lb blob, vb blob, fb blob)` (was `struct<s: string, ls: large_string, vs: string_view, lb: large_binary, vb: binary_view, fb: fixed_size_binary[2]>`) |
+| `struct<n: null>` | `struct[1]` | `struct(n "null")` (was `struct<n: null>`) |
+| `struct<h: halffloat>` | `struct[1]` | `struct(h f16)` ¹ (was `struct<h: halffloat>`) |
+| `struct<x: decimal32(5, 2)>` | `struct[1]` | `struct(x decimal(5,2))` (was `struct<x: decimal32(5, 2)>`) |
+| `struct<x: decimal256(20, 2)>` | `struct[1]` ³ | `struct(x decimal(20,2))` ³ (was `struct<x: decimal256(20, 2)>`) |
+| `struct<x: decimal256(50, 2)>` | `struct[1]` ² | `struct(x decimal(50,2))` ² (was `struct<x: decimal256(50, 2)>`) |
+| `struct<l: list<item: int32>>` | `struct[1]` | `struct(l integer[])` (was `struct<l: list<item: int32>>`) |
+| `struct<l: list<item: null>>` | `struct[1]` | `struct(l "null"[])` (was `struct<l: list<item: null>>`) |
+| `struct<l: list<item: list<item: string>>>` | `struct[1]` | `struct(l varchar[][])` (was `struct<l: list<item: list<item: string>>>`) |
+| `struct<f: fixed_size_list<item: int64>[2]>` | `struct[1]` | `struct(f bigint[2])` (was `struct<f: fixed_size_list<item: int64>[2]>`) |
+| `struct<v: list_view<item: int64>>` | `struct[1]` ³ | `struct(v bigint[])` (was `struct<v: list_view<item: int64>>`) |
+| `struct<d: dictionary<values=string, indices=int32, ordered=0>>` | `struct[1]` ³ | `struct(d varchar)` (was `struct<d: dictionary<values=string, indices=int32, ordered=0>>`) |
+| `struct<s: struct<x: int64>>` | `struct[1]` | `struct(s struct(x bigint))` (was `struct<s: struct<x: int64>>`) |
+| `struct<inner: struct<x: int64>, arr: list<item: int64>>` | `struct[2]` | `struct("inner" struct(x bigint), arr bigint[])` (was `struct<inner: struct<x: int64>, arr: list<item: int64>>`) |
+| `struct<m: map<string, list<item: int64>>>` | `struct[1]` | `struct(m map(varchar, bigint[]))` (was `struct<m: map<string, list<item: int64>>>`) |
+| `struct<key: int32, value: int32, name: int32, type: int32, day: int32, dec: int32, select: int32, inner: int32, order: int32, map: int32, time: int32, year: int32, data: int32, text: int32, user: int32, json: int32, interval: int32>` | `struct[17]` | `struct("key" integer, "value" integer, "name" integer, "type" integer, "day" integer, "dec" integer, "select" integer, "inner" integer, "order" integer, "map" integer, "time" integer, "year" integer, "data" integer, "text" integer, "user" integer, "json" integer, "interval" integer)` (was `struct<key: int32, value: int32, name: int32, type: int32, day: int32, dec: int32, select: int32, inner: int32, order: int32, map: int32, time: int32, year: int32, data: int32, text: int32, user: int32, json: int32, interval: int32>`) |
+| `struct<id: int32, ts: int32, x: int32, arr: int32, list: int32, date: int32, count: int32, sum: int32, _x: int32, _: int32, a1: int32, z_9: int32>` | `struct[12]` | `struct(id integer, ts integer, x integer, arr integer, list integer, date integer, count integer, sum integer, _x integer, _ integer, a1 integer, z_9 integer)` (was `struct<id: int32, ts: int32, x: int32, arr: int32, list: int32, date: int32, count: int32, sum: int32, _x: int32, _: int32, a1: int32, z_9: int32>`) |
+| `struct<1a: int32, 1: int32, a-b: int32, a b: int32, a.b: int32, a$: int32, q"q: int32, É: int32, aé: int32, <a&b>: int32>` | `struct[10]` | `struct("1a" integer, "1" integer, "a-b" integer, "a b" integer, "a.b" integer, "a$" integer, "q""q" integer, "É" integer, "aé" integer, "<a&b>" integer)` (was `struct<1a: int32, 1: int32, a-b: int32, a b: int32, a.b: int32, a$: int32, q"q: int32, é: int32, aé: int32, <a&b>: int32>`) |
+| `struct<A: int32, Abc: int32, MiXed_9: int32, Key: int32, SELECT: int32, A b: int32>` | `struct[6]` | `struct(a integer, abc integer, mixed_9 integer, "key" integer, "select" integer, "a b" integer)` (was `struct<a: int32, abc: int32, mixed_9: int32, key: int32, select: int32, a b: int32>`) |
+| `struct<a: string, : int32>` | `struct[2]` | `struct(a varchar, "" integer)` (was `struct<a: string, : int32>`) |
+| `map<string, int32>` | `map[str, i32]` (was `map<string, int32>`) | `map(varchar, integer)` (was `map<string, int32>`) |
+| `map<string, int64>` | `map[str, i64]` (was `map<string, int64>`) | `map(varchar, bigint)` (was `map<string, int64>`) |
+| `map<int32, string>` | `map[i32, str]` (was `map<int32, string>`) | `map(integer, varchar)` (was `map<int32, string>`) |
+| `map<uint8, int8>` | `map[u8, i8]` (was `map<uint8, int8>`) | `map(utinyint, tinyint)` (was `map<uint8, int8>`) |
+| `map<string, null>` | `map[str, null]` (was `map<string, null>`) | `map(varchar, "null")` (was `map<string, null>`) |
+| `map<string, halffloat>` | `map[str, f16]` (was `map<string, halffloat>`) | `map(varchar, f16)` ¹ (was `map<string, halffloat>`) |
+| `map<string, decimal128(10, 2)>` | `map[str, decimal[10,2]]` (was `map<string, decimal128(10, 2)>`) | `map(varchar, decimal(10,2))` (was `map<string, decimal128(10, 2)>`) |
+| `map<string, decimal256(50, 2)>` | `map[str, decimal(50,2)]` ² (was `map<string, decimal256(50, 2)>`) | `map(varchar, decimal(50,2))` ² (was `map<string, decimal256(50, 2)>`) |
+| `map<string, timestamp[us, tz=UTC]>` | `map[str, datetime[μs, UTC]]` (was `map<string, timestamp[us, tz=utc]>`) | `map(varchar, timestamp with time zone)` (was `map<string, timestamp[us, tz=utc]>`) |
+| `map<string, timestamp[us, tz=+05:00]>` | `map[str, datetime[μs, Etc/GMT-5]]` (was `map<string, timestamp[us, tz=+05:00]>`) | `map(varchar, timestamp with time zone)` (was `map<string, timestamp[us, tz=+05:00]>`) |
+| `map<string, timestamp[us, tz=+05:30]>` | `map[str, timestamp with time zone]` ¹ (was `map<string, timestamp[us, tz=+05:30]>`) | `map(varchar, timestamp with time zone)` (was `map<string, timestamp[us, tz=+05:30]>`) |
+| `map<string, timestamp[ns]>` | `map[str, datetime[ns]]` (was `map<string, timestamp[ns]>`) | `map(varchar, timestamp_ns)` (was `map<string, timestamp[ns]>`) |
+| `map<string, duration[ms]>` | `map[str, duration[ms]]` (was `map<string, duration[ms]>`) | `map(varchar, interval)` (was `map<string, duration[ms]>`) |
+| `map<string, month_day_nano_interval>` | `map[str, interval]` ¹ (was `map<string, month_day_nano_interval>`) | `map(varchar, interval)` (was `map<string, month_day_nano_interval>`) |
+| `map<string, dictionary<values=string, indices=int32, ordered=0>>` | `map[str, cat]` (was `map<string, dictionary<values=string, indices=int32, ordered=0>>`) | `map(varchar, varchar)` (was `map<string, dictionary<values=string, indices=int32, ordered=0>>`) |
+| `map<string_view, binary_view>` | `map[str, binary]` (was `map<string_view, binary_view>`) | `map(varchar, blob)` (was `map<string_view, binary_view>`) |
+| `map<large_string, large_binary>` | `map[str, binary]` (was `map<large_string, large_binary>`) | `map(varchar, blob)` (was `map<large_string, large_binary>`) |
+| `map<string, fixed_size_binary[4]>` | `map[str, binary]` (was `map<string, fixed_size_binary[4]>`) | `map(varchar, blob)` (was `map<string, fixed_size_binary[4]>`) |
+| `map<string, list<element: int32>>` | `map[str, list[i32]]` (was `map<string, list<element: int32>>`) | `map(varchar, integer[])` (was `map<string, list<element: int32>>`) |
+| `map<string, list<item: list<item: int64>>>` | `map[str, list[list[i64]]]` (was `map<string, list<item: list<item: int64>>>`) | `map(varchar, bigint[][])` (was `map<string, list<item: list<item: int64>>>`) |
+| `map<string, fixed_size_list<item: int64>[2]>` | `map[str, array[i64, 2]]` (was `map<string, fixed_size_list<item: int64>[2]>`) | `map(varchar, bigint[2])` (was `map<string, fixed_size_list<item: int64>[2]>`) |
+| `map<string, struct<x: double>>` | `map[str, struct[1]]` (was `map<string, struct<x: double>>`) | `map(varchar, struct(x double))` (was `map<string, struct<x: double>>`) |
+| `map<string, map<string, int64>>` | `map[str, map[str, i64]]` (was `map<string, map<string, int64>>`) | `map(varchar, map(varchar, bigint))` (was `map<string, map<string, int64>>`) |
+| `map<struct<a: int32>, string>` | `map[struct[1], str]` (was `map<struct<a: int32>, string>`) | `map(struct(a integer), varchar)` (was `map<struct<a: int32>, string>`) |
+| `map<list<element: int32>, string>` | `map[list[i32], str]` (was `map<list<element: int32>, string>`) | `map(integer[], varchar)` (was `map<list<element: int32>, string>`) |
+
+### Pins changed by this section
+
+Under `duckdb` and `polars` only; no pin under `spark` changed.
+
+- `test_facade_5_display_goldens.py::test_display_goldens_match_committed_bytes` (`facade_5_display_goldens.json`,
+  re-recorded with `REPARK_FACADE_5_RECORD_GOLDENS=1`), five cases, only the type row's text and the width of the
+  column it sits in:
+  - `duckdb_nested`: `struct<a: int32, b: string>` → `struct(a integer, b varchar)`, `list<item: int32>` →
+    `int32[]`, `map<string, int32>` → `map(varchar, integer)`;
+  - `duckdb_scalars`: `timestamp` → `timestamp with time zone`, `binary` → `blob`;
+  - `polars_nested_true`, `polars_nested_trunc10`, `polars_nested_trunc2`: `map<string, int32>` → `map[str, i32]`.
+- `test_notebook_display.py`: `test_the_notebook_table_is_the_reference_table` compares every recorded page twice,
+  with the first round's type texts put back (the look, byte for byte) and with the style's labels on its type line;
+  `test_a_fresh_session_shows_the_table_on_both_doors`, `test_runtime_settings_switch_the_table_as_builder_settings_do`,
+  `test_styled_repr_html_follows_eager_eval_enabled` and
+  `test_the_native_door_shows_the_table_under_every_style_setting` expect the recorded page with `i64` (`int64`
+  under `duckdb`, `str` for the strings case) on its type line instead of `bigint`, `string` and `int64`.
+  `notebook_display_reference.json` is unchanged.

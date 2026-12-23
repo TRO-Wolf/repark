@@ -552,14 +552,17 @@ A Jupyter notebook asks a DataFrame for HTML (`_repr_html_`) before its text. Un
 default, and `duckdb` the answer is the table of `TRO-Wolf/repark-dotnet`: each column name with
 its type under it in smaller, lighter text, `NULL` in italics, values cut at 20 characters with
 `...`, at most 20 rows and a footer (`2 rows`, or `only showing top 20 rows`). Every style is
-inline and the font is the notebook's code font:
+inline and the font is the notebook's code font. The type under each name is the one the type row
+of `show()` prints under the same style: Polars's name under `polars` (`i64`, `str`, `null`,
+`list[i32]`, `map[str, i32]`), DuckDB's under `duckdb` (`int64`, `varchar`, `"null"`, `int32[]`,
+`map(varchar, integer)`):
 
 ```python
 spark.createDataFrame([(1, "a"), (2, None)], ["id", "name"])._repr_html_()
 ```
 
 ```html
-<div style="overflow-x:auto;"><table style="border-collapse:collapse;font-family:var(--jp-code-font-family,monospace);font-size:0.9em;"><thead><tr><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #999;"><div>id</div><div style="font-weight:normal;font-size:0.85em;opacity:0.7;">bigint</div></th><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #999;"><div>name</div><div style="font-weight:normal;font-size:0.85em;opacity:0.7;">string</div></th></tr></thead><tbody><tr style="border-bottom:1px solid #ddd;"><td style="padding:4px 8px;">1</td><td style="padding:4px 8px;">a</td></tr><tr style="border-bottom:1px solid #ddd;"><td style="padding:4px 8px;">2</td><td style="padding:4px 8px;font-style:italic;opacity:0.65;">NULL</td></tr></tbody></table><div style="font-size:0.85em;opacity:0.75;margin-top:4px;">2 rows</div></div>
+<div style="overflow-x:auto;"><table style="border-collapse:collapse;font-family:var(--jp-code-font-family,monospace);font-size:0.9em;"><thead><tr><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #999;"><div>id</div><div style="font-weight:normal;font-size:0.85em;opacity:0.7;">i64</div></th><th style="text-align:left;padding:4px 8px;border-bottom:2px solid #999;"><div>name</div><div style="font-weight:normal;font-size:0.85em;opacity:0.7;">str</div></th></tr></thead><tbody><tr style="border-bottom:1px solid #ddd;"><td style="padding:4px 8px;">1</td><td style="padding:4px 8px;">a</td></tr><tr style="border-bottom:1px solid #ddd;"><td style="padding:4px 8px;">2</td><td style="padding:4px 8px;font-style:italic;opacity:0.65;">NULL</td></tr></tbody></table><div style="font-size:0.85em;opacity:0.75;margin-top:4px;">2 rows</div></div>
 ```
 
 **Displaying a frame in a notebook runs its plan for 21 rows.** This is a change: before
@@ -577,8 +580,10 @@ setting that restores PySpark's answer ([FA-7](../spark-sql-iceberg-parity.md#fa
 
 The cells are the reference's text, not `show()`'s: `True` for a boolean, `{'a': 1}` for a map,
 `Row(a=1, b='x')` for a struct, a zoned timestamp as its UTC wall clock without the zone. A
-frame of `repark.sql()` shows the reference's native table, with Arrow's type names (`int64`,
-`date32[day]`) and no setting. The full list of differences and the measurement:
+frame of `repark.sql()` shows the reference's native table with the Polars type names (`i64`,
+`date`) and no setting. A type the style's library has no name for takes the other library's
+name, else Spark's: an interval prints `interval` under `polars` too, a half float `f16` under
+`duckdb`. The full list of differences, the labels per type and the measurement:
 [notebook-display-2026-12-22.md](../design/notebook-display-2026-12-22.md).
 
 ## The measured `read` and `write` profiles

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import html
 import json
 import os
@@ -11,14 +12,28 @@ import _notebook_display_cases as cases
 
 import repark
 from repark import ReparkSession
+from repark.spark.dataframe import display
 from repark.spark.session import _reset_active_session_for_tests
 
 _RECORD = Path(__file__).with_name("notebook_display_reference.json")
 _CELL = "vertical-align:top;padding:8px 16px;border-top:1px solid #ccc;width:50%;"
 _SCROLL = '<div style="overflow-x:auto;">'
+_TYPE_LINE = '<div style="font-weight:normal;font-size:0.85em;opacity:0.7;">'
+_SHOW_LABELS = display._display_type_labels_from_arrow
 
 
-def render(case: cases.Case) -> str | None:
+def first_round_types(spark_types: list[str] | None, table: object, *, style: str) -> list[str]:
+    if spark_types is not None:
+        return list(spark_types)
+    return [str(field.type) for field in table.schema]
+
+
+def type_line(page: str | None) -> list[str]:
+    parts = (page or "").split(_TYPE_LINE)[1:]
+    return [html.unescape(part.split("</div>", 1)[0]) for part in parts]
+
+
+def render(case: cases.Case, first_round: bool = False) -> str | None:
     os.environ.pop("REPARK_DISPLAY_STYLE", None)
     _reset_active_session_for_tests()
     making = ReparkSession.builder
@@ -29,8 +44,14 @@ def render(case: cases.Case) -> str | None:
         frame = session.sql(case.query) if case.door == "spark" else repark.sql(case.query)
         if case.drop:
             frame = frame.drop(*case.drop)
+        if first_round:
+            spark_types = case.types if case.door == "spark" else None
+            display._display_type_labels_from_arrow = functools.partial(
+                first_round_types, spark_types
+            )
         return frame._repr_html_()
     finally:
+        display._display_type_labels_from_arrow = _SHOW_LABELS
         session.stop()
 
 
@@ -42,7 +63,13 @@ def page() -> str:
         case = chosen[name]
         ours = render(case)
         theirs = recorded["cases"][name]["html"]
-        verdict = "identical bytes" if ours == theirs else "DIFFERENT BYTES"
+        if ours == theirs:
+            verdict = "identical bytes"
+        elif render(case, first_round=True) == theirs:
+            labels = html.escape(" · ".join(type_line(ours)))
+            verdict = f"identical bytes but the type line, now {labels}"
+        else:
+            verdict = "DIFFERENT BYTES"
         sections.append(
             f'<tr><th colspan="2" style="text-align:left;padding:16px 16px 4px;">'
             f"{html.escape(name)} ({html.escape(case.door)} door): {verdict}</th></tr>"
