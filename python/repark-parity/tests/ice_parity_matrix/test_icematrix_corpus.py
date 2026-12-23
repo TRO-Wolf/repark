@@ -29,6 +29,7 @@ FIRST_MATRIX = MATRICES / "2026-12-10-a93d0bed.json.gz"
 V3_MATRIX = MATRICES / "2026-12-22-9f29821d.json.gz"
 LOCAL_MATRIX = MATRICES / "2026-12-22-local-dbcfb211.json.gz"
 PARITY1_MATRIX = MATRICES / "2026-12-22-parity1-cb582fd3.json.gz"
+ROW_LEVEL_MATRIX = MATRICES / "2026-12-23-ipar2-e43f0e80.json.gz"
 DROP_REFUSALS = {
     "LD-HOLDS-TABLE",
     "LD-LINK-OUTSIDE",
@@ -51,6 +52,15 @@ NANOSECOND_CELLS = {
     "V3-NS-DELETE",
     "V3-NS-INSERT",
     "V3-NS-PARTITION-DAY",
+}
+ROW_LEVEL_CLOSED = {
+    "L-CTAS-SOURCE",
+    "V3-DV-DELETE-NO-MATCH",
+    "V3-DV-DELETE-SAME-ROW",
+    "V3-DV-MERGE-ONLY-ADDS",
+    "V3-DV-UPDATE-NO-MATCH",
+    "V3-RL-BRANCH",
+    "V3-RL-UPGRADE-UPDATE",
 }
 KNOWN_V3_GAPS = {
     "V3-DV-DELETE-NO-MATCH",
@@ -211,12 +221,34 @@ def test_the_drop_matrix_moves_only_the_row_id_filter(cells) -> None:
     assert {rows[c]["verdict"] for c in drops - refused} == {"EQUAL"}
 
 
+def test_the_row_level_matrix_moves_only_the_cells_it_closes_and_registers(cells) -> None:
+    matrix = read_json(ROW_LEVEL_MATRIX)
+    assert matrix["meta"]["commit"].startswith("e43f0e80")
+    assert {r["id"] for r in matrix["cells"]} == {c["id"] for c in cells}
+    moved = compare_matrices(read_json(PARITY1_MATRIX), matrix)
+    assert moved["left_equal"] == []
+    assert {row["id"]: row["to"] for row in moved["moved"]} == {
+        **dict.fromkeys(ROW_LEVEL_CLOSED, "EQUAL"),
+        **dict.fromkeys(NANOSECOND_CELLS, "SPARK-CANNOT"),
+    }
+    assert [r["id"] for r in matrix["cells"] if r["verdict"] == "DIFFERENT"] == [
+        "V3-RL-REWRITE-MANIFESTS"
+    ]
+    assert matrix["counts"] == {
+        "EQUAL": 827,
+        "DIFFERENT": 1,
+        "REFUSED-REGISTERED": 16,
+        "SPARK-CANNOT": 139,
+    }
+
+
 def test_only_the_newest_matrix_must_hold_every_cell(cells, registry) -> None:
     ids = {c["id"] for c in cells}
     assert matrix_problems(FIRST_MATRIX, ids, registry, False) == []
     assert matrix_problems(V3_MATRIX, ids, registry, False) == []
     assert matrix_problems(LOCAL_MATRIX, ids, registry, False) == []
-    assert matrix_problems(PARITY1_MATRIX, ids, registry, True) == []
+    assert matrix_problems(PARITY1_MATRIX, ids, registry, False) == []
+    assert matrix_problems(ROW_LEVEL_MATRIX, ids, registry, True) == []
     assert matrix_problems(V3_MATRIX, ids, registry, True)
     assert matrix_problems(V3_MATRIX, ids - {"V3-DV-DELETE"}, registry, False)
 

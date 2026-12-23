@@ -25,6 +25,12 @@ REFUSED-UNREGISTERED 2, REFUSED-REGISTERED 5, SPARK-CANNOT 133 (97.4 % of the 76
 answers). None of the 842 older cells moved. The share fell because the new cells find more. The
 newest matrix must hold every cell. An older one may lack cells that were added after it.
 
+Newest: 2026-12-23 at `e43f0e80` (#1677), the hosted `ci` profile wheel, replayed in the twelve
+recording runs: EQUAL 827, DIFFERENT 1, REFUSED-REGISTERED 16, SPARK-CANNOT 139 (98.0 % of the 844
+cells Spark answers). Against `2026-12-22-parity1-cb582fd3` seven cells moved to EQUAL and the six
+`V3-NS-*` cells to SPARK-CANNOT; none left EQUAL. A single run of every family in one session is
+not a replay: the damaged tables of `local` then make the `P-ORPHAN-*` cells refuse.
+
 ## The `v3` family (2026-12-22)
 
 54 cells for format version 3, which had 22: 29 for deletion vectors, 18 for row lineage and 7 for
