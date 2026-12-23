@@ -1,0 +1,164 @@
+name: ci2 experiment
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci2-experiment-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  x-build:
+    if: github.head_ref == 'ci2/scratch-mechanisms'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: free runner disk
+        run: |
+          df -h /
+          sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
+        with:
+          family: test
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+        with:
+          tool: cargo-nextest@0.9.143
+      - name: build the test archive with timings
+        run: |
+          cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/x-tests.tar.zst" --timings
+          ls -l "$RUNNER_TEMP/x-tests.tar.zst"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: x-tests
+          path: ${{ runner.temp }}/x-tests.tar.zst
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: list, strip and archive again
+        run: |
+          set -euo pipefail
+          cargo nextest list --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --message-format json > "$RUNNER_TEMP/list.json"
+          python3 -c "import json,sys; [print(s['binary-path']) for s in json.load(open(sys.argv[1]))['rust-suites'].values()]" "$RUNNER_TEMP/list.json" > "$RUNNER_TEMP/binaries.txt"
+          xargs -a "$RUNNER_TEMP/binaries.txt" ls -l | awk '{print $5, $9}' > "$RUNNER_TEMP/sizes-before.txt"
+          time xargs -a "$RUNNER_TEMP/binaries.txt" strip --strip-all
+          xargs -a "$RUNNER_TEMP/binaries.txt" ls -l | awk '{print $5, $9}' > "$RUNNER_TEMP/sizes-after.txt"
+          awk '{s+=$1} END {print "before", s}' "$RUNNER_TEMP/sizes-before.txt"
+          awk '{s+=$1} END {print "after", s}' "$RUNNER_TEMP/sizes-after.txt"
+          time cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/x-tests-stripped.tar.zst"
+          ls -l "$RUNNER_TEMP"/x-tests*.tar.zst
+          mkdir -p "$RUNNER_TEMP/meta"
+          cp "$RUNNER_TEMP/list.json" "$RUNNER_TEMP"/sizes-*.txt "$RUNNER_TEMP/meta/"
+          cp -r target/cargo-timings "$RUNNER_TEMP/meta/" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: x-tests-stripped
+          path: ${{ runner.temp }}/x-tests-stripped.tar.zst
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: x-meta
+          path: ${{ runner.temp }}/meta
+          retention-days: 3
+          if-no-files-found: error
+
+  x-dl:
+    needs: x-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        partition: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+        with:
+          tool: cargo-nextest@0.9.143
+      - name: download-artifact first
+        if: matrix.partition != 2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: x-tests
+          path: ${{ runner.temp }}/a
+      - name: ranged download, 16 connections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci2_fetch.py x-tests "$RUNNER_TEMP/b.tar.zst" 16
+      - name: ranged download of the stripped archive, 16 connections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci2_fetch.py x-tests-stripped "$RUNNER_TEMP/c.tar.zst" 16
+      - name: download-artifact last
+        if: matrix.partition == 2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: x-tests
+          path: ${{ runner.temp }}/a
+      - name: same bytes
+        run: cmp "$RUNNER_TEMP/a/x-tests.tar.zst" "$RUNNER_TEMP/b.tar.zst" && ls -l "$RUNNER_TEMP"/*.tar.zst
+      - name: run the partition from the stripped archive
+        env:
+          PARTITION: ${{ matrix.partition }}
+        run: cargo nextest run --archive-file "$RUNNER_TEMP/c.tar.zst" --workspace-remap . --partition "count:$PARTITION/3"
+
+  x-wheel:
+    if: github.head_ref == 'ci2/scratch-mechanisms'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+      - uses: ./.github/actions/rust-cache
+        with:
+          family: wheel
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
+        with:
+          maturin-version: "v1.14.1"
+          command: build
+          args: --out dist --profile ci --locked --compression-level 3 --config profile.ci.package.repark-spark.opt-level=0 --config profile.ci.package.repark-core.opt-level=0 --timings=html
+          working-directory: python/repark
+          container: "off"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: x-wheel-timings
+          path: target/cargo-timings
+          retention-days: 3
+          if-no-files-found: error
