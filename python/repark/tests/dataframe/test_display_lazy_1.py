@@ -393,7 +393,6 @@ def test_eager_eval_lazy_repr_renders_rows_with_one_plan_run(
 
 
 def test_spark_door_and_str_and_html_unchanged() -> None:
-    """Spark repr, str, and styled HTML keep their shipped bytes under every style."""
     calls: list[int] = []
     schema_form = "DataFrame[id: bigint, v: double, new_col: int, id_2: int, spied: bigint]"
     for style in ("spark", "polars", "duckdb"):
