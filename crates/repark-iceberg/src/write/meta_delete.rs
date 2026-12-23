@@ -5,7 +5,7 @@ use datafusion::sql::sqlparser::ast::{BinaryOperator, Expr, Statement, Value, Va
 use datafusion::sql::sqlparser::dialect::GenericDialect;
 use datafusion::sql::sqlparser::parser::Parser;
 use datafusion::sql::sqlparser::tokenizer::Token;
-use iceberg::expr::{Predicate, Reference};
+use iceberg::expr::{Bind, BoundPredicate, Predicate, Reference};
 use iceberg::spec::{Datum, PrimitiveType, Schema, Type};
 use iceberg::table::Table;
 use iceberg::transaction::{ApplyTransactionAction, Transaction};
@@ -13,6 +13,7 @@ use iceberg::{Catalog, NamespaceIdent, TableIdent};
 
 use crate::write::commit_error::{commit_result, operation_id_and_summary};
 use crate::write::conflict_filter::{literal_datum, top_level_field};
+use crate::write::predicate_dml::plain::split_branch_parts;
 use crate::write::predicate_dml::{
     delete_target_and_alias, object_name_parts, rewrite_target_refs_in_expr,
 };
@@ -25,12 +26,14 @@ pub struct MetaDeleteTarget {
     pub target: TableIdent,
     pub target_alias: String,
     pub selection_sql: Option<String>,
+    pub branch: Option<String>,
 }
 
 pub struct MetaDeletePlan {
     table: Table,
     predicate: Predicate,
     case_sensitive: bool,
+    branch: Option<String>,
 }
 
 struct ColumnScope<'a> {
@@ -58,10 +61,10 @@ pub fn try_meta_delete_target(statement: &Statement) -> Result<Option<MetaDelete
     let Some((object_name, alias)) = delete_target_and_alias(delete) else {
         return Ok(None);
     };
-    if object_name.0.len() != 3 {
+    if object_name.0.len() != 3 && object_name.0.len() != 4 {
         return Ok(None);
     }
-    let parts = object_name_parts(object_name);
+    let (parts, branch) = split_branch_parts(&object_name_parts(object_name));
     if parts.len() != 3 {
         return Ok(None);
     }
@@ -86,6 +89,7 @@ pub fn try_meta_delete_target(statement: &Statement) -> Result<Option<MetaDelete
         target: TableIdent::new(namespace, table_name),
         target_alias,
         selection_sql,
+        branch,
     }))
 }
 
@@ -118,7 +122,7 @@ pub async fn plan_metadata_delete(
     };
     let case_sensitive = !case_insensitive;
     if !table
-        .can_delete_using_metadata(&predicate, None, case_sensitive)
+        .can_delete_using_metadata(&predicate, target.branch.as_deref(), case_sensitive)
         .await
         .map_err(iceberg_err)?
     {
@@ -128,6 +132,7 @@ pub async fn plan_metadata_delete(
         table,
         predicate,
         case_sensitive,
+        branch: target.branch.clone(),
     }))
 }
 
@@ -154,13 +159,25 @@ pub async fn commit_metadata_delete(
     plan: MetaDeletePlan,
 ) -> Result<()> {
     crate::write::refuse_encrypted_table(&plan.table)?;
+    let schema = plan.table.metadata().current_schema().clone();
+    if matches!(
+        plan.predicate
+            .bind(schema, plan.case_sensitive)
+            .map_err(iceberg_err)?,
+        BoundPredicate::AlwaysFalse
+    ) {
+        return Ok(());
+    }
     let (operation_id, summary) = operation_id_and_summary();
     let transaction = Transaction::new(&plan.table);
-    let action = transaction
+    let mut action = transaction
         .delete_files()
         .delete_from_row_filter(plan.predicate)
         .case_sensitive(plan.case_sensitive)
         .set_snapshot_properties(summary);
+    if let Some(branch) = plan.branch {
+        action = action.to_branch(branch);
+    }
     let transaction = action.apply(transaction).map_err(iceberg_err)?;
     commit_result(transaction.commit(catalog.as_ref()).await, &operation_id).map(|_| ())
 }
@@ -183,7 +200,7 @@ fn exact_predicate(expr: &Expr, scope: &ColumnScope<'_>, depth: usize) -> Option
             value: Value::Boolean(true),
             ..
         }) => Some(Predicate::AlwaysTrue),
-        Expr::IsNull(inner) => Some(Reference::new(column_name(inner, scope)?).is_null()),
+        Expr::IsNull(inner) => null_predicate(&column_name(inner, scope)?, scope),
         Expr::IsNotNull(inner) => Some(Reference::new(column_name(inner, scope)?).is_not_null()),
         Expr::InList {
             expr: inner,
@@ -200,6 +217,13 @@ fn exact_predicate(expr: &Expr, scope: &ColumnScope<'_>, depth: usize) -> Option
         Expr::BinaryOp { left, op, right } => binary_predicate(left, op, right, scope, depth),
         _ => None,
     }
+}
+
+fn null_predicate(name: &str, scope: &ColumnScope<'_>) -> Option<Predicate> {
+    if top_level_field(scope.schema, name)?.required {
+        return Some(Predicate::AlwaysFalse);
+    }
+    Some(Reference::new(name).is_null())
 }
 
 fn binary_predicate(

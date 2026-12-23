@@ -57,6 +57,13 @@ impl CommitScope {
         }
     }
 
+    pub(crate) fn committing_nothing(self) -> Self {
+        Self {
+            empty: EmptyMerge::Overwrite,
+            ..self
+        }
+    }
+
     pub(crate) fn governed_by(self, isolation_property: &'static str) -> Self {
         Self {
             isolation_property,

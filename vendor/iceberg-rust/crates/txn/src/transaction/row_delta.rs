@@ -76,6 +76,7 @@ use repark_iceberg_format::spec::{
 use repark_iceberg_scan::table::Table;
 use uuid::Uuid;
 
+use crate::transaction::commit_operation::{RowLevelCommit, row_level_operation};
 use crate::transaction::snapshot::{
     DefaultManifestProcess, FirstRowIdPolicy, SnapshotProduceOperation, SnapshotProducer,
     added_dv_candidate_delete_files_after_on, deleted_data_files_after_on, dv_desc,
@@ -600,7 +601,6 @@ impl TransactionAction for RowDeltaAction {
             .commit(
                 RowDeltaOperation {
                     // Classify on the REQUESTED sets, before the files resolve against the table.
-                    // Java 1.10.0 `BaseRowDelta.operation()` does the same.
                     adds_data_files: !self.added_data_files.is_empty(),
                     adds_delete_files: !self.added_delete_files.is_empty(),
                     removes_delete_files: !self.removed_delete_files.is_empty(),
@@ -754,8 +754,6 @@ struct RowDeltaOperation {
     /// Whether this row delta requested any added delete files (Java `addsDeleteFiles()`).
     adds_delete_files: bool,
     /// Whether this row delta requested any removed delete files (Java `deletesDeleteFiles()`).
-    /// 1.10.0 `operation()` does not consult this. It stays here so this seam documents the full
-    /// request shape, including that a remove-deletes-only commit is not empty.
     removes_delete_files: bool,
     /// The paths of the DATA files this row delta removes (Java `removeRows`). [`Self::delete_files`]
     /// resolves them against the current snapshot's live data entries. An empty set makes
@@ -764,27 +762,14 @@ struct RowDeltaOperation {
 }
 
 impl SnapshotProduceOperation for RowDeltaOperation {
-    /// Classify the operation as Java 1.10.0 `BaseRowDelta.operation()` does:
-    ///
-    /// ```text
-    /// if (addsDeleteFiles() && !addsDataFiles()) return DELETE;
-    /// return OVERWRITE;
-    /// ```
-    ///
-    /// Deletes only gives [`Operation::Delete`]. Everything else gives [`Operation::Overwrite`].
-    ///
-    /// Do not add Java MAIN's leading `APPEND` branch. That branch is a post-1.10.0 addition, and the
-    /// interop oracle pins 1.10.0, whose bytecode has neither the branch nor a `deletes*` term. An
-    /// add-data-only row delta is therefore `Overwrite` here and `Append` on MAIN. Interop cannot see
-    /// the difference, because the oracle appends data with `newFastAppend`.
     fn operation(&self) -> Operation {
-        // 1.10.0 `operation()` ignores `deletesDeleteFiles()`, so this field is deliberately unused.
         let _ = self.removes_delete_files;
-        if self.adds_delete_files && !self.adds_data_files {
-            Operation::Delete
-        } else {
-            Operation::Overwrite
-        }
+        row_level_operation(
+            RowLevelCommit::RowDelta,
+            self.adds_data_files,
+            !self.removed_data_file_paths.is_empty(),
+            self.adds_delete_files,
+        )
     }
 
     async fn delete_entries(
@@ -1180,13 +1165,8 @@ mod tests {
         );
     }
 
-    /// A data-only row delta records `Overwrite`, per Java 1.10.0 `BaseRowDelta.operation()`, which has
-    /// no `APPEND` branch. The interop oracle pins 1.10.0, so `Overwrite` is the faithful answer.
-    ///
-    /// The mutant: re-add Java MAIN's leading `APPEND` branch and this test reads `Append`. With the
-    /// deletes-only and remove-only pins it covers both branches of the 1.10.0 form.
     #[tokio::test]
-    async fn test_row_delta_add_data_only_records_overwrite_per_1_10_0() {
+    async fn test_row_delta_add_data_only_records_append_per_1_11_0() {
         let catalog = new_memory_catalog().await;
         let table = make_v3_minimal_table_in_catalog(&catalog).await;
         let table = append_files(&catalog, &table, vec![synthetic_data_file(
@@ -1209,9 +1189,8 @@ mod tests {
                 .unwrap()
                 .summary()
                 .operation,
-            Operation::Overwrite,
-            "an add-data-only row delta records Overwrite per Java 1.10.0 BaseRowDelta.operation() \
-             (no APPEND branch in 1.10.0 — MAIN's append arm is post-1.10.0)"
+            Operation::Append,
+            "an add-data-only row delta records Append, as Java 1.11.0 BaseRowDelta.operation() does"
         );
     }
 

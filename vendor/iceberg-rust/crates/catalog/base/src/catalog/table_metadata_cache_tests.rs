@@ -912,3 +912,34 @@ async fn version_mismatch_during_inflight_load_fail_closed_refetches() {
     assert_eq!(cache.stats().body_fetches, 2);
     assert_eq!(cache.stats().hits, 0);
 }
+
+fn refused_read() -> Error {
+    Error::new(ErrorKind::Unexpected, "Failure in doing io operation")
+        .with_retryable(true)
+        .with_source(std::io::Error::new(
+            std::io::ErrorKind::PermissionDenied,
+            "PermissionDenied (permanent) at read => S3Error { code: \"AccessDenied\" }",
+        ))
+}
+
+#[test]
+fn a_shared_failure_keeps_its_kind_its_flag_and_its_cause() {
+    let shared = shared_failure(Arc::new(refused_read()));
+    assert_eq!(shared.kind(), ErrorKind::Unexpected);
+    assert!(shared.retryable());
+    assert_eq!(shared.to_string(), refused_read().to_string());
+    assert_eq!(
+        shared.to_string(),
+        "Unexpected => Failure in doing io operation, source: PermissionDenied (permanent) at \
+         read => S3Error { code: \"AccessDenied\" }"
+    );
+}
+
+#[test]
+fn a_shared_failure_without_a_cause_keeps_its_text() {
+    let plain = Error::new(ErrorKind::DataInvalid, "not a metadata file").with_retryable(false);
+    let shared = shared_failure(Arc::new(plain));
+    assert_eq!(shared.kind(), ErrorKind::DataInvalid);
+    assert!(!shared.retryable());
+    assert_eq!(shared.to_string(), "DataInvalid => not a metadata file");
+}

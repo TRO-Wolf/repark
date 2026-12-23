@@ -31,7 +31,7 @@ use iceberg::{
 #[cfg(test)]
 use super::PointerSource;
 use super::{GlueCatalog, GlueCatalogBuilder};
-use crate::error::from_aws_sdk_error;
+use crate::error::{Asked, from_glue_answer};
 use crate::utils::{get_metadata_location, validate_namespace};
 use crate::with_catalog_id;
 
@@ -158,7 +158,10 @@ impl GlueCatalog {
             .name(table_name);
         let builder = with_catalog_id!(builder, self.config);
 
-        let glue_table_output = builder.send().await.map_err(from_aws_sdk_error)?;
+        let glue_table_output = builder
+            .send()
+            .await
+            .map_err(|error| from_glue_answer(error, Asked::Table(table)))?;
 
         let glue_table = glue_table_output.table().ok_or_else(|| {
             Error::new(
@@ -171,6 +174,7 @@ impl GlueCatalog {
 
         let version_id = glue_table.version_id.clone();
         let metadata_location = get_metadata_location(&glue_table.parameters)?;
+        self.commit_pointers.note(table, &metadata_location);
         Ok((metadata_location, version_id))
     }
 

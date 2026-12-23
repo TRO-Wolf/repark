@@ -200,6 +200,7 @@ async fn a_delete_as_head_refuses_at_the_initial_offset() {
             .expect("nothing follows the delete")
             .is_none()
     );
+    pause();
     let head = commit_append(&catalog, &ident, vec![synthetic_file("b.parquet", 1)]).await;
     let table = load(&catalog, &ident).await;
     let planner = WindowPlanner::new(table.clone(), uncapped());

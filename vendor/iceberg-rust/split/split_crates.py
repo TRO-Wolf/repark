@@ -16,6 +16,9 @@ REPO = ROOT.parent.parent
 CRATES = ROOT / "crates"
 CRATES_IN_REPO = "vendor/iceberg-rust/crates"
 MOVES = Path(__file__).resolve().parent / "moves.tsv"
+SPLIT = "32f46404457e46736a39c35da82c470f76cc79d8"
+SPLIT_REF = "pull/1653/head"
+SQUASH = "f5138762cf95aac372c374d9b4fde599ad8f548f"
 
 IDENT = {
     "error": "repark_iceberg_error",
@@ -381,6 +384,21 @@ def git(*arguments: str) -> bytes:
     return subprocess.run(["git", *arguments], cwd=REPO, capture_output=True, check=True).stdout
 
 
+def succeeds(*arguments: str) -> bool:
+    command = ["git", *arguments]
+    return subprocess.run(command, cwd=REPO, capture_output=True, check=False).returncode == 0
+
+
+def split_text(path: str) -> str:
+    return git("show", f"{SPLIT}:{CRATES_IN_REPO}/{path}").decode("utf-8")
+
+
+@functools.cache
+def split_files() -> frozenset[str]:
+    listing = git("ls-tree", "-r", "--name-only", SPLIT, "--", CRATES_IN_REPO).decode()
+    return frozenset(name.removeprefix(f"{CRATES_IN_REPO}/") for name in listing.split())
+
+
 def move(layer: str) -> int:
     rows = [row for row in read_moves() if row[0] == layer and not (CRATES / row[2]).exists()]
     for _, old, new in rows:
@@ -569,13 +587,14 @@ def original(old: str, new: str) -> str:
         "--diff-filter=A",
         "--format=%H",
         "-n1",
+        SPLIT,
         "--",
         f"{CRATES_IN_REPO}/{new}",
     )
     moved = added.decode().strip()
     if not moved:
-        return git("show", f"HEAD:{source}").decode("utf-8")
-    later = git("rev-list", "--full-history", "HEAD", f"^{moved}", "--", source).decode().split()
+        return git("show", f"{SPLIT}:{source}").decode("utf-8")
+    later = git("rev-list", "--full-history", SPLIT, f"^{moved}", "--", source).decode().split()
     merged_in = [commit for commit in later if not descends(commit, moved)]
     revision = merged_in[0] if merged_in else f"{moved}^"
     return git("show", f"{revision}:{source}").decode("utf-8")
@@ -584,8 +603,10 @@ def original(old: str, new: str) -> str:
 @functools.cache
 def facade_exports() -> frozenset[Leaf]:
     exports: set[Leaf] = set()
-    for path in sorted((CRATES / "iceberg/src").rglob("*.rs")):
-        shape = Shape(path.read_text(encoding="utf-8"), "iceberg")
+    for path in sorted(split_files()):
+        if not (path.startswith("iceberg/src/") and path.endswith(".rs")):
+            continue
+        shape = Shape(split_text(path), "iceberg")
         exports |= {(tuple(name.split("::")), alias) for name, alias, seen in shape.uses if seen}
     return frozenset(exports)
 
@@ -630,16 +651,32 @@ def kind(line: str) -> str:
     return "line wrap"
 
 
+def split_reachable() -> bool:
+    if not succeeds("cat-file", "-e", f"{SPLIT}^{{commit}}"):
+        print(f"the split commit {SPLIT} is missing: git fetch origin {SPLIT_REF}")
+        return False
+    if not succeeds("merge-base", "--is-ancestor", SQUASH, "HEAD"):
+        print(f"the squash of the split {SQUASH} is not in the history of HEAD")
+        return False
+    if not succeeds("diff", "--quiet", SPLIT, SQUASH, "--", CRATES_IN_REPO):
+        print(f"the crates of {SQUASH} differ from those of the split {SPLIT}")
+        return False
+    print(f"the crates of {SQUASH} on this branch are those of the split {SPLIT}")
+    return True
+
+
 def compare(verbose: bool) -> int:
+    if not split_reachable():
+        return 1
     failures = 0
     totals: collections.Counter[str] = collections.Counter()
     public: collections.Counter[str] = collections.Counter()
     identical = changed = 0
     for layer, old, new in read_moves():
-        if not (CRATES / new).exists():
+        if new not in split_files():
             continue
         before = original(old, new)
-        after = (CRATES / new).read_text(encoding="utf-8")
+        after = split_text(new)
         if before == after:
             identical += 1
             continue
@@ -700,9 +737,9 @@ def list_widened() -> int:
     named = names_by_crate()
     order = list(IDENT)
     for layer, old, new in read_moves():
-        if not new.endswith(".rs") or not (CRATES / new).exists():
+        if not new.endswith(".rs") or new not in split_files():
             continue
-        after = (CRATES / new).read_text(encoding="utf-8")
+        after = split_text(new)
         items = widened(Shape(original(old, new), "iceberg"), Shape(after, layer))
         if items:
             grouped: dict[str, list[str]] = {}

@@ -9,11 +9,11 @@
     "spark_version": "4.1.2"
   },
   "staging": {
-    "commit": "9f29821d2",
-    "content_sha256": "25bb7e5bf1eeef5479b46086daa29774424c9d50df475f87a40813c183e0041c",
+    "commit": "e43f0e801",
+    "content_sha256": "e5805a7980834c52d5ee465cb3c22f7618021f4398e28e17189f5ddf6a9adc14",
     "engine": "repark",
-    "file_sha256": "855c7efbbb9d6314a5205600358be6a951acb63774989d6e231d694872c648e3",
+    "file_sha256": "76b330f0f75eefdab791a99bef87e53e362fd336c53ea8a62725555a2990dc5b",
     "wheel": "repark-1.5.13-cp312-abi3-manylinux_2_39_x86_64.whl",
-    "wheel_sha256": "54e5d6c57ac5b9d908c4a108e6e45e8be7df2c54bef0f2b8fceb64c18d6949f3"
+    "wheel_sha256": "1ba4f06ba815a9dc118775ed219c352daf4c9b278395a931b2a527dae0f2846e"
   }
 }

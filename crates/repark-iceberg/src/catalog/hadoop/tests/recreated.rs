@@ -8,8 +8,6 @@ use super::races::{
 };
 use super::*;
 
-const ROUNDS: usize = 64;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct FourValues {
     dev: u64,
@@ -28,18 +26,46 @@ fn four_values(path: &Path) -> FourValues {
     }
 }
 
-fn take_the_four_values(path: &Path, old: FourValues) -> bool {
-    let new = four_values(path);
-    if (new.dev, new.ino, new.len) != (old.dev, old.ino, old.len) {
-        return false;
+struct Dropped {
+    version: PathBuf,
+    kept: PathBuf,
+    old: FourValues,
+    _holder: TempDir,
+}
+
+impl Dropped {
+    fn keep(bed: &Bed, version: &str) -> Self {
+        let version = bed.path(version);
+        let beside = bed.warehouse.path().parent().expect("parent");
+        let holder = TempDir::new_in(beside).expect("holder");
+        let kept = holder.path().join("dropped.metadata.json");
+        fs::hard_link(&version, &kept).expect("a second link");
+        Self {
+            old: four_values(&version),
+            version,
+            kept,
+            _holder: holder,
+        }
     }
-    fs::OpenOptions::new()
-        .write(true)
-        .open(path)
-        .expect("open")
-        .set_modified(old.modified)
-        .expect("time");
-    four_values(path) == old
+
+    fn lend_its_values_to_the_new_file(self) {
+        let new = fs::read(&self.version).expect("the new version file");
+        assert_eq!(
+            four_values(&self.version).len,
+            self.old.len,
+            "the new version file has another length than the dropped one, so it cannot take its four values"
+        );
+        fs::write(&self.kept, &new).expect("the new bytes in the dropped file");
+        fs::rename(&self.kept, &self.version).expect("in place");
+        fs::OpenOptions::new()
+            .write(true)
+            .open(&self.version)
+            .expect("open")
+            .set_modified(self.old.modified)
+            .expect("time");
+        assert_eq!(four_values(&self.version), self.old);
+        assert_eq!(fs::read(&self.version).expect("read"), new);
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -54,56 +80,48 @@ async fn a_change_prepared_on_a_dropped_table_is_refused_by_a_new_file_with_its_
     for change in [Change::Commit, Change::Replace, Change::ReplaceBeside] {
         let bed = Bed::new();
         let catalog = bed.with_table().await;
-        for round in 1..=ROUNDS {
-            let base = catalog.load_table(&name("t")).await.expect("load");
-            let base_location = base.metadata_location().map(str::to_string);
-            let version = bed.path("ns/t/metadata/v1.metadata.json");
-            let old = four_values(&version);
-            let staged = StagedTableTransaction::begin_replace(&base, creation("t"))
-                .await
-                .expect("stage");
-            let staging = match change {
-                Change::ReplaceBeside => {
-                    Some(staged_publish_table(&staged, true).expect("staging"))
-                }
-                Change::Commit | Change::Replace => None,
-            };
-            drop_and_maybe_create(&bed, Meanwhile::Replaced).await;
-            if !take_the_four_values(&version, old) && round < ROUNDS {
-                continue;
+        let base = catalog.load_table(&name("t")).await.expect("load");
+        let base_location = base.metadata_location().map(str::to_string);
+        let staged = StagedTableTransaction::begin_replace(&base, creation("t"))
+            .await
+            .expect("stage");
+        let staging = match change {
+            Change::ReplaceBeside => Some(staged_publish_table(&staged, true).expect("staging")),
+            Change::Commit | Change::Replace => None,
+        };
+        let dropped = Dropped::keep(&bed, "ns/t/metadata/v1.metadata.json");
+        drop_and_maybe_create(&bed, Meanwhile::Replaced).await;
+        dropped.lend_its_values_to_the_new_file();
+        let published = match change {
+            Change::Commit => set_property(catalog.as_ref(), &base, "late").await,
+            Change::Replace => staged.commit(catalog.as_ref()).await,
+            Change::ReplaceBeside => {
+                let staging = staging.expect("staged before the drop");
+                let replacement = staged_property(&staging).await;
+                catalog
+                    .publish_replace_table(replacement, base_location)
+                    .await
             }
-            let published = match change {
-                Change::Commit => set_property(catalog.as_ref(), &base, "late").await,
-                Change::Replace => staged.commit(catalog.as_ref()).await,
-                Change::ReplaceBeside => {
-                    let staging = staging.expect("staged before the drop");
-                    let replacement = staged_property(&staging).await;
-                    catalog
-                        .publish_replace_table(replacement, base_location)
-                        .await
-                }
-            };
-            let Err(refused) = published else {
-                panic!("{change:?} landed on another table of the name, round {round}");
-            };
-            match change {
-                Change::Commit => assert!(
-                    refused.message().contains("Table UUID does not match"),
-                    "{refused}"
-                ),
-                Change::Replace | Change::ReplaceBeside => assert!(
-                    is_gone(&refused) || refused.kind() == ErrorKind::CatalogCommitConflicts,
-                    "{refused}"
-                ),
-            }
-            assert_only_the_new_table(&bed, Meanwhile::Replaced).await;
-            let staging_files = left_behind(&bed)
-                .into_iter()
-                .filter(|path| path.contains("-tmp-") || path.contains("/00000-"))
-                .count();
-            assert_eq!(staging_files, 0, "{change:?}");
-            break;
+        };
+        let Err(refused) = published else {
+            panic!("{change:?} landed on another table of the name");
+        };
+        match change {
+            Change::Commit => assert!(
+                refused.message().contains("Table UUID does not match"),
+                "{refused}"
+            ),
+            Change::Replace | Change::ReplaceBeside => assert!(
+                is_gone(&refused) || refused.kind() == ErrorKind::CatalogCommitConflicts,
+                "{refused}"
+            ),
         }
+        assert_only_the_new_table(&bed, Meanwhile::Replaced).await;
+        let staging_files = left_behind(&bed)
+            .into_iter()
+            .filter(|path| path.contains("-tmp-") || path.contains("/00000-"))
+            .count();
+        assert_eq!(staging_files, 0, "{change:?}");
     }
 }
 
@@ -145,14 +163,8 @@ async fn answer(context: &SessionContext) -> (Vec<String>, Vec<i64>) {
     (fields, values)
 }
 
-async fn create_with_a_row(writer: &SessionContext, (column, value): (&str, i64)) {
-    run(writer, &format!("CREATE TABLE hc.ns.t ({column} BIGINT)")).await;
-    run(writer, &format!("INSERT INTO hc.ns.t VALUES ({value})")).await;
-}
-
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_session_that_holds_the_dropped_table_in_its_cache_reads_the_new_one() {
-    let tables = [("id", 1), ("nr", 2)];
     let bed = Bed::new();
     let opened = bed.catalog().await;
     opened
@@ -161,20 +173,11 @@ async fn a_session_that_holds_the_dropped_table_in_its_cache_reads_the_new_one()
         .expect("namespace");
     let reader = session(opened);
     let writer = session(bed.catalog().await);
-    let version = bed.path("ns/t/metadata/v2.metadata.json");
-    create_with_a_row(&writer, tables[0]).await;
-    for round in 1..=ROUNDS {
-        let (column, value) = tables[(round - 1) % 2];
-        let held = (vec![column.to_string()], vec![value]);
-        assert_eq!(answer(&reader).await, held, "round {round}");
-        let old = four_values(&version);
-        run(&writer, "DROP TABLE hc.ns.t").await;
-        let (column, value) = tables[round % 2];
-        create_with_a_row(&writer, (column, value)).await;
-        if take_the_four_values(&version, old) || round == ROUNDS {
-            let new = (vec![column.to_string()], vec![value]);
-            assert_eq!(answer(&reader).await, new, "round {round}");
-            break;
-        }
-    }
+    run(&writer, "CREATE TABLE hc.ns.t (id BIGINT)").await;
+    assert_eq!(answer(&reader).await, (vec!["id".to_string()], vec![]));
+    let dropped = Dropped::keep(&bed, "ns/t/metadata/v1.metadata.json");
+    run(&writer, "DROP TABLE hc.ns.t").await;
+    run(&writer, "CREATE TABLE hc.ns.t (nr BIGINT)").await;
+    dropped.lend_its_values_to_the_new_file();
+    assert_eq!(answer(&reader).await, (vec!["nr".to_string()], vec![]));
 }

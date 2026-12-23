@@ -1,12 +1,14 @@
 //! Shared PyO3 and Arrow C-stream panic fences.
 
 use std::any::Any;
+use std::ffi::CString;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::OnceLock;
 
 use arrow::array::RecordBatch;
 use arrow::error::ArrowError;
-use pyo3::prelude::PyErr;
+use pyo3::exceptions::{PyUserWarning, PyValueError};
+use pyo3::prelude::{PyErr, Python};
 
 use crate::PySparkException;
 
@@ -53,7 +55,8 @@ pub(crate) fn fence<T>(
     operation: &str,
     body: impl FnOnce() -> Result<T, PyErr>,
 ) -> Result<T, PyErr> {
-    match catch_unwind(AssertUnwindSafe(body)) {
+    let statement = repark_core::statement::enter_statement_unless_open();
+    let outcome = match catch_unwind(AssertUnwindSafe(body)) {
         Ok(result) => result,
         Err(payload) => {
             if panics_are_fatal() {
@@ -63,6 +66,29 @@ pub(crate) fn fence<T>(
                 crate::exceptions::mask_user_visible(describe_panic(operation, payload.as_ref())),
             ))
         }
+    };
+    drop(statement);
+    warned(outcome)
+}
+
+pub(crate) fn emit_notices(py: Python<'_>, notices: Vec<String>) -> Result<(), PyErr> {
+    for text in notices {
+        let message = CString::new(crate::exceptions::mask_user_visible(text))
+            .map_err(|error| PyValueError::new_err(error.to_string()))?;
+        PyErr::warn(py, py.get_type::<PyUserWarning>().as_any(), &message, 1)?;
+    }
+    Ok(())
+}
+
+fn warned<T>(outcome: Result<T, PyErr>) -> Result<T, PyErr> {
+    let notices = repark_core::statement::take_notices();
+    if notices.is_empty() {
+        return outcome;
+    }
+    let emitted = Python::attach(|py| emit_notices(py, notices));
+    match outcome {
+        Ok(value) => emitted.map(|()| value),
+        Err(error) => Err(error),
     }
 }
 

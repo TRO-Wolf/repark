@@ -350,3 +350,87 @@ summary names `baseline=true` beside the purpose. Dispatch the pair on the same 
 without the input, once with it — and compare the two artifacts. What the baseline cannot
 switch off (the timestamp predicate pushdown, the `count(*)` fold) stays on; see the
 `ice-bench-baseline-1` ledger for what the number means.
+
+## 9. The stand-in-assumptions leg (dispatch only)
+
+The facade suite runs the Iceberg matrix on a local stand-in for Glue and S3 Tables
+([design](design/catalog-stand-in-2026-12-22.md)). Three of its assumptions have no source in the repository
+or the pinned service models. This leg asks AWS about each of them once. It runs only when a dispatch from
+`main` asks for it, never on the schedule:
+
+```bash
+gh workflow run aws-acceptance.yml --ref main -f leg=stand-in-assumptions
+```
+
+The job `stand-in-assumptions` is built like the other legs: the `aws-acceptance` environment, the same OIDC
+role, the ref guard, the wheel of `build` or of `fetch-published` (`published_version` works as for the other
+legs), the run prefix `testing_r<run_id>a<attempt>_si_`, and the leg cleanup with `if: always()` on `main`.
+Its concurrency group, `aws-acceptance-stand-in-assumptions`, is its own. It starts no Spark. The nightly
+backstop removes what an old run of the leg left, as for every leg.
+
+| Cell | Catalog | Steps | What it records |
+|---|---|---|---|
+| `names` | S3 Tables | `CREATE TABLE` through the Spark door for ten names: a control, a capital, a hyphen, a space, a dot, a leading underscore, a leading digit, a trailing underscore, 255 bytes and 256 bytes. For a name that then exists: `SHOW TABLES`, a one-row `INSERT`, `SELECT`, `DROP TABLE` | per name: the create, the name `SHOW TABLES` gives, the read and the drop |
+| `drop` | S3 Tables | create, insert one row, read the location and the current metadata file, `DROP TABLE` without `PURGE`, `SELECT` the dropped name, read the old metadata file by its path, create the same name again, drop it | the answers after the drop, and whether the second table has the first one's location |
+| `capitals` | Glue | `CREATE TABLE` of `<prefix>capitals_Mixed`, `SHOW TABLES`, then `SELECT`, `DESCRIBE` and `DROP TABLE` with the name as written and in lower case | each answer. A table still listed after both drops is dropped by the listed name |
+
+The S3 Tables model in the AWS CLI's botocore (2.27.35) gives a table name 1 to 255 characters of
+`[0-9a-z_]*`. The documentation of the pinned Rust crate states neither. The 255-byte name sits at that limit.
+The model's pattern allows a leading underscore, the stand-in refuses one.
+
+**A cell observes.** Each step writes one JSON line: the statement, whether it succeeded, and for a refusal
+the error's type, condition, service error name and masked text. A refusal, also one by the role's policy, is
+recorded and the cell goes on. The test fails only when a cell stopped before its end, or when a table it made
+is still listed at its end. The records upload as `stand-in-assumptions-records-<run_id>-<attempt>`. The job
+summary gets one row per assumption: what the stand-in answers, what AWS answered, and whether they are the
+same, then every step that differs. Its first line says whether AWS differed. A difference leaves the job green:
+finding one is the purpose of the leg, and the follow-up corrects the stand-in.
+
+The stand-in's side is
+[stand_in_assumptions.json](../python/repark/tests/parity/stand_in_assumptions.json).
+`test_stand_in_assumptions_local.py` runs the same three cell functions on the stand-in on every pull request
+and compares the records and the requests of each cell with it. After a deliberate change, write it again:
+
+```bash
+PYTHONPATH=python/repark/tests:python/repark/tests/parity \
+  python python/repark/tests/parity/test_stand_in_assumptions_local.py <scratch directory>
+```
+
+**No listing of a table bucket.** The `drop` cell reads the metadata file with
+`spark.read.format("iceberg").load(<file>)`, which sends `GetObject` only. A JSON read of a missing object
+lists the prefix instead, which a table bucket refuses. The path read uses the session's `fs.s3a.*`
+settings, and the default credentials and endpoint where the session sets none; in the job these are the
+role's and the region's. A read before the drop is the control.
+
+**Every table the leg can make is in the cleanup.** Each name carries the run prefix. Two shapes needed the
+cleanup script to learn them:
+
+- A name that tests a leading underscore or digit puts that character before the prefix. `run_prefix_of`
+  takes one leading `_` or digit before an `_si_` prefix, and before no other leg's.
+- Glue folds `<prefix>capitals_Mixed` to lower case, and RePark keeps the case in the table's directory. An
+  entry whose location leaf equals its name in lower case, with the same run prefix in both, is in its own
+  directory. A leaf such as `Testing_…` stays an anomaly.
+
+`test_stand_in_assumptions_cleanup.py` runs the cleanup's `main` with stub clients over every name the leg
+can make, as written and in lower case, once as the leg cleanup and once as the backstop. It checks that
+every one goes and that nothing of another run or leg does.
+
+**No IAM change.** The leg creates and drops only its own tables in the scratch namespace, the scratch
+database and the table bucket. It creates, changes and deletes no namespace, database, bucket or policy.
+The requests below come from the cells, the client code and the stand-in's record of what each cell sent.
+"Yes" means a statement of §2 grants the action and run 40143628929 (§2) had no denial in any leg.
+
+| Sent by | Service | Actions | Allowed by the policy of §2 |
+|---|---|---|---|
+| the credential steps | STS | `AssumeRoleWithWebIdentity` | yes, the trust policy |
+| the session's start | Glue | `GetDatabases` | yes, the catalog-wide read statement |
+| the session's start | S3 Tables | `ListNamespaces` | yes. A session's start lists no tables since [#1664](design/catalog-requests-2026-12-22.md) |
+| the scratch-location guard | Glue | `GetDatabase` | yes |
+| `capitals` | Glue | `GetDatabase`, `GetTables`, `CreateTable`, `GetTable`, `DeleteTable` | yes; `DeleteTable` by the statement on `testing_*` tables |
+| `capitals` | S3 | `PutObject`, `GetObject` under the warehouse scratch prefix | yes |
+| `names`, `drop` | S3 Tables | `GetNamespace`, `ListTables`, `CreateTable`, `GetTable`, `UpdateTableMetadataLocation`, `DeleteTable` | yes |
+| `names`, `drop` | table storage | `PutObject` (`s3tables:PutTableData`) and `GetObject` (`s3tables:GetTableData`) of a live table | yes |
+| `drop` | table storage | `GetObject` of the metadata file of a dropped table | not known; the answer is an observation |
+| the leg cleanup | Glue | `GetTables`, `BatchDeleteTable` | yes |
+| the leg cleanup | S3 | `ListObjectsV2` (`s3:ListBucket`) and `DeleteObjects` (`s3:DeleteObject`) under the warehouse scratch prefix | yes |
+| the leg cleanup | S3 Tables | `ListTables`, `DeleteTable` | yes |

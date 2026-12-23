@@ -103,7 +103,11 @@ public. Behaviour did not change. Byte identity with the source ended for the fi
   with the `rustfmt` and the settings of the source repository.
 - `split/split_crates.py check` compares each moved file with the file before its move. It fails if
   a comment, a literal, an import or a line of code differs beyond crate paths, visibility, the test
-  gate and line wrapping. It needs the commits above in the history.
+  gate and line wrapping. The squash merges of #1651 and #1653 left the commits above out of the
+  history of `staging`, so it reads them, and each moved file, from the last commit of the split,
+  `32f464044`. GitHub keeps that commit under `refs/pull/1653/head`; fetch it with
+  `git fetch origin pull/1653/head`. The check first proves that the crates of the squash
+  `f5138762c` equal those of `32f464044`.
 - `split/split_crates.py balance ab08b7aab` counts all comments, literals and code in the vendored Rust
   files before the split and now, so it covers the refactors too.
 - `crates/iceberg` is the facade: every public path of the source still resolves.
@@ -128,7 +132,30 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/integrations/datafusion/tests/shared_puffin_dv/extra.rs` | Three tests that expected files to be left after a failure were replaced by three that expect none | As above |
 | `crates/txn/src/transaction/mod.rs` and `staged_table.rs` | `Transaction::do_commit` refuses when the catalog answers with a table of another UUID and Hadoop version names. `hadoop_staged_location` is visible to its parent module | A table that is dropped and created again keeps its directory. A change prepared for the first table names files that went with it. Java refuses with the same text, "Table UUID does not match". See [the design](../../docs/design/drop-table-local-2026-12-22.md#sessions-that-use-the-table-meanwhile) |
 | `crates/txn/src/catalog_tests/hadoop_naming_tests.rs` | Two lines at the end name the new test module | As above |
+| `crates/catalog/base/src/catalog/table_metadata_cache.rs` and `table_metadata_cache_tests.rs` | `load_or_fetch_table_metadata` returns a failed read with its kind, message, retryable flag and cause (`shared_failure`). Two tests | The error did not say why storage refused the metadata file. See [the design](../../docs/design/catalog-requests-2026-12-22.md#b7-the-cause-of-a-failed-metadata-read) |
+| `crates/catalog/base/src/catalog/mod.rs` | The new module and its exports | A statement loads each table once. See [the design](../../docs/design/catalog-requests-2026-12-22.md) |
+| `crates/txn/src/transaction/mod.rs` and `commit_status.rs` | The reload in `do_commit` and in `check_commit_status_strict` run under `fresh_load` | Both must read the catalog, never a table the statement holds |
+| `crates/catalog/s3tables/src/catalog.rs` | `get_table_pointer` records the location it read; `update_table`, `publish_replace_table` and `drop_table` forget the record; `drop_table` takes the location to evict from it | `DROP TABLE` read the pointer only to evict the cache. `resolve_commit_base` still reads the pointer before every update: a version token alone does not tell a table that was dropped and created again apart. See [the design](../../docs/design/catalog-requests-2026-12-22.md#the-pointer-read-before-the-update) |
+| `crates/catalog/glue/src/catalog.rs`, `catalog/caches.rs`, `catalog/replace_publish.rs` and `catalog/test_support.rs` | The same for Glue | As above; Glue numbers the versions of a table that is created again from the start |
 | `crates/io/src/write_attempt.rs` and `write_attempt_tests.rs` | A failed statement waits for the storage calls of its attempt that are under way before it deletes its files, and refuses later calls. The writers that the recording storage returns are wrapped, so a late `write` or `close` is refused too. `write`, `write_new` and `close` run as tasks of their own, so a stopped writer task does not abandon a request it sent. Tests over a storage double that holds a call at a gate | A writer that still ran after its statement had failed created its file after the cleanup. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-writer-that-is-still-running) |
+| `crates/integrations/datafusion/src/physical_plan/delete.rs`, `update.rs` and `mod.rs` | A DELETE or UPDATE that changes no row commits an empty `OverwriteFiles` through its write attempt when the session carries `CommitWhenNothingChanges`. The flag is exported | Spark commits an empty `overwrite` for such a statement. See [the design](../../docs/design/row-level-commit-parity-2026-12-22.md#1-a-statement-that-changes-nothing) |
+| `crates/txn/src/transaction/row_delta.rs`, `overwrite_files_operation.rs` and `mod.rs` | The operation of a row delta and of an overwrite comes from one function that follows Iceberg 1.11.0: a row delta that only adds data files is `append` | A merge-on-read MERGE that only adds rows was labelled `overwrite`, where Spark writes `append`. See [the design](../../docs/design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit) |
+| `crates/txn/src/transaction/offset_property_retry_tests.rs` and `stage_only_publish_tests.rs` | The tests that pinned the 1.10.0 label expect `append`, and a staged data-only row delta replays onto a moved head | As above |
+| `crates/io/src/write_attempt.rs` and `crates/txn/src/transaction/mod.rs` | A commit that lands tells the write attempt, which forgets the files it recorded until then | A statement that committed once and then failed deleted files of the commit that had landed. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-commit-that-landed) |
+| `crates/scan/src/scan/mod.rs` and `crates/scan/src/scan/context.rs` | `TableScan::plan_files` plans through `plan_stream.rs`. Manifest pruning yields one `ManifestScope` per manifest, and `ManifestFileContext` holds a scope and a sender. `process_data_manifest_entry` and `process_delete_manifest_entry` return their result instead of sending it | Planning decoded every manifest on one processor. See [the measurements](../../docs/perf/iceberg-parallel-planning-2026-12-22.md) |
+| `crates/catalog/glue/src/error.rs`, `catalog.rs` and `catalog/caches.rs` | An `EntityNotFoundException` or `AlreadyExistsException` answer becomes the error that the memory catalog gives in its place: `NamespaceNotFound`, `TableNotFound`, `NamespaceAlreadyExists` or `TableAlreadyExists`, with the memory catalog's text and without the SDK's debug text. `drop_table` answers `TableNotFound` when its pointer read finds no table. Tests | The SDK's debug text reached the user as an unexpected error. See [the stand-in design](../../docs/design/catalog-stand-in-2026-12-22.md#8-the-findings-fixed-on-2026-12-23) |
+| `crates/catalog/s3tables/src/utils.rs` and `catalog.rs` | The same for `NotFoundException` and `ConflictException`, and `NamespaceNotEmpty` for a namespace that still holds tables. `create_namespace` refuses a namespace property and names it. Tests | As above. The service keeps no namespace property, and the catalog dropped COMMENT, LOCATION and DBPROPERTIES without a word |
+| `crates/maintenance/src/maintenance/rewrite_table_path.rs` and `rewrite_table_path_tests.rs` | Each manifest and position-delete file is staged once, however many snapshots hold it. The manifest list keeps the entry of each manifest, with its snapshot, sequence numbers and first row id, and takes the new path and length. A test | A table bucket refuses a second write of the same key, so the action failed on a table with two snapshots. Java stages each file once and copies the entry of each manifest with its new path |
+| `split/split_crates.py` | `check` reads the moved files and their history from the last commit of the split and first compares its crates with the squash on `staging` | The squash merges left the commits of the split out of the history, and `check` stopped on the first file that did not exist before its squash |
+| `Cargo.lock` | Brought up to date with the manifests: the packages of the crates left out are gone, the twelve split crates are listed, and no version moved | `cargo metadata --locked` refused the lockfile on `staging` |
+| `crates/txn/src/transaction/rewrite_manifests.rs` | `RewriteManifestsAction` implements `Default` through `new` | The split made `new` public for the maintenance crate, and Clippy's `new_without_default` warns on a public `new` without `Default`. It was the one Clippy warning of the vendored workspace apart from the `disallowed_methods` that RePark's `clippy.toml` adds |
+| `crates/integrations/datafusion/src/physical_plan/conform.rs` | `strip_nested_metadata_from_column` builds the relabelled column with the checked `build()` instead of `build_unchecked()` | The `unsafe` block did not pass RePark's bar for `unsafe` code: no workload query shows its gain. See [the measurements](../../docs/perf/vendored-unsafe-2026-12-23.md) |
+| `crates/write/src/writer/write_defaults.rs` | `relabel_column` builds with the checked `build()`. Where a required list element or map entry has nulls under null or sliced-away rows, which the checked build refuses and this function accepts, it builds a nullable element first and drops the hidden values with `take` | As above. The unchecked build made an array that `validate_full` refuses in that case. See [the measurements](../../docs/perf/vendored-unsafe-2026-12-23.md#behaviour) |
+| `crates/integrations/datafusion/src/physical_plan/mod.rs` and `crates/write/src/writer/mod.rs` | Name the two new test modules | As above |
+| `Cargo.toml` and the `Cargo.toml` of every crate | `[workspace.lints.rust] unsafe_code = "forbid"`, and `[lints] workspace = true` in every crate but `iceberg-datafusion`, whose manifest denies `unsafe_code` | RePark's workspace lint did not reach this workspace, and a path dependency keeps the lints of its own workspace. See [the measurements](../../docs/perf/vendored-unsafe-2026-12-23.md) |
+| `crates/integrations/datafusion/src/lib.rs` | `#![forbid(unsafe_code)]` | The library of `iceberg-datafusion` forbids `unsafe` code like the other crates; its manifest only denies it, for the two tests below |
+| `crates/integrations/datafusion/tests/cow_memory_bound.rs` and `tests/shared_puffin_dv/extra.rs` | `#![allow(unsafe_code)]` | The first counts allocations with a global allocator, the second sets and removes an environment variable. Both need `unsafe`; the other tests of the crate stay under the denial |
+| `crates/avro/map.md`, `crates/format/map.md` and `crates/format/src/spec/manifest/map.md` | Rows for the files and directories these maps did not name, the manifest codec's among them | Navigation only. No code changed |
 
 Added files, written for RePark:
 
@@ -141,17 +168,47 @@ Added files, written for RePark:
 | `crates/txn/src/catalog_tests/version_file_reply_tests.rs` | Commits over a store that loses, delays or falsifies the reply for a version file. `mod.rs` beside it names it |
 | `crates/storage/opendal/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply |
 | `crates/txn/src/catalog_tests/hadoop_recreated_table_tests.rs` | The refusal, and that the other metadata naming keeps its behaviour |
+| `crates/integrations/datafusion/src/physical_plan/nothing_changed.rs` | The session flag and the empty commit of a DELETE or UPDATE that changes no row |
+| `crates/integrations/datafusion/src/physical_plan/nothing_changed_tests.rs` | Its tests |
+| `crates/txn/src/transaction/commit_operation.rs` | The operation of a row-level commit, with its tests |
+| `crates/txn/src/transaction/landed_commit_tests.rs` | Two commits in one write attempt, the second refused |
+| `crates/catalog/base/src/catalog/commit_freshness.rs` | `fresh_load`, which marks a load that must ask the catalog, and `CommitPointers`, the record of the last pointer read of each table, with their tests |
+| `crates/scan/src/scan/plan_stream.rs` | Plans each manifest in a task of its own: at most the planning limit of them run, in an ordered window of four times the limit |
+| `crates/scan/src/scan/plan_stream_fixture.rs` | Seeded tables and a storage that counts, delays and fails calls, for its tests |
+| `crates/scan/src/scan/plan_stream_tests.rs` | Its tests |
+| `crates/integrations/datafusion/src/physical_plan/conform_relabel_tests.rs` | The relabelled scan columns keep their buffers and stay valid, on generated nested columns |
+| `crates/write/src/writer/write_defaults_relabel_tests.rs` | The relabelled write columns keep their buffers and stay valid, hidden nulls under a required element are dropped, and a hidden entry that breaks a required field is still refused |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
+
+## Codec for manifests
+
+On 2026-12-22 manifests and manifest lists got a decoder and an encoder of their own. Until then
+they went through `apache-avro` value trees and serde. The written bytes and the public functions did
+not change. [The measurements and the design](../../docs/perf/iceberg-manifest-codec-2026-12-22.md)
+list every input that the two routes treat differently.
+
+| Files | Change |
+|---|---|
+| `crates/avro/src/{container,decode,encode,schema,source}.rs` | New: the container, the primitive encodings, a model of the writer schema, and typed sources for its fields |
+| `crates/avro/src/{name,ocf}.rs` | The functions on `apache-avro` types moved to `crates/format/src/avro/names.rs`. Two items became visible to the new files |
+| `crates/format/src/spec/manifest/codec/`, `spec/manifest_list/codec.rs`, `spec/plan_cache.rs`, `spec/avro_text.rs` | New: the plans, the encoders and the schema text of both files |
+| `crates/format/src/spec/manifest/{mod,data_file,entry,metadata,writer,_serde}.rs`, `spec/manifest_list.rs` | The public functions call the codec. The schemas and serde types of the old route are compiled for tests only. Its field schemas moved from `entry.rs` to `entry_schema.rs` |
+| `crates/format/src/spec/manifest/{oracle,codec_timing}.rs`, `spec/manifest/differential/`, `spec/manifest_list/{oracle,differential}.rs` | New: the old route as the oracle, the tests that compare both, and the timings |
+| `crates/{avro,format,read,write}/Cargo.toml` | `repark-avro` no longer uses `apache-avro`. In `repark-iceberg-format` it is behind the feature `avro-schema`, which the crates for Avro data files enable |
 
 ## Building and testing
 
 This is a workspace of its own. RePark excludes it and builds the crates as path
 dependencies with RePark's lockfile, toolchain and profiles.
 
-`Cargo.lock` is the source commit's file. It still lists the packages of the crates left
-out and does not list the new crates, so `--locked` fails until Cargo updates it. The
-update keeps every version. Test a copy so that the tree stays equal to the manifest:
+`Cargo.lock` lists the crates of this tree and no crate that was left out, so
+`cargo metadata --locked` passes. Until 2026-12-23 it was the source commit's file, and no gate
+noticed: the workflow runs `cargo metadata` without `--locked` first and checks only that no
+new checksum appears, so it prunes a stale lockfile in its checkout before the `--locked` test
+runs read it, and the commands below do the same. Twelve
+packages resolve to an older patch version here than in RePark's `Cargo.lock`, among them
+`bytes`, `serde` and `uuid`. Test a copy so that the tree stays equal to the manifest:
 
 ```bash
 copy=$(mktemp -d)

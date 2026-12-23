@@ -62,7 +62,7 @@ def main() -> None:
     size = usage["active_caches_size_in_bytes"] / 1e9
     print(f"{usage['active_caches_count']} caches occupy {size:.2f} GB")
     _history("smoke", "build debug wheel (profile ci)", args.limit)
-    _history("ci", "Rust test run (workspace)", args.limit)
+    _history("ci", "Rust test build (workspace)", args.limit)
 
 
 if __name__ == "__main__":

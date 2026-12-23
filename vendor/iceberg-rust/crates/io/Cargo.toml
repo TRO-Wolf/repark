@@ -26,3 +26,6 @@ iceberg = { package = "repark-iceberg-doc-names", path = "../doc_names" }
 serde_json = { workspace = true }
 tempfile = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

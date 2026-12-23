@@ -15,13 +15,11 @@ EXPECTED_RELEASE_LEGS: dict[str, str] = {
     "manylinux-x86_64": "ubuntu-latest",
     "manylinux-aarch64": "ubuntu-24.04-arm",
     "macos-arm64": "macos-latest",
-    "macos-x86_64": "macos-15-intel",
     "windows-x86_64": "windows-latest",
 }
 EXPECTED_NIGHTLY_LEGS: dict[str, str] = {
     "manylinux-aarch64": "ubuntu-24.04-arm",
     "macos-arm64": "macos-latest",
-    "macos-x86_64": "macos-15-intel",
     "windows-x86_64": "windows-latest",
 }
 EXPECTED_MATRIX_CONDITION = (
@@ -160,7 +158,7 @@ def _smoke_workflow_findings(text: str) -> list[str]:
     return findings
 
 
-def test_release_matrix_names_exactly_the_five_legs() -> None:
+def test_release_matrix_names_exactly_the_four_legs() -> None:
     """pins: platform-1/C-003."""
     assert _release_findings(_RELEASE_YML.read_text(encoding="utf-8")) == []
 
@@ -173,7 +171,7 @@ def test_doctored_release_matrix_fails() -> None:
     renamed = text.replace("          - leg: macos-arm64\n", "          - leg: mac-arm64\n", 1)
     assert _release_findings(renamed) != []
     runs_on = text.replace(
-        "            runs-on: macos-15-intel\n", "            runs-on: macos-latest\n", 1
+        "            runs-on: ubuntu-24.04-arm\n", "            runs-on: ubuntu-latest\n", 1
     )
     assert _release_findings(runs_on) != []
     merged_off = text.replace("          merge-multiple: true\n", "", 1)
@@ -188,7 +186,7 @@ def test_doctored_release_matrix_fails() -> None:
     assert _release_findings(appended) != []
 
 
-def test_nightly_matrix_names_the_four_new_legs_off_pull_request() -> None:
+def test_nightly_matrix_names_the_three_new_legs_off_pull_request() -> None:
     """pins: platform-1/C-001, C-002."""
     assert _nightly_findings(_WHEELS_YML.read_text(encoding="utf-8")) == []
 
@@ -282,7 +280,7 @@ def test_doctored_smoke_gate_fails() -> None:
     assert _smoke_findings(rehosted) != []
 
 
-def test_release_doc_lists_the_five_wheels() -> None:
+def test_release_doc_lists_the_four_wheels() -> None:
     """pins: platform-1/C-005."""
     doc = _RELEASE_DOC.read_text(encoding="utf-8")
     for token in EXPECTED_RELEASE_LEGS:

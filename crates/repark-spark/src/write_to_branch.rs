@@ -5,6 +5,7 @@ use std::sync::Arc;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::SessionContext;
 use datafusion::sql::sqlparser::dialect::DatabricksDialect;
+use datafusion::sql::sqlparser::parser::Parser;
 use datafusion::sql::sqlparser::tokenizer::{Token, Tokenizer, Word};
 use iceberg::{NamespaceIdent, TableIdent};
 use iceberg_datafusion::IcebergTableProvider;
@@ -588,15 +589,20 @@ async fn commit_write_on_branch<'a>(
     if !target.require_existing_branch {
         create_wap_branch_from_main(catalog.as_ref(), &ident, &table, &target.branch).await?;
     }
-    if is_owned_write_head(ctx, sql) {
-        if target.keep_existing_selector {
-            return Ok(Cow::Borrowed(sql));
-        }
+    let selected: Cow<'a, str> = if target.keep_existing_selector {
+        Cow::Borrowed(sql)
+    } else {
         let mut rewritten = qualified;
         rewritten.push(target.selector_segment);
         let mut tokens = tokens.to_vec();
         tokens.splice(span.start..span.end, dotted_name_tokens(&rewritten));
-        return Ok(Cow::Owned(tokens_to_sql(&tokens)));
+        Cow::Owned(tokens_to_sql(&tokens))
+    };
+    if is_owned_write_head(ctx, sql)
+        || (target.require_existing_branch
+            && Box::pin(deletes_from_metadata(ctx, catalogs, &selected)).await?)
+    {
+        return Ok(selected);
     }
     let provider =
         IcebergTableProvider::try_new(catalog, ident.namespace().clone(), ident.name().to_string())
@@ -606,4 +612,38 @@ async fn commit_write_on_branch<'a>(
             .with_commit_branch(target.branch);
     redirect_write_to_temp_view(ctx, pinned, tokens, span, provider, "branch-commit")
         .map(Cow::Owned)
+}
+
+async fn deletes_from_metadata(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    sql: &str,
+) -> Result<bool> {
+    if statement_head(sql).as_deref() != Some("DELETE") {
+        return Ok(false);
+    }
+    let Ok(statements) = Parser::parse_sql(&DatabricksDialect {}, sql) else {
+        return Ok(false);
+    };
+    let [statement] = statements.as_slice() else {
+        return Ok(false);
+    };
+    let Ok(Some(target)) = repark_iceberg::write::meta_delete::try_meta_delete_target(statement)
+    else {
+        return Ok(false);
+    };
+    if target.branch.is_none() || catalogs.get(&target.catalog_name).is_none() {
+        return Ok(false);
+    }
+    let catalog = catalog_handle(catalogs, &target.catalog_name)?;
+    let case_insensitive = crate::spark_door_case_insensitive(ctx.state().config().options());
+    Ok(
+        repark_iceberg::write::meta_delete::plan_metadata_delete(
+            catalog,
+            &target,
+            case_insensitive,
+        )
+        .await?
+        .is_some(),
+    )
 }

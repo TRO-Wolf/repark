@@ -33,7 +33,7 @@ parquet = { workspace = true, features = ["async"] }
 repark-avro = { workspace = true }
 repark-iceberg-error = { workspace = true }
 repark-iceberg-expr = { workspace = true }
-repark-iceberg-format = { workspace = true }
+repark-iceberg-format = { workspace = true, features = ["avro-schema"] }
 repark-iceberg-io = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -51,3 +51,6 @@ serde_arrow = { version = "0.14", features = ["arrow-58"] }
 tempfile = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 typetag = { workspace = true }
+
+[lints]
+workspace = true

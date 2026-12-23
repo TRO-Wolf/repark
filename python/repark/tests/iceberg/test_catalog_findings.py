@@ -9,7 +9,7 @@ from repark import ReparkSession
 from repark.errors import AnalysisException, PySparkException, UnsupportedOperationException
 from repark_parity.icematrix.service_verdict import read_book
 
-WITHOUT_A_CELL = {"SVC-PATH-LOAD-SETTINGS"}
+WITHOUT_A_CELL: set[str] = set()
 
 
 def open_finding(name: str) -> pytest.MarkDecorator:
@@ -21,7 +21,6 @@ def run(session: ReparkSession, *statements: str) -> None:
         session.sql(statement).collect()
 
 
-@open_finding("SVC-BRANCH-NAME")
 @pytest.mark.parametrize("kind", KINDS)
 def test_a_branch_takes_an_insert(tmp_path: Path, kind: str) -> None:
     with stand_in(tmp_path, kind) as (session, _):
@@ -36,7 +35,6 @@ def test_a_branch_takes_an_insert(tmp_path: Path, kind: str) -> None:
         assert numbers(session, "sc.ns.t.branch_b") == [1, 2]
 
 
-@open_finding("SVC-VIEW-REFUSAL")
 @pytest.mark.parametrize("kind", KINDS)
 def test_a_view_is_refused_with_the_ruled_text(tmp_path: Path, kind: str) -> None:
     with stand_in(tmp_path, kind) as (session, _):
@@ -45,7 +43,6 @@ def test_a_view_is_refused_with_the_ruled_text(tmp_path: Path, kind: str) -> Non
             run(session, "CREATE VIEW sc.ns.v AS SELECT 1 AS id")
 
 
-@open_finding("SVC-NOT-FOUND")
 @pytest.mark.parametrize("kind", KINDS)
 def test_a_drop_reports_an_absent_table_as_absent(tmp_path: Path, kind: str) -> None:
     with (
@@ -55,14 +52,12 @@ def test_a_drop_reports_an_absent_table_as_absent(tmp_path: Path, kind: str) -> 
         run(session, "DROP TABLE sc.ns.gone")
 
 
-@open_finding("SVC-GLUE-NO-LOCATION")
 def test_a_glue_database_without_a_location_uses_the_warehouse(tmp_path: Path) -> None:
     with stand_in(tmp_path, "glue") as (session, _):
         run(session, "CREATE NAMESPACE sc.plain", "CREATE TABLE sc.plain.t (id INT) USING iceberg")
         assert numbers(session, "sc.plain.t") == []
 
 
-@open_finding("SVC-GLUE-NAMES")
 def test_a_glue_name_with_capitals_is_refused_or_found_again(tmp_path: Path) -> None:
     with stand_in(tmp_path, "glue") as (session, _):
         try:
@@ -72,17 +67,15 @@ def test_a_glue_name_with_capitals_is_refused_or_found_again(tmp_path: Path) -> 
         assert numbers(session, "sc.ns.Mixed") == []
 
 
-@open_finding("SVC-NAMESPACE-PROPERTIES")
-def test_a_namespace_comment_is_refused_or_kept(tmp_path: Path) -> None:
+def test_a_namespace_property_is_refused_by_name(tmp_path: Path) -> None:
     with stand_in(tmp_path, "s3tables") as (session, _):
-        try:
-            run(session, "CREATE NAMESPACE sc.told COMMENT 'why'")
-        except PySparkException:
-            return
-        assert "why" in str(session.sql("DESCRIBE NAMESPACE EXTENDED sc.told").collect())
+        for clause, named in (("COMMENT 'why'", "comment"), ("LOCATION 's3://b/told'", "location")):
+            refused = f"the s3tables catalog keeps no namespace properties, so property `{named}`"
+            with pytest.raises(UnsupportedOperationException, match=refused):
+                run(session, f"CREATE NAMESPACE sc.told {clause}")
+        assert session.sql("SHOW NAMESPACES IN sc LIKE 'told'").collect() == []
 
 
-@open_finding("SVC-PATH-REWRITE-TWICE")
 def test_rewrite_table_path_stages_each_manifest_once(tmp_path: Path) -> None:
     with stand_in(tmp_path, "s3tables") as (session, service):
         run(session, "CREATE TABLE sc.ns.t (id INT) USING iceberg")
@@ -92,7 +85,6 @@ def test_rewrite_table_path_stages_each_manifest_once(tmp_path: Path) -> None:
         run(session, f"CALL sc.system.rewrite_table_path({call})")
 
 
-@open_finding("SVC-OTHER-SESSION-TABLE")
 @pytest.mark.parametrize("kind", KINDS)
 def test_an_open_session_finds_a_table_that_another_one_created(tmp_path: Path, kind: str) -> None:
     with stand_in(tmp_path, kind) as (session, _):
@@ -102,7 +94,16 @@ def test_an_open_session_finds_a_table_that_another_one_created(tmp_path: Path, 
         assert numbers(other) == []
 
 
-@open_finding("SVC-PATH-LOAD-SETTINGS")
+@open_finding("SVC-OTHER-SESSION-NAMESPACE")
+def test_an_open_session_finds_a_table_in_a_namespace_that_another_one_created(
+    tmp_path: Path,
+) -> None:
+    with stand_in(tmp_path, "s3tables") as (session, _):
+        other = session.newSession()
+        run(session, "CREATE NAMESPACE sc.later", "CREATE TABLE sc.later.t (id INT) USING iceberg")
+        assert numbers(other, "sc.later.t") == []
+
+
 def test_a_load_by_path_uses_the_storage_settings_of_the_session(tmp_path: Path) -> None:
     with stand_in(tmp_path, "glue") as (session, service):
         run(

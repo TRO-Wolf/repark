@@ -45,6 +45,7 @@ crates; this crate owns the Python boundary and the PyO3/Arrow FFI `unsafe` boun
 - [`src/exceptions.rs`](src/exceptions.rs) defines the PySpark-shaped exception taxonomy.
 - [`src/allocator.rs`](src/allocator.rs) contains the optional wheel allocator.
 - [`tests/`](tests/map.md) contains Rust integration coverage for the binding boundary.
+- [`UNSAFE.md`](UNSAFE.md) lists every `unsafe` block and function outside test code, with the condition each one relies on.
 
 ## Contracts
 

@@ -26,13 +26,13 @@ def _main(monkeypatch: pytest.MonkeyPatch, content: dict[str, Any], *arguments: 
     return cli.main()
 
 
-def test_check_passes_on_the_baseline_and_names_the_differences_from_spark(
+def test_check_passes_on_the_baseline_and_equals_spark(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     caplog.set_level("INFO")
     content = _content("empty-v2-cow")
     assert _main(monkeypatch, content, "check", "--wheel", "w.whl") == 0
-    assert "Spark: DIFFERENT, 7 steps in 1 tables (logical)" in caplog.text
+    assert "Spark: EQUAL (logical)" in caplog.text
     assert "Baseline: EQUAL (exact)" in caplog.text
 
 

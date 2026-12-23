@@ -66,6 +66,7 @@ pub use append::FastAppendAction;
 mod cherry_pick;
 pub use cherry_pick::CherryPickAction;
 mod commit_backoff;
+mod commit_operation;
 mod commit_status;
 mod delete_files;
 pub use delete_files::DeleteFilesAction;
@@ -114,7 +115,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use backon::RetryableWithContext;
-use repark_iceberg_catalog::catalog::{Catalog, TableCommit};
+use repark_iceberg_catalog::catalog::{Catalog, TableCommit, fresh_load};
 use repark_iceberg_error::{Error, Result};
 use repark_iceberg_format::catalog::{TableRequirement, TableUpdate};
 use repark_iceberg_format::spec::{Snapshot, TableProperties};
@@ -380,6 +381,7 @@ impl Transaction {
         let table_props = self.table.metadata().table_properties()?;
 
         let backoff = Self::build_backoff(table_props);
+        let attempt = self.table.file_io().attempt().cloned();
         let tx = self;
 
         let (tx, result) = (|mut tx: Transaction| async {
@@ -401,7 +403,7 @@ impl Transaction {
         .when(|e| e.retryable() && e.kind() != repark_iceberg_error::ErrorKind::CommitStateUnknown)
         .await;
 
-        match result {
+        let committed = match result {
             // ONLY the unknown-outcome kind is reconciled. A definite failure (e.g. a
             // CommitFailed-class conflict) proves the commit did NOT land — Java rethrows it
             // without ever invoking checkCommitStatus (`GlueTableOperations.doCommit` L162-163:
@@ -410,7 +412,13 @@ impl Transaction {
                 tx.reconcile_unknown_commit_outcome(catalog, error).await
             }
             other => other,
+        };
+        if committed.is_ok()
+            && let Some(attempt) = &attempt
+        {
+            attempt.commit_landed();
         }
+        committed
     }
 
     /// Resolve a [`ErrorKind::CommitStateUnknown`](crate::ErrorKind::CommitStateUnknown) outcome by
@@ -495,7 +503,7 @@ impl Transaction {
 
     async fn do_commit(&mut self, catalog: &dyn Catalog) -> Result<Table> {
         self.latest_attempt_snapshot_ids.clear();
-        let refreshed = catalog.load_table(self.table.identifier()).await?;
+        let refreshed = fresh_load(catalog.load_table(self.table.identifier())).await?;
         refuse_another_table_of_the_name(&self.table, &refreshed)?;
         if commit_status::rejected_attempt_landed(&refreshed, &self.sent_ids) {
             return Ok(refreshed);
@@ -1763,6 +1771,9 @@ pub(crate) mod tests {
 
 #[cfg(test)]
 mod transaction_row_lineage_tests;
+
+#[cfg(test)]
+mod landed_commit_tests;
 
 #[cfg(test)]
 mod test_create_snapshot_event {

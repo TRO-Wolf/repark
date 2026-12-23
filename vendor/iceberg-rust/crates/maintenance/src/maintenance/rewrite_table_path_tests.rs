@@ -957,3 +957,85 @@ async fn rewritten_pos_delete_keeps_source_spec_and_partition() {
         .await
         .expect("execute must stamp the source spec on the rewritten pos-delete");
 }
+
+#[tokio::test]
+async fn a_manifest_that_snapshots_share_is_staged_once_as_the_snapshot_that_added_it() {
+    let (catalog, file_io, _tmp) = local_fs_catalog().await;
+    let table = create_table(&catalog).await;
+    let location = table.metadata().location().to_string();
+    let d1 = real_data_file(&file_io, &format!("{location}/data/d1.parquet"), b"d1").await;
+    let table = append(&catalog, &table, vec![d1.clone()]).await;
+    let pos_delete = write_real_pos_delete(
+        &table,
+        &file_io,
+        &format!("{location}/data"),
+        d1.file_path(),
+    )
+    .await;
+    let table = row_delta(&catalog, &table, vec![pos_delete]).await;
+    let d2 = real_data_file(&file_io, &format!("{location}/data/d2.parquet"), b"d2").await;
+    let table = append(&catalog, &table, vec![d2]).await;
+
+    let source = location.clone();
+    let target = "s3://bucket/relocated".to_string();
+    let staging = format!("{location}-staging");
+    super::RewriteTablePath::new(table.clone())
+        .rewrite_location_prefix(&source, &target)
+        .staging_location(&staging)
+        .execute(&file_io)
+        .await
+        .expect("execute rewrite table path");
+
+    let metadata = table.metadata();
+    let current = metadata.current_snapshot().expect("current snapshot");
+    let original = current
+        .load_manifest_list(&file_io, metadata)
+        .await
+        .expect("original list");
+    let staged_list = staging_path(current.manifest_list(), &source, &staging).expect("staged");
+    let bytes = file_io
+        .new_input(&staged_list)
+        .expect("input")
+        .read()
+        .await
+        .expect("read staged list");
+    let staged = repark_iceberg_format::spec::ManifestList::parse_with_version(
+        &bytes,
+        metadata.format_version(),
+    )
+    .expect("parse staged list");
+    let added_by: HashMap<String, (i64, i64, i64)> = original
+        .entries()
+        .iter()
+        .map(|manifest| {
+            (
+                new_path(&manifest.manifest_path, &source, &target).expect("target"),
+                (
+                    manifest.added_snapshot_id,
+                    manifest.sequence_number,
+                    manifest.min_sequence_number,
+                ),
+            )
+        })
+        .collect();
+    assert_eq!(staged.entries().len(), 3);
+    let shared = staged
+        .entries()
+        .iter()
+        .filter(|manifest| manifest.added_snapshot_id != current.snapshot_id())
+        .count();
+    assert_eq!(shared, 2, "the data and delete manifests of older snapshots");
+    for manifest in staged.entries() {
+        let kept = (
+            manifest.added_snapshot_id,
+            manifest.sequence_number,
+            manifest.min_sequence_number,
+        );
+        assert_eq!(
+            Some(&kept),
+            added_by.get(&manifest.manifest_path),
+            "{}",
+            manifest.manifest_path
+        );
+    }
+}

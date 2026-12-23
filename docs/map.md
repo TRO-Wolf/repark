@@ -316,6 +316,7 @@ repo.
   **PLATFORM-1 (2026-09-12):** the wheel-matrix open item settles — "Settled at the first
   tags" now lists the five `cp312-abi3` wheels (`manylinux-x86_64`, `manylinux-aarch64`,
   `macos-arm64`, `macos-x86_64`, `windows-x86_64` with their runners); musllinux stays open.
+  **2026-12-23:** the `macos-x86_64` leg is removed by the release owner's decision; the list has four wheels.
   `FNP8-NULLABILITY` names the padded outer-join shape since FNP-8-REVIEW r3 (2026-09-07).
 
 ## I want to...

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -11,8 +10,6 @@ from repark_parity.icegolden.cli import findings
 from repark_parity.icegolden.compare import compare
 from repark_parity.icegolden.script import scenarios
 
-EMPTY = {f"empty-v{version}-{mode}" for version in (2, 3) for mode in ("cow", "mor")}
-MISSING = {5: 1, 11: 3}
 REFUSED = {
     "audit": {13},
     "failure": {0, 2, 3, 4, 5, 6},
@@ -48,21 +45,12 @@ def test_only_the_named_steps_refuse() -> None:
         assert refused == REFUSED.get(name.split("-")[0], set()), name
 
 
-def test_known_differences_from_spark_stay_visible() -> None:
+def test_the_baseline_equals_spark_on_every_table_they_share() -> None:
     _, reference = store.read_committed("spark")
     _, content = store.read_committed("staging")
     assert content["tables"].keys() - reference["tables"].keys() == {"native-v2"}
     kept = {name: content["tables"][name] for name in reference["tables"]}
-    found = compare(reference, {**content, "tables": kept}, "logical")
-    assert {item.table for item in found} == EMPTY
-    assert {change.path for item in found for change in item.changes} == {"refs.main.operations"}
-    for name in EMPTY:
-        steps = [item for item in found if item.table == name]
-        assert [item.number for item in steps] == list(range(5, 12))
-        for item in steps:
-            spark, engine = Counter(item.changes[0].left), Counter(item.changes[0].right)
-            assert engine - spark == Counter()
-            assert spark - engine == Counter(overwrite=MISSING.get(item.number, 2))
+    assert compare(reference, {**content, "tables": kept}, "logical") == []
 
 
 def test_refuse_a_changed_recording(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

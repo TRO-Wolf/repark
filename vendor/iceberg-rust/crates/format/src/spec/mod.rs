@@ -17,6 +17,7 @@
 
 //! Spec for Iceberg.
 
+mod avro_text;
 mod datatypes;
 mod datatypes_de;
 mod delete_file_scope;
@@ -29,6 +30,7 @@ mod partition;
 #[cfg(test)]
 mod partition_key_new_tests;
 mod partitioning;
+mod plan_cache;
 mod promotion;
 mod schema;
 mod snapshot;

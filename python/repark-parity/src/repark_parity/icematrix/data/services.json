@@ -17,6 +17,7 @@
     "LC-ADD-COLUMN",
     "LC-SET-PROPERTY",
     "LC-PARTITION-FIELD",
+    "LC-BRANCH",
     "LC-DESCRIBE",
     "LC-SNAPSHOTS",
     "LC-FILES",
@@ -110,12 +111,16 @@
     "s3tables"
    ],
    "cells": [
+    "LC-CREATE-NAMESPACE",
     "LC-DESCRIBE-NAMESPACE",
     "LC-RENAME"
    ],
    "evidence": "the S3 Tables service model: RenameTable, GetNamespace",
    "id": "hadoop-rules-s3tables",
    "obs": {
+    "LC-CREATE-NAMESPACE": {
+     "directory": false
+    },
     "LC-DESCRIBE-NAMESPACE": {
      "extended": [
       [
@@ -280,7 +285,9 @@
     "s3tables"
    ],
    "cells": [
+    "P-RTP-DEFAULT",
     "P-RTP-STAGING",
+    "P-RTP-NO-FILE-LIST",
     "P-RTP-MISSING-PREFIX-ERR"
    ],
    "evidence": "as metadata-names-glue",
@@ -340,6 +347,22 @@
    "evidence": "the S3 Tables service model: no UpdateNamespace",
    "id": "no-namespace-update",
    "why": "The service has no operation that changes a namespace."
+  },
+  {
+   "catalogs": [
+    "s3tables"
+   ],
+   "cells": [
+    "D-NS-CREATE-PROPS",
+    "D-NS-LOCATION"
+   ],
+   "error": [
+    "UnsupportedOperationException",
+    "the s3tables catalog keeps no namespace properties"
+   ],
+   "evidence": "the S3 Tables service model: CreateNamespace takes a name and nothing else",
+   "id": "no-namespace-properties",
+   "why": "The service has no place for a comment, a location or a property of a namespace. RePark refuses CREATE NAMESPACE with one of them, names it and sends nothing."
   },
   {
    "catalogs": [
@@ -417,108 +440,68 @@
     "glue"
    ],
    "cells": [
-    "LC-ABSENT-NAMESPACE"
+    "LC-QUOTED",
+    "LC-SHOW-TABLES"
    ],
-   "error": [
-    "PySparkException",
-    "EntityNotFoundException"
-   ],
-   "evidence": "Spark on the stand-in: Iceberg's Glue catalog passes the same EntityNotFoundException on",
-   "id": "absent-database",
-   "why": "CREATE TABLE in a missing database carries the service's own error."
-  },
-  {
-   "catalogs": [
-    "glue"
-   ],
-   "cells": [
-    "P-REGISTER-TABLE-EXISTS-ERR"
-   ],
-   "error": [
-    "AnalysisException: TableAlreadyExists",
-    "AlreadyExistsException"
-   ],
-   "evidence": "Spark on the stand-in raises AlreadyExistsException",
-   "id": "service-wording",
-   "why": "The same refusal, with the service's own text behind it."
-  }
- ],
- "findings": [
-  {
-   "catalogs": [
-    "glue"
-   ],
-   "cells": [
-    "P-EXPIRE-BRANCH-RETENTION",
-    "LC-BRANCH",
-    "P-ROLLBACK-SNAPSHOT-NONANCESTOR-ERR",
-    "P-SET-CURRENT-NONANCESTOR",
-    "P-CHERRYPICK-BRANCH-APPEND",
-    "P-CHERRYPICK-OVERWRITE",
-    "P-FAST-FORWARD",
-    "P-FAST-FORWARD-DIVERGED-ERR",
-    "R-REF-VERSION-TAG",
-    "R-REF-VERSION-BRANCH",
-    "R-REF-SEL-BRANCH",
-    "R-REF-SEL-TAG",
-    "R-REF-SEL-MAIN",
-    "R-REF-VERSION-MISSING-REF-ERR",
-    "R-REF-BRANCH-META-SNAPSHOTS",
-    "R-REF-BRANCH-FILES",
-    "R-MT-WRITE-ERR",
-    "V3-RL-BRANCH",
-    "V3-RL-CHERRYPICK",
-    "W-INSERT-BRANCH",
-    "W-INSERT-BRANCH-MISSING",
-    "W-INSERT-TAG-ERR",
-    "W-UPDATE-BRANCH",
-    "W-MERGE-BRANCH",
-    "W-DF-V2-APPEND-BRANCH-NAME"
-   ],
-   "error": [
-    "Invalid database name: NamespaceIdent([\"ns\", \"",
-    "hierarchical namespaces are not supported"
-   ],
-   "id": "SVC-BRANCH-NAME",
-   "why": "INSERT, UPDATE and MERGE on t.branch_b, t.tag_t or t.snapshots look for a table in the namespace ns.t and stop at the client's refusal. Spark on the stand-in writes the branch."
-  },
-  {
-   "catalogs": [
-    "s3tables"
-   ],
-   "cells": [
-    "P-EXPIRE-BRANCH-RETENTION",
-    "LC-BRANCH",
-    "P-ROLLBACK-SNAPSHOT-NONANCESTOR-ERR",
-    "P-SET-CURRENT-NONANCESTOR",
-    "P-CHERRYPICK-BRANCH-APPEND",
-    "P-CHERRYPICK-OVERWRITE",
-    "P-FAST-FORWARD",
-    "P-FAST-FORWARD-DIVERGED-ERR",
-    "R-REF-VERSION-TAG",
-    "R-REF-VERSION-BRANCH",
-    "R-REF-SEL-BRANCH",
-    "R-REF-SEL-TAG",
-    "R-REF-SEL-MAIN",
-    "R-REF-VERSION-MISSING-REF-ERR",
-    "R-REF-BRANCH-META-SNAPSHOTS",
-    "R-REF-BRANCH-FILES",
-    "R-MT-WRITE-ERR",
-    "V3-RL-BRANCH",
-    "V3-RL-CHERRYPICK",
-    "W-INSERT-BRANCH",
-    "W-INSERT-BRANCH-MISSING",
-    "W-INSERT-TAG-ERR",
-    "W-UPDATE-BRANCH",
-    "W-MERGE-BRANCH",
-    "W-DF-V2-APPEND-BRANCH-NAME"
-   ],
-   "error": [
-    "NotFoundException",
-    "The namespace ns\\u{1f}"
-   ],
-   "id": "SVC-BRANCH-NAME-S3T",
-   "why": "As SVC-BRANCH-NAME. The client sends the name ns, a unit separator and the table name as a namespace, and the service refuses it."
+   "evidence": "the stand-in keeps Glue names in lower case and finds any spelling of them; an assumption, see section 7 of docs/design/catalog-stand-in-2026-12-22.md",
+   "id": "glue-names-lower-case",
+   "obs": {
+    "LC-QUOTED": {
+     "other case": [
+      [
+       4,
+       "q"
+      ]
+     ]
+    },
+    "LC-SHOW-TABLES": {
+     "like": [
+      [
+       "l_t_lc_show_tables",
+       "three",
+       false
+      ],
+      [
+       "l_t_lc_show_tables",
+       "two",
+       false
+      ]
+     ],
+     "listTables": [
+      [
+       "one",
+       false
+      ],
+      [
+       "three",
+       false
+      ],
+      [
+       "two",
+       false
+      ]
+     ],
+     "show": [
+      [
+       "l_t_lc_show_tables",
+       "one",
+       false
+      ],
+      [
+       "l_t_lc_show_tables",
+       "three",
+       false
+      ],
+      [
+       "l_t_lc_show_tables",
+       "two",
+       false
+      ]
+     ],
+     "tableExists three": true
+    }
+   },
+   "why": "Glue keeps a name in lower case, so a table created as CaseName is listed as casename and read as casename as well. The Hadoop catalog keeps the case and does not find it. Spark refuses the name at CREATE with Invalid table identifier, and RePark keeps it and finds it again."
   },
   {
    "catalogs": [
@@ -541,161 +524,31 @@
     "V-TIME-TRAVEL-INSIDE"
    ],
    "error": [
-    "AnalysisException",
-    "the catalog warehouse is empty"
+    "UnsupportedOperationException",
+    "a view is not supported by catalog: sc"
    ],
-   "id": "SVC-VIEW-REFUSAL",
-   "why": "Neither catalog has views. RePark names a warehouse as the reason, where ruling ice-views-1/C-005 and Spark on the stand-in say 'Creating a view is not supported by catalog'."
-  },
-  {
-   "catalogs": [
-    "glue"
-   ],
-   "cells": [
-    "D-DROP-TABLE-MISSING-ERR"
-   ],
-   "error": [
-    "PySparkException",
-    "EntityNotFoundException"
-   ],
-   "id": "SVC-NOT-FOUND",
-   "why": "DROP TABLE of a missing table comes back as the SDK's debug text and a PySparkException. Spark on the stand-in raises TABLE_OR_VIEW_NOT_FOUND, as on the local catalog."
-  },
-  {
-   "catalogs": [
-    "s3tables"
-   ],
-   "cells": [
-    "D-DROP-TABLE-MISSING-ERR",
-    "D-RENAME-TABLE",
-    "LC-ABSENT-NAMESPACE"
-   ],
-   "error": [
-    "PySparkException",
-    "NotFoundException"
-   ],
-   "id": "SVC-NOT-FOUND-S3T",
-   "why": "As SVC-NOT-FOUND, and the same for a missing namespace."
-  },
-  {
-   "catalogs": [
-    "glue"
-   ],
-   "cells": [
-    "D-NS-DROP-CASCADE",
-    "D-NS-DROP-CASCADE-HADOOP",
-    "D-NS-DROP-NONEMPTY-ERR",
-    "D-NS-DROP-NONEMPTY-HADOOP",
-    "LC-CREATED",
-    "LC-DROPPED",
-    "LC-SHOW-TABLES"
-   ],
-   "error": [
-    "AnalysisException",
-    "cannot resolve a storage location for create target"
-   ],
-   "id": "SVC-GLUE-NO-LOCATION",
-   "why": "A table cannot be created in a Glue database without LocationUri, although the catalog has a warehouse. Spark on the stand-in puts it under <warehouse>/<database>.db/<table>."
-  },
-  {
-   "catalogs": [
-    "s3tables"
-   ],
-   "cells": [
-    "D-NS-CREATE-PROPS",
-    "LC-CREATE-NAMESPACE"
-   ],
-   "id": "SVC-NAMESPACE-PROPERTIES",
-   "obs": {
-    "D-NS-CREATE-PROPS": {
-     "rows": [
-      [
-       "Namespace Name",
-       "nsp_t_d_ns_create_props"
-      ],
-      [
-       "Properties",
-       ""
-      ]
-     ]
-    },
-    "LC-CREATE-NAMESPACE": {
-     "comment": "done",
-     "directory": false,
-     "kept": [
-      "m_t_lc_create_namespace",
-      "m_t_lc_create_namespace_c",
-      "m_t_lc_create_namespace_l",
-      "m_t_lc_create_namespace_p"
-     ],
-     "location": "done",
-     "properties": "done"
-    }
-   },
-   "why": "CREATE NAMESPACE drops COMMENT, LOCATION and DBPROPERTIES without a word."
-  },
-  {
-   "catalogs": [
-    "glue"
-   ],
-   "cells": [
-    "LC-QUOTED"
-   ],
-   "error": [
-    "AnalysisException",
-    "table 'hc.ns.CaseName t_lc_quoted' not found"
-   ],
-   "id": "SVC-GLUE-NAMES",
-   "why": "CREATE TABLE takes a name with capitals, Glue stores it in lower case, and the next statement with the same name does not find it. Spark on the stand-in refuses every name outside a-z, 0-9 and _ at CREATE, so t-x of E-QUOTED-TABLE-NAME as well."
-  },
-  {
-   "catalogs": [
-    "s3tables"
-   ],
-   "cells": [
-    "P-RTP-DEFAULT",
-    "P-RTP-NO-FILE-LIST"
-   ],
-   "error": [
-    "ConditionNotMatch",
-    "/metadata/copy-table-staging-",
-    "status: 412"
-   ],
-   "id": "SVC-PATH-REWRITE-TWICE",
-   "why": "rewrite_table_path stages a manifest once for each snapshot that holds it. A table bucket refuses the second write of the same key."
-  },
-  {
-   "catalogs": [
-    "s3tables"
-   ],
-   "cells": [
-    "LC-CREATED"
-   ],
-   "id": "SVC-OTHER-SESSION-TABLE",
-   "obs": {
-    "LC-CREATED": {
-     "empty": "refused: not found",
-     "rows": "refused: not found"
-    }
-   },
-   "why": "An open session does not find a table that another session created, although SHOW TABLES lists it. docs/design/unlistable-namespace.md describes this."
-  },
+   "evidence": "Spark on the stand-in: UnsupportedOperationException, Creating a view is not supported by catalog: sc, and Replacing a view for CREATE OR REPLACE; ruling ice-views-1/C-005",
+   "id": "no-views",
+   "why": "Neither catalog keeps views. Both refuse a view with the text of ruling ice-views-1/C-005, as Spark on the stand-in does, where the local catalog keeps it."
+  }
+ ],
+ "findings": [
   {
    "catalogs": [
     "glue",
     "s3tables"
    ],
    "cells": [
-    "L-CTAS-SOURCE"
+    "LC-CREATED"
    ],
-   "id": "SVC-SELF-READ-ORDER",
-   "normalise": {
-    "lineage": [
-     "row_id_unordered"
-    ]
+   "id": "SVC-OTHER-SESSION-NAMESPACE",
+   "obs": {
+    "LC-CREATED": {
+     "empty": "refused: not found",
+     "rows": "refused: not found"
+    }
    },
-   "unstable": true,
-   "why": "Which new row gets which _row_id changes from run to run. Spark's own recordings change the same way. Whether ruling C-5 covers this cell is the owner's decision."
+   "why": "An open session does not find a table in a namespace that another session created after it started, although SHOW TABLES lists it. The session resolves the namespaces it listed at start, and a table in any of them by name."
   }
  ],
  "not_applicable": [
