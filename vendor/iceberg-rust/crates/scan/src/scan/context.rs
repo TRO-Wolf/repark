@@ -25,9 +25,9 @@ use repark_iceberg_expr::visitors::residual_evaluator::ResidualEvaluator;
 use repark_iceberg_format::expr::{BoundPredicate, Predicate};
 use repark_iceberg_format::metadata_columns::{RESERVED_FIELD_ID_PARTITION, schema_with_partition};
 use repark_iceberg_format::spec::{
-    DataContentType, DataFile, ManifestContentType, ManifestEntry, ManifestEntryRef, ManifestFile,
-    ManifestList, NameMapping, PartitionSpecRef, SchemaRef, SnapshotRef, StructType, TableMetadata,
-    TableMetadataRef, TableProperties,
+    DataContentType, DataFile, Manifest, ManifestContentType, ManifestEntry, ManifestEntryRef,
+    ManifestFile, ManifestList, NameMapping, PartitionSpecRef, SchemaRef, SnapshotRef, StructType,
+    TableMetadata, TableMetadataRef, TableProperties,
 };
 use repark_iceberg_read::arrow::partition_constant::unified_partition_type;
 use repark_iceberg_read::scan::FileScanTask;
@@ -79,9 +79,13 @@ pub fn parse_name_mapping(table_metadata: &TableMetadata) -> Result<Option<Arc<N
 /// Wraps a [`ManifestFile`] alongside the objects that are needed
 /// to process it in a thread-safe manner
 pub(crate) struct ManifestFileContext {
-    manifest_file: ManifestFile,
+    scope: ManifestScope,
 
     sender: Sender<ManifestEntryContext>,
+}
+
+pub(crate) struct ManifestScope {
+    manifest_file: ManifestFile,
 
     field_ids: Arc<Vec<i32>>,
     bound_predicates: Option<Arc<BoundPredicates>>,
@@ -157,51 +161,10 @@ impl ManifestFileContext {
     /// Consumes this [`ManifestFileContext`], fetching its Manifest from FileIO and then
     /// streaming its constituent [`ManifestEntries`] to the channel provided in the context
     pub(crate) async fn fetch_manifest_and_stream_manifest_entries(self) -> Result<()> {
-        let ManifestFileContext {
-            object_cache,
-            manifest_file,
-            bound_predicates,
-            snapshot_schema,
-            field_ids,
-            mut sender,
-            expression_evaluator_cache,
-            delete_file_index,
-            residual_evaluator,
-            partition_spec,
-            partition_type_union,
-            name_mapping,
-            ..
-        } = self;
+        let ManifestFileContext { scope, mut sender } = self;
+        let manifest = scope.load_manifest().await?;
 
-        // Table/snapshot schema as fallback when the manifest's embedded `schema` key
-        // fails strict SchemaEnum parse (QD: DuckDB writer malformation).
-        let manifest = object_cache
-            .get_manifest(&manifest_file, Some(snapshot_schema.clone()))
-            .await?;
-        let partition_type = partition_spec
-            .as_ref()
-            .and_then(|spec| spec.partition_type(&snapshot_schema).ok());
-
-        for manifest_entry in manifest.entries() {
-            let manifest_entry_context = ManifestEntryContext {
-                // TODO: refactor to avoid the expensive ManifestEntry clone
-                manifest_entry: ManifestEntry::with_promoted_partition(
-                    manifest_entry,
-                    partition_type.as_ref(),
-                ),
-                expression_evaluator_cache: expression_evaluator_cache.clone(),
-                field_ids: field_ids.clone(),
-                partition_spec_id: manifest_file.partition_spec_id,
-                bound_predicates: bound_predicates.clone(),
-                snapshot_schema: snapshot_schema.clone(),
-                delete_file_index: delete_file_index.clone(),
-                case_sensitive: self.case_sensitive,
-                residual_evaluator: residual_evaluator.clone(),
-                partition_spec: partition_spec.clone(),
-                partition_type_union: partition_type_union.clone(),
-                name_mapping: name_mapping.clone(),
-            };
-
+        for manifest_entry_context in scope.entry_contexts(&manifest) {
             sender
                 .send(manifest_entry_context)
                 .map_err(|_| Error::new(ErrorKind::Unexpected, "mpsc channel SendError"))
@@ -209,6 +172,52 @@ impl ManifestFileContext {
         }
 
         Ok(())
+    }
+}
+
+impl ManifestScope {
+    pub(crate) fn is_delete_manifest(&self) -> bool {
+        self.manifest_file.content == ManifestContentType::Deletes
+    }
+
+    pub(crate) async fn load_manifest(&self) -> Result<Arc<Manifest>> {
+        // Table/snapshot schema as fallback when the manifest's embedded `schema` key
+        // fails strict SchemaEnum parse (QD: DuckDB writer malformation).
+        self.object_cache
+            .get_manifest(&self.manifest_file, Some(self.snapshot_schema.clone()))
+            .await
+    }
+
+    pub(crate) fn entry_contexts<'a>(
+        &'a self,
+        manifest: &'a Manifest,
+    ) -> impl Iterator<Item = ManifestEntryContext> + Send + 'a {
+        let partition_type = self
+            .partition_spec
+            .as_ref()
+            .and_then(|spec| spec.partition_type(&self.snapshot_schema).ok());
+
+        manifest
+            .entries()
+            .iter()
+            .map(move |manifest_entry| ManifestEntryContext {
+                // TODO: refactor to avoid the expensive ManifestEntry clone
+                manifest_entry: ManifestEntry::with_promoted_partition(
+                    manifest_entry,
+                    partition_type.as_ref(),
+                ),
+                expression_evaluator_cache: self.expression_evaluator_cache.clone(),
+                field_ids: self.field_ids.clone(),
+                partition_spec_id: self.manifest_file.partition_spec_id,
+                bound_predicates: self.bound_predicates.clone(),
+                snapshot_schema: self.snapshot_schema.clone(),
+                delete_file_index: self.delete_file_index.clone(),
+                case_sensitive: self.case_sensitive,
+                residual_evaluator: self.residual_evaluator.clone(),
+                partition_spec: self.partition_spec.clone(),
+                partition_type_union: self.partition_type_union.clone(),
+                name_mapping: self.name_mapping.clone(),
+            })
     }
 }
 
@@ -477,43 +486,24 @@ impl PlanContext {
         Ok(partition_filter)
     }
 
-    pub(crate) fn build_manifest_file_contexts(
+    pub(crate) fn build_manifest_scopes(
         &self,
         manifest_list: Arc<ManifestList>,
-        tx_data: Sender<ManifestEntryContext>,
-        delete_file_idx: DeleteFileIndex,
-        delete_file_tx: Sender<ManifestEntryContext>,
-    ) -> Result<Box<impl Iterator<Item = Result<ManifestFileContext>> + 'static>> {
+        delete_file_idx: &DeleteFileIndex,
+    ) -> Result<Vec<ManifestScope>> {
         let mut manifest_files = manifest_list.entries().to_vec();
         // Sort manifest files to process delete manifests first.
-        // This avoids a deadlock where the producer blocks on sending data manifest entries
-        // (because the data channel is full) while the delete manifest consumer is waiting
-        // for delete manifest entries (which haven't been produced yet).
-        // By processing delete manifests first, we ensure the delete consumer can finish,
-        // which then allows the data consumer to start draining the data channel.
         manifest_files.sort_by_key(|m| match m.content {
             ManifestContentType::Deletes => 0,
             ManifestContentType::Data => 1,
         });
 
-        self.build_manifest_file_contexts_from_files(
-            manifest_files,
-            tx_data,
-            delete_file_idx,
-            delete_file_tx,
-        )
+        self.scopes_of_files(&manifest_files, delete_file_idx)
     }
 
     /// Builds [`ManifestFileContext`]s for an explicit, caller-selected set of
     /// [`ManifestFile`]s, reusing the same partition-filter pruning and residual-evaluator
     /// construction as the full-snapshot scan.
-    ///
-    /// The normal scan calls this with every manifest in a single snapshot's manifest list
-    /// (via [`Self::build_manifest_file_contexts`]). The incremental-append scan calls it
-    /// with the DATA manifests a chosen append snapshot itself added — across several
-    /// snapshots — so the two planners share the per-manifest filtering and residual logic
-    /// without the incremental planner re-implementing it. A data-vs-delete manifest is
-    /// routed to `tx_data` / `delete_file_tx` exactly as before.
     pub(crate) fn build_manifest_file_contexts_from_files(
         &self,
         manifest_files: Vec<ManifestFile>,
@@ -523,13 +513,26 @@ impl PlanContext {
     ) -> Result<Box<impl Iterator<Item = Result<ManifestFileContext>> + 'static>> {
         // TODO: Ideally we could ditch this intermediate Vec as we return an iterator.
         let mut filtered_mfcs = vec![];
-        for manifest_file in &manifest_files {
-            let is_delete_manifest = manifest_file.content == ManifestContentType::Deletes;
-            let tx = if is_delete_manifest {
+        for scope in self.scopes_of_files(&manifest_files, &delete_file_idx)? {
+            let sender = if scope.is_delete_manifest() {
                 delete_file_tx.clone()
             } else {
                 tx_data.clone()
             };
+            filtered_mfcs.push(Ok(ManifestFileContext { scope, sender }));
+        }
+
+        Ok(Box::new(filtered_mfcs.into_iter()))
+    }
+
+    fn scopes_of_files(
+        &self,
+        manifest_files: &[ManifestFile],
+        delete_file_idx: &DeleteFileIndex,
+    ) -> Result<Vec<ManifestScope>> {
+        let mut scopes = vec![];
+        for manifest_file in manifest_files {
+            let is_delete_manifest = manifest_file.content == ManifestContentType::Deletes;
 
             let partition_bound_predicate = if self.predicate.is_some() {
                 let partition_bound_predicate = self.get_partition_filter(manifest_file)?;
@@ -560,26 +563,22 @@ impl PlanContext {
             // `CloseableIterable.count(scanMetrics.scannedDataManifests(), matchingManifests)`).
             self.record_manifest_scanned(is_delete_manifest);
 
-            let mfc = self.create_manifest_file_context(
+            scopes.push(self.create_manifest_scope(
                 manifest_file,
                 partition_bound_predicate,
-                tx,
                 delete_file_idx.clone(),
-            )?;
-
-            filtered_mfcs.push(Ok(mfc));
+            )?);
         }
 
-        Ok(Box::new(filtered_mfcs.into_iter()))
+        Ok(scopes)
     }
 
-    fn create_manifest_file_context(
+    fn create_manifest_scope(
         &self,
         manifest_file: &ManifestFile,
         partition_filter: Option<Arc<BoundPredicate>>,
-        sender: Sender<ManifestEntryContext>,
         delete_file_index: DeleteFileIndex,
-    ) -> Result<ManifestFileContext> {
+    ) -> Result<ManifestScope> {
         // Share the already-Arc'd predicates — do not deep-clone the bound trees per manifest.
         let bound_predicates =
             if let (Some(partition_bound_predicate), Some(snapshot_bound_predicate)) =
@@ -644,10 +643,9 @@ impl PlanContext {
             None
         };
 
-        Ok(ManifestFileContext {
+        Ok(ManifestScope {
             manifest_file: manifest_file.clone(),
             bound_predicates,
-            sender,
             object_cache: self.object_cache.clone(),
             snapshot_schema: self.snapshot_schema.clone(),
             field_ids: self.field_ids.clone(),
