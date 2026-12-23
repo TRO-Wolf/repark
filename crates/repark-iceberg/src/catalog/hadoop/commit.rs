@@ -4,10 +4,11 @@ use iceberg::spec::{ManifestStatus, TableMetadata, TableMetadataRef};
 use iceberg::table::Table;
 use iceberg::{Error, ErrorKind, Result, TableCommit, TableIdent};
 
+use super::identity::VersionFile;
 use super::layout::{io_failure, is_version_file, local_path, path_text, same_path};
 use super::publish::{StagedFile, table_is_gone};
 use super::versions::{VERSION_HINT, hadoop_listing_stem, hadoop_metadata_file};
-use super::{CurrentTable, HadoopCatalog, file_identity, refuse_relocated_metadata};
+use super::{CurrentTable, HadoopCatalog, refuse_relocated_metadata};
 use crate::catalog::io_stats::IcebergIoOp;
 
 impl HadoopCatalog {
@@ -88,7 +89,7 @@ impl HadoopCatalog {
                 self.file_io.delete(&location).await?;
                 return Err(version_gap(&ident, version, &later));
             }
-            let identity = self.identity_of(&location, staged.metadata()).await;
+            let identity = identity_of(&location, staged.metadata());
             self.committed(&ident, version, staged.metadata_ref(), identity)
                 .await
         } else if version_of(&staged_location).is_some() {
@@ -154,10 +155,12 @@ impl HadoopCatalog {
             }
             return Err(own_file_missing(ident, &missing));
         }
-        let identity = staged.publish().map_err(|error| match error.kind() {
+        let written = staged.publish().map_err(|error| match error.kind() {
             ErrorKind::PreconditionFailed => version_taken(&location, &location).with_source(error),
             _ => error,
         })?;
+        let identity =
+            written.and_then(|written| VersionFile::written(&written, &metadata).object_version());
         self.committed(ident, version, metadata, identity).await
     }
 
@@ -208,16 +211,6 @@ impl HadoopCatalog {
             }
         }
         Ok(None)
-    }
-
-    async fn identity_of(&self, location: &str, own: &TableMetadata) -> Option<String> {
-        let identity = file_identity(Path::new(location));
-        let found = TableMetadata::read_from(&self.file_io, location)
-            .await
-            .ok()?;
-        (found.uuid() == own.uuid() && found.last_updated_ms() == own.last_updated_ms())
-            .then_some(identity)
-            .flatten()
     }
 
     pub(super) async fn discard_staged(&self, staged_location: &str) {
@@ -304,6 +297,14 @@ impl HadoopCatalog {
                 && same_path(Path::new(location), &entry.metadata_file)
         }))
     }
+}
+
+fn identity_of(location: &str, own: &TableMetadata) -> Option<String> {
+    VersionFile::read(Path::new(location))
+        .ok()
+        .flatten()
+        .filter(|found| found.describes(own))
+        .and_then(|found| found.object_version())
 }
 
 #[must_use]
