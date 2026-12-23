@@ -14,6 +14,7 @@ use repark_iceberg::catalog::uuid_presentation::presented_arrow_schema;
 use repark_iceberg::write::insert_gate::text_origin;
 use repark_iceberg::write::negated_null_store::refuse_negated_null_writes;
 use repark_iceberg::write::ntz_store::refuse_ntz_writes;
+use repark_iceberg::write::operand_types::retyped_outputs;
 use repark_iceberg::write::struct_pairing::StructPairing;
 use repark_iceberg::write::update_cast::{
     incompatible_paired_store_message, incompatible_paired_update_message, unnamed_update_message,
@@ -347,15 +348,24 @@ async fn refuse_incompatible_update_cast(
         let Some(source_field) = frame.schema().fields().first() else {
             return Ok(());
         };
-        let source = source_field.data_type();
+        let retyped = retyped_outputs(ctx, frame.logical_plan())
+            .into_iter()
+            .next()
+            .flatten();
+        let source = retyped.as_ref().unwrap_or(source_field.data_type());
         let column = format!("`{column}`");
-        let judged =
-            incompatible_paired_update_message(pairing, "``", &column, source, field.data_type())
-                .is_some()
-                || (!is_string_type(source)
-                    && source_type_is_reliable(&assignment.value, field.data_type()))
-                || (is_string_type(source)
-                    && text_origin(frame.logical_plan(), 0, definition_plan));
+        let judged = retyped.is_some()
+            || incompatible_paired_update_message(
+                pairing,
+                "``",
+                &column,
+                source,
+                field.data_type(),
+            )
+            .is_some()
+            || (!is_string_type(source)
+                && source_type_is_reliable(&assignment.value, field.data_type()))
+            || (is_string_type(source) && text_origin(frame.logical_plan(), 0, definition_plan));
         let to = field.data_type();
         let text = match incompatible_paired_store_message(pairing, "``", &column, source, to) {
             Some(text) => judged.then_some(text),

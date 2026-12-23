@@ -31,13 +31,14 @@ Keep affected writes paused or on verified Spark, including during rollback.
 The [branch fix](docs/cutover/branch-merge-2026-12-21.md) matched Spark in 16
 local branch cases. Verify the integrated artifact before changing that advice.
 
-**Keep affected DataFrame decimal filters on Spark.** With `d` set to
+**Keep affected DataFrame decimal filters on Spark for released builds.** With `d` set to
 `DECIMAL(10,2) 0.30` or `DOUBLE 0.3`, `F.expr("d = 0.1 + 0.2")` lost the
 expected row on an Iceberg write. Independent Spark readback confirmed
 the empty result in both ANSI modes on v1.5.13, `7681a8f07` and the local
 branch fix. Spark retained the row. The nearby `d IN (0.3, 0.1)` decimal
-control matched. The [decimal literal issue](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md)
-remains open. Preserve inputs and replay suspect filters on a separate target.
+control matched. [#1661](docs/design/fexpr-decimal-literal-2026-12-22.md) fixes
+the defect on `staging` from its merge on. Every released build up to v1.5.13 still
+has it. Preserve inputs and replay suspect filters on a separate target.
 
 The [staging review](docs/cutover/staging-review-2026-12-21.md) fixed grouping
 and XOR writes in #1645. The follow-up CI-profile wheel passed all 565

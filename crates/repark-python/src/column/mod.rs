@@ -25,6 +25,7 @@ mod expr_tests;
 mod function_dispatch;
 mod levels;
 pub(crate) mod series;
+pub(crate) mod text_numbers;
 mod window;
 
 use expr_build::{

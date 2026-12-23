@@ -1,6 +1,7 @@
 mod dtoa;
 mod format_float;
 mod parse_float;
+mod retyped;
 #[cfg(test)]
 mod tables_doubles;
 #[cfg(test)]
@@ -17,6 +18,8 @@ pub use dtoa::{
     java_double_text, java_double_text_len, java_float_text, java_float_text_len,
     with_java_float_text,
 };
+
+pub use retyped::refit_float_kernel;
 
 pub const SUFFIX_LITERAL_NAME: &str = "__repark_suffix_literal__";
 
