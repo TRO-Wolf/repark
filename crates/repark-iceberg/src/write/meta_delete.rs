@@ -200,10 +200,6 @@ fn exact_predicate(expr: &Expr, scope: &ColumnScope<'_>, depth: usize) -> Option
             value: Value::Boolean(true),
             ..
         }) => Some(Predicate::AlwaysTrue),
-        Expr::Value(ValueWithSpan {
-            value: Value::Boolean(false),
-            ..
-        }) => Some(Predicate::AlwaysFalse),
         Expr::IsNull(inner) => null_predicate(&column_name(inner, scope)?, scope),
         Expr::IsNotNull(inner) => Some(Reference::new(column_name(inner, scope)?).is_not_null()),
         Expr::InList {

@@ -57,8 +57,9 @@ An `UPDATE` keeps its plan whatever the condition. So on the Spark door:
   session flag as `DELETE` and `UPDATE`.
 
 The native doors keep committing nothing for a `DELETE` or `UPDATE` that changes nothing. One exception
-is shared: a metadata `DELETE` whose condition binds to `alwaysFalse` (a required column `IS NULL`,
-`WHERE false`) commits nothing on both doors.
+is shared: a metadata `DELETE` whose condition binds to `alwaysFalse` (a required column `IS NULL`)
+commits nothing on both doors. `WHERE false` stays on the row-level route, where the planner commits
+nothing.
 
 What stays different:
 

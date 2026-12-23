@@ -423,9 +423,30 @@ async fn the_decision_binds_columns_with_the_doors_case_sensitivity() {
 }
 
 #[test]
-fn a_branch_selector_and_every_non_identity_clause_decline() {
-    for sql in [
+fn a_branch_selector_names_its_branch() {
+    let target = try_meta_delete_target(&parse_statement(
         "DELETE FROM ice.sales.tgt.branch_b WHERE id = 7",
+    ))
+    .expect("the decision runs")
+    .expect("a branch DELETE is a metadata target");
+    assert_eq!(target.branch.as_deref(), Some("b"));
+    assert_eq!(target.target.name(), "tgt");
+    for sql in [
+        "DELETE FROM ice.sales.tgt.tag_t WHERE id = 7",
+        "DELETE FROM sales.tgt.branch_b WHERE id = 7",
+    ] {
+        assert!(
+            try_meta_delete_target(&parse_statement(sql))
+                .unwrap_or_else(|error| panic!("{sql:?}: {error}"))
+                .is_none(),
+            "{sql:?} must not claim a metadata delete"
+        );
+    }
+}
+
+#[test]
+fn every_non_identity_clause_declines() {
+    for sql in [
         "DELETE FROM sales.tgt WHERE id = 7",
         "DELETE FROM ice.sales.tgt USING ice.sales.keys WHERE id = 7",
         "DELETE FROM ice.sales.tgt WHERE id = 7 RETURNING *",
