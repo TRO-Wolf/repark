@@ -202,7 +202,25 @@ Actions over all statements, before and after: Glue `glue:CreateTable`, `DeleteT
 `s3:PutObject`; S3 Tables `s3tables:CreateTable`, `DeleteTable`, `GetNamespace`, `GetTable`,
 `ListNamespaces`, `UpdateTableMetadataLocation`, and the same three `s3:` actions on the table bucket.
 No statement lists more, asks for attributes, starts a multipart upload where a single PUT was sent,
-or aborts one.
+or aborts one. The same recording on the CI wheel of `e479af4be` is the same again, request for
+request, on both stand-ins.
+
+Over the whole Iceberg matrix, the stand-in counted each storage request by operation, cell by
+cell: one session for each stand-in runs every cell that applies to it (930 of 983). *Before* is the
+release wheel of `51d85417e`, *after* the CI wheel of `e479af4be`. Every cell sent the same requests
+of each kind before and after, on both stand-ins:
+
+| Operation | Glue before | Glue after | S3 Tables before | S3 Tables after |
+|---|---:|---:|---:|---:|
+| GET | 9,809 | 9,809 | 8,717 | 8,717 |
+| ranged GET | 7,700 | 7,700 | 7,574 | 7,574 |
+| HEAD | 12 | 12 | 12 | 12 |
+| PUT | 10,449 | 10,449 | 9,505 | 9,505 |
+| CreateMultipartUpload, UploadPart, Complete, Abort | 0 | 0 | 0 | 0 |
+| DELETE | 60 | 60 | 58 | 58 |
+| POST `?delete` | 0 | 0 | 0 | 0 |
+| LIST (ListObjectsV2) | 59 | 59 | 49 | 49 |
+| cells whose counts differ | | 0 | | 0 |
 
 The facade tests that read `python/repark/tests/parity/stand_in_assumptions.json`, and the stand-in
 request and finding tests, give the same result on both release wheels: 118 passed, 3 skipped (the
@@ -355,14 +373,16 @@ of section 3 and seven more: a missing table, a read and a write that storage re
 an absent table, an engine write and two engine reads, and a CREATE on an unreachable endpoint. Six
 of them fail, as they should.
 
-| | Before, Glue | After `ab9d2f35f`, Glue | Before, S3 Tables | After `ab9d2f35f`, S3 Tables |
-|---|---:|---:|---:|---:|
-| log lines | 7,801 | 7,762 | 9,114 | 9,075 |
-| errors raised, with their tracebacks | 6 | 6 | 6 | 6 |
-| secret key or session token, anywhere | 0 | 0 | 0 | 0 |
-| any value in an error text | 0 | 0 | 0 | 0 |
-| access key id in a log line | 288 | 288 | 360 | 360 |
-| endpoint password in a log line | 56 | 56 | 56 | 56 |
+| | Glue: before | `ab9d2f35f` | `e479af4be` | S3 Tables: before | `ab9d2f35f` | `e479af4be` |
+|---|---:|---:|---:|---:|---:|---:|
+| log lines | 7,801 | 7,762 | 7,768 | 9,114 | 9,075 | 9,081 |
+| errors raised, with their tracebacks | 6 | 6 | 6 | 6 | 6 | 6 |
+| secret key or session token, anywhere | 0 | 0 | 0 | 0 | 0 | 0 |
+| any value in an error text | 0 | 0 | 0 | 0 | 0 | 0 |
+| access key id in a log line | 288 | 288 | 288 | 360 | 360 | 360 |
+| endpoint password in a log line | 56 | 56 | 0 | 56 | 56 | 0 |
+
+*Before* and `ab9d2f35f` are release wheels; `e479af4be` is the CI wheel of the head.
 
 The access key id lines are four for each Glue or S3 Tables call: DEBUG and TRACE from
 `aws_smithy_runtime::client::orchestrator` and `aws_sigv4::http_request::sign`, which show the
@@ -372,10 +392,9 @@ put a value in a log line, before or after.
 
 The password lines are DEBUG and TRACE lines of `hyper_util::client::legacy::pool`, in the engine's
 reads and writes (`fs.s3a.endpoint`): the pool names its connections by the URL's authority. They
-were the same before and after `ab9d2f35f`, and `ea2c50142` drops the user and password from the
-engine's endpoint. The run on the CI wheel of the head is below.
-
-Pending: the whole-stack run on the CI wheel of the head.
+were the same before and at `ab9d2f35f`. `ea2c50142` drops the user and password from the engine's
+endpoint, and on the head's wheel no line holds the password, while the engine's write and reads
+still reach the stand-in.
 
 `StorageConfig`'s `Debug` prints its properties, `s3.endpoint` among them, as it did before. No line
 of the whole-stack runs came from it.
@@ -389,10 +408,12 @@ All runs had `AWS_PROFILE` unset, `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_
 |---|---|
 | `cargo nextest run -p iceberg-storage-object-store`, without the Docker binary `file_io_s3_test` | 42 passed, 1 skipped (the child of the credential tests) |
 | `cargo nextest run -p iceberg-catalog-glue -p iceberg-catalog-s3tables`, without `glue_catalog_test` | 194 passed |
+| `cargo nextest run --all-features` in the vendored workspace for the seven crates this branch touches (`repark-iceberg-io`, `repark-iceberg-catalog`, `iceberg`, `iceberg-datafusion`, the Glue and S3 Tables crates and the new one), without the Docker binaries `file_io_s3_test` and `glue_catalog_test`, at `b84341e10` | 1,743 passed, 14 skipped. The `Vendored Iceberg` workflow cannot run this yet, because its filter names `file_io_gcs_test`, a binary that left with the OpenDAL crate (`vendor/iceberg-rust/PROVENANCE.md`) |
+| `cargo test --all-features --doc` for the same seven crates | 12 passed, 9 ignored |
 | `cargo nextest run -p repark-iceberg` | 1,287 passed, 2 skipped |
 | `cargo nextest run -p repark-core` | 1,901 passed, 2 skipped |
-| `catalog::hadoop::` of `repark-iceberg`, `--stress-count 200`, `TMPDIR` on disk | 200 of 200 runs passed, 11,400 tests |
-| The same with `TMPDIR` on tmpfs (`/dev/shm`) | 200 of 200 runs passed, 11,400 tests |
+| `catalog::hadoop::` of `repark-iceberg`, `--stress-count 200`, `TMPDIR` on disk | at `ab9d2f35f`: 200 of 200 runs passed, 57 tests each. At `b84341e10`, after staging brought #1672 and #1673: 200 of 200 runs passed, 60 tests each |
+| The same with `TMPDIR` on tmpfs (`/dev/shm`) | at `ab9d2f35f`: 200 of 200, 57 tests each. At `b84341e10`: 200 of 200, 60 tests each |
 | `cargo clippy --all-targets -- -D warnings -A clippy::disallowed_methods` for `repark-iceberg`, `repark-core`, `repark-python`, `repark-ta` and the three changed vendored crates | clean |
 | The same for `repark-sql`, `repark-spark` and `repark-distributed` | three findings in `repark-core/src/named_sources.rs` and `session/write_postgres.rs` (`unused_self`, `unused_async`), which this branch does not touch; staging `8b7289afb` gives the same three. With those two lints allowed, clean |
 | `make rust-panic-ban` | clean |
@@ -400,6 +421,11 @@ All runs had `AWS_PROFILE` unset, `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_
 | `cargo deny check all`, `cargo audit` | clean |
 | The steps of CI's `python` job | clean; parity-harness tests 1,759 passed, 16 skipped |
 | `cargo metadata --locked --offline` for both workspaces | passes |
+| `make qualify-safety` on the CI wheel of `e479af4be`, Java 17 | PASS, 923 cases: MATCH 593, IMPROVED 141, REPARK_REFUSES 81, BOTH_REFUSE 70, EXPECTED_OVERFLOW 38. The release wheel of `51d85417e` gives the same verdict in every case |
+| `make golden-check` on the same wheel, level `exact` | 67 tables and 1,001 steps; Spark EQUAL (logical), baseline EQUAL (exact) |
+| The Iceberg matrix on the CI wheel of `e479af4be`, one run for each of the 14 families, against the stored matrix `2026-12-23-ipar2-e43f0e80` | EQUAL 827 of the 844 cells Spark answers; no cell moved. The release wheel of `51d85417e`, run the same way, gives the same matrix, and cell by cell the two wheels give 973 identical answers and 10 that are equal once snapshot ids and times are set aside |
+| The same matrix in one session for all families, on both wheels | The same answers on both wheels. 11 cells move against the stored matrix on both: 10 `P-ORPHAN-*` cells refuse because the `local` family leaves a damaged table in `hc.ns`, and `CAT-DEFAULT-CATALOG` depends on earlier cells; each passes in a run of its own |
+| The matrix on the Glue and S3 Tables stand-ins, one session each, judged against the local answers | The judgements are the same before and after on both. Cell by cell, 919 answers identical, 8 equal once snapshot ids are set aside, and 3 (`P-RTP-*`) that name a metadata file by a random id, as two runs of the same wheel do |
 
 ## 7. What left
 
