@@ -21,6 +21,8 @@ use crate::time_travel::microbatch_source::MicroBatchSource;
 
 const LIMIT: Duration = Duration::from_millis(100);
 const SNAPSHOTS: i64 = 30;
+const MOST_SNAPSHOTS: i64 = 960;
+const ROOMY: Duration = Duration::from_millis(2);
 
 fn stall_from(name: &'static str, nth: usize) -> LoadHook {
     let seen = Arc::new(AtomicUsize::new(0));
@@ -260,17 +262,30 @@ async fn timed_walk(source: &MicroBatchSource) -> Duration {
     began.elapsed()
 }
 
-#[tokio::test]
-async fn a_walk_longer_than_the_timeout_succeeds_over_a_fast_catalog() {
-    let fixture = Fixture::new().await;
-    for value in 0..SNAPSHOTS {
-        fixture.insert(SOURCE, &format!("({value})")).await;
-    }
+async fn warm_walk(fixture: &Fixture) -> Duration {
     let source = MicroBatchSource::open(&fixture.session, SOURCE, options(&[]))
         .await
         .expect("the source opens");
     timed_walk(&source).await;
-    let limit = timed_walk(&source).await / 3;
+    timed_walk(&source).await
+}
+
+#[tokio::test]
+async fn a_walk_longer_than_the_timeout_succeeds_over_a_fast_catalog() {
+    let fixture = Fixture::new().await;
+    let mut snapshots = 0;
+    let mut wanted = SNAPSHOTS;
+    let limit = loop {
+        for value in snapshots..wanted {
+            fixture.insert(SOURCE, &format!("({value})")).await;
+        }
+        snapshots = wanted;
+        let limit = warm_walk(&fixture).await / 3;
+        if limit >= ROOMY || snapshots >= MOST_SNAPSHOTS {
+            break limit;
+        }
+        wanted *= 2;
+    };
     assert!(limit > Duration::from_millis(1), "the walk is too short");
     let body = Probe::new(Mode::Record);
     let mut spec = foreach(&body, Trigger::Once, &[]);
@@ -280,7 +295,7 @@ async fn a_walk_longer_than_the_timeout_succeeds_over_a_fast_catalog() {
     let ending = ended(&handle).await;
     let seen = body.seen();
     assert_eq!(seen.len(), 1, "the walk outlived {limit:?}: {ending:?}");
-    assert_eq!(i64::try_from(seen[0].1.len()), Ok(SNAPSHOTS));
+    assert_eq!(i64::try_from(seen[0].1.len()), Ok(snapshots));
     assert!(
         match &ending {
             Ok(drained) => *drained,

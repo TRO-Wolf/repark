@@ -2,6 +2,7 @@
 extern crate derive_builder;
 
 pub mod arrow;
+#[cfg(any(test, feature = "avro-schema"))]
 pub mod avro;
 pub mod catalog;
 pub mod compression;

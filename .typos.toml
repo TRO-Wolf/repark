@@ -43,6 +43,7 @@ extend-exclude = [
   "vendor/iceberg-rust/crates/iceberg/testdata/interop/page_prune/ns/del_v2/metadata/285c74ce-1271-4cf9-80af-a0949dfcebe5-m0.avro",
   "vendor/iceberg-rust/crates/iceberg/testdata/interop/page_prune/ns/del_v2/metadata/snap-3314212875756066325-1-8abdb2cf-8606-4450-9307-bde5504ce7ca.avro",
   "vendor/iceberg-rust/crates/iceberg/testdata/interop/page_prune/ns/evo_v2/metadata/23ed00d3-f81d-4845-bc36-971179a50aba-m0.avro",
+  "vendor/iceberg-rust/crates/iceberg/testdata/manifest_codec/",
 ]
 
 [default.extend-identifiers]
