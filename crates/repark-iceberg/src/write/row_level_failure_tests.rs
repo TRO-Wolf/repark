@@ -251,6 +251,9 @@ async fn fail_at_every_call(statement: Statement, fault: Fault) {
             if let Some(outcome) = outcome {
                 let error = outcome.expect_err(&case);
                 assert!(error.to_string().contains("the storage failed"), "{error}");
+                if !path.ends_with(".metadata.json") {
+                    assert_eq!(table.every_file(), before, "{case}");
+                }
             }
             for _ in 0..200 {
                 if faults.open_writers() == 0 {
