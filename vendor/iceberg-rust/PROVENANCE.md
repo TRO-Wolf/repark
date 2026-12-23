@@ -129,6 +129,8 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/txn/src/transaction/mod.rs` and `staged_table.rs` | `Transaction::do_commit` refuses when the catalog answers with a table of another UUID and Hadoop version names. `hadoop_staged_location` is visible to its parent module | A table that is dropped and created again keeps its directory. A change prepared for the first table names files that went with it. Java refuses with the same text, "Table UUID does not match". See [the design](../../docs/design/drop-table-local-2026-12-22.md#sessions-that-use-the-table-meanwhile) |
 | `crates/txn/src/catalog_tests/hadoop_naming_tests.rs` | Two lines at the end name the new test module | As above |
 | `crates/io/src/write_attempt.rs` and `write_attempt_tests.rs` | A failed statement waits for the storage calls of its attempt that are under way before it deletes its files, and refuses later calls. The writers that the recording storage returns are wrapped, so a late `write` or `close` is refused too. `write`, `write_new` and `close` run as tasks of their own, so a stopped writer task does not abandon a request it sent. Tests over a storage double that holds a call at a gate | A writer that still ran after its statement had failed created its file after the cleanup. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-writer-that-is-still-running) |
+| `crates/txn/src/transaction/row_delta.rs`, `overwrite_files_operation.rs` and `mod.rs` | The operation of a row delta and of an overwrite comes from one function that follows Iceberg 1.11.0: a row delta that only adds data files is `append` | A merge-on-read MERGE that only adds rows was labelled `overwrite`, where Spark writes `append`. See [the design](../../docs/design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit) |
+| `crates/txn/src/transaction/offset_property_retry_tests.rs` and `stage_only_publish_tests.rs` | The tests that pinned the 1.10.0 label expect `append`, and a staged data-only row delta replays onto a moved head | As above |
 | `crates/io/src/write_attempt.rs` and `crates/txn/src/transaction/mod.rs` | A commit that lands tells the write attempt, which forgets the files it recorded until then | A statement that committed once and then failed deleted files of the commit that had landed. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-commit-that-landed) |
 
 Added files, written for RePark:
@@ -142,6 +144,7 @@ Added files, written for RePark:
 | `crates/txn/src/catalog_tests/version_file_reply_tests.rs` | Commits over a store that loses, delays or falsifies the reply for a version file. `mod.rs` beside it names it |
 | `crates/storage/opendal/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply |
 | `crates/txn/src/catalog_tests/hadoop_recreated_table_tests.rs` | The refusal, and that the other metadata naming keeps its behaviour |
+| `crates/txn/src/transaction/commit_operation.rs` | The operation of a row-level commit, with its tests |
 | `crates/txn/src/transaction/landed_commit_tests.rs` | Two commits in one write attempt, the second refused |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.

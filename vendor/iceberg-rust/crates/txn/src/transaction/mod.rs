@@ -66,6 +66,7 @@ pub use append::FastAppendAction;
 mod cherry_pick;
 pub use cherry_pick::CherryPickAction;
 mod commit_backoff;
+mod commit_operation;
 mod commit_status;
 mod delete_files;
 pub use delete_files::DeleteFilesAction;

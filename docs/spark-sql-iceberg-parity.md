@@ -1163,6 +1163,13 @@ perfectly good read.
 
 #### DML-4 — insert-only `MERGE` snapshot operation stamp
 
+- **Dated 2026-12-23, merge-on-read now `append`.** Iceberg 1.11.0 labels a row delta that only
+  adds data `append`; 1.10.0 labelled it `overwrite`. Spark 4.1.2 with the 1.11.0 runtime commits
+  `append` for an insert-only merge-on-read `MERGE` (8 combinations of version, layout and ref,
+  measured 2026-12-22, [row-level commit parity](design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit)).
+  RePark derives the label in one place, `commit_operation.rs` in the vendored transaction crate,
+  and an insert-only `MERGE` is `append` in both modes. The text below is the record before that
+  date; the mode knob no longer moves an insert-only commit between `append` and `overwrite`.
 - **repark** — an insert-only `MERGE` (no `WHEN MATCHED` arm) commits with operation `append`
   under copy-on-write and `overwrite` under merge-on-read, inherited from the Java-faithful
   commit classification (`commit_overwrite` vs the row-delta path).
@@ -1171,7 +1178,7 @@ perfectly good read.
   consumer) sees, so the stamp is a visibility contract worth declaring. *(oracle: documented —
   audit M20.)*
 - **Pin** — `crates/repark-iceberg/src/write/merge/tests/occ_conflict.rs`
-  `merge_insert_only_cow_stamps_append_m20` / `merge_insert_only_mor_stamps_overwrite_m20`
+  `merge_insert_only_cow_stamps_append_m20` / `merge_insert_only_mor_stamps_append_m20`
   (plus the mixed/delete-only stamps in the same battery).
 - **Rationale** — DECLARED. The stamps match Spark class-for-class; the row exists to warn CDC
   consumers that the mode knob moves insert-only commits between `append` and `overwrite`
@@ -1803,6 +1810,24 @@ perfectly good read.
 - **Rationale** — FIXED. `nested-field assignment is not supported` (MERGE) and
   `UNRESOLVED_COLUMN` for the field name (UPDATE) retire on the Spark door. The native ANSI
   door keeps its nested-assignment refusal (`crates/repark-sql/src/merge.rs`).
+
+#### DML-10 — a `DELETE` that empties every file it touches is `delete` or `overwrite` by file layout — **DECLARED 2026-12-23**
+
+- **repark** — the operation of a row-level commit follows from what it holds, as in Iceberg 1.11.0:
+  `delete` when it removes data files and adds none, `overwrite` when it removes some and adds
+  others. A copy-on-write `DELETE` whose rows fill whole files removes those files and adds none,
+  so it is `delete`; when a surviving row shares a file with a deleted one, the rewrite adds a
+  file and the commit is `overwrite`. RePark keeps a file per file in a rewrite, and keeps files
+  apart that Spark would plan together when a file is larger than 10 MiB or
+  `repartition_file_min_size` is 1.
+- **Apache Spark** — the same rule. Which files hold which rows depends on how each engine wrote
+  them, so the same statement can be `delete` on one engine and `overwrite` on the other. *(oracle:
+  live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, the `s_two_files_*` and `s_del_all_rows_of_files`
+  scenarios of [row-level commit parity](design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit).)*
+- **Pin** — `vendor/iceberg-rust/crates/txn/src/transaction/commit_operation.rs`, the table of
+  every combination.
+- **Rationale** — DECLARED. The label follows the files, and the layout is not changed to chase a
+  label.
 
 #### EMPTY-DML-SHARED-GUARD-1-D1 — a no-op UPDATE, and `DELETE … WHERE NULL` on v2-cow and v3, commit an empty snapshot on Spark and nothing on RePark — **DECLARED 2026-11-08**
 

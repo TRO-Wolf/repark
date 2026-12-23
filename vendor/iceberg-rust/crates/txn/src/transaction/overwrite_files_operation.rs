@@ -21,6 +21,7 @@ use repark_iceberg_error::Result;
 use repark_iceberg_format::expr::Predicate;
 use repark_iceberg_format::spec::{DataFile, ManifestEntry, ManifestFile, Operation};
 
+use crate::transaction::commit_operation::{RowLevelCommit, row_level_operation};
 use crate::transaction::snapshot::{SnapshotProduceOperation, SnapshotProducer};
 
 /// The [`SnapshotProduceOperation`] for [`OverwriteFilesAction`].
@@ -48,11 +49,12 @@ impl SnapshotProduceOperation for OverwriteFilesOperation {
     fn operation(&self) -> Operation {
         // Java `containsDeletes()`: a set row filter counts as a delete before any file resolves.
         let deletes_data_files = !self.delete_paths.is_empty() || self.row_filter.is_some();
-        match (self.adds_data_files, deletes_data_files) {
-            (false, true) => Operation::Delete,
-            (true, false) => Operation::Append,
-            _ => Operation::Overwrite,
-        }
+        row_level_operation(
+            RowLevelCommit::Overwrite,
+            self.adds_data_files,
+            deletes_data_files,
+            false,
+        )
     }
 
     fn allows_empty_commit(&self) -> bool {
