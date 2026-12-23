@@ -143,6 +143,7 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/txn/src/transaction/offset_property_retry_tests.rs` and `stage_only_publish_tests.rs` | The tests that pinned the 1.10.0 label expect `append`, and a staged data-only row delta replays onto a moved head | As above |
 | `crates/io/src/write_attempt.rs` and `crates/txn/src/transaction/mod.rs` | A commit that lands tells the write attempt, which forgets the files it recorded until then | A statement that committed once and then failed deleted files of the commit that had landed. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-commit-that-landed) |
 | `split/split_crates.py` | `check` reads the moved files and their history from the last commit of the split and first compares its crates with the squash on `staging` | The squash merges left the commits of the split out of the history, and `check` stopped on the first file that did not exist before its squash |
+| `Cargo.lock` | Brought up to date with the manifests: the packages of the crates left out are gone, the twelve split crates are listed, and no version moved | `cargo metadata --locked` refused the lockfile on `staging` |
 
 Added files, written for RePark:
 
@@ -168,9 +169,13 @@ The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the item
 This is a workspace of its own. RePark excludes it and builds the crates as path
 dependencies with RePark's lockfile, toolchain and profiles.
 
-`Cargo.lock` is the source commit's file. It still lists the packages of the crates left
-out and does not list the new crates, so `--locked` fails until Cargo updates it. The
-update keeps every version. Test a copy so that the tree stays equal to the manifest:
+`Cargo.lock` lists the crates of this tree and no crate that was left out, so
+`cargo metadata --locked` passes. Until 2026-12-23 it was the source commit's file, and no gate
+noticed: the workflow runs `cargo metadata` without `--locked` first and checks only that no
+new checksum appears, so it prunes a stale lockfile in its checkout before the `--locked` test
+runs read it, and the commands below do the same. Twelve
+packages resolve to an older patch version here than in RePark's `Cargo.lock`, among them
+`bytes`, `serde` and `uuid`. Test a copy so that the tree stays equal to the manifest:
 
 ```bash
 copy=$(mktemp -d)
