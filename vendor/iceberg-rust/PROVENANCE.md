@@ -145,6 +145,9 @@ RePark changed these files for its own work. The paths are those of today.
 | `split/split_crates.py` | `check` reads the moved files and their history from the last commit of the split and first compares its crates with the squash on `staging` | The squash merges left the commits of the split out of the history, and `check` stopped on the first file that did not exist before its squash |
 | `Cargo.lock` | Brought up to date with the manifests: the packages of the crates left out are gone, the twelve split crates are listed, and no version moved | `cargo metadata --locked` refused the lockfile on `staging` |
 | `crates/txn/src/transaction/rewrite_manifests.rs` | `RewriteManifestsAction` implements `Default` through `new` | The split made `new` public for the maintenance crate, and Clippy's `new_without_default` warns on a public `new` without `Default`. It was the one Clippy warning of the vendored workspace apart from the `disallowed_methods` that RePark's `clippy.toml` adds |
+| `crates/integrations/datafusion/src/physical_plan/conform.rs` | `strip_nested_metadata_from_column` builds the relabelled column with the checked `build()` instead of `build_unchecked()` | The `unsafe` block did not pass RePark's bar for `unsafe` code: no workload query shows its gain. See [the measurements](../../docs/perf/vendored-unsafe-2026-12-23.md) |
+| `crates/write/src/writer/write_defaults.rs` | `relabel_column` builds with the checked `build()`. Where a required list element or map entry has nulls under null or sliced-away rows, which the checked build refuses and this function accepts, it builds a nullable element first and drops the hidden values with `take` | As above. The unchecked build made an array that `validate_full` refuses in that case. See [the measurements](../../docs/perf/vendored-unsafe-2026-12-23.md#behaviour) |
+| `crates/integrations/datafusion/src/physical_plan/mod.rs` and `crates/write/src/writer/mod.rs` | Name the two new test modules | As above |
 
 Added files, written for RePark:
 
@@ -162,6 +165,8 @@ Added files, written for RePark:
 | `crates/txn/src/transaction/commit_operation.rs` | The operation of a row-level commit, with its tests |
 | `crates/txn/src/transaction/landed_commit_tests.rs` | Two commits in one write attempt, the second refused |
 | `crates/catalog/base/src/catalog/commit_freshness.rs` | `fresh_load`, which marks a load that must ask the catalog, and `CommitPointers`, the record of the last pointer read of each table, with their tests |
+| `crates/integrations/datafusion/src/physical_plan/conform_relabel_tests.rs` | The relabelled scan columns keep their buffers and stay valid, on generated nested columns |
+| `crates/write/src/writer/write_defaults_relabel_tests.rs` | The relabelled write columns keep their buffers and stay valid, hidden nulls under a required element are dropped, and a hidden entry that breaks a required field is still refused |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 
