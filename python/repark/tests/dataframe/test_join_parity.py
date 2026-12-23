@@ -610,11 +610,11 @@ ROWS: list[JoinRow] = [
         spark=None,
         repark=None,
         spark_error_needle="CAST_INVALID_INPUT",
-        repark_error_needle="Cast error",
+        repark_error_needle="CAST_INVALID_INPUT",
         note=(
-            "malformed string key vs decimal: BOTH engines refuse the cast. Tokens differ "
-            "(Spark ANSI CAST_INVALID_INPUT; repark Arrow Cast error) - honest class compare, "
-            "not invented support."
+            "malformed string key vs decimal: both engines compare as DOUBLE and refuse the "
+            "cast with CAST_INVALID_INPUT (repark raised Arrow's Cast error until 2026-12-22, "
+            "docs/design/fexpr-decimal-literal-2026-12-22.md)."
         ),
     ),
     # ----- 5. Outer-join schema nullability flips ------------------------------------------------

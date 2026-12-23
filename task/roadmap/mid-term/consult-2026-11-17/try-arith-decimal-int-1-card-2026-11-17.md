@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-17. **Filed by:** the records clerk (`claude-haiku-5-5`), under the owner's afternoon ruling of 2026-11-17 (about 14:05 UTC), ruling 6 ([rulings](../../../wo/ice-v2-flat-aws-label-1/design/rulings-2026-11-17.md)). **Source:** the AVG-DECIMAL-ROUND-1 step 0, merged as #1352 (`9c96a963`): [sketch §4 seat A3 and §6, Q6](../../../wo/avg-decimal-round-1/sketch.md) and the [domain table](../../../wo/avg-decimal-round-1/domain-table.md), its "`try_*` with a decimal and an integer" section (measured on main `a792ce47`).
 
-**Status:** filed 2026-11-17, not dispatched.
+**Status:** filed 2026-11-17. On the Spark door the five calls in the table answer Spark's type and value in both ANSI modes since #1661 on `staging`, 2026-12-22 ([measurement and design](../../../../docs/design/fexpr-decimal-literal-2026-12-22.md)); two cases stay open (below). Released builds up to v1.5.13 still have the defect.
 
 **Severity: S1, label-blocking** (ruled 2026-11-17, ruling 6). Its place in the order is not ruled.
 
@@ -37,6 +37,11 @@ All five functions, as ruled. `try_avg` is not in this card: it reaches the aver
 ## Not this card
 
 DECIMAL-DIVIDE-LITERAL-1's `/` literal width is a different seat (`SparkDecimalPrecision`, `decimal_precision.rs:65-70`). The sketch keeps the two apart (sketch §5, unit 3).
+
+## Still open (2026-12-22)
+
+- A text operand that does not parse, such as `try_add(d10_2, 'abc')`, raises `CAST_INVALID_INPUT` with ANSI on. Spark answers NULL of type `double`. With ANSI off RePark answers as Spark does.
+- A NULL literal beside a decimal, such as `try_add(d10_2, NULL)`, types the result `int`. Spark answers `decimal(11,2)`.
 
 **Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
 

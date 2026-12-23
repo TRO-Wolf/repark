@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-17. **Filed by:** the records clerk (`claude-haiku-5-5`), under the owner's ruling "Defaults." (2026-11-17, about 10:40 UTC), ruling 4 ([rulings](../../../wo/ice-v2-flat-aws-label-1/design/rulings-2026-11-17.md)). **Source:** the DECIMAL-COMMON-TYPE-1 build's [bar](../../../wo/decimal-common-type-1/evidence/built/bar.md) and [bar table](../../../wo/decimal-common-type-1/evidence/built/raw/bar-table.md); Fable (`claude-fable-5-2`), consult reply of 2026-11-17, section 3, Q5.
 
-**Status:** folded into DOUBLE-DECIMAL-DATAFRAME-1.
+**Status:** folded into DOUBLE-DECIMAL-DATAFRAME-1. Fixed on `staging` by #1661, 2026-12-22 ([measurement and design](../../../../docs/design/fexpr-decimal-literal-2026-12-22.md)). Released builds up to v1.5.13 still have the defect.
 
 **Severity: S1, label-blocking** (ruled 2026-11-17). The fold into DOUBLE-DECIMAL-DATAFRAME-1 is ruled. Only `F.expr` is affected.
 
