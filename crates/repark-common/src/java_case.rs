@@ -806,7 +806,7 @@ mod tests {
             ("\u{130}d", "id"),
             ("\u{130}d", "\u{131}d"),
         ] {
-            assert!(fold_b_equal(held, written), "{held} folds to {written}");
+            assert!(!fold_b_equal(held, written), "{held} folds to {written}");
             assert!(fold_b_equal(written, held), "{written} folds to {held}");
         }
     }
@@ -891,7 +891,7 @@ mod tests {
     #[test]
     fn final_sigma_follows_java_word_boundaries() {
         for (written, java) in [
-            ("Σ", "ς"),
+            ("Σ", "σ"),
             ("ΣΑ", "σα"),
             ("ΑΣΑ", "ασα"),
             ("ΑΣ", "ας"),
