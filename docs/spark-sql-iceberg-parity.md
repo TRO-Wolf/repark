@@ -6007,7 +6007,10 @@ still open is `isModifiable`.
     digits than the dividend (`F.pmod(F.lit(-3), d)`, `F.pmod(d10_2, int column)`), and an integer `F.pmod`'s
     intermediate sum raises `ARITHMETIC_OVERFLOW` with ANSI on where Spark wraps (proposed cards, `bar.md`);
   - `round(d / 3, s)` keeps its input type (DECIMAL-ROUND-RESULT-TYPE-1, S3), so `round(d38_10 / 3, 6)` comparisons
-    keep main's rows; `try_*` with a decimal and an integer (TRY-ARITH-DECIMAL-INT-1, S1);
+    keep main's rows; `try_*` with a decimal and an integer answer Spark's type on the Spark door since
+    [2026-12-22](design/fexpr-decimal-literal-2026-12-22.md), except a text operand that does not parse (ANSI on raises
+    `CAST_INVALID_INPUT`, Spark answers NULL) and a NULL literal partner (`int`, Spark `decimal(11,2)`)
+    (TRY-ARITH-DECIMAL-INT-1, S1);
     `allowPrecisionLoss=false` (DECIMAL-PRECISION-LOSS-CONF-1, S2); `d38_10 * 3` and ANSI-off `d38_0 * 3` raise
     Arrow's overflow (its S2 card); a temp view created before a runtime `SET` of `pickMinimumPrecision` and read
     after it refuses `CANNOT_UP_CAST_DATATYPE` where Spark answers with the creation setting (the view re-plans

@@ -129,6 +129,160 @@ now analyzed by the session.
 
 The whole column becomes `double`, so 0.30 reads 0.3. The card's `decimal(30,15)` is no longer the answer.
 
+## Stores of a value the rule retypes (fix round 1)
+
+**Defect.** With the operand rule, `f * 1.1` over a FLOAT column is a `DOUBLE`, as in Spark. Stored into a FLOAT column, it
+failed with an internal error in three shapes: `UPDATE t SET f = f * 1.1` without a filter (`arguments need to have the
+same data type`; merge-on-read `column types must match schema types`), `INSERT INTO t (n, f) SELECT n + 10, f * 1.1 FROM t`
+(`cannot convert text Float64 into byte Float32`) and `writeTo(t).append()` of a frame with `F.expr("f * 1.1")`. Staging and
+Spark store `1.65` as FLOAT.
+
+**Cause.** Planning decides the store before the analyzer runs. `insert_to_plan` and `update_to_plan` add a cast to
+the column's type only where the value's type differs from it, and before analysis `f * 1.1` is still FLOAT, so no cast
+is added. The rule then makes the value `DOUBLE`, and nothing casts it back:
+
+| Statement | Plan after analysis | Result |
+|---|---|---|
+| `INSERT INTO u (n, f) SELECT n + 10, f * 1.1 FROM u` (`f FLOAT`) | `Dml: Insert Into u` over `Projection: …, CAST(u.f AS Float64) * Float64(1.1) AS f, …` | internal error in `UuidTextToBytesExec` |
+| `INSERT INTO u (n, g) SELECT n + 10, f * 1.1 FROM u` (`g DOUBLE`) | `Dml: Insert Into u` over `Projection: …, CAST(CAST(u.f AS Float64) * Float64(1.1) AS Float64) AS g` | stores |
+
+`UPDATE u SET f = f * 1.1` and the same statement with `WHERE n > 0` have the same plan (`Dml: Update` over
+`Projection: …, CAST(u.f AS Float64) * Float64(1.1) AS f`). The filtered one ran because the Spark door sends an
+`UPDATE` with a scalar filter to its own path (`predicate_dml::plain`), which analyzes the projection and casts every
+batch to the table. Without a filter, or with `WHERE true`, the statement goes to `IcebergUpdateExec`, which takes the
+plan as it is. `writeTo().append()` registers the frame as a view and runs `INSERT INTO t (…) SELECT … FROM view`. The
+view holds the `F.expr` column unanalyzed, still FLOAT, so the INSERT adds no cast. `selectExpr` and `session.sql`
+frames arrive analyzed, as `DOUBLE`, and got a cast.
+
+The same order broke three gates and one rule that judge a value before the rule runs:
+
+- the Spark door's `UPDATE` gate (`crates/repark-spark/src/update_cast.rs`) and the `MERGE` `UPDATE SET` and `INSERT`
+  gates (`crates/repark-iceberg/src/write/merge/insert.rs`) read the type of an unanalyzed probe. With ANSI on,
+  `CASE WHEN n > 2 THEN s ELSE d END` is `DOUBLE` in Spark and was refused as `STRING`. With ANSI off,
+  `coalesce(d, s)` is `STRING` in Spark, which refuses it into a numeric column, and was stored as the decimal it was
+  before the rule;
+- `spark_float_stringify` runs before the rule and picks a kernel by the old type. `CAST(try_divide(i, e) AS STRING)`
+  became the float formatter, and the rule then made its argument `decimal(37,21)`: `'__repark_float_to_string__'
+  expects a FLOAT or DOUBLE argument`, in a plain `SELECT` as in every store into a STRING column. `CAST(x AS FLOAT)` of
+  that `CASE` became the Java text parser, and the rule made its argument `DOUBLE`: `'__repark_parse_java' got a
+  non-string argument of type Float64`. On staging that `INSERT` stored Spark's values.
+
+**Fix.**
+
+1. `crates/repark-spark/src/extension/decimal_store.rs`. The rule records the types of every store's input before it
+   rewrites the plan. Where it changed one, it casts the value back to the recorded type, which is the column's.
+2. `refit_float_kernel` (`crates/repark-functions/src/java_double/retyped.rs`), called by the rule on every expression
+   it visits. A float formatter whose argument is no longer FLOAT or DOUBLE becomes a cast to text; a Java text parser
+   whose argument is no longer text becomes a cast; a float `format_string` whose value is no longer a float becomes the
+   `format_string` call again; a cast to text whose operand is now a float takes the Java formatter, as
+   `spark_float_stringify` would have chosen. The store cast of step 1 goes through the same function.
+3. `retyped_outputs` and `settled_fields` (`crates/repark-iceberg/src/write/operand_types.rs`) run the session's
+   operand rule over a gate's probe and report each output it retypes. The three gates judge that type, and the Spark
+   door's `UPDATE` gate counts a retyped value as reliable.
+
+A store whose value the rule does not retype keeps its plan. The rule's name is now the shared constant `OPERAND_RULE`.
+
+**Every door that stores a value**, built from the store paths in the code, each measured against Spark 4.1.2 in both
+ANSI modes by `python/repark/tests/writes/test_fexpr_decimal_store_1.py`:
+
+| Door | Path | What casts a value the rule retyped | Cells |
+|---|---|---|---|
+| `INSERT INTO … SELECT`, all columns in order or a column list | DataFusion's `Dml: Insert` | `decimal_store`, then the INSERT gates | `insert select`, `insert positional`, regression |
+| `INSERT INTO … VALUES` | `Dml: Insert` over typed `VALUES` | `decimal_store` | `insert values` |
+| `INSERT INTO … BY NAME` | the stage of the door (`conform_stage`), which analyzes first | the stage | `insert by name` |
+| `INSERT OVERWRITE` | the overwrite stage | the stage | `insert overwrite`, regression |
+| `INSERT INTO … REPLACE WHERE` | the overwrite stage | the stage | `replace where` |
+| `UPDATE` without a filter or with `WHERE true`, copy-on-write and merge-on-read | `Dml: Update`, `IcebergUpdateExec` | `decimal_store`; the `UPDATE` gate judges the settled type | `update`, regression |
+| `UPDATE` with a scalar filter | `predicate_dml::plain` | the door's own analysis and batch cast; the same gate | `update where`, regression |
+| `MERGE` matched `UPDATE SET` | `merge::insert::update_rows_checked` | the `UPDATE SET` gate judges the settled type; the stage casts | `merge update`, regression |
+| `MERGE` not matched `INSERT` | the `MERGE INSERT` stage | the `INSERT` gate judges the settled type; the stage casts | `merge insert` |
+| CTAS, RTAS | a new table | none: the column takes the analyzed type, `double` for FLOAT arithmetic | `ctas`, `rtas` |
+| `writeTo().append()`, `insertInto`, `saveAsTable` in append mode | the frame as a view, then `INSERT INTO t (…) SELECT … FROM view` | `decimal_store` | writers |
+| `writeTo().overwrite()`, `overwritePartitions()`, `insertInto(overwrite=True)` | the overwrite stage | the stage | writers |
+| `writeTo().create()`, `replace()`, `createOrReplace()`, `saveAsTable` of a new table and in overwrite mode | a new table, `double` as in Spark | none | writers |
+| the micro-batch sink | `conform_table_frame` with `MicroBatchAppend` | the stage | `crates/repark-spark/tests/writes/decimal_float_store.rs` (`readStream` is not offered in Python) |
+
+Each writer takes a column from `F.expr`, `selectExpr` and `session.sql`.
+
+**Every type the rule changes, against every column type.** The rows are the result types the rule produces where
+staging produced another, read from `decimal_operands.rs`, with `nullif` as a control. "Old" is staging's type. Each
+cell is what Spark 4.1.2 stores into a column of that type through `UPDATE` (the first of four rows), ANSI on / off;
+"refuses" is `INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST`. The same pair is measured through every door above, in
+format versions 2 and 3, copy-on-write and merge-on-read and on a partitioned table: 1,952 cells over both modes. RePark
+stores or refuses as Spark in all but the cells counted in a cell.
+
+| Expression | Old type | Rule's type, ANSI on / off | FLOAT | DOUBLE | DECIMAL(10,2) | INT | BIGINT | STRING |
+|---|---|---|---|---|---|---|---|---|
+| `f * 1.1` | float | double / double | 1.649999976158142 / 1.649999976158142 | 1.6500000000000001 / 1.6500000000000001 | 1.65 / 1.65 | 1 / 1 | 1 / 1 | '1.6500000000000001' / '1.6500000000000001' |
+| `f + d` | float | double / double | 3.0 / 3.0 | 3.0 / 3.0 | 3.00 / 3.00 | 3 / 3 | 3 / 3 | '3.0' / '3.0' |
+| `f - 0.5` | float | double / double | 1.0 / 1.0 | 1.0 / 1.0 | 1.00 / 1.00 | 1 / 1 | 1 / 1 | '1.0' / '1.0' |
+| `f / 2.5` | float | double / double | 0.6000000238418579 / 0.6000000238418579 | 0.6 / 0.6 | 0.60 / 0.60 | 0 / 0 | 0 / 0 | '0.6' / '0.6' |
+| `f % 0.7` | float | double / double | 0.10000000149011612 / 0.10000000149011612 | 0.10000000000000009 / 0.10000000000000009 | 0.10 / 0.10 | 0 / 0 | 0 / 0 | '0.10000000000000009' / '0.10000000000000009' |
+| `e * f` | float | double / double | 3.75 / 3.75 | 3.75 / 3.75 | 3.75 / 3.75 | 3 / 3 | 3 / 3 | '3.75' / '3.75' |
+| `abs(f * 1.1)` | float | double / double | 1.649999976158142 / 1.649999976158142 | 1.6500000000000001 / 1.6500000000000001 | 1.65 / 1.65 | 1 / 1 | 1 / 1 | '1.6500000000000001' / '1.6500000000000001' |
+| `CASE WHEN f > 0.1 THEN f * 1.1 ELSE f END` | float | double / double | 1.649999976158142 / 1.649999976158142 | 1.6500000000000001 / 1.6500000000000001 | 1.65 / 1.65 | 1 / 1 | 1 / 1 | '1.6500000000000001' / '1.6500000000000001' |
+| `pow(d, 2)` | decimal(10,2) | double / double | 2.25 / 2.25 | 2.25 / 2.25 | 2.25 / 2.25 | 2 / 2 | 2 / 2 | '2.25' / '2.25' |
+| `power(abs(e), 0.5)` | decimal(20,6) | double / double | 1.5811388492584229 / 1.5811388492584229 | 1.5811388300841898 / 1.5811388300841898 | 1.58 / 1.58 | 1 / 1 | 1 / 1 | '1.5811388300841898' / '1.5811388300841898' |
+| `mod(d, f)` | decimal(15,7) | double / double | 0.0 / 0.0 | 0.0 / 0.0 | 0.00 / 0.00 | 0 / 0 | 0 / 0 | '0.0' / '0.0' |
+| `pmod(e, g)` | decimal(30,15) | double / double | 1.0 / 1.0 | 1.0 / 1.0 | 1.00 / 1.00 | 1 / 1 | 1 / 1 | '1.0' / '1.0' |
+| `coalesce(d, s)` | decimal(10,2) | double / string | 1.5 / refuses | 1.5 / refuses | 1.50 / refuses | 1 / refuses | 1 / refuses | '1.5' / '1.50' |
+| `CASE WHEN n > 2 THEN s ELSE d END` | string | double / string | 1.5 / refuses (5/13 unlike) | 1.5 / refuses (1/2 unlike) | 1.50 / refuses (1/2 unlike) | 1 / refuses | 1 / refuses | '1.5' / '1.50' |
+| `if(n > 2, s, e)` | decimal(20,6) | double / string | 2.5 / refuses | 2.5 / refuses | 2.50 / refuses (1/2 unlike) | 2 / refuses | 2 / refuses | '2.5' / '2.500000' |
+| `element_at(array(d, s), 1)` | decimal(10,2) | double / string | 1.5 / refuses | 1.5 / refuses | 1.50 / refuses (1/2 unlike) | 1 / refuses | 1 / refuses | '1.5' / '1.50' |
+| `nullif(d, s)` | decimal(10,2) | decimal(10,2) / decimal(10,2) | NULL / NULL | NULL / NULL | NULL / NULL | NULL / NULL | NULL / NULL | NULL / NULL |
+| `try_add(i, 1.5)` | int | decimal(12,1) / decimal(12,1) | 3.5 / 3.5 | 3.5 / 3.5 | 3.50 / 3.50 | 3 / 3 | 3 / 3 | '3.5' / '3.5' |
+| `try_subtract(l, d)` | bigint | decimal(23,2) / decimal(23,2) | 1.5 / 1.5 | 1.5 / 1.5 | 1.50 / 1.50 | 1 / 1 | 1 / 1 | '1.50' / '1.50' |
+| `try_multiply(d, i)` | int | decimal(21,2) / decimal(21,2) | 3.0 / 3.0 | 3.0 / 3.0 | 3.00 / 3.00 | 3 / 3 | 3 / 3 | '3.00' / '3.00' |
+| `try_divide(i, e)` | double | decimal(37,21) / decimal(37,21) | 0.800000011920929 / 0.800000011920929 | 0.8 (3/13 unlike) / 0.8 (3/13 unlike) | 0.80 / 0.80 | 0 / 0 | 0 / 0 | '0.800000000000000000000' / '0.800000000000000000000' |
+| `try_mod(d, i)` | int | decimal(10,2) / decimal(10,2) | 1.5 / 1.5 | 1.5 / 1.5 | 1.50 / 1.50 | 1 / 1 | 1 / 1 | '1.50' / '1.50' |
+
+The 15 cells that differ, all as on staging:
+
+- `try_divide(i, e)` into DOUBLE through `UPDATE … WHERE`, `MERGE` update and `MERGE` insert, both modes (6): RePark
+  stores `-1.2499996875000783` where Spark stores `-1.249999687500078`. RePark turns a decimal into a double by dividing
+  by a power of ten, which is not correctly rounded; `SELECT CAST(CAST(-1.249999687500078124980 AS DECIMAL(37,21)) AS
+  DOUBLE)` gives the same digit. Proposed card DECIMAL-TO-DOUBLE-1.
+- ANSI off, `CASE WHEN n > 2 THEN s ELSE d END`, which is STRING before and after the rule: `INSERT … SELECT` into
+  FLOAT or DOUBLE stores the parsed text (6), and `UPDATE` into DECIMAL stores it (1, whose rows the next two cells of
+  that table then read back). Spark refuses. This is
+  [STRING-CAST-SILENT-1](../../task/roadmap/mid-term/string-cast-silent-1-card-2026-11-16.md).
+
+`CAST(x AS STRING)` of every expression in the table answers Spark's text in both modes; it raised for
+`try_divide(i, e)` before this round.
+
+**Values past the column's type.** Spark refuses with `CAST_OVERFLOW_IN_TABLE_INSERT` in both modes, and RePark refuses
+every such statement: `try_add(i, 1.5)` of `2147483647` into INT through `UPDATE`, `UPDATE … WHERE` and `INSERT …
+SELECT`, `pow(d, 2)` of `99999999.99` into INT, `f * 1.1` of `3.3e38` into BIGINT and into DECIMAL(10,2). Into DECIMAL
+the error is Arrow's `Cannot cast to Decimal128(10, 2). Overflowing on 3.629999962030984e38`, not Spark's class; staging
+gives the same for a FLOAT column stored into DECIMAL. `f * 1.1` of `3.3e38` into FLOAT stores `Infinity`, as Spark does.
+
+**A refused store leaves no file.** Spark refuses a stored value past the column's type with
+`CAST_OVERFLOW_IN_TABLE_INSERT` in both ANSI modes, for example `try_add(i, 1.5)` of `2147483647` into an INT column, and
+so does RePark. The error comes while rows are written, so a data file can already exist. Traced with `strace` over
+UPDATE without and with a filter, INSERT … SELECT and MERGE, copy-on-write, merge-on-read and a partitioned table, with
+the default batch and with one row per batch (24 runs): a refused statement had created none to three data files when
+the error came. The statement's write attempt (`Table::begin_write`, `vendor/iceberg-rust/crates/io/src/write_attempt.rs`)
+deleted every one of them before the statement returned, and the table's files were the same before and after.
+
+**Planning cost.** The rule's candidate test looked up the operand types of every comparison and arithmetic node, also
+in a plan that holds no decimal. It now first asks whether any expression of the node can reach a decimal
+(`may_hold_decimal` in `decimal_operands.rs`: a column, literal or cast of a decimal type, any function call, or a
+column it cannot resolve) and stops there when none can. Release builds of staging (`7f1acdf6e`), of the pull request
+before this round (`b815fd7c9`) and after it, planning time in ms by `planscreen.py`, median of six alternating rounds
+(lowest in brackets):
+
+| Plan | Staging | Before | After |
+|---|---:|---:|---:|
+| filter of 800 integer predicates, `i <> 100 AND i <> 101 …` | 715.1 (709.9) | 713.2 (709.4) | 712.4 (708.6) |
+| filter of 800 text predicates, `t <> 'x0' AND …` | 826.9 (819.7) | 822.3 (811.6) | 815.1 (812.5) |
+| filter of 800 decimal predicates, `d <> 0.05 AND d <> 1.15 …` | 545.0 (544.2) | 542.9 (538.1) | 548.9 (545.7) |
+| projection of 800 integer products, `i * 0, i * 1 …` | 456.1 (449.8) | 447.0 (443.6) | 450.3 (448.9) |
+
+With 1,600 predicates the integer filter plans in 2,634.3, 2,626.1 and 2,621.8 ms and the text filter in 3,055.4,
+3,026.6 and 3,044.5 ms. On a release build the medians of the three differ by at most 2.0 % in every case, and their
+ranges overlap. The 4 to 5 % that two `ci` profile wheels showed for the filters without a decimal does not show here,
+before the screen or after it.
+
 ## Known differences that remain
 
 - **ANSI off, a product past 38 digits** of two literals answered a `double` and now refuses, as `session.sql`
@@ -139,6 +293,19 @@ The whole column becomes `double`, so 0.30 reads 0.3. The card's `decimal(30,15)
 - `round` of a decimal keeps a wider scale, `nullif` keeps the common type, and `nvl` and `ifnull` answer
   `double`. The values are Spark's. `session.sql` answers the same.
 - STRING arithmetic (`s + 0.1`), `double(1.25)` and the other type-name functions, `percentile` and `sign` still refuse.
+- On the native door, one-argument `bround` of a decimal changes: `F.expr("bround(d)")` over `DECIMAL(10,2)` 2.50
+  answered `decimal(10,2)` 0.02 and now answers `decimal(9,0)` 2, Spark's value.
+- Twelve `F.expr` texts now give `session.sql`'s answer, which is not Spark's, in both modes: `NULL / <decimal literal>`
+  for `-0.0`, `0.1`, `0.30`, `1.5` and `123456789012345678.5` (type `decimal`, Spark `double`; 5);
+  `nullif(d, 123456789012345678.5)` and `nullif(e, …)` (`decimal(20,2)` and `decimal(24,6)`, Spark the column's type; 2);
+  `pow(f, -0.0)`, `pow(g, -0.0)`, `pow(i, -0.0)` and `pow(l, -0.0)` (1.0 for a NULL base, Spark NULL; 4;
+  [DATAFUSION-SIMPLIFIER-UPSTREAM-1](../../task/roadmap/mid-term/sweep-2026-11-16/datafusion-simplifier-upstream-1-card-2026-11-16.md),
+  rewrite 5); `try_divide(NULL, 123456789012345678.5)` (raises `simplify_expressions` failed, Spark NULL; 1).
+- `DELETE FROM t WHERE d LIKE '0.3%'` over a `DECIMAL(10,2)` column was refused (`type_coercion`) and now deletes the
+  row. Spark 4.1.2 with Iceberg 1.11.0 fails on it with a `ClassCastException` (`connector.expressions.Cast` cannot be
+  cast to `NamedReference`) in both modes and keeps the row.
+- `nvl2(s, d, s)` answers `string`, on staging as now: RePark joins the first argument's type into the result, Spark
+  does not.
 - Text without columns and without a decimal is still analyzed as if ANSI were on
   ([FEXPR-LITERAL-ANSI-CONTEXT-1](../../task/roadmap/mid-term/cards-2026-11-30/fexpr-literal-ansi-context-1-card-2026-12-01.md)).
   Text that holds a decimal now follows the session.
@@ -169,7 +336,8 @@ predicate, the three filter forms. Type, nullability and values were compared.
 | map lookups and `format_string`, 50 texts | 332 | 0 | 0 |
 
 The same 3,252 texts through `F.expr` on a native frame, before against after: no answer changed. 154 aggregates over
-literals alone, which refused with the broken schema error, now answer.
+literals alone, which refused with the broken schema error, now answer. The corpus holds no one-argument `bround` of a
+decimal column, which does change on the native door (Known differences above).
 
 `python/repark/tests/dataframe/test_fexpr_decimal_literal_1.py` pins 418 of these cells per ANSI mode against recorded Spark
 answers, compares 576 generated expressions with `session.sql`, and compares native frames with `repark.sql()`.
