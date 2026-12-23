@@ -23,7 +23,7 @@ impl AnalyzerRule for SparkIntegralLiteral {
         if !plan_may_narrow(&plan)? {
             return Ok(plan);
         }
-        plan.transform_up_with_subqueries(rewrite_plan).data()
+        retype_literals(plan, &spark_integral_literal)
     }
 
     #[allow(clippy::unnecessary_literal_bound)]
@@ -46,6 +46,17 @@ pub fn insert_literal_rule_before_coercion(
     };
     rules.insert(position, Arc::new(SparkIntegralLiteral));
     Ok(rules)
+}
+
+pub type LiteralRewrite<'a> = dyn Fn(Expr) -> Result<Transformed<Expr>> + 'a;
+
+#[expect(
+    clippy::missing_errors_doc,
+    reason = "The error contract is documented in map.md under the owner comment ban."
+)]
+pub fn retype_literals(plan: LogicalPlan, literal: &LiteralRewrite<'_>) -> Result<LogicalPlan> {
+    plan.transform_up_with_subqueries(|node| rewrite_plan(node, literal))
+        .data()
 }
 
 #[must_use]
@@ -107,9 +118,12 @@ fn is_narrowable_literal(expr: &Expr) -> bool {
     )
 }
 
-fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
+fn rewrite_plan(
+    plan: LogicalPlan,
+    literal: &LiteralRewrite<'_>,
+) -> Result<Transformed<LogicalPlan>> {
     if let LogicalPlan::Values(values) = plan {
-        return rewrite_values(values);
+        return rewrite_values(values, literal);
     }
     if matches!(plan, LogicalPlan::Limit(_)) {
         return Ok(Transformed::no(plan));
@@ -133,8 +147,10 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     let name_preserver = NamePreserver::new(&plan);
     let grouping_set = groups_by_a_grouping_set(&plan);
     let transformed = plan.map_expressions(|expr| match expr {
-        Expr::GroupingSet(set) if grouping_set => narrow_grouping_set(set, &name_preserver),
-        other => narrow_keeping_name(other, &name_preserver),
+        Expr::GroupingSet(set) if grouping_set => {
+            narrow_grouping_set(set, &name_preserver, literal)
+        }
+        other => narrow_keeping_name(other, &name_preserver, literal),
     })?;
     let narrowed_flag = transformed.transformed;
     let narrowed = transformed.map_data(LogicalPlan::recompute_schema)?.data;
@@ -165,17 +181,22 @@ fn groups_by_a_grouping_set(plan: &LogicalPlan) -> bool {
     )
 }
 
-fn narrow_keeping_name(expr: Expr, name_preserver: &NamePreserver) -> Result<Transformed<Expr>> {
+fn narrow_keeping_name(
+    expr: Expr,
+    name_preserver: &NamePreserver,
+    literal: &LiteralRewrite<'_>,
+) -> Result<Transformed<Expr>> {
     let saved_name = name_preserver.save(&expr);
-    let narrowed = transform_keeping_count_star(expr, &spark_integral_literal)?;
+    let narrowed = transform_keeping_count_star(expr, &|node| literal(node))?;
     Ok(narrowed.update_data(|node| saved_name.restore(node)))
 }
 
 fn narrow_grouping_set(
     set: GroupingSet,
     name_preserver: &NamePreserver,
+    literal: &LiteralRewrite<'_>,
 ) -> Result<Transformed<Expr>> {
-    let narrow = |element: Expr| narrow_keeping_name(element, name_preserver);
+    let narrow = |element: Expr| narrow_keeping_name(element, name_preserver, literal);
     Ok(match set {
         GroupingSet::Rollup(elements) => elements
             .map_elements(narrow)?
@@ -189,7 +210,10 @@ fn narrow_grouping_set(
     })
 }
 
-fn rewrite_values(values: Values) -> Result<Transformed<LogicalPlan>> {
+fn rewrite_values(
+    values: Values,
+    literal: &LiteralRewrite<'_>,
+) -> Result<Transformed<LogicalPlan>> {
     if !values_may_narrow(&values)? {
         return Ok(Transformed::no(LogicalPlan::Values(values)));
     }
@@ -198,7 +222,7 @@ fn rewrite_values(values: Values) -> Result<Transformed<LogicalPlan>> {
     for row in &values.values {
         let mut narrowed_row = Vec::with_capacity(row.len());
         for expr in row {
-            let narrowed = expr.clone().transform_up(spark_integral_literal)?;
+            let narrowed = expr.clone().transform_up(literal)?;
             changed |= narrowed.transformed;
             narrowed_row.push(narrowed.data);
         }
@@ -514,7 +538,7 @@ mod tests {
             .create_logical_plan("SELECT 'a' AS v")
             .await
             .unwrap();
-        let rewritten = rewrite_plan(plan).unwrap();
+        let rewritten = rewrite_plan(plan, &spark_integral_literal).unwrap();
         assert!(!rewritten.transformed);
         assert_eq!(
             rewritten.data.schema().field(0).data_type(),
@@ -531,7 +555,7 @@ mod tests {
             .create_logical_plan("SELECT 'a' AS v UNION ALL SELECT 'b'")
             .await
             .unwrap();
-        let rewritten = rewrite_plan(plan).unwrap();
+        let rewritten = rewrite_plan(plan, &spark_integral_literal).unwrap();
         assert!(!rewritten.transformed);
     }
 

@@ -47,6 +47,7 @@ python/repark/tests/dataframe/test_facade_2_group2_no_python_assembly.py	4	0.726
 python/repark/tests/dataframe/test_facade_5_display_goldens.py	6	0.127
 python/repark/tests/dataframe/test_facade_hygiene.py	2	0.619
 python/repark/tests/dataframe/test_facade_polish.py	3	0.385
+python/repark/tests/dataframe/test_fexpr_decimal_literal_1.py	2	15.000
 python/repark/tests/dataframe/test_filter_predicate_rewrite.py	3	0.264
 python/repark/tests/dataframe/test_filter_string_escaped_quote_1.py	4	10.053
 python/repark/tests/dataframe/test_g1_stat_and_expander.py	2	0.589
@@ -617,6 +618,8 @@ python/repark/tests/writes/test_empty_dml_shared_guard_1.py	1	2.885
 python/repark/tests/writes/test_enc_1.py	5	0.812
 python/repark/tests/writes/test_exists_over_aggregate_1.py	5	7.010
 python/repark/tests/writes/test_explain_dml_write_1.py	4	3.626
+python/repark/tests/writes/test_fexpr_decimal_filter_write_1.py	2	2.000
+python/repark/tests/writes/test_fexpr_decimal_store_1.py	5	180.000
 python/repark/tests/writes/test_group_by_position_and_literal_keys.py	4	7.322
 python/repark/tests/writes/test_group_by_with_modifier.py	3	9.159
 python/repark/tests/writes/test_grouping_id_mixed_list.py	2	4.731
