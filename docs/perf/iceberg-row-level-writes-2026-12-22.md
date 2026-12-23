@@ -264,6 +264,35 @@ that fails after a landed commit keeps that commit's files. The tests in
 `vendor/iceberg-rust/crates/txn/src/transaction/landed_commit_tests.rs` fail without the change:
 the first commit's manifest list is gone, and a file of the refused commit stays.
 
+### The row-level commit parity of December 23
+
+[#1677](../design/row-level-commit-parity-2026-12-22.md) changes what a statement that changes
+nothing commits, the operation label, and the order of rows in a copy-on-write rewrite of a file
+written before an upgrade. The repository's probe ran on release builds: the base wheel of
+`04e1841b5` and a release build of the branch at `e43f0e801`. Each did three rounds of
+`probe_dml.py --reps 1 --cpus 16`, alternating, on the 15-million-row table. The host was not
+quiet: its one-minute load was 34 to 51 on 64 processors during the runs. Medians of three, in
+seconds:
+
+| Layout | Statement | Base | Head | Head / base | Files added, removed, delete files |
+|---|---|---:|---:|---:|---|
+| Copy-on-write, version 2 | MERGE | 16.2 | 15.3 | 0.94 | 15, 15, 0 on both |
+| | DELETE | 12.0 | 11.8 | 0.98 | 15, 15, 0 on both |
+| | UPDATE | 12.9 | 12.6 | 0.98 | 15, 15, 0 on both |
+| Merge-on-read, version 2 | MERGE | 4.17 | 3.98 | 0.96 | 4, 0, 15 on both |
+| | DELETE | 0.38 | 0.37 | 0.98 | 0, 0, 15 on both |
+| | UPDATE | 1.28 | 1.15 | 0.90 | 4, 0, 15 on both |
+
+- The two builds are level. The head is not slower on any statement. Every difference between
+  the medians is smaller than the spread of one build's three runs, for example merge-on-read
+  UPDATE: 0.13 against 1.14 to 1.63 seconds for the head.
+- The answers are the same on both builds and in every round: count, sums and keys.
+- The labels are the same too: every statement changes rows, so none takes the empty commit.
+- The times are higher than in the table above because of the load, not the build. The base ran in
+  the same rounds.
+- The golden baseline that the first check below calls for replacing was replaced on December 23
+  ([golden metadata](../cutover/golden-metadata-2026-12-22.md#the-baseline-of-december-23)).
+
 ## Checks
 
 - The [golden recording](../cutover/golden-metadata-2026-12-22.md) is equal at the logical level.
