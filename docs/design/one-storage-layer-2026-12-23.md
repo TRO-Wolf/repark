@@ -232,20 +232,20 @@ Planning, the cells of `python/repark-parity/bench/icescan/plan_cells.py` on bed
 Each cell loads the table by its path and runs once, then five times; a round's figure is the median
 of the five:
 
-| Where | Manifests | Cell | Before ms | After ms | Change | CPU ms before, after | Requests | Load |
-|---|---:|---|---:|---:|---:|---|---:|---|
-| local | 1,000 | `count_all` | 32.3 | 32.3 | +0.0 % | 90, 95 | 0 | 21–50 |
-| local | 1,000 | `prune_files` | 30.7 | 30.7 | +0.0 % | 100, 93 | 0 | 21–50 |
-| local | 1,000 | `prune_manifests` | 6.7 | 6.0 | -10.4 % | 7, 6 | 0 | 21–50 |
-| local | 10,000 | `count_all` | 217.8 | 225.6 | +3.6 % | 936, 920 | 0 | 22–49 |
-| local | 10,000 | `prune_files` | 170.1 | 177.2 | +4.2 % | 878, 878 | 0 | 22–49 |
-| local | 10,000 | `prune_manifests` | 13.1 | 13.2 | +0.8 % | 14, 13 | 0 | 22–49 |
-| stand-in | 1,000 | `count_all` | 391.5 | 383.0 | -2.2 % | 197, 197 | 1,007 | 21–50 |
-| stand-in | 1,000 | `prune_files` | 364.5 | 370.7 | +1.7 % | 198, 195 | 1,007 | 22–49 |
-| stand-in | 1,000 | `prune_manifests` | 12.3 | 12.3 | +0.0 % | 10, 11 | 7 | 22–49 |
-| stand-in | 10,000 | `count_all` | 3040.4 | 3500.5 | +15.1 % | 1861, 1861 | 10,007 | 23–46 |
-| stand-in | 10,000 | `prune_files` | 2777.0 | 2991.0 | +7.7 % | 1863, 1869 | 10,007 | 27–45 |
-| stand-in | 10,000 | `prune_manifests` | 21.2 | 20.9 | -1.4 % | 18, 18 | 7 | 27–45 |
+| Where | Manifests | Cell | Before ms | After ms | Change | Rounds before, lowest–highest | Rounds after, lowest–highest | CPU ms before, after | Requests | Load |
+|---|---:|---|---:|---:|---:|---|---|---|---:|---|
+| local | 1,000 | `count_all` | 32.3 | 32.3 | +0.0 % | 29.1–34.3 | 27.7–34.6 | 90, 95 | 0 | 21–50 |
+| local | 1,000 | `prune_files` | 30.7 | 30.7 | +0.0 % | 29.0–34.2 | 28.4–33.7 | 100, 93 | 0 | 21–50 |
+| local | 1,000 | `prune_manifests` | 6.7 | 6.0 | -10.4 % | 5.3–9.6 | 5.3–7.7 | 7, 6 | 0 | 21–50 |
+| local | 10,000 | `count_all` | 217.8 | 225.6 | +3.6 % | 207.1–232.3 | 208.0–250.9 | 936, 920 | 0 | 22–49 |
+| local | 10,000 | `prune_files` | 170.1 | 177.2 | +4.2 % | 162.1–191.8 | 153.7–194.1 | 878, 878 | 0 | 22–49 |
+| local | 10,000 | `prune_manifests` | 13.1 | 13.2 | +0.8 % | 12.4–14.1 | 12.2–13.6 | 14, 13 | 0 | 22–49 |
+| stand-in | 1,000 | `count_all` | 391.5 | 383.0 | -2.2 % | 331.0–402.0 | 360.0–399.5 | 197, 197 | 1,007 | 21–50 |
+| stand-in | 1,000 | `prune_files` | 364.5 | 370.7 | +1.7 % | 331.1–384.0 | 330.2–394.4 | 198, 195 | 1,007 | 22–49 |
+| stand-in | 1,000 | `prune_manifests` | 12.3 | 12.3 | +0.0 % | 10.0–13.5 | 11.5–13.6 | 10, 11 | 7 | 22–49 |
+| stand-in | 10,000 | `count_all` | 3040.4 | 3500.5 | +15.1 % | 2,834.9–3,673.5 | 2,846.8–3,584.0 | 1,861, 1,861 | 10,007 | 23–46 |
+| stand-in | 10,000 | `prune_files` | 2777.0 | 2991.0 | +7.7 % | 2,752.0–3,677.6 | 2,787.3–4,028.0 | 1,863, 1,869 | 10,007 | 27–45 |
+| stand-in | 10,000 | `prune_manifests` | 21.2 | 20.9 | -1.4 % | 18.5–21.7 | 16.3–26.6 | 18, 18 | 7 | 27–45 |
 
 A table `PARTITIONED BY (bucket(64, id))`: CREATE, three INSERT statements of 4 M rows, one of 20 M rows, a
 scan of its 256 files, a copy-on-write UPDATE of a tenth of the rows, a MERGE of 4 M rows, and a
@@ -253,38 +253,45 @@ query that checks the answer. *Local* is a Hadoop catalog on disk. *Stand-in* is
 The stand-in does not model multipart uploads, so the workload keeps every file under 5 MiB.
 Multipart uploads are in the wire tests.
 
-| Where | Statement | Before ms | After ms | Change | CPU ms before, after | Requests | Load |
-|---|---|---:|---:|---:|---|---:|---|
-| local | CREATE TABLE | 3 | 3 | +3.4 % | 25, 6 | 0 | 27–45 |
-| local | INSERT 4 M rows | 324 | 762 | +135.3 % | 1,802, 1,814 | 0 | 29–45 |
-| local | INSERT 4 M rows | 274 | 660 | +141.1 % | 1,798, 1,766 | 0 | 29–45 |
-| local | INSERT 4 M rows | 269 | 688 | +155.6 % | 1,816, 1,780 | 0 | 29–45 |
-| local | INSERT 20 M rows | 2,759 | 3,175 | +15.1 % | 9,369, 9,065 | 0 | 29–45 |
-| local | scan of 256 files | 213 | 228 | +7.1 % | 1,989, 1,845 | 0 | 29–45 |
-| local | UPDATE | 6,142 | 6,370 | +3.7 % | 19,125, 18,761 | 0 | 29–46 |
-| local | MERGE | 9,015 | 10,788 | +19.7 % | 29,706, 29,004 | 0 | 32–48 |
-| local | answer query | 327 | 334 | +2.1 % | 2,360, 2,295 | 0 | 32–48 |
-| stand-in | CREATE TABLE | 106 | 84 | -20.8 % | 1,034, 807 | 3 | 32–48 |
-| stand-in | INSERT 4 M rows | 263 | 273 | +3.6 % | 1,710, 1,789 | 67 | 32–48 |
-| stand-in | INSERT 4 M rows | 228 | 234 | +2.7 % | 1,675, 1,747 | 70 | 33–48 |
-| stand-in | INSERT 4 M rows | 218 | 230 | +5.4 % | 1,676, 1,693 | 71 | 33–48 |
-| stand-in | INSERT 20 M rows | 996 | 1,022 | +2.7 % | 9,153, 9,013 | 72 | 33–48 |
-| stand-in | scan of 256 files | 432 | 494 | +14.5 % | 1,991, 1,973 | 517 | 33–48 |
-| stand-in | UPDATE | 3,084 | 2,985 | -3.2 % | 16,346, 16,544 | 1110 | 33–50 |
-| stand-in | MERGE | 5,916 | 6,512 | +10.1 % | 29,070, 28,913 | 476 | 32–51 |
-| stand-in | answer query | 610 | 586 | -4.0 % | 2,267, 2,160 | 131 | 32–51 |
+| Where | Statement | Before ms | After ms | Change | Rounds before, lowest–highest | Rounds after, lowest–highest | CPU ms before, after | Requests | Load |
+|---|---|---:|---:|---:|---|---|---|---:|---|
+| local | CREATE TABLE | 3 | 3 | +3.4 % | 2–194 | 2–75 | 25, 6 | 0 | 27–45 |
+| local | INSERT 4 M rows | 324 | 762 | +135.3 % | 309–1,156 | 256–981 | 1,802, 1,814 | 0 | 29–45 |
+| local | INSERT 4 M rows | 274 | 660 | +141.1 % | 242–878 | 233–668 | 1,798, 1,766 | 0 | 29–45 |
+| local | INSERT 4 M rows | 269 | 688 | +155.6 % | 256–664 | 241–1,665 | 1,816, 1,780 | 0 | 29–45 |
+| local | INSERT 20 M rows | 2,759 | 3,175 | +15.1 % | 1,020–3,037 | 995–3,450 | 9,369, 9,065 | 0 | 29–45 |
+| local | scan of 256 files | 213 | 228 | +7.1 % | 193–253 | 220–249 | 1,989, 1,845 | 0 | 29–45 |
+| local | UPDATE | 6,142 | 6,370 | +3.7 % | 2,427–6,935 | 3,030–6,997 | 19,125, 18,761 | 0 | 29–46 |
+| local | MERGE | 9,015 | 10,788 | +19.7 % | 8,797–13,403 | 7,673–14,835 | 29,706, 29,004 | 0 | 32–48 |
+| local | answer query | 327 | 334 | +2.1 % | 306–378 | 294–368 | 2,360, 2,295 | 0 | 32–48 |
+| stand-in | CREATE TABLE | 106 | 84 | -20.8 % | 102–112 | 69–150 | 1,034, 807 | 3 | 32–48 |
+| stand-in | INSERT 4 M rows | 263 | 273 | +3.6 % | 261–279 | 266–342 | 1,710, 1,789 | 67 | 32–48 |
+| stand-in | INSERT 4 M rows | 228 | 234 | +2.7 % | 202–251 | 210–275 | 1,675, 1,747 | 70 | 33–48 |
+| stand-in | INSERT 4 M rows | 218 | 230 | +5.4 % | 197–233 | 212–237 | 1,676, 1,693 | 71 | 33–48 |
+| stand-in | INSERT 20 M rows | 996 | 1,022 | +2.7 % | 942–1,056 | 944–1,134 | 9,153, 9,013 | 72 | 33–48 |
+| stand-in | scan of 256 files | 432 | 494 | +14.5 % | 419–524 | 443–545 | 1,991, 1,973 | 517 | 33–48 |
+| stand-in | UPDATE | 3,084 | 2,985 | -3.2 % | 2,878–3,305 | 2,827–3,714 | 16,346, 16,544 | 1,110 | 33–50 |
+| stand-in | MERGE | 5,916 | 6,512 | +10.1 % | 5,566–8,573 | 5,270–8,204 | 29,070, 28,913 | 476 | 32–51 |
+| stand-in | answer query | 610 | 586 | -4.0 % | 524–681 | 567–626 | 2,267, 2,160 | 131 | 32–51 |
 
 The cold first statement, measured in a new process for each run: building the session, then reading
 a table of 1,000 manifests by its path and counting it:
 
-| Where | Runs | Session ms before, after | First statement ms before, after | Change | Whole process ms before, after | Requests | Load |
-|---|---:|---|---|---:|---|---:|---|
-| local | 15 and 15 | 152, 151 | 124, 122 | -1.6 % | 280, 272 | 0 | 32–51 |
-| stand-in | 15 and 15 | 148, 150 | 495, 486 | -1.8 % | 687, 679 | 1,007 | 30–51 |
+| Where | Runs | Session ms before, after | First statement ms before, after | Change | First statement before, lowest–highest | after, lowest–highest | Whole process ms before, after | Requests | Load |
+|---|---:|---|---|---:|---|---|---|---:|---|
+| local | 15 and 15 | 152, 151 | 124, 122 | -1.6 % | 111–142 | 112–148 | 280, 272 | 0 | 32–51 |
+| stand-in | 15 and 15 | 148, 150 | 495, 486 | -1.8 % | 426–682 | 438–682 | 687, 679 | 1,007 | 30–51 |
 
 The local rows run code that this change does not touch: local tables use the io crate's file storage,
 before and after. Their wall time still moves by up to +156 %, while their CPU time stays within a few
-percent. At this load, a difference between two medians of five rounds is not the cost of the change.
+percent. The rounds of each wheel fall into two groups: an INSERT of 4 M rows took about 300 ms in
+some rounds and 650 to 1,150 ms in others, on both wheels, and the median of five lands in either.
+At this load, a difference between two medians of five rounds is not the cost of the change.
+
+Four rows that reach S3 are more than 5 % slower at the median of the five rounds: planning on 10,000
+manifests in the stand-in, `count_all` +15.1 % and `prune_files` +7.7 %; the scan of 256 files
++14.5 %; and the MERGE +10.1 %. The third INSERT of 4 M rows is +5.4 %. In each of these rows the
+rounds of one wheel overlap the rounds of the other.
 
 ### 4.2 Pairs
 
@@ -318,12 +325,60 @@ The short statements again, in 16 pairs of a workload without the 20 M row INSER
 | stand-in DML, `insert_3` | 16 | 216 | 221 | +1.6 % | -16, -9, -5, -4, -3, -0, +0, +1, +2, +2, +2, +5, +6, +6, +8, +12 | 1716, 1725 | 19–21 |
 | stand-in DML, `answer` | 16 | 248 | 249 | +0.2 % | -7, -5, -4, -4, -3, -3, -2, -0, +1, +1, +1, +4, +4, +6, +8, +19 | 930, 919 | 19–21 |
 
-Every workload that reaches S3 is within 5 % at the median of its pairs, and its CPU time is the
-same or lower. The INSERT of 20 M rows, the UPDATE and the MERGE took 1 to 6 s on the stand-in.
+In the first set of pairs, three statements are more than 5 % slower at the median: CREATE TABLE
++26.1 %, the second INSERT +6.1 % and the answer query +9.5 %. In the second set, with 16 pairs at a
+lower load, they are −5.5 %, +1.6 % and +0.2 %. With the second set for those three, every workload
+that reaches S3 is within 5 % at the median of its pairs, and its CPU time is the same or lower. The
+five-round medians of section 4.1 and the first set of pairs are kept above as they came out. The
+INSERT of 20 M rows, the UPDATE and the MERGE took 1 to 6 s on the stand-in.
 
 ## 5. Secrets
 
-Pending.
+Four values were planted: an access key id, a secret key, a session token, and a password in the
+endpoint URL (`http://user:password@host`). They are made up and reach no service.
+
+**Wire test.** `planted_credentials_reach_no_error_and_no_log_line_at_any_level` in
+`tests/s3_wire/secrets.rs` gives the four values to an Iceberg storage and to an engine client
+(`S3Transport::Engine`). It captures every `tracing` event and `log` record at every level, from
+every crate, while nine requests fail with refusals, throttling, broken connections, a 412, a failed
+UploadPart and an unreachable endpoint, and while the engine client writes, reads and misses an
+object. It renders each error with `Display`, `Debug` and its sources. None of the four values
+appears. Before `ea2c50142`, the test failed on the engine client: the endpoint's user and password
+went into `object_store`'s error text and into `hyper_util`'s connection-pool lines. Now
+`build_s3_client` drops them for every transport (section 2.7).
+
+**Whole stack.** A release wheel of each build, `REPARK_LOG=trace`, one process for each stand-in.
+The values were in the session settings (`fs.s3a.access.key`, `secret.key`, `session.token`, the
+endpoint with the password), in the catalog properties (`aws_*` and `s3.*`), and in
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN`. The process ran the 20 statements
+of section 3 and seven more: a missing table, a read and a write that storage refuses, a path load of
+an absent table, an engine write and two engine reads, and a CREATE on an unreachable endpoint. Six
+of them fail, as they should.
+
+| | Before, Glue | After `ab9d2f35f`, Glue | Before, S3 Tables | After `ab9d2f35f`, S3 Tables |
+|---|---:|---:|---:|---:|
+| log lines | 7,801 | 7,762 | 9,114 | 9,075 |
+| errors raised, with their tracebacks | 6 | 6 | 6 | 6 |
+| secret key or session token, anywhere | 0 | 0 | 0 | 0 |
+| any value in an error text | 0 | 0 | 0 | 0 |
+| access key id in a log line | 288 | 288 | 360 | 360 |
+| endpoint password in a log line | 56 | 56 | 56 | 56 |
+
+The access key id lines are four for each Glue or S3 Tables call: DEBUG and TRACE from
+`aws_smithy_runtime::client::orchestrator` and `aws_sigv4::http_request::sign`, which show the
+resolved identity's key id and the credential scope, never the secret. They come from the catalog
+clients of the AWS SDK, not from the storage, and are the same before and after. No storage request
+put a value in a log line, before or after.
+
+The password lines are DEBUG and TRACE lines of `hyper_util::client::legacy::pool`, in the engine's
+reads and writes (`fs.s3a.endpoint`): the pool names its connections by the URL's authority. They
+were the same before and after `ab9d2f35f`, and `ea2c50142` drops the user and password from the
+engine's endpoint. The run on the CI wheel of the head is below.
+
+Pending: the whole-stack run on the CI wheel of the head.
+
+`StorageConfig`'s `Debug` prints its properties, `s3.endpoint` among them, as it did before. No line
+of the whole-stack runs came from it.
 
 ## 6. Other checks
 
