@@ -157,4 +157,21 @@ Pending.
 
 ## 8. What only AWS can prove
 
-Pending.
+The stand-in and the wire tests run on loopback over plain HTTP. They check what is sent, not what S3,
+STS or IAM do with it. These rows need an AWS run:
+
+| What | Why only AWS shows it |
+|---|---|
+| S3 accepts the signatures | `object_store`'s SigV4 signer replaced reqsign's, with `UNSIGNED-PAYLOAD` as before. The stand-in only checks that a signature is present |
+| HTTPS to S3 and STS | The TLS features are those of staging, with the bundled and the system roots. Every local run is plain HTTP |
+| SSE-S3 and SSE-KMS on a multipart upload | The encryption headers now go on CreateMultipartUpload only, not on UploadPart and Complete. S3 takes the encryption of a multipart object from CreateMultipartUpload; that the object ends up encrypted with the same key needs S3 |
+| SSE-C | The key's MD5 is now always sent. S3 asks for it, so a table that set no `s3.sse.md5` may have failed before and work now |
+| Web identity, as on EKS | STS is now called at the regional endpoint with a POST, not at `sts.amazonaws.com` with a GET. A network that reaches only the global endpoint would fail. The IAM action, `sts:AssumeRoleWithWebIdentity`, is the same |
+| `client.assume-role.arn` | The same: regional STS, `sts:AssumeRole`, the session name `reqsign` |
+| ECS task roles, SSO, `credential_process` and profile roles | New sources that need those hosts |
+| IMDSv2 on EC2 | Now `aws-config`'s client |
+| `If-None-Match: *` on a general purpose bucket and on a table bucket | The request is the same as before. Only S3 shows the 412 for a present key on both |
+| Keys with `! * ' ( )` | They are now percent-encoded. S3 decodes both forms to the same key; the stand-in decodes them too |
+| Throttling | The number of retries is the same; the waits are now random and at most as long. How S3 throttles needs S3 |
+| Error bodies | Parsed as before. Only S3 gives its real bodies and request ids |
+| The IAM actions of each statement | Section 3 counts the requests on the stand-ins. A policy that allows exactly those actions needs IAM |

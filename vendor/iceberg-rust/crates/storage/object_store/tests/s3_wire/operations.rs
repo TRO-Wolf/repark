@@ -451,3 +451,62 @@ async fn locations_keep_their_spelling_and_a_dot_segment_sends_nothing() {
             .all(|line| !line.starts_with("POST") && !line.starts_with("DELETE"))
     );
 }
+
+fn listing_of(key: &str) -> Action {
+    Action::Status(
+        200,
+        format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?><ListBucketResult><Name>bucket</Name>\
+             <KeyCount>1</KeyCount><MaxKeys>1000</MaxKeys><IsTruncated>false</IsTruncated>\
+             <Contents><Key>{key}</Key><LastModified>2026-01-01T00:00:00.000Z</LastModified>\
+             <ETag>&quot;e&quot;</ETag><Size>0</Size></Contents></ListBucketResult>"
+        ),
+    )
+}
+
+#[tokio::test]
+async fn a_listed_key_outside_its_prefix_or_with_a_dot_segment_is_refused_before_any_other_request()
+{
+    let server = FakeS3::start();
+    let io = file_io(base_props(&server));
+    let cases = [
+        (
+            "warehouse/v/",
+            "other/secret.parquet",
+            "Location s3://bucket/other/secret.parquet from the listing of \
+             s3://bucket/warehouse/v/ is not under that prefix.",
+        ),
+        (
+            "warehouse/w",
+            "warehouse/wx/secret.parquet",
+            "Location s3://bucket/warehouse/wx/secret.parquet from the listing of \
+             s3://bucket/warehouse/w is not under that prefix.",
+        ),
+        (
+            "warehouse/d/",
+            "warehouse/d/../../other/secret.parquet",
+            "has the dot segment \"..\" in its request path.",
+        ),
+    ];
+    for (prefix, listed, text) in cases {
+        server.fault("GET", "", "list-type", 1, listing_of(listed));
+        let list = run(&server, io.list(location(prefix))).await;
+        assert_eq!(list.error().kind(), ErrorKind::DataInvalid, "{prefix}");
+        assert!(list.error_text().contains(text), "{}", list.error_text());
+        assert_eq!(list.lines.len(), 1, "{:?}", list.lines);
+        server.fault("GET", "", "list-type", 2, listing_of(listed));
+        let deleted = run(&server, io.delete_prefix(location(prefix))).await;
+        assert_eq!(deleted.error().kind(), ErrorKind::DataInvalid, "{prefix}");
+        assert!(
+            deleted.error_text().contains(text),
+            "{}",
+            deleted.error_text()
+        );
+        assert!(
+            deleted.lines.iter().all(|line| line.starts_with("GET ")),
+            "{:?}",
+            deleted.lines
+        );
+        server.clear_faults();
+    }
+}
