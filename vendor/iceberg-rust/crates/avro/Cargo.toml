@@ -18,3 +18,6 @@ rand = { workspace = true }
 repark-iceberg-error = { workspace = true }
 serde_json = { workspace = true }
 zstd = { workspace = true }
+
+[lints]
+workspace = true

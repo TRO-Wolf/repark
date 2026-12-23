@@ -45,3 +45,6 @@ tempfile = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
 tracing-subscriber = { workspace = true }
 typetag = { workspace = true }
+
+[lints]
+workspace = true

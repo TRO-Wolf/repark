@@ -18,6 +18,8 @@
 pub(crate) mod commit;
 pub mod commit_order;
 pub(crate) mod conform;
+#[cfg(test)]
+mod conform_relabel_tests;
 pub(crate) mod cow_affected;
 #[cfg(test)]
 mod dangling_dv_delete_tests;

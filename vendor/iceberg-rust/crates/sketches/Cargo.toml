@@ -30,3 +30,6 @@ description = "Apache DataSketches theta-sketch serialization for Apache Iceberg
 keywords = ["iceberg", "datasketches", "theta", "sketch", "ndv"]
 
 [dependencies]
+
+[lints]
+workspace = true

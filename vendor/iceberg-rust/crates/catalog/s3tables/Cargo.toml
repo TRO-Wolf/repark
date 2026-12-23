@@ -44,3 +44,6 @@ iceberg-storage-opendal = { workspace = true, features = ["opendal-s3"] }
 iceberg_test_utils = { path = "../../test_utils", features = ["tests"] }
 itertools = { workspace = true }
 tokio = { workspace = true }
+
+[lints]
+workspace = true
