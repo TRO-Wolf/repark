@@ -19,6 +19,15 @@ def binaries(listing: Mapping) -> list[str]:
     return sorted({suite["binary-path"] for suite in listing["rust-suites"].values()})
 
 
+def counts(listing: Mapping) -> tuple[int, int]:
+    """Return how many tests a `cargo nextest list` JSON document runs and how many it ignores."""
+    cases = [
+        case for suite in listing["rust-suites"].values() for case in suite["testcases"].values()
+    ]
+    ignored = sum(1 for case in cases if case.get("ignored"))
+    return len(cases) - ignored, ignored
+
+
 def _strip(path: str) -> tuple[str, int, int, int]:
     before = Path(path).stat().st_size
     code = subprocess.run(["strip", "--strip-all", path], check=False).returncode
@@ -39,7 +48,10 @@ def main() -> int:
     )
     if listing.returncode != 0:
         return listing.returncode
-    paths = binaries(json.loads(listing.stdout))
+    document = json.loads(listing.stdout)
+    paths = binaries(document)
+    tests, ignored = counts(document)
+    print(f"listed {tests} tests to run and {ignored} ignored in {len(paths)} test binaries")
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as pool:
         results = list(pool.map(_strip, paths))
     failed = [path for path, code, _, _ in results if code != 0]

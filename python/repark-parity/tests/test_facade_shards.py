@@ -54,7 +54,7 @@ def test_the_committed_table_covers_the_tree() -> None:
 
 def test_the_table_names_exactly_the_shards_the_facade_job_runs() -> None:
     rows, shards, _ = facade_shards._findings(_REPO)
-    assert shards == [0, 1, 2, 3, 4, 5, 6, 7]
+    assert shards == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     assert {row.shard for row in rows} == set(shards)
 
 
@@ -122,7 +122,7 @@ def test_the_facade_job_and_the_guards_read_the_table() -> None:
     makefile = (_REPO / "Makefile").read_text(encoding="utf-8")
     assert smoke.count('FILES=$(python3 scripts/facade_shards.py files "$SHARD")\n') == 1
     assert "find python/repark/tests" not in smoke
-    assert re.search(r"(?m)^        shard: \[0, 1, 2, 3, 4, 5, 6, 7\]$", smoke)
+    assert re.search(r"(?m)^        shard: \[0, 1, 2, 3, 4, 5, 6, 7, 8, 9\]$", smoke)
     assert ci.count("run: python3 scripts/facade_shards.py check\n") == 1
     assert "check-facade-shards:\n\tpython3 scripts/facade_shards.py check\n" in makefile
     assert re.search(r"(?m)^ci: .* check-facade-shards ", makefile)
@@ -246,3 +246,18 @@ def test_rebalance_fills_a_shard_the_facade_job_gained(tmp_path: Path) -> None:
     assert shards == [0, 1, 2, 3]
     assert not problems
     assert sorted(row.shard for row in rows) == [0, 1, 2, 3]
+
+
+def test_a_log_of_an_earlier_layout_counts_only_when_asked(tmp_path: Path) -> None:
+    root = _tree(tmp_path, _FILES, _ROWS)
+    table = root / facade_shards.TABLE
+    initial = table.read_bytes()
+    moved = (*_ROWS[:-1], _ROWS[-1].replace("\t2\t", "\t0\t"))
+    log = root / "earlier.log"
+    log.write_text("".join(f"facade-time\t{row}\n" for row in moved), encoding="utf-8")
+    assert facade_shards._main(root, ["rebalance", str(log)]) == 1
+    assert table.read_bytes() == initial
+    assert facade_shards._main(root, ["rebalance", "--any-shard", str(log)]) == 0
+    rows, _, problems = facade_shards._findings(root)
+    assert problems == []
+    assert sorted(row.path for row in rows) == sorted(facade_shards._tree_files(root))

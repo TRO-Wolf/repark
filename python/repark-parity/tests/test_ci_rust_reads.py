@@ -202,12 +202,16 @@ def test_the_reads_job_takes_the_json_list_the_classifier_prints(
 def test_the_strip_list_is_every_binary_of_the_listing() -> None:
     listing = {
         "rust-suites": {
-            "a": {"binary-path": "/t/deps/a-1"},
-            "a::it": {"binary-path": "/t/deps/it-2"},
-            "b": {"binary-path": "/t/deps/a-1"},
+            "a": {"binary-path": "/t/deps/a-1", "testcases": {"x": {"ignored": False}}},
+            "a::it": {
+                "binary-path": "/t/deps/it-2",
+                "testcases": {"y": {"ignored": True}, "z": {"ignored": False}},
+            },
+            "b": {"binary-path": "/t/deps/a-1", "testcases": {}},
         }
     }
     assert strip.binaries(listing) == ["/t/deps/a-1", "/t/deps/it-2"]
+    assert strip.counts(listing) == (2, 1)
 
 
 class _Store(http.server.BaseHTTPRequestHandler):
