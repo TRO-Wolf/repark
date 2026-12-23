@@ -423,8 +423,8 @@ The requests below come from the cells, the client code and the stand-in's recor
 | Sent by | Service | Actions | Allowed by the policy of §2 |
 |---|---|---|---|
 | the credential steps | STS | `AssumeRoleWithWebIdentity` | yes, the trust policy |
-| the session's start | Glue | `GetDatabases`, `GetTables` | yes, the catalog-wide read statement |
-| the session's start | S3 Tables | `ListNamespaces`, and `ListTables` of every namespace of the table bucket | yes, and `ListTables` only for the scratch namespace: another namespace answers `AccessDeniedException`, which a session takes since [#1657](design/unlistable-namespace.md) |
+| the session's start | Glue | `GetDatabases` | yes, the catalog-wide read statement |
+| the session's start | S3 Tables | `ListNamespaces` | yes. A session's start lists no tables since [#1664](design/catalog-requests-2026-12-22.md) |
 | the scratch-location guard | Glue | `GetDatabase` | yes |
 | `capitals` | Glue | `GetDatabase`, `GetTables`, `CreateTable`, `GetTable`, `DeleteTable` | yes; `DeleteTable` by the statement on `testing_*` tables |
 | `capitals` | S3 | `PutObject`, `GetObject` under the warehouse scratch prefix | yes |

@@ -926,15 +926,15 @@
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
-   "error_text": "Error during planning: table 'glue_catalog.testing_repark_acceptance.<prefix>capitals_Mixed' not found",
-   "error_type": "AnalysisException",
+   "error_text": null,
+   "error_type": null,
    "leg": "stand-in-assumptions",
-   "ok": false,
+   "ok": true,
    "service_error": null,
    "statement": "SELECT id FROM glue_catalog.testing_repark_acceptance.`<prefix>capitals_Mixed`",
    "step": "select as written",
    "table": "<prefix>capitals_Mixed",
-   "value": null
+   "value": []
   },
   {
    "catalog": "glue",
@@ -1076,12 +1076,10 @@
    "s3tables:UpdateTableMetadataLocation"
   ],
   "session on glue": [
-   "glue:GetDatabases",
-   "glue:GetTables"
+   "glue:GetDatabases"
   ],
   "session on s3tables": [
-   "s3tables:ListNamespaces",
-   "s3tables:ListTables"
+   "s3tables:ListNamespaces"
   ]
  }
 }
