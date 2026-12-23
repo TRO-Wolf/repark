@@ -77,9 +77,9 @@ pub async fn prepare_lineage_sql(
     if sql_has_as_of_clause(sql, dialect) {
         return Err(refuse_composed("time-travel"));
     }
-    let mut statements = Parser::parse_sql(dialect, sql).map_err(|error| {
-        DataFusionError::Plan(format!("could not parse SQL for lineage rewrite: {error}"))
-    })?;
+    let Ok(mut statements) = Parser::parse_sql(dialect, sql) else {
+        return Ok(None);
+    };
     if statements.len() != 1 {
         return Ok(None);
     }
@@ -90,6 +90,11 @@ pub async fn prepare_lineage_sql(
     }
     let mut relations: Vec<Relation> = Vec::with_capacity(targets.len());
     for target in targets {
+        if target.time_travel {
+            let served = served_time_travel(ctx, &target.name).await?;
+            relations.push(Relation::new(target, Some(served)));
+            continue;
+        }
         let known = relations
             .iter()
             .find(|relation| relation.original == target.name)
@@ -164,6 +169,27 @@ async fn serve_lineage(
     }))
 }
 
+async fn served_time_travel(ctx: &SessionContext, name: &ObjectName) -> Result<Served> {
+    let reference = object_name_values(name).join(".");
+    let Ok(provider) = ctx.table_provider(reference.as_str()).await else {
+        return Err(refuse_composed("time-travel"));
+    };
+    let schema = provider.schema();
+    if schema.field_with_name(ROW_ID).is_err() {
+        return Err(refuse_composed("time-travel"));
+    }
+    let user_names = schema
+        .fields()
+        .iter()
+        .map(|field| field.name().clone())
+        .filter(|field| field != ROW_ID && field != LAST_UPDATED)
+        .collect();
+    Ok(Served {
+        replacement: name.clone(),
+        user_names,
+    })
+}
+
 fn refuse_composed(kind: &str) -> DataFusionError {
     DataFusionError::Plan(format!(
         "[V3-ROWID-2] lineage projection over {kind} is not yet served; single-table reads are, \
@@ -191,6 +217,7 @@ struct TableUse {
     name: ObjectName,
     alias: Option<Ident>,
     in_wildcard: bool,
+    time_travel: bool,
 }
 
 #[derive(Clone)]
@@ -246,10 +273,14 @@ fn refuse_shared_names(relations: &[Relation]) -> Result<()> {
 }
 
 fn classify_tables(statement: &Statement) -> Result<Vec<TableUse>> {
-    let Statement::Query(query) = statement else {
-        return Ok(Vec::new());
-    };
-    classify_query(query)
+    match statement {
+        Statement::Query(query) => classify_query(query),
+        Statement::Insert(insert) => match &insert.source {
+            Some(query) => classify_query(query),
+            None => Ok(Vec::new()),
+        },
+        _ => Ok(Vec::new()),
+    }
 }
 
 fn classify_query(query: &Query) -> Result<Vec<TableUse>> {
@@ -315,13 +346,14 @@ fn classify_relation(relation: &TableFactor, in_wildcard: bool) -> Result<TableU
             if args.is_some() {
                 return Err(refuse_composed("subqueries"));
             }
-            if version.is_some() || is_time_travel_temp_name(name) {
+            if version.is_some() {
                 return Err(refuse_composed("time-travel"));
             }
             Ok(TableUse {
                 name: name.clone(),
                 alias: alias.as_ref().map(|table_alias| table_alias.name.clone()),
                 in_wildcard,
+                time_travel: is_time_travel_temp_name(name),
             })
         }
         TableFactor::NestedJoin { .. } => Err(refuse_composed("joins in parentheses")),

@@ -32,6 +32,7 @@ mod file_groups_tests;
 #[cfg(test)]
 mod list_null_tests;
 pub(crate) mod metadata_scan;
+pub(crate) mod nothing_changed;
 #[cfg(test)]
 mod occ_exec_tests;
 pub(crate) mod operation_id;
@@ -56,6 +57,7 @@ pub(crate) const WRITE_PARTITION_INDEX_COL_NAME: &str = "write_partition_index";
 
 pub use commit_order::DataFileCommitOrder;
 pub use file_groups::{SingleRewriteWriter, split_files_by_size};
+pub use nothing_changed::CommitWhenNothingChanges;
 pub use operation_id::{IcebergOperationId, OperationIdReused, commit_operation_id};
 pub use project::project_with_partition;
 pub use scan::{IcebergScanOptions, IcebergTableScan, ensure_iceberg_scan_options};

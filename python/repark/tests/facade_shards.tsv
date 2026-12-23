@@ -278,6 +278,7 @@ python/repark/tests/iceberg/test_v3_dv_compaction.py	0	0.479
 python/repark/tests/iceberg/test_v3_dv_container_close.py	4	0.420
 python/repark/tests/iceberg/test_v3_legacy_delete_merge.py	0	0.314
 python/repark/tests/iceberg/test_v3_lineage_columns.py	5	0.133
+python/repark/tests/iceberg/test_v3_lineage_sequences.py	1	0
 python/repark/tests/iceberg/test_v3_live_file_order.py	6	0.138
 python/repark/tests/iceberg/test_v3_live_oracle.py	3	5.752
 python/repark/tests/iceberg/test_v3_multiarg_1.py	5	0.007
@@ -360,6 +361,7 @@ python/repark/tests/parity/test_aws_acceptance_cross_release.py	4	0.000
 python/repark/tests/parity/test_aws_acceptance_ctas_failure.py	6	0.000
 python/repark/tests/parity/test_aws_acceptance_flat_matrix.py	1	0.009
 python/repark/tests/parity/test_aws_acceptance_stale_append.py	1	0.000
+python/repark/tests/parity/test_aws_acceptance_stand_in_assumptions.py	1	0.000
 python/repark/tests/parity/test_catalog_flow.py	6	0.384
 python/repark/tests/parity/test_cross_release_local.py	3	4.283
 python/repark/tests/parity/test_cutover_schema_1.py	6	0.101
@@ -384,6 +386,8 @@ python/repark/tests/parity/test_parity_live_fnp9.py	5	0.000
 python/repark/tests/parity/test_pr_245_revalidation.py	4	0.089
 python/repark/tests/parity/test_pyspark_compat_smoke.py	3	0.000
 python/repark/tests/parity/test_stale_append_harness.py	5	0.174
+python/repark/tests/parity/test_stand_in_assumptions_cleanup.py	1	0.008
+python/repark/tests/parity/test_stand_in_assumptions_local.py	1	2.441
 python/repark/tests/parity/test_v3_acceptance_local.py	1	0.383
 python/repark/tests/perf/test_cache_persist.py	3	2.011
 python/repark/tests/perf/test_dynflatten_bed_gate.py	1	0.077

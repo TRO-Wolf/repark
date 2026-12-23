@@ -2,8 +2,12 @@ use std::borrow::Cow;
 use std::sync::Arc;
 
 use datafusion::common::tree_node::{Transformed, TreeNode};
-use datafusion::common::{Result, ScalarValue};
+use datafusion::common::{DataFusionError, Result, ScalarValue};
+use datafusion::datasource::source_as_provider;
+use datafusion::execution::context::SessionState;
 use datafusion::logical_expr::{DmlStatement, EmptyRelation, LogicalPlan, Values, WriteOp, lit};
+use datafusion::physical_plan::ExecutionPlan;
+use iceberg_datafusion::physical_plan::CommitWhenNothingChanges;
 
 pub(super) fn plan_empty_dml_as_no_op(plan: &LogicalPlan) -> Result<Cow<'_, LogicalPlan>> {
     if !plan.exists(|node| Ok(is_empty_dml(node)))? {
@@ -14,6 +18,30 @@ pub(super) fn plan_empty_dml_as_no_op(plan: &LogicalPlan) -> Result<Cow<'_, Logi
         other => Ok(Transformed::no(other)),
     })?;
     Ok(Cow::Owned(rewritten.data))
+}
+
+pub(super) async fn plan_unchanged_update(
+    plan: &LogicalPlan,
+    state: &SessionState,
+) -> Result<Option<Arc<dyn ExecutionPlan>>> {
+    let LogicalPlan::Dml(dml) = plan else {
+        return Ok(None);
+    };
+    if dml.op != WriteOp::Update
+        || !reads_no_rows(&dml.input)
+        || state
+            .config()
+            .get_extension::<CommitWhenNothingChanges>()
+            .is_none()
+    {
+        return Ok(None);
+    }
+    let provider = source_as_provider(&dml.target)?;
+    match provider.update(state, Vec::new(), vec![lit(false)]).await {
+        Ok(plan) => Ok(Some(plan)),
+        Err(DataFusionError::NotImplemented(_)) => Ok(None),
+        Err(error) => Err(error),
+    }
 }
 
 fn is_empty_dml(node: &LogicalPlan) -> bool {

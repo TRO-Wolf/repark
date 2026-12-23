@@ -614,7 +614,7 @@ async fn publish_changes_delete_files_fast_forwards() {
 }
 
 #[tokio::test]
-async fn publish_changes_data_only_row_delta_records_overwrite_and_refuses_replay() {
+async fn publish_changes_data_only_row_delta_records_append_and_replays() {
     let catalog = new_memory_catalog().await;
     let table = staged_base(&catalog).await;
     let table = stage_row_delta(
@@ -630,22 +630,30 @@ async fn publish_changes_data_only_row_delta_records_overwrite_and_refuses_repla
         .expect("a staged snapshot exists");
     assert_eq!(
         staged_table_operation(&table, staged_id),
-        Operation::Overwrite,
-        "named divergence: a data-only staged row delta records Overwrite (1.10.0 \
-         freeze), not Java 1.11.0's Append — F-ROWDELTA-OP-1 owns that change"
+        Operation::Append,
+        "a data-only staged row delta records Append, as Java 1.11.0 BaseRowDelta.operation() does"
     );
     let table = append_main(&catalog, &table, vec![data_file("test/head.parquet", 9)]).await;
 
-    let error = publish_changes_err(&catalog, &table, "wap-rdo").await;
-    assert_eq!(error.kind(), ErrorKind::DataInvalid);
-    assert_eq!(
-        error.message(),
-        format!(
-            "Cannot cherry-pick snapshot {staged_id}: not append, dynamic overwrite, or \
-             fast-forward"
-        ),
-        "the staged Overwrite cannot replay after the head moves, so the Spark \
-         MoR-INSERT-under-spark.wap.id path refuses publish as Java's Overwrite arm does"
+    let table = publish_changes(&catalog, &table, "wap-rdo").await;
+    let current = table
+        .metadata()
+        .current_snapshot()
+        .expect("a current snapshot");
+    assert_ne!(
+        current.snapshot_id(),
+        staged_id,
+        "an Append staged on an older head replays into a new snapshot"
+    );
+    assert_eq!(current.summary().operation, Operation::Append);
+    let live = live_file_paths(&table, ManifestContentType::Data).await;
+    assert!(
+        live.iter().any(|path| path == "test/new.parquet"),
+        "{live:?}"
+    );
+    assert!(
+        live.iter().any(|path| path == "test/head.parquet"),
+        "{live:?}"
     );
 }
 
