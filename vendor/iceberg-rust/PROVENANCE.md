@@ -129,6 +129,7 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/txn/src/transaction/mod.rs` and `staged_table.rs` | `Transaction::do_commit` refuses when the catalog answers with a table of another UUID and Hadoop version names. `hadoop_staged_location` is visible to its parent module | A table that is dropped and created again keeps its directory. A change prepared for the first table names files that went with it. Java refuses with the same text, "Table UUID does not match". See [the design](../../docs/design/drop-table-local-2026-12-22.md#sessions-that-use-the-table-meanwhile) |
 | `crates/txn/src/catalog_tests/hadoop_naming_tests.rs` | Two lines at the end name the new test module | As above |
 | `crates/io/src/write_attempt.rs` and `write_attempt_tests.rs` | A failed statement waits for the storage calls of its attempt that are under way before it deletes its files, and refuses later calls. The writers that the recording storage returns are wrapped, so a late `write` or `close` is refused too. `write`, `write_new` and `close` run as tasks of their own, so a stopped writer task does not abandon a request it sent. Tests over a storage double that holds a call at a gate | A writer that still ran after its statement had failed created its file after the cleanup. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-writer-that-is-still-running) |
+| `crates/scan/src/scan/mod.rs` and `crates/scan/src/scan/context.rs` | `TableScan::plan_files` plans through `plan_stream.rs`. Manifest pruning yields one `ManifestScope` per manifest, and `ManifestFileContext` holds a scope and a sender. `process_data_manifest_entry` and `process_delete_manifest_entry` return their result instead of sending it | Planning decoded every manifest on one processor. See [the measurements](../../docs/perf/iceberg-parallel-planning-2026-12-22.md) |
 
 Added files, written for RePark:
 
@@ -141,6 +142,9 @@ Added files, written for RePark:
 | `crates/txn/src/catalog_tests/version_file_reply_tests.rs` | Commits over a store that loses, delays or falsifies the reply for a version file. `mod.rs` beside it names it |
 | `crates/storage/opendal/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply |
 | `crates/txn/src/catalog_tests/hadoop_recreated_table_tests.rs` | The refusal, and that the other metadata naming keeps its behaviour |
+| `crates/scan/src/scan/plan_stream.rs` | Plans each manifest in a task of its own, in an ordered window of the planning limit |
+| `crates/scan/src/scan/plan_stream_fixture.rs` | Seeded tables and a storage that counts, delays and fails calls, for its tests |
+| `crates/scan/src/scan/plan_stream_tests.rs` | Its tests |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 

@@ -32,15 +32,15 @@ mod metrics_collector;
 mod partition_work;
 #[cfg(test)]
 pub mod partitioning_fixtures;
+mod plan_stream;
 mod task_group;
 
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-use futures::channel::mpsc::{Sender, channel};
 use futures::stream::BoxStream;
-use futures::{SinkExt, StreamExt, TryStreamExt};
+use futures::{StreamExt, TryStreamExt};
 pub use partition_work::*;
 use repark_iceberg_format::expr::{Bind, BoundPredicate, Predicate};
 use repark_iceberg_format::metadata_columns::{get_metadata_field_id, is_metadata_column_name};
@@ -49,7 +49,6 @@ use repark_iceberg_format::spec::{
 };
 use repark_iceberg_io::FileIO;
 use repark_iceberg_read::arrow::{ArrowReaderBuilder, TableFooterCache};
-use repark_iceberg_read::runtime::spawn;
 pub use repark_iceberg_read::scan::task::*;
 pub use task_group::*;
 
@@ -683,18 +682,6 @@ impl TableScan {
         // leaves everything below un-instrumented.
         let planning_started_at = self.metrics.as_ref().map(|_| Instant::now());
 
-        let concurrency_limit_manifest_files = self.concurrency_limit_manifest_files;
-        let concurrency_limit_manifest_entries = self.concurrency_limit_manifest_entries;
-
-        // used to stream ManifestEntryContexts between stages of the file plan operation
-        let (manifest_entry_data_ctx_tx, manifest_entry_data_ctx_rx) =
-            channel(concurrency_limit_manifest_files);
-        let (manifest_entry_delete_ctx_tx, manifest_entry_delete_ctx_rx) =
-            channel(concurrency_limit_manifest_files);
-
-        // used to stream the results back to the caller
-        let (file_scan_task_tx, file_scan_task_rx) = channel(concurrency_limit_manifest_entries);
-
         let (delete_file_idx, delete_file_tx) = DeleteFileIndex::new();
 
         let manifest_list = plan_context.get_manifest_list().await?;
@@ -718,81 +705,16 @@ impl TableScan {
         // get the [`ManifestFile`]s from the [`ManifestList`], filtering out any
         // whose partitions cannot match this
         // scan's filter
-        let manifest_file_contexts = plan_context.build_manifest_file_contexts(
-            manifest_list,
-            manifest_entry_data_ctx_tx,
-            delete_file_idx.clone(),
-            manifest_entry_delete_ctx_tx,
-        )?;
+        let manifest_scopes =
+            plan_context.build_manifest_scopes(manifest_list, &delete_file_idx)?;
 
-        let mut channel_for_manifest_error = file_scan_task_tx.clone();
-
-        // Concurrently load all [`Manifest`]s and stream their [`ManifestEntry`]s
-        spawn(async move {
-            let result = futures::stream::iter(manifest_file_contexts)
-                .try_for_each_concurrent(concurrency_limit_manifest_files, |ctx| async move {
-                    ctx.fetch_manifest_and_stream_manifest_entries().await
-                })
-                .await;
-
-            if let Err(error) = result {
-                let _ = channel_for_manifest_error.send(Err(error)).await;
-            }
-        });
-
-        let mut channel_for_data_manifest_entry_error = file_scan_task_tx.clone();
-        let mut channel_for_delete_manifest_entry_error = file_scan_task_tx.clone();
-
-        // Process the delete and data entry streams concurrently. No barrier is needed:
-        // `get_deletes_for_data_file` parks on `Notify` until the index publishes.
-        //
-        // A delete-entry error must FAIL the index. A partial delete set published as
-        // `Populated` would silently resurrect rows. `tx_keepalive` holds the delete channel
-        // open past the error check, so `mark_failed` lands while the state is `Populating`.
-        let delete_index_for_failure = delete_file_idx.clone();
-        let tx_keepalive = delete_file_tx.clone();
-        spawn(async move {
-            let result = manifest_entry_delete_ctx_rx
-                .map(|me_ctx| Ok((me_ctx, delete_file_tx.clone())))
-                .try_for_each_concurrent(
-                    concurrency_limit_manifest_entries,
-                    |(manifest_entry_context, tx)| async move {
-                        Self::process_delete_manifest_entry(manifest_entry_context, tx).await
-                    },
-                )
-                .await;
-
-            if let Err(error) = result {
-                // Order matters: mark BEFORE dropping the keepalive sender (see above).
-                delete_index_for_failure
-                    .mark_failed(&format!("delete manifest entry processing failed: {error}"));
-                drop(tx_keepalive);
-                let _ = channel_for_delete_manifest_entry_error
-                    .send(Err(error))
-                    .await;
-            } else {
-                drop(tx_keepalive);
-            }
-        });
-
-        // Process the data file [`ManifestEntry`] stream in parallel (inline under concurrent
-        // limit). Data entries that reach `into_file_scan_task` park on the delete index until
-        // it is populated — concurrent with the delete-entry processor above.
-        spawn(async move {
-            let result = manifest_entry_data_ctx_rx
-                .map(|me_ctx| Ok((me_ctx, file_scan_task_tx.clone())))
-                .try_for_each_concurrent(
-                    concurrency_limit_manifest_entries,
-                    |(manifest_entry_context, tx)| async move {
-                        Self::process_data_manifest_entry(manifest_entry_context, tx).await
-                    },
-                )
-                .await;
-
-            if let Err(error) = result {
-                let _ = channel_for_data_manifest_entry_error.send(Err(error)).await;
-            }
-        });
+        let file_scan_tasks = plan_stream::plan_file_tasks(
+            manifest_scopes,
+            self.concurrency_limit_manifest_files
+                .min(self.concurrency_limit_manifest_entries),
+            delete_file_idx,
+            delete_file_tx,
+        );
 
         // With metrics on, wrap the stream so each task is counted as it is yielded, and one
         // `ScanReport` is emitted at exhaustion. Java does both the same way. Without metrics,
@@ -800,12 +722,12 @@ impl TableScan {
         match (self.metrics.clone(), planning_started_at) {
             (Some(metrics), Some(planning_started_at)) => {
                 Ok(Box::pin(MetricsReportingFileScanTaskStream::new(
-                    file_scan_task_rx,
+                    file_scan_tasks,
                     metrics,
                     planning_started_at,
                 )))
             }
-            _ => Ok(file_scan_task_rx.boxed()),
+            _ => Ok(file_scan_tasks),
         }
     }
 
@@ -968,29 +890,23 @@ impl TableScan {
 
     async fn process_data_manifest_entry(
         manifest_entry_context: ManifestEntryContext,
-        mut file_scan_task_tx: Sender<Result<FileScanTask>>,
-    ) -> Result<()> {
+    ) -> Result<Option<FileScanTask>> {
         if !manifest_entry_context.survives_plan_filter()? {
-            return Ok(());
+            return Ok(None);
         }
 
         // congratulations! the manifest entry has made its way through the
         // entire plan without getting filtered out. Create a corresponding
         // FileScanTask and push it to the result stream
-        file_scan_task_tx
-            .send(Ok(manifest_entry_context.into_file_scan_task().await?))
-            .await?;
-
-        Ok(())
+        Ok(Some(manifest_entry_context.into_file_scan_task().await?))
     }
 
-    async fn process_delete_manifest_entry(
+    fn process_delete_manifest_entry(
         manifest_entry_context: ManifestEntryContext,
-        mut delete_file_ctx_tx: Sender<DeleteFileContext>,
-    ) -> Result<()> {
+    ) -> Result<Option<DeleteFileContext>> {
         // skip processing this manifest entry if it has been marked as deleted
         if !manifest_entry_context.manifest_entry.is_alive() {
-            return Ok(());
+            return Ok(None);
         }
 
         // abort the plan if we encounter a manifest entry that is not for a delete file
@@ -1013,18 +929,14 @@ impl TableScan {
             // skip any data file whose partition data indicates that it can't contain
             // any data that matches this scan's filter
             if !expression_evaluator.eval(manifest_entry_context.manifest_entry.data_file())? {
-                return Ok(());
+                return Ok(None);
             }
         }
 
-        delete_file_ctx_tx
-            .send(DeleteFileContext {
-                manifest_entry: manifest_entry_context.manifest_entry.clone(),
-                partition_spec_id: manifest_entry_context.partition_spec_id,
-            })
-            .await?;
-
-        Ok(())
+        Ok(Some(DeleteFileContext {
+            manifest_entry: manifest_entry_context.manifest_entry.clone(),
+            partition_spec_id: manifest_entry_context.partition_spec_id,
+        }))
     }
 }
 
@@ -1080,7 +992,7 @@ impl ScanMetricsContext {
 /// Accounting happens lazily as each task is pulled. The report is emitted exactly once, on
 /// stream exhaustion. It is built only when a reporter is configured.
 struct MetricsReportingFileScanTaskStream {
-    inner: futures::channel::mpsc::Receiver<Result<FileScanTask>>,
+    inner: FileScanTaskStream,
     metrics: ScanMetricsContext,
     planning_started_at: Instant,
     /// `true` once the report has been emitted, so exhaustion (or a re-poll after `None`)
@@ -1090,7 +1002,7 @@ struct MetricsReportingFileScanTaskStream {
 
 impl MetricsReportingFileScanTaskStream {
     fn new(
-        inner: futures::channel::mpsc::Receiver<Result<FileScanTask>>,
+        inner: FileScanTaskStream,
         metrics: ScanMetricsContext,
         planning_started_at: Instant,
     ) -> Self {
