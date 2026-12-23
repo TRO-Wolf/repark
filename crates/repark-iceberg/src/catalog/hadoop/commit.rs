@@ -11,6 +11,8 @@ use super::versions::{VERSION_HINT, hadoop_listing_stem, hadoop_metadata_file};
 use super::{CurrentTable, HadoopCatalog, refuse_relocated_metadata};
 use crate::catalog::io_stats::IcebergIoOp;
 
+const CREATE_ATTEMPTS: usize = 3;
+
 impl HadoopCatalog {
     pub(super) async fn commit_first_version(
         &self,
@@ -25,9 +27,7 @@ impl HadoopCatalog {
             return Err(table_exists(ident));
         }
         if !is_staged {
-            let directory = self.metadata_directory(ident)?;
-            std::fs::create_dir_all(&directory)
-                .map_err(|error| io_failure("create directory", &directory, &error))?;
+            create_directory(&self.metadata_directory(ident)?)?;
         }
         let known = (!is_staged).then(|| metadata.clone());
         self.publish(ident, 1, metadata, None, known.as_deref())
@@ -297,6 +297,17 @@ impl HadoopCatalog {
                 && same_path(Path::new(location), &entry.metadata_file)
         }))
     }
+}
+
+fn create_directory(directory: &Path) -> Result<()> {
+    let mut created = std::fs::create_dir_all(directory);
+    for _ in 1..CREATE_ATTEMPTS {
+        if created.is_ok() {
+            break;
+        }
+        created = std::fs::create_dir_all(directory);
+    }
+    created.map_err(|error| io_failure("create directory", directory, &error))
 }
 
 fn identity_of(location: &str, own: &TableMetadata) -> Option<String> {

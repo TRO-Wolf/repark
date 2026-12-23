@@ -52,9 +52,9 @@ enum Change {
 #[tokio::test]
 async fn a_change_prepared_on_a_dropped_table_is_refused_by_a_new_file_with_its_four_values() {
     for change in [Change::Commit, Change::Replace, Change::ReplaceBeside] {
+        let bed = Bed::new();
+        let catalog = bed.with_table().await;
         for round in 1..=ROUNDS {
-            let bed = Bed::new();
-            let catalog = bed.with_table().await;
             let base = catalog.load_table(&name("t")).await.expect("load");
             let base_location = base.metadata_location().map(str::to_string);
             let version = bed.path("ns/t/metadata/v1.metadata.json");
@@ -145,33 +145,36 @@ async fn answer(context: &SessionContext) -> (Vec<String>, Vec<i64>) {
     (fields, values)
 }
 
+async fn create_with_a_row(writer: &SessionContext, (column, value): (&str, i64)) {
+    run(writer, &format!("CREATE TABLE hc.ns.t ({column} BIGINT)")).await;
+    run(writer, &format!("INSERT INTO hc.ns.t VALUES ({value})")).await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_session_that_holds_the_dropped_table_in_its_cache_reads_the_new_one() {
+    let tables = [("id", 1), ("nr", 2)];
+    let bed = Bed::new();
+    let opened = bed.catalog().await;
+    opened
+        .create_namespace(&space("ns"), HashMap::new())
+        .await
+        .expect("namespace");
+    let reader = session(opened);
+    let writer = session(bed.catalog().await);
+    let version = bed.path("ns/t/metadata/v2.metadata.json");
+    create_with_a_row(&writer, tables[0]).await;
     for round in 1..=ROUNDS {
-        let bed = Bed::new();
-        let opened = bed.catalog().await;
-        opened
-            .create_namespace(&space("ns"), HashMap::new())
-            .await
-            .expect("namespace");
-        let reader = session(opened);
-        let writer = session(bed.catalog().await);
-        run(&writer, "CREATE TABLE hc.ns.t (id BIGINT)").await;
-        run(&writer, "INSERT INTO hc.ns.t VALUES (1)").await;
-        assert_eq!(answer(&reader).await, (vec!["id".to_string()], vec![1]));
-        let version = bed.path("ns/t/metadata/v2.metadata.json");
+        let (column, value) = tables[(round - 1) % 2];
+        let held = (vec![column.to_string()], vec![value]);
+        assert_eq!(answer(&reader).await, held, "round {round}");
         let old = four_values(&version);
         run(&writer, "DROP TABLE hc.ns.t").await;
-        run(&writer, "CREATE TABLE hc.ns.t (nr BIGINT)").await;
-        run(&writer, "INSERT INTO hc.ns.t VALUES (2)").await;
-        if !take_the_four_values(&version, old) && round < ROUNDS {
-            continue;
+        let (column, value) = tables[round % 2];
+        create_with_a_row(&writer, (column, value)).await;
+        if take_the_four_values(&version, old) || round == ROUNDS {
+            let new = (vec![column.to_string()], vec![value]);
+            assert_eq!(answer(&reader).await, new, "round {round}");
+            break;
         }
-        assert_eq!(
-            answer(&reader).await,
-            (vec!["nr".to_string()], vec![2]),
-            "round {round}"
-        );
-        break;
     }
 }
