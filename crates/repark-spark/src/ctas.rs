@@ -765,6 +765,9 @@ pub(crate) async fn resolve_table_create_location(
         LocationPolicy::DatabaseUnderWarehouse { warehouse } => Ok(
             LocationPolicy::database_table_location(&warehouse, namespace_ident, table),
         ),
+        LocationPolicy::DatabaseLocationOnly => Err(DataFusionError::Plan(
+            LocationPolicy::NO_WAREHOUSE.to_string(),
+        )),
         LocationPolicy::RequireExplicitLocation => Err(DataFusionError::Plan(format!(
             "cannot resolve a storage location for create target `{full_name}`: namespace \
              `{namespace_ident}` in catalog `{catalog_name}` has no `location` (or \

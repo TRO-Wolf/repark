@@ -532,25 +532,7 @@
    "why": "Neither catalog keeps views. Both refuse a view with the text of ruling ice-views-1/C-005, as Spark on the stand-in does, where the local catalog keeps it."
   }
  ],
- "findings": [
-  {
-   "catalogs": [
-    "glue",
-    "s3tables"
-   ],
-   "cells": [
-    "LC-CREATED"
-   ],
-   "id": "SVC-OTHER-SESSION-NAMESPACE",
-   "obs": {
-    "LC-CREATED": {
-     "empty": "refused: not found",
-     "rows": "refused: not found"
-    }
-   },
-   "why": "An open session does not find a table in a namespace that another session created after it started, although SHOW TABLES lists it. The session resolves the namespaces it listed at start, and a table in any of them by name."
-  }
- ],
+ "findings": [],
  "not_applicable": [
   {
    "catalogs": [

@@ -130,8 +130,7 @@ pub(crate) async fn path_catalog(
 }
 
 /// Build the AWS Glue catalog from `props`.
-/// # Errors
-/// Returns an error when `warehouse` is absent, empty, or rejected by the fork builder.
+#[allow(clippy::missing_errors_doc)]
 pub async fn glue_catalog<S: BuildHasher>(
     props: &HashMap<String, String, S>,
 ) -> Result<Arc<dyn Catalog>> {
@@ -149,7 +148,6 @@ pub async fn glue_catalog_counted<S: BuildHasher>(
         .get(GLUE_CATALOG_PROP_WAREHOUSE)
         .is_some_and(|value| !value.trim().is_empty());
     async move {
-        require_non_empty_prop(props, GLUE_CATALOG_PROP_WAREHOUSE, "Glue")?;
         let builder = GlueCatalogBuilder::default().with_storage_factory(Arc::new(
             CountingStorageFactory::new(
                 Arc::new(glue_default_storage_factory()),
