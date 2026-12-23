@@ -459,9 +459,19 @@ impl PyDataFrame {
             let segment = frame_drive_segment_cached(&self.depths)?;
             let grown = segment.is_some();
             let twin = self.executable()?;
+            let statement = repark_core::statement::statement_of_frame(&twin);
             let stream = py
-                .detach(|| block_on_grown_sized(&self.runtime, twin.execute_stream(), segment))
+                .detach(|| {
+                    let _entered = statement
+                        .clone()
+                        .map(repark_core::statement::enter_statement);
+                    block_on_grown_sized(&self.runtime, twin.execute_stream(), segment)
+                })
                 .map_err(datafusion_to_py_err)?;
+            let stream = match statement {
+                Some(statement) => repark_core::statement::stream_in_statement(statement, stream),
+                None => stream,
+            };
             let reader: Box<dyn RecordBatchReader + Send> = Box::new(
                 StreamingBatchReader::new(Arc::clone(&self.runtime), stream, schema, grown)
                     .with_refusals(crate::arrow_export::refusal_log(&self.df))

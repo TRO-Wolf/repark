@@ -73,7 +73,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use repark_iceberg_catalog::catalog::Catalog;
+use repark_iceberg_catalog::catalog::{Catalog, fresh_load};
 use repark_iceberg_error::{Error, ErrorKind, Result};
 use repark_iceberg_format::catalog::TableIdent;
 use repark_iceberg_scan::table::Table;
@@ -227,7 +227,7 @@ pub(crate) async fn check_commit_status_strict(
 
     loop {
         attempt += 1;
-        match catalog.load_table(table_ident).await {
+        match fresh_load(catalog.load_table(table_ident)).await {
             Ok(reloaded) => {
                 // One SUCCESSFUL refresh decides: Java's Tasks loop retries only thrown
                 // failures — a supplier returning false completes with FAILURE after one read.
