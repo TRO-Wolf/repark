@@ -156,6 +156,7 @@ RePark changed these files for its own work. The paths are those of today.
 | `Cargo.toml` and the `Cargo.toml` of every crate | `[workspace.lints.rust] unsafe_code = "forbid"`, and `[lints] workspace = true` in every crate but `iceberg-datafusion`, whose manifest denies `unsafe_code` | RePark's workspace lint did not reach this workspace, and a path dependency keeps the lints of its own workspace. See [the measurements](../../docs/perf/vendored-unsafe-2026-12-23.md) |
 | `crates/integrations/datafusion/src/lib.rs` | `#![forbid(unsafe_code)]` | The library of `iceberg-datafusion` forbids `unsafe` code like the other crates; its manifest only denies it, for the two tests below |
 | `crates/integrations/datafusion/tests/cow_memory_bound.rs` and `tests/shared_puffin_dv/extra.rs` | `#![allow(unsafe_code)]` | The first counts allocations with a global allocator, the second sets and removes an environment variable. Both need `unsafe`; the other tests of the crate stay under the denial |
+| `crates/avro/map.md`, `crates/format/map.md` and `crates/format/src/spec/manifest/map.md` | Rows for the files and directories these maps did not name, the manifest codec's among them | Navigation only. No code changed |
 
 Added files, written for RePark:
 
