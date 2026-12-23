@@ -10,226 +10,146 @@ concurrency:
   group: ci1-exp-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  CARGO_PROFILE_DEV_DEBUG: "0"
-  CARGO_PROFILE_TEST_DEBUG: "0"
-  CARGO_INCREMENTAL: "0"
-
 jobs:
-  e0:
-    if: false
-    name: e0 present test job
+  warm-lint:
+    name: Warm lint cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+          components: rustfmt, clippy
+      - uses: ./.github/actions/rust-cache-final
+        id: dependencies
+        with:
+          family: lint
+      - name: clippy
+        run: make rust-clippy
+      - name: panic-ban
+        run: make rust-panic-ban
+      - name: size of what a save would store
+        run: |
+          rm -rf ~/.cargo/registry/src ~/.cargo/git/checkouts
+          du -sh target ~/.cargo/registry
+          tar -cf - -C / "${HOME#/}/.cargo/registry" "${GITHUB_WORKSPACE#/}/target" | zstd -T0 --long=30 | wc -c
+
+  warm-cluster:
+    name: Warm cluster test cache
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: free runner disk
-        run: |
-          df -h /
-          sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.12"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: "1.96.0"
-      - uses: ./.github/actions/rust-cache
+      - uses: ./.github/actions/rust-cache-final
         id: dependencies
         with:
-          family: test
-          writer: "true"
+          family: test-cluster
+      - name: build cluster test artifacts (no run)
+        run: cargo test --locked -p repark-distributed --features cluster --no-run
+      - name: size of what a save would store
+        run: |
+          rm -rf ~/.cargo/registry/src ~/.cargo/git/checkouts
+          du -sh target ~/.cargo/registry
+          tar -cf - -C / "${HOME#/}/.cargo/registry" "${GITHUB_WORKSPACE#/}/target" | zstd -T0 --long=30 | wc -c
+
+  warm-engine:
+    name: Warm engine cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_PROFILE_TEST_OPT_LEVEL: "1"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+          components: rustfmt, clippy
+      - uses: ./.github/actions/rust-cache-final
+        id: dependencies
+        with:
+          family: engine
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
+      - name: clippy
+        run: make engine-clippy ENGINE_SET=without-bridge
       - name: test
-        run: make rust-test
-      - name: matrix test-name liveness
-        run: ./scripts/check_matrix_test_liveness.sh
-      - name: Rust build measurements
-        if: always() && steps.dependencies.outcome == 'success'
-        env:
-          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
-        run: python3 scripts/ci_build_metrics.py
-      - name: list what the present job runs
-        run: cargo nextest list --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --message-format json > "$RUNNER_TEMP/source.json"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: source-list
-          path: ${{ runner.temp }}/source.json
-          retention-days: 1
+        run: make engine-test ENGINE_SET=without-bridge
+      - name: size of what a save would store
+        run: |
+          rm -rf ~/.cargo/registry/src ~/.cargo/git/checkouts
+          du -sh target ~/.cargo/registry
+          tar -cf - -C / "${HOME#/}/.cargo/registry" "${GITHUB_WORKSPACE#/}/target" | zstd -T0 --long=30 | wc -c
 
-  e1:
-    if: false
-    name: e1 path crates cached by content
+  warm-engine-bridge:
+    name: Warm engine bridge cache
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 30
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: free runner disk
-        run: sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.12"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: "1.96.0"
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        id: restore
+          components: rustfmt, clippy
+      - uses: ./.github/actions/rust-cache-final
+        id: dependencies
         with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            target
-          key: ci1-e1-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config.toml') }}
-          restore-keys: ci1-e1-
-      - name: stamp unchanged sources
-        run: python3 scripts/ci1_exp_stamp.py target/.repark-sources
-      - run: touch "$RUNNER_TEMP/repark-cache-restored"
+          family: engine-bridge
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
-      - name: build and archive
-        run: cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/tests.tar.zst"
-      - name: Rust build measurements
-        env:
-          CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
-        run: python3 scripts/ci_build_metrics.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: rust-tests
-          path: ${{ runner.temp }}/tests.tar.zst
-          compression-level: 0
-          retention-days: 1
-      - name: sizes
+      - name: clippy
+        run: make engine-clippy ENGINE_SET=bridge
+      - name: test
+        run: make engine-test ENGINE_SET=bridge
+      - name: size of what a save would store
         run: |
-          git ls-files -s -z > target/.repark-sources
-          du -sh target target/debug/deps ~/.cargo/registry/index ~/.cargo/registry/cache "$RUNNER_TEMP/tests.tar.zst"
-          df -h /
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: steps.restore.outputs.cache-hit != 'true'
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            target
-          key: ci1-e1-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config.toml') }}
+          rm -rf ~/.cargo/registry/src ~/.cargo/git/checkouts
+          du -sh target ~/.cargo/registry
+          tar -cf - -C / "${HOME#/}/.cargo/registry" "${GITHUB_WORKSPACE#/}/target" | zstd -T0 --long=30 | wc -c
 
-  e2:
-    if: false
-    name: e2 sccache
+  warm-wheel:
+    name: Warm wheel cache
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 40
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: free runner disk
-        run: sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
-        with:
-          toolchain: "1.96.0"
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        id: restore
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            ~/.cache/sccache
-          key: ci1-e2-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config.toml') }}
-          restore-keys: ci1-e2-
-      - run: touch "$RUNNER_TEMP/repark-cache-restored"
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
-        with:
-          tool: cargo-nextest@0.9.143,sccache@0.21.0
-      - name: build and archive
-        env:
-          RUSTC_WRAPPER: sccache
-          SCCACHE_DIR: /home/runner/.cache/sccache
-          SCCACHE_CACHE_SIZE: 8G
-        run: |
-          sccache --start-server
-          cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/tests.tar.zst"
-          sccache --show-stats
-          sccache --stop-server
-      - name: Rust build measurements
-        env:
-          CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
-        run: python3 scripts/ci_build_metrics.py
-      - name: sizes
-        run: du -sh target ~/.cache/sccache ~/.cargo/registry/index ~/.cargo/registry/cache
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: steps.restore.outputs.cache-hit != 'true'
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            ~/.cache/sccache
-          key: ci1-e2-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config.toml') }}
-
-  e3:
-    if: false
-    name: e3 present action with workspace crates
-    runs-on: ubuntu-24.04
-    timeout-minutes: 50
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: free runner disk
-        run: sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
-        with:
-          toolchain: "1.96.0"
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-        id: restore
-        env:
-          REPARK_WORKSPACE: ${{ hashFiles('Cargo.toml') }}
-        with:
-          prefix-key: ci1-e3
-          shared-key: test
-          add-rust-environment-hash-key: true
-          env-vars: REPARK_WORKSPACE
-          cache-workspace-crates: true
-          cache-bin: false
-          save-if: "true"
-      - run: touch "$RUNNER_TEMP/repark-cache-restored"
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
-        with:
-          tool: cargo-nextest@0.9.143
-      - name: build and archive
-        run: cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/tests.tar.zst"
-      - name: Rust build measurements
-        env:
-          CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
-        run: python3 scripts/ci_build_metrics.py
-      - name: sizes
-        run: du -sh target target/debug/deps
-
-  f:
-    if: false
-    name: f final action
-    runs-on: ubuntu-24.04
-    timeout-minutes: 50
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: free runner disk
-        run: sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
@@ -239,60 +159,16 @@ jobs:
       - uses: ./.github/actions/rust-cache-final
         id: dependencies
         with:
-          family: test
-          writer: "true"
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+          family: wheel
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
         with:
-          tool: cargo-nextest@0.9.143
-      - name: build the test archive
-        run: cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/workspace-tests.tar.zst"
-      - name: matrix test-name liveness
-        run: ./scripts/check_matrix_test_liveness.sh
-      - name: Rust build measurements
-        env:
-          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
-        run: python3 scripts/ci_build_metrics.py
-      - name: sizes
+          maturin-version: "v1.14.1"
+          command: build
+          args: --out dist --profile ci --locked --compression-level 3 --config profile.ci.package.repark-spark.opt-level=0 --config profile.ci.package.repark-core.opt-level=0
+          working-directory: python/repark
+          container: "off"
+      - name: size of what a save would store
         run: |
+          rm -rf ~/.cargo/registry/src ~/.cargo/git/checkouts
           du -sh target ~/.cargo/registry
-          df -h /
-      - uses: ./.github/actions/rust-cache/save
-        with:
-          key: ${{ steps.dependencies.outputs.key }}
-          save: ${{ steps.dependencies.outputs.save }}
-
-  g:
-    name: g final action as a pull request
-    runs-on: ubuntu-24.04
-    timeout-minutes: 50
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: free runner disk
-        run: sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
-        with:
-          toolchain: "1.96.0"
-      - uses: ./.github/actions/rust-cache-final
-        id: dependencies
-        with:
-          family: test
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
-        with:
-          tool: cargo-nextest@0.9.143
-      - name: build the test archive
-        run: cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/workspace-tests.tar.zst"
-      - name: matrix test-name liveness
-        run: ./scripts/check_matrix_test_liveness.sh
-      - name: Rust build measurements
-        env:
-          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
-        run: python3 scripts/ci_build_metrics.py
-      - name: sizes
-        run: |
-          du -sh target ~/.cargo/registry
-          df -h /
+          tar -cf - -C / "${HOME#/}/.cargo/registry" "${GITHUB_WORKSPACE#/}/target" | zstd -T0 --long=30 | wc -c
