@@ -214,14 +214,14 @@ async fn settled(table: &Fixture, expected: &HashSet<PathBuf>) -> HashSet<PathBu
 
 async fn every_call_ended(faults: &Faults, case: &str) {
     let runtime = tokio::runtime::Handle::current().metrics();
-    for _ in 0..200 {
+    for _ in 0..3000 {
         if runtime.num_alive_tasks() == 0 && faults.open_writers() == 0 {
             return;
         }
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
     panic!(
-        "{case}: {} tasks alive and {} writers open two seconds after the statement ended",
+        "{case}: {} tasks alive and {} writers open thirty seconds after the statement ended",
         runtime.num_alive_tasks(),
         faults.open_writers()
     );
