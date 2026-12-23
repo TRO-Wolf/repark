@@ -228,11 +228,11 @@ mod tests {
         zipped.finish().expect("compress")
     }
 
-    fn named(updated_ms: i64) -> Option<TableHead> {
-        Some(TableHead {
+    fn named(updated_ms: i64) -> TableHead {
+        TableHead {
             uuid: Uuid::parse_str(UUID).expect("uuid"),
             updated_ms,
-        })
+        }
     }
 
     #[test]
@@ -282,15 +282,21 @@ mod tests {
         let directory = TempDir::new().expect("directory");
         let filler = "x".repeat(usize::try_from(HEAD_BYTES).expect("size"));
         let short = format!(r#"{{"format-version":2,"table-uuid":"{UUID}","last-updated-ms":7}}"#);
-        assert_eq!(head_of(&directory, "short", &zipped(&short)), named(7));
+        assert_eq!(
+            head_of(&directory, "short", &zipped(&short)),
+            Some(named(7))
+        );
         let early = format!(
             r#"{{"format-version":2,"table-uuid":"{UUID}","last-updated-ms":7,"location":"{filler}"}}"#
         );
-        assert_eq!(head_of(&directory, "early", &zipped(&early)), named(7));
+        assert_eq!(
+            head_of(&directory, "early", &zipped(&early)),
+            Some(named(7))
+        );
         let late = format!(
             r#"{{"location":"{filler}","last-updated-ms":7,"table-uuid":"{UUID}","more":[1,{{"a":"b"}}]}}"#
         );
-        assert_eq!(head_of(&directory, "late", &zipped(&late)), named(7));
+        assert_eq!(head_of(&directory, "late", &zipped(&late)), Some(named(7)));
         let before = format!(r#"{{"table-uuid":"{UUID}","location":""#);
         let field = r#"","last-updated-ms":"#;
         let edge = usize::try_from(HEAD_BYTES).expect("size") - 5;
@@ -298,7 +304,7 @@ mod tests {
         let across = format!("{before}{pad}{field}1766400000000}}");
         assert_eq!(
             head_of(&directory, "across", &zipped(&across)),
-            named(1_766_400_000_000)
+            Some(named(1_766_400_000_000))
         );
         let unnamed = r#"{"format-version":1,"last-updated-ms":7,"schema":{}}"#;
         let long_unnamed =
@@ -344,8 +350,8 @@ mod tests {
             format!(r#"{{"table-uuid":"{UUID}","last-updated-ms":7,"location":"{filler}"}}"#);
         let whole = zipped(&early);
         let cut = &whole[..whole.len() - 8];
-        assert_eq!(head_of(&directory, "cut", cut), named(7));
+        assert_eq!(head_of(&directory, "cut", cut), Some(named(7)));
         let plain = &early.as_bytes()[..early.len() - 8];
-        assert_eq!(head_of(&directory, "cut plain", plain), named(7));
+        assert_eq!(head_of(&directory, "cut plain", plain), Some(named(7)));
     }
 }
