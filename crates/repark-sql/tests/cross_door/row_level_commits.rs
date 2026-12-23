@@ -48,8 +48,16 @@ fn case(
 }
 
 fn cases() -> Vec<Case> {
+    [
+        metadata_deletes(),
+        row_level_deletes(),
+        updates_and_merges(),
+    ]
+    .concat()
+}
+
+fn metadata_deletes() -> Vec<Case> {
     let nothing = (0, 0, 0);
-    let deleted = "DELETE FROM {R} WHERE id % 5 = 2";
     vec![
         case(
             "stats_branch",
@@ -93,6 +101,13 @@ fn cases() -> Vec<Case> {
             &["append", "delete"],
             (0, 1, 0),
         ),
+    ]
+}
+
+fn row_level_deletes() -> Vec<Case> {
+    let nothing = (0, 0, 0);
+    let deleted = "DELETE FROM {R} WHERE id % 5 = 2";
+    vec![
         case(
             "rowlevel_main",
             (2, COW, false, false),
@@ -104,27 +119,6 @@ fn cases() -> Vec<Case> {
             "rowlevel_branch",
             (3, MOR, true, true),
             "DELETE FROM {R} WHERE id % 100 = 77",
-            &["append", "overwrite"],
-            nothing,
-        ),
-        case(
-            "update_stats_branch",
-            (2, MOR, false, true),
-            "UPDATE {R} SET data = 'u' WHERE id = 999",
-            &["append", "overwrite"],
-            nothing,
-        ),
-        case(
-            "update_false_branch",
-            (3, MOR, true, true),
-            "UPDATE {R} SET data = 'u' WHERE false",
-            &["append", "overwrite"],
-            nothing,
-        ),
-        case(
-            "update_false_main",
-            (2, COW, false, false),
-            "UPDATE {R} SET data = 'u' WHERE false",
             &["append", "overwrite"],
             nothing,
         ),
@@ -152,6 +146,44 @@ fn cases() -> Vec<Case> {
                 nothing,
             )
         },
+        Case {
+            seeded: false,
+            ..case(
+                "empty_delete",
+                (3, COW, false, false),
+                "DELETE FROM {R} WHERE id % 100 = 77",
+                &["overwrite"],
+                nothing,
+            )
+        },
+    ]
+}
+
+fn updates_and_merges() -> Vec<Case> {
+    let nothing = (0, 0, 0);
+    let deleted = "DELETE FROM {R} WHERE id % 5 = 2";
+    vec![
+        case(
+            "update_stats_branch",
+            (2, MOR, false, true),
+            "UPDATE {R} SET data = 'u' WHERE id = 999",
+            &["append", "overwrite"],
+            nothing,
+        ),
+        case(
+            "update_false_branch",
+            (3, MOR, true, true),
+            "UPDATE {R} SET data = 'u' WHERE false",
+            &["append", "overwrite"],
+            nothing,
+        ),
+        case(
+            "update_false_main",
+            (2, COW, false, false),
+            "UPDATE {R} SET data = 'u' WHERE false",
+            &["append", "overwrite"],
+            nothing,
+        ),
         Case {
             before: Some(deleted),
             ..case(
@@ -181,16 +213,6 @@ fn cases() -> Vec<Case> {
             &["append", "append"],
             (1, 0, 0),
         ),
-        Case {
-            seeded: false,
-            ..case(
-                "empty_delete",
-                (3, COW, false, false),
-                "DELETE FROM {R} WHERE id % 100 = 77",
-                &["overwrite"],
-                nothing,
-            )
-        },
         Case {
             seeded: false,
             ..case(
