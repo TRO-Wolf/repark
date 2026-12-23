@@ -10,7 +10,7 @@ import os
 import re
 import shutil
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -416,9 +416,11 @@ def _size_class(name: str, value: Any) -> Any:
     return value
 
 
-def run_cell(session: Any, engine: str, wh: Path, cell: Cell) -> dict[str, Any]:
+def run_cell(
+    session: Any, engine: str, wh: Path, cell: Cell, handle: Callable[..., Ctx] = Ctx
+) -> dict[str, Any]:
     """Run one cell on one engine and return its answer record."""
-    ctx = Ctx(session, engine, wh, cell["id"], cell.get("cat", "sc"))
+    ctx = handle(session, engine, wh, cell["id"], cell.get("cat", "sc"))
     record: dict[str, Any] = {
         "id": cell["id"],
         "family": cell["family"],
@@ -474,24 +476,40 @@ def run_families(
         )
     os.environ["TZ"] = "UTC"
     time.tzset()
-    cells = load_cells(families)
-    digests = {family: source_digest(family) for family in families}
     wh = root.resolve() / "wh" / f"{engine}-{out.name.split('.')[0]}"
     shutil.rmtree(wh, ignore_errors=True)
     wh.mkdir(parents=True)
     session = spark_session(wh, jar or "") if engine == "spark" else repark_session(wh)
+    todo = chosen_cells(families, only)
+    write_answers(out, local_answers(session, engine, wh, todo), len(todo))
+    return len(todo)
+
+
+def chosen_cells(families: Sequence[str], only: Sequence[str] = ()) -> list[Cell]:
+    """Return the families' cells, or those whose id or group is named."""
+    wanted = set(only)
+    cells = load_cells(families)
+    return [c for c in cells if not wanted or c["id"] in wanted or c["group"] in wanted]
+
+
+def local_answers(session: Any, engine: str, wh: Path, cells: Sequence[Cell]) -> Iterator[str]:
+    """Run cells on the session's local catalogs and yield each answer as a JSON line."""
     session.sql("CREATE NAMESPACE IF NOT EXISTS sc.ns")
     session.sql("CREATE NAMESPACE IF NOT EXISTS hc.ns")
-    wanted = set(only)
-    todo = [c for c in cells if not wanted or c["id"] in wanted or c["group"] in wanted]
+    for cell in cells:
+        record = run_cell(session, engine, wh, cell)
+        record["source_sha256"] = source_digest(cell["family"])
+        yield encode_answer(record, wh)
+
+
+def write_answers(out: Path, answers: Iterable[str], total: int) -> None:
+    """Write answers as they come, log each, and rename the file when it is whole."""
     partial = out.with_name(out.name + ".partial")
     with partial.open("w", encoding="utf-8") as handle:
-        for index, cell in enumerate(todo, 1):
-            record = run_cell(session, engine, wh, cell)
-            record["source_sha256"] = digests[cell["family"]]
-            handle.write(encode_answer(record, wh) + "\n")
+        for index, line in enumerate(answers, 1):
+            handle.write(line + "\n")
             handle.flush()
+            record = json.loads(line)
             message = record.get("error", {}).get("msg", "")[:160]
-            LOGGER.info("%d/%d %s %s %s", index, len(todo), cell["id"], record["status"], message)
+            LOGGER.info("%d/%d %s %s %s", index, total, record["id"], record["status"], message)
     partial.rename(out)
-    return len(todo)

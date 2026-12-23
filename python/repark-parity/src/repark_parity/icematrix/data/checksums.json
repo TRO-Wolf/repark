@@ -22,5 +22,7 @@
  "matrices/2026-12-22-parity1-cb582fd3.json.gz": "eb06fe024065b6dbae8fa9a2f98679d3934a3659c6994261dbefe7e77115b6ff",
  "matrices/2026-12-22-parity1-cb582fd3.md": "42659892371dbda4b10aceb4d33d9ea01f40db5fc8524599f3a9085aafbecae4",
  "overrides.json": "ff2bd016d1bbdb7e113e7c4348a99b1f7d394f8dfde0a7d84961d961da38d787",
+ "services.json": "6dbd244f39b453f9f03c0d7f38a1f0e7a4d75ae509b9ae5dde5b61a24714f0ce",
+ "spark-stand-in-glue.jsonl.gz": "8d5d6ab6a09c0847106f8ece83048b07c8db12f565a23be0c6a2c5352a88e86c",
  "spark.jsonl.gz": "4214056fb36aed92f1a0c7799e6a90b5bf29613b31d76a13b9371852f1982105"
 }
