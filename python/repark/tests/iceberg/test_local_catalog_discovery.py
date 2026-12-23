@@ -1,8 +1,3 @@
-"""A `type=hadoop` session finds, lists and writes the tables that are in its warehouse.
-
-Each test uses separate sessions over one directory. The last one uses two processes.
-"""
-
 from __future__ import annotations
 
 import subprocess

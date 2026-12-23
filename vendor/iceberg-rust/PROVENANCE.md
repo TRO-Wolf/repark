@@ -126,6 +126,8 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/io/src/storage/mod.rs` and `storage/local_fs.rs` | `Storage::delete_now`, for storage that deletes without waiting | A cancelled statement cannot wait |
 | `crates/io/Cargo.toml` and `crates/io/map.md` | `futures` is a dependency and no longer only a dev-dependency. The map rows | The write attempt deletes several files at a time |
 | `crates/integrations/datafusion/tests/shared_puffin_dv/extra.rs` | Three tests that expected files to be left after a failure were replaced by three that expect none | As above |
+| `crates/txn/src/transaction/mod.rs` and `staged_table.rs` | `Transaction::do_commit` refuses when the catalog answers with a table of another UUID and Hadoop version names. `hadoop_staged_location` is visible to its parent module | A table that is dropped and created again keeps its directory. A change prepared for the first table names files that went with it. Java refuses with the same text, "Table UUID does not match". See [the design](../../docs/design/drop-table-local-2026-12-22.md#sessions-that-use-the-table-meanwhile) |
+| `crates/txn/src/catalog_tests/hadoop_naming_tests.rs` | Two lines at the end name the new test module | As above |
 
 Added files, written for RePark:
 
@@ -137,6 +139,7 @@ Added files, written for RePark:
 | `crates/io/src/write_attempt_tests.rs` | Its tests |
 | `crates/txn/src/catalog_tests/version_file_reply_tests.rs` | Commits over a store that loses, delays or falsifies the reply for a version file. `mod.rs` beside it names it |
 | `crates/storage/opendal/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply |
+| `crates/txn/src/catalog_tests/hadoop_recreated_table_tests.rs` | The refusal, and that the other metadata naming keeps its behaviour |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 

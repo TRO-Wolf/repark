@@ -123,7 +123,10 @@ next to `CaseName`. Names with a space, a dot, a percent sign or an accent work.
 
 ## `DROP TABLE`
 
-Measured, not changed. Whether RePark should delete a directory is the owner's decision.
+Measured, not changed here. Whether RePark should delete a directory is the owner's decision. The
+owner decided the same day to follow Spark:
+[drop-table-local-2026-12-22.md](drop-table-local-2026-12-22.md). The rest of this document describes
+the state before that change.
 
 | After | Spark | RePark today |
 |---|---|---|

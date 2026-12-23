@@ -468,7 +468,6 @@ class Catalog:
         ``information_schema.tables``, which materializes every provider table and hard-fails
         after an out-of-band drop of a DF-known Iceberg name.
         Missing schema raises :class:`~repark.errors.AnalysisException` ``SCHEMA_NOT_FOUND``.
-        A schema that exists but that the catalog refuses to list raises the catalog's error.
         Two-part ``catalog.db`` forms name that catalog, as in :meth:`table_exists` /
         :meth:`database_exists`.
         """

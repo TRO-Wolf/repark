@@ -277,6 +277,51 @@ async fn opt_in_create_produces_v3_and_rewrite_runs() {
     assert_eq!(after_merge, vec![(1, 0, 2)]);
 }
 
+#[tokio::test]
+async fn call_rewrite_manifests_on_v3_keeps_row_ids() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup_allow_create_format_version_3(&wh).await;
+    for statement in [
+        "CREATE TABLE ice.sales.v3rm (id BIGINT) USING iceberg \
+         TBLPROPERTIES ('format-version' = '3')",
+        "INSERT INTO ice.sales.v3rm VALUES (1), (2), (3)",
+        "INSERT INTO ice.sales.v3rm VALUES (4), (5)",
+    ] {
+        run(&ctx, &catalogs, statement).await;
+    }
+    let catalog = catalogs.get("ice").expect("ice catalog");
+    let ident = TableIdent::from_strs(["sales", "v3rm"]).unwrap();
+    let before = scan_lineage_triples(&catalog.load_table(&ident).await.unwrap()).await;
+    run(
+        &ctx,
+        &catalogs,
+        "CALL ice.system.rewrite_manifests(table => 'sales.v3rm')",
+    )
+    .await;
+    let table = catalog.load_table(&ident).await.unwrap();
+    assert_eq!(scan_lineage_triples(&table).await, before);
+    let metadata = table.metadata();
+    assert_eq!(metadata.next_row_id(), 10);
+    let manifests = metadata
+        .current_snapshot()
+        .expect("snapshot")
+        .load_manifest_list(table.file_io(), metadata)
+        .await
+        .expect("manifest list");
+    assert_eq!(manifests.entries().len(), 1);
+    let manifest = manifests.entries()[0]
+        .load_manifest(table.file_io())
+        .await
+        .expect("manifest");
+    let mut first_row_ids: Vec<_> = manifest
+        .entries()
+        .iter()
+        .map(|entry| entry.data_file().first_row_id())
+        .collect();
+    first_row_ids.sort_unstable();
+    assert_eq!(first_row_ids, [Some(0), Some(3)]);
+}
+
 async fn scan_lineage_triples(table: &iceberg::table::Table) -> Vec<(i64, i64, i64)> {
     use futures::TryStreamExt;
     use iceberg::metadata_columns::{
