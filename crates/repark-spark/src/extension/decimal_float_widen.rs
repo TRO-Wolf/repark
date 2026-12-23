@@ -739,7 +739,7 @@ fn rewrite_plan(plan: LogicalPlan, typing: Typing) -> Result<Transformed<Logical
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
         let widened = expr.transform_up(|node| {
-            refit_float_kernel(node, &schema)?
+            refit_float_kernel(node, &schema)
                 .transform_data(|node| decimal_operands::rewrite_expr(node, &schema, typing))?
                 .transform_data(|node| widen_expr(node, &schema, decimals))
         })?;

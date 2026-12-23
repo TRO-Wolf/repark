@@ -27,7 +27,7 @@ fn cast(expr: Expr, target: DataType) -> Expr {
 }
 
 fn refit(expr: Expr) -> (Expr, bool) {
-    let refitted = refit_float_kernel(expr, &schema()).unwrap();
+    let refitted = refit_float_kernel(expr, &schema());
     (refitted.data, refitted.transformed)
 }
 

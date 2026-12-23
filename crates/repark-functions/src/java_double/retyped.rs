@@ -1,6 +1,6 @@
 use datafusion::arrow::datatypes::DataType;
+use datafusion::common::DFSchema;
 use datafusion::common::tree_node::Transformed;
-use datafusion::common::{DFSchema, Result};
 use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::{Cast, Expr, ExprSchemable};
 
@@ -11,8 +11,9 @@ const PARSE_DOUBLE: &str = "__repark_parse_java_double__";
 const PARSE_FLOAT: &str = "__repark_parse_java_float__";
 const FORMAT_FLOAT: &str = "__repark_format_float__";
 
-pub fn refit_float_kernel(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
-    Ok(match expr {
+#[must_use]
+pub fn refit_float_kernel(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+    match expr {
         Expr::Cast(cast)
             if is_string_type(cast.field.data_type()) && holds_float(&cast.expr, schema) =>
         {
@@ -25,7 +26,7 @@ pub fn refit_float_kernel(expr: Expr, schema: &DFSchema) -> Result<Transformed<E
         }
         Expr::ScalarFunction(function) => refit_call(function, schema),
         other => Transformed::no(other),
-    })
+    }
 }
 
 fn holds_float(expr: &Expr, schema: &DFSchema) -> bool {

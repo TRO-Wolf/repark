@@ -61,18 +61,18 @@ fn restore(mut dml: DmlStatement, planned: &[DataType]) -> Result<Transformed<Lo
         .zip(found.iter().zip(planned))
         .map(|((expr, (qualifier, field)), (found, planned))| {
             if found == planned {
-                return Ok(expr);
+                return expr;
             }
             let value = match expr {
                 Expr::Alias(alias) => *alias.expr,
                 other => other,
             };
             let stored = Expr::Cast(Cast::new(Box::new(value), planned.clone()));
-            Ok(refit_float_kernel(stored, input.schema())?
+            refit_float_kernel(stored, input.schema())
                 .data
-                .alias_qualified(qualifier.cloned(), field.name()))
+                .alias_qualified(qualifier.cloned(), field.name())
         })
-        .collect::<Result<Vec<_>>>()?;
+        .collect::<Vec<_>>();
     dml.input = Arc::new(LogicalPlan::Projection(Projection::try_new(exprs, input)?));
     Ok(Transformed::yes(LogicalPlan::Dml(dml)))
 }
