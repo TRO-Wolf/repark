@@ -163,7 +163,8 @@ the fields are not there. A gzip metadata file is unpacked the same way: the fir
 and the rest only if the two fields are not both in them or the last value read runs to their end.
 For a gzip file damaged after those 8 KiB of text the head is therefore the one they name, as for a
 plain file cut there, where unpacking it whole gave an error. Its metadata still cannot be read, so a
-lookup of it fails as before.
+lookup of it fails as before. Its message takes the short form a damaged plain file gets as well:
+"Trying to read compressed metadata file", without the file's path and the end-of-file cause.
 
 Every place that drew the conclusion "this is the file, or the directory, I saw before":
 
