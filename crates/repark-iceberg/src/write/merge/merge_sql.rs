@@ -238,7 +238,7 @@ impl MergeSql<'_> {
         )
     }
 
-    pub(super) fn in_file_order(&self, rewrite_sql: String) -> String {
+    pub(super) fn in_file_order(&self, rewrite_sql: &str) -> String {
         let ta = &self.spec.target_alias;
         format!("{rewrite_sql} ORDER BY {ta}.{FILE_PATH_COL}, {ta}.{POS_COL}")
     }

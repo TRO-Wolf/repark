@@ -67,7 +67,7 @@ pub(super) async fn plan_and_commit_cow(
                 sql.rewrite_sql_path_semijoin(sql.target_name, &path_table, write_schema)
             };
             let rewrite_sql = if rows_inherit_their_position(table, &affected_files) {
-                sql.in_file_order(rewrite_sql)
+                sql.in_file_order(&rewrite_sql)
             } else {
                 rewrite_sql
             };
