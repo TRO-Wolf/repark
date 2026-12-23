@@ -575,6 +575,10 @@ The same treatment covers `DROP NAMESPACE`, `DROP TABLE` and `register_table`, t
 on the matrix. On Glue no statement of the matrix gave one, before or after. The last row is also the text of the
 race below on S3 Tables.
 
+The AWS acceptance leg `stand-in-assumptions` reads the service's code from this line too, as it read it
+from the debug form. Its answers on the stand-in were recorded again: only the six refusal texts of the
+`names` cell changed, and their code is `BadRequestException` as before.
+
 ### Glue without `warehouse`
 
 Iceberg's Java `GlueCatalog` registers without `warehouse` and needs it only to place a table in a database
