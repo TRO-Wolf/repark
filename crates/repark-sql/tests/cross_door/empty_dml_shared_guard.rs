@@ -184,21 +184,7 @@ struct Residue {
     flips: Fact,
 }
 
-const RESIDUES: [Residue; 4] = [
-    Residue {
-        door: Door::Spark,
-        kind: None,
-        cell: "u-required-is-null",
-        verb: Verb::Delete,
-        flips: Fact::Snapshot,
-    },
-    Residue {
-        door: Door::Ansi,
-        kind: None,
-        cell: "u-required-is-null",
-        verb: Verb::Delete,
-        flips: Fact::Snapshot,
-    },
+const RESIDUES: [Residue; 2] = [
     Residue {
         door: Door::NativeDataFusion,
         kind: Some(Kind::V2Mor),
@@ -219,6 +205,7 @@ const RESIDUES: [Residue; 4] = [
 struct State {
     rows: Vec<(i64, String)>,
     snapshot: (usize, Option<i64>),
+    operation: Option<String>,
     files: Vec<String>,
     lineage: Option<Vec<(i64, i64, i64)>>,
 }
@@ -542,6 +529,9 @@ async fn observe(doors: &Doors, door: Door, kind: Kind, table: &str) -> State {
     State {
         rows,
         snapshot: (metadata.snapshots().count(), metadata.current_snapshot_id()),
+        operation: metadata
+            .current_snapshot()
+            .map(|snapshot| snapshot.summary().operation.as_str().to_string()),
         files: data_files(metadata.location()),
         lineage,
     }
@@ -584,6 +574,10 @@ fn reported_counts(batches: &[RecordBatch]) -> Vec<u64> {
     counts
 }
 
+fn spark_commits_an_empty_overwrite(door: Door, cell: &Cell) -> bool {
+    door == Door::Spark && cell.verb == Verb::Update && !cell.snapshot_changed
+}
+
 fn flips(door: Door, kind: Kind, cell: &Cell, fact: Fact) -> bool {
     RESIDUES.iter().any(|residue| {
         residue.door == door
@@ -606,7 +600,8 @@ async fn check_cell(doors: &Doors, door: Door, kind: Kind, cell: &Cell) -> Vec<S
     let sql = statement(&table, cell);
     let answer = run(session_of(doors, door), door, &sql).await;
     let after = observe(doors, door, kind, &table).await;
-    let snapshot_changed = cell.snapshot_changed != flips(door, kind, cell, Fact::Snapshot);
+    let snapshot_changed = (cell.snapshot_changed || spark_commits_an_empty_overwrite(door, cell))
+        != flips(door, kind, cell, Fact::Snapshot);
     let files_changed = cell.files_changed != flips(door, kind, cell, Fact::Files);
     if after.rows != expected_rows(cell.rows) {
         failures.push(format!("{label}: rows {:?}", after.rows));
@@ -616,6 +611,11 @@ async fn check_cell(doors: &Doors, door: Door, kind: Kind, cell: &Cell) -> Vec<S
             "{label}: snapshot {:?} -> {:?}",
             before.snapshot, after.snapshot
         ));
+    }
+    if spark_commits_an_empty_overwrite(door, cell)
+        && after.operation.as_deref() != Some("overwrite")
+    {
+        failures.push(format!("{label}: operation {:?}", after.operation));
     }
     if (after.files != before.files) != files_changed {
         failures.push(format!(
@@ -671,6 +671,6 @@ async fn the_ansi_door_writes_nothing_for_an_empty_dml_on_every_table_kind() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn the_spark_door_writes_nothing_for_an_empty_dml_on_every_table_kind() {
+async fn the_spark_door_commits_an_empty_update_and_no_empty_delete_on_every_table_kind() {
     check_door(Door::Spark).await;
 }

@@ -107,23 +107,13 @@ pub async fn execute_merge(
     catalog: &Arc<dyn Catalog>,
     spec: &MergeSpec,
 ) -> Result<()> {
-    execute_merge_inner(ctx, catalog, spec, false).await
-}
-
-#[allow(clippy::missing_errors_doc)]
-pub async fn execute_spark_merge(
-    ctx: &SessionContext,
-    catalog: &Arc<dyn Catalog>,
-    spec: &MergeSpec,
-) -> Result<()> {
-    execute_merge_inner(ctx, catalog, spec, true).await
+    execute_merge_inner(ctx, catalog, spec).await
 }
 
 async fn execute_merge_inner(
     ctx: &SessionContext,
     catalog: &Arc<dyn Catalog>,
     spec: &MergeSpec,
-    spark: bool,
 ) -> Result<()> {
     // Serialize merge under `cfg(test)` so concurrent MERGEs do not interleave on shared fixtures.
     #[cfg(test)]
@@ -136,7 +126,7 @@ async fn execute_merge_inner(
         .await
         .map_err(iceberg_err)?;
     let mode = resolve_merge_mode(&table)?;
-    let empty = if !spark {
+    let empty = if !crate::write::empty_commit::commits_when_nothing_changes(ctx) {
         EmptyMerge::Skip
     } else if spec.matched.is_empty()
         && !not_matched_by_source::is_present(spec)

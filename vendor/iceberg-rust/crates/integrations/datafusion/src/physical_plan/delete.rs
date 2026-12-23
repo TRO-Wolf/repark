@@ -69,6 +69,7 @@ use iceberg::writer::{IcebergWriter, IcebergWriterBuilder};
 
 use super::cow_affected::{live_data_file_partitions, resolve_affected_data_files};
 use super::file_groups::{CopyOnWriteFiles, MatchedRows, RewriteRows};
+use super::nothing_changed::Unchanged;
 use super::row_lineage::{
     StreamingDataFileWriter, attach_lineage, attach_update_lineage, filter_lineage_columns,
     push_lineage_scan_columns,
@@ -299,6 +300,13 @@ impl ExecutionPlan for IcebergDeleteExec {
 
         let stream = futures::stream::once(async move {
             let (table, attempt) = table.begin_write().map_err(to_datafusion_error)?;
+            let unchanged = Unchanged {
+                table: &table,
+                catalog: catalog.as_ref(),
+                prune: prune.clone(),
+                isolation,
+                commit_branch: commit_branch.as_deref(),
+            };
             let deleted = match mode {
                 WriteMode::MergeOnRead => merge_on_read_delete(
                     &table,
@@ -325,6 +333,14 @@ impl ExecutionPlan for IcebergDeleteExec {
                     )
                     .await
                 }
+            };
+            let deleted = match deleted {
+                Ok(deleted) => {
+                    unchanged
+                        .commit_if_asked(context.session_config(), deleted)
+                        .await
+                }
+                Err(error) => Err(error),
             };
             let deleted = attempt.finish(deleted).await?;
             Self::make_count_batch(count_schema, deleted)

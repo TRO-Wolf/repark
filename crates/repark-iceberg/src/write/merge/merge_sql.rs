@@ -238,6 +238,11 @@ impl MergeSql<'_> {
         )
     }
 
+    pub(super) fn in_file_order(&self, rewrite_sql: &str) -> String {
+        let ta = &self.spec.target_alias;
+        format!("{rewrite_sql} ORDER BY {ta}.{FILE_PATH_COL}, {ta}.{POS_COL}")
+    }
+
     #[cfg(test)]
     pub(super) fn rewrite_column(&self, column: &str) -> String {
         let maps = self.update_assignment_lookup();

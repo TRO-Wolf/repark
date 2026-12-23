@@ -9,6 +9,7 @@ mod idless_toplevel_door;
 mod local_catalog_sessions;
 mod map_struct_key_subscript;
 mod map_struct_key_subscript_2;
+mod row_level_commits;
 mod session_timestamp_type_ansi_door;
 mod session_timezone_ansi_door;
 mod setop_reorder_common;

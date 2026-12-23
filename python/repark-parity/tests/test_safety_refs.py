@@ -5,14 +5,41 @@ from typing import Any
 
 import pytest
 
-from repark_parity.safety import cli, corpus
+from repark_parity.safety import cli, corpus, refs
 from repark_parity.safety.corpus import Case, Record, load_cases
 from repark_parity.safety.refs import GAPS, VIEW, classify_script, read_chains, run_script, view
 from repark_parity.safety.verdict import classify, evaluate, load_writes
 
 SHAPES = {"br": 192, "em": 28, "cr": 22, "nb": 12, "wap": 12, "ins": 8, "tag": 4, "fz": 80}
-KNOWN = set().union(*GAPS.values())
 LABEL = "merge-on-read MERGE that only adds rows is labelled overwrite, not append"
+FIXED = {
+    "UPDATE that matches no row commits no snapshot": {
+        "cr_update_nohit",
+        "fz_009_v3_m_p",
+        "fz_015_v2_c_p",
+        "fz_019_v2_m_p",
+        "fz_050_v3_c_u",
+        "fz_060_v3_c_u",
+        "fz_071_v2_m_p",
+        "fz_072_v2_c_p",
+    },
+    "DELETE that matches no row and is not pushed down commits no snapshot": {
+        "fz_005_v3_m_u",
+        "fz_006_v3_c_p",
+        "fz_018_v3_c_u",
+        "fz_036_v3_m_p",
+        "fz_060_v3_c_u",
+        "fz_069_v2_m_p",
+    },
+    LABEL: {"fz_009_v3_m_p"},
+}
+BASELINE_DIFFERS = set().union(*FIXED.values())
+
+
+@pytest.fixture
+def known_gaps(monkeypatch: pytest.MonkeyPatch) -> None:
+    for reason, keys in FIXED.items():
+        monkeypatch.setitem(refs.GAPS, reason, keys)
 
 
 def _cases() -> dict[str, Case]:
@@ -41,11 +68,12 @@ def test_spark_reference_matches_itself_and_covers_both_outcomes() -> None:
     assert outcomes == {"MATCH": 342, "BOTH_REFUSE": 16}
 
 
-def test_only_named_cases_differ_from_spark_and_only_in_history() -> None:
+def test_no_case_is_a_known_difference_and_the_baseline_differs_only_in_fixed_history() -> None:
+    assert GAPS == {}
     outcomes = {}
     for key, case in _cases().items():
         outcomes[key] = classify_script(case, _actual(case.baseline), False)
-        if key not in KNOWN:
+        if key not in BASELINE_DIFFERS:
             assert view(case.baseline) == view(case.spark), key
             continue
         left, right = view(case.spark), view(case.baseline)
@@ -53,17 +81,20 @@ def test_only_named_cases_differ_from_spark_and_only_in_history() -> None:
         for ref, chain in left["chains"].items():
             missing = Counter(chain) - Counter(right["chains"][ref])
             extra = Counter(right["chains"][ref]) - Counter(chain)
-            assert set(missing) <= ({"append"} if key in GAPS[LABEL] else {"overwrite"})
+            assert set(missing) <= ({"append"} if key in FIXED[LABEL] else {"overwrite"})
             assert not extra
-    assert {key for key, value in outcomes.items() if value == "DIFFERS_FROM_SPARK"} == KNOWN
+    changed = {key for key, value in outcomes.items() if value == "FAIL snapshot history changed"}
+    assert changed == BASELINE_DIFFERS
     assert Counter(outcomes.values()) == {
         "MATCH": 329,
         "BOTH_REFUSE": 16,
-        "DIFFERS_FROM_SPARK": 13,
+        "FAIL snapshot history changed": 13,
     }
+    for key in BASELINE_DIFFERS:
+        assert classify_script(_cases()[key], _actual(_cases()[key].spark), False) == "IMPROVED"
 
 
-def test_the_wheel_with_the_row_loss_fails() -> None:
+def test_the_wheel_with_the_row_loss_fails(known_gaps: None) -> None:
     cases = _cases()
     outcomes: Counter[str] = Counter()
     for line in corpus.REFS.read_bytes().splitlines():
@@ -105,7 +136,7 @@ def test_reject_each_kind_of_change(key: str) -> None:
         assert classify_script(case, {**good, **changed}, False) == f"FAIL {reason}"
 
 
-def test_a_known_difference_cannot_hide_another_one() -> None:
+def test_a_known_difference_cannot_hide_another_one(known_gaps: None) -> None:
     case = _cases()["cr_update_nohit"]
     known = _actual(case.baseline)
     assert classify_script(case, known, False) == "DIFFERS_FROM_SPARK"
@@ -131,7 +162,7 @@ def test_a_refusal_must_keep_its_error() -> None:
     assert classify_script(case, {**same, "acts": ["X"]}, False) == "FAIL changed refusal"
 
 
-def test_the_report_lists_known_differences_apart_from_matches() -> None:
+def test_the_report_lists_known_differences_apart_from_matches(known_gaps: None) -> None:
     cases = [_cases()[key] for key in ("cr_update_nohit", "fz_009_v3_m_p", "cr_insert_empty")]
     observed = {case.key: _actual(case.baseline) for case in cases}
     report = evaluate(cases, observed, None)

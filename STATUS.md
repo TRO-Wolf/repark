@@ -67,10 +67,11 @@ The hosted wheel of `9f29821d2` contains the branch fix. It matched Spark's rows
 on every ref in all 358 [branch, tag, audit and empty-write scripts](docs/cutover/branch-refs-2026-12-22.md),
 now part of the M0 cases. In 13 its snapshot history differs: an UPDATE or a DELETE
 that matches nothing commits no snapshot, and a merge-on-read MERGE that only adds
-rows is labelled `overwrite` where Spark writes `append`. These differences are open.
+rows is labelled `overwrite` where Spark writes `append`. #1677 closes these
+differences on `staging`; the candidate still holds them.
 A [golden metadata check](docs/cutover/golden-metadata-2026-12-22.md) now guards
-Iceberg write code against unintended changes. Its committed baseline is six steps
-behind the candidate and is being recorded again.
+Iceberg write code against unintended changes. #1677 records its baseline again; the
+recordings were identical on 4, 26 and 64 processors.
 
 ## Next decision
 
