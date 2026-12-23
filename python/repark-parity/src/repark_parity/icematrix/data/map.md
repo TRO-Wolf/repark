@@ -13,7 +13,7 @@ Iceberg 1.11.0.
 |---|---|
 | `cells/<family>.py.gz` | the twelve family sources; 896 cells |
 | `spark.jsonl.gz` | 896 Spark 4.1.2 + Iceberg 1.11.0 answers, sorted-key ASCII JSON lines, each with `family` and `source_sha256` |
-| `overrides.json` | 19 entries: `verdict` or `normalise`, `why`, `ruling`, `record`, and `registry` where the reason cites a row |
+| `overrides.json` | 25 entries: `verdict` or `normalise`, `why`, `ruling`, `record`, and `registry` where the reason cites a row |
 | `matrices/<date>-<sha8>.json.gz` + `.md` | one matrix: every cell's verdict, and its counts and splits |
 | `checksums.json` | the SHA-256 of every file above; `check-corpus` fails on a difference; `ingest` and `checksums` rewrite it |
 
@@ -29,7 +29,9 @@ newest matrix must hold every cell. An older one may lack cells that were added 
 
 54 cells for format version 3, which had 22: 29 for deletion vectors, 18 for row lineage and 7 for
 nanosecond timestamps. Two live Spark runs in fresh JVMs gave the same answer to every cell. Five
-RePark runs did too. No cell has an override. 39 are EQUAL and one is refused by both engines.
+RePark runs did too. No cell had an override then; since 2026-12-23 the six `V3-NS-*` cells carry
+`SPARK-CANNOT`, the extension the owner approved on 2026-12-07. 39 are EQUAL and one is refused by
+both engines.
 
 | Cells | RePark | Spark |
 |---|---|---|

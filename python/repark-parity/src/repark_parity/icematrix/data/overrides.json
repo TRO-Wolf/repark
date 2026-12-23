@@ -179,5 +179,59 @@
   "ruling": null,
   "verdict": "SPARK-CANNOT",
   "why": "Spark 4.1 cannot declare TIMESTAMP_NS; RePark accepts it by design (ICE-TSNS-SQL-1 FIXED)"
+ },
+ "V3-NS-ADD-COLUMN": {
+  "record": "docs/design/row-level-commit-parity-2026-12-22.md",
+  "registry": [
+   "ICE-TSNS-SQL-1"
+  ],
+  "ruling": "owner, 2026-12-07",
+  "verdict": "SPARK-CANNOT",
+  "why": "Spark 4.1 cannot declare timestamp_ns; RePark adds the column, the nanosecond extension the owner approved (2026-12-07)"
+ },
+ "V3-NS-CREATE": {
+  "record": "docs/design/row-level-commit-parity-2026-12-22.md",
+  "registry": [
+   "ICE-TSNS-SQL-1"
+  ],
+  "ruling": "owner, 2026-12-07",
+  "verdict": "SPARK-CANNOT",
+  "why": "Spark 4.1 cannot declare timestamp_ns; RePark creates the column, the nanosecond extension the owner approved (2026-12-07)"
+ },
+ "V3-NS-CREATE-TZ": {
+  "record": "docs/design/row-level-commit-parity-2026-12-22.md",
+  "registry": [
+   "ICE-TSNS-SQL-1"
+  ],
+  "ruling": "owner, 2026-12-07",
+  "verdict": "SPARK-CANNOT",
+  "why": "Spark 4.1 cannot declare timestamptz_ns; RePark creates the column, the nanosecond extension the owner approved (2026-12-07)"
+ },
+ "V3-NS-DELETE": {
+  "record": "docs/design/row-level-commit-parity-2026-12-22.md",
+  "registry": [
+   "ICE-TSNS-SQL-1"
+  ],
+  "ruling": "owner, 2026-12-07",
+  "verdict": "SPARK-CANNOT",
+  "why": "Spark 4.1 cannot declare timestamp_ns; RePark deletes rows of a nanosecond table, the nanosecond extension the owner approved (2026-12-07)"
+ },
+ "V3-NS-INSERT": {
+  "record": "docs/design/row-level-commit-parity-2026-12-22.md",
+  "registry": [
+   "ICE-TSNS-SQL-1"
+  ],
+  "ruling": "owner, 2026-12-07",
+  "verdict": "SPARK-CANNOT",
+  "why": "Spark 4.1 cannot declare timestamp_ns; RePark stores all nine fraction digits, the nanosecond extension the owner approved (2026-12-07)"
+ },
+ "V3-NS-PARTITION-DAY": {
+  "record": "docs/design/row-level-commit-parity-2026-12-22.md",
+  "registry": [
+   "ICE-TSNS-SQL-1"
+  ],
+  "ruling": "owner, 2026-12-07",
+  "verdict": "SPARK-CANNOT",
+  "why": "Spark 4.1 cannot declare timestamp_ns; RePark partitions a nanosecond column by days(), the nanosecond extension the owner approved (2026-12-07)"
  }
 }

@@ -44,6 +44,14 @@ LOCAL_REFUSALS = {
     "LC-NESTED-SHOW-NAMESPACES": "NS-2",
     "LC-NESTED-SHOW-TABLES": "NS-2",
 }
+NANOSECOND_CELLS = {
+    "V3-NS-ADD-COLUMN",
+    "V3-NS-CREATE",
+    "V3-NS-CREATE-TZ",
+    "V3-NS-DELETE",
+    "V3-NS-INSERT",
+    "V3-NS-PARTITION-DAY",
+}
 KNOWN_V3_GAPS = {
     "V3-DV-DELETE-NO-MATCH",
     "V3-DV-DELETE-SAME-ROW",
@@ -159,7 +167,17 @@ def test_the_v3_matrix_moves_no_older_cell_and_reports_every_gap(cells) -> None:
     assert {c for c, v in verdicts.items() if v == "DIFFERENT"} == KNOWN_V3_GAPS
     refused = {c for c, v in verdicts.items() if v == "REFUSED-UNREGISTERED"}
     assert refused == {"V3-RL-BRANCH", "V3-RL-FILTER"}
-    assert not set(verdicts) & set(read_overrides())
+    assert set(verdicts) & set(read_overrides()) == NANOSECOND_CELLS
+
+
+def test_the_nanosecond_cells_are_the_extension_the_owner_approved() -> None:
+    overrides = read_overrides()
+    for cell in NANOSECOND_CELLS:
+        entry = overrides[cell]
+        assert entry["verdict"] == "SPARK-CANNOT", cell
+        assert entry["ruling"] == "owner, 2026-12-07", cell
+        assert entry["registry"] == ["ICE-TSNS-SQL-1"], cell
+        assert entry["record"] == "docs/design/row-level-commit-parity-2026-12-22.md", cell
 
 
 def test_the_local_matrix_moves_no_older_cell_and_refuses_only_registered_ones(cells) -> None:

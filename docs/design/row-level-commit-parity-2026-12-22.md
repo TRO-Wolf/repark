@@ -194,3 +194,11 @@ a row a statement did not change kept its id and sequence number. What differs i
   Spark's would be. That is history, not a fault in the rows.
 - reads of lineage columns under time travel, and copies that read them, were refused, so no table
   holds a wrong value from them.
+
+## 4. Nanosecond cells
+
+The owner approved nanosecond timestamps as a deliberate extension on December 7, 2026: RePark accepts
+`TIMESTAMP_NS` and `TIMESTAMPTZ_NS` where Spark 4.1 cannot declare them. The matrix records such a cell
+with the `SPARK-CANNOT` verdict, as `TY-TIMESTAMP-NS-SPARK` already does. The six cells
+`V3-NS-CREATE`, `V3-NS-CREATE-TZ`, `V3-NS-INSERT`, `V3-NS-PARTITION-DAY`, `V3-NS-DELETE` and
+`V3-NS-ADD-COLUMN` take that verdict, citing this section. No behaviour changes.
