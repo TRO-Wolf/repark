@@ -38,11 +38,30 @@ impl Opened {
     }
 }
 
-struct InFlight<'a> {
-    files: &'a AttemptFiles,
+struct InFlight {
+    files: Arc<AttemptFiles>,
 }
 
-impl Drop for InFlight<'_> {
+impl InFlight {
+    async fn unless_ended<T>(self, path: &str, outcome: Result<T>) -> Result<T> {
+        if self.files.lock().phase == Phase::Discarded {
+            self.files.storage.delete(path).await?;
+            return Err(attempt_ended(path));
+        }
+        outcome
+    }
+
+    async fn write_new(self, path: &str, bs: Bytes) -> Result<()> {
+        self.files.storage.write_new(path, bs).await?;
+        if self.files.record_created(path) {
+            return Ok(());
+        }
+        self.files.storage.delete(path).await?;
+        Err(attempt_ended(path))
+    }
+}
+
+impl Drop for InFlight {
     fn drop(&mut self) {
         let settled = {
             let mut opened = self.files.lock();
@@ -99,7 +118,7 @@ impl AttemptFiles {
         }
     }
 
-    fn enter(&self, path: &str, record: bool) -> Result<InFlight<'_>> {
+    fn enter(self: &Arc<Self>, path: &str, record: bool) -> Result<InFlight> {
         let mut opened = self.lock();
         match opened.phase {
             Phase::Writing if record => opened.paths.push(path.to_string()),
@@ -107,7 +126,9 @@ impl AttemptFiles {
             Phase::Discarded => return Err(attempt_ended(path)),
         }
         opened.in_flight += 1;
-        Ok(InFlight { files: self })
+        Ok(InFlight {
+            files: Arc::clone(self),
+        })
     }
 
     fn record_created(&self, path: &str) -> bool {
@@ -120,37 +141,38 @@ impl AttemptFiles {
         true
     }
 
-    async fn unless_ended<T>(&self, path: &str, outcome: Result<T>) -> Result<T> {
-        if self.lock().phase == Phase::Discarded {
-            self.storage.delete(path).await?;
-            return Err(attempt_ended(path));
-        }
-        outcome
-    }
-
     async fn create<T: Send>(
-        &self,
+        self: &Arc<Self>,
         path: &str,
         creation: impl Future<Output = Result<T>> + Send,
     ) -> Result<T> {
-        let _in_flight = self.enter(path, true)?;
+        let in_flight = self.enter(path, true)?;
         let created = creation.await;
-        self.unless_ended(path, created).await
+        in_flight.unless_ended(path, created).await
     }
+}
 
-    async fn create_new(
-        &self,
-        path: &str,
-        creation: impl Future<Output = Result<()>> + Send,
-    ) -> Result<()> {
-        let _in_flight = self.enter(path, false)?;
-        creation.await?;
-        if self.record_created(path) {
-            return Ok(());
-        }
-        self.storage.delete(path).await?;
-        Err(attempt_ended(path))
-    }
+async fn detached<T: Send + 'static>(
+    path: &str,
+    call: impl Future<Output = Result<T>> + Send + 'static,
+) -> Result<T> {
+    let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+        return call.await;
+    };
+    runtime.spawn(call).await.map_err(|error| {
+        Error::new(
+            ErrorKind::Unexpected,
+            format!("The storage call for {path} stopped before it returned"),
+        )
+        .with_source(error)
+    })?
+}
+
+fn writer_closed(path: &str) -> Error {
+    Error::new(
+        ErrorKind::Unexpected,
+        format!("Cannot write {path}: its writer is closed"),
+    )
 }
 
 fn attempt_ended(path: &str) -> Error {
@@ -270,20 +292,26 @@ impl Storage for RecordingStorage {
     }
 
     async fn write(&self, path: &str, bs: Bytes) -> Result<()> {
-        let written = self.files.storage.write(path, bs);
-        self.files.create(path, written).await
+        let in_flight = self.files.enter(path, true)?;
+        let owned = path.to_string();
+        detached(path, async move {
+            let written = in_flight.files.storage.write(&owned, bs).await;
+            in_flight.unless_ended(&owned, written).await
+        })
+        .await
     }
 
     async fn write_new(&self, path: &str, bs: Bytes) -> Result<()> {
-        let written = self.files.storage.write_new(path, bs);
-        self.files.create_new(path, written).await
+        let in_flight = self.files.enter(path, false)?;
+        let owned = path.to_string();
+        detached(path, async move { in_flight.write_new(&owned, bs).await }).await
     }
 
     async fn writer(&self, path: &str) -> Result<Box<dyn FileWrite>> {
         let opened = self.files.storage.writer(path);
         let inner = self.files.create(path, opened).await?;
         Ok(Box::new(RecordingWrite {
-            inner,
+            inner: Some(inner),
             files: Arc::clone(&self.files),
             path: path.to_string(),
         }))
@@ -321,7 +349,7 @@ impl Storage for RecordingStorage {
 }
 
 struct RecordingWrite {
-    inner: Box<dyn FileWrite>,
+    inner: Option<Box<dyn FileWrite>>,
     files: Arc<AttemptFiles>,
     path: String,
 }
@@ -329,15 +357,24 @@ struct RecordingWrite {
 #[async_trait]
 impl FileWrite for RecordingWrite {
     async fn write(&mut self, bs: Bytes) -> Result<()> {
-        let _in_flight = self.files.enter(&self.path, false)?;
-        let written = self.inner.write(bs).await;
-        self.files.unless_ended(&self.path, written).await
+        let in_flight = self.files.enter(&self.path, false)?;
+        let inner = self
+            .inner
+            .as_mut()
+            .ok_or_else(|| writer_closed(&self.path))?;
+        let written = inner.write(bs).await;
+        in_flight.unless_ended(&self.path, written).await
     }
 
     async fn close(&mut self) -> Result<()> {
-        let _in_flight = self.files.enter(&self.path, false)?;
-        let closed = self.inner.close().await;
-        self.files.unless_ended(&self.path, closed).await
+        let in_flight = self.files.enter(&self.path, false)?;
+        let mut inner = self.inner.take().ok_or_else(|| writer_closed(&self.path))?;
+        let path = self.path.clone();
+        detached(&self.path, async move {
+            let closed = inner.close().await;
+            in_flight.unless_ended(&path, closed).await
+        })
+        .await
     }
 }
 

@@ -30,6 +30,7 @@ struct Script {
 pub(super) struct Faults {
     script: Arc<Mutex<Script>>,
     hung: Arc<Notify>,
+    released: Arc<Notify>,
     open_writers: Arc<AtomicUsize>,
 }
 
@@ -42,7 +43,9 @@ impl Faults {
     }
 
     pub(super) fn disarm(&self) -> Option<String> {
-        std::mem::take(&mut *self.script.lock().expect("script")).hit
+        let hit = std::mem::take(&mut *self.script.lock().expect("script")).hit;
+        self.released.notify_waiters();
+        hit
     }
 
     pub(super) fn open_writers(&self) -> usize {
@@ -70,8 +73,11 @@ impl Faults {
             fault
         };
         if fault == Fault::HangWrite {
+            let released = self.released.notified();
+            tokio::pin!(released);
+            released.as_mut().enable();
             self.hung.notify_one();
-            std::future::pending::<()>().await;
+            released.await;
         }
         Err(Error::new(
             ErrorKind::Unexpected,
