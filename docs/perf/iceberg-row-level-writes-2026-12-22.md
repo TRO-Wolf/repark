@@ -216,8 +216,39 @@ was called.
 | Finished | A complete object | Deleted | It stays: deleting needs a request, and a drop cannot wait for one. A warning names the path |
 
 There is never an empty object. A bucket rule that aborts incomplete multipart uploads removes the
-second kind, and `remove_orphan_files` the third. An INSERT that fails stops its other writers and
-does not wait for them, so a request that is under way can still finish a file after the cleanup.
+second kind, and `remove_orphan_files` the third. An INSERT that fails stops its other writers. Its
+cleanup waits for every storage request of the statement that is under way and refuses every later
+one, also the `close` that would finish an upload. A request keeps running when the writer task that
+sent it is stopped, so the cleanup waits for it too.
+
+### A writer that is still running
+
+A failed INSERT into a partitioned table at times left a Parquet file of zero bytes in
+[its test](../../python/repark/tests/iceberg/test_ice_failed_row_level_1.py) on four busy
+processors. A trace of the system calls showed the order. A writer task of `IcebergWriteExec` had
+recorded the path of its first file and was still in `mkdir` for the partition directory, 10 ms on a
+busy processor. Meanwhile the statement failed. Its cleanup found no file at that path and returned
+the error. Then the writer created the file, saw that the statement had ended and deleted it 3 ms
+later. The test listed the folder in between.
+
+On an object store the same order left a complete object for good. The test of the
+[S3 Tables stand-in](../../python/repark/tests/iceberg/test_ice_failed_store_write_1.py) left one in
+1 of 50 runs. The INSERT stops its other writer tasks when the first one fails. A task stopped while
+its `close` was waiting for the reply dropped that request, but the store had received it. The cleanup
+deleted the path before the store wrote the object.
+
+So `WriteAttempt::finish` now waits. It marks the attempt as discarded, waits until no storage call
+of the attempt is under way, and then deletes the recorded paths. A call that starts later is
+refused. This covers `writer`, `write` and `write_new` of the recording storage, and `write` and
+`close` of each writer it returns. `write`, `write_new` and `close` can make an object appear, so each
+runs as a task of its own on the runtime. A writer task that is stopped no longer stops the request
+it sent. The request finishes, finds the attempt discarded and deletes what it made, and `finish`
+waits for it. `writer` and the `write` of a writer create no object on a store. The local file system
+creates the file inside one poll, so a stopped task cannot leave a creation half done.
+
+A successful statement does not wait. The wait lasts as long as the slowest call under way, so a
+request that hangs delays the error of its statement until the request returns or times out. A
+dropped statement cannot wait. There the call under way deletes its own file when it returns.
 
 The tests fail or hang every storage call of each statement in turn, 4,115 calls in 106 cases, and
 compare the folder and the rows after each one.

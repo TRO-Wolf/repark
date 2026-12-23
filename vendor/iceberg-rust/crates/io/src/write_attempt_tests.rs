@@ -1,10 +1,13 @@
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
+use std::task::Poll;
 
 use bytes::Bytes;
+use futures::poll;
 use tempfile::TempDir;
 
 use super::*;
-use crate::FileIO;
+use crate::{FileIO, LocalFsStorage, MemoryStorage};
 
 type Outcome = std::result::Result<(), &'static str>;
 
@@ -160,4 +163,317 @@ async fn a_storage_that_must_wait_to_delete_is_cleaned_after_a_failure_only() {
     drop(one_closed_and_one_open(&file_io, folder).await);
     assert_eq!(attempt.finish(FAILED).await, FAILED);
     assert!(!plain.exists(file).await.expect("exists"));
+}
+
+#[derive(Debug)]
+struct Held {
+    arrived: oneshot::Sender<()>,
+    open: oneshot::Receiver<()>,
+    served: oneshot::Sender<()>,
+}
+
+struct Gate {
+    arrived: oneshot::Receiver<()>,
+    open: oneshot::Sender<()>,
+    served: oneshot::Receiver<()>,
+}
+
+impl Gate {
+    fn release(self) {
+        self.open.send(()).expect("open");
+    }
+}
+
+#[derive(Debug, Default)]
+struct Gates(Mutex<VecDeque<Held>>);
+
+impl Gates {
+    fn hold(&self) -> Gate {
+        let (arrived, arrival) = oneshot::channel();
+        let (opening, open) = oneshot::channel();
+        let (served, service) = oneshot::channel();
+        self.0.lock().expect("gates").push_back(Held {
+            arrived,
+            open,
+            served,
+        });
+        Gate {
+            arrived: arrival,
+            open: opening,
+            served: service,
+        }
+    }
+
+    async fn pass<T>(&self, work: impl Future<Output = T>) -> T {
+        let held = self.0.lock().expect("gates").pop_front();
+        let Some(held) = held else {
+            return work.await;
+        };
+        let _ = held.arrived.send(());
+        held.open.await.expect("opened");
+        let done = work.await;
+        let _ = held.served.send(());
+        done
+    }
+}
+
+async fn served<T: Send + 'static>(
+    gates: &Arc<Gates>,
+    request: impl Future<Output = T> + Send + 'static,
+) -> T {
+    let gates = Arc::clone(gates);
+    tokio::spawn(async move { gates.pass(request).await })
+        .await
+        .expect("served")
+}
+
+#[derive(Debug)]
+struct GatedStorage {
+    inner: Arc<dyn Storage>,
+    gates: Arc<Gates>,
+}
+
+impl Serialize for GatedStorage {
+    fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
+        self.inner.serialize(serializer)
+    }
+}
+
+#[async_trait]
+impl Storage for GatedStorage {
+    async fn exists(&self, path: &str) -> Result<bool> {
+        self.inner.exists(path).await
+    }
+
+    async fn metadata(&self, path: &str) -> Result<FileMetadata> {
+        self.inner.metadata(path).await
+    }
+
+    async fn read(&self, path: &str) -> Result<Bytes> {
+        self.inner.read(path).await
+    }
+
+    async fn reader(&self, path: &str) -> Result<Box<dyn FileRead>> {
+        self.inner.reader(path).await
+    }
+
+    async fn write(&self, path: &str, bs: Bytes) -> Result<()> {
+        let (inner, path) = (Arc::clone(&self.inner), path.to_string());
+        served(&self.gates, async move { inner.write(&path, bs).await }).await
+    }
+
+    async fn write_new(&self, path: &str, bs: Bytes) -> Result<()> {
+        let (inner, path) = (Arc::clone(&self.inner), path.to_string());
+        served(&self.gates, async move { inner.write_new(&path, bs).await }).await
+    }
+
+    async fn writer(&self, path: &str) -> Result<Box<dyn FileWrite>> {
+        let inner = self.gates.pass(self.inner.writer(path)).await?;
+        self.gates.pass(async {}).await;
+        Ok(Box::new(GatedWrite {
+            inner: Some(inner),
+            gates: Arc::clone(&self.gates),
+        }))
+    }
+
+    async fn delete(&self, path: &str) -> Result<()> {
+        self.inner.delete(path).await
+    }
+
+    async fn delete_prefix(&self, path: &str) -> Result<()> {
+        self.inner.delete_prefix(path).await
+    }
+
+    fn new_input(&self, path: &str) -> Result<InputFile> {
+        self.inner.new_input(path)
+    }
+
+    fn new_output(&self, path: &str) -> Result<OutputFile> {
+        self.inner.new_output(path)
+    }
+
+    fn typetag_name(&self) -> &'static str {
+        "GatedStorage"
+    }
+
+    fn typetag_deserialize(&self) {}
+}
+
+struct GatedWrite {
+    inner: Option<Box<dyn FileWrite>>,
+    gates: Arc<Gates>,
+}
+
+#[async_trait]
+impl FileWrite for GatedWrite {
+    async fn write(&mut self, bs: Bytes) -> Result<()> {
+        self.inner.as_mut().expect("open").write(bs).await
+    }
+
+    async fn close(&mut self) -> Result<()> {
+        let mut inner = self.inner.take().expect("open");
+        served(&self.gates, async move { inner.close().await }).await
+    }
+}
+
+fn gated(inner: Arc<dyn Storage>) -> (WriteAttempt, RecordingStorage, Arc<Gates>) {
+    let gates = Arc::new(Gates::default());
+    let storage = Arc::new(GatedStorage {
+        inner,
+        gates: Arc::clone(&gates),
+    });
+    let (attempt, files) = WriteAttempt::begin(storage);
+    (attempt, RecordingStorage::new(files), gates)
+}
+
+fn finished<T>(first: Poll<T>) -> Option<T> {
+    match first {
+        Poll::Ready(outcome) => Some(outcome),
+        Poll::Pending => None,
+    }
+}
+
+#[tokio::test]
+async fn a_failed_statement_ends_after_the_file_it_was_still_creating_is_gone() {
+    let folder = TempDir::new().expect("folder");
+    let (attempt, storage, gates) = gated(Arc::new(LocalFsStorage::new()));
+    let (before, after) = (gates.hold(), gates.hold());
+    let file = path(folder.path(), "late");
+    let file = file.to_str().expect("utf-8");
+    let mut creating = storage.writer(file);
+    assert!(poll!(creating.as_mut()).is_pending());
+    let mut finishing = Box::pin(attempt.finish(FAILED));
+    let ended = poll!(finishing.as_mut()).is_ready();
+    before.release();
+    assert!(poll!(creating.as_mut()).is_pending());
+    assert!(
+        !(ended && Path::new(file).exists()),
+        "a file appeared after its failed statement had ended"
+    );
+    after.release();
+    let error = creating.await.err().expect("the statement has ended");
+    assert!(error.to_string().contains("has ended"), "{error}");
+    assert_eq!(finishing.await, FAILED);
+    assert_eq!(files(folder.path()), NOTHING);
+    assert!(storage.writer(file).await.is_err());
+    assert_eq!(files(folder.path()), NOTHING);
+}
+
+#[tokio::test]
+async fn a_cancelled_creation_does_not_hold_its_failed_statement() {
+    let folder = TempDir::new().expect("folder");
+    let (attempt, storage, gates) = gated(Arc::new(LocalFsStorage::new()));
+    let _held = gates.hold();
+    let file = path(folder.path(), "cancelled");
+    let file = file.to_str().expect("utf-8");
+    let mut creating = storage.writer(file);
+    assert!(poll!(creating.as_mut()).is_pending());
+    let mut finishing = Box::pin(attempt.finish(FAILED));
+    assert!(poll!(finishing.as_mut()).is_pending());
+    drop(creating);
+    assert_eq!(finishing.await, FAILED);
+    assert!(!Path::new(file).exists());
+}
+
+#[tokio::test]
+async fn a_file_written_new_while_its_statement_fails_is_removed() {
+    let folder = TempDir::new().expect("folder");
+    std::fs::create_dir_all(folder.path().join("data")).expect("data");
+    let (attempt, storage, gates) = gated(Arc::new(LocalFsStorage::new()));
+    let gate = gates.hold();
+    let file = path(folder.path(), "new");
+    let file = file.to_str().expect("utf-8");
+    let mut writing = storage.write_new(file, Bytes::from_static(b"1"));
+    assert!(poll!(writing.as_mut()).is_pending());
+    gate.arrived.await.expect("arrived");
+    let mut finishing = Box::pin(attempt.finish(FAILED));
+    let first = poll!(finishing.as_mut());
+    gate.open.send(()).expect("open");
+    gate.served.await.expect("served");
+    assert!(
+        !(first.is_ready() && Path::new(file).exists()),
+        "a file written after its failed statement had ended stayed"
+    );
+    assert!(writing.await.is_err());
+    let outcome = match finished(first) {
+        Some(outcome) => outcome,
+        None => finishing.await,
+    };
+    assert_eq!(outcome, FAILED);
+    assert_eq!(files(folder.path()), NOTHING);
+}
+
+#[tokio::test]
+async fn an_upload_that_completes_after_its_statement_failed_leaves_no_object() {
+    let memory: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+    let (attempt, storage, gates) = gated(Arc::clone(&memory));
+    let (late, landing) = ("/warehouse/data/late", "/warehouse/data/landing");
+    let mut late_writer = storage.writer(late).await.expect("open");
+    late_writer
+        .write(Bytes::from_static(b"1"))
+        .await
+        .expect("write");
+    let mut landing_writer = storage.writer(landing).await.expect("open");
+    landing_writer
+        .write(Bytes::from_static(b"2"))
+        .await
+        .expect("write");
+    let gate = gates.hold();
+    let mut closing = landing_writer.close();
+    assert!(poll!(closing.as_mut()).is_pending());
+    let mut finishing = Box::pin(attempt.finish(FAILED));
+    let ended = poll!(finishing.as_mut()).is_ready();
+    gate.release();
+    let closed = closing.await;
+    assert!(
+        !(ended && memory.exists(landing).await.expect("exists")),
+        "an upload completed after its failed statement had ended"
+    );
+    assert!(closed.is_err());
+    assert_eq!(finishing.await, FAILED);
+    assert!(late_writer.close().await.is_err());
+    for object in [late, landing] {
+        assert!(!memory.exists(object).await.expect("exists"), "{object}");
+    }
+}
+
+#[tokio::test]
+async fn a_request_whose_caller_stopped_waiting_is_removed_once_it_lands() {
+    let memory: Arc<dyn Storage> = Arc::new(MemoryStorage::new());
+    let (attempt, storage, gates) = gated(Arc::clone(&memory));
+    let (uploaded, put) = ("/warehouse/data/uploaded", "/warehouse/data/put");
+    let mut writer = storage.writer(uploaded).await.expect("open");
+    writer.write(Bytes::from_static(b"1")).await.expect("write");
+    let (upload, single) = (gates.hold(), gates.hold());
+    let mut closing = writer.close();
+    assert!(poll!(closing.as_mut()).is_pending());
+    let mut putting = storage.write(put, Bytes::from_static(b"2"));
+    assert!(poll!(putting.as_mut()).is_pending());
+    upload.arrived.await.expect("arrived");
+    single.arrived.await.expect("arrived");
+    drop((closing, putting));
+    let mut finishing = Box::pin(attempt.finish(FAILED));
+    let first = poll!(finishing.as_mut());
+    upload.open.send(()).expect("open");
+    single.open.send(()).expect("open");
+    upload.served.await.expect("served");
+    single.served.await.expect("served");
+    let mut landed = Vec::new();
+    for object in [uploaded, put] {
+        if memory.exists(object).await.expect("exists") {
+            landed.push(object);
+        }
+    }
+    assert!(
+        !first.is_ready() || landed.is_empty(),
+        "{landed:?} landed after their failed statement had ended"
+    );
+    let outcome = match finished(first) {
+        Some(outcome) => outcome,
+        None => finishing.await,
+    };
+    assert_eq!(outcome, FAILED);
+    for object in [uploaded, put] {
+        assert!(!memory.exists(object).await.expect("exists"), "{object}");
+    }
 }
