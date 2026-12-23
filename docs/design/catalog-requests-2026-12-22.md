@@ -575,6 +575,12 @@ A retried commit loads the table again and sends the update again: two requests 
 from the table above. `test_a_retried_commit_loads_the_table_again` pins the sequence for both clients:
 load, reload, update refused, reload, update.
 
+The vendored lost-reply drills (`crates/catalog/glue/tests/commit_lost_reply_drill` and the S3 Tables
+one) count the table reads of one commit at the service. Each now sees one read fewer: the reload, and no
+second pointer read before the update. An update that is resent unchanged after a throttled or a 503 answer
+reads nothing more; a commit whose reply was lost and is reconciled reads the table once more to find out,
+as before. The refused-connection drill now refuses the connection after that one read.
+
 ## Freshness
 
 A statement sees each table as the catalog has it when the statement first names it, and the next
