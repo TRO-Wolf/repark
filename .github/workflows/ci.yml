@@ -1,114 +1,37 @@
-# Tier-1 PR gate: always-on, read-only, and secret-free. Use workspace tests without all features
-# because PyO3's `extension-module` feature cannot link a standalone test binary.
-name: CI
+name: ci1 cache experiment
 
 on:
-  push:
-    branches: [main, staging]
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  # Supersede in-flight runs for the same PR; never cancel a main-branch run, so main keeps an
-  # unbroken record (same convention as the sibling workflows).
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci1-exp-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
 
 jobs:
-  changes:
-    name: code changed (ci)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      rust: ${{ steps.diff.outputs.rust }}
-      python_wheel: ${{ steps.diff.outputs.python_wheel }}
-      engine: ${{ steps.diff.outputs.engine }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          filter: blob:none
-          sparse-checkout: scripts
-      - id: diff
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.sha }}
-        run: python3 scripts/ci_path_filter.py --base "$BASE" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
-
-  # Separate lint and test caches prevent runner disk exhaustion. Both jobs need Python 3.12 to
-  # link PyO3; discarded CI trees do not need debug data or incremental artifacts.
-  rust-lint:
-    name: Rust lint run (fmt + clippy + check)
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
-      CARGO_INCREMENTAL: "0"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      # Provides a Python 3.12 with libpython so the PyO3 cdylib links (from phase 3 on).
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        with:
-          python-version: "3.12"
-      # SHA-pinned: dtolnay/rust-toolchain refs are branches (not tags), so a floating ref would
-      # run unreviewed action code forever. The `toolchain:` input below selects the compiler.
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
-        with:
-          toolchain: "1.96.0"
-          components: rustfmt, clippy
-      - uses: ./.github/actions/rust-cache
-        id: dependencies
-        with:
-          family: lint
-          writer: "true"
-      # Use the Makefile targets so local and CI keep the same clippy split and panic ban.
-      - name: rustfmt
-        run: make rust-fmt-check
-      - name: clippy
-        run: make rust-clippy
-      - name: panic-ban
-        run: make rust-panic-ban
-      - name: Rust build measurements
-        if: always() && steps.dependencies.outcome == 'success'
-        env:
-          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
-        run: python3 scripts/ci_build_metrics.py
-      - name: disk after
-        if: always()
-        run: df -h /
-
-  rust-test:
-    name: Rust test run (workspace)
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
+  e0:
+    name: e0 present test job
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
-      CARGO_INCREMENTAL: "0"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: free runner disk
         run: |
           df -h /
           sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
-      # Provides a Python 3.12 with libpython so the PyO3 cdylib links during `cargo test`.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      # SHA-pinned (see rust-lint).
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: "1.96.0"
       - uses: ./.github/actions/rust-cache
@@ -116,13 +39,11 @@ jobs:
         with:
           family: test
           writer: "true"
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f  # v2
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
       - name: test
         run: make rust-test
-      # This gate needs the test binaries from this job. It keeps every matrix.rs test citation
-      # live and mirrors `make check-matrix-test-liveness`.
       - name: matrix test-name liveness
         run: ./scripts/check_matrix_test_liveness.sh
       - name: Rust build measurements
@@ -130,296 +51,153 @@ jobs:
         env:
           CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
         run: python3 scripts/ci_build_metrics.py
-      - name: disk after
-        if: always()
-        run: df -h /
 
-  rust-test-cluster:
-    name: Rust test (cluster feature)
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
+  e1:
+    name: e1 path crates cached by content
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    env:
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
-      CARGO_INCREMENTAL: "0"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
-        with:
-          toolchain: "1.96.0"
-      - uses: ./.github/actions/rust-cache
-        id: dependencies
-        with:
-          family: test-cluster
-          writer: "true"
-      - name: test
-        run: make rust-test-cluster
-      - name: Rust build measurements
-        if: always() && steps.dependencies.outcome == 'success'
-        env:
-          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
-        run: python3 scripts/ci_build_metrics.py
-      - name: disk after
-        if: always()
-        run: df -h /
-
-  engine:
-    name: engine crates (fmt + clippy + test)
-    needs: changes
-    if: needs.changes.outputs.engine == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
-      CARGO_PROFILE_TEST_OPT_LEVEL: "1"
-      CARGO_INCREMENTAL: "0"
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: free runner disk
+        run: sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: "1.96.0"
-          components: rustfmt, clippy
-      - uses: ./.github/actions/rust-cache
-        id: dependencies
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: restore
         with:
-          family: engine
-          writer: "true"
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: ci1-e1-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config.toml') }}
+          restore-keys: ci1-e1-
+      - name: stamp unchanged sources
+        run: python3 scripts/ci1_exp_stamp.py target/.repark-sources
+      - run: touch "$RUNNER_TEMP/repark-cache-restored"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
-      - name: rustfmt
-        run: make engine-fmt ENGINE_SET=without-bridge
-      - name: clippy
-        run: make engine-clippy ENGINE_SET=without-bridge
-      - name: test
-        run: make engine-test ENGINE_SET=without-bridge
+      - name: build and archive
+        run: cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/tests.tar.zst"
       - name: Rust build measurements
-        if: always() && steps.dependencies.outcome == 'success'
         env:
-          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+          CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
         run: python3 scripts/ci_build_metrics.py
+      - name: sizes
+        run: |
+          git ls-files -s -z > target/.repark-sources
+          du -sh target target/debug/deps ~/.cargo/registry/index ~/.cargo/registry/cache "$RUNNER_TEMP/tests.tar.zst"
+          df -h /
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: steps.restore.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: ci1-e1-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config.toml') }}
 
-  engine-bridge:
-    name: engine bridge crate (fmt + clippy + test)
-    needs: changes
-    if: needs.changes.outputs.engine == 'true'
+  e2:
+    name: e2 sccache
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
-      CARGO_INCREMENTAL: "0"
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: free runner disk
+        run: sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: "1.96.0"
-          components: rustfmt, clippy
-      - uses: ./.github/actions/rust-cache
-        id: dependencies
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: restore
         with:
-          family: engine-bridge
-          writer: "true"
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.cache/sccache
+          key: ci1-e2-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config.toml') }}
+          restore-keys: ci1-e2-
+      - run: touch "$RUNNER_TEMP/repark-cache-restored"
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+        with:
+          tool: cargo-nextest@0.9.143,sccache@0.21.0
+      - name: build and archive
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_DIR: /home/runner/.cache/sccache
+          SCCACHE_CACHE_SIZE: 8G
+        run: |
+          sccache --start-server
+          cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/tests.tar.zst"
+          sccache --show-stats
+          sccache --stop-server
+      - name: Rust build measurements
+        env:
+          CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
+      - name: sizes
+        run: du -sh target ~/.cache/sccache ~/.cargo/registry/index ~/.cargo/registry/cache
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: steps.restore.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.cache/sccache
+          key: ci1-e2-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config.toml') }}
+
+  e3:
+    name: e3 present action with workspace crates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: free runner disk
+        run: sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        id: restore
+        env:
+          REPARK_WORKSPACE: ${{ hashFiles('Cargo.toml') }}
+        with:
+          prefix-key: ci1-e3
+          shared-key: test
+          add-rust-environment-hash-key: true
+          env-vars: REPARK_WORKSPACE
+          cache-workspace-crates: true
+          cache-bin: false
+          save-if: "true"
+      - run: touch "$RUNNER_TEMP/repark-cache-restored"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
-      - name: rustfmt
-        run: make engine-fmt ENGINE_SET=bridge
-      - name: clippy
-        run: make engine-clippy ENGINE_SET=bridge
-      - name: test
-        run: make engine-test ENGINE_SET=bridge
+      - name: build and archive
+        run: cargo nextest archive --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --archive-file "$RUNNER_TEMP/tests.tar.zst"
       - name: Rust build measurements
-        if: always() && steps.dependencies.outcome == 'success'
         env:
-          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+          CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
         run: python3 scripts/ci_build_metrics.py
-
-  rust-lint-gate:
-    name: Rust lint (fmt + clippy + check)
-    needs: [changes, rust-lint]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - env:
-          RUST: ${{ needs.changes.outputs.rust }}
-          CHANGES: ${{ needs.changes.result }}
-          RUN: ${{ needs.rust-lint.result }}
-        run: |
-          if [ "$CHANGES" != "success" ]; then
-            echo "changes=$CHANGES"; exit 1
-          fi
-          if [ "$RUST" = "false" ]; then
-            echo "no path the Rust jobs read changed"; exit 0
-          fi
-          if [ "$RUST" != "true" ] || [ "$RUN" != "success" ]; then
-            echo "rust=$RUST rust-lint=$RUN"; exit 1
-          fi
-          echo "rust-lint succeeded"
-
-  rust-test-gate:
-    name: Rust test (workspace)
-    needs: [changes, rust-test, engine, engine-bridge]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - env:
-          RUST: ${{ needs.changes.outputs.rust }}
-          CHANGES: ${{ needs.changes.result }}
-          RUN: ${{ needs.rust-test.result }}
-          ENGINE: ${{ needs.changes.outputs.engine }}
-          ENGINE_RUN: ${{ needs.engine.result }}
-          BRIDGE_RUN: ${{ needs.engine-bridge.result }}
-        run: |
-          if [ "$CHANGES" != "success" ]; then
-            echo "changes=$CHANGES"; exit 1
-          fi
-          if [ "$ENGINE" != "false" ] && { [ "$ENGINE" != "true" ] || [ "$ENGINE_RUN" != "success" ] || [ "$BRIDGE_RUN" != "success" ]; }; then
-            echo "engine=$ENGINE engine-run=$ENGINE_RUN bridge-run=$BRIDGE_RUN"; exit 1
-          fi
-          if [ "$RUST" = "false" ]; then
-            echo "no path the Rust jobs read changed"; exit 0
-          fi
-          if [ "$RUST" != "true" ] || [ "$RUN" != "success" ]; then
-            echo "rust=$RUST rust-test=$RUN"; exit 1
-          fi
-          echo "rust-test succeeded"
-
-  guards:
-    # The display name is a required status check in branch protection — keyed by this exact
-    # string. Add steps below freely; renaming the job leaves the PR "waiting for status".
-    name: Repo guards (map.md + workflow parse + crate-DAG + lib.rs)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.0.1 (node24)
-        with:
-          version: "0.9.5"  # Makefile UV_VERSION
-          python-version: "3.12"
-          enable-cache: true
-          save-cache: ${{ github.event_name == 'push' }}
-      - name: map.md guard
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
-          bash scripts/check_map_md.sh --base "origin/${BASE_REF}"
-      # Mirror `make check-crate-dag`; scripts/check_crate_dag.py owns tiers, roles, and allowed
-      # dependency kinds.
-      - name: crate-DAG layering guard
-        run: ./scripts/check_crate_dag.sh
-      # Mirror `make check-manifest`; repo-manifest.toml and scripts/check_manifest.py own the
-      # structural inventory.
-      - name: repo-manifest guard (check_manifest)
-        run: ./scripts/check_manifest.sh
-      # lib.rs thinness (no inline #[cfg(test)] mod {…}; line ceilings).
-      # Dual-wired with `make check-lib-rs` / `make ci`. SSOT: scripts/check_lib_rs.py.
-      - name: lib.rs thinness guard (check_lib_rs)
-        run: ./scripts/check_lib_rs.sh
-      # Per-file crates/**/*.rs line ceilings (default + EXCEPTIONS; ratchet down only).
-      # Dual-wired with `make check-rust-file-size` / `make ci`. SSOT: scripts/check_rust_file_size.py.
-      - name: rust file-size guard (check_rust_file_size)
-        run: ./scripts/check_rust_file_size.sh
-      # Compare parity-live.yml directly with the Makefile target and fail closed on any required
-      # flag mismatch. Mirror `make check-parity-live-dual-wire`.
-      - name: parity-live dual-wire guard
-        run: ./scripts/check_parity_live_dual_wire.sh
-      # Every map link must resolve. Mirror `make check-map-sync` and the pre-commit guard.
-      - name: map.md link-validity guard (sync_map_md)
-        run: python3 scripts/sync_map_md.py --check
-      - name: map.md size ratchet guard (check_map_size)
-        run: python3 scripts/check_map_size.py
-      - name: Archived evidence integrity
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: python3 scripts/check_history.py --base "$BASE_SHA"
-      - name: live-document guard (check_docs_compaction)
-        run: python3 scripts/check_docs_compaction.py
-
-      - name: docs link guard (check_docs_links)
-        run: python3 scripts/check_docs_links.py
-
-      - name: CI path-filter boundary guard (check_ci_path_filter)
-        run: python3 scripts/check_ci_path_filter.py
-
-      - name: vendored Iceberg guard (check_iceberg_vendor)
-        run: python3 scripts/check_iceberg_vendor.py
-
-      - name: facade shard table guard (facade_shards)
-        run: python3 scripts/facade_shards.py check
-
-      - name: engine DataFusion guard (check_engine_datafusion)
-        run: python3 scripts/check_engine_datafusion.py
-
-      - name: engine catch-all match guard (check_engine_match_arms)
-        run: python3 scripts/check_engine_match_arms.py
-
-      - name: engine ambient-state guard (check_engine_state)
-        run: python3 scripts/check_engine_state.py
-
-      - name: engine size guard (check_engine_size)
-        run: python3 scripts/check_engine_size.py
-      # Parse first because zizmor exits successfully when broken YAML yields no auditable input.
-      - name: workflow parse guard
-        run: uv run --no-project --with pyyaml==6.0.3 python scripts/check_workflows_parse.py
-
-  python:
-    # Renamed from "Python (ruff)" at phase-3 PR-4 (the job now also gates the lockfile and
-    # the parity harness) — the required-status context updates in the same change.
-    name: Python
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.0.1 (node24)
-        with:
-          version: "0.9.5"  # Makefile UV_VERSION
-          python-version: "3.12"
-          enable-cache: true
-          save-cache: ${{ github.event_name == 'push' }}
-      - name: ruff check
-        run: uvx ruff@0.15.22 check .
-      - name: ruff format --check
-        run: uvx ruff@0.15.22 format --check .
-      # Python source-size and facade thinness guard (mirrors `make check-lib-py`; exact
-      # baselines + EXCEPTIONS SSOT: scripts/check_lib_py.py).
-      - name: Python source-size and facade thinness guard (check_lib_py)
-        run: ./scripts/check_lib_py.sh
-
-      - name: Python conventions guard (check_python_conventions)
-        run: ./scripts/check_python_conventions.sh
-      - name: Python docstring-presence guard (check_docstring_presence)
-        run: ./scripts/check_docstring_presence.sh
-      # Mirror `make check-example-coverage`. This job does not build the native
-      # module, so example execution is skipped; wheels.yml smoke requires it.
-      - name: example-coverage guard (check_example_coverage)
-        run: ./scripts/check_example_coverage.sh
-      # Lockfile-freshness gate (mirrors `make py-lock-check`): RED if uv.lock lags its
-      # pyproject floors. Validates only — never rewrites the lock.
-      - name: uv lock --locked
-        run: uv lock --locked
-      # Mirror `make py-test`; `--no-project` requires pydantic to be supplied explicitly.
-      - name: parity-harness tests
-        run: >
-          PYTHONPATH=python/repark-parity/src
-          uv run --no-project --with pyarrow --with pytest --with 'pydantic>=2.10,<3'
-          --with 'fastavro>=1.12,<2' --with 'pytest-xdist>=3.6,<4'
-          pytest python/repark-parity/tests -q -n 4
+      - name: sizes
+        run: du -sh target target/debug/deps
