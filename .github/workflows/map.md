@@ -23,8 +23,9 @@ Only `aws-acceptance.yml` uses live AWS, with environment approval and OIDC.
 
 | Workflow | What |
 |---|---|
-| `ci.yml` | Tier 1 on PRs and pushes. The [classifier](../../scripts/ci_path_filter.py) selects workspace lint, workspace tests, cluster tests and two engine jobs. Workspace tests run nextest, doctests and matrix liveness. Engine and bridge jobs run their own fmt, Clippy and nextest. Required lint and test checks fail on unknown classifications or missing selected jobs. Repository guards and Python run on every change. Python runs Ruff, the `check_lib_py` Python source-size + facade thinness guard, conventions, docstrings, example coverage, lock validation and the parity harness. The [boundary guard](../../scripts/check_ci_path_filter.py) verifies reads outside crates and dependencies on engine crates. |
+| `ci.yml` | Tier 1 on PRs and pushes. The [classifier](../../scripts/ci_path_filter.py) selects workspace lint, workspace tests and two engine jobs. `Rust test build (workspace)` compiles the test binaries once into a nextest archive and runs the doctests and matrix liveness; three `Rust test run` partitions (`make rust-test-partition`, `count:k/3`) run that archive, and the required `Rust test (workspace)` gate needs the build and every partition (CI-1, 2026-12-23: partitions disjoint and together the whole suite, 9,498 tests and 100 ignored). Engine and bridge jobs run their own fmt, Clippy and nextest. Required lint and test checks fail on unknown classifications or missing selected jobs. Repository guards and Python run on every change. Python runs Ruff, the `check_lib_py` Python source-size + facade thinness guard, conventions, docstrings, example coverage, lock validation and the parity harness. The [boundary guard](../../scripts/check_ci_path_filter.py) verifies reads outside crates and dependencies on engine crates. |
 | `cache-warm.yml` | Weekly on the default branch and manual on demand. Reuses the six build configurations below. Exact hits skip compilation only in the warmer. Push jobs already populate dependencies, so there is no parallel push warmer. |
+| `cluster-nightly.yml` | `Rust test (cluster feature)`, `make rust-test-cluster` for the frozen Ballista crate, left the pull-request path (owner, D24): nightly at 04:37 UTC and on dispatch. A schedule runs from `main`, so the job checks out `staging` on a schedule and the dispatched ref otherwise; it starts once the file reaches `main`. Not a required check. |
 | `cargo-deny.yml` | Rust license / banned / duplicate checks ([../../deny.toml](../../deny.toml)). **Always-run on PRs** — required check; see the zizmor row. A Monday 06:00 UTC cron (CI speed packet 2) reds a new advisory without a manifest change; it is the one RustSec gate in CI since `audit.yml` was retired (owner, 2026-12-07). |
 | `safety.yml` | Reuse the wheel from smoke, nightly or release for [M0 checks](../../python/repark-parity/src/repark_parity/safety/map.md). Required by smoke and before publication. |
 | `smoke.yml` | For affected PRs and pushes, build one locked `ci` wheel on Ubuntu 24.04 with Python 3.12. The import check, seven facade shards, dbt, examples and M0 safety consume the same `wheel-ci` artifact concurrently. [Shard membership](../../python/repark/tests/facade_shards.tsv) is checked by `make check-facade-shards`. The required `build + import smoke (debug, host)` gate verifies all selected results. PRs run affected safety cases and merged builds run the full set. The import job also checks the shadow grid on pushes and PRs targeting main. No publishing, tags or manual triggers. |
@@ -40,12 +41,9 @@ Only `aws-acceptance.yml` uses live AWS, with environment approval and OIDC.
 
 ## Rust build performance
 
-[The shared action](../actions/rust-cache/action.yml) keys dependencies by build family,
-runner, compiler, flags, Cargo manifests and lockfile. The virtual root manifest and wheel
-configuration are explicit inputs. The six families are `lint`, `test`, `test-cluster`,
-`engine`, `engine-bridge` and `wheel`. Keep each warmer's toolchain, features and profile
-aligned with its consumer. Only successful push jobs and authorized warming jobs on
-`main` and `staging` save. PRs restore dependencies and compile their own workspace.
+[The shared action](../actions/rust-cache/action.yml) and [its save step](../actions/rust-cache/save/action.yml) cache a family's whole build, dependencies and path crates. [The script](../../scripts/ci_rust_cache.py) keys it by family, runner, compiler, build environment, every Cargo manifest, the lockfile (and `python/repark/pyproject.toml` for `wheel`), then the commit. A pull request restores the newest build of its graph, else of its family, else the older `repark-v6` dependency cache; a trusted run only its own graph or `repark-v6`, so a cache holds one lineage.
+The save step records each tracked file's blob and time in `target/.repark-sources`; the restore gives every unchanged file that time and leaves a changed one at checkout time, so Cargo rebuilds only changed crates and those above them. Families: `lint`, `test`, `test-cluster`, `engine`, `engine-bridge`, `wheel`; keep each warmer aligned with its consumer.
+Only successful push jobs and authorized warming jobs on `main` and `staging` save, as their last step; a pull request never does. Measurements and reasons: [CI-1](../../docs/perf/ci-round-2026-12-22.md).
 Only smoke and its warmer override the CI profile to compile `repark-core` and `repark-spark` at level 0. Wheels stay within their run. Release and live AWS profiles are unchanged.
 
 The engine job and warmer use Cargo test optimization level 1 with debug assertions. [Nextest](../../.config/nextest.toml) starts the longest grids first.
@@ -56,8 +54,7 @@ Use `python3 scripts/ci_performance.py --limit 5` for cache use and successful P
 intervals since restore, package counts, external rebuilds, runner capacity and the five longest units (one per package, times can overlap).
 Compare the same revision on a cold run and two warm reruns. Check actual end-to-end
 smoke time and the slowest parallel job. A warning flags ten or more external rebuilds after an exact hit.
-Inspect inputs and cache storage before rotating the prefix. Keys are immutable and
-rotating all six incurs a cold build. No credentials or compiled tools go into these caches.
+Inspect inputs and cache storage before rotating the prefix. Keys are immutable and rotating all six incurs a cold build. No credentials or compiled tools go into these caches.
 
 **Deferred workflows**
 

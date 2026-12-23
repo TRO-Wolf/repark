@@ -23,6 +23,7 @@ class Job(NamedTuple):
 EVERY_JOB: tuple[str, ...] = (
     "scripts/ci_path_filter.py",
     "scripts/ci_build_metrics.py",
+    "scripts/ci_rust_cache.py",
     ".github/actions/rust-cache/**",
     ".gitattributes",
 )

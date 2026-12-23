@@ -84,9 +84,13 @@ jobs:
       - name: disk after
         if: always()
         run: df -h /
+      - uses: ./.github/actions/rust-cache/save
+        with:
+          key: ${{ steps.dependencies.outputs.key }}
+          save: ${{ steps.dependencies.outputs.save }}
 
   rust-test:
-    name: Rust test run (workspace)
+    name: Rust test build (workspace)
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-24.04
@@ -119,12 +123,21 @@ jobs:
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f  # v2
         with:
           tool: cargo-nextest@0.9.143
-      - name: test
-        run: make rust-test
+      - name: build the test archive
+        run: make rust-test-archive NEXTEST_ARCHIVE="$RUNNER_TEMP/workspace-tests.tar.zst"
+      - name: doctests
+        run: python3 scripts/run_doctests.py
       # This gate needs the test binaries from this job. It keeps every matrix.rs test citation
       # live and mirrors `make check-matrix-test-liveness`.
       - name: matrix test-name liveness
         run: ./scripts/check_matrix_test_liveness.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rust-tests
+          path: ${{ runner.temp }}/workspace-tests.tar.zst
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
       - name: Rust build measurements
         if: always() && steps.dependencies.outcome == 'success'
         env:
@@ -133,39 +146,38 @@ jobs:
       - name: disk after
         if: always()
         run: df -h /
+      - uses: ./.github/actions/rust-cache/save
+        with:
+          key: ${{ steps.dependencies.outputs.key }}
+          save: ${{ steps.dependencies.outputs.save }}
 
-  rust-test-cluster:
-    name: Rust test (cluster feature)
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
+  rust-test-run:
+    name: Rust test run (workspace, partition ${{ matrix.partition }} of 3)
+    needs: rust-test
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    env:
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      CARGO_PROFILE_TEST_DEBUG: "0"
-      CARGO_INCREMENTAL: "0"
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        partition: [1, 2, 3]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          toolchain: "1.96.0"
-      - uses: ./.github/actions/rust-cache
-        id: dependencies
+          python-version: "3.12"
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
-          family: test-cluster
-          writer: "true"
+          tool: cargo-nextest@0.9.143
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: rust-tests
+          path: ${{ runner.temp }}/rust-tests
       - name: test
-        run: make rust-test-cluster
-      - name: Rust build measurements
-        if: always() && steps.dependencies.outcome == 'success'
         env:
-          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
-        run: python3 scripts/ci_build_metrics.py
-      - name: disk after
-        if: always()
-        run: df -h /
+          PARTITION: ${{ matrix.partition }}
+        run: make rust-test-partition NEXTEST_ARCHIVE="$RUNNER_TEMP/rust-tests/workspace-tests.tar.zst" TEST_PARTITION="$PARTITION/3"
 
   engine:
     name: engine crates (fmt + clippy + test)
@@ -205,6 +217,10 @@ jobs:
         env:
           CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
         run: python3 scripts/ci_build_metrics.py
+      - uses: ./.github/actions/rust-cache/save
+        with:
+          key: ${{ steps.dependencies.outputs.key }}
+          save: ${{ steps.dependencies.outputs.save }}
 
   engine-bridge:
     name: engine bridge crate (fmt + clippy + test)
@@ -243,6 +259,10 @@ jobs:
         env:
           CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
         run: python3 scripts/ci_build_metrics.py
+      - uses: ./.github/actions/rust-cache/save
+        with:
+          key: ${{ steps.dependencies.outputs.key }}
+          save: ${{ steps.dependencies.outputs.save }}
 
   rust-lint-gate:
     name: Rust lint (fmt + clippy + check)
@@ -269,7 +289,7 @@ jobs:
 
   rust-test-gate:
     name: Rust test (workspace)
-    needs: [changes, rust-test, engine, engine-bridge]
+    needs: [changes, rust-test, rust-test-run, engine, engine-bridge]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -278,6 +298,7 @@ jobs:
           RUST: ${{ needs.changes.outputs.rust }}
           CHANGES: ${{ needs.changes.result }}
           RUN: ${{ needs.rust-test.result }}
+          PARTITIONS: ${{ needs.rust-test-run.result }}
           ENGINE: ${{ needs.changes.outputs.engine }}
           ENGINE_RUN: ${{ needs.engine.result }}
           BRIDGE_RUN: ${{ needs.engine-bridge.result }}
@@ -291,10 +312,10 @@ jobs:
           if [ "$RUST" = "false" ]; then
             echo "no path the Rust jobs read changed"; exit 0
           fi
-          if [ "$RUST" != "true" ] || [ "$RUN" != "success" ]; then
-            echo "rust=$RUST rust-test=$RUN"; exit 1
+          if [ "$RUST" != "true" ] || [ "$RUN" != "success" ] || [ "$PARTITIONS" != "success" ]; then
+            echo "rust=$RUST rust-test=$RUN rust-test-run=$PARTITIONS"; exit 1
           fi
-          echo "rust-test succeeded"
+          echo "rust-test and every rust-test-run partition succeeded"
 
   guards:
     # The display name is a required status check in branch protection — keyed by this exact
