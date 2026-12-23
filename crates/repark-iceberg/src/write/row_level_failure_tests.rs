@@ -201,13 +201,30 @@ fn shapes() -> Vec<Shape> {
 }
 
 async fn settled(table: &Fixture, expected: &HashSet<PathBuf>) -> HashSet<PathBuf> {
+    let mut found = table.every_file();
     for _ in 0..200 {
-        if table.every_file() == *expected {
+        if found == *expected {
             break;
         }
         tokio::time::sleep(Duration::from_millis(10)).await;
+        found = table.every_file();
     }
-    table.every_file()
+    found
+}
+
+async fn every_call_ended(faults: &Faults, case: &str) {
+    let runtime = tokio::runtime::Handle::current().metrics();
+    for _ in 0..3000 {
+        if runtime.num_alive_tasks() == 0 && faults.open_writers() == 0 {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!(
+        "{case}: {} tasks alive and {} writers open thirty seconds after the statement ended",
+        runtime.num_alive_tasks(),
+        faults.open_writers()
+    );
 }
 
 async fn fail_at_every_call(statement: Statement, fault: Fault) {
@@ -255,13 +272,7 @@ async fn fail_at_every_call(statement: Statement, fault: Fault) {
                     assert_eq!(table.every_file(), before, "{case}");
                 }
             }
-            for _ in 0..200 {
-                if faults.open_writers() == 0 {
-                    break;
-                }
-                tokio::time::sleep(Duration::from_millis(10)).await;
-            }
-            assert_eq!(faults.open_writers(), 0, "{case}");
+            every_call_ended(&faults, &case).await;
             if path.ends_with(".metadata.json") {
                 assert!(table.every_file().is_superset(&before), "{case}");
                 before = table.every_file();
