@@ -159,7 +159,13 @@ the catalog writes a version name again after it was taken. So two files at one 
 whatever the inode numbers and the clock do. Both fields stand in the first few hundred bytes of every
 metadata file that Iceberg Java and iceberg-rust write. The catalog reads the first 8 KiB through the
 descriptor whose values it takes, so the values and the fields describe one file, and reads on only if
-the fields are not there. A gzip metadata file is read whole.
+the two fields are not both there or the last value read runs to the end of those 8 KiB, where a number
+could be cut in two. A gzip metadata file is unpacked the same way: the first 8 KiB of its text, and
+the rest only under the same two conditions.
+For a gzip file damaged after those 8 KiB of text the head is therefore the one they name, as for a
+plain file cut there, where unpacking it whole gave an error. Its metadata still cannot be read, so a
+lookup of it fails as before. Its message takes the short form a damaged plain file gets as well:
+"Trying to read compressed metadata file", without the file's path and the end-of-file cause.
 
 Every place that drew the conclusion "this is the file, or the directory, I saw before":
 
@@ -312,6 +318,15 @@ runs `load_table`, `table_exists`, `drop_table`, `create_table` and a commit in 
 drops and creates the name 300 times. Before this change a lookup was handed "Failed to read file
 …/v1.metadata.json" or "Metadata file for version 1 is missing", or `CREATE TABLE` "Failed to create
 directory": "File exists" or "No such file or directory".
+
+Since #1672 (2026-12-23) the two collision tests make their collision and no longer wait for the file
+system to bring it about. Before the drop a second hard link keeps the dropped version file's inode.
+Once the table exists again, the new version file's bytes are written into that inode, it is moved onto
+the version file's name and given the old modification time, and the four values are asserted before
+the statement under test, on ext4 and on tmpfs alike. The session test compares two tables made by
+`CREATE TABLE` alone and tells them apart by column name (`id`, then `nr`), because a version file
+written after an insert carries a random snapshot id whose number of digits changes the file's length.
+The counts in the paragraph above were taken with the tests as they were before.
 
 The two-process race of the review kit, 100 rounds of an `INSERT` writer against a drop, and against a
 drop and a create, gave `PROBLEMS 0` on every wheel of this change. Its writer was refused with "not
