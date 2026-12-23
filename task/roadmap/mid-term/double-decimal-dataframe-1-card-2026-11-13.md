@@ -5,7 +5,7 @@ ruling of 2026-11-13, about 20:50 UTC, verbatim "defaults" (these two doors are 
 label-blocking card). **Sources:** that unit's inventory critic (M6, M7) and
 [its evidence](../../wo/double-decimal-store-round-1/map.md).
 
-**Status:** filed, not dispatched. Severity **S1** (a wrong write through `writeTo`). **Label-blocking.**
+**Status:** the `F.expr` door is fixed on `staging` by #1661, 2026-12-22 ([measurement and design](../../../docs/design/fexpr-decimal-literal-2026-12-22.md)); the `na.fill` door is open. Severity **S1** (a wrong write through `writeTo`). **Label-blocking.**
 
 ## Measured (main, RePark against Spark 4.1.2, ANSI on; the critic's probes)
 

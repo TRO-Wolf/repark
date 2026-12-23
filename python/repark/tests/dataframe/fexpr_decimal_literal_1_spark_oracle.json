@@ -1,0 +1,14294 @@
+{
+"cells": {
+"false": {
+"aggregate/avg(0.1)": {
+"rows": [
+[
+"Decimal('0.10000')"
+]
+],
+"type": "decimal(5,5)"
+},
+"aggregate/avg(d + 0.5)": {
+"rows": [
+[
+"Decimal('0.530000')"
+]
+],
+"type": "decimal(15,6)"
+},
+"aggregate/count_if(db >= 0.1 + 0.2)": {
+"rows": [
+[
+"3"
+]
+],
+"type": "bigint"
+},
+"aggregate/max(coalesce(d, 0.5))": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(10,2)"
+},
+"aggregate/max(coalesce(s, 0.5))": {
+"rows": [
+[
+"'1.25'"
+]
+],
+"type": "string"
+},
+"aggregate/percentile_approx(db, 0.5)": {
+"rows": [
+[
+"0.3"
+]
+],
+"type": "double"
+},
+"aggregate/sum(0.1 * i)": {
+"rows": [
+[
+"Decimal('0.2')"
+]
+],
+"type": "decimal(22,1)"
+},
+"aggregate/sum(0.1)": {
+"rows": [
+[
+"Decimal('0.6')"
+]
+],
+"type": "decimal(11,1)"
+},
+"aggregate/sum(d * 1.1)": {
+"rows": [
+[
+"Decimal('0.165')"
+]
+],
+"type": "decimal(23,3)"
+},
+"aggregate/sum(d) FILTER (WHERE d > 0.1 + 0.2)": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(20,2)"
+},
+"aggregate/sum(f * 1.1)": {
+"rows": [
+[
+"0.16500001475214954"
+]
+],
+"type": "double"
+},
+"filter/0.1 + 0.2 = d": {
+"ids": [
+1
+]
+},
+"filter/0.1 + 0.2 = db": {
+"ids": [
+1
+]
+},
+"filter/0.1 + 0.2 = f": {
+"ids": []
+},
+"filter/0.1 + 0.2 = i": {
+"ids": []
+},
+"filter/0.1 + 0.2 = l": {
+"ids": []
+},
+"filter/0.1 + 0.2 = s": {
+"ids": [
+1,
+6
+]
+},
+"filter/CASE WHEN d = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": [
+1
+]
+},
+"filter/CASE WHEN db = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": [
+1
+]
+},
+"filter/CASE WHEN f = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": []
+},
+"filter/CASE WHEN i = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": []
+},
+"filter/CASE WHEN l = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": []
+},
+"filter/CASE WHEN s = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": [
+1,
+6
+]
+},
+"filter/NOT (d = 0.3)": {
+"ids": [
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (db = 0.3)": {
+"ids": [
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (f = 0.3)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (i = 0.3)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (l = 0.3)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (s = 0.3)": {
+"ids": [
+2,
+3,
+4
+]
+},
+"filter/coalesce(d, 0.0) = 0.0": {
+"ids": [
+5,
+6
+]
+},
+"filter/coalesce(db, 0.0) = 0.0": {
+"ids": [
+5
+]
+},
+"filter/coalesce(f, 0.0) = 0.0": {
+"ids": [
+5,
+6
+]
+},
+"filter/coalesce(i, 0.0) = 0.0": {
+"ids": [
+2,
+5,
+6
+]
+},
+"filter/coalesce(l, 0.0) = 0.0": {
+"ids": [
+2,
+5
+]
+},
+"filter/coalesce(s, 0.0) = 0.0": {
+"ids": [
+5
+]
+},
+"filter/d < 0.3": {
+"ids": [
+2,
+4,
+6
+]
+},
+"filter/d <=> 0.3": {
+"ids": [
+1
+]
+},
+"filter/d <> 0.3": {
+"ids": [
+2,
+3,
+4,
+6
+]
+},
+"filter/d = -1.5": {
+"ids": [
+4
+]
+},
+"filter/d = .3": {
+"ids": [
+1
+]
+},
+"filter/d = 0.1 + 0.2": {
+"ids": [
+1
+]
+},
+"filter/d = 0.3": {
+"ids": [
+1
+]
+},
+"filter/d = 0.3 OR d = 0.1": {
+"ids": [
+1,
+2
+]
+},
+"filter/d = 3e-1": {
+"ids": [
+1
+]
+},
+"filter/d >= 0.1 + 0.2": {
+"ids": [
+1,
+3
+]
+},
+"filter/d BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": [
+1,
+2
+]
+},
+"filter/d IN (0.3, 0.1)": {
+"ids": [
+1,
+2
+]
+},
+"filter/d NOT IN (0.3, 0.1)": {
+"ids": [
+3,
+4,
+6
+]
+},
+"filter/db < 0.3": {
+"ids": [
+2,
+4
+]
+},
+"filter/db <=> 0.3": {
+"ids": [
+1
+]
+},
+"filter/db <> 0.3": {
+"ids": [
+2,
+3,
+4,
+6
+]
+},
+"filter/db = -1.5": {
+"ids": [
+4
+]
+},
+"filter/db = .3": {
+"ids": [
+1
+]
+},
+"filter/db = 0.1 + 0.2": {
+"ids": [
+1
+]
+},
+"filter/db = 0.3": {
+"ids": [
+1
+]
+},
+"filter/db = 0.3 OR db = 0.1": {
+"ids": [
+1,
+2
+]
+},
+"filter/db = 3e-1": {
+"ids": [
+1
+]
+},
+"filter/db >= 0.1 + 0.2": {
+"ids": [
+1,
+3,
+6
+]
+},
+"filter/db BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": [
+1,
+2
+]
+},
+"filter/db IN (0.3, 0.1)": {
+"ids": [
+1,
+2
+]
+},
+"filter/db NOT IN (0.3, 0.1)": {
+"ids": [
+3,
+4,
+6
+]
+},
+"filter/f < 0.3": {
+"ids": [
+2,
+4,
+6
+]
+},
+"filter/f <=> 0.3": {
+"ids": []
+},
+"filter/f <> 0.3": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/f = -1.5": {
+"ids": [
+4
+]
+},
+"filter/f = .3": {
+"ids": []
+},
+"filter/f = 0.1 + 0.2": {
+"ids": []
+},
+"filter/f = 0.3": {
+"ids": []
+},
+"filter/f = 0.3 OR f = 0.1": {
+"ids": []
+},
+"filter/f = 3e-1": {
+"ids": []
+},
+"filter/f >= 0.1 + 0.2": {
+"ids": [
+1,
+3
+]
+},
+"filter/f BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": [
+2
+]
+},
+"filter/f IN (0.3, 0.1)": {
+"ids": []
+},
+"filter/f NOT IN (0.3, 0.1)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/i < 0.3": {
+"ids": [
+2,
+4,
+6
+]
+},
+"filter/i <=> 0.3": {
+"ids": []
+},
+"filter/i <> 0.3": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/i = -1.5": {
+"ids": []
+},
+"filter/i = .3": {
+"ids": []
+},
+"filter/i = 0.1 + 0.2": {
+"ids": []
+},
+"filter/i = 0.3": {
+"ids": []
+},
+"filter/i = 0.3 OR i = 0.1": {
+"ids": []
+},
+"filter/i = 3e-1": {
+"ids": []
+},
+"filter/i >= 0.1 + 0.2": {
+"ids": [
+1,
+3
+]
+},
+"filter/i BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": []
+},
+"filter/i IN (0.3, 0.1)": {
+"ids": []
+},
+"filter/i NOT IN (0.3, 0.1)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/l < 0.3": {
+"ids": [
+2,
+4
+]
+},
+"filter/l <=> 0.3": {
+"ids": []
+},
+"filter/l <> 0.3": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/l = -1.5": {
+"ids": []
+},
+"filter/l = .3": {
+"ids": []
+},
+"filter/l = 0.1 + 0.2": {
+"ids": []
+},
+"filter/l = 0.3": {
+"ids": []
+},
+"filter/l = 0.3 OR l = 0.1": {
+"ids": []
+},
+"filter/l = 3e-1": {
+"ids": []
+},
+"filter/l >= 0.1 + 0.2": {
+"ids": [
+1,
+3,
+6
+]
+},
+"filter/l BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": []
+},
+"filter/l IN (0.3, 0.1)": {
+"ids": []
+},
+"filter/l NOT IN (0.3, 0.1)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/s < 0.3": {
+"ids": [
+2,
+4
+]
+},
+"filter/s <=> 0.3": {
+"ids": [
+1,
+6
+]
+},
+"filter/s <> 0.3": {
+"ids": [
+2,
+3,
+4
+]
+},
+"filter/s = -1.5": {
+"ids": [
+4
+]
+},
+"filter/s = .3": {
+"ids": [
+1,
+6
+]
+},
+"filter/s = 0.1 + 0.2": {
+"ids": [
+1,
+6
+]
+},
+"filter/s = 0.3": {
+"ids": [
+1,
+6
+]
+},
+"filter/s = 0.3 OR s = 0.1": {
+"ids": [
+1,
+2,
+6
+]
+},
+"filter/s = 3e-1": {
+"ids": [
+1,
+6
+]
+},
+"filter/s >= 0.1 + 0.2": {
+"ids": [
+1,
+3,
+6
+]
+},
+"filter/s BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": [
+1,
+2,
+6
+]
+},
+"filter/s IN (0.3, 0.1)": {
+"ids": [
+1,
+2
+]
+},
+"filter/s NOT IN (0.3, 0.1)": {
+"ids": [
+3,
+4,
+6
+]
+},
+"literal/'0.3' IN (0.3, 0.1)": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/'0.30' IN (0.3, 0.1)": {
+"rows": [
+[
+"False"
+]
+],
+"type": "boolean"
+},
+"literal/(SELECT 0.1 + 0.2)": {
+"rows": [
+[
+"Decimal('0.3')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/(SELECT max(v) FROM VALUES (1.5), (2) AS t(v))": {
+"rows": [
+[
+"Decimal('2.0')"
+]
+],
+"type": "decimal(11,1)"
+},
+"literal/(SELECT sum(v) FROM VALUES (1.5), (2D) AS t(v))": {
+"rows": [
+[
+"3.5"
+]
+],
+"type": "double"
+},
+"literal/+1.25": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/- 1.25": {
+"rows": [
+[
+"Decimal('-1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/-(1.25)": {
+"rows": [
+[
+"Decimal('-1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/-0.0": {
+"rows": [
+[
+"Decimal('0.0')"
+]
+],
+"type": "decimal(1,1)"
+},
+"literal/-0.0D": {
+"rows": [
+[
+"-0.0"
+]
+],
+"type": "double"
+},
+"literal/-1.25": {
+"rows": [
+[
+"Decimal('-1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/-1.5BD": {
+"rows": [
+[
+"Decimal('-1.5')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/-128Y": {
+"rows": [
+[
+"-128"
+]
+],
+"type": "tinyint"
+},
+"literal/-1e2": {
+"rows": [
+[
+"-100.0"
+]
+],
+"type": "double"
+},
+"literal/-2147483648": {
+"rows": [
+[
+"-2147483648"
+]
+],
+"type": "int"
+},
+"literal/.5": {
+"rows": [
+[
+"Decimal('0.5')"
+]
+],
+"type": "decimal(1,1)"
+},
+"literal/.5e1": {
+"rows": [
+[
+"5.0"
+]
+],
+"type": "double"
+},
+"literal/0.0": {
+"rows": [
+[
+"Decimal('0.0')"
+]
+],
+"type": "decimal(1,1)"
+},
+"literal/0.1": {
+"rows": [
+[
+"Decimal('0.1')"
+]
+],
+"type": "decimal(1,1)"
+},
+"literal/0.1 * 0.2": {
+"rows": [
+[
+"Decimal('0.02')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/0.1 + 0.2": {
+"rows": [
+[
+"Decimal('0.3')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/0.1 + 0.2 = 0.3": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.1 + 0.2 = 0.3D": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.1 - 0.2": {
+"rows": [
+[
+"Decimal('-0.1')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/0.1 = '0.1'": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.1 = 0.1F": {
+"rows": [
+[
+"False"
+]
+],
+"type": "boolean"
+},
+"literal/0.10": {
+"rows": [
+[
+"Decimal('0.10')"
+]
+],
+"type": "decimal(2,2)"
+},
+"literal/0.12345678901234567890123456789012345678": {
+"rows": [
+[
+"Decimal('0.12345678901234567890123456789012345678')"
+]
+],
+"type": "decimal(38,38)"
+},
+"literal/0.123456789012345678901234567890123456789": {
+"error": "ArithmeticException"
+},
+"literal/0.1D + 0.2D = 0.3": {
+"rows": [
+[
+"False"
+]
+],
+"type": "boolean"
+},
+"literal/0.2 BETWEEN 0.1 AND 0.3": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.3 IN (0.1, 0.3)": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.3D IN (0.1, 0.3)": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/00.10": {
+"rows": [
+[
+"Decimal('0.10')"
+]
+],
+"type": "decimal(2,2)"
+},
+"literal/1 - 0.1": {
+"rows": [
+[
+"Decimal('0.9')"
+]
+],
+"type": "decimal(3,1)"
+},
+"literal/1 / 3.0": {
+"rows": [
+[
+"Decimal('0.333333')"
+]
+],
+"type": "decimal(8,6)"
+},
+"literal/1.0 / 0": {
+"rows": [
+[
+"None"
+]
+],
+"type": "decimal(7,6)"
+},
+"literal/1.0 / 3": {
+"rows": [
+[
+"Decimal('0.333333')"
+]
+],
+"type": "decimal(7,6)"
+},
+"literal/1.25": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/1.25 * 2": {
+"rows": [
+[
+"Decimal('2.50')"
+]
+],
+"type": "decimal(5,2)"
+},
+"literal/1.25BD": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/1.25D": {
+"rows": [
+[
+"1.25"
+]
+],
+"type": "double"
+},
+"literal/1.25F": {
+"rows": [
+[
+"1.25"
+]
+],
+"type": "float"
+},
+"literal/1.5 * 1e2": {
+"rows": [
+[
+"150.0"
+]
+],
+"type": "double"
+},
+"literal/1.5 + 1.5F": {
+"rows": [
+[
+"3.0"
+]
+],
+"type": "double"
+},
+"literal/1.5 + 1D": {
+"rows": [
+[
+"2.5"
+]
+],
+"type": "double"
+},
+"literal/1.5 + 5L": {
+"rows": [
+[
+"Decimal('6.5')"
+]
+],
+"type": "decimal(3,1)"
+},
+"literal/1.5 LIKE '1%'": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/1.5e-3": {
+"rows": [
+[
+"0.0015"
+]
+],
+"type": "double"
+},
+"literal/123456789.123456789": {
+"rows": [
+[
+"Decimal('123456789.123456789')"
+]
+],
+"type": "decimal(18,9)"
+},
+"literal/12345678901234567890123456789012345678": {
+"rows": [
+[
+"Decimal('12345678901234567890123456789012345678')"
+]
+],
+"type": "decimal(38,0)"
+},
+"literal/123456789012345678901234567890123456789": {
+"error": "ArithmeticException"
+},
+"literal/128Y": {
+"error": "ParseException"
+},
+"literal/1E2": {
+"rows": [
+[
+"100.0"
+]
+],
+"type": "double"
+},
+"literal/1e2": {
+"rows": [
+[
+"100.0"
+]
+],
+"type": "double"
+},
+"literal/1e2BD": {
+"rows": [
+[
+"Decimal('100')"
+]
+],
+"type": "decimal(3,0)"
+},
+"literal/2147483647": {
+"rows": [
+[
+"2147483647"
+]
+],
+"type": "int"
+},
+"literal/2147483648": {
+"rows": [
+[
+"2147483648"
+]
+],
+"type": "bigint"
+},
+"literal/5": {
+"rows": [
+[
+"5"
+]
+],
+"type": "int"
+},
+"literal/5.": {
+"rows": [
+[
+"Decimal('5')"
+]
+],
+"type": "decimal(1,0)"
+},
+"literal/5.0 % 3": {
+"rows": [
+[
+"Decimal('2.0')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/5.5 % 0": {
+"rows": [
+[
+"None"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/5L": {
+"rows": [
+[
+"5"
+]
+],
+"type": "bigint"
+},
+"literal/5S": {
+"rows": [
+[
+"5"
+]
+],
+"type": "smallint"
+},
+"literal/5Y": {
+"rows": [
+[
+"5"
+]
+],
+"type": "tinyint"
+},
+"literal/9223372036854775807": {
+"rows": [
+[
+"9223372036854775807"
+]
+],
+"type": "bigint"
+},
+"literal/9223372036854775808": {
+"rows": [
+[
+"Decimal('9223372036854775808')"
+]
+],
+"type": "decimal(19,0)"
+},
+"literal/CASE 0.3 WHEN 0.1 + 0.2 THEN 1 ELSE 0 END": {
+"rows": [
+[
+"1"
+]
+],
+"type": "int"
+},
+"literal/CASE WHEN true THEN 1.5 ELSE 2 END": {
+"rows": [
+[
+"Decimal('1.5')"
+]
+],
+"type": "decimal(11,1)"
+},
+"literal/CAST(-0.0D AS DOUBLE)": {
+"rows": [
+[
+"-0.0"
+]
+],
+"type": "double"
+},
+"literal/CAST(-1.75 AS INT)": {
+"rows": [
+[
+"-1"
+]
+],
+"type": "int"
+},
+"literal/CAST(0.0 AS BOOLEAN)": {
+"rows": [
+[
+"False"
+]
+],
+"type": "boolean"
+},
+"literal/CAST(0.1 + 0.2 AS DOUBLE)": {
+"rows": [
+[
+"0.3"
+]
+],
+"type": "double"
+},
+"literal/CAST(1.255 AS DECIMAL(10,2))": {
+"rows": [
+[
+"Decimal('1.26')"
+]
+],
+"type": "decimal(10,2)"
+},
+"literal/CAST(1.255D AS DECIMAL(10,2))": {
+"rows": [
+[
+"Decimal('1.26')"
+]
+],
+"type": "decimal(10,2)"
+},
+"literal/CAST(1.255F AS DECIMAL(10,2))": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(10,2)"
+},
+"literal/CAST(1.255e0 AS DECIMAL(10,2))": {
+"rows": [
+[
+"Decimal('1.26')"
+]
+],
+"type": "decimal(10,2)"
+},
+"literal/CAST(1.50 AS STRING)": {
+"rows": [
+[
+"'1.50'"
+]
+],
+"type": "string"
+},
+"literal/CAST(1.75 AS INT)": {
+"rows": [
+[
+"1"
+]
+],
+"type": "int"
+},
+"literal/CAST(3000000000.5 AS INT)": {
+"rows": [
+[
+"-1294967296"
+]
+],
+"type": "int"
+},
+"literal/CAST(coalesce(CAST(-0.0 AS DOUBLE), 0.0) AS DOUBLE)": {
+"rows": [
+[
+"0.0"
+]
+],
+"type": "double"
+},
+"literal/EXISTS (SELECT 1 WHERE 0.1 + 0.2 = 0.3)": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/abs(-1.25)": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/aggregate(array(0.1, 0.2), 0D, (a, x) -> a + x)": {
+"rows": [
+[
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"literal/array(1.5, 2)": {
+"rows": [
+[
+"[Decimal('1.5'), Decimal('2.0')]"
+]
+],
+"type": "array<decimal(11,1)>"
+},
+"literal/bround(CAST(2.5 AS DECIMAL(3,1)))": {
+"rows": [
+[
+"Decimal('2')"
+]
+],
+"type": "decimal(3,0)"
+},
+"literal/coalesce(1.5, 2)": {
+"rows": [
+[
+"Decimal('1.5')"
+]
+],
+"type": "decimal(11,1)"
+},
+"literal/coalesce(1.5, 2D)": {
+"rows": [
+[
+"1.5"
+]
+],
+"type": "double"
+},
+"literal/coalesce(CAST(-0.0 AS DOUBLE), 0.0)": {
+"rows": [
+[
+"0.0"
+]
+],
+"type": "double"
+},
+"literal/concat(1.50, 'a')": {
+"rows": [
+[
+"'1.50a'"
+]
+],
+"type": "string"
+},
+"literal/filter(array(0.1, 0.3), x -> x = 0.1 + 0.2)": {
+"rows": [
+[
+"[Decimal('0.3')]"
+]
+],
+"type": "array<decimal(1,1)>"
+},
+"literal/format_string('%s', 1.50)": {
+"rows": [
+[
+"'1.50'"
+]
+],
+"type": "string"
+},
+"literal/greatest(1.5, 2)": {
+"rows": [
+[
+"Decimal('2.0')"
+]
+],
+"type": "decimal(11,1)"
+},
+"literal/if(false, 0.5, 1D)": {
+"rows": [
+[
+"1.0"
+]
+],
+"type": "double"
+},
+"literal/least(0.1, 0.05F)": {
+"rows": [
+[
+"0.05000000074505806"
+]
+],
+"type": "double"
+},
+"literal/map(0.5, 'a')[0.50]": {
+"rows": [
+[
+"'a'"
+]
+],
+"type": "string"
+},
+"literal/map(1.5, 'a')": {
+"rows": [
+[
+"{Decimal('1.5'): 'a'}"
+]
+],
+"type": "map<decimal(2,1),string>"
+},
+"literal/map(1.5, 'a')[10.5]": {
+"rows": [
+[
+"None"
+]
+],
+"type": "string"
+},
+"literal/mod(0.5, 0)": {
+"rows": [
+[
+"None"
+]
+],
+"type": "decimal(1,1)"
+},
+"literal/mod(1.5, 2D)": {
+"rows": [
+[
+"1.5"
+]
+],
+"type": "double"
+},
+"literal/nanvl(1.5, 2.5)": {
+"rows": [
+[
+"1.5"
+]
+],
+"type": "double"
+},
+"literal/pmod(0.5, 0.2D)": {
+"rows": [
+[
+"0.09999999999999998"
+]
+],
+"type": "double"
+},
+"literal/sqrt(2.25)": {
+"rows": [
+[
+"1.5"
+]
+],
+"type": "double"
+},
+"literal/transform(array(1.5, 2.5), x -> x * 1.1)": {
+"rows": [
+[
+"[Decimal('1.65'), Decimal('2.75')]"
+]
+],
+"type": "array<decimal(5,2)>"
+},
+"literal/try_add(1.5, 2)": {
+"rows": [
+[
+"Decimal('3.5')"
+]
+],
+"type": "decimal(3,1)"
+},
+"literal/try_divide(1.5, 2)": {
+"rows": [
+[
+"Decimal('0.750000')"
+]
+],
+"type": "decimal(7,6)"
+},
+"literal/try_mod(2.5, 1.5)": {
+"rows": [
+[
+"Decimal('1.0')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/try_multiply(1.5, 2)": {
+"rows": [
+[
+"Decimal('3.0')"
+]
+],
+"type": "decimal(4,1)"
+},
+"literal/try_subtract(1.5, 2)": {
+"rows": [
+[
+"Decimal('-0.5')"
+]
+],
+"type": "decimal(3,1)"
+},
+"literal/typeof(1.0 / 3)": {
+"rows": [
+[
+"'decimal(7,6)'"
+]
+],
+"type": "string"
+},
+"predicate/0.1 + 0.2 = d": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = db": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = f": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = i": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = l": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = s": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN d = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN db = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN f = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN i = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN l = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN s = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (d = 0.3)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (db = 0.3)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (f = 0.3)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (i = 0.3)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (l = 0.3)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (s = 0.3)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(d, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(db, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(f, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(i, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(l, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(s, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/d <=> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d <> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/d = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = .3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = 0.3 OR d = 0.1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = 3e-1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/db < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db <=> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db <> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/db = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = .3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = 0.3 OR db = 0.1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = 3e-1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/db BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/f < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/f <=> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f <> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/f = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = .3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = 0.3 OR f = 0.1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = 3e-1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/i < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/i <=> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i <> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/i = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = .3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = 0.3 OR i = 0.1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = 3e-1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/l < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l <=> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l <> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/l = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = .3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = 0.3 OR l = 0.1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = 3e-1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/l BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/s <=> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s <> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/s = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/s = .3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s = 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s = 0.3 OR s = 0.1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s = 3e-1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/s NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"value/-d + 0.5": {
+"rows": [
+[
+"1",
+"Decimal('0.20')"
+],
+[
+"2",
+"Decimal('0.40')"
+],
+[
+"3",
+"Decimal('-0.75')"
+],
+[
+"4",
+"Decimal('2.00')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.50')"
+]
+],
+"type": "decimal(11,2)"
+},
+"value/-db + 0.5": {
+"rows": [
+[
+"1",
+"0.2"
+],
+[
+"2",
+"0.4"
+],
+[
+"3",
+"-0.75"
+],
+[
+"4",
+"2.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.19999999999999996"
+]
+],
+"type": "double"
+},
+"value/-f + 0.5": {
+"rows": [
+[
+"1",
+"0.19999998807907104"
+],
+[
+"2",
+"0.3999999985098839"
+],
+[
+"3",
+"-0.75"
+],
+[
+"4",
+"2.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.5"
+]
+],
+"type": "double"
+},
+"value/-i + 0.5": {
+"rows": [
+[
+"1",
+"Decimal('-2.5')"
+],
+[
+"2",
+"Decimal('0.5')"
+],
+[
+"3",
+"Decimal('-0.5')"
+],
+[
+"4",
+"Decimal('2.5')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.5')"
+]
+],
+"type": "decimal(12,1)"
+},
+"value/-l + 0.5": {
+"rows": [
+[
+"1",
+"Decimal('-2.5')"
+],
+[
+"2",
+"Decimal('0.5')"
+],
+[
+"3",
+"Decimal('-0.5')"
+],
+[
+"4",
+"Decimal('2.5')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('-9007199254740992.5')"
+]
+],
+"type": "decimal(22,1)"
+},
+"value/1.1 * d": {
+"rows": [
+[
+"1",
+"Decimal('0.330')"
+],
+[
+"2",
+"Decimal('0.110')"
+],
+[
+"3",
+"Decimal('1.375')"
+],
+[
+"4",
+"Decimal('-1.650')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.000')"
+]
+],
+"type": "decimal(13,3)"
+},
+"value/1.1 * db": {
+"rows": [
+[
+"1",
+"0.33"
+],
+[
+"2",
+"0.11000000000000001"
+],
+[
+"3",
+"1.375"
+],
+[
+"4",
+"-1.6500000000000001"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.33000000000000007"
+]
+],
+"type": "double"
+},
+"value/1.1 * f": {
+"rows": [
+[
+"1",
+"0.33000001311302185"
+],
+[
+"2",
+"0.11000000163912774"
+],
+[
+"3",
+"1.375"
+],
+[
+"4",
+"-1.6500000000000001"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/1.1 * i": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-2.2')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(13,1)"
+},
+"value/1.1 * l": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-2.2')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9907919180215092.3')"
+]
+],
+"type": "decimal(23,1)"
+},
+"value/CASE WHEN d > 0.25 THEN 1.5 ELSE d END": {
+"rows": [
+[
+"1",
+"Decimal('1.50')"
+],
+[
+"2",
+"Decimal('0.10')"
+],
+[
+"3",
+"Decimal('1.50')"
+],
+[
+"4",
+"Decimal('-1.50')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.00')"
+]
+],
+"type": "decimal(10,2)"
+},
+"value/CASE WHEN db > 0.25 THEN 1.5 ELSE db END": {
+"rows": [
+[
+"1",
+"1.5"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.5"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"1.5"
+]
+],
+"type": "double"
+},
+"value/CASE WHEN f > 0.25 THEN 1.5 ELSE f END": {
+"rows": [
+[
+"1",
+"1.5"
+],
+[
+"2",
+"0.10000000149011612"
+],
+[
+"3",
+"1.5"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/CASE WHEN i > 0.25 THEN 1.5 ELSE i END": {
+"rows": [
+[
+"1",
+"Decimal('1.5')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.5')"
+],
+[
+"4",
+"Decimal('-2.0')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(11,1)"
+},
+"value/CASE WHEN l > 0.25 THEN 1.5 ELSE l END": {
+"rows": [
+[
+"1",
+"Decimal('1.5')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.5')"
+],
+[
+"4",
+"Decimal('-2.0')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('1.5')"
+]
+],
+"type": "decimal(21,1)"
+},
+"value/CASE WHEN s > 0.25 THEN 1.5 ELSE s END": {
+"rows": [
+[
+"1",
+"'1.5'"
+],
+[
+"2",
+"'0.1'"
+],
+[
+"3",
+"'1.5'"
+],
+[
+"4",
+"'-1.5'"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"'1.5'"
+]
+],
+"type": "string"
+},
+"value/CASE d WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'a'"
+],
+[
+"2",
+"'b'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE db WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'a'"
+],
+[
+"2",
+"'b'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE f WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'c'"
+],
+[
+"2",
+"'c'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE i WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'c'"
+],
+[
+"2",
+"'c'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE l WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'c'"
+],
+[
+"2",
+"'c'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE s WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'a'"
+],
+[
+"2",
+"'b'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'a'"
+]
+],
+"type": "string"
+},
+"value/CAST(d AS BOOLEAN)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"value/array(d, 0.5)": {
+"rows": [
+[
+"1",
+"[Decimal('0.30'), Decimal('0.50')]"
+],
+[
+"2",
+"[Decimal('0.10'), Decimal('0.50')]"
+],
+[
+"3",
+"[Decimal('1.25'), Decimal('0.50')]"
+],
+[
+"4",
+"[Decimal('-1.50'), Decimal('0.50')]"
+],
+[
+"5",
+"[None, Decimal('0.50')]"
+],
+[
+"6",
+"[Decimal('0.00'), Decimal('0.50')]"
+]
+],
+"type": "array<decimal(10,2)>"
+},
+"value/array(db, 0.5)": {
+"rows": [
+[
+"1",
+"[0.3, 0.5]"
+],
+[
+"2",
+"[0.1, 0.5]"
+],
+[
+"3",
+"[1.25, 0.5]"
+],
+[
+"4",
+"[-1.5, 0.5]"
+],
+[
+"5",
+"[None, 0.5]"
+],
+[
+"6",
+"[0.30000000000000004, 0.5]"
+]
+],
+"type": "array<double>"
+},
+"value/array(f, 0.5)": {
+"rows": [
+[
+"1",
+"[0.30000001192092896, 0.5]"
+],
+[
+"2",
+"[0.10000000149011612, 0.5]"
+],
+[
+"3",
+"[1.25, 0.5]"
+],
+[
+"4",
+"[-1.5, 0.5]"
+],
+[
+"5",
+"[None, 0.5]"
+],
+[
+"6",
+"[0.0, 0.5]"
+]
+],
+"type": "array<double>"
+},
+"value/array(i, 0.5)": {
+"rows": [
+[
+"1",
+"[Decimal('3.0'), Decimal('0.5')]"
+],
+[
+"2",
+"[Decimal('0.0'), Decimal('0.5')]"
+],
+[
+"3",
+"[Decimal('1.0'), Decimal('0.5')]"
+],
+[
+"4",
+"[Decimal('-2.0'), Decimal('0.5')]"
+],
+[
+"5",
+"[None, Decimal('0.5')]"
+],
+[
+"6",
+"[Decimal('0.0'), Decimal('0.5')]"
+]
+],
+"type": "array<decimal(11,1)>"
+},
+"value/array(l, 0.5)": {
+"rows": [
+[
+"1",
+"[Decimal('3.0'), Decimal('0.5')]"
+],
+[
+"2",
+"[Decimal('0.0'), Decimal('0.5')]"
+],
+[
+"3",
+"[Decimal('1.0'), Decimal('0.5')]"
+],
+[
+"4",
+"[Decimal('-2.0'), Decimal('0.5')]"
+],
+[
+"5",
+"[None, Decimal('0.5')]"
+],
+[
+"6",
+"[Decimal('9007199254740993.0'), Decimal('0.5')]"
+]
+],
+"type": "array<decimal(21,1)>"
+},
+"value/array(s, 0.5)": {
+"rows": [
+[
+"1",
+"['0.3', '0.5']"
+],
+[
+"2",
+"['0.1', '0.5']"
+],
+[
+"3",
+"['1.25', '0.5']"
+],
+[
+"4",
+"['-1.5', '0.5']"
+],
+[
+"5",
+"[None, '0.5']"
+],
+[
+"6",
+"['0.30', '0.5']"
+]
+],
+"type": "array<string>"
+},
+"value/coalesce(d, 0.125)": {
+"rows": [
+[
+"1",
+"Decimal('0.300')"
+],
+[
+"2",
+"Decimal('0.100')"
+],
+[
+"3",
+"Decimal('1.250')"
+],
+[
+"4",
+"Decimal('-1.500')"
+],
+[
+"5",
+"Decimal('0.125')"
+],
+[
+"6",
+"Decimal('0.000')"
+]
+],
+"type": "decimal(11,3)"
+},
+"value/coalesce(db, 0.125)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.125"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/coalesce(f, 0.125)": {
+"rows": [
+[
+"1",
+"0.30000001192092896"
+],
+[
+"2",
+"0.10000000149011612"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.125"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/coalesce(i, 0.125)": {
+"rows": [
+[
+"1",
+"Decimal('3.000')"
+],
+[
+"2",
+"Decimal('0.000')"
+],
+[
+"3",
+"Decimal('1.000')"
+],
+[
+"4",
+"Decimal('-2.000')"
+],
+[
+"5",
+"Decimal('0.125')"
+],
+[
+"6",
+"Decimal('0.000')"
+]
+],
+"type": "decimal(13,3)"
+},
+"value/coalesce(l, 0.125)": {
+"rows": [
+[
+"1",
+"Decimal('3.000')"
+],
+[
+"2",
+"Decimal('0.000')"
+],
+[
+"3",
+"Decimal('1.000')"
+],
+[
+"4",
+"Decimal('-2.000')"
+],
+[
+"5",
+"Decimal('0.125')"
+],
+[
+"6",
+"Decimal('9007199254740993.000')"
+]
+],
+"type": "decimal(23,3)"
+},
+"value/coalesce(s, 0.125)": {
+"rows": [
+[
+"1",
+"'0.3'"
+],
+[
+"2",
+"'0.1'"
+],
+[
+"3",
+"'1.25'"
+],
+[
+"4",
+"'-1.5'"
+],
+[
+"5",
+"'0.125'"
+],
+[
+"6",
+"'0.30'"
+]
+],
+"type": "string"
+},
+"value/d % 0.2": {
+"rows": [
+[
+"1",
+"Decimal('0.10')"
+],
+[
+"2",
+"Decimal('0.10')"
+],
+[
+"3",
+"Decimal('0.05')"
+],
+[
+"4",
+"Decimal('-0.10')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.00')"
+]
+],
+"type": "decimal(2,2)"
+},
+"value/d * 1.1": {
+"rows": [
+[
+"1",
+"Decimal('0.330')"
+],
+[
+"2",
+"Decimal('0.110')"
+],
+[
+"3",
+"Decimal('1.375')"
+],
+[
+"4",
+"Decimal('-1.650')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.000')"
+]
+],
+"type": "decimal(13,3)"
+},
+"value/d + 0.1": {
+"rows": [
+[
+"1",
+"Decimal('0.40')"
+],
+[
+"2",
+"Decimal('0.20')"
+],
+[
+"3",
+"Decimal('1.35')"
+],
+[
+"4",
+"Decimal('-1.40')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.10')"
+]
+],
+"type": "decimal(11,2)"
+},
+"value/d + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"Decimal('0.60')"
+],
+[
+"2",
+"Decimal('0.40')"
+],
+[
+"3",
+"Decimal('1.55')"
+],
+[
+"4",
+"Decimal('-1.20')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.30')"
+]
+],
+"type": "decimal(12,2)"
+},
+"value/d + 0.1D": {
+"rows": [
+[
+"1",
+"0.4"
+],
+[
+"2",
+"0.2"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.1"
+]
+],
+"type": "double"
+},
+"value/d - 0.1": {
+"rows": [
+[
+"1",
+"Decimal('0.20')"
+],
+[
+"2",
+"Decimal('0.00')"
+],
+[
+"3",
+"Decimal('1.15')"
+],
+[
+"4",
+"Decimal('-1.60')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('-0.10')"
+]
+],
+"type": "decimal(11,2)"
+},
+"value/d / 0.3": {
+"rows": [
+[
+"1",
+"Decimal('1.000000')"
+],
+[
+"2",
+"Decimal('0.333333')"
+],
+[
+"3",
+"Decimal('4.166667')"
+],
+[
+"4",
+"Decimal('-5.000000')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.000000')"
+]
+],
+"type": "decimal(15,6)"
+},
+"value/d LIKE '0.3%'": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"value/db % 0.2": {
+"rows": [
+[
+"1",
+"0.09999999999999998"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"0.04999999999999993"
+],
+[
+"4",
+"-0.09999999999999992"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.10000000000000003"
+]
+],
+"type": "double"
+},
+"value/db * 1.1": {
+"rows": [
+[
+"1",
+"0.33"
+],
+[
+"2",
+"0.11000000000000001"
+],
+[
+"3",
+"1.375"
+],
+[
+"4",
+"-1.6500000000000001"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.33000000000000007"
+]
+],
+"type": "double"
+},
+"value/db + 0.1": {
+"rows": [
+[
+"1",
+"0.4"
+],
+[
+"2",
+"0.2"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.4"
+]
+],
+"type": "double"
+},
+"value/db + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"0.6000000000000001"
+],
+[
+"2",
+"0.4"
+],
+[
+"3",
+"1.55"
+],
+[
+"4",
+"-1.2"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.6000000000000001"
+]
+],
+"type": "double"
+},
+"value/db + 0.1D": {
+"rows": [
+[
+"1",
+"0.4"
+],
+[
+"2",
+"0.2"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.4"
+]
+],
+"type": "double"
+},
+"value/db - 0.1": {
+"rows": [
+[
+"1",
+"0.19999999999999998"
+],
+[
+"2",
+"0.0"
+],
+[
+"3",
+"1.15"
+],
+[
+"4",
+"-1.6"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.20000000000000004"
+]
+],
+"type": "double"
+},
+"value/db / 0.3": {
+"rows": [
+[
+"1",
+"1.0"
+],
+[
+"2",
+"0.33333333333333337"
+],
+[
+"3",
+"4.166666666666667"
+],
+[
+"4",
+"-5.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"1.0000000000000002"
+]
+],
+"type": "double"
+},
+"value/f % 0.2": {
+"rows": [
+[
+"1",
+"0.10000001192092894"
+],
+[
+"2",
+"0.10000000149011612"
+],
+[
+"3",
+"0.04999999999999993"
+],
+[
+"4",
+"-0.09999999999999992"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/f * 1.1": {
+"rows": [
+[
+"1",
+"0.33000001311302185"
+],
+[
+"2",
+"0.11000000163912774"
+],
+[
+"3",
+"1.375"
+],
+[
+"4",
+"-1.6500000000000001"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/f + 0.1": {
+"rows": [
+[
+"1",
+"0.40000001192092893"
+],
+[
+"2",
+"0.20000000149011612"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.1"
+]
+],
+"type": "double"
+},
+"value/f + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"0.600000011920929"
+],
+[
+"2",
+"0.40000000149011616"
+],
+[
+"3",
+"1.55"
+],
+[
+"4",
+"-1.2"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/f + 0.1D": {
+"rows": [
+[
+"1",
+"0.40000001192092893"
+],
+[
+"2",
+"0.20000000149011612"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.1"
+]
+],
+"type": "double"
+},
+"value/f - 0.1": {
+"rows": [
+[
+"1",
+"0.20000001192092895"
+],
+[
+"2",
+"1.4901161138336505e-09"
+],
+[
+"3",
+"1.15"
+],
+[
+"4",
+"-1.6"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"-0.1"
+]
+],
+"type": "double"
+},
+"value/f / 0.3": {
+"rows": [
+[
+"1",
+"1.00000003973643"
+],
+[
+"2",
+"0.3333333383003871"
+],
+[
+"3",
+"4.166666666666667"
+],
+[
+"4",
+"-5.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/format_string('%s', d)": {
+"rows": [
+[
+"1",
+"'0.30'"
+],
+[
+"2",
+"'0.10'"
+],
+[
+"3",
+"'1.25'"
+],
+[
+"4",
+"'-1.50'"
+],
+[
+"5",
+"'null'"
+],
+[
+"6",
+"'0.00'"
+]
+],
+"type": "string"
+},
+"value/greatest(d, 0.25)": {
+"rows": [
+[
+"1",
+"Decimal('0.30')"
+],
+[
+"2",
+"Decimal('0.25')"
+],
+[
+"3",
+"Decimal('1.25')"
+],
+[
+"4",
+"Decimal('0.25')"
+],
+[
+"5",
+"Decimal('0.25')"
+],
+[
+"6",
+"Decimal('0.25')"
+]
+],
+"type": "decimal(10,2)"
+},
+"value/greatest(db, 0.25)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.25"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"0.25"
+],
+[
+"5",
+"0.25"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/greatest(f, 0.25)": {
+"rows": [
+[
+"1",
+"0.30000001192092896"
+],
+[
+"2",
+"0.25"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"0.25"
+],
+[
+"5",
+"0.25"
+],
+[
+"6",
+"0.25"
+]
+],
+"type": "double"
+},
+"value/greatest(i, 0.25)": {
+"rows": [
+[
+"1",
+"Decimal('3.00')"
+],
+[
+"2",
+"Decimal('0.25')"
+],
+[
+"3",
+"Decimal('1.00')"
+],
+[
+"4",
+"Decimal('0.25')"
+],
+[
+"5",
+"Decimal('0.25')"
+],
+[
+"6",
+"Decimal('0.25')"
+]
+],
+"type": "decimal(12,2)"
+},
+"value/greatest(l, 0.25)": {
+"rows": [
+[
+"1",
+"Decimal('3.00')"
+],
+[
+"2",
+"Decimal('0.25')"
+],
+[
+"3",
+"Decimal('1.00')"
+],
+[
+"4",
+"Decimal('0.25')"
+],
+[
+"5",
+"Decimal('0.25')"
+],
+[
+"6",
+"Decimal('9007199254740993.00')"
+]
+],
+"type": "decimal(22,2)"
+},
+"value/i % 0.2": {
+"rows": [
+[
+"1",
+"Decimal('0.0')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('0.0')"
+],
+[
+"4",
+"Decimal('0.0')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(1,1)"
+},
+"value/i * 1.1": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-2.2')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(13,1)"
+},
+"value/i + 0.1": {
+"rows": [
+[
+"1",
+"Decimal('3.1')"
+],
+[
+"2",
+"Decimal('0.1')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-1.9')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.1')"
+]
+],
+"type": "decimal(12,1)"
+},
+"value/i + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.3')"
+],
+[
+"3",
+"Decimal('1.3')"
+],
+[
+"4",
+"Decimal('-1.7')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.3')"
+]
+],
+"type": "decimal(13,1)"
+},
+"value/i + 0.1D": {
+"rows": [
+[
+"1",
+"3.1"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.1"
+],
+[
+"4",
+"-1.9"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.1"
+]
+],
+"type": "double"
+},
+"value/i - 0.1": {
+"rows": [
+[
+"1",
+"Decimal('2.9')"
+],
+[
+"2",
+"Decimal('-0.1')"
+],
+[
+"3",
+"Decimal('0.9')"
+],
+[
+"4",
+"Decimal('-2.1')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('-0.1')"
+]
+],
+"type": "decimal(12,1)"
+},
+"value/i / 0.3": {
+"rows": [
+[
+"1",
+"Decimal('10.000000')"
+],
+[
+"2",
+"Decimal('0.000000')"
+],
+[
+"3",
+"Decimal('3.333333')"
+],
+[
+"4",
+"Decimal('-6.666667')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.000000')"
+]
+],
+"type": "decimal(17,6)"
+},
+"value/if(d IS NULL, 0.5, d)": {
+"rows": [
+[
+"1",
+"Decimal('0.30')"
+],
+[
+"2",
+"Decimal('0.10')"
+],
+[
+"3",
+"Decimal('1.25')"
+],
+[
+"4",
+"Decimal('-1.50')"
+],
+[
+"5",
+"Decimal('0.50')"
+],
+[
+"6",
+"Decimal('0.00')"
+]
+],
+"type": "decimal(10,2)"
+},
+"value/if(db IS NULL, 0.5, db)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.5"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/if(f IS NULL, 0.5, f)": {
+"rows": [
+[
+"1",
+"0.30000001192092896"
+],
+[
+"2",
+"0.10000000149011612"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.5"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/if(i IS NULL, 0.5, i)": {
+"rows": [
+[
+"1",
+"Decimal('3.0')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.0')"
+],
+[
+"4",
+"Decimal('-2.0')"
+],
+[
+"5",
+"Decimal('0.5')"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(11,1)"
+},
+"value/if(l IS NULL, 0.5, l)": {
+"rows": [
+[
+"1",
+"Decimal('3.0')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.0')"
+],
+[
+"4",
+"Decimal('-2.0')"
+],
+[
+"5",
+"Decimal('0.5')"
+],
+[
+"6",
+"Decimal('9007199254740993.0')"
+]
+],
+"type": "decimal(21,1)"
+},
+"value/if(s IS NULL, 0.5, s)": {
+"rows": [
+[
+"1",
+"'0.3'"
+],
+[
+"2",
+"'0.1'"
+],
+[
+"3",
+"'1.25'"
+],
+[
+"4",
+"'-1.5'"
+],
+[
+"5",
+"'0.5'"
+],
+[
+"6",
+"'0.30'"
+]
+],
+"type": "string"
+},
+"value/l % 0.2": {
+"rows": [
+[
+"1",
+"Decimal('0.0')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('0.0')"
+],
+[
+"4",
+"Decimal('0.0')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(1,1)"
+},
+"value/l * 1.1": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-2.2')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9907919180215092.3')"
+]
+],
+"type": "decimal(23,1)"
+},
+"value/l + 0.1": {
+"rows": [
+[
+"1",
+"Decimal('3.1')"
+],
+[
+"2",
+"Decimal('0.1')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-1.9')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9007199254740993.1')"
+]
+],
+"type": "decimal(22,1)"
+},
+"value/l + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.3')"
+],
+[
+"3",
+"Decimal('1.3')"
+],
+[
+"4",
+"Decimal('-1.7')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9007199254740993.3')"
+]
+],
+"type": "decimal(23,1)"
+},
+"value/l + 0.1D": {
+"rows": [
+[
+"1",
+"3.1"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.1"
+],
+[
+"4",
+"-1.9"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"9007199254740992.0"
+]
+],
+"type": "double"
+},
+"value/l - 0.1": {
+"rows": [
+[
+"1",
+"Decimal('2.9')"
+],
+[
+"2",
+"Decimal('-0.1')"
+],
+[
+"3",
+"Decimal('0.9')"
+],
+[
+"4",
+"Decimal('-2.1')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9007199254740992.9')"
+]
+],
+"type": "decimal(22,1)"
+},
+"value/l / 0.3": {
+"rows": [
+[
+"1",
+"Decimal('10.000000')"
+],
+[
+"2",
+"Decimal('0.000000')"
+],
+[
+"3",
+"Decimal('3.333333')"
+],
+[
+"4",
+"Decimal('-6.666667')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('30023997515803310.000000')"
+]
+],
+"type": "decimal(27,6)"
+},
+"value/lag(db, 1, 0.5) OVER (ORDER BY id)": {
+"rows": [
+[
+"1",
+"0.5"
+],
+[
+"2",
+"0.3"
+],
+[
+"3",
+"0.1"
+],
+[
+"4",
+"1.25"
+],
+[
+"5",
+"-1.5"
+],
+[
+"6",
+"None"
+]
+],
+"type": "double"
+},
+"value/map(coalesce(db, 0.0), 'a')[0.3]": {
+"rows": [
+[
+"1",
+"'a'"
+],
+[
+"2",
+"None"
+],
+[
+"3",
+"None"
+],
+[
+"4",
+"None"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"None"
+]
+],
+"type": "string"
+},
+"value/mod(0.5, d + 10)": {
+"rows": [
+[
+"1",
+"Decimal('0.50')"
+],
+[
+"2",
+"Decimal('0.50')"
+],
+[
+"3",
+"Decimal('0.50')"
+],
+[
+"4",
+"Decimal('0.50')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.50')"
+]
+],
+"type": "decimal(2,2)"
+},
+"value/mod(db, 0.5)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"0.25"
+],
+[
+"4",
+"-0.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/nullif(s, 0.3)": {
+"rows": [
+[
+"1",
+"None"
+],
+[
+"2",
+"'0.1'"
+],
+[
+"3",
+"'1.25'"
+],
+[
+"4",
+"'-1.5'"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"None"
+]
+],
+"type": "string"
+},
+"value/pow(i, 2.0)": {
+"rows": [
+[
+"1",
+"9.0"
+],
+[
+"2",
+"0.0"
+],
+[
+"3",
+"1.0"
+],
+[
+"4",
+"4.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/s LIKE 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"value/sum(d * 1.1) OVER (ORDER BY id)": {
+"rows": [
+[
+"1",
+"Decimal('0.330')"
+],
+[
+"2",
+"Decimal('0.440')"
+],
+[
+"3",
+"Decimal('1.815')"
+],
+[
+"4",
+"Decimal('0.165')"
+],
+[
+"5",
+"Decimal('0.165')"
+],
+[
+"6",
+"Decimal('0.165')"
+]
+],
+"type": "decimal(23,3)"
+},
+"value/try_add(d, i)": {
+"rows": [
+[
+"1",
+"Decimal('3.30')"
+],
+[
+"2",
+"Decimal('0.10')"
+],
+[
+"3",
+"Decimal('2.25')"
+],
+[
+"4",
+"Decimal('-3.50')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.00')"
+]
+],
+"type": "decimal(13,2)"
+},
+"value/try_add(s, 0.5)": {
+"rows": [
+[
+"1",
+"0.8"
+],
+[
+"2",
+"0.6"
+],
+[
+"3",
+"1.75"
+],
+[
+"4",
+"-1.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.8"
+]
+],
+"type": "double"
+}
+},
+"true": {
+"aggregate/avg(0.1)": {
+"rows": [
+[
+"Decimal('0.10000')"
+]
+],
+"type": "decimal(5,5)"
+},
+"aggregate/avg(d + 0.5)": {
+"rows": [
+[
+"Decimal('0.530000')"
+]
+],
+"type": "decimal(15,6)"
+},
+"aggregate/count_if(db >= 0.1 + 0.2)": {
+"rows": [
+[
+"3"
+]
+],
+"type": "bigint"
+},
+"aggregate/max(coalesce(d, 0.5))": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(10,2)"
+},
+"aggregate/max(coalesce(s, 0.5))": {
+"rows": [
+[
+"1.25"
+]
+],
+"type": "double"
+},
+"aggregate/percentile_approx(db, 0.5)": {
+"rows": [
+[
+"0.3"
+]
+],
+"type": "double"
+},
+"aggregate/sum(0.1 * i)": {
+"rows": [
+[
+"Decimal('0.2')"
+]
+],
+"type": "decimal(22,1)"
+},
+"aggregate/sum(0.1)": {
+"rows": [
+[
+"Decimal('0.6')"
+]
+],
+"type": "decimal(11,1)"
+},
+"aggregate/sum(d * 1.1)": {
+"rows": [
+[
+"Decimal('0.165')"
+]
+],
+"type": "decimal(23,3)"
+},
+"aggregate/sum(d) FILTER (WHERE d > 0.1 + 0.2)": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(20,2)"
+},
+"aggregate/sum(f * 1.1)": {
+"rows": [
+[
+"0.16500001475214954"
+]
+],
+"type": "double"
+},
+"filter/0.1 + 0.2 = d": {
+"ids": [
+1
+]
+},
+"filter/0.1 + 0.2 = db": {
+"ids": [
+1
+]
+},
+"filter/0.1 + 0.2 = f": {
+"ids": []
+},
+"filter/0.1 + 0.2 = i": {
+"ids": []
+},
+"filter/0.1 + 0.2 = l": {
+"ids": []
+},
+"filter/0.1 + 0.2 = s": {
+"ids": [
+1,
+6
+]
+},
+"filter/CASE WHEN d = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": [
+1
+]
+},
+"filter/CASE WHEN db = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": [
+1
+]
+},
+"filter/CASE WHEN f = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": []
+},
+"filter/CASE WHEN i = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": []
+},
+"filter/CASE WHEN l = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": []
+},
+"filter/CASE WHEN s = 0.1 + 0.2 THEN true ELSE false END": {
+"ids": [
+1,
+6
+]
+},
+"filter/NOT (d = 0.3)": {
+"ids": [
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (db = 0.3)": {
+"ids": [
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (f = 0.3)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (i = 0.3)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (l = 0.3)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/NOT (s = 0.3)": {
+"ids": [
+2,
+3,
+4
+]
+},
+"filter/coalesce(d, 0.0) = 0.0": {
+"ids": [
+5,
+6
+]
+},
+"filter/coalesce(db, 0.0) = 0.0": {
+"ids": [
+5
+]
+},
+"filter/coalesce(f, 0.0) = 0.0": {
+"ids": [
+5,
+6
+]
+},
+"filter/coalesce(i, 0.0) = 0.0": {
+"ids": [
+2,
+5,
+6
+]
+},
+"filter/coalesce(l, 0.0) = 0.0": {
+"ids": [
+2,
+5
+]
+},
+"filter/coalesce(s, 0.0) = 0.0": {
+"ids": [
+5
+]
+},
+"filter/d < 0.3": {
+"ids": [
+2,
+4,
+6
+]
+},
+"filter/d <=> 0.3": {
+"ids": [
+1
+]
+},
+"filter/d <> 0.3": {
+"ids": [
+2,
+3,
+4,
+6
+]
+},
+"filter/d = -1.5": {
+"ids": [
+4
+]
+},
+"filter/d = .3": {
+"ids": [
+1
+]
+},
+"filter/d = 0.1 + 0.2": {
+"ids": [
+1
+]
+},
+"filter/d = 0.3": {
+"ids": [
+1
+]
+},
+"filter/d = 0.3 OR d = 0.1": {
+"ids": [
+1,
+2
+]
+},
+"filter/d = 3e-1": {
+"ids": [
+1
+]
+},
+"filter/d >= 0.1 + 0.2": {
+"ids": [
+1,
+3
+]
+},
+"filter/d BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": [
+1,
+2
+]
+},
+"filter/d IN (0.3, 0.1)": {
+"ids": [
+1,
+2
+]
+},
+"filter/d NOT IN (0.3, 0.1)": {
+"ids": [
+3,
+4,
+6
+]
+},
+"filter/db < 0.3": {
+"ids": [
+2,
+4
+]
+},
+"filter/db <=> 0.3": {
+"ids": [
+1
+]
+},
+"filter/db <> 0.3": {
+"ids": [
+2,
+3,
+4,
+6
+]
+},
+"filter/db = -1.5": {
+"ids": [
+4
+]
+},
+"filter/db = .3": {
+"ids": [
+1
+]
+},
+"filter/db = 0.1 + 0.2": {
+"ids": [
+1
+]
+},
+"filter/db = 0.3": {
+"ids": [
+1
+]
+},
+"filter/db = 0.3 OR db = 0.1": {
+"ids": [
+1,
+2
+]
+},
+"filter/db = 3e-1": {
+"ids": [
+1
+]
+},
+"filter/db >= 0.1 + 0.2": {
+"ids": [
+1,
+3,
+6
+]
+},
+"filter/db BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": [
+1,
+2
+]
+},
+"filter/db IN (0.3, 0.1)": {
+"ids": [
+1,
+2
+]
+},
+"filter/db NOT IN (0.3, 0.1)": {
+"ids": [
+3,
+4,
+6
+]
+},
+"filter/f < 0.3": {
+"ids": [
+2,
+4,
+6
+]
+},
+"filter/f <=> 0.3": {
+"ids": []
+},
+"filter/f <> 0.3": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/f = -1.5": {
+"ids": [
+4
+]
+},
+"filter/f = .3": {
+"ids": []
+},
+"filter/f = 0.1 + 0.2": {
+"ids": []
+},
+"filter/f = 0.3": {
+"ids": []
+},
+"filter/f = 0.3 OR f = 0.1": {
+"ids": []
+},
+"filter/f = 3e-1": {
+"ids": []
+},
+"filter/f >= 0.1 + 0.2": {
+"ids": [
+1,
+3
+]
+},
+"filter/f BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": [
+2
+]
+},
+"filter/f IN (0.3, 0.1)": {
+"ids": []
+},
+"filter/f NOT IN (0.3, 0.1)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/i < 0.3": {
+"ids": [
+2,
+4,
+6
+]
+},
+"filter/i <=> 0.3": {
+"ids": []
+},
+"filter/i <> 0.3": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/i = -1.5": {
+"ids": []
+},
+"filter/i = .3": {
+"ids": []
+},
+"filter/i = 0.1 + 0.2": {
+"ids": []
+},
+"filter/i = 0.3": {
+"ids": []
+},
+"filter/i = 0.3 OR i = 0.1": {
+"ids": []
+},
+"filter/i = 3e-1": {
+"ids": []
+},
+"filter/i >= 0.1 + 0.2": {
+"ids": [
+1,
+3
+]
+},
+"filter/i BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": []
+},
+"filter/i IN (0.3, 0.1)": {
+"ids": []
+},
+"filter/i NOT IN (0.3, 0.1)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/l < 0.3": {
+"ids": [
+2,
+4
+]
+},
+"filter/l <=> 0.3": {
+"ids": []
+},
+"filter/l <> 0.3": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/l = -1.5": {
+"ids": []
+},
+"filter/l = .3": {
+"ids": []
+},
+"filter/l = 0.1 + 0.2": {
+"ids": []
+},
+"filter/l = 0.3": {
+"ids": []
+},
+"filter/l = 0.3 OR l = 0.1": {
+"ids": []
+},
+"filter/l = 3e-1": {
+"ids": []
+},
+"filter/l >= 0.1 + 0.2": {
+"ids": [
+1,
+3,
+6
+]
+},
+"filter/l BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": []
+},
+"filter/l IN (0.3, 0.1)": {
+"ids": []
+},
+"filter/l NOT IN (0.3, 0.1)": {
+"ids": [
+1,
+2,
+3,
+4,
+6
+]
+},
+"filter/s < 0.3": {
+"ids": [
+2,
+4
+]
+},
+"filter/s <=> 0.3": {
+"ids": [
+1,
+6
+]
+},
+"filter/s <> 0.3": {
+"ids": [
+2,
+3,
+4
+]
+},
+"filter/s = -1.5": {
+"ids": [
+4
+]
+},
+"filter/s = .3": {
+"ids": [
+1,
+6
+]
+},
+"filter/s = 0.1 + 0.2": {
+"ids": [
+1,
+6
+]
+},
+"filter/s = 0.3": {
+"ids": [
+1,
+6
+]
+},
+"filter/s = 0.3 OR s = 0.1": {
+"ids": [
+1,
+2,
+6
+]
+},
+"filter/s = 3e-1": {
+"ids": [
+1,
+6
+]
+},
+"filter/s >= 0.1 + 0.2": {
+"ids": [
+1,
+3,
+6
+]
+},
+"filter/s BETWEEN 0.1 AND 0.1 + 0.2": {
+"ids": [
+1,
+2,
+6
+]
+},
+"filter/s IN (0.3, 0.1)": {
+"ids": [
+1,
+2,
+6
+]
+},
+"filter/s NOT IN (0.3, 0.1)": {
+"ids": [
+3,
+4
+]
+},
+"literal/'0.3' IN (0.3, 0.1)": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/'0.30' IN (0.3, 0.1)": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/(SELECT 0.1 + 0.2)": {
+"rows": [
+[
+"Decimal('0.3')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/(SELECT max(v) FROM VALUES (1.5), (2) AS t(v))": {
+"rows": [
+[
+"Decimal('2.0')"
+]
+],
+"type": "decimal(11,1)"
+},
+"literal/(SELECT sum(v) FROM VALUES (1.5), (2D) AS t(v))": {
+"rows": [
+[
+"3.5"
+]
+],
+"type": "double"
+},
+"literal/+1.25": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/- 1.25": {
+"rows": [
+[
+"Decimal('-1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/-(1.25)": {
+"rows": [
+[
+"Decimal('-1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/-0.0": {
+"rows": [
+[
+"Decimal('0.0')"
+]
+],
+"type": "decimal(1,1)"
+},
+"literal/-0.0D": {
+"rows": [
+[
+"-0.0"
+]
+],
+"type": "double"
+},
+"literal/-1.25": {
+"rows": [
+[
+"Decimal('-1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/-1.5BD": {
+"rows": [
+[
+"Decimal('-1.5')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/-128Y": {
+"rows": [
+[
+"-128"
+]
+],
+"type": "tinyint"
+},
+"literal/-1e2": {
+"rows": [
+[
+"-100.0"
+]
+],
+"type": "double"
+},
+"literal/-2147483648": {
+"rows": [
+[
+"-2147483648"
+]
+],
+"type": "int"
+},
+"literal/.5": {
+"rows": [
+[
+"Decimal('0.5')"
+]
+],
+"type": "decimal(1,1)"
+},
+"literal/.5e1": {
+"rows": [
+[
+"5.0"
+]
+],
+"type": "double"
+},
+"literal/0.0": {
+"rows": [
+[
+"Decimal('0.0')"
+]
+],
+"type": "decimal(1,1)"
+},
+"literal/0.1": {
+"rows": [
+[
+"Decimal('0.1')"
+]
+],
+"type": "decimal(1,1)"
+},
+"literal/0.1 * 0.2": {
+"rows": [
+[
+"Decimal('0.02')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/0.1 + 0.2": {
+"rows": [
+[
+"Decimal('0.3')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/0.1 + 0.2 = 0.3": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.1 + 0.2 = 0.3D": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.1 - 0.2": {
+"rows": [
+[
+"Decimal('-0.1')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/0.1 = '0.1'": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.1 = 0.1F": {
+"rows": [
+[
+"False"
+]
+],
+"type": "boolean"
+},
+"literal/0.10": {
+"rows": [
+[
+"Decimal('0.10')"
+]
+],
+"type": "decimal(2,2)"
+},
+"literal/0.12345678901234567890123456789012345678": {
+"rows": [
+[
+"Decimal('0.12345678901234567890123456789012345678')"
+]
+],
+"type": "decimal(38,38)"
+},
+"literal/0.123456789012345678901234567890123456789": {
+"error": "ArithmeticException"
+},
+"literal/0.1D + 0.2D = 0.3": {
+"rows": [
+[
+"False"
+]
+],
+"type": "boolean"
+},
+"literal/0.2 BETWEEN 0.1 AND 0.3": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.3 IN (0.1, 0.3)": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/0.3D IN (0.1, 0.3)": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/00.10": {
+"rows": [
+[
+"Decimal('0.10')"
+]
+],
+"type": "decimal(2,2)"
+},
+"literal/1 - 0.1": {
+"rows": [
+[
+"Decimal('0.9')"
+]
+],
+"type": "decimal(3,1)"
+},
+"literal/1 / 3.0": {
+"rows": [
+[
+"Decimal('0.333333')"
+]
+],
+"type": "decimal(8,6)"
+},
+"literal/1.0 / 0": {
+"error": "ArithmeticException"
+},
+"literal/1.0 / 3": {
+"rows": [
+[
+"Decimal('0.333333')"
+]
+],
+"type": "decimal(7,6)"
+},
+"literal/1.25": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/1.25 * 2": {
+"rows": [
+[
+"Decimal('2.50')"
+]
+],
+"type": "decimal(5,2)"
+},
+"literal/1.25BD": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/1.25D": {
+"rows": [
+[
+"1.25"
+]
+],
+"type": "double"
+},
+"literal/1.25F": {
+"rows": [
+[
+"1.25"
+]
+],
+"type": "float"
+},
+"literal/1.5 * 1e2": {
+"rows": [
+[
+"150.0"
+]
+],
+"type": "double"
+},
+"literal/1.5 + 1.5F": {
+"rows": [
+[
+"3.0"
+]
+],
+"type": "double"
+},
+"literal/1.5 + 1D": {
+"rows": [
+[
+"2.5"
+]
+],
+"type": "double"
+},
+"literal/1.5 + 5L": {
+"rows": [
+[
+"Decimal('6.5')"
+]
+],
+"type": "decimal(3,1)"
+},
+"literal/1.5 LIKE '1%'": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/1.5e-3": {
+"rows": [
+[
+"0.0015"
+]
+],
+"type": "double"
+},
+"literal/123456789.123456789": {
+"rows": [
+[
+"Decimal('123456789.123456789')"
+]
+],
+"type": "decimal(18,9)"
+},
+"literal/12345678901234567890123456789012345678": {
+"rows": [
+[
+"Decimal('12345678901234567890123456789012345678')"
+]
+],
+"type": "decimal(38,0)"
+},
+"literal/123456789012345678901234567890123456789": {
+"error": "ArithmeticException"
+},
+"literal/128Y": {
+"error": "ParseException"
+},
+"literal/1E2": {
+"rows": [
+[
+"100.0"
+]
+],
+"type": "double"
+},
+"literal/1e2": {
+"rows": [
+[
+"100.0"
+]
+],
+"type": "double"
+},
+"literal/1e2BD": {
+"rows": [
+[
+"Decimal('100')"
+]
+],
+"type": "decimal(3,0)"
+},
+"literal/2147483647": {
+"rows": [
+[
+"2147483647"
+]
+],
+"type": "int"
+},
+"literal/2147483648": {
+"rows": [
+[
+"2147483648"
+]
+],
+"type": "bigint"
+},
+"literal/5": {
+"rows": [
+[
+"5"
+]
+],
+"type": "int"
+},
+"literal/5.": {
+"rows": [
+[
+"Decimal('5')"
+]
+],
+"type": "decimal(1,0)"
+},
+"literal/5.0 % 3": {
+"rows": [
+[
+"Decimal('2.0')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/5.5 % 0": {
+"error": "ArithmeticException"
+},
+"literal/5L": {
+"rows": [
+[
+"5"
+]
+],
+"type": "bigint"
+},
+"literal/5S": {
+"rows": [
+[
+"5"
+]
+],
+"type": "smallint"
+},
+"literal/5Y": {
+"rows": [
+[
+"5"
+]
+],
+"type": "tinyint"
+},
+"literal/9223372036854775807": {
+"rows": [
+[
+"9223372036854775807"
+]
+],
+"type": "bigint"
+},
+"literal/9223372036854775808": {
+"rows": [
+[
+"Decimal('9223372036854775808')"
+]
+],
+"type": "decimal(19,0)"
+},
+"literal/CASE 0.3 WHEN 0.1 + 0.2 THEN 1 ELSE 0 END": {
+"rows": [
+[
+"1"
+]
+],
+"type": "int"
+},
+"literal/CASE WHEN true THEN 1.5 ELSE 2 END": {
+"rows": [
+[
+"Decimal('1.5')"
+]
+],
+"type": "decimal(11,1)"
+},
+"literal/CAST(-0.0D AS DOUBLE)": {
+"rows": [
+[
+"-0.0"
+]
+],
+"type": "double"
+},
+"literal/CAST(-1.75 AS INT)": {
+"rows": [
+[
+"-1"
+]
+],
+"type": "int"
+},
+"literal/CAST(0.0 AS BOOLEAN)": {
+"rows": [
+[
+"False"
+]
+],
+"type": "boolean"
+},
+"literal/CAST(0.1 + 0.2 AS DOUBLE)": {
+"rows": [
+[
+"0.3"
+]
+],
+"type": "double"
+},
+"literal/CAST(1.255 AS DECIMAL(10,2))": {
+"rows": [
+[
+"Decimal('1.26')"
+]
+],
+"type": "decimal(10,2)"
+},
+"literal/CAST(1.255D AS DECIMAL(10,2))": {
+"rows": [
+[
+"Decimal('1.26')"
+]
+],
+"type": "decimal(10,2)"
+},
+"literal/CAST(1.255F AS DECIMAL(10,2))": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(10,2)"
+},
+"literal/CAST(1.255e0 AS DECIMAL(10,2))": {
+"rows": [
+[
+"Decimal('1.26')"
+]
+],
+"type": "decimal(10,2)"
+},
+"literal/CAST(1.50 AS STRING)": {
+"rows": [
+[
+"'1.50'"
+]
+],
+"type": "string"
+},
+"literal/CAST(1.75 AS INT)": {
+"rows": [
+[
+"1"
+]
+],
+"type": "int"
+},
+"literal/CAST(3000000000.5 AS INT)": {
+"error": "ArithmeticException"
+},
+"literal/CAST(coalesce(CAST(-0.0 AS DOUBLE), 0.0) AS DOUBLE)": {
+"rows": [
+[
+"0.0"
+]
+],
+"type": "double"
+},
+"literal/EXISTS (SELECT 1 WHERE 0.1 + 0.2 = 0.3)": {
+"rows": [
+[
+"True"
+]
+],
+"type": "boolean"
+},
+"literal/abs(-1.25)": {
+"rows": [
+[
+"Decimal('1.25')"
+]
+],
+"type": "decimal(3,2)"
+},
+"literal/aggregate(array(0.1, 0.2), 0D, (a, x) -> a + x)": {
+"rows": [
+[
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"literal/array(1.5, 2)": {
+"rows": [
+[
+"[Decimal('1.5'), Decimal('2.0')]"
+]
+],
+"type": "array<decimal(11,1)>"
+},
+"literal/bround(CAST(2.5 AS DECIMAL(3,1)))": {
+"rows": [
+[
+"Decimal('2')"
+]
+],
+"type": "decimal(3,0)"
+},
+"literal/coalesce(1.5, 2)": {
+"rows": [
+[
+"Decimal('1.5')"
+]
+],
+"type": "decimal(11,1)"
+},
+"literal/coalesce(1.5, 2D)": {
+"rows": [
+[
+"1.5"
+]
+],
+"type": "double"
+},
+"literal/coalesce(CAST(-0.0 AS DOUBLE), 0.0)": {
+"rows": [
+[
+"0.0"
+]
+],
+"type": "double"
+},
+"literal/concat(1.50, 'a')": {
+"rows": [
+[
+"'1.50a'"
+]
+],
+"type": "string"
+},
+"literal/filter(array(0.1, 0.3), x -> x = 0.1 + 0.2)": {
+"rows": [
+[
+"[Decimal('0.3')]"
+]
+],
+"type": "array<decimal(1,1)>"
+},
+"literal/format_string('%s', 1.50)": {
+"rows": [
+[
+"'1.50'"
+]
+],
+"type": "string"
+},
+"literal/greatest(1.5, 2)": {
+"rows": [
+[
+"Decimal('2.0')"
+]
+],
+"type": "decimal(11,1)"
+},
+"literal/if(false, 0.5, 1D)": {
+"rows": [
+[
+"1.0"
+]
+],
+"type": "double"
+},
+"literal/least(0.1, 0.05F)": {
+"rows": [
+[
+"0.05000000074505806"
+]
+],
+"type": "double"
+},
+"literal/map(0.5, 'a')[0.50]": {
+"rows": [
+[
+"'a'"
+]
+],
+"type": "string"
+},
+"literal/map(1.5, 'a')": {
+"rows": [
+[
+"{Decimal('1.5'): 'a'}"
+]
+],
+"type": "map<decimal(2,1),string>"
+},
+"literal/map(1.5, 'a')[10.5]": {
+"error": "ArithmeticException"
+},
+"literal/mod(0.5, 0)": {
+"error": "ArithmeticException"
+},
+"literal/mod(1.5, 2D)": {
+"rows": [
+[
+"1.5"
+]
+],
+"type": "double"
+},
+"literal/nanvl(1.5, 2.5)": {
+"rows": [
+[
+"1.5"
+]
+],
+"type": "double"
+},
+"literal/pmod(0.5, 0.2D)": {
+"rows": [
+[
+"0.09999999999999998"
+]
+],
+"type": "double"
+},
+"literal/sqrt(2.25)": {
+"rows": [
+[
+"1.5"
+]
+],
+"type": "double"
+},
+"literal/transform(array(1.5, 2.5), x -> x * 1.1)": {
+"rows": [
+[
+"[Decimal('1.65'), Decimal('2.75')]"
+]
+],
+"type": "array<decimal(5,2)>"
+},
+"literal/try_add(1.5, 2)": {
+"rows": [
+[
+"Decimal('3.5')"
+]
+],
+"type": "decimal(3,1)"
+},
+"literal/try_divide(1.5, 2)": {
+"rows": [
+[
+"Decimal('0.750000')"
+]
+],
+"type": "decimal(7,6)"
+},
+"literal/try_mod(2.5, 1.5)": {
+"rows": [
+[
+"Decimal('1.0')"
+]
+],
+"type": "decimal(2,1)"
+},
+"literal/try_multiply(1.5, 2)": {
+"rows": [
+[
+"Decimal('3.0')"
+]
+],
+"type": "decimal(4,1)"
+},
+"literal/try_subtract(1.5, 2)": {
+"rows": [
+[
+"Decimal('-0.5')"
+]
+],
+"type": "decimal(3,1)"
+},
+"literal/typeof(1.0 / 3)": {
+"rows": [
+[
+"'decimal(7,6)'"
+]
+],
+"type": "string"
+},
+"predicate/0.1 + 0.2 = d": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = db": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = f": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = i": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = l": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/0.1 + 0.2 = s": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN d = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN db = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN f = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN i = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN l = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/CASE WHEN s = 0.1 + 0.2 THEN true ELSE false END": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (d = 0.3)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (db = 0.3)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (f = 0.3)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (i = 0.3)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (l = 0.3)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/NOT (s = 0.3)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(d, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(db, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(f, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(i, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(l, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/coalesce(s, 0.0) = 0.0": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"True"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/d <=> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d <> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/d = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = .3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = 0.3 OR d = 0.1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d = 3e-1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/d NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/db < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db <=> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db <> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/db = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = .3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = 0.3 OR db = 0.1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db = 3e-1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/db BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/db NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/f < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/f <=> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f <> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/f = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = .3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = 0.3 OR f = 0.1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f = 3e-1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/f NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/i < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/i <=> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i <> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/i = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = .3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = 0.3 OR i = 0.1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i = 3e-1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/i NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/l < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l <=> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l <> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/l = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = .3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = 0.3 OR l = 0.1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l = 3e-1": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/l BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/l NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s < 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/s <=> 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"False"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s <> 0.3": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/s = -1.5": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"predicate/s = .3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s = 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s = 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s = 0.3 OR s = 0.1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s = 3e-1": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s >= 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s BETWEEN 0.1 AND 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"True"
+]
+],
+"type": "boolean"
+},
+"predicate/s NOT IN (0.3, 0.1)": {
+"rows": [
+[
+"1",
+"False"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"value/-d + 0.5": {
+"rows": [
+[
+"1",
+"Decimal('0.20')"
+],
+[
+"2",
+"Decimal('0.40')"
+],
+[
+"3",
+"Decimal('-0.75')"
+],
+[
+"4",
+"Decimal('2.00')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.50')"
+]
+],
+"type": "decimal(11,2)"
+},
+"value/-db + 0.5": {
+"rows": [
+[
+"1",
+"0.2"
+],
+[
+"2",
+"0.4"
+],
+[
+"3",
+"-0.75"
+],
+[
+"4",
+"2.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.19999999999999996"
+]
+],
+"type": "double"
+},
+"value/-f + 0.5": {
+"rows": [
+[
+"1",
+"0.19999998807907104"
+],
+[
+"2",
+"0.3999999985098839"
+],
+[
+"3",
+"-0.75"
+],
+[
+"4",
+"2.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.5"
+]
+],
+"type": "double"
+},
+"value/-i + 0.5": {
+"rows": [
+[
+"1",
+"Decimal('-2.5')"
+],
+[
+"2",
+"Decimal('0.5')"
+],
+[
+"3",
+"Decimal('-0.5')"
+],
+[
+"4",
+"Decimal('2.5')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.5')"
+]
+],
+"type": "decimal(12,1)"
+},
+"value/-l + 0.5": {
+"rows": [
+[
+"1",
+"Decimal('-2.5')"
+],
+[
+"2",
+"Decimal('0.5')"
+],
+[
+"3",
+"Decimal('-0.5')"
+],
+[
+"4",
+"Decimal('2.5')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('-9007199254740992.5')"
+]
+],
+"type": "decimal(22,1)"
+},
+"value/1.1 * d": {
+"rows": [
+[
+"1",
+"Decimal('0.330')"
+],
+[
+"2",
+"Decimal('0.110')"
+],
+[
+"3",
+"Decimal('1.375')"
+],
+[
+"4",
+"Decimal('-1.650')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.000')"
+]
+],
+"type": "decimal(13,3)"
+},
+"value/1.1 * db": {
+"rows": [
+[
+"1",
+"0.33"
+],
+[
+"2",
+"0.11000000000000001"
+],
+[
+"3",
+"1.375"
+],
+[
+"4",
+"-1.6500000000000001"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.33000000000000007"
+]
+],
+"type": "double"
+},
+"value/1.1 * f": {
+"rows": [
+[
+"1",
+"0.33000001311302185"
+],
+[
+"2",
+"0.11000000163912774"
+],
+[
+"3",
+"1.375"
+],
+[
+"4",
+"-1.6500000000000001"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/1.1 * i": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-2.2')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(13,1)"
+},
+"value/1.1 * l": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-2.2')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9907919180215092.3')"
+]
+],
+"type": "decimal(23,1)"
+},
+"value/CASE WHEN d > 0.25 THEN 1.5 ELSE d END": {
+"rows": [
+[
+"1",
+"Decimal('1.50')"
+],
+[
+"2",
+"Decimal('0.10')"
+],
+[
+"3",
+"Decimal('1.50')"
+],
+[
+"4",
+"Decimal('-1.50')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.00')"
+]
+],
+"type": "decimal(10,2)"
+},
+"value/CASE WHEN db > 0.25 THEN 1.5 ELSE db END": {
+"rows": [
+[
+"1",
+"1.5"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.5"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"1.5"
+]
+],
+"type": "double"
+},
+"value/CASE WHEN f > 0.25 THEN 1.5 ELSE f END": {
+"rows": [
+[
+"1",
+"1.5"
+],
+[
+"2",
+"0.10000000149011612"
+],
+[
+"3",
+"1.5"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/CASE WHEN i > 0.25 THEN 1.5 ELSE i END": {
+"rows": [
+[
+"1",
+"Decimal('1.5')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.5')"
+],
+[
+"4",
+"Decimal('-2.0')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(11,1)"
+},
+"value/CASE WHEN l > 0.25 THEN 1.5 ELSE l END": {
+"rows": [
+[
+"1",
+"Decimal('1.5')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.5')"
+],
+[
+"4",
+"Decimal('-2.0')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('1.5')"
+]
+],
+"type": "decimal(21,1)"
+},
+"value/CASE WHEN s > 0.25 THEN 1.5 ELSE s END": {
+"rows": [
+[
+"1",
+"1.5"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.5"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"1.5"
+]
+],
+"type": "double"
+},
+"value/CASE d WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'a'"
+],
+[
+"2",
+"'b'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE db WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'a'"
+],
+[
+"2",
+"'b'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE f WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'c'"
+],
+[
+"2",
+"'c'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE i WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'c'"
+],
+[
+"2",
+"'c'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE l WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'c'"
+],
+[
+"2",
+"'c'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'c'"
+]
+],
+"type": "string"
+},
+"value/CASE s WHEN 0.3 THEN 'a' WHEN 0.1 THEN 'b' ELSE 'c' END": {
+"rows": [
+[
+"1",
+"'a'"
+],
+[
+"2",
+"'b'"
+],
+[
+"3",
+"'c'"
+],
+[
+"4",
+"'c'"
+],
+[
+"5",
+"'c'"
+],
+[
+"6",
+"'a'"
+]
+],
+"type": "string"
+},
+"value/CAST(d AS BOOLEAN)": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"True"
+],
+[
+"3",
+"True"
+],
+[
+"4",
+"True"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"value/array(d, 0.5)": {
+"rows": [
+[
+"1",
+"[Decimal('0.30'), Decimal('0.50')]"
+],
+[
+"2",
+"[Decimal('0.10'), Decimal('0.50')]"
+],
+[
+"3",
+"[Decimal('1.25'), Decimal('0.50')]"
+],
+[
+"4",
+"[Decimal('-1.50'), Decimal('0.50')]"
+],
+[
+"5",
+"[None, Decimal('0.50')]"
+],
+[
+"6",
+"[Decimal('0.00'), Decimal('0.50')]"
+]
+],
+"type": "array<decimal(10,2)>"
+},
+"value/array(db, 0.5)": {
+"rows": [
+[
+"1",
+"[0.3, 0.5]"
+],
+[
+"2",
+"[0.1, 0.5]"
+],
+[
+"3",
+"[1.25, 0.5]"
+],
+[
+"4",
+"[-1.5, 0.5]"
+],
+[
+"5",
+"[None, 0.5]"
+],
+[
+"6",
+"[0.30000000000000004, 0.5]"
+]
+],
+"type": "array<double>"
+},
+"value/array(f, 0.5)": {
+"rows": [
+[
+"1",
+"[0.30000001192092896, 0.5]"
+],
+[
+"2",
+"[0.10000000149011612, 0.5]"
+],
+[
+"3",
+"[1.25, 0.5]"
+],
+[
+"4",
+"[-1.5, 0.5]"
+],
+[
+"5",
+"[None, 0.5]"
+],
+[
+"6",
+"[0.0, 0.5]"
+]
+],
+"type": "array<double>"
+},
+"value/array(i, 0.5)": {
+"rows": [
+[
+"1",
+"[Decimal('3.0'), Decimal('0.5')]"
+],
+[
+"2",
+"[Decimal('0.0'), Decimal('0.5')]"
+],
+[
+"3",
+"[Decimal('1.0'), Decimal('0.5')]"
+],
+[
+"4",
+"[Decimal('-2.0'), Decimal('0.5')]"
+],
+[
+"5",
+"[None, Decimal('0.5')]"
+],
+[
+"6",
+"[Decimal('0.0'), Decimal('0.5')]"
+]
+],
+"type": "array<decimal(11,1)>"
+},
+"value/array(l, 0.5)": {
+"rows": [
+[
+"1",
+"[Decimal('3.0'), Decimal('0.5')]"
+],
+[
+"2",
+"[Decimal('0.0'), Decimal('0.5')]"
+],
+[
+"3",
+"[Decimal('1.0'), Decimal('0.5')]"
+],
+[
+"4",
+"[Decimal('-2.0'), Decimal('0.5')]"
+],
+[
+"5",
+"[None, Decimal('0.5')]"
+],
+[
+"6",
+"[Decimal('9007199254740993.0'), Decimal('0.5')]"
+]
+],
+"type": "array<decimal(21,1)>"
+},
+"value/array(s, 0.5)": {
+"rows": [
+[
+"1",
+"[0.3, 0.5]"
+],
+[
+"2",
+"[0.1, 0.5]"
+],
+[
+"3",
+"[1.25, 0.5]"
+],
+[
+"4",
+"[-1.5, 0.5]"
+],
+[
+"5",
+"[None, 0.5]"
+],
+[
+"6",
+"[0.3, 0.5]"
+]
+],
+"type": "array<double>"
+},
+"value/coalesce(d, 0.125)": {
+"rows": [
+[
+"1",
+"Decimal('0.300')"
+],
+[
+"2",
+"Decimal('0.100')"
+],
+[
+"3",
+"Decimal('1.250')"
+],
+[
+"4",
+"Decimal('-1.500')"
+],
+[
+"5",
+"Decimal('0.125')"
+],
+[
+"6",
+"Decimal('0.000')"
+]
+],
+"type": "decimal(11,3)"
+},
+"value/coalesce(db, 0.125)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.125"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/coalesce(f, 0.125)": {
+"rows": [
+[
+"1",
+"0.30000001192092896"
+],
+[
+"2",
+"0.10000000149011612"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.125"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/coalesce(i, 0.125)": {
+"rows": [
+[
+"1",
+"Decimal('3.000')"
+],
+[
+"2",
+"Decimal('0.000')"
+],
+[
+"3",
+"Decimal('1.000')"
+],
+[
+"4",
+"Decimal('-2.000')"
+],
+[
+"5",
+"Decimal('0.125')"
+],
+[
+"6",
+"Decimal('0.000')"
+]
+],
+"type": "decimal(13,3)"
+},
+"value/coalesce(l, 0.125)": {
+"rows": [
+[
+"1",
+"Decimal('3.000')"
+],
+[
+"2",
+"Decimal('0.000')"
+],
+[
+"3",
+"Decimal('1.000')"
+],
+[
+"4",
+"Decimal('-2.000')"
+],
+[
+"5",
+"Decimal('0.125')"
+],
+[
+"6",
+"Decimal('9007199254740993.000')"
+]
+],
+"type": "decimal(23,3)"
+},
+"value/coalesce(s, 0.125)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.125"
+],
+[
+"6",
+"0.3"
+]
+],
+"type": "double"
+},
+"value/d % 0.2": {
+"rows": [
+[
+"1",
+"Decimal('0.10')"
+],
+[
+"2",
+"Decimal('0.10')"
+],
+[
+"3",
+"Decimal('0.05')"
+],
+[
+"4",
+"Decimal('-0.10')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.00')"
+]
+],
+"type": "decimal(2,2)"
+},
+"value/d * 1.1": {
+"rows": [
+[
+"1",
+"Decimal('0.330')"
+],
+[
+"2",
+"Decimal('0.110')"
+],
+[
+"3",
+"Decimal('1.375')"
+],
+[
+"4",
+"Decimal('-1.650')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.000')"
+]
+],
+"type": "decimal(13,3)"
+},
+"value/d + 0.1": {
+"rows": [
+[
+"1",
+"Decimal('0.40')"
+],
+[
+"2",
+"Decimal('0.20')"
+],
+[
+"3",
+"Decimal('1.35')"
+],
+[
+"4",
+"Decimal('-1.40')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.10')"
+]
+],
+"type": "decimal(11,2)"
+},
+"value/d + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"Decimal('0.60')"
+],
+[
+"2",
+"Decimal('0.40')"
+],
+[
+"3",
+"Decimal('1.55')"
+],
+[
+"4",
+"Decimal('-1.20')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.30')"
+]
+],
+"type": "decimal(12,2)"
+},
+"value/d + 0.1D": {
+"rows": [
+[
+"1",
+"0.4"
+],
+[
+"2",
+"0.2"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.1"
+]
+],
+"type": "double"
+},
+"value/d - 0.1": {
+"rows": [
+[
+"1",
+"Decimal('0.20')"
+],
+[
+"2",
+"Decimal('0.00')"
+],
+[
+"3",
+"Decimal('1.15')"
+],
+[
+"4",
+"Decimal('-1.60')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('-0.10')"
+]
+],
+"type": "decimal(11,2)"
+},
+"value/d / 0.3": {
+"rows": [
+[
+"1",
+"Decimal('1.000000')"
+],
+[
+"2",
+"Decimal('0.333333')"
+],
+[
+"3",
+"Decimal('4.166667')"
+],
+[
+"4",
+"Decimal('-5.000000')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.000000')"
+]
+],
+"type": "decimal(15,6)"
+},
+"value/d LIKE '0.3%'": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"value/db % 0.2": {
+"rows": [
+[
+"1",
+"0.09999999999999998"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"0.04999999999999993"
+],
+[
+"4",
+"-0.09999999999999992"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.10000000000000003"
+]
+],
+"type": "double"
+},
+"value/db * 1.1": {
+"rows": [
+[
+"1",
+"0.33"
+],
+[
+"2",
+"0.11000000000000001"
+],
+[
+"3",
+"1.375"
+],
+[
+"4",
+"-1.6500000000000001"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.33000000000000007"
+]
+],
+"type": "double"
+},
+"value/db + 0.1": {
+"rows": [
+[
+"1",
+"0.4"
+],
+[
+"2",
+"0.2"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.4"
+]
+],
+"type": "double"
+},
+"value/db + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"0.6000000000000001"
+],
+[
+"2",
+"0.4"
+],
+[
+"3",
+"1.55"
+],
+[
+"4",
+"-1.2"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.6000000000000001"
+]
+],
+"type": "double"
+},
+"value/db + 0.1D": {
+"rows": [
+[
+"1",
+"0.4"
+],
+[
+"2",
+"0.2"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.4"
+]
+],
+"type": "double"
+},
+"value/db - 0.1": {
+"rows": [
+[
+"1",
+"0.19999999999999998"
+],
+[
+"2",
+"0.0"
+],
+[
+"3",
+"1.15"
+],
+[
+"4",
+"-1.6"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.20000000000000004"
+]
+],
+"type": "double"
+},
+"value/db / 0.3": {
+"rows": [
+[
+"1",
+"1.0"
+],
+[
+"2",
+"0.33333333333333337"
+],
+[
+"3",
+"4.166666666666667"
+],
+[
+"4",
+"-5.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"1.0000000000000002"
+]
+],
+"type": "double"
+},
+"value/f % 0.2": {
+"rows": [
+[
+"1",
+"0.10000001192092894"
+],
+[
+"2",
+"0.10000000149011612"
+],
+[
+"3",
+"0.04999999999999993"
+],
+[
+"4",
+"-0.09999999999999992"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/f * 1.1": {
+"rows": [
+[
+"1",
+"0.33000001311302185"
+],
+[
+"2",
+"0.11000000163912774"
+],
+[
+"3",
+"1.375"
+],
+[
+"4",
+"-1.6500000000000001"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/f + 0.1": {
+"rows": [
+[
+"1",
+"0.40000001192092893"
+],
+[
+"2",
+"0.20000000149011612"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.1"
+]
+],
+"type": "double"
+},
+"value/f + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"0.600000011920929"
+],
+[
+"2",
+"0.40000000149011616"
+],
+[
+"3",
+"1.55"
+],
+[
+"4",
+"-1.2"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/f + 0.1D": {
+"rows": [
+[
+"1",
+"0.40000001192092893"
+],
+[
+"2",
+"0.20000000149011612"
+],
+[
+"3",
+"1.35"
+],
+[
+"4",
+"-1.4"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.1"
+]
+],
+"type": "double"
+},
+"value/f - 0.1": {
+"rows": [
+[
+"1",
+"0.20000001192092895"
+],
+[
+"2",
+"1.4901161138336505e-09"
+],
+[
+"3",
+"1.15"
+],
+[
+"4",
+"-1.6"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"-0.1"
+]
+],
+"type": "double"
+},
+"value/f / 0.3": {
+"rows": [
+[
+"1",
+"1.00000003973643"
+],
+[
+"2",
+"0.3333333383003871"
+],
+[
+"3",
+"4.166666666666667"
+],
+[
+"4",
+"-5.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/format_string('%s', d)": {
+"rows": [
+[
+"1",
+"'0.30'"
+],
+[
+"2",
+"'0.10'"
+],
+[
+"3",
+"'1.25'"
+],
+[
+"4",
+"'-1.50'"
+],
+[
+"5",
+"'null'"
+],
+[
+"6",
+"'0.00'"
+]
+],
+"type": "string"
+},
+"value/greatest(d, 0.25)": {
+"rows": [
+[
+"1",
+"Decimal('0.30')"
+],
+[
+"2",
+"Decimal('0.25')"
+],
+[
+"3",
+"Decimal('1.25')"
+],
+[
+"4",
+"Decimal('0.25')"
+],
+[
+"5",
+"Decimal('0.25')"
+],
+[
+"6",
+"Decimal('0.25')"
+]
+],
+"type": "decimal(10,2)"
+},
+"value/greatest(db, 0.25)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.25"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"0.25"
+],
+[
+"5",
+"0.25"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/greatest(f, 0.25)": {
+"rows": [
+[
+"1",
+"0.30000001192092896"
+],
+[
+"2",
+"0.25"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"0.25"
+],
+[
+"5",
+"0.25"
+],
+[
+"6",
+"0.25"
+]
+],
+"type": "double"
+},
+"value/greatest(i, 0.25)": {
+"rows": [
+[
+"1",
+"Decimal('3.00')"
+],
+[
+"2",
+"Decimal('0.25')"
+],
+[
+"3",
+"Decimal('1.00')"
+],
+[
+"4",
+"Decimal('0.25')"
+],
+[
+"5",
+"Decimal('0.25')"
+],
+[
+"6",
+"Decimal('0.25')"
+]
+],
+"type": "decimal(12,2)"
+},
+"value/greatest(l, 0.25)": {
+"rows": [
+[
+"1",
+"Decimal('3.00')"
+],
+[
+"2",
+"Decimal('0.25')"
+],
+[
+"3",
+"Decimal('1.00')"
+],
+[
+"4",
+"Decimal('0.25')"
+],
+[
+"5",
+"Decimal('0.25')"
+],
+[
+"6",
+"Decimal('9007199254740993.00')"
+]
+],
+"type": "decimal(22,2)"
+},
+"value/i % 0.2": {
+"rows": [
+[
+"1",
+"Decimal('0.0')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('0.0')"
+],
+[
+"4",
+"Decimal('0.0')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(1,1)"
+},
+"value/i * 1.1": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-2.2')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(13,1)"
+},
+"value/i + 0.1": {
+"rows": [
+[
+"1",
+"Decimal('3.1')"
+],
+[
+"2",
+"Decimal('0.1')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-1.9')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.1')"
+]
+],
+"type": "decimal(12,1)"
+},
+"value/i + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.3')"
+],
+[
+"3",
+"Decimal('1.3')"
+],
+[
+"4",
+"Decimal('-1.7')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.3')"
+]
+],
+"type": "decimal(13,1)"
+},
+"value/i + 0.1D": {
+"rows": [
+[
+"1",
+"3.1"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.1"
+],
+[
+"4",
+"-1.9"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.1"
+]
+],
+"type": "double"
+},
+"value/i - 0.1": {
+"rows": [
+[
+"1",
+"Decimal('2.9')"
+],
+[
+"2",
+"Decimal('-0.1')"
+],
+[
+"3",
+"Decimal('0.9')"
+],
+[
+"4",
+"Decimal('-2.1')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('-0.1')"
+]
+],
+"type": "decimal(12,1)"
+},
+"value/i / 0.3": {
+"rows": [
+[
+"1",
+"Decimal('10.000000')"
+],
+[
+"2",
+"Decimal('0.000000')"
+],
+[
+"3",
+"Decimal('3.333333')"
+],
+[
+"4",
+"Decimal('-6.666667')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.000000')"
+]
+],
+"type": "decimal(17,6)"
+},
+"value/if(d IS NULL, 0.5, d)": {
+"rows": [
+[
+"1",
+"Decimal('0.30')"
+],
+[
+"2",
+"Decimal('0.10')"
+],
+[
+"3",
+"Decimal('1.25')"
+],
+[
+"4",
+"Decimal('-1.50')"
+],
+[
+"5",
+"Decimal('0.50')"
+],
+[
+"6",
+"Decimal('0.00')"
+]
+],
+"type": "decimal(10,2)"
+},
+"value/if(db IS NULL, 0.5, db)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.5"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/if(f IS NULL, 0.5, f)": {
+"rows": [
+[
+"1",
+"0.30000001192092896"
+],
+[
+"2",
+"0.10000000149011612"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.5"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/if(i IS NULL, 0.5, i)": {
+"rows": [
+[
+"1",
+"Decimal('3.0')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.0')"
+],
+[
+"4",
+"Decimal('-2.0')"
+],
+[
+"5",
+"Decimal('0.5')"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(11,1)"
+},
+"value/if(l IS NULL, 0.5, l)": {
+"rows": [
+[
+"1",
+"Decimal('3.0')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.0')"
+],
+[
+"4",
+"Decimal('-2.0')"
+],
+[
+"5",
+"Decimal('0.5')"
+],
+[
+"6",
+"Decimal('9007199254740993.0')"
+]
+],
+"type": "decimal(21,1)"
+},
+"value/if(s IS NULL, 0.5, s)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.25"
+],
+[
+"4",
+"-1.5"
+],
+[
+"5",
+"0.5"
+],
+[
+"6",
+"0.3"
+]
+],
+"type": "double"
+},
+"value/l % 0.2": {
+"rows": [
+[
+"1",
+"Decimal('0.0')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('0.0')"
+],
+[
+"4",
+"Decimal('0.0')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.0')"
+]
+],
+"type": "decimal(1,1)"
+},
+"value/l * 1.1": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.0')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-2.2')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9907919180215092.3')"
+]
+],
+"type": "decimal(23,1)"
+},
+"value/l + 0.1": {
+"rows": [
+[
+"1",
+"Decimal('3.1')"
+],
+[
+"2",
+"Decimal('0.1')"
+],
+[
+"3",
+"Decimal('1.1')"
+],
+[
+"4",
+"Decimal('-1.9')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9007199254740993.1')"
+]
+],
+"type": "decimal(22,1)"
+},
+"value/l + 0.1 + 0.2": {
+"rows": [
+[
+"1",
+"Decimal('3.3')"
+],
+[
+"2",
+"Decimal('0.3')"
+],
+[
+"3",
+"Decimal('1.3')"
+],
+[
+"4",
+"Decimal('-1.7')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9007199254740993.3')"
+]
+],
+"type": "decimal(23,1)"
+},
+"value/l + 0.1D": {
+"rows": [
+[
+"1",
+"3.1"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"1.1"
+],
+[
+"4",
+"-1.9"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"9007199254740992.0"
+]
+],
+"type": "double"
+},
+"value/l - 0.1": {
+"rows": [
+[
+"1",
+"Decimal('2.9')"
+],
+[
+"2",
+"Decimal('-0.1')"
+],
+[
+"3",
+"Decimal('0.9')"
+],
+[
+"4",
+"Decimal('-2.1')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('9007199254740992.9')"
+]
+],
+"type": "decimal(22,1)"
+},
+"value/l / 0.3": {
+"rows": [
+[
+"1",
+"Decimal('10.000000')"
+],
+[
+"2",
+"Decimal('0.000000')"
+],
+[
+"3",
+"Decimal('3.333333')"
+],
+[
+"4",
+"Decimal('-6.666667')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('30023997515803310.000000')"
+]
+],
+"type": "decimal(27,6)"
+},
+"value/lag(db, 1, 0.5) OVER (ORDER BY id)": {
+"rows": [
+[
+"1",
+"0.5"
+],
+[
+"2",
+"0.3"
+],
+[
+"3",
+"0.1"
+],
+[
+"4",
+"1.25"
+],
+[
+"5",
+"-1.5"
+],
+[
+"6",
+"None"
+]
+],
+"type": "double"
+},
+"value/map(coalesce(db, 0.0), 'a')[0.3]": {
+"rows": [
+[
+"1",
+"'a'"
+],
+[
+"2",
+"None"
+],
+[
+"3",
+"None"
+],
+[
+"4",
+"None"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"None"
+]
+],
+"type": "string"
+},
+"value/mod(0.5, d + 10)": {
+"rows": [
+[
+"1",
+"Decimal('0.50')"
+],
+[
+"2",
+"Decimal('0.50')"
+],
+[
+"3",
+"Decimal('0.50')"
+],
+[
+"4",
+"Decimal('0.50')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.50')"
+]
+],
+"type": "decimal(2,2)"
+},
+"value/mod(db, 0.5)": {
+"rows": [
+[
+"1",
+"0.3"
+],
+[
+"2",
+"0.1"
+],
+[
+"3",
+"0.25"
+],
+[
+"4",
+"-0.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.30000000000000004"
+]
+],
+"type": "double"
+},
+"value/nullif(s, 0.3)": {
+"rows": [
+[
+"1",
+"None"
+],
+[
+"2",
+"'0.1'"
+],
+[
+"3",
+"'1.25'"
+],
+[
+"4",
+"'-1.5'"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"None"
+]
+],
+"type": "string"
+},
+"value/pow(i, 2.0)": {
+"rows": [
+[
+"1",
+"9.0"
+],
+[
+"2",
+"0.0"
+],
+[
+"3",
+"1.0"
+],
+[
+"4",
+"4.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.0"
+]
+],
+"type": "double"
+},
+"value/s LIKE 0.3": {
+"rows": [
+[
+"1",
+"True"
+],
+[
+"2",
+"False"
+],
+[
+"3",
+"False"
+],
+[
+"4",
+"False"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"False"
+]
+],
+"type": "boolean"
+},
+"value/sum(d * 1.1) OVER (ORDER BY id)": {
+"rows": [
+[
+"1",
+"Decimal('0.330')"
+],
+[
+"2",
+"Decimal('0.440')"
+],
+[
+"3",
+"Decimal('1.815')"
+],
+[
+"4",
+"Decimal('0.165')"
+],
+[
+"5",
+"Decimal('0.165')"
+],
+[
+"6",
+"Decimal('0.165')"
+]
+],
+"type": "decimal(23,3)"
+},
+"value/try_add(d, i)": {
+"rows": [
+[
+"1",
+"Decimal('3.30')"
+],
+[
+"2",
+"Decimal('0.10')"
+],
+[
+"3",
+"Decimal('2.25')"
+],
+[
+"4",
+"Decimal('-3.50')"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"Decimal('0.00')"
+]
+],
+"type": "decimal(13,2)"
+},
+"value/try_add(s, 0.5)": {
+"rows": [
+[
+"1",
+"0.8"
+],
+[
+"2",
+"0.6"
+],
+[
+"3",
+"1.75"
+],
+[
+"4",
+"-1.0"
+],
+[
+"5",
+"None"
+],
+[
+"6",
+"0.8"
+]
+],
+"type": "double"
+}
+}
+},
+"spark": "4.1.2"
+}

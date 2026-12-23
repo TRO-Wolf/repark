@@ -1,9 +1,9 @@
 //! Expression-construction helpers for [`super::PyColumn`].
 
 use std::collections::HashMap;
-use std::sync::{Arc, OnceLock};
+use std::sync::OnceLock;
 
-use datafusion::arrow::datatypes::{DataType, Field, TimeUnit};
+use datafusion::arrow::datatypes::{DataType, TimeUnit};
 use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion::common::{Column, DFSchema, SchemaError, TableReference};
 use datafusion::execution::{SessionState, SessionStateBuilder};
@@ -19,6 +19,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 use super::PyColumn;
+use super::text_numbers::{holds_decimal, parse_unresolved_expr};
 use crate::fence::fenced;
 
 /// Preserve Spark's `±Inf` result at an exact zero reciprocal-trig divisor.
@@ -103,19 +104,6 @@ fn marked_logical_expr(
     state.create_logical_expr_from_sql_expr(parsed, schema)
 }
 
-fn fragment_logical_expr(
-    context: &SessionContext,
-    sql: &str,
-    schema: &DFSchema,
-) -> datafusion::error::Result<Expr> {
-    let state = context.state();
-    let dialect = state.config().options().sql_parser.dialect;
-    let mut parsed = state.sql_to_expr_with_alias(sql, &dialect)?;
-    repark_core::PreExecute::regroup_expr(&mut parsed.expr, &state).map_or(Ok(()), Err)?;
-    repark_spark::values_marker::mark_fragment_cells(&mut parsed.expr);
-    state.create_logical_expr_from_sql_expr(parsed, schema)
-}
-
 fn folded_qualifier_predicate(
     state: &SessionState,
     schema: &DFSchema,
@@ -194,6 +182,11 @@ pub(crate) async fn plan_expr_column(
                 .map_err(|inner| crate::unknown_routine_to_py_err(original, inner));
         }
         Ok(Some(logical)) => {
+            if holds_decimal(&logical).map_err(crate::datafusion_to_py_err)? {
+                return parse_unresolved_expr(context, canonical)
+                    .map(strip_outer_alias)
+                    .map_err(|inner| crate::unknown_routine_to_py_err(original, inner));
+            }
             let planned = crate::deep_stack::plan_depths(&logical);
             let owned =
                 crate::deep_stack::grown_clone_plan(&logical, planned.plan, planned.expression);
@@ -230,7 +223,7 @@ pub(crate) async fn plan_expr_column(
     )
 }
 
-fn missing_column(
+pub(super) fn missing_column(
     error: &datafusion::error::DataFusionError,
 ) -> Option<(Option<TableReference>, String)> {
     match error {
@@ -275,34 +268,6 @@ pub(crate) fn ambiguous_column(
     }
 }
 
-fn parse_unresolved_expr(
-    context: &SessionContext,
-    canonical: &str,
-) -> datafusion::error::Result<Expr> {
-    let mut qualified: Vec<(Option<TableReference>, Arc<Field>)> = Vec::new();
-    loop {
-        let schema =
-            DFSchema::new_with_metadata(qualified.clone(), HashMap::new()).map_err(|error| {
-                datafusion::error::DataFusionError::Plan(format!(
-                    "F.expr discovered-column schema failed: {error}"
-                ))
-            })?;
-        match fragment_logical_expr(context, canonical, &schema) {
-            Ok(expr) => return Ok(expr),
-            Err(error) => {
-                let Some((relation, name)) = missing_column(&error) else {
-                    return Err(error);
-                };
-                let next = (relation, Arc::new(Field::new(name, DataType::Utf8, true)));
-                if qualified.len() >= 64 || qualified.contains(&next) {
-                    return Err(error);
-                }
-                qualified.push(next);
-            }
-        }
-    }
-}
-
 /// Drop one outer alias so a standalone expression can be re-aliased by the facade.
 pub(super) fn strip_outer_alias(expr: Expr) -> Expr {
     match expr {
@@ -332,6 +297,7 @@ pub(super) fn build_expr_context() -> datafusion::error::Result<SessionContext> 
         repark_functions::session_time_zone::with_deferred_session_time_zone(SessionConfig::new());
     config.options_mut().sql_parser.dialect = datafusion::config::Dialect::Databricks;
     config.options_mut().sql_parser.enable_ident_normalization = false;
+    config.options_mut().sql_parser.parse_float_as_decimal = true;
     repark_core::PreExecute::set_group_by_ordinal(config.options_mut(), false);
     config.options_mut().sql_parser.default_null_ordering = SPARK_NULL_ORDERING.to_string();
     let rules = repark_core::insert_struct_setop_after_coercion(
@@ -754,6 +720,8 @@ pub(super) fn refuse_nested_higher_order(
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use super::*;
     use datafusion::prelude::col;
 

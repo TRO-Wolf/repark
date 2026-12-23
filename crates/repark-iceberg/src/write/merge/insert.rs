@@ -134,7 +134,8 @@ pub(super) async fn insert_plan_checked(
         targets.clone(),
     )?;
     crate::write::ntz_store::refuse_ntz_writes(ctx, "``", dataframe.logical_plan(), targets)?;
-    validate_insert_store_assignment(dataframe.schema().fields(), write_schema)?;
+    let planned = crate::write::operand_types::settled_fields(ctx, dataframe.logical_plan());
+    validate_insert_store_assignment(&planned, write_schema)?;
     let targets = write_targets(write_schema);
     let request = StageRequest {
         site: StageSite::MergeInsert,
@@ -277,7 +278,7 @@ async fn gate_update_probe(
         targets.clone(),
     )?;
     crate::write::ntz_store::refuse_ntz_writes(ctx, "``", &plan, targets)?;
-    let planned = plan.schema().fields().clone();
+    let planned = crate::write::operand_types::settled_fields(ctx, &plan);
     if planned.len() != target_columns.len() {
         return Err(DataFusionError::Internal(format!(
             "MERGE UPDATE SET probe planned {} columns for {} assignments (executor bug)",

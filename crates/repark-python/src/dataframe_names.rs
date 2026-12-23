@@ -12,6 +12,7 @@ use crate::column::PyColumn;
 use crate::column::expr_build::{
     ambiguous_column, parse_canonical_predicate, parse_canonical_predicate_exact,
 };
+use crate::column::text_numbers::{has_double_reading, read_for_door};
 use crate::dataframe::PyDataFrame;
 use crate::datafusion_to_py_err;
 use crate::fence::fenced;
@@ -74,9 +75,8 @@ pub(crate) fn bound_column(
     column: &PyColumn,
 ) -> PyResult<(Expr, usize)> {
     alias_path::refuse_columns(&column.expr(), frame.schema()).map_err(datafusion_to_py_err)?;
-    let bound = column
-        .expr()
-        .resolve_lambda_variables(frame.schema())
+    let bound = read_for_frame(column, frame)
+        .and_then(|expr| expr.resolve_lambda_variables(frame.schema()))
         .and_then(|expr| {
             repark_core::frame_names::resolve_bound_expr_with(expr.data, frame.schema(), rule)
         })
@@ -85,6 +85,17 @@ pub(crate) fn bound_column(
     let bound = crate::column::series::bind_series(frame, bound)?;
     let depth = crate::deep_stack::expression_depth(&bound);
     Ok((bound, depth))
+}
+
+fn read_for_frame(column: &PyColumn, frame: &DataFrame) -> datafusion::error::Result<Expr> {
+    let expr = column.expr();
+    if !has_double_reading(&expr)? {
+        return Ok(expr);
+    }
+    read_for_door(
+        expr,
+        repark_spark::is_spark_door_session(frame.task_ctx().session_config()),
+    )
 }
 
 fn duplicate_operands_by_position(
@@ -100,9 +111,8 @@ pub(crate) fn bound_projection(
     column: &PyColumn,
 ) -> PyResult<(Expr, usize)> {
     alias_path::refuse_columns(&column.expr(), frame.schema()).map_err(datafusion_to_py_err)?;
-    let bound = column
-        .expr()
-        .resolve_lambda_variables(frame.schema())
+    let bound = read_for_frame(column, frame)
+        .and_then(|expr| expr.resolve_lambda_variables(frame.schema()))
         .and_then(|expr| {
             repark_core::frame_names::bind_projection_expr(expr.data, frame.schema(), rule)
         })

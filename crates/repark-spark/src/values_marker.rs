@@ -222,7 +222,11 @@ fn mark_rows(rows: &mut [&mut Vec<Expr>], seat: Seat) -> bool {
     let mut marked = rows.iter().any(|row| row.iter().any(is_marker_call));
     for column in 0..width {
         match column_kind(rows, column) {
-            Column::Plain if seat == Seat::Statement && spark_decimal_column(rows, column) => {
+            Column::Plain
+                if spark_decimal_column(rows, column)
+                    || (seat == Seat::Fragment && holds_decimal_cell(rows, column)) =>
+            {
+                mixed |= seat == Seat::Fragment;
                 for row in rows.iter_mut() {
                     if let Some(cell) = row.get_mut(column)
                         && is_markable(cell)
@@ -299,6 +303,12 @@ fn spark_decimal_column(rows: &[&mut Vec<Expr>], column: usize) -> bool {
         }
     }
     decimal && (integer || wide)
+}
+
+fn holds_decimal_cell(rows: &[&mut Vec<Expr>], column: usize) -> bool {
+    rows.iter()
+        .filter_map(|row| row.get(column))
+        .any(|cell| cell_kind(cell) == Cell::Decimal)
 }
 
 fn decimal_width(cell: &Expr) -> u64 {
