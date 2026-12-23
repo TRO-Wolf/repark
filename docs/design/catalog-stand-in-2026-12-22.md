@@ -89,13 +89,13 @@ neither the repository nor a model says how the real service behaves.
 | `DeleteNamespace` | `ConflictException` while a table is in it | model has the error, the case is assumed |
 | `CreateTable` | takes no location, returns `versionToken`; `GetTable` returns `warehouseLocation` | model |
 | the same | the location is a bucket of its own, `s3://<id>--table-s3` | [registry](../spark-sql-iceberg-parity.md) row ORPHAN-S3TABLES-1, measured |
-| the same | a name is `[a-z0-9][a-z0-9_]*`, otherwise `BadRequestException` | assumed |
+| the same | a name is `[a-z0-9][a-z0-9_]*`, otherwise `BadRequestException` | assumed; live cell exists, not yet run |
 | `UpdateTableMetadataLocation` | `ConflictException` for a stale `versionToken`, a new token for each update | model; the client's `commit_transport.rs` |
 | the same | the location must be under the table's warehouse | [registry](../spark-sql-iceberg-parity.md) row S3T-1 |
 | the same | the file must exist, and the text of the refusal | assumed |
 | `RenameTable` | moves the entry, `ConflictException` when the target exists | model has the error, the case is assumed |
 | `DeleteTable` | `NotFoundException` when absent | model |
-| the same | the table's objects go with it | assumed |
+| the same | the table's objects go with it | assumed; live cell exists, not yet run |
 
 ### Glue
 
@@ -107,7 +107,7 @@ neither the repository nor a model says how the real service behaves.
 | `CreateDatabase`, `UpdateDatabase` | keeps `Description`, `LocationUri` and `Parameters`; an update replaces them | model |
 | `CreateDatabase`, `CreateTable` | `AlreadyExistsException` when the name exists | model |
 | the same | a name is stored in lower case | model |
-| all lookups | a name is folded to lower case | assumed: the model says only that the name is lower case |
+| all lookups | a name is folded to lower case | assumed: the model says only that the name is lower case; live cell exists, not yet run |
 | `GetDatabase`, `GetTable`, `GetTables`, `DeleteTable` | `EntityNotFoundException` when absent | model |
 | `GetDatabases`, `GetTables` | pages with `NextToken` | model |
 | the same | 100 entries on a page, ordered by name | assumed |
@@ -302,5 +302,6 @@ The three catalogs keep their files in `/dev/shm` where it exists. On a disk the
   workflow shows that the real services answer in this way.
 - The assumptions that matter most, and that one live cell each could settle: the names that S3 Tables takes,
   what `DROP TABLE` leaves in a table bucket, the refusal for an unknown namespace, and how Glue looks up a
-  name with capitals.
+  name with capitals. Three of them now have a live cell, not yet run: the `stand-in-assumptions` leg of
+  [tier2-aws.md](../tier2-aws.md#9-the-stand-in-assumptions-leg-dispatch-only). The unknown namespace has none.
 - One writer. The conflict test has two commits, not a race.
