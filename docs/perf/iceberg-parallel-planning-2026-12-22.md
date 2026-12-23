@@ -300,3 +300,76 @@ and passed every entry through two channels. Section 3 measures one and ten mani
 The incremental append and changelog scans in `incremental.rs`, the metadata tables under
 `inspect/`, and `PlanContext::try_for_each_data_file` keep their own pipelines. They share the
 manifest pruning that this change moves into `ManifestScope`, not the planner.
+
+## 3. After the change
+
+| Item | Value |
+|---|---|
+| Commit | `36377a235` |
+| Wheel | release profile, `repark-1.5.13-cp312-abi3-manylinux_2_39_x86_64.whl`, SHA-256 `6bd9516e041d5755204d9a3c880878cdbe315c18c0e1b6f098d490c2c29ae1bd` |
+| Processors, beds, runs | as in section 1: processors 0 to 15, five runs of five warm repeats, smallest median |
+
+### Targets
+
+Two rounds. The first ran right after the build. The repeat ran at the end, base and after back to
+back. The one-minute load of the run is in brackets.
+
+| Cell | Manifests | Base, first (ms) | After, first (ms) | Base, repeat (ms) | After, repeat (ms) | Target | Met |
+|---|---:|---:|---:|---:|---:|---|---|
+| `count_all` | 1 | 5.4 (38.2) | 4.4 (36.8) | 4.9 (35.6) | 4.5 (38.2) | within 5 % of base | yes |
+| `count_all` | 10 | 12.2 (38.2) | 7.2 (36.8) | 13.2 (35.6) | 6.9 (38.2) | within 5 % of base | yes |
+| `count_all` | 1,000 | 625.7 (38.2) | 96.0 (38.7) | 861.5 (36.1) | 95.8 (38.5) | at most 150 | yes |
+| `count_all` | 10,000 | 5,908.7 (44.7) | 787.0 (41.3) | 5,856.5 (33.8) | 949.7 (41.3) | at most 1,000 | yes |
+| `prune_files` | 10,000 | 9,251.7 (56.0) | 775.4 (42.2) | 8,954.8 (37.9) | 808.2 (41.0) | at most 1,100 | yes |
+
+`count_all` on 10,000 manifests met its target by 5 % in the repeat, at a load of 41. On this host
+the margin depends on the load: at one sample during these runs, 9.2 of the 16 processors were idle.
+
+User time of `prune_files` on 10,000 manifests, three passes:
+
+| Round | Wall (s) | User (s) | System (s) | Load | User, after over base |
+|---|---:|---:|---:|---:|---:|
+| Base, first | 30.19 | 27.63 | 1.60 | 43.4 | |
+| After, first | 2.70 | 22.70 | 1.90 | 45.2 | 0.82 |
+| Base, repeat | 28.13 | 26.88 | 1.59 | 38.4 | |
+| After, repeat | 2.97 | 22.54 | 1.40 | 45.4 | 0.84 |
+
+The target is at most 1.3 times base: met in both rounds.
+
+The first build of the design (a window of `L` and no gate, section 2) measured 6.2, 7.6, 130.6,
+1,311.8 and 1,809.4 ms for the five rows, at a load of 35 to 51, and missed the two targets on
+10,000 manifests. Its numbers are kept here because they led to the gate.
+
+### Scaling
+
+`plan_cells.py --cpus n` keeps the process on the first `n` of processors 0 to 15 before it
+imports RePark, so the runtime has `n` workers and the planning limit defaults to `n`.
+
+| Processors | `count_all` 1,000 (ms) | `count_all` 10,000 (ms) | `prune_files` 10,000 (ms) | Load |
+|---|---:|---:|---:|---|
+| 1, base | 617.3 | 6,122.2 | 5,383.8 | 33.4 to 42.6 |
+| 1 | 534.9 | 5,299.0 | 5,420.7 | 33.7 to 48.6 |
+| 2 | 304.6 | 2,745.4 | 2,669.8 | 38.4 to 46.8 |
+| 4 | 170.0 | 1,516.6 | 1,413.7 | 34.3 to 35.0 |
+| 8 | 123.8 | 1,003.8 | 929.7 | 34.0 to 38.1 |
+| 16 | 96.0 | 850.5 | 723.4 | 35.8 to 42.5 |
+
+At 16 processors the plan takes 1/5.6, 1/6.2 and 1/7.5 of its one-processor time. On one processor
+the new planner is 13 % faster than base for `count_all` and within 1 % of it for `prune_files`.
+Base plans `prune_files` faster on one processor than on sixteen (5,383.8 against 8,954.8 to
+9,251.7 ms); I did not find the cause, and it does not apply after the change.
+
+### Commands
+
+```sh
+taskset -c 0-15 python python/repark-parity/bench/icescan/plan_cells.py --engine repark \
+  --cell count_all --bed beds/m10000 --reps 5 --cpus 16
+taskset -c 0-15 python python/repark-parity/bench/icescan/plan_cells.py --engine repark \
+  --cell prune_files --bed beds/m10000 --reps 5 --cpus 4
+/usr/bin/time -f "wall %e user %U sys %S" taskset -c 0-15 python \
+  python/repark-parity/bench/icescan/plan_cells.py --engine repark --cell prune_files \
+  --bed beds/m10000 --reps 2 --cpus 16
+```
+
+Each cell ran five times per round, one process per run, with the one-minute load read just
+before it.
