@@ -23,7 +23,7 @@ jobs:
           EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
           HEAD_SHA: ${{ github.sha }}
           ACTION: ${{ github.event.action }}
-          ROUND: "1"
+          ROUND: "2"
         run: |
           echo "round=$ROUND action=$ACTION event-base=$EVENT_BASE event-head=$EVENT_HEAD merge=$HEAD_SHA"
           git log -1 --format='merge parents: %P' "$HEAD_SHA"
