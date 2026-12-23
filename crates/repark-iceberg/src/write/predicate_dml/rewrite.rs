@@ -2,7 +2,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use datafusion::arrow::array::{Array, BooleanArray, Int64Array, RecordBatch, UInt32Array};
-use datafusion::arrow::compute::{filter_record_batch, take_record_batch};
+use datafusion::arrow::compute::{
+    concat_batches, filter_record_batch, interleave_record_batch, take_record_batch,
+};
 use datafusion::arrow::datatypes::SchemaRef;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::execution::TaskContext;
@@ -13,6 +15,7 @@ use datafusion::prelude::SessionConfig;
 use futures::StreamExt;
 use futures::stream::BoxStream;
 use iceberg::scan::FileScanTask;
+use iceberg::spec::FormatVersion;
 use iceberg::table::Table;
 
 use crate::write::merge::row_lineage::rows_schema_for_table;
@@ -21,6 +24,7 @@ use crate::write::merge::{POS_COL, TargetScanStream, cast_one_batch_to_write_sch
 use crate::write::position_delete::PositionDeletePair;
 
 type RowsByFile = HashMap<Arc<str>, Vec<i64>>;
+type RowsInPlace = HashMap<Arc<str>, (Vec<i64>, RecordBatch)>;
 
 pub(super) struct FileRewrite {
     pub(super) plan: Arc<dyn ExecutionPlan>,
@@ -53,7 +57,14 @@ pub(super) async fn plan_file_rewrite(
         config.options().optimizer.repartition_file_min_size,
     );
     let rows_schema = rows_schema_for_table(write_schema, table);
-    let new_rows = new_rows_by_group(&groups, pairs, updated, &rows_schema)?;
+    let (new_rows, in_place) = if rewrites_in_place(table, tasks.as_ref(), &updated) {
+        let in_place = rows_in_place(pairs, &updated, &rows_schema)?;
+        (vec![Vec::new(); groups.len()], in_place)
+    } else {
+        let new_rows = new_rows_by_group(&groups, pairs, updated, &rows_schema)?;
+        (new_rows, RowsInPlace::new())
+    };
+    let in_place = Arc::new(in_place);
     let scan = Arc::new(scan);
     let selected = Arc::new(rows_by_file(pairs));
     let position = scan.scan_schema().index_of(POS_COL)?;
@@ -71,6 +82,7 @@ pub(super) async fn plan_file_rewrite(
                 tasks,
                 columns: Arc::clone(&columns),
                 selected: Arc::clone(&selected),
+                in_place: Arc::clone(&in_place),
                 new_rows,
                 schema: Arc::clone(&rows_schema),
             }) as Arc<dyn PartitionStream>
@@ -81,6 +93,50 @@ pub(super) async fn plan_file_rewrite(
         plan: Arc::new(plan),
         rows_keep_their_partition: rows_keep_their_partition(table, tasks.as_ref(), assigned),
     })
+}
+
+fn rewrites_in_place(table: &Table, tasks: &[FileScanTask], updated: &[RecordBatch]) -> bool {
+    table.metadata().format_version() >= FormatVersion::V3
+        && !updated.is_empty()
+        && tasks.iter().any(|task| task.first_row_id.is_none())
+}
+
+fn rows_in_place(
+    pairs: &[PositionDeletePair],
+    updated: &[RecordBatch],
+    rows_schema: &SchemaRef,
+) -> Result<RowsInPlace> {
+    let cast = updated
+        .iter()
+        .map(|batch| cast_one_batch_to_write_schema(rows_schema, batch))
+        .collect::<Result<Vec<_>>>()?;
+    let rows = concat_batches(rows_schema, &cast)?;
+    if rows.num_rows() != pairs.len() {
+        return Err(DataFusionError::Internal(format!(
+            "identity UPDATE has {} new rows for {} selected rows",
+            rows.num_rows(),
+            pairs.len()
+        )));
+    }
+    let mut rows_of: HashMap<Arc<str>, Vec<(i64, u32)>> = HashMap::new();
+    for (row, (path, position)) in pairs.iter().enumerate() {
+        let row = u32::try_from(row).map_err(|_| {
+            DataFusionError::Internal("identity UPDATE row index exceeds u32".into())
+        })?;
+        rows_of
+            .entry(Arc::clone(path))
+            .or_default()
+            .push((*position, row));
+    }
+    rows_of
+        .into_iter()
+        .map(|(path, mut file_rows)| {
+            file_rows.sort_unstable();
+            let positions = file_rows.iter().map(|(position, _)| *position).collect();
+            let take = UInt32Array::from_iter_values(file_rows.iter().map(|(_, row)| *row));
+            Ok((path, (positions, take_record_batch(&rows, &take)?)))
+        })
+        .collect()
 }
 
 fn rows_keep_their_partition(table: &Table, tasks: &[FileScanTask], assigned: &[String]) -> bool {
@@ -176,6 +232,7 @@ struct RewrittenFiles {
     files_at_once: usize,
     columns: Arc<[usize]>,
     selected: Arc<RowsByFile>,
+    in_place: Arc<RowsInPlace>,
     new_rows: Vec<RecordBatch>,
     schema: SchemaRef,
 }
@@ -190,9 +247,15 @@ impl PartitionStream for RewrittenFiles {
         let scan = Arc::clone(&self.scan);
         let columns = Arc::clone(&self.columns);
         let selected = Arc::clone(&self.selected);
+        let in_place = Arc::clone(&self.in_place);
         let schema = Arc::clone(&self.schema);
         let files = futures::stream::iter(self.tasks.clone()).map(move |task| {
-            unselected_rows(&scan, task, &columns, &selected, &schema, batch_size)
+            let file = FileRows {
+                selected: Arc::clone(&selected),
+                in_place: in_place.get(task.data_file_path.as_ref()).cloned(),
+                schema: Arc::clone(&schema),
+            };
+            unselected_rows(&scan, task, &columns, file, batch_size)
                 .unwrap_or_else(|error| futures::stream::iter([Err(error)]).boxed())
         });
         let kept = if self.files_at_once > 1 {
@@ -208,18 +271,26 @@ impl PartitionStream for RewrittenFiles {
     }
 }
 
+struct FileRows {
+    selected: Arc<RowsByFile>,
+    in_place: Option<(Vec<i64>, RecordBatch)>,
+    schema: SchemaRef,
+}
+
 fn unselected_rows(
     scan: &TargetScanStream,
     task: FileScanTask,
     columns: &[usize],
-    selected: &Arc<RowsByFile>,
-    schema: &SchemaRef,
+    file: FileRows,
     batch_size: usize,
 ) -> Result<BoxStream<'static, Result<RecordBatch>>> {
     let path = Arc::clone(&task.data_file_path);
     let batches = scan.read_columns(vec![task], columns, 1, batch_size)?;
-    let selected = Arc::clone(selected);
-    let schema = Arc::clone(schema);
+    let FileRows {
+        selected,
+        in_place,
+        schema,
+    } = file;
     Ok(batches
         .map(move |batch| {
             let batch = batch?;
@@ -231,15 +302,41 @@ fn unselected_rows(
                 .ok_or_else(|| {
                     DataFusionError::Internal("rewrite scan `_pos` is not an Int64 array".into())
                 })?;
+            let rows = RecordBatch::try_new(Arc::clone(&schema), batch.columns()[..last].to_vec())?;
+            if let Some((replaced, updated)) = &in_place {
+                return rows_with_updates_in_place(&rows, positions, replaced, updated);
+            }
             let dropped = selected.get(path.as_ref()).map_or(&[][..], Vec::as_slice);
             let kept = kept_rows(positions, dropped)?;
-            let rows = RecordBatch::try_new(Arc::clone(&schema), batch.columns()[..last].to_vec())?;
             match kept {
                 None => Ok(rows),
                 Some(kept) => Ok(filter_record_batch(&rows, &kept)?),
             }
         })
         .boxed())
+}
+
+fn rows_with_updates_in_place(
+    rows: &RecordBatch,
+    positions: &Int64Array,
+    replaced: &[i64],
+    updated: &RecordBatch,
+) -> Result<RecordBatch> {
+    if positions.null_count() > 0 {
+        return Err(DataFusionError::Internal(
+            "rewrite scan row has a NULL `_pos`".to_string(),
+        ));
+    }
+    let indices: Vec<(usize, usize)> = positions
+        .values()
+        .iter()
+        .enumerate()
+        .map(|(row, position)| match replaced.binary_search(position) {
+            Ok(index) => (1, index),
+            Err(_) => (0, row),
+        })
+        .collect();
+    Ok(interleave_record_batch(&[rows, updated], &indices)?)
 }
 
 fn kept_rows(positions: &Int64Array, dropped: &[i64]) -> Result<Option<BooleanArray>> {

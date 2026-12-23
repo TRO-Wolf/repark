@@ -16,29 +16,7 @@ FAILURES = {
     "rows": "wrong rows on a ref",
     "chains": "snapshot history changed",
 }
-GAPS = {
-    "UPDATE that matches no row commits no snapshot": {
-        "cr_update_nohit",
-        "fz_009_v3_m_p",
-        "fz_015_v2_c_p",
-        "fz_019_v2_m_p",
-        "fz_050_v3_c_u",
-        "fz_060_v3_c_u",
-        "fz_071_v2_m_p",
-        "fz_072_v2_c_p",
-    },
-    "DELETE that matches no row and is not pushed down commits no snapshot": {
-        "fz_005_v3_m_u",
-        "fz_006_v3_c_p",
-        "fz_018_v3_c_u",
-        "fz_036_v3_m_p",
-        "fz_060_v3_c_u",
-        "fz_069_v2_m_p",
-    },
-    "merge-on-read MERGE that only adds rows is labelled overwrite, not append": {
-        "fz_009_v3_m_p",
-    },
-}
+GAPS: dict[str, set[str]] = {}
 
 
 def table_metadata(path: Path) -> Record | None:

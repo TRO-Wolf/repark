@@ -35,6 +35,7 @@ use iceberg::table::Table;
 use super::delete::{
     IcebergDeleteExec, IsolationLevel, WriteMode, copy_on_write_update, merge_on_read_update,
 };
+use super::nothing_changed::Unchanged;
 use crate::to_datafusion_error;
 
 /// `UPDATE … SET … WHERE` plan. It applies the assignments, commits, and counts the rows.
@@ -157,6 +158,13 @@ impl ExecutionPlan for IcebergUpdateExec {
 
         let stream = futures::stream::once(async move {
             let (table, attempt) = table.begin_write().map_err(to_datafusion_error)?;
+            let unchanged = Unchanged {
+                table: &table,
+                catalog: catalog.as_ref(),
+                prune: prune.clone(),
+                isolation,
+                commit_branch: commit_branch.as_deref(),
+            };
             let updated = match mode {
                 WriteMode::MergeOnRead => merge_on_read_update(
                     &table,
@@ -186,6 +194,14 @@ impl ExecutionPlan for IcebergUpdateExec {
                     )
                     .await
                 }
+            };
+            let updated = match updated {
+                Ok(updated) => {
+                    unchanged
+                        .commit_if_asked(context.session_config(), updated)
+                        .await
+                }
+                Err(error) => Err(error),
             };
             let updated = attempt.finish(updated).await?;
             IcebergDeleteExec::make_count_batch(count_schema, updated)

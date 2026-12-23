@@ -1163,6 +1163,13 @@ perfectly good read.
 
 #### DML-4 — insert-only `MERGE` snapshot operation stamp
 
+- **Dated 2026-12-23, merge-on-read now `append`.** Iceberg 1.11.0 labels a row delta that only
+  adds data `append`; 1.10.0 labelled it `overwrite`. Spark 4.1.2 with the 1.11.0 runtime commits
+  `append` for an insert-only merge-on-read `MERGE` (8 combinations of version, layout and ref,
+  measured 2026-12-22, [row-level commit parity](design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit)).
+  RePark derives the label in one place, `commit_operation.rs` in the vendored transaction crate,
+  and an insert-only `MERGE` is `append` in both modes. The text below is the record before that
+  date; the mode knob no longer moves an insert-only commit between `append` and `overwrite`.
 - **repark** — an insert-only `MERGE` (no `WHEN MATCHED` arm) commits with operation `append`
   under copy-on-write and `overwrite` under merge-on-read, inherited from the Java-faithful
   commit classification (`commit_overwrite` vs the row-delta path).
@@ -1171,7 +1178,7 @@ perfectly good read.
   consumer) sees, so the stamp is a visibility contract worth declaring. *(oracle: documented —
   audit M20.)*
 - **Pin** — `crates/repark-iceberg/src/write/merge/tests/occ_conflict.rs`
-  `merge_insert_only_cow_stamps_append_m20` / `merge_insert_only_mor_stamps_overwrite_m20`
+  `merge_insert_only_cow_stamps_append_m20` / `merge_insert_only_mor_stamps_append_m20`
   (plus the mixed/delete-only stamps in the same battery).
 - **Rationale** — DECLARED. The stamps match Spark class-for-class; the row exists to warn CDC
   consumers that the mode knob moves insert-only commits between `append` and `overwrite`
@@ -1804,6 +1811,24 @@ perfectly good read.
   `UNRESOLVED_COLUMN` for the field name (UPDATE) retire on the Spark door. The native ANSI
   door keeps its nested-assignment refusal (`crates/repark-sql/src/merge.rs`).
 
+#### DML-10 — a `DELETE` that empties every file it touches is `delete` or `overwrite` by file layout — **DECLARED 2026-12-23**
+
+- **repark** — the operation of a row-level commit follows from what it holds, as in Iceberg 1.11.0:
+  `delete` when it removes data files and adds none, `overwrite` when it removes some and adds
+  others. A copy-on-write `DELETE` whose rows fill whole files removes those files and adds none,
+  so it is `delete`; when a surviving row shares a file with a deleted one, the rewrite adds a
+  file and the commit is `overwrite`. RePark keeps a file per file in a rewrite, and keeps files
+  apart that Spark would plan together when a file is larger than 10 MiB or
+  `repartition_file_min_size` is 1.
+- **Apache Spark** — the same rule. Which files hold which rows depends on how each engine wrote
+  them, so the same statement can be `delete` on one engine and `overwrite` on the other. *(oracle:
+  live PySpark 4.1.2 + Iceberg 1.11.0, 2026-12-22, the `s_two_files_*` and `s_del_all_rows_of_files`
+  scenarios of [row-level commit parity](design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit).)*
+- **Pin** — `vendor/iceberg-rust/crates/txn/src/transaction/commit_operation.rs`, the table of
+  every combination.
+- **Rationale** — DECLARED. The label follows the files, and the layout is not changed to chase a
+  label.
+
 #### EMPTY-DML-SHARED-GUARD-1-D1 — a no-op UPDATE, and `DELETE … WHERE NULL` on v2-cow and v3, commit an empty snapshot on Spark and nothing on RePark — **DECLARED 2026-11-08**
 
 - **repark** — a DELETE or UPDATE whose WHERE folds to no rows answers count 0, commits no snapshot and writes no data file, on v2-cow, v2-mor and v3, on the SQL doors and the facade. The predicates are those of the Step 0.3 table: `WHERE false`, `NULL`, `arr[1] = 1 AND 1 = 0`, the struct spelling, `1 = 0`, `prim_col = NULL` and `id IS NULL` on a required column. The metadata-delete residue of `DELETE … WHERE id IS NULL` on the facade is not this row.
@@ -1811,6 +1836,7 @@ perfectly good read.
 - **Pin** — `python/repark/tests/writes/test_empty_dml_shared_guard_1.py::test_an_empty_dml_writes_and_commits_nothing`, the snapshot expectation over the same cells on every kind.
   pins: empty-dml-shared-guard-1/C-009
 - **Rationale** — DECLARED under ruling D of 2026-11-08 ("A-D defaults"): the guard writes and commits nothing, and Spark's empty-snapshot commits are the declared difference. The ruling names no table kind; the measured cells show the empty commit on v2-mor for UPDATE as well, and this row covers it.
+- **Dated 2026-12-23, the Spark door commits as Spark does for every `UPDATE`.** This follows the release owner's approval of 2026-12-22 to fix the measured differences from Spark; on the Spark door it replaces what ruling D declared. On the Spark door and the facade every `UPDATE` above now commits an empty `overwrite` with no file, on v2-cow, v2-mor and v3. A `DELETE` whose condition folds to `false` or to a typed `NULL` still commits nothing, as in Spark, and `DELETE … WHERE id IS NULL` on a required column, the metadata-delete residue, no longer commits on either door. What stays different: `DELETE … WHERE NULL` with an untyped `NULL` on v2-cow and v3, where Spark commits `overwrite` and RePark commits nothing; and the native doors, which keep ruling D and commit nothing for every cell. The measured tables and the rule are in [row-level commit parity](design/row-level-commit-parity-2026-12-22.md#1-a-statement-that-changes-nothing). *(oracle: the same cells, and live PySpark 4.1.2 + Iceberg 1.11.0 on 2026-12-22, 56 guard scenarios.)*
 
 #### EMPTY-DML-SHARED-GUARD-1-D2 — `UPDATE … WHERE NULL` and `DELETE … WHERE NULL` on v2 are refused by Spark, and answer count 0 on RePark — **DECLARED 2026-11-08**
 
@@ -1819,6 +1845,7 @@ perfectly good read.
 - **Pin** — `python/repark/tests/writes/test_empty_dml_shared_guard_1.py::test_an_empty_dml_writes_and_commits_nothing`, the `a-null` cells of both verbs on every kind.
   pins: empty-dml-shared-guard-1/C-010
 - **Rationale** — DECLARED under ruling D of 2026-11-08 ("A-D defaults"), which names Spark's INTERNAL_ERROR and FILTER_NOT_BOOLEAN cells. The guard answers the statement as a zero-count no-op; Spark's refusal class is the declared difference, not a parity claim.
+- **Dated 2026-12-23.** On the Spark door and the facade, `UPDATE … WHERE NULL` now answers count 0 and commits an empty `overwrite`, as every other `UPDATE` that changes nothing does, where Spark refuses. `DELETE … WHERE NULL` on v2-mor still answers count 0 and commits nothing. The native doors are unchanged.
 
 #### RTAS-OPS-1 — `[CREATE OR ]REPLACE TABLE [… AS SELECT]` snapshot operation stamps
 
@@ -16487,6 +16514,19 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
     filters compared with the unfiltered read), `crates/repark-spark/tests/unit/v3_lineage.rs`,
     `crates/repark-sql/src/v3/partitioned_equality_deletes.rs` (native door) and matrix cell
     `V3-RL-FILTER`.
+  - **Dated 2026-12-23, time travel, `INSERT … SELECT` and CTAS FIXED on the Spark door.** A
+    read of `_row_id` or `_last_updated_sequence_number` under `VERSION AS OF` a snapshot, a tag or
+    a branch, `TIMESTAMP AS OF`, `t.branch_b` and `t.tag_t1`, with a projection and a filter,
+    answers from the pinned snapshot as Spark does; a tag or snapshot reads that snapshot's
+    schema, a branch the table's current one. `INSERT INTO`, `INSERT OVERWRITE … SELECT` and
+    `CREATE TABLE … AS SELECT` that read the two columns store their values as data, and the rows
+    they write take new ids. CTEs, subqueries and `USING` joins still refuse, and the native door
+    still refuses time travel. Measured against live PySpark 4.1.2 + Iceberg 1.11.0 on
+    2026-12-22 ([row-level commit parity](design/row-level-commit-parity-2026-12-22.md#3-row-ids-on-format-version-3)).
+    Pins: `crates/repark-spark/tests/unit/v3_lineage.rs`
+    `time_travel_naming_lineage_reads_the_pinned_snapshot`,
+    `python/repark/tests/iceberg/test_v3_lineage_columns.py` and
+    `python/repark/tests/iceberg/test_v3_lineage_sequences.py`.
 
 - **V3-COW-1** — measured 2026-08-24, admitted as a BACKLOG row (see §7), and **FIXED
   (V3-8, 2026-09-02)** in place there. Left this queue. Its merge-on-read residual is
