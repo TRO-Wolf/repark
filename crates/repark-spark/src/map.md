@@ -49,6 +49,16 @@ inside the set; the set itself is never aliased. Every other expression takes
 state (the setting and the aggregates); `extension.rs` reads
 `spark.sql.groupByOrdinal` from the builder config.
 
+`normalize::regrouped` checks input columns on an alias collision. The router,
+stored views and extracted CTAS queries await it before execution.
+`ctas.rs` checks the extracted query with `normalize::regrouped` before resolving
+a create or replace location. This catches grouping collisions even when Spark DDL
+around the query prevented an earlier parse of the full statement.
+
+Empty staged CTAS writes an append snapshot. Failed queries clean up only
+new, empty local warehouse directories before publication. Spark MERGE
+passes its empty-write policy to the Iceberg executor.
+
 CONT1 (2026-12-18): in `ctas.rs` (DML-CORRELATED-NOT-IN-NULL-KEY-1 and
 NOT-IN-SUBQUERY-DISJUNCT-1), `refuse_not_in_subquery_before_create` runs after the
 existence checks and before any location is resolved; when the query text holds
@@ -62,6 +72,10 @@ in a case-insensitive session `fold_query_text` corrects it.
 In `merge_fragments.rs`, `refuse_qualifier_capture` checks a MERGE source query
 for the nested-path capture first (DML-NESTED-TARGET-PATH-CAPTURE-1).
 
+SIMP1-NEG (2026-12-19): in `spark_typed.rs`, `spark_display` names
+`__repark_spark_int_negate__(x)` as `-x`, as it names `Expr::Negative`, so
+`SparkProjectionDisplay` keeps the column name of an unaliased `selectExpr`
+item.
 CONT2 (2026-12-19): in `normalize.rs`, `regrouped` hands `PreExecute::regroup_sql`
 a MERGE with `WITH SCHEMA EVOLUTION` taken out and the star forms spelled, so the
 text rules of the containment units read it; before, such a MERGE did not parse at

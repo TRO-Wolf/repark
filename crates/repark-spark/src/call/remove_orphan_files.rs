@@ -76,11 +76,20 @@ pub(crate) async fn refuse_scan_over_other_tables(
                 .await
                 .map_err(iceberg_err)?,
         );
-        for ident in catalog.list_tables(&namespace).await.map_err(iceberg_err)? {
+        for ident in repark_iceberg::catalog::list_table_idents(catalog, &namespace).await? {
             if &ident == swept {
                 continue;
             }
-            let other = catalog.load_table(&ident).await.map_err(iceberg_err)?;
+            let other = catalog.load_table(&ident).await.map_err(|error| {
+                DataFusionError::Plan(format!(
+                    "CALL remove_orphan_files refuses to sweep `{table_arg}`: it cannot tell where \
+                     table `{catalog_name}.{}.{}` keeps its files, because that table does not \
+                     load: {error}. This procedure deletes every file the swept table's own \
+                     metadata does not reference. Repair or remove that table first.",
+                    ident.namespace().as_ref().join("."),
+                    ident.name()
+                ))
+            })?;
             let other_location = other.metadata().location();
             let other_path = normalize_orphan_scan_path(other_location);
             if other_path.starts_with(&scan) {

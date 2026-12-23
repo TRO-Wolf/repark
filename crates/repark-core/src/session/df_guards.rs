@@ -42,6 +42,7 @@ pub(super) mod subquery;
 pub(super) mod ungrouped_subquery;
 mod window_rescan;
 mod written_names;
+mod xor;
 
 /// DataFusion's own name for the pass-2 leaf-projection rule.
 const LEAF_PUSHDOWN_RULE_NAME: &str = "push_down_leaf_projections";
@@ -226,6 +227,7 @@ pub(super) fn finish_session_build(
         repark_iceberg::write::conform_stage::FloatDecimalStoreRule,
     ));
     context.add_analyzer_rule(Arc::new(OptimizerSeatConfig));
+    context.add_analyzer_rule(Arc::new(xor::PreserveXor));
     signed_zero::install_literal_seat(context, extension.signed_zero_policy());
     context.add_analyzer_rule(Arc::new(cast_shield::CastShieldRule));
     context.add_analyzer_rule(scalar_nullable::analyzer_rule());

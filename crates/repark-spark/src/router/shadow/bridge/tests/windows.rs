@@ -155,14 +155,14 @@ const KINDS: [Pinned; 2] = [
             w!(),
             " WHERE i IN (SELECT k FROM l)"
         ),
-        outcome: "not bridged Subquery",
+        outcome: "not bridged Subquery IN",
         spark: Ok(&["1|1", "2|2", "3|2"]),
         today: Ok(&["1|1", "2|2", "3|2"]),
-        bridged: Err("not bridged Subquery"),
+        bridged: Err("not bridged Subquery IN"),
     },
 ];
 
-async fn today(fx: &Fixture, sql: &str) -> Result<Vec<String>, String> {
+async fn today(fx: &Fixture, sql: &str) -> (bool, Result<Vec<String>, String>) {
     let ctx = fx.session.context();
     let catalogs = fx.session.catalogs_snapshot();
     let temp_views: &dyn TempViewSession = &fx.session;
@@ -176,10 +176,17 @@ async fn today(fx: &Fixture, sql: &str) -> Result<Vec<String>, String> {
         &options,
         Some(temp_views),
     ))
-    .await
-    .map_err(|error| error.to_string())?;
-    let batches = frame.collect().await.map_err(|error| error.to_string())?;
-    Ok(rows(&batches))
+    .await;
+    let frame = match frame {
+        Ok(frame) => frame,
+        Err(error) => return (false, Err(error.to_string())),
+    };
+    let result = frame
+        .collect()
+        .await
+        .map(|batches| rows(&batches))
+        .map_err(|error| error.to_string());
+    (true, result)
 }
 
 fn held(found: &Result<Vec<String>, String>, pinned: Pin) -> bool {
@@ -196,12 +203,12 @@ pub(super) async fn pinned(fx: &Fixture, pins: &[Pinned]) -> Vec<String> {
         if pin.spark == pin.today && pin.today == pin.bridged {
             found.push(format!("{}: pinned as no departure", pin.sql));
         }
-        let now = today(fx, pin.sql).await;
+        let (planned, now) = today(fx, pin.sql).await;
         if !held(&now, pin.today) {
             found.push(format!("{}: today {now:?}", pin.sql));
         }
         let mut seen = Vec::new();
-        if now.is_ok() {
+        if planned {
             for naming in NAMINGS {
                 let tried = attempt(fx, pin.sql, naming).await;
                 seen.push((tried.outcome, tried.answer));

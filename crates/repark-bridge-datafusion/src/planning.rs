@@ -2,15 +2,16 @@ use datafusion::common::DataFusionError;
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::LogicalPlan;
 use repark_error::stack::with_depth;
-use repark_plan_logical::{Node, PlanKind, Query, Statement, walk};
+use repark_plan_logical::{Query, Statement};
 
 use crate::check::{Check, Drift, Stage, joins_by_name};
 use crate::depth::reached;
-use crate::exprs;
 use crate::functions::Functions;
+use crate::left::left_after_optimize;
 use crate::names::Naming;
 use crate::rename::{self, Rename};
 use crate::rules::analyzer;
+use crate::subquery;
 use crate::translate::{Stop, Tables, Translator};
 
 const MESSAGE_WIDTH: usize = 200;
@@ -92,7 +93,7 @@ pub fn bridge_then<T: Send>(
             statement.kind().name().to_string(),
         )));
     };
-    if let Some(kind) = first_later_kind(statement) {
+    if let Some(kind) = subquery::held(statement, functions) {
         return then(Report::only(Outcome::NotBridged(kind)));
     }
     let depth = match reached(&query.input) {
@@ -159,6 +160,9 @@ fn planned(
         Ok(optimized) => optimized,
         Err(error) => return Report::only(Outcome::Error(condition(&error, naming, &translator))),
     };
+    if let Some(left) = left_after_optimize(&optimized) {
+        return Report::only(Outcome::NotBridged(left));
+    }
     let mut later = check.later(&drift, &optimized, Stage::Optimize);
     if !later.is_empty() {
         check.blame(&mut later, &before, ANALYSIS, |observe| {
@@ -181,47 +185,6 @@ fn planned(
             rename,
         }),
     }
-}
-
-fn first_later_kind(statement: &Statement) -> Option<String> {
-    let mut found = None;
-    walk(statement, &mut |node| {
-        if found.is_some() {
-            return;
-        }
-        found = match node {
-            Node::Plan(plan) => match plan.kind() {
-                PlanKind::DependentJoin => Some(plan.kind().name().to_string()),
-                PlanKind::Generate
-                | PlanKind::Window
-                | PlanKind::Scan
-                | PlanKind::Values
-                | PlanKind::Project
-                | PlanKind::Filter
-                | PlanKind::Join
-                | PlanKind::Aggregate
-                | PlanKind::Sort
-                | PlanKind::Limit
-                | PlanKind::SetOperation => None,
-            },
-            Node::Expr(value) => match value {
-                repark_plan_logical::Expr::Subquery(_) | repark_plan_logical::Expr::Lambda(_) => {
-                    Some(exprs::kind_name(value))
-                }
-                repark_plan_logical::Expr::Column(_)
-                | repark_plan_logical::Expr::Case(_)
-                | repark_plan_logical::Expr::Outer(_)
-                | repark_plan_logical::Expr::Variable(_)
-                | repark_plan_logical::Expr::Literal(_)
-                | repark_plan_logical::Expr::Call(_)
-                | repark_plan_logical::Expr::Cast(_)
-                | repark_plan_logical::Expr::Field(_)
-                | repark_plan_logical::Expr::Element(_) => None,
-            },
-            Node::Scan(_) => None,
-        };
-    });
-    found
 }
 
 fn condition(error: &DataFusionError, naming: Naming, translator: &Translator<'_>) -> String {

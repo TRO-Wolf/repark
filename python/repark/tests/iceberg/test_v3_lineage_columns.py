@@ -156,8 +156,7 @@ def _assert_v3_rowid2(message: str, kind: str) -> None:
     assert "single-table reads are" in message, message
 
 
-def test_facade_join_naming_lineage_refuses_v3_rowid2(tmp_path: Path) -> None:
-    """JOIN plus a lineage identifier must refuse, not emit HashMap-ordered columns."""
+def test_facade_join_naming_lineage_hides_it_from_the_wildcard(tmp_path: Path) -> None:
     from repark import ReparkSession
 
     session = ReparkSession.builder.appName("v3-4-join-lineage").getOrCreate()
@@ -169,12 +168,17 @@ def test_facade_join_naming_lineage_refuses_v3_rowid2(tmp_path: Path) -> None:
                 "CALL ice.system.register_table("
                 f"table => 'sales.partdv', metadata_file => '{metadata_file}')"
             )
+            joined = session.sql(
+                "SELECT * FROM ice.sales.partdv a JOIN ice.sales.partdv b "
+                "ON a.id = b.id WHERE a._row_id IS NOT NULL"
+            )
+            assert joined.columns == ["id", "name", "part", "id", "name", "part"]
+            assert sorted(row[0] for row in joined.collect()) == [1, 3, 4, 6]
             with pytest.raises(Exception, match="V3-ROWID-2") as raised:
                 session.sql(
-                    "SELECT * FROM ice.sales.partdv a JOIN ice.sales.partdv b "
-                    "ON a.id = b.id WHERE a._row_id IS NOT NULL"
+                    "SELECT a._row_id FROM ice.sales.partdv a JOIN ice.sales.partdv b USING (id)"
                 ).collect()
-            _assert_v3_rowid2(str(raised.value), "joins")
+            _assert_v3_rowid2(str(raised.value), "USING")
     finally:
         session.stop()
 

@@ -27,7 +27,10 @@ EXPECTED_NIGHTLY_LEGS: dict[str, str] = {
 EXPECTED_MATRIX_CONDITION = (
     "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'"
 )
-EXPECTED_PR_CONDITION = "github.event_name == 'pull_request' || github.ref == 'refs/heads/main'"
+EXPECTED_PR_CONDITION = (
+    "github.event_name == 'pull_request' || github.ref == 'refs/heads/main' "
+    "|| github.ref == 'refs/heads/staging'"
+)
 ADMITTED_SMOKE_CONDITIONS: tuple[str, ...] = (
     EXPECTED_PR_CONDITION,
     f"always() && ({EXPECTED_PR_CONDITION})",
@@ -147,8 +150,10 @@ def _smoke_workflow_findings(text: str) -> list[str]:
             findings.append(f"smoke.yml: `{name}` trigger")
     if not re.search(r"(?m)^ {2}pull_request:", triggers.group(1)):
         findings.append("smoke.yml: no pull_request trigger")
-    if not re.search(r"(?m)^ {2}push:\s*\n {4}branches:\s*\[main\]\s*$", triggers.group(1)):
-        findings.append("smoke.yml: push is not `branches: [main]`")
+    if not re.search(
+        r"(?m)^ {2}push:\s*\n {4}branches:\s*\[main, staging\]\s*$", triggers.group(1)
+    ):
+        findings.append("smoke.yml: push is not `branches: [main, staging]`")
     for name, pattern in PUBLISHING_PATTERNS:
         if re.search(pattern, text):
             findings.append(f"smoke.yml: publishing step ({name})")
@@ -212,13 +217,14 @@ def test_smoke_workflow_has_no_tag_trigger_and_no_publishing_step() -> None:
 def test_doctored_smoke_workflow_fails() -> None:
     """pins: platform-1/C-002."""
     text = _SMOKE_YML.read_text(encoding="utf-8")
-    push = "  push:\n    branches: [main]\n"
+    push = "  push:\n    branches: [main, staging]\n"
     assert push in text
     for injected in (
-        '  push:\n    branches: [main]\n    tags: ["v*"]\n',
+        '  push:\n    branches: [main, staging]\n    tags: ["v*"]\n',
         push + '  schedule:\n    - cron: "43 6 * * *"\n',
         push + "  workflow_dispatch:\n",
-        "  push:\n    branches: [main, release]\n",
+        "  push:\n    branches: [main]\n",
+        "  push:\n    branches: [main, staging, release]\n",
     ):
         mutated = text.replace(push, injected, 1)
         assert mutated != text
@@ -257,8 +263,9 @@ def test_doctored_smoke_gate_fails() -> None:
     for doctored in (
         "always()",
         "github.event_name == 'pull_request'",
-        "always() || (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')",
-        "!cancelled() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')",
+        "always() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')",
+        f"always() || ({EXPECTED_PR_CONDITION})",
+        f"!cancelled() && ({EXPECTED_PR_CONDITION})",
     ):
         mutated = text.replace(block, block.replace(current, f"    if: {doctored}\n", 1), 1)
         assert mutated != text

@@ -4,8 +4,7 @@
 deferred capabilities). This file is a pointer, not a tracker; do not accumulate a second backlog
 here.
 
-- **Working plan for a unit in flight** → its `task/<unit>-ledger.md` (see [map.md](map.md)); the
-  ledger is where scope, decisions, gate results and provocation proofs go.
+- [Milestones and exit criteria](../ROADMAP.md) guide the next decision.
 - **The port's own execution history** (phase checklists + the three retrospectives) →
   [docs/history/port-v2/port-execution-log.md](../docs/history/port-v2/port-execution-log.md).
 

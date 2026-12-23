@@ -1,10 +1,6 @@
-# Push and weekly runs populate the exact cache keys that ci.yml restores outside the PR path.
 name: Cache warm
 
 on:
-  push:
-    branches: [main]
-    paths: ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/config.toml"]
   schedule:
     - cron: "17 5 * * 1"  # Mondays 05:17 UTC — safety net if main is quiet
   workflow_dispatch:
@@ -14,7 +10,7 @@ permissions:
 
 concurrency:
   group: cache-warm-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: false
 
 jobs:
   warm-lint:
@@ -29,13 +25,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: free runner disk
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift \
-            /usr/local/share/powershell /usr/share/miniconda
-          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
-          df -h /
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
@@ -44,16 +33,16 @@ jobs:
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
-      # Both keys must match ci.yml; rust-cache otherwise adds the job ID and misses this cache.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v5-df54-r196-lint"
-          shared-key: "lint"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
+          family: lint
+          writer: "true"
       - name: clippy
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: make rust-clippy
       - name: panic-ban
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: make rust-panic-ban
 
   warm-test:
@@ -68,27 +57,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: free runner disk
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift \
-            /usr/local/share/powershell /usr/share/miniconda
-          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
-          df -h /
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
         with:
           toolchain: "1.96.0"
-      # prefix-key AND shared-key MUST match ci.yml's rust-test restore (see warm-lint note).
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v5-df54-r196-test"
-          shared-key: "test"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
+          family: test
+          writer: "true"
+      - name: free runner disk
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
       - name: build test artifacts (no run)
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: cargo test --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --no-run
 
   warm-cluster:
@@ -106,13 +90,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: "1.96.0"
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v4-df54-r196-cluster"
-          shared-key: "test-cluster"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
+          family: test-cluster
+          writer: "true"
       - name: build cluster test artifacts (no run)
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: cargo test --locked -p repark-distributed --features cluster --no-run
 
   warm-engine:
@@ -122,6 +106,7 @@ jobs:
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_PROFILE_TEST_OPT_LEVEL: "1"
       CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -131,18 +116,20 @@ jobs:
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v1-engine-r196"
-          shared-key: "engine"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
+          family: engine
+          writer: "true"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+        if: steps.dependencies.outputs.cache-hit != 'true'
         with:
           tool: cargo-nextest@0.9.143
       - name: clippy
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: make engine-clippy ENGINE_SET=without-bridge
       - name: test
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: make engine-test ENGINE_SET=without-bridge
 
   warm-engine-bridge:
@@ -161,18 +148,20 @@ jobs:
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v1-engine-bridge-r196"
-          shared-key: "engine-bridge"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
+          family: engine-bridge
+          writer: "true"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+        if: steps.dependencies.outputs.cache-hit != 'true'
         with:
           tool: cargo-nextest@0.9.143
       - name: clippy
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: make engine-clippy ENGINE_SET=bridge
       - name: test
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: make engine-test ENGINE_SET=bridge
 
   warm-wheel:
@@ -193,16 +182,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
         with:
           toolchain: "1.96.0"
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v4-df54-r196-wheel"
-          shared-key: "wheel"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
+          family: wheel
+          writer: "true"
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1
+        if: steps.dependencies.outputs.cache-hit != 'true'
         with:
           maturin-version: "v1.14.1"
           command: build
-          args: --out dist --profile ci
+          args: --out dist --profile ci --locked --compression-level 3 --config profile.ci.package.repark-spark.opt-level=0 --config profile.ci.package.repark-core.opt-level=0
           working-directory: python/repark
           container: "off"

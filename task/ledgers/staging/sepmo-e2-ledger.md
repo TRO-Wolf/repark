@@ -36,13 +36,13 @@ requires) stay out of scope.
 
 | ID | Clause | Proof obligation | Verdict |
 |---|---|---|---|
-| C-001 | Packet format v1 documents the eight field groups of efficiency-brief §6, a stable-prefix versus dynamic split, source-identity fields (repository, base sha, brief hash), and `packet_version` `"1"`. The JSON schema types every field. | [docs/sepmo/packets/packet-format.md](../../../docs/sepmo/packets/packet-format.md); [packet.schema.json](../../../docs/sepmo/packets/packet.schema.json); `test_schema_file_lists_eight_groups_and_source_identity`; `test_fixture_packets_validate_against_schema`. | **PROVEN** |
+| C-001 | Packet format v1 documents the eight field groups of efficiency-brief §6, a stable-prefix versus dynamic split, source-identity fields (repository, base sha, brief hash), and `packet_version` `"1"`. The JSON schema types every field. | [docs/sepmo/packets/packet-format.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/packets/packet-format.md); [packet.schema.json](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/packets/packet.schema.json); `test_schema_file_lists_eight_groups_and_source_identity`; `test_fixture_packets_validate_against_schema`. | **PROVEN** |
 | C-002 | `sepmo_packet.py build` renders Markdown with the stable prefix first and a JSON sidecar; `check` validates the sidecar against the schema. | `scripts/sepmo_packet.py`; `test_rebuild_matches_checked_in_packets`; `test_fixture_packets_validate_against_schema`; `test_malformed_sidecar_fails_loudly`; `test_remote_url_is_rejected`; `test_uncaptured_boundary_path_fails_build`; `test_verification_commands_are_shell_and_not_prose`. | **PROVEN** |
 | C-003 | The stable prefix is byte-identical across the three converted units and across five campaign briefs. Every standing rule is present verbatim. A mutation that drops a rule from the prefix or from sidecar `authority.constraints` fails `check`. | `test_prefix_is_byte_identical_across_three_units`; `test_prefix_is_byte_identical_across_five_briefs`; `test_dropping_a_stable_rule_fails_check`; `test_dropping_a_sidecar_constraint_fails_check`; `test_critic_packet_keeps_prefix_and_excludes_actor_narrative`. | **PROVEN** |
 | C-004 | `diff` of two packets shows only the dynamic delta. | `test_diff_shows_only_the_dynamic_delta`. | **PROVEN** |
 | C-005 | Three real campaign briefs (EX-25, PERF-FACADE-CDF-1, PERF-ICE-SCAN-1) are converted, sanitized, and checked in. No home directory paths. | `python/repark-parity/tests/fixtures/sepmo_packets/`; `test_fixtures_have_no_home_paths`; `test_rebuild_matches_checked_in_packets`. | **PROVEN** |
-| C-006 | For those three briefs the ledger records prefix and dynamic size versus original brief size (words and bytes) and the E-0 cached/uncached input ratios. No token-savings claim. | [docs/sepmo/packets/baseline.md](../../../docs/sepmo/packets/baseline.md); `test_baseline_table_matches_fixture_sizes_and_e0_ratios`. | **PROVEN** |
-| C-007 | A docs-only adoption proposal names, per adapter, the `--brief` / `--followup` write point. `$run/prompt.md` is generated or an archive copy. No wrapper edits. | [docs/sepmo/packets/adoption.md](../../../docs/sepmo/packets/adoption.md); [docs/sepmo/telemetry/wrapper-patches/packet-brief-input.md](../../../docs/sepmo/telemetry/wrapper-patches/packet-brief-input.md); `test_adoption_names_each_adapter_prompt_file`. | **PROVEN** |
+| C-006 | For those three briefs the ledger records prefix and dynamic size versus original brief size (words and bytes) and the E-0 cached/uncached input ratios. No token-savings claim. | [docs/sepmo/packets/baseline.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/packets/baseline.md); `test_baseline_table_matches_fixture_sizes_and_e0_ratios`. | **PROVEN** |
+| C-007 | A docs-only adoption proposal names, per adapter, the `--brief` / `--followup` write point. `$run/prompt.md` is generated or an archive copy. No wrapper edits. | [docs/sepmo/packets/adoption.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/packets/adoption.md); [docs/sepmo/telemetry/wrapper-patches/packet-brief-input.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/telemetry/wrapper-patches/packet-brief-input.md); `test_adoption_names_each_adapter_prompt_file`. | **PROVEN** |
 | C-008 | Source refresh: `brief_hash` is SHA-256 of the sanitized brief. `check --brief` fails when the bytes change. | `test_brief_hash_refresh_is_detected`. | **PROVEN** |
 
 `LOGIC_SCORE` = **8/8 `PROVEN`**.
@@ -119,7 +119,7 @@ python/repark/src/repark/_compat`. `build` exits 1.
 
 Measured 2026-09-06 from the three fixture packets (round 2 prefix is 2756
 bytes / 413 words on every row). E-0 token columns are the Muse actor runs in
-[docs/sepmo/telemetry/inventory.md](../../../docs/sepmo/telemetry/inventory.md)
+[docs/sepmo/telemetry/inventory.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/telemetry/inventory.md)
 §3. Ratio is `tokens_cached / tokens_in`.
 
 | Brief | Brief bytes | Brief words | Prefix bytes | Dynamic bytes | Packet bytes | E-0 tokens_in | E-0 tokens_cached | cached/uncached |
@@ -201,7 +201,7 @@ COVERAGE_ATTESTATION:
 ## Pointers
 
 - Up: [map.md](map.md)
-- Format: [../../../docs/sepmo/packets/packet-format.md](../../../docs/sepmo/packets/packet-format.md)
-- Assembler: [../../../scripts/sepmo_packet.py](../../../scripts/sepmo_packet.py)
-- Baseline: [../../../docs/sepmo/packets/baseline.md](../../../docs/sepmo/packets/baseline.md)
-- Pins: [../../../python/repark-parity/tests/test_sepmo_packet.py](../../../python/repark-parity/tests/test_sepmo_packet.py)
+- Format: [../../../docs/sepmo/packets/packet-format.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/packets/packet-format.md)
+- Assembler: [../../../scripts/sepmo_packet.py](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/scripts/sepmo_packet.py)
+- Baseline: [../../../docs/sepmo/packets/baseline.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/docs/sepmo/packets/baseline.md)
+- Pins: [../../../python/repark-parity/tests/test_sepmo_packet.py](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/python/repark-parity/tests/test_sepmo_packet.py)

@@ -15,6 +15,9 @@ cargo-nextest only.
   - `slow-timeout = { period = "60s" }` — a test that runs past 60 s is named as `SLOW` at
     each period. There is no `terminate-after`, so nextest never kills a slow test; a timeout
     stays the test's own finite bound.
+  - The type-pair, plan mutation and operator grids have priority 100. Starting these
+    first lets shorter cases occupy the other workers while the grids run. Priorities
+    affect dispatch order only. All three still use the normal timeout and failure policy.
   - No retries (nextest's default of zero is kept). A flaky test fails the run.
 
 The nextest version is pinned once, as `NEXTEST_VERSION` in the [Makefile](../Makefile), and the

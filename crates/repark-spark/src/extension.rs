@@ -10,6 +10,8 @@ use repark_ta::TaExtension;
 
 pub(crate) mod decimal_common_type;
 pub(crate) mod decimal_float_widen;
+mod decimal_operands;
+mod decimal_store;
 pub mod session_catalog;
 
 pub use crate::normalize::struct_position;
@@ -100,19 +102,26 @@ fn install_spark_session_conf(
             }
         };
     config = repark_functions::merge_schema::with_merge_schema_config(config, merge_schema);
-    if let Some(raw) = session
-        .conf
-        .get(repark_core::PreExecute::GROUP_BY_ORDINAL_KEY)
-    {
+    for key in [
+        repark_core::PreExecute::GROUP_BY_ORDINAL_KEY,
+        repark_core::PreExecute::GROUP_BY_ALIASES_KEY,
+    ] {
+        let Some(raw) = session.conf.get(key) else {
+            continue;
+        };
         let enabled = repark_core::PreExecute::parse_group_by_ordinal(raw).ok_or_else(|| {
             datafusion::error::DataFusionError::Configuration(
                 repark_functions::merge_schema::boolean_type_mismatch_message(
-                    repark_core::PreExecute::GROUP_BY_ORDINAL_KEY,
+                    key,
                     &repark_common::redaction::mask_value_credentials(raw),
                 ),
             )
         })?;
-        repark_core::PreExecute::set_group_by_ordinal(config.options_mut(), enabled);
+        if key == repark_core::PreExecute::GROUP_BY_ORDINAL_KEY {
+            repark_core::PreExecute::set_group_by_ordinal(config.options_mut(), enabled);
+        } else {
+            repark_core::PreExecute::set_group_by_aliases(config.options_mut(), enabled);
+        }
     }
     let overwrite_mode = repark_core::partition_overwrite_mode_from_config_map(session.conf)?;
     config = repark_core::with_partition_overwrite_mode(config, overwrite_mode);

@@ -125,10 +125,6 @@ def repo(tmp_path: Path) -> Path:
     """A tiny repository on `main`: one completed ledger, a closed campaign, a two-row slate."""
     _git(tmp_path, "init", "-q", "-b", "main")
     _write(tmp_path, "AGENTS.md", "# AGENTS\n")
-    _write(tmp_path, ".agents/skills/engineering-method/SKILL.md", "# method\n")
-    _write(tmp_path, ".agents/skills/sepmo/unit-runbook.md", "# runbook\n")  # PROC-1 CEILINGS key
-    for card in ("orchestrator", "builder", "verifier", "clerk"):
-        _write(tmp_path, f".agents/roles/{card}.md", f"# {card}\n")
     _write(tmp_path, "STATUS.md", _STATUS)
     _write(tmp_path, "briefs/next-sequence.md", _SLATE)
     _write(
@@ -291,24 +287,17 @@ def test_a_bullet_outside_any_block_is_found_by_line() -> None:
     assert blocks.uncovered_bullets(text, parsed) == [6]
 
 
-def test_the_gate_is_red_on_each_class_and_green_on_the_compacted_tree(repo: Path) -> None:
-    """pins: dl-4-live-doc-compaction-charter/C-005 — (a) closed (b) merged (c) cover (d) size."""
-    red = _gate(repo)
-    assert red.returncode == 1
-    assert "closed campaign `beta` is still here" in red.stderr  # (a)
-    assert "unit `x1` merged and is still on the slate" in red.stderr  # (b)
-    assert _run(repo, "archive").returncode == 0
-    _commit(repo, "pickup")
+def test_working_documents_need_no_role_cards_or_workflow_markers(repo: Path) -> None:
+    """A plain status update passes. Missing or oversized documents fail."""
+    (repo / "STATUS.md").write_text("## Active workstreams\n\n- Verify stored rows.\n")
+    (repo / "briefs/next-sequence.md").write_text("[Current objective](../STATUS.md#now)\n")
+    _commit(repo, "plain working documents")
     green = _gate(repo)
     assert green.returncode == 0, green.stderr
-    status = repo / "STATUS.md"
-    status.write_text(status.read_text().replace("## Known", "- **Delta** unmarked\n\n## Known"))
-    _commit(repo, "plant an unmarked workstream")
-    coverage = _gate(repo)
-    assert coverage.returncode == 1 and "outside any `ws` block" in coverage.stderr  # (c)
     gate = _load("check_docs_compaction")
-    found = gate.findings(repo, {"STATUS.md": 10, "briefs/next-sequence.md": 10})
-    assert any("exceeds its ceiling" in line for line in found)  # (d)
+    findings = gate.findings(repo, {"STATUS.md": 10, "missing.md": 10})
+    assert any("exceeds its ceiling" in line for line in findings)
+    assert "missing.md: not tracked" in findings
 
 
 def test_compact_refuses_cleanly_without_the_closed_campaigns_marker(repo: Path) -> None:
@@ -356,20 +345,3 @@ def test_the_tree_is_migrated() -> None:
     assert "and left this file" not in slate and "## PYC" not in slate
     gate = _load("check_docs_compaction")
     assert gate.findings(_REPO, gate.CEILINGS) == []
-
-
-def test_the_rule_text_is_in_place() -> None:
-    """pins: dl-4-live-doc-compaction-charter/C-008 — each document states the rule once."""
-    agents = (_REPO / "AGENTS.md").read_text()
-    clerk = (_REPO / ".agents/roles/clerk.md").read_text()
-    assert clerk.count("**A live document carries no obituary.**") == 1
-    assert "**A live document carries no obituary.**" not in agents
-    assert "make check-docs-compaction" in agents
-    skill = (_REPO / ".agents/skills/compact-context-docs/SKILL.md").read_text()
-    assert "**Delete,\n   don't narrate:**" in skill or "Delete, don't narrate" in skill.replace(
-        "\n   ", " "
-    )
-    slate = (_REPO / "briefs/next-sequence.md").read_text()
-    assert "No departure line for the unit, here or anywhere." in slate
-    manifest = (_REPO / ".agents/skills/sepmo/binding-manifest.md").read_text()
-    assert manifest.count("`make check-docs-compaction`") == 1

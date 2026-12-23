@@ -58,7 +58,7 @@ The Spark door parses floating-point SQL literals (e.g. `1.5`) as DECIMAL, match
 | `make install-hooks` | Wire the pre-commit hook (map.md lockstep warning + map.md link validity + crate dependency policy + thinness guards + rust file-size + docstring presence + structural manifest + fmt/taplo/typos). Do this once per clone. |
 | `make check-map-md` | The map.md **lockstep** advisory over the pull-request diff (`BASE ?= origin/main`): an added or renamed code file whose directory's `map.md` is not touched in the same branch diff prints a `WARNING:` (a modified or deleted file does not, nor does a file under `task/wo/`), and the target exits 0 in both modes. Lockstep is review, not a gate; the map gates are `make check-map-sync` (below) and `make check-map-size`. CI runs it as ci.yml's `map.md guard` step. |
 | `make check-map-sync` | The map.md **content** guard: every relative link in every tracked `map.md` resolves, and no two list rows in one map share a first link (`duplicate row` — the shape a `merge=union` resolution leaves behind). Measured n=5 median **0.08 s** over 143 maps, so it is on pre-commit. The coverage rule (every mappable file mentioned by its directory's map) is behind `--strict` and **not** armed — 24 pre-existing findings at 2026-08-22, a floor rather than an exact debt; run `python3 scripts/sync_map_md.py --check --strict` by hand. |
-| `make check-map-size` | The map.md **size** ratchet: a tracked map over its line or byte ceiling fails unless it has a row in `scripts/check_map_size.py`. The row is a ceiling: growth past it fails and shrinkage passes. `--update-baselines`, the clerk sweep at each release tag, lowers a row or deletes it, raises one only by main's growth since the row was committed, and refuses other growth and a new violator. The ledger-bin maps and the archive-month maps are exempt lifecycle inventories. It runs in `make ci` and in ci.yml's `map.md size ratchet guard` step. |
+| `make check-map-size` | The map.md **size** ratchet: a tracked map over its line or byte ceiling fails unless it has a row in `scripts/check_map_size.py`. The row is a ceiling: growth past it fails and shrinkage passes. `--update-baselines`, the baseline update at each release tag, lowers a row or deletes it, raises one only by main's growth since the row was committed, and refuses other growth and a new violator. The ledger-bin maps and the archive-month maps are exempt lifecycle inventories. It runs in `make ci` and in ci.yml's `map.md size ratchet guard` step. |
 | `make check-python-conventions` | The Python conventions guard on its own: no `def` nested inside a `def`, no `dataclasses`/`attrs` import. Re-measured at PYC-5: n=5 median **0.996 s** (max 1.011 s) over 164 files — at the sub-second hook budget line, with the max already over it, so it is **not** on pre-commit; dual-wired `make ci` + CI. |
 | `make check-docstring-presence` | Public-docstring presence (`D101`/`D102`/`D103`/`D105`/`D107`) with a per-file ratchet. Style `D` is declined. Seeded 2026-08-22 at **136** findings across **39** files (tests excluded). n=5 median **0.13 s**, so it **is** on pre-commit; dual-wired `make ci` + CI. |
 | `make check-example-coverage` | 1.1 (was v0.7) public-surface example drift gate. AST-enumerates ten doors — `F.*`, DataFrame, TA, reader-writer, session, Column, Window/WindowSpec, Catalog, `types` + Row, `ml` — compares `docs/examples` `COVERS` (must be used in the script) to the backlog and exceptions ratchets, executes examples when `repark._native` imports. Dual-wired ci.yml python job; wheels.yml smoke runs `--require-execute`. Seeded 2026-08-31 at 763 names / 742 backlog; widened by EX-1 the same day to **913** names, **892** backlog, **2** exceptions. In `make ci`. |
@@ -106,13 +106,18 @@ before any code change.
 
 ## Gate roster
 
-Moved from `AGENTS.md` "Verify before done" on 2026-12-06; `AGENTS.md` keeps the one command, and
-the table above lists every target.
+Run the smallest test that demonstrates the change, then use the checks below.
+Keep results and known gaps with the pull request. No separate work order,
+role assignment or ledger is required. The [current objective](STATUS.md#now)
+and [roadmap](ROADMAP.md) guide work between explicit requests.
 
 - `make verify` covers lint, format, clippy and the **Rust** tests. It is Rust-only on purpose
   (inner-loop speed); it does **not** build the native module. See [docs/testing.md](docs/testing.md).
-- A delegated unit runs the scoped local gate and merges on CI's required checks (the binding
-  manifest's `green_commands` row).
+- `make py-test` runs the parity harness and tooling tests. Use the
+  [wheel qualification suite](python/repark-parity/src/repark_parity/safety/map.md)
+  to replay suspect behavior against a candidate wheel.
+- `make check-history` preserves completed and archived evidence. Historical
+  records in `task/` and `briefs/` describe earlier decisions and procedures.
 - `make preflight` — `verify` plus the facade suite (`make py-test-facade`, which carries the
   live-mirror gate) plus the security/workflow gates CI also runs — mirrors that roster for a
   developer with a box to spare. `make ci` is the canonical fast gate.
@@ -121,9 +126,7 @@ the table above lists every target.
 
 ### Mechanical structure gates
 
-Enforced, not conventions. Each has a script or list SSOT that prose points at and never restates,
-and each is dual-wired into `make ci` and ci.yml unless its line says otherwise. `AGENTS.md` "Hard
-rules" names each in one line; the detail moved here on 2026-12-06:
+The Makefile and CI run the following checks unless noted otherwise.
 
 - *Panic + async bans* (`clippy.toml` `disallowed-methods`): no `unwrap`/`expect` in prod
   (`with_context()?` / `.ok_or_else(…)?`). Escape = per-call-site
@@ -145,9 +148,12 @@ rules" names each in one line; the detail moved here on 2026-12-06:
   DOWN only. Both source-size gates fail on growth and on an unrecorded shrink so exception
   baselines remain exact.
 - *Python conventions* (`scripts/check_python_conventions.py`) — type coverage is Ruff `ANN`;
-  naming is review. Rationale: [.agents/skills/code-quality/SKILL.md](.agents/skills/code-quality/SKILL.md).
+  naming is review.
 - *Structural truth* (`repo-manifest.toml` + `scripts/check_manifest.py`) — a MIRROR of the
   crate-DAG SSOT; it checks hand-written maps and never writes one.
+- *Vendored Iceberg* (`scripts/check_iceberg_vendor.py`) — every file under `vendor/iceberg-rust/`
+  matches its recorded SHA-256 and mode. The clippy, panic-ban, rustfmt and file-size gates do not
+  cover that tree.
 - *parity-live dual-wire* (`scripts/check_parity_live_dual_wire.py`) — the `make` target and the
   workflow compared on load-bearing tokens, and every live facade test module in exactly one
   shard; fail-closed on a parse miss.
@@ -169,15 +175,23 @@ Moved from `AGENTS.md` on 2026-12-06.
 
 Pin **one** DataFusion version across `datafusion` + `datafusion-spark` + `iceberg*`.
 **The live `Cargo.toml` is the SSOT for every pin** — prose tables are orientation only; verify against
-`Cargo.toml` before ANY family bump. The `iceberg*` family comes from the **owned fork**, so a
-"bump" is re-pinning the `[patch.crates-io]` rev plus `datafusion` + `datafusion-spark` +
-`arrow*`/`parquet` + `rust-toolchain.toml`, re-resolving with `cargo update`. `Cargo.lock` is
-checked in. Upstream family bumps are **skipped** until the fork moves its base — record a dated
-take/skip decision per release. Never merge a Dependabot PR that bundles a safe bump with a
+`Cargo.toml` before ANY family bump. The `iceberg*` family is the **owned fork**, vendored under
+`vendor/iceberg-rust/` and consumed through five `path` entries in `[patch.crates-io]`. It is a
+Cargo workspace of its own, excluded from RePark's, and
+[PROVENANCE.md](vendor/iceberg-rust/PROVENANCE.md) names its source commit. A "bump" moves its
+workspace manifest together with `datafusion` + `datafusion-spark` + `arrow*`/`parquet` +
+`rust-toolchain.toml`, re-resolving with `cargo update`. `Cargo.lock` is checked in. Upstream
+family bumps are **skipped** until the vendored code moves its base — record a dated take/skip
+decision per release. Never merge a Dependabot PR that bundles a safe bump with a
 DataFusion/arrow family major — split it.
 
-**Every fork repin also re-verifies what we built on top of the old rev.** The duties (and the
-defects that motivate them) live on the crate that owns the code:
+`make check-iceberg-vendor` fails when a vendored file differs from
+`vendor/iceberg-rust/MANIFEST.sha256`. A deliberate change records its reason in PROVENANCE.md and
+the new hashes with `python3 scripts/check_iceberg_vendor.py --write`. The vendored crates' own
+tests run in `iceberg-vendor.yml`; PROVENANCE.md has the local commands.
+
+**Every change to the vendored code also re-verifies what we built on top of it.** The duties (and
+the defects that motivate them) live on the crate that owns the code:
 [crates/repark-iceberg/map.md](crates/repark-iceberg/map.md) "Known limitations".
 
 ## Resource discipline — disk and artifacts
@@ -198,20 +212,22 @@ disk that fills halts a campaign mid-unit.
 - **Report it at handoff:** the disk checks you ran, the cleanup you performed, and any worktree or
   artifact you deliberately kept, with the reason it is still needed.
 
-Procedure: [.agents/skills/check-disk-headroom/SKILL.md](.agents/skills/check-disk-headroom/SKILL.md).
-
 ## Formatting + house style
 
 - **Rust:** rustfmt `max_width = 100`, edition 2024 (`rustfmt.toml`); one blank line between
   top-level items; clippy `all` + `pedantic`, `-D warnings`; `unsafe_code = "forbid"` everywhere
-  except `repark-python`. Section-function doc banners are hand-authored (see AGENTS.md "Rust
-  house style" / the per-crate maps).
+  except `repark-python`. Keep existing section banners and use the per-crate maps.
 - **Python:** ruff lint + format, `line-length = 100`; type hints on every signature; Pydantic v2
   for structured config; `pathlib`; `logging` not `print`; never a bare `except`.
 - **TOML:** taplo format + lint. **Spelling:** typos (domain vocabulary is allow-listed in
   `.typos.toml`).
 
 ## The CI surface
+
+Open feature and fix PRs against `staging`. After integration checks pass, open a
+PR from `staging` to `main` and run the same checks again. Preserve branch history
+when promoting so the next promotion contains only new work. A push to `staging`
+does not publish a wheel or run live AWS tests.
 
 CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no cloud creds):
 
@@ -220,6 +236,8 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
   tests and the Python parity step, and the engine crates' own two jobs (the DataFusion bridge
   crate alone, every other engine crate in the second), which a change under an engine crate
   runs instead of the old Rust and wheel jobs.
+- `iceberg-vendor.yml` — the vendored Iceberg crates' own tests, only when `vendor/iceberg-rust/`
+  changes. Not a required check.
 - `taplo.yml`, `typos.yml`, `zizmor.yml` (workflow linter, blocking), `cargo-deny.yml`,
   `pip-audit.yml` — the format/lint/security panels `make preflight` also runs.
 
@@ -234,7 +252,7 @@ Tier-2 (live AWS / real Spark) **never runs against unmerged code** — nightly 
 | `cargo test --all-features` fails to link (libpython) | Never use `--all-features`; use `cargo test --workspace`. See the discipline note above. |
 | Pre-commit hook or `map.md guard` warns on map.md lockstep | The warning names a directory with an added or renamed code file whose `map.md` was not touched in the same pull request. It never blocks: ci.yml's `map.md guard` (`make check-map-md`) exits 0 in both modes. The gates are `make check-map-sync` and `make check-map-size`. `make install-hooks` if the hook is not wired. |
 | `map-sync: … dead link` | A `map.md` points at a path that moved or was deleted. Repoint the link, or `python3 scripts/sync_map_md.py --fix` when the whole list row should go (mechanical only — it never writes a description). |
-| `python-conventions: FAIL` | A `def` inside a `def`, or a `dataclasses`/`attrs` import. Lift the function to module or class level, or add an inline `# nested-def: <reason>` pragma if it is one of the three sanctioned cases; use a Pydantic `BaseModel` instead of a `dataclass`. The EXCEPTIONS tables in `scripts/check_python_conventions.py` ratchet **down** only. Reasoning: [.agents/skills/code-quality/SKILL.md](.agents/skills/code-quality/SKILL.md). |
+| `python-conventions: FAIL` | A `def` inside a `def`, or a `dataclasses`/`attrs` import. Lift the function to module or class level, or add an inline `# nested-def: <reason>` pragma if it is one of the three sanctioned cases; use a Pydantic `BaseModel` instead of a `dataclass`. The EXCEPTIONS tables in `scripts/check_python_conventions.py` ratchet **down** only. |
 | `docstring-presence: FAIL` | A new undocumented public function/class/method/`__init__`/magic method, or a file that grew past its ceiling. Add a Google-style docstring, or add/raise a row in `scripts/check_docstring_presence.py` `EXCEPTIONS` with a reason (ceilings ratchet **down** only). Tests are out of scope. Style `D` is declined. |
 | `crate-dag: layering inversion` | A new dependency points up a tier — see `scripts/check_crate_dag.py` (the SSOT) and [crates/map.md](crates/map.md). |
 | `undeclared dependency edge` / `dependency kind not permitted` (the crate-DAG guard) | Every internal edge is declared with its kind (`normal`/`optional`/`dev`/`build`) in `scripts/check_crate_dag.py` `ALLOWED_EDGES`; add the row with a reason, or drop the dependency. |

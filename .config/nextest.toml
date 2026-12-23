@@ -1,3 +1,7 @@
 [profile.default]
 fail-fast = false
 slow-timeout = { period = "60s" }
+
+[[profile.default.overrides]]
+filter = 'test(=totality::every_declared_rule_answers_every_pair_of_type_classes_in_both_modes) | test(=one_changed_value_makes_an_unequal_plan) | test(=typing::operators_grid_has_no_cell_off)'
+priority = 100

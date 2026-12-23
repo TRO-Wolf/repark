@@ -22,6 +22,7 @@ use repark_common::{
 };
 use repark_core::{CatalogRegistry, LocationPolicy};
 use repark_functions::timestamp_type::{SparkTimestampType, spark_timestamp_type_from_options};
+use repark_iceberg::catalog::names_an_existing_object;
 use repark_iceberg::write::nested_type_sql::struct_field_required;
 
 use crate::catalog_ops::table_or_view_already_exists;
@@ -70,7 +71,11 @@ pub(crate) async fn execute_create_table(
         case_sensitive,
         clauses,
     )?;
-    execute_schema_create(ctx, catalogs, schema_create).await
+    let if_not_exists = schema_create.if_not_exists;
+    match execute_schema_create(ctx, catalogs, schema_create).await {
+        Err(error) if if_not_exists && names_an_existing_object(&error) => ctx.read_empty(),
+        outcome => outcome,
+    }
 }
 
 #[allow(clippy::too_many_lines)] // one clause-by-clause walk of the CREATE TABLE AST — splitting would scatter the refuse rules

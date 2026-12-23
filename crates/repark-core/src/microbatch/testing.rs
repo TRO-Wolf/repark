@@ -24,7 +24,25 @@ pub(crate) struct Fixture {
 
 impl Fixture {
     pub(crate) async fn new() -> Fixture {
-        let warehouse = TempDir::new().expect("a scratch warehouse");
+        Self::with_warehouse(TempDir::new().expect("a scratch warehouse")).await
+    }
+
+    pub(super) async fn for_contention() -> Fixture {
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::fs::PermissionsExt;
+
+            if let Ok(warehouse) = tempfile::Builder::new()
+                .permissions(std::fs::Permissions::from_mode(0o700))
+                .tempdir_in("/dev/shm")
+            {
+                return Self::with_warehouse(warehouse).await;
+            }
+        }
+        Self::new().await
+    }
+
+    async fn with_warehouse(warehouse: TempDir) -> Fixture {
         let root = warehouse
             .path()
             .to_str()

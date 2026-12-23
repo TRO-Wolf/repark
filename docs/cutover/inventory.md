@@ -2,6 +2,10 @@
 
 Scope: the owner's post-release point 2 ([../../STATUS.md](../../STATUS.md) "What happens next" item 3). The pipeline is named only as "the cutover pipeline" here; its namespace is written `<ns>_silver`.
 
+> December 20 review of the [silver dimensions path](silver-exposure.md) found
+> that creation is opt-in and skips existing tables. Confirm the deployed variant
+> before using the September schedule or rebuild description below.
+
 ## 1. Workloads, in run order
 
 | # | Stage | Trigger | Engine today | Statement shapes | Iceberg? |

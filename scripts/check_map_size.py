@@ -106,6 +106,12 @@ EXCEPTIONS: dict[str, tuple[int, int]] = {
     "scripts/map.md": (528, 56022),
     "task/map.md": (224, 24514),
     "task/roadmap/mid-term/map.md": (787, 149694),
+    "vendor/iceberg-rust/crates/read/src/arrow/map.md": (108, 22956),
+    "vendor/iceberg-rust/crates/maintenance/src/maintenance/map.md": (127, 23058),
+    "vendor/iceberg-rust/crates/scan/src/scan/map.md": (101, 25385),
+    "vendor/iceberg-rust/crates/txn/src/transaction/map.md": (136, 51118),
+    "vendor/iceberg-rust/crates/write/src/writer/map.md": (102, 17082),
+    "vendor/iceberg-rust/crates/iceberg/tests/map.md": (134, 68694),
 }
 
 

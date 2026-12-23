@@ -123,6 +123,7 @@ fn shadowed_on_a_small_thread(text: &str) -> Recorded {
                     sql: text,
                     result: &result,
                     old: Duration::ZERO,
+                    rows: false,
                 };
                 std::thread::scope(|inner| {
                     std::thread::Builder::new()

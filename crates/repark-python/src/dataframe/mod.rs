@@ -15,6 +15,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyCapsule;
 use repark_core::frame_names::NameRule;
+use repark_spark::view_ddl::frame_settings::column_negations;
 use tokio::runtime::Runtime;
 
 use crate::arrow_export::StreamingBatchReader;
@@ -508,6 +509,8 @@ impl PyDataFrame {
                 std::slice::from_ref(&predicate),
                 || {
                     let (bound, depth) = self.bound(&predicate)?;
+                    let bound =
+                        column_negations(self.inner())(bound).map_err(datafusion_to_py_err)?;
                     let (df, expanded) =
                         crate::is_duplicated::filter_frame(self.inner(), &self.depths, bound)?;
                     Ok(((df, expanded), depth))
@@ -541,11 +544,12 @@ impl PyDataFrame {
                     let rule = self.rule();
                     let mut deepest = 0;
                     let mut expressions = Vec::with_capacity(columns.len());
+                    let bind = column_negations(self.inner());
                     for column in &columns {
                         let (bound, depth) =
                             crate::dataframe_names::bound_projection(&self.df, rule, column)?;
                         deepest = deepest.max(depth);
-                        expressions.push(bound);
+                        expressions.push(bind(bound).map_err(datafusion_to_py_err)?);
                     }
                     let (df, expanded) = crate::is_duplicated::select_frame(
                         self.inner(),

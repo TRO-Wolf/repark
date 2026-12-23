@@ -164,10 +164,10 @@ const UNSTATED: [Pinned; 2] = [
             g!(),
             " WHERE i IN (SELECT k FROM l)"
         ),
-        outcome: "not bridged Subquery",
+        outcome: "not bridged Subquery IN",
         spark: Ok(&["1|10", "1|20", "2|30", "2|NULL"]),
         today: Ok(&["1|10", "1|20", "2|30", "2|NULL"]),
-        bridged: Err("not bridged Subquery"),
+        bridged: Err("not bridged Subquery IN"),
     },
 ];
 

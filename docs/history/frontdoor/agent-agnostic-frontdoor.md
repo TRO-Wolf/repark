@@ -169,7 +169,7 @@ every removed section to its new authoritative or historical home" safeguard dem
 1. ~~**Authority model (§4):**~~ **RESOLVED — Option A** (single neutral AGENTS.md) confirmed 2026-08-08.
 2. ~~**`.agents/` adapters:**~~ **RESOLVED at FD-2** (#25, 2026-08-09, dated correction added
    2026-08-10) — the default was taken: a real adapter plus one-line stubs pointing inward.
-   Navigation: [.agents/](../../../.agents/map.md).
+   Navigation: [.agents/](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/map.md).
 3. **Sequencing vs. the two parked lanes:** this campaign is doc/tooling and conflicts with nothing, so
    it can run *before, after, or interleaved with* the `repark.sql` re-home and dbt-repark lane. Default:
    run FD-1…FD-3 first (they make the repo more legible for that lane), FD-4…FD-5 after.

@@ -8,11 +8,11 @@ per correctly completed unit. This document supports a later intake and implemen
 **Retires:** promote this brief to the mid-term roadmap when an intake evaluates it. Freeze and
 archive it when every recommendation has an accepted successor or a recorded decision to decline
 it, and the pilot has a recorded outcome. Link those successors from the archived record. Follow
-the document lifecycle in [the clerk card](../../../.agents/roles/clerk.md#markdown-document-lifecycle).
+the document lifecycle in [the clerk card](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/roles/clerk.md#markdown-document-lifecycle).
 
 The owner requested the review and this document. The recommendations below are proposals. They
 do not change current gates, agent permissions, canon, or the binding manifest. The authority
-chain remains in [AGENTS.md](../../../AGENTS.md#precedence). Implementation must follow the rules
+chain remains in [AGENTS.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/AGENTS.md#precedence). Implementation must follow the rules
 in force until an amendment changes them.
 
 Quick navigation: [pickup](#1-read-this-at-pickup), [assessment](#2-assessment-and-objective),
@@ -25,8 +25,8 @@ Quick navigation: [pickup](#1-read-this-at-pickup), [assessment](#2-assessment-a
 ## 1. Read this at pickup
 
 1. Follow the current contributor read path and inspect the checkout and uncommitted work.
-2. Read the [SEPMO runbook](../../../.agents/skills/sepmo/unit-runbook.md) and
-   [binding manifest](../../../.agents/skills/sepmo/binding-manifest.md). Follow their required
+2. Read the [SEPMO runbook](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/unit-runbook.md) and
+   [binding manifest](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/binding-manifest.md). Follow their required
    references. Verify the canon version and the location of its master repository.
 3. Reconcile this dated review against changes made since the source revision in §3.
 4. Inventory actual worker interfaces and available usage telemetry. Distinguish controls in
@@ -64,11 +64,11 @@ accounting. Keep quality outcomes beside the efficiency numbers.
 
 | Control | Why it earns its cost | Current home |
 |---|---|---|
-| Checkable scope and finite partitions for broad claims | Prevents a few examples from standing in for a whole compatibility claim | [Scope Auditor](../../../.agents/skills/sepmo/references/01-scope-auditor.md) |
+| Checkable scope and finite partitions for broad claims | Prevents a few examples from standing in for a whole compatibility claim | [Scope Auditor](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/01-scope-auditor.md) |
 | Tests and evidence tied to requirements | Makes a completion claim independently inspectable | [Testing contract](../../../docs/testing.md) |
-| Adversarial review with explicit coverage | Exposes failure modes the builder did not anticipate | [Critic](../../../.agents/skills/sepmo/references/05-critic.md) |
-| Recorded findings, dispositions, and unresolved risks | Prevents uncertainty from disappearing during handoffs | [SEPMO](../../../.agents/skills/sepmo/SKILL.md) |
-| Honest delivery verification | Distinguishes a converged review from an accepted result | [Delivery](../../../.agents/skills/sepmo/references/07-delivery.md) |
+| Adversarial review with explicit coverage | Exposes failure modes the builder did not anticipate | [Critic](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/05-critic.md) |
+| Recorded findings, dispositions, and unresolved risks | Prevents uncertainty from disappearing during handoffs | [SEPMO](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/SKILL.md) |
+| Honest delivery verification | Distinguishes a converged review from an accepted result | [Delivery](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/07-delivery.md) |
 | Existing authority and permission boundaries | Keeps a process optimization within the owner's authorized scope | [AGENTS.md](../../../AGENTS.md) |
 
 Treat attestations as auditable coverage records. They do not prove the absence of every possible
@@ -101,7 +101,7 @@ This set excludes other skills, repository onboarding documents, code, tool outp
 history, templates, and other navigation files. The total is not an assertion that every agent
 must read every file. The compact runbook already provides a useful entry point.
 
-The [retrospective contract](../../../.agents/skills/sepmo/references/08-retrospective.md) fixes
+The [retrospective contract](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/08-retrospective.md) fixes
 eight process metrics. As inspected on 2026-09-04, that set covers review and delivery outcomes
 but has no per-role token, cache, model latency, or tool timing fields. Historical process
 measurements live in [task/metrics.md](../../metrics.md); this proposal does not rewrite them.
@@ -119,7 +119,7 @@ or cost of a real execution.
 ### F-1. Instruction access should follow the role and the task
 
 The spine, references, binding, engineering documents, and task history can produce a large
-startup load. The [unit runbook](../../../.agents/skills/sepmo/unit-runbook.md) already aims to
+startup load. The [unit runbook](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/unit-runbook.md) already aims to
 start a unit without reading the entire spine.
 
 Use that entry point to assemble a small packet with applicable requirements and exact source
@@ -131,8 +131,8 @@ replacing any mandatory reading.
 
 Actor output, self-review, clause tables, readiness checks, and PR descriptions can repeat
 commands, results, and explanations. These records serve different readers, but many facts are
-the same. The [Actor reference](../../../.agents/skills/sepmo/references/04-actor.md) and
-[Orchestrator reference](../../../.agents/skills/sepmo/references/02-orchestrator.md) show the
+the same. The [Actor reference](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/04-actor.md) and
+[Orchestrator reference](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/02-orchestrator.md) show the
 current artifact responsibilities.
 
 Keep one authoritative evidence record per run or decision. Produce reader-specific views from
@@ -141,7 +141,7 @@ unresolved concerns, and the relationship between evidence and a claim.
 
 ### F-3. Per-action review has a high fixed documentation cost
 
-The [Self Logic Review](../../../.agents/skills/sepmo/references/03-self-logic-review.md) requires
+The [Self Logic Review](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/03-self-logic-review.md) requires
 a fixed record before every state-changing action. Every field is mandatory. The same schema
 also serves the whole-plan review, despite the different scope.
 
@@ -155,7 +155,7 @@ test whether the shorter form loses relevant preconditions or hides unresolved r
 
 ### F-4. Scope validation and implementation verification need distinct meanings
 
-The [scope audit](../../../.agents/skills/sepmo/references/01-scope-auditor.md) uses `PROVEN` before
+The [scope audit](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/01-scope-auditor.md) uses `PROVEN` before
 execution. Delivery also requires evidence that implemented behavior satisfies the clauses.
 The terminology can blur two different achievements.
 
@@ -172,7 +172,7 @@ wording-only replacement would leave the process inconsistent.
 
 ### F-5. Review independence should be expressed honestly
 
-The [Actor reference](../../../.agents/skills/sepmo/references/04-actor.md) asks that the Actor
+The [Actor reference](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/04-actor.md) asks that the Actor
 not be told about the Critic. It also acknowledges that a single session cannot forget context.
 Reframing findings to preserve that fiction adds coordination work with uncertain benefit.
 
@@ -186,7 +186,7 @@ behavioral evidence. Fresh context alone does not guarantee an independent or co
 
 ### F-6. Existing proportionality should carry more of the workload
 
-The [binding manifest](../../../.agents/skills/sepmo/binding-manifest.md) already defines LIGHT,
+The [binding manifest](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/binding-manifest.md) already defines LIGHT,
 STANDARD, and HIGH profiles. It retains the full bound obligations and distinguishes LIGHT from
 the bound CCC engine. Cycle limits and readiness reuse also already exist in SEPMO.
 
@@ -388,7 +388,7 @@ disk and artifact ownership rules throughout.
 
 Current required commands remain authoritative in [AGENTS.md](../../../AGENTS.md), the
 [Makefile](../../../Makefile), and the
-[binding manifest](../../../.agents/skills/sepmo/binding-manifest.md). As inspected on 2026-09-04,
+[binding manifest](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/binding-manifest.md). As inspected on 2026-09-04,
 LIGHT classification does not exempt a unit from its bound green commands.
 
 Two possible improvements need separate evaluation:
@@ -518,7 +518,7 @@ candidate change locations; verify them and their maps at pickup. No code is cre
 E-5 and E-6 can be declined without blocking useful packet or telemetry improvements. Do not
 bundle a neutral measurement change with a reduction in mandatory checks.
 
-SEPMO's [canon convention](../../../.agents/skills/sepmo/SKILL.md) requires portable changes to
+SEPMO's [canon convention](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/SKILL.md) requires portable changes to
 be amended at the master home and propagated with a version update. A RePark-local copy must
 not silently diverge. The binding holds project-specific settings. Follow the current timing
 and approval rules for changes that lower or otherwise alter the process bar.
@@ -545,17 +545,17 @@ Repository sources were inspected on 2026-09-04. Read their current contents at 
 time. This brief preserves dated observations and recommendations; it is not their replacement.
 
 - [Contributor contract](../../../AGENTS.md): authority, permissions, verification, and document lifecycle.
-- [SEPMO skill](../../../.agents/skills/sepmo/SKILL.md): lifecycle, invariants, proportionality, and canon amendments.
-- [Binding manifest](../../../.agents/skills/sepmo/binding-manifest.md): RePark-specific obligations and tunables.
-- [Unit runbook](../../../.agents/skills/sepmo/unit-runbook.md): compact operational entry point.
-- [Scope Auditor](../../../.agents/skills/sepmo/references/01-scope-auditor.md): propositions and proof obligations.
-- [Orchestrator](../../../.agents/skills/sepmo/references/02-orchestrator.md): context, units, readiness, and record consumers.
-- [Self Logic Review](../../../.agents/skills/sepmo/references/03-self-logic-review.md): fixed pre-action review schema.
-- [Actor](../../../.agents/skills/sepmo/references/04-actor.md): build, evidence, and remediation obligations.
-- [Critic](../../../.agents/skills/sepmo/references/05-critic.md): coverage and finding evidence.
-- [Delivery](../../../.agents/skills/sepmo/references/07-delivery.md): acceptance and disposition verification.
-- [Retrospective](../../../.agents/skills/sepmo/references/08-retrospective.md): metrics and process tuning.
-- [CCC](../../../.agents/skills/critic-critic-critic/SKILL.md): the bound review engine's attack lenses.
+- [SEPMO skill](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/SKILL.md): lifecycle, invariants, proportionality, and canon amendments.
+- [Binding manifest](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/binding-manifest.md): RePark-specific obligations and tunables.
+- [Unit runbook](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/unit-runbook.md): compact operational entry point.
+- [Scope Auditor](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/01-scope-auditor.md): propositions and proof obligations.
+- [Orchestrator](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/02-orchestrator.md): context, units, readiness, and record consumers.
+- [Self Logic Review](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/03-self-logic-review.md): fixed pre-action review schema.
+- [Actor](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/04-actor.md): build, evidence, and remediation obligations.
+- [Critic](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/05-critic.md): coverage and finding evidence.
+- [Delivery](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/07-delivery.md): acceptance and disposition verification.
+- [Retrospective](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/sepmo/references/08-retrospective.md): metrics and process tuning.
+- [CCC](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/skills/critic-critic-critic/SKILL.md): the bound review engine's attack lenses.
 - [Testing contract](../../../docs/testing.md) and [Makefile](../../../Makefile): executable verification obligations.
 - [Process metrics](../../metrics.md): historical measurements, preserved in their existing home.
 

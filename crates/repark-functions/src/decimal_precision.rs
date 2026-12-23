@@ -198,6 +198,14 @@ pub(crate) fn spark_div_result_type(left: (u8, i8), right: (u8, i8)) -> Option<(
     Some(adjust_precision_scale(unbounded_precision, unbounded_scale))
 }
 
+pub(crate) fn spark_remainder_result_type(left: (u8, i8), right: (u8, i8)) -> Option<(u8, i8)> {
+    let (left_precision, left_scale) = signed_parts(left)?;
+    let (right_precision, right_scale) = signed_parts(right)?;
+    let scale = left_scale.max(right_scale);
+    let precision = (left_precision - left_scale).min(right_precision - right_scale) + scale;
+    Some(adjust_precision_scale(precision, scale))
+}
+
 /// Arrow / Hive keep-scale clamp; `None` when mul scale would exceed 38 (plan refuse).
 pub(crate) fn arrow_result_type(
     operator: Operator,
@@ -304,7 +312,7 @@ fn rewrite_negate_null_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan
     }
 }
 
-fn rewrite_negative_null(expr: Expr) -> Transformed<Expr> {
+pub(crate) fn rewrite_negative_null(expr: Expr) -> Transformed<Expr> {
     let Expr::Negative(inner) = &expr else {
         return Transformed::no(expr);
     };

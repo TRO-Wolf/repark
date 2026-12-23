@@ -10,7 +10,7 @@ import pytest
 
 from repark.spark.session import _reset_active_session_for_tests
 
-pytestmark = pytest.mark.slow
+pytestmark = [pytest.mark.slow, pytest.mark.xdist_group("ice_struct_pairing_1")]
 
 HERE = Path(__file__).resolve().parent
 ORACLE = json.loads((HERE / "ice_struct_pairing_1_spark_oracle.json").read_text("utf-8"))

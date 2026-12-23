@@ -14,6 +14,7 @@ use datafusion::arrow::compute::{CastOptions, cast_with_options};
 #[cfg(test)]
 pub(super) use datafusion::arrow::datatypes::Field;
 use datafusion::arrow::datatypes::{DataType, Schema as ArrowSchema, SchemaRef};
+#[cfg(test)]
 use datafusion::catalog::streaming::StreamingTable;
 use datafusion::error::{DataFusionError, Result};
 #[cfg(test)]
@@ -22,6 +23,7 @@ use datafusion::execution::TaskContext;
 use datafusion::physical_plan::SendableRecordBatchStream;
 #[cfg(test)]
 use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
+#[cfg(test)]
 use datafusion::physical_plan::streaming::PartitionStream;
 use datafusion::prelude::SessionContext;
 use futures::channel::mpsc;
@@ -40,7 +42,6 @@ use iceberg::writer::IcebergWriter;
 use repark_common::spark_error;
 use uuid::Uuid;
 
-mod abort;
 mod copy_on_write;
 pub(crate) mod cow_scratch;
 mod dv_close;
@@ -54,6 +55,7 @@ pub(super) mod session_staging;
 mod snapshot_commit;
 pub(crate) mod spec;
 pub(crate) mod target_scan;
+pub(crate) mod target_table;
 
 use copy_on_write::plan_and_commit_cow;
 pub(super) use copy_on_write::resolve_affected_data_files;
@@ -105,6 +107,24 @@ pub async fn execute_merge(
     catalog: &Arc<dyn Catalog>,
     spec: &MergeSpec,
 ) -> Result<()> {
+    execute_merge_inner(ctx, catalog, spec, false).await
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub async fn execute_spark_merge(
+    ctx: &SessionContext,
+    catalog: &Arc<dyn Catalog>,
+    spec: &MergeSpec,
+) -> Result<()> {
+    execute_merge_inner(ctx, catalog, spec, true).await
+}
+
+async fn execute_merge_inner(
+    ctx: &SessionContext,
+    catalog: &Arc<dyn Catalog>,
+    spec: &MergeSpec,
+    spark: bool,
+) -> Result<()> {
     // Serialize merge under `cfg(test)` so concurrent MERGEs do not interleave on shared fixtures.
     #[cfg(test)]
     let _merge_serialize = {
@@ -116,6 +136,21 @@ pub async fn execute_merge(
         .await
         .map_err(iceberg_err)?;
     let mode = resolve_merge_mode(&table)?;
+    let empty = if !spark {
+        EmptyMerge::Skip
+    } else if spec.matched.is_empty()
+        && !not_matched_by_source::is_present(spec)
+        && !spec.not_matched.is_empty()
+    {
+        EmptyMerge::Append
+    } else {
+        EmptyMerge::Overwrite
+    };
+    let mode = if empty == EmptyMerge::Append {
+        MergeMode::CopyOnWrite
+    } else {
+        mode
+    };
     let table = if spec.schema_evolution && spec.assigns_columns() {
         union_source_schema(ctx, catalog, &table, spec).await?
     } else {
@@ -137,20 +172,20 @@ pub async fn execute_merge(
     let residual = residual_join_key_filter(ctx, spec, &write_schema, mode, file_scoped).await?;
     let scan_concurrency = scan_concurrency_from_ctx(ctx);
     let partitions = new_partition_sink();
-    let source: Arc<dyn PartitionStream> = Arc::new(
-        TargetScanStream::new(
-            table.clone(),
-            snapshot_id,
-            Arc::clone(&scratch),
-            &write_schema,
-            residual,
-            scan_concurrency.concurrency_limit,
-            None, // full snapshot for discovery + insert anti-join (filter may prune files/rows)
-        )
-        .with_partition_sink(Arc::clone(&partitions)),
-    );
-    let target_name = register_streaming_target(ctx, Arc::clone(&scratch), source)?;
+    let scan = TargetScanStream::new(
+        table.clone(),
+        snapshot_id,
+        scratch,
+        &write_schema,
+        residual,
+        scan_concurrency.concurrency_limit,
+        None, // full snapshot for discovery + insert anti-join (filter may prune files/rows)
+    )
+    .with_partition_sink(Arc::clone(&partitions));
+    let (table, attempt) = table.begin_write().map_err(iceberg_err)?;
+    let target_name = target_table::register_target_scan(ctx, scan)?;
     let target = MergeTarget {
+        empty,
         table: &table,
         write_schema: &write_schema,
         snapshot_id,
@@ -158,6 +193,7 @@ pub async fn execute_merge(
         conflict_filter: merge_conflict_filter(spec, &table),
     };
     let result = plan_and_commit(ctx, catalog, spec, &target, &target_name, mode).await;
+    let result = attempt.finish(result).await;
     // Non-fatal for the MERGE result — but never silent (resource leak under repeated MERGEs).
     let _ = deregister_merge_scratch(ctx, &target_name);
     result
@@ -452,6 +488,7 @@ pub(super) fn conform_scan_batch(scratch: &SchemaRef, batch: &RecordBatch) -> Re
 }
 
 /// Register the pinned target as a streaming relation under a collision-proof scratch name.
+#[cfg(test)]
 pub(super) fn register_streaming_target(
     ctx: &SessionContext,
     scratch_schema: SchemaRef,
@@ -461,8 +498,16 @@ pub(super) fn register_streaming_target(
     cow_scratch::register_scratch_provider(ctx, Arc::new(provider), "merge_target")
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum EmptyMerge {
+    Skip,
+    Append,
+    Overwrite,
+}
+
 /// The merge pipeline over the registered scratch target.
 struct MergeTarget<'a> {
+    empty: EmptyMerge,
     /// The loaded Iceberg target table.
     table: &'a Table,
     /// The target's Arrow write schema (the Iceberg current schema, Arrow-converted).

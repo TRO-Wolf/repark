@@ -1,12 +1,13 @@
 //! MERGE `WHEN NOT MATCHED` lowering and write validation.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 use datafusion::arrow::datatypes::{DataType, Schema as ArrowSchema};
-use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::error::{DataFusionError, Result};
-use datafusion::prelude::SessionContext;
-use futures::Stream;
+use datafusion::logical_expr::LogicalPlan;
+use datafusion::physical_plan::{ExecutionPlan, SendableRecordBatchStream};
+use datafusion::prelude::{DataFrame, SessionContext};
 
 use super::{InsertAction, InsertClause, MatchedAction, quote_ident};
 use crate::write::conform_stage::{StageRequest, StageSite, conform_stage};
@@ -112,12 +113,11 @@ pub(super) fn insert_projection_with_defaults(
     Ok(projection.join(", "))
 }
 
-/// Plan one insert-clause query, gate its schema through ANSI store assignment, then stream.
-pub(super) async fn insert_stream_checked(
+pub(super) async fn insert_plan_checked(
     ctx: &SessionContext,
     sql: &str,
     write_schema: &ArrowSchema,
-) -> Result<impl Stream<Item = Result<RecordBatch>> + Unpin + use<>> {
+) -> Result<Arc<dyn ExecutionPlan>> {
     super::note_logical_target_sql_pass();
     let dataframe = ctx.sql(sql).await?;
     let raw = crate::write::store_overflow::analyzed_store_source(ctx, sql).await?;
@@ -134,7 +134,8 @@ pub(super) async fn insert_stream_checked(
         targets.clone(),
     )?;
     crate::write::ntz_store::refuse_ntz_writes(ctx, "``", dataframe.logical_plan(), targets)?;
-    validate_insert_store_assignment(dataframe.schema().fields(), write_schema)?;
+    let planned = crate::write::operand_types::settled_fields(ctx, dataframe.logical_plan());
+    validate_insert_store_assignment(&planned, write_schema)?;
     let targets = write_targets(write_schema);
     let request = StageRequest {
         site: StageSite::MergeInsert,
@@ -148,7 +149,7 @@ pub(super) async fn insert_stream_checked(
     let wrapped = conform_stage(ctx, raw, &request)?;
     ctx.execute_logical_plan(wrapped)
         .await?
-        .execute_stream()
+        .create_physical_plan()
         .await
 }
 
@@ -191,13 +192,35 @@ fn validate_insert_store_assignment(
     Ok(())
 }
 
-/// UPDATE twin of [`insert_stream_checked`]: gate `SET` assignment types, then stream rewrite.
 pub(super) async fn update_stream_checked(
     ctx: &SessionContext,
     sql: &super::MergeSql<'_>,
     rewrite_sql: &str,
     write_schema: &ArrowSchema,
-) -> Result<impl Stream<Item = Result<RecordBatch>> + Unpin + use<>> {
+) -> Result<SendableRecordBatchStream> {
+    let plan = update_rows_checked(ctx, sql, rewrite_sql, write_schema).await?;
+    ctx.execute_logical_plan(plan).await?.execute_stream().await
+}
+
+pub(super) async fn rewrite_plan_checked(
+    ctx: &SessionContext,
+    sql: &super::MergeSql<'_>,
+    rewrite_sql: &str,
+    write_schema: &ArrowSchema,
+) -> Result<Arc<dyn ExecutionPlan>> {
+    let plan = update_rows_checked(ctx, sql, rewrite_sql, write_schema).await?;
+    let mut state = ctx.state();
+    let optimizer = &mut state.config_mut().options_mut().optimizer;
+    optimizer.enable_round_robin_repartition = false;
+    DataFrame::new(state, plan).create_physical_plan().await
+}
+
+async fn update_rows_checked(
+    ctx: &SessionContext,
+    sql: &super::MergeSql<'_>,
+    rewrite_sql: &str,
+    write_schema: &ArrowSchema,
+) -> Result<LogicalPlan> {
     validate_update_store_assignment(ctx, sql, write_schema).await?;
     super::note_logical_target_sql_pass();
     let raw = crate::write::store_overflow::analyzed_store_source(ctx, rewrite_sql).await?;
@@ -211,11 +234,7 @@ pub(super) async fn update_stream_checked(
         pairing: StructPairing::by_name(!sql.spec.case_insensitive),
         table: "``",
     };
-    let wrapped = conform_stage(ctx, raw, &request)?;
-    ctx.execute_logical_plan(wrapped)
-        .await?
-        .execute_stream()
-        .await
+    conform_stage(ctx, raw, &request)
 }
 
 /// Plan every `UPDATE SET` expression in isolation and run the shared ANSI matrix.
@@ -259,7 +278,7 @@ async fn gate_update_probe(
         targets.clone(),
     )?;
     crate::write::ntz_store::refuse_ntz_writes(ctx, "``", &plan, targets)?;
-    let planned = plan.schema().fields().clone();
+    let planned = crate::write::operand_types::settled_fields(ctx, &plan);
     if planned.len() != target_columns.len() {
         return Err(DataFusionError::Internal(format!(
             "MERGE UPDATE SET probe planned {} columns for {} assignments (executor bug)",

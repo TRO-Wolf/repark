@@ -15,9 +15,8 @@ accuracy contracts restored in condensed form (see the unit ledger's findings di
 
 ## Purpose
 
-Spark `MERGE INTO` adapter (copy-on-write + merge-on-read). The former `merge.rs` monolith
-lives as this module directory (move-only; pub surface frozen).
-Source comments retain OCC, streaming, and cleanup invariants; implementation narration is omitted.
+Spark insert-only MERGE uses the append path in both modes. Empty matched
+MERGE records an overwrite. Native MERGE skips empty changes.
 
 ## Contents
 
@@ -36,9 +35,8 @@ Source comments retain OCC, streaming, and cleanup invariants; implementation na
   **ICE-COMMIT-UNKNOWN-1 (2026-09-14):** `commit_overwrite` and `commit_row_delta_kind` mint
   the commit's `engine.operation-id` via `write::commit_error::operation_id_and_summary` and
   route the `tx.commit` `Err` through `commit_err`, so a `CommitStateUnknown` surfaces
-  stamped for `error_map`'s wrapper downcast — after `abort.rs`'s file cleanup still ran
-  (the cleanup carve-out lives in `abort.rs` itself).
-  **V3-9:** `referenced` / `abort_paths` are moved out of the prepared deletes with
+  stamped for `error_map`'s wrapper downcast. The files are the caller's: see `begin_write` below.
+  **V3-9:** `referenced` is moved out of the prepared deletes with
   `std::mem::take` instead of deep-cloned once per row-delta commit.
   **WO U5 PR2b round 2 (2026-09-25):** `mod.rs` answers merge-on-read MERGE on v1 with
   `Deletes are supported in V2 and above`.
@@ -66,8 +64,8 @@ Source comments retain OCC, streaming, and cleanup invariants; implementation na
     `affected_files`, `fold_discovery_batch_into_affected`. Reasons: match discovery is one
     grouped join that yields the cardinality check and the mutated files together; the fold
     keeps one owned path per distinct affected file, not one per matched row (PERF-01); a NULL
-    flag column fails loud because Arrow's `.value` would read it as 0; the rewrite and insert
-    streams feed concurrent file writers; the scratch guard drops the rewrite scratch tables
+    flag column fails loud because Arrow's `.value` would read it as 0; the scratch guard drops
+    the rewrite scratch tables
     on every exit, and the explicit drop orders that cleanup before the `merge.join` span
     ends; the manifest walk that resolves the affected files is serial on purpose (measured
     under a tenth of MERGE wall on a local file system) and its span is the measurement seam.
@@ -113,8 +111,8 @@ Source comments retain OCC, streaming, and cleanup invariants; implementation na
   orphan MATCHED-UPDATE parquet. Identity DELETE/UPDATE share
   `write_position_deletes` via `commit_row_delta_kind`; their refuse-before-IO
   lives in `../predicate_dml.rs` `resolve_write_mode`.
-  `mod abort;` is T5-owned. On `tx.commit` `Err`, `commit_overwrite` /
-  `commit_row_delta_kind` best-effort-delete writer-result paths (M14 design A).
+  `execute_merge_inner` writes and commits through `Table::begin_write`, whose attempt
+  deletes the files of a statement that fails (M14 design A).
   **M11:** `fold_discovery_batch_into_affected` / `consume_matched_work_batch`
   take a precomputed `skip_cardinality` (lone unconditional MATCHED DELETE);
   `match_count > 1` still folds mutations / pos-deletes (double-delete is
@@ -225,22 +223,19 @@ Source comments retain OCC, streaming, and cleanup invariants; implementation na
   two routes were byte-equivalent for this scan shape (the fork's `to_arrow` builds an
   `ArrowReaderBuilder` with the same defaults, and its within-file split expansion is a no-op
   while `_pos` is projected).
-  **PERF-SCAN-1 (2026-09-03 / r2 2026-09-04):** `plan_files` + `try_collect` run once per
-  stream; later `StreamingTable` re-executes reuse the cached `FileScanTask`s. That cache
-  is concurrent-`execute` hardening, not a 3 × N → 1 × N drop on the production identity
-  DELETE (one `execute`). Registry `PERF-SCAN-3PASS-1` stays BACKLOG. Round-2 strace at
-  base `e6ebd40` and tip, N=8 and N=192: scan-to-puffin 1 × N, close 0, commit 1 × N.
-- `abort.rs` — `delete_written_files_best_effort` + `written_file_paths`. Delete
-  set is threaded from writer results in hand; never re-derived from the table
-  or manifests. `CommitStateUnknown` errors SKIP cleanup (the commit may have
-  persisted — Java's `CommitStateUnknownException` rethrow-before-cleanup rule);
-  reclaim is orphan-file maintenance. Per-file `FileIO::delete` failures
-  `tracing::warn` and never mask the original commit error.
-  **ICE-COMMIT-UNKNOWN-1 (2026-09-14):** the keep-set is now pinned by real-file
-  pins in `tests/commit_unknown.rs` — mutation-proven (deleting the early return
-  reds both).
+  **PERF-SCAN-1 (2026-09-03):** `plan_files` runs once per stream and later scans reuse the
+  tasks. Registry `PERF-SCAN-3PASS-1` stays BACKLOG.
+- `target_table.rs` — **ROW-LEVEL-PARALLEL-1 (2026-12-22):** the scratch target is a table
+  provider with one partition per file group (see the write map). Its row count lets the join
+  build on the smaller side. `rewrite_plan_checked` in `insert.rs` turns off round-robin
+  repartitioning, so a small source leaves each file's rows together.
+- `abort.rs` is gone (2026-12-22). It deleted the reported files after every commit error but
+  `CommitStateUnknown`. The attempt of `begin_write` holds every file it covered, and deletes them
+  after a proven refusal only: a `CatalogCommitConflicts` from the catalog, or a failure before the
+  request. A failed delete warns and never masks the error of the statement. Pins:
+  `tests/occ_conflict.rs` (M14), `tests/commit_unknown.rs`, `../row_level_failure_tests.rs`.
 - `not_matched_by_source.rs` — **DML-A:** `WHEN NOT MATCHED BY SOURCE` types, SQL
-  fragments, full-snapshot path listing, MOR work SQL. COW rewrite applies the arm
+  fragments, pinned branch file listing, MOR work SQL. COW rewrite applies the arm
   through `rewrite_column` ELSE / combined DELETE.
 - `row_lineage.rs` — V3-7: v3 MERGE write schema (`schema_with_row_lineage`), scratch
   lineage columns, rewrite SQL that keeps `_row_id` and nulls last-updated on UPDATE,
@@ -327,7 +322,7 @@ Source comments retain OCC, streaming, and cleanup invariants; implementation na
 - `insert.rs` — **WO NTZ-1 slice 2 (2026-09-27):** the MERGE INSERT and UPDATE SET gates
   also call `../ntz_store.rs::refuse_ntz_writes` before the ANSI matrix, so an illegal
   source into an NTZ column refuses with Spark's `CANNOT_SAFELY_CAST` text naming
-  `"TIMESTAMP_NTZ"`; `insert_stream_checked` gates the raw INSERT SQL, then streams
+  `"TIMESTAMP_NTZ"`; `insert_plan_checked` gates the raw INSERT SQL, then plans
   through a converting subquery that wraps NTZ target columns in the wall-cast UDF, so
   the gate always judges pre-wrap types and a table without NTZ columns streams its
   SQL untouched. MERGE UPDATE arms convert through `store_assignment_cast_sql`'s
@@ -347,7 +342,7 @@ Source comments retain OCC, streaming, and cleanup invariants; implementation na
   without Iceberg field ids. With the struct-aware gate in `../store_assign.rs`, whole-struct
   SET, `UPDATE SET *` and struct INSERT values write.
 - `insert.rs` — NOT MATCHED INSERT machinery: `insert_projection` (clause→projection lowering,
-  moved from `mod.rs` 2026-08-15), the source-only execution seam (`insert_stream_checked`),
+  moved from `mod.rs` 2026-08-15), the source-only plan seam (`insert_plan_checked`),
   and the ANSI store-assignment gate (audit M4/M9). **BL-4 (2026-08-15):**
   `update_stream_checked` / `validate_update_store_assignment` plan each `UPDATE SET`
   expression in isolation (no rewrite-`CASE` unification) and run the same
@@ -451,7 +446,7 @@ Source comments retain OCC, streaming, and cleanup invariants; implementation na
 | Change v3 MERGE `_row_id` carry | `row_lineage.rs` |
 | Change MERGE snapshot commit / `to_branch` | `snapshot_commit.rs` |
 | Change what a concurrent commit must touch to conflict with a DML | `../conflict_filter.rs` (derivation) + `CommitScope` in `snapshot_commit.rs` (threading) |
-| Change rejected-commit file cleanup | `abort.rs` + `commit_overwrite` / `commit_row_delta_kind` |
+| Change rejected-commit file cleanup | the write attempt, `crates/io/src/write_attempt.rs` in the vendored tree |
 | Add a unit pin for SQL shape | `tests/merge.rs` |
 | Touch OCC commit behavior | `tests/occ.rs` / `tests/occ_conflict.rs` |
 | Touch MERGE OCC onto a named branch | `tests/occ_branch.rs` |
@@ -469,9 +464,8 @@ Up: [../map.md](../map.md). Fork contract: `docs/ENGINE_CONTRACT.md` (owned fork
   predicate converted — check `../conflict_filter.rs` (bare column in an `ON`? a function call?
   a `WHEN NOT MATCHED BY SOURCE` clause?). Spark refuses the same shapes; see the
   `ICE-OCC-SCOPED-1` rows in `docs/spark-sql-iceberg-parity.md` before "fixing" one.
-- Rejected MERGE left new Parquet files: cleanup is `tx.commit` `Err` only in
-  `commit_overwrite` / `commit_row_delta_kind` via [`abort.rs`](abort.rs). A catch
-  that can fire after a successful commit is a HALT.
+- Rejected MERGE left new Parquet files: the catalog's error was not a proven refusal, or the
+  code wrote through a table that `begin_write` did not return.
 - Pub `write_data_files*` re-exported from the write module root (`../mod.rs`) and the crate
   root (`lib.rs`).
 

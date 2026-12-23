@@ -903,9 +903,9 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   call `guard` on their own planned statement. Door-specific guards (SEC-02 local-fs, Spark
   AST rewrites) deliberately stay at the doors. New pre-execute refusals land in `guard`, never
   at a door — per-door wiring missed the native door twice (measured).
-  **CONT2 (2026-12-19):** `plan`, `regroup_sql`, `regroup_expr` and `regroup_parsed` run
-  the alias-path respell, then the IN-list rewrite, then the GROUP BY regroup;
-  `regroup_fragment` is new and refuses a DataFrame expression fragment holding `e IN ((q))`.
+  `plan` and `regroup_with_inputs` resolve grouping aliases after the alias-path and
+  IN-list rewrites. Parsed fragments keep conservative checks. `regroup_fragment`
+  also refuses a DataFrame expression holding `e IN ((q))`.
 - `dialect.rs`, `extension.rs` — **ICE-TSNS-TYPE-PLANNER-1 (2026-10-13):** both seams gain
   `type_planner()` (default `None`), and `SqlDialect` gains `configure_analyzer_rules`
   (default identity). `session/df_guards.rs` registers the planner once on the
@@ -1020,7 +1020,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   **TA-SINGLE-SERIES-PARALLEL-1 S2b (2026-10-04):** `built_with_debug_assertions` moved here
   unchanged from `lib.rs` (still re-exported at the crate root) so `lib.rs` stays under its
   `check_lib_rs.py` ceiling after `mod parallel_window;`.
-- `extension.rs` (+ `extension/tests.rs`) — the registration seam (design §3): **TEMP-VIEW-SESSION-SETTINGS-1 part 2 (2026-11-18):** `FrameViewSeat` (wrap, rules, handle) and `LiveOptions` (last read). READER-PARSE-1: `ReaderParse`, memo scope. ICE-HELD-FRAME-SNAPSHOT-1 unit 2: `note_read` keeps table reads; `adopt` copies tables, reads. GSET-EMPTY-1: `drops_empty_input_sets()`, default false.
+- `extension.rs` (+ `extension/tests.rs`) — the registration seam (design §3): **TEMP-VIEW-SESSION-SETTINGS-1 part 2 (2026-11-18):** `FrameViewSeat` (fallible wrap) and `LiveOptions`. READER-PARSE-1: `ReaderParse`, memo scope. ICE-HELD-FRAME-SNAPSHOT-1 unit 2: `note_read` keeps table reads; `adopt` copies tables, reads. GSET-EMPTY-1: `drops_empty_input_sets()`, default false.
   `SessionExtension` with three default hooks (`configure` pre-assembly,
   `configure_analyzer_rules` in assembly, `register` post-context) at v1's
   positions; `NoopSessionExtension` is the no-extension baseline. `configure`

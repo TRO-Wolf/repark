@@ -47,8 +47,8 @@ context. The rule and its flag:
   `cargo build -p repark-distributed --features cluster` green.
 - **D-2b `iceberg-datafusion` + `iceberg` (G-5 seed for BALLISTA-M2-B, ruling S2-17, 2026-09-11).**
   Both join this crate's `cluster` feature (`dep:iceberg-datafusion`, `dep:iceberg`) through the
-  workspace table, so they resolve to the owned fork's single `[patch.crates-io]` rev and move only
-  with a `make bump-fork-pin` PR — no sixth `rev` line. `iceberg-datafusion` gives the codec
+  workspace table, so they resolve to the owned fork vendored under `vendor/iceberg-rust/`.
+  `iceberg-datafusion` gives the codec
   `IcebergTableScan`'s typed accessors (`table()`, `resolved_snapshot_id()`, `projection()`,
   `predicates()`); `iceberg` names the types those accessors return (`Table`, `expr::Predicate`,
   `spec::Datum`). Neither enters the default build, and both are already in the lockfile through

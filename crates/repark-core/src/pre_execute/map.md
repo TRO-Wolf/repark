@@ -70,8 +70,8 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   out of range, at or after a star, an integer-literal item, an item holding an aggregate
   or a window call outside a subquery, and `spark.sql.groupByOrdinal=false`.
   `Rules::of(state)` carries the setting and the aggregate registry to `regroup_sql`,
-  `regroup_statement`, `regroup_expr`, `regroup_parsed`; `regroup_session_sql(state, sql)`
-  builds it from the state. The setting lives in the extension `GroupByOrdinal`
+  `regroup_statement`, `regroup_expr` and `regroup_parsed`.
+  The setting lives in the extension `GroupByOrdinal`
   (`GROUP_BY_ORDINAL_KEY`, `set_group_by_ordinal`, `parse_group_by_ordinal`).
   Removed: `is_position`, `is_position_span`.
   **HS1 (2026-12-18):** `Rules` gains `grouping_id`, set by
@@ -80,7 +80,22 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   **CONT2 (2026-12-19):** `Shape::Mixed` is new; `next_edit` ends in `mixed_lists::edit`, and
   `Regroup::pre_visit_query` runs `mixed_lists::regroup` after `regroup_body`; `construct_open`
   moved to `group_by_modifier/mixed_lists.rs`.
-- `group_by_modifier/tests.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
+- `group_by_modifier/options.rs` holds `spark.sql.groupByOrdinal` and `spark.sql.groupByAliases`
+  session extension options.
+- `group_by_modifier/inputs.rs` qualifies physical keys before accepting a name that
+  could be a SELECT alias. It checks joined and qualified names against the input plan.
+  Disabling aliases covers nested references, single keys and plain GROUP BY.
+  `group_by_modifier/inputs/resolve.rs` compares all original keys before substitution.
+  It refuses uncertain reorderings and negated inequalities whose grouping bits can
+  differ even when their Boolean values match.
+- `group_by_modifier/standard.rs` compares grouping keys in each SELECT after ordinal
+  substitution. It checks both the input key and a possible alias binding,
+  including when a second output alias masks a physical grouping column, and
+  flattens associative/commutative chains and Spark function synonyms
+  (`len`/`char_length`/`character_length`, `dateadd`, `round`, `left`,
+  `substr`/`substring`) before flagging distinct spellings with a named planning
+  error. Signatures never substitute for expressions in the executed plan.
+- `group_by_modifier/tests.rs` and `group_by_modifier/tests/collisions.rs` — **GROUP-BY-MODIFIER-DROP-1 (2026-12-17, unit WR1):** its tests:
   the rewrite, every query depth, statements left unchanged, every refused shape, and the
   expression entry; the position cases (`an_integer_key_is_a_position_only_under_a_modifier`, with
   standard `ROLLUP (1)`, plain `GROUP BY 1` and expression keys left alone).
@@ -145,9 +160,10 @@ the multiset set-operation rewrite and the `MINUS ALL` spelling.
   action, a DataFrame expression fragment, and every form when `spark.sql.ansi.enabled` is false
   (`Refusal::AnsiOff`), because with ANSI off Spark types the list by its IN-list rule and RePark
   cannot. `in_list_scalar::ansi(state)` reads the setting. A list of two or more elements is not
-  this shape.
+  this shape. Token spans arrive in source order. One forward pass converts character positions
+  to byte offsets, including multibyte text, so long single-line lists cost linear time to locate.
 - `in_list_scalar/tests.rs` — **IN-LIST-SCALAR-SUBQUERY-ROWS-1 (2026-12-19, unit CONT2):** the
-  rewrite in each position and sign, three and four parentheses, comments, the refusals, ANSI off,
+  rewrite in each position and sign, nested parentheses, Unicode, CRLF, comments, refusals, ANSI off,
   and text the dialect cannot parse.
 
 ## Pointers

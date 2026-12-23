@@ -1,6 +1,5 @@
 use datafusion::logical_expr::expr::ScalarFunction;
-use datafusion::logical_expr::{Case, Expr, lit};
-use datafusion::scalar::ScalarValue;
+use datafusion::logical_expr::{Case, Expr, Operator, lit};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::pybacked::PyBackedStr;
@@ -256,8 +255,6 @@ fn apply_binary_op(left: &PyColumn, right: &PyColumn, op_method: &str) -> PyResu
         "gt" => Ok((left_expr.gt(right_expr), 1)),
         "le" => Ok((left_expr.lt_eq(right_expr), 1)),
         "ge" => Ok((left_expr.gt_eq(right_expr), 1)),
-        "and_" => Ok((left_expr.and(right_expr), 1)),
-        "or_" => Ok((left_expr.or(right_expr), 1)),
         other => Err(PyValueError::new_err(crate::exceptions::mask_user_visible(
             format!("unknown binary op {other}"),
         ))),
@@ -288,26 +285,6 @@ fn engine_cast(inner: &PyColumn, engine_type: &str, keyword: &str) -> PyResult<P
 
 type RenderedParts = (PyColumn, String, String, Option<String>);
 
-impl Drop for PyColumn {
-    fn drop(&mut self) {
-        let need = crate::deep_stack::clone_need_bytes(self.plan_levels, self.expr_levels);
-        crate::deep_stack::grown_sync(need, || {
-            let _ = std::mem::replace(&mut self.expr, lit(ScalarValue::Null));
-        });
-    }
-}
-
-impl Clone for PyColumn {
-    fn clone(&self) -> Self {
-        Self {
-            expr: self.expr(),
-            expr_levels: self.expr_levels,
-            df_levels: self.df_levels,
-            plan_levels: self.plan_levels,
-        }
-    }
-}
-
 #[pyclass(name = "PyColumnParts", module = "repark._native")]
 pub struct PyColumnParts;
 
@@ -324,8 +301,14 @@ impl PyColumnParts {
         right_parts: (&str, &str, &str),
     ) -> PyResult<RenderedParts> {
         fenced!("ColumnParts.binary", {
-            let (combined, added) = apply_binary_op(left, right, op_method)?;
-            let inner = PyColumn::combine(combined, [left, right], added);
+            let inner = match op_method {
+                "and_" => left.boolean(Operator::And, right),
+                "or_" => left.boolean(Operator::Or, right),
+                _ => {
+                    let (combined, added) = apply_binary_op(left, right, op_method)?;
+                    PyColumn::combine(combined, [left, right], added)
+                }
+            };
             let (left_display, left_sql, left_join) = left_parts;
             let (right_display, right_sql, right_join) = right_parts;
             Ok((
@@ -365,7 +348,7 @@ impl PyColumnParts {
     ) -> PyResult<RenderedParts> {
         fenced!("ColumnParts.unary_neg", {
             let display = wrap_negative_display(child_display);
-            let negated = Expr::Negative(Box::new(inner.expr()));
+            let negated = repark_functions::integer_spark::negate::column_negative(inner.expr());
             let aliased = PyColumn::combine(negated.alias(&display), [inner], 2);
             Ok((aliased, display, wrap_negative_sql(child_sql), None))
         })

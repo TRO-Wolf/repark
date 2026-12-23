@@ -18,7 +18,7 @@ use iceberg::{Catalog, ErrorKind, NamespaceIdent, TableIdent};
 use repark_common::spark_error;
 use repark_core::column_resolution::on_grown_stack_with;
 use repark_core::{CatalogRegistry, TempViewSession};
-use repark_iceberg::catalog::iceberg_to_datafusion;
+use repark_iceberg::catalog::{LiveCatalogProvider, iceberg_to_datafusion};
 use repark_iceberg::view::{ViewReadSpec, view_read_spec};
 
 use crate::catalog_ops::name_parts;
@@ -57,6 +57,21 @@ pub(crate) fn ensure_view_wrappers(ctx: &SessionContext, catalogs: &CatalogRegis
         let Some(handle) = catalogs.get(&name) else {
             continue;
         };
+        if let Some(live) = provider.as_ref().downcast_ref::<LiveCatalogProvider>() {
+            let (ctx, catalogs) = (ctx.clone(), catalogs.clone());
+            let (name, handle) = (name.clone(), handle.clone());
+            live.wrap_schemas(Arc::new(move |schema_name, inner| {
+                Arc::new(ViewSchemaProvider {
+                    inner,
+                    catalog_name: name.clone(),
+                    catalog: handle.clone(),
+                    namespace: schema_name.to_string(),
+                    ctx: ctx.clone(),
+                    catalogs: catalogs.clone(),
+                })
+            }));
+            continue;
+        }
         for schema_name in provider.schema_names() {
             let Some(schema) = provider.schema(&schema_name) else {
                 continue;
@@ -233,7 +248,7 @@ pub(crate) async fn prepare_view_body_sql_with(
 ) -> Result<(String, PinnedViews)> {
     let mut pins = PinnedViews::default();
     let mut sql = body_sql.to_string();
-    if let Some(regrouped) = crate::normalize::regrouped(ctx, &sql)? {
+    if let Some(regrouped) = crate::normalize::regrouped(ctx, &sql).await? {
         sql = regrouped;
     }
     if sql_has_time_travel(&sql)

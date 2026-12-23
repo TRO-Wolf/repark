@@ -105,7 +105,7 @@ jobs:
         id: wheel-cache
         with:
           path: wheel/
-          key: aws-wheel-v1-${{ runner.os }}-${{ runner.arch }}-release-${{ hashFiles('.github/workflows/aws-acceptance.yml', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml', 'crates/**', 'python/repark/pyproject.toml', 'python/repark/README.md', 'python/repark/src/**') }}
+          key: aws-wheel-v1-${{ runner.os }}-${{ runner.arch }}-release-${{ hashFiles('.github/workflows/aws-acceptance.yml', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml', 'crates/**', 'vendor/iceberg-rust/**', 'python/repark/pyproject.toml', 'python/repark/README.md', 'python/repark/src/**') }}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         if: steps.wheel-cache.outputs.cache-hit != 'true'
         with:

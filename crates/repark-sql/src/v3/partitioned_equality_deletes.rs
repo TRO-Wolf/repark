@@ -669,7 +669,7 @@ async fn row_id_values(door: &Door, sql: &str) -> Vec<i64> {
 }
 
 #[tokio::test]
-async fn ansi_join_naming_lineage_refuses_v3_rowid2() {
+async fn ansi_filters_and_joins_on_lineage_columns_answer() {
     let fixture = materialize(
         &PART_DV_LOCK,
         "v3-spark-part-dv",
@@ -678,14 +678,40 @@ async fn ansi_join_naming_lineage_refuses_v3_rowid2() {
     );
     let door = door().await;
     adopt(&door, "partdv", &fixture.metadata_file).await;
-    let error = door
-        .sql(
-            "SELECT * FROM ice.sales.partdv a JOIN ice.sales.partdv b ON a.id = b.id \
-             WHERE a._row_id IS NOT NULL",
-        )
+    for (sql, expected) in [
+        (
+            "SELECT _row_id FROM ice.sales.partdv WHERE _row_id = 3",
+            vec![3],
+        ),
+        (
+            "SELECT _row_id FROM ice.sales.partdv WHERE _row_id = 1",
+            vec![],
+        ),
+        (
+            "SELECT _row_id FROM ice.sales.partdv WHERE _last_updated_sequence_number = 1 \
+             ORDER BY 1",
+            vec![0, 2, 3, 5],
+        ),
+        (
+            "SELECT a._row_id FROM ice.sales.partdv a JOIN ice.sales.partdv b \
+             ON a._row_id = b._row_id WHERE b.id > 3 ORDER BY 1",
+            vec![3, 5],
+        ),
+    ] {
+        assert_eq!(row_id_values(&door, sql).await, expected, "{sql}");
+    }
+    let batches = door
+        .sql("SELECT * FROM ice.sales.partdv a JOIN ice.sales.partdv b ON a._row_id = b._row_id")
         .await
-        .expect_err("join plus lineage must refuse");
-    assert_v3_rowid2(&error.to_string(), "joins");
+        .expect("join");
+    let schema = batches[0].schema();
+    let names: Vec<_> = schema.fields().iter().map(|field| field.name()).collect();
+    assert_eq!(names, ["id", "name", "part", "id", "name", "part"]);
+    let error = door
+        .sql("SELECT a._row_id FROM ice.sales.partdv a JOIN ice.sales.partdv b USING (id)")
+        .await
+        .expect_err("USING is not served");
+    assert_v3_rowid2(&error.to_string(), "USING");
 }
 
 #[tokio::test]

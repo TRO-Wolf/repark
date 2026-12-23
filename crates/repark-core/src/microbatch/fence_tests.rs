@@ -86,7 +86,7 @@ fn stamps_of(table: &Table, query: QueryId) -> Vec<(u64, String)> {
     stamps
 }
 
-fn epochs_of(table: &Table, query: QueryId) -> Vec<u64> {
+pub(super) fn epochs_of(table: &Table, query: QueryId) -> Vec<u64> {
     stamps_of(table, query)
         .into_iter()
         .map(|(epoch, _)| epoch)
@@ -103,14 +103,15 @@ fn fenced_by(ending: &Result<bool, Arc<MicroBatchError>>, winner: RunId) -> bool
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn two_drivers_on_one_sink_land_each_epoch_exactly_once() {
     for foreach in DOORS {
-        let fixture = Fixture::new().await;
+        let fixture = Fixture::for_contention().await;
+        let door = if foreach { "foreachBatch" } else { "toTable" };
         for value in 1..=FILES {
             fixture.insert(SOURCE, &format!("({value})")).await;
         }
         let other = second_session(&fixture).await;
         let every_epoch: Vec<u64> = (0..FILES).collect();
         for round in 0..RACE_ROUNDS {
-            let name = format!("race{round}");
+            let name = format!("{door}-race-{round}");
             let (left, right) = (Probe::new(Mode::Record), Probe::new(Mode::Record));
             let draining = Trigger::AvailableNow;
             let a = registered(
@@ -127,7 +128,7 @@ async fn two_drivers_on_one_sink_land_each_epoch_exactly_once() {
             assert_ne!(a.run_id(), b.run_id());
             a.start_below_catalog_check().expect("start");
             b.start_below_catalog_check().expect("start");
-            let (ended_a, ended_b) = (ended(&a).await, ended(&b).await);
+            let (ended_a, ended_b) = tokio::join!(ended(&a), ended(&b));
             let context =
                 format!("foreachBatch: {foreach}, round {round}: {ended_a:?} {ended_b:?}");
             assert!(
@@ -184,7 +185,7 @@ async fn two_drivers_on_one_sink_land_each_epoch_exactly_once() {
     }
 }
 
-async fn gated_session(fixture: &Fixture) -> (Session, Arc<FaultCatalog>) {
+pub(super) async fn gated_session(fixture: &Fixture) -> (Session, Arc<FaultCatalog>) {
     let catalog = flaky(fixture).await;
     let other = Session::builder().build().expect("a second session");
     other
@@ -222,6 +223,22 @@ fn parked_at(
     (hook, on_park, release)
 }
 
+pub(super) async fn park_first_batch(
+    fixture: &Fixture,
+    catalog: &FaultCatalog,
+    handle: &QueryHandle,
+) -> (bool, oneshot::Sender<()>) {
+    let probe = first_epoch_of(fixture, handle.id(), RunId::fresh()).await;
+    let (hook, on_park, release) = parked_at(FIRST_BATCH_LOAD, probe);
+    catalog.after_load(Some(hook));
+    handle.start_below_catalog_check().expect("start");
+    let free = tokio::time::timeout(BOUND, on_park)
+        .await
+        .unwrap_or_else(|_| panic!("batch load timed out: {}", handle.timeout_context()))
+        .expect("the hook reports the scope");
+    (free, release)
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_winner_that_commits_during_the_batch_load_never_lets_a_fenced_body_run() {
     for foreach in DOORS {
@@ -244,14 +261,7 @@ async fn a_winner_that_commits_during_the_batch_load_never_lets_a_fenced_body_ru
         )
         .await;
         assert_eq!(a.id(), b.id());
-        let probe = first_epoch_of(&fixture, b.id(), RunId::fresh()).await;
-        let (hook, on_park, release) = parked_at(FIRST_BATCH_LOAD, probe);
-        catalog.after_load(Some(hook));
-        b.start_below_catalog_check().expect("start");
-        let free = tokio::time::timeout(BOUND, on_park)
-            .await
-            .expect("the batch load parks within the bound")
-            .expect("the hook reports the scope");
+        let (free, release) = park_first_batch(&fixture, &catalog, &b).await;
         if free {
             a.start_below_catalog_check().expect("start");
             assert_eq!(

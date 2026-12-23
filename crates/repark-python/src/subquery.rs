@@ -182,10 +182,12 @@ pub(crate) fn lateral_join(
             });
             let on_pairs =
                 lateral_key_pairs(&left_schema, right_wrapped.schema(), on_names.as_deref())?;
+            let spark_door = repark_spark::is_spark_door_session(state.config());
             let filter = match on {
                 Some(condition) => Some(
                     repark_core::resolve_scoped_expr(
-                        condition.expr(),
+                        crate::column::text_numbers::read_for_door(condition.expr(), spark_door)
+                            .map_err(datafusion_to_py_err)?,
                         &[left_schema, Arc::clone(right_wrapped.schema())],
                     )
                     .map_err(datafusion_to_py_err)?,

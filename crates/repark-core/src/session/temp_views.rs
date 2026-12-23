@@ -68,7 +68,7 @@ impl ReparkSession {
                             .map(|guard| Arc::clone(guard.config_options()))
                     }),
                 );
-                seat.wrap(name, frame, &live, reader)
+                seat.wrap(name, frame, &live, reader).map_err(engine_err)?
             }
             None => frame.clone().into_view(),
         };

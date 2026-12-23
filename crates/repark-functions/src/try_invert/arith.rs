@@ -15,7 +15,9 @@ use datafusion::logical_expr::{
     Signature, Volatility,
 };
 
-use crate::decimal_precision::{decimal128_parts, spark_div_result_type, spark_result_type};
+use crate::decimal_precision::{
+    decimal128_parts, spark_div_result_type, spark_remainder_result_type, spark_result_type,
+};
 
 macro_rules! try_arith_udf {
     ($type_name:ident, $name_literal:literal, $kind:expr) => {
@@ -208,12 +210,16 @@ fn result_type(kind: TryKind, arg_types: &[DataType]) -> Result<DataType> {
         return Ok(DataType::Float64);
     }
     if let (Some(left_meta), Some(right_meta)) = (decimal128_parts(left), decimal128_parts(right)) {
-        let (precision, scale) = spark_result_type(kind.operator(), left_meta, right_meta)
-            .ok_or_else(|| {
-                DataFusionError::Plan(format!(
-                    "'{name}' cannot compute a Spark decimal result type"
-                ))
-            })?;
+        let computed = if matches!(kind, TryKind::Mod) {
+            spark_remainder_result_type(left_meta, right_meta)
+        } else {
+            spark_result_type(kind.operator(), left_meta, right_meta)
+        };
+        let (precision, scale) = computed.ok_or_else(|| {
+            DataFusionError::Plan(format!(
+                "'{name}' cannot compute a Spark decimal result type"
+            ))
+        })?;
         return Ok(DataType::Decimal128(precision, scale));
     }
     match (left, right) {
@@ -301,7 +307,9 @@ fn coerce_pair(kind: TryKind, arg_types: &[DataType]) -> Result<Vec<DataType>> {
         };
         return Ok(vec![left.clone(), divisor]);
     }
-    if left.is_floating() || right.is_floating() {
+    let text_beside_decimal = (left.is_string() && decimal128_parts(right).is_some())
+        || (right.is_string() && decimal128_parts(left).is_some());
+    if left.is_floating() || right.is_floating() || text_beside_decimal {
         return Ok(vec![DataType::Float64, DataType::Float64]);
     }
     let width = integer_width(left)

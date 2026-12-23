@@ -46,21 +46,24 @@ pub(crate) async fn try_execute_session_insert(
     let concurrency = repark_iceberg::write::concurrency_from_ctx(cx.ctx);
     let (snapshot_extra, mut staging) = repark_iceberg::write::resolve_empty_session_write(cx.ctx)?;
     staging.fork_insert_dictionary_rule = true;
-    let staged = repark_iceberg::write::stage_overwrite_files_with(
-        &table,
-        stream,
-        Vec::new(),
-        concurrency,
-        &staging,
-    )
-    .await?;
-    repark_iceberg::write::commit_append_with_summary(
-        handle,
-        &table,
-        staged,
-        &snapshot_extra,
-        None,
-    )
+    repark_iceberg::write::write_or_discard(table, |table| async move {
+        let staged = repark_iceberg::write::stage_overwrite_files_with(
+            &table,
+            stream,
+            Vec::new(),
+            concurrency,
+            &staging,
+        )
+        .await?;
+        repark_iceberg::write::commit_append_with_summary(
+            handle,
+            &table,
+            staged,
+            &snapshot_extra,
+            None,
+        )
+        .await
+    })
     .await?;
     let leaf = ident.namespace().as_ref().last().cloned().ok_or_else(|| {
         DataFusionError::Plan(format!(

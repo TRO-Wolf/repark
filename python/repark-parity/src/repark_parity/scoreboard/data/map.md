@@ -5,8 +5,7 @@
 The Spark-door scoreboard corpus and its committed scoreboards. The cells and their Spark answers
 come from the outside whole-door audit of 2026-11-21: oracle **Spark 4.1.2**, audited RePark main
 **`dac2af6162b2195f7cd0b9e5a4cbd6aeae627174`** (#1391, package 1.5.6, native SHA-256
-`85e492284a2b41b0cb13e4fe608e9dec126c4f1a1673a3ea81e213364c5042aa`). Procedure:
-[../../../../../../.agents/skills/spark-door-scoreboard/SKILL.md](../../../../../../.agents/skills/spark-door-scoreboard/SKILL.md).
+`85e492284a2b41b0cb13e4fe608e9dec126c4f1a1673a3ea81e213364c5042aa`).
 This directory closes when the corpus is re-recorded against a newer Spark; the new corpus then
 replaces it whole, with its own provenance here.
 

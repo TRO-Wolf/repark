@@ -14,7 +14,7 @@ Up: [../../map.md](../../map.md). The stored form, the kinds and the commands ar
 | `tests/families/forms.rs` | FN1 | Direct forms of the second fix's items 2 to 6: an integral literal beside a decimal, two strings under ANSI, array insertion nullability, mask characters, binary predicates, foldable non-literals. |
 | `tests/families/lookup.rs` | FN1 | The lookup suite on the assembled lookup; not-yet and unknown-name refusals. |
 | `tests/families/placement.rs` | FN1 | The registry test (529 names, placed once, declared only in their family), the alias test both ways, the two seeded placement tests. |
-| `tests/families/totality.rs` | FN1 | Every declared rule over every pair of type classes, a triple sample, deep types and long lists on a 2 MiB stack. |
+| `tests/families/totality.rs` | FN1 | Every declared rule over every type pair and a seeded triple sample. The pair loop reuses both modes and one argument vector per position pair. Deep types and long lists run on a 2 MiB stack. |
 | `tests/families/printing.rs` | FN1 | Spark's double text (`java_double`) and the printing-only comparison of two refusals (`collation_printing`). |
 | `tests/families/properties.rs` | FN1 | Only the `FOLDABLE` constructors (`array`, `map`, `named_struct`, unit IC1) claim foldable, checked against `properties.tsv`; no declaration claims null-intolerant; a declared deterministic function is deterministic on Spark. |
 | `tests/families/shapes.rs` | FN1 | Every aggregate and window declaration's shape against the clauses Spark accepts (IGNORE NULLS, RESPECT NULLS, DISTINCT, FILTER, WITHIN GROUP, OVER); unit FWG1: `plain` expects `false` for `WithinGroup::Required`. |

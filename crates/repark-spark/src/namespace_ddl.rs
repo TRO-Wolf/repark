@@ -43,7 +43,9 @@ pub(crate) async fn execute_drop_table(
         if if_exists && !handle.table_exists(&ident).await.map_err(iceberg_err)? {
             continue;
         }
-        if purge {
+        if purge && catalogs.is_path_based(catalog) {
+            purge::plan_purge(handle.as_ref(), &ident, [catalog, namespace, table]).await?;
+        } else if purge {
             let swept =
                 purge::purge_table_files(handle.as_ref(), &ident, [catalog, namespace, table])
                     .await?;
@@ -55,12 +57,13 @@ pub(crate) async fn execute_drop_table(
                 );
             }
         }
-        handle.drop_table(&ident).await.map_err(|error| {
-            if !if_exists && error.kind() == ErrorKind::TableNotFound {
-                return table_or_view_not_found(catalog, namespace, table);
+        match handle.drop_table(&ident).await {
+            Err(error) if error.kind() == ErrorKind::TableNotFound && (purge || if_exists) => {}
+            Err(error) if error.kind() == ErrorKind::TableNotFound => {
+                return Err(table_or_view_not_found(catalog, namespace, table));
             }
-            iceberg_err(error)
-        })?;
+            outcome => outcome.map_err(iceberg_err)?,
+        }
         reregister(ctx, handle.clone(), catalog, namespace).await?;
     }
     ctx.read_empty()
@@ -133,10 +136,11 @@ pub(crate) async fn execute_create_namespace(
         .map_err(DataFusionError::Plan)?;
         return ctx.read_empty();
     }
-    handle
-        .create_namespace(&ident, create.properties)
-        .await
-        .map_err(iceberg_err)?;
+    match handle.create_namespace(&ident, create.properties).await {
+        Err(error) if create.if_not_exists && error.kind() == ErrorKind::NamespaceAlreadyExists => {
+        }
+        outcome => drop(outcome.map_err(iceberg_err)?),
+    }
     reregister(ctx, handle.clone(), &create.catalog, &namespace).await?;
     ctx.read_empty()
 }

@@ -56,6 +56,6 @@ scratch original; nothing beyond these tokens changed.
 ## Pointers
 
 - Up: [../map.md](../map.md)
-- Authoritative: [../../.agents/roles/clerk.md](../../.agents/roles/clerk.md) "Markdown document lifecycle" (the archive is
+- Authoritative: [../../.agents/roles/clerk.md](https://github.com/TRO-Wolf/repark/blob/9784b8dce44c80d373dc58a8174e0888dde9fcd7/.agents/roles/clerk.md) "Markdown document lifecycle" (the archive is
   immutable; evidence is added, never rewritten).
 - The divergence registry these runs fed: [../../docs/spark-sql-iceberg-parity.md](../../docs/spark-sql-iceberg-parity.md).

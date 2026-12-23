@@ -2,10 +2,8 @@
 
 SOURCE-URL-REDACT-1-FN fold 2 (2026-10-06): column `PyValueError` and `AnalysisException` messages pass through `exceptions::mask_user_visible` before the `PyErr` is built.
 
-CC-4 (2026-08-30): remaining banner files condensed to the one-line rule
-
-CC-2 closing-critic remediation: review-round label narration swept from prose; safety and
-accuracy contracts restored in condensed form (see the unit ledger's findings dispositions).
+`display.rs` builds the Spark function call for Column minus, preserving
+the displayed name. SQL minus keeps its operator form through binding.
 
 ## Purpose
 
@@ -63,13 +61,10 @@ the Python facade's Column surface while DataFrame methods bind expressions to i
   **POLARS-IS-DUPLICATED-1 (2026-09-28):** `is_duplicated` is one native call
   in the same 4-tuple shape (`is_duplicated(child)` display, SQL and join
   fragments) over the `expr_build::is_duplicated_expr` constructor.
-  **DEEP-FILTER-CHAIN-CRASH-1 CI segv (2026-09-30):** `impl Drop for PyColumn` lives here (`mod.rs`
-  is at its exact baseline): a deep tree drops on a grown segment sized by expression depth, so
-  teardown never overflows a caller stack. `impl Clone` lives here too: by-value arguments clone at
-  the PyO3 boundary before any builder verdict runs, so the clone grows the same way. `unary_neg`
-  clones the child once.
-  **Re-verify fold (2026-09-30):** `Drop`/`Clone` size from the cached levels (no walk); every
-  `Parts` constructor composes through `combine` (fixed shape) or `combine_surveyed` (scalar
+  Boolean operators pass their children to the shared expression builder in `levels.rs`.
+  The three rendered strings still use the same parenthesization. `unary_neg` clones the child once.
+  **Re-verify fold (2026-09-30):** `Drop`/`Clone` size from the cached levels (no walk); other
+  `Parts` constructors compose through `combine` (fixed shape) or `combine_surveyed` (scalar
   dispatch); the inline tests moved verbatim to `display/tests.rs` with the Parts exactness battery.
 - [`display/construct.rs`](display/construct.rs) — **FACADE-2 step 3 (2026-09-13):** the Group-1
   typed constructors that replace `_native.PyColumn.sql` call sites: `lit_timestamp`, `lit_date`,
@@ -115,7 +110,11 @@ the Python facade's Column surface while DataFrame methods bind expressions to i
   cached levels equal a fresh survey, with df-level pins for SQL-text and mixed shapes).
 - [`levels.rs`](levels.rs) — **Re-verify fold (2026-09-30):** the `PyColumn` struct and its cached-level
   constructors (`from_expr`, `from_sql_text`, `combine`, `combine_surveyed`, `grown_read`), moved
-  verbatim from `mod.rs`; fields are `pub(super)`, the visibility they had.
+  plus its clone and drop implementations. Logical AND and OR share immutable subtrees with
+  `Arc`. An owned expression is built in the original operand order when a consumer requests
+  it. Reading, materialization and destruction use the cached depth to size the stack.
+  A SQL leaf keeps its DataFrame depth of zero. Branching and small-stack tests exercise
+  sharing, independent expressions, order, depth, and teardown at 20,000 levels.
   **STRING-LITERAL-ESCAPE-1 verifier fold (2026-09-30):** `PyColumn::sql` takes the session's
   `keep_verbatim` flag and canonicalizes with it, so `F.expr` parses like the session door (net-zero,
   stays 1012).

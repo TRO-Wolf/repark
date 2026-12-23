@@ -1,5 +1,8 @@
 # RePark's own query engine: the build plan for stages S0 to S2
 
+> Historical context. For current priorities see [STATUS](../../STATUS.md#now).
+> Earlier assignments and review procedures have been retired.
+
 Thirty units to our own parser and analyzer, one door at a time: what each unit makes, the test that says it
 is done, the order two agents work in, and where the owner's word is needed. Stages S0 to S2 are planned in
 detail and the later ones in outline. The structure being built is [architecture.md](architecture.md).

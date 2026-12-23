@@ -822,6 +822,7 @@ async fn rejected_cow_commit_files_are_removed_m14() {
     let warehouse = TempDir::new().expect("temp warehouse");
     let (catalog, ident) = setup(&warehouse).await;
     let (table_at_pin, pin) = append(&catalog, &ident, vec![data_file("test/a.parquet")]).await;
+    let (table_at_pin, attempt) = table_at_pin.begin_write().expect("attempt");
 
     append(&catalog, &ident, vec![data_file("test/concurrent.parquet")]).await;
 
@@ -837,11 +838,12 @@ async fn rejected_cow_commit_files_are_removed_m14() {
         .map(|file| file.file_path().to_string())
         .collect();
 
-    let error = commit(&catalog, &table_at_pin, Some(pin), Vec::new(), written)
-        .await
-        .expect_err("serializable insert-only MERGE must reject the concurrent append");
-    let ice = iceberg_error(&error);
-    assert_eq!(ice.kind(), iceberg::ErrorKind::DataInvalid);
+    let outcome = commit(&catalog, &table_at_pin, Some(pin), Vec::new(), written).await;
+    let error = attempt.finish(outcome).await.expect_err("conflict");
+    assert_eq!(
+        iceberg_error(&error).kind(),
+        iceberg::ErrorKind::DataInvalid
+    );
 
     let live = live_data_file_paths(&catalog, &ident).await;
     assert!(
@@ -870,11 +872,12 @@ async fn rejected_row_delta_files_are_removed_m14() {
     let warehouse = TempDir::new().expect("temp warehouse");
     let (catalog, ident) = setup(&warehouse).await;
     let (table_at_pin, pin) = append(&catalog, &ident, vec![data_file("test/a.parquet")]).await;
+    let (table_at_pin, attempt) = table_at_pin.begin_write().expect("attempt");
 
     append(&catalog, &ident, vec![data_file("test/concurrent.parquet")]).await;
 
     let before = parquet_paths_under(warehouse.path());
-    let error = commit_row_delta(
+    let outcome = commit_row_delta(
         &catalog,
         &table_at_pin,
         Some(pin),
@@ -882,10 +885,12 @@ async fn rejected_row_delta_files_are_removed_m14() {
         Vec::new(),
         default_concurrency(),
     )
-    .await
-    .expect_err("serializable merge-on-read MERGE must reject the concurrent append");
-    let ice = iceberg_error(&error);
-    assert_eq!(ice.kind(), iceberg::ErrorKind::DataInvalid);
+    .await;
+    let error = attempt.finish(outcome).await.expect_err("conflict");
+    assert_eq!(
+        iceberg_error(&error).kind(),
+        iceberg::ErrorKind::DataInvalid
+    );
 
     let after = parquet_paths_under(warehouse.path());
     let orphans: HashSet<_> = after.difference(&before).cloned().collect();
@@ -902,6 +907,7 @@ async fn successful_cow_overwrite_commit_leaves_written_data_files_m14() {
     let warehouse = TempDir::new().expect("temp warehouse");
     let (catalog, ident) = setup(&warehouse).await;
     let (table_at_pin, pin) = append(&catalog, &ident, vec![data_file("test/a.parquet")]).await;
+    let (table_at_pin, attempt) = table_at_pin.begin_write().expect("attempt");
 
     let written = write_data_files(&table_at_pin, vec![id_batch(&[99])])
         .await
@@ -915,9 +921,8 @@ async fn successful_cow_overwrite_commit_leaves_written_data_files_m14() {
         .map(|file| file.file_path().to_string())
         .collect();
 
-    commit(&catalog, &table_at_pin, Some(pin), Vec::new(), written)
-        .await
-        .expect("insert-only copy-on-write commit succeeds with no concurrent writer");
+    let outcome = commit(&catalog, &table_at_pin, Some(pin), Vec::new(), written).await;
+    attempt.finish(outcome).await.expect("no concurrent writer");
 
     let live = live_data_file_paths(&catalog, &ident).await;
     for path in &staged_paths {
@@ -938,9 +943,10 @@ async fn successful_row_delta_leaves_written_delete_files_m14() {
     let warehouse = TempDir::new().expect("temp warehouse");
     let (catalog, ident) = setup(&warehouse).await;
     let (table_at_pin, pin) = append(&catalog, &ident, vec![data_file("test/a.parquet")]).await;
+    let (table_at_pin, attempt) = table_at_pin.begin_write().expect("attempt");
 
     let before = parquet_paths_under(warehouse.path());
-    commit_row_delta(
+    let outcome = commit_row_delta(
         &catalog,
         &table_at_pin,
         Some(pin),
@@ -948,8 +954,11 @@ async fn successful_row_delta_leaves_written_delete_files_m14() {
         Vec::new(),
         default_concurrency(),
     )
-    .await
-    .expect("delete-only merge-on-read commit succeeds with no concurrent writer");
+    .await;
+    attempt
+        .finish(outcome)
+        .await
+        .expect("delete-only merge-on-read commit succeeds with no concurrent writer");
 
     let after = parquet_paths_under(warehouse.path());
     let written: HashSet<_> = after.difference(&before).cloned().collect();
@@ -972,24 +981,28 @@ async fn delete_failure_does_not_mask_cow_commit_error_m14() {
     let warehouse = TempDir::new().expect("temp warehouse");
     let (catalog, ident) = setup(&warehouse).await;
     let (table_at_pin, pin) = append(&catalog, &ident, vec![data_file("test/a.parquet")]).await;
+    let (table_at_pin, attempt) = table_at_pin.begin_write().expect("attempt");
     append(&catalog, &ident, vec![data_file("test/concurrent.parquet")]).await;
 
     let not_a_file = warehouse.path().join("m14-delete-fail-dir");
-    std::fs::create_dir(&not_a_file).expect("create a directory FileIO::delete cannot unlink");
     let not_a_file_path = not_a_file
         .to_str()
         .expect("utf-8 warehouse path")
         .to_string();
+    let output = table_at_pin.file_io().new_output(&not_a_file_path);
+    drop(output.expect("output").writer().await.expect("open"));
+    std::fs::remove_file(&not_a_file).expect("take the file away");
+    std::fs::create_dir(&not_a_file).expect("create a directory FileIO::delete cannot unlink");
 
-    let error = commit(
+    let outcome = commit(
         &catalog,
         &table_at_pin,
         Some(pin),
         Vec::new(),
         vec![data_file(&not_a_file_path)],
     )
-    .await
-    .expect_err("serializable insert-only MERGE must reject the concurrent append");
+    .await;
+    let error = attempt.finish(outcome).await.expect_err("conflict");
     let ice = iceberg_error(&error);
     assert_eq!(
         ice.kind(),
@@ -1003,21 +1016,8 @@ async fn delete_failure_does_not_mask_cow_commit_error_m14() {
 }
 
 fn parquet_paths_under(root: &std::path::Path) -> HashSet<String> {
-    let mut paths = HashSet::new();
-    collect_parquet_paths(root, &mut paths);
-    paths
-}
-
-fn collect_parquet_paths(dir: &std::path::Path, out: &mut HashSet<String>) {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            collect_parquet_paths(&path, out);
-        } else if path.extension().and_then(|ext| ext.to_str()) == Some("parquet") {
-            out.insert(path.to_string_lossy().into_owned());
-        }
-    }
+    let mut paths = crate::write::row_level_tests::files_under(root);
+    paths.retain(|path| path.extension().is_some_and(|kind| kind == "parquet"));
+    let text = |path: std::path::PathBuf| path.to_string_lossy().into_owned();
+    paths.into_iter().map(text).collect()
 }

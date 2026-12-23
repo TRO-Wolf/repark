@@ -7,8 +7,33 @@ facade suite's floor was one test,
 `python/repark/tests/sql/test_deep_subquery_expression_1.py::test_twenty_thousand_term_or_refuses_through_filter`,
 and this page says which phase owns its wall.
 
-This file closes when a COLUMN-OR-BUILD-1 unit merges, or when the owner closes the candidate
-row in [STATUS.md](../../STATUS.md).
+## Follow-up on 2026-12-20
+
+The October attribution to rendering was incorrect. Each boolean operator also
+cloned the entire DataFusion expression on each side. A left-deep fold copied all
+earlier predicates on every iteration. The binding now shares immutable boolean
+subtrees and materializes the original shape on a depth-sized stack at handoff.
+The renderers and the DataFrame refusal limit are unchanged.
+
+The same local Python 3.12 probe compared the staging wheel at `a25ad267c5`
+with a local `ci` wheel. Both ran on four pinned CPUs during other builds.
+It created the equality leaves before timing the fold. A control passed the growing
+rendered strings and a fixed one-term native left input to `PyColumnParts.binary`.
+All three control strings matched the full fold byte for byte at every size.
+
+| Terms | Staging fold | Staging rendering control | Shared fold |
+|---:|---:|---:|---:|
+| 2,500 | 3.96 s | 0.018 s | 0.055 s |
+| 5,000 | 27.65 s | 0.088 s | 0.170 s |
+| 10,000 | 142.80 s | 0.331 s | 0.465 s |
+| 20,000 | 472.71 s | 1.322 s | 1.487 s |
+
+Both wheels raised `AnalysisException` for all four sizes. The longest filter
+refused in 0.170 s and 0.118 s respectively. String construction still copies
+growing fragments. These single samples establish the size of the improvement
+on this machine. They do not establish linear scaling or predict hosted timings.
+
+## Original October measurements
 
 ## Machine and profile
 
@@ -38,10 +63,9 @@ row in [STATUS.md](../../STATUS.md).
 Doubling n multiplies the build by about five, so the fitted exponent over the four points is
 2.35 (log-log, 2,500 to 20,000). The refusal is linear and under 0.2 s at every size; the
 depth guard fires at 2,500 terms already, so the 20,000-term pin exercises nothing in the engine
-that the 2,500-term shape does not. The suite spends 302 s of its 355 s floor in Python string
-work before the engine sees the plan.
+that the 2,500-term shape does not. The suite spent 302 s of its 355 s floor building the Column before filtering.
 
-## Suspected owner
+## Original rendering hypothesis
 
 `Column._binary` in `python/repark/src/repark/spark/column.py` hands
 `_native.PyColumnParts.binary` the left side's three rendered parts (`spark_wrap_display_part`,
@@ -49,7 +73,7 @@ work before the engine sees the plan.
 the whole subtree, so at level k the call copies text of length proportional to k, and a
 left-deep chain of n levels copies about n²/2 characters per part. That is the quadratic.
 
-## Acceptance experiment
+## Original acceptance experiment
 
 1. `py-spy record` (or `cProfile` with the native frames collapsed) on the 10,000-term build:
    the hypothesis holds if the time is in `PyColumnParts.binary` and the string composition

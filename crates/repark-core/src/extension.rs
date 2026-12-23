@@ -21,8 +21,12 @@ use repark_iceberg::catalog::session_tables::HeldTable;
 
 use crate::session_time_zone::SessionTimeZone;
 
-pub type FrameViewWrap =
-    fn(&str, &DataFrame, &ConfigOptions, LiveOptions) -> Arc<dyn TableProvider>;
+pub type FrameViewWrap = fn(
+    &str,
+    &DataFrame,
+    &ConfigOptions,
+    LiveOptions,
+) -> datafusion::error::Result<Arc<dyn TableProvider>>;
 
 type ReadLive = dyn Fn() -> Option<Arc<ConfigOptions>> + Send + Sync;
 
@@ -264,7 +268,7 @@ impl FrameViewSeat {
         frame: &DataFrame,
         live: &ConfigOptions,
         reader: LiveOptions,
-    ) -> Arc<dyn TableProvider> {
+    ) -> datafusion::error::Result<Arc<dyn TableProvider>> {
         (self.wrap)(name, frame, live, reader)
     }
 }

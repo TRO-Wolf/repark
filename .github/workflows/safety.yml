@@ -1,0 +1,61 @@
+name: M0 safety
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        required: true
+        type: string
+      wheel:
+        type: string
+        default: wheel-ci
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    name: local Iceberg replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.9.5"
+          enable-cache: true
+          save-cache: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging') }}
+          prune-cache: true
+          cache-suffix: safety-pruned
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ${{ inputs.wheel }}
+          path: python/repark/dist
+      - run: make safety-setup
+      - name: Check the supplied wheel
+        env:
+          MODE: ${{ inputs.mode }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          wheels=(python/repark/dist/repark-*.whl)
+          test "${#wheels[@]}" -eq 1
+          test -f "${wheels[0]}"
+          make qualify-safety WHEEL="${wheels[0]}" REPORT=scratch/safety.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: safety-report
+          path: scratch/safety.json
+          if-no-files-found: error

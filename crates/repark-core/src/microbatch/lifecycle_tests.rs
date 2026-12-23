@@ -18,6 +18,7 @@ use crate::microbatch::driver::{
     BatchBody, QueryHandle, QueryState, ShutdownOutcome, SinkSpec, StreamSpec,
     StreamingQueryManager, Trigger,
 };
+use crate::microbatch::fence_tests::{epochs_of, gated_session, park_first_batch};
 use crate::microbatch::progress::StatusMessage;
 use crate::microbatch::relation::{PlanTemplate, streaming_frame};
 use crate::microbatch::table_door_tests::{FLAKY_SINK, FLAKY_SOURCE, LoadHook, flaky};
@@ -128,7 +129,12 @@ pub(super) fn named(mut spec: StreamSpec, name: &str) -> StreamSpec {
 pub(super) async fn ended(handle: &QueryHandle) -> Result<bool, Arc<MicroBatchError>> {
     tokio::time::timeout(BOUND, handle.await_termination(None))
         .await
-        .expect("the query ends within the bound")
+        .unwrap_or_else(|_| {
+            panic!(
+                "termination timed out after {BOUND:?}: {}",
+                handle.timeout_context()
+            )
+        })
 }
 
 pub(super) async fn eventually(what: &str, check: impl Fn() -> bool) {
@@ -596,43 +602,46 @@ async fn a_second_query_on_an_active_sink_is_refused_at_start() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn two_sessions_on_one_sink_wait_for_the_scope() {
     for door in ["foreachBatch", "toTable"] {
-        let fixture = Fixture::new().await;
+        let fixture = Fixture::for_contention().await;
         for value in 1..=6 {
             fixture.insert(SOURCE, &format!("({value})")).await;
         }
-        let shared = fixture
-            .session
-            .catalogs_snapshot()
-            .get("ice")
-            .cloned()
-            .expect("the memory catalog");
-        let other = Session::builder().build().expect("a second session");
-        other
-            .register_iceberg_catalog("ice", shared)
-            .await
-            .expect("the shared catalog registers");
-        let pause = Duration::from_millis(30);
-        let (left, right) = (
-            Probe::new(Mode::Sleep(pause)),
-            Probe::new(Mode::Sleep(pause)),
-        );
-        let a = started(
-            &fixture,
-            named(door_spec(door, &left, Trigger::AvailableNow), "a"),
-        )
-        .await;
-        let b = StreamingQueryManager::of(&other)
-            .register(
-                &other,
-                named(door_spec(door, &right, Trigger::AvailableNow), "b"),
+        let (other, catalog) = gated_session(&fixture).await;
+        let (left, right) = (Probe::new(Mode::Record), Probe::new(Mode::Record));
+        let spec = |body: &Arc<Probe>, role: &str| {
+            named(
+                door_spec(door, body, Trigger::AvailableNow),
+                &format!("{door}-{role}"),
             )
+        };
+        let holder = StreamingQueryManager::of(&other)
+            .register(&other, spec(&right, "holder"))
             .await
             .expect("register");
-        b.start_below_catalog_check().expect("start");
-        assert_eq!(ended(&a).await, Ok(true), "{door}");
-        assert_eq!(ended(&b).await, Ok(true), "{door}");
-        assert_eq!(a.durable().map(|record| record.epoch.get()), Some(5));
-        assert_eq!(b.durable().map(|record| record.epoch.get()), Some(5));
+        let (free, release) = park_first_batch(&fixture, &catalog, &holder).await;
+        assert!(!free, "{door} must hold the scope during the load");
+        let waiter = started(&fixture, spec(&left, "waiter")).await;
+        tokio::time::timeout(BOUND, waiter.wait_for_scope_retry())
+            .await
+            .unwrap_or_else(|_| panic!("scope retry timed out: {}", waiter.timeout_context()));
+        assert!(
+            holder.durable().is_none() && waiter.durable().is_none(),
+            "{door}"
+        );
+        assert_eq!((left.calls(), right.calls()), (0, 0), "{door}");
+        release.send(()).expect("the parked load waits");
+        catalog.after_load(None);
+        let endings = tokio::join!(ended(&holder), ended(&waiter));
+        assert_eq!(endings, (Ok(true), Ok(true)), "{door}");
+        let sink = fixture.table("silver").await;
+        for handle in [&holder, &waiter] {
+            assert_eq!(
+                handle.durable().map(|record| record.epoch.get()),
+                Some(5),
+                "{door}"
+            );
+            assert_eq!(epochs_of(&sink, handle.id()), [0, 1, 2, 3, 4, 5], "{door}");
+        }
         if door == "foreachBatch" {
             assert_eq!(left.calls(), 6);
             assert_eq!(right.calls(), 6);

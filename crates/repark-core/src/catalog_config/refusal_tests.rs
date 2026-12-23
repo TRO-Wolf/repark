@@ -63,7 +63,7 @@ fn the_catalog_impl_long_form_and_hadoop_type_stay_catalogs() {
         ("spark.sql.catalog.c.type", "hadoop"),
         ("spark.sql.catalog.c.warehouse", "/tmp/wh"),
     ]);
-    assert_eq!(spec.kind, CatalogKind::Memory);
+    assert_eq!(spec.kind, CatalogKind::Hadoop);
     assert_eq!(spec.refusal, None);
 }
 

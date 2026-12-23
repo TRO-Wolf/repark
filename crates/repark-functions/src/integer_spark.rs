@@ -24,6 +24,7 @@ use datafusion::prelude::SessionContext;
 use crate::ansi::spark_ansi_enabled_from_options;
 
 pub(crate) mod fractional_division;
+pub mod negate;
 
 pub(crate) const INTEGER_ADD_NAME: &str = "__repark_spark_int_add__";
 pub(crate) const INTEGER_SUB_NAME: &str = "__repark_spark_int_sub__";
@@ -39,6 +40,7 @@ pub fn register_spark_integer_planner(ctx: &SessionContext) {
 pub fn install_integer_overflow(ctx: &SessionContext) {
     register_spark_integer_planner(ctx);
     ctx.add_analyzer_rule(Arc::new(SparkIntegerOverflow));
+    ctx.add_analyzer_rule(Arc::new(negate::SparkIntegerNegate));
 }
 
 /// Rewrite integer `+` / `-` / `*` onto checked UDFs.

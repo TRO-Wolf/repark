@@ -214,14 +214,10 @@ MB-FENCE-BODY-FLAKE-1's gates (2026-10-18) are recorded in its ledger.
   `AlreadyCommitted` for the run's own re-delivery, `RecoveryRequired` when the refreshed sink
   needs recovery); and a driver that resumed before another run committed. The restart of the
   refused query continues at the next epoch each time.
-  MB-FENCE-BODY-FLAKE-1 (2026-10-18) adds two pins. The winner pin holds open the window the
-  two-driver pin hit by chance on CI: the second driver's batch load is parked by
-  `FaultCatalog::after_load` after the catalog answered, and if the sink's scope is free at that
-  moment the first driver runs to the end before the load returns. The two bodies together see
-  each epoch once, on both doors. The replaced-sink pin drops and recreates the sink between
-  two batches of a `ProcessingTime(0)` query; the second batch lands on the new table under
-  its own scope. The unit's replays of the two-driver pin, and its second failure on a slow
-  disk (the 10 s bound of `ended`, the PA-15 family), are recorded in its ledger.
+  MB-FENCE-BODY-FLAKE-1 parks the first batch load with `FaultCatalog::after_load`. If
+  the scope is free, the rival drains before the load returns. The two bodies together
+  must see each epoch once. The replaced-sink test checks that a second batch after a
+  drop and recreate holds the new table's scope.
 - `foreach_tests.rs` — the `foreachBatch` door and shutdown pins, with a Rust `BatchBody` that
   writes the sink through the session's resolved write options.
 - `lifecycle_tests.rs` — the fold-1 pins (2026-10-07): a panic in the body, in plan execution
@@ -237,6 +233,9 @@ MB-FENCE-BODY-FLAKE-1's gates (2026-10-18) are recorded in its ledger.
   must end within 25 ms of the session's drop, which a 100 ms poll cannot do. Fold 2
   (2026-10-08) adds the scope wait that outlives the timeout, the session gone behind a live
   frame (a waiting query and a busy one), and the registered handle whose session is gone.
+  For PA-15, one session parks inside the scope until the other signals a real `SinkBusy`
+  retry (test builds only). Both must then stamp epochs 0–5 on each door. The 10 s
+  termination timeout reports the query, run, state, in-flight epoch and durable epoch.
 - `timeout_tests.rs` — the catalog-timeout pins (round 2, 2026-10-08), one per call site over
   `FaultCatalog`'s load hook and its two stalling commit modes, with a 100 ms bound: `register`,
   the six read sites of the task, the reload after a body, a stalled commit on both doors
@@ -260,10 +259,10 @@ MB-FENCE-BODY-FLAKE-1's gates (2026-10-18) are recorded in its ledger.
   catalog wrapper (`FaultCatalog`, the `crash_tests.rs` shape), and fencing by another run of the
   same query across two sessions. `FaultCatalog` also takes a load hook (`on_load`), which the
   fold-1 pins use to panic or to hold a table load; round 2 adds two stalling commit modes
-  and an event log of loads and commits. MB-FENCE-BODY-FLAKE-1 (2026-10-18) adds a post-load
-  hook (`after_load`, a `LoadedHook` given the loaded `Table`), which `fence_tests.rs` uses to
-  park a load after the catalog answered. The door's exactly-once guarantee against a racing driver is
-  claimed since the append fence merged (round 3, 2026-10-08, ledger C-002) and pinned in
-  `fence_tests.rs`.
+  and a load and commit log. The post-load hook (`after_load`) parks a loaded `Table`
+  for the racing-driver and scope tests. The append fence enforces exactly-once writes
+  against a rival driver (round 3, 2026-10-08, ledger C-002).
 - `testing.rs` — the test fixture: a session over a memory catalog with the `sales.orders`
-  source, the `sales.silver` sink and a spare `sales.other` table.
+  source, the `sales.silver` sink and a spare `sales.other` table. Only the two contention
+  tests prefer private Linux `/dev/shm` warehouses to isolate file sync latency. They use
+  the regular temp directory elsewhere or if directory creation fails.

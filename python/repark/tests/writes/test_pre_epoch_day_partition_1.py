@@ -81,8 +81,7 @@ def test_day_partition_values_and_reads_on_a_head_table(session: Any) -> None:
 
 def test_reads_and_delete_find_rows_in_old_value_files(session: Any) -> None:
     with _staged_fixture() as latest:
-        session.sql(f"CREATE NAMESPACE IF NOT EXISTS {cells.OLD_CATALOG}.db").collect()
-        answers = cells.old_value_cells(session, latest, register=True)
+        answers = cells.old_value_cells(session, latest, register=False)
     _assert_cells({k: v for k, v in answers.items() if k.startswith("read_old.")}, "read_old.")
     _assert_cells({k: v for k, v in answers.items() if k.startswith("delete_old.")}, "delete_old.")
     assert answers["delete_old.ts"]["rows"] == [[1], [2], [3], [4], [8]]

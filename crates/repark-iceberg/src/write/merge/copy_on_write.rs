@@ -5,22 +5,22 @@ use datafusion::arrow::array::{Array, Int64Array, RecordBatch, StringArray};
 use datafusion::arrow::compute::cast_with_options;
 use datafusion::arrow::datatypes::DataType;
 use datafusion::error::{DataFusionError, Result};
+use datafusion::physical_plan::ExecutionPlan;
 use datafusion::prelude::SessionContext;
-use futures::{Stream, StreamExt};
+use futures::StreamExt;
 use iceberg::Catalog;
 use iceberg::spec::{DataFile, ManifestContentType};
 use iceberg::table::Table;
 use repark_common::spark_error;
 use tracing::Instrument;
 
-use super::insert::{insert_stream_checked, update_stream_checked};
+use super::insert::{insert_plan_checked, rewrite_plan_checked};
 use super::merge_sql::MergeSql;
 use super::{
     MergeSpec, MergeTarget, commit_on_ref, cow_scratch, iceberg_err, not_matched_by_source,
-    note_discovery_path_alloc, require_non_null_i64, session_staging, skip_cardinality, stream_sql,
-    strict_cast,
+    note_discovery_path_alloc, require_non_null_i64, skip_cardinality, stream_sql, strict_cast,
 };
-use crate::write::concurrency::concurrency_from_ctx;
+use crate::write::row_level::RowLevelWrite;
 use crate::write::session_write_conf::resolve_empty_session_write;
 
 pub(super) async fn plan_and_commit_cow(
@@ -34,22 +34,20 @@ pub(super) async fn plan_and_commit_cow(
         table,
         write_schema,
         snapshot_id,
-        partitions: _,
-        conflict_filter: _,
+        ..
     } = *target;
     let (affected, new_files, snapshot_extra) = async {
         let affected = if not_matched_by_source::is_present(spec) {
             if !spec.matched.is_empty() {
                 let _ = affected_files(ctx, sql, skip_cardinality(spec)).await?;
             }
-            not_matched_by_source::all_current_data_file_paths(table).await?
+            not_matched_by_source::all_data_file_paths(table, snapshot_id).await?
         } else if spec.matched.is_empty() {
             Vec::new()
         } else {
             affected_files(ctx, sql, skip_cardinality(spec)).await?
         };
-        let mut streams: Vec<std::pin::Pin<Box<dyn Stream<Item = Result<RecordBatch>> + Send>>> =
-            Vec::new();
+        let mut rows: Vec<Arc<dyn ExecutionPlan>> = Vec::new();
         let mut rewrite_scratches = cow_scratch::MergeScratchGuard::new(ctx);
         if !affected.is_empty() {
             let rewrite_scratch = cow_scratch::maybe_register_file_scoped_rewrite_target(
@@ -67,41 +65,44 @@ pub(super) async fn plan_and_commit_cow(
                 rewrite_scratches.push(path_table.clone());
                 sql.rewrite_sql_path_semijoin(sql.target_name, &path_table, write_schema)
             };
-            let rewrite_stream =
-                update_stream_checked(ctx, sql, &rewrite_sql, write_schema).await?;
-            streams.push(Box::pin(rewrite_stream));
+            rows.push(rewrite_plan_checked(ctx, sql, &rewrite_sql, write_schema).await?);
         }
         for index in 0..spec.not_matched.len() {
             let insert_sql = sql.insert_sql(index, table, write_schema)?;
-            streams.push(Box::pin(
-                insert_stream_checked(ctx, &insert_sql, write_schema).await?,
-            ));
+            rows.push(insert_plan_checked(ctx, &insert_sql, write_schema).await?);
         }
-        let concurrency = concurrency_from_ctx(ctx);
         let (snapshot_extra, staging) = resolve_empty_session_write(ctx)?;
-        let chained = futures::stream::iter(streams).flatten();
-        let write_result = session_staging::write_new_data_files_from_stream_with(
-            table,
-            write_schema,
-            chained,
-            concurrency,
-            &staging,
-        )
-        .await;
+        let write = RowLevelWrite::new(ctx, table, write_schema, &staging);
+        let affected = resolve_affected_data_files(table, snapshot_id, &affected).await?;
+        let write_result = if affected.is_empty() {
+            write.write_new_rows(rows).await
+        } else {
+            write
+                .write_rows(rows, write.writers_for_rewrite(&affected))
+                .await
+        };
         drop(rewrite_scratches);
         Ok::<_, DataFusionError>((affected, write_result?, snapshot_extra))
     }
     .instrument(tracing::info_span!("merge.join"))
     .await?;
 
+    if affected.is_empty() && new_files.is_empty() && target.empty != super::EmptyMerge::Skip {
+        return super::snapshot_commit::commit_empty_merge(
+            catalog,
+            target,
+            spec.commit_branch.as_deref(),
+            &snapshot_extra,
+        )
+        .await;
+    }
     let file_count = new_files.len() as u64;
-    let affected_entries = resolve_affected_data_files(table, snapshot_id, &affected).await?;
     tracing::info_span!("merge.write_data", files = file_count).in_scope(|| ());
     commit_on_ref(
         catalog,
         table,
         snapshot_id,
-        affected_entries,
+        affected,
         new_files,
         &target.conflict_filter,
         spec.commit_branch.as_deref(),

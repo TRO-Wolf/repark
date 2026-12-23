@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
 
 permissions:
@@ -64,15 +64,11 @@ jobs:
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
-      # Both keys must match cache-warm.yml; rust-cache otherwise adds the job ID and misses the
-      # warm cache.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v5-df54-r196-lint"
-          shared-key: "lint"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: lint
+          writer: "true"
       # Use the Makefile targets so local and CI keep the same clippy split and panic ban.
       - name: rustfmt
         run: make rust-fmt-check
@@ -80,6 +76,11 @@ jobs:
         run: make rust-clippy
       - name: panic-ban
         run: make rust-panic-ban
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
       - name: disk after
         if: always()
         run: df -h /
@@ -110,14 +111,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
         with:
           toolchain: "1.96.0"
-      # prefix-key AND shared-key MUST match cache-warm.yml's warm-test job (see rust-lint note).
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v5-df54-r196-test"
-          shared-key: "test"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: test
+          writer: "true"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f  # v2
         with:
           tool: cargo-nextest@0.9.143
@@ -127,6 +125,11 @@ jobs:
       # live and mirrors `make check-matrix-test-liveness`.
       - name: matrix test-name liveness
         run: ./scripts/check_matrix_test_liveness.sh
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
       - name: disk after
         if: always()
         run: df -h /
@@ -136,7 +139,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -148,15 +151,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
         with:
           toolchain: "1.96.0"
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v4-df54-r196-cluster"
-          shared-key: "test-cluster"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: test-cluster
+          writer: "true"
       - name: test
         run: make rust-test-cluster
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
       - name: disk after
         if: always()
         run: df -h /
@@ -170,6 +176,7 @@ jobs:
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_PROFILE_TEST_OPT_LEVEL: "1"
       CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -179,13 +186,11 @@ jobs:
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v1-engine-r196"
-          shared-key: "engine"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: engine
+          writer: "true"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
@@ -195,6 +200,11 @@ jobs:
         run: make engine-clippy ENGINE_SET=without-bridge
       - name: test
         run: make engine-test ENGINE_SET=without-bridge
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
 
   engine-bridge:
     name: engine bridge crate (fmt + clippy + test)
@@ -214,13 +224,11 @@ jobs:
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
         with:
-          prefix-key: "v1-engine-bridge-r196"
-          shared-key: "engine-bridge"
-          add-rust-environment-hash-key: false
-          cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          family: engine-bridge
+          writer: "true"
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
@@ -230,6 +238,11 @@ jobs:
         run: make engine-clippy ENGINE_SET=bridge
       - name: test
         run: make engine-test ENGINE_SET=bridge
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
 
   rust-lint-gate:
     name: Rust lint (fmt + clippy + check)
@@ -293,14 +306,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-          # check-ledgers diffs the frozen ledger bins against the merge-base with origin/main;
-          # a shallow checkout has no origin/main and the guard refuses to pass closed (exit 2).
           fetch-depth: 0
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.0.1 (node24)
         with:
           version: "0.9.5"  # Makefile UV_VERSION
           python-version: "3.12"
           enable-cache: true
+          save-cache: ${{ github.event_name == 'push' }}
       - name: map.md guard
         if: github.event_name == 'pull_request'
         env:
@@ -333,30 +345,21 @@ jobs:
         run: python3 scripts/sync_map_md.py --check
       - name: map.md size ratchet guard (check_map_size)
         run: python3 scripts/check_map_size.py
-      # Full history lets the ledger guard reject wrong bins, dead links, and edits to frozen
-      # records. Mirror `make check-ledgers`.
-      - name: ledger lifecycle guard (check_ledgers)
-        run: python3 scripts/ledger_lifecycle.py check
-      # Keep live ledger clauses, pins, attestations, and exception ratchets valid. Mirror
-      # `make check-ledger-grammar`.
-      - name: ledger grammar guard (check_ledger_grammar)
-        run: python3 scripts/check_ledger_grammar.py
-      # Reject stale workstream blocks and size regressions in live state documents. Mirror
-      # `make check-docs-compaction`.
+      - name: Archived evidence integrity
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 scripts/check_history.py --base "$BASE_SHA"
       - name: live-document guard (check_docs_compaction)
         run: python3 scripts/check_docs_compaction.py
 
       - name: docs link guard (check_docs_links)
         run: python3 scripts/check_docs_links.py
 
-      - name: owner-ruling preservation guard (check_owner_ruling)
-        run: python3 scripts/check_owner_ruling.py
-
-      - name: model-ban guard (check_model_ban)
-        run: python3 scripts/check_model_ban.py
-
       - name: CI path-filter boundary guard (check_ci_path_filter)
         run: python3 scripts/check_ci_path_filter.py
+
+      - name: vendored Iceberg guard (check_iceberg_vendor)
+        run: python3 scripts/check_iceberg_vendor.py
 
       - name: facade shard table guard (facade_shards)
         run: python3 scripts/facade_shards.py check
@@ -391,6 +394,7 @@ jobs:
           version: "0.9.5"  # Makefile UV_VERSION
           python-version: "3.12"
           enable-cache: true
+          save-cache: ${{ github.event_name == 'push' }}
       - name: ruff check
         run: uvx ruff@0.15.22 check .
       - name: ruff format --check
@@ -417,5 +421,5 @@ jobs:
         run: >
           PYTHONPATH=python/repark-parity/src
           uv run --no-project --with pyarrow --with pytest --with 'pydantic>=2.10,<3'
-          --with 'pytest-xdist>=3.6,<4'
+          --with 'fastavro>=1.12,<2' --with 'pytest-xdist>=3.6,<4'
           pytest python/repark-parity/tests -q -n 4

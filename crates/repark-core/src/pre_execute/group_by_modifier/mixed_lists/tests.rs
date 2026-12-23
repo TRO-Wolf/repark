@@ -12,6 +12,8 @@ fn regroup(sql: &str, ordinal: bool) -> Option<Result<String, DataFusionError>> 
     let state = SessionContext::new().state();
     let rules = Rules {
         ordinal,
+        aliases: true,
+        verified: &[],
         grouping_id: true,
         aggregates: state.aggregate_functions(),
     };
@@ -175,6 +177,8 @@ fn an_expression_string_takes_the_same_rewrite() {
     let state = SessionContext::new().state();
     let rules = Rules {
         ordinal: true,
+        aliases: true,
+        verified: &[],
         grouping_id: true,
         aggregates: state.aggregate_functions(),
     };

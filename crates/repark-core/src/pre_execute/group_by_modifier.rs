@@ -1,9 +1,7 @@
-use std::any::Any;
 use std::collections::HashMap;
 use std::ops::{ControlFlow, Range};
 use std::sync::Arc;
 
-use datafusion::common::config::{ConfigEntry, ConfigExtension, ConfigOptions, ExtensionOptions};
 use datafusion::error::DataFusionError;
 use datafusion::execution::SessionState;
 use datafusion::logical_expr::AggregateUDF;
@@ -12,7 +10,7 @@ use datafusion::sql::sqlparser::ast::{
     Expr, GroupByExpr, GroupByWithModifier, Query, SelectItem, SetExpr, Statement, UnaryOperator,
     Value, Visit, VisitMut, Visitor, VisitorMut,
 };
-use datafusion::sql::sqlparser::dialect::{Dialect, dialect_from_str};
+use datafusion::sql::sqlparser::dialect::Dialect;
 use datafusion::sql::sqlparser::keywords::Keyword;
 use datafusion::sql::sqlparser::parser::Parser;
 use datafusion::sql::sqlparser::tokenizer::{Location, Token, Tokenizer};
@@ -54,6 +52,8 @@ pub(crate) enum Shape {
     OverSets,
     Tuple,
     ListedSets,
+    EqualKeys,
+    AliasKey,
     Listed(hive_sets::Listed),
     Mixed(mixed_lists::Mixed),
     Position,
@@ -63,6 +63,8 @@ pub(crate) enum Shape {
 impl Shape {
     pub(crate) fn refusal(self) -> DataFusionError {
         let shape = match self {
+            Shape::EqualKeys => return DataFusionError::Plan(standard::EQUAL_KEYS.into()),
+            Shape::AliasKey => return DataFusionError::Plan(standard::ALIAS_KEY.into()),
             Shape::Totals => "GROUP BY ... WITH TOTALS",
             Shape::Twice => "GROUP BY ... with two modifiers",
             Shape::All => "GROUP BY ALL with a modifier",
@@ -104,67 +106,18 @@ impl Kind {
     }
 }
 
-pub(crate) const GROUP_BY_ORDINAL_KEY: &str = "spark.sql.groupByOrdinal";
+mod options;
 
-#[derive(Clone, Copy, Debug)]
-struct GroupByOrdinal {
-    enabled: bool,
-}
-
-impl ConfigExtension for GroupByOrdinal {
-    const PREFIX: &'static str = "repark.group_by_ordinal";
-}
-
-impl ExtensionOptions for GroupByOrdinal {
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-
-    fn as_any_mut(&mut self) -> &mut dyn Any {
-        self
-    }
-
-    fn cloned(&self) -> Box<dyn ExtensionOptions> {
-        Box::new(*self)
-    }
-
-    fn set(&mut self, key: &str, _value: &str) -> datafusion::common::Result<()> {
-        Err(DataFusionError::Configuration(format!(
-            "`{}.{key}` is not a settable option; use `{GROUP_BY_ORDINAL_KEY}`",
-            Self::PREFIX
-        )))
-    }
-
-    fn entries(&self) -> Vec<ConfigEntry> {
-        Vec::new()
-    }
-}
-
-pub(crate) fn group_by_ordinal(options: &ConfigOptions) -> bool {
-    options
-        .extensions
-        .get::<GroupByOrdinal>()
-        .is_none_or(|held| held.enabled)
-}
-
-pub(crate) fn set_group_by_ordinal(options: &mut ConfigOptions, enabled: bool) {
-    options.extensions.insert(GroupByOrdinal { enabled });
-}
-
-pub(crate) fn parse_group_by_ordinal(raw: &str) -> Option<bool> {
-    let trimmed = raw.trim();
-    if trimmed.eq_ignore_ascii_case("true") {
-        Some(true)
-    } else if trimmed.eq_ignore_ascii_case("false") {
-        Some(false)
-    } else {
-        None
-    }
-}
+pub(crate) use options::{
+    GROUP_BY_ORDINAL_KEY, group_by_aliases, group_by_ordinal, parse_group_by_ordinal,
+    set_group_by_aliases, set_group_by_ordinal,
+};
 
 #[derive(Clone, Copy)]
 pub(crate) struct Rules<'a> {
     ordinal: bool,
+    aliases: bool,
+    verified: &'a [Location],
     grouping_id: bool,
     aggregates: &'a HashMap<String, Arc<AggregateUDF>>,
 }
@@ -173,6 +126,8 @@ impl<'a> Rules<'a> {
     pub(crate) fn of(state: &'a SessionState) -> Self {
         Self {
             ordinal: group_by_ordinal(state.config_options()),
+            aliases: group_by_aliases(state.config_options()),
+            verified: &[],
             grouping_id: true,
             aggregates: state.aggregate_functions(),
         }
@@ -240,7 +195,8 @@ impl VisitorMut for Regroup<'_> {
 fn regroup_body(body: &mut SetExpr, rules: Rules<'_>) -> ControlFlow<Shape> {
     match body {
         SetExpr::Select(select) => {
-            regroup_group_by(&mut select.group_by, &select.projection, rules)
+            regroup_group_by(&mut select.group_by, &select.projection, rules)?;
+            standard::check(select, rules)
         }
         SetExpr::SetOperation { left, right, .. } => {
             regroup_body(left, rules)?;
@@ -436,34 +392,36 @@ pub(crate) fn regroup_expr(expr: &mut Expr, rules: Rules<'_>) -> Option<DataFusi
     }
 }
 
-pub(crate) fn regroup_session_sql(
-    state: &SessionState,
-    sql: &str,
-) -> Option<Result<String, DataFusionError>> {
-    let options = state.config_options();
-    let dialect = dialect_from_str(options.sql_parser.dialect)?;
-    regroup_sql(sql, dialect.as_ref(), Rules::of(state))
-}
-
 pub(crate) fn regroup_sql(
     sql: &str,
     dialect: &dyn Dialect,
     rules: Rules<'_>,
 ) -> Option<Result<String, DataFusionError>> {
+    try_regroup(sql, dialect, rules)
+        .map_err(Shape::refusal)
+        .transpose()
+}
+
+fn try_regroup(
+    sql: &str,
+    dialect: &dyn Dialect,
+    rules: Rules<'_>,
+) -> Result<Option<String>, Shape> {
     let bytes = sql.as_bytes();
     let mentioned = MENTIONS.iter().any(|word| {
         bytes
             .windows(word.len())
             .any(|window| window.eq_ignore_ascii_case(word))
     });
-    if !mentioned {
-        return None;
+    if !mentioned
+        && ((rules.aliases && !bytes.contains(&b'.'))
+            || !bytes
+                .windows(5)
+                .any(|word| word.eq_ignore_ascii_case(b"group")))
+    {
+        return Ok(None);
     }
-    match rewrite(sql, Scope { dialect, rules }) {
-        Ok(None) => None,
-        Ok(Some(text)) => Some(Ok(text)),
-        Err(shape) => Some(Err(shape.refusal())),
-    }
+    rewrite(sql, Scope { dialect, rules })
 }
 
 #[derive(Clone, Copy)]
@@ -984,7 +942,9 @@ fn listed_sets(toks: &[Tok], at: usize) -> bool {
 }
 
 mod hive_sets;
+pub(crate) mod inputs;
 mod mixed_lists;
+mod standard;
 
 #[cfg(test)]
 mod tests;

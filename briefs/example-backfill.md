@@ -25,7 +25,7 @@ The gate is the whole acceptance bar and it is not negotiable in either directio
 - Every example runs green under `python <path>`, locally, with no network, no cloud service and
   no JVM. The gate executes them; a nonzero exit is a red CI.
 - A name that cannot be honestly demonstrated locally goes in the exceptions file with a one-line
-  reason, written by the orchestrator. Declared-absent names (FNP-15/16) are exceptions by
+  reason. Declared-absent names (FNP-15/16) are exceptions by
   construction — a refusal is documented as a refusal, never as an example that swallows it.
 - Examples are documentation. An example that exists to satisfy the gate rather than to teach the
   name is a review rejection, not a merge.
@@ -58,26 +58,6 @@ Order is dispatch order: the pilot proves the template on the cheapest surface (
 expressions — no catalog, no filesystem), the TA kernels then move the count fastest at the same
 per-name judgement, and the IO surfaces run last because they are the ones most likely to expose a
 product bug. Up to four lanes run in parallel; never two on one family branch.
-
-## Standing rules
-
-These narrow the [orchestrator card](../.agents/roles/orchestrator.md) "Delegated-agent standing rules"; they never relax it.
-
-- **Tiering.** Batches are mechanical work and run on the GLM tier (`oc-worker`). A name needing
-  judgement — non-obvious semantics, a fixture that must be designed, a demonstration spanning two
-  families — escalates to a Grok lane, batched per family rather than dispatched one-off. Escalation
-  is the campaign's entire budget; the GLM tier is effectively free.
-- **The orchestrator never merges and workers never push.** The orchestrator reads every commit's
-  full diff, re-runs `make ci` and the gate from a clean checkout of the branch, and confirms the
-  backlog delta is exactly the batch's names before pushing. A worker's own green is directional.
-- **Writable paths, every batch:** `docs/examples/`, the backlog file, map.md in lockstep, and
-  the family's own staging ledger. Everything else is closed — `crates/`,
-  `python/repark/src/`, `scripts/`, `.github/`, STATUS.md, other ledgers,
-  `briefs/next-sequence.md`.
-- **This campaign changes no product behaviour.** An example that exposes a bug files it in the
-  handback and drops the name back to the backlog. Nobody fixes engine code inside a docs PR.
-- **No comments in code** ([the owner's ruling](../CLAUDE.md)); module docstrings are required.
-- **Green is an exit condition.** Real exit codes, never a pipe's.
 
 ## What "done" means for the campaign
 

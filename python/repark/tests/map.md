@@ -54,9 +54,19 @@ testing contract is [docs/testing.md](../../../docs/testing.md); the pre-pilot r
 
 - [conftest.py](conftest.py) — shared fixtures; arms `REPARK_PANIC_FATAL=1` so a caught Rust panic fails the run.
 - [facade_shards.tsv](facade_shards.tsv) — the `smoke.yml` facade shard of every test file. `seconds` is the
-  file's summed test time on a CI runner, estimated from main runs 47731773369, 47739231854 and
-  47742742699: each old shard's pytest wall times four workers, its slowest-25 entries, and the
-  rest split by a local run's per-file times. Shards were filled longest-first.
+  estimated sum of pytest durations including setup and teardown. The initial December 20
+  refresh uses three attempts of staging smoke run 50658215548. For each shard the 25 recorded
+  slow cases retain their times, replacing the old 20,000-term OR time with the local candidate's.
+  The remaining worker time (four times pytest wall less those cases) is divided by local
+  four-worker case timings. The table uses the median estimate for each file. After grouping
+  the ListView input rows, its four-worker local run measured 36.931 worker seconds. Four files
+  moved to its shard based on smoke runs 50679633973 and 50681304841. Each run now records
+  every file directly. Longer files go first in each shard's pytest arguments.
+  To refresh the estimates, save the full log of one successful smoke run with
+  `gh run view RUN_ID --log > /tmp/smoke.log`, then run
+  `python3 scripts/facade_shards.py rebalance /tmp/smoke.log` and `make check-facade-shards`.
+  The command assigns the longest remaining file to the lightest shard. It rejects missing,
+  duplicated or mismatched file records before writing the table. CI only reports durations.
 - [_live_parity.py](_live_parity.py) — the live PySpark oracle tier scenario registry.
 - [_oracle_pins.py](_oracle_pins.py) — pinned oracle-environment coordinates for record drivers.
   The Iceberg runtime jar's SHA-256 sits beside its version: the nightly's Ivy warm step may take

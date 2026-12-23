@@ -174,7 +174,7 @@ async fn refuse_not_in_subquery_before_create(
 pub(crate) async fn execute_ctas(
     ctx: &SessionContext,
     catalogs: &CatalogRegistry,
-    ctas: Ctas,
+    mut ctas: Ctas,
     options: &crate::write_options::StatementWriteOptions,
 ) -> Result<DataFrame> {
     if ctas.or_replace {
@@ -206,6 +206,9 @@ pub(crate) async fn execute_ctas(
         catalogs.location_policy(&ctas.catalog) == Some(LocationPolicy::ServiceManagedLocation),
         "CTAS",
     )?;
+    if let Some(query) = crate::normalize::regrouped(ctx, &ctas.query_sql).await? {
+        ctas.query_sql = query;
+    }
     refuse_not_in_subquery_before_create(ctx, catalogs, &ctas.query_sql).await?;
     // Resolve locations before the SELECT.
     let mode = if existed {
@@ -285,11 +288,15 @@ pub(crate) async fn execute_ctas(
         )
         .await;
     }
+    let mut local_create = None;
     let (staged, replace_base) = if let CtasMode::StagedCreate(plan) = mode {
         // Create: location + FileIO were resolved above the SELECT (ADV-3).
         let mut properties = catalogs.table_creation_properties(&ctas.catalog, &ctas.properties);
         crate::create_table::stamp_owner(ctx, &mut properties);
         repark_iceberg::write::refuse_encrypted_properties(&properties, &table_ident)?;
+        if !properties.contains_key("write.metadata.path") {
+            local_create = reserve_local_create(catalogs, &ctas, &plan.location).await;
+        }
         let creation = TableCreation::builder()
             .name(ctas.table.clone())
             .location(plan.location)
@@ -298,14 +305,19 @@ pub(crate) async fn execute_ctas(
             .format_version(format_version)
             .properties(properties)
             .build();
-        let staged = repark_iceberg::catalog::begin_staged_create(
+        let staged = match repark_iceberg::catalog::begin_staged_create(
             plan.file_io,
             table_ident.clone(),
             creation,
         )
         .await
-        .map_err(iceberg_err)?
-        .with_replace_write(ctas.or_replace);
+        {
+            Ok(staged) => staged.with_replace_write(ctas.or_replace),
+            Err(error) => {
+                discard_local_create(local_create).await;
+                return Err(iceberg_err(error));
+            }
+        };
         (staged, None)
     } else {
         let existing = existing.ok_or_else(|| {
@@ -344,6 +356,8 @@ pub(crate) async fn execute_ctas(
         query,
         options,
         ctas.or_replace,
+        local_create,
+        catalogs.is_path_based(&ctas.catalog),
     )
     .await?;
 
@@ -352,6 +366,149 @@ pub(crate) async fn execute_ctas(
     ctx.read_empty()
 }
 
+struct LocalCreate {
+    root: PathBuf,
+    created_root: bool,
+    created_metadata: bool,
+}
+
+async fn reserve_local_create(
+    catalogs: &CatalogRegistry,
+    ctas: &Ctas,
+    location: &str,
+) -> Option<LocalCreate> {
+    let mut root = catalogs.warehouse_layout_root(&ctas.catalog)?;
+    if ctas.location.is_some() || !root.is_absolute() {
+        return None;
+    }
+    for part in ctas.namespace.as_ref() {
+        root.push(part);
+    }
+    root.push(&ctas.table);
+    if root != std::path::Path::new(location) {
+        return None;
+    }
+    tokio::fs::create_dir_all(root.parent()?).await.ok()?;
+    let created_root = match tokio::fs::create_dir(&root).await {
+        Ok(()) => true,
+        Err(error)
+            if error.kind() == std::io::ErrorKind::AlreadyExists
+                && tokio::fs::symlink_metadata(&root).await.ok()?.is_dir() =>
+        {
+            false
+        }
+        Err(_) => return None,
+    };
+    let metadata = root.join("metadata");
+    let created_metadata = match tokio::fs::create_dir(&metadata).await {
+        Ok(()) => true,
+        Err(error)
+            if error.kind() == std::io::ErrorKind::AlreadyExists
+                && tokio::fs::symlink_metadata(&metadata).await.ok()?.is_dir() =>
+        {
+            false
+        }
+        Err(_) => return None,
+    };
+    Some(LocalCreate {
+        root,
+        created_root,
+        created_metadata,
+    })
+}
+
+async fn discard_local_create(local_create: Option<LocalCreate>) {
+    if let Some(LocalCreate {
+        root,
+        created_root,
+        created_metadata: true,
+    }) = local_create
+        && tokio::fs::symlink_metadata(&root)
+            .await
+            .is_ok_and(|meta| meta.is_dir())
+        && tokio::fs::remove_dir(root.join("metadata")).await.is_ok()
+        && created_root
+    {
+        let _ = tokio::fs::remove_dir(root).await;
+    }
+}
+
+enum CtasCommit {
+    Staged(Vec<iceberg::spec::DataFile>),
+    Applied(Box<iceberg::table::Table>, Vec<String>),
+}
+
+async fn prepare_ctas_commit(
+    ctx: &SessionContext,
+    staged: &StagedTableTransaction,
+    query: DataFrame,
+    options: &crate::write_options::StatementWriteOptions,
+    replace_write: bool,
+    path_based: bool,
+) -> Result<CtasCommit> {
+    let session = repark_iceberg::write::session_write_conf_from_ctx(ctx);
+    let plain = options.is_empty() && session.is_empty();
+    let (snapshot_extra, mut staging) = options.resolve_with_session(ctx)?;
+    staging.case_sensitive = !crate::spark_door_case_insensitive(ctx.state().config().options());
+    let concurrency = repark_iceberg::write::concurrency_from_ctx(ctx);
+    let staged_table =
+        &repark_iceberg::write::staged_publish_table(staged, path_based).map_err(iceberg_err)?;
+    let data_files = if plain {
+        write_ctas_query(ctx, staged_table, query).await?
+    } else {
+        let stream = query.execute_stream().await?;
+        if staged_table
+            .metadata()
+            .default_partition_spec()
+            .is_unpartitioned()
+        {
+            repark_iceberg::write::stage_unpartitioned_stream_with_overrides(
+                staged_table,
+                stream,
+                concurrency,
+                &staging,
+            )
+            .await?
+        } else {
+            repark_iceberg::write::stage_partitioned_stream_with_overrides(
+                staged_table,
+                stream,
+                &staging,
+                concurrency,
+            )
+            .await?
+        }
+    };
+    if plain && (replace_write || !data_files.is_empty()) {
+        return Ok(CtasCommit::Staged(data_files));
+    }
+    let written = repark_iceberg::write::written_paths(&data_files);
+    let tx = Transaction::new(staged_table);
+    let tx = if replace_write {
+        let engine =
+            repark_iceberg::write::EngineSummary::for_overwrite(staged_table, &data_files, None);
+        let (_, summary) = repark_iceberg::write::summary_with_extras(&snapshot_extra, &engine)?;
+        tx.overwrite_files()
+            .overwrite_by_row_filter(iceberg::expr::Predicate::AlwaysTrue)
+            .add_files(data_files)
+            .allow_empty_commit()
+            .set_snapshot_properties(summary)
+            .apply(tx)
+    } else {
+        let engine =
+            repark_iceberg::write::EngineSummary::for_append(staged_table, &data_files, None);
+        let (_, summary) = repark_iceberg::write::summary_with_extras(&snapshot_extra, &engine)?;
+        tx.merge_append()
+            .add_data_files(data_files)
+            .set_snapshot_properties(summary)
+            .apply(tx)
+    }
+    .map_err(iceberg_err)?;
+    let table = tx.apply_locally().await.map_err(iceberg_err)?;
+    Ok(CtasCommit::Applied(Box::new(table), written))
+}
+
+#[allow(clippy::too_many_arguments)]
 async fn finish_ctas_staged_commit(
     ctx: &SessionContext,
     catalog: &Arc<dyn Catalog>,
@@ -360,92 +517,40 @@ async fn finish_ctas_staged_commit(
     query: DataFrame,
     options: &crate::write_options::StatementWriteOptions,
     replace_write: bool,
+    local_create: Option<LocalCreate>,
+    path_based: bool,
 ) -> Result<()> {
-    let session = repark_iceberg::write::session_write_conf_from_ctx(ctx);
-    if options.is_empty() && session.is_empty() {
-        let data_files = match write_ctas_query(ctx, staged.table(), query).await {
-            Ok(data_files) => data_files,
-            Err(error) => {
-                repark_iceberg::write::discard_unpublished_create(&staged).await;
-                return Err(error);
-            }
-        };
-        repark_iceberg::write::commit_staged(staged, data_files, catalog.as_ref())
-            .await
-            .map_err(iceberg_err)?;
-        return Ok(());
-    }
-    let outcome = async {
-        let (snapshot_extra, mut staging) = options.resolve_with_session(ctx)?;
-        staging.case_sensitive =
-            !crate::spark_door_case_insensitive(ctx.state().config().options());
-        let concurrency = repark_iceberg::write::concurrency_from_ctx(ctx);
-        let stream = query.execute_stream().await?;
-        let staged_table = staged.table().clone();
-        let mode = staged.mode();
-        let data_files = if staged_table
-            .metadata()
-            .default_partition_spec()
-            .is_unpartitioned()
-        {
-            repark_iceberg::write::stage_unpartitioned_stream_with_overrides(
-                &staged_table,
-                stream,
-                concurrency,
-                &staging,
-            )
-            .await?
-        } else {
-            repark_iceberg::write::stage_partitioned_stream_with_overrides(
-                &staged_table,
-                stream,
-                &staging,
-                concurrency,
-            )
-            .await?
-        };
-        let written = repark_iceberg::write::written_paths(&data_files);
-        let tx = Transaction::new(&staged_table);
-        let tx = if replace_write {
-            let engine = repark_iceberg::write::EngineSummary::for_overwrite(
-                &staged_table,
-                &data_files,
-                None,
-            );
-            let (_, summary) =
-                repark_iceberg::write::summary_with_extras(&snapshot_extra, &engine)?;
-            tx.overwrite_files()
-                .overwrite_by_row_filter(iceberg::expr::Predicate::AlwaysTrue)
-                .add_files(data_files)
-                .allow_empty_commit()
-                .set_snapshot_properties(summary)
-                .apply(tx)
-        } else {
-            let engine =
-                repark_iceberg::write::EngineSummary::for_append(&staged_table, &data_files, None);
-            let (_, summary) =
-                repark_iceberg::write::summary_with_extras(&snapshot_extra, &engine)?;
-            tx.merge_append()
-                .add_data_files(data_files)
-                .set_snapshot_properties(summary)
-                .apply(tx)
+    let outcome =
+        prepare_ctas_commit(ctx, &staged, query, options, replace_write, path_based).await;
+    let (table, written) = match outcome {
+        Ok(CtasCommit::Applied(table, written)) => (*table, written),
+        Ok(CtasCommit::Staged(data_files)) => {
+            repark_iceberg::write::commit_staged(staged, data_files, catalog.as_ref())
+                .await
+                .map_err(iceberg_err)?;
+            return Ok(());
         }
-        .map_err(iceberg_err)?;
-        let table = tx.apply_locally().await.map_err(iceberg_err)?;
-        Ok::<_, DataFusionError>((staged_table, mode, table, written))
-    }
-    .await;
-    let (staged_table, mode, table, written) = match outcome {
-        Ok(staged) => staged,
         Err(error) => {
             repark_iceberg::write::discard_unpublished_create(&staged).await;
+            discard_local_create(local_create).await;
             return Err(error);
         }
     };
+    if local_create.is_some()
+        && let Some(begin) = staged.table().metadata_location()
+        && table.metadata_location() != Some(begin)
+        && !table
+            .metadata()
+            .metadata_log()
+            .iter()
+            .any(|entry| entry.metadata_file == begin)
+    {
+        repark_iceberg::write::discard_unpublished_create(&staged).await;
+    }
     repark_iceberg::write::publish_applied(
         catalog.as_ref(),
-        &staged_table,
-        mode,
+        staged.table(),
+        staged.mode(),
         table,
         replace_base,
         &written,
@@ -550,6 +655,8 @@ pub(crate) async fn resolve_create_plan_for(
             .get_namespace(namespace)
             .await
             .map_err(iceberg_err)?;
+        let ident = TableIdent::new(namespace.clone(), table.to_string());
+        catalogs.refuse_custom_location(catalog_name, &ident, location)?;
         let file_io =
             repark_iceberg::catalog::file_io_for_location(location, catalog.properties())?;
         return Ok(CreatePlan {
@@ -695,9 +802,10 @@ pub(crate) async fn execute_ctas_service_managed(
         .format_version(format_version)
         .properties(properties)
         .build();
-    let table = catalog
+    let (table, attempt) = catalog
         .create_table(&ctas.namespace, creation)
         .await
+        .and_then(iceberg::table::Table::begin_write)
         .map_err(iceberg_err)?;
 
     // From here the table EXISTS in the catalog: any failure below aborts by dropping it.
@@ -756,7 +864,7 @@ pub(crate) async fn execute_ctas_service_managed(
     }
     .await;
 
-    if let Err(write_err) = write_result {
+    if let Err(write_err) = attempt.finish(write_result).await {
         if repark_iceberg::write::is_commit_state_unknown(&write_err) {
             return Err(write_err);
         }

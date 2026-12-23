@@ -9,4 +9,6 @@ mod memory_props_span;
 mod namespace_drop;
 mod namespace_scoped;
 mod no_overwrite;
+mod refusing_catalog;
+mod unlisted_namespace;
 mod uuid_presentation;

@@ -1,20 +1,18 @@
 # map — repository root
 
-CC-3 (2026-08-30): AGENTS.md house-style clause and rustfmt.toml comment state one-line comments; `// === name ===` markers stay. Compaction ceiling restored to 32000.
-
 ## Purpose
 
 RePark: a pure-Rust, no-JVM data engine over DataFusion + Arrow + the owned iceberg-rust fork,
 with two SQL doors (native ANSI/Trino-style and a near-drop-in PySpark facade). This is the
 front-door navigation map. See [README.md](README.md) for the overview,
-[AGENTS.md](AGENTS.md) for the agent contract, and **[STATUS.md](STATUS.md) for current state**
+[AGENTS.md](AGENTS.md) for the contributor guide, and **[STATUS.md](STATUS.md) for current state**
 (release state, delivery, active workstreams — the single source of truth; do not restate it here).
-F-Y10-1 closed 2026-08-30.
+See [ROADMAP.md](ROADMAP.md) for milestones and their exit tests.
 
 The workspace carries eleven shipping crates and the twelve skeleton crates of RePark's own engine
 ([docs/engine/](docs/engine/map.md)): `crates/repark-common` (error seed + the
 surface-matrix registry), `crates/repark-iceberg` (catalog + write over the owned iceberg-rust
-fork, `[patch.crates-io]`-pinned), `crates/repark-connect` (database connectivity, tier 1:
+fork, vendored under `vendor/iceberg-rust/`), `crates/repark-connect` (database connectivity, tier 1:
 connection settings and the Postgres type map since C-1), `crates/repark-core` (the `ReparkSession` engine API + the
 frozen `SqlDialect` / `SessionExtension` seams + the `repark.toml` loader), `crates/repark-functions` (Spark-semantics
 scalar/aggregate function shims, tier 3), `crates/repark-spark` (the Spark-SQL door: router +
@@ -52,7 +50,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   [C-2 ledger](task/ledgers/archive/2026-10/2026-10-30-c-2-ledger.md).
   **C-2b round 2 (2026-10-07):** `rustls 0.23` (already in the lock) with no default features, so `repark-connect` can name its crypto provider (`ring`, already in its tree) for the
   `verify-full` TLS config; H-CRYPTO in the same ledger, §7.
-  The iceberg* `[patch.crates-io]` family is a single shared `rev` (five lines); each dedicated bump is one row in the [docs/fork-sync.md](docs/fork-sync.md) pin-history table.
+  The iceberg* `[patch.crates-io]` family is five `path` entries into `vendor/iceberg-rust/` since 2026-12-22. The `RP-N` notes below date from the git pin that preceded it ([pin history](docs/fork-sync.md)).
   **RP-1 (2026-08-23):** `5e7b2e4` (F-0 / F-1 / F-2 / F-8a); DataFusion family frozen.
   **RP-2 (2026-08-27):** `ce92a7bf` (F-3 / F-5 / F-13 / F-7 U1+U2); DataFusion family frozen.
   **RP-3 (2026-08-30):** `d408da42` (F-7 U3 / F-16 / F-9 / F-15 / F-14 / F-17 / H7-P1); DataFusion family frozen.
@@ -120,6 +118,8 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   **RP-52 and RP-53 uuid text (2026-09-26):** `b61c82b8` (`#357` `with_uuid_as_string` on the static and catalog providers, default off) then `96582bc2` (`#358` the deregistered provider keeps the flag; the schema advertisement folds into `scan_knobs::advertised_schema`).
   **CI-1 (2026-10-03, owner ruling point 5):** `[profile.ci]`'s `opt-level` is chosen by measurement: the lower sum of the build step and the slowest facade shard wins (then 1394 s at 1 against 1388 s at 2). **Decision 8 (owner, 2026-12-07):** measured again, workspace crates at 1 with dependencies at 2 wins (798 s against 967 s, means of three and four warm runs), and `[profile.test.package."*"]` builds the Rust tests' dependencies at 2 (test phase 255 to 377 s against 623 to 671 s). The profiles still inherit `dev`, so debug assertions and overflow checks stay on. `ci` builds the wheel of `smoke.yml`, `parity-live.yml` and `cache-warm.yml` ([.github/workflows/map.md](.github/workflows/map.md)); the facade suite and `example-coverage execute` run against it in `smoke.yml`.
 - `crates/` — the Cargo workspace members (the engine). See [crates/map.md](crates/map.md).
+- `vendor/iceberg-rust/` — the owned Iceberg fork, imported as a nested Cargo workspace. See
+  [PROVENANCE.md](vendor/iceberg-rust/PROVENANCE.md).
 - `pyproject.toml`, `.python-version`, `uv.lock` — the **uv workspace root** (virtual — not
   itself a package): the member list, the `dev` dependency group, and the Ruff config (line 100).
   Both members are declared (`python/repark`, `python/repark-parity`); the three facade
@@ -138,6 +138,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `uv.lock` is checked in from phase 3 on and is validated, never rewritten, by `uv lock --locked`.
   **CI-SPEED-A (2026-10-18):** the `dev` group gains `pytest-xdist>=3.6,<4` (locked at 3.8.0,
   with `execnet` 2.1.2) so `make py-test-facade` can run the facade suite under workers.
+- [Safety replay](python/repark-parity/src/repark_parity/safety/map.md) runs with `make qualify-safety`.
 - `Makefile` — developer command surface (`make help`). `make ci` is the canonical gate;
   `make verify` = ci + rust-test + liveness (JVM-free, native-build-free); `make preflight` = verify +
   `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14, DBT-1,
@@ -213,36 +214,13 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   examples + inventory/backlog, gated by `make check-example-coverage`), and `docs/history/`
   (the archive of closed campaigns — the v1 → v2 port and the Agent-Agnostic Front-Door campaign,
   both off the normal read path; see [docs/history/map.md](docs/history/map.md)).
-  `task/` — the rules in force (`lessons.md`), the process metrics ledger (`metrics.md`), the
-  ledgers by state (`task/ledgers/`), and the live acceptance inputs (`task/port/`, the facade
-  pin under `task/census/`); the
-  backlog itself lives in [STATUS.md](STATUS.md). `briefs/` — slate briefs for campaigns that are
-  still running (currently the V2 Engine Hardening slate; a closed campaign's slate is archived
-  with it, and between campaigns the directory holds only its `map.md`).
-  `.github/` — tier-1 CI + Dependabot.   `PROJECT.md` — north-star charter. `STATUS.md` — the
-  single source of truth for current state (release state, delivery, active workstreams, deferred
-  work). Truth-up 2026-09-03: v1.0.0 cut (release PR, four files); 2026-09-02: v0.6.0 shipped; RP-5 ledger pointer refiled to archive/2026-09/; LIVE-v3 added the wired-but-unmeasured live v3 legs to the v3 workstream and the `V3-ROWID-3` line to Known correctness issues, paying for both by compacting the V3-4/V3-6/OD-3b restatements that already live in the north star and the registry (the 25,000-byte ceiling is dual-pinned and was not raised). pins: live-v3-aws-legs/C-004 `AGENTS.md` — **the single authoritative contributor contract** (holds the precedence
-  chain, invariants and safety boundaries, and routes each role to its card in
-  `.agents/roles/`; the clerk card holds the doc lifecycle, `DEVELOPMENT.md` the version-pin
-  contract; written for any human or agent,
-  names no tool).
-  `ARCHITECTURE.md` — component boundaries, the crate DAG, and the three runtime flows.
-  `DEVELOPMENT.md` — build / test / verify, the `make` targets, the CI surface, troubleshooting.
-  `CLAUDE.md` — the **Claude adapter** (tool mechanics only; zero authoritative facts). The owner
-  ruling at the start of `AGENTS.md` and its adapter copy are byte-preserved by
-  `make check-owner-ruling`, as is the 2026-10-17 Opus 5.0 ban block beneath them; the
-  model-family restriction itself is held by compliance and review, and `make check-model-ban`
-  fails any tracked file that names a 5.0 Opus id (Opus means `claude-opus-5-5`).
-  `CONTRIBUTING.md` / `SECURITY.md` — public-repo policy.
-- `.agents/` — tool-neutral + per-tool agent adapters (`common.md` + `claude.md` + `codex.md` /
-  `cursor.md` stubs) and `skills/` (agent-facing runbooks: release-to-PyPI, context-doc
-  truth-up, disk headroom; the portable code-quality convention reasoning; and, since
-  2026-08-25, the SEPMO control plane and CCC, the Critic engine it binds);
-  each is a thin pointer into the spine, carrying no authoritative facts, except the
-  role cards in `roles/`. See [.agents/map.md](.agents/map.md).
-- `.claude/` — one entry, `skills/`, a symlink to `../.agents/skills`. Claude Code only discovers
-  skills under `.claude/skills/`, so the symlink makes the `.agents/skills/` runbooks natively
-  invocable without giving them a second home to drift from. See [.claude/map.md](.claude/map.md).
+- `task/` and `briefs/` — historical decisions, test evidence and acceptance inputs.
+- `.github/` — hosted CI checks and Dependabot.
+- `PROJECT.md`, `ROADMAP.md`, `STATUS.md` — product intent, milestones and current objective.
+- `AGENTS.md` — contributor guide and safety boundaries.
+- `ARCHITECTURE.md` — component boundaries and runtime flows.
+- `DEVELOPMENT.md` — builds, tests, checks and troubleshooting.
+- `CONTRIBUTING.md` and `SECURITY.md` — public contribution and security policies.
 
 ## I want to...
 
@@ -255,16 +233,11 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
 | Follow the authoritative contributor contract | [AGENTS.md](AGENTS.md) |
 | Understand the architecture / crate DAG / runtime flows | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Build / test / verify locally (setup, `make` targets, CI) | [DEVELOPMENT.md](DEVELOPMENT.md) |
-| Onboard as an agent (any tool) | [.agents/map.md](.agents/map.md) |
 | Understand the port plan / what arrives when | [docs/port/PLAN.md](docs/port/PLAN.md) |
 | Read/extend the testing contract | [docs/testing.md](docs/testing.md) |
-| Know which class a markdown doc belongs to, and what retires it | [.agents/roles/clerk.md](.agents/roles/clerk.md) |
 | Find how repark differs from Apache Spark, and why | [docs/spark-sql-iceberg-parity.md](docs/spark-sql-iceberg-parity.md) (the divergence registry) |
 | Understand why a load-bearing decision was made | [docs/adr/map.md](docs/adr/map.md) |
-| Operate under the SEPMO control plane | [.agents/skills/sepmo/map.md](.agents/skills/sepmo/map.md) |
-| Read the code-quality conventions and why each is held by a linter, a gate, or review | [.agents/skills/code-quality/SKILL.md](.agents/skills/code-quality/SKILL.md) |
-| Read the portable engineering method | [.agents/skills/engineering-method/SKILL.md](.agents/skills/engineering-method/SKILL.md) |
-| See in-flight work / lessons | [task/map.md](task/map.md) |
+| Find historical evidence and lessons | [task/map.md](task/map.md) |
 | Read how the engine got here (the archived port record) | [docs/history/port-v2/README.md](docs/history/port-v2/README.md) |
 | Read how the front door got here (the archived campaign record) | [docs/history/frontdoor/README.md](docs/history/frontdoor/README.md) |
 | See what a closed campaign cost, caught and missed | [task/metrics.md](task/metrics.md) |

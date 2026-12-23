@@ -9,6 +9,27 @@ named only as "the cutover pipeline" here.
 
 ## Contents
 
+- [Branches, tags, write-audit-publish and empty writes](branch-refs-2026-12-22.md) compares
+  [358 scripts](branch-refs-2026-12-22.jsonl) with Spark on every ref and names the 13 that differ.
+- [Golden metadata](golden-metadata-2026-12-22.md) describes the baseline for moving Iceberg write
+  code, its control wheel and its limits.
+
+- [Branch MERGE and empty writes](branch-merge-2026-12-21.md) covers divergent
+  branches, snapshot operations, failed creates and recovery.
+
+- [Staging review](staging-review-2026-12-21.md) records the grouping refusals,
+  nullable XOR fix and [72 regression cases](staging-review-2026-12-21.jsonl).
+
+- [Grouping alias chains](alias-chain-2026-12-20.md) records the two affected
+  wheels and [48 additional regression cases](alias-chain-2026-12-20.jsonl).
+- [Silver exposure](silver-exposure.md) reconciles scheduler attempts, retained snapshots,
+  downstream dependencies and independent Spark exports.
+
+- [Iceberg review](iceberg-evidence-2026-12-20.md) separates local replay and live catalog evidence for G1–G10.
+- [M0 qualification, December 20](m0-qualification-2026-12-20.md) compares the
+  published and integrated wheels, with [445 observations](m0-qualification-2026-12-20.jsonl),
+  recovery evidence and unresolved risks.
+
 - [production-audit-2026-10-11.md](production-audit-2026-10-11.md) — findings-only production readiness review at main `07be1dc9`: ranked security, safety, data-integrity, resource, validation and documentation findings, with qualified scope and remediation acceptance checks. A dated-rows section after the findings files later cards without touching the PA-NN sections ([REPARK-SQL-LOCAL-DDL-1](../../task/roadmap/mid-term/repark-sql-local-ddl-1-card-2026-10-15.md), [LOCAL-FS-CREATE-TABLE-LOCATION-1](../../task/roadmap/mid-term/local-fs-create-table-location-1-card-2026-10-15.md), [LOCAL-FS-WRITE-ROOT-1](../../task/roadmap/mid-term/local-fs-write-root-1-card-2026-10-15.md), 2026-10-15).
 - [production-audit-evidence-2026-10-11.md](production-audit-evidence-2026-10-11.md) — reproduction scripts, fresh module identity, live Spark classification, functional outputs and gate outcomes for that review.
 

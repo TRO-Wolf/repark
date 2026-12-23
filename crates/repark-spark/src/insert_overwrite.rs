@@ -18,6 +18,7 @@ use iceberg::{NamespaceIdent, TableIdent};
 
 use repark_core::CatalogRegistry;
 use repark_iceberg::write::struct_pairing::StructPairing;
+use repark_iceberg::write::write_or_discard;
 
 use crate::catalog_ops::{
     name_parts, namespace_schema_name, refuse_read_only_dml_table_sql, reregister,
@@ -200,8 +201,8 @@ pub(crate) async fn execute_partition_overwrite(
     options: &crate::write_options::StatementWriteOptions,
 ) -> Result<DataFrame> {
     use repark_iceberg::write::{
-        OverwritePlan, insert_defaults::overwrite_source_with_defaults,
-        partition_overwrite_request_from_exprs, plan_overwrite, static_partition_source_columns,
+        insert_defaults::overwrite_source_with_defaults, partition_overwrite_request_from_exprs,
+        plan_overwrite, static_partition_source_columns,
     };
 
     let Some((catalog_name, catalog, table, branch)) =
@@ -252,32 +253,53 @@ pub(crate) async fn execute_partition_overwrite(
     )
     .await?;
     let (snapshot_extra, _) = options.resolve_with_session(ctx)?;
-    let staged_files =
-        stage_partition_overwrite_files(ctx, &table, &plan, source_df, column_names, options)
-            .await?;
+    let namespace = namespace_schema_name(table.identifier().namespace());
+    let writer = &catalog;
+    write_or_discard(table, |table| async move {
+        let staged_files =
+            stage_partition_overwrite_files(ctx, &table, &plan, source_df, column_names, options)
+                .await?;
+        let isolation = options.isolation.as_deref();
+        let commit = (branch.as_deref(), snapshot_extra.as_slice(), isolation);
+        commit_partition_overwrite(writer, &table, plan, staged_files, commit).await
+    })
+    .await?;
+    reregister(ctx, Arc::clone(&catalog), &catalog_name, &namespace).await?;
+    ctx.read_empty()
+}
+
+async fn commit_partition_overwrite(
+    catalog: &Arc<dyn Catalog>,
+    table: &iceberg::table::Table,
+    plan: repark_iceberg::write::OverwritePlan,
+    staged_files: Vec<iceberg::spec::DataFile>,
+    (branch, snapshot_extra, isolation): (Option<&str>, &[(String, String)], Option<&str>),
+) -> Result<iceberg::table::Table> {
+    use repark_iceberg::write::OverwritePlan;
+
     match plan {
         OverwritePlan::RowFilter(spec) => {
             repark_iceberg::write::commit_overwrite_by_row_filter_with_summary(
-                &catalog,
-                &table,
+                catalog,
+                table,
                 staged_files,
                 spec,
-                branch.as_deref(),
-                &snapshot_extra,
-                options.isolation.as_deref(),
+                branch,
+                snapshot_extra,
+                isolation,
             )
-            .await?;
+            .await
         }
         OverwritePlan::ReplacePartitions(_) => {
             repark_iceberg::write::commit_replace_partitions_with_summary(
-                &catalog,
-                &table,
+                catalog,
+                table,
                 staged_files,
-                branch.as_deref(),
-                &snapshot_extra,
-                options.isolation.as_deref(),
+                branch,
+                snapshot_extra,
+                isolation,
             )
-            .await?;
+            .await
         }
         OverwritePlan::WholeTable => {
             let staged_files = staged_files
@@ -285,19 +307,16 @@ pub(crate) async fn execute_partition_overwrite(
                 .filter(|file| file.record_count() > 0)
                 .collect();
             repark_iceberg::write::commit_overwrite_replace_all_with_summary(
-                &catalog,
-                &table,
+                catalog,
+                table,
                 staged_files,
-                branch.as_deref(),
-                &snapshot_extra,
-                options.isolation.as_deref(),
+                branch,
+                snapshot_extra,
+                isolation,
             )
-            .await?;
+            .await
         }
     }
-    let namespace = namespace_schema_name(table.identifier().namespace());
-    reregister(ctx, Arc::clone(&catalog), &catalog_name, &namespace).await?;
-    ctx.read_empty()
 }
 
 async fn stage_partition_overwrite_files(
@@ -371,18 +390,21 @@ pub(crate) async fn insert_overwrite_from_staged_source(
         )
         .await;
     };
-    insert_overwrite_iceberg_stage_then_swap(
-        ctx,
-        catalogs,
-        &catalog_name,
-        &catalog,
-        &table,
-        source,
-        columns,
-        branch.as_deref(),
-        options,
-        dynamic,
-    )
+    write_or_discard(table, |table| async move {
+        insert_overwrite_iceberg_stage_then_swap(
+            ctx,
+            catalogs,
+            &catalog_name,
+            &catalog,
+            &table,
+            source,
+            columns,
+            branch.as_deref(),
+            options,
+            dynamic,
+        )
+        .await
+    })
     .await
 }
 

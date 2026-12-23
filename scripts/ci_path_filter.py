@@ -22,11 +22,14 @@ class Job(NamedTuple):
 
 EVERY_JOB: tuple[str, ...] = (
     "scripts/ci_path_filter.py",
+    "scripts/ci_build_metrics.py",
+    ".github/actions/rust-cache/**",
     ".gitattributes",
 )
 
 RUST_BUILD: tuple[str, ...] = (
     "crates/**",
+    "vendor/iceberg-rust/**",
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
@@ -80,7 +83,6 @@ JOBS: tuple[Job, ...] = (
             "scripts/check_matrix_test_liveness.sh",
             "scripts/run_doctests.py",
             ".github/workflows/ci.yml",
-            ".github/workflows/smoke.yml",
             ".github/workflows/cache-warm.yml",
             "docs/corpus/*.jsonl",
             "docs/examples/config/**",
@@ -128,6 +130,10 @@ JOBS: tuple[Job, ...] = (
             "Makefile",
             "uv.lock",
             ".github/workflows/parity-live.yml",
+            ".github/workflows/safety.yml",
+            "docs/cutover/*.jsonl",
+            "docs/engine/rows-baseline.tsv",
+            "scripts/engine_rows.py",
             ".github/workflows/smoke.yml",
             ".github/workflows/cache-warm.yml",
         ),
@@ -157,8 +163,6 @@ INERT: tuple[str, ...] = (
     "task/**",
     "docs/**",
     "briefs/**",
-    ".agents/**",
-    ".claude/**",
     "scripts/**",
     "python/repark-parity/tests/**",
     "python/repark-parity/record_ta_goldens.py",

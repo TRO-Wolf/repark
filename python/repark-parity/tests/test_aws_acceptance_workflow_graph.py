@@ -340,6 +340,7 @@ def test_the_wheel_cache_keys_on_profile_flags_manifests_toolchain_and_sources()
         "rust-toolchain.toml",
         ".cargo/config.toml",
         "crates/**",
+        "vendor/iceberg-rust/**",
         "python/repark/pyproject.toml",
         "python/repark/src/**",
     ):

@@ -9,7 +9,7 @@ use datafusion::functions_window::{cume_dist::cume_dist_udwf, ntile::ntile_udwf}
 use datafusion::functions_window::{nth_value::nth_value_udwf, row_number::row_number_udwf};
 use datafusion::logical_expr::expr::{HigherOrderFunction, Lambda, NullTreatment, WindowFunction};
 use datafusion::logical_expr::{
-    Case, Cast, Expr, ExprFunctionExt, TryCast, WindowFunctionDefinition, lambda_var, lit,
+    Case, Cast, Expr, ExprFunctionExt, Operator, TryCast, WindowFunctionDefinition, lambda_var, lit,
 };
 use datafusion::scalar::ScalarValue;
 use datafusion::{arrow::datatypes::DataType, functions_aggregate::count::count_udaf};
@@ -25,6 +25,7 @@ mod expr_tests;
 mod function_dispatch;
 mod levels;
 pub(crate) mod series;
+pub(crate) mod text_numbers;
 mod window;
 
 use expr_build::{
@@ -49,11 +50,6 @@ impl PyColumn {
         let context = expr_build::sql_context(canonical.as_ref(), true)
             .map_err(crate::datafusion_to_py_err)?;
         expr_build::plan_expr_column(&context, canonical.as_ref(), sql).await
-    }
-
-    /// The held expression, cloned for handoff to a [`crate::dataframe::PyDataFrame`] method.
-    pub(crate) fn expr(&self) -> Expr {
-        crate::deep_stack::grown_clone_expr(&self.expr, self.expr_levels, self.plan_levels)
     }
 
     pub(crate) fn expression_depth(&self) -> usize {
@@ -664,7 +660,7 @@ impl PyColumn {
                 frame_end,
             };
             Ok(Self::surveyed_levels(
-                build_over_expression(&self.expr, spec)?,
+                self.grown_read(|expr| build_over_expression(expr, spec))?,
                 levels,
             ))
         })
@@ -779,24 +775,12 @@ impl PyColumn {
     /// Logical AND (PySpark `Column.__and__`, spelled `&`). Spark's `&` is boolean AND, not a
     /// bitwise operator, so this maps to the logical `AND`.
     pub fn and_(&self, other: &PyColumn) -> PyResult<Self> {
-        fenced!("Column.and_", {
-            Ok(Self::combine(
-                self.expr().and(other.expr()),
-                [self, other],
-                1,
-            ))
-        })
+        fenced!("Column.and_", { Ok(self.boolean(Operator::And, other)) })
     }
 
     /// Logical OR (PySpark `Column.__or__`, spelled `|`).
     pub fn or_(&self, other: &PyColumn) -> PyResult<Self> {
-        fenced!("Column.or_", {
-            Ok(Self::combine(
-                self.expr().or(other.expr()),
-                [self, other],
-                1,
-            ))
-        })
+        fenced!("Column.or_", { Ok(self.boolean(Operator::Or, other)) })
     }
 
     /// Logical NOT (PySpark `Column.__invert__`, spelled `~`).

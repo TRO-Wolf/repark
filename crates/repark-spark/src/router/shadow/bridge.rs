@@ -13,7 +13,9 @@ use repark_bridge_datafusion::{
 use repark_core::TempViewSession;
 
 use super::adapter::{Scans, sql_view};
+use super::physical;
 use super::record::escape;
+use super::rows::Against;
 
 const SESSIONS: usize = 8;
 
@@ -120,13 +122,30 @@ pub(super) fn report<T: Send>(
     bridge_then(bound, state, functions, sources, naming, then)
 }
 
-pub(super) fn run(ctx: &SessionContext, sources: &Sources<'_>, bound: &Statement) -> String {
+pub(super) fn run(
+    ctx: &SessionContext,
+    sources: &Sources<'_>,
+    bound: &Statement,
+    against: Option<&Against<'_>>,
+) -> String {
     let started = Instant::now();
     let functions = functions(ctx);
-    let state = ctx.state_ref();
-    let state = state.read();
+    let live = ctx.state_ref();
+    let Some(against) = against else {
+        let state = live.read();
+        return report(sources, bound, &state, &functions, Naming::Hash, |report| {
+            lines(&report.outcome, started.elapsed().as_micros())
+        });
+    };
+    let state = physical::marked(&live.read());
     report(sources, bound, &state, &functions, Naming::Hash, |report| {
-        lines(&report.outcome, started.elapsed().as_micros())
+        let mut out = lines(&report.outcome, started.elapsed().as_micros());
+        if let Some(planned) = &report.planned
+            && physical::reaches(&report.outcome)
+        {
+            out.push_str(&physical::compared(&planned.plan, &state, against));
+        }
+        out
     })
 }
 

@@ -82,9 +82,16 @@ jobs:
           path: python/repark/dist/repark-*.whl
           if-no-files-found: error
 
+  safety:
+    needs: build-wheel
+    uses: ./.github/workflows/safety.yml
+    with:
+      wheel: release-wheel-manylinux-x86_64
+      mode: live
+
   publish-pypi:
     name: publish to PyPI (trusted publishing)
-    needs: build-wheel
+    needs: [build-wheel, safety]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: release

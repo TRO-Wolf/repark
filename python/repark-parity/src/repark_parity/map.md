@@ -8,6 +8,13 @@ The `repark_parity` package — the parity comparison core. See [../../map.md](.
 
 ## Contents
 
+- [date_spine.py](date_spine.py) checks calendar fields independently of either engine.
+- [silver.py](silver.py) retains the creator’s final lineage finding on snapshot reuse and compares private Spark exports for the
+  [silver dimensions review](../../../../docs/cutover/silver-exposure.md).
+- [iceberg_evidence.py](iceberg_evidence.py) checks G8 records offline, including [snapshot counts](../../../../docs/cutover/branch-merge-2026-12-21.md).
+
+- [safety/](safety/map.md) runs M0 against an isolated wheel with independent Iceberg readback.
+
 - `compare.py` — `assert_frames_equal` + `FrameMismatchError` (null-aware, order-insensitive Arrow
   comparison). The schema signature is `(name, type, nullable)` per field — **field nullability is
   part of the parity contract** (Spark's non-null guarantees, e.g. `coalesce` with a non-null
@@ -23,6 +30,8 @@ The `repark_parity` package — the parity comparison core. See [../../map.md](.
 - [icematrix/](icematrix/map.md) — the Iceberg parity matrix harness (2026-12-10): run the 842 cells
   on Spark 4.1.2 + Iceberg 1.11.0 or a RePark package over local catalogs, give each cell one
   verdict, compare two matrices.
+- [icegolden/](icegolden/map.md) — the golden metadata recorder (2026-12-22): run a fixed Iceberg script
+  on a wheel, decode every file without RePark, compare two recordings or check the committed baseline.
 - `__init__.py` — public exports, plus a checkout-only `__path__` graft: when a `fixtures/`
   directory exists beside `src/`, it joins the package path so `repark_parity.torture`
   resolves to [../../fixtures/torture/map.md](../../fixtures/torture/map.md). The

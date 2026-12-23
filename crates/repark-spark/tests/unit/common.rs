@@ -194,6 +194,7 @@ async fn setup_with_runtime(
     let config = match bounded {
         Some((runtime, concurrency)) => {
             builder = builder.with_runtime_env(runtime);
+            let config = config.with_target_partitions(8);
             repark_iceberg::write::with_write_concurrency(config, concurrency)
         }
         None => config,

@@ -139,7 +139,6 @@ def test_archive_is_idempotent_and_leaves_or_refuses_a_ledger_not_on_main(repo: 
     _git(repo, "checkout", "-q", "-b", "unit")
     _write(repo, "task/ledgers/completed/y2-new-ledger.md", "# Y2\n")
     _commit(repo, "finish y2 on the branch")
-    # Unnamed (the pickup's `make ledger-archive`): the unit's own ledger is left, exit 0.
     left = _run(repo, "archive")
     assert left.returncode == 0, left.stderr
     assert "y2-new-ledger.md is not on main yet — left for the next pickup" in left.stdout
@@ -188,6 +187,30 @@ def test_check_red_on_a_dead_ledger_link_anywhere(repo: Path) -> None:
     result = _run(repo, "check")
     assert result.returncode == 1
     assert "docs/note.md: dead ledger link `task/ledgers/completed/gone-ledger.md`" in result.stderr
+
+
+def _history(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(repo / "check_history.py"), "--repo", str(repo), *args],
+        capture_output=True,
+        text=True,
+        env=_ENV,
+        check=False,
+    )
+
+
+def test_history_check_protects_evidence_without_prescribing_a_workflow(repo: Path) -> None:
+    """The standalone check accepts notes and rejects historical rewrites."""
+    (repo / "check_history.py").write_bytes((_REPO / "scripts/check_history.py").read_bytes())
+    _write(repo, "task/notes-ledger.md", "# Notes\n")
+    _git(repo, "add", "task/notes-ledger.md")
+    base = _git(repo, "rev-parse", "HEAD").strip()
+    assert _history(repo, "--base", base).returncode == 0
+    (repo / _LEDGER).write_text("Different result\n")
+    assert _history(repo, "--base", base).returncode == 1
+    (repo / _LEDGER).unlink()
+    assert _history(repo).returncode == 1
+    assert _history(repo, "--base", "missing-ref").returncode == 2
 
 
 def test_check_frozen_rule_allows_link_repair_and_errata_only(repo: Path) -> None:

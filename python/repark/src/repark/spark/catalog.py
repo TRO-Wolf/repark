@@ -74,6 +74,11 @@ DEFAULT_DATABASE_NAME = "default"
 # Iceberg metadata tables surface as ``t$snapshots`` etc. in the DF provider name directory; they
 # are not Spark Catalog.listTables rows.
 _METADATA_TABLE_DOLLAR = "$"
+_REFUSED_LISTING = "Cannot list the tables of namespace"
+
+
+def _is_refused_listing(error: Exception) -> bool:
+    return _REFUSED_LISTING in str(error)
 
 
 def _is_hidden_list_tables_name(table_name: str) -> bool:
@@ -506,7 +511,11 @@ class Catalog:
                         isTemporary=False,
                     )
                 )
-        except Exception:
+        except Exception as error:
+            if _is_refused_listing(error) and (
+                db_name is not None or self._namespace_exists(catalog, database)
+            ):
+                raise
             # Non-Iceberg catalog (postgres) or bare session: DF name directory for this
             # catalog/schema only — never information_schema (global walk loads phantom Iceberg).
             try:

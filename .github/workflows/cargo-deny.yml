@@ -3,11 +3,11 @@ name: cargo-deny
 
 on:
   push:
-    branches: [main]  # PR coverage comes from `pull_request`; this avoids the double run
+    branches: [main, staging]  # PR coverage comes from `pull_request`; this avoids the double run
     paths: ["**/Cargo.toml", "**/Cargo.lock", "deny.toml", ".github/workflows/cargo-deny.yml"]
   pull_request:
     # Required PR checks cannot use path filters; non-matching PRs would wait forever. The filtered
-    # push trigger is only a main-branch record.
+    # push trigger records changes on main and staging.
   schedule:
     - cron: "0 6 * * 1"
 

@@ -5,20 +5,22 @@ use datafusion::arrow::array::{Array, ArrayRef, Int64Array, RecordBatch, StringA
 use datafusion::arrow::compute::cast_with_options;
 use datafusion::arrow::datatypes::{DataType, Schema as ArrowSchema, SchemaRef};
 use datafusion::error::{DataFusionError, Result};
+use datafusion::physical_plan::ExecutionPlan;
 use datafusion::prelude::SessionContext;
-use futures::{Stream, StreamExt};
+use futures::StreamExt;
 use iceberg::Catalog;
 use repark_common::spark_error;
 use tracing::Instrument;
 
-use super::insert::{insert_stream_checked, update_stream_checked};
+use super::insert::{insert_plan_checked, update_stream_checked};
 use super::merge_sql::MergeSql;
 use super::{
     MergeSpec, MergeTarget, commit_row_delta_on_ref_with_partitions, drain_partition_sink,
-    not_matched_by_source, require_non_null_i64, session_staging, skip_cardinality, strict_cast,
+    not_matched_by_source, require_non_null_i64, skip_cardinality, strict_cast,
 };
 use crate::write::concurrency::concurrency_from_ctx;
 use crate::write::resource_bound::UpdatedRowsBudget;
+use crate::write::row_level::{RowLevelWrite, rows_in_memory};
 use crate::write::session_write_conf::resolve_empty_session_write;
 
 pub(super) async fn plan_and_commit_mor(
@@ -34,13 +36,15 @@ pub(super) async fn plan_and_commit_mor(
         snapshot_id,
         partitions,
         conflict_filter,
+        ..
     } = target;
     let (table, write_schema, snapshot_id) = (*table, *write_schema, *snapshot_id);
     let (pairs, data_files, snapshot_extra, staging) = async {
         let concurrency = concurrency_from_ctx(ctx);
         let mut budget = UpdatedRowsBudget::new(&concurrency.resource_bounds);
-        let mut streams: Vec<std::pin::Pin<Box<dyn Stream<Item = Result<RecordBatch>> + Send>>> =
-            Vec::new();
+        let (snapshot_extra, staging) = resolve_empty_session_write(ctx)?;
+        let write = RowLevelWrite::new(ctx, table, write_schema, &staging);
+        let mut rows: Vec<Arc<dyn ExecutionPlan>> = Vec::new();
         let mut pairs = if spec.matched.is_empty() {
             Vec::new()
         } else {
@@ -53,11 +57,7 @@ pub(super) async fn plan_and_commit_mor(
                 &mut budget,
             )
             .await?;
-            if !update_batches.is_empty() {
-                streams.push(Box::pin(futures::stream::iter(
-                    update_batches.into_iter().map(Ok),
-                )));
-            }
+            rows.extend(rows_in_memory(update_batches)?);
             pairs
         };
         if not_matched_by_source::is_present(spec) {
@@ -71,33 +71,27 @@ pub(super) async fn plan_and_commit_mor(
             )
             .await?;
             pairs.extend(nmbs_pairs);
-            if !nmbs_updates.is_empty() {
-                streams.push(Box::pin(futures::stream::iter(
-                    nmbs_updates.into_iter().map(Ok),
-                )));
-            }
+            rows.extend(rows_in_memory(nmbs_updates)?);
         }
         for index in 0..spec.not_matched.len() {
             let insert_sql = sql.insert_sql(index, table, write_schema)?;
-            streams.push(Box::pin(
-                insert_stream_checked(ctx, &insert_sql, write_schema).await?,
-            ));
+            rows.push(insert_plan_checked(ctx, &insert_sql, write_schema).await?);
         }
-        let (snapshot_extra, staging) = resolve_empty_session_write(ctx)?;
-        let chained = futures::stream::iter(streams).flatten();
-        let data_files = session_staging::write_new_data_files_from_stream_with(
-            table,
-            write_schema,
-            chained,
-            concurrency,
-            &staging,
-        )
-        .await?;
+        let data_files = write.write_new_rows(rows).await?;
         Ok::<_, DataFusionError>((pairs, data_files, snapshot_extra, staging))
     }
     .instrument(tracing::info_span!("merge.join"))
     .await?;
 
+    if pairs.is_empty() && data_files.is_empty() && target.empty != super::EmptyMerge::Skip {
+        return super::snapshot_commit::commit_empty_merge(
+            catalog,
+            target,
+            spec.commit_branch.as_deref(),
+            &snapshot_extra,
+        )
+        .await;
+    }
     let file_count = data_files.len() as u64;
     let concurrency = concurrency_from_ctx(ctx);
     tracing::info_span!("merge.write_data", files = file_count).in_scope(|| ());
