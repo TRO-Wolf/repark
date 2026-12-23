@@ -524,7 +524,16 @@ impl ReparkSession {
                 )
                 .await
                 .map_err(engine_err)?;
-                self.register_iceberg_catalog(&spec.name, catalog).await
+                let policy = spec
+                    .props
+                    .get(crate::catalog_config::WAREHOUSE_PROP)
+                    .map_or(LocationPolicy::RequireExplicitLocation, |warehouse| {
+                        LocationPolicy::DatabaseUnderWarehouse {
+                            warehouse: warehouse.clone(),
+                        }
+                    });
+                self.register_iceberg_catalog_with_policy(&spec.name, catalog, policy)
+                    .await
             }
             CatalogKind::S3Tables => {
                 let catalog = repark_iceberg::catalog::s3tables_catalog_counted(
@@ -944,6 +953,10 @@ impl ReparkSession {
             object_store_s3::register_bucket_store(self.context(), bucket, &store)?;
         }
         Ok(())
+    }
+
+    pub(crate) fn path_storage_settings(&self) -> Result<HashMap<String, String>> {
+        object_store_s3::path_file_io_settings(&self.conf_dump, self.s3_region_override.as_deref())
     }
 
     /// Register an object store for `bucket` under both S3 URL schemes.

@@ -162,9 +162,7 @@ pub async fn create_or_replace_view(
     let view_exists = match target.catalog.view_exists(&ident).await {
         Ok(exists) => exists,
         Err(error) if error.kind() == ErrorKind::FeatureUnsupported => {
-            return create_catalog_view(target, definition, or_replace)
-                .await
-                .map(Some);
+            return Err(view_unsupported(target.catalog_name, or_replace));
         }
         Err(error) if error.kind() == ErrorKind::NamespaceNotFound => {
             return Err(schema_not_found_on_drop(

@@ -13,7 +13,7 @@
   },
   "record": "docs/design/row-level-commit-parity-2026-12-22.md",
   "ruling": "owner, 2026-12-22",
-  "why": "OWNER RULING 2026-12-22: the run-to-run order of the ids that INSERT INTO t SELECT ... FROM t gives counts as equal; Spark gives the copied rows of one source file ids in position order but orders the files differently from run to run (two live runs of the 40 generated sequences differed in s04, s05, s09 and s28), RePark gives the four new rows the same ids 4 to 7; the id -> _row_id assignment compares order-insensitively, the row set, every other column and the set of assigned _row_ids exact"
+  "why": "OWNER RULING 2026-12-22: the run-to-run order of the ids that INSERT INTO t SELECT ... FROM t gives counts as equal; Spark gives the copied rows of one source file ids in position order but orders the files differently from run to run (two live runs of the 40 generated sequences differed in s04, s05, s09 and s28), RePark gives the four new rows the same ids 4 to 7; the id -> _row_id assignment compares order-insensitively, the row set, every other column and the set of assigned _row_ids exact; on the Glue and S3 Tables stand-ins the new rows take their ids in either order from run to run (22 of 25 runs one order, 3 the other, on Glue), recorded beside ruling C-5"
  },
  "L-INSERT-OVERWRITE": {
   "normalise": {

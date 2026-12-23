@@ -398,9 +398,9 @@ PYTHONPATH=python/repark/tests:python/repark/tests/parity \
 
 **No listing of a table bucket.** The `drop` cell reads the metadata file with
 `spark.read.format("iceberg").load(<file>)`, which sends `GetObject` only. A JSON read of a missing object
-lists the prefix instead, which a table bucket refuses. The path read uses the default credentials and
-endpoint (SVC-PATH-LOAD-SETTINGS in the design); in the job these are the role's and the region's. A read
-before the drop is the control.
+lists the prefix instead, which a table bucket refuses. The path read uses the session's `fs.s3a.*`
+settings, and the default credentials and endpoint where the session sets none; in the job these are the
+role's and the region's. A read before the drop is the control.
 
 **Every table the leg can make is in the cleanup.** Each name carries the run prefix. Two shapes needed the
 cleanup script to learn them:

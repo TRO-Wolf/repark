@@ -385,12 +385,17 @@ fn strip_nested_metadata_from_column(
             .to_data(),
         );
     }
-    Ok(make_array(unsafe {
-        data.into_builder()
-            .data_type(target.clone())
-            .child_data(children)
-            .build_unchecked()
-    }))
+    data.into_builder()
+        .data_type(target.clone())
+        .child_data(children)
+        .build()
+        .map(make_array)
+        .map_err(|e| {
+            DataFusionError::ArrowError(
+                Box::new(e),
+                Some("failed to relabel a scanned nested column".to_string()),
+            )
+        })
 }
 
 fn nested_metadata_fields(data_type: &DataType) -> Vec<&ArrowField> {

@@ -256,6 +256,18 @@ harness compares that one cell's id → `_row_id` assignment order-insensitively
 `lineage`); the row set, every other column, the set of assigned `_row_id`s and every
 other observation in the cell stay exact. The cell counts as EQUAL under the rule.
 
+`L-CTAS-SOURCE` — owner ruling of 2026-12-22, about 23:07Z, the same rule as C-5: on a table of
+format version 3, `INSERT INTO t SELECT … FROM t` gives the new rows their `_row_id` in an order
+that changes from run to run on the Glue and S3 Tables stand-ins (22 of 25 runs answered one
+order and 3 the other, on Glue), and Spark's own recordings change the same way. The comparison
+without the order counts as equal. The harness compares the cell's id → `_row_id` assignment
+order-insensitively (`row_id_unordered`, `overrides.json` entry `L-CTAS-SOURCE`, key `lineage`) on
+the local catalog and on both stand-ins; the row set, every other column, the set of assigned
+`_row_id`s and every other observation stay exact. The register of the stand-ins no longer holds
+the finding SVC-SELF-READ-ORDER. On the local catalog RePark gives the four new rows the ids 4 to 7
+in the same order in every run ([row-level-commit-parity-2026-12-22.md](../../../docs/design/row-level-commit-parity-2026-12-22.md));
+25 of 25 runs of the cell on 2026-12-23 gave that order, so the local catalog does not vary.
+
 ### Count
 
 U0 22 · U1 (overlaps U0/U2; counted once under U0/U2) · U2 5 · U3 9 · U4 10 · U5 14 · U6 7 · U7 7 · U8 5 · U9 7
