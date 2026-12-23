@@ -111,7 +111,7 @@ def _report(rows: Sequence[_Row], shard: int, report: Path) -> None:
         print(f"facade-time\t{path}\t{shard}\t{seconds:.3f}")
 
 
-def _timings(log: Path, expected: dict[str, int]) -> dict[str, float]:
+def _timings(log: Path, expected: dict[str, int], any_shard: bool) -> dict[str, float]:
     costs: dict[str, float] = {}
     with log.open(encoding="utf-8") as lines:
         for line in lines:
@@ -122,7 +122,8 @@ def _timings(log: Path, expected: dict[str, int]) -> dict[str, float]:
             if match is None:
                 raise ValueError(f"invalid timing record in {log}: {data!r}")
             path, shard, seconds = match.groups()
-            if path in costs or expected.get(path, int(shard)) != int(shard):
+            moved = not any_shard and expected.get(path, int(shard)) != int(shard)
+            if path in costs or moved:
                 raise ValueError(f"duplicate or stale timing for {path} in {log}")
             if path not in expected:
                 continue
@@ -132,11 +133,13 @@ def _timings(log: Path, expected: dict[str, int]) -> dict[str, float]:
     return costs
 
 
-def _rebalance(rows: Sequence[_Row], shards: Sequence[int], logs: Sequence[Path]) -> list[_Row]:
+def _rebalance(
+    rows: Sequence[_Row], shards: Sequence[int], logs: Sequence[Path], any_shard: bool = False
+) -> list[_Row]:
     expected = {row.path: row.shard for row in rows}
     recorded: dict[str, list[float]] = {}
     for log in logs:
-        for path, seconds in _timings(log, expected).items():
+        for path, seconds in _timings(log, expected, any_shard).items():
             recorded.setdefault(path, []).append(seconds)
     missing = expected.keys() - recorded.keys()
     if missing:
@@ -166,6 +169,7 @@ def _parse_arguments(argv: Sequence[str]) -> argparse.Namespace:
         "rebalance", help="update the shard table from the full logs of smoke runs"
     )
     balance.add_argument("logs", type=Path, nargs="+")
+    balance.add_argument("--any-shard", action="store_true", help="accept logs of earlier layouts")
     return parser.parse_args(argv)
 
 
@@ -193,7 +197,7 @@ def _main(root: Path, argv: Sequence[str]) -> int:
         return 0
     if arguments.command == "rebalance":
         try:
-            rows = _rebalance(rows, shards, arguments.logs)
+            rows = _rebalance(rows, shards, arguments.logs, arguments.any_shard)
         except ValueError as error:
             print(f"ERROR: {error}", file=sys.stderr)
             return 1
