@@ -683,6 +683,8 @@ for deleted ones; RePark checks. That difference is older than this change.
 |---|---|---|---|
 | `SELECT` of a table that another process created after the session started | not found until a refresh | found | found, cache on and off (measured) |
 | `tableExists` of that table | found (it asked the catalog) | found | found (measured) |
+| a table in a namespace that another session created after the start (stand-in cell `LC-CREATED`, S3 Tables) | not found until a refresh | unchanged: not found until a refresh, the open finding SVC-OTHER-SESSION-NAMESPACE | found (Spark on the stand-in) |
+| Glue: a table created as `CaseName`, read as `casename` (stand-in cell `LC-QUOTED`) | not found | found, because Glue keeps names in lower case; registered as `glue-names-lower-case` | refused at `CREATE`: `Invalid table identifier` (Spark on the stand-in) |
 | native `SHOW TABLES`, `information_schema`, of a namespace not listed yet in the session | the list taken at the start | the list taken now | Spark has no such door; its `SHOW TABLES` asks every time |
 | `SELECT` of an absent table | not found, no request | not found, one `GetTable` | not found, one `GetTable` (measured) |
 | a session whose namespace list is refused for lack of permission | does not start | starts with a warning | starts; the catalog is not loaded until used (read from the sources) |

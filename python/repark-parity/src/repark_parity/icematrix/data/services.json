@@ -441,6 +441,27 @@
    "evidence": "Spark on the stand-in raises AlreadyExistsException",
    "id": "service-wording",
    "why": "The same refusal, with the service's own text behind it."
+  },
+  {
+   "catalogs": [
+    "glue"
+   ],
+   "cells": [
+    "LC-QUOTED"
+   ],
+   "evidence": "the stand-in keeps Glue names in lower case and finds any spelling of them; an assumption, see section 7 of docs/design/catalog-stand-in-2026-12-22.md",
+   "id": "glue-names-lower-case",
+   "obs": {
+    "LC-QUOTED": {
+     "other case": [
+      [
+       4,
+       "q"
+      ]
+     ]
+    }
+   },
+   "why": "Glue keeps a name in lower case, so a table created as CaseName is read as casename as well. The Hadoop catalog keeps the case and does not find it. Spark refuses the name at CREATE with Invalid table identifier, and RePark keeps it and finds it again."
   }
  ],
  "findings": [
@@ -636,20 +657,6 @@
   },
   {
    "catalogs": [
-    "glue"
-   ],
-   "cells": [
-    "LC-QUOTED"
-   ],
-   "error": [
-    "AnalysisException",
-    "table 'hc.ns.CaseName t_lc_quoted' not found"
-   ],
-   "id": "SVC-GLUE-NAMES",
-   "why": "CREATE TABLE takes a name with capitals, Glue stores it in lower case, and the next statement with the same name does not find it. Spark on the stand-in refuses every name outside a-z, 0-9 and _ at CREATE, so t-x of E-QUOTED-TABLE-NAME as well."
-  },
-  {
-   "catalogs": [
     "s3tables"
    ],
    "cells": [
@@ -671,14 +678,14 @@
    "cells": [
     "LC-CREATED"
    ],
-   "id": "SVC-OTHER-SESSION-TABLE",
+   "id": "SVC-OTHER-SESSION-NAMESPACE",
    "obs": {
     "LC-CREATED": {
      "empty": "refused: not found",
      "rows": "refused: not found"
     }
    },
-   "why": "An open session does not find a table that another session created, although SHOW TABLES lists it. docs/design/unlistable-namespace.md describes this."
+   "why": "An open session does not find a table in a namespace that another session created after it started, although SHOW TABLES lists it. The session resolves the namespaces it listed at start, and a table in any of them by name."
   },
   {
    "catalogs": [
