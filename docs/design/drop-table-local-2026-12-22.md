@@ -159,7 +159,11 @@ the catalog writes a version name again after it was taken. So two files at one 
 whatever the inode numbers and the clock do. Both fields stand in the first few hundred bytes of every
 metadata file that Iceberg Java and iceberg-rust write. The catalog reads the first 8 KiB through the
 descriptor whose values it takes, so the values and the fields describe one file, and reads on only if
-the fields are not there. A gzip metadata file is read whole.
+the fields are not there. A gzip metadata file is unpacked the same way: the first 8 KiB of its text,
+and the rest only if the two fields are not both in them or the last value read runs to their end.
+For a gzip file damaged after those 8 KiB of text the head is therefore the one they name, as for a
+plain file cut there, where unpacking it whole gave an error. Its metadata still cannot be read, so a
+lookup of it fails as before.
 
 Every place that drew the conclusion "this is the file, or the directory, I saw before":
 

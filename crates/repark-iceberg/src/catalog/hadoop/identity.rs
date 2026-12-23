@@ -102,9 +102,7 @@ fn read_head(mut file: File, len: u64) -> io::Result<Option<TableHead>> {
     let mut text = vec![0; first];
     file.read_exact(&mut text)?;
     if text.starts_with(&GZIP_MAGIC) {
-        let mut plain = Vec::new();
-        GzDecoder::new(text.as_slice().chain(file)).read_to_end(&mut plain)?;
-        return Ok(Fields::scan(&plain).head());
+        return read_gzip_head(GzDecoder::new(text.as_slice().chain(file)));
     }
     if let Some(head) = Fields::scan(&text).head() {
         return Ok(Some(head));
@@ -116,11 +114,29 @@ fn read_head(mut file: File, len: u64) -> io::Result<Option<TableHead>> {
     Ok(Fields::scan(&text).head())
 }
 
+fn read_gzip_head(mut unpacked: impl Read) -> io::Result<Option<TableHead>> {
+    let mut plain = Vec::new();
+    let read = unpacked.by_ref().take(HEAD_BYTES).read_to_end(&mut plain)?;
+    let first = Fields::scan(&plain);
+    if u64::try_from(read).is_ok_and(|read| read < HEAD_BYTES) {
+        return Ok(first.head());
+    }
+    if first.found()
+        && !first.cut
+        && let Some(head) = first.head()
+    {
+        return Ok(Some(head));
+    }
+    unpacked.read_to_end(&mut plain)?;
+    Ok(Fields::scan(&plain).head())
+}
+
 #[derive(Debug, Default)]
 struct Fields {
     uuid: Option<String>,
     updated_ms: Option<i64>,
     whole: bool,
+    cut: bool,
 }
 
 impl Fields {
@@ -128,6 +144,7 @@ impl Fields {
         let mut fields = Self::default();
         let mut parser = serde_json::Deserializer::from_slice(text);
         let read = parser.deserialize_map(FieldVisitor(&mut fields));
+        fields.cut = read.as_ref().is_err_and(serde_json::Error::is_eof);
         fields.whole = read.is_ok() && parser.end().is_ok();
         fields
     }
@@ -195,13 +212,27 @@ mod tests {
 
     const UUID: &str = "0f0e0d0c-0b0a-4908-8706-050403020100";
 
-    fn head_of(directory: &TempDir, name: &str, bytes: &[u8]) -> Option<TableHead> {
+    fn read_of(directory: &TempDir, name: &str, bytes: &[u8]) -> io::Result<Option<TableHead>> {
         let path = directory.path().join(name);
         fs::write(&path, bytes).expect("write");
-        VersionFile::read(&path)
-            .expect("read")
-            .expect("present")
-            .head
+        Ok(VersionFile::read(&path)?.expect("present").head)
+    }
+
+    fn head_of(directory: &TempDir, name: &str, bytes: &[u8]) -> Option<TableHead> {
+        read_of(directory, name, bytes).expect("read")
+    }
+
+    fn zipped(text: &str) -> Vec<u8> {
+        let mut zipped = GzEncoder::new(Vec::new(), Compression::default());
+        zipped.write_all(text.as_bytes()).expect("compress");
+        zipped.finish().expect("compress")
+    }
+
+    fn named(updated_ms: i64) -> Option<TableHead> {
+        Some(TableHead {
+            uuid: Uuid::parse_str(UUID).expect("uuid"),
+            updated_ms,
+        })
     }
 
     #[test]
@@ -244,5 +275,77 @@ mod tests {
                 .expect("read")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn a_gzip_file_names_the_head_its_whole_text_names() {
+        let directory = TempDir::new().expect("directory");
+        let filler = "x".repeat(usize::try_from(HEAD_BYTES).expect("size"));
+        let short = format!(r#"{{"format-version":2,"table-uuid":"{UUID}","last-updated-ms":7}}"#);
+        assert_eq!(head_of(&directory, "short", &zipped(&short)), named(7));
+        let early = format!(
+            r#"{{"format-version":2,"table-uuid":"{UUID}","last-updated-ms":7,"location":"{filler}"}}"#
+        );
+        assert_eq!(head_of(&directory, "early", &zipped(&early)), named(7));
+        let late = format!(
+            r#"{{"location":"{filler}","last-updated-ms":7,"table-uuid":"{UUID}","more":[1,{{"a":"b"}}]}}"#
+        );
+        assert_eq!(head_of(&directory, "late", &zipped(&late)), named(7));
+        let before = format!(r#"{{"table-uuid":"{UUID}","location":""#);
+        let field = r#"","last-updated-ms":"#;
+        let edge = usize::try_from(HEAD_BYTES).expect("size") - 5;
+        let pad = "x".repeat(edge - before.len() - field.len());
+        let across = format!("{before}{pad}{field}1766400000000}}");
+        assert_eq!(
+            head_of(&directory, "across", &zipped(&across)),
+            named(1_766_400_000_000)
+        );
+        let unnamed = r#"{"format-version":1,"last-updated-ms":7,"schema":{}}"#;
+        let long_unnamed =
+            format!(r#"{{"format-version":1,"last-updated-ms":7,"location":"{filler}"}}"#);
+        for text in [unnamed.to_string(), long_unnamed] {
+            assert_eq!(
+                head_of(&directory, "unnamed", &zipped(&text)),
+                Some(TableHead {
+                    uuid: Uuid::nil(),
+                    updated_ms: 7
+                })
+            );
+        }
+        let closed = r#"{"format-version":1,"last-updated-ms":7}"#;
+        let spaces = " ".repeat(usize::try_from(HEAD_BYTES).expect("size") - closed.len());
+        let trailing = format!("{closed}{spaces}x");
+        assert_eq!(head_of(&directory, "trailing", &zipped(&trailing)), None);
+        for broken in [
+            format!(r#"{{"table-uuid":"{UUID}"}}"#),
+            r#"{"table-uuid":"not a uuid","last-updated-ms":7}"#.to_string(),
+            format!(r#"{{"location":"{filler}","table-uuid":"not a uuid","last-updated-ms":7}}"#),
+            format!(r#"{{"table-uuid":"not a uuid","last-updated-ms":7,"location":"{filler}"}}"#),
+            format!(r#"{{"location":"{filler}","last-updated-ms":7"#),
+        ] {
+            assert_eq!(head_of(&directory, "broken", &zipped(&broken)), None);
+        }
+    }
+
+    #[test]
+    fn a_gzip_file_cut_short_answers_as_far_as_its_head_was_read() {
+        let directory = TempDir::new().expect("directory");
+        let filler = "x".repeat(usize::try_from(HEAD_BYTES).expect("size"));
+        let short = format!(r#"{{"format-version":2,"table-uuid":"{UUID}","last-updated-ms":7}}"#);
+        let late =
+            format!(r#"{{"location":"{filler}","last-updated-ms":7,"table-uuid":"{UUID}"}}"#);
+        for text in [short, late] {
+            let whole = zipped(&text);
+            for cut in [&whole[..whole.len() - 8], &whole[..whole.len() / 2]] {
+                assert!(read_of(&directory, "cut", cut).is_err());
+            }
+        }
+        let early =
+            format!(r#"{{"table-uuid":"{UUID}","last-updated-ms":7,"location":"{filler}"}}"#);
+        let whole = zipped(&early);
+        let cut = &whole[..whole.len() - 8];
+        assert_eq!(head_of(&directory, "cut", cut), named(7));
+        let plain = &early.as_bytes()[..early.len() - 8];
+        assert_eq!(head_of(&directory, "cut plain", plain), named(7));
     }
 }
