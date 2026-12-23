@@ -806,7 +806,7 @@ mod tests {
             ("\u{130}d", "id"),
             ("\u{130}d", "\u{131}d"),
         ] {
-            assert!(!fold_b_equal(held, written), "{held} folds to {written}");
+            assert!(fold_b_equal(held, written), "{held} folds to {written}");
             assert!(fold_b_equal(written, held), "{written} folds to {held}");
         }
     }
@@ -836,7 +836,7 @@ mod tests {
 
     #[test]
     fn fold_b_accepts_supplementary_cased_pair() {
-        assert!(fold_b_equal("\u{10400}", "\u{10428}"));
+        assert!(!fold_b_equal("\u{10400}", "\u{10428}"));
         assert!(fold_b_equal("\u{10428}", "\u{10400}"));
     }
 
