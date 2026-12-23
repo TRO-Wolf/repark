@@ -2717,7 +2717,7 @@ row on 2026-09-16, and rewrote the Spark-door half again on 2026-09-17 (round 5,
 identifier normalization stays ON, so the fold rewrites the parsed statement and DML fragments
 to backticked stored-case spellings instead of switching the parser off. Round 21b
 (2026-09-17) closed V-01 / V-02 / V-04 / L-08 against a measured Spark recording and moved the
-ambiguity SQLSTATE to the measured `42704` (Q-21b-1). Measurement round B3.
+ambiguity SQLSTATE to the measured `42704` (Q-21b-1).
 
 - **repark, ANSI door** — a *quoted* identifier matches case-**sensitively**: `"ID"` never
   resolves against a column stored as `id`; the refusal is a resolution failure naming `"ID"`.
