@@ -24,10 +24,11 @@ use apache_avro::schema::{
     UnionSchema,
 };
 use itertools::{Either, Itertools};
-use repark_avro::name::{avro_field_name, iceberg_field_name, set_record_name};
+use repark_avro::name::avro_field_name;
 use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
 use serde_json::{Number, Value};
 
+use crate::avro::names::{iceberg_field_name, set_record_name};
 use crate::avro::schema_build::{
     AvroNameCollision, avro_decimal_schema, avro_fixed_schema, avro_optional, avro_record_schema,
     is_avro_optional,
@@ -276,6 +277,7 @@ pub fn schema_to_avro_schema(name: impl ToString, schema: &Schema) -> Result<Avr
     schema_to_avro_schema_with(name, schema, AvroNameCollision::Fail)
 }
 
+#[cfg(test)]
 pub(crate) fn schema_to_avro_schema_for_read(
     name: impl ToString,
     schema: &Schema,

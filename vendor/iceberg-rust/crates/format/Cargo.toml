@@ -10,11 +10,12 @@ license = { workspace = true }
 repository = { workspace = true }
 
 [features]
+avro-schema = ["dep:apache-avro"]
 test-support = []
 
 [dependencies]
 anyhow = { workspace = true }
-apache-avro = { workspace = true }
+apache-avro = { workspace = true, optional = true }
 array-init = { workspace = true }
 arrow-arith = { workspace = true }
 arrow-array = { workspace = true }
@@ -49,6 +50,7 @@ uuid = { workspace = true }
 zstd = { workspace = true }
 
 [dev-dependencies]
+apache-avro = { workspace = true }
 arrow-cast = { workspace = true }
 iceberg = { package = "repark-iceberg-doc-names", path = "../doc_names", features = ["format"] }
 pretty_assertions = { workspace = true }

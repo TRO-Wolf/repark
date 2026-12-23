@@ -17,18 +17,15 @@
 
 use std::cmp::min;
 
-use apache_avro::{Writer as AvroWriter, to_value};
 use bytes::Bytes;
 use repark_iceberg_error::{Error, ErrorKind, Result};
 use repark_iceberg_io::OutputFile;
-use serde_json::to_vec;
 
+use super::codec::ManifestEncoder;
 use super::{
     Datum, FormatVersion, ManifestContentType, PartitionSpec, PrimitiveType,
     UNASSIGNED_SEQUENCE_NUMBER,
 };
-use crate::spec::manifest::_serde::{ManifestEntryV1, ManifestEntryV2};
-use crate::spec::manifest::{manifest_schema_v1, manifest_schema_v2};
 use crate::spec::{
     DataContentType, DataFile, FieldSummary, ManifestEntry, ManifestFile, ManifestMetadata,
     ManifestStatus, PrimitiveLiteral, SchemaRef, StructType, UNASSIGNED_SNAPSHOT_ID,
@@ -424,59 +421,13 @@ impl ManifestWriter {
             .metadata
             .partition_spec
             .partition_type(&self.metadata.schema)?;
-        let table_schema = &self.metadata.schema;
-        let avro_schema = match self.metadata.format_version {
-            FormatVersion::V1 => manifest_schema_v1(&partition_type, false)?,
-            FormatVersion::V2 | FormatVersion::V3 => manifest_schema_v2(&partition_type, false)?,
-        };
-        let mut avro_writer = AvroWriter::new(&avro_schema, Vec::new());
-        avro_writer.add_user_metadata(
-            "schema".to_string(),
-            to_vec(table_schema).map_err(|err| {
-                Error::new(ErrorKind::DataInvalid, "Fail to serialize table schema")
-                    .with_source(err)
-            })?,
-        )?;
-        avro_writer.add_user_metadata(
-            "schema-id".to_string(),
-            table_schema.schema_id().to_string(),
-        )?;
-        avro_writer.add_user_metadata(
-            "partition-spec".to_string(),
-            to_vec(&self.metadata.partition_spec.fields()).map_err(|err| {
-                Error::new(ErrorKind::DataInvalid, "Fail to serialize partition spec")
-                    .with_source(err)
-            })?,
-        )?;
-        avro_writer.add_user_metadata(
-            "partition-spec-id".to_string(),
-            self.metadata.partition_spec.spec_id().to_string(),
-        )?;
-        avro_writer.add_user_metadata(
-            "format-version".to_string(),
-            (self.metadata.format_version as u8).to_string(),
-        )?;
-        match self.metadata.format_version {
-            FormatVersion::V1 => {}
-            FormatVersion::V2 | FormatVersion::V3 => {
-                avro_writer
-                    .add_user_metadata("content".to_string(), self.metadata.content.to_string())?;
-            }
-        }
-
+        let mut encoder = ManifestEncoder::new(&self.metadata, &partition_type)?;
         let partition_summary = self.construct_partition_summaries(&partition_type)?;
         for entry in std::mem::take(&mut self.manifest_entries) {
-            let value = match self.metadata.format_version {
-                FormatVersion::V1 => to_value(ManifestEntryV1::try_from(entry, &partition_type)?)?,
-                FormatVersion::V2 | FormatVersion::V3 => {
-                    to_value(ManifestEntryV2::try_from(entry, &partition_type)?)?
-                }
-            };
-            let value = repark_avro::name::sanitize_avro_value_names(value);
-            avro_writer.append(value.resolve(&avro_schema)?)?;
+            encoder.append(&entry)?;
         }
 
-        let content = avro_writer.into_inner()?;
+        let content = encoder.finish();
         let length = content.len();
         self.output.write(Bytes::from(content)).await?;
 

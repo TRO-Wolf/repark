@@ -511,3 +511,6 @@ The tables above describe the split and do not count them.
 
 The module `write_attempt` is private, so a crate above can use an `AttemptFiles` that `FileIO::attempt`
 gives it and cannot name the type.
+
+The [codec for manifests](../PROVENANCE.md#codec-for-manifests) opened one constant,
+`ICEBERG_FIELD_NAME_PROP` in `crates/avro/src/name.rs`, for the format crate.
