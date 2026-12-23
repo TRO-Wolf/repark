@@ -106,10 +106,40 @@ at once. Whether a provider of the older kind can still be registered was not ch
 
 ## What was not checked
 
-- Anything on AWS. The acceptance workflow runs only from `main`, so no code of `staging` has
-  run against Glue or S3 Tables. Six acceptance runs follow the promotion.
+- Anything on AWS before the promotion. The acceptance workflow runs only from `main`, so no
+  code of `staging` had run against Glue or S3 Tables. The six acceptance runs that followed
+  are in the last section.
 - The Spark-door scoreboard on this commit. Its last replay is on `83881e438`, 9,506 of 16,645
   cells equal; the candidate adds #1666, which changes the local catalog only.
 - A release build on anything but the timing row. Defect 1 shows what that leaves out.
 - The workload replay, the exposure check and every other measure in STATUS.md that this record
   does not name.
+
+## After the promotion: six acceptance runs on `main`
+
+#1676 merged `staging` at `216a91b77` into `main` on December 23 at 11:49 UTC, with a merge
+commit. `main` is `6c10871e9`, and its tree equals the tree of `216a91b77`: the candidate plus
+the two documents of this record. Nothing was published.
+
+The six acceptance runs were dispatched on `6c10871e9`, one at a time, between 11:50 and
+14:39 UTC. No run was dispatched twice and no job was run again.
+
+| Run | Workflow run | Leg | Catalog | Result | Tests |
+|---|---|---|---|---|---|
+| 1 | 51325079934 | acceptance | Glue and S3 Tables | red in one leg | acceptance with the dbt gold models: 22 passed. Cross-release leg: passed. Commit-unknown drills: 54 passed, 42 failed |
+| 2 | 51334857406 | flat matrix | Glue | green | 886 passed |
+| 3 | 51345252244 | flat matrix | S3 Tables | green | 886 passed |
+| 4 | 51354652104 | CTAS failure | Glue | green | 8 passed, 1 skipped: its cell is an S3 Tables cell |
+| 5 | 51355733660 | CTAS failure | S3 Tables | green | 9 passed |
+| 6 | 51356824787 | stale-session append | Glue, then S3 Tables | green | 2 passed |
+
+The 42 failures of run 1 are the S3 Tables cases of
+`test_unknown_commit_outcome_resolves_by_id`. The drill sends RePark's requests through a gate
+of its own, which lets a table listing through only for the scratch namespace, and a session of
+this commit lists the tables of another namespace. The refusal is the gate's, not the
+service's. The same 42 cases failed in the nightly run of that morning on the old `main`
+(`5342d268c`), so the candidate did not cause them. #1664 removes the listing. It is on
+`staging` and reaches `main` with the next promotion. The run was not dispatched again.
+
+AWS denied no request in runs 2 to 6. Open on AWS after the series: the commit-unknown drills
+on S3 Tables, and the three live cells of #1670, which run only from `main`.
