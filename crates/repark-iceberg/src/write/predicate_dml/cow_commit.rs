@@ -77,7 +77,7 @@ pub(super) async fn commit_identity_cow(
     .await
 }
 
-pub(super) async fn commit_unchanged(
+pub(super) async fn unchanged(
     ctx: &SessionContext,
     catalog: &Arc<dyn Catalog>,
     table: &Table,
