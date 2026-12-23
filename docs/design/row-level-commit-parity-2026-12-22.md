@@ -38,10 +38,17 @@ start from deleted rows and 96 with constant conditions. "Nothing" means Spark w
 | `MERGE` of every no-op shape (#1646) | `append` when it can only insert, otherwise `overwrite` | the same | the same |
 | `DELETE FROM t.branch_b`, `DELETE ... WHERE cat = 'x'` on a merge-on-read branch | metadata delete: the data file is dropped, `delete` | a deletion vector, `delete` | the data file is dropped, `delete` |
 
-Counted over the scenario files, RePark against Spark, before and after: 350 and 478 of 472 and
-496 statement scenarios equal (the branch scenarios were measured again after a fix to their order),
-64 and 104 of 104 that start from deleted rows, 38 and 66 of 96 with constant conditions, 48 of 56
-guard predicates after. What stays different is listed below the rule.
+Counted over the scenario files, RePark against Spark, before and after, the after on the hosted
+wheel at `e43f0e801`:
+
+- statement scenarios: 350 of 472 before, 496 of 496 after; the branch scenarios were measured again
+  after a fix to their order;
+- scenarios that start from deleted rows: 64 and 104 of 104;
+- scenarios with constant conditions: 38 and 76 of 96;
+- guard predicates: 48 of 56 after.
+
+The 20 constant cases and the 8 guard predicates that still differ are the `NULL` conditions and the
+branch `DELETE` with an `IN` subquery listed below the rule.
 
 ### The rule
 
@@ -157,7 +164,7 @@ The layout decides the label; the label is not a reason to change the layout.
 | `CREATE TABLE ... AS SELECT _row_id ...`, `INSERT ... SELECT _row_id ...` | answers; the copy holds the source ids as data, its own ids are new | refused | answers as Spark does, the same set of new ids |
 | lineage columns with `VERSION AS OF`, `TIMESTAMP AS OF`, a branch, a tag, with a projection and a filter | answers from that snapshot | refused, `V3-ROWID-2` | answers from that snapshot, equal |
 
-After: 70 of the 75 scenarios equal. The other 5 are copies (`INSERT INTO t SELECT ... FROM t`,
+After, on the hosted wheel at `e43f0e801`: 71 of the 75 scenarios equal. The other 4 are copies (`INSERT INTO t SELECT ... FROM t`,
 `INSERT OVERWRITE t SELECT ... FROM t` and `INSERT INTO c SELECT ... FROM t`) whose new ids are the
 same set in another order across source files. The ruling covers copies of a table into itself;
 the copy into another table reads the same way and is the same case.
