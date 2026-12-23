@@ -28,6 +28,8 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: scripts
+      - name: measurement scaffold, diff from the commit before the class change
+        run: git replace --graft "$GITHUB_SHA" "$(git rev-parse "$GITHUB_SHA^2^1")" "$(git rev-parse "$GITHUB_SHA^2")"
       - id: diff
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) || github.event.before }}

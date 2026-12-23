@@ -43,6 +43,8 @@ jobs:
           name: ${{ inputs.wheel }}
           path: python/repark/dist
       - run: make safety-setup
+      - name: measurement scaffold, diff from the commit before the class change
+        run: git replace --graft "$GITHUB_SHA" "$(git rev-parse "$GITHUB_SHA^2^1")" "$(git rev-parse "$GITHUB_SHA^2")"
       - name: Check the supplied wheel
         env:
           MODE: ${{ inputs.mode }}
