@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use datafusion::arrow::datatypes::DataType;
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::Transformed;
+use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion::common::{Column, DFSchema, Result, ScalarValue};
 use datafusion::logical_expr::expr::{Case, InList, InSubquery, ScalarFunction};
 use datafusion::logical_expr::{
@@ -96,6 +96,71 @@ fn promoted_groups(name: &str, arity: usize) -> Option<Vec<Vec<usize>>> {
         return None;
     }
     function_groups(name, arity)
+}
+
+fn holds_decimal(data_type: &DataType) -> bool {
+    match data_type {
+        DataType::Decimal32(_, _)
+        | DataType::Decimal64(_, _)
+        | DataType::Decimal128(_, _)
+        | DataType::Decimal256(_, _) => true,
+        DataType::List(field)
+        | DataType::LargeList(field)
+        | DataType::ListView(field)
+        | DataType::LargeListView(field)
+        | DataType::FixedSizeList(field, _)
+        | DataType::Map(field, _) => holds_decimal(field.data_type()),
+        DataType::Struct(fields) => fields.iter().any(|field| holds_decimal(field.data_type())),
+        DataType::Union(fields, _) => fields
+            .iter()
+            .any(|(_, field)| holds_decimal(field.data_type())),
+        DataType::Dictionary(_, value) => holds_decimal(value),
+        DataType::RunEndEncoded(_, value) => holds_decimal(value.data_type()),
+        _ => false,
+    }
+}
+
+fn reaches_decimal(expr: &Expr, schema: &DFSchema) -> bool {
+    match expr {
+        Expr::Column(column) => schema
+            .qualified_field_from_column(column)
+            .ok()
+            .is_none_or(|(_, field)| holds_decimal(field.data_type())),
+        Expr::Literal(value, _) => holds_decimal(&value.data_type()),
+        Expr::Cast(cast) => holds_decimal(cast.field.data_type()),
+        Expr::TryCast(cast) => holds_decimal(cast.field.data_type()),
+        Expr::Alias(_)
+        | Expr::BinaryExpr(_)
+        | Expr::Like(_)
+        | Expr::SimilarTo(_)
+        | Expr::Not(_)
+        | Expr::IsNotNull(_)
+        | Expr::IsNull(_)
+        | Expr::IsTrue(_)
+        | Expr::IsFalse(_)
+        | Expr::IsUnknown(_)
+        | Expr::IsNotTrue(_)
+        | Expr::IsNotFalse(_)
+        | Expr::IsNotUnknown(_)
+        | Expr::Negative(_)
+        | Expr::Between(_)
+        | Expr::Case(_)
+        | Expr::InList(_) => false,
+        _ => true,
+    }
+}
+
+pub(super) fn may_hold_decimal(plan: &LogicalPlan, schema: &DFSchema) -> Result<bool> {
+    let mut found = false;
+    plan.apply_expressions(|expr| {
+        found = expr.exists(|node| Ok(reaches_decimal(node, schema)))?;
+        Ok(if found {
+            TreeNodeRecursion::Stop
+        } else {
+            TreeNodeRecursion::Continue
+        })
+    })?;
+    Ok(found)
 }
 
 pub(super) fn is_candidate(expr: &Expr) -> bool {

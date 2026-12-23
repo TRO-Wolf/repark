@@ -608,6 +608,7 @@ python/repark/tests/writes/test_enc_1.py	5	0.812
 python/repark/tests/writes/test_exists_over_aggregate_1.py	5	7.010
 python/repark/tests/writes/test_explain_dml_write_1.py	4	3.626
 python/repark/tests/writes/test_fexpr_decimal_filter_write_1.py	2	2.000
+python/repark/tests/writes/test_fexpr_decimal_store_1.py	5	180.000
 python/repark/tests/writes/test_group_by_position_and_literal_keys.py	4	7.322
 python/repark/tests/writes/test_group_by_with_modifier.py	3	9.159
 python/repark/tests/writes/test_grouping_id_mixed_list.py	2	4.731

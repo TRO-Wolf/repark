@@ -13,12 +13,14 @@ use datafusion::logical_expr::{
 };
 use datafusion::optimizer::optimizer::ApplyOrder;
 use datafusion::optimizer::{AnalyzerRule, OptimizerConfig, OptimizerRule};
+use repark_functions::java_double::refit_float_kernel;
 
 use super::decimal_common_type::{
     Mode, Target, array_contains_target, conform_insert, in_subquery_target, literal_digits,
     retarget, retarget_typed, target_of, target_of_types, widen_array_contains,
 };
 use super::decimal_operands::{self, Typing};
+use super::decimal_store;
 
 const ALL_ARGUMENTS: &[&str] = &[
     "coalesce",
@@ -43,13 +45,16 @@ impl AnalyzerRule for SparkDecimalFloatWiden {
         if !plan_widens(&plan, typing.decimals)? {
             return Ok(plan);
         }
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, typing))
-            .data()
+        let stores = decimal_store::planned_stores(&plan)?;
+        let rewritten = plan
+            .transform_up_with_subqueries(|node| rewrite_plan(node, typing))
+            .data()?;
+        decimal_store::restore_stores(rewritten, &stores)
     }
 
     #[allow(clippy::unnecessary_literal_bound)]
     fn name(&self) -> &str {
-        "spark_decimal_float_widen"
+        repark_iceberg::write::operand_types::OPERAND_RULE
     }
 }
 
@@ -274,6 +279,9 @@ fn node_widens(plan: &LogicalPlan, decimals: bool) -> Result<bool> {
         return Ok(false);
     }
     let schema = merged_input_schema(plan);
+    if !decimal_operands::may_hold_decimal(plan, &schema)? {
+        return Ok(false);
+    }
     let mut found = false;
     plan.apply_expressions(|expr| {
         found = expr.exists(|node| {
@@ -731,7 +739,8 @@ fn rewrite_plan(plan: LogicalPlan, typing: Typing) -> Result<Transformed<Logical
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
         let widened = expr.transform_up(|node| {
-            decimal_operands::rewrite_expr(node, &schema, typing)?
+            refit_float_kernel(node, &schema)?
+                .transform_data(|node| decimal_operands::rewrite_expr(node, &schema, typing))?
                 .transform_data(|node| widen_expr(node, &schema, decimals))
         })?;
         Ok(widened.update_data(|node| saved_name.restore(node)))
