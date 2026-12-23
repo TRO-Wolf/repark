@@ -165,7 +165,7 @@ def test_spark_on_the_stand_in_backs_every_entry_that_cites_it() -> None:
         if "glue" in entry["catalogs"]
         and "Spark on the stand-in" in entry["why"] + entry.get("evidence", "")
     ]
-    assert len(cited) == 10
+    assert len(cited) == 9
     for entry in cited:
         for cid in entry["cells"]:
             answer = answers[cid]

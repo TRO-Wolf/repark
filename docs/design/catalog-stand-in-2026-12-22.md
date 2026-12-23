@@ -89,13 +89,13 @@ neither the repository nor a model says how the real service behaves.
 | `DeleteNamespace` | `ConflictException` while a table is in it | model has the error, the case is assumed |
 | `CreateTable` | takes no location, returns `versionToken`; `GetTable` returns `warehouseLocation` | model |
 | the same | the location is a bucket of its own, `s3://<id>--table-s3` | [registry](../spark-sql-iceberg-parity.md) row ORPHAN-S3TABLES-1, measured |
-| the same | a name is `[a-z0-9][a-z0-9_]*`, otherwise `BadRequestException` | assumed |
+| the same | a name is `[a-z0-9][a-z0-9_]*`, otherwise `BadRequestException` | assumed; live cell exists, not yet run |
 | `UpdateTableMetadataLocation` | `ConflictException` for a stale `versionToken`, a new token for each update | model; the client's `commit_transport.rs` |
 | the same | the location must be under the table's warehouse | [registry](../spark-sql-iceberg-parity.md) row S3T-1 |
 | the same | the file must exist, and the text of the refusal | assumed |
 | `RenameTable` | moves the entry, `ConflictException` when the target exists | model has the error, the case is assumed |
 | `DeleteTable` | `NotFoundException` when absent | model |
-| the same | the table's objects go with it | assumed |
+| the same | the table's objects go with it | assumed; live cell exists, not yet run |
 
 ### Glue
 
@@ -107,7 +107,7 @@ neither the repository nor a model says how the real service behaves.
 | `CreateDatabase`, `UpdateDatabase` | keeps `Description`, `LocationUri` and `Parameters`; an update replaces them | model |
 | `CreateDatabase`, `CreateTable` | `AlreadyExistsException` when the name exists | model |
 | the same | a name is stored in lower case | model |
-| all lookups | a name is folded to lower case | assumed: the model says only that the name is lower case |
+| all lookups | a name is folded to lower case | assumed: the model says only that the name is lower case; live cell exists, not yet run |
 | `GetDatabase`, `GetTable`, `GetTables`, `DeleteTable` | `EntityNotFoundException` when absent | model |
 | `GetDatabases`, `GetTables` | pages with `NextToken` | model |
 | the same | 100 entries on a page, ordered by name | assumed |
@@ -225,14 +225,19 @@ one `INT` column `id`.
 | SVC-NOT-FOUND, 1 and 3 cells | both | `DROP TABLE sc.ns.gone` | `PySparkException` with the SDK's debug text | `TABLE_OR_VIEW_NOT_FOUND` |
 | SVC-PATH-REWRITE-TWICE, 2 cells | S3 Tables | two `INSERT`s, then `CALL sc.system.rewrite_table_path(…)` without `staging_location` | 412: a manifest that two snapshots share is staged twice, and a table bucket takes a key once | answers |
 | SVC-NAMESPACE-PROPERTIES, 2 cells | S3 Tables | `CREATE NAMESPACE sc.told COMMENT 'why' LOCATION 's3://…'` | succeeds and keeps neither | kept, or refused on a Hadoop catalog |
-| SVC-GLUE-NAMES, 1 cell | Glue | `CREATE TABLE sc.ns.Mixed (id INT) USING iceberg`, then `SELECT * FROM sc.ns.Mixed` | the create succeeds, the read says `not found` | the table is read |
-| SVC-OTHER-SESSION-TABLE, 1 cell | both | an open session reads a table that another session has created since | `not found`, although `SHOW TABLES` lists it | the Hadoop catalog finds it |
+| SVC-OTHER-SESSION-NAMESPACE, 1 cell | S3 Tables | an open session reads a table in a namespace that another session has created since | `not found`, although `SHOW TABLES` lists it | the Hadoop catalog finds it |
 | SVC-SELF-READ-ORDER, 1 cell | both | `INSERT INTO t SELECT … FROM t`, format version 3 | the new rows get their `_row_id` in an order that changes from run to run | one order, in every run |
 | SVC-PATH-LOAD-SETTINGS, no cell | both | `spark.read.format("iceberg").load("s3://…")` | ignores the session's `fs.s3a.*` settings and uses the default endpoint and credentials | — |
 
 - `DELETE FROM sc.ns.t.branch_b` and every read of a branch work.
-- SVC-OTHER-SESSION-TABLE is described in [unlistable-namespace.md](unlistable-namespace.md). Its cell on
-  Glue stops earlier, at SVC-GLUE-NO-LOCATION. The reproduction covers both catalogs.
+- Pull request #1664 resolves a table by name and fixed two findings. SVC-GLUE-NAMES: Glue finds the table
+  by any spelling of its name, and the cell is the difference `glue-names-lower-case`, because Spark refuses
+  the name at `CREATE`. SVC-OTHER-SESSION-TABLE: an open session finds a table that another session created
+  in a namespace it knew at start. Both reproductions now pass as plain tests. What is left is
+  SVC-OTHER-SESSION-NAMESPACE: the session resolves the namespaces it listed at start, so a namespace created
+  later is not found until a refresh. Its cell on Glue stops earlier, at SVC-GLUE-NO-LOCATION, so the
+  reproduction runs on S3 Tables. [catalog-requests-2026-12-22.md](catalog-requests-2026-12-22.md) has the
+  measurements.
 - SVC-SELF-READ-ORDER has no reproduction test, because one run can answer either way. The matrix compares
   its rows without the order. Spark's own recordings vary in the same way. Whether ruling C-5 covers the
   cell is the owner's decision.
@@ -297,5 +302,6 @@ The three catalogs keep their files in `/dev/shm` where it exists. On a disk the
   workflow shows that the real services answer in this way.
 - The assumptions that matter most, and that one live cell each could settle: the names that S3 Tables takes,
   what `DROP TABLE` leaves in a table bucket, the refusal for an unknown namespace, and how Glue looks up a
-  name with capitals.
+  name with capitals. Three of them now have a live cell, not yet run: the `stand-in-assumptions` leg of
+  [tier2-aws.md](../tier2-aws.md#9-the-stand-in-assumptions-leg-dispatch-only). The unknown namespace has none.
 - One writer. The conflict test has two commits, not a race.

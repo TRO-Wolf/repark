@@ -255,6 +255,33 @@ impl TableMetadataCache {
     }
 }
 
+fn shared_failure(shared: Arc<Error>) -> Error {
+    let rebuilt = Error::new(shared.kind(), shared.message()).with_retryable(shared.retryable());
+    if std::error::Error::source(shared.as_ref()).is_some() {
+        rebuilt.with_source(SharedCause(shared))
+    } else {
+        rebuilt
+    }
+}
+
+#[derive(Debug)]
+struct SharedCause(Arc<Error>);
+
+impl std::fmt::Display for SharedCause {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match std::error::Error::source(self.0.as_ref()) {
+            Some(cause) => write!(formatter, "{cause}"),
+            None => Ok(()),
+        }
+    }
+}
+
+impl std::error::Error for SharedCause {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        std::error::Error::source(self.0.as_ref())
+    }
+}
+
 #[allow(missing_docs)]
 pub async fn load_or_fetch_table_metadata(
     file_io: &FileIO,
@@ -298,9 +325,7 @@ pub async fn load_or_fetch_table_metadata(
                 return Ok(entry.metadata);
             }
             Ok(_) => continue,
-            Err(err) => {
-                return Err(Error::new(err.kind(), err.message()).with_retryable(err.retryable()));
-            }
+            Err(err) => return Err(shared_failure(err)),
         }
     }
 

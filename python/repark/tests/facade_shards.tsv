@@ -184,11 +184,14 @@ python/repark/tests/iceberg/held_frame/test_ice_held_frame_snapshot_1b.py	6	11.1
 python/repark/tests/iceberg/held_frame/test_ice_held_frame_snapshot_1b_d1.py	3	3.653
 python/repark/tests/iceberg/test_alter_table.py	4	0.281
 python/repark/tests/iceberg/test_catalog_findings.py	5	8.000
+python/repark/tests/iceberg/test_catalog_interleave_1.py	1	196.300
 python/repark/tests/iceberg/test_catalog_matrix_ddl.py	4	85.000
 python/repark/tests/iceberg/test_catalog_matrix_proc.py	3	89.000
 python/repark/tests/iceberg/test_catalog_matrix_read_1.py	2	145.000
 python/repark/tests/iceberg/test_catalog_matrix_read_2.py	5	137.000
 python/repark/tests/iceberg/test_catalog_matrix_write.py	1	92.000
+python/repark/tests/iceberg/test_catalog_rebuilt_meanwhile_1.py	4	43.200
+python/repark/tests/iceberg/test_catalog_requests_1.py	5	17.900
 python/repark/tests/iceberg/test_ctas_query_failure_cleanup_1.py	5	5.622
 python/repark/tests/iceberg/test_describe_table.py	0	0.558
 python/repark/tests/iceberg/test_empty_projection_count_1.py	6	2.268
@@ -262,11 +265,12 @@ python/repark/tests/iceberg/test_rp4_c004_to_branch.py	3	0.708
 python/repark/tests/iceberg/test_show_create_table.py	6	0.285
 python/repark/tests/iceberg/test_sql_harden_cutover.py	5	9.345
 python/repark/tests/iceberg/test_stand_in.py	4	12.000
+python/repark/tests/iceberg/test_storage_refusal_1.py	1	5.300
 python/repark/tests/iceberg/test_tblprops_1.py	3	0.152
 python/repark/tests/iceberg/test_time_travel.py	5	4.138
 python/repark/tests/iceberg/test_u11_edge_partition_field.py	1	0.056
 python/repark/tests/iceberg/test_u5_alter_ddl.py	4	0.702
-python/repark/tests/iceberg/test_unlisted_namespace_1.py	2	36.400
+python/repark/tests/iceberg/test_unlisted_namespace_1.py	2	48.000
 python/repark/tests/iceberg/test_update_schema_batch_mismatch_1.py	1	118.509
 python/repark/tests/iceberg/test_v3_cow_dml.py	3	0.743
 python/repark/tests/iceberg/test_v3_create_opt_in.py	2	0.151
@@ -356,6 +360,7 @@ python/repark/tests/parity/test_aws_acceptance_cross_release.py	4	0.000
 python/repark/tests/parity/test_aws_acceptance_ctas_failure.py	6	0.000
 python/repark/tests/parity/test_aws_acceptance_flat_matrix.py	1	0.009
 python/repark/tests/parity/test_aws_acceptance_stale_append.py	1	0.000
+python/repark/tests/parity/test_aws_acceptance_stand_in_assumptions.py	1	0.000
 python/repark/tests/parity/test_catalog_flow.py	6	0.384
 python/repark/tests/parity/test_cross_release_local.py	3	4.283
 python/repark/tests/parity/test_cutover_schema_1.py	6	0.101
@@ -380,6 +385,8 @@ python/repark/tests/parity/test_parity_live_fnp9.py	5	0.000
 python/repark/tests/parity/test_pr_245_revalidation.py	4	0.089
 python/repark/tests/parity/test_pyspark_compat_smoke.py	3	0.000
 python/repark/tests/parity/test_stale_append_harness.py	5	0.174
+python/repark/tests/parity/test_stand_in_assumptions_cleanup.py	1	0.008
+python/repark/tests/parity/test_stand_in_assumptions_local.py	1	2.441
 python/repark/tests/parity/test_v3_acceptance_local.py	1	0.383
 python/repark/tests/perf/test_cache_persist.py	3	2.011
 python/repark/tests/perf/test_dynflatten_bed_gate.py	1	0.077

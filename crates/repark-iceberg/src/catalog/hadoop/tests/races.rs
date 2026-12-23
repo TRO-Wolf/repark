@@ -5,12 +5,12 @@ use iceberg::spec::{DataContentType, DataFile, DataFileBuilder, DataFileFormat, 
 use super::*;
 
 #[derive(Clone, Copy, Debug)]
-enum Meanwhile {
+pub(super) enum Meanwhile {
     Dropped,
     Replaced,
 }
 
-async fn drop_and_maybe_create(bed: &Bed, meanwhile: Meanwhile) -> Vec<String> {
+pub(super) async fn drop_and_maybe_create(bed: &Bed, meanwhile: Meanwhile) -> Vec<String> {
     let other = bed.catalog().await;
     other.drop_table(&name("t")).await.expect("drop");
     if matches!(meanwhile, Meanwhile::Replaced) {
@@ -22,7 +22,7 @@ async fn drop_and_maybe_create(bed: &Bed, meanwhile: Meanwhile) -> Vec<String> {
     left_behind(bed)
 }
 
-fn left_behind(bed: &Bed) -> Vec<String> {
+pub(super) fn left_behind(bed: &Bed) -> Vec<String> {
     let mut found = Vec::new();
     let mut pending = vec![bed.path("ns")];
     while let Some(directory) = pending.pop() {
@@ -39,7 +39,7 @@ fn left_behind(bed: &Bed) -> Vec<String> {
     found
 }
 
-async fn assert_only_the_new_table(bed: &Bed, meanwhile: Meanwhile) {
+pub(super) async fn assert_only_the_new_table(bed: &Bed, meanwhile: Meanwhile) {
     let reader = bed.catalog().await;
     match reader.load_table(&name("t")).await {
         Ok(table) => {
@@ -269,7 +269,7 @@ async fn an_append_whose_file_went_with_a_drop_is_refused() {
     }
 }
 
-fn is_gone(error: &iceberg::Error) -> bool {
+pub(super) fn is_gone(error: &iceberg::Error) -> bool {
     matches!(
         error.kind(),
         ErrorKind::TableNotFound | ErrorKind::NamespaceNotFound

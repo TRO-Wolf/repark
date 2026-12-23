@@ -32,8 +32,8 @@ use iceberg::io::{
 use iceberg::spec::{TableMetadata, TableMetadataBuilder};
 use iceberg::table::Table;
 use iceberg::{
-    CacheScope, Catalog, CatalogBuilder, Error, ErrorKind, MetadataLocation, Namespace,
-    NamespaceIdent, Result, TableCommit, TableCreation, TableIdent, TableMetadataCache,
+    CacheScope, Catalog, CatalogBuilder, CommitPointers, Error, ErrorKind, MetadataLocation,
+    Namespace, NamespaceIdent, Result, TableCommit, TableCreation, TableIdent, TableMetadataCache,
     UNNAMED_CATALOG,
 };
 use iceberg_storage_opendal::OpenDalStorageFactory;
@@ -219,6 +219,7 @@ pub struct GlueCatalog {
     cache_scope: CacheScope,
     shared_object_cache: Option<Arc<ObjectCache>>,
     shared_footer_cache: Option<Arc<ParquetFooterCache>>,
+    commit_pointers: CommitPointers,
     #[cfg(test)]
     outcome_harness: Option<Arc<GlueCommitHarness>>,
     #[cfg(test)]
@@ -337,6 +338,7 @@ impl GlueCatalog {
             cache_scope,
             shared_object_cache: None,
             shared_footer_cache: None,
+            commit_pointers: CommitPointers::default(),
             #[cfg(test)]
             outcome_harness: None,
             #[cfg(test)]
@@ -688,11 +690,15 @@ impl Catalog for GlueCatalog {
     async fn drop_table(&self, table: &TableIdent) -> Result<()> {
         let db_name = validate_namespace(table.namespace())?;
         let table_name = table.name();
-        let dropped_location = self
-            .get_table_pointer(table)
-            .await
-            .ok()
-            .map(|(location, _)| location);
+        let dropped_location = match self.commit_pointers.location_of(table) {
+            Some(location) => Some(location),
+            None => self
+                .get_table_pointer(table)
+                .await
+                .ok()
+                .map(|(location, _)| location),
+        };
+        self.commit_pointers.forget(table);
 
         let builder = self
             .client
@@ -959,6 +965,7 @@ impl Catalog for GlueCatalog {
                 catalog_id: self.config.catalog_id.clone(),
             })
             .await;
+        self.commit_pointers.forget(&table_ident);
         #[cfg(test)]
         if glue_commit_send_landed(&send)
             && let Some(harness) = &self.outcome_harness

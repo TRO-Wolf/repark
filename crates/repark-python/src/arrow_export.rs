@@ -136,7 +136,12 @@ impl Iterator for StreamingBatchReader {
                 block_on_grown_if(runtime, stream.next(), grown)
             } else {
                 Python::attach(|python| {
-                    python.detach(|| block_on_grown_if(runtime, stream.next(), grown))
+                    let polled = python.detach(|| block_on_grown_if(runtime, stream.next(), grown));
+                    let notices = repark_core::statement::take_notices();
+                    if !notices.is_empty() {
+                        drop(crate::fence::emit_notices(python, notices));
+                    }
+                    polled
                 })
             };
             polled.map(|batch| {

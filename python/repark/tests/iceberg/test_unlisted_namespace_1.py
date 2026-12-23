@@ -1,10 +1,21 @@
 from __future__ import annotations
 
 import copy
+import re
+import warnings
 from collections.abc import Callable, Iterator
 
+import pyarrow as pa
 import pytest
-from _fake_table_service import DENIED, THROTTLED, FakeTableService, catalog_settings, denial
+from _fake_catalog_writes import SERVICE_FAILURES
+from _fake_table_service import (
+    ARN,
+    DENIED,
+    THROTTLED,
+    FakeTableService,
+    catalog_settings,
+    denial,
+)
 
 import repark
 from repark import ReparkSession
@@ -16,6 +27,16 @@ KINDS = ("s3tables", "glue")
 LISTING = f"Cannot list the tables of namespace `other`: {DENIED}: {denial('ListTables')}"
 LOAD = f"Cannot load table `other.t`: {DENIED}: {denial('GetTable')}"
 ROWS = [(1,), (2,)]
+INFORMATION_SCHEMA = "datafusion.catalog.information_schema"
+PLACES = {
+    "s3tables": f"table bucket `{ARN}`",
+    "glue": "the Glue Data Catalog of the credentials' account in region `us-east-1`",
+}
+STORAGE_CAUSE = re.compile(
+    r"Cannot load table `other\.t`: Failure in doing io operation, source: PermissionDenied "
+    r'\(persistent\) at read, context: \{ .* \} => S3Error \{ code: "AccessDenied", '
+    r'message: "Access Denied"'
+)
 
 
 @pytest.fixture(scope="module")
@@ -78,11 +99,7 @@ def test_a_session_starts_beside_a_namespace_it_cannot_list(
 ) -> None:
     service.refuse("ListTables", "other")
     session = connect(service, kind)
-    assert sorted(service.take_calls()) == [
-        ("ListNamespaces", ""),
-        ("ListTables", "other"),
-        ("ListTables", "own"),
-    ]
+    assert service.take_calls() == [("ListNamespaces", "")]
     assert rows(session, "c.own.t") == ROWS
     assert rows(session, "c.other.t") == ROWS
     assert [action for action, _ in service.take_calls() if action == "ListTables"] == []
@@ -231,8 +248,9 @@ def test_a_table_whose_files_are_refused_is_named_and_not_reported_as_absent(
     service.unreadable.add("other")
     session = connect(service, kind)
     for statement in ("SELECT * FROM c.other.t", "DESCRIBE TABLE c.other.t"):
-        with pytest.raises(PySparkException, match=r"Cannot load table `other\.t`: "):
+        with pytest.raises(PySparkException, match=r"Cannot load table `other\.t`: ") as error:
             session.sql(statement).collect()
+        assert STORAGE_CAUSE.search(str(error.value)), str(error.value)
     assert session.catalog.tableExists("c.other.t")
     service.unreadable.clear()
     assert rows(session, "c.other.t") == ROWS
@@ -252,10 +270,100 @@ def test_the_native_door_resolves_by_name(
     assert_said_once(error, LOAD)
 
 
+def notes(caught: list[warnings.WarningMessage], fragment: str) -> list[str]:
+    return [str(note.message) for note in caught if fragment in str(note.message)]
+
+
 @pytest.mark.parametrize("kind", KINDS)
-def test_a_refused_list_of_namespaces_still_fails_the_session(
+def test_a_refused_list_of_namespaces_starts_the_session_with_a_warning(
     service: FakeTableService, kind: str
 ) -> None:
     service.refuse("ListNamespaces", "")
-    with pytest.raises(PySparkException, match="s3tables:ListNamespaces"):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        session = connect(service, kind)
+    assert notes(caught, "refused the list of its namespaces") == [
+        f"The catalog `c` at {PLACES[kind]} refused the list of its namespaces, so this "
+        "session looks up each namespace by name when a statement names it and cannot list "
+        f"the namespaces of this catalog: {DENIED}: {denial('ListNamespaces')}"
+    ]
+    assert rows(session, "c.own.t") == ROWS
+    service.refuse("GetTable", "other")
+    with pytest.raises(PySparkException) as error:
+        session.sql("SELECT * FROM c.other.t").collect()
+    assert_said_once(
+        error,
+        f"Cannot load table `other.t` from the catalog `c` at {PLACES[kind]}: "
+        f"{DENIED}: {denial('GetTable')}",
+    )
+
+
+@pytest.mark.parametrize("code", [THROTTLED, *SERVICE_FAILURES])
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_list_of_namespaces_that_fails_for_another_reason_still_fails_the_session(
+    service: FakeTableService, kind: str, code: str
+) -> None:
+    service.refuse("ListNamespaces", "", code)
+    with pytest.raises(PySparkException) as error:
         connect(service, kind)
+    text = str(error.value)
+    expected = f"The catalog `c` at {PLACES[kind]} could not list its namespaces: {code}: "
+    assert text.count(expected) == 1, text
+    assert "raw: Response" not in text
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_wrong_table_bucket_or_account_names_the_catalog_and_the_place_at_the_start(
+    service: FakeTableService, kind: str
+) -> None:
+    service.refuse("ListNamespaces", "", "NotFoundException")
+    with pytest.raises(PySparkException) as error:
+        connect(service, kind)
+    code = {"s3tables": "NotFoundException", "glue": "EntityNotFoundException"}[kind]
+    text = str(error.value)
+    expected = f"The catalog `c` at {PLACES[kind]} could not list its namespaces: {code}: "
+    assert text.count(expected) == 1, text
+    assert "raw: Response" not in text
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_catalog_that_cannot_be_reached_still_fails_the_session(kind: str) -> None:
+    gone = FakeTableService()
+    gone.close()
+    with pytest.raises(PySparkException):
+        connect(gone, kind)
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_native_listing_that_leaves_out_a_namespace_warns_once(
+    service: FakeTableService, kind: str
+) -> None:
+    service.refuse("ListTables", "other")
+    settings = {**catalog_settings(service, kind, "c"), INFORMATION_SCHEMA: "true"}
+    native = PyReparkSession.native(config=settings)
+    listings = (
+        "SHOW TABLES",
+        "SELECT table_catalog, table_schema, table_name FROM information_schema.tables",
+    )
+
+    def listed(query: str) -> tuple[list[str], list[tuple[str, str]]]:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            table = pa.table(native.sql(query)).to_pylist()
+        names = sorted(
+            (row["table_schema"], row["table_name"])
+            for row in table
+            if row["table_catalog"] == "c" and row["table_schema"] != "information_schema"
+        )
+        return notes(caught, "could not be listed"), names
+
+    assert listed(listings[0]) == (
+        [
+            "The tables of namespace `other` in catalog `c` could not be listed, so a listing "
+            f"of tables shows only those this session has named: {LISTING}"
+        ],
+        [("own", "t")],
+    )
+    assert listed(listings[1]) == ([], [("own", "t")])
+    assert pa.table(native.sql("SELECT id FROM c.other.t ORDER BY id")).num_rows == 2
+    assert listed(listings[0]) == ([], [("other", "t"), ("own", "t")])

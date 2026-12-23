@@ -25,6 +25,8 @@ PINNED = {"published_version": RELEASE, "published_sha256": DIGEST}
 SWEEP = "ORPHAN_SWEEP: ${{ vars.AWS_ACCEPTANCE_ORPHAN_SWEEP || 'report' }}"
 IVY_KEY = "ivy-${{ runner.os }}-${{ hashFiles('python/repark/tests/_oracle_pins.py') }}"
 STALE_GROUP = "aws-acceptance-stale-append"
+STAND_IN = "stand-in-assumptions"
+STAND_IN_GROUP = "aws-acceptance-stand-in-assumptions"
 REPO = Path(__file__).resolve().parents[3]
 PARITY = "python/repark/tests/parity"
 DISPATCH_LEGS = {
@@ -190,6 +192,17 @@ SCENARIOS: list[tuple[str, dict[str, Any], set[str], str, str | None]] = [
         for catalog in ("glue", "s3tables")
         for version in ("", RELEASE)
     ],
+    *[
+        (
+            "workflow_dispatch",
+            {"leg": STAND_IN, "catalog": catalog, **PINNED, "published_version": version},
+            {"fetch-published" if version else "build", STAND_IN},
+            STAND_IN_GROUP,
+            "fetch-published" if version else "build",
+        )
+        for catalog in ("glue", "s3tables")
+        for version in ("", RELEASE)
+    ],
 ]
 
 
@@ -218,7 +231,7 @@ def test_each_trigger_runs_its_jobs_in_its_group_on_one_wheel(
 
 def test_every_leg_that_runs_downloads_the_wheel_and_no_build_runs_twice() -> None:
     text = _text()
-    for job in (*LEGS, "flat-matrix"):
+    for job in (*LEGS, "flat-matrix", STAND_IN):
         assert _artifact(_job_block(text, job), "download-artifact") == [
             ("acceptance-wheel", "wheel")
         ]
@@ -258,6 +271,15 @@ def test_every_leg_that_runs_downloads_the_wheel_and_no_build_runs_twice() -> No
             {"build", "flat-matrix-cleanup"},
         ),
         ("workflow_dispatch", {"leg": "stale-append"}, frozenset(), True, {"flat-matrix-cleanup"}),
+        ("workflow_dispatch", {"leg": STAND_IN}, frozenset({"build"}), False, {"build"}),
+        (
+            "workflow_dispatch",
+            {"leg": STAND_IN, "published_version": RELEASE},
+            frozenset({"fetch-published"}),
+            False,
+            {"fetch-published"},
+        ),
+        ("workflow_dispatch", {"leg": STAND_IN}, frozenset(), True, set()),
         ("schedule", {}, frozenset(), True, {"backstop"}),
     ],
 )
@@ -396,7 +418,9 @@ def test_every_spark_job_restores_the_ivy_cache_before_its_first_credential(job:
     assert java < steps.index(ivy)
 
 
-@pytest.mark.parametrize("job", ["flat-matrix-cleanup", "backstop", "ice-read-perf-bench"])
+@pytest.mark.parametrize(
+    "job", ["flat-matrix-cleanup", "backstop", "ice-read-perf-bench", STAND_IN]
+)
 def test_a_job_that_starts_no_spark_restores_no_ivy_cache(job: str) -> None:
     assert ".ivy2" not in _job_block(_text(), job)
 
@@ -505,3 +529,43 @@ def test_the_stale_append_summary_runs_only_on_its_leg_and_after_a_failed_step()
     assert 'RECORDS_NAME = "stale_append.jsonl"' in source
     assert _line(upload, "path") == "${{ runner.temp }}/flat-matrix/*.jsonl"
     assert _line(upload, "if") == "${{ always() }}"
+
+
+def test_the_stand_in_leg_runs_its_module_under_its_own_prefix_and_cleans_up_always() -> None:
+    text = _text()
+    block = _job_block(text, STAND_IN)
+    context = _context("workflow_dispatch", _values("workflow_dispatch", {"leg": STAND_IN}), {})
+    context["github"] |= {"run_id": "77", "run_attempt": "1"}
+    assert _line(block, "REPARK_ACCEPT_LEG") == "si"
+    assert re.search(r"(?m)^    environment: aws-acceptance\s*$", block)
+    assert _needs(block) == list(WHEEL_JOBS)
+    steps = _steps(block)
+    assert "if: github.ref != 'refs/heads/main'" in steps[0]
+    module = f"{PARITY}/test_aws_acceptance_stand_in_assumptions.py"
+    (run,) = [step for step in steps if "--basetemp=" in step]
+    assert module in (_run_script(run) or "") and (REPO / module).is_file()
+    assert 'REPARK_AWS_ACCEPTANCE: "1"' in run
+    (cleanup,) = [step for step in steps if "aws_acceptance_cleanup.py" in step]
+    assert interpolate(_line(cleanup, "RUN_PREFIX"), context) == "testing_r77a1_si_"
+    assert _line(cleanup, "if") == "${{ always() && github.ref == 'refs/heads/main' }}"
+    assert steps.index(run) < steps.index(cleanup)
+    mints = [step for step in steps if CREDENTIALS in step]
+    assert len(mints) == 2 and steps.index(mints[0]) < steps.index(run)
+    assert steps.index(run) < steps.index(mints[1]) < steps.index(cleanup)
+    assert _line(mints[1], "if") == "${{ always() && github.ref == 'refs/heads/main' }}"
+    assert "id-token: write" in block and "persist-credentials: false" in block
+    assert "continue-on-error" not in block and "java" not in block
+
+
+def test_the_stand_in_leg_writes_its_table_and_uploads_its_records_after_any_step() -> None:
+    steps = _steps(_job_block(_text(), STAND_IN))
+    (summary,) = [step for step in steps if step.startswith("name: stand-in assumption summary")]
+    (upload,) = [step for step in steps if "uses: actions/upload-artifact@" in step]
+    assert _line(summary, "if") == "${{ always() }}" and _line(upload, "if") == "${{ always() }}"
+    script = _run_script(summary) or ""
+    assert "${{" not in script
+    assert 'summary="${RUNNER_TEMP}/stand-in-assumptions/stand_in_assumptions.md"' in script
+    assert _line(upload, "path") == "${{ runner.temp }}/stand-in-assumptions/*.jsonl"
+    source = (REPO / PARITY / "test_aws_acceptance_stand_in_assumptions.py").read_text("utf-8")
+    assert 'SUMMARY_NAME = "stand_in_assumptions.md"' in source
+    assert 'RECORDS_NAME = "stand_in_assumptions.jsonl"' in source
