@@ -138,6 +138,7 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/txn/src/transaction/row_delta.rs`, `overwrite_files_operation.rs` and `mod.rs` | The operation of a row delta and of an overwrite comes from one function that follows Iceberg 1.11.0: a row delta that only adds data files is `append` | A merge-on-read MERGE that only adds rows was labelled `overwrite`, where Spark writes `append`. See [the design](../../docs/design/row-level-commit-parity-2026-12-22.md#2-the-operation-of-a-row-level-commit) |
 | `crates/txn/src/transaction/offset_property_retry_tests.rs` and `stage_only_publish_tests.rs` | The tests that pinned the 1.10.0 label expect `append`, and a staged data-only row delta replays onto a moved head | As above |
 | `crates/io/src/write_attempt.rs` and `crates/txn/src/transaction/mod.rs` | A commit that lands tells the write attempt, which forgets the files it recorded until then | A statement that committed once and then failed deleted files of the commit that had landed. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-commit-that-landed) |
+| `crates/scan/src/scan/mod.rs` and `crates/scan/src/scan/context.rs` | `TableScan::plan_files` plans through `plan_stream.rs`. Manifest pruning yields one `ManifestScope` per manifest, and `ManifestFileContext` holds a scope and a sender. `process_data_manifest_entry` and `process_delete_manifest_entry` return their result instead of sending it | Planning decoded every manifest on one processor. See [the measurements](../../docs/perf/iceberg-parallel-planning-2026-12-22.md) |
 
 Added files, written for RePark:
 
@@ -155,6 +156,9 @@ Added files, written for RePark:
 | `crates/txn/src/transaction/commit_operation.rs` | The operation of a row-level commit, with its tests |
 | `crates/txn/src/transaction/landed_commit_tests.rs` | Two commits in one write attempt, the second refused |
 | `crates/catalog/base/src/catalog/commit_freshness.rs` | `fresh_load`, which marks a load that must ask the catalog, and `CommitPointers`, the record of the last pointer read of each table, with their tests |
+| `crates/scan/src/scan/plan_stream.rs` | Plans each manifest in a task of its own: at most the planning limit of them run, in an ordered window of four times the limit |
+| `crates/scan/src/scan/plan_stream_fixture.rs` | Seeded tables and a storage that counts, delays and fails calls, for its tests |
+| `crates/scan/src/scan/plan_stream_tests.rs` | Its tests |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 
