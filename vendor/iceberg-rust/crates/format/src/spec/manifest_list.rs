@@ -17,23 +17,23 @@
 
 //! ManifestList for Iceberg.
 
-use std::collections::HashMap;
 use std::str::FromStr;
 
-use apache_avro::types::Value;
-use apache_avro::{Reader, Writer, from_value};
 use bytes::Bytes;
+use repark_avro::container::ContainerWriter;
 use repark_iceberg_error::{Error, ErrorKind, Result};
 use repark_iceberg_io::{FileIO, OutputFile};
 pub use serde_bytes::ByteBuf;
 use serde_derive::{Deserialize, Serialize};
 
-use self::_const_schema::{MANIFEST_LIST_AVRO_SCHEMA_V1, MANIFEST_LIST_AVRO_SCHEMA_V2};
-use self::_serde::{ManifestFileV1, ManifestFileV2};
 use super::manifest::apply_manifest_list_context;
 use super::{FormatVersion, Manifest, ManifestEntry, ManifestMetadata};
-use crate::spec::manifest_list::_const_schema::MANIFEST_LIST_AVRO_SCHEMA_V3;
-use crate::spec::manifest_list::_serde::ManifestFileV3;
+
+mod codec;
+#[cfg(test)]
+mod differential;
+#[cfg(test)]
+pub(crate) mod oracle;
 
 /// Placeholder for sequence number. The field with this value must be replaced with the actual sequence number before it write.
 pub const UNASSIGNED_SEQUENCE_NUMBER: i64 = -1;
@@ -60,23 +60,7 @@ pub struct ManifestList {
 impl ManifestList {
     /// Parse manifest list from bytes.
     pub fn parse_with_version(bs: &[u8], version: FormatVersion) -> Result<ManifestList> {
-        match version {
-            FormatVersion::V1 => {
-                let reader = Reader::with_schema(&MANIFEST_LIST_AVRO_SCHEMA_V1, bs)?;
-                let values = Value::Array(reader.collect::<std::result::Result<Vec<Value>, _>>()?);
-                from_value::<_serde::ManifestListV1>(&values)?.try_into()
-            }
-            FormatVersion::V2 => {
-                let reader = Reader::new(bs)?;
-                let values = Value::Array(reader.collect::<std::result::Result<Vec<Value>, _>>()?);
-                from_value::<_serde::ManifestListV2>(&values)?.try_into()
-            }
-            FormatVersion::V3 => {
-                let reader = Reader::new(bs)?;
-                let values = Value::Array(reader.collect::<std::result::Result<Vec<Value>, _>>()?);
-                from_value::<_serde::ManifestListV3>(&values)?.try_into()
-            }
-        }
+        codec::read_list(bs, version)
     }
 
     /// Get the entries in the manifest list.
@@ -94,7 +78,7 @@ impl ManifestList {
 pub struct ManifestListWriter {
     format_version: FormatVersion,
     output_file: OutputFile,
-    avro_writer: Writer<'static, Vec<u8>>,
+    writer: ContainerWriter,
     sequence_number: i64,
     snapshot_id: i64,
     next_row_id: Option<u64>,
@@ -105,7 +89,6 @@ impl std::fmt::Debug for ManifestListWriter {
         f.debug_struct("ManifestListWriter")
             .field("format_version", &self.format_version)
             .field("output_file", &self.output_file)
-            .field("avro_writer", &self.avro_writer.schema())
             .finish_non_exhaustive()
     }
 }
@@ -118,15 +101,12 @@ impl ManifestListWriter {
 
     /// Construct a v1 [`ManifestListWriter`] that writes to a provided [`OutputFile`].
     pub fn v1(output_file: OutputFile, snapshot_id: i64, parent_snapshot_id: Option<i64>) -> Self {
-        let mut metadata = HashMap::from_iter([
-            ("snapshot-id".to_string(), snapshot_id.to_string()),
-            ("format-version".to_string(), "1".to_string()),
-        ]);
+        let mut metadata = vec![
+            ("snapshot-id", snapshot_id.to_string()),
+            ("format-version", "1".to_string()),
+        ];
         if let Some(parent_snapshot_id) = parent_snapshot_id {
-            metadata.insert(
-                "parent-snapshot-id".to_string(),
-                parent_snapshot_id.to_string(),
-            );
+            metadata.push(("parent-snapshot-id", parent_snapshot_id.to_string()));
         }
         Self::new(
             FormatVersion::V1,
@@ -145,17 +125,12 @@ impl ManifestListWriter {
         parent_snapshot_id: Option<i64>,
         sequence_number: i64,
     ) -> Self {
-        let mut metadata = HashMap::from_iter([
-            ("snapshot-id".to_string(), snapshot_id.to_string()),
-            ("sequence-number".to_string(), sequence_number.to_string()),
-            ("format-version".to_string(), "2".to_string()),
-        ]);
-        metadata.insert(
-            "parent-snapshot-id".to_string(),
-            parent_snapshot_id
-                .map(|v| v.to_string())
-                .unwrap_or("null".to_string()),
-        );
+        let metadata = vec![
+            ("snapshot-id", snapshot_id.to_string()),
+            ("sequence-number", sequence_number.to_string()),
+            ("format-version", "2".to_string()),
+            ("parent-snapshot-id", text_or_null(parent_snapshot_id)),
+        ];
         Self::new(
             FormatVersion::V2,
             output_file,
@@ -174,23 +149,13 @@ impl ManifestListWriter {
         sequence_number: i64,
         first_row_id: Option<u64>, // Always None for delete manifests
     ) -> Self {
-        let mut metadata = HashMap::from_iter([
-            ("snapshot-id".to_string(), snapshot_id.to_string()),
-            ("sequence-number".to_string(), sequence_number.to_string()),
-            ("format-version".to_string(), "3".to_string()),
-        ]);
-        metadata.insert(
-            "parent-snapshot-id".to_string(),
-            parent_snapshot_id
-                .map(|v| v.to_string())
-                .unwrap_or("null".to_string()),
-        );
-        metadata.insert(
-            "first-row-id".to_string(),
-            first_row_id
-                .map(|v| v.to_string())
-                .unwrap_or("null".to_string()),
-        );
+        let metadata = vec![
+            ("snapshot-id", snapshot_id.to_string()),
+            ("sequence-number", sequence_number.to_string()),
+            ("format-version", "3".to_string()),
+            ("parent-snapshot-id", text_or_null(parent_snapshot_id)),
+            ("first-row-id", text_or_null(first_row_id)),
+        ];
         Self::new(
             FormatVersion::V3,
             output_file,
@@ -204,26 +169,19 @@ impl ManifestListWriter {
     fn new(
         format_version: FormatVersion,
         output_file: OutputFile,
-        metadata: HashMap<String, String>,
+        metadata: Vec<(&str, String)>,
         sequence_number: i64,
         snapshot_id: i64,
         first_row_id: Option<u64>,
     ) -> Self {
-        let avro_schema = match format_version {
-            FormatVersion::V1 => &MANIFEST_LIST_AVRO_SCHEMA_V1,
-            FormatVersion::V2 => &MANIFEST_LIST_AVRO_SCHEMA_V2,
-            FormatVersion::V3 => &MANIFEST_LIST_AVRO_SCHEMA_V3,
-        };
-        let mut avro_writer = Writer::new(avro_schema, Vec::new());
-        for (key, value) in metadata {
-            avro_writer
-                .add_user_metadata(key, value)
-                .expect("Avro metadata should be added to the writer before the first record.");
-        }
+        let metadata: Vec<(&str, &[u8])> = metadata
+            .iter()
+            .map(|(key, value)| (*key, value.as_bytes()))
+            .collect();
         Self {
             format_version,
             output_file,
-            avro_writer,
+            writer: ContainerWriter::new(&codec::schema_text(format_version), &metadata),
             sequence_number,
             snapshot_id,
             next_row_id: first_row_id,
@@ -236,34 +194,23 @@ impl ManifestListWriter {
     /// it will be assigned based on the `next_row_id` of the writer, and the `next_row_id` of the writer will be updated accordingly.
     /// If `first_row_id` is already assigned, it will be validated against the `next_row_id` of the writer.
     pub fn add_manifests(&mut self, manifests: impl Iterator<Item = ManifestFile>) -> Result<()> {
-        match self.format_version {
-            FormatVersion::V1 => {
-                for manifest in manifests {
-                    let manifests: ManifestFileV1 = manifest.try_into()?;
-                    self.avro_writer.append_ser(manifests)?;
-                }
+        let version = self.format_version;
+        for mut manifest in manifests {
+            if version != FormatVersion::V1 {
+                self.assign_sequence_numbers(&mut manifest)?;
             }
-            FormatVersion::V2 | FormatVersion::V3 => {
-                for mut manifest in manifests {
-                    self.assign_sequence_numbers(&mut manifest)?;
-
-                    if self.format_version == FormatVersion::V2 {
-                        let manifest_entry: ManifestFileV2 = manifest.try_into()?;
-                        self.avro_writer.append_ser(manifest_entry)?;
-                    } else if self.format_version == FormatVersion::V3 {
-                        self.assign_first_row_id(&mut manifest)?;
-                        let manifest_entry: ManifestFileV3 = manifest.try_into()?;
-                        self.avro_writer.append_ser(manifest_entry)?;
-                    }
-                }
+            if version == FormatVersion::V3 {
+                self.assign_first_row_id(&mut manifest)?;
             }
+            self.writer
+                .append(|out| codec::put_manifest(out, &manifest, version))?;
         }
         Ok(())
     }
 
     /// Write the manifest list to the output file.
     pub async fn close(self) -> Result<()> {
-        let data = self.avro_writer.into_inner()?;
+        let data = self.writer.finish();
         let mut writer = self.output_file.writer().await?;
         writer.write(Bytes::from(data)).await?;
         writer.close().await?;
@@ -351,6 +298,10 @@ impl ManifestListWriter {
     }
 }
 
+fn text_or_null<T: ToString>(value: Option<T>) -> String {
+    value.map_or_else(|| "null".to_string(), |value| value.to_string())
+}
+
 fn require_row_counts_in_manifest(manifest: &ManifestFile) -> Result<(u64, u64)> {
     let existing_rows_count = manifest.existing_rows_count.ok_or_else(|| {
         Error::new(
@@ -374,6 +325,7 @@ fn require_row_counts_in_manifest(manifest: &ManifestFile) -> Result<(u64, u64)>
 }
 
 /// This is a helper module that defines the schema field of the manifest list entry.
+#[cfg(test)]
 mod _const_schema {
     use std::sync::Arc;
 
@@ -904,6 +856,7 @@ pub struct FieldSummary {
 /// For deserialization the input first gets read into either the [ManifestFileV1] or [ManifestFileV2] struct
 /// and then converted into the [ManifestFile] struct. Serialization works the other way around.
 /// [ManifestFileV1] and [ManifestFileV2] are internal struct that are only used for serialization and deserialization.
+#[cfg(test)]
 pub(super) mod _serde {
     use repark_iceberg_error::{Error, Result};
     pub use serde_bytes::ByteBuf;

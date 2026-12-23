@@ -48,7 +48,7 @@ use apache_avro::{Codec, Schema as AvroSchema, Writer as OcfWriter};
 use arrow_array::{RecordBatch, StructArray};
 use bytes::Bytes;
 use repark_iceberg_error::{Error, ErrorKind, Result};
-use repark_iceberg_format::avro::schema_to_avro_schema;
+use repark_iceberg_format::avro::{sanitize_avro_value_names, schema_to_avro_schema};
 use repark_iceberg_format::spec::{
     DataContentType, DataFileBuilder, DataFileFormat, Literal, RawLiteral, SchemaRef, Struct,
     StructType, Type,
@@ -281,7 +281,7 @@ fn encode_batch_to_values(
 
         let raw_literal = RawLiteral::try_from(literal, &struct_ty)?;
         let value = apache_avro::to_value(raw_literal)
-            .map(repark_avro::name::sanitize_avro_value_names)
+            .map(sanitize_avro_value_names)
             .and_then(|v| v.resolve(avro_schema))
             .map_err(|err| {
                 Error::new(

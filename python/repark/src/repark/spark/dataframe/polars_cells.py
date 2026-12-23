@@ -2,11 +2,151 @@
 
 from __future__ import annotations
 
+import re
+import string
 from typing import Any
 
 _POLARS_NESTED_DEPTH_CAP = 8
 
 _POLARS_SCIENTIFIC_BOUND = 999999.0
+
+_MAX_DECIMAL_PRECISION = 38
+
+_OFFSET_ZONE = re.compile(r"([+-])(\d{2}):?(\d{2})")
+
+_ASCII_LOWER = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
+
+_POLARS_UNITS = {"s": "ms", "ms": "ms", "us": "μs", "ns": "ns"}
+
+_POLARS_NAMES = {
+    "null": "null",
+    "bool": "bool",
+    "int8": "i8",
+    "int16": "i16",
+    "int32": "i32",
+    "int64": "i64",
+    "uint8": "u8",
+    "uint16": "u16",
+    "uint32": "u32",
+    "uint64": "u64",
+    "halffloat": "f16",
+    "float": "f32",
+    "double": "f64",
+    "string": "str",
+    "large_string": "str",
+    "string_view": "str",
+    "binary": "binary",
+    "large_binary": "binary",
+    "binary_view": "binary",
+    "date32[day]": "date",
+    "date64[ms]": "datetime[ms]",
+    "time32[s]": "time",
+    "time32[ms]": "time",
+    "time64[us]": "time",
+    "time64[ns]": "time",
+    "duration[s]": "duration[ms]",
+    "duration[ms]": "duration[ms]",
+    "duration[us]": "duration[μs]",
+    "duration[ns]": "duration[ns]",
+}
+
+_DUCKDB_TOP_NAMES = {
+    "int8": "int8",
+    "int16": "int16",
+    "int32": "int32",
+    "int64": "int64",
+    "uint8": "uint8",
+    "uint16": "uint16",
+    "uint32": "uint32",
+    "uint64": "uint64",
+}
+
+_DUCKDB_NAMES = {
+    "null": '"null"',
+    "bool": "boolean",
+    "int8": "tinyint",
+    "int16": "smallint",
+    "int32": "integer",
+    "int64": "bigint",
+    "uint8": "utinyint",
+    "uint16": "usmallint",
+    "uint32": "uinteger",
+    "uint64": "ubigint",
+    "halffloat": "f16",
+    "float": "float",
+    "double": "double",
+    "string": "varchar",
+    "large_string": "varchar",
+    "string_view": "varchar",
+    "binary": "blob",
+    "large_binary": "blob",
+    "binary_view": "blob",
+    "date32[day]": "date",
+    "date64[ms]": "date",
+    "time32[s]": "time",
+    "time32[ms]": "time",
+    "time64[us]": "time",
+    "time64[ns]": "time_ns",
+    "timestamp[s]": "timestamp_s",
+    "timestamp[ms]": "timestamp_ms",
+    "timestamp[us]": "timestamp",
+    "timestamp[ns]": "timestamp_ns",
+    "duration[s]": "interval",
+    "duration[ms]": "interval",
+    "duration[us]": "interval",
+    "duration[ns]": "interval",
+    "month_day_nano_interval": "interval",
+}
+
+_DUCKDB_KEYWORD_TEXT = (
+    "abort absolute access action add admin after aggregate all also alter always analyse "
+    "analyze and anti any approx array as asc asof assertion assignment asymmetric at attach "
+    "attribute authorization backward before begin between bigint binary bit boolean both by "
+    "cache call called cascade cascaded case cast catalog centuries century chain char "
+    "character characteristics check checkpoint class close cluster coalesce collate "
+    "collation column columns comment comments commit committed compression concurrently "
+    "configuration conflict connect connection constraint constraints content continue "
+    "conversion copy cost create cross csv cube current cursor cycle data database day days "
+    "deallocate dec decade decades decimal declare default defaults deferrable deferred "
+    "definer delete delimiter delimiters depends desc describe destroy detach dictionary "
+    "disable discard disconnect distance distinct do document domain double drop each else "
+    "enable encoding encrypted end enum error escape event exact except exclude excluding "
+    "exclusive execute exists explain export export_state extension extensions external "
+    "extract false family fetch filter first float following for force foreign forward "
+    "freeze from full function functions generated glob global grant granted group grouping "
+    "grouping_id groups handler having header hold hour hours identity if ignore ilike "
+    "immediate immutable implicit import in include including increment index indexes "
+    "inherit inherits initially inline inner inout input insensitive insert install instead "
+    "int integer intersect interval into invoker is isnull isolation join json key label "
+    "lambda language large last lateral leading leakproof left level like limit listen load "
+    "local location lock locked logged macro map mapping match matched materialized maxvalue "
+    "merge method microsecond microseconds millennia millennium millisecond milliseconds "
+    "minute minutes minvalue mode month months move name names national natural nchar "
+    "nearest new next no none not nothing notify notnull nowait null nullif nulls numeric "
+    "object of off offset oids old on only operator option options or order ordinality "
+    "others out outer over overlaps overlay overriding owned owner parallel parser partial "
+    "partition partitioned passing password percent persistent pivot pivot_longer "
+    "pivot_wider placing plans policy position positional pragma preceding precision prepare "
+    "prepared preserve primary prior privileges procedural procedure program publication "
+    "qualify quarter quarters quote range read real reassign recheck recursive ref "
+    "references referencing refresh register reindex relative release rename repeatable "
+    "replace replica reset resource resources respect restart restrict returning returns "
+    "revoke right role rollback rollup row rows rule sample savepoint schema schemas scope "
+    "scroll search second seconds secret secure security select semi sequence sequences "
+    "serializable server session set setof sets share show similar similarity simple skip "
+    "smallint snapshot some sorted source sql stable standalone start statement statistics "
+    "stdin stdout storage stored strict strip struct subscription substring summarize "
+    "symmetric sysid system table tables tablesample tablespace target temp template "
+    "temporary text then ties time timestamp to trailing transaction transform treat trigger "
+    "trim true truncate trusted try_cast tuple type types unbounded uncommitted unencrypted "
+    "union unique unknown unlisten unlogged unpack unpivot until update use user using "
+    "vacuum valid validate validator value values varchar variable variadic varying verbose "
+    "version view views virtual volatile week weeks when where whitespace window with within "
+    "without work wrapper write xml xmlattributes xmlconcat xmlelement xmlexists xmlforest "
+    "xmlnamespaces xmlparse xmlpi xmlroot xmlserialize xmltable year years yes zone "
+)
+
+_DUCKDB_KEYWORDS = frozenset(_DUCKDB_KEYWORD_TEXT.split())
 
 
 def _polars_short_sci(negative: bool, int_part: str, int_digits: int) -> str:
@@ -179,64 +319,126 @@ def _table_to_cell_rows(
 
 def _arrow_pa_type_label(arrow_type: Any, *, style: str) -> str:
     """Map a ``pyarrow.DataType`` to a polars- or duckdb-style display label."""
+    if style == "polars":
+        return _polars_type_label(arrow_type)
+    return _duckdb_type_label(arrow_type, top=True)
+
+
+def _polars_zone(zone: str) -> str | None:
+    if zone in {"+00:00", "utc"}:
+        return "UTC"
+    if zone[:1] not in {"+", "-"}:
+        return zone
+    offset = _OFFSET_ZONE.fullmatch(zone)
+    if offset is None:
+        return None
+    sign, hours, minutes = offset.groups()
+    if minutes != "00" or int(hours) > (14 if sign == "+" else 12):
+        return None
+    return f"Etc/GMT{'-' if sign == '+' else '+'}{int(hours)}"
+
+
+def _is_variable_list(arrow_type: Any) -> bool:
     import pyarrow.types as pat
 
-    if pat.is_int8(arrow_type):
-        return "i8" if style == "polars" else "int8"
-    if pat.is_int16(arrow_type):
-        return "i16" if style == "polars" else "int16"
-    if pat.is_int32(arrow_type):
-        return "i32" if style == "polars" else "int32"
-    if pat.is_int64(arrow_type):
-        return "i64" if style == "polars" else "int64"
-    if pat.is_uint8(arrow_type):
-        return "u8" if style == "polars" else "uint8"
-    if pat.is_uint16(arrow_type):
-        return "u16" if style == "polars" else "uint16"
-    if pat.is_uint32(arrow_type):
-        return "u32" if style == "polars" else "uint32"
-    if pat.is_uint64(arrow_type):
-        return "u64" if style == "polars" else "uint64"
-    if pat.is_float16(arrow_type) or pat.is_float32(arrow_type):
-        return "f32" if style == "polars" else "float"
-    if pat.is_float64(arrow_type):
-        return "f64" if style == "polars" else "double"
-    if pat.is_boolean(arrow_type):
-        return "bool" if style == "polars" else "boolean"
-    if (
-        pat.is_string(arrow_type)
-        or pat.is_large_string(arrow_type)
-        or getattr(pat, "is_string_view", lambda _t: False)(arrow_type)
-    ):
-        return "str" if style == "polars" else "varchar"
-    if pat.is_date(arrow_type):
-        return "date"
-    if pat.is_timestamp(arrow_type):
-        if style != "polars":
-            return "timestamp"
-        unit_labels = {"s": "ms", "ms": "ms", "us": "μs", "ns": "ns"}
-        unit = unit_labels.get(arrow_type.unit, arrow_type.unit)
-        if arrow_type.tz is not None:
-            return f"datetime[{unit}, {arrow_type.tz}]"
-        return f"datetime[{unit}]"
-    if (pat.is_time32(arrow_type) or pat.is_time64(arrow_type)) and style == "polars":
-        return "time"
-    if pat.is_decimal(arrow_type):
-        precision = arrow_type.precision
-        scale = arrow_type.scale
-        if style == "polars":
-            return f"decimal[{precision},{scale}]"
-        return f"decimal({precision},{scale})"
-    if style == "polars" and pat.is_struct(arrow_type):
-        return f"struct[{arrow_type.num_fields}]"
-    if style == "polars" and (
+    return (
         pat.is_list(arrow_type)
         or pat.is_large_list(arrow_type)
-        or pat.is_fixed_size_list(arrow_type)
-    ):
-        inner = _arrow_pa_type_label(arrow_type.value_field.type, style=style)
-        return f"list[{inner}]"
-    return _style_type_label(str(arrow_type), style=style)
+        or pat.is_list_view(arrow_type)
+        or pat.is_large_list_view(arrow_type)
+    )
+
+
+def _polars_type_label(arrow_type: Any) -> str:
+    import pyarrow.types as pat
+
+    named = _POLARS_NAMES.get(str(arrow_type))
+    if named is not None:
+        return named
+    if pat.is_decimal(arrow_type):
+        if arrow_type.precision > _MAX_DECIMAL_PRECISION:
+            return f"decimal({arrow_type.precision},{arrow_type.scale})"
+        return f"decimal[{arrow_type.precision},{arrow_type.scale}]"
+    if pat.is_fixed_size_binary(arrow_type):
+        return "binary"
+    if pat.is_timestamp(arrow_type):
+        unit = _POLARS_UNITS[arrow_type.unit]
+        if arrow_type.tz is None:
+            return f"datetime[{unit}]"
+        zone = _polars_zone(arrow_type.tz)
+        if zone is None:
+            return _duckdb_type_label(arrow_type, top=True)
+        return f"datetime[{unit}, {zone}]"
+    if pat.is_interval(arrow_type):
+        return _duckdb_type_label(arrow_type, top=True)
+    if pat.is_dictionary(arrow_type):
+        value_type = arrow_type.value_type
+        if _POLARS_NAMES.get(str(value_type)) == "str":
+            return "cat"
+        return _polars_type_label(value_type)
+    if pat.is_fixed_size_list(arrow_type):
+        sizes: list[str] = []
+        element = arrow_type
+        while pat.is_fixed_size_list(element):
+            sizes.append(str(element.list_size))
+            element = element.value_type
+        shape = sizes[0] if len(sizes) == 1 else "(" + ", ".join(sizes) + ")"
+        return f"array[{_polars_type_label(element)}, {shape}]"
+    if _is_variable_list(arrow_type):
+        return f"list[{_polars_type_label(arrow_type.value_type)}]"
+    if pat.is_struct(arrow_type):
+        return f"struct[{arrow_type.num_fields}]"
+    if pat.is_map(arrow_type):
+        key = _polars_type_label(arrow_type.key_type)
+        return f"map[{key}, {_polars_type_label(arrow_type.item_type)}]"
+    return _style_type_label(str(arrow_type), style="polars")
+
+
+def _duckdb_identifier(name: str) -> str:
+    plain = (
+        name != ""
+        and not name[0].isdigit()
+        and all(char.isascii() and (char.isalnum() or char == "_") for char in name)
+        and name.lower() not in _DUCKDB_KEYWORDS
+    )
+    text = name if plain else '"' + name.replace('"', '""') + '"'
+    return text.translate(_ASCII_LOWER)
+
+
+def _duckdb_type_label(arrow_type: Any, *, top: bool) -> str:
+    import pyarrow.types as pat
+
+    key = str(arrow_type)
+    if top and key in _DUCKDB_TOP_NAMES:
+        return _DUCKDB_TOP_NAMES[key]
+    named = _DUCKDB_NAMES.get(key)
+    if named is not None:
+        return named
+    if pat.is_decimal(arrow_type):
+        return f"decimal({arrow_type.precision},{arrow_type.scale})"
+    if pat.is_fixed_size_binary(arrow_type):
+        return "blob"
+    if pat.is_timestamp(arrow_type):
+        return "timestamptz_ns" if arrow_type.unit == "ns" else "timestamp with time zone"
+    if pat.is_dictionary(arrow_type):
+        return _duckdb_type_label(arrow_type.value_type, top=top)
+    if pat.is_fixed_size_list(arrow_type):
+        element = _duckdb_type_label(arrow_type.value_type, top=False)
+        return f"{element}[{arrow_type.list_size}]"
+    if _is_variable_list(arrow_type):
+        return _duckdb_type_label(arrow_type.value_type, top=top) + "[]"
+    if pat.is_struct(arrow_type):
+        if arrow_type.num_fields == 0:
+            return "struct"
+        fields = ", ".join(
+            f"{_duckdb_identifier(field.name)} {_duckdb_type_label(field.type, top=False)}"
+            for field in arrow_type
+        )
+        return f"struct({fields})"
+    if pat.is_map(arrow_type):
+        key_label = _duckdb_type_label(arrow_type.key_type, top=False)
+        return f"map({key_label}, {_duckdb_type_label(arrow_type.item_type, top=False)})"
+    return _style_type_label(key, style="duckdb")
 
 
 def _style_type_label(type_key: str, *, style: str) -> str:

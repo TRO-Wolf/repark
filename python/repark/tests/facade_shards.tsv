@@ -36,6 +36,7 @@ python/repark/tests/dataframe/test_display_bridge_1.py	2	0.153
 python/repark/tests/dataframe/test_display_lazy_1.py	3	1.051
 python/repark/tests/dataframe/test_display_polars_default.py	1	0.604
 python/repark/tests/dataframe/test_display_styles.py	1	0.372
+python/repark/tests/dataframe/test_display_type_labels.py	1	0
 python/repark/tests/dataframe/test_drop_duplicates_schema.py	1	0.712
 python/repark/tests/dataframe/test_dynamic_flatten.py	4	2.317
 python/repark/tests/dataframe/test_dynamic_flatten_divergences.py	1	0.166
@@ -61,6 +62,7 @@ python/repark/tests/dataframe/test_join_condition_refusals_1.py	2	1.482
 python/repark/tests/dataframe/test_join_parity.py	5	0.441
 python/repark/tests/dataframe/test_n2_plan_collapse.py	6	0.838
 python/repark/tests/dataframe/test_na_rename.py	2	0.375
+python/repark/tests/dataframe/test_notebook_display.py	1	0
 python/repark/tests/dataframe/test_offset_nested_sort_1.py	3	2.459
 python/repark/tests/dataframe/test_parity3.py	6	0.018
 python/repark/tests/dataframe/test_pivot.py	3	0.768
@@ -207,6 +209,8 @@ python/repark/tests/iceberg/test_ice_ddl_alter_2.py	2	0.977
 python/repark/tests/iceberg/test_ice_ddl_clauses_1.py	3	0.290
 python/repark/tests/iceberg/test_ice_drop_ns_1.py	3	0.324
 python/repark/tests/iceberg/test_ice_error_conditions_1.py	6	0.006
+python/repark/tests/iceberg/test_ice_failed_row_level_1.py	2	6
+python/repark/tests/iceberg/test_ice_failed_store_write_1.py	2	4
 python/repark/tests/iceberg/test_ice_hadoop_vn_1.py	3	84.639
 python/repark/tests/iceberg/test_ice_idless_late_file_1.py	6	0.638
 python/repark/tests/iceberg/test_ice_idless_struct_1.py	6	0.578
@@ -219,8 +223,6 @@ python/repark/tests/iceberg/test_ice_mt_reader_1.py	5	1.040
 python/repark/tests/iceberg/test_ice_nan_pushdown_1.py	3	5.312
 python/repark/tests/iceberg/test_ice_nested_evo_1.py	1	4.504
 python/repark/tests/iceberg/test_ice_nested_evo_1_schema.py	0	1.223
-python/repark/tests/iceberg/test_ice_failed_row_level_1.py	2	6
-python/repark/tests/iceberg/test_ice_failed_store_write_1.py	2	4
 python/repark/tests/iceberg/test_ice_page_prune_1.py	6	16.790
 python/repark/tests/iceberg/test_ice_procedures_1.py	2	1.713
 python/repark/tests/iceberg/test_ice_procs_route_1.py	4	1.285
@@ -245,8 +247,8 @@ python/repark/tests/iceberg/test_ice_views_6_temp_errors.py	0	2.574
 python/repark/tests/iceberg/test_iceberg_hygiene.py	0	0.157
 python/repark/tests/iceberg/test_iceberg_load_path.py	5	3.346
 python/repark/tests/iceberg/test_local_catalog_discovery.py	2	8.0
-python/repark/tests/iceberg/test_local_drop_table.py	2	0
 python/repark/tests/iceberg/test_local_drop_recreate_stale_write_1.py	0	0.756
+python/repark/tests/iceberg/test_local_drop_table.py	2	0
 python/repark/tests/iceberg/test_local_lost_file.py	1	0
 python/repark/tests/iceberg/test_maintenance_call.py	0	0.597
 python/repark/tests/iceberg/test_maintenance_policy_1.py	6	0.131
