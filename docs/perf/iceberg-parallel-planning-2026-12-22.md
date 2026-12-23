@@ -105,3 +105,156 @@ taskset -c 0-15 python python/repark-parity/bench/icescan/plan_cells.py --engine
   python/repark-parity/bench/icescan/plan_cells.py --engine repark --cell prune_files \
   --bed beds/m10000 --reps 2 --cpus 16
 ```
+
+## 2. Design
+
+### What runs where
+
+`TableScan::plan_files` keeps its signature and its first steps: the scan event, the manifest
+list, the metrics counters and manifest pruning by partition summary. Pruning yields one
+`ManifestScope` per surviving manifest, in the order of today's plan: delete manifests first, then
+data manifests, each group in manifest-list order. The new module
+`vendor/iceberg-rust/crates/scan/src/scan/plan_stream.rs` turns that list into the stream:
+
+1. **One task per manifest.** A job reads one manifest, decodes it, builds its entry contexts and
+   evaluates every entry. A delete manifest yields its delete contexts. A data manifest yields
+   its file scan tasks, each with its deletes and residual. The job is spawned on the runtime, so
+   different manifests decode on different worker threads.
+2. **An ordered window.** At most `W` jobs exist at once. The stream takes their results in
+   manifest order and starts the next job only when it takes one, as `buffered(W)` does. `W` is
+   the planning limit below.
+3. **The delete index is fed in order.** When the stream takes the result of a delete manifest,
+   it sends that manifest's delete contexts into the index channel. After the last delete manifest
+   it closes the channel, and the index publishes. With no delete manifest the channel closes when
+   the stream is built.
+4. **A data job waits for the index.** It evaluates its entries in order and, for each survivor,
+   asks the index for its deletes, which waits until the index is published. Delete manifests are
+   first in the window, so the stream reaches every delete result before it waits for any data
+   job: the wait cannot deadlock.
+5. **The stream yields each data manifest's tasks in entry order,** then moves to the next.
+
+No extra task drives the stream. The consumer's polls move it, so a slow consumer slows planning.
+
+### Why spawned tasks and not the blocking pool
+
+The read and the decode are one call, `ManifestFile::load_manifest_parts_with_schema_fallback`
+through the manifest cache. That call is async and lives in the format crate, which package I6
+replaces, so it cannot be split into an I/O half and a CPU half here. A spawned task runs the whole
+call on a runtime worker. A decode of a manifest of ten entries takes about 0.5 ms, a size a
+runtime worker can take between two awaits. The blocking pool would need a `block_on` inside a
+blocking thread for the async call, and its threads (up to 512) are not bounded by processors.
+
+### The planning limit
+
+`W = max(1, min(manifest-file limit, manifest-entry limit))`.
+
+| Limit | Set by | Default | Effect on planning |
+|---|---|---|---|
+| manifest files | `TableScanBuilder::with_concurrency_limit(n)` only | the number of processors the process may use (`std::thread::available_parallelism`, which follows the affinity mask) | bounds `W` |
+| manifest entries | `with_concurrency_limit(n)`, `with_manifest_entry_concurrency_limit(n)` | the same | bounds `W` |
+| data files | `with_concurrency_limit(n)`, `with_data_file_concurrency_limit(n)` | the same | none: it bounds data-file reads |
+
+The jobs run on the runtime's workers, so planning uses at most `min(W, workers)` processors. The
+Python binding builds one multi-thread runtime with the default worker count, the number of
+processors the process may use.
+
+Where a RePark user sets it:
+
+- **A read** (`SELECT`, the source of `INSERT ... SELECT`, `CREATE TABLE ... AS SELECT`, counts)
+  plans through `IcebergTableScan::plan`, which sets none of the planning limits. The limit is the
+  number of processors the process may use. `iceberg.data_file_concurrency` and
+  `spark.sql.shuffle.partitions` reach only `with_data_file_concurrency_limit`.
+- **The target scan of `MERGE`, `DELETE` and `UPDATE`** (`TargetScanStream`) passes
+  `repark.scan.concurrency-limit` to `with_concurrency_limit`, so that setting is the planning
+  limit there. Unset, the limit is the number of processors. The golden recorder sets it to 1.
+- Nothing in RePark calls `with_manifest_entry_concurrency_limit`.
+
+### Memory
+
+The window bounds everything planning holds: at most `W` manifests are decoded at a time, and the
+results of at most `W` manifests wait to be taken. Each result is one manifest's tasks, so the
+bound is `W` times the largest manifest. No channel is unbounded. The delete index still holds
+every delete file, as before. `plan_tasks` still collects every task before it bin-packs, as
+before: bin packing is out of scope.
+
+### Order
+
+**Rule: at every limit the stream has exactly the order it has at limit 1** — data manifests in
+manifest-list order, entries in manifest order. Each task's deletes come from an index fed in that
+same order, so their order is that of limit 1 too.
+
+Today the order at limit 1 is that order, and at a higher limit it is the order in which reads and
+decodes happen to finish. What depends on it:
+
+| Caller | What the order decides | Observable |
+|---|---|---|
+| `IcebergTableScan::plan` → `plan_partition_work` → `plan_tasks` | bin packing with a lookback of 10 is order-sensitive, and groups go round-robin to partitions. That decides which partition reads which files | row order of a query without `ORDER BY`, the rows a `LIMIT` without `ORDER BY` returns, the files and the version 3 row ids an `INSERT ... SELECT` or `CREATE TABLE ... AS SELECT` writes |
+| `file_groups.rs`, copy-on-write `DELETE` and `UPDATE` | tasks are cut into groups by cumulative size in stream order | which files are rewritten together, so the files the statement writes |
+| `TargetScanStream` (`MERGE`, row-level `DELETE` and `UPDATE`) | the order the target files are read | the files written and the row order inside them |
+| `TableScan::to_arrow`, `to_arrow_with_file_partitions`, `lineage_columns.rs` | the order files are handed to the reader | row order of the result |
+| `rewrite_data_files_branch.rs`, `partition_key_audit.rs` | candidate list order | the grouping of a rewrite on a branch; which offending file an audit names first |
+| `count`, `exact_table_row_count`, the tests in `append.rs` and `position_delete_batch.rs`, `window.rs` (sorts by path) | nothing | no |
+
+With the rule none of these depends on scheduling any more. That is stricter than Java, whose
+`ParallelIterable` returns tasks in completion order.
+
+Not covered by the rule: the data reader (`ArrowReader` with a data-file limit above 1) and the
+writers interleave rows of several files by completion. The rule removes the planner's share of
+run-to-run differences, not theirs. Whether that is enough for SVC-SELF-READ-ORDER is measured
+in section 3.
+
+### Errors
+
+A job that fails sets a shared flag, and no new job starts after it. The stream still takes the
+results before the failed position in order, so it yields exactly the tasks that limit 1 yields
+before that manifest, then the error, then ends. If several manifests fail, the error of the first
+in manifest order is the one reported, the same as at limit 1. On the error the stream drops its
+window, which aborts every job still running.
+
+A delete manifest that fails before the index is complete marks the index failed while the
+stream still holds the index channel, and only then drops the channel, so the index can never
+publish a partial delete set. A data task is only ever built after the last delete manifest was
+fed, so when any delete manifest fails no data task reaches the caller.
+
+### Cancellation
+
+Each job holds an abort handle, and the window holds the jobs. Dropping the stream drops the
+window, which aborts every job: a job that has not started never reads, and a job inside a read
+stops at its next poll. If the stream is dropped before the delete index is complete, it marks the
+index failed first, for the same reason as above. The index's own populate task then ends with its
+channel. No task outlives the stream. Before this change, the three planning tasks were detached
+and stopped only when a send to a closed channel failed, so a read already started ran to its end.
+
+### What is taken from Iceberg Java
+
+`ManifestGroup.planFiles` builds the delete index first, on a thread pool, and then plans data
+manifests through `ParallelIterable`: one task per manifest, on the worker pool, whose size defaults
+to the number of processors. Since 1.6 the queue between them is bounded and a task that finds it
+full yields; `close()` cancels the outstanding tasks, and the first task failure is rethrown to the
+consumer.
+
+Taken: one task per manifest as the unit of work, the processor count as the default, a bound on
+what waits for the consumer, and cancellation of the rest on close or on the first failure. Not
+taken: Java's completion order (see the rule above), and the barrier before data manifests: here
+data manifests are read and decoded while the delete manifests are, and only the building of their
+tasks waits for the index.
+
+### The earlier per-entry spawn
+
+`incremental.rs` records that "a nested per-entry `spawn` added overhead but no parallelism past
+the limit". The measurement in section 1 says why: the decode is 88 % of the wall and happens
+before any entry exists, inside the one task that fetched the manifest. Spawning per entry could
+only spread the evaluation, which is 1 to 2 % of the wall, at a cost of one spawn per microsecond
+of work. This design spawns per manifest, about 0.5 ms of work per spawn, and moves the decode
+into the spawned task.
+
+### Small tables
+
+A table with one manifest spawns one job and no driver. Before, the same plan spawned three tasks
+and passed every entry through two channels. Section 3 measures one and ten manifests.
+
+### Still planned on one processor
+
+The incremental append and changelog scans in `incremental.rs`, the metadata tables under
+`inspect/`, and `PlanContext::try_for_each_data_file` keep their own pipelines. They share the
+manifest pruning that this change moves into `ManifestScope`, not the planner.
