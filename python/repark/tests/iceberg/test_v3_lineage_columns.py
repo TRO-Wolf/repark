@@ -214,7 +214,6 @@ def test_facade_qualified_and_aliased_single_table_lineage(tmp_path: Path) -> No
 
 
 def test_facade_cte_and_subquery_refuse_v3_rowid2_and_time_travel_answers(tmp_path: Path) -> None:
-    """CTE and subquery forms naming lineage refuse V3-ROWID-2; VERSION AS OF answers."""
     from repark import ReparkSession
 
     session = ReparkSession.builder.appName("v3-4-composed-lineage").getOrCreate()
