@@ -45,7 +45,6 @@ pub(crate) struct OverwriteFilesOperation {
 impl SnapshotProduceOperation for OverwriteFilesOperation {
     /// Classify the operation on the REQUESTED sets, like Java `BaseOverwriteFiles.operation()`. Delete-only
     /// gives [`Operation::Delete`], add-only gives [`Operation::Append`], both give [`Operation::Overwrite`].
-    /// An empty overwrite is rejected earlier, so the both-empty arm never commits.
     fn operation(&self) -> Operation {
         // Java `containsDeletes()`: a set row filter counts as a delete before any file resolves.
         let deletes_data_files = !self.delete_paths.is_empty() || self.row_filter.is_some();

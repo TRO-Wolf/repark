@@ -714,7 +714,6 @@ async fn merge_insert_only_cow_stamps_append_m20() {
     );
 }
 
-/// Battery H / M20 — insert-only merge-on-read stamps `overwrite`.
 #[tokio::test]
 async fn merge_insert_only_mor_stamps_append_m20() {
     let warehouse = TempDir::new().expect("temp warehouse");

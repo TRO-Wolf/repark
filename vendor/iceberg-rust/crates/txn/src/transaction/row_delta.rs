@@ -601,7 +601,6 @@ impl TransactionAction for RowDeltaAction {
             .commit(
                 RowDeltaOperation {
                     // Classify on the REQUESTED sets, before the files resolve against the table.
-                    // Java 1.10.0 `BaseRowDelta.operation()` does the same.
                     adds_data_files: !self.added_data_files.is_empty(),
                     adds_delete_files: !self.added_delete_files.is_empty(),
                     removes_delete_files: !self.removed_delete_files.is_empty(),
@@ -755,8 +754,6 @@ struct RowDeltaOperation {
     /// Whether this row delta requested any added delete files (Java `addsDeleteFiles()`).
     adds_delete_files: bool,
     /// Whether this row delta requested any removed delete files (Java `deletesDeleteFiles()`).
-    /// 1.10.0 `operation()` does not consult this. It stays here so this seam documents the full
-    /// request shape, including that a remove-deletes-only commit is not empty.
     removes_delete_files: bool,
     /// The paths of the DATA files this row delta removes (Java `removeRows`). [`Self::delete_files`]
     /// resolves them against the current snapshot's live data entries. An empty set makes
@@ -765,21 +762,7 @@ struct RowDeltaOperation {
 }
 
 impl SnapshotProduceOperation for RowDeltaOperation {
-    /// Classify the operation as Java 1.10.0 `BaseRowDelta.operation()` does:
-    ///
-    /// ```text
-    /// if (addsDeleteFiles() && !addsDataFiles()) return DELETE;
-    /// return OVERWRITE;
-    /// ```
-    ///
-    /// Deletes only gives [`Operation::Delete`]. Everything else gives [`Operation::Overwrite`].
-    ///
-    /// Do not add Java MAIN's leading `APPEND` branch. That branch is a post-1.10.0 addition, and the
-    /// interop oracle pins 1.10.0, whose bytecode has neither the branch nor a `deletes*` term. An
-    /// add-data-only row delta is therefore `Overwrite` here and `Append` on MAIN. Interop cannot see
-    /// the difference, because the oracle appends data with `newFastAppend`.
     fn operation(&self) -> Operation {
-        // 1.10.0 `operation()` ignores `deletesDeleteFiles()`, so this field is deliberately unused.
         let _ = self.removes_delete_files;
         row_level_operation(
             RowLevelCommit::RowDelta,

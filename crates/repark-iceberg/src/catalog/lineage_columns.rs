@@ -49,9 +49,6 @@ pub fn user_field_names(table: &Table) -> Vec<String> {
 }
 
 /// Read-only provider that advertises user columns plus the two v3 lineage metadata columns.
-///
-/// Scans the table's current snapshot. Time-travel plus lineage is `V3-ROWID-2` (refused
-/// at the SQL rewrite); a snapshot-pinned scan is the named follow-up, not this unit.
 #[derive(Debug, Clone)]
 pub struct LineageColumnsTableProvider {
     table: Table,
