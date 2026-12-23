@@ -110,7 +110,7 @@ async fn s3tables_unapplied_commit_on_a_closed_connection_is_unknown_and_keeps_t
 async fn s3tables_refused_commit_connection_is_never_sent_and_not_reconciled() {
     let measured = drill_refused_commit_connection().await;
     assert!(measured.commits().is_empty());
-    assert_eq!(measured.reads(), 2);
+    assert_eq!(measured.reads(), 1);
     assert_eq!(measured.outcome, Err(ErrorKind::Unexpected));
     assert_eq!(measured.marked_snapshots, 0);
     assert_eq!(measured.rows, 0);
@@ -199,7 +199,7 @@ async fn s3tables_client_error_with_an_unmodeled_code_is_definitive_and_not_reco
         Some("v1"),
         Answer::DroppedThenError(400)
     )]);
-    assert_eq!(measured.reads(), 2);
+    assert_eq!(measured.reads(), 1);
     assert_eq!(measured.outcome, Err(ErrorKind::Unexpected));
     assert_eq!(measured.marked_snapshots, 0);
     assert_eq!(measured.rows, 0);
@@ -250,7 +250,7 @@ async fn s3tables_throttled_commit_is_resent_unchanged_and_lands_once() {
     };
     assert_eq!((first, second), (third, third));
     assert_eq!(measured.reads_between_commits(), 0);
-    assert_eq!(measured.reads(), 2);
+    assert_eq!(measured.reads(), 1);
     assert_eq!(measured.outcome, Ok(()));
     assert_eq!(measured.marked_snapshot_ids, vec![first]);
     assert_eq!(measured.rows, ROWS_PER_APPEND);
@@ -273,7 +273,7 @@ async fn s3tables_throttled_on_every_send_fails_terminally_after_three_sends() {
         (Some("v1"), Answer::DroppedThenError(429)),
         (Some("v1"), Answer::DroppedThenError(429)),
     ]);
-    assert_eq!(measured.reads(), 2);
+    assert_eq!(measured.reads(), 1);
     assert_eq!(measured.outcome, Err(ErrorKind::Unexpected));
     let message = measured.message.as_deref().unwrap_or_default();
     assert!(message.contains("nothing was applied"), "{message}");
@@ -313,7 +313,7 @@ async fn s3tables_unreadable_success_reply_after_the_commit_reconciles_as_landed
         Some("v1"),
         Answer::AppliedThenUnreadable
     )]);
-    assert_eq!(measured.reads(), 3);
+    assert_eq!(measured.reads(), 2);
     assert_eq!(measured.outcome, Ok(()));
     assert_eq!(measured.marked_snapshots, 1);
     assert_eq!(measured.rows, ROWS_PER_APPEND);
@@ -326,7 +326,7 @@ async fn s3tables_unreadable_success_reply_before_the_commit_is_unknown_and_keep
         Some("v1"),
         Answer::DroppedThenUnreadable
     )]);
-    assert_eq!(measured.reads(), 3);
+    assert_eq!(measured.reads(), 2);
     assert_eq!(measured.outcome, Err(ErrorKind::CommitStateUnknown));
     assert_eq!(measured.marked_snapshots, 0);
     assert_eq!(measured.rows, 0);

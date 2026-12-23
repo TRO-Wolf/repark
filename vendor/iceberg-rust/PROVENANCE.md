@@ -133,6 +133,7 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/txn/src/transaction/mod.rs` and `commit_status.rs` | The reload in `do_commit` and in `check_commit_status_strict` run under `fresh_load` | Both must read the catalog, never a table the statement holds |
 | `crates/catalog/s3tables/src/catalog.rs` | `get_table_pointer` records the location and version token it read; `resolve_commit_base` sends that token when the commit's base is that location; `update_table`, `publish_replace_table` and `drop_table` forget the record; `drop_table` takes the location to evict from it | The update read the pointer a second time after the commit's reload |
 | `crates/catalog/glue/src/catalog.rs`, `catalog/caches.rs`, `catalog/replace_publish.rs` and `catalog/test_support.rs` | The same for Glue's `VersionId` | As above |
+| `crates/catalog/glue/tests/commit_lost_reply_drill/main.rs` and `endpoint.rs`, `crates/catalog/s3tables/tests/commit_lost_reply_drill/main.rs` and `endpoint.rs` | Each drill expects one table read fewer per commit, and the refused-connection drill refuses the connection after one read | The update takes the version token that the commit's reload read, so it no longer reads the pointer again |
 
 Added files, written for RePark:
 
