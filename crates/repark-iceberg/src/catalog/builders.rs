@@ -20,6 +20,7 @@ use crate::catalog::counting_storage::{
 use crate::catalog::encryption_guard::{EncryptionGuardCatalog, glue_place, s3tables_place};
 use crate::catalog::hadoop::{HadoopCatalog, TableStorageFactory};
 use crate::catalog::location::{file_io_from, storage_factory_for_location};
+use crate::catalog::service_names::ServiceNames;
 
 /// Build the AWS-free in-memory catalog over `warehouse` for local development and tests.
 /// # Errors
@@ -161,6 +162,7 @@ pub async fn glue_catalog_counted<S: BuildHasher>(
             .map_err(iceberg_to_datafusion)?;
         let guarded = EncryptionGuardCatalog::install(Arc::new(catalog));
         EncryptionGuardCatalog::locate(&guarded, glue_place(props));
+        EncryptionGuardCatalog::follow_names(&guarded, ServiceNames::Glue);
         Ok(guarded)
     }
     .instrument(tracing::info_span!(
@@ -203,6 +205,7 @@ pub async fn s3tables_catalog_counted<S: BuildHasher>(
             .map_err(iceberg_to_datafusion)?;
         let guarded = EncryptionGuardCatalog::install(Arc::new(catalog));
         EncryptionGuardCatalog::locate(&guarded, s3tables_place(props));
+        EncryptionGuardCatalog::follow_names(&guarded, ServiceNames::S3Tables);
         Ok(guarded)
     }
     .instrument(tracing::info_span!(

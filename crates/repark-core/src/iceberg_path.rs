@@ -1,5 +1,4 @@
 use std::borrow::Cow;
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use datafusion::datasource::TableProvider;
@@ -14,6 +13,9 @@ use repark_iceberg::catalog::hadoop_versions::{
     newest_listed_version, newest_version_after, read_version_hint,
 };
 #[cfg(test)]
+use std::collections::HashMap;
+
+#[cfg(test)]
 use repark_iceberg::catalog::hadoop_versions::{hadoop_listing_stem, java_hint_version};
 
 use crate::{ReparkSession, engine_err, iceberg_err};
@@ -24,11 +26,9 @@ impl ReparkSession {
         refuse_file_authority(path)?;
         refuse_relative_file_path(path)?;
         let location = local_file_location(path);
-        let file_io = repark_iceberg::catalog::file_io_for_location(
-            &location,
-            &HashMap::<String, String>::new(),
-        )
-        .map_err(engine_err)?;
+        let settings = self.path_storage_settings()?;
+        let file_io = repark_iceberg::catalog::file_io_for_location(&location, &settings)
+            .map_err(engine_err)?;
         let metadata_location = resolve_metadata_location(&file_io, &location, path).await?;
         let table = StaticTable::from_metadata_file(
             &metadata_location,

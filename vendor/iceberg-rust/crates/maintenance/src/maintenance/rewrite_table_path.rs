@@ -103,6 +103,12 @@ const PATH_PROPERTY_KEYS: [&str; 4] = [
     "write.metadata.path",
 ];
 
+#[derive(Default)]
+struct Staged {
+    manifests: HashMap<String, ManifestFile>,
+    position_deletes: HashMap<String, String>,
+}
+
 /// The outcome of a [`RewriteTablePath::execute`] run. Java's
 /// `RewriteTablePathUtil$RewriteResult` plus the staging location and the logical version.
 ///
@@ -188,10 +194,17 @@ impl RewriteTablePath {
         let metadata = self.table.metadata();
 
         let mut copy_plan: Vec<(String, String)> = Vec::new();
+        let mut staged = Staged::default();
 
         for snapshot in metadata.snapshots() {
-            self.rewrite_snapshot(snapshot, file_io, source, target, staging, &mut copy_plan)
-                .await?;
+            self.rewrite_snapshot(
+                snapshot,
+                file_io,
+                (source, target, staging),
+                &mut copy_plan,
+                &mut staged,
+            )
+            .await?;
         }
 
         let rewritten_metadata = replace_paths(metadata, source, target)?;
@@ -220,10 +233,9 @@ impl RewriteTablePath {
         &self,
         snapshot: &Snapshot,
         file_io: &FileIO,
-        source: &str,
-        target: &str,
-        staging: &str,
+        (source, target, staging): (&str, &str, &str),
         copy_plan: &mut Vec<(String, String)>,
+        staged: &mut Staged,
     ) -> Result<()> {
         let metadata = self.table.metadata();
         let format_version = metadata.format_version();
@@ -247,6 +259,10 @@ impl RewriteTablePath {
         for manifest_file in manifest_list.entries() {
             let orig_manifest_path = manifest_file.manifest_path.clone();
 
+            if let Some(rewritten) = staged.manifests.get(&orig_manifest_path) {
+                rewritten_manifest_files.push(rewritten.clone());
+                continue;
+            }
             let rewritten = self
                 .rewrite_manifest(
                     manifest_file,
@@ -254,10 +270,13 @@ impl RewriteTablePath {
                     source,
                     target,
                     staging,
-                    snapshot.snapshot_id(),
                     copy_plan,
+                    &mut staged.position_deletes,
                 )
                 .await?;
+            staged
+                .manifests
+                .insert(orig_manifest_path.clone(), rewritten.clone());
             rewritten_manifest_files.push(rewritten);
 
             // The manifest is content-rewritten, so it copies from staging.
@@ -289,8 +308,8 @@ impl RewriteTablePath {
         source: &str,
         target: &str,
         staging: &str,
-        snapshot_id: i64,
         copy_plan: &mut Vec<(String, String)>,
+        staged_deletes: &mut HashMap<String, String>,
     ) -> Result<ManifestFile> {
         let metadata = self.table.metadata();
         let manifest = manifest_file.load_manifest(file_io).await?;
@@ -308,7 +327,7 @@ impl RewriteTablePath {
             format_version,
             content,
             output,
-            Some(snapshot_id),
+            Some(manifest_file.added_snapshot_id),
             schema,
             partition_spec,
         );
@@ -332,17 +351,18 @@ impl RewriteTablePath {
                         &mut writer,
                         entry,
                         file_io,
-                        source,
-                        target,
-                        staging,
+                        (source, target, staging),
                         copy_plan,
+                        staged_deletes,
                     )
                     .await?;
                 }
             }
         }
 
-        let mut rewritten_manifest_file = writer.write_manifest_file().await?;
+        let written = writer.write_manifest_file().await?;
+        let mut rewritten_manifest_file = manifest_file.clone();
+        rewritten_manifest_file.manifest_length = written.manifest_length;
         // The manifest-list entry must point at the target, not at the staging path.
         rewritten_manifest_file.manifest_path =
             new_path(&manifest_file.manifest_path, source, target)?;
@@ -359,10 +379,9 @@ impl RewriteTablePath {
         writer: &mut repark_iceberg_format::spec::ManifestWriter,
         entry: &ManifestEntry,
         file_io: &FileIO,
-        source: &str,
-        target: &str,
-        staging: &str,
+        (source, target, staging): (&str, &str, &str),
         copy_plan: &mut Vec<(String, String)>,
+        staged_deletes: &mut HashMap<String, String>,
     ) -> Result<()> {
         let delete_file = entry.data_file();
         match delete_file.content_type() {
@@ -375,15 +394,21 @@ impl RewriteTablePath {
                 // The parquet pos-delete writer cannot rewrite a Puffin deletion vector record by
                 // record, so a non-parquet delete fails loudly here. The returned path is the copy
                 // plan's `from` for this staged file.
-                let staged_content_path = if delete_file.file_format() == DataFileFormat::Parquet {
-                    self.rewrite_position_delete_content(
-                        delete_file,
-                        file_io,
-                        source,
-                        target,
-                        staging,
-                    )
-                    .await?
+                let staged_content_path = if let Some(staged) = staged_deletes.get(&orig_location)
+                {
+                    staged.clone()
+                } else if delete_file.file_format() == DataFileFormat::Parquet {
+                    let staged = self
+                        .rewrite_position_delete_content(
+                            delete_file,
+                            file_io,
+                            source,
+                            target,
+                            staging,
+                        )
+                        .await?;
+                    staged_deletes.insert(orig_location.clone(), staged.clone());
+                    staged
                 } else {
                     return Err(Error::new(
                         ErrorKind::FeatureUnsupported,

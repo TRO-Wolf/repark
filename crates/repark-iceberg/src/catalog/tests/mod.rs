@@ -11,6 +11,7 @@ mod namespace_drop;
 mod namespace_scoped;
 mod no_overwrite;
 mod refusing_catalog;
+mod service_names;
 mod statement_tables;
 mod unlisted_namespace;
 mod uuid_presentation;

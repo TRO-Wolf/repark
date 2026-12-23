@@ -490,3 +490,48 @@ async fn service_managed_ctas_commit_state_unknown_keeps_table_and_surfaces_clas
         other => panic!("expected Error::CommitStateUnknown, got {other:?}"),
     }
 }
+
+#[tokio::test]
+async fn a_glue_database_without_a_location_holds_a_native_table() {
+    let warehouse = TempDir::new().expect("warehouse");
+    let root = warehouse.path().to_str().expect("utf8").to_string();
+    let handle: Arc<dyn Catalog> = Arc::new(
+        MemoryCatalogBuilder::default()
+            .with_storage_factory(Arc::new(LocalFsStorageFactory))
+            .load(
+                "memory",
+                HashMap::from([(MEMORY_CATALOG_WAREHOUSE.to_string(), root.clone())]),
+            )
+            .await
+            .expect("memory catalog"),
+    );
+    handle
+        .create_namespace(&NamespaceIdent::new("sales".to_string()), HashMap::new())
+        .await
+        .expect("create namespace");
+    let ctx = SessionContext::new();
+    repark_iceberg::catalog::register_iceberg_catalog(&ctx, "gc", handle.clone())
+        .await
+        .expect("register catalog");
+    let mut catalogs = CatalogRegistry::new();
+    catalogs.insert(
+        "gc".to_string(),
+        handle.clone(),
+        LocationPolicy::DatabaseUnderWarehouse {
+            warehouse: root.clone(),
+        },
+    );
+    let read_only = HashSet::new();
+    let engine = || EngineContext::new(&ctx, &catalogs, &read_only);
+    crate::execute(engine(), "CREATE TABLE gc.sales.t (id INT)")
+        .await
+        .expect("create");
+    let table = handle
+        .load_table(&TableIdent::new(
+            NamespaceIdent::new("sales".to_string()),
+            "t".to_string(),
+        ))
+        .await
+        .expect("load");
+    assert_eq!(table.metadata().location(), format!("{root}/sales.db/t"));
+}
