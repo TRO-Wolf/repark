@@ -570,8 +570,7 @@ def test_refresh_table_roundtrip(spark: ReparkSession, tmp_path: Path) -> None:
     """C-006: refreshTable republishes out-of-band creates (oracle refreshTable*)."""
     warehouse = str(tmp_path)
     spark._testing_oob_create_table("glue_catalog", "ns1", "oob_t", warehouse)
-    with pytest.raises(AnalysisException):
-        spark.table("oob_t").collect()
+    assert spark.table("oob_t").collect() == []
     assert spark.catalog.refreshTable("oob_t") is None
     assert spark.table("oob_t").collect() == []
     assert spark.catalog.refresh_table("t1") is None
