@@ -895,9 +895,6 @@ impl TableScan {
             return Ok(None);
         }
 
-        // congratulations! the manifest entry has made its way through the
-        // entire plan without getting filtered out. Create a corresponding
-        // FileScanTask and push it to the result stream
         Ok(Some(manifest_entry_context.into_file_scan_task().await?))
     }
 
@@ -5766,8 +5763,6 @@ pub mod tests {
         let mut fixture = TableTestFixture::new();
         fixture.setup_deadlock_manifests().await;
 
-        // A concurrency limit of 1 sets the channel size to 1. The data manifest has 10 entries,
-        // so it blocks the producer, and the delete manifest is never reached.
         let table_scan = fixture
             .table
             .scan()
