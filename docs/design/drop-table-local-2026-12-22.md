@@ -127,7 +127,11 @@ that are gone. Four rules:
   it answers from what is there: no directory, no table. It ends with the table that is there when it
   answers or with "not found", not with an error about a missing version. A table whose version hint names
   a version that is missing while nothing else touches the table keeps its error, "Metadata file for
-  version N is missing".
+  version N is missing". A commit that finds a later version taken and its own free keeps "this commit
+  would be lost" only while its base version is still the file it read; otherwise the table was dropped
+  meanwhile, and the commit is refused with "No such table". `CREATE TABLE` makes the table's directory
+  again when a drop moves it away between the steps of making it, three times at most, before it reports
+  "Failed to create directory".
 
 A query that has started reads its data files one after the other. If the table is dropped meanwhile, it
 can fail on a missing file, as in Spark. A write that is refused with "No such table" can leave the
@@ -140,13 +144,13 @@ create the directory again.
 
 ### How the catalog tells one file from another
 
-Until December 23 the catalog recognised a file by four values of the file system: device, inode number,
-length and modification time. A table that is dropped and created again gets files that can share all
-four. ext4 hands a freed inode number out again at once, a table created twice by one statement writes
-version files of one length, and file times move in steps: one millisecond on the kernel these were
-measured on, two seconds on FAT. A session that held the dropped table's `v1.metadata.json` in its cache
-was then handed the old metadata for the new table's file, and a commit prepared on the dropped table was
-published on the new one.
+Until this change of 2026-12-22, the catalog recognised a file by four values of the file system:
+device, inode number, length and modification time. A table that is dropped and created again gets files
+that can share all four. ext4 hands a freed inode number out again at once, a table created twice by one
+statement writes version files of one length, and file times move in steps: one millisecond on the kernel
+these were measured on, two seconds on FAT. A session that held the dropped table's `v1.metadata.json` in
+its cache was then handed the old metadata for the new table's file, and a commit prepared on the dropped
+table was published on the new one.
 
 A version file is now recognised by those four values together with the `table-uuid` and
 `last-updated-ms` read from the file itself. Two tables have two UUIDs, and inside one table a version
@@ -169,6 +173,9 @@ Every place that drew the conclusion "this is the file, or the directory, I saw 
 | `identity_of` (`hadoop/commit.rs`) | a staged replacement written at the version's name is the file this session staged | the file's UUID and time must be those of the staged metadata |
 | `committed` and `remember` (`hadoop/commit.rs`, `hadoop/mod.rs`) | the cache entry for the version this session wrote | the identity is the staged file's values with the UUID and time of the metadata written, which is what a later read of that file finds |
 | `current` and `find` (`hadoop/mod.rs`) | a failed lookup looks again only if the `metadata` directory's four values differ before and after the attempt | they draw no conclusion from the directory: a missing or replaced file always starts the lookup over, eight times at most |
+| `refuse_version_gap` (`hadoop/commit.rs`), called by `commit_update` and `publish_beside` | the next version name is free while a later one is taken, so the table has a gap: "this commit would be lost". It asked for the later name and then for the next one, and took both answers for one directory | the gap counts only if the base version is then still the file the commit read, UUID and time included. Otherwise the table was dropped between the two questions, and the commit is refused with "No such table" |
+| `commit_replacement` (`hadoop/commit.rs`), when a later version does not follow a replacement written at the next version name | the file at that name is this session's replacement, so it may be deleted | it is deleted only if its UUID and time are those of the replacement. Otherwise the table was dropped and another one has the name: nothing is deleted, and the replacement is refused with "No such table" |
+| `follows` (`hadoop/commit.rs`), for that replacement | a later version follows the replacement when its metadata log names the version and the replacement's time | the later version must also carry the replacement's table UUID. Version names come back after a drop and a create, and on a fast machine the new table's version and the replacement share a millisecond: CI met that once |
 
 `publish_next_version` (`hadoop/storage.rs`), the write of a staged replacement at the next version name,
 already compared the UUID read from the base file with the UUID of the bytes it writes, and is unchanged.
@@ -248,3 +255,88 @@ Measured December 22, 2026 on a wheel of this change.
 | The 963 older cells | `V3-RL-FILTER` moved to EQUAL, by another commit of the same pull request. No other cell moved |
 | A process killed at each of the 25 file-system changes of one drop | the table was whole twice and gone 23 times. The next drop and `DROP NAMESPACE` left an empty warehouse every time |
 | Four processes that drop, create, write, compact and read one name, 40 rounds | after every round the table was whole, with every snapshot readable, or absent |
+
+### A table dropped and created again
+
+Measured on 2026-12-23 between 06:48Z and 08:11Z (UTC) with `racetest.sh` of the review kit. "Before" is
+a test binary of `staging` `83881e438` with the tests of this change added, "after" one of this change at
+`0a0df9a52`. The tests of `races.rs` ran on processors 16 to 31, one series on ext4 and one on tmpfs at
+the same time, each run of `staging` right before the run of this change. The new tests ran on
+processors 48 to 63. The load of the machine was 8 to 56 at the start of a run.
+
+| Test | ext4, before | ext4, after | tmpfs, before | tmpfs, after |
+|---|---:|---:|---:|---:|
+| `a_commit_never_brings_a_dropped_table_back` | 110 of 2,000 | 0 of 5,000 | 0 of 2,000 | 0 of 5,000 |
+| `a_staged_version_needs_the_table_it_was_staged_on` | 153 of 2,000 | 0 of 5,000 | 0 of 2,000 | 0 of 5,000 |
+| `sessions_that_use_a_table_while_another_drops_it_see_a_whole_table_or_none` | 9 of 2,000 | 0 of 5,000 | 12 of 2,000 | 0 of 5,000 |
+| each of the other three tests of `races.rs` | | 0 of 1,000 | | 0 of 1,000 |
+| `a_change_prepared_on_a_dropped_table_is_refused_by_a_new_file_with_its_four_values` | 1,000 of 1,000 | 0 of 1,000 | 0 of 1,000 | 0 of 1,000 |
+| `a_session_that_holds_the_dropped_table_in_its_cache_reads_the_new_one` | 946 of 1,000 | 0 of 1,000 | 0 of 1,000 | 0 of 1,000 |
+| `every_lookup_ends_with_the_table_that_is_there_or_none_while_the_name_is_dropped_and_created` | 36 of 1,000 | 0 of 1,000 | 92 of 1,000 | 0 of 1,000 |
+
+The two tests of rule 2 failed through the cache. A scratch build of `staging` `b8a2a16db` printed what
+each check saw, in 2,000 runs of each test on ext4. In each of the 22 commits that landed, the lookup of
+the vendored transaction was handed the dropped table's metadata from the cache while the file at the name
+held the new table, so `refuse_another_table_of_the_name` compared the old UUID with itself.
+`commit_update` was handed the same entry, and `StagedFile::require` found the four values it expected,
+equal to the nanosecond. The 3 replacements that landed all wrote beside the base version, through
+`publish_beside` and the same entry. In the same runs the other form was refused by
+`publish_next_version`, which reads the UUID from the base file. The failures of the third test before
+this change name a version file as missing, and left through the lookup loop.
+
+An earlier count, on the first version of this change, found a door that the list above did not have
+then. In 1 of 4,949 runs of the third test on tmpfs a commit was refused with "Cannot commit version 2 of
+table ns.t: that version is missing, but …/v3.metadata.json exists": `refuse_version_gap` had asked for
+`v3`, then for `v2`, and a drop and a create landed between the two questions. Next to it, the
+replacement path deleted the file at its version name on such a gap. On `staging`,
+`a_replacement_never_deletes_a_version_of_the_table_created_since` sees it delete the new table's
+`v2.metadata.json` and answer with that error. The first CI run of that test then met `follows`: on the
+hosted runner the new table's `v2` and the replacement were written in the same millisecond. The test
+now gives them the same millisecond in every run, and fails without the UUID check of `follows`.
+`a_version_gap_is_a_damaged_table_only_while_the_base_is_the_file_the_commit_read` checks the decision
+of `refuse_version_gap` on its own, and `a_commit_into_a_version_gap_is_refused_and_changes_nothing`
+still finds the damaged table's error.
+
+`a_change_prepared_on_a_dropped_table_is_refused_by_a_new_file_with_its_four_values` drops and creates
+the table in one warehouse until the new `v1.metadata.json` has the old file's device, inode number and
+length, gives it the old modification time and checks that the four values agree. Then it commits,
+replaces, or replaces beside the base. Before this change the four values agreed within 6 rounds in each
+of the 1,000 runs on ext4, in the first round in 576 of them, and within 36 rounds in an earlier count
+at a lower load. On tmpfs, which never hands an inode number
+out again, they never agree: the test then publishes after the 64th round and checks the refusal without
+the collision. `a_session_that_holds_the_dropped_table_in_its_cache_reads_the_new_one` does the same
+through two SQL sessions and reads the new table's column and row. Before this change the reader was
+handed the dropped table's metadata and failed on its data file, in each run in which the four values
+agreed within 64 rounds. `every_lookup_ends_with_the_table_that_is_there_or_none_while_the_name_is_dropped_and_created`
+runs `load_table`, `table_exists`, `drop_table`, `create_table` and a commit in five tasks while a sixth
+drops and creates the name 300 times. Before this change a lookup was handed "Failed to read file
+…/v1.metadata.json" or "Metadata file for version 1 is missing", or `CREATE TABLE` "Failed to create
+directory": "File exists" or "No such file or directory".
+
+The two-process race of the review kit, 100 rounds of an `INSERT` writer against a drop, and against a
+drop and a create, gave `PROBLEMS 0` on every wheel of this change. Its writer was refused with "not
+found" or "No such table", and on tmpfs once on the `ci` wheel of `0a0df9a52` (3 times on that of the
+first version, 114 times on a release wheel) with `Failed to read file` of a manifest or a manifest list.
+On `staging` it was 8 times on the `ci` wheel of `818517eec` and 122 times on the release wheel of
+`b8a2a16db`. That release wheel gave `PROBLEMS 1` once on ext4, in a run whose round lines were not kept,
+and `PROBLEMS 0` when run again. Each such file was written 2 to 54 ms before the drop began, and the
+`INSERT` that failed on it ended 3 to 6 ms after it began. That `INSERT` had loaded the table before the
+drop, and read the manifests of the snapshot it follows after the drop took them. This is the case of the
+paragraph after the four rules, and it stays as it was.
+
+The cost, on release builds of `staging` `83881e438` and of this change at `0a0df9a52`, the table with
+one snapshot:
+
+| Process | `strace -f -c`, before | after | `instructions:u`, before | after |
+|---|---:|---:|---:|---:|
+| no statement | 5,142 | 5,150 | 802,116,046 | 802,230,990 |
+| one `SELECT` of a row | 5,734 | 5,754 | 893,845,340 | 894,544,522 |
+| 20 single-row `INSERT`s, system calls | 11,406 | 12,046 | | |
+| 200 single-row `INSERT`s, instructions | | | 38,016,789,602 | 38,030,654,253 |
+
+Instructions are the mean of three alternating rounds. A lookup now opens the version file, reads up to 8
+KiB and closes it, where it took the values of the path before. One `INSERT` makes 14 lookups, so it
+makes 15 more `openat`, `read` and `close` and 13 fewer `statx`: 32 more system calls on 313, and 69,000
+more instructions on 190 million, about the spread of `staging`'s own rounds. A table with 2,000 snapshots
+and a `v2001.metadata.json` of 1,533,783 bytes costs the same 15 calls and 82,000 instructions on 337
+million. Its metadata file is not read again, because both fields stand in its first 8 KiB.
