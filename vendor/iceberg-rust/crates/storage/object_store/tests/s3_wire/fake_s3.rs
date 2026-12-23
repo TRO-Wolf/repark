@@ -95,6 +95,7 @@ struct State {
     faults: VecDeque<Fault>,
     once_buckets: Vec<String>,
     next_upload: u64,
+    sts: Vec<String>,
 }
 
 pub struct FakeS3 {
@@ -233,12 +234,36 @@ fn reply(status: u16, body: impl Into<Vec<u8>>) -> Reply {
     }
 }
 
+const STS_CREDENTIALS: &str = "<Credentials><AccessKeyId>{key}</AccessKeyId><SecretAccessKey>sts-secret</SecretAccessKey><SessionToken>sts-token</SessionToken><Expiration>2099-01-01T00:00:00Z</Expiration></Credentials>";
+
 impl State {
+    fn security_token(&mut self, body: &[u8]) -> Reply {
+        let form = String::from_utf8_lossy(body).into_owned();
+        self.sts.push(form.clone());
+        let (action, key) = if has_query(&form, "Action=AssumeRoleWithWebIdentity") {
+            ("AssumeRoleWithWebIdentity", "ASIAPROBEWEBIDENTITY")
+        } else if has_query(&form, "Action=AssumeRole") {
+            ("AssumeRole", "ASIAPROBEASSUMEDROLE")
+        } else {
+            return reply(400, error_body("InvalidAction", "unknown STS action"));
+        };
+        let credentials = STS_CREDENTIALS.replace("{key}", key);
+        reply(
+            200,
+            format!(
+                "<{action}Response xmlns=\"https://sts.amazonaws.com/doc/2011-06-15/\"><{action}Result>{credentials}<AssumedRoleUser><Arn>arn:aws:sts::000000000000:assumed-role/probe-role/probe</Arn><AssumedRoleId>AROAPROBE:probe</AssumedRoleId></AssumedRoleUser></{action}Result></{action}Response>"
+            ),
+        )
+    }
+
     fn answer(&mut self, request: &Request) -> Reply {
         let decoded = decode(&request.path);
         let trimmed = decoded.trim_start_matches('/');
         let (bucket, key) = trimmed.split_once('/').unwrap_or((trimmed, ""));
         let full = format!("{bucket}/{key}");
+        if trimmed.is_empty() && request.method == "POST" {
+            return self.security_token(&request.body);
+        }
         if key.is_empty() {
             if request.method == "GET" && has_query(&request.query, "list-type") {
                 return self.listing(bucket, &request.query);
@@ -656,6 +681,10 @@ impl FakeS3 {
 
     pub fn take_seen(&self) -> Vec<Seen> {
         std::mem::take(&mut self.state.lock().expect("state").seen)
+    }
+
+    pub fn take_sts(&self) -> Vec<String> {
+        std::mem::take(&mut self.state.lock().expect("state").sts)
     }
 
     pub fn open_uploads(&self) -> usize {

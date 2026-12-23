@@ -42,7 +42,7 @@ percent-encoding = { workspace = true }
 quick-xml = { workspace = true }
 repark-iceberg-error = { workspace = true }
 repark-iceberg-io = { workspace = true }
-reqwest = { workspace = true }
+reqwest = { workspace = true, features = ["rustls-tls"] }
 serde = { workspace = true, features = ["derive"] }
 tokio = { workspace = true, features = ["sync", "time"] }
 tracing = { workspace = true }

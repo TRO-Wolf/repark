@@ -210,7 +210,7 @@ noticed: the workflow runs `cargo metadata` without `--locked` first and checks 
 new checksum appears, so it prunes a stale lockfile in its checkout before the `--locked` test
 runs read it, and the commands below do the same. Twelve
 packages resolve to an older patch version here than in RePark's `Cargo.lock`, among them
-`bytes`, `serde` and `uuid`. On 2026-12-23 [One storage layer](#one-storage-layer) took 39
+`bytes`, `serde` and `uuid`. On 2026-12-23 [One storage layer](#one-storage-layer) took 38
 packages out of it, among them `opendal`, `reqsign` and the two copies of `quick-xml` they used,
 and brought in `iceberg-storage-object-store` and the `quick-xml` 0.39.4 of `object_store`'s
 `aws` feature. No version of a package that stayed moved. Test a copy so that the tree stays
@@ -243,6 +243,7 @@ credential source, request, error and retry before and after, and how each was o
 |---|---|---|
 | `crates/storage/opendal/` (24 files) | Removed: the S3, local, memory, Azure, GCS and OSS storages on OpenDAL 0.55 and reqsign 0.16 | RePark built only S3, local and memory. Local and memory are in the io crate |
 | `crates/storage/object_store/` | New, written for RePark: `S3StorageFactory`, `S3Storage` and `build_s3_client`, the one place that builds an S3 client for Iceberg storage and for the engine, and `AwsSdkCredentials`, the one bridge from an `aws-config` credential chain to `object_store`. `src/redact.rs` is the former `crates/storage/opendal/src/utils/redact.rs` without the OpenDAL retry interceptor and its tests | One client and one credential chain |
+| `crates/storage/object_store/Cargo.toml` | `reqwest` with the feature `rustls-tls`, which OpenDAL turned on | HTTPS trusts the bundled Mozilla roots as well as the system's, as before |
 | `crates/storage/object_store/tests/file_io_s3_test.rs` | The former `crates/storage/opendal/tests/file_io_s3_test.rs` on the new factory, without the three tests of the OpenDAL credential loader hook, which left with it | The tests need the Docker services and keep their binary name |
 | `Cargo.toml` and `Cargo.lock` | The workspace dependencies `object_store`, `aws-credential-types`, `aws-sdk-sts`, `md-5`, `percent-encoding` and `quick-xml` 0.39 in place of `opendal`; the new crate in place of the old one | As above |
 | `crates/catalog/glue/Cargo.toml`, `src/catalog.rs`, `tests/glue_catalog_test.rs`, `crates/catalog/s3tables/Cargo.toml` and `src/catalog.rs` | The default storage factory is `S3StorageFactory` with the scheme `s3a` (Glue) or `s3` (S3 Tables). The comment that named the OpenDAL factory was deleted | As above |

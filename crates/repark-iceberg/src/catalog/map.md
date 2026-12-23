@@ -412,7 +412,7 @@ Source comments retain only API and safety contracts; implementation narration i
   `NAMESPACE_LOCATION_URI_PROPERTY` `"location_uri"`; `resolve_namespace_location` read
   precedence + `mirror_namespace_location_keys` unidirectional non-clobbering dual-write) and
   scheme-based FileIO selection (`storage_factory_for_location` / `file_io_for_location`:
-  `s3://`/`s3a://` → the fork's `S3StorageFactory` (`iceberg-storage-object-store`); `file://`/bare **absolute** path → LocalFs;
+  `s3://`/`s3a://` → the fork's object_store S3 factory; `file://`/bare **absolute** path → LocalFs;
   anything else — unknown scheme, single-slash typo `s3:/…`, relative/empty path — fails loud,
   never a silent LocalFs).
 - `changelog.rs` — **ICE-CHANGELOG-1 (2026-09-20):** `ChangelogTableProvider` serves the
