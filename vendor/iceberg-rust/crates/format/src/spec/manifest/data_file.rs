@@ -19,15 +19,12 @@ use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::str::FromStr;
 
-use apache_avro::{Reader as AvroReader, Writer as AvroWriter, from_value, to_value};
 use repark_iceberg_error::{Error, ErrorKind, Result};
 use serde_derive::{Deserialize, Serialize};
 use serde_with::{DeserializeFromStr, SerializeDisplay};
 
-use super::_serde::DataFileSerde;
-use super::{
-    Datum, FormatVersion, Schema, data_file_schema_v1, data_file_schema_v2, data_file_schema_v3,
-};
+use super::codec::{encode_data_files, read_data_files};
+use super::{Datum, FormatVersion, Schema};
 use crate::spec::{DEFAULT_PARTITION_SPEC_ID, Struct, StructType};
 
 /// Data file carries data file path, partition tuple, metrics, …
@@ -359,24 +356,11 @@ pub fn write_data_files_to_avro<W: Write>(
     partition_type: &StructType,
     version: FormatVersion,
 ) -> Result<usize> {
-    let avro_schema = match version {
-        FormatVersion::V1 => data_file_schema_v1(partition_type, false).unwrap(),
-        FormatVersion::V2 => data_file_schema_v2(partition_type, false).unwrap(),
-        FormatVersion::V3 => data_file_schema_v3(partition_type, false).unwrap(),
-    };
-    let mut writer = AvroWriter::new(&avro_schema, writer);
-
-    for data_file in data_files {
-        let value = to_value(DataFileSerde::try_from(
-            data_file,
-            partition_type,
-            FormatVersion::V1,
-        )?)?;
-        let value = repark_avro::name::sanitize_avro_value_names(value);
-        writer.append(value.resolve(&avro_schema)?)?;
-    }
-
-    Ok(writer.flush()?)
+    let bytes = encode_data_files(data_files, partition_type, version)?;
+    writer.write_all(&bytes).map_err(|error| {
+        Error::new(ErrorKind::DataInvalid, "Failed to write the data files").with_source(error)
+    })?;
+    Ok(bytes.len())
 }
 
 /// Parse data files from avro bytes.
@@ -387,25 +371,7 @@ pub fn read_data_files_from_avro<R: Read>(
     partition_type: &StructType,
     version: FormatVersion,
 ) -> Result<Vec<DataFile>> {
-    let mut avro_schema = match version {
-        FormatVersion::V1 => data_file_schema_v1(partition_type, true).unwrap(),
-        FormatVersion::V2 => data_file_schema_v2(partition_type, true).unwrap(),
-        FormatVersion::V3 => data_file_schema_v3(partition_type, true).unwrap(),
-    };
-    repark_avro::name::strictify_avro_field_names(&mut avro_schema);
-
-    let stream = repark_avro::ocf::ocf_repaired_stream(reader)?;
-    let reader = AvroReader::with_schema(&avro_schema, stream)?;
-    reader
-        .into_iter()
-        .map(|value| {
-            from_value::<DataFileSerde>(&value?)?.try_into(
-                partition_spec_id,
-                partition_type,
-                schema,
-            )
-        })
-        .collect::<Result<Vec<_>>>()
+    read_data_files(reader, schema, partition_spec_id, partition_type, version)
 }
 
 /// Type of content stored by the data file: data, equality deletes, or

@@ -32,8 +32,8 @@ use iceberg::io::{
 use iceberg::spec::{TableMetadata, TableMetadataBuilder};
 use iceberg::table::Table;
 use iceberg::{
-    CacheScope, Catalog, CatalogBuilder, Error, ErrorKind, MetadataLocation, Namespace,
-    NamespaceIdent, Result, TableCommit, TableCreation, TableIdent, TableMetadataCache,
+    CacheScope, Catalog, CatalogBuilder, CommitPointers, Error, ErrorKind, MetadataLocation,
+    Namespace, NamespaceIdent, Result, TableCommit, TableCreation, TableIdent, TableMetadataCache,
     UNNAMED_CATALOG,
 };
 use iceberg_storage_opendal::OpenDalStorageFactory;
@@ -45,7 +45,7 @@ use crate::commit_transport::glue_commit_send_landed;
 use crate::commit_transport::{
     GlueCommitTransport, GlueUpdateTableCall, LiveGlueCommitTransport, map_glue_commit_send,
 };
-use crate::error::{from_aws_build_error, from_aws_sdk_error};
+use crate::error::{Asked, from_aws_build_error, from_aws_sdk_error, from_glue_answer};
 use crate::utils::{
     convert_to_database, convert_to_glue_table, convert_to_namespace, create_sdk_config,
     get_default_table_location, validate_namespace,
@@ -219,6 +219,7 @@ pub struct GlueCatalog {
     cache_scope: CacheScope,
     shared_object_cache: Option<Arc<ObjectCache>>,
     shared_footer_cache: Option<Arc<ParquetFooterCache>>,
+    commit_pointers: CommitPointers,
     #[cfg(test)]
     outcome_harness: Option<Arc<GlueCommitHarness>>,
     #[cfg(test)]
@@ -337,6 +338,7 @@ impl GlueCatalog {
             cache_scope,
             shared_object_cache: None,
             shared_footer_cache: None,
+            commit_pointers: CommitPointers::default(),
             #[cfg(test)]
             outcome_harness: None,
             #[cfg(test)]
@@ -430,7 +432,10 @@ impl Catalog for GlueCatalog {
         let builder = self.client.0.create_database().database_input(db_input);
         let builder = with_catalog_id!(builder, self.config);
 
-        builder.send().await.map_err(from_aws_sdk_error)?;
+        builder
+            .send()
+            .await
+            .map_err(|error| from_glue_answer(error, Asked::NewNamespace(namespace)))?;
 
         Ok(Namespace::with_properties(namespace.clone(), properties))
     }
@@ -451,7 +456,10 @@ impl Catalog for GlueCatalog {
         let builder = self.client.0.get_database().name(&db_name);
         let builder = with_catalog_id!(builder, self.config);
 
-        let resp = builder.send().await.map_err(from_aws_sdk_error)?;
+        let resp = builder
+            .send()
+            .await
+            .map_err(|error| from_glue_answer(error, Asked::Namespace(namespace)))?;
 
         match resp.database() {
             Some(db) => {
@@ -526,7 +534,10 @@ impl Catalog for GlueCatalog {
             .database_input(db_input);
         let builder = with_catalog_id!(builder, self.config);
 
-        builder.send().await.map_err(from_aws_sdk_error)?;
+        builder
+            .send()
+            .await
+            .map_err(|error| from_glue_answer(error, Asked::Namespace(namespace)))?;
 
         Ok(())
     }
@@ -552,7 +563,10 @@ impl Catalog for GlueCatalog {
         let builder = self.client.0.delete_database().name(db_name);
         let builder = with_catalog_id!(builder, self.config);
 
-        builder.send().await.map_err(from_aws_sdk_error)?;
+        builder
+            .send()
+            .await
+            .map_err(|error| from_glue_answer(error, Asked::Namespace(namespace)))?;
 
         Ok(())
     }
@@ -582,7 +596,10 @@ impl Catalog for GlueCatalog {
                 None => self.client.0.get_tables().database_name(&db_name),
             };
             let builder = with_catalog_id!(builder, self.config);
-            let resp = builder.send().await.map_err(from_aws_sdk_error)?;
+            let resp = builder
+                .send()
+                .await
+                .map_err(|error| from_glue_answer(error, Asked::Namespace(namespace)))?;
 
             let tables: Vec<_> = resp
                 .table_list()
@@ -653,7 +670,11 @@ impl Catalog for GlueCatalog {
             .table_input(glue_table);
         let builder = with_catalog_id!(builder, self.config);
 
-        builder.send().await.map_err(from_aws_sdk_error)?;
+        let created = TableIdent::new(namespace.clone(), table_name.clone());
+        builder
+            .send()
+            .await
+            .map_err(|error| from_glue_answer(error, Asked::NewTable(&created)))?;
 
         let table = self
             .table_builder()
@@ -688,11 +709,15 @@ impl Catalog for GlueCatalog {
     async fn drop_table(&self, table: &TableIdent) -> Result<()> {
         let db_name = validate_namespace(table.namespace())?;
         let table_name = table.name();
-        let dropped_location = self
-            .get_table_pointer(table)
-            .await
-            .ok()
-            .map(|(location, _)| location);
+        let dropped_location = match self.commit_pointers.location_of(table) {
+            Some(location) => Some(location),
+            None => match self.get_table_pointer(table).await {
+                Ok((location, _)) => Some(location),
+                Err(error) if error.kind() == ErrorKind::TableNotFound => return Err(error),
+                Err(_) => None,
+            },
+        };
+        self.commit_pointers.forget(table);
 
         let builder = self
             .client
@@ -708,10 +733,16 @@ impl Catalog for GlueCatalog {
         }
         #[cfg(test)]
         if self.drop_source.is_none() {
-            builder.send().await.map_err(from_aws_sdk_error)?;
+            builder
+                .send()
+                .await
+                .map_err(|error| from_glue_answer(error, Asked::Table(table)))?;
         }
         #[cfg(not(test))]
-        builder.send().await.map_err(from_aws_sdk_error)?;
+        builder
+            .send()
+            .await
+            .map_err(|error| from_glue_answer(error, Asked::Table(table)))?;
 
         if let (Some(cache), Some(location)) = (
             self.table_metadata_cache.as_ref(),
@@ -788,7 +819,10 @@ impl Catalog for GlueCatalog {
             .name(src_table_name);
         let builder = with_catalog_id!(builder, self.config);
 
-        let glue_table_output = builder.send().await.map_err(from_aws_sdk_error)?;
+        let glue_table_output = builder
+            .send()
+            .await
+            .map_err(|error| from_glue_answer(error, Asked::Table(src)))?;
 
         match glue_table_output.table() {
             None => Err(Error::new(
@@ -815,7 +849,10 @@ impl Catalog for GlueCatalog {
                     .table_input(rename_table_input);
                 let builder = with_catalog_id!(builder, self.config);
 
-                builder.send().await.map_err(from_aws_sdk_error)?;
+                builder
+                    .send()
+                    .await
+                    .map_err(|error| from_glue_answer(error, Asked::NewTable(dest)))?;
 
                 let drop_src_table_result = self.drop_table(src).await;
 
@@ -884,23 +921,16 @@ impl Catalog for GlueCatalog {
         let builder = with_catalog_id!(builder, self.config);
 
         let send_result = async {
-            builder.send().await.map_err(|e| {
-                let error = e.into_service_error();
-                match error {
-                    CreateTableError::EntityNotFoundException(_) => Error::new(
-                        ErrorKind::NamespaceNotFound,
-                        format!("Database {db_name} does not exist"),
-                    ),
-                    CreateTableError::AlreadyExistsException(_) => Error::new(
-                        ErrorKind::TableAlreadyExists,
-                        format!("Table {table_ident} already exists"),
-                    ),
-                    _ => Error::new(
-                        ErrorKind::Unexpected,
-                        format!("Failed to register table {table_ident} due to AWS SDK error"),
-                    ),
-                }
-                .with_source(anyhow!("aws sdk error: {error:?}"))
+            builder.send().await.map_err(|e| match e.as_service_error() {
+                Some(
+                    CreateTableError::EntityNotFoundException(_)
+                    | CreateTableError::AlreadyExistsException(_),
+                ) => from_glue_answer(e, Asked::NewTable(table_ident)),
+                _ => Error::new(
+                    ErrorKind::Unexpected,
+                    format!("Failed to register table {table_ident} due to AWS SDK error"),
+                )
+                .with_source(anyhow!("aws sdk error: {:?}", e.into_service_error())),
             })
         };
         #[cfg(test)]
@@ -959,6 +989,7 @@ impl Catalog for GlueCatalog {
                 catalog_id: self.config.catalog_id.clone(),
             })
             .await;
+        self.commit_pointers.forget(&table_ident);
         #[cfg(test)]
         if glue_commit_send_landed(&send)
             && let Some(harness) = &self.outcome_harness

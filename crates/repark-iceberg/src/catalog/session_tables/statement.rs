@@ -1,0 +1,358 @@
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
+use std::task::{Context, Poll};
+
+use datafusion::arrow::datatypes::SchemaRef;
+use datafusion::arrow::record_batch::RecordBatch;
+use datafusion::error::Result as DataFusionResult;
+use datafusion::execution::{RecordBatchStream, SendableRecordBatchStream, SessionState};
+use datafusion::prelude::{DataFrame, SessionConfig};
+use futures::Stream;
+use iceberg::TableIdent;
+use iceberg::table::Table;
+use uuid::Uuid;
+
+const PENDING_CAPACITY: usize = 256;
+
+thread_local! {
+    static STATEMENT: RefCell<Option<Arc<StatementTables>>> = const { RefCell::new(None) };
+}
+
+static PENDING: LazyLock<Mutex<VecDeque<String>>> = LazyLock::new(|| Mutex::new(VecDeque::new()));
+
+type HandleKey = (usize, TableIdent);
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TableHandle {
+    pub catalog: String,
+    pub ident: TableIdent,
+    pub metadata_location: String,
+    pub snapshot_id: Option<i64>,
+    pub table_uuid: Uuid,
+    pub last_updated_ms: i64,
+}
+
+impl TableHandle {
+    #[must_use]
+    pub fn of(catalog: &str, table: &Table) -> Option<Self> {
+        let metadata = table.metadata();
+        Some(Self {
+            catalog: catalog.to_string(),
+            ident: table.identifier().clone(),
+            metadata_location: table.metadata_location()?.to_string(),
+            snapshot_id: metadata.current_snapshot_id(),
+            table_uuid: metadata.uuid(),
+            last_updated_ms: metadata.last_updated_ms(),
+        })
+    }
+
+    #[must_use]
+    pub fn names(&self, table: &Table) -> bool {
+        let metadata = table.metadata();
+        table.identifier() == &self.ident
+            && table.metadata_location() == Some(self.metadata_location.as_str())
+            && metadata.uuid() == self.table_uuid
+            && metadata.last_updated_ms() == self.last_updated_ms
+            && metadata.current_snapshot_id() == self.snapshot_id
+    }
+}
+
+#[derive(Debug, Clone)]
+pub enum Known {
+    Present(Box<Table>),
+    Absent,
+}
+
+#[derive(Debug, Default)]
+pub struct StatementTables {
+    handles: Mutex<HashMap<HandleKey, TableHandle>>,
+    absent: Mutex<HashSet<HandleKey>>,
+    spans_calls: AtomicBool,
+}
+
+impl StatementTables {
+    #[must_use]
+    pub fn new() -> Arc<Self> {
+        Arc::default()
+    }
+
+    #[must_use]
+    pub fn spanning() -> Arc<Self> {
+        let statement = Self::new();
+        statement.spans_calls.store(true, Ordering::Release);
+        statement
+    }
+
+    #[must_use]
+    pub fn spans_calls(&self) -> bool {
+        self.spans_calls.load(Ordering::Acquire)
+    }
+
+    fn handles(&self) -> MutexGuard<'_, HashMap<HandleKey, TableHandle>> {
+        self.handles.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn absent(&self) -> MutexGuard<'_, HashSet<HandleKey>> {
+        self.absent.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    #[must_use]
+    pub fn handle(&self, catalog: usize, ident: &TableIdent) -> Option<TableHandle> {
+        self.handles().get(&(catalog, ident.clone())).cloned()
+    }
+
+    #[must_use]
+    pub fn knows_absent(&self, catalog: usize, ident: &TableIdent) -> bool {
+        self.absent().contains(&(catalog, ident.clone()))
+    }
+
+    fn keep(&self, catalog: usize, handle: TableHandle) {
+        self.absent().remove(&(catalog, handle.ident.clone()));
+        self.handles()
+            .insert((catalog, handle.ident.clone()), handle);
+    }
+
+    fn keep_absent(&self, catalog: usize, ident: &TableIdent) {
+        self.handles().remove(&(catalog, ident.clone()));
+        self.absent().insert((catalog, ident.clone()));
+    }
+
+    fn forget(&self, catalog: usize, ident: &TableIdent) {
+        self.handles().remove(&(catalog, ident.clone()));
+        self.absent().remove(&(catalog, ident.clone()));
+    }
+
+    #[must_use]
+    pub fn handles_held(&self) -> Vec<TableHandle> {
+        self.handles().values().cloned().collect()
+    }
+}
+
+type HeldKey = (usize, TableIdent);
+
+#[derive(Debug, Default)]
+pub struct StatementLoads {
+    held: Mutex<HashMap<HeldKey, (Weak<StatementTables>, Table)>>,
+}
+
+impl StatementLoads {
+    fn held(&self) -> MutexGuard<'_, HashMap<HeldKey, (Weak<StatementTables>, Table)>> {
+        self.held.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    #[must_use]
+    pub fn known(&self, catalog: usize, ident: &TableIdent) -> Option<Known> {
+        if iceberg::wants_fresh_table() {
+            return None;
+        }
+        let statement = current_statement()?;
+        if statement.knows_absent(catalog, ident) {
+            return Some(Known::Absent);
+        }
+        self.named(&statement, catalog, ident)
+            .map(|table| Known::Present(Box::new(table)))
+    }
+
+    fn named(
+        &self,
+        statement: &Arc<StatementTables>,
+        catalog: usize,
+        ident: &TableIdent,
+    ) -> Option<Table> {
+        let handle = statement.handle(catalog, ident)?;
+        let held = self.held();
+        let (holder, table) = held.get(&(address(statement), ident.clone()))?;
+        let owned = holder
+            .upgrade()
+            .is_some_and(|holder| Arc::ptr_eq(&holder, statement));
+        (owned && handle.names(table)).then(|| table.clone())
+    }
+
+    pub fn keep(&self, catalog: usize, name: &str, table: &Table) {
+        let Some(statement) = current_statement() else {
+            return;
+        };
+        let key = (address(&statement), table.identifier().clone());
+        let mut held = self.held();
+        held.retain(|_, (owner, _)| owner.strong_count() > 0);
+        if let Some(handle) = TableHandle::of(name, table) {
+            statement.keep(catalog, handle);
+            held.insert(key, (Arc::downgrade(&statement), table.clone()));
+        } else {
+            statement.forget(catalog, table.identifier());
+            held.remove(&key);
+        }
+    }
+
+    pub fn keep_absent(&self, catalog: usize, ident: &TableIdent) {
+        if let Some(statement) = current_statement() {
+            statement.keep_absent(catalog, ident);
+            self.held().remove(&(address(&statement), ident.clone()));
+        }
+    }
+
+    #[must_use]
+    pub fn spans_calls(&self) -> bool {
+        current_statement().is_some_and(|statement| statement.spans_calls())
+    }
+
+    pub fn forget(&self, catalog: usize, ident: &TableIdent) {
+        if let Some(statement) = current_statement() {
+            statement.forget(catalog, ident);
+        }
+        self.held().retain(|(_, held), _| held != ident);
+    }
+
+    #[must_use]
+    pub fn tables_held(&self) -> usize {
+        self.held()
+            .values()
+            .filter(|(owner, _)| owner.strong_count() > 0)
+            .count()
+    }
+}
+
+fn address(statement: &Arc<StatementTables>) -> usize {
+    Arc::as_ptr(statement).addr()
+}
+
+pub fn notice(text: String) {
+    tracing::warn!("{text}");
+    let mut pending = PENDING.lock().unwrap_or_else(PoisonError::into_inner);
+    if pending.contains(&text) {
+        return;
+    }
+    if pending.len() >= PENDING_CAPACITY {
+        pending.pop_front();
+    }
+    pending.push_back(text);
+}
+
+#[must_use]
+pub fn take_notices() -> Vec<String> {
+    let mut pending = PENDING.lock().unwrap_or_else(PoisonError::into_inner);
+    pending.drain(..).collect()
+}
+
+#[must_use]
+pub fn current_statement() -> Option<Arc<StatementTables>> {
+    STATEMENT.with(|current| current.borrow().clone())
+}
+
+#[must_use]
+pub fn statement_of(config: &SessionConfig) -> Option<Arc<StatementTables>> {
+    config.get_extension::<StatementTables>()
+}
+
+#[must_use]
+pub fn with_statement(frame: DataFrame, statement: Arc<StatementTables>) -> DataFrame {
+    let (mut state, plan) = frame.into_parts();
+    state.config_mut().set_extension(statement);
+    DataFrame::new(state, plan)
+}
+
+#[must_use]
+pub fn statement_of_frame(frame: &DataFrame) -> Option<Arc<StatementTables>> {
+    statement_of(frame.task_ctx().session_config())
+}
+
+#[must_use]
+pub fn statement_of_state(state: &SessionState) -> Option<Arc<StatementTables>> {
+    statement_of(state.config())
+}
+
+pub struct StatementGuard {
+    previous: Option<Arc<StatementTables>>,
+    entered: Arc<StatementTables>,
+}
+
+impl StatementGuard {
+    #[must_use]
+    pub fn statement(&self) -> &Arc<StatementTables> {
+        &self.entered
+    }
+}
+
+impl Drop for StatementGuard {
+    fn drop(&mut self) {
+        let previous = self.previous.take();
+        STATEMENT.with(|current| *current.borrow_mut() = previous);
+    }
+}
+
+#[must_use]
+pub fn enter_statement(statement: Arc<StatementTables>) -> StatementGuard {
+    let entered = Arc::clone(&statement);
+    let previous = STATEMENT.with(|current| current.borrow_mut().replace(statement));
+    StatementGuard { previous, entered }
+}
+
+#[must_use]
+pub fn enter_statement_unless_open() -> Option<StatementGuard> {
+    if current_statement().is_some() {
+        return None;
+    }
+    Some(enter_statement(StatementTables::new()))
+}
+
+#[must_use]
+pub fn enter_spanning_statement() -> Option<StatementGuard> {
+    if current_statement().is_some() {
+        return None;
+    }
+    Some(enter_statement(StatementTables::spanning()))
+}
+
+pub struct InStatement<F> {
+    inner: Pin<Box<F>>,
+    statement: Arc<StatementTables>,
+}
+
+#[must_use]
+pub fn in_statement<F: Future>(statement: Arc<StatementTables>, inner: F) -> InStatement<F> {
+    InStatement {
+        inner: Box::pin(inner),
+        statement,
+    }
+}
+
+impl<F: Future> Future for InStatement<F> {
+    type Output = F::Output;
+
+    fn poll(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<Self::Output> {
+        let _entered = enter_statement(Arc::clone(&self.statement));
+        self.inner.as_mut().poll(context)
+    }
+}
+
+struct StatementStream {
+    inner: SendableRecordBatchStream,
+    statement: Arc<StatementTables>,
+}
+
+impl Stream for StatementStream {
+    type Item = DataFusionResult<RecordBatch>;
+
+    fn poll_next(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        let _entered = enter_statement(Arc::clone(&self.statement));
+        self.inner.as_mut().poll_next(context)
+    }
+}
+
+impl RecordBatchStream for StatementStream {
+    fn schema(&self) -> SchemaRef {
+        self.inner.schema()
+    }
+}
+
+#[must_use]
+pub fn stream_in_statement(
+    statement: Arc<StatementTables>,
+    inner: SendableRecordBatchStream,
+) -> SendableRecordBatchStream {
+    Box::pin(StatementStream { inner, statement })
+}

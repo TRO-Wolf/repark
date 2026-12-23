@@ -53,3 +53,6 @@ typetag = { workspace = true }
 # `cargo tree -e features,normal`: `rt-multi-thread` is absent from the normal graph. (`macros`
 # stays on there regardless — datafusion itself enables it — so only the runtime half is at stake.)
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints.rust]
+unsafe_code = "deny"

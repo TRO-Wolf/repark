@@ -499,7 +499,7 @@ pub async fn resolve_unknown_outcome(
             },
         }
     };
-    let Ok(reloaded) = catalog.load_table(table.identifier()).await else {
+    let Ok(reloaded) = iceberg::fresh_load(catalog.load_table(table.identifier())).await else {
         return Err(unknown(None, None));
     };
     let base = table.metadata().current_snapshot_id();

@@ -23,7 +23,7 @@ use serde_json::Value as JsonValue;
 
 use crate::name::{ICEBERG_FIELD_NAME_PROP, repair_target_name, uniquified_avro_names};
 
-const OCF_MAGIC: &[u8; 4] = b"Obj\x01";
+pub(crate) const OCF_MAGIC: &[u8; 4] = b"Obj\x01";
 const OCF_MAX_HEADER_LEN: usize = 64 * 1024 * 1024;
 const AVRO_SCHEMA_META_KEY: &[u8] = b"avro.schema";
 
