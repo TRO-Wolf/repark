@@ -326,8 +326,9 @@ The merge-on-read `MERGE` sends one load of `own.t` fewer.
 4. It also remembers that a table was not found, so a `CREATE TABLE` asks once.
 5. The commit's reload, the reload of a retried commit, the commit-status check and `REFRESH TABLE` ask the
    catalog every time (`fresh_load`), and every write, create, drop or rename forgets the handle.
-6. The reload before a commit records the version token it read; the update sends that token when its base
-   is the location that was read, so the service's compare-and-set checks it without a second `GetTable`.
+6. The update reads the table's pointer again and compares its location with the commit's base before it
+   sends the version that read returned, as on `staging`: a version alone does not tell a table that was
+   dropped and created again apart (fix round 1).
 7. A session start asks only for the namespace list. Every namespace resolves a table by name, with one load.
 8. A namespace is listed when a statement first needs a list; that list is kept until a write in the
    namespace or a refresh, as the list taken at the start was. The name refresh after a write asks nothing.
@@ -368,8 +369,9 @@ The guard returns a held table only when the handle still names it (`TableHandle
 identifier, location, UUID, last-updated time and snapshot. The table object itself stays in the guard
 (`StatementLoads`), keyed by the statement and the identifier, and dies with the statement. The handle
 holds what the commit needs to check: the commit reloads the table, rebuilds its change on the table it
-reloaded, and sends the version token that reload read; the service refuses the update when another
-writer has moved the table since.
+reloaded, reads the pointer once more inside `update_table` and refuses when its location is not the base,
+and sends the version that last read returned; the service refuses the update when another writer has
+moved the table since.
 
 ### Which loads ask the catalog
 
@@ -386,16 +388,98 @@ writer has moved the table since.
 `fresh_load` is in the vendored catalog crate (`commit_freshness.rs`) because the transaction is vendored.
 It marks the future it wraps, and the guard answers no load under that mark from the statement.
 
-### The commit's reload and the version token
+### The pointer read before the update
 
-Each commit already reloaded the table and then, inside `update_table`, read the table pointer again for
-the version token (S3 Tables) or the `VersionId` (Glue). `CommitPointers` in `commit_freshness.rs` records,
-per table, the metadata location and the token that a pointer read returned. `update_table` takes the
-token only if the commit's base location is the recorded location; otherwise it reads the pointer as
-before. The record of a table is forgotten after every update, replace and drop of it, and holds at most
-4096 tables. `drop_table` takes the location to evict from the cache from the same record when it has it.
-`#1659` uses the load at the start of the vendored `do_commit`; that load is the commit's reload, which
-stays fresh.
+Each commit reloads the table, builds its change on it, and then, inside `update_table`, reads the table's
+pointer (`GetTable`) again, compares its metadata location with the commit's base, writes the new metadata
+file and sends the update with the version token (S3 Tables) or `VersionId` (Glue) of that read
+(`resolve_commit_base`). That is the protocol of `staging` and of Iceberg's Java client
+(`GlueTableOperations.doCommit`: `GetTable`, `checkMetadataLocation`, `UpdateTable` with that version).
+
+The first round of this change left that read out when the commit's reload had read the same location, and
+sent the reload's version instead. That was a regression. A version alone does not tell a table that was
+dropped and created again apart: Glue numbers the versions of a new table from the start (the stand-in
+models it so; AWS is not measured), so a table that another session dropped, created again and committed
+to until its version was the one the reload had read passed the compare-and-set and was replaced by the
+dropped table's lineage. On `staging` that needs the rebuild to land inside the last round trip; with the
+read left out it could land anywhere between the commit's reload and its update, while the commit wrote its
+manifests, its manifest list and its metadata file. The review measured it with
+`results/i15/rebuilt_meanwhile.py` of the plan folder.
+
+Fix round 1 puts the read back. Two ways were open.
+
+| Way | Requests for a write | What it changes |
+|---|---:|---|
+| the read before the update, as on `staging` (chosen) | 4 | nothing beyond the two clients' `resolve_commit_base` |
+| no reload on the first attempt; the read inside `update_table` is the freshness check, and only a moved pointer makes the commit reload and build again | 3 | the vendored transaction for every catalog |
+
+The second keeps three requests, but its first attempt would build on the statement's table and rely on
+the update of every catalog to find a moved base: the local, memory and Hadoop catalogs, the commit-status
+check (`check_commit_status_strict`) and `rejected_attempt_landed` would have to be examined for that, a
+contended commit would write its manifests, manifest list and metadata file once in vain before it
+reloads, and the seven two-session cells would move again. The first is the protocol that `staging` and
+Iceberg's Java client already run, and costs one `GetTable` per commit. A version alone is no means,
+whatever the number of requests.
+
+**S3 Tables.** The API reference, in the model of `aws-sdk-s3tables` 1.76.0 (the version this repository
+builds with; `GetTable`, `UpdateTableMetadataLocation`, `CreateTable`, `DeleteTable`), says of the token
+only "The version token of the table." It does not say that a token is never handed out twice for one
+table name, so S3 Tables gets the same read. The same reference says that a new metadata location must
+begin with the table's warehouse location; that a table created again gets another warehouse location is
+not documented, so it is no guard to count on. The stand-in hands out tokens that never repeat;
+`RenumberingTableService` in `python/repark/tests/iceberg/_fake_catalog_writes.py` numbers them per table
+as Glue does, the case that the documentation does not exclude. A live measurement is planned separately.
+
+**What stays.** A rebuild that lands after the pointer read and before the update, while the metadata file
+is written and the update travels, is still accepted when the version is the same again. `staging` and
+Iceberg's Java client have the same window; this change does not close it.
+`test_catalog_rebuilt_meanwhile_1.py` pins the other two places on both services, for `INSERT`, `UPDATE`,
+`DELETE` and `MERGE`: after the data files and after the first metadata file of the commit, the new table
+keeps every row that the other session wrote, none of the dropped table's, and its own UUID. The rebuild as
+the update arrives is a strict expected failure there.
+
+**Requests, before this change → round 1 → fix round 1**, measured with the same probe on the wheels of
+`staging` `1a12972f9`, of `1f578c896` and of this round. Every answer of every statement is the same in
+round 1 and in fix round 1. Each update gained its pointer read; nothing else moved. The session start
+stays at one request for 1, 50 and 500 namespaces.
+
+| Statement | S3 Tables, Spark door | Glue, Spark door | Spark, Glue, cache on | Spark, Glue, cache off |
+|---|---:|---:|---:|---:|
+| `SELECT * FROM t` | 1 → 1 → 1 | 1 → 1 → 1 | 1 | 2 |
+| join of two tables | 2 → 2 → 2 | 2 → 2 → 2 | 1 | 4 |
+| `tableExists` | 2 → 1 → 1 | 2 → 1 → 1 | 0 | 1 |
+| `tableExists` of an absent table | 2 → 1 → 1 | 2 → 1 → 1 | 1 | 1 |
+| `SELECT` of an absent table | 0 → 1 → 1 | 0 → 1 → 1 | 1 | 1 |
+| `CREATE TABLE` | 8 → 5 → 5 | 6 → 3 → 3 | 13 | 13 |
+| `INSERT INTO t VALUES` | 14 → 3 → 4 | 14 → 3 → 4 | 4 | 5 |
+| `UPDATE`, copy-on-write | 14 → 3 → 4 | 14 → 3 → 4 | 4 | 5 |
+| `DELETE`, copy-on-write | 12 → 3 → 4 | 12 → 3 → 4 | 4 | 5 |
+| `MERGE`, copy-on-write, one source | 17 → 4 → 5 | 17 → 4 → 5 | 4 | 7 |
+| `INSERT OVERWRITE ... SELECT` | 13 → 4 → 5 | 13 → 4 → 5 | 4 | 7 |
+| `ALTER TABLE ADD COLUMN` | 7 → 3 → 4 | 7 → 3 → 4 | 5 | 7 |
+| `ALTER TABLE SET TBLPROPERTIES` | 4 → 3 → 4 | 4 → 3 → 4 | 5 | 7 |
+| `UPDATE`, merge-on-read | 14 → 3 → 4 | 14 → 3 → 4 | 4 | 5 |
+| `DELETE`, merge-on-read | 12 → 3 → 4 | 12 → 3 → 4 | 4 | 5 |
+| `MERGE`, merge-on-read | 16 → 4 → 5 | 16 → 4 → 5 | 4 | 7 |
+| `df.writeTo(t).create()` | 15 → 9 → 10 | 10 → 5 → 5 | 5 | 8 |
+| `df.writeTo(t).append()` | 17 → 5 → 6 | 17 → 5 → 6 | 5 | 8 |
+| CTAS | 12 → 8 → 9 | 7 → 4 → 4 | 5 | 7 |
+| `DROP TABLE` | 5 → 1 → 1 | 5 → 1 → 1 | 1 | 2 |
+| `SHOW TABLES IN` | 2 → 2 → 2 | 2 → 2 → 2 | 2 | 2 |
+| `listTables` | 2 → 2 → 2 | 2 → 2 → 2 | 2 | 2 |
+
+| Statement, native door | S3 Tables | Glue |
+|---|---:|---:|
+| `SELECT` | 2 → 1 → 1 | 2 → 1 → 1 |
+| `CREATE TABLE` | 3 → 4 → 4 | 2 → 3 → 3 |
+| `INSERT` | 6 → 3 → 4 | 6 → 3 → 4 |
+| `DELETE` | 6 → 3 → 4 | 6 → 3 → 4 |
+| `DROP TABLE` | 4 → 2 → 2 | 4 → 2 → 2 |
+
+`CommitPointers` in `commit_freshness.rs` records, per table, the metadata location that the last pointer
+read returned, and holds at most 4096 tables. `drop_table` takes the location to evict from the cache from
+that record when it has it; every update, replace and drop forgets it. `#1659` uses the load at the start
+of the vendored `do_commit`; that load is the commit's reload, which stays fresh.
 
 ### Names without lists
 
@@ -500,20 +584,21 @@ listing warning of a namespace is given once per namespace and session (`KeptLis
 | `insert_defaults::fill_insert_plan` | `writeTo append` | checked the schema (defaults) | the statement's table |
 | `IcebergTableProvider::load_table_with_current_schema` | every insert and delete through the provider | fetched state for writing and checked that the plan's schema is current | the statement's table. Another writer's change after planning is found at the commit: the reload, the change rebuilt on it, and the service's compare-and-set |
 | `IcebergSchemaProvider::deregister_table`, load before the drop | native `DROP TABLE` | checked that the table exists | the statement's table |
-| `GetTable` inside `update_table` | every commit | read the version token and checked that the base was current | the token read by the commit's reload, sent with the update; the service refuses a moved table. A base that is not the location read still reads the pointer |
 | `GetTable` inside `drop_table` | `DROP TABLE` | read the metadata location to evict from the cache | from the record of the last pointer read when there is one |
 | `GetNamespace` in `ReparkSession::table_exists` | `tableExists`, `writeTo` | checked the namespace before the table | asked only when the table check fails with another error than not-found |
 | name refresh after a write: `GetNamespace` twice and `ListTables` | `CREATE TABLE`, `INSERT OVERWRITE`, `ALTER`, `writeTo create`, CTAS, `DROP TABLE` | rebuilt the name directory of the namespace | gone; names resolve by load, and the kept list is forgotten without a request |
 | `ListTables` of every namespace at the start | session start | built the name directory | gone; a namespace is listed when a list is needed |
 
-No load that detected another writer's commit was removed: the commit's reload stays, and the second
-`GetTable` became the token check the service does on the update.
+No load that detected another writer's commit was removed: the commit's reload stays, and so does the
+pointer read inside `update_table` (fix round 1; see [the pointer read before the update](#the-pointer-read-before-the-update)).
 
 ## After
 
-The wheel of this change (`maturin build --profile ci`), the same script and stand-in. Each cell is
-before → after. Spark's columns are the measurement above; the target is the brief's. Every answer of every
-statement is the same as before.
+The wheel of this change after its fix round 1 (`maturin build --profile ci`), the same script and
+stand-in. Each cell is before → after. Spark's columns are the measurement above; the target is the
+brief's. Every answer of every statement is the same as before. Fix round 1 added one `GetTable` to every
+commit that sends an update, the pointer read before the update; the table with the counts of round 1
+beside them is in [the pointer read before the update](#the-pointer-read-before-the-update).
 
 | Statement | S3 Tables, Spark door | Glue, Spark door | Target | Spark, Glue, cache on | Spark, Glue, cache off |
 |---|---:|---:|---:|---:|---:|
@@ -524,19 +609,19 @@ statement is the same as before.
 | `tableExists` of an absent table | 2 → 1 | 2 → 1 | 1 | 1 | 1 |
 | `SELECT` of an absent table | 0 → 1 | 0 → 1 | - | 1 | 1 |
 | `CREATE TABLE` | 8 → 5 | 6 → 3 | ≤3 | 13 | 13 |
-| `INSERT INTO t VALUES` | 14 → 3 | 14 → 3 | 3 | 4 | 5 |
-| `UPDATE`, copy-on-write | 14 → 3 | 14 → 3 | 3 | 4 | 5 |
-| `DELETE`, copy-on-write | 12 → 3 | 12 → 3 | 3 | 4 | 5 |
-| `MERGE`, copy-on-write, one source | 17 → 4 | 17 → 4 | 4 | 4 | 7 |
-| `INSERT OVERWRITE ... SELECT` | 13 → 4 | 13 → 4 | 3 + source | 4 | 7 |
-| `ALTER TABLE ADD COLUMN` | 7 → 3 | 7 → 3 | 3 | 5 | 7 |
-| `ALTER TABLE SET TBLPROPERTIES` | 4 → 3 | 4 → 3 | - | 5 | 7 |
-| `UPDATE`, merge-on-read | 14 → 3 | 14 → 3 | 3 | 4 | 5 |
-| `DELETE`, merge-on-read | 12 → 3 | 12 → 3 | 3 | 4 | 5 |
-| `MERGE`, merge-on-read | 16 → 4 | 16 → 4 | 4 | 4 | 7 |
-| `df.writeTo(t).create()` | 15 → 9 | 10 → 5 | - | 5 | 8 |
-| `df.writeTo(t).append()` | 17 → 5 | 17 → 5 | 3 + source | 5 | 8 |
-| CTAS | 12 → 8 | 7 → 4 | ≤4 | 5 | 7 |
+| `INSERT INTO t VALUES` | 14 → 4 | 14 → 4 | 3 | 4 | 5 |
+| `UPDATE`, copy-on-write | 14 → 4 | 14 → 4 | 3 | 4 | 5 |
+| `DELETE`, copy-on-write | 12 → 4 | 12 → 4 | 3 | 4 | 5 |
+| `MERGE`, copy-on-write, one source | 17 → 5 | 17 → 5 | 4 | 4 | 7 |
+| `INSERT OVERWRITE ... SELECT` | 13 → 5 | 13 → 5 | 3 + source | 4 | 7 |
+| `ALTER TABLE ADD COLUMN` | 7 → 4 | 7 → 4 | 3 | 5 | 7 |
+| `ALTER TABLE SET TBLPROPERTIES` | 4 → 4 | 4 → 4 | - | 5 | 7 |
+| `UPDATE`, merge-on-read | 14 → 4 | 14 → 4 | 3 | 4 | 5 |
+| `DELETE`, merge-on-read | 12 → 4 | 12 → 4 | 3 | 4 | 5 |
+| `MERGE`, merge-on-read | 16 → 5 | 16 → 5 | 4 | 4 | 7 |
+| `df.writeTo(t).create()` | 15 → 10 | 10 → 5 | - | 5 | 8 |
+| `df.writeTo(t).append()` | 17 → 6 | 17 → 6 | 3 + source | 5 | 8 |
+| CTAS | 12 → 9 | 7 → 4 | ≤4 | 5 | 7 |
 | `DROP TABLE` | 5 → 1 | 5 → 1 | 2 | 1 | 2 |
 | `SHOW TABLES IN` | 2 → 2 | 2 → 2 | - | 2 | 2 |
 | `listTables` | 2 → 2 | 2 → 2 | - | 2 | 2 |
@@ -545,17 +630,23 @@ statement is the same as before.
 |---|---:|---:|
 | `SELECT` | 2 → 1 | 2 → 1 |
 | `CREATE TABLE` | 3 → 4 | 2 → 3 |
-| `INSERT` | 6 → 3 | 6 → 3 |
-| `DELETE` | 6 → 3 | 6 → 3 |
+| `INSERT` | 6 → 4 | 6 → 4 |
+| `DELETE` | 6 → 4 | 6 → 4 |
 | `DROP TABLE` | 4 → 2 | 4 → 2 |
 
 Where a cell is above its target:
 
+- **Every write, one above its target** (`INSERT`, `UPDATE`, `DELETE`, `ALTER TABLE` 4; `MERGE` and
+  `INSERT OVERWRITE` 5; `writeTo(t).append()` 6): the statement's load, the commit's reload, the pointer
+  read before the update, and the update. The pointer read is the request that the brief's count leaves
+  out. It protects a table that another session dropped and created again while the commit was built: its
+  location is not the commit's base, so the update is refused and the commit is built again on the new
+  table. A version alone cannot tell (fix round 1). Spark with its cache on sends the same 4.
 - **S3 Tables `CREATE TABLE`, 5**: the service's three (`CreateTable`, the `GetTable` for the location it
   chose, `UpdateTableMetadataLocation`) and the two checks that give `TABLE_ALREADY_EXISTS` and
   `SCHEMA_NOT_FOUND`. Glue needs one request to create, so it meets the target.
-- **S3 Tables CTAS, 8**: the five of `CREATE TABLE`, the load of the source, and the rows committed as a
-  second version (reload and update). Glue creates the table with its rows in one `CreateTable`.
+- **S3 Tables CTAS, 9**: the five of `CREATE TABLE`, the load of the source, and the rows committed as a
+  second version (reload, pointer read and update). Glue creates the table with its rows in one `CreateTable`.
 - **`INSERT OVERWRITE` and `writeTo(t).append()`**: the source is a table, loaded once in the statement
   (`MERGE` too). `append()` loads its source twice: `spark.table(...)` is a statement of its own, and the
   `DataFrame` it returns is resolved again when the append runs it, as every held `DataFrame` is.
@@ -571,15 +662,16 @@ write, whose update forgets the record, it reads the pointer once, as `test_cata
 
 ## What a retry costs
 
-A retried commit loads the table again and sends the update again: two requests per retry, counted apart
-from the table above. `test_a_retried_commit_loads_the_table_again` pins the sequence for both clients:
-load, reload, update refused, reload, update.
+A retried commit loads the table again, reads the pointer before its update and sends the update again:
+three requests per retry, counted apart from the table above. `test_a_retried_commit_loads_the_table_again`
+pins the sequence for both clients: load, reload, pointer read, update refused, reload, pointer read,
+update.
 
 The vendored lost-reply drills (`crates/catalog/glue/tests/commit_lost_reply_drill` and the S3 Tables
-one) count the table reads of one commit at the service. Each now sees one read fewer: the reload, and no
-second pointer read before the update. An update that is resent unchanged after a throttled or a 503 answer
-reads nothing more; a commit whose reply was lost and is reconciled reads the table once more to find out,
-as before. The refused-connection drill now refuses the connection after that one read.
+one) count the table reads of one commit at the service. Since fix round 1 they are as on `staging`: the
+reload and the pointer read before the update. An update that is resent unchanged after a throttled or a
+503 answer reads nothing more; a commit whose reply was lost and is reconciled reads the table once more to
+find out, as before.
 
 ## Freshness
 

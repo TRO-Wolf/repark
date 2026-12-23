@@ -161,7 +161,9 @@ def test_a_retried_commit_loads_the_table_again(service: WritingTableService, ki
     assert [action for action, space in calls if space == "other"] == [
         "GetTable",
         "GetTable",
+        "GetTable",
         update,
+        "GetTable",
         "GetTable",
         update,
     ]

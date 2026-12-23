@@ -108,7 +108,7 @@ async fn glue_unapplied_commit_on_a_closed_connection_is_unknown_and_keeps_the_p
 async fn glue_refused_commit_connection_is_never_sent_and_not_reconciled() {
     let measured = drill_refused_commit_connection().await;
     assert!(measured.commits().is_empty());
-    assert_eq!(measured.reads(), 1);
+    assert_eq!(measured.reads(), 2);
     assert_eq!(measured.outcome, Err(ErrorKind::Unexpected));
     assert_eq!(measured.marked_snapshots, 0);
     assert_eq!(measured.rows, 0);
@@ -197,7 +197,7 @@ async fn glue_client_error_with_an_unmodeled_code_is_definitive_and_not_reconcil
         Some("1"),
         Answer::DroppedThenError(400)
     )]);
-    assert_eq!(measured.reads(), 1);
+    assert_eq!(measured.reads(), 2);
     assert_eq!(measured.outcome, Err(ErrorKind::Unexpected));
     assert_eq!(measured.marked_snapshots, 0);
     assert_eq!(measured.rows, 0);
@@ -248,7 +248,7 @@ async fn glue_throttled_commit_is_resent_unchanged_and_lands_once() {
     };
     assert_eq!((first, second), (third, third));
     assert_eq!(measured.reads_between_commits(), 0);
-    assert_eq!(measured.reads(), 1);
+    assert_eq!(measured.reads(), 2);
     assert_eq!(measured.outcome, Ok(()));
     assert_eq!(measured.marked_snapshot_ids, vec![first]);
     assert_eq!(measured.rows, ROWS_PER_APPEND);
@@ -271,7 +271,7 @@ async fn glue_throttled_on_every_send_fails_terminally_after_three_sends() {
         (Some("1"), Answer::DroppedThenError(400)),
         (Some("1"), Answer::DroppedThenError(400)),
     ]);
-    assert_eq!(measured.reads(), 1);
+    assert_eq!(measured.reads(), 2);
     assert_eq!(measured.outcome, Err(ErrorKind::Unexpected));
     let message = measured.message.as_deref().unwrap_or_default();
     assert!(message.contains("nothing was applied"), "{message}");
@@ -311,7 +311,7 @@ async fn glue_unreadable_success_reply_after_the_commit_is_success_without_a_rea
         Some("1"),
         Answer::AppliedThenUnreadable
     )]);
-    assert_eq!(measured.reads(), 1);
+    assert_eq!(measured.reads(), 2);
     assert_eq!(measured.outcome, Ok(()));
     assert_eq!(measured.marked_snapshots, 1);
     assert_eq!(measured.rows, ROWS_PER_APPEND);
@@ -339,7 +339,7 @@ async fn glue_slow_down_on_a_503_is_resent_unchanged_and_lands_once() {
     };
     assert_eq!((first, second), (third, third));
     assert_eq!(measured.reads_between_commits(), 0);
-    assert_eq!(measured.reads(), 1);
+    assert_eq!(measured.reads(), 2);
     assert_eq!(measured.outcome, Ok(()));
     assert_eq!(measured.marked_snapshot_ids, vec![first]);
     assert_eq!(measured.rows, ROWS_PER_APPEND);

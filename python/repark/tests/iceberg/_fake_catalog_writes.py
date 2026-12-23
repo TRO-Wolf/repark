@@ -131,3 +131,17 @@ class WritingTableService(FakeTableService):
                 return {}
         self.tables(namespace).pop(sent["Name"], None)
         return {}
+
+
+class RenumberingTableService(WritingTableService):
+    def create_table(self, namespace: str, name: str) -> dict[str, Any]:
+        answer = super().create_table(namespace, name)
+        answer["versionToken"] = self.tables(namespace)[name]["versionToken"] = "version-1"
+        return answer
+
+    def update_location(self, namespace: str, name: str, sent: dict[str, Any]) -> dict[str, Any]:
+        table = self.table(namespace, name)
+        number = int(str(table["versionToken"]).removeprefix("version-"))
+        answer = super().update_location(namespace, name, sent)
+        answer["versionToken"] = table["versionToken"] = f"version-{number + 1}"
+        return answer

@@ -409,8 +409,7 @@ impl S3TablesCatalog {
                 ),
             )
         })?;
-        self.commit_pointers
-            .note(table_ident, metadata_location, Some(&resp.version_token));
+        self.commit_pointers.note(table_ident, metadata_location);
         Ok((metadata_location.to_string(), resp.version_token))
     }
 
@@ -469,14 +468,8 @@ impl S3TablesCatalog {
         table_ident: &TableIdent,
         commit: &mut TableCommit,
     ) -> Result<(Table, String /* version_token */)> {
+        let (service_location, version_token) = self.get_table_pointer(table_ident).await?;
         let base_loc = commit.base_metadata_location().map(str::to_string);
-        let (service_location, version_token) = match self
-            .commit_pointers
-            .token_for(table_ident, base_loc.as_deref())
-        {
-            Some(token) => (base_loc.clone().unwrap_or_default(), token),
-            None => self.get_table_pointer(table_ident).await?,
-        };
         let provided = commit.take_base_table();
         let provided_loc = provided
             .as_ref()

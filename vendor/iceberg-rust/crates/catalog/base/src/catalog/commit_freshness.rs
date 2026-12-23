@@ -57,37 +57,25 @@ impl<F: Future + Unpin> Future for FreshLoad<F> {
 
 #[derive(Debug, Default)]
 pub struct CommitPointers {
-    seen: Mutex<HashMap<TableIdent, (String, String)>>,
+    seen: Mutex<HashMap<TableIdent, String>>,
 }
 
 impl CommitPointers {
-    fn seen(&self) -> MutexGuard<'_, HashMap<TableIdent, (String, String)>> {
+    fn seen(&self) -> MutexGuard<'_, HashMap<TableIdent, String>> {
         self.seen.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    pub fn note(&self, table: &TableIdent, location: &str, token: Option<&str>) {
+    pub fn note(&self, table: &TableIdent, location: &str) {
         let mut seen = self.seen();
-        let Some(token) = token else {
-            seen.remove(table);
-            return;
-        };
         if seen.len() >= POINTER_CAPACITY && !seen.contains_key(table) {
             seen.clear();
         }
-        seen.insert(table.clone(), (location.to_string(), token.to_string()));
-    }
-
-    #[must_use]
-    pub fn token_for(&self, table: &TableIdent, base_location: Option<&str>) -> Option<String> {
-        let base_location = base_location?;
-        let seen = self.seen();
-        let (location, token) = seen.get(table)?;
-        (location == base_location).then(|| token.clone())
+        seen.insert(table.clone(), location.to_string());
     }
 
     #[must_use]
     pub fn location_of(&self, table: &TableIdent) -> Option<String> {
-        self.seen().get(table).map(|(location, _)| location.clone())
+        self.seen().get(table).cloned()
     }
 
     pub fn forget(&self, table: &TableIdent) {
@@ -105,29 +93,16 @@ mod tests {
     }
 
     #[test]
-    fn a_token_is_given_only_for_the_location_it_was_read_with() {
+    fn the_last_location_read_is_kept_until_it_is_forgotten() {
         let pointers = CommitPointers::default();
-        pointers.note(&table("t"), "s3://b/t/v1.metadata.json", Some("token-1"));
-        assert_eq!(
-            pointers.token_for(&table("t"), Some("s3://b/t/v1.metadata.json")),
-            Some("token-1".to_string())
-        );
-        assert_eq!(pointers.token_for(&table("t"), Some("s3://b/t/v2.metadata.json")), None);
-        assert_eq!(pointers.token_for(&table("t"), None), None);
+        pointers.note(&table("t"), "s3://b/t/v1.metadata.json");
+        pointers.note(&table("t"), "s3://b/t/v2.metadata.json");
         assert_eq!(
             pointers.location_of(&table("t")),
-            Some("s3://b/t/v1.metadata.json".to_string())
+            Some("s3://b/t/v2.metadata.json".to_string())
         );
+        assert_eq!(pointers.location_of(&table("u")), None);
         pointers.forget(&table("t"));
-        assert_eq!(pointers.location_of(&table("t")), None);
-    }
-
-    #[test]
-    fn a_read_without_a_token_drops_the_earlier_one() {
-        let pointers = CommitPointers::default();
-        pointers.note(&table("t"), "s3://b/t/v1.metadata.json", Some("token-1"));
-        pointers.note(&table("t"), "s3://b/t/v2.metadata.json", None);
-        assert_eq!(pointers.token_for(&table("t"), Some("s3://b/t/v1.metadata.json")), None);
         assert_eq!(pointers.location_of(&table("t")), None);
     }
 
@@ -135,7 +110,7 @@ mod tests {
     fn the_record_stays_bounded() {
         let pointers = CommitPointers::default();
         for index in 0..=POINTER_CAPACITY {
-            pointers.note(&table(&format!("t{index}")), "s3://b/m.json", Some("token"));
+            pointers.note(&table(&format!("t{index}")), "s3://b/m.json");
         }
         assert!(pointers.seen().len() <= POINTER_CAPACITY);
         assert!(pointers.location_of(&table(&format!("t{POINTER_CAPACITY}"))).is_some());

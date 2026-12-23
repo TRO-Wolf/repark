@@ -824,7 +824,7 @@ pub(crate) async fn drill_refused_commit_connection() -> Measured {
     let endpoint = FakeS3Tables::start(Connections::OnePerRequest).await;
     let catalog = s3tables_catalog(&endpoint.url).await;
     let table = seeded_table(&catalog).await;
-    endpoint.refuse_the_commit_connection(1);
+    endpoint.refuse_the_commit_connection(2);
     measure(
         &endpoint,
         &catalog,

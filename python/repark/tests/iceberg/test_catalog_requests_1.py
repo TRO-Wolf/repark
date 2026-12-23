@@ -69,7 +69,8 @@ NATIVE = [
 
 
 def spark_allowed(kind: str) -> dict[str, list[str]]:
-    write = [LOAD, LOAD, f"{UPDATE[kind]} other"]
+    commit = [LOAD, f"{UPDATE[kind]} other"]
+    write = [LOAD, LOAD, *commit]
     created = {
         "s3tables": [
             LOAD,
@@ -90,7 +91,7 @@ def spark_allowed(kind: str) -> dict[str, list[str]]:
             LOAD,
             f"{UPDATE[kind]} other",
             LOAD,
-            f"{UPDATE[kind]} other",
+            *commit,
         ],
         "glue": [SOURCE, LOAD, SOURCE, "GetNamespace other", "CreateTable other"],
     }[kind]
@@ -103,7 +104,7 @@ def spark_allowed(kind: str) -> dict[str, list[str]]:
             LOAD,
             f"{UPDATE[kind]} other",
             LOAD,
-            f"{UPDATE[kind]} other",
+            *commit,
         ],
         "glue": [LOAD, "GetNamespace other", LOAD, "CreateTable other"],
     }[kind]
@@ -116,18 +117,18 @@ def spark_allowed(kind: str) -> dict[str, list[str]]:
         "INSERT": write,
         "UPDATE": write,
         "DELETE": write,
-        "MERGE": [LOAD, LOAD, SOURCE, f"{UPDATE[kind]} other"],
-        "INSERT OVERWRITE": [LOAD, LOAD, SOURCE, f"{UPDATE[kind]} other"],
+        "MERGE": [LOAD, LOAD, SOURCE, *commit],
+        "INSERT OVERWRITE": [LOAD, LOAD, SOURCE, *commit],
         "ALTER TABLE ADD COLUMN": write,
         "writeTo create": written,
-        "writeTo append": [LOAD, LOAD, SOURCE, SOURCE, f"{UPDATE[kind]} other"],
+        "writeTo append": [LOAD, LOAD, SOURCE, SOURCE, *commit],
         "CTAS": ctas,
         "DROP TABLE": [LOAD, "DeleteTable other"],
     }
 
 
 def native_allowed(kind: str) -> dict[str, list[str]]:
-    write = [LOAD, LOAD, f"{UPDATE[kind]} other"]
+    write = [LOAD, LOAD, LOAD, f"{UPDATE[kind]} other"]
     created = {
         "s3tables": [LOAD, "CreateTable other", LOAD, f"{UPDATE[kind]} other"],
         "glue": [LOAD, "GetNamespace other", "CreateTable other"],

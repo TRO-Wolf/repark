@@ -189,6 +189,7 @@ python/repark/tests/iceberg/test_catalog_matrix_proc.py	3	89.000
 python/repark/tests/iceberg/test_catalog_matrix_read_1.py	2	145.000
 python/repark/tests/iceberg/test_catalog_matrix_read_2.py	5	137.000
 python/repark/tests/iceberg/test_catalog_matrix_write.py	1	92.000
+python/repark/tests/iceberg/test_catalog_rebuilt_meanwhile_1.py	4	43.200
 python/repark/tests/iceberg/test_catalog_requests_1.py	5	17.900
 python/repark/tests/iceberg/test_ctas_query_failure_cleanup_1.py	5	5.622
 python/repark/tests/iceberg/test_describe_table.py	0	0.558
