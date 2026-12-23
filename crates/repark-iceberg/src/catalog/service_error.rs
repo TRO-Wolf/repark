@@ -87,6 +87,19 @@ pub(crate) fn placed_failure(error: Error, place: &str) -> Error {
     renamed(&error, format!("The {place} refused the request: {reason}"))
 }
 
+pub(crate) fn refused_request(error: Error, asked: &str, described: &str) -> Error {
+    let text = error.to_string();
+    if !is_service_failure(&error) || !(text.contains(RAW_RESPONSE) || text.contains(SERVICE_META))
+    {
+        return error;
+    }
+    let reason = reason(&error);
+    renamed(
+        &error,
+        format!("Cannot {asked} in the {described}: {reason}"),
+    )
+}
+
 pub(crate) fn start_failure(error: Error, described: &str) -> Error {
     if !is_service_failure(&error) {
         return error;
@@ -314,6 +327,51 @@ mod tests {
             dumped_load_failure(kept, &table).to_string(),
             format!("DataInvalid => {local}")
         );
+    }
+
+    #[test]
+    fn a_refused_request_keeps_the_service_answer_in_one_line() {
+        let dump = "Operation failed for hitting aws sdk error: ServiceError(ServiceError { source: \
+                    BadRequestException(BadRequestException { message: Some(\"The specified table \
+                    name is not valid.\"), meta: ErrorMetadata { code: Some(\"BadRequestException\"), \
+                    message: Some(\"The specified table name is not valid.\"), extras: None } }), \
+                    raw: Response { status: StatusCode(400), body: \"{}\" } })";
+        let refused = refused_request(
+            unexpected(dump).with_retryable(true),
+            "create table `ns.t-x`",
+            "catalog `sc` at table bucket `b`",
+        );
+        assert_eq!(
+            refused.to_string(),
+            "Unexpected => Cannot create table `ns.t-x` in the catalog `sc` at table bucket `b`: \
+             BadRequestException: The specified table name is not valid."
+        );
+        assert_eq!(refused.to_string().lines().count(), 1);
+        assert!(refused.retryable());
+        let unframed = "Operation failed for hitting aws sdk error, source: aws sdk error: \
+                        BadRequestException(BadRequestException { message: Some(\"bad\"), meta: \
+                        ErrorMetadata { code: Some(\"BadRequestException\"), message: Some(\"bad\"), \
+                        extras: None } })";
+        assert_eq!(
+            refused_request(
+                unexpected(unframed),
+                "commit to table `ns.t`",
+                "catalog `sc`"
+            )
+            .to_string(),
+            "Unexpected => Cannot commit to table `ns.t` in the catalog `sc`: BadRequestException: bad"
+        );
+        for kept in [
+            unexpected("timed out"),
+            Error::new(ErrorKind::TableAlreadyExists, dump),
+            Error::new(ErrorKind::CatalogCommitConflicts, dump),
+        ] {
+            let text = kept.to_string();
+            assert_eq!(
+                refused_request(kept, "create table `t`", "catalog `sc`").to_string(),
+                text
+            );
+        }
     }
 
     #[test]

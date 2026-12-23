@@ -116,14 +116,14 @@ same property *different* values under both fails loud naming both keys rather t
 |---|---|
 | `spark.sql.catalog.<name>.type` | `glue` / `s3tables` / `hadoop` / `memory` / `postgres` |
 | `spark.sql.catalog.<name>.catalog-impl` | the Java class-name spelling, if that is what your existing config carries; the suffix decides the kind |
-| `spark.sql.catalog.<name>.warehouse` | warehouse location — **required** for `hadoop`, `memory` and `glue` |
+| `spark.sql.catalog.<name>.warehouse` | warehouse location — **required** for `hadoop` and `memory`. For `glue` it places a table made in a database that has no location; without it that `CREATE TABLE` is refused, as Iceberg's Java Glue catalog refuses it |
 | `spark.sql.catalog.<name>.table_bucket_arn` | S3 Tables' table-bucket ARN. If it is absent and `warehouse` holds an ARN, the ARN is carried across |
 | `spark.sql.catalog.<name>.catalog_id` | Glue: the AWS account that owns the catalog (this is the key, not `glue.id`) |
 | `spark.sql.catalog.<name>.uri` | Glue: an endpoint override |
 | `spark.sql.catalog.<name>.io-impl` | accepted and **dropped** — the fork's `FileIO` is not pluggable by Java class name |
 | anything else under `<name>.` | passed through verbatim to the storage layer (region, `s3.*` credentials, …). Secret-shaped keys are redacted in diagnostics |
 
-A Glue catalog is therefore two required lines on the builder — a type and a warehouse — plus
+A Glue catalog is therefore a type and, in most setups, a warehouse on the builder, plus
 whatever your storage layer needs, which passes through untouched:
 
 ```python

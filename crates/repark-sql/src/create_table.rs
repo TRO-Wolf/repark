@@ -423,6 +423,7 @@ async fn resolve_location(
     ) {
         return Ok(location);
     }
+    policy.derivable()?;
     match policy {
         LocationPolicy::ServiceManagedLocation => Err(DataFusionError::Internal(format!(
             "location resolver reached for service-managed catalog `{}` — routing bug",

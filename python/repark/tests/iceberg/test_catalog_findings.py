@@ -94,11 +94,11 @@ def test_an_open_session_finds_a_table_that_another_one_created(tmp_path: Path, 
         assert numbers(other) == []
 
 
-@open_finding("SVC-OTHER-SESSION-NAMESPACE")
+@pytest.mark.parametrize("kind", KINDS)
 def test_an_open_session_finds_a_table_in_a_namespace_that_another_one_created(
-    tmp_path: Path,
+    tmp_path: Path, kind: str
 ) -> None:
-    with stand_in(tmp_path, "s3tables") as (session, _):
+    with stand_in(tmp_path, kind) as (session, _):
         other = session.newSession()
         run(session, "CREATE NAMESPACE sc.later", "CREATE TABLE sc.later.t (id INT) USING iceberg")
         assert numbers(other, "sc.later.t") == []

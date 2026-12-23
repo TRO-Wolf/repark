@@ -34,7 +34,10 @@ TEXT_CHARS = 500
 DROP_STEM = "drop"
 CAPITALS_STEM = "capitals_Mixed"
 NOT_RUN = "not run"
-SERVICE_CODE = re.compile(r"\bcode: (?:Some\()?\"([A-Za-z][\w.]*)\"|<Code>([A-Za-z][\w.]*)</Code>")
+SERVICE_CODE = re.compile(
+    r"\bcode: (?:Some\()?\"([A-Za-z][\w.]*)\"|<Code>([A-Za-z][\w.]*)</Code>"
+    r"|: ([A-Z][A-Za-z]*Exception): "
+)
 VOLATILE: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"headers: \{[^{}]*\}"), "headers: {}"),
     (re.compile(r", body: SdkBody \{.*?retryable: \w+ \}"), ""),
@@ -136,7 +139,7 @@ def scrubbed_value(value: Any, names: Names) -> Any:
 
 def service_error(text: str) -> str | None:
     found = SERVICE_CODE.search(text)
-    return None if found is None else found.group(1) or found.group(2)
+    return None if found is None else found.group(1) or found.group(2) or found.group(3)
 
 
 def refusal(failure: BaseException, names: Names) -> dict[str, Any]:
