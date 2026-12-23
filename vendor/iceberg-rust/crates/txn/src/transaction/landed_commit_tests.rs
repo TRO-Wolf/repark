@@ -121,7 +121,7 @@ async fn a_refused_commit_after_a_landed_one_deletes_only_its_own_files() {
     let (first, second, outcome) = two_commits(&catalog, table.clone()).await;
     let error = outcome.expect_err("the second commit is refused");
     assert_eq!(error.kind(), ErrorKind::CatalogCommitConflicts);
-    assert_eq!(live(memory.as_ref(), &table).await, [first.clone()]);
+    assert_eq!(live(memory.as_ref(), &table).await, std::slice::from_ref(&first));
     assert!(table.file_io().exists(&first).await.expect("exists"));
     assert!(!table.file_io().exists(&second).await.expect("exists"));
 }

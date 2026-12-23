@@ -600,7 +600,7 @@ async fn commit_write_on_branch<'a>(
     };
     if is_owned_write_head(ctx, sql)
         || (target.require_existing_branch
-            && deletes_from_metadata(ctx, catalogs, &selected).await?)
+            && Box::pin(deletes_from_metadata(ctx, catalogs, &selected)).await?)
     {
         return Ok(selected);
     }
