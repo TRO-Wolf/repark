@@ -144,6 +144,7 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/io/src/write_attempt.rs` and `crates/txn/src/transaction/mod.rs` | A commit that lands tells the write attempt, which forgets the files it recorded until then | A statement that committed once and then failed deleted files of the commit that had landed. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#a-commit-that-landed) |
 | `split/split_crates.py` | `check` reads the moved files and their history from the last commit of the split and first compares its crates with the squash on `staging` | The squash merges left the commits of the split out of the history, and `check` stopped on the first file that did not exist before its squash |
 | `Cargo.lock` | Brought up to date with the manifests: the packages of the crates left out are gone, the twelve split crates are listed, and no version moved | `cargo metadata --locked` refused the lockfile on `staging` |
+| `crates/txn/src/transaction/rewrite_manifests.rs` | `RewriteManifestsAction` implements `Default` through `new` | The split made `new` public for the maintenance crate, and Clippy's `new_without_default` warns on a public `new` without `Default`. It was the one Clippy warning of the vendored workspace apart from the `disallowed_methods` that RePark's `clippy.toml` adds |
 
 Added files, written for RePark:
 
