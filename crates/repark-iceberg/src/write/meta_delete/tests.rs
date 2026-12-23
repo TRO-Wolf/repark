@@ -433,7 +433,7 @@ fn a_branch_selector_names_its_branch() {
     assert_eq!(target.target.name(), "tgt");
     for sql in [
         "DELETE FROM ice.sales.tgt.tag_t WHERE id = 7",
-        "DELETE FROM sales.tgt.branch_b WHERE id = 7",
+        "DELETE FROM ice.sales.tgt.branch_ WHERE id = 7",
     ] {
         assert!(
             try_meta_delete_target(&parse_statement(sql))
