@@ -607,7 +607,7 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn load_table(&self, table: &TableIdent) -> Result<Table> {
-        self.named(|names| names.absent_table(table))?;
+        self.named(|_| ServiceNames::absent_table(table))?;
         match self.loads.known(self.address(), table) {
             Some(Known::Present(held)) => return Ok(*held),
             Some(Known::Absent) => return Err(absent_table(table)),
@@ -620,14 +620,14 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn drop_table(&self, table: &TableIdent) -> Result<()> {
-        self.named(|names| names.absent_table(table))?;
+        self.named(|_| ServiceNames::absent_table(table))?;
         self.forgotten(table);
         let answer = self.inner.drop_table(table).await;
         self.placed(answer)
     }
 
     async fn table_exists(&self, table: &TableIdent) -> Result<bool> {
-        if self.named(|names| names.absent_table(table)).is_err() {
+        if self.named(|_| ServiceNames::absent_table(table)).is_err() {
             return Ok(false);
         }
         match self.loads.known(self.address(), table) {
@@ -651,7 +651,7 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn rename_table(&self, src: &TableIdent, dest: &TableIdent) -> Result<()> {
-        self.named(|names| names.absent_table(src))?;
+        self.named(|_| ServiceNames::absent_table(src))?;
         self.named(|names| names.absent_namespace(dest.namespace()))?;
         self.forgotten(src);
         self.forgotten(dest);

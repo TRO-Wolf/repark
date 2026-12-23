@@ -1004,13 +1004,17 @@ async fn a_manifest_that_snapshots_share_is_staged_once_as_the_snapshot_that_add
         metadata.format_version(),
     )
     .expect("parse staged list");
-    let added_by: HashMap<String, i64> = original
+    let added_by: HashMap<String, (i64, i64, i64)> = original
         .entries()
         .iter()
         .map(|manifest| {
             (
                 new_path(&manifest.manifest_path, &source, &target).expect("target"),
-                manifest.added_snapshot_id,
+                (
+                    manifest.added_snapshot_id,
+                    manifest.sequence_number,
+                    manifest.min_sequence_number,
+                ),
             )
         })
         .collect();
@@ -1022,8 +1026,13 @@ async fn a_manifest_that_snapshots_share_is_staged_once_as_the_snapshot_that_add
         .count();
     assert_eq!(shared, 2, "the data and delete manifests of older snapshots");
     for manifest in staged.entries() {
+        let kept = (
+            manifest.added_snapshot_id,
+            manifest.sequence_number,
+            manifest.min_sequence_number,
+        );
         assert_eq!(
-            Some(&manifest.added_snapshot_id),
+            Some(&kept),
             added_by.get(&manifest.manifest_path),
             "{}",
             manifest.manifest_path

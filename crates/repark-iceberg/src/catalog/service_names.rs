@@ -7,7 +7,7 @@ pub enum ServiceNames {
 }
 
 impl ServiceNames {
-    pub(crate) fn absent_table(self, table: &TableIdent) -> Option<Error> {
+    pub(crate) fn absent_table(table: &TableIdent) -> Option<Error> {
         (table.namespace().len() != 1).then(|| {
             Error::new(
                 ErrorKind::TableNotFound,

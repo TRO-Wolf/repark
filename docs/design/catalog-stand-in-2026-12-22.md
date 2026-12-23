@@ -212,6 +212,8 @@ on S3 Tables.
 
 ## 4. Findings
 
+[Section 8](#8-the-findings-fixed-on-2026-12-23) says which of these are fixed since, and how.
+
 Each is a DIFFERENT cell on a service. None is fixed here. Each has a reproduction in
 `python/repark/tests/iceberg/test_catalog_findings.py`, marked as a strict expected failure: when the
 product changes, the test fails until the finding is removed. `sc` is the service catalog, and `sc.ns.t` has
@@ -305,3 +307,121 @@ The three catalogs keep their files in `/dev/shm` where it exists. On a disk the
   name with capitals. Three of them now have a live cell, not yet run: the `stand-in-assumptions` leg of
   [tier2-aws.md](../tier2-aws.md#9-the-stand-in-assumptions-leg-dispatch-only). The unknown namespace has none.
 - One writer. The conflict test has two commits, not a race.
+
+## 8. The findings fixed on 2026-12-23
+
+Seven findings of section 4 are fixed, and the owner's ruling on SVC-SELF-READ-ORDER is recorded. One
+target, a Glue name with capitals, is not done, and SVC-OTHER-SESSION-NAMESPACE is left as it was. The
+counts compare the wheel of staging commit `3280b4bd8` with the wheel of this change, on the same machine and
+the same stand-in.
+
+| Verdict | Glue, before | Glue, after | S3 Tables, before | S3 Tables, after |
+|---|---:|---:|---:|---:|
+| EQUAL | 831 | 863 | 814 | 840 |
+| CATALOG-DIFFERENCE | 46 | 59 | 63 | 82 |
+| NOT-APPLICABLE | 53 | 53 | 53 | 53 |
+| DIFFERENT: the local matrix's own differences | 6 | 7 | 6 | 7 |
+| DIFFERENT: a finding | 47 | 1 | 47 | 1 |
+| DIFFERENT that nothing explains | 0 | 0 | 0 | 0 |
+
+The one finding left on each catalog is SVC-OTHER-SESSION-NAMESPACE. On the local catalog no cell moved: the
+matrix is the one stored at `e43f0e80`, EQUAL 827, DIFFERENT 1, REFUSED-REGISTERED 16 and SPARK-CANNOT 139.
+
+### Each finding
+
+| Finding | Cause | Change | Before | After | Spark on the Glue stand-in |
+|---|---|---|---|---|---|
+| SVC-BRANCH-NAME, 25 cells | `t.branch_b` reaches the client as the table `branch_b` in the namespace `ns.t`. Glue's client refuses the two levels; S3 Tables' client joins them with U+001F and asks the service | the catalog guard answers a table whose namespace is not one level as absent, before any request, as Iceberg's Glue catalog does (`Invalid table identifier`). The resolver then takes the branch of `ns.t` | Glue: `Invalid database name: ["ns", "t"]`. S3 Tables: the SDK's `NotFoundException` | the branch is written | writes the branch |
+| SVC-VIEW-REFUSAL, 13 cells | the catalog answers `FeatureUnsupported` to the view lookup, and the code went on to a view in the warehouse directory, which a service catalog does not have | that answer is the refusal | `cannot create view: the catalog warehouse is empty` | `Creating a view is not supported by catalog: sc`, and `Replacing …`: the difference `no-views` | the same text |
+| SVC-GLUE-NO-LOCATION, 7 cells | the Glue catalog was registered with the policy that wants an explicit location | the policy `DatabaseUnderWarehouse`: `<warehouse>/<database>.db/<table>`, without the warehouse's trailing slash, on both doors | `cannot resolve a storage location` | the table is made there | the same location |
+| SVC-NOT-FOUND, 1 and 3 cells | the vendored clients turned every service error into `Unexpected` with the SDK's debug text | the codes below become the memory catalog's errors and texts. The SDK's answer goes to a `debug` log line only | `PySparkException` with the SDK's text | `TABLE_OR_VIEW_NOT_FOUND` and the other classes of the local catalog | `TABLE_OR_VIEW_NOT_FOUND` |
+| SVC-PATH-REWRITE-TWICE, 2 cells | `rewrite_table_path` staged a manifest once for each snapshot that holds it | each manifest and position delete file is staged once. Its entry keeps the snapshot that added it and its sequence numbers, as Iceberg's `RewriteTablePathUtil` does | 412 on the second write | answers: the difference `metadata-names-s3tables` | — |
+| SVC-NAMESPACE-PROPERTIES, 2 cells | the vendored S3 Tables client dropped the properties | `CREATE NAMESPACE` with a property is refused before any request | succeeds and keeps neither | `UnsupportedOperationException: Cannot create namespace …: the s3tables catalog keeps no namespace properties, so property `comment` is not supported`: the difference `no-namespace-properties` | — |
+| SVC-PATH-LOAD-SETTINGS, no cell | a load by path built its file IO from the defaults | it takes the session's `spark.hadoop.fs.s3a.*` endpoint, path style, region and keys | the default endpoint: 2 cells fell back to it | none falls back | — |
+
+Iceberg has no S3 Tables catalog in Spark's jars, so S3 Tables has no Spark column. A refused `COMMENT`
+names `comment`, a refused `LOCATION` names `location`.
+
+The error codes and what they become:
+
+| Service | Code | Asked for | Error |
+|---|---|---|---|
+| Glue | `EntityNotFoundException` | a database, or a table in it | `NamespaceNotFound`, `TableNotFound` |
+| Glue | `AlreadyExistsException` | a new database or table | `NamespaceAlreadyExists`, `TableAlreadyExists` |
+| S3 Tables | `NotFoundException` | a namespace, or a table in it | `NamespaceNotFound`, `TableNotFound` |
+| S3 Tables | `ConflictException` | a new namespace or table, a rename, or `DeleteNamespace` | `NamespaceAlreadyExists`, `TableAlreadyExists`, `NamespaceNotEmpty` |
+
+Any other code keeps the old error. `DROP TABLE` answers `TableNotFound` when its pointer read finds no table.
+
+### SVC-SELF-READ-ORDER
+
+The owner ruled on 2026-12-22 at about 23:07Z that the order in which `INSERT INTO t SELECT … FROM t` hands
+out `_row_id` does not decide, as C-5 records in
+[the v1.5.0 remainder](../../task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md). On Glue 22 of 25 runs
+gave one order and 3 the other. `L-CTAS-SOURCE` is EQUAL by the existing rule that compares row ids without
+their order, and the entry is gone. The local catalog gave one order in 25 of 25 runs of the cell.
+
+### Not done: a Glue name with capitals
+
+The target was to refuse at `CREATE` a Glue name that Spark refuses, with Spark's reason, and so retire
+`glue-names-lower-case`. The `capitals` cell of the stand-in-assumptions leg (#1670) creates such a table on
+Glue to learn how the service keeps and finds it. Refused at `CREATE`, the cell has nothing to send, so the
+change stopped there. `glue-names-lower-case` stays and now holds two cells: `LC-QUOTED` and `LC-SHOW-TABLES`,
+which lists `Three` as `three`.
+
+### Cells the fixes uncovered
+
+- `LC-CREATED` on Glue used to stop at SVC-GLUE-NO-LOCATION. It now shows SVC-OTHER-SESSION-NAMESPACE, as on
+  S3 Tables: the open session does not find the table. Spark on the Glue stand-in finds it. The entry names
+  both catalogs; its reproduction still runs on S3 Tables.
+- `LC-ABSENT-NAMESPACE` refuses as on the local catalog, where the local matrix records it as a difference
+  from Spark. Spark on the Glue stand-in gives the SDK's `EntityNotFoundException`.
+- `LC-BRANCH` now writes the branch, then stops at the Hadoop version files, as the other cells of
+  `hadoop-files` do.
+- `LC-CREATE-NAMESPACE` on S3 Tables refuses the properties as the local catalog does. Only the directory
+  differs (`hadoop-rules-s3tables`).
+- `D-NS-LOCATION` on S3 Tables was EQUAL by chance, because the dropped location left nothing to see. It is
+  now refused by name.
+- `P-REGISTER-TABLE-EXISTS-ERR` on Glue is EQUAL, and the difference `service-wording` is gone. So is
+  `absent-database`.
+
+### Requests
+
+Every statement of the table in [catalog-requests-2026-12-22.md](catalog-requests-2026-12-22.md#after)
+sends as many requests as before, on both doors and both services. What changed:
+
+| Statement, Spark door | S3 Tables | Glue |
+|---|---|---|
+| `SELECT * FROM t.snapshots`, `t.history` | 3 → 2: the `GetTable` of `ns␟t` is gone | 2 → 2 |
+| `INSERT`, `UPDATE`, `MERGE` on `t.branch_b` | 1 and an error → 4 | 0 and an error → 4 |
+
+Over the whole matrix, the stand-ins recorded every catalog request. On the wheel of staging commit
+`30bcf7903`, 662 of 19,230 requests to S3 Tables, in 409 cells, carried U+001F in a namespace. With this
+change, none of 18,720 does. Glue went from 16,804 to 17,035 requests, none with U+001F before or after:
+cells that stopped at SVC-BRANCH-NAME or SVC-GLUE-NO-LOCATION now run to their end.
+
+### A candidate finding: a write that races a drop and a recreate
+
+Not fixed. Session A starts a statement; before A commits, session B drops the table and creates it again.
+The table is `sc.ns.t (id INT, v STRING)` with two rows. "Recreated" is `DROP` and `CREATE`; "recreated and
+written" adds `INSERT … (100, 'b')`.
+
+| Writer | Recreated | Recreated and written |
+|---|---|---|
+| Spark 4.1.2, Glue | refused: `Table UUID does not match`. The new table stays, empty | succeeds. The name points to the old table with A's change; B's table and row are lost |
+| RePark, Glue, `INSERT` | succeeds, and A's row lands in the new table | as Spark |
+| RePark, Glue, `UPDATE`, `DELETE`, `MERGE` | refused: `Missing required files to delete`. The new table stays | as Spark |
+| RePark, S3 Tables, all four | refused with the SDK's `BadRequestException`: `The specified metadata location is not valid.` The new table stays | the same |
+
+On Glue the stand-in restarts a recreated table's version
+at its first value, so the version that A read can match the new table. Whether Glue does the same is a
+question for AWS.
+
+### What only AWS can prove
+
+- The codes of the table above for each call, and that S3 Tables answers `ConflictException` for a namespace
+  that is not empty.
+- That a table under `<warehouse>/<database>.db/<table>` can be written with the job's role.
+- How Glue numbers the versions of a recreated table, which decides the race above on Glue.
+- What S3 Tables does with a second write of a staged key, the cause assumed for SVC-PATH-REWRITE-TWICE.
+- That a load by path reaches the bucket with the `fs.s3a.*` settings of a real session.

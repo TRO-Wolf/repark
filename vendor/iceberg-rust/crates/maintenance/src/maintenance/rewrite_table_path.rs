@@ -360,7 +360,9 @@ impl RewriteTablePath {
             }
         }
 
-        let mut rewritten_manifest_file = writer.write_manifest_file().await?;
+        let written = writer.write_manifest_file().await?;
+        let mut rewritten_manifest_file = manifest_file.clone();
+        rewritten_manifest_file.manifest_length = written.manifest_length;
         // The manifest-list entry must point at the target, not at the staging path.
         rewritten_manifest_file.manifest_path =
             new_path(&manifest_file.manifest_path, source, target)?;
