@@ -14,7 +14,7 @@ use super::HadoopCatalog;
 use crate::catalog::builders::path_catalog;
 use crate::catalog::caches::{CatalogCaches, IcebergCacheSettings};
 use crate::catalog::session_tables::live_session_catalog_provider;
-use crate::write::staged_publish_table;
+use crate::write::{commit_staged, staged_publish_table};
 
 #[cfg(unix)]
 mod drops;
@@ -135,6 +135,22 @@ async fn property_count(catalog: &dyn Catalog, prefix: &str) -> usize {
         .keys()
         .filter(|key| key.starts_with(prefix))
         .count()
+}
+
+fn files_below(root: &Path) -> BTreeSet<PathBuf> {
+    let mut found = BTreeSet::new();
+    let mut pending = vec![root.to_path_buf()];
+    while let Some(directory) = pending.pop() {
+        for entry in fs::read_dir(&directory).expect("directory") {
+            let path = entry.expect("entry").path();
+            if path.is_dir() {
+                pending.push(path);
+            } else {
+                found.insert(path);
+            }
+        }
+    }
+    found
 }
 
 fn version_name(table: &Table) -> String {
@@ -429,6 +445,81 @@ async fn a_commit_into_a_version_gap_is_refused_and_changes_nothing() {
         ["v1.metadata.json", "v3.metadata.json"]
     );
     assert_eq!(fs::read_to_string(bed.hint("ns/t")).expect("hint"), "1");
+}
+
+#[tokio::test]
+async fn a_replacement_into_a_version_gap_is_refused_at_the_lost_versions_own_moment() {
+    let bed = Bed::new();
+    let writer = bed.with_table().await;
+    let first = writer.load_table(&name("t")).await.expect("load");
+    let second = set_property(writer.as_ref(), &first, "second")
+        .await
+        .expect("commit");
+    set_property(writer.as_ref(), &second, "third")
+        .await
+        .expect("commit");
+    fs::remove_file(bed.path("ns/t/metadata/v2.metadata.json")).expect("remove");
+    fs::write(bed.hint("ns/t"), "1").expect("hint");
+    let catalog = bed.catalog().await;
+    let read = catalog.load_table(&name("t")).await.expect("load");
+    let staged = StagedTableTransaction::begin_replace(&read, creation("t"))
+        .await
+        .expect("stage");
+    let moment = staged.table().metadata().last_updated_ms();
+    let later = bed.path("ns/t/metadata/v3.metadata.json");
+    let mut third: serde_json::Value =
+        serde_json::from_slice(&fs::read(&later).expect("read")).expect("metadata");
+    for entry in third["metadata-log"].as_array_mut().expect("log") {
+        let lost = entry["metadata-file"]
+            .as_str()
+            .is_some_and(|file| file.ends_with("/v2.metadata.json"));
+        if lost {
+            entry["timestamp-ms"] = moment.into();
+        }
+    }
+    third["last-updated-ms"] = moment.into();
+    fs::write(&later, serde_json::to_vec(&third).expect("bytes")).expect("write");
+    let refused = staged.commit(catalog.as_ref()).await.expect_err("a gap");
+    assert!(!refused.retryable());
+    assert!(
+        refused.message().contains("this commit would be lost"),
+        "{refused}"
+    );
+    assert_eq!(
+        bed.versions("ns/t"),
+        ["v1.metadata.json", "v3.metadata.json"]
+    );
+    assert_eq!(fs::read_to_string(bed.hint("ns/t")).expect("hint"), "1");
+}
+
+#[tokio::test]
+async fn a_replacement_with_rows_into_a_version_gap_leaves_no_file() {
+    let bed = Bed::new();
+    let writer = bed.with_table().await;
+    let first = writer.load_table(&name("t")).await.expect("load");
+    let second = set_property(writer.as_ref(), &first, "second")
+        .await
+        .expect("commit");
+    set_property(writer.as_ref(), &second, "third")
+        .await
+        .expect("commit");
+    fs::remove_file(bed.path("ns/t/metadata/v2.metadata.json")).expect("remove");
+    fs::write(bed.hint("ns/t"), "1").expect("hint");
+    let catalog = bed.catalog().await;
+    let read = catalog.load_table(&name("t")).await.expect("load");
+    let staged = StagedTableTransaction::begin_replace(&read, creation("t"))
+        .await
+        .expect("stage");
+    let before = files_below(&bed.path("ns/t"));
+    let rows = races::data_file(&bed.path("ns/t/data/own.parquet"));
+    let refused = commit_staged(staged, vec![rows], catalog.as_ref())
+        .await
+        .expect_err("a gap");
+    assert!(
+        refused.message().contains("this commit would be lost"),
+        "{refused}"
+    );
+    assert_eq!(files_below(&bed.path("ns/t")), before);
 }
 
 #[tokio::test]
