@@ -226,9 +226,18 @@ pub async fn register_iceberg_catalog(
     if provider::already_live(ctx, &catalog, name) {
         return Ok(());
     }
-    let provider = build_iceberg_catalog_provider(catalog).await?;
+    let provider = build_named_catalog_provider(catalog, name).await?;
     ctx.register_catalog(name, provider);
     Ok(())
+}
+
+#[tracing::instrument(name = "catalog.build_iceberg_catalog_provider", skip(catalog, name))]
+async fn build_named_catalog_provider(
+    catalog: Arc<dyn Catalog>,
+    name: &str,
+) -> Result<Arc<dyn CatalogProvider>> {
+    let provider = ReparkCatalogProvider::try_new_named(catalog, name.to_string()).await?;
+    Ok(Arc::new(provider))
 }
 
 #[cfg(test)]

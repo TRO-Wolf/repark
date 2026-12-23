@@ -9,17 +9,9 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
 use std::task::{Context, Poll, Waker};
 
 use async_trait::async_trait;
-use datafusion::arrow::datatypes::SchemaRef;
-use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::catalog::{CatalogProvider, SchemaProvider, TableProvider};
-use datafusion::common::internal_datafusion_err;
 use datafusion::error::Result as DataFusionResult;
-use datafusion::execution::{SendableRecordBatchStream, TaskContext};
-use datafusion::physical_expr::EquivalenceProperties;
-use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
-use datafusion::physical_plan::{DisplayAs, DisplayFormatType, ExecutionPlan, PlanProperties};
 use datafusion::prelude::{SessionConfig, SessionContext};
-use futures::StreamExt;
 use iceberg::table::Table;
 use iceberg::view::{View, ViewCommit};
 use iceberg::{
@@ -30,6 +22,17 @@ use iceberg_datafusion::IcebergTableProvider;
 
 use super::{EncryptionGuardCatalog, GuardedCatalog, LiveCatalogProvider};
 
+mod conform;
+pub mod statement;
+
+pub use conform::conformed;
+pub use statement::{
+    InStatement, Known, StatementGuard, StatementLoads, StatementTables, TableHandle,
+    current_statement, enter_spanning_statement, enter_statement, enter_statement_unless_open,
+    in_statement, notice, statement_of, statement_of_frame, statement_of_state,
+    stream_in_statement, take_notices, with_statement,
+};
+
 type TableKey = (String, TableIdent);
 type Slot = Arc<Mutex<Option<Resolved>>>;
 type BoxedResolve<'a> =
@@ -37,7 +40,6 @@ type BoxedResolve<'a> =
 type BoxedLoad<'a> = Pin<Box<dyn Future<Output = Result<Table>> + Send + 'a>>;
 
 const SWEEP_FLOOR: usize = 64;
-const CONFORM_NODE: &str = "HeldIcebergConformExec";
 
 thread_local! {
     static RESOLVING: RefCell<Option<Slot>> = const { RefCell::new(None) };
@@ -265,9 +267,11 @@ pub async fn session_catalog_provider(
     name: &str,
     catalog: Arc<dyn Catalog>,
 ) -> DataFusionResult<(Arc<dyn Catalog>, Arc<dyn CatalogProvider>)> {
-    let catalog = session_catalog(context, name, catalog);
-    let provider = super::build_iceberg_catalog_provider(Arc::clone(&catalog)).await?;
-    Ok((catalog, provider))
+    let session = session_catalog(context, name, Arc::clone(&catalog));
+    let provider =
+        super::ReparkCatalogProvider::try_new_over(Arc::clone(&session), name.to_string(), catalog)
+            .await?;
+    Ok((session, Arc::new(provider)))
 }
 
 #[must_use]
@@ -465,7 +469,7 @@ pub fn rebound_provider(table: &HeldTable) -> Result<IcebergTableProvider> {
 #[allow(clippy::missing_errors_doc)]
 pub async fn refresh_load(catalog: &Arc<dyn Catalog>, ident: &TableIdent) -> Result<Table> {
     Refreshing {
-        inner: catalog.load_table(ident),
+        inner: Box::pin(iceberg::fresh_load(catalog.load_table(ident))),
     }
     .await
 }
@@ -880,83 +884,6 @@ impl Catalog for SessionTablesCatalog {
 
     async fn invalidate_view(&self, view: &TableIdent) -> Result<()> {
         self.inner().invalidate_view(view).await
-    }
-}
-
-#[must_use]
-pub fn conformed(input: Arc<dyn ExecutionPlan>, schema: SchemaRef) -> Arc<dyn ExecutionPlan> {
-    Arc::new(HeldConformExec::new(input, schema))
-}
-
-#[derive(Debug)]
-struct HeldConformExec {
-    input: Arc<dyn ExecutionPlan>,
-    schema: SchemaRef,
-    properties: Arc<PlanProperties>,
-}
-
-impl HeldConformExec {
-    fn new(input: Arc<dyn ExecutionPlan>, schema: SchemaRef) -> Self {
-        let source = input.properties();
-        let properties = Arc::new(PlanProperties::new(
-            EquivalenceProperties::new(Arc::clone(&schema)),
-            source.partitioning.clone(),
-            source.emission_type,
-            source.boundedness,
-        ));
-        Self {
-            input,
-            schema,
-            properties,
-        }
-    }
-}
-
-impl DisplayAs for HeldConformExec {
-    fn fmt_as(&self, _: DisplayFormatType, formatter: &mut fmt::Formatter) -> fmt::Result {
-        write!(formatter, "{CONFORM_NODE}")
-    }
-}
-
-impl ExecutionPlan for HeldConformExec {
-    fn name(&self) -> &str {
-        CONFORM_NODE
-    }
-
-    fn properties(&self) -> &Arc<PlanProperties> {
-        &self.properties
-    }
-
-    fn children(&self) -> Vec<&Arc<dyn ExecutionPlan>> {
-        vec![&self.input]
-    }
-
-    fn with_new_children(
-        self: Arc<Self>,
-        mut children: Vec<Arc<dyn ExecutionPlan>>,
-    ) -> DataFusionResult<Arc<dyn ExecutionPlan>> {
-        let input = children
-            .pop()
-            .ok_or_else(|| internal_datafusion_err!("{CONFORM_NODE} takes one input"))?;
-        Ok(Arc::new(Self::new(input, Arc::clone(&self.schema))))
-    }
-
-    fn execute(
-        &self,
-        partition: usize,
-        context: Arc<TaskContext>,
-    ) -> DataFusionResult<SendableRecordBatchStream> {
-        let schema = Arc::clone(&self.schema);
-        let stream = self.input.execute(partition, context)?.map(move |batch| {
-            batch.and_then(|batch| {
-                RecordBatch::try_new(Arc::clone(&schema), batch.columns().to_vec())
-                    .map_err(Into::into)
-            })
-        });
-        Ok(Box::pin(RecordBatchStreamAdapter::new(
-            Arc::clone(&self.schema),
-            stream,
-        )))
     }
 }
 

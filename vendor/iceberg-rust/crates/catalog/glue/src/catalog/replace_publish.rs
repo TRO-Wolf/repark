@@ -89,6 +89,7 @@ pub(super) async fn publish(
             catalog_id: catalog.config.catalog_id.clone(),
         })
         .await;
+    catalog.commit_pointers.forget(&table_ident);
     #[cfg(test)]
     if glue_commit_send_landed(&send)
         && let Some(harness) = &catalog.outcome_harness
