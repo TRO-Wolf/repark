@@ -342,6 +342,13 @@ matrix is the one stored at `e43f0e80`, EQUAL 827, DIFFERENT 1, REFUSED-REGISTER
 Iceberg has no S3 Tables catalog in Spark's jars, so S3 Tables has no Spark column. A refused `COMMENT`
 names `comment`, a refused `LOCATION` names `location`.
 
+AWS's own catalog for Spark answers the two statements otherwise. Read on 2026-12-23 in the public
+source of `awslabs/s3-tables-catalog`: `S3TablesCatalog.createNamespace(namespace, metadata)` logs
+the metadata and sends the name alone. Spark with that catalog therefore accepts
+`CREATE NAMESPACE … COMMENT` and `… LOCATION` and keeps neither, which is what RePark did before
+this change. RePark now refuses both, so that nothing a user wrote is dropped without a word. A
+statement that Spark accepts is refused here; that trade was put to the owner on 2026-12-23.
+
 The error codes and what they become:
 
 | Service | Code | Asked for | Error |
