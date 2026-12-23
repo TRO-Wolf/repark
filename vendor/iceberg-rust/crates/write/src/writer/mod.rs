@@ -285,6 +285,8 @@ pub mod file_writer;
 pub mod partitioning;
 pub(crate) mod write_defaults;
 #[cfg(test)]
+mod write_defaults_relabel_tests;
+#[cfg(test)]
 pub(crate) mod write_defaults_tests;
 
 use arrow_array::RecordBatch;

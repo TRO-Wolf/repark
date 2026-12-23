@@ -41,3 +41,6 @@ repark-iceberg-format = { workspace = true, features = ["test-support"] }
 repark-iceberg-read = { workspace = true, features = ["test-support"] }
 tempfile = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true
