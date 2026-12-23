@@ -191,7 +191,7 @@ pub(crate) async fn execute_ctas(
             if let Some(query) = rewritten {
                 ctas.query_sql = query;
             }
-            execute_ctas_query(ctx, catalogs, ctas, options).await
+            Box::pin(execute_ctas_query(ctx, catalogs, ctas, options)).await
         }
         Err(error) => Err(error),
     };

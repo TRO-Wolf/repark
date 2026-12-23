@@ -165,7 +165,7 @@ pub async fn prepare_time_travel_sql(
         let provider: Arc<dyn TableProvider> = match lineage_table {
             Some(table) => {
                 let branch = matches!(&spec, TimeTravelSpec::VersionRef(name)
-                    if table.snapshot_ref(name).is_some_and(|reference| reference.is_branch()));
+                    if table.snapshot_ref(name).is_some_and(iceberg::spec::SnapshotReference::is_branch));
                 Arc::new(
                     repark_iceberg::catalog::LineageColumnsTableProvider::try_new_at(
                         table,
