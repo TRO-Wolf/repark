@@ -60,6 +60,7 @@ impl ReparkCatalogProvider {
         name: String,
         guard: Arc<dyn Catalog>,
     ) -> Result<Self> {
+        EncryptionGuardCatalog::call(&guard, &name);
         let listings = Arc::new(KeptListings::default());
         let (schemas, open) =
             snapshot_all_schemas(catalog.clone(), &name, &guard, &listings).await?;
@@ -146,10 +147,13 @@ impl CatalogProvider for ReparkCatalogProvider {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .get(name)
             .cloned();
-        if found.is_some() || !self.open.load(Ordering::Acquire) {
+        if found.is_some() {
             return found;
         }
         let namespace = NamespaceIdent::from_strs(name.split(NAMESPACE_SEPARATOR)).ok()?;
+        if !self.open.load(Ordering::Acquire) && !exists_now(&self.catalog, &namespace) {
+            return None;
+        }
         let mut guard = self
             .schemas
             .write()
@@ -203,6 +207,22 @@ impl CatalogProvider for ReparkCatalogProvider {
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         Ok(guard.remove(name))
+    }
+}
+
+fn exists_now(catalog: &Arc<dyn Catalog>, namespace: &NamespaceIdent) -> bool {
+    let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+        return false;
+    };
+    if runtime.runtime_flavor() != tokio::runtime::RuntimeFlavor::MultiThread {
+        return false;
+    }
+    match tokio::task::block_in_place(|| runtime.block_on(catalog.namespace_exists(namespace))) {
+        Ok(exists) => exists,
+        Err(error) => {
+            tracing::debug!(%namespace, %error, "the namespace could not be checked");
+            false
+        }
     }
 }
 

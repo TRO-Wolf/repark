@@ -470,13 +470,17 @@ fn the_counting_factory_serializes_over_its_inner_factory() {
 }
 
 #[tokio::test]
-async fn glue_and_s3tables_counted_builders_keep_their_prop_errors() {
+async fn glue_and_s3tables_counted_builders_answer_as_the_plain_builders() {
     let caches = CatalogCaches::disabled();
-    let glue = glue_catalog_counted(&HashMap::<String, String>::new(), &caches)
+    let props = HashMap::from([
+        ("region_name".to_string(), "us-east-2".to_string()),
+        ("aws_access_key_id".to_string(), "AKIAEXAMPLE".to_string()),
+        ("aws_secret_access_key".to_string(), "secret".to_string()),
+    ]);
+    let glue = glue_catalog_counted(&props, &caches)
         .await
-        .unwrap_err()
-        .to_string();
-    assert!(glue.contains(GLUE_CATALOG_PROP_WAREHOUSE), "got: {glue}");
+        .expect("a counted Glue catalog registers without a warehouse");
+    assert_eq!(glue.name(), "glue");
     let s3tables = s3tables_catalog_counted(&HashMap::<String, String>::new(), &caches)
         .await
         .unwrap_err()

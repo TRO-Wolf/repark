@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, RwLock};
 
 use datafusion::catalog::{CatalogProvider, SchemaProvider};
+use datafusion::error::DataFusionError;
 use datafusion::prelude::SessionContext;
 use iceberg::{Catalog, NamespaceIdent, TableIdent};
 use repark_common::SourceKind;
@@ -35,9 +36,23 @@ pub enum LocationPolicy {
     DatabaseUnderWarehouse {
         warehouse: String,
     },
+    DatabaseLocationOnly,
 }
 
 impl LocationPolicy {
+    pub const NO_WAREHOUSE: &str =
+        "Cannot derive default warehouse location, warehouse path must not be null or empty";
+
+    #[allow(clippy::missing_errors_doc)]
+    pub fn derivable(&self) -> datafusion::error::Result<()> {
+        match self {
+            Self::DatabaseLocationOnly => {
+                Err(DataFusionError::Plan(Self::NO_WAREHOUSE.to_string()))
+            }
+            _ => Ok(()),
+        }
+    }
+
     #[must_use]
     pub fn derived_table_location(
         &self,
@@ -58,7 +73,9 @@ impl LocationPolicy {
             Self::DatabaseUnderWarehouse { warehouse } => {
                 Some(Self::database_table_location(warehouse, namespace, table))
             }
-            Self::RequireExplicitLocation | Self::ServiceManagedLocation => None,
+            Self::RequireExplicitLocation
+            | Self::ServiceManagedLocation
+            | Self::DatabaseLocationOnly => None,
         }
     }
 
@@ -640,11 +657,30 @@ mod tests {
         for policy in [
             LocationPolicy::RequireExplicitLocation,
             LocationPolicy::ServiceManagedLocation,
+            LocationPolicy::DatabaseLocationOnly,
         ] {
             assert_eq!(
                 policy.derived_table_location("repark_ctas", "gc", &namespace, "t"),
                 None
             );
+        }
+        assert_eq!(
+            LocationPolicy::DatabaseLocationOnly
+                .derivable()
+                .map_err(|error| error.to_string()),
+            Err(format!(
+                "Error during planning: {}",
+                LocationPolicy::NO_WAREHOUSE
+            ))
+        );
+        for policy in [
+            LocationPolicy::RequireExplicitLocation,
+            LocationPolicy::ServiceManagedLocation,
+            LocationPolicy::DatabaseUnderWarehouse {
+                warehouse: "s3://bucket".to_string(),
+            },
+        ] {
+            assert!(policy.derivable().is_ok(), "{policy:?}");
         }
     }
 }
