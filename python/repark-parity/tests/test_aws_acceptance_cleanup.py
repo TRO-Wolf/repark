@@ -442,3 +442,61 @@ def test_main_refuses_an_unset_or_placeholder_warehouse_before_boto3(
     monkeypatch.setitem(sys.modules, "boto3", None)
     assert cleanup.main(["--older-than-hours", "24", "--execute"]) == 2
     assert "REPARK_ACCEPT_WAREHOUSE" in capsys.readouterr().err
+
+
+def test_the_stand_in_assumptions_leg_prefix_is_accepted_and_selects_only_its_own_tables() -> None:
+    prefix = "testing_r43100789993a1_si_"
+    assert cleanup.validate_run_prefix(prefix) == prefix
+    tables = [_table(f"{prefix}names_control"), _table("testing_r43100789993a1_sa_glue_t")]
+    chosen = cleanup.select_by_prefix(tables, prefix)
+    assert [table.name for table in chosen] == [f"{prefix}names_control"]
+
+
+@pytest.mark.parametrize("lead", ["_", "0", "7", "9"])
+def test_one_leading_underscore_or_digit_before_an_si_prefix_carries_that_prefix(
+    lead: str,
+) -> None:
+    prefix = "testing_r12a1_si_"
+    name = f"{lead}{prefix}names_lead"
+    assert cleanup.run_prefix_of(name) == prefix
+    cleanup.assert_deletable(name)
+    assert [table.name for table in cleanup.select_by_prefix([_table(name)], prefix)] == [name]
+    assert [t.name for t in cleanup.select_older_than([_table(name, 30)], 24, _NOW)] == [name]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "_testing_r12a1_acc_names_lead",
+        "7testing_r12a1_sa_names_lead",
+        "_testing_r12a1_names_lead",
+        "__testing_r12a1_si_names_lead",
+        "07testing_r12a1_si_names_lead",
+        "xtesting_r12a1_si_names_lead",
+        "-testing_r12a1_si_names_lead",
+        "_testing_r12a1_si",
+        "_Testing_r12a1_si_names_lead",
+    ],
+)
+def test_no_other_lead_or_leg_carries_a_run_prefix(name: str) -> None:
+    assert cleanup.run_prefix_of(name) is None
+    assert cleanup.select_by_prefix([_table(name)], "testing_r12a1_si_") == []
+    assert cleanup.select_older_than([_table(name, 999)], 24, _NOW) == []
+    with pytest.raises(ValueError, match="not a testing_r<digits>a<digits>_"):
+        cleanup.assert_deletable(name)
+
+
+def test_a_glue_entry_in_the_directory_it_was_created_with_before_the_fold_is_its_own() -> None:
+    name = "testing_r9a1_si_capitals_mixed"
+    table = _table(name, location=f"{_SCRATCH}/testing_r9a1_si_capitals_Mixed")
+    glue = _Client()
+    key = "testing_repark_acceptance/testing_r9a1_si_capitals_Mixed/metadata/m.json"
+    s3 = _Client([{"Contents": [{"Key": key}]}])
+    assert cleanup.clean_glue(glue, s3, _WAREHOUSE, [table], execute=True) == 0
+    assert _deleted(glue, "batch_delete_table")[0]["TablesToDelete"] == [name]
+    assert len(_deleted(s3, "delete_objects")) == 1
+    assert cleanup.folded_own_directory("testing_r9a1_si_capitals_Mixed", name)
+    assert not cleanup.folded_own_directory("Testing_r9a1_si_capitals_mixed", name)
+    assert not cleanup.folded_own_directory("testing_r9a1_si_capitals_Other", name)
+    assert not cleanup.folded_own_directory("Testing_legacy", "testing_legacy")
+    assert not cleanup.folded_own_directory(None, name)

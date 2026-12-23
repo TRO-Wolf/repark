@@ -15,9 +15,10 @@ from typing import Any, NamedTuple
 from urllib.parse import urlparse
 
 SCRATCH_NAMESPACE = "testing_repark_acceptance"
-RUN_PREFIX = re.compile(r"testing_r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf|sa)_")
-RUN_GROUP = re.compile(r"testing_r[0-9]+a[0-9]+_(?:(?:acc|u|x|fm|cf|sa)_)?")
-STEM_OF_PREFIX = re.compile(r"testing_(r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf|sa)_)")
+RUN_PREFIX = re.compile(r"testing_r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf|sa|si)_")
+RUN_GROUP = re.compile(r"testing_r[0-9]+a[0-9]+_(?:(?:acc|u|x|fm|cf|sa|si)_)?")
+STEM_OF_PREFIX = re.compile(r"testing_(r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf|sa|si)_)")
+LEADING_CHARACTER = re.compile(r"[_0-9](?=testing_r[0-9]+a[0-9]+_si_)")
 RUN_SHAPE_START = "testing_r"
 PLACEHOLDER_WAREHOUSE = "s3://example-warehouse/"
 BUCKET_NAME = re.compile(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]")
@@ -48,10 +49,10 @@ MISSING_CODES = frozenset({"EntityNotFoundException", "NotFoundException"})
 ClientFactory = Callable[[str], Any]
 DESCRIPTION = (
     "Delete the tables, every object under the prefix and the S3 path-write objects of one"
-    " run-and-leg prefix (testing_r<digits>a<digits>_<acc|u|x|fm|cf|sa>_), or the tables of every"
-    " run prefix whose newest table is older than N hours and the unclaimed objects of every run"
-    " prefix that is wholly older, from the Glue scratch database, the warehouse scratch prefix and"
-    " the S3 Tables scratch namespace."
+    " run-and-leg prefix (testing_r<digits>a<digits>_<acc|u|x|fm|cf|sa|si>_), or the tables of"
+    " every run prefix whose newest table is older than N hours and the unclaimed objects of every"
+    " run prefix that is wholly older, from the Glue scratch database, the warehouse scratch prefix"
+    " and the S3 Tables scratch namespace."
     " Dry run unless --execute."
 )
 
@@ -65,17 +66,19 @@ class ScratchTable(NamedTuple):
 
 
 def validate_run_prefix(prefix: str) -> str:
-    """Return ``prefix`` when it is ``testing_r<digits>a<digits>_<acc|u|x|fm|cf>_``, else raise."""
+    """Return ``prefix`` when it is ``testing_r<digits>a<digits>_<leg>_`` for a known leg."""
     if RUN_PREFIX.fullmatch(prefix) is None:
         raise ValueError(
-            f"run prefix must match testing_r<digits>a<digits>_<acc|u|x|fm|cf|sa>_, got {prefix!r}"
+            "run prefix must match testing_r<digits>a<digits>_<acc|u|x|fm|cf|sa|si>_,"
+            f" got {prefix!r}"
         )
     return prefix
 
 
 def run_prefix_of(name: str) -> str | None:
-    """The run-and-leg prefix (or bare run prefix) a name carries; None for any other name."""
-    matched = RUN_GROUP.match(name)
+    """The run-and-leg (or bare run) prefix of a name, after one ``si`` lead; else None."""
+    lead = LEADING_CHARACTER.match(name)
+    matched = RUN_GROUP.match(name, 0 if lead is None else lead.end())
     return None if matched is None else matched.group(0)
 
 
@@ -409,6 +412,13 @@ def location_leaf(table: ScratchTable) -> str | None:
     return table.location.rstrip("/").rsplit("/", 1)[-1]
 
 
+def folded_own_directory(leaf: str | None, name: str) -> bool:
+    """True when Glue folded ``leaf`` to ``name``: equal in lower case, with one run prefix."""
+    if leaf is None or leaf.lower() != name or run_prefix_of(name) is None:
+        return False
+    return run_prefix_of(leaf) == run_prefix_of(name)
+
+
 def classify_locations(
     chosen: Sequence[ScratchTable], warehouse: str
 ) -> tuple[list[ScratchTable], list[ScratchTable], list[ScratchTable]]:
@@ -419,7 +429,7 @@ def classify_locations(
         leaf = location_leaf(table)
         if not location_is_direct_child(table.location, warehouse):
             anomalies.append(table)
-        elif leaf == table.name:
+        elif leaf == table.name or folded_own_directory(leaf, table.name):
             sound.append(table)
         elif leaf in names:
             twins.append(table)
