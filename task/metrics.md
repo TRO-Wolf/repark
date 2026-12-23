@@ -274,3 +274,5 @@ green) justify the campaign's whole review budget. They are **not** evidence tha
 covers the repository: three of the four escapes are in a single class — a claim about the tree that
 no unit's diff touched — and one of them recurred *after* the campaign closed. The catch rate
 measures attacks on diffs. Nothing here measures the surface no diff reaches.
+
+Measurement round D3.
