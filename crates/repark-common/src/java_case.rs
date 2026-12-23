@@ -1,4 +1,4 @@
-pub const CI2_SCRATCH_ROUND: u32 = 2;
+pub const CI2_SCRATCH_ROUND: u32 = 3;
 
 const UPPER_IDENTITY: &[char] = &[
     '\u{19b}',
