@@ -104,11 +104,14 @@ fn read_head(mut file: File, len: u64) -> io::Result<Option<TableHead>> {
     if text.starts_with(&GZIP_MAGIC) {
         return read_gzip_head(GzDecoder::new(text.as_slice().chain(file)));
     }
-    if let Some(head) = Fields::scan(&text).head() {
-        return Ok(Some(head));
-    }
+    let scanned = Fields::scan(&text);
     if len <= HEAD_BYTES {
-        return Ok(None);
+        return Ok(scanned.head());
+    }
+    if !scanned.cut
+        && let Some(head) = scanned.head()
+    {
+        return Ok(Some(head));
     }
     file.read_to_end(&mut text)?;
     Ok(Fields::scan(&text).head())
@@ -274,6 +277,25 @@ mod tests {
             VersionFile::read(&directory.path().join("absent"))
                 .expect("read")
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn a_plain_file_names_its_whole_moment_when_the_number_runs_across_the_first_bytes() {
+        let directory = TempDir::new().expect("directory");
+        let before = format!(r#"{{"table-uuid":"{UUID}","location":""#);
+        let field = r#"","last-updated-ms":"#;
+        let edge = usize::try_from(HEAD_BYTES).expect("size") - 5;
+        let pad = "x".repeat(edge - before.len() - field.len());
+        let across = format!("{before}{pad}{field}1766400000000}}");
+        assert_eq!(
+            head_of(&directory, "across", across.as_bytes()),
+            Some(named(1_766_400_000_000))
+        );
+        let ends_at_the_edge = format!("{before}{pad}{field}17664}}");
+        assert_eq!(
+            head_of(&directory, "edge", ends_at_the_edge.as_bytes()),
+            Some(named(17_664))
         );
     }
 
