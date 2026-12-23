@@ -24,6 +24,7 @@ use repark_iceberg_format::spec::ManifestContentType;
 use repark_iceberg_read::arrow::ArrowReaderBuilder;
 use repark_iceberg_read::scan::{FileScanTask, FileScanTaskStream};
 
+use super::WINDOW_PER_RUNNING_MANIFEST;
 use super::fixture::{digest, drain, filters, generate, plan, stream};
 use crate::scan::tests::TableTestFixture;
 
@@ -301,16 +302,18 @@ async fn data_tasks_wait_for_a_slow_delete_index() {
         let serial = plan(&table, 1, None)
             .await
             .unwrap_or_else(|error| panic!("{error}"));
-        let (table, faults) = generated.table();
-        for manifest in &generated.manifests {
-            if manifest.content == ManifestContentType::Deletes {
-                faults.delay(&manifest.manifest_path, Duration::from_millis(150));
+        for limit in [1, 2, 3, 16] {
+            let (table, faults) = generated.table();
+            for manifest in &generated.manifests {
+                if manifest.content == ManifestContentType::Deletes {
+                    faults.delay(&manifest.manifest_path, Duration::from_millis(150));
+                }
             }
+            let slow = within("the plan with slow deletes", plan(&table, limit, None))
+                .await
+                .unwrap_or_else(|error| panic!("{error}"));
+            assert_eq!(slow, serial, "seed {seed} limit {limit}");
         }
-        let slow = within("the plan with slow deletes", plan(&table, 16, None))
-            .await
-            .unwrap_or_else(|error| panic!("{error}"));
-        assert_eq!(slow, serial, "seed {seed}");
     }
 }
 
@@ -368,9 +371,10 @@ async fn dropping_the_stream_stops_the_storage_calls() {
 async fn a_slow_consumer_holds_planning_to_the_window() {
     let generated = generate(0).await;
     let order = generated.planning_order();
-    for window in [1, 3] {
+    for limit in [1, 3] {
+        let window = limit * WINDOW_PER_RUNNING_MANIFEST;
         let (table, faults) = generated.table();
-        let mut tasks = stream(&table, window, None)
+        let mut tasks = stream(&table, limit, None)
             .await
             .unwrap_or_else(|error| panic!("{error}"));
         let first = within("the first task", tasks.try_next())
@@ -385,14 +389,57 @@ async fn a_slow_consumer_holds_planning_to_the_window() {
         let manifest_reads = faults.started().len().saturating_sub(1);
         assert!(
             manifest_reads <= manifest + 1 + window,
-            "window {window}: {manifest_reads} manifests read while the consumer held the first \
+            "limit {limit}: {manifest_reads} manifests read while the consumer held the first \
              task, which comes from position {manifest}"
         );
         assert!(
             manifest_reads < order.len(),
-            "window {window}: the whole table was read"
+            "limit {limit}: the whole table was read"
         );
         drop(tasks);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn no_more_manifests_than_the_limit_are_read_at_once() {
+    let generated = generate(0).await;
+    let order = generated.planning_order();
+    for limit in [1, 2, 3, 8] {
+        let (table, faults) = generated.table();
+        for path in &order {
+            faults.delay(path, Duration::from_millis(20));
+        }
+        let (serial_table, _) = generated.table();
+        let serial = plan(&serial_table, 1, None)
+            .await
+            .unwrap_or_else(|error| panic!("{error}"));
+        let planned = within("a plan with slow reads", plan(&table, limit, None))
+            .await
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(planned, serial, "limit {limit}");
+        assert_eq!(
+            faults.most_inside(),
+            limit as u64,
+            "limit {limit}: the most manifests read at once"
+        );
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_largest_limit_plans_as_limit_one() {
+    for seed in [0, 4, 6] {
+        let generated = generate(seed).await;
+        let (table, _) = generated.table();
+        let serial = plan(&table, 1, None)
+            .await
+            .unwrap_or_else(|error| panic!("{error}"));
+        let widest = within(
+            "a plan at the largest limit",
+            plan(&table, usize::MAX, None),
+        )
+        .await
+        .unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(widest, serial, "seed {seed}");
     }
 }
 

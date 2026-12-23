@@ -120,20 +120,54 @@ data manifests, each group in manifest-list order. The new module
    evaluates every entry. A delete manifest yields its delete contexts. A data manifest yields
    its file scan tasks, each with its deletes and residual. The job is spawned on the runtime, so
    different manifests decode on different worker threads.
-2. **An ordered window.** At most `W` jobs exist at once. The stream takes their results in
-   manifest order and starts the next job only when it takes one, as `buffered(W)` does. `W` is
-   the planning limit below.
-3. **The delete index is fed in order.** When the stream takes the result of a delete manifest,
+2. **A gate of `L` permits.** `L` is the planning limit below. A job takes a permit from a fair
+   semaphore before it reads and keeps it until its result is ready, so at most `L` manifests are
+   read, decoded and evaluated at a time. A finished job hands its permit straight to the next
+   waiting job, without a round trip through the consumer.
+3. **An ordered window of `4L` jobs.** The stream takes results in manifest order, as
+   `buffered(4L)` does, and starts a new job only when it takes one. Up to `4L` jobs exist at
+   once: at most `L` of them run, the rest wait for a permit or hold a finished result until its
+   turn. The next section says why the window is wider than the gate.
+4. **The delete index is fed in order.** When the stream takes the result of a delete manifest,
    it sends that manifest's delete contexts into the index channel. After the last delete manifest
    it closes the channel, and the index publishes. With no delete manifest the channel closes when
    the stream is built.
-4. **A data job waits for the index.** It evaluates its entries in order and, for each survivor,
-   asks the index for its deletes, which waits until the index is published. Delete manifests are
-   first in the window, so the stream reaches every delete result before it waits for any data
-   job: the wait cannot deadlock.
-5. **The stream yields each data manifest's tasks in entry order,** then moves to the next.
+5. **A data job starts after the last delete manifest is fed.** It waits for that before it takes
+   a permit, then evaluates its entries in order and asks the index for each survivor's deletes.
+   The index publishes from its own task once the channel is closed, without a permit. So a job
+   that holds a permit never waits for another job, and the gate cannot deadlock. Without this
+   rule, at limit 1 a data job could take the only permit and wait for the index while a delete
+   manifest waits for the permit. The test suite finds that deadlock if the wait is removed.
+6. **The stream yields each data manifest's tasks in entry order,** then moves to the next.
 
 No extra task drives the stream. The consumer's polls move it, so a slow consumer slows planning.
+
+### Why the window is wider than the gate
+
+The first build of this design had a window of `L` jobs and no gate. Each worker then held one
+job. When a job finished before the head of the window, its result waited, and its worker had
+nothing to do until the head finished and the consumer took it. On this shared host, where other
+processes preempt the workers, that idle time was about a third of the planning time.
+
+The table times `plan_files` alone, collected to the end, on the 10,000 and 1,000 manifest beds:
+a release build of the scan crate's tests with a temporary benchmark that loads the bed through
+`StaticTable` and plans it on a 16-worker runtime, processors 0 to 15, fastest median of three
+rounds of five warm repeats. The window was read from an environment variable for this measurement
+only. The benchmark is not part of any commit.
+
+| Window | Permits | count_all 1,000 (ms) | count_all 10,000 (ms) | prune_files 10,000 (ms) | Load |
+|---|---|---:|---:|---:|---|
+| `L` = 16 | none | 122.7 | 1,298.6 | 1,244.5 | 15.6 to 20.5 |
+| 32 | none | 95.3 | 1,057.5 | | 15.6 to 20.5 |
+| 64 | none | 92.2 | 931.4 | 918.7 | 15.6 to 20.5 |
+| 128 | none | 79.0 | 858.6 | | 15.6 to 20.5 |
+| `1L` | 16 | 127.1 | 1,290.3 | 1,303.0 | 16.9 to 23.1 |
+| `2L` | 16 | 95.7 | 1,068.4 | 1,090.8 | 16.9 to 23.1 |
+| `4L` | 16 | 86.1 | 918.7 | 906.2 | 16.9 to 23.1 |
+| `8L` | 16 | 81.3 | 873.2 | 844.5 | 16.9 to 23.1 |
+
+Rows without a gate had two rounds of prune_files. A window of `4L` takes most of the gain. `8L`
+takes about 5 % more and lets twice as many finished results wait, so the window is `4L`.
 
 ### Why spawned tasks and not the blocking pool
 
@@ -146,17 +180,18 @@ blocking thread for the async call, and its threads (up to 512) are not bounded 
 
 ### The planning limit
 
-`W = max(1, min(manifest-file limit, manifest-entry limit))`.
+`L = max(1, min(manifest-file limit, manifest-entry limit))`, the number of permits. The window is
+`4L`.
 
 | Limit | Set by | Default | Effect on planning |
 |---|---|---|---|
-| manifest files | `TableScanBuilder::with_concurrency_limit(n)` only | the number of processors the process may use (`std::thread::available_parallelism`, which follows the affinity mask) | bounds `W` |
-| manifest entries | `with_concurrency_limit(n)`, `with_manifest_entry_concurrency_limit(n)` | the same | bounds `W` |
+| manifest files | `TableScanBuilder::with_concurrency_limit(n)` only | the number of processors the process may use (`std::thread::available_parallelism`, which follows the affinity mask) | bounds `L` |
+| manifest entries | `with_concurrency_limit(n)`, `with_manifest_entry_concurrency_limit(n)` | the same | bounds `L` |
 | data files | `with_concurrency_limit(n)`, `with_data_file_concurrency_limit(n)` | the same | none: it bounds data-file reads |
 
-The jobs run on the runtime's workers, so planning uses at most `min(W, workers)` processors. The
+The jobs run on the runtime's workers, so planning uses at most `min(L, workers)` processors. The
 Python binding builds one multi-thread runtime with the default worker count, the number of
-processors the process may use.
+processors the process may use. A limit of `usize::MAX` is taken as the semaphore's maximum.
 
 Where a RePark user sets it:
 
@@ -171,9 +206,10 @@ Where a RePark user sets it:
 
 ### Memory
 
-The window bounds everything planning holds: at most `W` manifests are decoded at a time, and the
-results of at most `W` manifests wait to be taken. Each result is one manifest's tasks, so the
-bound is `W` times the largest manifest. No channel is unbounded. The delete index still holds
+The gate and the window bound everything planning holds: at most `L` manifests are decoded at a
+time, and the results of at most `4L` manifests wait to be taken. A job that waits for a permit
+holds only its manifest's description. Each result is one manifest's tasks, so the bound is `L`
+decoded manifests plus `4L` manifests' tasks. No channel is unbounded. The delete index still holds
 every delete file, as before. `plan_tasks` still collects every task before it bin-packs, as
 before: bin packing is out of scope.
 
@@ -198,16 +234,23 @@ decodes happen to finish. What depends on it:
 With the rule none of these depends on scheduling any more. That is stricter than Java, whose
 `ParallelIterable` returns tasks in completion order.
 
-Not covered by the rule: the data reader (`ArrowReader` with a data-file limit above 1) and the
-writers interleave rows of several files by completion. The rule removes the planner's share of
-run-to-run differences, not theirs. Whether that is enough for SVC-SELF-READ-ORDER is measured
-in section 3.
+Not covered by the rule: the data reader (`ArrowReader` with a data-file limit above 1,
+`try_buffer_unordered` and `try_flatten_unordered` in `read/src/arrow/reader.rs`), the merge of
+partitions and the writers interleave rows of several files by completion. The rule removes the
+planner's share of run-to-run differences, not theirs.
+
+**SVC-SELF-READ-ORDER stays.** In `INSERT INTO t SELECT ... FROM t` on a version 3 table, the new
+rows get their `_row_id` in the order the writer receives them. With the plan fixed, that order
+still depends on which data file the reader finishes first. The rule removes one cause of the
+finding, not the finding.
 
 ### Errors
 
-A job that fails sets a shared flag, and no new job starts after it. The stream still takes the
-results before the failed position in order, so it yields exactly the tasks that limit 1 yields
-before that manifest, then the error, then ends. If several manifests fail, the error of the first
+A job that fails records its position, and no new job starts after it. A job behind that position
+that is still waiting for a permit skips its read: the stream stops at the earlier error, so its
+result would never be taken. The stream still takes the results before the failed position in
+order, so it yields exactly the tasks that limit 1 yields before that manifest, then the error,
+then ends. If several manifests fail, the error of the first
 in manifest order is the one reported, the same as at limit 1. On the error the stream drops its
 window, which aborts every job still running.
 
@@ -234,10 +277,9 @@ full yields; `close()` cancels the outstanding tasks, and the first task failure
 consumer.
 
 Taken: one task per manifest as the unit of work, the processor count as the default, a bound on
-what waits for the consumer, and cancellation of the rest on close or on the first failure. Not
-taken: Java's completion order (see the rule above), and the barrier before data manifests: here
-data manifests are read and decoded while the delete manifests are, and only the building of their
-tasks waits for the index.
+what waits for the consumer, cancellation of the rest on close or on the first failure, and the
+barrier before data manifests: a data manifest starts after the last delete manifest is fed. Not
+taken: Java's completion order (see the rule above).
 
 ### The earlier per-entry spawn
 
@@ -250,7 +292,7 @@ into the spawned task.
 
 ### Small tables
 
-A table with one manifest spawns one job and no driver. Before, the same plan spawned three tasks
+A table with one manifest spawns one job and no driver, and its job takes a permit at once. Before, the same plan spawned three tasks
 and passed every entry through two channels. Section 3 measures one and ten manifests.
 
 ### Still planned on one processor

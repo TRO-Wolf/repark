@@ -142,7 +142,7 @@ Added files, written for RePark:
 | `crates/txn/src/catalog_tests/version_file_reply_tests.rs` | Commits over a store that loses, delays or falsifies the reply for a version file. `mod.rs` beside it names it |
 | `crates/storage/opendal/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply |
 | `crates/txn/src/catalog_tests/hadoop_recreated_table_tests.rs` | The refusal, and that the other metadata naming keeps its behaviour |
-| `crates/scan/src/scan/plan_stream.rs` | Plans each manifest in a task of its own, in an ordered window of the planning limit |
+| `crates/scan/src/scan/plan_stream.rs` | Plans each manifest in a task of its own: at most the planning limit of them run, in an ordered window of four times the limit |
 | `crates/scan/src/scan/plan_stream_fixture.rs` | Seeded tables and a storage that counts, delays and fails calls, for its tests |
 | `crates/scan/src/scan/plan_stream_tests.rs` | Its tests |
 

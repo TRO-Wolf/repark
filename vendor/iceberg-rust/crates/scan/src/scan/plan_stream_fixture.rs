@@ -43,6 +43,8 @@ use crate::table::Table;
 #[derive(Debug, Default)]
 pub(super) struct Faults {
     calls: AtomicU64,
+    inside: AtomicU64,
+    most_inside: AtomicU64,
     fail_read: Mutex<HashSet<String>>,
     corrupt: Mutex<HashSet<String>>,
     delays: Mutex<HashMap<String, Duration>>,
@@ -70,11 +72,16 @@ impl Faults {
         lock(&self.started).clone()
     }
 
+    pub(super) fn most_inside(&self) -> u64 {
+        self.most_inside.load(Ordering::SeqCst)
+    }
+
     async fn enter(&self, path: &str) -> Result<()> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         lock(&self.started).push(path.to_string());
         let delay = lock(&self.delays).get(path).copied();
         if let Some(delay) = delay {
+            let _inside = Inside::enter(self);
             tokio::time::sleep(delay).await;
         }
         if lock(&self.fail_read).contains(path) {
@@ -88,6 +95,22 @@ impl Faults {
 
     fn is_corrupt(&self, path: &str) -> bool {
         lock(&self.corrupt).contains(path)
+    }
+}
+
+struct Inside<'a>(&'a AtomicU64);
+
+impl<'a> Inside<'a> {
+    fn enter(faults: &'a Faults) -> Self {
+        let now = faults.inside.fetch_add(1, Ordering::SeqCst) + 1;
+        faults.most_inside.fetch_max(now, Ordering::SeqCst);
+        Self(&faults.inside)
+    }
+}
+
+impl Drop for Inside<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
     }
 }
 

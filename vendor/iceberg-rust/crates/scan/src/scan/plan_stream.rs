@@ -18,7 +18,7 @@
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::task::{Context, Poll};
 
 use futures::channel::mpsc::Sender;
@@ -28,14 +28,81 @@ use futures::{FutureExt, SinkExt, StreamExt};
 use repark_iceberg_error::{Error, ErrorKind, Result};
 use repark_iceberg_read::runtime::spawn;
 use repark_iceberg_read::scan::{DeleteFileContext, FileScanTask, FileScanTaskStream};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore, watch};
 
 use crate::delete_file_index::DeleteFileIndex;
 use crate::scan::TableScan;
 use crate::scan::context::ManifestScope;
 
+pub(crate) const WINDOW_PER_RUNNING_MANIFEST: usize = 4;
+
 enum ManifestOutcome {
     Deletes(Vec<DeleteFileContext>),
     Tasks(Vec<FileScanTask>),
+}
+
+#[derive(Clone)]
+struct Gate {
+    running: Arc<Semaphore>,
+    first_failure: Arc<AtomicUsize>,
+    deletes_fed: watch::Receiver<bool>,
+}
+
+impl Gate {
+    fn new(limit: usize, deletes_fed: watch::Receiver<bool>) -> Self {
+        Self {
+            running: Arc::new(Semaphore::new(limit.clamp(1, Semaphore::MAX_PERMITS))),
+            first_failure: Arc::new(AtomicUsize::new(usize::MAX)),
+            deletes_fed,
+        }
+    }
+
+    fn stopped(&self) -> bool {
+        self.first_failure.load(Ordering::Acquire) != usize::MAX
+    }
+
+    fn fail(&self, position: usize) {
+        self.first_failure.fetch_min(position, Ordering::AcqRel);
+    }
+
+    async fn enter(
+        &mut self,
+        position: usize,
+        waits_for_deletes: bool,
+    ) -> Result<OwnedSemaphorePermit> {
+        if waits_for_deletes {
+            self.deletes_fed
+                .wait_for(|fed| *fed)
+                .await
+                .map(|_| ())
+                .map_err(|error| {
+                    Error::new(
+                        ErrorKind::Unexpected,
+                        "planning stopped before every delete manifest was read",
+                    )
+                    .with_source(error)
+                })?;
+        }
+        let permit = self
+            .running
+            .clone()
+            .acquire_owned()
+            .await
+            .map_err(|error| {
+                Error::new(
+                    ErrorKind::Unexpected,
+                    "the manifest planning limit closed while a manifest waited for it",
+                )
+                .with_source(error)
+            })?;
+        if self.first_failure.load(Ordering::Acquire) < position {
+            return Err(Error::new(
+                ErrorKind::Unexpected,
+                "an earlier manifest failed, so planning skipped this one",
+            ));
+        }
+        Ok(permit)
+    }
 }
 
 struct ManifestJob {
@@ -44,9 +111,9 @@ struct ManifestJob {
 }
 
 impl ManifestJob {
-    fn start(scope: ManifestScope, failed: Arc<AtomicBool>) -> Self {
+    fn start(scope: ManifestScope, position: usize, gate: Gate) -> Self {
         let (abort, registration) = AbortHandle::new_pair();
-        let work = Abortable::new(plan_manifest(scope, failed), registration);
+        let work = Abortable::new(plan_manifest(scope, position, gate), registration);
         Self {
             join: spawn(work).try_join().boxed(),
             abort,
@@ -75,17 +142,27 @@ impl Drop for ManifestJob {
     }
 }
 
-async fn plan_manifest(scope: ManifestScope, failed: Arc<AtomicBool>) -> Result<ManifestOutcome> {
-    let outcome = plan_manifest_entries(&scope).await;
+async fn plan_manifest(
+    scope: ManifestScope,
+    position: usize,
+    mut gate: Gate,
+) -> Result<ManifestOutcome> {
+    let outcome = plan_manifest_entries(&scope, position, &mut gate).await;
     if outcome.is_err() {
-        failed.store(true, Ordering::Release);
+        gate.fail(position);
     }
     outcome
 }
 
-async fn plan_manifest_entries(scope: &ManifestScope) -> Result<ManifestOutcome> {
+async fn plan_manifest_entries(
+    scope: &ManifestScope,
+    position: usize,
+    gate: &mut Gate,
+) -> Result<ManifestOutcome> {
+    let delete_manifest = scope.is_delete_manifest();
+    let _running = gate.enter(position, !delete_manifest).await?;
     let manifest = scope.load_manifest().await?;
-    if scope.is_delete_manifest() {
+    if delete_manifest {
         let mut deletes = Vec::new();
         for manifest_entry_context in scope.entry_contexts(&manifest) {
             if let Some(delete) = TableScan::process_delete_manifest_entry(manifest_entry_context)?
@@ -107,20 +184,32 @@ async fn plan_manifest_entries(scope: &ManifestScope) -> Result<ManifestOutcome>
 struct DeleteFeed {
     index: DeleteFileIndex,
     sender: Option<Sender<DeleteFileContext>>,
+    fed: watch::Sender<bool>,
     manifests_left: usize,
 }
 
 impl DeleteFeed {
-    fn new(index: DeleteFileIndex, sender: Sender<DeleteFileContext>, manifests: usize) -> Self {
+    fn new(
+        index: DeleteFileIndex,
+        sender: Sender<DeleteFileContext>,
+        manifests: usize,
+    ) -> (Self, watch::Receiver<bool>) {
+        let (fed, deletes_fed) = watch::channel(false);
         let mut feed = Self {
             index,
             sender: Some(sender),
+            fed,
             manifests_left: manifests,
         };
         if manifests == 0 {
-            feed.sender = None;
+            feed.close();
         }
-        feed
+        (feed, deletes_fed)
+    }
+
+    fn close(&mut self) {
+        self.sender = None;
+        self.fed.send_modify(|fed| *fed = true);
     }
 
     async fn feed(&mut self, deletes: Vec<DeleteFileContext>) -> Result<()> {
@@ -141,7 +230,7 @@ impl DeleteFeed {
         }
         self.manifests_left = self.manifests_left.saturating_sub(1);
         if self.manifests_left == 0 {
-            self.sender = None;
+            self.close();
         }
         Ok(())
     }
@@ -211,15 +300,22 @@ pub(crate) fn plan_file_tasks(
         .iter()
         .filter(|scope| scope.is_delete_manifest())
         .count();
-    let failed = Arc::new(AtomicBool::new(false));
-    let jobs = stream::iter(scopes.into_iter().map_while(move |scope| {
-        (!failed.load(Ordering::Acquire)).then(|| ManifestJob::start(scope, failed.clone()))
-    }))
-    .buffered(limit.max(1))
+    let (deletes, deletes_fed) =
+        DeleteFeed::new(delete_file_index, delete_file_tx, delete_manifests);
+    let gate = Gate::new(limit, deletes_fed);
+    let jobs = stream::iter(
+        scopes
+            .into_iter()
+            .enumerate()
+            .map_while(move |(position, scope)| {
+                (!gate.stopped()).then(|| ManifestJob::start(scope, position, gate.clone()))
+            }),
+    )
+    .buffered(limit.max(1).saturating_mul(WINDOW_PER_RUNNING_MANIFEST))
     .boxed();
     let state = PlanState {
         jobs: Some(jobs),
-        deletes: DeleteFeed::new(delete_file_index, delete_file_tx, delete_manifests),
+        deletes,
     };
     stream::unfold(state, next_batch)
         .flat_map(|batch| match batch {
