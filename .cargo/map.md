@@ -24,12 +24,12 @@ The TOML lists stay bare; the reason lives here, never as a TOML comment (owner 
   record). Revisit when arrow/datafusion drop `paste` or a CVE is filed.
 - **RUSTSEC-2026-0194 and RUSTSEC-2026-0195 (quick-xml, DoS)**, dated 2026-06-29. 0194 is a
   quadratic duplicate-attribute check; 0195 is an unbounded namespace-declaration allocation in
-  `NsReader`. The fix is >=0.41.0, semver-unreachable from all three quick-xml copies: 0.39.4 <-
-  `object_store` 0.13.2 (requires ^0.39) <- `datafusion` 54.1.0; 0.38.4 <- `opendal` 0.55.0
-  (requires ^0.38) <- the fork's `iceberg-storage-opendal` 0.9.1; 0.37.5 <- `reqsign` 0.16.5
-  (requires ^0.37). Exposure is DoS-only, and the parser only sees S3 API responses (AWS-authored
-  XML), not attacker-controlled input. Revisit at the next DataFusion-family bump (when
-  `object_store` moves past ^0.39) and when the fork bumps opendal/reqsign.
+  `NsReader`. The fix is >=0.41.0, semver-unreachable from the one quick-xml copy, 0.39.4 <-
+  `object_store` 0.13.2 (requires ^0.39) <- `datafusion` 54.1.0, which the fork's
+  `iceberg-storage-object-store` 0.9.1 also requires (^0.39) for its S3 list and delete answers.
+  The 0.38.4 and 0.37.5 copies left with `opendal` and `reqsign` (I5, 2026-12-23). Exposure is
+  DoS-only, and the parser only sees S3 API responses (AWS-authored XML), not attacker-controlled
+  input. Revisit at the next DataFusion-family bump (when `object_store` moves past ^0.39).
 - **RUSTSEC-2026-0543 (chrono), RUSTSEC-2026-0555 (chrono-tz), RUSTSEC-2026-0542 (humantime)**,
   unmaintained, informational only, first reported by the `cargo-deny` CI job on 2026-11-17. No
   vulnerability is filed against any of them. The advisories say every version is affected and no

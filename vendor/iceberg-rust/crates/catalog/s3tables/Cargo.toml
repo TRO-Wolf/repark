@@ -37,7 +37,7 @@ aws-runtime = { workspace = true }
 aws-sdk-s3tables = { workspace = true }
 aws-smithy-async = { workspace = true }
 iceberg = { workspace = true }
-iceberg-storage-opendal = { workspace = true, features = ["opendal-s3"] }
+iceberg-storage-object-store = { workspace = true }
 
 
 [dev-dependencies]

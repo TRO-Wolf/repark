@@ -19,12 +19,10 @@
 //!
 //! These tests assume Docker containers are started externally via `make docker-up`.
 //! Each test uses unique file paths based on module path to avoid conflicts.
-#[cfg(feature = "opendal-s3")]
 mod tests {
     use std::collections::{HashMap, HashSet};
     use std::sync::Arc;
 
-    use async_trait::async_trait;
     use iceberg::io::{
         FileIO, FileIOBuilder, S3_ACCESS_KEY_ID, S3_ENDPOINT, S3_REGION, S3_SECRET_ACCESS_KEY,
     };
@@ -32,27 +30,22 @@ mod tests {
     use iceberg::memory::MemoryCatalogBuilder;
     use iceberg::spec::{NestedField, PrimitiveType, Schema, Type};
     use iceberg::{Catalog, CatalogBuilder, NamespaceIdent, TableCreation};
-    use iceberg_storage_opendal::{CustomAwsCredentialLoader, OpenDalStorageFactory};
+    use iceberg_storage_object_store::S3StorageFactory;
     use iceberg_test_utils::{get_object_store_endpoint, normalize_test_name_with_parts, set_up};
-    use reqsign::{AwsCredential, AwsCredentialLoad};
-    use reqwest::Client;
 
     async fn get_file_io() -> FileIO {
         set_up();
 
         let object_store_endpoint = get_object_store_endpoint();
 
-        FileIOBuilder::new(Arc::new(OpenDalStorageFactory::S3 {
-            configured_scheme: "s3".to_string(),
-            customized_credential_load: None,
-        }))
-        .with_props(vec![
-            (S3_ENDPOINT, object_store_endpoint),
-            (S3_ACCESS_KEY_ID, "admin".to_string()),
-            (S3_SECRET_ACCESS_KEY, "password".to_string()),
-            (S3_REGION, "us-east-1".to_string()),
-        ])
-        .build()
+        FileIOBuilder::new(Arc::new(S3StorageFactory::new("s3")))
+            .with_props(vec![
+                (S3_ENDPOINT, object_store_endpoint),
+                (S3_ACCESS_KEY_ID, "admin".to_string()),
+                (S3_SECRET_ACCESS_KEY, "password".to_string()),
+                (S3_REGION, "us-east-1".to_string()),
+            ])
+            .build()
     }
 
     #[tokio::test]
@@ -133,10 +126,7 @@ mod tests {
             normalize_test_name_with_parts!("test_file_io_s3_delete_orphan_files_bucket_root");
 
         let catalog = MemoryCatalogBuilder::default()
-            .with_storage_factory(Arc::new(OpenDalStorageFactory::S3 {
-                configured_scheme: "s3".to_string(),
-                customized_credential_load: None,
-            }))
+            .with_storage_factory(Arc::new(S3StorageFactory::new("s3")))
             .load(
                 "memory",
                 HashMap::from([
@@ -286,114 +276,6 @@ mod tests {
         {
             let buffer = input_file.read().await.unwrap();
             assert_eq!(buffer, "test_input".as_bytes());
-        }
-    }
-
-    // Mock credential loader for testing
-    struct MockCredentialLoader {
-        credential: Option<AwsCredential>,
-    }
-
-    impl MockCredentialLoader {
-        fn new(credential: Option<AwsCredential>) -> Self {
-            Self { credential }
-        }
-
-        fn new_object_store() -> Self {
-            Self::new(Some(AwsCredential {
-                access_key_id: "admin".to_string(),
-                secret_access_key: "password".to_string(),
-                session_token: None,
-                expires_in: None,
-            }))
-        }
-    }
-
-    #[async_trait]
-    impl AwsCredentialLoad for MockCredentialLoader {
-        async fn load_credential(&self, _client: Client) -> anyhow::Result<Option<AwsCredential>> {
-            Ok(self.credential.clone())
-        }
-    }
-
-    #[test]
-    fn test_custom_aws_credential_loader_instantiation() {
-        // Test creating CustomAwsCredentialLoader with mock loader
-        let mock_loader = MockCredentialLoader::new_object_store();
-        let custom_loader = CustomAwsCredentialLoader::new(Arc::new(mock_loader));
-
-        // Test that the loader can be used in FileIOBuilder with OpenDalStorageFactory
-        let _builder = FileIOBuilder::new(Arc::new(OpenDalStorageFactory::S3 {
-            configured_scheme: "s3".to_string(),
-            customized_credential_load: Some(custom_loader),
-        }))
-        .with_props(vec![
-            (S3_ENDPOINT, "http://localhost:9000".to_string()),
-            ("bucket", "test-bucket".to_string()),
-            (S3_REGION, "us-east-1".to_string()),
-        ]);
-    }
-
-    #[tokio::test]
-    async fn test_s3_with_custom_credential_loader_integration() {
-        let _file_io = get_file_io().await;
-
-        // Create a mock credential loader
-        let mock_loader = MockCredentialLoader::new_object_store();
-        let custom_loader = CustomAwsCredentialLoader::new(Arc::new(mock_loader));
-
-        let object_store_endpoint = get_object_store_endpoint();
-
-        // Build FileIO with custom credential loader via OpenDalStorageFactory
-        let file_io_with_custom_creds = FileIOBuilder::new(Arc::new(OpenDalStorageFactory::S3 {
-            configured_scheme: "s3".to_string(),
-            customized_credential_load: Some(custom_loader),
-        }))
-        .with_props(vec![
-            (S3_ENDPOINT, object_store_endpoint),
-            (S3_REGION, "us-east-1".to_string()),
-        ])
-        .build();
-
-        // Test that the FileIO was built successfully with the custom loader
-        match file_io_with_custom_creds.exists("s3://bucket1/any").await {
-            Ok(_) => {}
-            Err(e) => panic!("Failed to check existence of bucket: {e}"),
-        }
-    }
-
-    #[tokio::test]
-    async fn test_s3_with_custom_credential_loader_integration_failure() {
-        let _file_io = get_file_io().await;
-
-        // Create a mock credential loader with no credentials
-        let mock_loader = MockCredentialLoader::new(None);
-        let custom_loader = CustomAwsCredentialLoader::new(Arc::new(mock_loader));
-
-        let object_store_endpoint = get_object_store_endpoint();
-
-        // Build FileIO with custom credential loader via OpenDalStorageFactory
-        let file_io_with_custom_creds = FileIOBuilder::new(Arc::new(OpenDalStorageFactory::S3 {
-            configured_scheme: "s3".to_string(),
-            customized_credential_load: Some(custom_loader),
-        }))
-        .with_props(vec![
-            (S3_ENDPOINT, object_store_endpoint),
-            (S3_REGION, "us-east-1".to_string()),
-        ])
-        .build();
-
-        // Test that the FileIO was built successfully with the custom loader
-        match file_io_with_custom_creds.exists("s3://bucket1/any").await {
-            Ok(_) => panic!(
-                "Expected error, but got Ok - the credential loader should fail to provide valid credentials"
-            ),
-            Err(e) => {
-                assert!(
-                    e.to_string()
-                        .contains("no valid credential found and anonymous access is not allowed")
-                );
-            }
         }
     }
 }

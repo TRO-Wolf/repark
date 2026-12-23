@@ -16,45 +16,41 @@
 # under the License.
 
 [package]
-name = "iceberg-storage-opendal"
+name = "iceberg-storage-object-store"
 edition = { workspace = true }
 version = { workspace = true }
 license = { workspace = true }
 repository = { workspace = true }
 
 categories = ["database"]
-description = "Apache Iceberg OpenDAL storage implementation"
-keywords = ["iceberg", "opendal", "storage"]
-
-[features]
-default = ["opendal-memory", "opendal-fs", "opendal-s3"]
-opendal-all = ["opendal-memory", "opendal-fs", "opendal-s3", "opendal-gcs", "opendal-oss", "opendal-azdls"]
-
-opendal-azdls = ["opendal/services-azdls"]
-opendal-fs = ["opendal/services-fs"]
-opendal-gcs = ["opendal/services-gcs"]
-opendal-memory = ["opendal/services-memory"]
-opendal-oss = ["opendal/services-oss"]
-opendal-s3 = ["opendal/services-s3", "reqsign"]
+description = "Apache Iceberg S3 storage on the object_store crate"
+keywords = ["iceberg", "object_store", "storage", "s3"]
 
 [dependencies]
-anyhow = { workspace = true }
-cfg-if = { workspace = true }
-iceberg = { workspace = true }
-opendal = { workspace = true }
 async-trait = { workspace = true }
+aws-config = { workspace = true }
+aws-credential-types = { workspace = true }
+aws-sdk-sts = { workspace = true }
+base64 = { workspace = true }
 bytes = { workspace = true }
-reqsign = { version = "0.16.3", optional = true, default-features = false }
+chrono = { workspace = true }
+futures = { workspace = true }
+http = { workspace = true }
+md-5 = { workspace = true }
+object_store = { workspace = true }
+percent-encoding = { workspace = true }
+quick-xml = { workspace = true }
+repark-iceberg-error = { workspace = true }
+repark-iceberg-io = { workspace = true }
 reqwest = { workspace = true }
-serde = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["sync", "time"] }
 tracing = { workspace = true }
 typetag = { workspace = true }
 url = { workspace = true }
 
 [dev-dependencies]
-async-trait = { workspace = true }
-http = { workspace = true }
+iceberg = { workspace = true }
 iceberg_test_utils = { path = "../../test_utils", features = ["tests"] }
-reqsign = { version = "0.16.3", default-features = false }
-reqwest = { workspace = true }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+log = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time"] }

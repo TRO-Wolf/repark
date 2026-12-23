@@ -24,9 +24,7 @@ iceberg.workspace = true
 iceberg-datafusion.workspace = true
 iceberg-catalog-glue.workspace = true
 iceberg-catalog-s3tables.workspace = true
-# The fork's OpenDAL S3 `FileIO` factory (`opendal-s3`) for scheme-based FileIO selection
-# (`s3://`/`s3a://` warehouses → S3 storage).
-iceberg-storage-opendal = { workspace = true, features = ["opendal-s3"] }
+iceberg-storage-object-store.workspace = true
 datafusion.workspace = true
 # MERGE INTO: the join/clause computation runs on DataFusion SQL over a scratch MemTable; the
 # rewritten files are written with iceberg's Parquet writer stack (parquet::WriterProperties).
