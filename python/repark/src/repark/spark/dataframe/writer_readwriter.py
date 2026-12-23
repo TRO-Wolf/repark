@@ -13,6 +13,7 @@ from typing import Any, overload
 
 import repark.spark.dataframe.statistics as statistics
 import repark.spark.dataframe.writer_layout as writer_layout
+from repark import _native
 from repark.errors import (
     AnalysisException,
     IllegalArgumentException,
@@ -801,14 +802,15 @@ class DataFrameWriterV2:
         writer_layout.refuse_clustered_table_write(self)
         session = self._dataframe._session
         qualified, _table_ref = self._resolved_table()
-        if session.table_exists(qualified):
-            raise AnalysisException(
-                f"[TABLE_OR_VIEW_ALREADY_EXISTS] Cannot create table or view {self._table!r} "
-                "because it already exists. Choose a different name, drop or replace the existing "
-                "object, or use createOrReplace(). SQLSTATE: 42P07"
-            )
-        self._dataframe._refuse_tightened_iceberg_create()
-        self._run_ctas(or_replace=False)
+        with _native.StatementScope():
+            if session.table_exists(qualified):
+                raise AnalysisException(
+                    f"[TABLE_OR_VIEW_ALREADY_EXISTS] Cannot create table or view {self._table!r} "
+                    "because it already exists. Choose a different name, drop or replace the "
+                    "existing object, or use createOrReplace(). SQLSTATE: 42P07"
+                )
+            self._dataframe._refuse_tightened_iceberg_create()
+            self._run_ctas(or_replace=False)
 
     def createOrReplace(self) -> None:  # noqa: N802 — PySpark method name
         """Create or replace the table, rejecting tightened frames."""
@@ -827,49 +829,40 @@ class DataFrameWriterV2:
         writer_layout.refuse_clustered_table_write(self)
         session = self._dataframe._session
         qualified, _table_ref = self._resolved_table()
-        if not session.table_exists(qualified):
-            raise AnalysisException(
-                f"[TABLE_OR_VIEW_NOT_FOUND] Cannot replace table {self._table!r} because it does "
-                "not exist. Use create() or createOrReplace() to create it. SQLSTATE: 42P01"
-            )
-        self._dataframe._refuse_tightened_iceberg_create()
-        self._run_ctas(or_replace=True)
-
-    def _existing_table_ref(self) -> tuple[Any, str]:
-        """Return session and quoted name after checking the target (or its ref's table) exists."""
-        self._dataframe._ensure_alive()
-        session = self._dataframe._session
-        writer_layout._refuse_temp_view_write_target(session, self._table)
-        qualified, table_ref = self._resolved_table()
-        if not session.table_exists(writer_layout.table_of_ref_target(qualified)):
-            raise AnalysisException(
-                f"[TABLE_OR_VIEW_NOT_FOUND] Cannot write to table {self._table!r} because it "
-                "does not exist. Use create() or createOrReplace() first. SQLSTATE: 42P01"
-            )
-        writer_layout.refuse_replanned_frame(self._dataframe, "named")
-        return session, table_ref
+        with _native.StatementScope():
+            if not session.table_exists(qualified):
+                raise AnalysisException(
+                    f"[TABLE_OR_VIEW_NOT_FOUND] Cannot replace table {self._table!r} because it "
+                    "does not exist. Use create() or createOrReplace() to create it. "
+                    "SQLSTATE: 42P01"
+                )
+            self._dataframe._refuse_tightened_iceberg_create()
+            self._run_ctas(or_replace=True)
 
     def append(self) -> None:
         """Append rows to an existing table by column name."""
-        session, table_ref = self._existing_table_ref()
-        writer_layout._refuse_duplicate_output_columns(self._dataframe)
-        statement = writer_schema.append_statement(session, self._dataframe, table_ref)
-        writer_layout.run_by_name_append(self, statement, "_repark_writer_v2_")
+        with _native.StatementScope():
+            session, table_ref = writer_layout.existing_table_ref(self)
+            writer_layout._refuse_duplicate_output_columns(self._dataframe)
+            statement = writer_schema.append_statement(session, self._dataframe, table_ref)
+            writer_layout.run_by_name_append(self, statement, "_repark_writer_v2_")
 
     def overwritePartitions(self) -> None:  # noqa: N802 — PySpark method name
         """Replace only the partitions present in this DataFrame (Spark dynamic overwrite)."""
-        session, table_ref = self._existing_table_ref()
-        columns, projection = self._by_name_projection(session, table_ref=table_ref)
-        head = f"INSERT OVERWRITE {table_ref} ({columns}) SELECT {projection} FROM "
-        writer_layout.run_overwrite_partitions(self, lambda view: head + view)
+        with _native.StatementScope():
+            session, table_ref = writer_layout.existing_table_ref(self)
+            columns, projection = self._by_name_projection(session, table_ref=table_ref)
+            head = f"INSERT OVERWRITE {table_ref} ({columns}) SELECT {projection} FROM "
+            writer_layout.run_overwrite_partitions(self, lambda view: head + view)
 
     overwrite_partitions = overwritePartitions
 
     def overwrite(self, condition: Column | str) -> None:
         """Replace the rows that match ``condition`` with this DataFrame (Spark's overwrite)."""
-        _session, table_ref = self._existing_table_ref()
-        statement = writer_schema.replace_where_statement(self._dataframe, table_ref, condition)
-        writer_layout.run_overwrite_condition(self, statement)
+        with _native.StatementScope():
+            _session, table_ref = writer_layout.existing_table_ref(self)
+            statement = writer_schema.replace_where_statement(self._dataframe, table_ref, condition)
+            writer_layout.run_overwrite_condition(self, statement)
 
     def option(self, key: str, value: Any) -> DataFrameWriterV2:
         """Set an option that rides the action SQL; a ``branch`` or ``tag`` key is ignored."""

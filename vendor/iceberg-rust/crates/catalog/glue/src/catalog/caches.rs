@@ -171,6 +171,7 @@ impl GlueCatalog {
 
         let version_id = glue_table.version_id.clone();
         let metadata_location = get_metadata_location(&glue_table.parameters)?;
+        self.commit_pointers.note(table, &metadata_location);
         Ok((metadata_location, version_id))
     }
 

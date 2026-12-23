@@ -1,6 +1,8 @@
 # A session beside a namespace it cannot list
 
-Written December 22, 2026, before the code, and completed with it.
+Written December 22, 2026, before the code, and completed with it. Later the same day
+[fewer requests to the catalog service](catalog-requests-2026-12-22.md) made every namespace resolve by
+name and the session start list no tables; the sections below say where that changed this document.
 
 ## The failure
 
@@ -15,10 +17,10 @@ The same happens for one throttled or timed-out listing, and in the calls that l
 
 ## What registration does
 
-| Namespace | Before | After |
-|---|---|---|
-| Its listing succeeds | its table names are kept as a fixed directory | unchanged |
-| Its listing fails, for any reason | the session does not start | registered without a directory, and a warning is logged |
+| Namespace | Before | After | Since the catalog-requests change |
+|---|---|---|---|
+| Its listing succeeds | its table names are kept as a fixed directory | unchanged | not listed at registration; listed when a statement first needs a list, and that list is kept |
+| Its listing fails, for any reason | the session does not start | registered without a directory, and a warning is logged | not listed at registration; a listing that fails warns once and is asked again next time |
 
 A namespace without a directory is called *unlisted* below. Nothing depends on the kind of catalog: the
 change is in `ReparkCatalogProvider`, below every door and above every catalog.
@@ -27,14 +29,15 @@ change is in `ReparkCatalogProvider`, below every door and above every catalog.
 
 `N` namespaces, one level deep.
 
-| Call | Before | After | After, with one refused listing |
-|---|---:|---:|---:|
-| `list_namespaces` of the catalog | 1 | 1 | 1 |
-| `list_namespaces` below a namespace | N | N | N |
-| `list_tables` | N | N | N |
-| **1, 50 and 500 namespaces, all calls** | **3, 101, 1001** | **3, 101, 1001** | 3, 101, 1001 |
+| Call | Before | After | After, with one refused listing | Since the catalog-requests change |
+|---|---:|---:|---:|---:|
+| `list_namespaces` of the catalog | 1 | 1 | 1 | 1 |
+| `list_namespaces` below a namespace | N | N | N | N |
+| `list_tables` | N | N | N | 0 |
+| **1, 50 and 500 namespaces, all calls** | **3, 101, 1001** | **3, 101, 1001** | 3, 101, 1001 | 2, 51, 501 |
 
-Glue and S3 Tables answer the second row without a request, so the service sees `N + 1` requests.
+Glue and S3 Tables answer the second row without a request, so the service sees `N + 1` requests, and
+since the catalog-requests change 1.
 
 **Listing nothing at registration was considered and not chosen.** Spark does that: it loads a catalog
 on first use, `SparkCatalog.initialize` lists nothing, and each `SHOW TABLES` asks again. The vendored
@@ -44,6 +47,14 @@ by `SELECT` until the catalog is refreshed, and with a late listing it would be 
 the namespace yet. Two tests pin the present answer. The owner can decide on it
 separately.
 
+The owner decided for it on December 22, 2026 (item B4), and the catalog-requests change does it. A table
+that another process creates after the session started is now found by name, as Spark finds it (measured,
+see [the answers that change](catalog-requests-2026-12-22.md#answers-that-change)). The two tests that
+pinned the old calls, `a_session_start_makes_the_same_catalog_calls_as_before` and
+`test_a_session_starts_beside_a_namespace_it_cannot_list`, now pin one request at the start. The tests in
+`catalog/tests/catalog.rs` that pinned a listing that stays stale still pin it, for a table created after
+the namespace was first listed.
+
 ## What a statement does in an unlisted namespace
 
 | Statement | Answer |
@@ -52,7 +63,7 @@ separately.
 | … and the load fails | if the catalog says that the table does not exist: "not found", as always. Otherwise an error with the table's name and the service's code and message |
 | `SHOW TABLES IN`, `SHOW TABLE EXTENDED`, `spark.catalog.listTables` | asks the catalog, as in every namespace. A refusal is an error with the namespace's name and the service's code and message |
 | `SHOW NAMESPACES`, `USE`, `DESCRIBE NAMESPACE` | unchanged, they list no table |
-| `SHOW TABLES` of the native door and `information_schema` | lists the other namespaces in full. Of this one it shows the tables that the session has resolved by name, and a warning with the reason is logged |
+| `SHOW TABLES` of the native door and `information_schema` | lists the other namespaces in full. Of this one it shows the tables that the session has resolved by name, and a warning with the reason is logged. Since the catalog-requests change the warning is also a Python `UserWarning`, once per namespace and session |
 | `DROP NAMESPACE`, and `CALL remove_orphan_files` in a local warehouse | refused with the listing error, because both must see every table before they delete |
 | A write | commits. The name refresh after it tries the listing once and does not fail the statement |
 
@@ -62,10 +73,13 @@ from it: without them both would return no row for a table that exists.
 
 ## What is kept, and for how long
 
-- **A listing that succeeded** is kept as today, until a write in that namespace or a refresh.
+- **A listing that succeeded** is kept as today, until a write in that namespace or a refresh. Since the
+  catalog-requests change it is taken when a statement first needs it, and a write forgets it without a
+  request.
 - **A refusal is not kept.** The next statement that lists the namespace asks again. When it succeeds,
   the namespace has a directory from then on, like the others.
-- **A table loaded by name** is loaded again for each statement, as today.
+- **A table loaded by name** is loaded again for each statement, as today. Since the catalog-requests
+  change a statement loads it once, however many times its planning asks.
 
 `REFRESH TABLE`, a catalog refresh and a write in the namespace list it again as well. If a namespace had
 a directory and its new listing fails, it becomes unlisted: names resolve against the catalog instead of
@@ -91,19 +105,20 @@ typed field in the vendored error. It would touch every error of both catalogs, 
 RePark did not write would still not fill it. Tests run the real Glue and S3 Tables clients against a
 local endpoint, so an SDK that changes its text fails them.
 
-**One reason is still missing.** If the catalog service answers but storage refuses the metadata file, the
-error says "Cannot load table `other.t`: Failure in doing io operation" and not why. The table metadata cache
+**One reason was still missing; the catalog-requests change added it (item B7).** If the catalog service
+answers but storage refuses the metadata file, the error said "Cannot load table `other.t`: Failure in
+doing io operation" and not why. The table metadata cache
 of the vendored code drops the cause of a failed read (`table_metadata_cache.rs`, `load_or_fetch_table_metadata`).
 That is so in every namespace. Repairing it would change the error text of catalogs that list normally, so
 it is not part of this change.
 
 ## When the list of namespaces is refused
 
-| | Spark | RePark, before and after |
-|---|---|---|
-| Session start | works, the catalog is not even loaded | fails with the service's error |
-| `SHOW NAMESPACES` | fails | — |
-| A table by name | works | — |
+| | Spark | RePark, before and after | Since the catalog-requests change (item B6) |
+|---|---|---|---|
+| Session start | works, the catalog is not even loaded | fails with the service's error | works when the refusal is `AccessDeniedException`, with a warning that names the catalog, its bucket or account, and the reason; any other failure still stops it |
+| `SHOW NAMESPACES` | fails | — | fails with the reason |
+| A table by name | works | — | works; a failure names the catalog and the bucket or account |
 
 The Spark column is read from the sources of Spark 4.1.2 (`CatalogManager.catalog`,
 `ShowNamespacesCommand`) and Iceberg 1.11.0 (`SparkCatalog.initialize`, `listNamespaces`, `load`). It was not
@@ -113,6 +128,10 @@ document come from the same reading.
 This stays as it is. It needs another mechanism: RePark would have to accept any namespace name without
 knowing that it exists, and it would no longer notice a wrong account, region or table bucket when the
 session starts.
+
+The owner ruled otherwise on December 22, 2026 (item B6). The catalog-requests change accepts any namespace
+name in that case, and makes the warning at the start and the first error name the bucket or account. How
+the two kinds of failure are told apart is in [its design](catalog-requests-2026-12-22.md#b6-when-the-namespace-list-is-refused).
 
 ## What changes for a catalog whose namespaces all list
 

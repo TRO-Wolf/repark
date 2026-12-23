@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -14,12 +14,69 @@ use iceberg_datafusion::IcebergCatalogProvider;
 use super::iceberg_to_datafusion;
 use super::provider::NamespaceScopedCatalog;
 use super::service_error::{is_absent, listing_failure, load_failure};
-use super::session_tables::capturing_schema;
+use super::session_tables::{capturing_schema, notice};
+
+#[derive(Debug, Default)]
+pub(crate) struct Listing {
+    listed: AtomicBool,
+    failure: Mutex<Option<String>>,
+}
+
+impl Listing {
+    fn failure(&self) -> Option<String> {
+        self.failure
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct KeptListings {
+    names: Mutex<HashMap<String, Vec<String>>>,
+    warned: Mutex<HashSet<String>>,
+}
+
+impl KeptListings {
+    fn names(&self) -> MutexGuard<'_, HashMap<String, Vec<String>>> {
+        self.names.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn kept(&self, namespace: &NamespaceIdent) -> Option<Vec<String>> {
+        self.names().get(&namespace.to_url_string()).cloned()
+    }
+
+    fn keep(&self, namespace: &NamespaceIdent, names: Vec<String>) {
+        self.names().insert(namespace.to_url_string(), names);
+    }
+
+    fn drop_name(&self, namespace: &NamespaceIdent, name: &str) {
+        if let Some(names) = self.names().get_mut(&namespace.to_url_string()) {
+            names.retain(|kept| kept != name);
+        }
+    }
+
+    pub(super) fn forget(&self, namespace: &str) {
+        self.names().remove(namespace);
+    }
+
+    pub(super) fn forget_all(&self) {
+        self.names().clear();
+    }
+
+    fn first_warning(&self, namespace: &NamespaceIdent) -> bool {
+        self.warned
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(namespace.to_url_string())
+    }
+}
 
 #[derive(Debug, Clone)]
 pub(crate) enum TableListing {
+    #[cfg(test)]
     Live,
-    Noted(Arc<AtomicBool>),
+    Noted(Arc<Listing>),
     Named(Vec<TableIdent>),
     Present(TableIdent),
     NotAbsent(TableIdent),
@@ -32,15 +89,20 @@ impl TableListing {
         namespace: NamespaceIdent,
     ) -> iceberg::Result<Vec<TableIdent>> {
         match self {
+            #[cfg(test)]
             Self::Live => catalog.list_tables(&namespace).await,
-            Self::Noted(listed) => match catalog.list_tables(&namespace).await {
+            Self::Noted(listing) => match catalog.list_tables(&namespace).await {
                 Ok(tables) => {
-                    listed.store(true, Ordering::Release);
+                    listing.listed.store(true, Ordering::Release);
                     Ok(tables)
                 }
                 Err(error) => {
                     let error = listing_failure(error, &namespace);
-                    tracing::warn!(%error, "these tables are missing from the listing");
+                    *listing
+                        .failure
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner) =
+                        Some(error.message().to_string());
                     Err(error)
                 }
             },
@@ -70,26 +132,25 @@ fn present(table: TableIdent, found: iceberg::Result<bool>) -> iceberg::Result<V
 #[derive(Debug)]
 struct UnlistedSchema {
     catalog: Arc<dyn Catalog>,
+    catalog_name: String,
     namespace: NamespaceIdent,
-    directory: Arc<dyn SchemaProvider>,
-    listed: Arc<AtomicBool>,
     resolved: Mutex<BTreeSet<String>>,
+    listings: Arc<KeptListings>,
 }
 
 pub(super) fn unlisted_schema(
     catalog: Arc<dyn Catalog>,
+    catalog_name: &str,
     namespace: NamespaceIdent,
-) -> Result<Arc<dyn SchemaProvider>> {
-    let listed = Arc::new(AtomicBool::new(false));
-    let noted = TableListing::Noted(Arc::clone(&listed));
-    let directory = schema_over(&catalog, &namespace, noted)?;
-    Ok(capturing_schema(Arc::new(UnlistedSchema {
+    listings: Arc<KeptListings>,
+) -> Arc<dyn SchemaProvider> {
+    capturing_schema(Arc::new(UnlistedSchema {
         catalog,
+        catalog_name: catalog_name.to_string(),
         namespace,
-        directory,
-        listed,
         resolved: Mutex::default(),
-    })))
+        listings,
+    }))
 }
 
 pub(super) fn base_table(namespace: &NamespaceIdent, name: &str) -> TableIdent {
@@ -124,12 +185,36 @@ impl UnlistedSchema {
         schema_over(&self.catalog, &self.namespace, listing)
     }
 
-    fn is_listed(&self) -> bool {
-        self.listed.load(Ordering::Acquire)
+    fn left_out(&self, reason: &str) {
+        if !self.listings.first_warning(&self.namespace) {
+            return;
+        }
+        notice(format!(
+            "The tables of namespace `{}` in catalog `{}` could not be listed, so a listing of \
+             tables shows only those this session has named: {reason}",
+            self.namespace, self.catalog_name
+        ));
     }
 
     fn resolved(&self) -> MutexGuard<'_, BTreeSet<String>> {
         self.resolved.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn listed(&self) -> Vec<String> {
+        let listing = Arc::new(Listing::default());
+        let names = self
+            .schema(TableListing::Noted(Arc::clone(&listing)))
+            .map(|directory| directory.table_names())
+            .unwrap_or_default();
+        if listing.listed.load(Ordering::Acquire) {
+            self.resolved().clear();
+            self.listings.keep(&self.namespace, names.clone());
+            return names;
+        }
+        if let Some(reason) = listing.failure() {
+            self.left_out(&reason);
+        }
+        Vec::new()
     }
 
     async fn missing_or(
@@ -148,17 +233,19 @@ impl UnlistedSchema {
 #[async_trait]
 impl SchemaProvider for UnlistedSchema {
     fn table_names(&self) -> Vec<String> {
-        let names = self.directory.table_names();
-        if self.is_listed() {
-            return names;
+        let mut names = self
+            .listings
+            .kept(&self.namespace)
+            .unwrap_or_else(|| self.listed());
+        for name in self.resolved().iter() {
+            if !names.contains(name) {
+                names.push(name.clone());
+            }
         }
-        self.resolved().iter().cloned().collect()
+        names
     }
 
     async fn table(&self, name: &str) -> Result<Option<Arc<dyn TableProvider>>> {
-        if self.is_listed() {
-            return self.directory.table(name).await;
-        }
         let table = base_table(&self.namespace, name);
         let named = self.schema(TableListing::Named(vec![table.clone()]))?;
         let failure = match named.table(name).await {
@@ -180,25 +267,25 @@ impl SchemaProvider for UnlistedSchema {
         name: String,
         table: Arc<dyn TableProvider>,
     ) -> Result<Option<Arc<dyn TableProvider>>> {
-        if self.is_listed() {
-            return self.directory.register_table(name, table);
-        }
-        self.schema(TableListing::Present(base_table(&self.namespace, &name)))?
-            .register_table(name, table)
+        let ident = base_table(&self.namespace, &name);
+        let registered = self
+            .schema(TableListing::Present(ident.clone()))?
+            .register_table(name, table)?;
+        self.resolved().insert(ident.name().to_string());
+        Ok(registered)
     }
 
     fn deregister_table(&self, name: &str) -> Result<Option<Arc<dyn TableProvider>>> {
-        if self.is_listed() {
-            return self.directory.deregister_table(name);
-        }
-        self.schema(TableListing::Present(base_table(&self.namespace, name)))?
-            .deregister_table(name)
+        let ident = base_table(&self.namespace, name);
+        let removed = self
+            .schema(TableListing::Present(ident.clone()))?
+            .deregister_table(name)?;
+        self.resolved().remove(ident.name());
+        self.listings.drop_name(&self.namespace, ident.name());
+        Ok(removed)
     }
 
     fn table_exist(&self, name: &str) -> bool {
-        if self.is_listed() {
-            return self.directory.table_exist(name);
-        }
         self.schema(TableListing::NotAbsent(base_table(&self.namespace, name)))
             .is_ok_and(|schema| schema.table_exist(name))
     }
