@@ -146,39 +146,50 @@ async fn a_version_gap_is_a_damaged_table_only_while_the_base_is_the_file_the_co
 
 #[tokio::test]
 async fn a_replacement_never_deletes_a_version_of_the_table_created_since() {
-    let bed = Bed::new();
-    let catalog = bed.with_table().await;
-    let base = catalog.load_table(&name("t")).await.expect("load");
-    let base_location = base.metadata_location().map(str::to_string);
-    let staged = StagedTableTransaction::begin_replace(&base, creation("t"))
-        .await
-        .expect("stage");
-    let other = bed.catalog().await;
-    other.drop_table(&name("t")).await.expect("drop");
-    let created = other
-        .create_table(&space("ns"), creation("t"))
-        .await
-        .expect("create");
-    let second = set_property(other.as_ref(), &created, "second")
-        .await
-        .expect("commit");
-    set_property(other.as_ref(), &second, "third")
-        .await
-        .expect("commit");
-    let written = bed.path("ns/t/metadata/v2.metadata.json");
-    let kept = fs::read(&written).expect("read");
-    let replacement = staged
-        .table()
-        .clone()
-        .with_metadata_location(written.to_str().expect("utf-8").to_string());
-    let refused = catalog
-        .publish_replace_table(replacement, base_location)
-        .await
-        .expect_err("the base table is gone");
-    assert_eq!(refused.kind(), ErrorKind::TableNotFound, "{refused}");
-    assert_eq!(fs::read(&written).expect("read"), kept);
-    assert_eq!(
-        bed.versions("ns/t"),
-        ["v1.metadata.json", "v2.metadata.json", "v3.metadata.json"]
-    );
+    for same_moment in [false, true] {
+        let bed = Bed::new();
+        let catalog = bed.with_table().await;
+        let base = catalog.load_table(&name("t")).await.expect("load");
+        let base_location = base.metadata_location().map(str::to_string);
+        let staged = StagedTableTransaction::begin_replace(&base, creation("t"))
+            .await
+            .expect("stage");
+        let other = bed.catalog().await;
+        other.drop_table(&name("t")).await.expect("drop");
+        let created = other
+            .create_table(&space("ns"), creation("t"))
+            .await
+            .expect("create");
+        let second = set_property(other.as_ref(), &created, "second")
+            .await
+            .expect("commit");
+        set_property(other.as_ref(), &second, "third")
+            .await
+            .expect("commit");
+        if same_moment {
+            let later = bed.path("ns/t/metadata/v3.metadata.json");
+            let text = fs::read_to_string(&later).expect("read");
+            let moment = |at: i64| format!("\"timestamp-ms\":{at}");
+            let entry = moment(second.metadata().last_updated_ms());
+            assert!(text.contains(&entry), "{text}");
+            let own = moment(staged.table().metadata().last_updated_ms());
+            fs::write(&later, text.replace(&entry, &own)).expect("write");
+        }
+        let written = bed.path("ns/t/metadata/v2.metadata.json");
+        let kept = fs::read(&written).expect("read");
+        let replacement = staged
+            .table()
+            .clone()
+            .with_metadata_location(written.to_str().expect("utf-8").to_string());
+        let refused = catalog
+            .publish_replace_table(replacement, base_location)
+            .await
+            .expect_err("the base table is gone");
+        assert_eq!(refused.kind(), ErrorKind::TableNotFound, "{refused}");
+        assert_eq!(fs::read(&written).expect("read"), kept);
+        assert_eq!(
+            bed.versions("ns/t"),
+            ["v1.metadata.json", "v2.metadata.json", "v3.metadata.json"]
+        );
+    }
 }

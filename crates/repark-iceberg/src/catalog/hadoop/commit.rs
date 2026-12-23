@@ -321,10 +321,11 @@ impl HadoopCatalog {
             }
             Err(error) => return Err(error),
         };
-        Ok(metadata.metadata_log().iter().any(|entry| {
-            entry.timestamp_ms == own.last_updated_ms()
-                && same_path(Path::new(location), &entry.metadata_file)
-        }))
+        Ok(metadata.uuid() == own.uuid()
+            && metadata.metadata_log().iter().any(|entry| {
+                entry.timestamp_ms == own.last_updated_ms()
+                    && same_path(Path::new(location), &entry.metadata_file)
+            }))
     }
 }
 
