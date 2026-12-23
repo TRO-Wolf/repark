@@ -99,6 +99,13 @@ directory, so it takes no comment, properties or location, and neither does a ta
 `memory` for those. The table list of a `memory` catalog ends with its session. The cases that differ
 from Spark are in the registry row `HADOOP-LOCAL-DISCOVERY-1`.
 
+**`DROP TABLE` deletes the files of the table.** With `type` set to `hadoop` and a local warehouse, it
+removes the directory `<warehouse>/<namespace>/<table>` and everything in it: data, metadata, history,
+and any file that you put there yourself. It cannot be undone. `PURGE` does the same. Spark's Hadoop
+catalog behaves this way too. Files outside that directory stay. RePark refuses to drop a table whose
+directory leads out of the warehouse or holds another table (registry row `HADOOP-LOCAL-DROP-1`). The
+other catalogs do not change: there a plain `DROP TABLE` keeps the data files.
+
 ### The conf keys
 
 Catalogs are declared on the builder under `spark.sql.catalog.<name>.*`. The synonym

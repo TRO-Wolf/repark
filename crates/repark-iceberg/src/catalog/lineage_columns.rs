@@ -134,7 +134,7 @@ impl TableProvider for LineageColumnsTableProvider {
             table: self.table.clone(),
             column_names,
             schema: Arc::clone(&output_schema),
-            filter: iceberg_predicate_from_filters(filters),
+            filter: iceberg_predicate_from_filters(&self.table, filters),
         });
         Ok(Arc::new(StreamingTableExec::try_new(
             output_schema,

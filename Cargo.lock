@@ -5300,6 +5300,7 @@ dependencies = [
  "async-trait",
  "bytes",
  "datafusion",
+ "flate2",
  "futures",
  "iceberg",
  "iceberg-catalog-glue",
