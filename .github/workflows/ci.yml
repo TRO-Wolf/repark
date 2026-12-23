@@ -382,6 +382,9 @@ jobs:
       - name: vendored Iceberg guard (check_iceberg_vendor)
         run: python3 scripts/check_iceberg_vendor.py
 
+      - name: unsafe register guard (check_unsafe_register)
+        run: python3 scripts/check_unsafe_register.py
+
       - name: facade shard table guard (facade_shards)
         run: python3 scripts/facade_shards.py check
 

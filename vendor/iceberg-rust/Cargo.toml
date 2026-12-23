@@ -47,6 +47,9 @@ repository = "https://github.com/apache/iceberg-rust"
 # Check the MSRV policy in README.md before changing this
 rust-version = "1.94"
 
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
 [workspace.dependencies]
 anyhow = "1.0.72"
 apache-avro = { version = "0.21", features = ["zstandard"] }

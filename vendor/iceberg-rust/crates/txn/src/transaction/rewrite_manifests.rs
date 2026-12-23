@@ -97,6 +97,12 @@ pub struct RewriteManifestsAction {
     key_metadata: Option<Vec<u8>>,
 }
 
+impl Default for RewriteManifestsAction {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RewriteManifestsAction {
     pub fn new() -> Self {
         Self {

@@ -54,3 +54,6 @@ iceberg = { workspace = true }
 iceberg_test_utils = { path = "../../test_utils", features = ["tests"] }
 log = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time"] }
+
+[lints]
+workspace = true
