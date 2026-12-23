@@ -224,6 +224,11 @@ class _Store(http.server.BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path.endswith("/actions/artifacts/7/zip"):
             assert self.headers["Authorization"] == "Bearer secret"
+            if "zip" in self.flaky:
+                self.flaky.discard("zip")
+                self.send_response(503)
+                self.end_headers()
+                return
             self.send_response(302)
             self.send_header("Location", f"http://127.0.0.1:{self.server.server_port}/blob")
             self.end_headers()
@@ -259,7 +264,7 @@ def test_the_fetch_assembles_every_range_and_checks_the_digest(
     store: http.server.HTTPServer, tmp_path: Path
 ) -> None:
     _Store.blob = bytes(range(256)) * 4099
-    _Store.flaky = {"bytes=0-65583"}
+    _Store.flaky = {"zip", "bytes=0-0", "bytes=0-65583"}
     destination = tmp_path / "archive.tar.zst"
     digest = hashlib.sha256(_Store.blob).hexdigest()
     assert fetch.main(["7", digest, str(destination)]) == 0

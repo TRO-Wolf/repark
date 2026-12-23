@@ -192,7 +192,7 @@ rust-test-strip: ## Build the workspace test binaries and strip their symbol tab
 rust-test-reads: ## Run the workspace test binaries that read READS, a JSON list of changed files outside the build
 	@[ "$$(cargo-nextest --version 2>/dev/null | awk 'NR == 1 {print $$2}')" = "$(NEXTEST_VERSION)" ] \
 		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
-	python3 scripts/ci_rust_reads.py --json '$(READS)'
+	python3 scripts/ci_rust_reads.py --json "$$READS"
 
 .PHONY: rust-test-partition
 rust-test-partition: ## Run partition TEST_PARTITION (k/N) of NEXTEST_ARCHIVE (one CI test run)

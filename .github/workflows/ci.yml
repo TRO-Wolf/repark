@@ -225,7 +225,7 @@ jobs:
       - name: test
         env:
           READS: ${{ needs.changes.outputs.rust_reads_paths }}
-        run: make rust-test-reads READS="$READS"
+        run: make rust-test-reads
       - name: Rust build measurements
         if: always() && steps.dependencies.outcome == 'success'
         env:

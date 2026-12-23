@@ -753,7 +753,7 @@ def test_the_partitions_cover_every_slice_of_one_archive() -> None:
         "cargo nextest run --archive-file $(NEXTEST_ARCHIVE) --workspace-remap . "
         "--partition count:$(TEST_PARTITION)",
         "python3 scripts/ci_strip_tests.py",
-        "python3 scripts/ci_rust_reads.py --json '$(READS)'",
+        'python3 scripts/ci_rust_reads.py --json "$$READS"',
     ):
         assert f"\t{recipe}\n" in makefile, recipe
 

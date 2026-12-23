@@ -9,7 +9,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 API = "https://api.github.com"
@@ -21,6 +21,15 @@ CHUNK = 4 << 20
 class _Refuse(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args: object, **kwargs: object) -> None:
         return None
+
+
+def _retried[T](call: Callable[[], T]) -> T:
+    for attempt in range(1, ATTEMPTS):
+        try:
+            return call()
+        except OSError:
+            time.sleep(attempt)
+    return call()
 
 
 def blob_url(api: str, repository: str, artifact: str, token: str) -> str:
@@ -70,7 +79,7 @@ def _fetch_range(url: str, path: str, start: int, end: int) -> None:
 
 def download(url: str, path: str, connections: int = CONNECTIONS) -> int:
     """Download the whole object at url into path over parallel byte ranges; return its size."""
-    size = _size(url)
+    size = _retried(lambda: _size(url))
     with Path(path).open("wb") as handle:
         handle.truncate(size)
     step = max(1, -(-size // connections))
@@ -98,11 +107,13 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("destination")
     arguments = parser.parse_args(argv)
     began = time.monotonic()
-    url = blob_url(
-        os.environ.get("GITHUB_API_URL", API),
-        os.environ["GITHUB_REPOSITORY"],
-        arguments.artifact,
-        os.environ["GH_TOKEN"],
+    url = _retried(
+        lambda: blob_url(
+            os.environ.get("GITHUB_API_URL", API),
+            os.environ["GITHUB_REPOSITORY"],
+            arguments.artifact,
+            os.environ["GH_TOKEN"],
+        )
     )
     size = download(url, arguments.destination)
     fetched = time.monotonic()
