@@ -16511,7 +16511,7 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
 - **V3-DANGLE-1** — **FIXED (V3-5, 2026-08-31).** See the row above. RP-2 took the v2
   F-3 `'remove-dangling-deletes'` half; v3 file-scoped DV drop is this row.
 
-- **V3-ROWID-1** — **FIXED (V3-4, 2026-08-31).** `_row_id` and
+- **V3-ROWID-1** — **FIXD (V3-4, 2026-08-31).** `_row_id` and
   `_last_updated_sequence_number` are served on **single-table** v3 reads, Spark-equal
   (nullable int64; stored value else `first_row_id +` position / file sequence; `SELECT *`
   hides them; unquoted identifiers fold). v1/v2 raise the engine Schema error
