@@ -714,9 +714,8 @@ async fn merge_insert_only_cow_stamps_append_m20() {
     );
 }
 
-/// Battery H / M20 — insert-only merge-on-read stamps `overwrite`.
 #[tokio::test]
-async fn merge_insert_only_mor_stamps_overwrite_m20() {
+async fn merge_insert_only_mor_stamps_append_m20() {
     let warehouse = TempDir::new().expect("temp warehouse");
     let (catalog, ident) = setup(&warehouse).await;
     let (table_at_pin, pin) = append(&catalog, &ident, vec![data_file("test/a.parquet")]).await;
@@ -732,8 +731,8 @@ async fn merge_insert_only_mor_stamps_overwrite_m20() {
     .expect("insert-only merge-on-read");
     assert_eq!(
         current_snapshot(&catalog, &ident).await.summary().operation,
-        Operation::Overwrite,
-        "insert-only merge-on-read must stamp overwrite (CDC mode-flip vs COW append)"
+        Operation::Append,
+        "insert-only merge-on-read must stamp append, as Iceberg 1.11.0 does"
     );
 }
 

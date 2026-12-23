@@ -118,6 +118,14 @@ impl AttemptFiles {
         }
     }
 
+    pub fn commit_landed(&self) {
+        let mut opened = self.lock();
+        if opened.phase == Phase::Committing {
+            opened.paths.clear();
+            opened.phase = Phase::Writing;
+        }
+    }
+
     fn enter(self: &Arc<Self>, path: &str, record: bool) -> Result<InFlight> {
         let mut opened = self.lock();
         match opened.phase {

@@ -94,7 +94,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Split common plan cases from write-mode-specific cases.",
     ),
     "crates/repark-iceberg/src/write/merge/tests/occ_conflict.rs": (
-        1023,
+        1022,
         "Optimistic-concurrency conflict cases share one scenario battery.",
         "Split retryable conflicts from terminal conflict cases.",
     ),
