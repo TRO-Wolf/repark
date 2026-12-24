@@ -44,7 +44,7 @@ uses the wheel that GitHub's timing workflow built from `0333c31d4` (run 5165136
 
 | Check | Result |
 |---|---|
-| Hosted checks on the commit | `CI` run 51654097976, `smoke` run 51654097993 and the spelling check: green on the first attempt. Since #1685 a push runs the tests that its change can reach, and this commit changes tests, the matrix harness, two documents and one line of a workflow. No Rust source file differs from `0333c31d4`, on which `CI` run 51651369723 ran the whole workspace, 9,529 Rust tests, and `Vendored Iceberg` run 51651369717 ran 6,484; all passed on the first attempt. The second record counted 9,570 in the workspace: 69 of those tests are gone and 28 are new. Of the 69, 68 moved with the catalog code into the vendored crates (#1706) and pass there, and one, that S3 goes through OpenDAL, became a test of the new storage crate that S3 goes through `object_store` (#1688). The vendored job ran 6,505 for the second promotion: 226 are gone and 205 are new. The OpenDAL storage crate left with its tests, and [the inventory of #1688](../design/one-storage-layer-2026-12-23.md#7-what-left) names for each group what covers it now. For the 80 tests of the Azure, GCS and OSS backends it names nothing, because RePark never built them, and the tests of OpenDAL's operator cache have no counterpart. A pull request into `main` runs every check again on all sixteen merges. |
+| Hosted checks on the commit | `CI` run 51654097976, `smoke` run 51654097993 and the spelling check: green on the first attempt. Since #1685 a push runs the tests that its change can reach, and this commit changes tests, the matrix harness, two documents and one line of a workflow. No Rust source file differs from `0333c31d4`, on which `CI` run 51651369723 ran the whole workspace, 9,529 Rust tests, and `Vendored Iceberg` run 51651369717 ran 6,484; all passed on the first attempt. The second record counted 9,570 in the workspace: 69 of those tests are gone and 28 are new. Of the 69, 68 moved with the catalog code into the vendored crates (#1706) and pass there, and one, that S3 goes through OpenDAL, became a test of the new storage crate that S3 goes through `object_store` (#1688). The vendored job ran 6,505 for the second promotion: 226 are gone and 205 are new. The OpenDAL storage crate left with its tests, and [the inventory of #1688](../design/one-storage-layer-2026-12-23.md#7-what-left) names for each group what covers it now. For the 97 tests about the Azure, GCS and OSS backends, 80 in their own modules and 17 elsewhere in the crate, it names nothing, because RePark never built them; the tests of OpenDAL's operator cache have no counterpart either. A pull request into `main` runs every check again on all sixteen merges. |
 | A review probe of 278 Iceberg statements and 80 generated ones | All 278 and all 80 answers equal the second candidate's. Against the recording made before the Iceberg code was vendored (#1648), 277 and 68 are equal and the other 13 differ in the snapshots they commit and in nothing else, as in the second record. |
 | [Golden metadata](golden-metadata-2026-12-22.md), 67 tables and 1,001 steps | Equal to the committed baseline exactly, and equal to Spark's recording by meaning. |
 | Eight writers at once, 79 tables and 1,229 steps | No finding. No summary counter contradicts its manifests. No file is left that no snapshot refers to. Against Spark, by meaning, 24 of 1,218 steps differ, as in the second record. All 24 are in the four write-audit-publish tables, in steps where the summary counters of Spark's snapshot contradict its manifests and RePark's do not. No kind of difference is new. Against the second candidate's run 27 of 1,229 steps differ, in the file layout and in the row ids that eight writers take in the order they commit; the wheel of #1711's head, which has the same product code, differs from this one in 25 steps in the same way. |
@@ -52,10 +52,11 @@ uses the wheel that GitHub's timing workflow built from `0333c31d4` (run 5165136
 | [M0 safety cases](../../python/repark-parity/src/repark_parity/safety/map.md), with the [358 branch scripts](branch-refs-2026-12-22.md) | 923 of 923 give the expected verdict: `MATCH` 593, `IMPROVED` 141, `REPARK_REFUSES` 81, `BOTH_REFUSE` 70, `EXPECTED_OVERFLOW` 38, and no `DIFFERS_FROM_SPARK`. Case by case no verdict changed against the second candidate. |
 | [Iceberg parity matrix](../../python/repark-parity/src/repark_parity/icematrix/map.md), 983 cells | 827 equal, 1 different, 16 refused and registered, 139 that Spark cannot answer: 827 of the 844 cells that Spark answers. The one is `V3-RL-REWRITE-MANIFESTS`, the row ids after `rewrite_manifests`. No cell moved against the second candidate. |
 | Cross-engine: Spark writes 15 tables, the candidate and the second candidate's wheel read them, each writes to its own copy, Spark reads both back | On the wheel of `0333c31d4`. 148 read cells are equal on all three, and 75 that Spark does not answer are equal on the two wheels. The wheels differ in none. In one cell both wheels differ from Spark; it is defect 3 below. After the writes Spark reads the two copies alike in all 44 cells. The table that Spark partitioned by two `DECIMAL(9,2)` columns, which the first candidate could not read, is equal on both wheels. |
-| Mixed writers: Spark and RePark take turns on the same tables; two RePark writers and one Spark writer commit to one table; a RePark writer is killed twelve times in the middle of a statement | On the wheel of `0333c31d4`. No difference in any table. All 420 statements of the three writers committed; the table has 421 versions and no leftover file. After the kills all 80 acknowledged statements are present, none is partial and no file is left over. Two more statements are present whole though the writer was killed before it acknowledged them. The second record had none of those. Repeated with 40 kills twice on each wheel, such statements number 3 and 1 on the candidate and 4 and 3 on the second candidate's wheel, with no partial statement and no leftover file in any run. The count differs from run to run on both wheels, so it is no difference between them. |
+| Mixed writers: Spark and RePark take turns on the same tables; two RePark writers and one Spark writer commit to one table; a RePark writer is killed twelve times in the middle of a statement | On the wheel of `0333c31d4`. No difference in any table. All 420 statements of the three writers committed; the table has 421 versions and no leftover file. After the kills all 80 acknowledged statements are present, none is partial and no file is left over. Two more statements are present whole though the writer was killed before it acknowledged them. The second record had none of those. Repeated with 40 kills twice on each wheel, such statements number 3 and 1 on the candidate and 4 and 3 on the second candidate's wheel, with no partial statement and no leftover file in any run. The count differs from run to run on both wheels, which shows no difference between them. |
 | Upgrade: tables written by the published 1.5.13, read and changed by the candidate, read by Spark before and after | On the wheel of `0333c31d4`. 15 of 15 answers of 1.5.13 equal the candidate's and Spark's. 25 of 25 answers of the candidate equal Spark's, before and after its 18 statements. |
 | The 32 native-door commit cells of card NATIVE-DOOR-POST-PUBLISH-1 | The two tests that assert them, `the_commit_table_d2_rows_and_their_controls_hold_on_the_native_door` and `a_native_change_is_reported_as_committed_when_the_name_refresh_fails_after_it`, pass in `CI` run 51651369723. The card stays open, for the reason the first record gives. |
 | Tests that depend on timing, added or changed by these merges | Repeated at the review of each pull request on a build of its head, on ext4 and on tmpfs: the two spill tests of #1704 200 times each, and both fail without its fix; the local catalog's tests 200 times (#1688), and the race tests of #1693 four at a time on both; every schedule-dependent test of #1696, 2,520 runs; the two distributed tests of #1711 200 times, and 304 runs of a stress set on each of 1, 2 and 16 processors. No run failed. The tests of #1715 run each statement ten times; on a build without the fix eight of its nine cases fail on four processors and six on all of them, and all nine passed four times in a row on a build with it. |
+| Every row of a limited answer against the unlimited answer, by a measuring unit that wrote none of these merges | On the candidate's own wheel, both doors, 30 runs a cell on four processors and 10 on 16: 16,686 cells and 333,720 runs over windows, aggregates, joins and set operations, sorts, scans of Iceberg tables with position deletes and with deletion vectors, generators, the DataFrame API and rows stored by INSERT, CTAS and MERGE (on the native door by INSERT only: its MERGE cells fail by name and its CTAS cells are refused). The 20 statements that the Spark door refuses by name are left out. No window, join, sort, scan, generator or stored-row cell returned a row that the unlimited statement does not. The only failing cells are the limited aggregation of defect 15, 15 a door on each processor count. The controls fail on the published 1.5.13: the window statements of defect 14 in 9 to 14 of 30 runs, and the rows stored from them in all nine cells. |
 | Wheels for Linux aarch64, macOS arm64 and Windows x86-64 | Run 51652582585 on `0333c31d4`: all three built and passed the import smoke. The macOS arm64 build took 88 minutes. |
 | Release builds, the last promoted commit against the candidate, runs alternating, two rounds | No regression shown on these workloads, in two legs, each between two builds of one recipe; "What was not checked" says why two. The machine was under load 9 to 46 with two lanes building, so the legs are judged by instructions executed, as in the second record; the times are given beside them, the unfavourable ones too. **Leg 1**, local release builds, the second candidate against `f501cdcc9`, the batch after eight merges: planning of six scan cells within 0.5 %; row-level writes on 15,000,000 rows, each statement changing 300,000 of them, within 0.01 %; TPC-H at scale 10 on Parquet within 0.01 %, with the sum of the queries' best times 2.7 % higher (22.2 and 22.8 seconds; query 9 by 17 %); on Iceberg tables 2.2 % more instructions and 36 % less time, 20.0 seconds for the sum of best times where it was 31.2 (#1696). **Leg 2**, release builds made by GitHub, the product code of `f501cdcc9` against the candidate: planning within 1.1 %; row-level writes within 0.03 %; TPC-H on Parquet 0.25 % more instructions, with the sum of best times 3.0 % lower; on Iceberg tables instructions within 0.01 %, with the sum of best times 21 % higher (21.6 and 26.1 seconds). That last time does not count: a measuring unit ran on the same processors during the leg. So the 22 queries on Iceberg tables were timed again on other processors, the two builds taking turns query by query, five pairs a query: at the geometric mean the candidate takes 0.97 of the time and 1.01 of the processor seconds, the sum of the queries' median times is 0.9 % higher, and the candidate is slower in 48 of 110 pairs. Query 18 scatters most, from 4.5 to 15.7 seconds a sample, and the candidate was slower in 4 of its 5 pairs. It ran in 24 more pairs, both builds reading one set of tables: on the tables the other build wrote the candidate takes 0.97 of the time and is slower in 5 of 12 pairs; on the tables it wrote itself, 1.06 and 7 of 12. In the two sets the three largest tables have the same number of files, and those of `lineitem` the same sizes. Over all 29 pairs the median ratio is 1.03 in time and 1.05 in processor seconds, in a range of 0.71 to 1.82: no difference is shown, and none below about a tenth is excluded. The answers of the planning cells, the counts and sums after the writes and the row counts of all 22 queries are equal on all four builds in every round. |
 
@@ -64,10 +65,11 @@ uses the wheel that GitHub's timing workflow built from `0333c31d4` (run 5165136
 - The matrix cells counted above: 1 different, 16 refused.
 - The steps with eight writers that differ from Spark's recording, where the difference is in
   Spark's counters.
-- The Spark door. A replay of the scoreboard corpus on `fe633b2e5`, the head of #1701 before its
-  merge, has 9,835 of 16,645 cells equal, where the second record's replay had 9,506. In 594
-  RePark answers another value, where it was 874. The replay is older than #1711, #1714 and
-  #1715, and its scoreboard is not filed in the repository.
+- The Spark door. A replay of the scoreboard corpus on the candidate's own wheel, run twice with
+  no cell differing between the runs, has 9,835 of 16,645 cells equal, where the second record's
+  replay had 9,506. In 594 RePark answers another value, where it was 874. No cell moved against
+  the replay on the head of #1701, which was made before #1711, #1714 and #1715 merged. The
+  scoreboard is not filed in the repository.
 
 ## Open defects
 
@@ -133,26 +135,46 @@ Regressions from this batch. All three are of speed, measured on release builds 
 GitHub; no answer changes:
 
 - **#1715 gives up the limited sort below a window**, which is how it closes defect 14. A moving
-  sum of three rows under `LIMIT 20` over the 60 million rows of `lineitem` takes 0.53 to 0.57
-  seconds and 4.2 GiB where it took 0.13 seconds and 1.4 GiB; over the 15 million rows of
-  `orders` 0.22 to 0.24 seconds where it took 0.10. Only a statement whose limit DataFusion
-  pushed below a window pays this. The narrower cure, which keeps the limit and turns off only
-  its copy under the repartition, is part 2 of the card of defect 14.
+  sum of three rows under `LIMIT 20` over the 60 million rows of `lineitem` takes 0.67 to 0.72
+  seconds and 4.2 to 4.7 GiB where it took 0.12 to 0.13 seconds and 1.3 to 1.4 GiB; over the
+  15 million rows of `orders` 0.23 to 0.25 seconds where it took 0.10 to 0.12. These are the
+  best of three runs in each of three rounds on the release build of the candidate, at a load
+  of 7 to 10; an hour earlier, at a load of 21, the same kit gave 0.64 to 1.25 seconds against
+  0.14 to 0.20 for the first statement. The measurement at the review, with its output not
+  kept, gave 0.53 to 0.57 seconds against 0.13, and 0.22 to 0.24 against 0.10. Only a
+  statement whose limit DataFusion pushed below a window pays this. The narrower cure, which
+  keeps the limit and turns off only its copy under the repartition, was measured after the
+  merge and is not safe: it returned rows whose window value lost rows in 2 of 3,458 cells of
+  a sweep, and in about one run of a hundred of a two-file statement made for it. A second
+  setting keeps the limit and leaves the window's input as one partition
+  (`repartition_windows = false`). It gave no wrong run in 1,100 runs of that statement and
+  takes the time the statement took before the guard, 0.12 to 0.14 seconds. It has not been
+  swept, and set for a whole session it would take the parallel sort from every window, so it
+  needs a rule that applies it to one statement. Part 2 of the card of defect 14 holds the
+  measurements.
 - **#1714 gives up the pruning of Parquet files by join keys**, which is how it closes defect
   13. A join of a 60-million-row file that lies in the order of its join key to a thousand
-  neighbouring keys reads 232 MB where it read 3.9 MB and takes 0.18 to 0.22 seconds where it
-  took 0.04 to 0.05. The same join to keys spread over the whole range takes the same time.
-  TPC-H at scale 10 over Parquet files takes the same time, 19.4 and 19.5 seconds for the sum of
-  the best times, and reads 35 % more bytes in query 18 and 4 % more in query 9. Iceberg tables
-  never had this pruning. The narrower
+  neighbouring keys reads 232 MB where it read 3.9 MB and takes 0.19 to 0.28 seconds where it
+  took 0.05 to 0.06 (three rounds on the release build of the candidate, under a load of 16 to
+  20). The same join to keys spread over the whole range reads the same bytes and takes the
+  same time. TPC-H at scale 10 over Parquet files takes the same time, 19.4 and 19.5 seconds
+  for the sum of the best times. Its query 18 reads more: 279 MB with the filter in every
+  round, and 376, 501 and 556 MB without it. Query 9 differs by less than its own scatter, and
+  the other 20 read the same. Iceberg tables never had this pruning. The narrower
   cure, which keeps the filter for joins that do not match NULL, is part 2 of the card of
   defect 13.
-- **#1711 leaves ten of 78 limited statements slower or reading more**, measured at its review;
-  53 are faster, by 4 to 10 times in the examples with a filter beside the limit. A count over
-  a limited subquery is no longer answered from statistics: 4.5 to 5.0 ms became 5.7 to 8.0.
-  Three small statements on a table with position deletes take 1 to 5 ms more on 16
-  processors. A limited filter that cannot fill its limit takes 11 to 16 ms more. Card
+- **#1711 leaves ten of 78 limited statements slower**, measured at its review: by 0.6 to 10.7
+  ms by the best of three rounds. 53 are faster, by 4 to 10 times in the examples with a filter
+  beside the limit. A count over a limited subquery is no longer answered from statistics: 4.5
+  to 5.0 ms became 5.7 to 8.0. Three small statements on a table with position deletes take 1
+  to 5 ms more on 16 processors. A limited filter that cannot fill its limit takes 95 ms where
+  it took 85, and 5, 24 and 16 ms more round by round. The Iceberg unit that started on
+  December 24 has these ten as its second part. Card
   [ICEBERG-SCAN-LIMIT-FOLLOW-UPS-1](../../task/roadmap/mid-term/cards-2026-12-24/iceberg-scan-limit-follow-ups-1-card-2026-12-24.md).
+
+The squash messages of #1711 and #1715 carry earlier figures: 11 to 16 ms for the limit that
+cannot be filled, 0.53 seconds against 0.13 for the moving sum, and run counts whose output was
+not kept. The figures above are the ones with stored output.
 
 Three more costs were measured at review. They are named here and not counted as regressions:
 
@@ -184,8 +206,6 @@ data file of the table, and the read-back after a local commit.
   therefore has two legs, each between two builds of one recipe; the commit where the legs meet,
   `f501cdcc9`, has the same product code in both. No pair of builds spans the whole batch.
 - Run times on a quiet machine. Every timing ran beside two building lanes.
-- The Spark-door scoreboard on this commit itself. The replay above is on the head of #1701 and
-  is older than three merges that change plans or answers.
 - A release build on anything but the timing row and defects 1, 2, 5, 6 and 10.
 - The CTAS probe and the system-call counts of small statements that the first record has.
 - The workload replay, the exposure check and every other measure in STATUS.md that this record
@@ -200,7 +220,7 @@ only when none is.
 
 The same section makes a trade of speed for data safety of up to 3 % on a reference workload an
 agent's to make, and #1714 and #1715 are such trades. This record does not rest the promotion on
-that sentence. On the statements that pay them the two prices are about four times the time, not 3 %,
+that sentence. On the statements that pay them the two prices are two to nine times the time, not 3 %,
 and neither was measured against the committed baseline of a reference workload. Under the other
 reading the two would be decisions already made, and only the ten statements of #1711 would
 stand in the way. The release owner's word settles which reading holds, for this candidate and
@@ -208,9 +228,12 @@ for the next.
 
 When the release owner set the order, a filter with a small `LIMIT` that #1696 had made 0.14
 seconds slower was the reason to wait for #1711. That statement is repaired. The prices of #1714
-and #1715 are of the same size, and each buys the end of a wrong value that `main` still gives.
-So the release owner decides whether `main` takes the batch with them or waits for the narrower
-cures.
+and #1715 are of the same size or larger, and each buys the end of a wrong value that `main`
+still gives. A narrower cure is open for #1714 and not built. For #1715 the one proposed was
+measured after the merge and is not safe; a second setting is right and as fast in the runs
+made so far, and needs a sweep and a rule of its own before it can replace the guard. The ten
+statements of #1711 are with the Iceberg unit that started on December 24. So the release
+owner decides whether `main` takes the batch with these prices or waits.
 
 When the candidate goes, it goes by a pull request from a branch that is this record's commit
 plus a merge of `main`, merged with a merge commit, and the acceptance set of
