@@ -1,0 +1,68 @@
+name: timing wheel
+
+on:
+  push:
+    branches: [staging]
+    paths:
+      - "crates/**"
+      - "vendor/**"
+      - "python/repark/src/**"
+      - "python/repark/pyproject.toml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".cargo/**"
+      - ".github/workflows/timing-wheel.yml"
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timing-wheel-${{ github.ref }}-${{ github.sha }}-${{ github.event.label.name }}
+  cancel-in-progress: false
+
+jobs:
+  timing-wheel:
+    name: abi3 release wheel (manylinux-x86_64, for timing)
+    if: github.event_name != 'pull_request' || github.event.label.name == 'timing-wheel'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
+        with:
+          maturin-version: "v1.14.1"
+          command: build
+          args: --release --locked --out dist
+          working-directory: python/repark
+          manylinux: auto
+          sccache: "false"
+      - name: import + collect smoke, and what was built
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv /tmp/wheeltest
+          /tmp/wheeltest/bin/python -m pip install --upgrade pip
+          /tmp/wheeltest/bin/python -m pip install python/repark/dist/repark-*.whl
+          /tmp/wheeltest/bin/python -c "import repark; from repark import _native; from repark.spark import ReparkSession; s = ReparkSession.builder.appName('timing-wheel-smoke').getOrCreate(); assert [r.id for r in s.range(3).collect()] == [0, 1, 2]; assert not _native.__debug_assertions__; print('wheel OK', repark.__version__)"
+          mkdir timing-wheel
+          cp python/repark/dist/repark-*.whl timing-wheel/
+          git rev-list --parents -n 1 HEAD > timing-wheel/commit.txt
+          cd timing-wheel
+          sha256sum repark-*.whl > sha256.txt
+          cat commit.txt sha256.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: timing-wheel-manylinux-x86_64
+          path: timing-wheel/
+          if-no-files-found: error
+          retention-days: 14
