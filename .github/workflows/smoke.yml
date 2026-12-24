@@ -121,7 +121,7 @@ jobs:
     name: facade shard ${{ matrix.shard }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
@@ -144,16 +144,23 @@ jobs:
           name: wheel-ci
           path: python/repark/dist
       - name: facade tests against the built wheel
+        id: tests
+        timeout-minutes: 10
         env:
           SHARD: ${{ matrix.shard }}
         run: |
           uv venv --python 3.12 /tmp/wheeltest
           WHEEL=$(ls "$PWD"/python/repark/dist/repark-*.whl)
-          uv pip install --python /tmp/wheeltest/bin/python "repark[numpy,pandas,polars,ml-ext] @ file://$WHEEL" pytest pytest-xdist pytest-timeout ./python/repark-parity
+          uv pip install --python /tmp/wheeltest/bin/python "repark[numpy,pandas,polars,ml-ext] @ file://$WHEEL" pytest pytest-xdist pytest-timeout py-spy==0.4.4 ./python/repark-parity
           FILES=$(python3 scripts/facade_shards.py files "$SHARD")
           /tmp/wheeltest/bin/python -m pytest $FILES -q -n 4 --dist loadgroup --maxschedchunk=8 --durations=25 \
+            -p repark_parity._hang_guard --timeout=240 \
             -o junit_family=legacy --junitxml="$RUNNER_TEMP/facade.xml"
-          python3 scripts/facade_shards.py report "$SHARD" "$RUNNER_TEMP/facade.xml"
+      - name: facade test times
+        if: always() && steps.tests.outcome != 'skipped'
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 scripts/facade_shards.py report "$SHARD" "$RUNNER_TEMP/facade.xml"
       - name: Keep the run-specific wheel out of the dependency cache
         if: github.event_name == 'push' && matrix.shard == 0
         run: uv cache clean repark
@@ -188,7 +195,7 @@ jobs:
       - name: dbt-adapter tests against the built wheel
         run: |
           uv pip install --python /tmp/wheeltest/bin/python "dbt-core==1.9.11" "dbt-spark==1.9.3"
-          /tmp/wheeltest/bin/python -m pytest python/dbt-repark/tests -q
+          /tmp/wheeltest/bin/python -m pytest python/dbt-repark/tests -q -p repark_parity._hang_guard --timeout=240
 
   examples:
     name: example-coverage execute

@@ -295,7 +295,6 @@ def test_static_door_classifies_native_sql_cells() -> None:
     assert failures == []
 
 
-@pytest.mark.timeout(900)
 def test_runtime_record_agrees_with_the_corpus_on_the_sample(tmp_path: Path) -> None:
     """The facade records the corpus door on each sampled Spark SQL cell; a SELECT records none."""
     cells = matrix.sample(matrix.cells_of_reach(corpus.SPARK_SQL), SAMPLE_PER_CLASS)
@@ -304,7 +303,6 @@ def test_runtime_record_agrees_with_the_corpus_on_the_sample(tmp_path: Path) -> 
     assert _find_runtime_disagreements(cells, tmp_path) == []
 
 
-@pytest.mark.timeout(900)
 def test_dataframe_writers_record_their_doors(tmp_path: Path) -> None:
     """Each DataFrame writer records its corpus door after the call, once per target."""
     cells = matrix.sample(matrix.cells_of_reach(corpus.DATAFRAME), SAMPLE_PER_CLASS)

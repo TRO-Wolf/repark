@@ -1,13 +1,15 @@
 //! Pins for the two DataFusion 54.1 guards in `session/df_guards.rs`.
 
 use std::sync::Arc;
+use std::time::Duration;
 
-use datafusion::common::tree_node::Transformed;
+use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion::error::DataFusionError;
 use datafusion::logical_expr::LogicalPlan;
 use datafusion::optimizer::{
     ApplyOrder, Optimizer, OptimizerConfig, OptimizerContext, OptimizerRule,
 };
+use datafusion::physical_plan::{ExecutionPlan, collect};
 
 use super::super::df_guards::wrap_leaf_rule_for_test;
 use crate::ReparkSession;
@@ -562,5 +564,94 @@ async fn bitwise_xor_keeps_nulls_when_operands_repeat() {
             "+---+---+---+",
         ],
         &result
+    );
+}
+
+const SPILL_ATTEMPTS: usize = 12;
+
+const TRACE_EVENTS_SQL: &str = "CREATE TABLE trace_events AS SELECT v % 13 AS g, \
+     CASE WHEN v % 29 = 0 THEN NULL ELSE md5(CAST(v % 337 AS VARCHAR)) END AS trace_id \
+     FROM generate_series(1, 40000) AS t(v)";
+
+const GROUPED_COUNT_DISTINCT_SQL: &str = "SELECT g, count(DISTINCT trace_id) AS n FROM \
+     (SELECT g, arrow_cast(trace_id, 'Utf8View') AS trace_id FROM trace_events) GROUP BY g";
+
+fn small_spilling_session() -> ReparkSession {
+    ReparkSession::builder()
+        .memory_limit_bytes(4 * 1024 * 1024)
+        .target_partitions(2)
+        .batch_size(64)
+        .build()
+        .expect("a 4 MiB pool builds")
+}
+
+fn repartition_spills(plan: &Arc<dyn ExecutionPlan>) -> usize {
+    let mut spills = 0;
+    plan.apply(|node| {
+        if node.name() == "RepartitionExec" {
+            spills += node
+                .metrics()
+                .and_then(|metrics| metrics.spill_count())
+                .unwrap_or(0);
+        }
+        Ok(TreeNodeRecursion::Continue)
+    })
+    .expect("walking a physical plan never fails");
+    spills
+}
+
+#[tokio::test]
+async fn bare_session_writes_one_spill_file_per_repartition_batch() {
+    let session = ReparkSession::new().unwrap();
+    let options = session.context().copied_config().options().clone();
+    assert_eq!(options.execution.max_spill_file_size_bytes, 0);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 8)]
+async fn a_grouped_count_distinct_spilling_from_two_repartition_inputs_never_hangs() {
+    let mut attempts_that_spilled = 0;
+    for attempt in 1..=SPILL_ATTEMPTS {
+        let session = small_spilling_session();
+        let context = session.context();
+        context
+            .sql(TRACE_EVENTS_SQL)
+            .await
+            .expect("the table plans")
+            .collect()
+            .await
+            .expect("the table fills");
+        let plan = context
+            .sql(GROUPED_COUNT_DISTINCT_SQL)
+            .await
+            .expect("the aggregate plans")
+            .create_physical_plan()
+            .await
+            .expect("the physical plan builds");
+        let running = collect(Arc::clone(&plan), context.task_ctx());
+        let Ok(outcome) = tokio::time::timeout(Duration::from_secs(20), running).await else {
+            panic!(
+                "attempt {attempt}: a grouped count distinct that spills made no progress for 20 s"
+            );
+        };
+        match outcome {
+            Ok(batches) => {
+                let rows: usize = batches
+                    .iter()
+                    .map(arrow::array::RecordBatch::num_rows)
+                    .sum();
+                assert_eq!(rows, 13, "attempt {attempt}: one row per group");
+            }
+            Err(error) => assert!(
+                matches!(error.find_root(), DataFusionError::ResourcesExhausted(_)),
+                "attempt {attempt}: only the typed pool refusal may end the query, got: {error}"
+            ),
+        }
+        if repartition_spills(&plan) > 0 {
+            attempts_that_spilled += 1;
+        }
+    }
+    assert!(
+        attempts_that_spilled > 0,
+        "no attempt spilled in a repartition, so the pin no longer reaches the spill pool"
     );
 }
