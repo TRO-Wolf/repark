@@ -179,6 +179,8 @@ pub struct Error {
     backtrace: Backtrace,
 
     retryable: bool,
+
+    nothing_committed: bool,
 }
 
 impl Display for Error {
@@ -272,12 +274,20 @@ impl Error {
             backtrace: Backtrace::capture(),
 
             retryable: false,
+
+            nothing_committed: false,
         }
     }
 
     /// Set retryable of the error.
     pub fn with_retryable(mut self, retryable: bool) -> Self {
         self.retryable = retryable;
+        self
+    }
+
+    #[allow(missing_docs)]
+    pub fn with_nothing_committed(mut self) -> Self {
+        self.nothing_committed = true;
         self
     }
 
@@ -362,6 +372,11 @@ impl Error {
     /// Return error's retryable status
     pub fn retryable(&self) -> bool {
         self.retryable
+    }
+
+    #[allow(missing_docs)]
+    pub fn nothing_committed(&self) -> bool {
+        self.nothing_committed
     }
 
     /// Return error's message.

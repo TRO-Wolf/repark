@@ -11,7 +11,7 @@ use super::versions::{VERSION_HINT, hadoop_listing_stem, hadoop_metadata_file};
 use super::{CurrentTable, HadoopCatalog, refuse_relocated_metadata};
 use crate::catalog::io_stats::IcebergIoOp;
 
-const CREATE_ATTEMPTS: usize = 3;
+const CREATE_ATTEMPTS: usize = 16;
 
 impl HadoopCatalog {
     pub(super) async fn commit_first_version(
@@ -27,7 +27,7 @@ impl HadoopCatalog {
             return Err(table_exists(ident));
         }
         if !is_staged {
-            create_directory(&self.metadata_directory(ident)?)?;
+            create_directory(ident, &self.metadata_directory(ident)?)?;
         }
         let known = (!is_staged).then(|| metadata.clone());
         self.publish(ident, 1, metadata, None, known.as_deref())
@@ -329,15 +329,42 @@ impl HadoopCatalog {
     }
 }
 
-fn create_directory(directory: &Path) -> Result<()> {
-    let mut created = std::fs::create_dir_all(directory);
+fn create_directory(ident: &TableIdent, directory: &Path) -> Result<()> {
     for _ in 1..CREATE_ATTEMPTS {
-        if created.is_ok() {
-            break;
+        match std::fs::create_dir_all(directory) {
+            Err(error) if removed_meanwhile(directory, &error) => {}
+            created => {
+                return created.map_err(|error| io_failure("create directory", directory, &error));
+            }
         }
-        created = std::fs::create_dir_all(directory);
     }
-    created.map_err(|error| io_failure("create directory", directory, &error))
+    std::fs::create_dir_all(directory).map_err(|error| {
+        let failure = io_failure("create directory", directory, &error);
+        if removed_meanwhile(directory, &error) {
+            lost_files(ident).with_source(failure)
+        } else {
+            failure
+        }
+    })
+}
+
+fn removed_meanwhile(directory: &Path, error: &std::io::Error) -> bool {
+    matches!(
+        error.kind(),
+        std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::NotFound
+    ) && directory
+        .ancestors()
+        .find_map(present_as_directory)
+        .unwrap_or(false)
+}
+
+fn present_as_directory(entry: &Path) -> Option<bool> {
+    let found = std::fs::symlink_metadata(entry).ok()?;
+    Some(if found.file_type().is_symlink() {
+        std::fs::metadata(entry).is_ok_and(|target| target.is_dir())
+    } else {
+        found.is_dir()
+    })
 }
 
 fn identity_of(location: &str, own: &TableMetadata) -> Option<String> {
@@ -381,6 +408,7 @@ fn gap(table: &str, version: i32, later: &str) -> Error {
              {version}, or move the later files away if they are not part of the table"
         ),
     )
+    .with_nothing_committed()
 }
 
 pub(super) fn version_of(location: &str) -> Option<i32> {
