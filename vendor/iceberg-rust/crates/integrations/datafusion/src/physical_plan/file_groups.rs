@@ -1,28 +1,30 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 use std::fmt::{Debug, Formatter};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
 
-use datafusion::arrow::array::{RecordBatch, StringArray, UInt64Array};
-use datafusion::arrow::datatypes::{DataType, Field, Schema as ArrowSchema, SchemaRef};
-use datafusion::common::{DataFusionError, Result as DFResult};
+use datafusion::arrow::array::RecordBatch;
+use datafusion::arrow::datatypes::{Schema as ArrowSchema, SchemaRef};
+use datafusion::common::Result as DFResult;
 use datafusion::execution::{SendableRecordBatchStream, TaskContext};
 use datafusion::physical_plan::execute_stream;
 use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
 use datafusion::physical_plan::streaming::{PartitionStream, StreamingTableExec};
 use futures::stream::BoxStream;
 use futures::{StreamExt, TryStreamExt};
-use iceberg::expr::Predicate;
-use iceberg::scan::{
-    ArrowRecordBatchStream, CombinedScanTask, FileScanTask, PartitionWork, ScanFilterMode,
-    assign_partition_work, stream_partition_work,
+pub use iceberg::dml::split_files_by_size;
+use iceberg::dml::{
+    MatchedFiles, RewrittenFiles, affected_tasks, copy_on_write_tasks, matched_files_batch,
+    matched_files_schema, partition_work, writes_in_partitions,
 };
+use iceberg::expr::Predicate;
+use iceberg::scan::{ArrowRecordBatchStream, FileScanTask, PartitionWork, stream_partition_work};
 use iceberg::spec::{DataFile, PartitionSpecRef};
 use iceberg::table::Table;
-use iceberg::writer::partitioning::fanout_writer::ascending_partition_order;
 
-use super::row_lineage::{StreamingDataFileWriter, cow_scan};
+use super::row_lineage::StreamingDataFileWriter;
 use super::scan_knobs::{ScanKnobs, scan_knobs_from_context};
+use crate::error::dml_error;
 use crate::to_datafusion_error;
 
 pub(super) type MatchedRows =
@@ -37,39 +39,6 @@ type RunGroup = Arc<
 
 #[derive(Clone, Copy, Debug)]
 pub struct SingleRewriteWriter;
-
-pub fn split_files_by_size(
-    tasks: &[FileScanTask],
-    max_groups: usize,
-    min_group_bytes: usize,
-) -> Vec<Vec<FileScanTask>> {
-    let size = |task: &FileScanTask| u128::from(task.file_size_in_bytes.max(1));
-    let total: u128 = tasks.iter().map(size).sum();
-    let filled = usize::try_from(total / min_group_bytes.max(1) as u128).unwrap_or(usize::MAX);
-    let count = max_groups.min(tasks.len()).min(filled);
-    if count <= 1 {
-        return vec![tasks.to_vec()];
-    }
-    let mut tasks = tasks.to_vec();
-    tasks.sort_by(|left, right| match (&left.partition, &right.partition) {
-        (Some(left), Some(right)) => ascending_partition_order(left, right),
-        (left, right) => left.is_some().cmp(&right.is_some()),
-    });
-    if count == tasks.len() {
-        return tasks.into_iter().map(|task| vec![task]).collect();
-    }
-    let mut groups = vec![Vec::new(); count];
-    let mut before = 0_u128;
-    for task in tasks {
-        let bytes = size(&task);
-        let group = (2 * before + bytes) * count as u128 / (2 * total);
-        let group = usize::try_from(group).map_or(count - 1, |group| group.min(count - 1));
-        groups[group].push(task);
-        before += bytes;
-    }
-    groups.retain(|group| !group.is_empty());
-    groups
-}
 
 pub(super) struct CopyOnWriteFiles {
     table: Table,
@@ -86,13 +55,9 @@ impl CopyOnWriteFiles {
         prune: Option<Predicate>,
         context: Arc<TaskContext>,
     ) -> DFResult<Self> {
-        let tasks = cow_scan(table, table_schema, scan_snapshot_id, prune)?
-            .plan_files()
+        let tasks = copy_on_write_tasks(table, table_schema, scan_snapshot_id, prune)
             .await
-            .map_err(to_datafusion_error)?
-            .try_collect()
-            .await
-            .map_err(to_datafusion_error)?;
+            .map_err(dml_error)?;
         Ok(Self {
             table: table.clone(),
             tasks,
@@ -105,10 +70,7 @@ impl CopyOnWriteFiles {
         &self,
         matched: MatchedRows,
     ) -> DFResult<(u64, HashSet<String>)> {
-        let schema = Arc::new(ArrowSchema::new(vec![
-            Field::new("file", DataType::Utf8, false),
-            Field::new("matched", DataType::UInt64, false),
-        ]));
+        let schema = matched_files_schema();
         let found = Arc::clone(&schema);
         let run: RunGroup = Arc::new(move |_, batches| {
             let matched = Arc::clone(&matched);
@@ -116,39 +78,20 @@ impl CopyOnWriteFiles {
             batches
                 .map(move |batch| {
                     let batch = batch.map_err(to_datafusion_error)?;
-                    let (files, rows): (Vec<_>, Vec<_>) = matched(&batch)?.into_iter().unzip();
-                    Ok(RecordBatch::try_new(
-                        Arc::clone(&found),
-                        vec![
-                            Arc::new(StringArray::from(files)),
-                            Arc::new(UInt64Array::from(rows)),
-                        ],
-                    )?)
+                    Ok(matched_files_batch(&found, matched(&batch)?)?)
                 })
                 .boxed()
         });
-        let mut results = self.run(self.groups(&self.tasks, self.partitions(), 0), schema, run)?;
-        let mut total = 0;
-        let mut affected = HashSet::new();
+        let mut results = self.run(
+            partition_work(&self.tasks, self.partitions(), 0),
+            schema,
+            run,
+        )?;
+        let mut found = MatchedFiles::default();
         while let Some(batch) = results.try_next().await? {
-            let files = batch
-                .column(0)
-                .as_any()
-                .downcast_ref::<StringArray>()
-                .ok_or_else(|| unexpected_column("file"))?;
-            let rows = batch
-                .column(1)
-                .as_any()
-                .downcast_ref::<UInt64Array>()
-                .ok_or_else(|| unexpected_column("matched"))?;
-            for (file, rows) in files.iter().flatten().zip(rows.values()) {
-                total += rows;
-                if !affected.contains(file) {
-                    affected.insert(file.to_string());
-                }
-            }
+            found.add_batch(&batch).map_err(dml_error)?;
         }
-        Ok((total, affected))
+        Ok((found.rows, found.files))
     }
 
     pub(super) async fn rewrite(
@@ -158,22 +101,18 @@ impl CopyOnWriteFiles {
         assigned: &[String],
         rewrite: RewriteRows,
     ) -> DFResult<Vec<DataFile>> {
-        let tasks: Vec<FileScanTask> = self
-            .tasks
-            .iter()
-            .filter(|task| affected.contains(task.data_file_path()))
-            .cloned()
-            .collect();
+        let tasks = affected_tasks(&self.tasks, affected);
         let session = self.context.session_config();
         let one_writer = session.get_extension::<SingleRewriteWriter>().is_some();
-        let writers = if !one_writer && self.writes_in_partitions(&tasks, &partition_spec, assigned)
+        let writers = if !one_writer
+            && writes_in_partitions(&self.table, &tasks, &partition_spec, assigned)
         {
             self.partitions()
         } else {
             1
         };
         let schema = Arc::new(ArrowSchema::empty());
-        let written: Arc<Mutex<BTreeMap<usize, Vec<DataFile>>>> = Arc::default();
+        let written: Arc<RewrittenFiles> = Arc::default();
         let stop = Arc::new(AtomicBool::new(false));
         let run: RunGroup = {
             let table = self.table.clone();
@@ -188,10 +127,7 @@ impl CopyOnWriteFiles {
                     let files = write_group(&table, partition_spec, batches, &rewrite, &stop)
                         .await
                         .inspect_err(|_| stop.store(true, Ordering::SeqCst))?;
-                    written
-                        .lock()
-                        .map_err(|_| poisoned_collector())?
-                        .insert(index, files);
+                    written.add(index, files).map_err(dml_error)?;
                     Ok(RecordBatch::new_empty(Arc::new(ArrowSchema::empty())))
                 })
                 .boxed()
@@ -203,7 +139,7 @@ impl CopyOnWriteFiles {
             .options()
             .optimizer
             .repartition_file_min_size;
-        let groups = self.groups(&tasks, writers, min_file_group_bytes);
+        let groups = partition_work(&tasks, writers, min_file_group_bytes);
         let mut results = self.run(groups, schema, run)?;
         let mut outcome = Ok(());
         while let Some(result) = results.next().await {
@@ -212,8 +148,7 @@ impl CopyOnWriteFiles {
             }
         }
         outcome?;
-        let written = std::mem::take(&mut *written.lock().map_err(|_| poisoned_collector())?);
-        Ok(written.into_values().flatten().collect())
+        written.take().map_err(dml_error)
     }
 
     fn partitions(&self) -> usize {
@@ -222,46 +157,6 @@ impl CopyOnWriteFiles {
         } else {
             1
         }
-    }
-
-    fn writes_in_partitions(
-        &self,
-        tasks: &[FileScanTask],
-        partition_spec: &PartitionSpecRef,
-        assigned: &[String],
-    ) -> bool {
-        let metadata = self.table.metadata();
-        if !metadata.default_sort_order().is_unsorted() {
-            return false;
-        }
-        if partition_spec.is_unpartitioned() {
-            return true;
-        }
-        let columns = metadata.current_schema().as_struct();
-        tasks.iter().all(|task| {
-            task.partition_spec
-                .as_ref()
-                .is_some_and(|written| written.spec_id() == partition_spec.spec_id())
-        }) && (assigned.is_empty()
-            || partition_spec.fields().iter().all(|field| {
-                columns
-                    .field_by_id(field.source_id)
-                    .is_some_and(|source| !assigned.contains(&source.name))
-            }))
-    }
-
-    fn groups(
-        &self,
-        tasks: &[FileScanTask],
-        max_groups: usize,
-        min_group_bytes: usize,
-    ) -> Vec<PartitionWork> {
-        let groups: Vec<CombinedScanTask> = split_files_by_size(tasks, max_groups, min_group_bytes)
-            .into_iter()
-            .map(CombinedScanTask::new)
-            .collect();
-        let count = groups.len();
-        assign_partition_work(0, ScanFilterMode::FilePruneOnly, groups, count)
     }
 
     fn run(
@@ -370,14 +265,4 @@ async fn write_group(
         Some(writer) if !stop.load(Ordering::SeqCst) => writer.finish().await,
         _ => Ok(Vec::new()),
     }
-}
-
-fn unexpected_column(name: &str) -> DataFusionError {
-    DataFusionError::Internal(format!(
-        "copy-on-write result column `{name}` has another type"
-    ))
-}
-
-fn poisoned_collector() -> DataFusionError {
-    DataFusionError::Execution("the copy-on-write file collector lock was poisoned".into())
 }

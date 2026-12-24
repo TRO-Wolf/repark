@@ -28,6 +28,7 @@ use datafusion::physical_expr::PhysicalExpr;
 use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
 use datafusion::physical_plan::{DisplayAs, DisplayFormatType, ExecutionPlan, PlanProperties};
 use iceberg::Catalog;
+use iceberg::dml::Unchanged;
 use iceberg::expr::Predicate;
 use iceberg::spec::PartitionSpecRef;
 use iceberg::table::Table;
@@ -35,7 +36,7 @@ use iceberg::table::Table;
 use super::delete::{
     IcebergDeleteExec, IsolationLevel, WriteMode, copy_on_write_update, merge_on_read_update,
 };
-use super::nothing_changed::Unchanged;
+use super::nothing_changed::commit_if_asked;
 use crate::to_datafusion_error;
 
 /// `UPDATE … SET … WHERE` plan. It applies the assignments, commits, and counts the rows.
@@ -196,11 +197,7 @@ impl ExecutionPlan for IcebergUpdateExec {
                 }
             };
             let updated = match updated {
-                Ok(updated) => {
-                    unchanged
-                        .commit_if_asked(context.session_config(), updated)
-                        .await
-                }
+                Ok(updated) => commit_if_asked(unchanged, context.session_config(), updated).await,
                 Err(error) => Err(error),
             };
             let updated = attempt.finish(updated).await?;

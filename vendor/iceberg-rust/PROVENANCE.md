@@ -157,6 +157,10 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/integrations/datafusion/src/lib.rs` | `#![forbid(unsafe_code)]` | The library of `iceberg-datafusion` forbids `unsafe` code like the other crates; its manifest only denies it, for the two tests below |
 | `crates/integrations/datafusion/tests/cow_memory_bound.rs` and `tests/shared_puffin_dv/extra.rs` | `#![allow(unsafe_code)]` | The first counts allocations with a global allocator, the second sets and removes an environment variable. Both need `unsafe`; the other tests of the crate stay under the denial |
 | `crates/avro/map.md`, `crates/format/map.md` and `crates/format/src/spec/manifest/map.md` | Rows for the files and directories these maps did not name, the manifest codec's among them | Navigation only. No code changed |
+| `crates/integrations/datafusion/src/physical_plan/{commit,commit_order,delete,file_groups,nothing_changed,operation_id,row_lineage,update,write,write_compatibility}.rs`, `src/error.rs`, `src/lib.rs`, `src/physical_plan/mod.rs` and `src/table/mod.rs` | The write logic that names no DataFusion type moved to the `dml` modules of `repark-iceberg-write` and `repark-iceberg-txn`. The plan nodes keep the DataFusion work and turn a `DmlError` into the `DataFusionError` of before with `dml_error`. `task_writer.rs`, `delete_decode.rs`, `delete_position_deletes.rs`, `mor_scan.rs`, `delete_legacy_merge.rs`, `cow_affected.rs` and `snapshot_target.rs` moved whole, with their tests. RePark's import paths are re-exports | The write core needs no DataFusion. No answer, written byte or error changed |
+| `crates/integrations/datafusion/src/physical_plan/delete_tests.rs` and `delete_metrics_tests.rs` | The moved tests left with their code. The imports name `iceberg::dml` | As above |
+| `crates/write/src/lib.rs`, `src/writer/mod.rs`, `crates/txn/src/lib.rs` and `crates/iceberg/src/lib.rs` | Name the new modules | As above |
+| `crates/txn/Cargo.toml` | `arrow-schema` is a dependency and no longer only a dev-dependency | The merge-on-read and copy-on-write scans take an Arrow schema |
 
 Added files, written for RePark:
 
@@ -179,6 +183,11 @@ Added files, written for RePark:
 | `crates/scan/src/scan/plan_stream_tests.rs` | Its tests |
 | `crates/integrations/datafusion/src/physical_plan/conform_relabel_tests.rs` | The relabelled scan columns keep their buffers and stay valid, on generated nested columns |
 | `crates/write/src/writer/write_defaults_relabel_tests.rs` | The relabelled write columns keep their buffers and stay valid, hidden nulls under a required element are dropped, and a hidden entry that breaks a required field is still refused |
+| `crates/write/src/dml/` | `DmlError`, the decoding of `_file` and `_pos`, position pairs, lineage columns, write compatibility, the written-files batch and the copy-on-write file sets, moved from `iceberg-datafusion`, with their tests |
+| `crates/write/src/writer/task_writer.rs` | `TaskWriter`, moved from `iceberg-datafusion`, with its tests |
+| `crates/txn/src/dml/` | Isolation levels, operation ids, the INSERT commit, the data and delete file writers, the merge-on-read scan and commits, copy-on-write planning and commits, and the empty commit, moved from `iceberg-datafusion`, with their tests |
+| `crates/iceberg/src/dml.rs` | Re-exports both `dml` modules |
+| `crates/integrations/datafusion/src/dml_error_tests.rs` | Each moved error site still gives its variant and text |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 

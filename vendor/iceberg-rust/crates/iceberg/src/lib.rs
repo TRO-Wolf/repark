@@ -79,6 +79,8 @@ pub use repark_iceberg_maintenance::maintenance;
 
 pub mod arrow;
 #[allow(missing_docs)]
+pub mod dml;
+#[allow(missing_docs)]
 pub mod writer;
 
 pub use repark_iceberg_format::{
