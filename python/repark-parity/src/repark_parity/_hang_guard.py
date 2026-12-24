@@ -121,6 +121,7 @@ class _Watchdog:
         self.stop = threading.Event()
         self.finished = threading.Event()
         self.ended: set[int] = set()
+        self.moved = time.time()
         self.stderr = _stderr_copy()
         self.thread = threading.Thread(target=self._watch, name="repark-hang-guard", daemon=True)
         _let_trace(os.getpid())
@@ -165,7 +166,7 @@ class _Watchdog:
                     self._end(state)
             idle = all(state.deadline is None for state in states)
             if states and idle and not self.finished.is_set():
-                quiet = now - max(state.changed for state in states)
+                quiet = now - max(self.moved, *(state.changed for state in states))
                 if quiet >= IDLE_STALL:
                     self._stall(states, quiet)
 
@@ -187,10 +188,12 @@ class _Watchdog:
             self._dump(state.pid)
             os.kill(state.pid, signal.SIGKILL)
             self._say(f"hang-guard: killed {state.worker} (pid {state.pid}) in {state.nodeid}")
+        self.moved = time.time()
 
     def _stall(self, states: list[_State], quiet: float) -> None:
         self._say(
-            f"hang-guard: no test has started or ended for {quiet:.0f} s and none is running; "
+            f"hang-guard: no test has started or ended for {quiet:.0f} s, none is running and "
+            "the guard ended none; "
             "the stacks of pytest and of every worker follow, then pytest ends"
         )
         faulthandler.dump_traceback(file=self.stderr, all_threads=True)

@@ -18,8 +18,8 @@ import os
 
 import repark_parity._hang_guard as guard
 
-guard.GRACE = 1.0
-guard.BACKSTOP = 4.0
+guard.GRACE = float(os.environ["PLANT_GRACE"])
+guard.BACKSTOP = float(os.environ["PLANT_BACKSTOP"])
 guard.IDLE_STALL = float(os.environ["PLANT_IDLE"])
 guard.POLL = 0.2
 guard.DUMP_WAIT = 0.5
@@ -53,7 +53,14 @@ def test_planted():
 
 
 def _run(
-    tmp_path: Path, library: str, *options: str, plant: bool = True, stall: str = ""
+    tmp_path: Path,
+    library: str,
+    *options: str,
+    plant: bool = True,
+    stall: str = "",
+    grace: str = "1",
+    idle: str = "",
+    backstop: str = "4",
 ) -> subprocess.CompletedProcess[str]:
     (tmp_path / "conftest.py").write_text(_CONFTEST, encoding="utf-8")
     body = _TESTS.format(library=library).replace("PLANT", str(plant))
@@ -64,7 +71,9 @@ def _run(
         "PYTHONPATH": os.pathsep.join([str(_SRC), str(tmp_path)]),
         "PATH": "",
         "PLANT_STALL": stall,
-        "PLANT_IDLE": "3" if stall else "60",
+        "PLANT_IDLE": idle or ("3" if stall else "60"),
+        "PLANT_GRACE": grace,
+        "PLANT_BACKSTOP": backstop,
     }
     command = [
         sys.executable,
@@ -92,6 +101,16 @@ def test_a_native_hang_under_xdist_is_named_dumped_and_ended(tmp_path: Path, lib
     assert "in test_planted" in output
     assert "hang-guard: killed gw" in output
     assert "crashed while running 'test_planted.py::test_planted'" in output
+    assert "1 failed, 1 passed" in output
+
+
+def test_a_hang_longer_than_the_idle_limit_ends_as_a_crash_not_a_stall(tmp_path: Path) -> None:
+    done = _run(tmp_path, "PyDLL", "-n", "2", grace="8", idle="6", backstop="30")
+    output = done.stdout + done.stderr
+    assert done.returncode == 1, output
+    assert "hang-guard: killed gw" in output
+    assert "crashed while running 'test_planted.py::test_planted'" in output
+    assert "no test has started or ended" not in output
     assert "1 failed, 1 passed" in output
 
 
