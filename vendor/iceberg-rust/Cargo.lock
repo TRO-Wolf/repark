@@ -4194,6 +4194,7 @@ dependencies = [
  "async-trait",
  "bytes",
  "chrono",
+ "flate2",
  "futures",
  "itertools 0.13.0",
  "mockall",

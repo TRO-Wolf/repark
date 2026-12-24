@@ -5,7 +5,8 @@ use std::sync::Arc;
 use datafusion::catalog::CatalogProvider;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::SessionContext;
-use iceberg::{Catalog, NamespaceIdent, TableIdent};
+use iceberg::io::{files, io_stats, no_overwrite_storage};
+use iceberg::{Catalog, NamespaceIdent, TableIdent, service_error, service_names};
 
 // === incremental catalog provider PERF-07 hook API (invalidate / rebuild).
 mod builders;
@@ -14,21 +15,15 @@ mod caches;
 mod catalog_ops;
 mod changelog;
 mod changelog_view;
-mod counting_storage;
 mod encryption_guard;
-mod files;
 mod hadoop;
 mod incremental_append;
-mod io_stats;
 pub(crate) mod lineage_columns;
 mod live_provider;
 mod location;
 mod metadata_columns;
-mod no_overwrite_storage;
 mod provider;
 pub(crate) mod scan_batches;
-mod service_error;
-mod service_names;
 pub mod session_tables;
 mod snapshot_metadata_table;
 mod unlisted_schema;
@@ -55,11 +50,6 @@ pub use caches::{
 pub use catalog_ops::reregister_catalog_provider;
 pub use changelog::{ChangelogTableProvider, ChangelogWindow};
 pub use changelog_view::{ChangelogRowTransform, ChangelogViewProvider};
-pub use counting_storage::{
-    CountingStorage, CountingStorageFactory, GLUE_DEFAULT_CONFIGURED_SCHEME,
-    S3TABLES_DEFAULT_CONFIGURED_SCHEME, glue_default_storage_factory,
-    s3tables_default_storage_factory,
-};
 pub use encryption_guard::{
     EncryptionGuardCatalog, GuardedCatalog, begin_staged_create, guard_table,
 };
@@ -68,6 +58,11 @@ pub(crate) use hadoop::staged_version_gap;
 pub use hadoop::{custom_location_refusal, is_local_warehouse, versions as hadoop_versions};
 pub use iceberg::TableMetadataCacheStats;
 pub use iceberg::arrow::ParquetFooterCacheStats;
+pub use iceberg::io::counting_storage::{CountingStorage, CountingStorageFactory};
+pub use iceberg_storage_object_store::{
+    GLUE_DEFAULT_CONFIGURED_SCHEME, S3TABLES_DEFAULT_CONFIGURED_SCHEME,
+    glue_default_storage_factory, s3tables_default_storage_factory,
+};
 pub use incremental_append::{AppendWindow, IncrementalAppendTableProvider};
 pub use io_stats::{
     IcebergFileClass, IcebergIoCount, IcebergIoCounters, IcebergIoOp, IcebergIoStats,

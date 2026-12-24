@@ -5210,7 +5210,9 @@ name = "repark-iceberg-catalog"
 version = "0.9.1"
 dependencies = [
  "async-trait",
+ "bytes",
  "chrono",
+ "flate2",
  "futures",
  "itertools 0.13.0",
  "moka",
@@ -5219,9 +5221,11 @@ dependencies = [
  "repark-iceberg-io",
  "repark-iceberg-read",
  "repark-iceberg-scan",
+ "serde",
  "serde_json",
  "tracing",
  "typed-builder",
+ "uuid",
 ]
 
 [[package]]

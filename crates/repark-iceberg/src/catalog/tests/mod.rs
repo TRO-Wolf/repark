@@ -9,6 +9,7 @@ mod lineage_columns;
 mod memory_props_span;
 mod namespace_drop;
 mod namespace_scoped;
+mod neutral_errors;
 mod no_overwrite;
 mod refusing_catalog;
 mod service_names;
