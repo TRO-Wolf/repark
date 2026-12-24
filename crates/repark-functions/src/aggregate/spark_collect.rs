@@ -5,8 +5,8 @@ use arrow::array::{
     Array, ArrayRef, AsArray, BooleanArray, ListArray, PrimitiveArray, new_empty_array,
 };
 use arrow::buffer::OffsetBuffer;
-use arrow::compute::is_not_null;
 use arrow::compute::kernels::zip::zip;
+use arrow::compute::{concat, filter, is_not_null};
 use arrow::datatypes::{ArrowPrimitiveType, DataType, Field, FieldRef, Float32Type, Float64Type};
 use datafusion::common::utils::SingleRowListArrayBuilder;
 use datafusion::common::{Result, ScalarValue};
@@ -143,8 +143,76 @@ impl AggregateUDFImpl for SparkCollectList {
         }))
     }
 
+    fn create_sliding_accumulator(&self, args: AccumulatorArgs) -> Result<Box<dyn Accumulator>> {
+        match args.return_field.data_type() {
+            DataType::List(field) if !args.is_distinct && args.order_bys.is_empty() => {
+                Ok(Box::new(FrameList {
+                    field: Arc::clone(field),
+                    window: new_empty_array(field.data_type()),
+                }))
+            }
+            _ => self.accumulator(args),
+        }
+    }
+
     fn default_value(&self, data_type: &DataType) -> Result<ScalarValue> {
         empty_list_value(data_type)
+    }
+}
+
+#[derive(Debug)]
+struct FrameList {
+    field: FieldRef,
+    window: ArrayRef,
+}
+
+impl Accumulator for FrameList {
+    fn update_batch(&mut self, values: &[ArrayRef]) -> Result<()> {
+        let entering = match values[0].logical_nulls() {
+            Some(nulls) if nulls.null_count() > 0 => {
+                filter(&values[0], &BooleanArray::new(nulls.inner().clone(), None))?
+            }
+            _ => Arc::clone(&values[0]),
+        };
+        if !entering.is_empty() {
+            self.window = concat(&[self.window.as_ref(), entering.as_ref()])?;
+        }
+        Ok(())
+    }
+
+    fn retract_batch(&mut self, values: &[ArrayRef]) -> Result<()> {
+        let leaving = (values[0].len() - values[0].logical_null_count()).min(self.window.len());
+        self.window = self.window.slice(leaving, self.window.len() - leaving);
+        Ok(())
+    }
+
+    fn supports_retract_batch(&self) -> bool {
+        true
+    }
+
+    fn merge_batch(&mut self, states: &[ArrayRef]) -> Result<()> {
+        datafusion::common::internal_err!(
+            "a window frame of {} values takes no partial state ({} columns)",
+            self.window.len(),
+            states.len()
+        )
+    }
+
+    fn state(&mut self) -> Result<Vec<ScalarValue>> {
+        Ok(vec![self.evaluate()?])
+    }
+
+    fn evaluate(&mut self) -> Result<ScalarValue> {
+        Ok(ScalarValue::List(Arc::new(ListArray::try_new(
+            Arc::clone(&self.field),
+            OffsetBuffer::from_lengths([self.window.len()]),
+            Arc::clone(&self.window),
+            None,
+        )?)))
+    }
+
+    fn size(&self) -> usize {
+        std::mem::size_of_val(self) + self.window.get_array_memory_size()
     }
 }
 

@@ -468,3 +468,33 @@ async fn float_extremes_corr_and_regr_r2_return_the_canonical_nan() {
     let bits = format!("{one},{nan},fff8000000000000");
     assert_eq!(kept, vec![format!("{bits} {bits} {bits}")]);
 }
+
+#[tokio::test]
+async fn a_sliding_collect_list_frame_keeps_only_the_values_inside_it() {
+    let source = "(VALUES (1, 'a', CAST(1.0 AS DOUBLE)), (2, 'a', CAST(NULL AS DOUBLE)), \
+        (3, 'a', CAST(3.0 AS DOUBLE)), (4, 'a', CAST(NULL AS DOUBLE)), (5, 'b', CAST(NULL AS DOUBLE)), \
+        (6, 'b', CAST(NULL AS DOUBLE)), (7, 'b', CAST(7.0 AS DOUBLE)), (8, 'b', CAST(8.0 AS DOUBLE))) \
+        AS t(i, g, x)";
+    let rows = answer(&format!(
+        "SELECT i, \
+         collect_list(x) OVER (PARTITION BY g ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS a, \
+         array_agg(x) OVER (PARTITION BY g ORDER BY i ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS b, \
+         collect_list(x) OVER (ORDER BY i ROWS BETWEEN 2 PRECEDING AND 1 PRECEDING) AS c, \
+         array_agg(x) OVER (ORDER BY i ROWS BETWEEN 1 FOLLOWING AND 3 FOLLOWING) AS d \
+         FROM {source} ORDER BY i"
+    ))
+    .await;
+    assert_eq!(
+        rows,
+        vec![
+            "1 | [1.0] | [1.0, 3.0] | [] | [3.0]",
+            "2 | [1.0] | [3.0] | [1.0] | [3.0]",
+            "3 | [3.0] | [3.0] | [1.0] | []",
+            "4 | [3.0] | [] | [3.0] | [7.0]",
+            "5 | [] | [7.0, 8.0] | [3.0] | [7.0, 8.0]",
+            "6 | [] | [7.0, 8.0] | [] | [7.0, 8.0]",
+            "7 | [7.0] | [7.0, 8.0] | [] | [8.0]",
+            "8 | [7.0, 8.0] | [8.0] | [7.0] | []",
+        ]
+    );
+}
