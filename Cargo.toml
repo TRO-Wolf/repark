@@ -149,10 +149,7 @@ iceberg = "0.9.1"
 iceberg-datafusion = "0.9.1"
 iceberg-catalog-glue = "0.9.1"
 iceberg-catalog-s3tables = "0.9.1"
-# The fork's OpenDAL-backed object storage — the S3-capable `FileIO` factory the Glue /
-# S3 Tables catalogs use internally; consumed directly (with `opendal-s3`) for scheme-based
-# FileIO selection.
-iceberg-storage-opendal = "0.9.1"
+iceberg-storage-object-store = "0.9.1"
 ballista = "=54.1.0"
 ballista-core = "=54.1.0"
 ballista-scheduler = "=54.1.0"
@@ -205,7 +202,7 @@ iceberg = { path = "vendor/iceberg-rust/crates/iceberg" }
 iceberg-datafusion = { path = "vendor/iceberg-rust/crates/integrations/datafusion" }
 iceberg-catalog-glue = { path = "vendor/iceberg-rust/crates/catalog/glue" }
 iceberg-catalog-s3tables = { path = "vendor/iceberg-rust/crates/catalog/s3tables" }
-iceberg-storage-opendal = { path = "vendor/iceberg-rust/crates/storage/opendal" }
+iceberg-storage-object-store = { path = "vendor/iceberg-rust/crates/storage/object_store" }
 
 # -------------------------------------------------------------------------------------------
 # Build profiles (carried from the private v1 repository). Profiles are architecture — every

@@ -6,7 +6,7 @@
 |---|---|
 | `src/file_io.rs` | `FileIO`, its builder, `InputFile`, `OutputFile`, `FileRead`, `FileWrite` |
 | `src/storage/mod.rs` | The `Storage` and `StorageFactory` traits |
-| `src/storage/{local_fs,memory}.rs` | The two back ends in this crate. OpenDAL is `crates/storage/opendal`. |
+| `src/storage/{local_fs,memory}.rs` | The two back ends in this crate. S3 is `crates/storage/object_store`. |
 | `src/write_attempt.rs` | `WriteAttempt`: the files that one statement opened, deleted unless its commit was sent |
 | `src/write_attempt_tests.rs` | Its tests |
 | `src/storage/config/` | Property names and parsing for S3, GCS, OSS and Azure |

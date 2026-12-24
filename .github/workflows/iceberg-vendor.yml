@@ -52,7 +52,7 @@ jobs:
       - name: tests without Docker or cloud services
         run: >
           cargo nextest run --locked --workspace --all-features --no-fail-fast
-          -E 'not (binary(file_io_s3_test) + binary(file_io_gcs_test) + binary(glue_catalog_test))'
+          -E 'not (binary(file_io_s3_test) + binary(glue_catalog_test))'
       - name: doctests
         run: cargo test --locked --workspace --all-features --doc --no-fail-fast
       - name: disk after
