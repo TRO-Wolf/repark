@@ -18,6 +18,7 @@ const PRIMITIVES: &[(&str, &[&str])] = &[
         "S3TablesCatalogBuilder",
         &[BUILDERS, "repark-iceberg/src/catalog/cache_wiring.rs"],
     ),
+    ("HadoopCatalog::new", &[BUILDERS]),
     (
         "impl Catalog for",
         &[
