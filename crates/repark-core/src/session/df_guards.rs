@@ -164,6 +164,7 @@ pub(super) fn apply_df_54_1_config_guards(config: &mut SessionConfig) {
     let optimizer = &mut config.options_mut().optimizer;
     optimizer.enable_physical_uncorrelated_scalar_subquery = false;
     optimizer.enable_aggregate_dynamic_filter_pushdown = false;
+    config.options_mut().execution.max_spill_file_size_bytes = 0;
 }
 
 /// The session context, built with DF 54.1 regression guard 2 of 2 installed.
