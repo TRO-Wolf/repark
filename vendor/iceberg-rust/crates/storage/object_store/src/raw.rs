@@ -284,7 +284,16 @@ impl Bucket {
                     )
                     .await?;
                 let result: DeleteResult =
-                    quick_xml::de::from_reader(answer.as_ref()).unwrap_or_default();
+                    quick_xml::de::from_reader(answer.as_ref()).map_err(|error| {
+                        Failure::new(
+                            "Unexpected",
+                            "delete",
+                            format!("delete response is invalid: {error}"),
+                        )
+                        .with("service", "s3")
+                        .with_all(&context)
+                        .into_error()
+                    })?;
                 match result.error.into_iter().next() {
                     None => Ok(()),
                     Some(refused) => Err(delete_refusal(&self.endpoint, refused)),

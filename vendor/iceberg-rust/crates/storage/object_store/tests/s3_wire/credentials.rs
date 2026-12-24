@@ -88,7 +88,10 @@ fn a_web_identity_role_from_the_environment_signs_every_request() {
     let storage = storage_requests(&seen);
     assert_eq!(storage.len(), 2, "{seen:?}");
     for request in storage {
-        assert_eq!(request.signed_with.as_deref(), Some("ASIAPROBEWEBIDENTITY"));
+        assert_eq!(
+            request.signed_with.as_deref(),
+            Some("probe-web-identity-key")
+        );
         assert_eq!(request.signed_region.as_deref(), Some("us-east-1"));
         assert!(request.token);
     }
@@ -116,7 +119,10 @@ fn an_assumed_role_is_asked_for_with_the_static_keys_and_signs_every_request() {
     let storage = storage_requests(&seen);
     assert_eq!(storage.len(), 2, "{seen:?}");
     for request in storage {
-        assert_eq!(request.signed_with.as_deref(), Some("ASIAPROBEASSUMEDROLE"));
+        assert_eq!(
+            request.signed_with.as_deref(),
+            Some("probe-assumed-role-key")
+        );
         assert!(request.token);
     }
 }

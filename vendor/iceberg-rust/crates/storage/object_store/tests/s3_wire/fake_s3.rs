@@ -241,9 +241,9 @@ impl State {
         let form = String::from_utf8_lossy(body).into_owned();
         self.sts.push(form.clone());
         let (action, key) = if has_query(&form, "Action=AssumeRoleWithWebIdentity") {
-            ("AssumeRoleWithWebIdentity", "ASIAPROBEWEBIDENTITY")
+            ("AssumeRoleWithWebIdentity", "probe-web-identity-key")
         } else if has_query(&form, "Action=AssumeRole") {
-            ("AssumeRole", "ASIAPROBEASSUMEDROLE")
+            ("AssumeRole", "probe-assumed-role-key")
         } else {
             return reply(400, error_body("InvalidAction", "unknown STS action"));
         };

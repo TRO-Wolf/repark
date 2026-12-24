@@ -32,10 +32,10 @@ use object_store::{ObjectStoreExt, PutPayload, StaticCredentialProvider};
 use crate::fake_s3::{Action, FakeS3, s3_error};
 use crate::{BUCKET, base_props, file_io, location, run, write_with};
 
-const PLANTED_KEY: &str = "AKIAPLANTEDKEY000001";
-const PLANTED_SECRET: &str = "PlantedSecretKey0000000000000000000000001";
-const PLANTED_TOKEN: &str = "PlantedSessionToken000000000001";
-const PLANTED_PASSWORD: &str = "PlantedEndpointPassword1";
+const PLANTED_KEY: &str = "planted-access-key-one";
+const PLANTED_SECRET: &str = "planted-secret-key-one";
+const PLANTED_TOKEN: &str = "planted-session-token-one";
+const PLANTED_PASSWORD: &str = "planted-endpoint-password-one";
 const PLANTED: [&str; 4] = [PLANTED_KEY, PLANTED_SECRET, PLANTED_TOKEN, PLANTED_PASSWORD];
 
 static CAPTURED: Mutex<Vec<String>> = Mutex::new(Vec::new());

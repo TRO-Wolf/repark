@@ -39,7 +39,7 @@ http = { workspace = true }
 md-5 = { workspace = true }
 object_store = { workspace = true }
 percent-encoding = { workspace = true }
-quick-xml = { workspace = true }
+quick-xml = { workspace = true, features = ["overlapped-lists"] }
 repark-iceberg-error = { workspace = true }
 repark-iceberg-io = { workspace = true }
 reqwest = { workspace = true, features = ["rustls-tls"] }

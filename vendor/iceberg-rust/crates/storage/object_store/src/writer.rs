@@ -19,8 +19,9 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use bytes::{Bytes, BytesMut};
+use object_store::multipart::{MultipartStore, PartId};
 use object_store::path::Path;
-use object_store::{MultipartUpload, ObjectStoreExt, PutPayload};
+use object_store::{MultipartId, ObjectStoreExt, PutPayload};
 use repark_iceberg_error::Result;
 use repark_iceberg_io::FileWrite;
 
@@ -36,7 +37,8 @@ pub(crate) struct S3Writer {
     buffer: Vec<Bytes>,
     buffered: usize,
     cache: Option<Bytes>,
-    upload: Option<Box<dyn MultipartUpload>>,
+    upload: Option<MultipartId>,
+    parts: Vec<PartId>,
     written: u64,
     closed: bool,
 }
@@ -64,6 +66,7 @@ impl S3Writer {
             buffered: 0,
             cache: None,
             upload: None,
+            parts: Vec::new(),
             written: 0,
             closed: false,
         }
@@ -88,15 +91,27 @@ impl S3Writer {
     }
 
     async fn upload_part(&mut self, part: Bytes, size: Option<usize>) -> Result<()> {
-        let Some(upload) = self.upload.as_mut() else {
+        let Some(upload) = self.upload.as_ref() else {
             return Ok(());
         };
         let payload = PutPayload::from(part);
-        let sent = self
-            .bucket
-            .retried("write", || upload.put_part(payload.clone()))
+        let index = self.parts.len();
+        let bucket = &self.bucket;
+        let object = &self.object;
+        let sent = bucket
+            .retried("write", || {
+                bucket
+                    .store
+                    .put_part(object, upload, index, payload.clone())
+            })
             .await;
-        sent.map_err(|error| self.failure(&error, size))
+        match sent {
+            Ok(part) => {
+                self.parts.push(part);
+                Ok(())
+            }
+            Err(error) => Err(self.failure(&error, size)),
+        }
     }
 
     async fn push(&mut self, chunk: Bytes, size: Option<usize>) -> Result<()> {
@@ -108,7 +123,7 @@ impl S3Writer {
             let bucket = &self.bucket;
             let object = &self.object;
             let started = bucket
-                .retried("write", || bucket.store.put_multipart(object))
+                .retried("write", || bucket.store.create_multipart(object))
                 .await;
             match started {
                 Ok(upload) => self.upload = Some(upload),
@@ -136,10 +151,15 @@ impl S3Writer {
         if let Some(last) = self.cache.take() {
             self.upload_part(last, None).await?;
         }
-        let completed = match self.upload.as_mut() {
+        let completed = match self.upload.as_ref() {
             Some(upload) => {
                 let _permit = self.bucket.permit().await;
-                upload.complete().await.map(|_| ())
+                let parts = std::mem::take(&mut self.parts);
+                self.bucket
+                    .store
+                    .complete_multipart(&self.object, upload, parts)
+                    .await
+                    .map(|_| ())
             }
             None => Ok(()),
         };

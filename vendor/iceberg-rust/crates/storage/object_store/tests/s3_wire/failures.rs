@@ -316,3 +316,66 @@ async fn a_conflict_answer_is_retried_and_a_failed_upload_is_never_aborted() {
     );
     assert!(server.object(BUCKET, "big.bin").is_none());
 }
+
+#[tokio::test]
+async fn a_part_answered_with_a_conflict_is_sent_again_under_its_own_number() {
+    let server = FakeS3::start();
+    let io = file_io(base_props(&server));
+    server.fault(
+        "PUT",
+        "parts.bin",
+        "partNumber=1",
+        1,
+        s3_error(409, "OperationAborted", "conflict"),
+    );
+    let written = run(
+        &server,
+        write_with(&io, &location("parts.bin"), &[6 << 20, 6 << 20]),
+    )
+    .await;
+    let numbers: Vec<&str> = written
+        .lines
+        .iter()
+        .filter_map(|line| line.split_once("partNumber=")?.1.split('&').next())
+        .collect();
+    assert_eq!(numbers, ["1", "1", "2"], "{:?}", written.lines);
+    written.value();
+    let stored = server.object(BUCKET, "parts.bin").expect("the object");
+    assert_eq!(stored.len(), 12 << 20);
+    assert!(stored[..6 << 20].iter().all(|byte| *byte == 0));
+    assert!(stored[6 << 20..].iter().all(|byte| *byte == 1));
+    assert_eq!(server.open_uploads(), 0);
+}
+
+#[tokio::test]
+async fn a_batch_delete_reports_a_refused_key_and_an_answer_it_cannot_read() {
+    let server = FakeS3::start();
+    let io = file_io(base_props(&server));
+    let refused = |key: &str| {
+        format!(
+            "<Error><Key>{key}</Key><Code>AccessDenied</Code><Message>Access Denied</Message>\
+             </Error>"
+        )
+    };
+    let interleaved = format!(
+        "<DeleteResult>{}<Deleted><Key>p/b</Key></Deleted>{}</DeleteResult>",
+        refused("p/a"),
+        refused("p/c")
+    );
+    for (answer, expected) in [
+        (interleaved, "PermissionDenied"),
+        (
+            "<DeleteResult><Error>".to_string(),
+            "delete response is invalid",
+        ),
+    ] {
+        for key in ["p/a", "p/b", "p/c"] {
+            server.put_object(BUCKET, key, b"x");
+        }
+        server.fault("POST", "", "delete", 1, Action::Status(200, answer));
+        let outcome = run(&server, io.delete_prefix(location("p/"))).await;
+        let text = outcome.error_text();
+        assert!(text.contains(expected), "{text}");
+        server.clear_faults();
+    }
+}
