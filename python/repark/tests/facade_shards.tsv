@@ -231,6 +231,7 @@ python/repark/tests/iceberg/test_ice_procs_route_1.py	6	1.738
 python/repark/tests/iceberg/test_ice_promote_read_1.py	7	14.832
 python/repark/tests/iceberg/test_ice_rdf_options_1.py	5	38.046
 python/repark/tests/iceberg/test_ice_rdf_sort_parse_1.py	4	2.312
+python/repark/tests/iceberg/test_ice_refused_write_files_1.py	6	2.2
 python/repark/tests/iceberg/test_ice_replace_columns_1.py	6	1.255
 python/repark/tests/iceberg/test_ice_rm_deletes_1.py	4	2.138
 python/repark/tests/iceberg/test_ice_small_parser_1.py	9	0.978
