@@ -184,7 +184,11 @@ impl Moments {
 }
 
 fn float_column(array: &ArrayRef) -> Result<ArrayRef> {
-    Ok(cast(array, &DataType::Float64)?)
+    if array.data_type() == &DataType::Float64 {
+        Ok(Arc::clone(array))
+    } else {
+        Ok(cast(array, &DataType::Float64)?)
+    }
 }
 
 fn for_each_pair(values: &[ArrayRef], mut visit: impl FnMut(f64, f64)) -> Result<()> {
