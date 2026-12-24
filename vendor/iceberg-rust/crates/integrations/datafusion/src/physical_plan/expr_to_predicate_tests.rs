@@ -474,6 +474,20 @@ fn test_predicate_conversion_with_like_underscore_wildcard() {
 }
 
 #[test]
+fn test_predicate_conversion_with_like_backslash_in_the_prefix() {
+    for sql in [
+        r"bar LIKE 'te\%'",
+        r"bar LIKE 'te\\%'",
+        r"bar LIKE 'te\st%'",
+        r"bar NOT LIKE 'te\%'",
+        r"bar NOT LIKE 'te\\%'",
+        r"bar NOT LIKE 'te\st%'",
+    ] {
+        assert_eq!(convert_to_iceberg_predicate(sql), None, "{sql}");
+    }
+}
+
+#[test]
 fn test_predicate_conversion_with_like_no_wildcard() {
     let sql = "bar LIKE 'test'";
     let predicate = convert_to_iceberg_predicate(sql);
