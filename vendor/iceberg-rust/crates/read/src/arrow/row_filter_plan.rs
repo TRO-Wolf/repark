@@ -18,6 +18,8 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::str::FromStr;
+use std::sync::Arc;
+use std::time::Instant;
 
 use arrow_array::RecordBatch;
 use arrow_schema::{ArrowError, DataType, Field, SchemaRef as ArrowSchemaRef};
@@ -29,10 +31,11 @@ use parquet::schema::types::{SchemaDescriptor, Type as ParquetType};
 use repark_iceberg_error::{Error, ErrorKind, Result};
 use repark_iceberg_format::expr::BoundPredicate;
 use repark_iceberg_format::metadata_columns::is_metadata_field;
-use repark_iceberg_format::spec::{NestedField, Schema, Type};
+use repark_iceberg_format::spec::{NestedField, PrimitiveType, Schema, Type};
 
 use crate::arrow::idless_read::filter_reads_a_converted_column;
 use crate::arrow::nested_projection::{LEFT_UNSTAMPED_META_KEY, MAX_NESTED_PROJECTION_DEPTH};
+use crate::arrow::read_metrics::{ReadCounter, ReadMetrics};
 use crate::arrow::record_batch_predicate::evaluate_predicate_to_mask;
 use crate::scan::FileScanTask;
 
@@ -60,6 +63,7 @@ pub(crate) enum RowFilterPlan {
     Residual,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn plan_row_filter(
     predicates: &BoundPredicate,
     table_schema: &Schema,
@@ -67,6 +71,8 @@ pub(crate) fn plan_row_filter(
     stamped_arrow_schema: &ArrowSchemaRef,
     iceberg_field_ids: &HashSet<i32>,
     force_residual: bool,
+    prefer_residual: bool,
+    read_metrics: Arc<ReadMetrics>,
 ) -> Result<RowFilterPlan> {
     let absent: Vec<i32> = {
         let mut ids: Vec<i32> = iceberg_field_ids
@@ -88,6 +94,9 @@ pub(crate) fn plan_row_filter(
                 ),
             ));
         }
+        return Ok(RowFilterPlan::Residual);
+    }
+    if prefer_residual && absent.is_empty() {
         return Ok(RowFilterPlan::Residual);
     }
     let leaf_lists = match build_field_id_leaf_lists(parquet_schema)? {
@@ -134,8 +143,15 @@ pub(crate) fn plan_row_filter(
     let projection_mask = ProjectionMask::leaves(parquet_schema, column_indices);
     let predicate = predicates.clone();
     let predicate_func = move |batch: RecordBatch| {
-        evaluate_predicate_to_mask(&predicate, &batch)
-            .map_err(|e| ArrowError::ExternalError(Box::new(e)))
+        let started = Instant::now();
+        let mask = evaluate_predicate_to_mask(&predicate, &batch)
+            .map_err(|e| ArrowError::ExternalError(Box::new(e)))?;
+        read_metrics.add_since(ReadCounter::FilterNanos, started);
+        read_metrics.add_usize(
+            ReadCounter::RowsRemovedRowFilter,
+            batch.num_rows().saturating_sub(mask.true_count()),
+        );
+        Ok(mask)
     };
     let arrow_predicate = ArrowPredicateFn::new(projection_mask, predicate_func);
     Ok(RowFilterPlan::Push(PushedRowFilter {
@@ -176,6 +192,45 @@ pub(crate) fn dropped_equality_key_mask(
         .flat_map(|id| leaf_lists.get(id).into_iter().flatten().copied())
         .collect();
     Ok(Some(ProjectionMask::leaves(parquet_schema, leaves)))
+}
+
+pub(crate) fn predicate_covers_projection(
+    table_schema: &Schema,
+    projected_field_ids: &[i32],
+    predicate_field_ids: &HashSet<i32>,
+) -> bool {
+    let predicate_tops: HashSet<i32> = predicate_field_ids
+        .iter()
+        .filter_map(|id| top_level_ancestor_id(table_schema, *id))
+        .collect();
+    let projected_tops: HashSet<i32> = projected_field_ids
+        .iter()
+        .copied()
+        .filter(|id| !is_metadata_field(*id))
+        .filter_map(|id| top_level_ancestor_id(table_schema, id))
+        .collect();
+    let mut shared = 0usize;
+    let mut outside = 0usize;
+    for id in projected_tops {
+        if predicate_tops.contains(&id) {
+            shared += 1;
+            continue;
+        }
+        outside += match table_schema
+            .field_by_id(id)
+            .map(|field| field.field_type.as_ref())
+        {
+            Some(Type::Primitive(
+                PrimitiveType::String
+                | PrimitiveType::Binary
+                | PrimitiveType::Fixed(_)
+                | PrimitiveType::Uuid,
+            )) => 4,
+            Some(Type::Primitive(_)) => 1,
+            _ => 4,
+        };
+    }
+    shared > 0 && outside <= shared
 }
 
 pub(crate) fn top_level_ancestor_id(schema: &Schema, field_id: i32) -> Option<i32> {
@@ -526,3 +581,7 @@ pub(crate) fn leaf_count(ty: &ParquetType) -> usize {
         ty.get_fields().iter().map(|f| leaf_count(f)).sum()
     }
 }
+
+#[cfg(test)]
+#[path = "row_filter_cover_tests.rs"]
+mod cover_tests;
