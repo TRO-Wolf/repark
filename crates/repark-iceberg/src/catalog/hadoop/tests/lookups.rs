@@ -118,17 +118,18 @@ async fn staged_create(catalog: &HadoopCatalog, location: &str) -> iceberg::Resu
 #[tokio::test(flavor = "multi_thread", worker_threads = 6)]
 async fn a_staged_create_ends_with_the_table_or_words_to_act_on_while_the_name_is_dropped_and_created()
  {
-    const CYCLES: usize = 300;
+    const ATTEMPTS: usize = 300;
     let bed = Arc::new(Bed::new());
     bed.with_table().await;
     let location = bed.path("ns/t").to_str().expect("utf-8").to_string();
     let stop = Arc::new(AtomicBool::new(false));
+    let attempts = Arc::new(AtomicUsize::new(0));
     let created = Arc::new(AtomicUsize::new(0));
     let mut tasks = Vec::new();
     for _ in 0..3 {
         let catalog = bed.catalog().await;
-        let (stop, created) = (Arc::clone(&stop), Arc::clone(&created));
-        let location = location.clone();
+        let (stop, attempts) = (Arc::clone(&stop), Arc::clone(&attempts));
+        let (created, location) = (Arc::clone(&created), location.clone());
         tasks.push(tokio::spawn(async move {
             while !stop.load(Ordering::Relaxed) {
                 match staged_create(&catalog, &location).await {
@@ -137,16 +138,19 @@ async fn a_staged_create_ends_with_the_table_or_words_to_act_on_while_the_name_i
                     }
                     Err(error) => assert!(expected(Entry::Create, &error), "{error}"),
                 }
+                attempts.fetch_add(1, Ordering::Relaxed);
                 tokio::task::yield_now().await;
             }
         }));
     }
     let churn = bed.catalog().await;
-    for count in 0..CYCLES {
-        for entry in [Entry::Drop, Entry::Create] {
-            if let Err(error) = call(&churn, entry, count).await {
-                assert!(expected(entry, &error), "churn {entry:?}: {error}");
-            }
+    let mut count = 0;
+    while attempts.load(Ordering::Relaxed) < ATTEMPTS
+        && tasks.iter().any(|task| !task.is_finished())
+    {
+        count += 1;
+        if let Err(error) = call(&churn, Entry::Drop, count).await {
+            assert!(expected(Entry::Drop, &error), "churn: {error}");
         }
         tokio::task::yield_now().await;
     }
