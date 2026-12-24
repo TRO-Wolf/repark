@@ -11,6 +11,7 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "rust-toolchain.toml"
+      - ".cargo/**"
       - ".github/workflows/timing-wheel.yml"
   pull_request:
     types: [labeled]
@@ -20,8 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: timing-wheel-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: true
+  group: timing-wheel-${{ github.ref }}-${{ github.sha }}-${{ github.event.label.name }}
+  cancel-in-progress: false
 
 jobs:
   timing-wheel:
@@ -41,7 +42,7 @@ jobs:
         with:
           maturin-version: "v1.14.1"
           command: build
-          args: --release --out dist
+          args: --release --locked --out dist
           working-directory: python/repark
           manylinux: auto
           sccache: "false"
@@ -53,16 +54,15 @@ jobs:
           /tmp/wheeltest/bin/python -m pip install --upgrade pip
           /tmp/wheeltest/bin/python -m pip install python/repark/dist/repark-*.whl
           /tmp/wheeltest/bin/python -c "import repark; from repark import _native; from repark.spark import ReparkSession; s = ReparkSession.builder.appName('timing-wheel-smoke').getOrCreate(); assert [r.id for r in s.range(3).collect()] == [0, 1, 2]; assert not _native.__debug_assertions__; print('wheel OK', repark.__version__)"
-          git rev-list --parents -n 1 HEAD > python/repark/dist/commit.txt
-          cd python/repark/dist
+          mkdir timing-wheel
+          cp python/repark/dist/repark-*.whl timing-wheel/
+          git rev-list --parents -n 1 HEAD > timing-wheel/commit.txt
+          cd timing-wheel
           sha256sum repark-*.whl > sha256.txt
           cat commit.txt sha256.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: timing-wheel-manylinux-x86_64
-          path: |
-            python/repark/dist/*.whl
-            python/repark/dist/commit.txt
-            python/repark/dist/sha256.txt
+          path: timing-wheel/
           if-no-files-found: error
           retention-days: 14

@@ -247,9 +247,9 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
   runs instead of the old Rust and wheel jobs.
 - `cluster-nightly.yml` — `make rust-test-cluster` (the `cluster` feature), nightly from `main`
   against `staging` and by `workflow_dispatch`. Not a pull-request check (D24).
-- `timing-wheel.yml` — one release wheel for Linux x86-64 (`maturin build --release`, no cache),
-  kept 14 days as the artifact `timing-wheel-manylinux-x86_64` with `commit.txt` (the commit
-  built, then its parents) and `sha256.txt`. It runs on every push to `staging` that changes
+- `timing-wheel.yml` — one release wheel for Linux x86-64 (`maturin build --release --locked`, no
+  cache), kept 14 days as the artifact `timing-wheel-manylinux-x86_64` with `commit.txt` (the
+  commit built, then its parents) and `sha256.txt`. It runs on every push to `staging` that changes
   product code, on a pull request when the label `timing-wheel` is put on it (it then builds the
   pull request merged into its base), and by `workflow_dispatch` once the file is on `main`. It
   holds no secret and publishes nothing. It exists so that a change is timed against its base
