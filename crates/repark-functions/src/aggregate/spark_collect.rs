@@ -296,9 +296,34 @@ impl GroupsAccumulator for EmptyListGroups {
     }
 }
 
+trait ListInner: std::fmt::Debug + Send + Sync + 'static {
+    fn held(&self) -> &dyn Accumulator;
+    fn held_mut(&mut self) -> &mut dyn Accumulator;
+}
+
+impl ListInner for Box<dyn Accumulator> {
+    fn held(&self) -> &dyn Accumulator {
+        self.as_ref()
+    }
+
+    fn held_mut(&mut self) -> &mut dyn Accumulator {
+        self.as_mut()
+    }
+}
+
+impl ListInner for DistinctArrayAggAccumulator {
+    fn held(&self) -> &dyn Accumulator {
+        self
+    }
+
+    fn held_mut(&mut self) -> &mut dyn Accumulator {
+        self
+    }
+}
+
 #[derive(Debug)]
-struct EmptyWhenNull {
-    inner: Box<dyn Accumulator>,
+struct EmptyWhenNull<A: ListInner> {
+    inner: A,
     element: DataType,
 }
 
@@ -306,21 +331,21 @@ fn empty_list(element: &DataType) -> ScalarValue {
     SingleRowListArrayBuilder::new(new_empty_array(element)).build_list_scalar()
 }
 
-impl Accumulator for EmptyWhenNull {
+impl<A: ListInner> Accumulator for EmptyWhenNull<A> {
     fn update_batch(&mut self, values: &[ArrayRef]) -> Result<()> {
-        self.inner.update_batch(values)
+        self.inner.held_mut().update_batch(values)
     }
 
     fn merge_batch(&mut self, states: &[ArrayRef]) -> Result<()> {
-        self.inner.merge_batch(states)
+        self.inner.held_mut().merge_batch(states)
     }
 
     fn state(&mut self) -> Result<Vec<ScalarValue>> {
-        self.inner.state()
+        self.inner.held_mut().state()
     }
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
-        let value = self.inner.evaluate()?;
+        let value = self.inner.held_mut().evaluate()?;
         if value.is_null() {
             Ok(empty_list(&self.element))
         } else {
@@ -329,15 +354,15 @@ impl Accumulator for EmptyWhenNull {
     }
 
     fn size(&self) -> usize {
-        self.inner.size() + std::mem::size_of_val(self)
+        std::mem::size_of_val(self) - std::mem::size_of_val(&self.inner) + self.inner.held().size()
     }
 
     fn retract_batch(&mut self, values: &[ArrayRef]) -> Result<()> {
-        self.inner.retract_batch(values)
+        self.inner.held_mut().retract_batch(values)
     }
 
     fn supports_retract_batch(&self) -> bool {
-        self.inner.supports_retract_batch()
+        self.inner.held().supports_retract_batch()
     }
 }
 
@@ -387,7 +412,7 @@ impl AggregateUDFImpl for SparkCollectSet {
             DataType::Float64 => Ok(Box::new(FloatSet::<Float64Type>::new())),
             DataType::Float32 => Ok(Box::new(FloatSet::<Float32Type>::new())),
             _ => Ok(Box::new(EmptyWhenNull {
-                inner: Box::new(DistinctArrayAggAccumulator::try_new(&element, None, true)?),
+                inner: DistinctArrayAggAccumulator::try_new(&element, None, true)?,
                 element,
             })),
         }
