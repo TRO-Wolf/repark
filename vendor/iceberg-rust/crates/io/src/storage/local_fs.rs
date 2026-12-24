@@ -345,8 +345,17 @@ fn removed_meanwhile(directory: &Path, error: &std::io::Error) -> bool {
         std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::NotFound
     ) && directory
         .ancestors()
-        .find(|entry| fs::symlink_metadata(entry).is_ok())
-        .is_some_and(Path::is_dir)
+        .find_map(present_as_directory)
+        .unwrap_or(false)
+}
+
+fn present_as_directory(entry: &Path) -> Option<bool> {
+    let found = fs::symlink_metadata(entry).ok()?;
+    Some(if found.file_type().is_symlink() {
+        fs::metadata(entry).is_ok_and(|target| target.is_dir())
+    } else {
+        found.is_dir()
+    })
 }
 
 fn write_failure(action: &str, path: &Path, error: &std::io::Error, raced: bool) -> Error {
