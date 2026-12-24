@@ -3,7 +3,7 @@ use std::sync::Arc;
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, Fields, TimeUnit};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::Transformed;
-use datafusion::common::{Column, DFSchema, DataFusionError, Result, ScalarValue};
+use datafusion::common::{Column, DFSchema, Result, ScalarValue};
 use datafusion::logical_expr::expr::{
     Between, BinaryExpr, Case, Cast, HigherOrderFunction, InList, InSubquery, ScalarFunction,
 };
@@ -13,8 +13,11 @@ use datafusion::logical_expr::{
 };
 use datafusion::optimizer::AnalyzerRule;
 
+use refusals::{data_diff_types, mismatch, unordered_comparison};
+
 mod coerce;
 mod plans;
+mod refusals;
 #[cfg(test)]
 mod tests;
 
@@ -313,54 +316,6 @@ fn map_columns<'a>(types: &[&'a DataType]) -> Option<MapColumns<'a>> {
         values.push(value.data_type());
     }
     Some((keys, values))
-}
-
-fn spark_name(data_type: &DataType) -> String {
-    match data_type {
-        DataType::Date32 | DataType::Date64 => "DATE".to_owned(),
-        DataType::Timestamp(_, None) => "TIMESTAMP_NTZ".to_owned(),
-        DataType::Timestamp(_, Some(_)) => "TIMESTAMP".to_owned(),
-        DataType::List(field) | DataType::LargeList(field) | DataType::FixedSizeList(field, _) => {
-            format!("ARRAY<{}>", spark_name(field.data_type()))
-        }
-        DataType::Struct(fields) => {
-            let named: Vec<String> = fields
-                .iter()
-                .map(|field| format!("{}: {}", field.name(), spark_name(field.data_type())))
-                .collect();
-            format!("STRUCT<{}>", named.join(", "))
-        }
-        DataType::Map(_, _) => match map_entry(data_type) {
-            Some((key, value)) => format!(
-                "MAP<{}, {}>",
-                spark_name(key.data_type()),
-                spark_name(value.data_type())
-            ),
-            None => data_type.to_string(),
-        },
-        other => crate::collection::spark_type_name(other),
-    }
-}
-
-fn mismatch(condition: &str, call: &str, detail: &str, types: &[&DataType]) -> DataFusionError {
-    let named: Vec<String> = types
-        .iter()
-        .map(|data_type| format!("\"{}\"", spark_name(data_type)))
-        .collect();
-    DataFusionError::Plan(format!(
-        "[DATATYPE_MISMATCH.{condition}] Cannot resolve \"{call}\" due to data type mismatch: \
-         {detail}, but it's [{}]. SQLSTATE: 42K09",
-        named.join(", ")
-    ))
-}
-
-fn data_diff_types(label: &str, types: &[DataType]) -> DataFusionError {
-    mismatch(
-        "DATA_DIFF_TYPES",
-        &format!("{label}(...)"),
-        &format!("Input to `{label}` should all be the same type"),
-        &types.iter().collect::<Vec<_>>(),
-    )
 }
 
 pub(crate) fn common_datetime_type(left: &DataType, right: &DataType) -> Option<DataType> {
@@ -904,8 +859,11 @@ fn widen_nullif(function: ScalarFunction, schema: &DFSchema) -> Result<Transform
         return Ok(Transformed::no(Expr::ScalarFunction(function)));
     };
     let shape = Shape::of(&types);
-    if !shape.active() || types.len() != 2 || types.iter().any(holds_map) {
+    if !shape.active() || types.len() != 2 {
         return Ok(Transformed::no(Expr::ScalarFunction(function)));
+    }
+    if types.iter().any(holds_map) {
+        return Err(unordered_comparison(&shape, &types));
     }
     if shape.clashes() {
         return Err(data_diff_types("nullif", &types));

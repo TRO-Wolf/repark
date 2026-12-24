@@ -462,3 +462,33 @@ async fn typed_array_and_coalesce_calls_give_a_date_the_timestamp_type() {
         "[map<Utf8, Timestamp(µs, \"UTC\")>]"
     );
 }
+
+#[tokio::test]
+async fn nullif_of_maps_that_differ_by_a_date_is_refused_with_spark_class() {
+    for ansi in [true, false] {
+        let context = context(true, ansi);
+        for (sql, class, named) in [
+            (
+                "SELECT nullif(map('k', d), map('k', ts)) FROM t",
+                "INVALID_ORDERING_TYPE",
+                "\"MAP<STRING, TIMESTAMP>\"",
+            ),
+            (
+                "SELECT nullif(make_array(map('k', ts)), make_array(map('k', d))) FROM t",
+                "INVALID_ORDERING_TYPE",
+                "\"ARRAY<MAP<STRING, TIMESTAMP>>\"",
+            ),
+            (
+                "SELECT nullif(map(d, 1), map(tz, 1)) FROM t",
+                "BINARY_OP_DIFF_TYPES",
+                "\"MAP<DATE, BIGINT>\" and \"MAP<TIMESTAMP_NTZ, BIGINT>\"",
+            ),
+        ] {
+            let error = refusal(&context, sql).await;
+            assert!(
+                error.contains(&format!("[DATATYPE_MISMATCH.{class}]")) && error.contains(named),
+                "{sql}: {error}"
+            );
+        }
+    }
+}
