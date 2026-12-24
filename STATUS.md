@@ -10,6 +10,15 @@ The original port's milestone one is complete. The private predecessor is bugfix
 
 ## Now
 
+**In progress** — the seven
+[programs beside the milestones](ROADMAP.md#programs-beside-the-milestones) that the
+owner adopted on December 22; free seats fill in the order given there. One seat stays
+on Spark compatibility and takes wrong values, lost data and wrong writes only. The
+[program slate](briefs/long-horizon-programs-2026-12-22.md) holds each program's scope
+and the standing rules; [AGENTS.md](AGENTS.md#who-decides) says who decides what. The
+objective below blocks none of them: it waits on the operator, as
+[Next decision](#next-decision) says.
+
 **Next engineering objective** — determine whether any run of the scheduled
 silver dimensions job was exposed to the known wrong-write paths. Use the
 [offline exposure check](docs/cutover/silver-exposure.md). The local DAG variants

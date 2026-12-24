@@ -9,9 +9,11 @@ page is ever committed — variable/secret NAMES only.
 
 Create environment **`aws-acceptance`** (Settings → Environments):
 
-- **Required reviewers**: add yourself. A dispatch waits for your approval before any credential
-  mints. At approval time your job is to check the run's **ref and commit** (the approval UI shows
-  the environment name, not a diff) — approval is the one human control in the credential path.
+- **Required reviewers**: none is set. The run-20 closeout of 17 September 2026 recorded the
+  choice: "Leave it; the branch policy keeps it on main and the nightly run is the evidence."
+  So no approval step stands in the credential path; [AGENTS.md](../AGENTS.md#who-decides) says
+  when a dispatch is allowed. Adding yourself as reviewer puts a click before any credential
+  mints, for the nightly run as well.
 - **Deployment branches and tags**: set to **Selected branches and tags** with a single rule
   `main`. This — NOT the in-workflow ref guard and NOT the IAM sub — is what makes "merged code
   only" a platform fact. GitHub's default is *All branches*; leaving it there would let anyone with

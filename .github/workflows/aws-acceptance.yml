@@ -1,7 +1,5 @@
 # This is the only live-AWS workflow. It runs merged code nightly or manually through OIDC on a
 # GitHub-hosted runner; it is never a required check and puts no secrets in tier 1.
-# `environment: aws-acceptance` supplies human approval and the main-only deployment policy. The
-# in-file ref guard and IAM subject do not establish that branch boundary.
 # Run only the acceptance module. Refuse placeholder buckets before signing requests. A missing
 # TABLE_BUCKET_ARN skips the S3 Tables leg.
 # docs/tier2-aws.md owns operator inputs and setup. Local checks cannot prove environment approval,
