@@ -29,8 +29,8 @@ use iceberg::arrow::schema_to_arrow_schema;
 use iceberg::io::LocalFsStorageFactory;
 use iceberg::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalog, MemoryCatalogBuilder};
 use iceberg::spec::{
-    DataContentType, DataFile, FormatVersion, NestedField, PrimitiveType, Schema, Struct,
-    StructType, Type,
+    DataContentType, DataFile, DataFileFormat, FormatVersion, NestedField, PrimitiveType, Schema,
+    Struct, StructType, Type,
 };
 use iceberg::table::Table;
 use iceberg::transaction::{ApplyTransactionAction, Transaction};
@@ -41,7 +41,9 @@ use iceberg::writer::file_writer::location_generator::{
     DefaultFileNameGenerator, DefaultLocationGenerator,
 };
 use iceberg::writer::file_writer::rolling_writer::RollingFileWriterBuilder;
-use iceberg::writer::file_writer::{FileWriter, FileWriterBuilder, ParquetWriterBuilder};
+use iceberg::writer::file_writer::{
+    AvroWriterBuilder, FileWriter, FileWriterBuilder, OrcWriterBuilder, ParquetWriterBuilder,
+};
 use iceberg::writer::{IcebergWriter, IcebergWriterBuilder};
 use iceberg::{Catalog, CatalogBuilder, NamespaceIdent, TableCreation, TableIdent};
 use iceberg_datafusion::IcebergCatalogProvider;
@@ -86,6 +88,8 @@ pub struct Bed {
     pub version: FormatVersion,
     pub files: usize,
     pub steps: Vec<String>,
+    pub deleted_by_position: Vec<(i64, i64, i64)>,
+    pub deleted_by_equality: Vec<(Vec<i64>, i64)>,
     _warehouse: TempDir,
     next_id: i64,
 }
@@ -312,6 +316,8 @@ impl Bed {
             version,
             files: 0,
             steps: vec![format!("create {version:?}")],
+            deleted_by_position: Vec::new(),
+            deleted_by_equality: Vec::new(),
             _warehouse: warehouse,
             next_id: 0,
         }
@@ -443,10 +449,151 @@ impl Bed {
             .expect("delete");
         self.steps
             .push(format!("delete id % {modulus} = {remainder}"));
+        self.deleted_by_position.push((
+            i64::try_from(modulus).unwrap_or(1),
+            i64::try_from(remainder).unwrap_or(0),
+            self.next_id,
+        ));
+    }
+
+    #[allow(dead_code)]
+    pub fn deleted(&self, id: i64) -> bool {
+        self.deleted_by_position
+            .iter()
+            .any(|(modulus, remainder, below)| id < *below && id % modulus == *remainder)
+            || self
+                .deleted_by_equality
+                .iter()
+                .any(|(ids, below)| id < *below && ids.contains(&id))
+    }
+
+    #[allow(dead_code)]
+    pub async fn drop_struct(&mut self) {
+        let table = self.table().await;
+        let tx = Transaction::new(&table);
+        tx.update_schema()
+            .delete_column("st")
+            .apply(tx)
+            .expect("apply schema update")
+            .commit(self.catalog.as_ref())
+            .await
+            .expect("commit schema update");
+        self.steps.push("drop st".to_string());
+    }
+
+    #[allow(dead_code)]
+    pub async fn append_whole_file(&mut self, rng: &mut Rng, format: DataFileFormat) {
+        let table = self.table().await;
+        let schema = table.metadata().current_schema().clone();
+        let arrow = Arc::new(schema_to_arrow_schema(&schema).expect("arrow schema"));
+        let rows = 300 + rng.below(900);
+        let data = batch(rng, arrow, rows, self.next_id);
+        self.next_id += i64::try_from(rows).unwrap_or(0);
+        let location = format!(
+            "{}/data/{}-diff.{format}",
+            table.metadata().location(),
+            uuid::Uuid::now_v7()
+        );
+        let output = table.file_io().new_output(location).expect("output");
+        let built = match format {
+            DataFileFormat::Avro => {
+                let mut writer = AvroWriterBuilder::new(schema.clone())
+                    .build(output)
+                    .await
+                    .expect("avro writer");
+                writer.write(&data).await.expect("write avro");
+                writer.close().await.expect("close avro")
+            }
+            DataFileFormat::Orc => {
+                let mut writer = OrcWriterBuilder::new(schema.clone())
+                    .build(output)
+                    .await
+                    .expect("orc writer");
+                writer.write(&data).await.expect("write orc");
+                writer.close().await.expect("close orc")
+            }
+            other => panic!("the bed writes whole files as Avro or ORC, not {other}"),
+        };
+        let files: Vec<DataFile> = built
+            .into_iter()
+            .map(|mut builder| {
+                builder
+                    .content(DataContentType::Data)
+                    .partition_spec_id(0)
+                    .partition(Struct::empty())
+                    .build()
+                    .expect("data file")
+            })
+            .collect();
+        self.files += files.len();
+        let tx = Transaction::new(&table);
+        tx.fast_append()
+            .add_data_files(files)
+            .apply(tx)
+            .expect("append")
+            .commit(self.catalog.as_ref())
+            .await
+            .expect("commit append");
+        self.steps
+            .push(format!("append one {format} file of {rows} rows"));
     }
 
     pub async fn delete_equality(&mut self, rng: &mut Rng) {
         let table = self.table().await;
+        let schema = table.metadata().current_schema().clone();
+        let arrow = Arc::new(schema_to_arrow_schema(&schema).expect("arrow"));
+        let keys = batch(rng, arrow, 64, 0);
+        let ids: Vec<i64> = (0..64)
+            .map(|_| {
+                i64::try_from(rng.below(usize::try_from(self.next_id.max(1)).unwrap_or(1)))
+                    .unwrap_or(0)
+            })
+            .collect();
+        self.commit_equality_delete(&table, keys, ids).await;
+        self.steps.push("equality delete of 64 ids".to_string());
+    }
+
+    #[allow(dead_code)]
+    pub async fn delete_equality_first_rows(&mut self, rng: &mut Rng, every: usize) {
+        let table = self.table().await;
+        let order: Vec<i64> = self
+            .context(1)
+            .await
+            .sql("SELECT id FROM c.diff.t")
+            .await
+            .expect("plan the id read")
+            .collect()
+            .await
+            .expect("read ids in planner order")
+            .iter()
+            .flat_map(|batch| {
+                batch
+                    .column(0)
+                    .as_any()
+                    .downcast_ref::<datafusion::arrow::array::Int64Array>()
+                    .expect("id column")
+                    .iter()
+                    .flatten()
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        let ids: Vec<i64> = order
+            .iter()
+            .enumerate()
+            .filter(|(at, _)| *at < 2 || at % every.max(1) == 0)
+            .map(|(_, id)| *id)
+            .collect();
+        let schema = table.metadata().current_schema().clone();
+        let arrow = Arc::new(schema_to_arrow_schema(&schema).expect("arrow"));
+        let keys = batch(rng, arrow, ids.len(), 0);
+        let count = ids.len();
+        self.commit_equality_delete(&table, keys, ids).await;
+        self.steps.push(format!(
+            "equality delete of the first two rows in planner order and every {every}th, {count} ids"
+        ));
+    }
+
+    async fn commit_equality_delete(&mut self, table: &Table, keys: RecordBatch, ids: Vec<i64>) {
         let schema = table.metadata().current_schema().clone();
         let config = EqualityDeleteWriterConfig::new(vec![1], schema.clone()).expect("config");
         let projected = Arc::new(
@@ -468,21 +615,14 @@ impl Bed {
             .build(None)
             .await
             .expect("eq writer");
-        let arrow = Arc::new(schema_to_arrow_schema(&schema).expect("arrow"));
-        let mut keys = batch(rng, arrow, 64, 0);
-        let ids: Vec<i64> = (0..64)
-            .map(|_| {
-                i64::try_from(rng.below(usize::try_from(self.next_id.max(1)).unwrap_or(1)))
-                    .unwrap_or(0)
-            })
-            .collect();
+        self.deleted_by_equality.push((ids.clone(), self.next_id));
         let id_index = keys.schema().index_of("id").expect("id column");
         let mut columns = keys.columns().to_vec();
         columns[id_index] = Arc::new(datafusion::arrow::array::Int64Array::from(ids));
-        keys = RecordBatch::try_new(keys.schema(), columns).expect("keys");
+        let keys = RecordBatch::try_new(keys.schema(), columns).expect("keys");
         writer.write(keys).await.expect("write eq deletes");
         let files = writer.close().await.expect("close eq writer");
-        let tx = Transaction::new(&table);
+        let tx = Transaction::new(table);
         tx.row_delta()
             .add_deletes(files)
             .apply(tx)
@@ -490,7 +630,6 @@ impl Bed {
             .commit(self.catalog.as_ref())
             .await
             .expect("commit eq deletes");
-        self.steps.push("equality delete of 64 ids".to_string());
     }
 
     pub async fn evolve_partitioning_and_insert(&mut self, rng: &mut Rng) {

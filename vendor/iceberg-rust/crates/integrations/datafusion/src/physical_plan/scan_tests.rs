@@ -930,3 +930,57 @@ fn read_batch_size_caps_only_scans_of_several_partitions_that_decode_columns() {
         .any(|entry| entry.key == "read_batch_size" && entry.value.as_deref() == Some("0"));
     assert!(listed);
 }
+
+#[tokio::test]
+async fn a_fetch_caps_each_partition_shows_in_the_plan_and_never_reaches_a_write_scan() {
+    use datafusion::physical_plan::displayable;
+    use iceberg::scan::assign_partition_work;
+
+    let knobs = ScanKnobs {
+        batch_size: Some(1024),
+        data_file_concurrency: Some(4),
+        target_partitions: 4,
+        multi_partition_scan: true,
+        row_selection_enabled: true,
+        uuid_as_string: false,
+        read_batch_size: 0,
+    };
+    let scan = IcebergTableScan::plan(
+        create_test_table(),
+        None,
+        false,
+        test_arrow_schema_with_field_ids(),
+        None,
+        &[],
+        None,
+        knobs,
+    )
+    .await
+    .expect("empty table plan");
+    assert_eq!(scan.fetch(), None);
+    let text = displayable(&scan).one_line().to_string();
+    assert!(!text.contains("fetch="), "{text}");
+
+    let capped = scan.with_fetch(Some(3)).expect("a read scan takes a fetch");
+    assert_eq!(capped.fetch(), Some(3));
+    assert_eq!(
+        capped.properties().output_partitioning().partition_count(),
+        scan.properties().output_partitioning().partition_count()
+    );
+    let text = displayable(capped.as_ref()).one_line().to_string();
+    assert!(text.trim_end().ends_with("N=1 fetch=3"), "{text}");
+    let cleared = capped.with_fetch(None).expect("a fetch can be removed");
+    assert_eq!(cleared.fetch(), None);
+
+    let mut write = scan;
+    write.partition_work = assign_partition_work(
+        write.resolved_snapshot_id,
+        ScanFilterMode::FilePruneOnly,
+        Vec::new(),
+        1,
+    );
+    assert!(
+        write.with_fetch(Some(3)).is_none(),
+        "a scan planned for a write must refuse a fetch"
+    );
+}

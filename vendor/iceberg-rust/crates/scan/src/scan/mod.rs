@@ -127,6 +127,7 @@ pub struct TableScanBuilder<'a> {
     /// Scan-time OVERRIDE for the split open-file cost (Java
     /// `TableScanContext.option(SPLIT_OPEN_FILE_COST)`).
     split_open_file_cost: Option<u64>,
+    row_cap: Option<usize>,
 }
 
 impl<'a> TableScanBuilder<'a> {
@@ -155,7 +156,13 @@ impl<'a> TableScanBuilder<'a> {
             split_size: None,
             split_lookback: None,
             split_open_file_cost: None,
+            row_cap: None,
         }
+    }
+
+    pub fn with_row_cap(mut self, row_cap: Option<usize>) -> Self {
+        self.row_cap = row_cap;
+        self
     }
 
     /// Overrides the split target size (bytes) used by [`TableScan::plan_tasks`], mirroring Java's
@@ -381,6 +388,13 @@ impl<'a> TableScanBuilder<'a> {
 
     /// Build the table scan.
     pub fn build(mut self) -> Result<TableScan> {
+        if self.file_prune_only && self.row_cap.is_some() {
+            return Err(Error::new(
+                ErrorKind::DataInvalid,
+                "a file-prune-only scan keeps every row of each surviving file for a write, so it \
+                 cannot stop at a row cap",
+            ));
+        }
         let split_config = self.resolve_split_config();
 
         // Capture the table name once, for the `ScanEvent` fired at plan time (Java
@@ -573,6 +587,7 @@ impl<'a> TableScanBuilder<'a> {
             metrics,
             split_config,
             footer_cache: self.table.footer_cache(),
+            row_cap: self.row_cap,
         }
     }
 }
@@ -628,6 +643,7 @@ pub struct TableScan {
     /// [`Self::plan_files`] (whose path is byte-unchanged).
     split_config: SplitConfig,
     pub footer_cache: Option<TableFooterCache>,
+    row_cap: Option<usize>,
 }
 
 /// The reporter, the shared counter collector, and the immutable inputs needed to build a
@@ -4856,6 +4872,92 @@ pub mod tests {
             prune_only_tasks[0].predicate, None,
             "with_file_prune_only must leave task.predicate = None so survivors are kept"
         );
+    }
+
+    #[tokio::test]
+    async fn test_a_file_prune_only_scan_refuses_a_row_cap_in_either_order() {
+        let mut fixture = TableTestFixture::new_unpartitioned();
+        fixture.setup_unpartitioned_manifest_files().await;
+        let filter = Reference::new("y").equal_to(Datum::long(2));
+        let after = fixture
+            .table
+            .scan()
+            .with_file_prune_only(filter.clone())
+            .with_row_cap(Some(1))
+            .build();
+        let before = fixture
+            .table
+            .scan()
+            .with_row_cap(Some(1))
+            .with_file_prune_only(filter.clone())
+            .build();
+        for outcome in [after, before] {
+            let Err(error) = outcome else {
+                panic!("a write scan must refuse a row cap");
+            };
+            assert!(
+                error.to_string().contains("cannot stop at a row cap"),
+                "{error}"
+            );
+        }
+        assert!(
+            fixture
+                .table
+                .scan()
+                .with_file_prune_only(filter)
+                .with_row_cap(None)
+                .build()
+                .is_ok()
+        );
+    }
+
+    #[tokio::test]
+    async fn test_a_row_cap_counts_rows_after_the_residual_filter() {
+        let mut fixture = TableTestFixture::new_unpartitioned();
+        fixture.setup_unpartitioned_manifest_files().await;
+        let filter = Reference::new("y").equal_to(Datum::long(2));
+        let read = |cap: Option<usize>| {
+            let scan = fixture
+                .table
+                .scan()
+                .with_filter(filter.clone())
+                .with_row_selection_enabled(true)
+                .with_data_file_concurrency_limit(1)
+                .with_row_cap(cap)
+                .build()
+                .expect("build");
+            async move {
+                let batches: Vec<RecordBatch> = scan
+                    .to_arrow()
+                    .await
+                    .expect("to_arrow")
+                    .try_collect()
+                    .await
+                    .expect("collect");
+                batches
+                    .iter()
+                    .flat_map(|batch| {
+                        let y = batch
+                            .column_by_name("y")
+                            .expect("y column")
+                            .as_any()
+                            .downcast_ref::<Int64Array>()
+                            .expect("y Int64");
+                        y.values().to_vec()
+                    })
+                    .collect::<Vec<i64>>()
+            }
+        };
+        let all = read(None).await;
+        assert!(
+            all.len() > 2,
+            "the fixture holds more than two rows with y = 2"
+        );
+        for cap in [0, 1, 2, all.len(), all.len() + 3] {
+            let some = read(Some(cap)).await;
+            assert_eq!(some.len(), cap.min(all.len()), "cap {cap}");
+            assert!(some.iter().all(|y| *y == 2), "cap {cap}: {some:?}");
+        }
     }
 
     /// Mutation pin: if file-prune-only incorrectly attached the residual (or used

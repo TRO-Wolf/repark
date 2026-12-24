@@ -1,0 +1,214 @@
+// Licensed to the Apache Software Foundation (ASF) under one
+// or more contributor license agreements.  See the NOTICE file
+// distributed with this work for additional information
+// regarding copyright ownership.  The ASF licenses this file
+// to you under the Apache License, Version 2.0 (the
+// "License"); you may not use this file except in compliance
+// with the License.  You may obtain a copy of the License at
+//
+//   http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+use std::pin::Pin;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::task::{Context, Poll, Waker};
+
+use datafusion::arrow::array::RecordBatch;
+use datafusion::error::Result as DFResult;
+use futures::Stream;
+use iceberg::arrow::{ReadCounter, ReadMetrics};
+
+pub(crate) const ROWS_BEFORE_OPENING: u64 = 65_536;
+
+const ROWS_LOOKED_AT: [ReadCounter; 4] = [
+    ReadCounter::RowsRemovedRowFilter,
+    ReadCounter::RowsRemovedResidual,
+    ReadCounter::RowsSkippedStatistics,
+    ReadCounter::RowsSkippedPageIndex,
+];
+
+#[derive(Debug, Default)]
+pub(crate) struct LeadSlot {
+    current: Mutex<Weak<LeadGate>>,
+}
+
+impl LeadSlot {
+    pub(crate) fn join(&self) -> Arc<LeadGate> {
+        let mut current = self.current.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(gate) = current.upgrade() {
+            return gate;
+        }
+        let gate = Arc::new(LeadGate::default());
+        *current = Arc::downgrade(&gate);
+        gate
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Phase {
+    #[default]
+    Waiting,
+    Open,
+    Filled,
+}
+
+#[derive(Debug, Default)]
+struct GateState {
+    lead_taken: bool,
+    phase: Phase,
+    waiters: Vec<Waker>,
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct LeadGate {
+    state: Mutex<GateState>,
+}
+
+impl LeadGate {
+    fn state(&self) -> MutexGuard<'_, GateState> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn take_lead(&self) -> bool {
+        let mut state = self.state();
+        !std::mem::replace(&mut state.lead_taken, true)
+    }
+
+    fn wait(&self, waker: &Waker) -> Phase {
+        let mut state = self.state();
+        if state.phase == Phase::Waiting && !state.waiters.iter().any(|w| w.will_wake(waker)) {
+            state.waiters.push(waker.clone());
+        }
+        state.phase
+    }
+
+    fn settle(&self, phase: Phase) {
+        let waiters = {
+            let mut state = self.state();
+            if state.phase != Phase::Waiting {
+                return;
+            }
+            state.phase = phase;
+            std::mem::take(&mut state.waiters)
+        };
+        for waker in waiters {
+            waker.wake();
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn phase(&self) -> Phase {
+        self.state().phase
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Role {
+    Unknown,
+    Lead,
+    Follower,
+    Free,
+    Done,
+}
+
+pub(crate) struct GatedStream<S> {
+    inner: S,
+    gate: Arc<LeadGate>,
+    metrics: Arc<ReadMetrics>,
+    cap: usize,
+    emitted: usize,
+    role: Role,
+}
+
+impl<S> GatedStream<S> {
+    pub(crate) fn new(
+        inner: S,
+        gate: Arc<LeadGate>,
+        metrics: Arc<ReadMetrics>,
+        cap: usize,
+    ) -> Self {
+        Self {
+            inner,
+            gate,
+            metrics,
+            cap,
+            emitted: 0,
+            role: Role::Unknown,
+        }
+    }
+
+    fn looked_at(&self) -> u64 {
+        ROWS_LOOKED_AT
+            .iter()
+            .map(|counter| self.metrics.get(*counter))
+            .fold(0, u64::saturating_add)
+    }
+}
+
+impl<S> Stream for GatedStream<S>
+where
+    S: Stream<Item = DFResult<RecordBatch>> + Unpin,
+{
+    type Item = DFResult<RecordBatch>;
+
+    fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        let this = self.get_mut();
+        if this.role == Role::Unknown {
+            this.role = if this.gate.take_lead() {
+                Role::Lead
+            } else {
+                Role::Follower
+            };
+        }
+        match this.role {
+            Role::Done => return Poll::Ready(None),
+            Role::Follower => match this.gate.wait(cx.waker()) {
+                Phase::Waiting => return Poll::Pending,
+                Phase::Filled => {
+                    this.role = Role::Done;
+                    return Poll::Ready(None);
+                }
+                Phase::Open => this.role = Role::Free,
+            },
+            Role::Unknown | Role::Lead | Role::Free => {}
+        }
+        let polled = Pin::new(&mut this.inner).poll_next(cx);
+        if this.role == Role::Lead {
+            let settled = match &polled {
+                Poll::Ready(Some(Ok(batch))) => {
+                    this.emitted = this.emitted.saturating_add(batch.num_rows());
+                    if this.emitted >= this.cap {
+                        Some(Phase::Filled)
+                    } else {
+                        (batch.num_rows() > 0).then_some(Phase::Open)
+                    }
+                }
+                Poll::Ready(_) => Some(Phase::Open),
+                Poll::Pending => (this.looked_at() >= ROWS_BEFORE_OPENING).then_some(Phase::Open),
+            };
+            if let Some(phase) = settled {
+                this.gate.settle(phase);
+                this.role = Role::Free;
+            }
+        }
+        polled
+    }
+}
+
+impl<S> Drop for GatedStream<S> {
+    fn drop(&mut self) {
+        if self.role == Role::Lead {
+            self.gate.settle(Phase::Open);
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "lead_gate_tests.rs"]
+mod tests;

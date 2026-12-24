@@ -421,7 +421,11 @@ async fn test_pin1_pin5_multi_file_partitioning_and_limit() {
         n > 1,
         "pin 1: multi-file + tiny split props must yield N>1, got N={n}"
     );
-    assert_eq!(scan.limit(), None, "pin 5: provider limit demoted when N>1");
+    assert_eq!(
+        scan.limit(),
+        Some(2),
+        "pin 5: each partition stops at the limit, and the node above keeps it on the whole"
+    );
     assert!(
         scan.properties().output_partitioning().partition_count() > 1,
         "pin 1: UnknownPartitioning(N>1)"

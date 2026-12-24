@@ -30,6 +30,7 @@ pub(crate) mod expr_to_predicate;
 pub(crate) mod file_groups;
 #[cfg(test)]
 mod file_groups_tests;
+pub(crate) mod lead_gate;
 #[cfg(test)]
 mod list_null_tests;
 pub(crate) mod metadata_scan;
