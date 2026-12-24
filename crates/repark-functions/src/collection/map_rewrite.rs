@@ -3,8 +3,7 @@
 //! DataFusion plans `map(k1, v1, k2, v2)` as `map(make_array(k1, k2), make_array(v1, v2))`. Its
 //! kernel builds a map only when both lists are constants or both are per-row. A constant list
 //! beside a per-row list panics or answers `map requires key and value lists to have the same
-//! length`. A constant map stays on the DataFusion kernel; every other map takes the Spark
-//! per-row kernel, which also raises Spark's `NULL_MAP_KEY` and `DUPLICATED_MAP_KEY`.
+//! length`.
 
 use std::collections::HashSet;
 
@@ -45,11 +44,19 @@ fn rewrite_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
+pub(crate) fn settle_maps(expr: Expr) -> Result<Expr> {
+    expr.transform_up(|node| Ok(rewrite_map(node, true))).data()
+}
+
 fn rewrite_expr(expr: Expr) -> Transformed<Expr> {
+    rewrite_map(expr, false)
+}
+
+fn rewrite_map(expr: Expr, constants: bool) -> Transformed<Expr> {
     let Some((keys, values)) = paired_lists(&expr) else {
         return Transformed::no(expr);
     };
-    if is_constant_map(keys, values) {
+    if !constants && is_constant_map(keys, values) {
         return Transformed::no(expr);
     }
     let pairs = keys

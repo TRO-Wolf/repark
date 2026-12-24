@@ -35,6 +35,11 @@ pub fn analyzer_rules_with_higher_order_preparation(
             "Spark higher-order preparation requires the default type_coercion analyzer rule"
         );
     };
+    if let Some(coercion) = rules.get_mut(position) {
+        *coercion = Arc::new(
+            crate::timestamp_unit_widen::SparkNestedDatetimeWiden::around(Arc::clone(coercion)),
+        );
+    }
     rules.insert(
         position,
         Arc::new(crate::timestamp_unit_widen::SparkTimestampUnitWiden),

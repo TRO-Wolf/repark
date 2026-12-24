@@ -8,17 +8,19 @@ use datafusion::error::{DataFusionError, Result};
 use datafusion::execution::FunctionRegistry;
 use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::{
-    Cast, Expr, ExprSchemable, LogicalPlan, LogicalPlanBuilder, Projection, ScalarUDF, WriteOp,
+    Cast, Expr, ExprSchemable, LogicalPlan, LogicalPlanBuilder, Projection, ScalarUDF, WriteOp, lit,
 };
 use datafusion::optimizer::AnalyzerRule;
 use datafusion::prelude::{DataFrame, SessionContext};
 use iceberg::table::Table;
-use repark_common::udf_names::{NARROW_TIMESTAMP_NS_NAME, STORE_PAIR_KERNEL_NAME, ZONE_SEAM_NAME};
+use repark_common::udf_names::{
+    NARROW_TIMESTAMP_NS_NAME, NESTED_TIMESTAMP_NS_CAST_NAME, STORE_PAIR_KERNEL_NAME, ZONE_SEAM_NAME,
+};
 
 use super::conform::float_decimal_store_expr;
 use super::ntz_store::{
-    is_ltz_instant_target, needs_ltz_instant_cast, store_kernel_udf_name, wall_kernel_input,
-    wall_kernel_reads,
+    is_ltz_instant_target, needs_ltz_instant_cast, nests_a_nanosecond_widening,
+    store_kernel_udf_name, wall_kernel_input, wall_kernel_reads,
 };
 use super::store_assign::{refuse_unless_write_store_assignable, without_field_metadata};
 use super::store_overflow::{
@@ -359,6 +361,9 @@ fn leaf_store(
         };
         return Ok(Some(call(udf, vec![value])));
     }
+    if nests_a_nanosecond_widening(source, target) {
+        return Ok(Some(nested_nanosecond_store(ctx, column, target)?));
+    }
     if stores_in_session_zone(source, target) {
         let stored = Cast::new(Box::new(column), target.clone());
         return Ok(Some(Expr::Cast(stored)));
@@ -380,6 +385,13 @@ fn leaf_store(
         Box::new(column),
         Arc::new(instant),
     ))))
+}
+
+fn nested_nanosecond_store(ctx: &SessionContext, column: Expr, target: &DataType) -> Result<Expr> {
+    match ctx.udf(NESTED_TIMESTAMP_NS_CAST_NAME) {
+        Ok(udf) => Ok(call(udf, vec![column, lit(ScalarValue::try_from(target)?)])),
+        Err(_) => Ok(Expr::Cast(Cast::new(Box::new(column), target.clone()))),
+    }
 }
 
 fn stores_in_session_zone(source: &DataType, target: &DataType) -> bool {

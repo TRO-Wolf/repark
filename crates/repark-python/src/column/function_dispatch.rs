@@ -513,7 +513,9 @@ fn call_scalar_expr_inner(name: &str, exprs: Vec<Expr>) -> PyResult<Expr> {
             need(2)?;
             datafusion::functions::core::get_field().call(exprs.clone())
         }
-        "array" | "make_array" => nested_fn::make_array(exprs.clone()),
+        "array" | "make_array" => {
+            repark_functions::timestamp_unit_widen::spark_make_array(exprs.clone())
+        }
         "next_day" => {
             need(2)?;
             repark_functions::expr_fn::next_day(exprs[0].clone(), exprs[1].clone())

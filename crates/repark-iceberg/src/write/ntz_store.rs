@@ -47,6 +47,43 @@ pub fn store_kernel_udf_name(data_type: &DataType) -> Option<&'static str> {
 }
 
 #[must_use]
+pub fn nests_a_nanosecond_widening(source: &DataType, target: &DataType) -> bool {
+    nested_nanoseconds(source, target, false)
+}
+
+fn nested_nanoseconds(source: &DataType, target: &DataType, nested: bool) -> bool {
+    match (source, target) {
+        (
+            DataType::Date32
+            | DataType::Date64
+            | DataType::Timestamp(
+                TimeUnit::Second | TimeUnit::Millisecond | TimeUnit::Microsecond,
+                _,
+            ),
+            DataType::Timestamp(TimeUnit::Nanosecond, _),
+        ) => nested,
+        (
+            DataType::List(from) | DataType::LargeList(from) | DataType::FixedSizeList(from, _),
+            DataType::List(to) | DataType::LargeList(to) | DataType::FixedSizeList(to, _),
+        ) => nested_nanoseconds(from.data_type(), to.data_type(), true),
+        (DataType::Map(from, _), DataType::Map(to, _)) => {
+            nested_nanoseconds(from.data_type(), to.data_type(), true)
+        }
+        (DataType::Struct(from), DataType::Struct(to)) => {
+            to.iter().enumerate().any(|(position, field)| {
+                from.iter()
+                    .find(|peer| peer.name() == field.name())
+                    .or_else(|| from.get(position))
+                    .is_some_and(|peer| {
+                        nested_nanoseconds(peer.data_type(), field.data_type(), true)
+                    })
+            })
+        }
+        _ => false,
+    }
+}
+
+#[must_use]
 pub fn store_kernel_sql(expr_sql: &str, target: &DataType) -> Option<String> {
     store_kernel_udf_name(target).map(|name| format!("{name}(({expr_sql}))"))
 }

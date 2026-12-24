@@ -550,6 +550,7 @@ python/repark/tests/timestamps/test_ice_tstzns_wall_1.py	7	34.222
 python/repark/tests/timestamps/test_lit_naive_datetime_1.py	3	3.489
 python/repark/tests/timestamps/test_ltz_stacked_sign_1.py	6	0.559
 python/repark/tests/timestamps/test_ltz_store_int_1.py	8	0.294
+python/repark/tests/timestamps/test_nested_date_timestamp_1.py	8	0
 python/repark/tests/timestamps/test_ns_truthup_1.py	1	0.693
 python/repark/tests/timestamps/test_ntz_1.py	5	1.805
 python/repark/tests/timestamps/test_ntz_7_verify.py	9	0.073

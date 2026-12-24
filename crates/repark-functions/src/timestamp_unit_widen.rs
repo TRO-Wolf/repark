@@ -13,6 +13,13 @@ use datafusion::logical_expr::{
 };
 use datafusion::optimizer::AnalyzerRule;
 
+mod nested;
+
+pub(crate) use nested::{
+    SparkNestedDatetimeWiden, common_datetime_type, install_datetime_operands,
+};
+pub use nested::{spark_coalesce, spark_make_array};
+
 const SHARED_ARGUMENTS: [&str; 7] = [
     "coalesce",
     "nvl",
@@ -281,6 +288,15 @@ fn widen_aggregate_zero(
 }
 
 fn widen_case(case: Case, schema: &DFSchema) -> Result<Transformed<Expr>> {
+    share_case(case, |operands| {
+        share_unit(operands, schema, scalar_unit, true)
+    })
+}
+
+fn share_case(
+    case: Case,
+    mut share: impl FnMut(Vec<Expr>) -> Result<Transformed<Vec<Expr>>>,
+) -> Result<Transformed<Expr>> {
     let Case {
         expr,
         when_then_expr,
@@ -301,9 +317,9 @@ fn widen_case(case: Case, schema: &DFSchema) -> Result<Transformed<Expr>> {
     if let Some(otherwise) = else_expr {
         results.push(*otherwise);
     }
-    let results = share_unit(results, schema, scalar_unit, true)?;
+    let results = share(results)?;
     let subjects = if simple {
-        share_unit(subjects, schema, scalar_unit, true)?
+        share(subjects)?
     } else {
         Transformed::no(subjects)
     };
@@ -350,8 +366,8 @@ const fn is_comparison(operator: Operator) -> bool {
     )
 }
 
-fn exactly<const N: usize>(operands: Vec<Expr>) -> Result<[Expr; N]> {
-    <[Expr; N]>::try_from(operands).map_err(|operands| {
+fn exactly<T, const N: usize>(operands: Vec<T>) -> Result<[T; N]> {
+    <[T; N]>::try_from(operands).map_err(|operands| {
         internal_datafusion_err!(
             "the timestamp unit rule rebuilt {} operands where {N} were taken",
             operands.len()
@@ -626,7 +642,7 @@ mod tests {
         Array, ArrayRef, AsArray, BooleanArray, RecordBatch, TimestampMicrosecondArray,
         TimestampNanosecondArray,
     };
-    use datafusion::arrow::datatypes::{Schema, TimestampNanosecondType};
+    use datafusion::arrow::datatypes::{Schema, TimestampMicrosecondType, TimestampNanosecondType};
     use datafusion::execution::SessionStateBuilder;
     use datafusion::optimizer::Analyzer;
     use datafusion::prelude::SessionContext;
@@ -873,5 +889,65 @@ mod tests {
                 "`{sql}`"
             );
         }
+    }
+
+    #[tokio::test]
+    async fn a_date_beside_a_timestamp_in_an_array_is_a_microsecond_timestamp_on_the_spark_door() {
+        let rules = crate::analyzer_rules_with_higher_order_preparation(Analyzer::new().rules)
+            .unwrap_or_else(|error| panic!("rules: {error}"));
+        let config =
+            crate::ansi::with_spark_ansi_config(datafusion::prelude::SessionConfig::new(), true);
+        let state = SessionStateBuilder::new()
+            .with_config(config)
+            .with_default_features()
+            .with_analyzer_rules(rules)
+            .build();
+        let context = SessionContext::new_with_state(state);
+        crate::register_all(&context);
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("flag", DataType::Boolean, false),
+            Field::new(
+                "us_tz",
+                DataType::Timestamp(TimeUnit::Microsecond, Some(zone())),
+                true,
+            ),
+            Field::new("d", DataType::Date32, true),
+        ]));
+        let columns: Vec<ArrayRef> = vec![
+            Arc::new(BooleanArray::from(vec![true, false])),
+            Arc::new(TimestampMicrosecondArray::from(vec![1_000_001i64, -1]).with_timezone("UTC")),
+            Arc::new(datafusion::arrow::array::Date32Array::from(vec![
+                19_724, 2_932_896,
+            ])),
+        ];
+        let table =
+            RecordBatch::try_new(schema, columns).unwrap_or_else(|error| panic!("batch: {error}"));
+        context
+            .register_batch("t", table)
+            .unwrap_or_else(|error| panic!("register: {error}"));
+        let frame = context
+            .sql("SELECT CASE WHEN flag THEN array(us_tz) ELSE array(d) END AS v FROM t")
+            .await
+            .unwrap_or_else(|error| panic!("plan: {error}"));
+        let DataType::List(element) = frame.schema().field(0).data_type().clone() else {
+            panic!("not a list: {}", frame.schema().field(0).data_type());
+        };
+        assert_eq!(
+            element.data_type(),
+            &DataType::Timestamp(TimeUnit::Microsecond, Some(zone()))
+        );
+        let batches = frame
+            .collect()
+            .await
+            .unwrap_or_else(|error| panic!("collect: {error}"));
+        let leaves: Vec<i64> = batches
+            .iter()
+            .flat_map(|batch| {
+                let list = batch.column(0).as_list::<i32>();
+                let values = list.values().as_primitive::<TimestampMicrosecondType>();
+                values.values().to_vec()
+            })
+            .collect();
+        assert_eq!(leaves, vec![1_000_001, FAR_MICROS]);
     }
 }
