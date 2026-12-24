@@ -164,7 +164,11 @@ fn is_service_failure(error: &Error) -> bool {
 }
 
 fn renamed(error: &Error, message: String) -> Error {
-    tracing::debug!(%error, "the catalog's own error text");
+    tracing::debug!(
+        target: "repark_iceberg::catalog::service_error",
+        %error,
+        "the catalog's own error text"
+    );
     Error::new(error.kind(), message).with_retryable(error.retryable())
 }
 

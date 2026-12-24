@@ -117,6 +117,7 @@ impl Drop for StagedFile {
     fn drop(&mut self) {
         match fs::remove_file(&self.path) {
             Err(error) if error.kind() != IoErrorKind::NotFound => tracing::warn!(
+                target: "repark_iceberg::catalog::hadoop::publish",
                 %error,
                 file = %self.path.display(),
                 "could not remove a staging file"

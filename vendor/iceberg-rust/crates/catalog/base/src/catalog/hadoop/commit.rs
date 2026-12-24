@@ -243,6 +243,7 @@ impl HadoopCatalog {
     pub(super) async fn discard_staged(&self, staged_location: &str) {
         if let Err(error) = self.file_io.delete(staged_location).await {
             tracing::warn!(
+                target: "repark_iceberg::catalog::hadoop::commit",
                 ?error,
                 staged_location,
                 "failed to delete the file of a staged table that is published or refused"
@@ -278,6 +279,7 @@ impl HadoopCatalog {
         if let Some(identity) = identity {
             if let Err(error) = self.publish_hint(&location, version, &identity) {
                 tracing::warn!(
+                    target: "repark_iceberg::catalog::hadoop::commit",
                     ?error,
                     location,
                     "committed Hadoop metadata but failed to write version-hint.text"

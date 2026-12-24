@@ -166,6 +166,7 @@ pub(super) fn discard(holder: &Path, table: &Path) {
     }
     if fs::remove_dir_all(holder).is_err() && fs::symlink_metadata(holder).is_ok() {
         tracing::warn!(
+            target: "repark_iceberg::catalog::hadoop::drop",
             %error,
             directory = %holder.display(),
             "the table is dropped, but some of its files could not be deleted. The next DROP TABLE \
@@ -187,7 +188,11 @@ pub(super) fn finish_earlier_drops(namespace: &Path) {
     let dropped = match dropped_directories(namespace) {
         Ok(dropped) => dropped,
         Err(error) => {
-            tracing::warn!(%error, "could not look for the files of earlier drops");
+            tracing::warn!(
+                target: "repark_iceberg::catalog::hadoop::drop",
+                %error,
+                "could not look for the files of earlier drops"
+            );
             return;
         }
     };
@@ -199,11 +204,13 @@ pub(super) fn finish_earlier_drops(namespace: &Path) {
         match table_below(&table) {
             Ok(None) => discard(&holder, &table),
             Ok(Some(other)) => tracing::warn!(
+                target: "repark_iceberg::catalog::hadoop::drop",
                 directory = %holder.display(),
                 table = %other.display(),
                 "the directory of an earlier drop holds another table and is kept"
             ),
             Err(error) => tracing::warn!(
+                target: "repark_iceberg::catalog::hadoop::drop",
                 %error,
                 directory = %holder.display(),
                 "the directory of an earlier drop could not be searched and is kept"

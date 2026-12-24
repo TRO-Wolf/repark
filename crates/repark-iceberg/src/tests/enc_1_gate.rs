@@ -54,6 +54,10 @@ const PRIMITIVES: &[(&str, &[&str])] = &[
             "repark-spark/src/ctas.rs",
         ],
     ),
+    (
+        "file_io_from(",
+        &[BUILDERS, "repark-iceberg/src/catalog/location.rs"],
+    ),
 ];
 
 fn crates_root() -> PathBuf {
