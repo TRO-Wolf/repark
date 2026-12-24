@@ -1,14 +1,19 @@
 //! Pins for the two DataFusion 54.1 guards in `session/df_guards.rs`.
 
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
+use arrow::array::{Int64Array, RecordBatch};
+use arrow::datatypes::{DataType, Field, Schema};
 use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion::error::DataFusionError;
 use datafusion::logical_expr::LogicalPlan;
 use datafusion::optimizer::{
     ApplyOrder, Optimizer, OptimizerConfig, OptimizerContext, OptimizerRule,
 };
+use datafusion::parquet::arrow::ArrowWriter;
+use datafusion::parquet::file::properties::WriterProperties;
 use datafusion::physical_plan::{ExecutionPlan, collect};
 
 use super::super::df_guards::wrap_leaf_rule_for_test;
@@ -654,4 +659,161 @@ async fn a_grouped_count_distinct_spilling_from_two_repartition_inputs_never_han
         attempts_that_spilled > 0,
         "no attempt spilled in a repartition, so the pin no longer reaches the spill pool"
     );
+}
+
+const JOIN_FILTER_UMBRELLA_KEY: &str = "datafusion.optimizer.enable_dynamic_filter_pushdown";
+const JOIN_FILTER_KEY: &str = "datafusion.optimizer.enable_join_dynamic_filter_pushdown";
+const JOIN_FILTER_BIG_KEYS: [Option<i64>; 8] =
+    [Some(1), Some(2), Some(3), Some(4), None, None, None, None];
+const JOIN_FILTER_SMALL_KEYS: [Option<i64>; 3] = [Some(1), None, None];
+const JOIN_FILTER_CELLS: [(&str, &[&str]); 6] = [
+    (
+        "SELECT count(*) FROM (SELECT k FROM big INTERSECT SELECT k FROM small) x",
+        &["2"],
+    ),
+    (
+        "SELECT count(*) FROM (SELECT k FROM small EXCEPT SELECT k FROM big) x",
+        &["0"],
+    ),
+    (
+        "SELECT count(*) FROM big a JOIN small b ON a.k IS NOT DISTINCT FROM b.k",
+        &["9"],
+    ),
+    (
+        "SELECT count(*) FROM big a \
+         WHERE EXISTS (SELECT 1 FROM small b WHERE a.k IS NOT DISTINCT FROM b.k)",
+        &["5"],
+    ),
+    (
+        "SELECT count(*) FROM small b \
+         WHERE NOT EXISTS (SELECT 1 FROM big a WHERE a.k IS NOT DISTINCT FROM b.k)",
+        &["0"],
+    ),
+    (
+        "SELECT count(*), count(a.id) FROM small b \
+         LEFT JOIN big a ON a.k IS NOT DISTINCT FROM b.k",
+        &["9", "9"],
+    ),
+];
+
+fn write_join_filter_keys(dir: &Path, keys: &[Option<i64>]) {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int64, true),
+        Field::new("k", DataType::Int64, true),
+    ]));
+    let ids: Vec<i64> = (1..).take(keys.len()).collect();
+    let batch = RecordBatch::try_new(
+        Arc::clone(&schema),
+        vec![
+            Arc::new(Int64Array::from(ids)),
+            Arc::new(Int64Array::from(keys.to_vec())),
+        ],
+    )
+    .expect("the id and k batch is well formed");
+    std::fs::create_dir_all(dir).expect("create the folder");
+    let file = std::fs::File::create(dir.join("part-0.parquet")).expect("create the parquet file");
+    let properties = WriterProperties::builder()
+        .set_max_row_group_row_count(Some(4))
+        .build();
+    let mut writer =
+        ArrowWriter::try_new(file, schema, Some(properties)).expect("open the parquet writer");
+    writer.write(&batch).expect("write the batch");
+    writer.close().expect("close the parquet writer");
+}
+
+async fn join_filter_session(dir: &Path) -> ReparkSession {
+    let session = ReparkSession::new().expect("a session");
+    for name in ["big", "small"] {
+        let frame = session
+            .read_parquet(dir.join(name).to_str().expect("a utf-8 path"))
+            .await
+            .expect("read the folder");
+        session
+            .context()
+            .register_table(name, frame.into_view())
+            .expect("register the view");
+    }
+    session
+}
+
+async fn join_filter_first_row(session: &ReparkSession, query: &str) -> Vec<String> {
+    let batches = session
+        .sql(query)
+        .await
+        .expect("plan the query")
+        .collect()
+        .await
+        .expect("run the query");
+    let batch = batches
+        .iter()
+        .find(|batch| batch.num_rows() > 0)
+        .expect("one row");
+    batch
+        .columns()
+        .iter()
+        .map(|column| {
+            arrow::util::display::array_value_to_string(column, 0).expect("display the value")
+        })
+        .collect()
+}
+
+fn join_filter_on(session: &ReparkSession) -> bool {
+    session
+        .context()
+        .state()
+        .config()
+        .options()
+        .optimizer
+        .enable_join_dynamic_filter_pushdown
+}
+
+#[tokio::test]
+async fn a_join_that_matches_null_keeps_the_rows_of_an_all_null_row_group() {
+    let dir = tempfile::tempdir().expect("a temp dir");
+    write_join_filter_keys(&dir.path().join("big"), &JOIN_FILTER_BIG_KEYS);
+    write_join_filter_keys(&dir.path().join("small"), &JOIN_FILTER_SMALL_KEYS);
+    let session = join_filter_session(dir.path()).await;
+    assert!(!join_filter_on(&session));
+    for _ in 0..5 {
+        for (query, expected) in JOIN_FILTER_CELLS {
+            assert_eq!(
+                join_filter_first_row(&session, query).await,
+                expected,
+                "{query}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn only_its_own_key_turns_the_join_dynamic_filter_on() {
+    let session = ReparkSession::new().expect("a session");
+    assert!(!join_filter_on(&session));
+    for statement in [
+        format!("SET {JOIN_FILTER_UMBRELLA_KEY} = true"),
+        format!("SET {JOIN_FILTER_UMBRELLA_KEY} = 'true'"),
+    ] {
+        let message = match session.sql(&statement).await {
+            Ok(_) => panic!("{statement} was accepted"),
+            Err(error) => error.to_string(),
+        };
+        assert!(message.contains(JOIN_FILTER_KEY), "{statement}: {message}");
+        assert!(!join_filter_on(&session), "{statement}");
+    }
+    assert!(
+        ReparkSession::builder()
+            .config(JOIN_FILTER_UMBRELLA_KEY, "true")
+            .build()
+            .is_err()
+    );
+    session
+        .sql(&format!("SET {JOIN_FILTER_KEY} = true"))
+        .await
+        .expect("the specific key opts in");
+    assert!(join_filter_on(&session));
+    let opted = ReparkSession::builder()
+        .config(JOIN_FILTER_KEY, "true")
+        .build()
+        .expect("the specific key opts in at build");
+    assert!(join_filter_on(&opted));
 }

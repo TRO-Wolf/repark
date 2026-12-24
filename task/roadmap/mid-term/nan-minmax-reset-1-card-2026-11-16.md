@@ -111,3 +111,29 @@ Up: [map.md](map.md).
 ## Append (2026-11-17): step 0 lists every DataFusion key RePark overrides
 
 Ruling 3 of the [rulings](../../wo/ice-v2-flat-aws-label-1/design/rulings-2026-11-17.md): NAN-MINMAX-RESET-1 stays its own unit. Its step 0 lists every DataFusion key RePark overrides, since each has the same `RESET` gap. Fable's reading (Fable (`claude-fable-5-2`), consult reply of 2026-11-17, section 2, Q2): its seat is the reset path, and "`RESET` and `unset` should restore RePark's default, not DataFusion's." The label status is unchanged: not label-blocking (owner, 2026-11-16).
+
+## Append (2026-12-24): the join dynamic-filter key joins the class, and for it `RESET` of the umbrella key is a route
+
+Since 2026-12-24 a session also sets `datafusion.optimizer.enable_join_dynamic_filter_pushdown = false`, because
+DataFusion 54.1's join dynamic filter prunes a Parquet row group whose join key is all NULL although `INTERSECT`,
+`EXCEPT` and a null-safe join match NULL to NULL (`docs/spark-sql-iceberg-parity.md`, the paragraph on the join
+dynamic filter). The key has this card's gap. Measured on the hosted wheel of that change, on both doors, over two
+Parquet folders of which one has a row group whose key is all NULL:
+
+| Step | Filter in the plan | `INTERSECT`, rows (Spark 4.1.2: 3) | `EXCEPT`, rows (Spark 4.1.2: 0) |
+|---|---|---:|---:|
+| a new session | no | 3 | 0 |
+| `RESET datafusion.optimizer.enable_join_dynamic_filter_pushdown` | yes | 2 | 1 |
+| `RESET datafusion.optimizer.enable_dynamic_filter_pushdown` | yes | 2 | 1 |
+| `SET` of the join key to `true`, then to `false` | no | 3 | 0 |
+| Spark door only: a bare `RESET` | no | 3 | 0 |
+| Spark door only: `RESET ALL` | no | 3 | 0 |
+| Spark door only: `spark.conf.unset` of the join key | no | 3 | 0 |
+
+Two things differ from the aggregate key above. `RESET` of the umbrella key turns the join filter on, where line 23 of
+the 16 November measurement shows it leaving the aggregate filter off; so the umbrella key is a route by `RESET`,
+although it is refused at `true`. And the bare `RESET`, `RESET ALL` and `spark.conf.unset` rows are run here, where
+the card had them by reading: they leave the engine at RePark's default.
+
+The unit's step 0 list has one more key. A cure at the reset path, as the append of 17 November reads it, closes
+every key at once. The status is unchanged: its own unit, not label-blocking (owner, 2026-11-16).
