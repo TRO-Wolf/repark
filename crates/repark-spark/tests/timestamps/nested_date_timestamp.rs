@@ -403,6 +403,57 @@ async fn under_a_timestamp_ntz_session_a_nested_date_beside_a_timestamp_literal_
 }
 
 #[tokio::test]
+async fn under_a_timestamp_ntz_session_values_rows_and_their_insert_keep_the_wall() {
+    let stamp = "TIMESTAMP '2024-01-02 03:04:05'";
+    let far = "DATE '9999-12-31'";
+    for ansi in [true, false] {
+        let session = ntz_session("America/New_York", ansi);
+        let _warehouse = catalog(&session).await;
+        for (index, (shape, build)) in SHAPES.iter().enumerate() {
+            if *shape == "map value" {
+                continue;
+            }
+            let (left, right) = (build.replace("{x}", stamp), build.replace("{x}", far));
+            let rows = format!("(1, {right}), (2, {left})");
+            let selected = format!("SELECT v FROM VALUES {rows} AS s(n, v) ORDER BY n");
+            let got = column(&run(&session, &selected).await);
+            assert_eq!(
+                leaf_type(got.data_type()),
+                DataType::Timestamp(TimeUnit::Microsecond, None),
+                "{shape}: {selected}"
+            );
+            assert_eq!(
+                leaves(&got),
+                vec![Some(FAR_MICROS), Some(STAMP_MICROS)],
+                "{shape}: {selected}"
+            );
+            if *shape != "array" {
+                continue;
+            }
+            let table = format!("ice.ns.walls{index}_{ansi}");
+            run(
+                &session,
+                &format!("CREATE TABLE {table} (n INT, v ARRAY<TIMESTAMP>) USING iceberg"),
+            )
+            .await;
+            run(&session, &format!("INSERT INTO {table} VALUES {rows}")).await;
+            let stored =
+                column(&run(&session, &format!("SELECT n, v FROM {table} ORDER BY n")).await);
+            assert_eq!(
+                leaf_type(stored.data_type()),
+                DataType::Timestamp(TimeUnit::Microsecond, None),
+                "{table}"
+            );
+            assert_eq!(
+                leaves(&stored),
+                vec![Some(FAR_MICROS), Some(STAMP_MICROS)],
+                "{table}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
 async fn values_rows_typed_by_the_insert_target_store_into_the_target_type() {
     const DAY_MICROS: i64 = 86_400_000_000;
     let session = session("UTC", true);

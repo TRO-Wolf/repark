@@ -412,17 +412,13 @@ fn peeled<'a>(cell: &'a Expr, declared: &DataType) -> &'a Expr {
 }
 
 fn values_column_type(
-    rows: &[Vec<Expr>],
-    column: usize,
+    cells: &[&Expr],
     declared: &DataType,
     cells_moved: bool,
 ) -> Result<Option<DataType>> {
     let empty = DFSchema::empty();
-    let mut types = Vec::with_capacity(rows.len());
-    for row in rows {
-        let Some(cell) = row.get(column) else {
-            return Ok(None);
-        };
+    let mut types = Vec::with_capacity(cells.len());
+    for cell in cells {
         let Ok(data_type) = peeled(cell, declared).get_type(&empty) else {
             return Ok(None);
         };
@@ -440,6 +436,60 @@ fn values_column_type(
         .map(|data_type| shape.apply(data_type).unwrap_or_else(|| data_type.clone()))
         .collect();
     Ok(type_union_resolution(&widened).filter(|target| target != declared))
+}
+
+fn column_cells(rows: &[Vec<Expr>], column: usize) -> Option<Vec<&Expr>> {
+    rows.iter().map(|row| row.get(column)).collect()
+}
+
+fn column_target(
+    rows: &mut [Vec<Expr>],
+    column: usize,
+    declared: &DataType,
+    cells_moved: bool,
+    seat: Seat,
+) -> Result<Option<DataType>> {
+    let Some(cells) = column_cells(rows, column) else {
+        return Ok(None);
+    };
+    if seat.ntz {
+        let empty = DFSchema::empty();
+        let mut settled = Vec::with_capacity(cells.len());
+        let mut changed = false;
+        for cell in &cells {
+            let rewritten = eventual((*cell).clone(), &empty)?;
+            changed |= rewritten.transformed;
+            settled.push(rewritten.data);
+        }
+        if changed
+            && let Some(target) =
+                values_column_type(&settled.iter().collect::<Vec<_>>(), declared, cells_moved)?
+        {
+            for (row, cell) in rows.iter_mut().zip(settled) {
+                if let Some(slot) = row.get_mut(column) {
+                    *slot = cell;
+                }
+            }
+            return Ok(Some(target));
+        }
+    }
+    values_column_type(&cells, declared, cells_moved)
+}
+
+fn widen_cell(cell: Expr, seat: Seat) -> Result<Transformed<Expr>> {
+    let empty = DFSchema::empty();
+    if seat.ntz {
+        let settled = eventual(cell.clone(), &empty)?;
+        if settled.transformed {
+            let widened = settled
+                .data
+                .transform_up(|node| widen_expr(node, &empty, seat.ansi))?;
+            if widened.transformed {
+                return Ok(widened);
+            }
+        }
+    }
+    cell.transform_up(|node| widen_expr(node, &empty, seat.ansi))
 }
 
 fn kept_declared(rows: &mut [Vec<Expr>], column: usize, declared: &DataType) -> Result<()> {
@@ -464,7 +514,7 @@ fn widen_values(values: Values, seat: Seat) -> Result<Transformed<LogicalPlan>> 
     for row in values {
         let mut cells = Vec::with_capacity(row.len());
         for (column, cell) in row.into_iter().enumerate() {
-            let widened = cell.transform_up(|node| widen_expr(node, &empty, seat.ansi))?;
+            let widened = widen_cell(cell, seat)?;
             if widened.transformed
                 && let Some(moved) = cells_moved.get_mut(column)
             {
@@ -488,7 +538,7 @@ fn widen_values(values: Values, seat: Seat) -> Result<Transformed<LogicalPlan>> 
             }
             continue;
         }
-        let Some(target) = values_column_type(&rows, column, &declared, moved)? else {
+        let Some(target) = column_target(&mut rows, column, &declared, moved, seat)? else {
             continue;
         };
         for row in &mut rows {
