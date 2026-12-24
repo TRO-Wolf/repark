@@ -88,6 +88,7 @@ only above 3x measured noise floor—wide floor queues nothing.
   C-002 covers `smoke.yml` on PRs and pushes to `main` and `staging`. The aggregate
   accepts that condition alone or with `always() &&`. Negative tests reject missing
   branches, extra triggers, weakened gates, a changed host and publishing steps.
+- `test_timing_wheel_workflow.py` — Added 2026-12-24. Two text tests over `.github/workflows/timing-wheel.yml`. The first asserts triggers (push to `staging` only, eight product paths; `pull_request` `types: [labeled]` only; `workflow_dispatch`); `contents: read` only; the `if:` label; `--release`; the debug-assertion refusal; no `pull_request_target`, tag, schedule, secret, identity token, write permission, cache restore or publish step. The second doctors it twelve ways; each needs a finding.
 - `test_ice_read_perf_bench_workflow.py` — **ICE-READ-PERF-0 (2026-09-19):** pins over the
   dispatch-only `ice-read-perf-bench` job of `aws-acceptance.yml`. The three leg jobs keep the nightly
   and run only on the schedule or `leg == acceptance`, once a wheel job passed. The dispatch offers `leg` (choice,
