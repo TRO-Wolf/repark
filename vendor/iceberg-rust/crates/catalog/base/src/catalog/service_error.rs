@@ -1,8 +1,27 @@
+// Licensed to the Apache Software Foundation (ASF) under one
+// or more contributor license agreements.  See the NOTICE file
+// distributed with this work for additional information
+// regarding copyright ownership.  The ASF licenses this file
+// to you under the Apache License, Version 2.0 (the
+// "License"); you may not use this file except in compliance
+// with the License.  You may obtain a copy of the License at
+//
+//   http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
 use std::collections::HashSet;
 use std::str::Chars;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use iceberg::{Error, ErrorKind, NamespaceIdent, Result, TableIdent};
+use repark_iceberg_error::{Error, ErrorKind, Result};
+
+use crate::catalog::{NamespaceIdent, TableIdent};
 
 const SERVICE_META: &str = "ErrorMetadata { code: ";
 const MESSAGE_FIELD: &str = ", message: ";
@@ -12,14 +31,14 @@ const ACCESS_DENIED: &str = "AccessDeniedException";
 const NOT_FOUND: [&str; 2] = ["NotFoundException", "EntityNotFoundException"];
 
 #[derive(Debug, Default)]
-pub(crate) struct UnlistedNamespaces(Mutex<HashSet<NamespaceIdent>>);
+pub struct UnlistedNamespaces(Mutex<HashSet<NamespaceIdent>>);
 
 impl UnlistedNamespaces {
     fn names(&self) -> MutexGuard<'_, HashSet<NamespaceIdent>> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    pub(crate) fn listed<T>(&self, namespace: &NamespaceIdent, answer: Result<T>) -> Result<T> {
+    pub fn listed<T>(&self, namespace: &NamespaceIdent, answer: Result<T>) -> Result<T> {
         if answer.is_err() {
             self.names().insert(namespace.clone());
         } else {
@@ -28,7 +47,7 @@ impl UnlistedNamespaces {
         answer
     }
 
-    pub(crate) fn loaded<T>(&self, table: &TableIdent, answer: Result<T>) -> Result<T> {
+    pub fn loaded<T>(&self, table: &TableIdent, answer: Result<T>) -> Result<T> {
         answer.map_err(|error| {
             if self.names().contains(table.namespace()) {
                 return load_failure(error, table);
@@ -38,7 +57,7 @@ impl UnlistedNamespaces {
     }
 }
 
-pub(crate) fn listing_failure(error: Error, namespace: &NamespaceIdent) -> Error {
+pub fn listing_failure(error: Error, namespace: &NamespaceIdent) -> Error {
     if !is_service_failure(&error) {
         return error;
     }
@@ -49,7 +68,7 @@ pub(crate) fn listing_failure(error: Error, namespace: &NamespaceIdent) -> Error
     )
 }
 
-pub(crate) fn load_failure(error: Error, table: &TableIdent) -> Error {
+pub fn load_failure(error: Error, table: &TableIdent) -> Error {
     if !is_service_failure(&error) {
         return error;
     }
@@ -61,14 +80,14 @@ pub(crate) fn load_failure(error: Error, table: &TableIdent) -> Error {
     renamed(&error, format!("Cannot load table `{table}`: {reason}"))
 }
 
-pub(crate) fn dumped_load_failure(error: Error, table: &TableIdent) -> Error {
+pub fn dumped_load_failure(error: Error, table: &TableIdent) -> Error {
     if error.to_string().contains(RAW_RESPONSE) {
         return load_failure(error, table);
     }
     error
 }
 
-pub(crate) fn placed_load_failure(error: Error, table: &TableIdent, place: &str) -> Error {
+pub fn placed_load_failure(error: Error, table: &TableIdent, place: &str) -> Error {
     if !is_service_failure(&error) {
         return error;
     }
@@ -79,7 +98,7 @@ pub(crate) fn placed_load_failure(error: Error, table: &TableIdent, place: &str)
     )
 }
 
-pub(crate) fn placed_failure(error: Error, place: &str) -> Error {
+pub fn placed_failure(error: Error, place: &str) -> Error {
     if !is_service_failure(&error) {
         return error;
     }
@@ -87,7 +106,7 @@ pub(crate) fn placed_failure(error: Error, place: &str) -> Error {
     renamed(&error, format!("The {place} refused the request: {reason}"))
 }
 
-pub(crate) fn refused_request(error: Error, asked: &str, described: &str) -> Error {
+pub fn refused_request(error: Error, asked: &str, described: &str) -> Error {
     let text = error.to_string();
     if !is_service_failure(&error) || !(text.contains(RAW_RESPONSE) || text.contains(SERVICE_META))
     {
@@ -100,7 +119,7 @@ pub(crate) fn refused_request(error: Error, asked: &str, described: &str) -> Err
     )
 }
 
-pub(crate) fn start_failure(error: Error, described: &str) -> Error {
+pub fn start_failure(error: Error, described: &str) -> Error {
     if !is_service_failure(&error) {
         return error;
     }
@@ -111,7 +130,7 @@ pub(crate) fn start_failure(error: Error, described: &str) -> Error {
     )
 }
 
-pub(crate) fn refused_for_permission(error: &Error) -> Option<String> {
+pub fn refused_for_permission(error: &Error) -> Option<String> {
     if !is_service_failure(error) {
         return None;
     }
@@ -122,7 +141,7 @@ pub(crate) fn refused_for_permission(error: &Error) -> Option<String> {
     }
 }
 
-pub(crate) fn says_absent(error: &Error) -> bool {
+pub fn says_absent(error: &Error) -> bool {
     if is_absent(error) {
         return true;
     }
@@ -133,7 +152,7 @@ pub(crate) fn says_absent(error: &Error) -> bool {
         )
 }
 
-pub(crate) fn is_absent(error: &Error) -> bool {
+pub fn is_absent(error: &Error) -> bool {
     matches!(
         error.kind(),
         ErrorKind::NamespaceNotFound | ErrorKind::TableNotFound
@@ -145,7 +164,11 @@ fn is_service_failure(error: &Error) -> bool {
 }
 
 fn renamed(error: &Error, message: String) -> Error {
-    tracing::debug!(%error, "the catalog's own error text");
+    tracing::debug!(
+        target: "repark_iceberg::catalog::service_error",
+        %error,
+        "the catalog's own error text"
+    );
     Error::new(error.kind(), message).with_retryable(error.retryable())
 }
 

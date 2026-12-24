@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use super::races::is_gone;
 use super::*;
-use crate::catalog::hadoop::identity::VersionFile;
+use iceberg::hadoop::identity::VersionFile;
 
 #[derive(Clone, Copy, Debug)]
 enum Entry {

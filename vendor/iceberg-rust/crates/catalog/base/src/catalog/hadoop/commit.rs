@@ -1,15 +1,33 @@
+// Licensed to the Apache Software Foundation (ASF) under one
+// or more contributor license agreements.  See the NOTICE file
+// distributed with this work for additional information
+// regarding copyright ownership.  The ASF licenses this file
+// to you under the Apache License, Version 2.0 (the
+// "License"); you may not use this file except in compliance
+// with the License.  You may obtain a copy of the License at
+//
+//   http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
 use std::path::{Path, PathBuf};
 
-use iceberg::spec::{ManifestStatus, TableMetadata, TableMetadataRef};
-use iceberg::table::Table;
-use iceberg::{Error, ErrorKind, Result, TableCommit, TableIdent};
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::spec::{ManifestStatus, TableMetadata, TableMetadataRef};
+use repark_iceberg_io::io_stats::IcebergIoOp;
+use repark_iceberg_scan::table::Table;
 
 use super::identity::VersionFile;
 use super::layout::{io_failure, is_version_file, local_path, path_text, same_path};
 use super::publish::{StagedFile, table_is_gone};
 use super::versions::{VERSION_HINT, hadoop_listing_stem, hadoop_metadata_file};
 use super::{CurrentTable, HadoopCatalog, refuse_relocated_metadata};
-use crate::catalog::io_stats::IcebergIoOp;
+use crate::catalog::{TableCommit, TableIdent};
 
 const CREATE_ATTEMPTS: usize = 16;
 
@@ -225,6 +243,7 @@ impl HadoopCatalog {
     pub(super) async fn discard_staged(&self, staged_location: &str) {
         if let Err(error) = self.file_io.delete(staged_location).await {
             tracing::warn!(
+                target: "repark_iceberg::catalog::hadoop::commit",
                 ?error,
                 staged_location,
                 "failed to delete the file of a staged table that is published or refused"
@@ -260,6 +279,7 @@ impl HadoopCatalog {
         if let Some(identity) = identity {
             if let Err(error) = self.publish_hint(&location, version, &identity) {
                 tracing::warn!(
+                    target: "repark_iceberg::catalog::hadoop::commit",
                     ?error,
                     location,
                     "committed Hadoop metadata but failed to write version-hint.text"
@@ -280,7 +300,7 @@ impl HadoopCatalog {
         staged.replace()
     }
 
-    pub(super) async fn refuse_version_gap(
+    pub async fn refuse_version_gap(
         &self,
         ident: &TableIdent,
         version: i32,

@@ -1,3 +1,20 @@
+// Licensed to the Apache Software Foundation (ASF) under one
+// or more contributor license agreements.  See the NOTICE file
+// distributed with this work for additional information
+// regarding copyright ownership.  The ASF licenses this file
+// to you under the Apache License, Version 2.0 (the
+// "License"); you may not use this file except in compliance
+// with the License.  You may obtain a copy of the License at
+//
+//   http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -5,11 +22,11 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use bytes::Bytes;
 use flate2::read::GzDecoder;
-use iceberg::io::{
+use repark_iceberg_error::{Error, Result};
+use repark_iceberg_io::{
     FileInfo, FileMetadata, FileRead, FileWrite, InputFile, LocalFsStorageFactory, OutputFile,
     Storage, StorageConfig, StorageFactory,
 };
-use iceberg::{Error, Result};
 use serde::{Deserialize, Serialize, Serializer};
 
 use super::commit::{version_gap_at, version_of};
@@ -21,7 +38,7 @@ const GZIP_MAGIC: [u8; 2] = [0x1f, 0x8b];
 const OPEN_ATTEMPTS: usize = 3;
 
 #[derive(Debug, Clone)]
-pub(crate) struct TableStorageFactory;
+pub struct TableStorageFactory;
 
 impl Serialize for TableStorageFactory {
     fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
@@ -80,7 +97,7 @@ fn later_than_missing(target: &Path, version: i32) -> Option<PathBuf> {
     present(version).is_none().then_some(later)
 }
 
-pub(crate) fn staged_version_gap(location: &str) -> Option<Error> {
+pub fn staged_version_gap(location: &str) -> Option<Error> {
     let version = version_of(location).filter(|version| *version > 1)?;
     let target = local_path(location);
     later_than_missing(&target, version).map(|later| version_gap_at(&target, version, &later))
@@ -184,11 +201,11 @@ impl Storage for TableStorage {
 
 #[cfg(test)]
 mod tests {
-    use iceberg::ErrorKind;
+    use repark_iceberg_error::ErrorKind;
     use tempfile::TempDir;
 
+    use super::super::faulty_storage_tests::{Fault, Faults, FaultyFactory};
     use super::*;
-    use crate::write::faulty_storage_tests::{Fault, Faults, FaultyFactory};
 
     fn version_text(uuid: &str) -> String {
         format!(r#"{{"format-version":2,"table-uuid":"{uuid}","last-updated-ms":1766400000000}}"#)

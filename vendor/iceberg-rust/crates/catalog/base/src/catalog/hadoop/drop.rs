@@ -1,8 +1,27 @@
+// Licensed to the Apache Software Foundation (ASF) under one
+// or more contributor license agreements.  See the NOTICE file
+// distributed with this work for additional information
+// regarding copyright ownership.  The ASF licenses this file
+// to you under the Apache License, Version 2.0 (the
+// "License"); you may not use this file except in compliance
+// with the License.  You may obtain a copy of the License at
+//
+//   http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
 use std::fs;
 use std::io::{self, ErrorKind as IoErrorKind};
 use std::path::{Path, PathBuf};
 
-use iceberg::{Error, ErrorKind, Result, TableIdent};
+use repark_iceberg_error::{Error, ErrorKind, Result};
+
+use crate::catalog::TableIdent;
 
 use super::layout::{
     DroppedDirectory, WarehouseLayout, dropped_directories, dropped_holder, dropped_without_holder,
@@ -147,6 +166,7 @@ pub(super) fn discard(holder: &Path, table: &Path) {
     }
     if fs::remove_dir_all(holder).is_err() && fs::symlink_metadata(holder).is_ok() {
         tracing::warn!(
+            target: "repark_iceberg::catalog::hadoop::drop",
             %error,
             directory = %holder.display(),
             "the table is dropped, but some of its files could not be deleted. The next DROP TABLE \
@@ -168,7 +188,11 @@ pub(super) fn finish_earlier_drops(namespace: &Path) {
     let dropped = match dropped_directories(namespace) {
         Ok(dropped) => dropped,
         Err(error) => {
-            tracing::warn!(%error, "could not look for the files of earlier drops");
+            tracing::warn!(
+                target: "repark_iceberg::catalog::hadoop::drop",
+                %error,
+                "could not look for the files of earlier drops"
+            );
             return;
         }
     };
@@ -180,11 +204,13 @@ pub(super) fn finish_earlier_drops(namespace: &Path) {
         match table_below(&table) {
             Ok(None) => discard(&holder, &table),
             Ok(Some(other)) => tracing::warn!(
+                target: "repark_iceberg::catalog::hadoop::drop",
                 directory = %holder.display(),
                 table = %other.display(),
                 "the directory of an earlier drop holds another table and is kept"
             ),
             Err(error) => tracing::warn!(
+                target: "repark_iceberg::catalog::hadoop::drop",
                 %error,
                 directory = %holder.display(),
                 "the directory of an earlier drop could not be searched and is kept"
