@@ -3523,6 +3523,44 @@
      ]
     ]
    },
+   "a/write/v2cow/replace-where": {
+    "rows": [
+     [
+      30,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "schema": [
+     [
+      "id",
+      "int",
+      true
+     ],
+     [
+      "l",
+      "bigint",
+      true
+     ],
+     [
+      "i",
+      "int",
+      true
+     ],
+     [
+      "s",
+      "int",
+      true
+     ],
+     [
+      "b",
+      "int",
+      true
+     ]
+    ]
+   },
    "a/write/v2cow/update-le": {
     "rows": [
      [
@@ -4452,6 +4490,44 @@
      ]
     ]
    },
+   "a/write/v2mor/replace-where": {
+    "rows": [
+     [
+      30,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "schema": [
+     [
+      "id",
+      "int",
+      true
+     ],
+     [
+      "l",
+      "bigint",
+      true
+     ],
+     [
+      "i",
+      "int",
+      true
+     ],
+     [
+      "s",
+      "int",
+      true
+     ],
+     [
+      "b",
+      "int",
+      true
+     ]
+    ]
+   },
    "a/write/v2mor/update-le": {
     "rows": [
      [
@@ -5353,6 +5429,44 @@
    },
    "a/write/v3mor/merge-on-delete": {
     "rows": [],
+    "schema": [
+     [
+      "id",
+      "int",
+      true
+     ],
+     [
+      "l",
+      "bigint",
+      true
+     ],
+     [
+      "i",
+      "int",
+      true
+     ],
+     [
+      "s",
+      "int",
+      true
+     ],
+     [
+      "b",
+      "int",
+      true
+     ]
+    ]
+   },
+   "a/write/v3mor/replace-where": {
+    "rows": [
+     [
+      30,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
     "schema": [
      [
       "id",
@@ -15753,6 +15867,44 @@
      ]
     ]
    },
+   "a/write/v2cow/replace-where": {
+    "rows": [
+     [
+      30,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "schema": [
+     [
+      "id",
+      "int",
+      true
+     ],
+     [
+      "l",
+      "bigint",
+      true
+     ],
+     [
+      "i",
+      "int",
+      true
+     ],
+     [
+      "s",
+      "int",
+      true
+     ],
+     [
+      "b",
+      "int",
+      true
+     ]
+    ]
+   },
    "a/write/v2cow/update-le": {
     "rows": [
      [
@@ -16682,6 +16834,44 @@
      ]
     ]
    },
+   "a/write/v2mor/replace-where": {
+    "rows": [
+     [
+      30,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "schema": [
+     [
+      "id",
+      "int",
+      true
+     ],
+     [
+      "l",
+      "bigint",
+      true
+     ],
+     [
+      "i",
+      "int",
+      true
+     ],
+     [
+      "s",
+      "int",
+      true
+     ],
+     [
+      "b",
+      "int",
+      true
+     ]
+    ]
+   },
    "a/write/v2mor/update-le": {
     "rows": [
      [
@@ -17583,6 +17773,44 @@
    },
    "a/write/v3mor/merge-on-delete": {
     "rows": [],
+    "schema": [
+     [
+      "id",
+      "int",
+      true
+     ],
+     [
+      "l",
+      "bigint",
+      true
+     ],
+     [
+      "i",
+      "int",
+      true
+     ],
+     [
+      "s",
+      "int",
+      true
+     ],
+     [
+      "b",
+      "int",
+      true
+     ]
+    ]
+   },
+   "a/write/v3mor/replace-where": {
+    "rows": [
+     [
+      30,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
     "schema": [
      [
       "id",

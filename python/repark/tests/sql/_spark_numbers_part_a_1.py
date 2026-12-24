@@ -375,6 +375,10 @@ def _a_writes() -> list[Cell]:
         "delete-ne": (BOTH_CONTROL, f"DELETE FROM {{d}} WHERE l <> {BIG}"),
         "delete-double": (BOTH_CONTROL, "DELETE FROM {d} WHERE l < 1e30"),
         "delete-or-false": (BOTH_CONTROL, f"DELETE FROM {{d}} WHERE l > {BIG} OR id = 2"),
+        "replace-where": (
+            BOTH_CONTROL,
+            f"INSERT INTO {{d}} REPLACE WHERE l < {BIG} SELECT 30, 1, 1, 1, 1",
+        ),
     }
     found = []
     for table_format, properties in FORMATS.items():
