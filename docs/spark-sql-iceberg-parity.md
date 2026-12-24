@@ -5621,8 +5621,14 @@ still open is `isModifiable`.
   `EXCEPT ALL` and the Spark door's `<=>` joins were right too. With the switch off every cell answers as
   Spark 4.1.2 does *(oracle: measured live 2026-12-24)*. Pins: `session/tests/df_guard.rs` and
   `python/repark/tests/sql/test_join_filter_null_keys_1.py`. The switch costs the pruning of Parquet files by
-  join keys; a user opts back in with the specific key. Restoring the filter for joins that do not match NULL
-  is open.
+  join keys. Measured on a release build, the filter on against off: TPC-H at scale 10 over Parquet files takes
+  the same time (19.4 s and 19.5 s summed over the 22 queries; Q9 reads 4 % more and Q18 35 % more, the other
+  20 read the same); a join of the 60-million-row `lineitem` file, which lies in the order of its join key, to
+  a thousand neighbouring keys chosen by another column reads 232 MB where it read 4 MB and takes 0.18 to
+  0.22 s where it took 0.04 to 0.05 s. A user opts back in with the specific key. `RESET` of that key, or of
+  the umbrella key, by name returns the engine to DataFusion's default, which is on, and the wrong rows with
+  it (measured on both doors; a bare `RESET`, `RESET ALL` and `spark.conf.unset` leave the filter off): card
+  NAN-MINMAX-RESET-1. Restoring the filter for joins that do not match NULL is open.
 - **spark** — Spark 4.1.2 reads the NaN rows of the same files, answers `max` NaN and `min` 1.0, and writes the NaN
   rows back. *(oracle: measured live 2026-11-13, `task/wo/nan-minmax-1/evidence/step0/`.)*
 - **Still unlike Spark** (each cell below that main answered as Spark did, it answered so only by reading NaN as a
