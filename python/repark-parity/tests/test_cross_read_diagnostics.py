@@ -46,6 +46,16 @@ def _prepare_processes(directory: Path) -> dict[str, str]:
     (executables / "python").symlink_to(sys.executable)
     (directory / "pytest.py").write_text(
         _PRELUDE
+        + "def stay(phase):\n"
+        + "    hold = float(os.environ['TEST_HOLD'])\n"
+        + "    if not hold:\n"
+        + "        time.sleep(float(os.environ['TEST_DURATION']) / 2)\n"
+        + "        return\n"
+        + "    deadline = time.monotonic() + hold\n"
+        + "    captures = Path('captures')\n"
+        + "    while not (captures.exists() and f'\"{phase}\"]' in captures.read_text()):\n"
+        + "        assert time.monotonic() < deadline, f'no sample saw the {phase} phase'\n"
+        + "        time.sleep(0.01)\n"
         + "Path('target_pid').write_text(str(os.getpid()))\n"
         + "Path('phase.next').write_text('first')\n"
         + "os.replace('phase.next', 'phase')\n"
@@ -55,10 +65,10 @@ def _prepare_processes(directory: Path) -> dict[str, str]:
         + "        assert time.monotonic() < deadline\n"
         + "        time.sleep(0.01)\n"
         + "    sys.exit(int(os.environ['TEST_EXIT']))\n"
-        + "time.sleep(float(os.environ['TEST_DURATION']) / 2)\n"
+        + "stay('first')\n"
         + "Path('phase.next').write_text('second')\n"
         + "os.replace('phase.next', 'phase')\n"
-        + "time.sleep(float(os.environ['TEST_DURATION']) / 2)\n"
+        + "stay('second')\n"
         + "sys.exit(int(os.environ['TEST_EXIT']))\n",
         encoding="utf-8",
     )
@@ -74,7 +84,16 @@ def _prepare_processes(directory: Path) -> dict[str, str]:
         "assert arguments[:4] == ['-n', '.venv/bin/py-spy', 'dump', '--pid']\n"
         "assert arguments[5:] == ['--native']\n"
         "target = int(arguments[4])\n"
-        "record = [target, int(Path('target_pid').read_text()), Path('phase').read_text()]\n"
+        "deadline = time.monotonic() + 2\n"
+        "while True:\n"
+        "    try:\n"
+        "        recorded = int(Path('target_pid').read_text())\n"
+        "        phase = Path('phase').read_text()\n"
+        "        break\n"
+        "    except (FileNotFoundError, ValueError):\n"
+        "        assert time.monotonic() < deadline, 'the target wrote no pid and phase'\n"
+        "        time.sleep(0.01)\n"
+        "record = [target, recorded, phase]\n"
         "with Path('captures').open('a') as output:\n"
         "    output.write(json.dumps(record) + '\\n')\n"
         "print('DIAGNOSTIC_NATIVE_FRAME', flush=True)\n"
@@ -98,6 +117,7 @@ def _prepare_processes(directory: Path) -> dict[str, str]:
         **os.environ,
         "PATH": f"{executables}{os.pathsep}{os.environ['PATH']}",
         "TEST_DURATION": "0.4",
+        "TEST_HOLD": "0",
         "TEST_DELAY": "0.04",
         "TEST_EXIT": "0",
         "TEST_PROFILER_EXIT": "0",
@@ -122,7 +142,9 @@ def test_sampling_preserves_test_status_and_targets_both_phases(
 ) -> None:
     """Samples target Python in both phases; capture errors cannot hide test failures."""
     environment = _prepare_processes(tmp_path)
-    environment.update(TEST_EXIT=str(test_exit), TEST_PROFILER_EXIT=str(profiler_exit))
+    environment.update(
+        TEST_EXIT=str(test_exit), TEST_PROFILER_EXIT=str(profiler_exit), TEST_HOLD="4"
+    )
     result = subprocess.run(
         [
             "bash",
@@ -138,7 +160,7 @@ def test_sampling_preserves_test_status_and_targets_both_phases(
         env=environment,
         text=True,
         capture_output=True,
-        timeout=5,
+        timeout=10,
         check=False,
     )
     assert result.returncode == test_exit, result.stderr

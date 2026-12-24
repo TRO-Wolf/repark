@@ -16,6 +16,8 @@ use super::refusing_catalog::{
     levels, service_error,
 };
 
+type Failure = Box<dyn Fn() -> iceberg::Error + Send + Sync>;
+
 const ARN: &str = "arn:aws:s3tables:us-east-1:000000000000:bucket/shared";
 
 async fn s3tables_at(url: String) -> Arc<dyn Catalog> {
@@ -92,12 +94,10 @@ async fn calls_of_a_session_start(namespaces: usize, refused: usize) -> String {
 }
 
 #[tokio::test]
-async fn a_session_start_makes_the_same_catalog_calls_as_before() {
+async fn a_session_start_lists_the_namespaces_and_no_tables() {
     for namespaces in [1, 50, 500] {
-        let expected = format!(
-            "{{\"list_namespaces(child)\": {namespaces}, \"list_namespaces(root)\": 1, \
-             \"list_tables\": {namespaces}}}"
-        );
+        let expected =
+            format!("{{\"list_namespaces(child)\": {namespaces}, \"list_namespaces(root)\": 1}}");
         assert_eq!(calls_of_a_session_start(namespaces, 0).await, expected);
     }
 }
@@ -291,10 +291,19 @@ async fn a_listing_names_the_namespace_and_the_reason_once_and_is_asked_again() 
     assert_eq!(schema.table_names(), ["t"]);
     assert!(schema.table_exist("t"));
     add_table(catalog.as_ref(), &root, "other", "later").await;
-    assert!(
-        schema.table("later").await.expect("resolves").is_none(),
+    refusing.take_calls();
+    assert_eq!(
+        schema.table_names(),
+        ["t"],
         "a listing that succeeded is kept, as in every other namespace"
     );
+    assert_eq!(refusing.take_calls(), counted(&[]));
+    assert!(
+        schema.table("later").await.expect("resolves").is_some(),
+        "a table created after the listing is found by name"
+    );
+    assert_eq!(refusing.take_calls(), counted(&[("load_table", 1)]));
+    assert_eq!(schema.table_names(), ["t", "later"]);
     assert_eq!(refusing.take_calls(), counted(&[]));
 }
 
@@ -348,6 +357,8 @@ async fn nested_namespaces_fall_back_one_by_one() {
         assert_eq!(refusing.take_calls(), calls, "{name}");
     }
     assert_eq!(refusing.take_calls(), counted(&[]));
+    assert_eq!(schema_of(&ctx, "a\u{1f}c").table_names(), ["t"]);
+    assert_eq!(refusing.take_calls(), counted(&[("list_tables", 1)]));
     assert_eq!(schema_of(&ctx, "a\u{1f}c").table_names(), ["t"]);
     assert_eq!(refusing.take_calls(), counted(&[]));
     assert_eq!(schema_of(&ctx, "a\u{1f}b").table_names(), ["t"]);
@@ -403,12 +414,18 @@ async fn the_name_refresh_after_a_write_does_not_fail_and_lists_when_it_may() {
         .expect("granted");
     assert_eq!(
         refusing.take_calls(),
-        counted(&[("list_tables", 1), ("namespace_exists", 2)]),
-        "a namespace that lists costs the calls it always did"
+        counted(&[]),
+        "the refresh after a write asks the catalog for nothing"
     );
     let mut names = schema_of(&ctx, "other").table_names();
     names.sort();
     assert_eq!(names, ["new", "t"]);
+    assert_eq!(
+        refusing.take_calls(),
+        counted(&[("list_tables", 1)]),
+        "the next listing asks once"
+    );
+    schema_of(&ctx, "other").table_names();
     assert_eq!(refusing.take_calls(), counted(&[]));
 }
 
@@ -450,14 +467,72 @@ async fn a_table_can_be_registered_and_removed_without_a_listing() {
 }
 
 #[tokio::test]
-async fn a_catalog_that_refuses_to_list_its_namespaces_still_fails_the_registration() {
+async fn a_catalog_that_refuses_its_namespaces_for_lack_of_permission_starts_with_a_notice() {
     let root = TempDir::new().expect("tempdir");
     let (refusing, catalog) = catalog_with(&root, &["own"]).await;
     refusing.refuse_root();
-    let error = register_iceberg_catalog(&SessionContext::new(), "ice", catalog)
+    let _queue = super::NOTICE_QUEUE.lock().await;
+    let ctx = SessionContext::new();
+    register_iceberg_catalog(&ctx, "refused_root", catalog)
         .await
-        .expect_err("unchanged: the design document records it");
-    assert!(error.to_string().contains("s3tables:ListNamespaces"));
+        .expect("a refusal for lack of permission starts the session");
+    let notices: Vec<String> = session_tables::take_notices()
+        .into_iter()
+        .filter(|text| text.contains("`refused_root`"))
+        .collect();
+    assert_eq!(
+        notices,
+        vec![format!(
+            "The catalog `refused_root` refused the list of its namespaces, so this session \
+             looks up each namespace by name when a statement names it and cannot list the \
+             namespaces of this catalog: {DENIED}: {}",
+            denial("ListNamespaces")
+        )]
+    );
+    assert_eq!(
+        answer(&ctx, "refused_root.own.t").await.expect("by name"),
+        0
+    );
+}
+
+#[tokio::test]
+async fn a_catalog_whose_namespaces_fail_for_another_reason_still_fails_the_registration() {
+    let dispatch = || {
+        iceberg::Error::new(
+            iceberg::ErrorKind::Unexpected,
+            "Operation failed for hitting aws sdk error: DispatchFailure(DispatchFailure { \
+             source: ConnectorError { kind: Io, source: Connection refused } })",
+        )
+    };
+    let failures: [(&str, Failure); 4] = [
+        (
+            "UnrecognizedClientException",
+            Box::new(|| {
+                service_error(
+                    "UnrecognizedClientException",
+                    "The security token included in the request is invalid.",
+                )
+            }),
+        ),
+        (
+            "ThrottlingException",
+            Box::new(|| service_error("ThrottlingException", "Rate exceeded")),
+        ),
+        (
+            "InternalServerErrorException",
+            Box::new(|| service_error("InternalServerErrorException", "internal error")),
+        ),
+        ("DispatchFailure", Box::new(dispatch)),
+    ];
+    for (expected, failure) in failures {
+        let root = TempDir::new().expect("tempdir");
+        let (refusing, catalog) = catalog_with(&root, &["own"]).await;
+        refusing.fail_root(failure);
+        let error = register_iceberg_catalog(&SessionContext::new(), "ice", catalog)
+            .await
+            .expect_err("only a refusal for lack of permission starts the session");
+        assert!(error.to_string().contains(expected), "{error}");
+    }
 }
 
 #[tokio::test]
@@ -542,4 +617,63 @@ fn two_databases(request: &str) -> Reply {
         "GetTable"
     };
     Reply::error(400, DENIED, &format!("no glue:{action}"))
+}
+
+async fn later_namespace(root: &TempDir) -> (Arc<RefusingCatalog>, SessionContext) {
+    let (refusing, catalog) = catalog_with(root, &["own"]).await;
+    let ctx = session_over(catalog).await;
+    refusing
+        .create_namespace(&levels("later"), HashMap::new())
+        .await
+        .expect("namespace");
+    add_table(refusing.as_ref(), root, "later", "t").await;
+    refusing.take_calls();
+    (refusing, ctx)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_namespace_created_after_the_start_resolves_with_one_check() {
+    let root = TempDir::new().expect("tempdir");
+    let (refusing, ctx) = later_namespace(&root).await;
+    assert_eq!(answer(&ctx, "ice.later.t").await.expect("rows"), 0);
+    assert_eq!(
+        refusing.take_calls(),
+        counted(&[("load_table", 1), ("namespace_exists", 1)])
+    );
+    assert_eq!(answer(&ctx, "ice.later.t").await.expect("rows"), 0);
+    assert_eq!(refusing.take_calls(), counted(&[("load_table", 1)]));
+    assert_eq!(answer(&ctx, "ice.own.t").await.expect("rows"), 0);
+    assert_eq!(refusing.take_calls(), counted(&[("load_table", 1)]));
+    let names = ctx.catalog("ice").expect("catalog").schema_names();
+    assert_eq!(names.iter().filter(|name| *name == "later").count(), 1);
+    let absent = answer(&ctx, "ice.absent.t").await.expect_err("absent");
+    assert!(absent.to_string().contains("not found"), "{absent}");
+    let calls = refusing.take_calls();
+    assert!(!calls.contains_key("load_table"), "{calls:?}");
+    assert!(calls.contains_key("namespace_exists"), "{calls:?}");
+    assert!(
+        ctx.catalog("ice")
+            .expect("catalog")
+            .schema("absent")
+            .is_none()
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn threads_of_one_session_resolve_a_later_namespace_to_one_schema() {
+    let root = TempDir::new().expect("tempdir");
+    let (_, ctx) = later_namespace(&root).await;
+    let readers: Vec<_> = (0..8)
+        .map(|_| {
+            let ctx = ctx.clone();
+            tokio::spawn(async move { answer(&ctx, "ice.later.t").await })
+        })
+        .collect();
+    for reader in readers {
+        assert_eq!(reader.await.expect("joined").expect("rows"), 0);
+    }
+    let catalog = ctx.catalog("ice").expect("catalog");
+    let first = catalog.schema("later").expect("later");
+    let again = catalog.schema("later").expect("later");
+    assert!(Arc::ptr_eq(&first, &again));
 }

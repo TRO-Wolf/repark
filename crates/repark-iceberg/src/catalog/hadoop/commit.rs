@@ -359,10 +359,23 @@ pub fn custom_location_refusal(expected: &Path, got: &str) -> Option<String> {
 }
 
 fn version_gap(ident: &TableIdent, version: i32, later: &str) -> Error {
+    gap(&format!("table {ident}"), version, later)
+}
+
+pub(super) fn version_gap_at(target: &Path, version: i32, later: &Path) -> Error {
+    let table = target.parent().and_then(Path::parent).unwrap_or(target);
+    gap(
+        &format!("the table at {}", table.display()),
+        version,
+        &later.display().to_string(),
+    )
+}
+
+fn gap(table: &str, version: i32, later: &str) -> Error {
     Error::new(
         ErrorKind::DataInvalid,
         format!(
-            "Cannot commit version {version} of table {ident}: that version is missing, but \
+            "Cannot commit version {version} of {table}: that version is missing, but \
              {later} exists. The next reader would take the older file for the newest version and \
              this commit would be lost. Repair the metadata directory first: restore version \
              {version}, or move the later files away if they are not part of the table"

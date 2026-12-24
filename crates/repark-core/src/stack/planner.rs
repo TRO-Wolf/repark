@@ -7,7 +7,7 @@ use datafusion::logical_expr::{LogicalPlan, UserDefinedLogicalNode};
 use datafusion::physical_plan::ExecutionPlan;
 use datafusion::physical_planner::{DefaultPhysicalPlanner, ExtensionPlanner, PhysicalPlanner};
 
-use super::empty_dml::plan_empty_dml_as_no_op;
+use super::empty_dml::{plan_empty_dml_as_no_op, plan_unchanged_update};
 use super::try_cast_nullable::shield_try_cast_plan;
 use super::{UnpivotExec, UnpivotNode};
 
@@ -21,6 +21,9 @@ impl QueryPlanner for StackQueryPlanner {
         logical_plan: &LogicalPlan,
         session_state: &SessionState,
     ) -> Result<Arc<dyn ExecutionPlan>> {
+        if let Some(plan) = plan_unchanged_update(logical_plan, session_state).await? {
+            return Ok(plan);
+        }
         let guarded = plan_empty_dml_as_no_op(logical_plan)?;
         let shielded = shield_try_cast_plan(guarded.as_ref())?;
         let planner =

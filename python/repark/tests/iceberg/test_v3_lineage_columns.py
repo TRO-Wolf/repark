@@ -213,8 +213,7 @@ def test_facade_qualified_and_aliased_single_table_lineage(tmp_path: Path) -> No
         session.stop()
 
 
-def test_facade_cte_subquery_and_time_travel_refuse_v3_rowid2(tmp_path: Path) -> None:
-    """CTE, subquery, and VERSION AS OF forms naming lineage refuse V3-ROWID-2."""
+def test_facade_cte_and_subquery_refuse_v3_rowid2_and_time_travel_answers(tmp_path: Path) -> None:
     from repark import ReparkSession
 
     session = ReparkSession.builder.appName("v3-4-composed-lineage").getOrCreate()
@@ -236,13 +235,19 @@ def test_facade_cte_subquery_and_time_travel_refuse_v3_rowid2(tmp_path: Path) ->
                     "SELECT _row_id FROM (SELECT _row_id FROM ice.sales.partdv) s"
                 ).collect()
             _assert_v3_rowid2(str(subquery.value), "subqueries")
-            snaps = session.sql("SELECT snapshot_id FROM ice.sales.partdv.snapshots").to_arrow()
-            snapshot = snaps.column(0).to_pylist()[-1]
-            with pytest.raises(Exception, match="V3-ROWID-2") as travel:
+            snaps = session.sql(
+                "SELECT snapshot_id FROM ice.sales.partdv.snapshots ORDER BY committed_at"
+            ).to_arrow()
+            answers = [
                 session.sql(
-                    f"SELECT _row_id FROM ice.sales.partdv VERSION AS OF {snapshot}"
-                ).collect()
-            _assert_v3_rowid2(str(travel.value), "time-travel")
+                    f"SELECT _row_id FROM ice.sales.partdv VERSION AS OF {snapshot} ORDER BY 1"
+                )
+                .to_arrow()
+                .column(0)
+                .to_pylist()
+                for snapshot in snaps.column(0).to_pylist()
+            ]
+            assert answers == [[0, 1, 2, 3, 4, 5], [0, 2, 3, 5]]
     finally:
         session.stop()
 

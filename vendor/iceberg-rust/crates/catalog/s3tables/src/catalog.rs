@@ -31,9 +31,9 @@ use iceberg::io::{FileIO, FileIOBuilder, StorageFactory};
 use iceberg::spec::TableMetadataBuilder;
 use iceberg::table::Table;
 use iceberg::{
-    CacheScope, Catalog, CatalogBuilder, CommitBaseLoadPlan, Error, ErrorKind, MetadataLocation,
-    Namespace, NamespaceIdent, Result, TableCommit, TableCreation, TableIdent, TableMetadataCache,
-    UNNAMED_CATALOG, commit_base_conflict_error, load_or_fetch_table_metadata,
+    CacheScope, Catalog, CatalogBuilder, CommitBaseLoadPlan, CommitPointers, Error, ErrorKind,
+    MetadataLocation, Namespace, NamespaceIdent, Result, TableCommit, TableCreation, TableIdent,
+    TableMetadataCache, UNNAMED_CATALOG, commit_base_conflict_error, load_or_fetch_table_metadata,
     plan_commit_base_load,
 };
 use iceberg_storage_opendal::OpenDalStorageFactory;
@@ -47,8 +47,8 @@ use crate::commit_transport::{
     map_s3tables_commit_send,
 };
 use crate::utils::{
-    create_sdk_config, ensure_no_write_path_override, ensure_write_paths_under_warehouse,
-    from_aws_sdk_error,
+    Asked, create_sdk_config, ensure_no_write_path_override, ensure_write_paths_under_warehouse,
+    from_aws_sdk_error, from_s3tables_answer, refuse_namespace_properties,
 };
 
 /// S3Tables table bucket ARN property
@@ -233,6 +233,7 @@ pub struct S3TablesCatalog {
     pub(crate) cache_scope: CacheScope,
     pub(crate) shared_object_cache: Option<Arc<ObjectCache>>,
     pub(crate) shared_footer_cache: Option<Arc<ParquetFooterCache>>,
+    commit_pointers: CommitPointers,
     #[cfg(test)]
     pub(crate) pointer_source: Option<PointerSource>,
     #[cfg(test)]
@@ -297,6 +298,7 @@ impl S3TablesCatalog {
             cache_scope,
             shared_object_cache: None,
             shared_footer_cache: None,
+            commit_pointers: CommitPointers::default(),
             #[cfg(test)]
             pointer_source: None,
             #[cfg(test)]
@@ -366,6 +368,7 @@ impl S3TablesCatalog {
             cache_scope: CacheScope::isolated("s3tables:test"),
             shared_object_cache: None,
             shared_footer_cache: None,
+            commit_pointers: CommitPointers::default(),
             pointer_source: None,
             drop_source: None,
             outcome_harness: Some(harness),
@@ -394,7 +397,10 @@ impl S3TablesCatalog {
             .table_bucket_arn(self.config.table_bucket_arn.clone())
             .namespace(table_ident.namespace().to_url_string())
             .name(table_ident.name());
-        let resp: GetTableOutput = req.send().await.map_err(from_aws_sdk_error)?;
+        let resp: GetTableOutput = req
+            .send()
+            .await
+            .map_err(|error| from_s3tables_answer(error, Asked::Table(table_ident)))?;
 
         // when a table is created, it's possible that the metadata location is not set.
         let metadata_location = resp.metadata_location().ok_or_else(|| {
@@ -406,6 +412,7 @@ impl S3TablesCatalog {
                 ),
             )
         })?;
+        self.commit_pointers.note(table_ident, metadata_location);
         Ok((metadata_location.to_string(), resp.version_token))
     }
 
@@ -563,21 +570,22 @@ impl Catalog for S3TablesCatalog {
         Ok(result)
     }
 
-    /// Creates a new namespace. The `properties` parameter is ignored.
-    ///
     /// S3Tables namespace names are 3 to 63 characters long. They use only lowercase letters,
     /// numbers, and underscores. They start and end with a letter or number.
     async fn create_namespace(
         &self,
         namespace: &NamespaceIdent,
-        _properties: HashMap<String, String>,
+        properties: HashMap<String, String>,
     ) -> Result<Namespace> {
+        refuse_namespace_properties(namespace, &properties)?;
         let req = self
             .s3tables_client
             .create_namespace()
             .table_bucket_arn(self.config.table_bucket_arn.clone())
             .namespace(namespace.to_url_string());
-        req.send().await.map_err(from_aws_sdk_error)?;
+        req.send()
+            .await
+            .map_err(|error| from_s3tables_answer(error, Asked::NewNamespace(namespace)))?;
         Ok(Namespace::with_properties(
             namespace.clone(),
             HashMap::new(),
@@ -591,7 +599,10 @@ impl Catalog for S3TablesCatalog {
             .get_namespace()
             .table_bucket_arn(self.config.table_bucket_arn.clone())
             .namespace(namespace.to_url_string());
-        let resp: GetNamespaceOutput = req.send().await.map_err(from_aws_sdk_error)?;
+        let resp: GetNamespaceOutput = req
+            .send()
+            .await
+            .map_err(|error| from_s3tables_answer(error, Asked::Namespace(namespace)))?;
         let properties = HashMap::new();
         Ok(Namespace::with_properties(
             NamespaceIdent::from_vec(resp.namespace().to_vec())?,
@@ -639,7 +650,9 @@ impl Catalog for S3TablesCatalog {
             .delete_namespace()
             .table_bucket_arn(self.config.table_bucket_arn.clone())
             .namespace(namespace.to_url_string());
-        req.send().await.map_err(from_aws_sdk_error)?;
+        req.send()
+            .await
+            .map_err(|error| from_s3tables_answer(error, Asked::EmptyNamespace(namespace)))?;
         Ok(())
     }
 
@@ -656,7 +669,10 @@ impl Catalog for S3TablesCatalog {
             if let Some(token) = continuation_token {
                 req = req.continuation_token(token);
             }
-            let resp: ListTablesOutput = req.send().await.map_err(from_aws_sdk_error)?;
+            let resp: ListTablesOutput = req
+                .send()
+                .await
+                .map_err(|error| from_s3tables_answer(error, Asked::Namespace(namespace)))?;
             for table in resp.tables() {
                 result.push(TableIdent::new(
                     NamespaceIdent::from_vec(table.namespace().to_vec())?,
@@ -691,7 +707,7 @@ impl Catalog for S3TablesCatalog {
             .name(table_ident.name())
             .send()
             .await
-            .map_err(from_aws_sdk_error)?;
+            .map_err(|error| from_s3tables_answer(error, Asked::NewTable(&table_ident)))?;
 
         // The s3tables catalog generates the warehouse location, for example
         // s3://e6c9bf20-991a-46fb-kni5xs1q2yxi3xxdyxzjzigdeop1quse2b--table-s3
@@ -760,11 +776,15 @@ impl Catalog for S3TablesCatalog {
 
     /// Drops an existing table from the s3tables catalog.
     async fn drop_table(&self, table: &TableIdent) -> Result<()> {
-        let dropped_location = self
-            .get_table_pointer(table)
-            .await
-            .ok()
-            .map(|(location, _)| location);
+        let dropped_location = match self.commit_pointers.location_of(table) {
+            Some(location) => Some(location),
+            None => match self.get_table_pointer(table).await {
+                Ok((location, _)) => Some(location),
+                Err(error) if error.kind() == ErrorKind::TableNotFound => return Err(error),
+                Err(_) => None,
+            },
+        };
+        self.commit_pointers.forget(table);
 
         #[cfg(test)]
         if let Some(source) = &self.drop_source {
@@ -778,7 +798,9 @@ impl Catalog for S3TablesCatalog {
                 .table_bucket_arn(self.config.table_bucket_arn.clone())
                 .namespace(table.namespace().to_url_string())
                 .name(table.name());
-            req.send().await.map_err(from_aws_sdk_error)?;
+            req.send()
+                .await
+                .map_err(|error| from_s3tables_answer(error, Asked::Table(table)))?;
         }
         #[cfg(not(test))]
         {
@@ -788,7 +810,9 @@ impl Catalog for S3TablesCatalog {
                 .table_bucket_arn(self.config.table_bucket_arn.clone())
                 .namespace(table.namespace().to_url_string())
                 .name(table.name());
-            req.send().await.map_err(from_aws_sdk_error)?;
+            req.send()
+                .await
+                .map_err(|error| from_s3tables_answer(error, Asked::Table(table)))?;
         }
 
         if let (Some(cache), Some(location)) = (
@@ -841,7 +865,9 @@ impl Catalog for S3TablesCatalog {
             .name(src.name())
             .new_namespace_name(dest.namespace().to_url_string())
             .new_name(dest.name());
-        req.send().await.map_err(from_aws_sdk_error)?;
+        req.send()
+            .await
+            .map_err(|error| from_s3tables_answer(error, Asked::Renamed(src, dest)))?;
         Ok(())
     }
 
@@ -872,7 +898,7 @@ impl Catalog for S3TablesCatalog {
             .write_commit_metadata(staged_table.file_io(), staged_metadata_location)
             .await?;
 
-        let new_version = self
+        let sent = self
             .cas_update_metadata_location(
                 &table_ident,
                 table_namespace,
@@ -880,7 +906,9 @@ impl Catalog for S3TablesCatalog {
                 staged_metadata_location,
                 Some(&staged_table),
             )
-            .await?;
+            .await;
+        self.commit_pointers.forget(&table_ident);
+        let new_version = sent?;
 
         self.cache_put(
             staged_metadata_location,
@@ -922,7 +950,7 @@ impl Catalog for S3TablesCatalog {
         let new_metadata_location = table.metadata_location_result()?.to_string();
         ensure_write_paths_under_warehouse(table.metadata(), &new_metadata_location)?;
         // The staged replace already wrote the new metadata file. Only the pointer CAS remains.
-        let new_version = self
+        let sent = self
             .cas_update_metadata_location(
                 &table_ident,
                 table_namespace,
@@ -930,7 +958,9 @@ impl Catalog for S3TablesCatalog {
                 &new_metadata_location,
                 Some(&table),
             )
-            .await?;
+            .await;
+        self.commit_pointers.forget(&table_ident);
+        let new_version = sent?;
 
         self.cache_put(&new_metadata_location, table.metadata_ref(), new_version)
             .await;

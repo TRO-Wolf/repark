@@ -3,9 +3,9 @@
 **A mechanical change to the Iceberg write code can now be checked file by file.** The
 [recorder](../../python/repark-parity/src/repark_parity/icegolden/map.md) runs one fixed script of
 Iceberg statements on a wheel and keeps a canonical form of the table metadata, manifests, file
-statistics and visible rows after each statement. The baseline below is the staging wheel that
-contains [#1646](branch-merge-2026-12-21.md). It is a change detector. It does not certify a
-release or change a production label.
+statistics and visible rows after each statement. The first baseline below was the staging wheel
+that contains [#1646](branch-merge-2026-12-21.md); since December 23 it is the wheel of #1677. It
+is a change detector. It does not certify a release or change a production label.
 
 ## Why it exists
 
@@ -17,7 +17,8 @@ to move between crates, so an unintended change has to show even where nobody wr
 
 | Recording | Origin | SHA-256 |
 |---|---|---|
-| Baseline | [Hosted staging wheel at 9f29821d2](https://github.com/TRO-Wolf/repark/actions/runs/50957159782) | `54e5d6c57ac5b9d908c4a108e6e45e8be7df2c54bef0f2b8fceb64c18d6949f3` |
+| Baseline since December 23 | [Hosted wheel of #1677 at e43f0e801](https://github.com/TRO-Wolf/repark/actions/runs/51325629100) | `1ba4f06ba815a9dc118775ed219c352daf4c9b278395a931b2a527dae0f2846e` |
+| First baseline | [Hosted staging wheel at 9f29821d2](https://github.com/TRO-Wolf/repark/actions/runs/50957159782) | `54e5d6c57ac5b9d908c4a108e6e45e8be7df2c54bef0f2b8fceb64c18d6949f3` |
 | Control | [Hosted staging wheel at 7681a8f07](https://github.com/TRO-Wolf/repark/actions/runs/50876128289), before #1646 | `4c18b5a4b7aa53d0d0f7000c1892fc2b6958d7cb0c4fbf1f72ce4a1b2cfa022a` |
 | Reference | Spark 4.1.2 with Iceberg 1.11.0 on one core | runtime jar `d6ea6c5d099288daeb7d5a92061bd3d7d8f296492632b42378e5f2f0e3066242` |
 
@@ -32,6 +33,9 @@ door. The committed files are 125 KB and 12 KB.
 | Wheel before #1646 against the baseline | Different in 27 tables, 217 steps |
 | Baseline against Spark, logical level | Equal in 62 of 66 tables |
 | Rows read by the engine against rows built from the files | Equal on every ref after every step, for the baseline and for Spark |
+| Wheel of #1677 recorded nine times, three each on 4, 26 and 64 processors | Byte-identical every time |
+| Baseline of December 23 against Spark, logical level | Equal in 66 of 66 tables |
+| `make golden-check` on the baseline's wheel, both levels | `Spark: EQUAL (logical)`, `Baseline: EQUAL (exact)` and `Baseline: EQUAL (logical)` |
 
 The control wheel differs exactly where #1646 changed behavior:
 
@@ -44,9 +48,10 @@ The control wheel differs exactly where #1646 changed behavior:
 
 ## Known differences from Spark in the baseline
 
-Four tables differ, `empty-v2-cow`, `empty-v2-mor`, `empty-v3-cow` and `empty-v3-mor`, and only in
-snapshot history. The rows are the same. In these three statements Spark commits an `overwrite`
-snapshot without files and RePark commits nothing:
+None at the logical level since the baseline of December 23 below. The first baseline differed in
+four tables, `empty-v2-cow`, `empty-v2-mor`, `empty-v3-cow` and `empty-v3-mor`, and only in
+snapshot history. In these three statements Spark commits an `overwrite` snapshot without files
+and RePark committed nothing:
 
 | Step | Statement |
 |---:|---|
@@ -54,13 +59,35 @@ snapshot without files and RePark commits nothing:
 | 6 | `UPDATE t SET v = 1 WHERE id < 0`, no row matches |
 | 11 | `UPDATE t SET v = 1` on an empty table |
 
-`check` prints these differences on every run, and a unit test pins the exact set. If RePark
-starts to commit the snapshot, the check reports a changed step and the test fails until both
-recordings are reviewed.
+[#1677](../design/row-level-commit-parity-2026-12-22.md) commits the same snapshots, so `check`
+prints `Spark: EQUAL (logical)`. A unit test pins that the baseline and Spark are equal on every
+table they share.
 
-`DROP TABLE` also differs, in files that no table references. In `replace` the drop removed the
-metadata JSON files and left the manifests and data files on disk. Spark's Hadoop catalog removes
-the directory. The exact recording lists the files that were left.
+`DROP TABLE` differed too, in files that no table references. In `replace` the drop removed the
+metadata JSON files and left the manifests and data files on disk. Since #1659 it removes them all,
+as Spark's Hadoop catalog does.
+
+## The baseline of December 23
+
+Since #1654 a copy-on-write rewrite keeps one file per file, so the first baseline differed from a
+fresh recording at the exact level in 4 of 1,001 steps: steps 3 and 6 of `scale-v2-cow` and
+`scale-v3-cow`. The logical level was equal. Before replacing the baseline, the wheel of #1677 at
+`a855d2ef6` was recorded three times on each of 4, 26 and 64 processors (`taskset`, two workers):
+
+| Processors | Run 1 | Run 2 | Run 3 |
+|---:|---|---|---|
+| 4 | equal | equal | equal |
+| 26 | equal | equal | equal |
+| 64 | equal | equal | equal |
+
+The nine recordings were byte-identical, SHA-256 `ea50cd6c66ed8480…`. The layout does not depend
+on the processor count, so the baseline was replaced. Against the first baseline they differed in 8
+tables and 34 steps at the exact level: the `scale` steps above, the four `empty` tables, and step
+9 of `replace-v2` and `replace-v3`, the `DROP TABLE` of #1659.
+
+The baseline is the hosted wheel of #1677 at `e43f0e801`, recorded on all 64 processors. Recorded
+again on 4, 26 and 64, it gave three byte-identical files, equal to the baseline at the exact level,
+and equal to the nine recordings above.
 
 ## Limits
 

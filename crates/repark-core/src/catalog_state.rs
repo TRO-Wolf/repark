@@ -6,8 +6,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, RwLock};
 
 use datafusion::catalog::{CatalogProvider, SchemaProvider};
+use datafusion::error::DataFusionError;
 use datafusion::prelude::SessionContext;
-use iceberg::{Catalog, TableIdent};
+use iceberg::{Catalog, NamespaceIdent, TableIdent};
 use repark_common::SourceKind;
 use repark_iceberg::catalog::{CatalogCaches, IcebergCacheSettings};
 
@@ -24,7 +25,6 @@ pub(crate) mod session_catalog;
 /// How a registered catalog resolves a staged-CTAS location when the target namespace has none.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LocationPolicy {
-    /// Glue: a table location must be resolvable from the namespace `location` property.
     RequireExplicitLocation,
     /// AWS S3 Tables assigns each table location.
     ServiceManagedLocation,
@@ -33,6 +33,74 @@ pub enum LocationPolicy {
         /// The root a location-less staged CTAS resolves table locations under.
         root: PathBuf,
     },
+    DatabaseUnderWarehouse {
+        warehouse: String,
+    },
+    DatabaseLocationOnly,
+}
+
+impl LocationPolicy {
+    pub const NO_WAREHOUSE: &str =
+        "Cannot derive default warehouse location, warehouse path must not be null or empty";
+
+    #[allow(clippy::missing_errors_doc)]
+    pub fn derivable(&self) -> datafusion::error::Result<()> {
+        match self {
+            Self::DatabaseLocationOnly => {
+                Err(DataFusionError::Plan(Self::NO_WAREHOUSE.to_string()))
+            }
+            _ => Ok(()),
+        }
+    }
+
+    #[must_use]
+    pub fn derived_table_location(
+        &self,
+        fallback_directory: &str,
+        catalog: &str,
+        namespace: &NamespaceIdent,
+        table: &str,
+    ) -> Option<String> {
+        match self {
+            Self::TempFallbackAllowed { root } => {
+                let mut path = root.clone();
+                path.push(fallback_directory);
+                path.push(catalog);
+                path.extend(namespace.iter());
+                path.push(table);
+                Some(path.to_string_lossy().into_owned())
+            }
+            Self::DatabaseUnderWarehouse { warehouse } => {
+                Some(Self::database_table_location(warehouse, namespace, table))
+            }
+            Self::RequireExplicitLocation
+            | Self::ServiceManagedLocation
+            | Self::DatabaseLocationOnly => None,
+        }
+    }
+
+    #[must_use]
+    pub fn database_table_location(
+        warehouse: &str,
+        namespace: &NamespaceIdent,
+        table: &str,
+    ) -> String {
+        format!(
+            "{}/{}.db/{table}",
+            without_trailing_slash(warehouse),
+            namespace.join(".")
+        )
+    }
+}
+
+fn without_trailing_slash(location: &str) -> &str {
+    let mut rest = location;
+    while !rest.ends_with("://")
+        && let Some(shorter) = rest.strip_suffix('/')
+    {
+        rest = shorter;
+    }
+    rest
 }
 
 /// Filesystem root a memory-catalog warehouse string contributes to temp-fallback policy.
@@ -562,5 +630,57 @@ mod tests {
             &HashMap::from([("k".to_string(), "v".to_string())]),
         );
         assert_eq!(passthrough.len(), 1);
+    }
+
+    #[test]
+    fn a_glue_table_goes_under_its_database_in_the_warehouse() {
+        let namespace = NamespaceIdent::new("db".to_string());
+        for warehouse in ["s3://bucket/wh", "s3://bucket/wh/", "s3://bucket/wh//"] {
+            assert_eq!(
+                LocationPolicy::database_table_location(warehouse, &namespace, "t"),
+                "s3://bucket/wh/db.db/t"
+            );
+        }
+        assert_eq!(
+            LocationPolicy::database_table_location("s3://", &namespace, "t"),
+            "s3:///db.db/t"
+        );
+        let policy = LocationPolicy::DatabaseUnderWarehouse {
+            warehouse: "s3://bucket/".to_string(),
+        };
+        assert_eq!(
+            policy
+                .derived_table_location("repark_ctas", "gc", &namespace, "t")
+                .as_deref(),
+            Some("s3://bucket/db.db/t")
+        );
+        for policy in [
+            LocationPolicy::RequireExplicitLocation,
+            LocationPolicy::ServiceManagedLocation,
+            LocationPolicy::DatabaseLocationOnly,
+        ] {
+            assert_eq!(
+                policy.derived_table_location("repark_ctas", "gc", &namespace, "t"),
+                None
+            );
+        }
+        assert_eq!(
+            LocationPolicy::DatabaseLocationOnly
+                .derivable()
+                .map_err(|error| error.to_string()),
+            Err(format!(
+                "Error during planning: {}",
+                LocationPolicy::NO_WAREHOUSE
+            ))
+        );
+        for policy in [
+            LocationPolicy::RequireExplicitLocation,
+            LocationPolicy::ServiceManagedLocation,
+            LocationPolicy::DatabaseUnderWarehouse {
+                warehouse: "s3://bucket".to_string(),
+            },
+        ] {
+            assert!(policy.derivable().is_ok(), "{policy:?}");
+        }
     }
 }

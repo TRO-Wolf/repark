@@ -170,8 +170,37 @@ async fn refuse_not_in_subquery_before_create(
 }
 
 /// Resolve the target, derive schema, stream rows into a staged transaction, and publish once.
-#[allow(clippy::too_many_lines)]
 pub(crate) async fn execute_ctas(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    mut ctas: Ctas,
+    options: &crate::write_options::StatementWriteOptions,
+) -> Result<DataFrame> {
+    let mut lineage_pins = repark_core::LineagePins::default();
+    let dialect = datafusion::sql::sqlparser::dialect::DatabricksDialect {};
+    let result = match repark_core::prepare_lineage_sql(
+        ctx,
+        catalogs,
+        &ctas.query_sql,
+        &dialect,
+        &mut lineage_pins,
+    )
+    .await
+    {
+        Ok(rewritten) => {
+            if let Some(query) = rewritten {
+                ctas.query_sql = query;
+            }
+            Box::pin(execute_ctas_query(ctx, catalogs, ctas, options)).await
+        }
+        Err(error) => Err(error),
+    };
+    lineage_pins.release(ctx);
+    result
+}
+
+#[allow(clippy::too_many_lines)]
+async fn execute_ctas_query(
     ctx: &SessionContext,
     catalogs: &CatalogRegistry,
     mut ctas: Ctas,
@@ -733,6 +762,12 @@ pub(crate) async fn resolve_table_create_location(
             "create location resolver reached for service-managed catalog `{catalog_name}` — \
              create-first routing bug"
         ))),
+        LocationPolicy::DatabaseUnderWarehouse { warehouse } => Ok(
+            LocationPolicy::database_table_location(&warehouse, namespace_ident, table),
+        ),
+        LocationPolicy::DatabaseLocationOnly => Err(DataFusionError::Plan(
+            LocationPolicy::NO_WAREHOUSE.to_string(),
+        )),
         LocationPolicy::RequireExplicitLocation => Err(DataFusionError::Plan(format!(
             "cannot resolve a storage location for create target `{full_name}`: namespace \
              `{namespace_ident}` in catalog `{catalog_name}` has no `location` (or \

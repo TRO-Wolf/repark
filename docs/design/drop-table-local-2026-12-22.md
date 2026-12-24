@@ -159,7 +159,13 @@ the catalog writes a version name again after it was taken. So two files at one 
 whatever the inode numbers and the clock do. Both fields stand in the first few hundred bytes of every
 metadata file that Iceberg Java and iceberg-rust write. The catalog reads the first 8 KiB through the
 descriptor whose values it takes, so the values and the fields describe one file, and reads on only if
-the fields are not there. A gzip metadata file is read whole.
+the two fields are not both there or the last value read runs to the end of those 8 KiB, where a number
+could be cut in two. A gzip metadata file is unpacked the same way: the first 8 KiB of its text, and
+the rest only under the same two conditions.
+For a gzip file damaged after those 8 KiB of text the head is therefore the one they name, as for a
+plain file cut there, where unpacking it whole gave an error. Its metadata still cannot be read, so a
+lookup of it fails as before. Its message takes the short form a damaged plain file gets as well:
+"Trying to read compressed metadata file", without the file's path and the end-of-file cause.
 
 Every place that drew the conclusion "this is the file, or the directory, I saw before":
 
@@ -176,6 +182,7 @@ Every place that drew the conclusion "this is the file, or the directory, I saw 
 | `refuse_version_gap` (`hadoop/commit.rs`), called by `commit_update` and `publish_beside` | the next version name is free while a later one is taken, so the table has a gap: "this commit would be lost". It asked for the later name and then for the next one, and took both answers for one directory | the gap counts only if the base version is then still the file the commit read, UUID and time included. Otherwise the table was dropped between the two questions, and the commit is refused with "No such table" |
 | `commit_replacement` (`hadoop/commit.rs`), when a later version does not follow a replacement written at the next version name | the file at that name is this session's replacement, so it may be deleted | it is deleted only if its UUID and time are those of the replacement. Otherwise the table was dropped and another one has the name: nothing is deleted, and the replacement is refused with "No such table" |
 | `follows` (`hadoop/commit.rs`), for that replacement | a later version follows the replacement when its metadata log names the version and the replacement's time | the later version must also carry the replacement's table UUID. Version names come back after a drop and a create, and on a fast machine the new table's version and the replacement share a millisecond: CI met that once |
+| `publish_next_version` (`hadoop/storage.rs`), the write of a staged replacement at the next version name (2026-12-23) | the name is free, so the replacement may be linked there. If a later version was already present, `follows` was left to tell whether that version had been built on the replacement, by the name, the table UUID and the time in the later version's log. A version lost from the same table has the same name and UUID, and the same time whenever it and the replacement fall in one millisecond | a free name below a later version is a gap: the write is refused with "this commit would be lost" before a file is linked. If the base is another table's file, the answer stays "No such table". A later version that `follows` meets was therefore written after the replacement. `commit_staged` (`write/staged_publish.rs`) asks the same question before the replacement's manifests are written, so a refused replacement with rows leaves no file |
 
 `publish_next_version` (`hadoop/storage.rs`), the write of a staged replacement at the next version name,
 already compared the UUID read from the base file with the UUID of the bytes it writes, and is unchanged.
@@ -297,6 +304,21 @@ now gives them the same millisecond in every run, and fails without the UUID che
 of `refuse_version_gap` on its own, and `a_commit_into_a_version_gap_is_refused_and_changes_nothing`
 still finds the damaged table's error.
 
+On 2026-12-23 that last test failed in 17 to 25 of 200 runs on tmpfs and in 1 of 200 on ext4. The test
+binary was built at the optimisation level CI uses since #1667; a build without optimisation never
+failed in 200 runs. The plain commit was refused each time. The replacement was accepted: it is written
+at `v2.metadata.json`, the name of the lost version, and `follows` took `v3` for a version built on it.
+The lost `v2` and the replacement had been built in the same millisecond, so the log of `v3` named the
+replacement's name and time, and the table UUID is the same table's. `publish_next_version` now refuses
+to write a version below a later one (the last row of the table of places above).
+`a_replacement_into_a_version_gap_is_refused_at_the_lost_versions_own_moment` gives the lost version
+the replacement's time in every run, and the replacement was accepted in 50 of 50 runs before the
+change. `a_next_version_is_not_written_into_a_gap_below_a_later_version` checks the write on its own:
+a gap, another table's base, a free name with no later version, and a taken name.
+`a_replacement_with_rows_into_a_version_gap_leaves_no_file` commits a replacement with one data file
+through `commit_staged`: refused at the write alone, it left its manifest and its manifest list in 20
+of 20 runs, because nothing had been handed to the catalog yet for the clean-up to read.
+
 `a_change_prepared_on_a_dropped_table_is_refused_by_a_new_file_with_its_four_values` drops and creates
 the table in one warehouse until the new `v1.metadata.json` has the old file's device, inode number and
 length, gives it the old modification time and checks that the four values agree. Then it commits,
@@ -312,6 +334,15 @@ runs `load_table`, `table_exists`, `drop_table`, `create_table` and a commit in 
 drops and creates the name 300 times. Before this change a lookup was handed "Failed to read file
 …/v1.metadata.json" or "Metadata file for version 1 is missing", or `CREATE TABLE` "Failed to create
 directory": "File exists" or "No such file or directory".
+
+Since #1672 (2026-12-23) the two collision tests make their collision and no longer wait for the file
+system to bring it about. Before the drop a second hard link keeps the dropped version file's inode.
+Once the table exists again, the new version file's bytes are written into that inode, it is moved onto
+the version file's name and given the old modification time, and the four values are asserted before
+the statement under test, on ext4 and on tmpfs alike. The session test compares two tables made by
+`CREATE TABLE` alone and tells them apart by column name (`id`, then `nr`), because a version file
+written after an insert carries a random snapshot id whose number of digits changes the file's length.
+The counts in the paragraph above were taken with the tests as they were before.
 
 The two-process race of the review kit, 100 rounds of an `INSERT` writer against a drop, and against a
 drop and a create, gave `PROBLEMS 0` on every wheel of this change. Its writer was refused with "not

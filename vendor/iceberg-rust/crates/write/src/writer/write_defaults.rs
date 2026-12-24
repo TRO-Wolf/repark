@@ -25,10 +25,10 @@ use std::sync::Arc;
 
 use arrow_array::{
     Array, ArrayRef, FixedSizeBinaryArray, LargeBinaryArray, LargeListArray, ListArray, MapArray,
-    RecordBatch, Time64MicrosecondArray, make_array, new_null_array,
+    RecordBatch, Time64MicrosecondArray, UInt64Array, make_array, new_null_array,
 };
 use arrow_buffer::{BooleanBuffer, MutableBuffer, NullBuffer, bit_util};
-use arrow_schema::{DataType, Field, Fields, SchemaRef as ArrowSchemaRef, TimeUnit};
+use arrow_schema::{DataType, Field, FieldRef, Fields, SchemaRef as ArrowSchemaRef, TimeUnit};
 use parquet::arrow::PARQUET_FIELD_ID_META_KEY;
 use repark_iceberg_error::{Error, ErrorKind, Result};
 use repark_iceberg_format::arrow::is_utc_time_zone;
@@ -157,12 +157,56 @@ fn relabel_column(column: &ArrayRef, target: &DataType, depth: usize) -> Result<
         }
         children.push(relabel_column(&child_array, target_field.data_type(), depth + 1)?.to_data());
     }
-    Ok(make_array(unsafe {
-        data.into_builder()
-            .data_type(target.clone())
-            .child_data(children)
-            .build_unchecked()
-    }))
+    let child_nulls = children.first().map_or(0, |child| child.null_count());
+    let hidden = hides_child_nulls(target, child_nulls);
+    let built_type = if hidden {
+        with_nullable_child(target)
+    } else {
+        target.clone()
+    };
+    let relabelled = data
+        .into_builder()
+        .data_type(built_type)
+        .child_data(children)
+        .build()
+        .map(make_array)
+        .map_err(|err| incompatible_type(actual, target).with_source(err))?;
+    if !hidden {
+        return Ok(relabelled);
+    }
+    drop_hidden_child_values(&relabelled)?
+        .to_data()
+        .into_builder()
+        .data_type(target.clone())
+        .build()
+        .map(make_array)
+        .map_err(|err| incompatible_type(actual, target).with_source(err))
+}
+
+fn hides_child_nulls(target: &DataType, child_nulls: usize) -> bool {
+    match target {
+        DataType::List(field) | DataType::LargeList(field) | DataType::Map(field, _) => {
+            !field.is_nullable() && child_nulls > 0
+        }
+        _ => false,
+    }
+}
+
+fn with_nullable_child(target: &DataType) -> DataType {
+    let nullable = |field: &FieldRef| -> FieldRef {
+        Arc::new(field.as_ref().clone().with_nullable(true))
+    };
+    match target {
+        DataType::List(field) => DataType::List(nullable(field)),
+        DataType::LargeList(field) => DataType::LargeList(nullable(field)),
+        DataType::Map(field, sorted) => DataType::Map(nullable(field), *sorted),
+        other => other.clone(),
+    }
+}
+
+fn drop_hidden_child_values(column: &ArrayRef) -> Result<ArrayRef> {
+    let indices = UInt64Array::from_iter_values((0_u64..).take(column.len()));
+    Ok(arrow_select::take::take(column.as_ref(), &indices, None)?)
 }
 
 fn disallowed_nulls(target: &DataType, column: &ArrayRef, child: &ArrayRef) -> bool {

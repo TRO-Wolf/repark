@@ -31,6 +31,13 @@ Manifest entries, data-file structs, and the V3 first-row-id reader/writer.
 | `data_file.rs` | on-disk data-file fields including `first_row_id` |
 | `writer.rs` | `ManifestWriter` / `ManifestWriterBuilder`. EXISTING/DELETED entries copy `data_file.first_row_id` verbatim. Manifest `first_row_id` stays null for the list writer. |
 | `metadata.rs` | manifest metadata |
+| `mod.rs` | Declares the manifest submodules and re-exports `data_file`; `codec_timing` and `differential` compile only for tests |
+| `_serde.rs` | Serde records for manifest entries in format v1 and v2 and for data files, with helpers for partition values and non-finite floats |
+| `oracle.rs` | Reference manifest reader and writer built on apache-avro, the oracle that the crate's own codec is compared with |
+| `entry_schema.rs` | Lazily built Iceberg field definitions for the manifest entry schema, such as status, snapshot ID, sequence numbers and content |
+| `codec_timing.rs` | Test-only timing run that measures the manifest codec against apache-avro over fixed batches |
+| `codec/` | Manifest codec: reads entries and data files, partitions, column stats and schema text, and writes manifests |
+| `differential/` | Test-only differential suite that compares the codec with apache-avro on generated, damaged and fixture manifests |
 
 ## I want to...
 

@@ -33,6 +33,8 @@ ZIZMOR := uvx zizmor@1.26.1
 CARGO_DENY_VERSION := 0.19.9
 CARGO_AUDIT_VERSION := 0.22.1
 NEXTEST_VERSION := 0.9.143
+NEXTEST_ARCHIVE ?= target/workspace-tests.tar.zst
+TEST_PARTITION ?= 1/1
 UV_VERSION := 0.9.5
 # Local JVM for `make parity-live` (Spark 4.1.2 needs Java 17; CI uses Temurin 17 via setup-java).
 # Defaults to the caller's JAVA_HOME so no machine-specific path is committed; set it to a Java 17
@@ -173,6 +175,30 @@ rust-test: ## cargo nextest run + doctests (workspace; see note above re: --all-
 		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
 	cargo nextest run --locked --workspace $(ENGINE_EXCLUDES)
 	python3 scripts/run_doctests.py
+
+.PHONY: rust-test-archive
+rust-test-archive: ## Build the workspace test binaries once into NEXTEST_ARCHIVE (the CI test build)
+	@[ "$$(cargo-nextest --version 2>/dev/null | awk 'NR == 1 {print $$2}')" = "$(NEXTEST_VERSION)" ] \
+		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
+	cargo nextest archive --locked --workspace $(ENGINE_EXCLUDES) --archive-file $(NEXTEST_ARCHIVE)
+
+.PHONY: rust-test-strip
+rust-test-strip: ## Build the workspace test binaries and strip their symbol tables (CI, before rust-test-archive)
+	@[ "$$(cargo-nextest --version 2>/dev/null | awk 'NR == 1 {print $$2}')" = "$(NEXTEST_VERSION)" ] \
+		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
+	python3 scripts/ci_strip_tests.py
+
+.PHONY: rust-test-reads
+rust-test-reads: ## Run the workspace test binaries that read READS, a JSON list of changed files outside the build
+	@[ "$$(cargo-nextest --version 2>/dev/null | awk 'NR == 1 {print $$2}')" = "$(NEXTEST_VERSION)" ] \
+		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
+	python3 scripts/ci_rust_reads.py --json "$$READS"
+
+.PHONY: rust-test-partition
+rust-test-partition: ## Run partition TEST_PARTITION (k/N) of NEXTEST_ARCHIVE (one CI test run)
+	@[ "$$(cargo-nextest --version 2>/dev/null | awk 'NR == 1 {print $$2}')" = "$(NEXTEST_VERSION)" ] \
+		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
+	cargo nextest run --archive-file $(NEXTEST_ARCHIVE) --workspace-remap . --partition count:$(TEST_PARTITION)
 
 .PHONY: engine-check
 engine-check: engine-fmt engine-clippy engine-test
@@ -420,6 +446,12 @@ check-iceberg-vendor:
 	python3 scripts/check_iceberg_vendor.py
 
 ci: check-iceberg-vendor
+
+.PHONY: check-unsafe-register
+check-unsafe-register: ## Every unsafe block outside test code has a row in its crate's UNSAFE.md, and every row an unsafe block
+	python3 scripts/check_unsafe_register.py
+
+ci: check-unsafe-register
 
 .PHONY: check-docs-compaction
 check-docs-compaction: ## Check the size and presence of working documents

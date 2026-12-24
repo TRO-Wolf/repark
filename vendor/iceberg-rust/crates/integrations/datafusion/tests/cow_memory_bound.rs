@@ -78,6 +78,8 @@
 //!    at both scales, so it cancels. Writer-side row-group buffering is real and still unbounded —
 //!    follow-up, same QB unit.
 
+#![allow(unsafe_code)]
+
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::collections::HashMap;
 use std::sync::Arc;

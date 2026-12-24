@@ -68,6 +68,7 @@ mod dyn_partition_overwrite;
 mod enc_1;
 mod enc_1_fold;
 mod float_agg;
+mod glue_location;
 mod hadoop_rename;
 mod ice_ddl_clauses_1;
 mod ident_dialect;

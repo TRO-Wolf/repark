@@ -22,6 +22,7 @@ on:
           - flat-matrix
           - ctas-failure
           - stale-append
+          - stand-in-assumptions
         default: acceptance
       group:
         description: "flat-matrix cell group (pilot, floatkeys, p15, J1 to J5b, or all); ignored by ctas-failure and stale-append"
@@ -81,13 +82,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ (inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure') && format('aws-acceptance-{0}-{1}', inputs.leg, inputs.catalog) || inputs.leg == 'stale-append' && 'aws-acceptance-stale-append' || format('aws-acceptance-{0}', github.workflow) }}
+  group: ${{ (inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure') && format('aws-acceptance-{0}-{1}', inputs.leg, inputs.catalog) || inputs.leg == 'stale-append' && 'aws-acceptance-stale-append' || inputs.leg == 'stand-in-assumptions' && 'aws-acceptance-stand-in-assumptions' || format('aws-acceptance-{0}', github.workflow) }}
   cancel-in-progress: false
 
 jobs:
   build:
     name: build the native wheel (no credentials)
-    if: github.event_name == 'schedule' || (inputs.published_version == '' && (inputs.leg == 'acceptance' || inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure' || inputs.leg == 'stale-append'))
+    if: github.event_name == 'schedule' || (inputs.published_version == '' && (inputs.leg == 'acceptance' || inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure' || inputs.leg == 'stale-append' || inputs.leg == 'stand-in-assumptions'))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -142,7 +143,7 @@ jobs:
 
   fetch-published:
     name: fetch the published wheel (no credentials)
-    if: github.event_name == 'workflow_dispatch' && inputs.published_version != '' && (inputs.leg == 'acceptance' || inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure' || inputs.leg == 'stale-append')
+    if: github.event_name == 'workflow_dispatch' && inputs.published_version != '' && (inputs.leg == 'acceptance' || inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure' || inputs.leg == 'stale-append' || inputs.leg == 'stand-in-assumptions')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -718,6 +719,94 @@ jobs:
         if: ${{ always() && github.ref == 'refs/heads/main' }}
         env:
           RUN_PREFIX: testing_r${{ github.run_id }}a${{ github.run_attempt }}_${{ inputs.leg == 'flat-matrix' && 'fm' || inputs.leg == 'stale-append' && 'sa' || 'cf' }}_
+          REPARK_ACCEPT_WAREHOUSE: ${{ vars.REPARK_ACCEPT_WAREHOUSE }}
+          TABLE_BUCKET_ARN: ${{ secrets.TABLE_BUCKET_ARN }}
+        run: .venv/bin/python scripts/aws_acceptance_cleanup.py --run-prefix "${RUN_PREFIX}" --execute
+
+  stand-in-assumptions:
+    name: stand-in assumption cells, S3 Tables names and drop and Glue capitals (dispatch only, scratch-only)
+    needs: [build, fetch-published]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.leg == 'stand-in-assumptions' && (needs.build.result == 'success' || needs.fetch-published.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: aws-acceptance
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      REPARK_ACCEPT_RUN_ID: ${{ github.run_id }}
+      REPARK_ACCEPT_RUN_ATTEMPT: ${{ github.run_attempt }}
+      REPARK_ACCEPT_LEG: si
+    steps:
+      - name: refuse non-default-branch refs (defence in depth; the branch gate is the environment)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "tier-2 runs against merged code only; refusing ref '${GITHUB_REF}'" >&2
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.9.5"
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: acceptance-wheel
+          path: wheel
+      - name: sync, install the wheel and boto3
+        run: |
+          uv sync --locked --extra record --no-install-package repark
+          uv pip install --python .venv/bin/python --no-deps wheel/repark-*.whl
+          uv pip install --python .venv/bin/python --only-binary :all: boto3==1.43.111
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+        with:
+          role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
+          role-session-name: repark-tier2-stand-in-assumptions
+          mask-aws-account-id: true
+      - name: stand-in assumption cells (REPARK_AWS_ACCEPTANCE=1, scratch-only)
+        env:
+          REPARK_AWS_ACCEPTANCE: "1"
+          REPARK_ACCEPT_BRONZE_BUCKET: ${{ vars.REPARK_ACCEPT_BRONZE_BUCKET }}
+          REPARK_ACCEPT_WAREHOUSE: ${{ vars.REPARK_ACCEPT_WAREHOUSE }}
+          TABLE_BUCKET_ARN: ${{ secrets.TABLE_BUCKET_ARN }}
+        run: >
+          VIRTUAL_ENV="$PWD/.venv"
+          uv run --no-project python -m pytest
+          python/repark/tests/parity/test_aws_acceptance_stand_in_assumptions.py
+          -q -rA --basetemp="$RUNNER_TEMP/stand-in-assumptions"
+      - name: stand-in assumption summary table
+        if: ${{ always() }}
+        run: |
+          summary="${RUNNER_TEMP}/stand-in-assumptions/stand_in_assumptions.md"
+          if [ -f "${summary}" ]; then
+            cat "${summary}" >> "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "stand-in-assumptions wrote no summary table; the records artifact holds what ran" >> "${GITHUB_STEP_SUMMARY}"
+          fi
+      - name: upload the JSON-lines records
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: stand-in-assumptions-records-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stand-in-assumptions/*.jsonl
+          if-no-files-found: warn
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+        if: ${{ always() && github.ref == 'refs/heads/main' }}
+        with:
+          role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
+          role-session-name: repark-tier2-stand-in-assumptions-cleanup
+          mask-aws-account-id: true
+      - name: remove this leg's scratch tables
+        if: ${{ always() && github.ref == 'refs/heads/main' }}
+        env:
+          RUN_PREFIX: testing_r${{ github.run_id }}a${{ github.run_attempt }}_si_
           REPARK_ACCEPT_WAREHOUSE: ${{ vars.REPARK_ACCEPT_WAREHOUSE }}
           TABLE_BUCKET_ARN: ${{ secrets.TABLE_BUCKET_ARN }}
         run: .venv/bin/python scripts/aws_acceptance_cleanup.py --run-prefix "${RUN_PREFIX}" --execute

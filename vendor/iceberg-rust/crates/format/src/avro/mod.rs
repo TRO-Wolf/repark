@@ -19,7 +19,9 @@
 
 #[cfg(test)]
 mod f_avro_name_1_ocf_tests;
+pub(crate) mod names;
 mod schema;
 pub mod schema_build;
 
+pub use names::sanitize_avro_value_names;
 pub use schema::*;

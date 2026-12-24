@@ -693,7 +693,12 @@ fn warehouse_for_catalog(catalogs: &CatalogRegistry, catalog_name: &str) -> Resu
                 ))
             })
         }
-        Some(LocationPolicy::RequireExplicitLocation | LocationPolicy::ServiceManagedLocation)
+        Some(
+            LocationPolicy::RequireExplicitLocation
+            | LocationPolicy::ServiceManagedLocation
+            | LocationPolicy::DatabaseUnderWarehouse { .. }
+            | LocationPolicy::DatabaseLocationOnly,
+        )
         | None => Ok(String::new()),
     }
 }

@@ -415,22 +415,21 @@ async fn resolve_location(
     {
         return Ok(format!("{}/{}", prefix.trim_end_matches('/'), target.table));
     }
+    if let Some(location) = policy.derived_table_location(
+        "repark_ansi_ctas",
+        &target.catalog_name,
+        &target.namespace,
+        &target.table,
+    ) {
+        return Ok(location);
+    }
+    policy.derivable()?;
     match policy {
-        LocationPolicy::TempFallbackAllowed { root } => {
-            let mut path = root;
-            path.push("repark_ansi_ctas");
-            path.push(&target.catalog_name);
-            for part in target.namespace.as_ref() {
-                path.push(part.as_str());
-            }
-            path.push(&target.table);
-            Ok(path.to_string_lossy().into_owned())
-        }
         LocationPolicy::ServiceManagedLocation => Err(DataFusionError::Internal(format!(
             "location resolver reached for service-managed catalog `{}` — routing bug",
             target.catalog_name
         ))),
-        LocationPolicy::RequireExplicitLocation => Err(DataFusionError::Plan(format!(
+        _ => Err(DataFusionError::Plan(format!(
             "cannot resolve a storage location for `{}`: schema `{}` in catalog `{}` has no \
              `location` property. Set it on the schema — CREATE SCHEMA {}.{} WITH (location = \
              's3://…/{}') — or give this table an explicit location: CREATE TABLE {} WITH \

@@ -8,6 +8,8 @@ const SERVICE_META: &str = "ErrorMetadata { code: ";
 const MESSAGE_FIELD: &str = ", message: ";
 const RAW_RESPONSE: &str = ", raw: Response {";
 const STATUS_FIELD: &str = "StatusCode(";
+const ACCESS_DENIED: &str = "AccessDeniedException";
+const NOT_FOUND: [&str; 2] = ["NotFoundException", "EntityNotFoundException"];
 
 #[derive(Debug, Default)]
 pub(crate) struct UnlistedNamespaces(Mutex<HashSet<NamespaceIdent>>);
@@ -57,6 +59,78 @@ pub(crate) fn load_failure(error: Error, table: &TableIdent) -> Error {
     }
     let reason = reason(&error);
     renamed(&error, format!("Cannot load table `{table}`: {reason}"))
+}
+
+pub(crate) fn dumped_load_failure(error: Error, table: &TableIdent) -> Error {
+    if error.to_string().contains(RAW_RESPONSE) {
+        return load_failure(error, table);
+    }
+    error
+}
+
+pub(crate) fn placed_load_failure(error: Error, table: &TableIdent, place: &str) -> Error {
+    if !is_service_failure(&error) {
+        return error;
+    }
+    let reason = reason(&error);
+    renamed(
+        &error,
+        format!("Cannot load table `{table}` from the {place}: {reason}"),
+    )
+}
+
+pub(crate) fn placed_failure(error: Error, place: &str) -> Error {
+    if !is_service_failure(&error) {
+        return error;
+    }
+    let reason = reason(&error);
+    renamed(&error, format!("The {place} refused the request: {reason}"))
+}
+
+pub(crate) fn refused_request(error: Error, asked: &str, described: &str) -> Error {
+    let text = error.to_string();
+    if !is_service_failure(&error) || !(text.contains(RAW_RESPONSE) || text.contains(SERVICE_META))
+    {
+        return error;
+    }
+    let reason = reason(&error);
+    renamed(
+        &error,
+        format!("Cannot {asked} in the {described}: {reason}"),
+    )
+}
+
+pub(crate) fn start_failure(error: Error, described: &str) -> Error {
+    if !is_service_failure(&error) {
+        return error;
+    }
+    let reason = reason(&error);
+    renamed(
+        &error,
+        format!("The {described} could not list its namespaces: {reason}"),
+    )
+}
+
+pub(crate) fn refused_for_permission(error: &Error) -> Option<String> {
+    if !is_service_failure(error) {
+        return None;
+    }
+    match service_answer(&error.to_string())? {
+        (Some(code), Some(message)) if code == ACCESS_DENIED => Some(format!("{code}: {message}")),
+        (Some(code), None) if code == ACCESS_DENIED => Some(code),
+        _ => None,
+    }
+}
+
+pub(crate) fn says_absent(error: &Error) -> bool {
+    if is_absent(error) {
+        return true;
+    }
+    is_service_failure(error)
+        && matches!(
+            service_answer(&error.to_string()),
+            Some((Some(code), _)) if NOT_FOUND.contains(&code.as_str())
+        )
 }
 
 pub(crate) fn is_absent(error: &Error) -> bool {
@@ -212,6 +286,91 @@ mod tests {
         for kind in [ErrorKind::NamespaceNotFound, ErrorKind::FeatureUnsupported] {
             let passed = listing_failure(Error::new(kind, "as it is"), &namespace);
             assert_eq!(passed.to_string(), format!("{kind} => as it is"));
+        }
+    }
+
+    #[test]
+    fn a_failed_start_names_the_catalog_the_place_and_the_reason() {
+        let dump = "ServiceError { source: ErrorMetadata { code: Some(\"NotFoundException\"), \
+                    message: Some(\"gone\"), extras: None }, raw: Response { status: \
+                    StatusCode(404), body: \"gone\" } }";
+        let failed = start_failure(
+            unexpected(dump).with_retryable(true),
+            "catalog `c` at table bucket `b`",
+        );
+        assert_eq!(
+            failed.to_string(),
+            "Unexpected => The catalog `c` at table bucket `b` could not list its namespaces: \
+             NotFoundException: gone"
+        );
+        assert!(failed.retryable());
+        let absent = Error::new(ErrorKind::NamespaceNotFound, "as it is");
+        assert_eq!(
+            start_failure(absent, "catalog `c`").to_string(),
+            "NamespaceNotFound => as it is"
+        );
+    }
+
+    #[test]
+    fn only_a_dumped_load_failure_is_named_without_a_listing() {
+        let table = TableIdent::from_strs(["other", "t"]).expect("table");
+        let dump = "ServiceError { source: ErrorMetadata { code: Some(\"AccessDeniedException\"), \
+                    message: Some(\"no\"), extras: None }, raw: Response { status: \
+                    StatusCode(403), body: \"no\" } }";
+        assert_eq!(
+            dumped_load_failure(unexpected(dump), &table).to_string(),
+            "Unexpected => Cannot load table `other.t`: AccessDeniedException: no"
+        );
+        let local = "Failed to read file /w/ns/t/metadata/v3.metadata.json: Permission denied";
+        let kept = Error::new(ErrorKind::DataInvalid, local);
+        assert_eq!(
+            dumped_load_failure(kept, &table).to_string(),
+            format!("DataInvalid => {local}")
+        );
+    }
+
+    #[test]
+    fn a_refused_request_keeps_the_service_answer_in_one_line() {
+        let dump = "Operation failed for hitting aws sdk error: ServiceError(ServiceError { source: \
+                    BadRequestException(BadRequestException { message: Some(\"The specified table \
+                    name is not valid.\"), meta: ErrorMetadata { code: Some(\"BadRequestException\"), \
+                    message: Some(\"The specified table name is not valid.\"), extras: None } }), \
+                    raw: Response { status: StatusCode(400), body: \"{}\" } })";
+        let refused = refused_request(
+            unexpected(dump).with_retryable(true),
+            "create table `ns.t-x`",
+            "catalog `sc` at table bucket `b`",
+        );
+        assert_eq!(
+            refused.to_string(),
+            "Unexpected => Cannot create table `ns.t-x` in the catalog `sc` at table bucket `b`: \
+             BadRequestException: The specified table name is not valid."
+        );
+        assert_eq!(refused.to_string().lines().count(), 1);
+        assert!(refused.retryable());
+        let unframed = "Operation failed for hitting aws sdk error, source: aws sdk error: \
+                        BadRequestException(BadRequestException { message: Some(\"bad\"), meta: \
+                        ErrorMetadata { code: Some(\"BadRequestException\"), message: Some(\"bad\"), \
+                        extras: None } })";
+        assert_eq!(
+            refused_request(
+                unexpected(unframed),
+                "commit to table `ns.t`",
+                "catalog `sc`"
+            )
+            .to_string(),
+            "Unexpected => Cannot commit to table `ns.t` in the catalog `sc`: BadRequestException: bad"
+        );
+        for kept in [
+            unexpected("timed out"),
+            Error::new(ErrorKind::TableAlreadyExists, dump),
+            Error::new(ErrorKind::CatalogCommitConflicts, dump),
+        ] {
+            let text = kept.to_string();
+            assert_eq!(
+                refused_request(kept, "create table `t`", "catalog `sc`").to_string(),
+                text
+            );
         }
     }
 

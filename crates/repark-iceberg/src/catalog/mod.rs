@@ -28,6 +28,7 @@ mod no_overwrite_storage;
 mod provider;
 pub(crate) mod scan_batches;
 mod service_error;
+mod service_names;
 pub mod session_tables;
 mod snapshot_metadata_table;
 mod unlisted_schema;
@@ -63,6 +64,7 @@ pub use encryption_guard::{
     EncryptionGuardCatalog, GuardedCatalog, begin_staged_create, guard_table,
 };
 pub use files::write_text_file;
+pub(crate) use hadoop::staged_version_gap;
 pub use hadoop::{custom_location_refusal, is_local_warehouse, versions as hadoop_versions};
 pub use iceberg::TableMetadataCacheStats;
 pub use iceberg::arrow::ParquetFooterCacheStats;
@@ -84,6 +86,7 @@ pub use metadata_columns::{
     metadata_columns_user_field_names,
 };
 pub use no_overwrite_storage::{NoOverwriteStorage, NoOverwriteStorageFactory};
+pub use service_names::ServiceNames;
 pub use snapshot_metadata_table::{
     MetadataAsofMode, SnapshotMetadataTableProvider, as_of_snapshot_scope_refusal,
     metadata_asof_mode, snapshot_scope_refusal_text,
@@ -226,9 +229,18 @@ pub async fn register_iceberg_catalog(
     if provider::already_live(ctx, &catalog, name) {
         return Ok(());
     }
-    let provider = build_iceberg_catalog_provider(catalog).await?;
+    let provider = build_named_catalog_provider(catalog, name).await?;
     ctx.register_catalog(name, provider);
     Ok(())
+}
+
+#[tracing::instrument(name = "catalog.build_iceberg_catalog_provider", skip(catalog, name))]
+async fn build_named_catalog_provider(
+    catalog: Arc<dyn Catalog>,
+    name: &str,
+) -> Result<Arc<dyn CatalogProvider>> {
+    let provider = ReparkCatalogProvider::try_new_named(catalog, name.to_string()).await?;
+    Ok(Arc::new(provider))
 }
 
 #[cfg(test)]

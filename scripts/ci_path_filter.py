@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -23,6 +24,7 @@ class Job(NamedTuple):
 EVERY_JOB: tuple[str, ...] = (
     "scripts/ci_path_filter.py",
     "scripts/ci_build_metrics.py",
+    "scripts/ci_rust_cache.py",
     ".github/actions/rust-cache/**",
     ".gitattributes",
 )
@@ -70,6 +72,26 @@ ENGINE_ONLY: tuple[str, ...] = tuple(
     if name not in BUILT_BY_SHIPPING_CRATES
 )
 
+RUST_READS: tuple[str, ...] = (
+    "docs/corpus/commit-cells-2026-11-04.jsonl",
+    "docs/corpus/hadoop-discovery-cells-2026-11-03.jsonl",
+    "docs/corpus/hadoop-discovery-repark-goldens-2026-11-13.jsonl",
+    "docs/corpus/nested-cells-2026-11-03.jsonl",
+    "docs/examples/config/**",
+    "docs/spark-sql-iceberg-parity.md",
+    "task/todo.md",
+    "task/ledgers/**/*v3-4-serve-lineage-columns-ledger.md",
+    "python/repark-parity/fixtures/torture/data/ice_nested_evo_1/oracle.json",
+    "python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/**",
+    "python/repark-parity/tests/live_spark/c3_stride_grid.txt",
+    "python/repark/tests/iceberg/test_v3_cow_dml.py",
+    "python/repark/tests/sql/data/struct_compare_by_position_cells.jsonl",
+    "python/repark/tests/sql/data/struct_compare_seat_family_cells.jsonl",
+    "python/repark/tests/writes/ice_merge_append_1_truth.json",
+    "python/repark/tests/writes/u8_write_sql_nested_spark_oracle.json",
+    "python/repark/tests/writes/u8_write_sql_spark_oracle.json",
+)
+
 JOBS: tuple[Job, ...] = (
     Job(
         "rust",
@@ -82,27 +104,18 @@ JOBS: tuple[Job, ...] = (
             "scripts/check_matrix_test_liveness.py",
             "scripts/check_matrix_test_liveness.sh",
             "scripts/run_doctests.py",
+            "scripts/ci_artifact_fetch.py",
+            "scripts/ci_rust_reads.py",
+            "scripts/ci_strip_tests.py",
+            "scripts/check_ci_path_filter.py",
+            "scripts/crate_metadata.py",
             ".github/workflows/ci.yml",
             ".github/workflows/cache-warm.yml",
-            "docs/corpus/*.jsonl",
-            "docs/examples/config/**",
-            "docs/spark-sql-iceberg-parity.md",
-            "docs/design/python-facade.md",
-            "docs/design/sql-doors.md",
-            "docs/testing.md",
-            "docs/tier2-aws.md",
-            "task/todo.md",
-            "task/ledgers/**/*v3-4-serve-lineage-columns-ledger.md",
-            "python/**/*.json",
-            "python/**/*.jsonl",
-            "python/**/*.txt",
-            "python/**/*.toml",
-            "python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/**",
-            "python/repark/tests/iceberg/test_v3_cow_dml.py",
             "scripts/check_crate_dag.py",
         ),
         ENGINE_ONLY,
     ),
+    Job("rust_reads", RUST_READS),
     Job(
         "python_wheel",
         (
@@ -266,6 +279,8 @@ def main(argv: Sequence[str]) -> int:
             print(f"{outputs}\t{path}", file=sys.stderr)
     for output, value in classify(paths).items():
         print(f"{output}={'true' if value else 'false'}")
+    reads = [path for path in paths or () if "rust_reads" in outputs_for_path(path)]
+    print(f"rust_reads_paths={json.dumps(reads)}")
     return 0
 
 

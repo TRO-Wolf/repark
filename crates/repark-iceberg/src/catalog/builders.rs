@@ -17,9 +17,10 @@ use crate::catalog::caches::{CatalogCaches, IcebergCacheSettings};
 use crate::catalog::counting_storage::{
     CountingStorageFactory, glue_default_storage_factory, s3tables_default_storage_factory,
 };
-use crate::catalog::encryption_guard::EncryptionGuardCatalog;
+use crate::catalog::encryption_guard::{EncryptionGuardCatalog, glue_place, s3tables_place};
 use crate::catalog::hadoop::{HadoopCatalog, TableStorageFactory};
 use crate::catalog::location::{file_io_from, storage_factory_for_location};
+use crate::catalog::service_names::ServiceNames;
 
 /// Build the AWS-free in-memory catalog over `warehouse` for local development and tests.
 /// # Errors
@@ -129,8 +130,7 @@ pub(crate) async fn path_catalog(
 }
 
 /// Build the AWS Glue catalog from `props`.
-/// # Errors
-/// Returns an error when `warehouse` is absent, empty, or rejected by the fork builder.
+#[allow(clippy::missing_errors_doc)]
 pub async fn glue_catalog<S: BuildHasher>(
     props: &HashMap<String, String, S>,
 ) -> Result<Arc<dyn Catalog>> {
@@ -148,7 +148,6 @@ pub async fn glue_catalog_counted<S: BuildHasher>(
         .get(GLUE_CATALOG_PROP_WAREHOUSE)
         .is_some_and(|value| !value.trim().is_empty());
     async move {
-        require_non_empty_prop(props, GLUE_CATALOG_PROP_WAREHOUSE, "Glue")?;
         let builder = GlueCatalogBuilder::default().with_storage_factory(Arc::new(
             CountingStorageFactory::new(
                 Arc::new(glue_default_storage_factory()),
@@ -159,7 +158,10 @@ pub async fn glue_catalog_counted<S: BuildHasher>(
             .load("glue", clone_props(props))
             .await
             .map_err(iceberg_to_datafusion)?;
-        Ok(EncryptionGuardCatalog::install(Arc::new(catalog)))
+        let guarded = EncryptionGuardCatalog::install(Arc::new(catalog));
+        EncryptionGuardCatalog::locate(&guarded, glue_place(props));
+        EncryptionGuardCatalog::follow_names(&guarded, ServiceNames::Glue);
+        Ok(guarded)
     }
     .instrument(tracing::info_span!(
         "catalog.glue_catalog",
@@ -199,7 +201,10 @@ pub async fn s3tables_catalog_counted<S: BuildHasher>(
             .load("s3tables", clone_props(props))
             .await
             .map_err(iceberg_to_datafusion)?;
-        Ok(EncryptionGuardCatalog::install(Arc::new(catalog)))
+        let guarded = EncryptionGuardCatalog::install(Arc::new(catalog));
+        EncryptionGuardCatalog::locate(&guarded, s3tables_place(props));
+        EncryptionGuardCatalog::follow_names(&guarded, ServiceNames::S3Tables);
+        Ok(guarded)
     }
     .instrument(tracing::info_span!(
         "catalog.s3tables_catalog",

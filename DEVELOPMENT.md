@@ -41,7 +41,7 @@ The Spark door parses floating-point SQL literals (e.g. `1.5`) as DECIMAL, match
 
 | Command | What it does |
 |---|---|
-| `make ci` | **The canonical fast gate.** fmt-check + clippy + panic/async bans + crate dependency policy + lib.rs thinness + Rust source file-size (`scripts/check_rust_file_size.py`) + Python source file-size and facade thinness (`scripts/check_lib_py.py`) + structural manifest + `cargo check` + ruff lint/format + uv-lock check + toml + spell. The Python suites run outside `make ci`: the parity harness as `make py-test` (isolated `uv` env, no native build; it carries the CAP-1 and REG-1 mirror pins, so a ceiling ratchet or a registry-prose edit reds locally instead of on the PR), and the facade suite as `make py-test-facade`. CI runs the parity harness in its Python job and the facade suite in its smoke workflow (`smoke.yml`). Mirrors the CI `ci.yml` job. |
+| `make ci` | **The canonical fast gate.** fmt-check + clippy + panic/async bans + crate dependency policy + lib.rs thinness + Rust source file-size (`scripts/check_rust_file_size.py`) + Python source file-size and facade thinness (`scripts/check_lib_py.py`) + structural manifest + the `unsafe` register (`scripts/check_unsafe_register.py`) + `cargo check` + ruff lint/format + uv-lock check + toml + spell. The Python suites run outside `make ci`: the parity harness as `make py-test` (isolated `uv` env, no native build; it carries the CAP-1 and REG-1 mirror pins, so a ceiling ratchet or a registry-prose edit reds locally instead of on the PR), and the facade suite as `make py-test-facade`. CI runs the parity harness in its Python job and the facade suite in its smoke workflow (`smoke.yml`). Mirrors the CI `ci.yml` job. |
 | `make test` | The **Rust workspace** suite — `cargo nextest run --locked --workspace` minus the engine crates (the `--exclude` list `scripts/check_crate_dag.py --engine-excludes` prints), then `scripts/run_doctests.py`, which runs `cargo test --locked --workspace --doc` with the same exclusions only when a doctest exists, because nextest does not run doctests — and that is deliberately all of it. nextest runs every test in its own process, across all cores and every test binary at once, and reports every failure in one run; its profile is [.config/nextest.toml](.config/nextest.toml), with the reasons in [.config/map.md](.config/map.md) (CI-SPEED-B, 2026-10-18). The Python suites need something the Rust runner cannot give them (see below). |
 | `make engine-check` | fmt, clippy (the `rust-clippy` and `rust-panic-ban` lint sets) and nextest over the engine crates of [docs/engine/](docs/engine/map.md); `CRATE=<name>` for one, `ENGINE_SET=bridge` for the DataFusion bridge crate alone, `ENGINE_SET=without-bridge` for every other engine crate (`scripts/check_crate_dag.py --engine-packages --bridge` and `--without-bridge` print the two lists). CI runs the same three targets in two jobs with their own caches: ci.yml's `engine crates (fmt + clippy + test)` with `ENGINE_SET=without-bridge` and `engine bridge crate (fmt + clippy + test)` with `ENGINE_SET=bridge`; the required `Rust test (workspace)` check fails when either should have run and did not succeed. |
 | `make verify` | `ci` + `test` — full local verification. **A change is not done until `make verify` is green** and each touched directory's `map.md`, where one exists, is current. |
@@ -153,7 +153,12 @@ The Makefile and CI run the following checks unless noted otherwise.
   crate-DAG SSOT; it checks hand-written maps and never writes one.
 - *Vendored Iceberg* (`scripts/check_iceberg_vendor.py`) — every file under `vendor/iceberg-rust/`
   matches its recorded SHA-256 and mode. The clippy, panic-ban, rustfmt and file-size gates do not
-  cover that tree.
+  cover that tree; the `unsafe_code` lint does (see "Formatting + house style").
+- *`unsafe` register* (`scripts/check_unsafe_register.py`) — every `unsafe` block, function, impl
+  and `#[unsafe(...)]` attribute outside test code (a crate's `src/` and `build.rs`, without the
+  modules behind `cfg(test)`) has a row in the `UNSAFE.md` beside its crate's `Cargo.toml`, with the
+  condition it relies on, and every row points at one. It reads RePark's crates and the vendored
+  ones. Only `repark-python` holds `unsafe` code today ([its register](crates/repark-python/UNSAFE.md)).
 - *parity-live dual-wire* (`scripts/check_parity_live_dual_wire.py`) — the `make` target and the
   workflow compared on load-bearing tokens, and every live facade test module in exactly one
   shard; fail-closed on a parse miss.
@@ -216,7 +221,9 @@ disk that fills halts a campaign mid-unit.
 
 - **Rust:** rustfmt `max_width = 100`, edition 2024 (`rustfmt.toml`); one blank line between
   top-level items; clippy `all` + `pedantic`, `-D warnings`; `unsafe_code = "forbid"` everywhere
-  except `repark-python`. Keep existing section banners and use the per-crate maps.
+  except `repark-python`. The vendored Iceberg workspace forbids it too, in its own build and when
+  RePark builds its crates by path; `iceberg-datafusion` forbids it in its library and denies it in
+  its tests, two of which allow it. Keep existing section banners and use the per-crate maps.
 - **Python:** ruff lint + format, `line-length = 100`; type hints on every signature; Pydantic v2
   for structured config; `pathlib`; `logging` not `print`; never a bare `except`.
 - **TOML:** taplo format + lint. **Spelling:** typos (domain vocabulary is allow-listed in
@@ -233,9 +240,13 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
 
 - `ci.yml` — the `make ci` chain (fmt, clippy, panic/async bans, crate dependency policy,
   thinness, structural manifest, `cargo check`, ruff, uv-lock, toml, spell) plus the workspace
-  tests and the Python parity step, and the engine crates' own two jobs (the DataFusion bridge
+  tests (compiled once by `make rust-test-archive`, run in eight `make rust-test-partition`
+  jobs; a change that only Rust tests read runs `make rust-test-reads` instead) and the Python
+  parity step, and the engine crates' own two jobs (the DataFusion bridge
   crate alone, every other engine crate in the second), which a change under an engine crate
   runs instead of the old Rust and wheel jobs.
+- `cluster-nightly.yml` — `make rust-test-cluster` (the `cluster` feature), nightly from `main`
+  against `staging` and by `workflow_dispatch`. Not a pull-request check (D24).
 - `iceberg-vendor.yml` — the vendored Iceberg crates' own tests, only when `vendor/iceberg-rust/`
   changes. Not a required check.
 - `taplo.yml`, `typos.yml`, `zizmor.yml` (workflow linter, blocking), `cargo-deny.yml`,
@@ -257,7 +268,8 @@ Tier-2 (live AWS / real Spark) **never runs against unmerged code** — nightly 
 | `crate-dag: layering inversion` | A new dependency points up a tier — see `scripts/check_crate_dag.py` (the SSOT) and [crates/map.md](crates/map.md). |
 | `undeclared dependency edge` / `dependency kind not permitted` (the crate-DAG guard) | Every internal edge is declared with its kind (`normal`/`optional`/`dev`/`build`) in `scripts/check_crate_dag.py` `ALLOWED_EDGES`; add the row with a reason, or drop the dependency. |
 | `manifest: FAIL` | `repo-manifest.toml` disagrees with reality — a Cargo member is undeclared, a declared doc or `make` target is gone, STATUS.md moved the milestone, or a crate map lags. `make check-manifest` names the field. |
-| `unsafe` lint fires | Only `repark-python` may use `unsafe`; keep FFI there. |
+| `unsafe` lint fires | Only `repark-python` may use `unsafe`; keep FFI there and give each block a row in [its register](crates/repark-python/UNSAFE.md). |
+| `unsafe-register: FAIL` | An `unsafe` block outside test code has no row in its crate's `UNSAFE.md`, or a row names a function that holds fewer `unsafe` blocks than it has rows. Add the row with the condition the block relies on, or delete the stale one. |
 | `uv lock --locked` is RED | `uv.lock` lags a `pyproject.toml` floor bump — run `uv lock` and commit the result. |
 | The facade suite is green but a polars / ML path was never exercised | The `.venv` is missing an extra, and `importorskip` turns a missing extra into a silent **skip**. `make py-test-facade` provisions all four (`numpy`, `pandas`, `polars`, `ml-ext`) from `uv.lock`; a bare `uv sync` provisions only the root `dev` group. Compare the polars/ML skip *deltas* against the recorded full-extras cohort ([docs/port/census.md](docs/port/census.md) §4) — a developer `.venv` also carries the `dev` group's duckdb, which §4 requires absent, so the absolute counts will differ by those sites; the extras delta is the load-bearing number. |
 | A lint passes locally but fails in CI (or vice-versa) | Tool pins drifted — Makefile pins must equal the workflow pins; bump both in one change. |
