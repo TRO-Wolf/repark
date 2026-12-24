@@ -19,7 +19,7 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use datafusion::arrow::array::Int32Array;
+use datafusion::arrow::array::{Int32Array, Int64Array};
 use datafusion::common::stats::Precision;
 use datafusion::execution::TaskContext;
 use datafusion::execution::config::SessionConfig;
@@ -46,6 +46,15 @@ async fn ctx_with_files(
     ns: &str,
     files: usize,
     target_partitions: usize,
+) -> (SessionContext, String) {
+    ctx_with_table(ns, files, target_partitions, HashMap::new()).await
+}
+
+async fn ctx_with_table(
+    ns: &str,
+    files: usize,
+    target_partitions: usize,
+    properties: HashMap<String, String>,
 ) -> (SessionContext, String) {
     let warehouse = temp_path();
     let iceberg_catalog = MemoryCatalogBuilder::default()
@@ -76,6 +85,7 @@ async fn ctx_with_files(
                 .location(temp_path())
                 .name("t".to_string())
                 .schema(schema)
+                .properties(properties)
                 .build(),
         )
         .await
@@ -128,10 +138,19 @@ async fn scan_with_limit(
 ) -> Arc<dyn ExecutionPlan> {
     let provider = ctx.table_provider(table).await.expect("table provider");
     let state = ctx.state();
-    provider
+    let plan = provider
         .scan(&state, projection.as_ref(), &[], limit)
         .await
-        .expect("scan")
+        .expect("scan");
+    assert_eq!(
+        plan.fetch(),
+        None,
+        "the provider leaves the cap to with_fetch"
+    );
+    match limit {
+        None => plan,
+        Some(_) => plan.with_fetch(limit).expect("a read scan takes a cap"),
+    }
 }
 
 async fn sorted_ids(ctx: &SessionContext, table: &str) -> Vec<i32> {
@@ -272,6 +291,99 @@ fn find_scan(plan: &Arc<dyn ExecutionPlan>) -> Option<&IcebergTableScan> {
         return Some(scan);
     }
     plan.children().into_iter().find_map(find_scan)
+}
+
+async fn count_of(ctx: &SessionContext, plan: Arc<dyn ExecutionPlan>) -> i64 {
+    let batches = collect(plan, ctx.task_ctx()).await.expect("collect");
+    let counts: Vec<i64> = batches
+        .iter()
+        .flat_map(|batch| {
+            batch
+                .column(0)
+                .as_any()
+                .downcast_ref::<Int64Array>()
+                .expect("count column")
+                .values()
+                .to_vec()
+        })
+        .collect();
+    assert_eq!(counts.len(), 1, "one count row");
+    counts[0]
+}
+
+#[tokio::test]
+async fn a_count_over_a_limit_is_answered_from_statistics_on_one_and_on_eight_partitions() {
+    let properties = HashMap::from([
+        ("read.split.target-size".to_string(), "1".to_string()),
+        ("read.split.open-file-cost".to_string(), "1".to_string()),
+    ]);
+    for partitions in [1, 8] {
+        let (ctx, table) = ctx_with_table(
+            &format!("par_count_{partitions}"),
+            8,
+            partitions,
+            properties.clone(),
+        )
+        .await;
+        assert_eq!(
+            scan_partition_count(&ctx, &table, Some(vec![])).await,
+            partitions
+        );
+        for (sql, expected) in [
+            (
+                format!("SELECT count(*) FROM (SELECT * FROM {table} LIMIT 5) AS limited"),
+                5,
+            ),
+            (
+                format!("SELECT count(*) FROM (SELECT * FROM {table} LIMIT 100) AS limited"),
+                24,
+            ),
+            (
+                format!(
+                    "SELECT count(*) FROM (SELECT * FROM {table} LIMIT 5 OFFSET 21) AS limited"
+                ),
+                3,
+            ),
+            (
+                format!("SELECT count(*) FROM (SELECT foo1 FROM {table} LIMIT 7) AS limited"),
+                7,
+            ),
+        ] {
+            let plan = ctx
+                .sql(&sql)
+                .await
+                .expect("sql")
+                .create_physical_plan()
+                .await
+                .expect("physical plan");
+            assert!(
+                find_scan(&plan).is_none(),
+                "{sql} on {partitions} partitions must be answered without a scan"
+            );
+            assert_eq!(
+                count_of(&ctx, plan).await,
+                expected,
+                "{sql} on {partitions}"
+            );
+        }
+        let sql = format!("SELECT foo1 FROM {table} LIMIT 2");
+        let plan = ctx
+            .sql(&sql)
+            .await
+            .expect("sql")
+            .create_physical_plan()
+            .await
+            .expect("physical plan");
+        let scan = find_scan(&plan).expect("an Iceberg scan in the plan");
+        assert_eq!(scan.limit(), Some(2), "{sql} on {partitions}");
+        let rows: usize = collect(Arc::clone(&plan), ctx.task_ctx())
+            .await
+            .expect("collect")
+            .iter()
+            .map(|batch| batch.num_rows())
+            .sum();
+        assert_eq!(rows, 2, "{sql} on {partitions}");
+    }
 }
 
 #[tokio::test]

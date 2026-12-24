@@ -61,6 +61,10 @@ impl ExecutionPlan for HeldConformExec {
         vec![&self.input]
     }
 
+    fn supports_limit_pushdown(&self) -> bool {
+        true
+    }
+
     fn with_new_children(
         self: Arc<Self>,
         mut children: Vec<Arc<dyn ExecutionPlan>>,
