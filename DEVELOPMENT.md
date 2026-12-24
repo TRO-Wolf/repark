@@ -247,15 +247,18 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
   runs instead of the old Rust and wheel jobs.
 - `cluster-nightly.yml` — `make rust-test-cluster` (the `cluster` feature), nightly from `main`
   against `staging` and by `workflow_dispatch`. Not a pull-request check (D24).
-- `timing-wheel.yml` — one release wheel for Linux x86-64 (`maturin build --release --locked`, no
-  cache), kept 14 days as the artifact `timing-wheel-manylinux-x86_64` with `commit.txt` (the
-  commit built, then its parents) and `sha256.txt`. It runs on every push to `staging` that changes
-  product code, on a pull request when the label `timing-wheel` is put on it (it then builds the
-  pull request merged into its base), and by `workflow_dispatch` once the file is on `main`. It
-  holds no secret and publishes nothing. It exists so that a change is timed against its base
-  without a release build on the workstation: time two wheels of this workflow against each
-  other, never one of them against a wheel built elsewhere, and never a wheel of the `ci`
-  profile. Not a required check.
+- `timing-wheel.yml` — one release wheel for Linux x86-64
+  (`maturin build --release --locked --jobs 2`, no cache), kept 14 days as the artifact
+  `timing-wheel-manylinux-x86_64` with `commit.txt` (the commit built, then its parents) and
+  `sha256.txt`. It runs on every push to `staging` that changes product code, on a pull request
+  when the label `timing-wheel` is put on it (it then builds the pull request merged into its
+  base), and by `workflow_dispatch` once the file is on `main`. It holds no secret and publishes
+  nothing. It exists so that a change is timed against its base without a release build on the
+  workstation: time two wheels of this workflow against each other, never one of them against a
+  wheel built elsewhere, and never a wheel of the `ci` profile. Its first two runs died in the
+  build with no compiler error, the first less than two minutes after four compiler processes had
+  started on large crates. The job therefore compiles with two, adds swap first and prints the free
+  memory every 30 seconds, so that the next failure can be read. Not a required check.
 - `iceberg-vendor.yml` — the vendored Iceberg crates' own tests, only when `vendor/iceberg-rust/`
   changes. Not a required check.
 - `taplo.yml`, `typos.yml`, `zizmor.yml` (workflow linter, blocking), `cargo-deny.yml`,

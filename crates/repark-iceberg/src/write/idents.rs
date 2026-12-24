@@ -5,26 +5,7 @@ pub fn quote_ident_spark(name: &str) -> String {
     format!("`{}`", name.replace('`', "``"))
 }
 
-/// Kind of path-escape reject for an identifier segment (shared needle table).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PathEscapeKind {
-    /// Segment is `.`, `..`, or contains `..` (traversal).
-    Traversal,
-    /// Segment contains `/` or `\` (path separator).
-    Separator,
-}
-
-/// Classify a warehouse-path segment against the shared path-escape needles.
-#[must_use]
-pub fn path_escape_kind(segment: &str) -> Option<PathEscapeKind> {
-    if segment == "." || segment == ".." || segment.contains("..") {
-        Some(PathEscapeKind::Traversal)
-    } else if segment.contains('/') || segment.contains('\\') {
-        Some(PathEscapeKind::Separator)
-    } else {
-        None
-    }
-}
+pub use iceberg::io::path_escape::{PathEscapeKind, path_escape_kind};
 
 /// Shared injection / path-escape probe strings (Spark/DF dialect + path-escape).
 pub mod probes {

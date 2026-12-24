@@ -21,6 +21,7 @@ mod failure;
 mod location;
 mod raw;
 mod redact;
+mod scheme_factory;
 mod storage;
 mod writer;
 
@@ -30,4 +31,8 @@ pub use client::{
 };
 pub use credentials::AwsSdkCredentials;
 pub use redact::{redact_url_query_values, redacted_location};
+pub use scheme_factory::{
+    GLUE_DEFAULT_CONFIGURED_SCHEME, S3TABLES_DEFAULT_CONFIGURED_SCHEME, file_io_for_location,
+    glue_default_storage_factory, s3tables_default_storage_factory, storage_factory_for_location,
+};
 pub use storage::{S3Storage, S3StorageFactory};
