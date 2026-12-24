@@ -27,6 +27,59 @@ async fn bare_session_without_extension_carries_df_54_1_subquery_guard() {
     );
 }
 
+#[tokio::test]
+async fn a_limited_min_or_max_order_keeps_every_group_whose_value_is_null() {
+    let session = ReparkSession::new().unwrap();
+    let options = session.context().copied_config().options().clone();
+    assert!(!options.optimizer.enable_topk_aggregation);
+    let rows: Vec<String> = (0..40)
+        .flat_map(|group| {
+            (0..3).map(move |row| {
+                if group % 4 == 0 {
+                    format!("({group}, CAST(NULL AS INT))")
+                } else {
+                    format!("({group}, {})", group * 10 + row)
+                }
+            })
+        })
+        .collect();
+    let source = format!("(VALUES {}) AS t(k, i)", rows.join(", "));
+    for (order, kept, nulls) in [
+        (
+            "min(i) AS m FROM {source} GROUP BY k ORDER BY m ASC NULLS FIRST LIMIT 4",
+            4,
+            4,
+        ),
+        (
+            "max(i) AS m FROM {source} GROUP BY k ORDER BY m DESC NULLS LAST LIMIT 35",
+            35,
+            5,
+        ),
+        (
+            "min(i) AS m FROM {source} GROUP BY k ORDER BY m ASC NULLS LAST LIMIT 35",
+            35,
+            5,
+        ),
+        (
+            "max(i) AS m FROM {source} GROUP BY k ORDER BY m DESC NULLS FIRST LIMIT 4",
+            4,
+            4,
+        ),
+    ] {
+        let query = format!("SELECT k, {}", order.replace("{source}", &source));
+        let frame = session.sql(&query).await.unwrap();
+        let plan = physical_text(&frame).await;
+        assert!(!plan.contains("lim=["), "{order}: {plan}");
+        let batches = frame.collect().await.unwrap();
+        let found: usize = batches.iter().map(|batch| batch.num_rows()).sum();
+        let empty: usize = batches
+            .iter()
+            .map(|batch| batch.column(1).null_count())
+            .sum();
+        assert_eq!((found, empty), (kept, nulls), "{order}");
+    }
+}
+
 /// The leaf-pushdown flag stays enabled; the wrapper scopes failures to `Unnest` paths.
 #[tokio::test]
 async fn bare_session_keeps_leaf_expression_pushdown_enabled() {

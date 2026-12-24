@@ -13,6 +13,7 @@ from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+from _spark_aggregate_frame_values_1_limits import limit_cells, limit_tables
 from _spark_aggregate_frame_values_1_nan import nan_cells, nan_tables
 from _spark_aggregate_frame_values_1_stat import stat_cells, stat_tables
 
@@ -158,6 +159,7 @@ def tables() -> dict[str, pa.Table]:
         found[f"grid_{arrangement.replace('-', '_')}"] = pa.table(columns)
     found.update(nan_tables())
     found.update(stat_tables())
+    found.update(limit_tables())
     return found
 
 
@@ -818,6 +820,7 @@ def cells() -> list[Cell]:
         + _grid_cells()
         + nan_cells()
         + stat_cells()
+        + limit_cells()
     )
 
 
