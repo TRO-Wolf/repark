@@ -357,3 +357,12 @@ The committed matrix's scalar subset, as measured from the raw files (MEASURED w
 7. Whether the `aws-acceptance` environment needs a per-run approval. Not read.
 8. The status of the signed-zero fix (section 8). Conflicting sources.
 9. The per-cell time c. Only the existing legs are measured; no G6 cell has run.
+
+## Result on the v1.5.8 release commit (2026-12-03)
+
+The release commit is `602eb6f71`. The G6 flat matrix, one run per catalog: 868 cells each, equal to the universe, 0 STOP labels, 0 harness faults in the records.
+
+- S3 Tables, run 47151755660: EQUAL 757, BOTH-REFUSED 84, DECLARED-STAGE-CREATE 27.
+- Glue, run 47155665106: EQUAL 774, BOTH-REFUSED 84, KNOWN-EMPTY-DML with FEWER-COMMIT 10.
+
+Neither run has a REFUSED-WHERE-SPARK-ACCEPTED cell. Against the 12-02 runs (S3 Tables 46794678684 on main b1d2afffb, Glue 46807346694), each run moved 6 cells from REFUSED-WHERE-SPARK-ACCEPTED to EQUAL and moved none off Spark. The declared classes are named in [kept-divergences.md](kept-divergences.md). The owner's words of 2026-12-04 about 00:35Z run G5 and G6 again on the v1.5.9 commit, where they bind ([rulings-2026-12-04.md](rulings-2026-12-04.md)).

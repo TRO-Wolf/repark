@@ -158,3 +158,12 @@ The cells cannot force a drop failure on S3 Tables, because that would need a de
 4. The S3 Tables drop-failure and cancellation readings (READ, not MEASURED).
 5. Whether the first-row failure leaves data files on Glue. AUD-025 measured hadoop only, where first-row execution left the metadata file and no data.
 6. The 15-minute estimate for the G5 job (INFERRED).
+
+## Result on the v1.5.8 release commit (2026-12-03)
+
+The release commit is `602eb6f71`. The G5 CTAS-failure cells, one run per catalog:
+
+- Glue, run 47146157657: 8 passed and 1 skipped.
+- S3 Tables, run 47146190594: 9 passed, on the second attempt after a Maven Central fetch failure on the first.
+
+The owner's words of 2026-12-04 about 00:35Z run G5 and G6 again on the v1.5.9 commit, where they bind ([rulings-2026-12-04.md](rulings-2026-12-04.md)).
