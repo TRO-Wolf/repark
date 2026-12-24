@@ -17,7 +17,7 @@ Catalog adapter tests. `catalog/mod.rs` declares `#[cfg(test)] mod tests;`.
   (`Contains 1 view(s).`).
   **ICE-POST-PUBLISH-OUTCOME-1 (2026-10-28):** `refresh_after_commit_without_a_registered_provider_states_the_change_is_committed` pins the `committed:` error text when no deferred provider can be installed (the catalog name is not registered).
 - `catalog.rs` — AWS-free unit battery: CTAS reality, builder validation, live-list staleness,
-  O(1) invalidation, scheme selection, span secret-hygiene, fork-patch proof, T6 residual pins.
+  O(1) invalidation, span secret-hygiene, fork-patch proof, T6 residual pins.
   The listing-cost pin counts catalog calls instead of wall-clock time: a call count is
   deterministic under box load, while an elapsed-time ratio cannot tell a regression from a
   noisy neighbour.
@@ -26,27 +26,7 @@ Catalog adapter tests. `catalog/mod.rs` declares `#[cfg(test)] mod tests;`.
   `LineageColumnsTableProvider`: `row_id_read_after_add_column_null_fills_the_added_column`
   and `row_id_read_after_swapping_two_names_reads_each_field_by_id` (projection and a
   `WHERE v = 'a'` filter) hold the rows under the current schema.
-- `io_stats.rs` — **ICE-READ-PERF-0 (2026-09-19):** the counting-layer pins. Every op kind
-  counts once with its bytes (local FS under the wrapper); ranged reads count the RETURNED
-  length (a stub `FileRead` whose `read(0..1000)` returns 10 bytes counts 1 request / 10 bytes —
-  round 2, verifier finding F-MUT-5A: local in-bounds reads cannot tell the two apart); a ranged
-  read on a data or delete file that ends on the Parquet `PAR1` / Puffin `PFA1` tail magic is a
-  `footer_read`, every other ranged read (and every ranged read on another class) stays
-  `ranged_read`; every counter cell is 64-byte aligned (`size_of` = cells × 64);
-  `InputFile` / `OutputFile` / `writer()` obtained through the wrapper still count; the Glue and
-  S3 Tables defaults are the fork's `s3a` / `s3` `S3StorageFactory` and the counted builders keep
-  their prop errors (called with `CatalogCaches::disabled()` since ICE-CATALOG-CACHE-1); the classifier over literal paths, over every file a memory-catalog INSERT
-  writes, and over the names the `pos-del` / `dv` generators produce; a scan reads data-file
-  ranges through the counter; a second `load_table` with the metadata cache on reads fewer
-  metadata JSON documents than with it off; clones share one counter set.
-  The scan pin sums rows with `RecordBatch::num_rows` (clippy `redundant_closure_for_method_calls`).
-  Round 3 (verifier finding F-MUT-D): the fork's `Storage` trait (`43fcd243`) defaults two
-  methods, `write_new` (the default is `exists` then `write`) and `list` (the default is
-  `FeatureUnsupported`). `every_defaulted_storage_method_delegates_to_the_inner_storage` wraps a
-  stub whose `write_new` and `list` succeed and record the call, while its `exists` and `write`
-  error. The wrapper must reach the stub's own `write_new` and `list` once each, and count one
-  data-file write of 12 bytes and one list. Dropping either override, or re-spelling
-  `write_new` as `exists` + `write`, reds it (2026-09-19).
+- `io_stats.rs` — the counter pins on a session catalog: the Glue and S3 Tables counted builders answer as the plain builders; the classifier reads the paths RePark writes; a scan reads data-file ranges through the counter; a second load with the metadata cache on reads fewer metadata documents; clones share one counter set. Unit tests of the counters are in `vendor/iceberg-rust/crates/io/src/io_stats_tests.rs`.
 - `cache_wiring.rs` — **ICE-CATALOG-CACHE-1 (2026-09-19):** the cache-wiring pins, offline. A
   recording `CacheWiredBuilder` proves what `wire_caches` passes (the session's metadata `Arc`,
   the manifest bytes, the credential context; nothing when disabled; each switch alone); real
@@ -101,9 +81,8 @@ Catalog adapter tests. `catalog/mod.rs` declares `#[cfg(test)] mod tests;`.
   **SOURCE-URL-REDACT-1 fold 1 (2026-10-06):** `memory_catalog_span_masks_a_password_in_the_warehouse`.
 - `lineage_columns.rs` — **V3-4 critic:** stored `_row_id` wins over `first_row_id +` pos;
   `WHERE id = lit` keeps matching lineage rows; `try_new_with_snapshot` is absent.
-- `no_overwrite.rs` — **RP-55 fold (2026-09-27, critic V-001):** a first `writer()` on a fresh
-  path succeeds; a second `writer()` on an existing path fails `Unexpected` with the same text
-  `write()` refuses with.
+- `no_overwrite.rs` — gone. Its two tests are in `vendor/iceberg-rust/crates/io/src/no_overwrite_storage_tests.rs`.
+- `neutral_errors.rs` — every location error and every cache-setting error reaches each entry point as the same planning error.
 - `encryption_guard.rs` — **ENC-1 fold 1 (2026-10-09):** the guard's own pins, with no
   entry check in the way: a keyed table handle creates no data, delete, puffin, manifest,
   manifest-list or stats file and does write a `.metadata.json`; an unkeyed or

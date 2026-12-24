@@ -56,62 +56,9 @@ Source comments retain only API and safety contracts; implementation narration i
   `CatalogCaches::disabled()`. `memory_catalog_cached` delegates to the crate-private
   `memory_catalog_wired(warehouse, caches, props)`, whose extra props are the offline stand-in the scope
   pins drive.
-- `io_stats.rs` — **ICE-READ-PERF-0 (2026-09-19):** the Iceberg I/O counters. `IcebergIoCounters`
-  holds one pair of relaxed `AtomicU64` (requests, bytes) per operation kind (`IcebergIoOp`:
-  exists, metadata/HEAD, whole read, ranged read, footer read, write, delete, list) and per file class
-  (`IcebergFileClass`: table metadata JSON, manifest list, manifest, data file, delete file,
-  other). `snapshot()` returns an `IcebergIoStats` value (`get` / `by_op` / `by_class` /
-  `total`); `reset()` zeroes every cell — a snapshot taken during a reset is not atomic across
-  cells, which the bench never needs. `classify_iceberg_path` reads only the path:
-  `*.metadata.json[.gz]` is table metadata; an `.avro` in a `metadata/` directory is a manifest
-  list when it starts `snap-`, else a manifest; `.parquet` / `.orc` / `.avro` elsewhere is a data
-  file unless the name marks deletes (`pos-del*` — RePark's position-delete writer —, `eq-del*`,
-  `dv-*` — the fork's DV writer —, or Spark's `*-deletes.*`); a `.puffin` outside `metadata/` or
-  with a delete name is a delete file; everything else (`version-hint.text`, a stats puffin) is
-  `other`.
-  The classifier matches on the lower-cased extension after the `*.metadata.json[.gz]` check;
-  `by_op` / `by_class` / `total` saturate instead of wrapping.
-  **Round 2 (2026-09-19):** each cell is `#[repr(align(64))]` so no two cells share a cache line
-  (8 × 6 cells × 64 B = 3 KiB per session; the concurrent bench mode hammers the data-file cell).
-  **Footer vs page** (`ranged_read_op`): a ranged read on a data or delete file whose returned
-  bytes END with the Parquet tail magic `PAR1` or the Puffin tail magic `PFA1` is a
-  `footer_read`; every other ranged read is a `ranged_read` (on data files: column pages, and a
-  page-index or oversize-footer read beyond the prefetched tail). Why this rule: the wrapper
-  never learns a file's size (the fork hands the manifest's `file_size_in_bytes` to the Parquet
-  reader, not to `Storage::reader`), and a Parquet / Puffin file ends with its magic, so "the read
-  ended on the tail magic" is "the read ended at the end of the file" without a HEAD request.
-  The fork's footer read is exactly that read: `ParquetMetaDataReader` with the 512 KiB prefetch
-  hint fetches `[size − hint, size)` (or the whole file when it is smaller). The rule survives a
-  footer cache: with prefetched metadata the reader's first read is a page read and stays a page
-  read (a "first read of each reader" rule would count it as a footer). Limits, stated: a page
-  range that happens to end on those four bytes counts as a footer (a 2⁻³² event on compressed
-  pages; the bed's string columns are lower-case hex and `cat_<n>`, which cannot spell `PAR1`);
-  a failed read counts as `ranged_read` with 0 bytes; ORC and Avro data files have no tail magic,
-  so all their reads stay `ranged_read`.
-- `counting_storage.rs` — **ICE-READ-PERF-0 (2026-09-19):** `CountingStorageFactory` wraps any
-  fork `StorageFactory`; the `Storage` it builds (`CountingStorage`) delegates every call to the
-  inner storage and records it. One request per `exists` / `metadata` / `read` / `write` /
-  `write_new` / `delete` / `delete_prefix` / `list`; a `reader()` open is free and every
-  `FileRead::read(range)` on it is one ranged-read (or footer-read) request of the RETURNED length,
-  never the requested span; the file class is computed once at `reader()` / `writer()` and kept
-  on the wrapper, so the per-read path allocates nothing and classifies nothing; a `writer()`
-  records bytes per chunk and one write request at `close`. Bytes count only what a call
-  returned or sent. `new_input` / `new_output` hand out `InputFile` / `OutputFile` over a clone of
-  the COUNTING storage — over the inner one, every manifest and data-file read would escape (a
-  mutation to that shape reds five pins). The fork's `Storage` / `StorageFactory` traits are
-  `typetag` traits; the impls write the two hidden `typetag_name` / `typetag_deserialize` items
-  by hand (no `typetag` dependency) and serialize as `{"type": …, "inner": <inner>}`; they are
-  never registered for deserialization. `glue_default_storage_factory()` (`s3a`) and
-  `s3tables_default_storage_factory()` (`s3`) restate the fork defaults
-  (`catalog/glue/src/catalog.rs:253`, `catalog/s3tables/src/catalog.rs:235` at fork `43fcd243`) so
-  the wrapped factory is byte-identical to today's. A fork repin re-reads those two lines.
-- `no_overwrite_storage.rs` — **AWS-ACCEPT-REPLACE-1 (2026-09-27):** `NoOverwriteStorageFactory`
-  wraps any fork `StorageFactory`; the `Storage` it builds (`NoOverwriteStorage`) delegates every
-  call to the inner storage except `write` and `writer`, which refuse with `Unexpected` when the
-  path already exists (`write_new` stays a plain delegate: it is exclusive-create by contract).
-  S3 table buckets refuse an in-place metadata rewrite with 412 while local stores accept
-  it, so the wrapper reproduces the table-bucket contract on `LocalFs` and the Spark-door OR
-  REPLACE pin commits through it. Test-only: no product path builds it.
+- `io_stats.rs` — gone. The I/O counters are in `vendor/iceberg-rust/crates/io/src/io_stats.rs`, and `mod.rs` re-exports them.
+- `counting_storage.rs` — gone. The counting wrapper is in `vendor/iceberg-rust/crates/io/src/counting_storage.rs`. The default factories it wraps are in `vendor/iceberg-rust/crates/storage/object_store/src/scheme_factory.rs`.
+- `no_overwrite_storage.rs` — gone. The wrapper is in `vendor/iceberg-rust/crates/io/src/no_overwrite_storage.rs`.
 - `encryption_guard.rs` — **ENC-1 fold 1 (2026-10-09):** the two places every Iceberg write
   passes, guarded by construction. `EncryptionGuardCatalog::install(inner)` wraps a catalog;
   the three builders in `builders.rs` return through it, so every catalog a session holds is
@@ -125,8 +72,8 @@ Source comments retain only API and safety contracts; implementation narration i
   file, puffin file, manifest, manifest list and stats file of this tree and of the fork is
   opened through the table handle's `FileIO`, so a refused write opens no file and leaves no
   orphan. Reads, `exists`, `list` and deletes pass the answer through, but a service refusal comes
-  back as one message with the service's own code and message (`service_error.rs`), and a name the
-  service would refuse (`service_names.rs`) is refused before the call; expiry and orphan sweeps
+  back as one message with the service's own code and message (`service_error`), and a name the
+  service would refuse (`ServiceNames`) is refused before the call; expiry and orphan sweeps
   still run). **The one exception, named narrowly:** a table-metadata JSON file (fold 2 below binds it to
   the table's metadata directory) is written. That is the table-metadata JSON of the
   commits the interim ruling allows (expiry, ref moves, ALTER, UNSET of the key itself); the
@@ -206,18 +153,14 @@ Source comments retain only API and safety contracts; implementation narration i
      AWS here.
   `base_is_keyed` holds the "no base table on the commit" branch (it loads from the
   wrapped catalog) so that a pin can reach it: the fork never builds such a commit.
-- `files.rs` — **ICE-PROCS-ROUTE-1 (2026-09-19):** `write_text_file(file_io, path,
-  contents)` writes one small text object through the table's fork `FileIO`
-  (the Spark `rewrite_table_path` copy-plan file list). The helper lives here,
-  not in the Spark door, because this crate already carries the buffer-type
-  dependency and the door must not gain one for a single write.
+- `files.rs` — gone. `write_text_file` is in `vendor/iceberg-rust/crates/io/src/files.rs`, and `mod.rs` re-exports it.
 - `cache_wiring.rs` — **ICE-CATALOG-CACHE-1 (2026-09-19):** the one place a builder receives the
   session's caches. `CacheWiredBuilder` (crate-private) maps three calls onto the fork's
   inherent methods of `MemoryCatalogBuilder`, `GlueCatalogBuilder` and `S3TablesCatalogBuilder`
   (`with_table_metadata_cache`, `with_shared_object_cache_bytes`,
   `with_cache_credential_context`); `wire_caches(builder, caches, props)` passes the metadata
   handle when the cache is on, the manifest bytes when nonzero, and — only with the metadata
-  handle — the credential context `cache_credential_context(props)`, which is the fork's public
+  handle — the credential context `cache_credential_context(props)` (`cache_credential.rs` in the vendored base catalog), which is the fork's public
   `CacheScope::credential_context_from_props` (selectors only: access key id, profile, assume-role
   ARN / session name / external id; never a secret, never region). No selector → no context →
   the fork's per-instance scope for an injected factory. Why RePark may name the context although
@@ -291,13 +234,7 @@ Source comments retain only API and safety contracts; implementation narration i
   Creation is not cacheable: `CREATE TABLE` and CTAS read back the metadata document they wrote, so each
   makes one metadata read with the cache on or off.
   touched move in the commits that touched their directories.
-- `location.rs` — namespace-location key identity (`NAMESPACE_LOCATION_PROPERTY` `"location"` /
-  `NAMESPACE_LOCATION_URI_PROPERTY` `"location_uri"`; `resolve_namespace_location` read
-  precedence + `mirror_namespace_location_keys` unidirectional non-clobbering dual-write) and
-  scheme-based FileIO selection (`storage_factory_for_location` / `file_io_for_location`:
-  `s3://`/`s3a://` → the fork's object_store S3 factory; `file://`/bare **absolute** path → LocalFs;
-  anything else — unknown scheme, single-slash typo `s3:/…`, relative/empty path — fails loud,
-  never a silent LocalFs).
+- `location.rs` — the namespace-location keys and their helpers are in `vendor/iceberg-rust/crates/io/src/location.rs`, re-exported here with `file_io_from`. Three wrappers stay here and turn that neutral error into a planning error: `storage_factory_for_location`, `file_io_for_location`, and `classify_location_backend` under test. The scheme factory is in `vendor/iceberg-rust/crates/storage/object_store/src/scheme_factory.rs`.
 - `changelog.rs` — **ICE-CHANGELOG-1 (2026-09-20):** `ChangelogTableProvider` serves the
   `t.changes` relation on both doors. It calls the fork's `Table::incremental_changelog_scan`
   plus the fork's new `ChangelogReader`, so the three reserved columns come from ONE definition
@@ -453,17 +390,8 @@ Source comments retain only API and safety contracts; implementation narration i
   and returns a schema per name that reads the catalog at each call (`asked` caches those, `registered`
   holds names registered by hand, `SchemaWrap` wraps them). `session_tables/mod.rs` builds it;
   `provider.rs` and `repark-spark`'s `view_ddl/read.rs` downcast to it.
-- `service_error.rs` — turns a catalog service's own failure into the message RePark shows:
-  `listing_failure`, `load_failure`, `placed_load_failure`, `placed_failure`, `refused_request` and
-  `start_failure` restate an `Unexpected` or `DataInvalid` error with the service's code and message
-  (its HTTP status when it sends no code). `refused_for_permission` returns the access-denied text;
-  `is_absent` and `says_absent` tell a not-found answer from a failure. `UnlistedNamespaces` remembers
-  the namespaces whose listing the service refused, and a load failure in one of them is restated with
-  its table name.
-- `service_names.rs` — `ServiceNames` (Glue or S3 Tables) and the name checks made before a call:
-  `absent_table` refuses a table identifier whose namespace is not one part (`Invalid table identifier`);
-  for S3 Tables, `absent_namespace` refuses a namespace that is not one part and `nested_namespace`
-  refuses hierarchical names. `encryption_guard.rs` makes these checks.
+- `service_error.rs` — gone. The helpers are in `vendor/iceberg-rust/crates/catalog/base/src/catalog/service_error.rs`; `mod.rs` imports them as `service_error`.
+- `service_names.rs` — gone. `ServiceNames` and its name checks are in `vendor/iceberg-rust/crates/catalog/base/src/catalog/service_names.rs`; `encryption_guard.rs` makes these checks.
 - `unlisted_schema.rs` — `unlisted_schema` builds the namespace schema whose tables are not listed up
   front: `table(name)` asks the catalog for that one table, and `table_names` returns the namespace's last
   listing (kept in `KeptListings`) plus the tables this session has resolved. `TableListing` names what a
@@ -480,21 +408,10 @@ Source comments retain only API and safety contracts; implementation narration i
   `_pos`/`_row_id`/empty projections and file-prune-only scans never re-split. The RePark
   pins skip until the RP-14 pin bump carries F-27; the bump is the orchestrator's step, not
   this unit's.
-- `hadoop/` — the Hadoop-layout warehouse catalog (`HadoopCatalog`, built by `path_catalog`): each table is a directory of version files under `metadata/`, found through `version-hint.text`. Its files:
-  - `mod.rs` — `HadoopCatalog`, its lookups (`find`, `load_once`, `current`) and its metadata, manifest and footer cache handles.
-  - `catalog_impl.rs` — the `Catalog` trait for `HadoopCatalog`: namespace, table and view operations.
-  - `layout.rs` — `WarehouseLayout`, its directory kinds (`DirectoryKind`), dropped-directory names and path checks (`safe_segment`).
-  - `versions.rs` — the metadata file names, the hint read (`read_version_hint`) and the newest listed version.
-  - `storage.rs` — `TableStorageFactory` and `TableStorage`; `publish_next_version` writes the next version exclusively.
-  - `commit.rs` — the commit path: `publish_beside` writes a new version, and `refuse_version_gap` refuses a commit into a gap.
-  - `publish.rs` — `StagedFile::beside`, which stages bytes next to their target; `require` checks the file still has its recorded identity.
-  - `drop.rs` — `remove_table`, which unlinks a linked table or sets an own directory aside and discards it.
-  - `identity.rs` — `VersionFile`, a version file's stat and header, used to tell whether it is still the same file.
-  - `tests.rs` — the `Bed` fixture and catalog-level tests: a second catalog reading the same tables, concurrent commits, version gaps, namespaces.
-  - `tests/` — `drops.rs` (drops, links and namespace paths), `lookups.rs` (lookups while a name is dropped or created), `lost.rs` (tables that lost a file), `races.rs` (drops and creates racing commits and staged versions), `recreated.rs` (a dropped and recreated table; a change prepared on the old one is refused).
+- `hadoop/` — the local Hadoop-layout catalog is in `vendor/iceberg-rust/crates/catalog/base/src/catalog/hadoop/`, and `mod.rs` re-exports it. The tests that need this crate's write path or a DataFusion session stay here: `tests.rs` and `tests/` (`lookups.rs`, `lost.rs`, `races.rs`, `recreated.rs`, `refused.rs`).
 - [tests/](tests/map.md) — G17 wrapper pins and the file-backed unit battery (all AWS-free): CTAS reality, AWS-builder
   validation + namespace construction, live-list staleness pins, O(1) invalidation pins,
-  scheme-selection + key-identity partitions, span secret-hygiene pins, the fork-patch
+  span secret-hygiene pins, the fork-patch
   proof test (`fork_patch_in_effect_deletefilter_is_public` — names a fork-only public symbol,
   cannot compile against crates.io iceberg 0.9.1), and **RP-1 / C-011** T6 residual pins
   against the fork's lazy name-directory (`full_rebuild_lists_every_namespace` plus the
