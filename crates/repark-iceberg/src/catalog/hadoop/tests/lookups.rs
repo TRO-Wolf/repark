@@ -105,6 +105,62 @@ async fn every_lookup_ends_with_the_table_that_is_there_or_none_while_the_name_i
         .expect("nothing is left");
 }
 
+async fn staged_create(catalog: &HadoopCatalog, location: &str) -> iceberg::Result<()> {
+    let creation = TableCreation {
+        location: Some(location.to_string()),
+        ..creation("t")
+    };
+    let staged =
+        crate::catalog::begin_staged_create(catalog.file_io.clone(), name("t"), creation).await?;
+    commit_staged(staged, Vec::new(), catalog).await.map(|_| ())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 6)]
+async fn a_staged_create_ends_with_the_table_or_words_to_act_on_while_the_name_is_dropped_and_created()
+ {
+    const ATTEMPTS: usize = 300;
+    let bed = Arc::new(Bed::new());
+    bed.with_table().await;
+    let location = bed.path("ns/t").to_str().expect("utf-8").to_string();
+    let stop = Arc::new(AtomicBool::new(false));
+    let attempts = Arc::new(AtomicUsize::new(0));
+    let created = Arc::new(AtomicUsize::new(0));
+    let mut tasks = Vec::new();
+    for _ in 0..3 {
+        let catalog = bed.catalog().await;
+        let (stop, attempts) = (Arc::clone(&stop), Arc::clone(&attempts));
+        let (created, location) = (Arc::clone(&created), location.clone());
+        tasks.push(tokio::spawn(async move {
+            while !stop.load(Ordering::Relaxed) {
+                match staged_create(&catalog, &location).await {
+                    Ok(()) => {
+                        created.fetch_add(1, Ordering::Relaxed);
+                    }
+                    Err(error) => assert!(expected(Entry::Create, &error), "{error}"),
+                }
+                attempts.fetch_add(1, Ordering::Relaxed);
+                tokio::task::yield_now().await;
+            }
+        }));
+    }
+    let churn = bed.catalog().await;
+    let mut count = 0;
+    while attempts.load(Ordering::Relaxed) < ATTEMPTS
+        && tasks.iter().any(|task| !task.is_finished())
+    {
+        count += 1;
+        if let Err(error) = call(&churn, Entry::Drop, count).await {
+            assert!(expected(Entry::Drop, &error), "churn: {error}");
+        }
+        tokio::task::yield_now().await;
+    }
+    stop.store(true, Ordering::Relaxed);
+    for task in tasks {
+        task.await.expect("a session");
+    }
+    assert!(created.load(Ordering::Relaxed) > 0);
+}
+
 #[tokio::test]
 async fn a_version_gap_is_a_damaged_table_only_while_the_base_is_the_file_the_commit_read() {
     let bed = Bed::new();
