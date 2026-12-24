@@ -53,6 +53,7 @@ jobs:
           if [ "$size_gb" -gt 0 ] && sudo dd if=/dev/zero of="$target/timing-swap" bs=1M count="$((size_gb * 1024))" status=none && sudo chmod 600 "$target/timing-swap" && sudo mkswap "$target/timing-swap" && sudo swapon "$target/timing-swap"; then
             echo "swap added: ${size_gb} GiB on $target"
           else
+            sudo rm -f "$target/timing-swap" || true
             echo "no swap added: ${free_gb} GiB free on $target"
           fi
           free -m

@@ -21,6 +21,12 @@ EXPECTED_PRODUCT_PATHS: tuple[str, ...] = (
     ".cargo/**",
     ".github/workflows/timing-wheel.yml",
 )
+SAMPLER = (
+    "          before-script-linux: |\n"
+    '            (while true; do echo "memory $(date -u +%H:%M:%S) '
+    "$(grep -E '^(MemAvailable|SwapFree):' /proc/meminfo | tr -s ' ' | tr '\\n' ' ')"
+    "load $(cut -d' ' -f1 /proc/loadavg)\"; sleep 30; done) &\n"
+)
 FORBIDDEN_PATTERNS: tuple[tuple[str, str], ...] = (
     ("pull_request_target", r"pull_request_target"),
     ("a tag trigger", r"(?m)^\s+tags:"),
@@ -47,9 +53,11 @@ REQUIRED_LINES: tuple[tuple[str, str], ...] = (
         "          args: --release --locked --jobs 2 --out dist\n",
     ),
     ("no swap is added before the build", 'sudo swapon "$target/timing-swap"'),
+    ("a refused swap file is left on the disk", 'sudo rm -f "$target/timing-swap" || true\n'),
+    ("the build does not print the free memory every 30 seconds", SAMPLER),
     (
-        "the build does not print the free memory",
-        "grep -E '^(MemAvailable|SwapFree):' /proc/meminfo",
+        "the memory is not printed after a failure",
+        "      - name: memory after the build\n        if: always()\n",
     ),
     ("the build is not in the manylinux container", "          manylinux: auto\n"),
     ("the compiler cache is not off", '          sccache: "false"\n'),
@@ -106,6 +114,11 @@ def test_doctored_timing_wheel_fails() -> None:
         ("--locked --jobs 2 --out", "--locked --jobs 4 --out", "not a locked release"),
         (' && sudo swapon "$target/timing-swap"', "", "no swap is added"),
         ("grep -E '^(MemAvailable|SwapFree):' /proc/meminfo", "true", "the free memory"),
+        ("sleep 30; done) &\n", "sleep 30; done)\n", "the free memory"),
+        ("sleep 30; done", "sleep 3000; done", "the free memory"),
+        ("            (while true; do", "            # (while true; do", "the free memory"),
+        ("        if: always()\n", "", "after a failure"),
+        ('            sudo rm -f "$target/timing-swap" || true\n', "", "left on the disk"),
         ('          sccache: "false"\n', '          sccache: "true"\n', "the compiler cache"),
         ("assert not _native.__debug_assertions__; ", "", "debug assertions"),
         ('      - "vendor/**"\n', "", "the push paths"),
