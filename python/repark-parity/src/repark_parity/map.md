@@ -23,6 +23,7 @@ The `repark_parity` package — the parity comparison core. See [../../map.md](.
   path accepts nested list/struct/map columns via total canonical row keys + map entry
   normalization; flat schemas keep the historical `sort_by` path (no golden re-record).
 - `sql.py` — dependency-free, quote-only SQL escaping for standalone parity benchmarks.
+- `_hang_guard.py` — the pytest plugin that names, dumps and ends a hung test; see [the CI hang guard](../../../../docs/perf/ci-hang-guard-2026-12-24.md).
 - [recorder/](recorder/map.md) — the Spark recorder (engine unit F6a): requests in, answers in the one
   stored form with provenance and a digest, read by `crates/repark-testkit`.
 - [scoreboard/](scoreboard/map.md) — the Spark-door scoreboard harness (2026-11-27): replay a package

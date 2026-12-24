@@ -238,8 +238,8 @@ py-format-check: ## ruff format --check
 py-test: ## Parity-harness tests (isolated env; no native build) — mirrors ci.yml python step
 	PYTHONPATH=python/repark-parity/src \
 		uv run --no-project --with pyarrow --with pytest --with 'pydantic>=2.10,<3' \
-		--with 'fastavro>=1.12,<2' --with 'pytest-xdist>=3.6,<4' \
-		pytest python/repark-parity/tests -q -n 4
+		--with 'fastavro>=1.12,<2' --with 'pytest-xdist>=3.6,<4' --with 'pytest-timeout>=2.3,<3' \
+		pytest python/repark-parity/tests -q -n 4 -p repark_parity._hang_guard --timeout=240
 
 .PHONY: parity
 parity: py-test ## Run the Spark-parity differential harness (alias)
