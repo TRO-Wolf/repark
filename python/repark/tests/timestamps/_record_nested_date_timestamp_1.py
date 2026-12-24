@@ -29,7 +29,11 @@ def _seed() -> str:
     rids = [rid for rid, _, _ in ROWS]
     zoned = [None if wall is None else f"dt.datetime{wall!r}" for _, wall, _ in ROWS]
     days = [None if day is None else f"dt.date{day!r}" for _, _, day in ROWS]
-    stamps = "[" + ",".join("None" if v is None else f"{v}.replace(tzinfo=dt.timezone.utc)" for v in zoned) + "]"
+    stamps = (
+        "["
+        + ",".join("None" if v is None else f"{v}.replace(tzinfo=dt.timezone.utc)" for v in zoned)
+        + "]"
+    )
     walls = "[" + ",".join("None" if v is None else v for v in zoned) + "]"
     dates = "[" + ",".join("None" if v is None else v for v in days) + "]"
     return (
@@ -118,18 +122,29 @@ def _forms() -> list[tuple[str, dict]]:
             for wrap, text in wraps.items():
                 sql = form.format(L=text.format(x=column), R=text.format(x="d"))
                 chosen.append(
-                    (f"{name}.{wrap}.{family}", {"sql": f"SELECT rid, {sql} AS v FROM audit_nested"})
+                    (
+                        f"{name}.{wrap}.{family}",
+                        {"sql": f"SELECT rid, {sql} AS v FROM audit_nested"},
+                    )
                 )
         for name, form in ARRAY_FORMS.items():
             for wrap, text in INNER.items():
                 sql = form.format(L=text.format(x=column), R=text.format(x="d"))
                 chosen.append(
-                    (f"{name}.{wrap}.{family}", {"sql": f"SELECT rid, {sql} AS v FROM audit_nested"})
+                    (
+                        f"{name}.{wrap}.{family}",
+                        {"sql": f"SELECT rid, {sql} AS v FROM audit_nested"},
+                    )
                 )
         for name, form in COMPARE_FORMS.items():
             for wrap, text in PLAN_WRAPS.items():
                 sql = form.format(L=text.format(x=column), R=text.format(x="d"))
-                chosen.append((f"{name}.{wrap}.{family}", {"sql": f"SELECT rid, {sql} AS v FROM audit_nested"}))
+                chosen.append(
+                    (
+                        f"{name}.{wrap}.{family}",
+                        {"sql": f"SELECT rid, {sql} AS v FROM audit_nested"},
+                    )
+                )
         for name, form in PLAN_FORMS.items():
             for wrap, text in PLAN_WRAPS.items():
                 sql = form.format(
@@ -140,19 +155,28 @@ def _forms() -> list[tuple[str, dict]]:
                 )
                 chosen.append((f"{name}.{wrap}.{family}", {"sql": sql}))
         for wrap, text in PLAN_WRAPS.items():
-            literal = "TIMESTAMP '2024-01-02 03:04:05'" if column == "ts" else "TIMESTAMP_NTZ '2024-01-02 03:04:05'"
+            literal = (
+                "TIMESTAMP '2024-01-02 03:04:05'"
+                if column == "ts"
+                else "TIMESTAMP_NTZ '2024-01-02 03:04:05'"
+            )
             rows = ", ".join(
                 f"({index}, {text.format(x=value)})"
                 for index, value in enumerate(
                     (literal, "DATE '9999-12-31'", "DATE '2024-01-02'", "CAST(NULL AS DATE)")
                 )
             )
-            chosen.append((f"values.{wrap}.{family}", {"sql": f"SELECT * FROM VALUES {rows} AS t(rid, v)"}))
+            chosen.append(
+                (f"values.{wrap}.{family}", {"sql": f"SELECT * FROM VALUES {rows} AS t(rid, v)"})
+            )
         for name, form in FRAME_FORMS.items():
             for wrap, text in FRAME_WRAPS.items():
                 py = form.format(L=text.format(x=column), R=text.format(x="d"))
                 chosen.append(
-                    (f"frame-{name}.{wrap}.{family}", {"py": py, "setup": ["df = s.table('audit_nested')"]})
+                    (
+                        f"frame-{name}.{wrap}.{family}",
+                        {"py": py, "setup": ["df = s.table('audit_nested')"]},
+                    )
                 )
     return chosen
 
