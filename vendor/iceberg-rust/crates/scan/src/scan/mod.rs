@@ -4892,7 +4892,9 @@ pub mod tests {
             .with_file_prune_only(filter.clone())
             .build();
         for outcome in [after, before] {
-            let error = outcome.err().expect("a write scan must refuse a row cap");
+            let Err(error) = outcome else {
+                panic!("a write scan must refuse a row cap");
+            };
             assert!(
                 error.to_string().contains("cannot stop at a row cap"),
                 "{error}"
