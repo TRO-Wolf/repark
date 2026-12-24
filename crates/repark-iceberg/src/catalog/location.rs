@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use datafusion::error::{DataFusionError, Result};
 use iceberg::io::{FileIO, FileIOBuilder, LocalFsStorageFactory, StorageFactory};
-use iceberg_storage_opendal::OpenDalStorageFactory;
+use iceberg_storage_object_store::S3StorageFactory;
 
 /// Namespace warehouse key documented by `RePark` and Java's Glue catalog.
 pub const NAMESPACE_LOCATION_PROPERTY: &str = "location";
@@ -41,8 +41,9 @@ pub fn mirror_namespace_location_keys<S: BuildHasher>(properties: &mut HashMap<S
 pub(crate) enum LocationBackend {
     /// `file://` or a bare **absolute** filesystem path → native local-filesystem storage.
     LocalFs,
-    /// `s3://` / `s3a://` → the fork's OpenDAL S3 storage.
-    ObjectStoreS3 { configured_scheme: String },
+    ObjectStoreS3 {
+        configured_scheme: String,
+    },
 }
 
 /// Classify a location as S3, local filesystem, or a loud unsupported-form error.
@@ -104,10 +105,7 @@ pub fn storage_factory_for_location(location: &str) -> Result<Arc<dyn StorageFac
     match classify_location_backend(location)? {
         LocationBackend::LocalFs => Ok(Arc::new(LocalFsStorageFactory)),
         LocationBackend::ObjectStoreS3 { configured_scheme } => {
-            Ok(Arc::new(OpenDalStorageFactory::S3 {
-                configured_scheme,
-                customized_credential_load: None,
-            }))
+            Ok(Arc::new(S3StorageFactory::new(configured_scheme)))
         }
     }
 }

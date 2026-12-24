@@ -37,9 +37,7 @@ use super::write_attempt::{AttemptFiles, RecordingStorage, WriteAttempt};
 /// appropriate for the storage backend being used.
 ///
 /// This crate provides native support for local filesystem (`file://`) and
-/// memory (`memory://`) storage. For extensive storage backend support (S3, GCS,
-/// OSS, Azure, etc.), use the
-/// [`iceberg-storage-opendal`](https://crates.io/crates/iceberg-storage-opendal) crate.
+/// memory (`memory://`) storage.
 ///
 /// # Example
 ///

@@ -67,4 +67,4 @@ async fn main() -> Result<()> {
 
 ## Storage Backends
 
-For storage backend support (S3, GCS, local filesystem, etc.), use the [`iceberg-storage-opendal`](https://crates.io/crates/iceberg-storage-opendal) crate. See its [README](../storage/opendal/README.md) for available backends and feature flags.
+For S3 storage, use the `iceberg-storage-object-store` crate in `crates/storage/object_store`, which runs on the `object_store` crate. Local files and memory are in the io crate.

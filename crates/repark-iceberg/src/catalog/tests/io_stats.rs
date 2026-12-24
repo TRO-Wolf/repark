@@ -13,7 +13,7 @@ use iceberg::writer::file_writer::location_generator::{
     DefaultFileNameGenerator, DefaultLocationGenerator, FileNameGenerator, LocationGenerator,
 };
 use iceberg::{Catalog, NamespaceIdent, TableCreation, TableIdent};
-use iceberg_storage_opendal::OpenDalStorageFactory;
+use iceberg_storage_object_store::S3StorageFactory;
 use tempfile::TempDir;
 
 fn counting_file_io(counters: &Arc<IcebergIoCounters>) -> FileIO {
@@ -434,24 +434,13 @@ async fn input_and_output_files_from_the_wrapper_still_count() {
 
 #[test]
 fn glue_and_s3tables_factories_are_the_fork_defaults() {
-    let OpenDalStorageFactory::S3 {
-        configured_scheme,
-        customized_credential_load,
-    } = glue_default_storage_factory()
-    else {
-        panic!("the Glue default must be the OpenDAL S3 factory");
-    };
-    assert_eq!(configured_scheme, "s3a");
-    assert!(customized_credential_load.is_none());
-    let OpenDalStorageFactory::S3 {
-        configured_scheme,
-        customized_credential_load,
-    } = s3tables_default_storage_factory()
-    else {
-        panic!("the S3 Tables default must be the OpenDAL S3 factory");
-    };
-    assert_eq!(configured_scheme, "s3");
-    assert!(customized_credential_load.is_none());
+    assert_eq!(glue_default_storage_factory(), S3StorageFactory::new("s3a"));
+    assert_eq!(glue_default_storage_factory().configured_scheme(), "s3a");
+    assert_eq!(
+        s3tables_default_storage_factory(),
+        S3StorageFactory::new("s3")
+    );
+    assert_eq!(s3tables_default_storage_factory().configured_scheme(), "s3");
     assert_eq!(GLUE_DEFAULT_CONFIGURED_SCHEME, "s3a");
     assert_eq!(S3TABLES_DEFAULT_CONFIGURED_SCHEME, "s3");
 }
@@ -465,8 +454,8 @@ fn the_counting_factory_serializes_over_its_inner_factory() {
     let as_dyn: &dyn StorageFactory = &factory;
     let json = serde_json::to_value(as_dyn).unwrap();
     assert_eq!(json["type"], "CountingStorageFactory");
-    assert_eq!(json["inner"]["type"], "OpenDalStorageFactory");
-    assert_eq!(json["inner"]["S3"]["configured_scheme"], "s3a");
+    assert_eq!(json["inner"]["type"], "S3StorageFactory");
+    assert_eq!(json["inner"]["configured_scheme"], "s3a");
 }
 
 #[tokio::test]
