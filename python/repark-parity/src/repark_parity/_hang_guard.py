@@ -24,6 +24,7 @@ DUMP_WAIT = 1.0
 TOOL_SECONDS = 120
 STALL_EXIT = 3
 DIRECTORY_KEY = "repark_hang_guard_dir"
+ENDED = "ended.tsv"
 PR_SET_PTRACER = 0x59616D61
 
 
@@ -86,9 +87,24 @@ def _read_state(path: Path) -> _State | None:
         return None
 
 
+def _ended_by(path: Path | None, nodeid: str) -> str | None:
+    if path is None:
+        return None
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        worker, _, ended = line.partition("\t")
+        if ended == nodeid:
+            return worker
+    return None
+
+
 class _Worker:
     def __init__(self, state: Path | None) -> None:
         self.state = state
+        self.ended = None if state is None else state.parent / ENDED
         self.stderr = _stderr_copy()
         faulthandler.register(signal.SIGUSR1, file=self.stderr, all_threads=True)
         _let_trace(os.getppid())
@@ -102,6 +118,16 @@ class _Worker:
         limit = float(settings.timeout)
         self._publish(f"{time.time() + limit + GRACE:.3f}", f"{limit:g}", item.nodeid)
         faulthandler.dump_traceback_later(limit + BACKSTOP, exit=True, file=self.stderr)
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_runtest_setup(self, item: pytest.Item) -> None:
+        worker = _ended_by(self.ended, item.nodeid)
+        if worker is not None:
+            pytest.fail(
+                f"hang-guard: this test hung on {worker}, "
+                "the guard ended it and it is not run again",
+                pytrace=False,
+            )
 
     @pytest.hookimpl(tryfirst=True, optionalhook=True)
     def pytest_timeout_cancel_timer(self, item: pytest.Item) -> None:
@@ -186,6 +212,8 @@ class _Watchdog:
                 "stacks, then its end follow"
             )
             self._dump(state.pid)
+            with (self.directory / ENDED).open("a") as ended:
+                ended.write(f"{state.worker}\t{state.nodeid}\n")
             os.kill(state.pid, signal.SIGKILL)
             self._say(f"hang-guard: killed {state.worker} (pid {state.pid}) in {state.nodeid}")
         self.moved = time.time()

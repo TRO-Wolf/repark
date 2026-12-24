@@ -38,6 +38,7 @@ def pytest_sessionfinish(session):
 
 _TESTS = """
 import ctypes
+import os
 
 from conftest import deadlock
 
@@ -48,6 +49,8 @@ def test_answers():
 
 def test_planted():
     if PLANT:
+        with open(os.environ["HANG_RUNS"], "a", encoding="utf-8") as runs:
+            runs.write("planted\\n")
         deadlock(ctypes.{library}(None))
 """
 
@@ -74,6 +77,7 @@ def _run(
         "PLANT_IDLE": idle or ("3" if stall else "60"),
         "PLANT_GRACE": grace,
         "PLANT_BACKSTOP": backstop,
+        "HANG_RUNS": str(tmp_path / "runs.txt"),
     }
     command = [
         sys.executable,
@@ -112,6 +116,16 @@ def test_a_hang_longer_than_the_idle_limit_ends_as_a_crash_not_a_stall(tmp_path:
     assert "crashed while running 'test_planted.py::test_planted'" in output
     assert "no test has started or ended" not in output
     assert "1 failed, 1 passed" in output
+
+
+def test_a_hung_test_that_xdist_hands_out_again_is_not_run_again(tmp_path: Path) -> None:
+    done = _run(tmp_path, "PyDLL", "-n", "2", "--dist", "loadscope")
+    output = done.stdout + done.stderr
+    assert done.returncode == 1, output
+    assert (tmp_path / "runs.txt").read_text(encoding="utf-8") == "planted\n", output
+    assert "crashed while running 'test_planted.py::test_planted'" in output
+    assert "the guard ended it and it is not run again" in output
+    assert "1 failed, 1 passed, 1 error" in output
 
 
 def test_a_stall_outside_every_test_ends_pytest_with_its_stacks(tmp_path: Path) -> None:
