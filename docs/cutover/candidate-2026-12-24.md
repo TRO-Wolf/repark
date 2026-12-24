@@ -126,3 +126,23 @@ Costs, measured on release builds, no wrong answer:
 - The CTAS probe and the system-call counts of small statements that the first record has.
 - The workload replay, the exposure check and every other measure in STATUS.md that this record
   does not name.
+
+## The promotion
+
+- #1697 put this record and the summary in STATUS.md on `staging` as `9ec052812`, a
+  documents-only commit on top of the candidate.
+- #1698 promoted that commit on December 24 at 03:18 UTC with a merge commit, `578f39422`.
+  `main` accepts only a branch that holds its newest commit, so the pull request came from
+  a branch that is `staging` plus a merge of `main`. That merge changes no file, and the
+  tree of `578f39422` equals the tree of `9ec052812`.
+- The pull request ran every check on all twenty merges, green on the first attempt: `CI`
+  run 51493877792 with the whole workspace in eight partitions, 9,570 Rust tests run and
+  passed; `smoke` run 51493877668 with the wheel, ten shards of the Python tests, the
+  safety replay and the integrated shadow grid, a step that only a round into `main` runs;
+  `Vendored Iceberg` run 51493877595.
+- The push round on `main` was green on the first attempt too: `CI` run 51499217612,
+  `Vendored Iceberg` run 51499218109 and `smoke` run 51499217583.
+- No acceptance run on AWS has run on `578f39422`. The six runs wait for the release
+  owner's word; the nightly run starts by itself.
+- #1688, the fix of defect 10, merged into `staging` at 03:45 UTC, after the promotion.
+  `main` does not hold it.
