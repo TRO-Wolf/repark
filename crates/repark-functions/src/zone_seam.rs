@@ -767,125 +767,119 @@ mod utc_shift_tests {
         }
     }
 
+    const UTC_SESSION_SHIFTS: &[(&str, i64)] = &[
+        (
+            "to_utc_timestamp(TIMESTAMP'2100-07-10 12:00:00', 'America/Los_Angeles')",
+            4_118_929_200_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP'2100-07-10 12:00:00', 'America/Los_Angeles')",
+            4_118_878_800_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'2200-07-10 12:00:00', 'Europe/London')",
+            7_274_574_000_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP'2200-01-10 12:00:00', 'Europe/London')",
+            7_258_939_200_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'2024-03-10 02:30:00', 'America/Los_Angeles')",
+            1_710_066_600_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'2024-11-03 01:30:00', 'America/Los_Angeles')",
+            1_730_622_600_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP'2024-03-10 10:30:00', 'America/Los_Angeles')",
+            1_710_041_400_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP'2024-11-03 08:30:00', 'America/Los_Angeles')",
+            1_730_597_400_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP'2024-11-03 09:30:00', 'America/Los_Angeles')",
+            1_730_597_400_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'2024-07-10 12:00:00', '+05:30')",
+            1_720_593_000_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP'2024-07-10 12:00:00', '-08:00')",
+            1_720_584_000_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP'2024-03-31 01:30:00', 'Europe/London')",
+            1_711_852_200_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'2024-03-31 01:30:00', 'Europe/London')",
+            1_711_848_600_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'2024-10-27 01:30:00', 'Europe/London')",
+            1_729_989_000_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'2024-04-07 01:45:00', 'Australia/Lord_Howe')",
+            1_712_414_700_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'2024-10-06 02:15:00', 'Australia/Lord_Howe')",
+            1_728_143_100_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'0001-01-01 12:00:00', 'America/Los_Angeles')",
+            -62_135_525_222_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP'9999-12-31 12:00:00', 'Asia/Kolkata')",
+            253_402_277_400_000_000,
+        ),
+    ];
+
+    const LOS_ANGELES_SESSION_SHIFTS: &[(&str, i64)] = &[
+        (
+            "to_utc_timestamp(TIMESTAMP_NTZ'2024-11-03 01:30:00', 'America/Los_Angeles')",
+            1_730_651_400_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP_NTZ'2024-03-10 02:30:00', 'America/Los_Angeles')",
+            1_710_091_800_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP_NTZ'2024-11-03 01:30:00', 'America/Los_Angeles')",
+            1_730_597_400_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'2024-11-03 01:30:00', 'America/Los_Angeles')",
+            1_730_651_400_000_000,
+        ),
+    ];
+
+    const KOLKATA_SESSION_SHIFTS: &[(&str, i64)] = &[
+        (
+            "to_utc_timestamp(TIMESTAMP'1942-09-01 00:30:00', 'Asia/Kolkata')",
+            -862_655_400_000_000,
+        ),
+        (
+            "from_utc_timestamp(TIMESTAMP'1900-01-01 00:00:00', 'Asia/Kolkata')",
+            -2_208_988_800_000_000,
+        ),
+        (
+            "to_utc_timestamp(TIMESTAMP'1969-12-31 23:59:59.123456', 'America/New_York')",
+            -1_800_876_544,
+        ),
+    ];
+
     #[tokio::test]
     async fn utc_shifts_read_the_wall_on_the_zone_calendar_past_the_tables() {
-        check(
-            "UTC",
-            &[
-                (
-                    "to_utc_timestamp(TIMESTAMP'2100-07-10 12:00:00', 'America/Los_Angeles')",
-                    4_118_929_200_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP'2100-07-10 12:00:00', 'America/Los_Angeles')",
-                    4_118_878_800_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'2200-07-10 12:00:00', 'Europe/London')",
-                    7_274_574_000_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP'2200-01-10 12:00:00', 'Europe/London')",
-                    7_258_939_200_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'2024-03-10 02:30:00', 'America/Los_Angeles')",
-                    1_710_066_600_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'2024-11-03 01:30:00', 'America/Los_Angeles')",
-                    1_730_622_600_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP'2024-03-10 10:30:00', 'America/Los_Angeles')",
-                    1_710_041_400_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP'2024-11-03 08:30:00', 'America/Los_Angeles')",
-                    1_730_597_400_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP'2024-11-03 09:30:00', 'America/Los_Angeles')",
-                    1_730_597_400_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'2024-07-10 12:00:00', '+05:30')",
-                    1_720_593_000_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP'2024-07-10 12:00:00', '-08:00')",
-                    1_720_584_000_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP'2024-03-31 01:30:00', 'Europe/London')",
-                    1_711_852_200_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'2024-03-31 01:30:00', 'Europe/London')",
-                    1_711_848_600_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'2024-10-27 01:30:00', 'Europe/London')",
-                    1_729_989_000_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'2024-04-07 01:45:00', 'Australia/Lord_Howe')",
-                    1_712_414_700_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'2024-10-06 02:15:00', 'Australia/Lord_Howe')",
-                    1_728_143_100_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'0001-01-01 12:00:00', 'America/Los_Angeles')",
-                    -62_135_525_222_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP'9999-12-31 12:00:00', 'Asia/Kolkata')",
-                    253_402_277_400_000_000,
-                ),
-            ],
-        )
-        .await;
-        check(
-            "America/Los_Angeles",
-            &[
-                (
-                    "to_utc_timestamp(TIMESTAMP_NTZ'2024-11-03 01:30:00', 'America/Los_Angeles')",
-                    1_730_651_400_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP_NTZ'2024-03-10 02:30:00', 'America/Los_Angeles')",
-                    1_710_091_800_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP_NTZ'2024-11-03 01:30:00', 'America/Los_Angeles')",
-                    1_730_597_400_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'2024-11-03 01:30:00', 'America/Los_Angeles')",
-                    1_730_651_400_000_000,
-                ),
-            ],
-        )
-        .await;
-        check(
-            "Asia/Kolkata",
-            &[
-                (
-                    "to_utc_timestamp(TIMESTAMP'1942-09-01 00:30:00', 'Asia/Kolkata')",
-                    -862_655_400_000_000,
-                ),
-                (
-                    "from_utc_timestamp(TIMESTAMP'1900-01-01 00:00:00', 'Asia/Kolkata')",
-                    -2_208_988_800_000_000,
-                ),
-                (
-                    "to_utc_timestamp(TIMESTAMP'1969-12-31 23:59:59.123456', 'America/New_York')",
-                    -1_800_876_544,
-                ),
-            ],
-        )
-        .await;
+        check("UTC", UTC_SESSION_SHIFTS).await;
+        check("America/Los_Angeles", LOS_ANGELES_SESSION_SHIFTS).await;
+        check("Asia/Kolkata", KOLKATA_SESSION_SHIFTS).await;
     }
 }

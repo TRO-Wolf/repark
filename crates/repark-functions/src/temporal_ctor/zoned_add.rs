@@ -428,134 +428,124 @@ mod tests {
         }
     }
 
+    const LOS_ANGELES_DAY_TIME: &[(&str, i64)] = &[
+        (
+            "TIMESTAMP'2024-03-09 12:00:00' + INTERVAL 1 DAY",
+            1_710_097_200_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-03-09 12:00:00' + INTERVAL 24 HOURS",
+            1_710_097_200_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-03-09 12:00:00' + INTERVAL 25 HOURS",
+            1_710_100_800_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-03-09 12:00:00' + make_dt_interval(0, 24, 0, 0)",
+            1_710_097_200_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-03-11 12:00:00' - INTERVAL 1 DAY",
+            1_710_097_200_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-03-11 12:00:00' - INTERVAL 48 HOURS",
+            1_710_014_400_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-03-11 12:00:00' + INTERVAL -36 HOURS",
+            1_710_054_000_000_000,
+        ),
+        (
+            "INTERVAL 1 DAY + TIMESTAMP'2024-03-09 12:00:00'",
+            1_710_097_200_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-03-09 12:00:00' + (INTERVAL 12 HOURS + INTERVAL 12 HOURS)",
+            1_710_097_200_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-03-09 12:00:00' + (- INTERVAL 1 DAY)",
+            1_709_928_000_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-03-09 02:30:00' + INTERVAL 1 DAY",
+            1_710_066_600_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-11-02 01:30:00' + INTERVAL 1 DAY",
+            1_730_622_600_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-11-04 01:30:00' - INTERVAL 1 DAY",
+            1_730_626_200_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-11-03 01:30:00' + INTERVAL 1 DAY",
+            1_730_712_600_000_000,
+        ),
+        (
+            "TIMESTAMP'1969-12-31 23:00:00' + INTERVAL 2 DAYS",
+            198_000_000_000,
+        ),
+        (
+            "TIMESTAMP'1900-01-01 12:00:00' + INTERVAL 1 DAY",
+            -2_208_830_400_000_000,
+        ),
+        (
+            "TIMESTAMP'2100-03-13 12:00:00' + INTERVAL 1 DAY",
+            4_108_734_000_000_000,
+        ),
+        (
+            "TIMESTAMP'2100-11-06 12:00:00' + INTERVAL 1 DAY",
+            4_129_300_800_000_000,
+        ),
+        (
+            "TIMESTAMP'2200-03-08 12:00:00' + INTERVAL 1 DAY",
+            7_263_975_600_000_000,
+        ),
+    ];
+
+    const KOLKATA_DAY_TIME: &[(&str, i64)] = &[
+        (
+            "TIMESTAMP'1942-08-31 12:00:00' + INTERVAL 1 DAY",
+            -862_597_800_000_000,
+        ),
+        (
+            "TIMESTAMP'1945-10-14 12:00:00' + INTERVAL 1 DAY",
+            -764_098_200_000_000,
+        ),
+    ];
+
+    const LONDON_DAY_TIME: &[(&str, i64)] = &[
+        (
+            "TIMESTAMP'2024-03-30 12:00:00' + INTERVAL 1 DAY",
+            1_711_882_800_000_000,
+        ),
+        (
+            "TIMESTAMP'2024-10-26 12:00:00' + INTERVAL 24 HOURS",
+            1_730_030_400_000_000,
+        ),
+    ];
+
+    const LORD_HOWE_DAY_TIME: &[(&str, i64)] = &[(
+        "TIMESTAMP'2024-04-06 12:00:00' + INTERVAL 1 DAY",
+        1_712_453_400_000_000,
+    )];
+
+    const UTC_DAY_TIME: &[(&str, i64)] = &[(
+        "TIMESTAMP'2024-03-09 12:00:00' + INTERVAL 1 DAY",
+        1_710_072_000_000_000,
+    )];
+
     #[tokio::test]
     async fn a_day_time_interval_adds_its_whole_days_on_the_session_calendar() {
-        check(
-            "America/Los_Angeles",
-            &[
-                (
-                    "TIMESTAMP'2024-03-09 12:00:00' + INTERVAL 1 DAY",
-                    1_710_097_200_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-03-09 12:00:00' + INTERVAL 24 HOURS",
-                    1_710_097_200_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-03-09 12:00:00' + INTERVAL 25 HOURS",
-                    1_710_100_800_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-03-09 12:00:00' + make_dt_interval(0, 24, 0, 0)",
-                    1_710_097_200_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-03-11 12:00:00' - INTERVAL 1 DAY",
-                    1_710_097_200_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-03-11 12:00:00' - INTERVAL 48 HOURS",
-                    1_710_014_400_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-03-11 12:00:00' + INTERVAL -36 HOURS",
-                    1_710_054_000_000_000,
-                ),
-                (
-                    "INTERVAL 1 DAY + TIMESTAMP'2024-03-09 12:00:00'",
-                    1_710_097_200_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-03-09 12:00:00' + (INTERVAL 12 HOURS + INTERVAL 12 HOURS)",
-                    1_710_097_200_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-03-09 12:00:00' + (- INTERVAL 1 DAY)",
-                    1_709_928_000_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-03-09 02:30:00' + INTERVAL 1 DAY",
-                    1_710_066_600_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-11-02 01:30:00' + INTERVAL 1 DAY",
-                    1_730_622_600_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-11-04 01:30:00' - INTERVAL 1 DAY",
-                    1_730_626_200_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-11-03 01:30:00' + INTERVAL 1 DAY",
-                    1_730_712_600_000_000,
-                ),
-                (
-                    "TIMESTAMP'1969-12-31 23:00:00' + INTERVAL 2 DAYS",
-                    198_000_000_000,
-                ),
-                (
-                    "TIMESTAMP'1900-01-01 12:00:00' + INTERVAL 1 DAY",
-                    -2_208_830_400_000_000,
-                ),
-                (
-                    "TIMESTAMP'2100-03-13 12:00:00' + INTERVAL 1 DAY",
-                    4_108_734_000_000_000,
-                ),
-                (
-                    "TIMESTAMP'2100-11-06 12:00:00' + INTERVAL 1 DAY",
-                    4_129_300_800_000_000,
-                ),
-                (
-                    "TIMESTAMP'2200-03-08 12:00:00' + INTERVAL 1 DAY",
-                    7_263_975_600_000_000,
-                ),
-            ],
-        )
-        .await;
-        check(
-            "Asia/Kolkata",
-            &[
-                (
-                    "TIMESTAMP'1942-08-31 12:00:00' + INTERVAL 1 DAY",
-                    -862_597_800_000_000,
-                ),
-                (
-                    "TIMESTAMP'1945-10-14 12:00:00' + INTERVAL 1 DAY",
-                    -764_098_200_000_000,
-                ),
-            ],
-        )
-        .await;
-        check(
-            "Europe/London",
-            &[
-                (
-                    "TIMESTAMP'2024-03-30 12:00:00' + INTERVAL 1 DAY",
-                    1_711_882_800_000_000,
-                ),
-                (
-                    "TIMESTAMP'2024-10-26 12:00:00' + INTERVAL 24 HOURS",
-                    1_730_030_400_000_000,
-                ),
-            ],
-        )
-        .await;
-        check(
-            "Australia/Lord_Howe",
-            &[(
-                "TIMESTAMP'2024-04-06 12:00:00' + INTERVAL 1 DAY",
-                1_712_453_400_000_000,
-            )],
-        )
-        .await;
-        check(
-            "UTC",
-            &[(
-                "TIMESTAMP'2024-03-09 12:00:00' + INTERVAL 1 DAY",
-                1_710_072_000_000_000,
-            )],
-        )
-        .await;
+        check("America/Los_Angeles", LOS_ANGELES_DAY_TIME).await;
+        check("Asia/Kolkata", KOLKATA_DAY_TIME).await;
+        check("Europe/London", LONDON_DAY_TIME).await;
+        check("Australia/Lord_Howe", LORD_HOWE_DAY_TIME).await;
+        check("UTC", UTC_DAY_TIME).await;
     }
 
     #[tokio::test]
