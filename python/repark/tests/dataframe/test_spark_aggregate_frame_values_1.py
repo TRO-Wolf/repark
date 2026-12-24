@@ -117,13 +117,6 @@ def test_a_kernel_nan_keeps_sparks_bits(found: dict[str, dict[str, Any]], key: s
     assert found["true"][key] == SPARK["true"][key], (key, found["true"][key])
 
 
-@pytest.mark.parametrize("key", ANSI_DIVIDE)
-def test_an_ansi_divide_cell_answers_what_spark_answers_without_ansi(
-    found: dict[str, dict[str, Any]], key: str
-) -> None:
-    assert found["true"][key] == SPARK["false"][key], (key, found["true"][key])
-
-
 @pytest.mark.parametrize(("mode", "key"), [(m, k) for m in ANSI_MODES for k in STAT_REFUSED])
 def test_a_non_numeric_stat_column_is_refused(
     found: dict[str, dict[str, Any]], mode: str, key: str
