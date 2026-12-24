@@ -15,7 +15,14 @@
 // specific language governing permissions and limitations
 // under the License.
 
+pub mod counting_storage;
 mod file_io;
+pub mod files;
+pub mod hadoop_versions;
+pub mod io_stats;
+pub mod location;
+pub mod no_overwrite_storage;
+pub mod path_escape;
 mod storage;
 mod write_attempt;
 
