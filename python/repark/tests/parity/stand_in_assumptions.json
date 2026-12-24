@@ -965,6 +965,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "s3tables",
    "cell": "tokens",
    "error_condition": null,
@@ -995,6 +996,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "s3tables",
    "cell": "tokens",
    "error_condition": null,
@@ -1025,6 +1027,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "s3tables",
    "cell": "tokens",
    "error_condition": null,
@@ -1070,6 +1073,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "s3tables",
    "cell": "tokens",
    "error_condition": null,
@@ -1100,6 +1104,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "s3tables",
    "cell": "tokens",
    "error_condition": null,
@@ -1482,6 +1487,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "glue",
    "cell": "versions",
    "error_condition": null,
@@ -1512,6 +1518,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "glue",
    "cell": "versions",
    "error_condition": null,
@@ -1542,6 +1549,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "glue",
    "cell": "versions",
    "error_condition": null,
@@ -1587,6 +1595,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "glue",
    "cell": "versions",
    "error_condition": null,
@@ -1617,6 +1626,7 @@
   },
   {
    "answered_by": null,
+   "attempts": 1,
    "catalog": "glue",
    "cell": "versions",
    "error_condition": null,

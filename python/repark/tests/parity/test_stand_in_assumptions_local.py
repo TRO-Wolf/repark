@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import importlib
 import json
+import socketserver
 import sys
+import threading
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
@@ -17,7 +22,9 @@ from _acceptance import (
     SILVER_CATALOG,
     run_table_prefix,
 )
+from _acceptance_sigv4 import amz_date
 from _signed_get_table import glue_request, s3tables_request
+from _stand_in_answers import answer
 from test_aws_acceptance_stand_in_assumptions import (
     ABSENT_INFIX,
     CELLS,
@@ -31,7 +38,6 @@ from test_aws_acceptance_stand_in_assumptions import (
     USE_STEP,
     Cell,
     Names,
-    answer,
     failures,
     meant,
     read_records,
@@ -72,6 +78,64 @@ BOTOCORE_SIGNATURES = {
     "glue": "1b0e2c1a20cc1f540f11ace6858b100a240a8b039679649893a557097fb19f67",
     "s3tables": "f96b54bda7bce925c0208eecfed041f1d49f77d7889a69af52ac7a626a056ad3",
 }
+ELSEWHERE_ANSWER = b'{"versionToken": "made-up-elsewhere", "Table": {"VersionId": "7"}}'
+
+
+class Recording(BaseHTTPRequestHandler):
+    received: list[dict[str, str]]
+
+    def handle_any(self) -> None:
+        self.received.append({name.lower(): value for name, value in self.headers.items()})
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(ELSEWHERE_ANSWER)))
+        self.end_headers()
+        self.wfile.write(ELSEWHERE_ANSWER)
+
+    def log_message(self, *args: Any) -> None:
+        return None
+
+
+for _verb in ("GET", "HEAD", "POST", "PUT", "DELETE"):
+    setattr(Recording, f"do_{_verb}", Recording.handle_any)
+
+
+@contextmanager
+def listening() -> Iterator[tuple[str, list[dict[str, str]]]]:
+    received: list[dict[str, str]] = []
+    handler = type("Listener", (Recording,), {"received": received})
+    server = socketserver.ThreadingTCPServer(("127.0.0.2", 0), handler)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.2:{server.server_address[1]}", received
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def developer_config(path: Path, url: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f'[default.catalog.devcat]\ntype = "glue"\nwarehouse = "s3://made-up-dev-bucket/wh"\n'
+        f'uri = "{url}"\n',
+        encoding="utf-8",
+    )
+    return path
+
+
+def place_developer_config(
+    place: str, root: Path, url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("REPARK_CONFIG", raising=False)
+    if place == "named":
+        named = developer_config(root / "named" / "repark.toml", url)
+        monkeypatch.setenv("REPARK_CONFIG", str(named))
+    elif place == "here":
+        developer_config(root / "here" / "repark.toml", url)
+        monkeypatch.chdir(root / "here")
+    else:
+        developer_config(root / "home" / ".config" / "repark" / "repark.toml", url)
+        monkeypatch.setenv("HOME", str(root / "home"))
 
 
 def storage_action(command: str, query: dict[str, str]) -> str:
@@ -197,9 +261,19 @@ def stand_in_session(service: Any, kind: str, settings: dict[str, str]) -> Repar
     return builder.getOrCreate()
 
 
-def stand_in_names(kind: str, settings: dict[str, str] | None = None) -> Names:
+def unpaused(seconds: float) -> None:
+    return None
+
+
+def stand_in_names(
+    kind: str,
+    settings: dict[str, str] | None = None,
+    pause: Callable[[float], None] = unpaused,
+    clock: Callable[[], str] = amz_date,
+) -> Names:
     prefix = run_table_prefix(STAND_IN_RUN)
-    return Names(catalog_of(kind), ACCEPTANCE_NAMESPACE, prefix, tuple((settings or {}).items()))
+    shown = tuple((settings or {}).items())
+    return Names(catalog_of(kind), ACCEPTANCE_NAMESPACE, prefix, shown, pause, clock)
 
 
 def run_on_stand_in(
@@ -209,6 +283,8 @@ def run_on_stand_in(
     service_type: type = Watched,
     arn: str | None = None,
     stop: bool = False,
+    pause: Callable[[float], None] = unpaused,
+    clock: Callable[[], str] = amz_date,
 ) -> tuple[list[dict[str, Any]], dict[str, list[str]], Any]:
     service = service_type(root / kind)
     records: list[dict[str, Any]] = []
@@ -223,7 +299,8 @@ def run_on_stand_in(
                 _reset_active_session_for_tests()
             for cell in cells:
                 service.take_seen()
-                records.extend(run_cell(cell, session, stand_in_names(kind, settings)))
+                names = stand_in_names(kind, settings, pause, clock)
+                records.extend(run_cell(cell, session, names))
                 requests[cell.name] = service.take_seen()
             session.stop()
     finally:
@@ -480,6 +557,19 @@ def test_the_summary_says_whether_the_changed_bucket_was_refused_or_absent(
         "s3tables:GetNamespace",
         "s3tables:ListNamespaces",
     }
+
+
+@pytest.mark.parametrize("place", ["named", "here", "home"])
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_developer_config_file_is_not_followed(
+    kind: str, place: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ours = [cell for cell in CELLS if cell.name in ("versions", "tokens")]
+    with listening() as (url, received):
+        place_developer_config(place, tmp_path, url, monkeypatch)
+        records, _, _ = run_on_stand_in(tmp_path, kind, [c for c in ours if c.catalog == kind])
+    assert received == []
+    assert failures(records) == []
 
 
 def test_the_signed_get_table_signs_as_botocore_does(monkeypatch: pytest.MonkeyPatch) -> None:

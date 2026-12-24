@@ -172,7 +172,8 @@ python -m repark_parity.icematrix judge --catalog stand-in-glue --local local.js
 `local` is the default and unchanged. On a stand-in, `sc` and `hc` are two catalogs of the same service, the
 namespace `ns` has a location on Glue, and the path that a cell writes to is a path in the warehouse bucket.
 The AWS clients get fake credentials. A client without an endpoint of its own falls back to the
-stand-in, under another host name, and the run records which cell did that.
+stand-in, under another host name, and the run records which cell did that. `REPARK_CONFIG` is the empty
+string, so RePark reads no `repark.toml` and a developer's file names no catalog in the run.
 
 | Verdict | Meaning | Glue | S3 Tables |
 |---|---|---:|---:|

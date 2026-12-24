@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from _acceptance import LEG_ENV, RUN_ATTEMPT_ENV, RUN_ID_ENV
 from test_aws_acceptance_stand_in_assumptions import (
     CELLS,
@@ -13,7 +14,14 @@ from test_aws_acceptance_stand_in_assumptions import (
     failures,
     read_records,
 )
-from test_stand_in_assumptions_local import Watched, fake, prepare, stand_in
+from test_stand_in_assumptions_local import (
+    Watched,
+    fake,
+    listening,
+    place_developer_config,
+    prepare,
+    stand_in,
+)
 
 REPO = Path(__file__).resolve().parents[4]
 MODULE = "python/repark/tests/parity/test_aws_acceptance_stand_in_assumptions.py"
@@ -41,6 +49,7 @@ def entry_environment(service: Watched) -> dict[str, str]:
         "AWS_EC2_METADATA_DISABLED": "true",
         "AWS_CONFIG_FILE": os.devnull,
         "AWS_SHARED_CREDENTIALS_FILE": os.devnull,
+        "REPARK_CONFIG": "",
     }
 
 
@@ -62,8 +71,14 @@ def run_the_entry(root: Path) -> tuple[subprocess.CompletedProcess[str], Watched
     return done, service
 
 
-def test_the_module_entry_runs_every_cell_against_the_stand_in(tmp_path: Path) -> None:
-    done, service = run_the_entry(tmp_path)
+@pytest.mark.parametrize("place", ["named", "home"])
+def test_the_module_entry_runs_every_cell_against_the_stand_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, place: str
+) -> None:
+    with listening() as (url, received):
+        place_developer_config(place, tmp_path, url, monkeypatch)
+        done, service = run_the_entry(tmp_path)
+    assert received == []
     shown = f"{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
     assert done.returncode == 0, shown
     assert f"{len(CELLS)} passed" in done.stdout, shown

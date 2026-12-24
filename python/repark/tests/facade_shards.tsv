@@ -394,6 +394,8 @@ python/repark/tests/parity/test_stale_append_harness.py	6	0.274
 python/repark/tests/parity/test_stand_in_assumptions_cleanup.py	5	0.009
 python/repark/tests/parity/test_stand_in_assumptions_entry.py	8	0
 python/repark/tests/parity/test_stand_in_assumptions_local.py	7	6.061
+python/repark/tests/parity/test_stand_in_assumptions_masks.py	8	0
+python/repark/tests/parity/test_stand_in_assumptions_reads.py	8	0
 python/repark/tests/parity/test_v3_acceptance_local.py	5	0.510
 python/repark/tests/perf/test_cache_persist.py	8	1.222
 python/repark/tests/perf/test_dynflatten_bed_gate.py	2	0.074
