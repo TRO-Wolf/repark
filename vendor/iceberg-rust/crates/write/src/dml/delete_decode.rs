@@ -15,11 +15,12 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use datafusion::arrow::array::{Array, ArrayRef, Int64Array, RunArray, StringArray};
-use datafusion::arrow::datatypes::Int32Type;
-use datafusion::common::{DataFusionError, Result as DFResult};
+use arrow_array::types::Int32Type;
+use arrow_array::{Array, ArrayRef, Int64Array, RunArray, StringArray};
 
-pub(crate) fn decode_file_path(col: &ArrayRef, row: usize) -> DFResult<String> {
+use super::DmlError;
+
+pub fn decode_file_path(col: &ArrayRef, row: usize) -> Result<String, DmlError> {
     if let Some(plain) = col.as_any().downcast_ref::<StringArray>() {
         if plain.is_null(row) {
             return Err(null_file_path_error(row));
@@ -32,30 +33,28 @@ pub(crate) fn decode_file_path(col: &ArrayRef, row: usize) -> DFResult<String> {
             .values()
             .as_any()
             .downcast_ref::<StringArray>()
-            .ok_or_else(|| {
-                DataFusionError::Internal("_file REE values are not Utf8".to_string())
-            })?;
+            .ok_or_else(|| DmlError::Invariant("_file REE values are not Utf8".to_string()))?;
         if values.is_null(physical) {
             return Err(null_file_path_error(row));
         }
         return Ok(values.value(physical).to_string());
     }
-    Err(DataFusionError::Internal(format!(
+    Err(DmlError::Invariant(format!(
         "unexpected _file column type: {:?}",
         col.data_type()
     )))
 }
 
-fn null_file_path_error(row: usize) -> DataFusionError {
-    DataFusionError::Internal(format!(
+fn null_file_path_error(row: usize) -> DmlError {
+    DmlError::Invariant(format!(
         "reserved _file column is NULL at row {row}; a position delete cannot be keyed by an \
          unknown data file"
     ))
 }
 
-pub(crate) fn decode_position(col: &Int64Array, row: usize) -> DFResult<i64> {
+pub fn decode_position(col: &Int64Array, row: usize) -> Result<i64, DmlError> {
     if col.is_null(row) {
-        return Err(DataFusionError::Internal(format!(
+        return Err(DmlError::Invariant(format!(
             "reserved _pos column is NULL at row {row}; a position delete cannot be keyed by an \
              unknown row position"
         )));
@@ -63,7 +62,7 @@ pub(crate) fn decode_position(col: &Int64Array, row: usize) -> DFResult<i64> {
     Ok(col.value(row))
 }
 
-pub(crate) fn decode_file_paths_batch(col: &ArrayRef) -> DFResult<Vec<&str>> {
+pub fn decode_file_paths_batch(col: &ArrayRef) -> Result<Vec<&str>, DmlError> {
     if let Some(plain) = col.as_any().downcast_ref::<StringArray>() {
         return (0..plain.len())
             .map(|row| {
@@ -79,16 +78,14 @@ pub(crate) fn decode_file_paths_batch(col: &ArrayRef) -> DFResult<Vec<&str>> {
             .values()
             .as_any()
             .downcast_ref::<StringArray>()
-            .ok_or_else(|| {
-                DataFusionError::Internal("_file REE values are not Utf8".to_string())
-            })?;
+            .ok_or_else(|| DmlError::Invariant("_file REE values are not Utf8".to_string()))?;
         let mut out = Vec::with_capacity(run.len());
         if run.offset() == 0 {
             let run_ends = run.run_ends().values();
             let mut start = 0usize;
             for (physical, &end) in run_ends.iter().enumerate() {
                 let end = usize::try_from(end).map_err(|_| {
-                    DataFusionError::Internal("_file REE run-end is negative".to_string())
+                    DmlError::Invariant("_file REE run-end is negative".to_string())
                 })?;
                 if start < end && values.is_null(physical) {
                     return Err(null_file_path_error(start));
@@ -110,8 +107,12 @@ pub(crate) fn decode_file_paths_batch(col: &ArrayRef) -> DFResult<Vec<&str>> {
         }
         return Ok(out);
     }
-    Err(DataFusionError::Internal(format!(
+    Err(DmlError::Invariant(format!(
         "unexpected _file column type: {:?}",
         col.data_type()
     )))
 }
+
+#[cfg(test)]
+#[path = "delete_decode_tests.rs"]
+mod tests;
