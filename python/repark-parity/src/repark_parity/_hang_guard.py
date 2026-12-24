@@ -25,6 +25,7 @@ TOOL_SECONDS = 120
 STALL_EXIT = 3
 DIRECTORY_KEY = "repark_hang_guard_dir"
 ENDED = "ended.tsv"
+RECORD = 4096
 PR_SET_PTRACER = 0x59616D61
 
 
@@ -79,7 +80,8 @@ def _native_stacks(pid: int) -> str:
 def _read_state(path: Path) -> _State | None:
     try:
         changed = path.stat().st_mtime
-        pid, deadline, limit, nodeid = path.read_text().rstrip("\n").split("\t", 3)
+        line = path.read_bytes().split(b"\n", 1)[0].decode(errors="replace")
+        pid, deadline, limit, nodeid = line.split("\t", 3)
         return _State(
             path.stem, int(pid), float(deadline) if deadline else None, limit, nodeid, changed
         )
@@ -103,15 +105,16 @@ def _ended_by(path: Path | None, nodeid: str) -> str | None:
 
 class _Worker:
     def __init__(self, state: Path | None) -> None:
-        self.state = state
+        self.fd = None if state is None else os.open(state, os.O_RDWR | os.O_CREAT, 0o600)
         self.ended = None if state is None else state.parent / ENDED
         self.stderr = _stderr_copy()
         faulthandler.register(signal.SIGUSR1, file=self.stderr, all_threads=True)
         _let_trace(os.getppid())
 
     def _publish(self, deadline: str, limit: str, nodeid: str) -> None:
-        if self.state is not None:
-            self.state.write_text(f"{os.getpid()}\t{deadline}\t{limit}\t{nodeid}\n")
+        if self.fd is not None:
+            line = f"{os.getpid()}\t{deadline}\t{limit}\t{nodeid}".encode()[: RECORD - 1]
+            os.pwrite(self.fd, (line + b"\n").ljust(RECORD), 0)
 
     @pytest.hookimpl(tryfirst=True, optionalhook=True)
     def pytest_timeout_set_timer(self, item: pytest.Item, settings: Any) -> None:
@@ -138,6 +141,8 @@ class _Worker:
         faulthandler.cancel_dump_traceback_later()
         faulthandler.unregister(signal.SIGUSR1)
         os.close(self.stderr)
+        if self.fd is not None:
+            os.close(self.fd)
 
 
 class _Watchdog:
