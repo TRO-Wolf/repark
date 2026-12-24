@@ -5,7 +5,8 @@ path of both doors; an `INSERT ... SELECT ... INTERSECT` stored it. The publishe
 
 **Date:** 2026-12-24. **Filed by:** the orchestrator (`claude-fable-5-2`). **Found by:** measuring unit OPT1, which
 ran each planner switch of DataFusion on and off over the same statements. **Measured:** 2026-12-24 on the 1.5.13
-from PyPI, on `staging` and on the wheel of the fix, against Spark 4.1.2 live.
+from PyPI, on `staging` and on the wheel of the fix, against Spark 4.1.2 live. Raw outputs are
+outside the tree, in the orchestrator's plan folder (`results/f1`, `results/opt1`).
 
 **Status:** part 1 fixed by #1714 (`72c87ec10`). Part 2 open, not dispatched.
 
@@ -17,7 +18,8 @@ that range. `HashJoinExec` decides this from the join type and the switch alone,
 The bounds never hold NULL, so a row group whose key is all NULL is skipped, although `INTERSECT`, `EXCEPT` and the
 null-safe comparisons (`<=>`, `IS NOT DISTINCT FROM`) match NULL to NULL.
 
-Over a Parquet file of 1,000 rows whose second row group has a NULL key, against Spark 4.1.2: `INTERSECT` returned
+Over two Parquet inputs, one of 1,000 rows whose second row group holds only NULL keys and one of four rows with
+two NULL keys, against Spark 4.1.2: `INTERSECT` returned
 2 rows where 3 are due and `EXCEPT` 1 where none is due, on both doors and through `df.intersect` and
 `df.subtract`; `INSERT ... SELECT ... INTERSECT` into an Iceberg table stored 2 rows where Spark stores 3; on the
 native door an `IS NOT DISTINCT FROM` join answered 20 rows where 1,020 are due. Iceberg tables as inputs were
@@ -32,9 +34,12 @@ Every session sets `optimizer.enable_join_dynamic_filter_pushdown = false` (`df_
 `SET datafusion.optimizer.enable_join_dynamic_filter_pushdown = false`.
 
 What it costs, on a release build: TPC-H at scale 10 over Parquet files takes the same time (19.4 s and 19.5 s
-for the 22 queries). A join of the 60-million-row `lineitem` file, which lies in the order of its join key, to a
-thousand neighbouring keys chosen by another column reads 232 MB where it read 4 MB and takes 0.18 to 0.22 s
-where it took 0.04 to 0.05 s.
+for the sum of the best times of the 22 queries, three rounds). Query 18 reads more: 279 MB with the filter in
+every round, and 376, 501 and 556 MB without it. Query 9 reads 858 to 1,103 MB with it and 891 to 1,056 MB
+without, which is inside its own scatter; the other 20 read the same to within half a percent. A join of the
+60-million-row `lineitem` file, which lies in the order of its join key, to a thousand neighbouring keys chosen
+by another column reads 232 MB where it read 3.9 MB and takes 0.19 to 0.28 s where it took 0.05 to 0.06 s (the
+release build of the third candidate, three rounds, the machine under a load of 16 to 20).
 
 `RESET` of the key, or of the umbrella key, by name returns DataFusion's default: card NAN-MINMAX-RESET-1.
 
