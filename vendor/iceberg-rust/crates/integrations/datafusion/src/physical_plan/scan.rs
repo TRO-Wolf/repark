@@ -49,6 +49,7 @@ use super::conform::{
 use super::conform::{conform_column, is_arrow_promotion_allowed};
 use super::exact_filters::{answer_pushed_filters, physical_exact_filters};
 use super::expr_to_predicate::scan_predicates;
+use super::lead_gate::{GatedStream, LeadSlot};
 use super::scan_helpers::{exact_table_row_count, project_bindings, resolve_bindings};
 pub use super::scan_knobs::{IcebergScanOptions, ensure_iceberg_scan_options};
 pub(crate) use super::scan_knobs::{
@@ -91,6 +92,7 @@ pub struct IcebergTableScan {
     plan_counts: Vec<(PruneCounter, u64)>,
     exact_filters: Vec<Arc<dyn PhysicalExpr>>,
     exact_exprs: Vec<Expr>,
+    lead: Arc<LeadSlot>,
 }
 
 impl IcebergTableScan {
@@ -165,6 +167,7 @@ impl IcebergTableScan {
             plan_counts: Vec::new(),
             exact_filters,
             exact_exprs,
+            lead: Arc::default(),
         })
     }
 
@@ -322,6 +325,12 @@ impl ExecutionPlan for IcebergTableScan {
         Ok(self)
     }
 
+    fn reset_state(self: Arc<Self>) -> DFResult<Arc<dyn ExecutionPlan>> {
+        let mut scan = Arc::unwrap_or_clone(self);
+        scan.lead = Arc::default();
+        Ok(Arc::new(scan))
+    }
+
     fn properties(&self) -> &Arc<PlanProperties> {
         &self.plan_properties
     }
@@ -353,6 +362,7 @@ impl ExecutionPlan for IcebergTableScan {
         }
         let mut scan = self.clone();
         scan.limit = limit;
+        scan.lead = Arc::default();
         scan.metrics = ExecutionPlanMetricsSet::new();
         record_plan_counts(&scan.metrics, &scan.plan_counts);
         Some(Arc::new(scan))
@@ -433,10 +443,17 @@ impl ExecutionPlan for IcebergTableScan {
             });
 
             let clocked = FlushOnEnd::new(
-                ClockedStream::new(Box::pin(stream), read_metrics),
+                ClockedStream::new(Box::pin(stream), Arc::clone(&read_metrics)),
                 &self.metrics,
                 partition,
             );
+            if let Some(cap) = self.limit.filter(|_| n > 1) {
+                let gated = GatedStream::new(clocked, self.lead.join(), read_metrics, cap);
+                return Ok(Box::pin(RecordBatchStreamAdapter::new(
+                    self.schema(),
+                    gated,
+                )));
+            }
             return Ok(Box::pin(RecordBatchStreamAdapter::new(
                 self.schema(),
                 clocked,

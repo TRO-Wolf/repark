@@ -24,7 +24,7 @@ use datafusion::common::stats::Precision;
 use datafusion::execution::TaskContext;
 use datafusion::execution::config::SessionConfig;
 use datafusion::execution::context::SessionContext;
-use datafusion::physical_plan::ExecutionPlan;
+use datafusion::physical_plan::{ExecutionPlan, collect};
 use futures::TryStreamExt;
 use iceberg::io::LocalFsStorageFactory;
 use iceberg::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
@@ -265,4 +265,51 @@ async fn empty_projection_scan_stays_single_partition() {
         batches.iter().map(|batch| batch.num_rows()).sum::<usize>(),
         1
     );
+}
+
+fn find_scan(plan: &Arc<dyn ExecutionPlan>) -> Option<&IcebergTableScan> {
+    if let Some(scan) = (plan.as_ref() as &dyn Any).downcast_ref::<IcebergTableScan>() {
+        return Some(scan);
+    }
+    plan.children().into_iter().find_map(find_scan)
+}
+
+#[tokio::test]
+async fn a_small_limit_on_eight_partitions_opens_only_the_file_of_the_partition_that_runs_first() {
+    let (ctx, table) = ctx_with_files("par_lead", 8, 8).await;
+    for sql in [
+        format!("SELECT foo1 FROM {table} LIMIT 2"),
+        format!("SELECT foo1 FROM {table} WHERE foo1 > 0 LIMIT 2"),
+        format!("SELECT foo1 FROM {table} LIMIT 2 OFFSET 1"),
+    ] {
+        let plan = ctx
+            .sql(&sql)
+            .await
+            .expect("sql")
+            .create_physical_plan()
+            .await
+            .expect("physical plan");
+        let batches = collect(Arc::clone(&plan), ctx.task_ctx())
+            .await
+            .expect("collect");
+        let rows: usize = batches.iter().map(|batch| batch.num_rows()).sum();
+        assert_eq!(rows, 2, "{sql}");
+        let scan = find_scan(&plan).expect("an Iceberg scan in the plan");
+        assert_eq!(
+            scan.properties().output_partitioning().partition_count(),
+            8,
+            "{sql}"
+        );
+        let opened: usize = scan
+            .metrics()
+            .expect("scan metrics")
+            .iter()
+            .filter(|metric| metric.value().name() == "files_opened")
+            .map(|metric| metric.value().as_usize())
+            .sum();
+        assert_eq!(
+            opened, 1,
+            "{sql}: the first partition fills the cap, so no other partition opens a file"
+        );
+    }
 }
