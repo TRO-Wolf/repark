@@ -98,10 +98,16 @@ fn shared_from(arg_types: &[DataType], start: usize) -> Option<Vec<DataType>> {
 }
 
 fn kept_timestamps(arg_types: &[DataType]) -> Option<Vec<DataType>> {
-    let [_, present, absent] = arg_types else {
+    let [tested, present, absent] = arg_types else {
         return None;
     };
-    (present == absent && matches!(present, DataType::Timestamp(_, _))).then(|| arg_types.to_vec())
+    let kept = match (present, absent) {
+        (DataType::Timestamp(_, _), DataType::Null) => present,
+        (DataType::Null, DataType::Timestamp(_, _)) => absent,
+        (DataType::Timestamp(_, _), _) if present == absent => present,
+        _ => return None,
+    };
+    Some(vec![tested.clone(), kept.clone(), kept.clone()])
 }
 
 impl Operands {

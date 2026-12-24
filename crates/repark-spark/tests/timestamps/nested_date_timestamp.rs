@@ -154,6 +154,40 @@ async fn a_bare_nvl2_with_an_integer_test_answers_the_session_wall_of_its_date()
     }
 }
 
+#[tokio::test]
+async fn a_bare_nvl2_keeps_a_timestamp_beside_an_untyped_null() {
+    let zoned = DataType::Timestamp(TimeUnit::Microsecond, Some(Arc::from("UTC")));
+    let nanos = DataType::Timestamp(TimeUnit::Nanosecond, None);
+    let wall = "CAST('2026-01-02 03:04:05.123456789' AS timestamp_ns)";
+    for ansi in [true, false] {
+        let session = session("America/New_York", ansi);
+        run(&session, &format!("CREATE TEMPORARY VIEW p AS {ROWS}")).await;
+        for (sql, data_type, first) in [
+            (
+                "SELECT n, nvl2(CASE WHEN n = 1 THEN 1 END, ts, NULL) FROM p ORDER BY n".to_owned(),
+                &zoned,
+                STAMP_MICROS + 5 * HOUR_MICROS,
+            ),
+            (
+                "SELECT n, nvl2(CASE WHEN n = 2 THEN 1 END, NULL, ts) FROM p ORDER BY n".to_owned(),
+                &zoned,
+                STAMP_MICROS + 5 * HOUR_MICROS,
+            ),
+            (
+                format!(
+                    "SELECT n, nvl2(CASE WHEN n = 1 THEN 1 END, {wall}, NULL) FROM p ORDER BY n"
+                ),
+                &nanos,
+                1_767_323_045_123_456_789,
+            ),
+        ] {
+            let got = column(&run(&session, &sql).await);
+            assert_eq!(got.data_type(), data_type, "{sql}");
+            assert_eq!(leaves(&got), vec![Some(first), None], "{sql}");
+        }
+    }
+}
+
 const NAIVE_ROWS: &str = "SELECT * FROM VALUES (1, TIMESTAMP_NTZ '2024-01-02 03:04:05', \
                           DATE '2024-01-02'), (2, TIMESTAMP_NTZ '2024-01-02 03:04:05', \
                           DATE '9999-12-31') AS p(n, tz, d)";
