@@ -4,7 +4,9 @@ use repark_bridge_datafusion::NAMINGS;
 use repark_core::TempViewSession;
 
 use super::fixture::{Answer, Fixture, attempt, expect, fixture, mismatches, refused, rows};
-use super::window_answers::{AGGREGATES, FRAMES, OFFSETS, PLACES, RANKING, VALUES, w};
+use super::window_answers::{
+    AGGREGATES, EMPTY_BETWEEN, FRAMES, OFFSETS, PLACES, RANKING, VALUES, w,
+};
 use crate::write_options::StatementWriteOptions;
 
 pub(super) type Pin = Result<&'static [&'static str], &'static str>;
@@ -16,44 +18,6 @@ pub(super) struct Pinned {
     pub(super) today: Pin,
     pub(super) bridged: Pin,
 }
-
-const DEPARTURES: [Pinned; 1] = [Pinned {
-    sql: concat!(
-        "SELECT i, sum(d) OVER (ORDER BY o DESC NULLS FIRST RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING) AS r1, sum(d) OVER (ORDER BY o RANGE BETWEEN UNBOUNDED PRECEDING AND 1 FOLLOWING) AS r2 FROM ",
-        w!()
-    ),
-    outcome: "bridged",
-    spark: Ok(&[
-        "1|2.5|11.5",
-        "2|4.0|11.5",
-        "3|4.0|11.5",
-        "4|9.0|24.5",
-        "5|2.5|11.5",
-        "6|7.0|7.0",
-        "7|13.0|15.5",
-        "8|NULL|24.5",
-    ]),
-    today: Ok(&[
-        "1|9.5|11.5",
-        "2|11.0|11.5",
-        "3|11.0|11.5",
-        "4|16.0|24.5",
-        "5|9.5|11.5",
-        "6|7.0|7.0",
-        "7|20.0|15.5",
-        "8|NULL|24.5",
-    ]),
-    bridged: Ok(&[
-        "1|9.5|11.5",
-        "2|11.0|11.5",
-        "3|11.0|11.5",
-        "4|16.0|24.5",
-        "5|9.5|11.5",
-        "6|7.0|7.0",
-        "7|20.0|15.5",
-        "8|NULL|24.5",
-    ]),
-}];
 
 const SPELLINGS: [Pinned; 3] = [
     Pinned {
@@ -274,10 +238,11 @@ async fn windows_over_aggregates_in_expressions_and_under_a_sort_answer_as_spark
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_range_frame_where_todays_route_departs_from_spark_keeps_todays_answer() {
+async fn a_range_frame_that_holds_no_row_between_two_that_do_answers_as_spark_on_todays_route() {
     let fx = fixture().await;
-    let found = pinned(&fx, &DEPARTURES).await;
-    assert!(found.is_empty(), "{}", found.join("\n"));
+    let (planned, now) = today(&fx, EMPTY_BETWEEN.sql).await;
+    assert!(planned, "{now:?}");
+    assert!(held(&now, Ok(EMPTY_BETWEEN.spark)), "{now:?}");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

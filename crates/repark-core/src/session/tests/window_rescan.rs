@@ -1,6 +1,9 @@
 use std::sync::Arc;
 
-use datafusion::arrow::array::{Array, ArrayRef, AsArray, Float64Array, Int32Array, RecordBatch};
+use datafusion::arrow::array::{
+    Array, ArrayRef, AsArray, Float64Array, Int32Array, Int64Array, RecordBatch,
+};
+use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, Float64Type, Schema};
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::common::{Result as DataFusionResult, ScalarValue};
@@ -9,6 +12,7 @@ use datafusion::logical_expr::{
     Accumulator, AggregateUDF, AggregateUDFImpl, Expr, LogicalPlan, Signature, Volatility,
     WindowFunctionDefinition,
 };
+use datafusion::physical_plan::displayable;
 use datafusion::prelude::SessionContext;
 
 use crate::ReparkSession;
@@ -264,4 +268,253 @@ async fn a_filtered_non_retractable_aggregate_answers_the_masked_frame() {
         vec![None, Some(2.0), Some(2.0), Some(4.0)],
         "FILTER (WHERE ...) rides through the frame re-scan as a per-frame mask"
     );
+}
+
+const GAP_KEYS: [i32; 7] = [1, 2, 10, 11, 12, 30, 31];
+
+async fn gap_context(batch_size: usize) -> SessionContext {
+    let session = ReparkSession::new().unwrap();
+    let context = session.context().clone();
+    context
+        .sql(&format!(
+            "SET datafusion.execution.batch_size = {batch_size}"
+        ))
+        .await
+        .unwrap();
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("g", DataType::Int32, false),
+        Field::new("v", DataType::Int64, false),
+        Field::new("x", DataType::Float64, false),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1; GAP_KEYS.len()])) as ArrayRef,
+            Arc::new(Int64Array::from(
+                GAP_KEYS
+                    .iter()
+                    .map(|key| i64::from(*key))
+                    .collect::<Vec<i64>>(),
+            )) as ArrayRef,
+            Arc::new(Float64Array::from(
+                GAP_KEYS
+                    .iter()
+                    .map(|key| f64::from(*key))
+                    .collect::<Vec<f64>>(),
+            )) as ArrayRef,
+        ],
+    )
+    .unwrap();
+    context.register_batch("gap_probe", batch).unwrap();
+    context
+}
+
+fn gap_query(aggregate: &str, order: &str, frame: &str) -> String {
+    format!(
+        "SELECT {aggregate} OVER (PARTITION BY g ORDER BY v {order} RANGE BETWEEN {frame}) AS r \
+         FROM gap_probe ORDER BY v"
+    )
+}
+
+async fn gap_answers(context: &SessionContext, query: &str) -> Vec<Option<f64>> {
+    let batches = context.sql(query).await.unwrap().collect().await.unwrap();
+    let mut answers = Vec::new();
+    for batch in batches {
+        let column = cast(batch.column(0), &DataType::Float64).unwrap();
+        answers.extend(column.as_primitive::<Float64Type>().iter());
+    }
+    answers
+}
+
+async fn assert_spark_answers(order: &str, frame: &str, cells: &[(&str, [Option<f64>; 7])]) {
+    for batch_size in [8192, 2] {
+        let context = gap_context(batch_size).await;
+        for (aggregate, spark) in cells {
+            let query = gap_query(aggregate, order, frame);
+            assert_eq!(
+                gap_answers(&context, &query).await,
+                spark.to_vec(),
+                "{query} with batches of {batch_size} rows"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_range_frame_wholly_before_the_current_row_answers_as_spark_after_an_empty_frame() {
+    assert_spark_answers(
+        "",
+        "2 PRECEDING AND 1 PRECEDING",
+        &[
+            (
+                "sum(x)",
+                [
+                    None,
+                    Some(1.0),
+                    None,
+                    Some(10.0),
+                    Some(21.0),
+                    None,
+                    Some(30.0),
+                ],
+            ),
+            (
+                "count(x)",
+                [
+                    Some(0.0),
+                    Some(1.0),
+                    Some(0.0),
+                    Some(1.0),
+                    Some(2.0),
+                    Some(0.0),
+                    Some(1.0),
+                ],
+            ),
+            (
+                "avg(x)",
+                [
+                    None,
+                    Some(1.0),
+                    None,
+                    Some(10.0),
+                    Some(10.5),
+                    None,
+                    Some(30.0),
+                ],
+            ),
+            (
+                "min(x)",
+                [
+                    None,
+                    Some(1.0),
+                    None,
+                    Some(10.0),
+                    Some(10.0),
+                    None,
+                    Some(30.0),
+                ],
+            ),
+        ],
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn a_range_frame_wholly_after_the_current_row_answers_as_spark_after_an_empty_frame() {
+    assert_spark_answers(
+        "",
+        "1 FOLLOWING AND 2 FOLLOWING",
+        &[
+            (
+                "sum(x)",
+                [
+                    Some(2.0),
+                    None,
+                    Some(23.0),
+                    Some(12.0),
+                    None,
+                    Some(31.0),
+                    None,
+                ],
+            ),
+            (
+                "count(x)",
+                [
+                    Some(1.0),
+                    Some(0.0),
+                    Some(2.0),
+                    Some(1.0),
+                    Some(0.0),
+                    Some(1.0),
+                    Some(0.0),
+                ],
+            ),
+            (
+                "avg(x)",
+                [
+                    Some(2.0),
+                    None,
+                    Some(11.5),
+                    Some(12.0),
+                    None,
+                    Some(31.0),
+                    None,
+                ],
+            ),
+            (
+                "min(x)",
+                [
+                    Some(2.0),
+                    None,
+                    Some(11.0),
+                    Some(12.0),
+                    None,
+                    Some(31.0),
+                    None,
+                ],
+            ),
+        ],
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn a_descending_range_frame_answers_as_spark_after_an_empty_frame() {
+    assert_spark_answers(
+        "DESC",
+        "2 PRECEDING AND 1 PRECEDING",
+        &[
+            (
+                "sum(x)",
+                [
+                    Some(2.0),
+                    None,
+                    Some(23.0),
+                    Some(12.0),
+                    None,
+                    Some(31.0),
+                    None,
+                ],
+            ),
+            (
+                "max(x)",
+                [
+                    Some(2.0),
+                    None,
+                    Some(12.0),
+                    Some(12.0),
+                    None,
+                    Some(31.0),
+                    None,
+                ],
+            ),
+        ],
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn a_retractable_aggregate_over_a_frame_that_can_refill_is_planned_as_a_bounded_rescan() {
+    let context = gap_context(8192).await;
+    for (order, frame, kind) in [
+        ("", "2 PRECEDING AND 1 PRECEDING", "rescan:sum"),
+        ("", "1 FOLLOWING AND 2 FOLLOWING", "rescan:sum"),
+        ("DESC", "2 PRECEDING AND 1 PRECEDING", "rescan:sum"),
+        ("", "2 PRECEDING AND CURRENT ROW", "aggregate:sum"),
+        ("", "UNBOUNDED PRECEDING AND 1 PRECEDING", "aggregate:sum"),
+    ] {
+        let frame_of = context
+            .sql(&gap_query("sum(x)", order, frame))
+            .await
+            .unwrap();
+        let plan = frame_of.clone().into_optimized_plan().unwrap();
+        assert_eq!(
+            window_function_kinds(&plan),
+            vec![kind.to_string()],
+            "{frame}"
+        );
+        let physical = frame_of.create_physical_plan().await.unwrap();
+        let shown = displayable(physical.as_ref()).indent(true).to_string();
+        assert!(shown.contains("BoundedWindowAggExec"), "{frame}: {shown}");
+    }
 }

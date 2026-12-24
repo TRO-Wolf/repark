@@ -1,7 +1,9 @@
+use std::cmp::Ordering;
 use std::ops::Range;
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 
-use datafusion::arrow::array::{ArrayRef, BooleanArray};
+use datafusion::arrow::array::{Array, ArrayRef, BooleanArray};
+use datafusion::arrow::buffer::NullBuffer;
 use datafusion::arrow::compute::filter;
 use datafusion::arrow::datatypes::{FieldRef, Schema};
 use datafusion::common::config::ConfigOptions;
@@ -13,7 +15,8 @@ use datafusion::logical_expr::function::{
 };
 use datafusion::logical_expr::{
     Accumulator, AggregateUDF, Expr, ExprSchemable, LogicalPlan, PartitionEvaluator, Signature,
-    Volatility, WindowFunctionDefinition, WindowUDF, WindowUDFImpl,
+    Volatility, WindowFrame, WindowFrameBound, WindowFrameUnits, WindowFunctionDefinition,
+    WindowUDF, WindowUDFImpl,
 };
 use datafusion::optimizer::{Analyzer, AnalyzerRule};
 use datafusion::physical_expr::PhysicalExpr;
@@ -71,7 +74,9 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
         return Transformed::no(expr);
     };
     let literals = argument_literals(&window.params.args);
-    if !needs_frame_rescan(aggregate, &literals, &fields, window.params.distinct) {
+    if !needs_frame_rescan(aggregate, &literals, &fields, window.params.distinct)
+        && !frame_can_refill(&window.params.window_frame)
+    {
         return Transformed::no(expr);
     }
     let wrapper = ReScanAggregateWindow::new(
@@ -87,6 +92,27 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     rewritten.fun =
         WindowFunctionDefinition::WindowUDF(Arc::new(WindowUDF::new_from_impl(wrapper)));
     Transformed::yes(Expr::WindowFunction(Box::new(rewritten)))
+}
+
+fn frame_can_refill(frame: &WindowFrame) -> bool {
+    if frame.units != WindowFrameUnits::Range {
+        return false;
+    }
+    match (&frame.start_bound, &frame.end_bound) {
+        (WindowFrameBound::Preceding(start), WindowFrameBound::Preceding(end)) => {
+            !start.is_null() && past_current_row(end)
+        }
+        (WindowFrameBound::Following(start), WindowFrameBound::Following(end)) => {
+            !end.is_null() && past_current_row(start)
+        }
+        _ => false,
+    }
+}
+
+fn past_current_row(offset: &ScalarValue) -> bool {
+    !offset.is_null()
+        && ScalarValue::new_zero(&offset.data_type())
+            .is_ok_and(|zero| offset.partial_cmp(&zero) == Some(Ordering::Greater))
 }
 
 fn argument_fields(args: &[Expr], schema: &DFSchema) -> Option<Vec<FieldRef>> {
@@ -168,6 +194,7 @@ fn build_sliding_accumulator(
     exprs: &[Arc<dyn PhysicalExpr>],
     schema: &Schema,
     distinct: bool,
+    ignore_nulls: bool,
 ) -> DataFusionResult<Box<dyn Accumulator>> {
     let return_field = aggregate.return_field(fields)?;
     aggregate.create_sliding_accumulator(accumulator_arguments(
@@ -177,7 +204,7 @@ fn build_sliding_accumulator(
         schema,
         return_field,
         distinct,
-        false,
+        ignore_nulls,
     ))
 }
 
@@ -189,7 +216,8 @@ fn needs_frame_rescan(
 ) -> bool {
     let exprs = synthetic_expressions(literals, fields);
     let schema = Schema::new(fields.to_vec());
-    let Ok(accumulator) = build_sliding_accumulator(aggregate, fields, &exprs, &schema, distinct)
+    let Ok(accumulator) =
+        build_sliding_accumulator(aggregate, fields, &exprs, &schema, distinct, false)
     else {
         return false;
     };
@@ -246,7 +274,7 @@ impl WindowUDFImpl for ReScanAggregateWindow {
         let fields: Vec<FieldRef> = self.aggregate_fields(args.input_fields()).to_vec();
         let exprs = synthetic_expressions(&self.literals, &fields);
         let schema = Arc::new(Schema::new(fields.clone()));
-        let evaluator = FrameReScanEvaluator {
+        let inputs = FrameInputs {
             aggregate: Arc::clone(&self.aggregate),
             argument_count: fields.len(),
             fields,
@@ -256,8 +284,14 @@ impl WindowUDFImpl for ReScanAggregateWindow {
             ignore_nulls: args.ignore_nulls(),
             filtered: self.filtered,
         };
-        evaluator.accumulator()?;
-        Ok(Box::new(evaluator))
+        inputs.accumulator()?;
+        if inputs
+            .sliding_accumulator()
+            .is_ok_and(|accumulator| accumulator.supports_retract_batch())
+        {
+            return Ok(Box::new(SlidingFrameEvaluator { inputs, held: None }));
+        }
+        Ok(Box::new(FrameReScanEvaluator { inputs }))
     }
 
     fn field(&self, field_args: WindowUDFFieldArgs) -> DataFusionResult<FieldRef> {
@@ -271,7 +305,7 @@ impl WindowUDFImpl for ReScanAggregateWindow {
 }
 
 #[derive(Debug)]
-struct FrameReScanEvaluator {
+struct FrameInputs {
     aggregate: Arc<AggregateUDF>,
     fields: Vec<FieldRef>,
     exprs: Vec<Arc<dyn PhysicalExpr>>,
@@ -282,7 +316,7 @@ struct FrameReScanEvaluator {
     argument_count: usize,
 }
 
-impl FrameReScanEvaluator {
+impl FrameInputs {
     fn apply_frame_filter(
         &self,
         values: &[ArrayRef],
@@ -306,6 +340,20 @@ impl FrameReScanEvaluator {
             .collect()
     }
 
+    fn rows(&self, values: &[ArrayRef], range: &Range<usize>) -> DataFusionResult<Vec<ArrayRef>> {
+        let length = range.end - range.start;
+        let frame: Vec<ArrayRef> = values
+            .iter()
+            .take(self.argument_count)
+            .map(|column| column.slice(range.start, length))
+            .collect();
+        if self.filtered {
+            self.apply_frame_filter(values, range, &frame)
+        } else {
+            Ok(frame)
+        }
+    }
+
     fn accumulator(&self) -> DataFusionResult<Box<dyn Accumulator>> {
         build_accumulator(
             &self.aggregate,
@@ -316,6 +364,32 @@ impl FrameReScanEvaluator {
             self.ignore_nulls,
         )
     }
+
+    fn sliding_accumulator(&self) -> DataFusionResult<Box<dyn Accumulator>> {
+        build_sliding_accumulator(
+            &self.aggregate,
+            &self.fields,
+            &self.exprs,
+            &self.schema,
+            self.distinct,
+            self.ignore_nulls,
+        )
+    }
+
+    fn input_columns<'a>(&self, values: &'a [ArrayRef]) -> DataFusionResult<&'a [ArrayRef]> {
+        values
+            .get(..self.argument_count + usize::from(self.filtered))
+            .ok_or_else(|| {
+                DataFusionError::Internal(
+                    "the sliding frame evaluator lost an argument column".to_string(),
+                )
+            })
+    }
+}
+
+#[derive(Debug)]
+struct FrameReScanEvaluator {
+    inputs: FrameInputs,
 }
 
 impl PartitionEvaluator for FrameReScanEvaluator {
@@ -332,21 +406,482 @@ impl PartitionEvaluator for FrameReScanEvaluator {
         values: &[ArrayRef],
         range: &Range<usize>,
     ) -> DataFusionResult<ScalarValue> {
-        let mut accumulator = self.accumulator()?;
+        let mut accumulator = self.inputs.accumulator()?;
         if range.end > range.start {
-            let length = range.end - range.start;
-            let frame: Vec<ArrayRef> = values
-                .iter()
-                .take(self.argument_count)
-                .map(|column| column.slice(range.start, length))
-                .collect();
-            let frame = if self.filtered {
-                self.apply_frame_filter(values, range, &frame)?
-            } else {
-                frame
-            };
+            let frame = self.inputs.rows(values, range)?;
             accumulator.update_batch(&frame)?;
         }
         accumulator.evaluate()
+    }
+}
+
+#[derive(Debug)]
+struct HeldFrame {
+    columns: Vec<Weak<dyn Array>>,
+    range: Range<usize>,
+    valued: usize,
+    accumulator: Box<dyn Accumulator>,
+}
+
+impl HeldFrame {
+    fn continues_into(&self, columns: &[ArrayRef], range: &Range<usize>) -> bool {
+        !columns.is_empty()
+            && self.columns.len() == columns.len()
+            && self
+                .columns
+                .iter()
+                .zip(columns)
+                .all(|(held, column)| std::ptr::addr_eq(held.as_ptr(), Arc::as_ptr(column)))
+            && self.range.start <= range.start
+            && self.range.end <= range.end
+    }
+}
+
+fn valued_rows(frame: &[ArrayRef]) -> usize {
+    let Some(first) = frame.first() else {
+        return 0;
+    };
+    let validity = frame
+        .iter()
+        .skip(1)
+        .fold(first.logical_nulls(), |validity, column| {
+            NullBuffer::union(validity.as_ref(), column.logical_nulls().as_ref())
+        });
+    first.len() - validity.map_or(0, |nulls| nulls.null_count())
+}
+
+#[derive(Debug)]
+struct SlidingFrameEvaluator {
+    inputs: FrameInputs,
+    held: Option<HeldFrame>,
+}
+
+impl SlidingFrameEvaluator {
+    fn enter(
+        &self,
+        accumulator: &mut dyn Accumulator,
+        values: &[ArrayRef],
+        rows: &Range<usize>,
+    ) -> DataFusionResult<usize> {
+        if rows.start >= rows.end {
+            return Ok(0);
+        }
+        let frame = self.inputs.rows(values, rows)?;
+        accumulator.update_batch(&frame)?;
+        Ok(valued_rows(&frame))
+    }
+
+    fn leave(
+        &self,
+        accumulator: &mut dyn Accumulator,
+        values: &[ArrayRef],
+        rows: &Range<usize>,
+    ) -> DataFusionResult<usize> {
+        if rows.start >= rows.end {
+            return Ok(0);
+        }
+        let frame = self.inputs.rows(values, rows)?;
+        accumulator.retract_batch(&frame)?;
+        Ok(valued_rows(&frame))
+    }
+
+    fn slide(
+        &self,
+        mut held: HeldFrame,
+        values: &[ArrayRef],
+        range: &Range<usize>,
+    ) -> DataFusionResult<Option<HeldFrame>> {
+        let entered = self.enter(
+            held.accumulator.as_mut(),
+            values,
+            &(held.range.end..range.end),
+        )?;
+        let left = self.leave(
+            held.accumulator.as_mut(),
+            values,
+            &(held.range.start..range.start),
+        )?;
+        held.valued = (held.valued + entered).saturating_sub(left);
+        if left > 0 && held.valued == 0 {
+            return Ok(None);
+        }
+        held.range = range.clone();
+        Ok(Some(held))
+    }
+
+    fn rebuild(
+        &self,
+        columns: &[ArrayRef],
+        values: &[ArrayRef],
+        range: &Range<usize>,
+    ) -> DataFusionResult<HeldFrame> {
+        let mut accumulator = self.inputs.sliding_accumulator()?;
+        let valued = self.enter(accumulator.as_mut(), values, range)?;
+        Ok(HeldFrame {
+            columns: columns.iter().map(Arc::downgrade).collect(),
+            range: range.clone(),
+            valued,
+            accumulator,
+        })
+    }
+}
+
+impl PartitionEvaluator for SlidingFrameEvaluator {
+    fn uses_window_frame(&self) -> bool {
+        true
+    }
+
+    fn supports_bounded_execution(&self) -> bool {
+        true
+    }
+
+    fn evaluate(
+        &mut self,
+        values: &[ArrayRef],
+        range: &Range<usize>,
+    ) -> DataFusionResult<ScalarValue> {
+        if range.start >= range.end {
+            self.held = None;
+            return self.inputs.sliding_accumulator()?.evaluate();
+        }
+        let columns = self.inputs.input_columns(values)?;
+        let slid = match self.held.take() {
+            Some(held) if held.continues_into(columns, range) => self.slide(held, values, range)?,
+            _ => None,
+        };
+        let mut held = match slid {
+            Some(held) => held,
+            None => self.rebuild(columns, values, range)?,
+        };
+        let value = held.accumulator.evaluate();
+        self.held = Some(held);
+        value
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::ops::Range;
+    use std::sync::Arc;
+
+    use datafusion::arrow::array::{ArrayRef, AsArray, BooleanArray, Float64Array, Int64Array};
+    use datafusion::arrow::datatypes::{
+        DataType, Field, FieldRef, Float64Type, IntervalMonthDayNano, Schema,
+    };
+    use datafusion::common::ScalarValue;
+    use datafusion::functions_aggregate::array_agg::array_agg_udaf;
+    use datafusion::functions_aggregate::bit_and_or_xor::{bit_or_udaf, bit_xor_udaf};
+    use datafusion::functions_aggregate::count::count_udaf;
+    use datafusion::functions_aggregate::min_max::min_udaf;
+    use datafusion::functions_aggregate::sum::sum_udaf;
+    use datafusion::functions_aggregate::variance::var_pop_udaf;
+    use datafusion::logical_expr::function::PartitionEvaluatorArgs;
+    use datafusion::logical_expr::{
+        AggregateUDF, PartitionEvaluator, WindowFrame, WindowFrameBound, WindowFrameUnits,
+        WindowUDFImpl,
+    };
+
+    use super::{
+        FrameInputs, ReScanAggregateWindow, SlidingFrameEvaluator, frame_can_refill,
+        synthetic_expressions,
+    };
+
+    fn range_frame(start: WindowFrameBound, end: WindowFrameBound) -> WindowFrame {
+        WindowFrame::new_bounds(WindowFrameUnits::Range, start, end)
+    }
+
+    fn preceding(rows: i64) -> WindowFrameBound {
+        WindowFrameBound::Preceding(ScalarValue::Int64(Some(rows)))
+    }
+
+    fn following(rows: i64) -> WindowFrameBound {
+        WindowFrameBound::Following(ScalarValue::Int64(Some(rows)))
+    }
+
+    fn days(days: i32) -> ScalarValue {
+        ScalarValue::IntervalMonthDayNano(Some(IntervalMonthDayNano::new(0, days, 0)))
+    }
+
+    #[test]
+    fn a_range_frame_wholly_before_or_after_the_current_row_can_hold_rows_again() {
+        assert!(frame_can_refill(&range_frame(preceding(2), preceding(1))));
+        assert!(frame_can_refill(&range_frame(preceding(1), preceding(1))));
+        assert!(frame_can_refill(&range_frame(following(1), following(2))));
+        assert!(frame_can_refill(&range_frame(following(3), following(3))));
+        assert!(frame_can_refill(&range_frame(
+            WindowFrameBound::Preceding(days(7)),
+            WindowFrameBound::Preceding(days(1)),
+        )));
+        assert!(frame_can_refill(&range_frame(
+            WindowFrameBound::Following(ScalarValue::Float64(Some(0.5))),
+            WindowFrameBound::Following(ScalarValue::Float64(Some(1.5))),
+        )));
+        assert!(frame_can_refill(&range_frame(
+            WindowFrameBound::Preceding(ScalarValue::Decimal128(Some(150), 10, 2)),
+            WindowFrameBound::Preceding(ScalarValue::Decimal128(Some(50), 10, 2)),
+        )));
+    }
+
+    #[test]
+    fn a_frame_that_holds_the_current_row_or_reaches_an_edge_is_left_to_datafusion() {
+        let current = WindowFrameBound::CurrentRow;
+        let unbounded_preceding = WindowFrameBound::Preceding(ScalarValue::Int64(None));
+        let unbounded_following = WindowFrameBound::Following(ScalarValue::Int64(None));
+        assert!(!frame_can_refill(&range_frame(
+            preceding(2),
+            current.clone()
+        )));
+        assert!(!frame_can_refill(&range_frame(current, following(2))));
+        assert!(!frame_can_refill(&range_frame(preceding(2), preceding(0))));
+        assert!(!frame_can_refill(&range_frame(following(0), following(2))));
+        assert!(!frame_can_refill(&range_frame(preceding(2), following(1))));
+        assert!(!frame_can_refill(&range_frame(
+            unbounded_preceding,
+            preceding(1)
+        )));
+        assert!(!frame_can_refill(&range_frame(
+            following(1),
+            unbounded_following
+        )));
+        assert!(!frame_can_refill(&range_frame(
+            WindowFrameBound::Preceding(days(2)),
+            WindowFrameBound::Preceding(days(0)),
+        )));
+    }
+
+    #[test]
+    fn rows_and_groups_frames_never_hold_rows_again_after_an_empty_frame() {
+        for units in [WindowFrameUnits::Rows, WindowFrameUnits::Groups] {
+            let before = WindowFrame::new_bounds(
+                units,
+                WindowFrameBound::Preceding(ScalarValue::UInt64(Some(2))),
+                WindowFrameBound::Preceding(ScalarValue::UInt64(Some(1))),
+            );
+            assert!(!frame_can_refill(&before), "{units:?}");
+            let after = WindowFrame::new_bounds(
+                units,
+                WindowFrameBound::Following(ScalarValue::UInt64(Some(1))),
+                WindowFrameBound::Following(ScalarValue::UInt64(Some(2))),
+            );
+            assert!(!frame_can_refill(&after), "{units:?}");
+        }
+    }
+
+    fn inputs(aggregate: Arc<AggregateUDF>, data_type: DataType) -> FrameInputs {
+        let fields: Vec<FieldRef> = vec![Arc::new(Field::new("x", data_type, true))];
+        let exprs = synthetic_expressions(&[None], &fields);
+        FrameInputs {
+            aggregate,
+            schema: Arc::new(Schema::new(fields.clone())),
+            fields,
+            exprs,
+            distinct: false,
+            ignore_nulls: false,
+            filtered: false,
+            argument_count: 1,
+        }
+    }
+
+    fn sliding(inputs: FrameInputs) -> SlidingFrameEvaluator {
+        SlidingFrameEvaluator { inputs, held: None }
+    }
+
+    fn doubles(values: &[Option<f64>]) -> ArrayRef {
+        Arc::new(Float64Array::from(values.to_vec()))
+    }
+
+    fn longs(values: &[Option<i64>]) -> ArrayRef {
+        Arc::new(Int64Array::from(values.to_vec()))
+    }
+
+    fn answers(
+        evaluator: &mut SlidingFrameEvaluator,
+        values: &[ArrayRef],
+        frames: &[Range<usize>],
+    ) -> Vec<ScalarValue> {
+        frames
+            .iter()
+            .map(|frame| evaluator.evaluate(values, frame).expect("evaluated"))
+            .collect()
+    }
+
+    fn sums(values: &[Option<f64>]) -> Vec<ScalarValue> {
+        values
+            .iter()
+            .map(|value| ScalarValue::Float64(*value))
+            .collect()
+    }
+
+    fn counts(values: &[i64]) -> Vec<ScalarValue> {
+        values
+            .iter()
+            .map(|value| ScalarValue::Int64(Some(*value)))
+            .collect()
+    }
+
+    fn sum_of_doubles() -> SlidingFrameEvaluator {
+        sliding(inputs(sum_udaf(), DataType::Float64))
+    }
+
+    #[test]
+    fn the_sliding_evaluator_adds_entering_rows_and_removes_leaving_rows() {
+        let values = [doubles(&[
+            Some(1.0),
+            Some(2.0),
+            Some(4.0),
+            Some(8.0),
+            Some(16.0),
+        ])];
+        assert_eq!(
+            answers(&mut sum_of_doubles(), &values, &[0..2, 1..3, 1..5, 4..5]),
+            sums(&[Some(3.0), Some(6.0), Some(30.0), Some(16.0)])
+        );
+    }
+
+    #[test]
+    fn a_frame_that_holds_no_row_answers_a_fresh_accumulator_and_forgets_the_rows_before() {
+        let values = [doubles(&[Some(1.0), Some(2.0), Some(4.0), Some(8.0)])];
+        let mut evaluator = sum_of_doubles();
+        assert_eq!(
+            answers(&mut evaluator, &values, &[0..2, 2..2, 2..3, 3..3, 3..4]),
+            sums(&[Some(3.0), None, Some(4.0), None, Some(8.0)])
+        );
+        let mut counted = sliding(inputs(count_udaf(), DataType::Float64));
+        assert_eq!(
+            answers(&mut counted, &values, &[0..3, 3..3, 3..4]),
+            counts(&[3, 0, 1])
+        );
+    }
+
+    #[test]
+    fn a_remembered_frame_is_trusted_only_against_the_same_arrays() {
+        let mut evaluator = sum_of_doubles();
+        let first = [doubles(&[Some(1.0), Some(2.0), Some(4.0)])];
+        assert_eq!(answers(&mut evaluator, &first, &[0..2]), sums(&[Some(3.0)]));
+        let pruned = [doubles(&[Some(2.0), Some(4.0), Some(8.0), Some(16.0)])];
+        assert_eq!(
+            answers(&mut evaluator, &pruned, &[1..3, 1..4]),
+            sums(&[Some(12.0), Some(28.0)])
+        );
+        let rebuilt = [doubles(&[Some(4.0), Some(8.0), Some(16.0)])];
+        assert_eq!(
+            answers(&mut evaluator, &rebuilt, &[0..3, 2..3]),
+            sums(&[Some(28.0), Some(16.0)])
+        );
+    }
+
+    #[test]
+    fn a_frame_that_moves_backwards_over_the_same_arrays_is_rebuilt() {
+        let values = [doubles(&[Some(1.0), Some(2.0), Some(4.0), Some(8.0)])];
+        assert_eq!(
+            answers(
+                &mut sum_of_doubles(),
+                &values,
+                &[2..4, 0..2, 1..3, 0..4, 0..3]
+            ),
+            sums(&[Some(12.0), Some(3.0), Some(6.0), Some(15.0), Some(7.0)])
+        );
+    }
+
+    #[test]
+    fn the_filter_mask_is_applied_to_the_rows_that_leave_as_to_the_rows_that_enter() {
+        let mut filtered = inputs(sum_udaf(), DataType::Float64);
+        filtered.filtered = true;
+        let mask: ArrayRef = Arc::new(BooleanArray::from(vec![
+            Some(true),
+            Some(false),
+            Some(true),
+            None,
+            Some(true),
+        ]));
+        let values = [
+            doubles(&[Some(1.0), Some(2.0), Some(4.0), Some(8.0), Some(16.0)]),
+            mask,
+        ];
+        assert_eq!(
+            answers(
+                &mut sliding(filtered),
+                &values,
+                &[0..2, 1..3, 2..4, 3..5, 4..5]
+            ),
+            sums(&[Some(1.0), Some(4.0), Some(4.0), Some(16.0), Some(16.0)])
+        );
+    }
+
+    #[test]
+    fn a_frame_whose_last_value_left_answers_as_a_fresh_accumulator_over_its_nulls() {
+        let values = [longs(&[Some(5), None, None, Some(7)])];
+        let frames = [0..1, 0..2, 1..3, 2..4];
+        let longs_of = |values: &[Option<i64>]| -> Vec<ScalarValue> {
+            values
+                .iter()
+                .map(|value| ScalarValue::Int64(*value))
+                .collect()
+        };
+        let mut least = sliding(inputs(min_udaf(), DataType::Int64));
+        assert_eq!(
+            answers(&mut least, &values, &frames),
+            longs_of(&[Some(5), Some(5), None, Some(7)])
+        );
+        let mut xored = sliding(inputs(bit_xor_udaf(), DataType::Int64));
+        assert_eq!(
+            answers(&mut xored, &values, &frames),
+            longs_of(&[Some(5), Some(5), None, Some(7)])
+        );
+        let spread = [doubles(&[Some(1.0), None, None, Some(2.0), Some(4.0)])];
+        let mut variance = sliding(inputs(var_pop_udaf(), DataType::Float64));
+        assert_eq!(
+            answers(&mut variance, &spread, &[0..1, 0..2, 1..3, 2..4, 3..5]),
+            sums(&[Some(0.0), Some(0.0), None, Some(0.0), Some(1.0)])
+        );
+    }
+
+    #[test]
+    fn ignore_nulls_reaches_the_sliding_accumulator() {
+        let mut listing = inputs(array_agg_udaf(), DataType::Float64);
+        listing.ignore_nulls = true;
+        let mut evaluator = sliding(listing);
+        let values = [doubles(&[Some(1.0), None, Some(4.0), None])];
+        let listed: Vec<Vec<Option<f64>>> = answers(&mut evaluator, &values, &[0..2, 1..3, 2..4])
+            .into_iter()
+            .map(|answer| {
+                let ScalarValue::List(list) = answer else {
+                    panic!("not a list: {answer:?}");
+                };
+                list.value(0).as_primitive::<Float64Type>().iter().collect()
+            })
+            .collect();
+        assert_eq!(
+            listed,
+            vec![vec![Some(1.0)], vec![Some(4.0)], vec![Some(4.0)]]
+        );
+    }
+
+    #[test]
+    fn distinct_reaches_the_sliding_accumulator() {
+        let mut distinct = inputs(count_udaf(), DataType::Int64);
+        distinct.distinct = true;
+        let values = [longs(&[Some(7), Some(7), Some(9), Some(9), Some(9)])];
+        assert_eq!(
+            answers(&mut sliding(distinct), &values, &[0..2, 0..3, 2..5]),
+            counts(&[1, 2, 1])
+        );
+    }
+
+    fn evaluator_of(aggregate: Arc<AggregateUDF>, data_type: DataType) -> String {
+        let fields: Vec<FieldRef> = vec![Arc::new(Field::new("x", data_type, true))];
+        let exprs = synthetic_expressions(&[None], &fields);
+        let wrapper = ReScanAggregateWindow::new(aggregate, false, vec![None], false);
+        let evaluator = wrapper
+            .partition_evaluator(PartitionEvaluatorArgs::new(&exprs, &fields, false, false))
+            .expect("an evaluator");
+        format!("{evaluator:?}")
+    }
+
+    #[test]
+    fn an_accumulator_that_retracts_slides_and_one_that_cannot_re_scans() {
+        assert!(evaluator_of(sum_udaf(), DataType::Float64).starts_with("SlidingFrameEvaluator"));
+        assert!(evaluator_of(min_udaf(), DataType::Int64).starts_with("SlidingFrameEvaluator"));
+        assert!(evaluator_of(bit_or_udaf(), DataType::Int64).starts_with("FrameReScanEvaluator"));
     }
 }
