@@ -5607,6 +5607,22 @@ still open is `isModifiable`.
 
   A user opts back in with the specific key; `datafusion.optimizer.enable_dynamic_filter_pushdown = true`, which
   DataFusion applies to all four dynamic-filter keys, is refused.
+
+  Since 2026-12-24 a RePark session turns DataFusion's join dynamic filter off by default as well
+  (`datafusion.optimizer.enable_join_dynamic_filter_pushdown = false`, `df_guards.rs`). DataFusion 54.1.0 fills
+  that filter with the bounds of the build side's keys, which never hold NULL, and hands it to the probe side's
+  Parquet scan whatever the join's NULL equality (`hash_join/exec.rs:842-848` reads the join type and the switch
+  only). A row group whose key is all NULL is then pruned, although `INTERSECT`, `EXCEPT` and a null-safe join
+  match NULL to NULL. Measured over Parquet files with such a row group, on the published 1.5.13 and on
+  `staging`: `INTERSECT` lost its NULL row and `EXCEPT` returned a row too many on both doors (the frame's
+  `intersect` and `subtract` too), `INSERT ... SELECT ... INTERSECT` into an Iceberg table stored 2 rows where
+  Spark stores 3, and on the native door `IS NOT DISTINCT FROM` joins answered 20 rows where 1,020 are due.
+  Iceberg tables as inputs were right, because the Iceberg scan takes no dynamic filter; `INTERSECT ALL`,
+  `EXCEPT ALL` and the Spark door's `<=>` joins were right too. With the switch off every cell answers as
+  Spark 4.1.2 does *(oracle: measured live 2026-12-24)*. Pins: `session/tests/df_guard.rs` and
+  `python/repark/tests/sql/test_join_filter_null_keys_1.py`. The switch costs the pruning of Parquet files by
+  join keys; a user opts back in with the specific key. Restoring the filter for joins that do not match NULL
+  is open.
 - **spark** — Spark 4.1.2 reads the NaN rows of the same files, answers `max` NaN and `min` 1.0, and writes the NaN
   rows back. *(oracle: measured live 2026-11-13, `task/wo/nan-minmax-1/evidence/step0/`.)*
 - **Still unlike Spark** (each cell below that main answered as Spark did, it answered so only by reading NaN as a
