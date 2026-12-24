@@ -44,20 +44,43 @@ on all twenty. Nothing is published and no label changes. Both candidates hold t
 the expected verdict in all 923 M0 cases; of the 358 branch scripts 342 give Spark's
 result, both engines refuse 16, and none differs.
 The [candidate check](docs/cutover/candidate-2026-12-24.md) records what was run,
-what differs from Spark and which defects are open. The
-[first check](docs/cutover/candidate-2026-12-23.md) records the
-[six acceptance runs on AWS](docs/cutover/candidate-2026-12-23.md#after-the-promotion-six-acceptance-runs-on-main)
-on the first candidate. Five passed. The first is red in one leg: 42 S3 Tables cases of
-the commit-unknown drills fail on a table listing that the test's own gate refuses.
-#1664 removes that listing and is in the second candidate; no acceptance run has run it
-yet. `7681a8f07` and v1.5.13 can skip branch-only rows
+what differs from Spark, which defects are open, and the
+[acceptance runs on AWS](docs/cutover/candidate-2026-12-24.md#after-the-promotion-the-acceptance-runs-on-main)
+on this candidate. The nightly run is green, with the 42 S3 Tables cases of the
+commit-unknown drills that failed on the first candidate. Of six more runs four are
+green. The flat matrix on Glue is red in two of 886 cells: a `DELETE` that matches no
+row commits a snapshot where Spark commits none, and no row differs. The stand-in
+assumptions leg failed through a fault of its own test and asked AWS nothing; #1713
+repairs it. The [first check](docs/cutover/candidate-2026-12-23.md) records the first
+candidate. `7681a8f07` and v1.5.13 can skip branch-only rows
 during a copy-on-write MERGE with unmatched-source actions. Keep affected writes
 paused or on verified Spark for released builds, including during rollback.
 
-**A statement that keeps many S3 files open does not end**, on both candidates and so on
-`main`. On the S3 stand-in an INSERT into a table of 192 bucket partitions did not end in
+**`staging` at `416f7a286` is the third candidate, and its promotion waits for the release
+owner's word.** It adds sixteen merges. [Its check](docs/cutover/candidate-2026-12-24-third.md)
+passes: no test fails, no count of equal cells falls and no new difference from Spark
+appears. Three regressions of speed from the batch are open, two of them the price of the
+fixes in the next paragraph, and [AGENTS.md](AGENTS.md#who-decides) lets an agent promote
+only when none is. Until then `main` keeps those wrong values and no code of the sixteen
+merges has met AWS. A promotion publishes nothing.
+
+**Three shortcuts of the query planner give wrong values without an error, in v1.5.13
+and on `main`.** Each is a default of the pinned DataFusion. A hash join dropped NULL
+keys of `INTERSECT`, `EXCEPT` and null-safe joins over Parquet files (#1714). A window
+value under a `LIMIT` without `ORDER BY` lost rows of its frame, also through
+`row_number`, `rank` and `lag` of the DataFrame API, and an `INSERT ... SELECT ... LIMIT`
+stored it (#1715). `GROUP BY ... ORDER BY min(x) ... LIMIT n` drops groups whose minimum
+or maximum is NULL (#1705, open). The first two are fixed in the third candidate. On a
+released build, set `datafusion.optimizer.enable_join_dynamic_filter_pushdown`,
+`datafusion.optimizer.enable_window_limits` and
+`datafusion.optimizer.enable_topk_aggregation` to `false` in every session. The
+[cards of December 24](task/roadmap/mid-term/cards-2026-12-24/map.md) hold the
+measurements.
+
+**A statement that keeps many S3 files open does not end**, on both earlier candidates
+and so on `main`. On the S3 stand-in an INSERT into a table of 192 bucket partitions did not end in
 90 seconds; with 96 it took less than two. It is not measured on AWS. #1688 fixes it on
-`staging`, where the same INSERT takes 0.2 seconds, and is in neither candidate.
+`staging`, where the same INSERT takes 0.2 seconds, and is in the third candidate.
 
 **Keep affected DataFrame decimal filters on Spark for released builds.** With `d` set to
 `DECIMAL(10,2) 0.30` or `DOUBLE 0.3`, `F.expr("d = 0.1 + 0.2")` lost the
@@ -134,7 +157,7 @@ Prior data remains unassessed. No release or label change follows from this run.
 | Scheduled jobs migrated | No verified numerator or agreed denominator yet | Confirm the [inventory](docs/cutover/inventory.md), then qualify one silver job with output, runtime, peak memory and retry evidence. |
 | Workload replay | `5f46c4e85` candidate, 2,022/2,510 cells equal | Recheck the release revision. Require stored-row equality and classify every difference. |
 | Spark compatibility | 9,835/16,645 equal in a replay of the same corpus after the Spark-door dates fixes, December 24, not filed as a scoreboard; 594 cells answer another value. On `e3f459418`, December 23, it was 9,506 and 874. The [December 13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md) had 9,408. The 1,397 silent ANSI-on differences were counted December 1. | Remeasure on the same corpus before comparing. |
-| Iceberg parity | The second candidate (`e6f3a0eb8`): 827/844 Spark-answerable cells equal out of 983 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells; 1 different, 16 refused; six nanosecond cells moved to the 139 that Spark cannot answer. The first candidate (`04e1841b5`): 820/850; 13 different, 17 refused | Count refusals and Spark-unanswerable cells separately. |
+| Iceberg parity | The third candidate (`416f7a286`) and the second (`e6f3a0eb8`): 827/844 Spark-answerable cells equal out of 983 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells; 1 different, 16 refused; six nanosecond cells moved to the 139 that Spark cannot answer. The first candidate (`04e1841b5`): 820/850; 13 different, 17 refused | Count refusals and Spark-unanswerable cells separately. |
 | Owned engine | `c620832cf` bound 28,755/40,150 user statements, excluding 30,051 internal scans. Zero of four statement groups serving results. | Track routing, equality, fallback and latency per group. |
 
 The other three [historical measures](docs/history/delivery-2026-12-18.md) have
@@ -160,6 +183,12 @@ and documents are not listed. The last ten stay; older rows move to `docs/histor
 |---|---|---|---|
 | Dec 24 | Two sentences of "Who decides" differ from the approved text, and both are narrower. "Ask only where this section says so" reads "Ask about what is the owner's, and about anything this section does not name". The 3 % trade is "measured and bounded as the performance posture says". | The proposal's own explanation: what the list does not name stays a question to the owner. A card's lower ceiling is a filed rule. | Restore the two approved sentences. |
 | Dec 24 | `AGENTS.md` states the title rule and the rule on naming another project's issue. | Writing a rule the owner has stated into the documents. | Delete the two sentences. |
+| Dec 24 | The hash join's dynamic filter is off in every session (#1714). Over Parquet files it dropped NULL keys of `INTERSECT`, `EXCEPT` and null-safe joins, and an INSERT stored the result. Price: a join that pruned a 60-million-row file sorted by its key reads 232 MB where it read 4, in 0.2 seconds where it took 0.04; TPC-H is unchanged. | The fix of a measured defect: wrong stored data. | Revert `72c87ec10`; a session opts in with `datafusion.optimizer.enable_join_dynamic_filter_pushdown`. |
+| Dec 24 | A limit stays above a window in every session (#1715). Pushed below it, a window value under a `LIMIT` without `ORDER BY` lost rows, and an INSERT stored it. Price: a limited moving sum over 60 million rows takes 0.53 seconds and 4.2 GiB where it took 0.13 and 1.4. | The fix of a measured defect: wrong stored data. | Revert `2fc2b6eaa`; a session opts in with `datafusion.optimizer.enable_window_limits`. |
+| Dec 24 | #1711 merged with ten of 78 limited statements 1 to 16 ms slower and 53 faster. The repair is card ICEBERG-SCAN-LIMIT-FOLLOW-UPS-1. | The order of work inside an adopted program. | Revert `0333c31d4`. |
+| Dec 24 | In #1705, which is open: the limited aggregation is off in every session; a NaN that its kernels return is the canonical one until comparisons ignore a NaN's sign; with ANSI on, `corr` raises on a zero divisor as Spark does. | The fix of a measured defect, a silent wrong value; a refusal by name where the reference refuses. | Each is one line or one helper of that pull request. |
+| Dec 24 | The stand-in assumptions leg records a read of its own that gets no answer in four attempts as "not learned" and stays green; the first line of its summary names the fact (#1713). | Tests are an agent's; a red AWS run is not started again. | `_signed_get_table.py` and `_stand_in_answers.py` of that leg. |
+| Dec 24 | Cleanups: the draft #1505 closed, the merged branch `candidate/2026-12-24` deleted, build folders of merged units removed (67, 20 and 69 GiB). | Cleanup that can be undone. | Reopen it; push `c2f02141a` back to that name; rebuild. |
 | Dec 24 | `AGENTS.md` keeps "ask before a change that cannot be undone". It leaves to the owner every change to "Who decides", to the Safety list, to the promotion terms and to what the AWS workflow does in AWS, and every AWS dispatch outside the acceptance set. | Two independent reviews of #1709: the removed sentences left these uncovered. | Delete or loosen the lines under Safety. |
 
 <!-- closed-campaigns -->
@@ -169,9 +198,10 @@ and documents are not listed. The last ten stay; older rows move to `docs/histor
 The [grouping protections](python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md)
 are temporary. Equivalent keys and alias collisions still need full Spark behavior.
 See the [previous issue inventory](docs/history/delivery-2026-12-18.md#known-correctness-issues)
-and the registry for current scope. Eleven defects measured on the two candidates have no
-registry row yet; the [second check](docs/cutover/candidate-2026-12-24.md#open-defects)
-lists them and says which the second candidate closes.
+and the registry for current scope. The
+[third check](docs/cutover/candidate-2026-12-24-third.md#open-defects) lists sixteen
+defects measured on the three candidates and says which are closed; most have no registry
+row yet.
 
 | Registry | Scope |
 |---|---|
