@@ -145,4 +145,5 @@ Costs, measured on release builds, no wrong answer:
 - No acceptance run on AWS has run on `578f39422`. The six runs wait for the release
   owner's word; the nightly run starts by itself.
 - #1688, the fix of defect 10, merged into `staging` at 03:45 UTC, after the promotion.
-  `main` does not hold it.
+  #1693, which leaves no file after a write the local catalog refuses, followed at 06:23
+  UTC. `main` holds neither.
