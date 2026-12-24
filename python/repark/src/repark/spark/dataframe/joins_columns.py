@@ -412,7 +412,7 @@ class GroupedData:
         assert pivot_col is not None
         values = self._resolve_pivot_values(pivot_col)
         multi = len(aggregate_columns) > 1
-        cells: list[tuple[Column, Column, str]] = []
+        cells: list[tuple[Column, Column, str, bool]] = []
         for value in values:
             cond = self._pivot_value_condition(pivot_col, value)
             value_name = _pivot_value_column_name(value)
@@ -423,7 +423,7 @@ class GroupedData:
                 out_name = (
                     f"{value_name}_{_pivot_agg_output_suffix(aggregate)}" if multi else value_name
                 )
-                cells.append((cond, conditional, out_name))
+                cells.append((cond, conditional, out_name, builder is F.count))
 
         plain = GroupedData(
             self._dataframe,
@@ -431,13 +431,15 @@ class GroupedData:
             sql_group_clause=None,
             raw_group_columns=list(self._raw_group_columns),
         )
-        pivoted = [conditional.alias(out_name) for _, conditional, out_name in cells]
+        pivoted = [conditional.alias(out_name) for _, conditional, out_name, _ in cells]
         width = len(aggregate_columns)
         if not cells or not _pivot_first_types(plain.agg(*pivoted[:width]), width):
             return plain.agg(*pivoted)
         gated = [
-            F.when(F.count(F.when(cond, F.lit(1))) > 0, conditional).alias(out_name)
-            for cond, conditional, out_name in cells
+            (
+                F.when(F.count(F.when(cond, F.lit(1))) > 0, conditional) if counted else conditional
+            ).alias(out_name)
+            for cond, conditional, out_name, counted in cells
         ]
         return plain.agg(*gated)
 
