@@ -153,6 +153,7 @@ async fn r01_hit_reuses_base_arrow_metadata() {
         opts_unfiltered(),
         None,
         Some(handle.clone()),
+        None,
     )
     .await
     .expect("cold open");
@@ -163,6 +164,7 @@ async fn r01_hit_reuses_base_arrow_metadata() {
         opts_unfiltered(),
         None,
         Some(handle),
+        None,
     )
     .await
     .expect("warm open");

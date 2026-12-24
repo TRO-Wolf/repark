@@ -45,7 +45,10 @@ pub struct IcebergScanOptions {
     /// Total data-file concurrency budget `L`. Zero → use `target_partitions`.
     pub data_file_concurrency: usize,
     pub row_selection_enabled: bool,
+    pub read_batch_size: usize,
 }
+
+pub(crate) const DEFAULT_READ_BATCH_ROWS: usize = 4096;
 
 impl Default for IcebergScanOptions {
     fn default() -> Self {
@@ -53,6 +56,7 @@ impl Default for IcebergScanOptions {
             multi_partition_scan: true,
             data_file_concurrency: 0,
             row_selection_enabled: true,
+            read_batch_size: 0,
         }
     }
 }
@@ -93,6 +97,13 @@ impl ExtensionOptions for IcebergScanOptions {
                     ))
                 })?;
             }
+            "read_batch_size" => {
+                self.read_batch_size = value.parse().map_err(|e| {
+                    DataFusionError::Configuration(format!(
+                        "invalid iceberg.read_batch_size={value}: {e}"
+                    ))
+                })?;
+            }
             _ => {
                 return Err(DataFusionError::Configuration(format!(
                     "unknown iceberg config key: {key}"
@@ -118,6 +129,11 @@ impl ExtensionOptions for IcebergScanOptions {
                 key: "row_selection_enabled".to_string(),
                 value: Some(self.row_selection_enabled.to_string()),
                 description: "Parquet page-index row selection on filtered scans",
+            },
+            ConfigEntry {
+                key: "read_batch_size".to_string(),
+                value: Some(self.read_batch_size.to_string()),
+                description: "Rows per batch the Iceberg reader decodes (0 = the session batch size, at most 4096 when a scan of several partitions reads columns)",
             },
         ]
     }
@@ -145,6 +161,7 @@ pub(crate) struct ScanKnobs {
     pub multi_partition_scan: bool,
     pub row_selection_enabled: bool,
     pub uuid_as_string: bool,
+    pub read_batch_size: usize,
 }
 
 impl Default for ScanKnobs {
@@ -156,6 +173,7 @@ impl Default for ScanKnobs {
             multi_partition_scan: true,
             row_selection_enabled: true,
             uuid_as_string: false,
+            read_batch_size: 0,
         }
     }
 }
@@ -193,7 +211,25 @@ pub(crate) fn scan_knobs_from_context(context: &TaskContext) -> ScanKnobs {
         multi_partition_scan,
         row_selection_enabled: iceberg_opts.row_selection_enabled,
         uuid_as_string: false,
+        read_batch_size: iceberg_opts.read_batch_size,
     }
+}
+
+pub(crate) fn read_batch_rows(
+    knobs: &ScanKnobs,
+    partitions: usize,
+    decodes_columns: bool,
+) -> Option<usize> {
+    if knobs.read_batch_size > 0 {
+        return Some(knobs.read_batch_size);
+    }
+    knobs.batch_size.map(|session| {
+        if partitions > 1 && decodes_columns {
+            session.min(DEFAULT_READ_BATCH_ROWS)
+        } else {
+            session
+        }
+    })
 }
 
 pub(crate) fn advertised_schema(
@@ -267,7 +303,7 @@ pub(crate) fn build_table_scan(
     if let Some(pred) = predicates {
         scan_builder = scan_builder.with_filter(pred);
     }
-    if let Some(batch_size) = knobs.batch_size {
+    if let Some(batch_size) = read_batch_rows(&knobs, 1, true) {
         scan_builder = scan_builder.with_batch_size(Some(clamp_scan_knob(batch_size)));
     }
     if let Some(concurrency) = knobs.data_file_concurrency {

@@ -57,6 +57,7 @@ fn test_pin13_effective_t_with_off_switch() {
         multi_partition_scan: false,
         row_selection_enabled: true,
         uuid_as_string: false,
+        read_batch_size: 0,
     };
     let t = if knobs.multi_partition_scan {
         knobs.target_partitions.max(1)
@@ -99,6 +100,7 @@ async fn test_pin12_snapshot_frozen_on_work() {
         multi_partition_scan: true,
         row_selection_enabled: true,
         uuid_as_string: false,
+        read_batch_size: 0,
     };
     let scan = IcebergTableScan::plan(
         table,

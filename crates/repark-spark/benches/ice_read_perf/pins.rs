@@ -416,7 +416,7 @@ async fn q3_and_q7_reach_the_scan_with_the_same_rows() {
             .await
             .unwrap()
             .as_deref(),
-        Some("(id >= 540) AND (id < 552)")
+        Some("(id >= 540) AND ((id IS NOT NULL) AND (id < 552))")
     );
     let mut answers = Vec::new();
     for name in ["Q3", "Q7"] {
