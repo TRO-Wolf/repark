@@ -266,6 +266,7 @@ pub(crate) async fn get_batch_stream(
     column_names: Vec<String>,
     predicates: Option<Predicate>,
     knobs: ScanKnobs,
+    row_cap: Option<usize>,
 ) -> DFResult<Pin<Box<dyn Stream<Item = DFResult<RecordBatch>> + Send>>> {
     let table_scan = build_table_scan(
         &table,
@@ -274,6 +275,7 @@ pub(crate) async fn get_batch_stream(
         column_names,
         predicates,
         knobs,
+        row_cap,
     )?;
 
     let stream = table_scan
@@ -291,6 +293,7 @@ pub(crate) fn build_table_scan(
     column_names: Vec<String>,
     predicates: Option<Predicate>,
     knobs: ScanKnobs,
+    row_cap: Option<usize>,
 ) -> datafusion::error::Result<TableScan> {
     let mut scan_builder = match snapshot_id {
         Some(snapshot_id) => table.scan().snapshot_id(snapshot_id),
@@ -311,6 +314,7 @@ pub(crate) fn build_table_scan(
     }
     scan_builder
         .with_row_selection_enabled(knobs.row_selection_enabled)
+        .with_row_cap(row_cap)
         .build()
         .map_err(to_datafusion_error)
 }

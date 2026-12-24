@@ -327,6 +327,7 @@ impl ArrowReader {
         row_group_filtering_enabled: bool,
         row_selection_enabled: bool,
         predicate_can_prune: bool,
+        keep_page_index: bool,
     ) -> Result<(
         ArrowReaderMetadata,
         Option<Vec<usize>>,
@@ -380,7 +381,7 @@ impl ArrowReader {
         let redundant = row_selection
             .as_ref()
             .is_some_and(|s| s.selects_any() && s.skipped_row_count() == 0);
-        if !redundant {
+        if !redundant || keep_page_index {
             return Ok((arrow_metadata, selected_row_group_indices, row_selection));
         }
         record_index_strip();
