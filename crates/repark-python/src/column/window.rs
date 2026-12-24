@@ -100,6 +100,9 @@ fn build_over_expression_inner(expr: &Expr, spec: OverSpec) -> PyResult<Expr> {
         builder = builder.window_frame(frame);
     } else if let Some(frame) = unordered_frame {
         builder = builder.window_frame(frame);
+    } else if !matches!(target, Expr::WindowFunction(function) if repark_ta::udf::is_ta_window(function))
+    {
+        builder = builder.window_frame(WindowFrame::new(Some(false)));
     }
     let built = builder.build().map_err(|err| {
         PyValueError::new_err(crate::exceptions::mask_user_visible(format!(

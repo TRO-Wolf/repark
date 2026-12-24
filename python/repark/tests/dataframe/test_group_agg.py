@@ -747,7 +747,7 @@ def test_mutation_multi_count_distinct_third_col_matters(spark: ReparkSession) -
     assert first_two == [{"count(DISTINCT x, y)": 1}]
 
 
-def test_collect_set_keeps_one_zero_and_its_sign_is_the_declared_residue(
+def test_collect_set_keeps_one_zero_and_every_nan_row(
     spark: ReparkSession,
 ) -> None:
     nans = [struct.unpack(">d", bytes.fromhex(text))[0] for text in COLLECT_SET_NANS]
@@ -768,10 +768,9 @@ def test_collect_set_keeps_one_zero_and_its_sign_is_the_declared_residue(
     assert collected[2]["collect_set(x)"] == [1.5]
     elements = collected[3]["collect_set(x)"]
     assert len(collected[3]["collect_list(x)"]) == len(nans) + 1
-    assert sorted(struct.pack(">d", value).hex() for value in elements) == [
-        "3ff8000000000000",
-        "7ff8000000000000",
-    ]
+    assert len(elements) == len(nans) + 1
+    assert sum(1 for value in elements if value != value) == len(nans)
+    assert [value for value in elements if value == value] == [1.5]
 
 
 @pytest.mark.xfail(

@@ -26,6 +26,11 @@ use datafusion::optimizer::AnalyzerRule;
 use crate::avg_decimal::DecimalAvgAccumulator;
 use crate::avg_groups;
 
+pub mod spark_collect;
+pub mod spark_extreme;
+#[cfg(test)]
+mod spark_kernel_tests;
+pub mod spark_pearson;
 mod spark_sum;
 mod sum_decimal;
 mod sum_long;
@@ -51,6 +56,7 @@ pub fn functions() -> Vec<Arc<AggregateUDF>> {
     functions.push(crate::grouping::grouping_id_udaf());
     functions.extend(crate::bitmap_agg::functions());
     functions.extend(crate::spark_result_types::signed_aggregate_functions());
+    functions.extend(spark_collect::spark_kernels());
     functions
 }
 
@@ -336,7 +342,9 @@ fn ansi_mode_udaf(
     if ansi {
         return spark_sum::placed(func, place);
     }
-    legacy_avg_udaf(func).or_else(|| spark_sum::legacy(func))
+    legacy_avg_udaf(func)
+        .or_else(|| spark_sum::legacy(func))
+        .or_else(|| spark_pearson::legacy(func))
 }
 
 fn legacy_avg_expr(expr: Expr, ansi: bool, place: sum_decimal::Place) -> Transformed<Expr> {

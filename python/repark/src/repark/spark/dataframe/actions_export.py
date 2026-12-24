@@ -75,12 +75,20 @@ class DataFrameNaFunctions:
         }
 
     def _fill_expr_for_bound(
-        self, bound: Column, value: Any, field_name: str, fallback_name: str, source: Column
+        self,
+        bound: Column,
+        value: Any,
+        field_name: str,
+        fallback_name: str,
+        source: Column,
+        nan_as_null: bool = False,
     ) -> Column:
         """Build a fill expression while preserving origin identity across projections."""
         from repark import _native
         from repark.spark import functions as F  # noqa: N812 — PySpark idiom
 
+        if nan_as_null and not isinstance(value, (bool, str)):
+            source = F.when(~F.isnan(source), source)
         probe = F.lit(value)
         filled_inner, cast_literal = _native.fill_expr_for_column(
             self._dataframe._inner,
@@ -146,6 +154,7 @@ class DataFrameNaFunctions:
                 ):
                     values[position] = replacement
         sources = self._fill_sources(bounds, values)
+        floating = self._floating_positions()
         projections: list[Column | str] = []
         for position, bound in enumerate(bounds):
             display = bound._projection_name or bound.spark_display_part()
@@ -157,16 +166,31 @@ class DataFrameNaFunctions:
                 engine = bound._sql_expr.strip('"').replace('""', '"')
             projections.append(
                 self._fill_expr_for_bound(
-                    bound, values[position], engine or display, display, sources[position]
+                    bound,
+                    values[position],
+                    engine or display,
+                    display,
+                    sources[position],
+                    position in floating,
                 )
             )
         return self._dataframe.select(*projections)
+
+    def _floating_positions(self) -> set[int]:
+        from repark.spark.types import DoubleType, FloatType
+
+        return {
+            position
+            for position, field in enumerate(self._dataframe.schema.fields)
+            if isinstance(field.dataType, (DoubleType, FloatType))
+        }
 
     def _fill_scalar(self, value: Any, subset: list[str] | None) -> DataFrame:
         """Fill scalar-compatible columns in one projection."""
         target_positions = self._columns_for_fill_value(value, subset)
         bounds = self._dataframe._iter_bound_columns()
         sources = self._fill_sources(bounds, target_positions)
+        floating = self._floating_positions() if target_positions else set()
         projections: list[Column] = []
         for position, bound in enumerate(bounds):
             display = bound._projection_name or bound.spark_display_part()
@@ -176,7 +200,12 @@ class DataFrameNaFunctions:
             if position in target_positions:
                 projections.append(
                     self._fill_expr_for_bound(
-                        bound, value, engine or display, display, sources[position]
+                        bound,
+                        value,
+                        engine or display,
+                        display,
+                        sources[position],
+                        position in floating,
                     )
                 )
             else:
@@ -368,7 +397,16 @@ class DataFrameNaFunctions:
                         bound_cols.append(bounds[position])
         if not bound_cols:
             return self._dataframe
-        not_null_flags = [column.isNotNull() for column in bound_cols]
+        from repark.spark.functions import isnan
+        from repark.spark.types import DoubleType, FloatType
+
+        fields = self._dataframe.select(*bound_cols).schema.fields
+        not_null_flags = [
+            column.isNotNull() & ~isnan(column)
+            if isinstance(field.dataType, (DoubleType, FloatType))
+            else column.isNotNull()
+            for column, field in zip(bound_cols, fields, strict=True)
+        ]
         if thresh is not None:
             non_null_count = not_null_flags[0].cast("int")
             for flag in not_null_flags[1:]:

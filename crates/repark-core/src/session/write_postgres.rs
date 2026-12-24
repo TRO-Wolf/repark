@@ -291,6 +291,7 @@ pub fn postgres_write_upsert_refusal(what: &str) -> String {
 
 #[cfg(not(feature = "postgres"))]
 #[allow(clippy::missing_errors_doc)]
+#[cfg_attr(not(feature = "postgres"), allow(clippy::unused_async))]
 pub async fn execute_postgres_write(
     catalogs: &CatalogRegistry,
     frame: DataFrame,

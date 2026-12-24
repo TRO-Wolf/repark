@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterator
 
 import pytest
@@ -80,8 +81,7 @@ def test_describe_row_order_matches_spark(spark: ReparkSession) -> None:
     ]
 
 
-def test_corr_cov_null_pair_divergence(spark: ReparkSession) -> None:
-    """corr/cov skip the NULL pair; Spark 4.1.2 answers the NULL as 0.0 (EX-DF-5)."""
+def test_corr_cov_answer_the_null_pair_as_zero(spark: ReparkSession) -> None:
     schema = StructType(
         [
             StructField("u", DoubleType(), True),
@@ -92,8 +92,10 @@ def test_corr_cov_null_pair_divergence(spark: ReparkSession) -> None:
         [(1.0, 10.0), (2.0, 20.0), (2.0, 30.0), (3.0, 40.0), (1.0, 50.0), (2.0, None)],
         schema,
     )
-    assert frame.corr("u", "v") == 0.18898223650461363
-    assert frame.cov("u", "v") == 2.5
+    corr = frame.corr("u", "v")
+    cov = frame.cov("u", "v")
+    assert abs(corr - 0.07100716024967266) <= math.ulp(0.07100716024967266), corr
+    assert abs(cov - 1.0000000000000002) <= math.ulp(1.0000000000000002), cov
 
 
 def test_create_temp_view_replaces_silently(spark: ReparkSession) -> None:

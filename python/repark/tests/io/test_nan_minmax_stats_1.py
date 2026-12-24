@@ -20,10 +20,6 @@ _LAYOUTS = {"one": (1, 4, 4), "rg": (1, 6, 2), "many": (4, 2, 2)}
 _SOURCES = [f"{layout}_{shape}" for layout in _LAYOUTS for shape in _D_BITS]
 _ORDERED_SOURCES = [s for s in _SOURCES if not s.endswith("_s")]
 _SIGN_SET_SOURCES = [s for s in _SOURCES if s.endswith("_s")]
-_PART_2 = (
-    "NAN-MINMAX-1 part 2: max and min order a sign-set NaN below every number "
-    "(Arrow's total order); the statistics shortcut that hid it on main is gone"
-)
 _SELECTIVE_FILES = 100
 _SELECTIVE_ROWS = 20
 _SELECTIVE_GROUP = 10
@@ -187,7 +183,6 @@ def test_max_min_shortcut_equals_spark_on_both_doors(
     assert _native_door(native, sources[source], _MINMAX) == _SPARK_MINMAX
 
 
-@pytest.mark.xfail(strict=True, reason=_PART_2)
 @pytest.mark.parametrize("source", _SIGN_SET_SOURCES)
 def test_max_min_over_a_sign_set_nan_equals_spark(
     spark: ReparkSession, sources: dict[str, Path], source: str

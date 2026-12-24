@@ -3,15 +3,13 @@
 use std::sync::Arc;
 
 use datafusion::functions_aggregate::bit_and_or_xor::{bit_and_udaf, bit_or_udaf, bit_xor_udaf};
-use datafusion::functions_aggregate::correlation::corr_udaf;
 use datafusion::functions_aggregate::covariance::{covar_pop_udaf, covar_samp_udaf};
 use datafusion::functions_aggregate::first_last::{first_value_udaf, last_value_udaf};
 use datafusion::functions_aggregate::grouping::grouping_udaf;
 use datafusion::functions_aggregate::median::median_udaf;
-use datafusion::functions_aggregate::min_max::{max_udaf, min_udaf};
 use datafusion::functions_aggregate::regr::{
-    regr_avgx_udaf, regr_avgy_udaf, regr_intercept_udaf, regr_r2_udaf, regr_slope_udaf,
-    regr_sxx_udaf, regr_sxy_udaf, regr_syy_udaf,
+    regr_avgx_udaf, regr_avgy_udaf, regr_intercept_udaf, regr_slope_udaf, regr_sxx_udaf,
+    regr_sxy_udaf, regr_syy_udaf,
 };
 use datafusion::functions_aggregate::stddev::{stddev_pop_udaf, stddev_udaf};
 use datafusion::functions_aggregate::string_agg::string_agg_udaf;
@@ -938,8 +936,8 @@ pub(super) fn unary_aggregate_udaf(kind: &str) -> PyResult<Arc<AggregateUDF>> {
         "try_sum" => repark_functions::aggregate::try_sum_udaf(),
         "avg" => repark_functions::aggregate::avg_udaf(),
         "try_avg" => repark_functions::aggregate::try_avg_udaf(),
-        "min" => min_udaf(),
-        "max" => max_udaf(),
+        "min" => repark_functions::aggregate::spark_extreme::min_spark_udaf(),
+        "max" => repark_functions::aggregate::spark_extreme::max_spark_udaf(),
         "first" => first_value_udaf(),
         "last" => last_value_udaf(),
         "stddev" | "stddev_samp" => stddev_udaf(),
@@ -968,14 +966,14 @@ pub(super) use super::expr_build::cast_unsigned_count_to_signed;
 
 pub(super) fn nary_aggregate_udaf(kind: &str) -> PyResult<Arc<AggregateUDF>> {
     let udaf = match kind {
-        "corr" => corr_udaf(),
+        "corr" => repark_functions::aggregate::spark_pearson::corr_spark_udaf(),
         "covar_pop" => covar_pop_udaf(),
         "covar_samp" | "covar" => covar_samp_udaf(),
         "regr_avgx" => regr_avgx_udaf(),
         "regr_avgy" => regr_avgy_udaf(),
         "regr_count" => repark_functions::spark_result_types::regr_count_signed_udaf(),
         "regr_intercept" => regr_intercept_udaf(),
-        "regr_r2" => regr_r2_udaf(),
+        "regr_r2" => repark_functions::aggregate::spark_pearson::regr_r2_spark_udaf(),
         "regr_slope" => regr_slope_udaf(),
         "regr_sxx" => regr_sxx_udaf(),
         "regr_sxy" => regr_sxy_udaf(),
