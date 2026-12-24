@@ -1,13 +1,16 @@
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, LazyLock};
 
+use datafusion::arrow::array::timezone::Tz;
 use datafusion::arrow::array::{
     Array, ArrayRef, AsArray, FixedSizeListArray, LargeListArray, ListArray, MapArray, StructArray,
-    make_array, new_null_array,
+    TimestampMicrosecondArray, make_array, new_null_array,
 };
 use datafusion::arrow::buffer::NullBuffer;
 use datafusion::arrow::compute::cast;
-use datafusion::arrow::datatypes::{DataType, Field, FieldRef, Fields, TimeUnit};
+use datafusion::arrow::datatypes::{
+    DataType, Field, FieldRef, Fields, TimeUnit, TimestampMicrosecondType,
+};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::{DFSchema, DataFusionError, Result, ScalarValue};
 use datafusion::logical_expr::expr::ScalarFunction;
@@ -19,6 +22,10 @@ use datafusion::logical_expr::{
 use datafusion::prelude::SessionContext;
 
 pub use repark_common::udf_names::ZONE_SEAM_NAME;
+
+use crate::datetime::{
+    datetime_from_micros, local_datetime_from_micros, micros_from_local_datetime,
+};
 pub const TRY_ZONE_SEAM_NAME: &str = "__repark_try_zone_seam__";
 
 static TO_UTC: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| {
@@ -657,7 +664,7 @@ impl ScalarUDFImpl for SparkUtcShift {
         };
         let source = first.data_type();
         if !shifts_first(&source) {
-            return self.inner.invoke_with_args(args);
+            return self.shift(args);
         }
         let values = first.to_array(args.number_rows)?;
         let instants = if matches!(source, DataType::Null) {
@@ -672,6 +679,213 @@ impl ScalarUDFImpl for SparkUtcShift {
         };
         args.args[0] = ColumnarValue::Array(instants);
         args.arg_fields[0] = Self::instant_field(&args.arg_fields[0]);
-        self.inner.invoke_with_args(args)
+        self.shift(args)
+    }
+}
+
+impl SparkUtcShift {
+    fn shift(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        let name = self.inner.name();
+        let [timestamp, zone] = args.args.as_slice() else {
+            return self.inner.invoke_with_args(args);
+        };
+        let DataType::Timestamp(TimeUnit::Microsecond, label) = timestamp.data_type() else {
+            return self.inner.invoke_with_args(args);
+        };
+        if !is_text(&zone.data_type()) {
+            return self.inner.invoke_with_args(args);
+        }
+        let scalar = matches!(
+            (timestamp, zone),
+            (ColumnarValue::Scalar(_), ColumnarValue::Scalar(_))
+        );
+        let rows = if scalar { 1 } else { args.number_rows };
+        let timestamps = timestamp.to_array(rows)?;
+        let timestamps = timestamps.as_primitive::<TimestampMicrosecondType>();
+        let zones = cast(zone.to_array(rows)?.as_ref(), &DataType::Utf8)?;
+        let zones = zones.as_string::<i32>();
+        let mut values: Vec<Option<i64>> = Vec::with_capacity(rows);
+        for row in 0..rows {
+            if timestamps.is_null(row) || zones.is_null(row) {
+                values.push(None);
+                continue;
+            }
+            let text = zones.value(row);
+            let tz: Tz = text.parse().map_err(|error| {
+                DataFusionError::Execution(format!("`{name}`: invalid timezone '{text}': {error}"))
+            })?;
+            let micros = timestamps.value(row);
+            let shifted = if name == "to_utc_timestamp" {
+                datetime_from_micros(micros)
+                    .and_then(|wall| micros_from_local_datetime(wall, tz, None))
+            } else {
+                local_datetime_from_micros(micros, tz).map(|wall| wall.and_utc().timestamp_micros())
+            };
+            values.push(Some(shifted.ok_or_else(|| {
+                DataFusionError::Execution(format!("`{name}`: timestamp out of range"))
+            })?));
+        }
+        let array: ArrayRef =
+            Arc::new(TimestampMicrosecondArray::from(values).with_timezone_opt(label));
+        if scalar {
+            Ok(ColumnarValue::Scalar(ScalarValue::try_from_array(
+                &array, 0,
+            )?))
+        } else {
+            Ok(ColumnarValue::Array(array))
+        }
+    }
+}
+
+#[cfg(test)]
+mod utc_shift_tests {
+    use datafusion::arrow::array::AsArray;
+    use datafusion::arrow::datatypes::TimestampMicrosecondType;
+    use datafusion::prelude::SessionConfig;
+
+    async fn check(zone: &str, cases: &[(&str, i64)]) {
+        let config = crate::session_time_zone::with_session_time_zone(SessionConfig::new(), zone);
+        let ctx = crate::spark_type_planner::planned_context(config);
+        crate::register_all(&ctx);
+        for rule in crate::analyzer_rules() {
+            ctx.add_analyzer_rule(rule);
+        }
+        for (expr, want) in cases {
+            let sql = format!("SELECT {expr} AS v");
+            let batches = ctx
+                .sql(&sql)
+                .await
+                .expect(&sql)
+                .collect()
+                .await
+                .expect(&sql);
+            let got = batches[0]
+                .column(0)
+                .as_primitive::<TimestampMicrosecondType>()
+                .value(0);
+            assert_eq!(got, *want, "{zone}: {expr}");
+        }
+    }
+
+    #[tokio::test]
+    async fn utc_shifts_read_the_wall_on_the_zone_calendar_past_the_tables() {
+        check(
+            "UTC",
+            &[
+                (
+                    "to_utc_timestamp(TIMESTAMP'2100-07-10 12:00:00', 'America/Los_Angeles')",
+                    4_118_929_200_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP'2100-07-10 12:00:00', 'America/Los_Angeles')",
+                    4_118_878_800_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'2200-07-10 12:00:00', 'Europe/London')",
+                    7_274_574_000_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP'2200-01-10 12:00:00', 'Europe/London')",
+                    7_258_939_200_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'2024-03-10 02:30:00', 'America/Los_Angeles')",
+                    1_710_066_600_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'2024-11-03 01:30:00', 'America/Los_Angeles')",
+                    1_730_622_600_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP'2024-03-10 10:30:00', 'America/Los_Angeles')",
+                    1_710_041_400_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP'2024-11-03 08:30:00', 'America/Los_Angeles')",
+                    1_730_597_400_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP'2024-11-03 09:30:00', 'America/Los_Angeles')",
+                    1_730_597_400_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'2024-07-10 12:00:00', '+05:30')",
+                    1_720_593_000_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP'2024-07-10 12:00:00', '-08:00')",
+                    1_720_584_000_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP'2024-03-31 01:30:00', 'Europe/London')",
+                    1_711_852_200_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'2024-03-31 01:30:00', 'Europe/London')",
+                    1_711_848_600_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'2024-10-27 01:30:00', 'Europe/London')",
+                    1_729_989_000_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'2024-04-07 01:45:00', 'Australia/Lord_Howe')",
+                    1_712_414_700_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'2024-10-06 02:15:00', 'Australia/Lord_Howe')",
+                    1_728_143_100_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'0001-01-01 12:00:00', 'America/Los_Angeles')",
+                    -62_135_525_222_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP'9999-12-31 12:00:00', 'Asia/Kolkata')",
+                    253_402_277_400_000_000,
+                ),
+            ],
+        )
+        .await;
+        check(
+            "America/Los_Angeles",
+            &[
+                (
+                    "to_utc_timestamp(TIMESTAMP_NTZ'2024-11-03 01:30:00', 'America/Los_Angeles')",
+                    1_730_651_400_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP_NTZ'2024-03-10 02:30:00', 'America/Los_Angeles')",
+                    1_710_091_800_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP_NTZ'2024-11-03 01:30:00', 'America/Los_Angeles')",
+                    1_730_597_400_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'2024-11-03 01:30:00', 'America/Los_Angeles')",
+                    1_730_651_400_000_000,
+                ),
+            ],
+        )
+        .await;
+        check(
+            "Asia/Kolkata",
+            &[
+                (
+                    "to_utc_timestamp(TIMESTAMP'1942-09-01 00:30:00', 'Asia/Kolkata')",
+                    -862_655_400_000_000,
+                ),
+                (
+                    "from_utc_timestamp(TIMESTAMP'1900-01-01 00:00:00', 'Asia/Kolkata')",
+                    -2_208_988_800_000_000,
+                ),
+                (
+                    "to_utc_timestamp(TIMESTAMP'1969-12-31 23:59:59.123456', 'America/New_York')",
+                    -1_800_876_544,
+                ),
+            ],
+        )
+        .await;
     }
 }

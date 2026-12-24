@@ -90,6 +90,18 @@ pub(crate) fn week_year_refusal_text() -> String {
         .to_string()
 }
 
+pub(crate) fn format_section_depth(depth: usize, letter: char, pattern: &str) -> Result<usize> {
+    match letter {
+        '[' => Ok(depth + 1),
+        ']' if depth == 0 => Err(DataFusionError::Execution(format!(
+            "{} Fail to recognize '{pattern}' pattern in the DateTimeFormatter.",
+            week_year_refusal_text()
+        ))),
+        ']' => Ok(depth - 1),
+        _ => Ok(depth),
+    }
+}
+
 pub(crate) fn cannot_parse_text(value: &str, failure: &WallFailure, try_name: &str) -> String {
     match failure {
         WallFailure::AtIndex { position } => format!(

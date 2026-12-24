@@ -10,7 +10,7 @@ parser change (EX-FN-27, run 15c owns the parser).
   zone parsing (IANA names plus `GMT`/`UTC`/`UT` and bare offsets with seconds,
   clamped to ±18:00), and the `functions()` registry root.
 - [`make.rs`](make.rs) — `MakeTimestamp` zoned/ltz/ntz kernels (numeric and
-  `(date, time[, zone])` forms, leap-second rollover, Java year range, nanos
+  `(date, time[, zone])` forms, leap-second rollover, Java year range, microsecond
   magnitude gate; scalar zones resolve once, numeric columns precast once).
   **FNP-11B step 6 (2026-09-15):** the time reader takes `HH:MM:SS[.ffffff]`
   strings (facade `lit(time)` arrives as text) beside TIME values; garbage

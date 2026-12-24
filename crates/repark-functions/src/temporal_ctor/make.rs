@@ -4,7 +4,7 @@ use std::sync::Arc;
 use arrow::array::{Array, ArrayRef, TimestampMicrosecondArray};
 use arrow::compute::cast;
 use arrow::datatypes::{DataType, Field, FieldRef, TimeUnit};
-use chrono::{NaiveDate, NaiveDateTime, NaiveTime, Timelike};
+use chrono::{Datelike, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
 use datafusion::error::{DataFusionError, Result};
 use datafusion::logical_expr::{
     ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
@@ -26,7 +26,6 @@ fn long_overflow() -> DataFusionError {
 
 const JAVA_YEAR_MIN: i64 = -999_999_999;
 const JAVA_YEAR_MAX: i64 = 999_999_999;
-const NANOS_PER_DAY: i128 = 86_400_000_000_000;
 
 fn month_length(year: i64, month: i64) -> Option<i64> {
     match month {
@@ -53,19 +52,22 @@ fn civil_days(year: i64, month: i64, day: i64) -> Option<i128> {
     Some(i128::from(era) * 146_097 + i128::from(doe) - 719_468)
 }
 
-fn civil_nanos(wall: &CheckedWall) -> Option<i128> {
+fn micros_overflow(wall: &CheckedWall) -> bool {
     let total_secs = wall.secs_micros.div_euclid(super::MICROS_PER_SECOND);
     let frac_micros = wall.secs_micros.rem_euclid(super::MICROS_PER_SECOND);
-    if !(0..=60).contains(&total_secs) {
-        return None;
-    }
-    let second = if total_secs == 60 { 59 } else { total_secs };
-    let days = civil_days(wall.year, wall.month, wall.day)?;
-    let clock = (i128::from(wall.hour) * 3_600 + i128::from(wall.minute) * 60 + i128::from(second))
-        * 1_000_000_000
-        + i128::from(frac_micros) * 1_000;
-    let leap = if total_secs == 60 { 1_000_000_000 } else { 0 };
-    Some(days * NANOS_PER_DAY + clock + leap)
+    let Some(days) = civil_days(wall.year, wall.month, wall.day) else {
+        return false;
+    };
+    let seconds = days * 86_400
+        + i128::from(wall.hour) * 3_600
+        + i128::from(wall.minute) * 60
+        + i128::from(total_secs);
+    let whole = seconds * i128::from(super::MICROS_PER_SECOND);
+    whole < i128::from(i64::MIN) || whole + i128::from(frac_micros) > i128::from(i64::MAX)
+}
+
+fn beyond_calendar(year: i64) -> bool {
+    !(i64::from(NaiveDate::MIN.year())..=i64::from(NaiveDate::MAX.year())).contains(&year)
 }
 
 fn time_to_day_micros(array: &dyn Array, row: usize) -> Result<Option<i64>> {
@@ -474,9 +476,7 @@ fn build_naive(
     if !(JAVA_YEAR_MIN..=JAVA_YEAR_MAX).contains(&wall.year) {
         return or_null(year_out_of_bounds(wall.year), try_mode, ansi).map(|_| None);
     }
-    let overflow = civil_nanos(wall)
-        .is_some_and(|nanos| nanos < i128::from(i64::MIN) || nanos > i128::from(i64::MAX));
-    if overflow {
+    if micros_overflow(wall) || beyond_calendar(wall.year) {
         if try_mode {
             return Ok(None);
         }
@@ -676,7 +676,7 @@ mod tests {
         for ansi in [true, false] {
             let ctx = ctx_with(ansi, "UTC");
             let error = ctx
-                .sql("SELECT make_timestamp(275760, 1, 1, 0, 0, 0) AS v")
+                .sql("SELECT make_timestamp(294248, 1, 1, 0, 0, 0) AS v")
                 .await
                 .unwrap()
                 .collect()
@@ -684,6 +684,70 @@ mod tests {
                 .unwrap_err()
                 .to_string();
             assert!(error.contains("long overflow"), "{error}");
+        }
+    }
+
+    #[tokio::test]
+    async fn make_timestamp_answers_the_years_past_the_nanosecond_range() {
+        for ansi in [true, false] {
+            let ctx = ctx_with(ansi, "UTC");
+            for (sql, want) in [
+                (
+                    "SELECT try_make_timestamp(9999, 1, 1, 0, 0, 0) AS v",
+                    "9999-01-01T00:00:00Z",
+                ),
+                (
+                    "SELECT try_make_timestamp(1, 1, 1, 0, 0, 0) AS v",
+                    "0001-01-01T00:00:00Z",
+                ),
+                (
+                    "SELECT try_make_timestamp_ntz(9999, 1, 1, 0, 0, 0) AS v",
+                    "9999-01-01T00:00:00",
+                ),
+                (
+                    "SELECT try_make_timestamp_ntz(1, 1, 1, 0, 0, 0) AS v",
+                    "0001-01-01T00:00:00",
+                ),
+                (
+                    "SELECT make_timestamp(9999, 12, 31, 23, 59, 59.999999) AS v",
+                    "9999-12-31T23:59:59.999999Z",
+                ),
+                (
+                    "SELECT make_timestamp(2262, 4, 11, 23, 47, 16.854776) AS v",
+                    "2262-04-11T23:47:16.854776Z",
+                ),
+                (
+                    "SELECT make_timestamp(1677, 9, 21, 0, 12, 43.145224) AS v",
+                    "1677-09-21T00:12:43.145224Z",
+                ),
+                (
+                    "SELECT make_timestamp(0, 1, 1, 0, 0, 0) AS v",
+                    "0000-01-01T00:00:00Z",
+                ),
+                (
+                    "SELECT try_make_timestamp(9999, 1, 1, 0, 0, 0, 'America/Los_Angeles') AS v",
+                    "9999-01-01T08:00:00Z",
+                ),
+            ] {
+                assert_eq!(one(&ctx, sql).await, vec![want.to_string()], "{sql}");
+            }
+            let ctx = ctx_with(ansi, "America/Los_Angeles");
+            for (sql, want) in [
+                (
+                    "SELECT try_make_timestamp(1, 3, 10, 2, 30, 60.000000) AS v",
+                    "0001-03-10T10:23:58Z",
+                ),
+                (
+                    "SELECT try_make_timestamp_ltz(9999, 3, 10, 2, 30, 60.000000) AS v",
+                    "9999-03-10T10:31:00Z",
+                ),
+                (
+                    "SELECT try_make_timestamp_ntz(9999, 3, 10, 2, 30, 60.000000) AS v",
+                    "9999-03-10T02:31:00",
+                ),
+            ] {
+                assert_eq!(one(&ctx, sql).await, vec![want.to_string()], "{sql}");
+            }
         }
     }
 
