@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import math
+import re
+import struct
 from collections.abc import Iterator
 from typing import Any
 
@@ -28,6 +31,8 @@ ANSI_DIVIDE: list[str] = [key for key in KEYS if "DIVIDE_BY_ZERO" in json.dumps(
 USING_MERGED_KEY: frozenset[str] = frozenset(
     {"join/right", "join/full", "join/full-select", "join/right-outer", "write/join"}
 )
+NAN_BITS: list[str] = [key for key in KEYS if key.startswith("nan-bits/")]
+NAN_COMPARE = "NAN-COMPARE-SPARK-1: RePark orders a NaN with the sign bit set below every number"
 
 
 def _marks(mode: str, key: str) -> Any:
@@ -39,7 +44,23 @@ def _marks(mode: str, key: str) -> Any:
         return pytest.mark.xfail(
             strict=True, reason="Spark raises DIVIDE_BY_ZERO under ANSI where RePark answers"
         )
+    if key == "nan-sign/sql/compare-input":
+        return pytest.mark.xfail(strict=True, reason=NAN_COMPARE)
     return ()
+
+
+def _nan_folded(value: Any) -> Any:
+    if isinstance(value, list):
+        return [_nan_folded(item) for item in value]
+    if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{16}", value):
+        return "nan" if math.isnan(struct.unpack(">d", bytes.fromhex(value))[0]) else value
+    return value
+
+
+def _compared(key: str, answer: dict[str, Any]) -> dict[str, Any]:
+    if key not in NAN_BITS:
+        return answer
+    return {name: _nan_folded(value) for name, value in answer.items()}
 
 
 CASES = [
@@ -76,7 +97,14 @@ def test_the_oracle_holds_every_cell_in_both_modes() -> None:
 
 @pytest.mark.parametrize(("mode", "key"), CASES)
 def test_a_cell_answers_as_spark(found: dict[str, dict[str, Any]], mode: str, key: str) -> None:
-    assert found[mode][key] == SPARK[mode][key], (mode, key, found[mode][key])
+    expected = _compared(key, SPARK[mode][key])
+    assert _compared(key, found[mode][key]) == expected, (mode, key, found[mode][key])
+
+
+@pytest.mark.parametrize("key", NAN_BITS)
+@pytest.mark.xfail(strict=True, reason=f"{NAN_COMPARE}, so the kernels return the canonical NaN")
+def test_a_kernel_nan_keeps_sparks_bits(found: dict[str, dict[str, Any]], key: str) -> None:
+    assert found["true"][key] == SPARK["true"][key], (key, found["true"][key])
 
 
 @pytest.mark.parametrize("key", ANSI_DIVIDE)

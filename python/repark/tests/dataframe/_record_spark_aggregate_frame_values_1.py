@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import re
+import struct
 import sys
 from collections.abc import Callable
 from decimal import Decimal
@@ -12,6 +13,7 @@ from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+from _spark_aggregate_frame_values_1_nan import nan_cells, nan_tables
 
 FIXTURE = Path(__file__).resolve().parent / "spark_aggregate_frame_values_1_spark_oracle.json"
 ANSI_MODES: tuple[str, ...] = ("true", "false")
@@ -153,6 +155,7 @@ def tables() -> dict[str, pa.Table]:
         for type_name, data_type in NUMERIC_TYPES.items():
             columns[f"x_{type_name}"] = _typed(values, data_type)
         found[f"grid_{arrangement.replace('-', '_')}"] = pa.table(columns)
+    found.update(nan_tables())
     return found
 
 
@@ -178,6 +181,14 @@ def render(value: Any) -> Any:
     return value
 
 
+def render_bits(value: Any) -> Any:
+    if isinstance(value, float):
+        return struct.pack(">d", value).hex()
+    if isinstance(value, (list, tuple)):
+        return [render_bits(item) for item in value]
+    return render(value)
+
+
 def _ordered(value: Any) -> Any:
     if isinstance(value, list):
         return sorted((_ordered(item) for item in value), key=json.dumps)
@@ -190,15 +201,16 @@ def outcome(error: Exception) -> str:
 
 
 def answer(build: Callable[[], Any], shape: str) -> dict[str, Any]:
+    shown = render_bits if shape == "bits" else render
     try:
         result = build()
         if hasattr(result, "collect"):
-            rows = [render(list(row)) for row in result.collect()]
+            rows = [shown(list(row)) for row in result.collect()]
         else:
-            rows = [[render(result)]]
+            rows = [[shown(result)]]
     except Exception as error:
         return {"error": outcome(error)}
-    if shape == "rows":
+    if shape in ("rows", "bits"):
         return {"value": rows}
     if shape == "rowset":
         return {"value": sorted(rows, key=json.dumps)}
@@ -797,7 +809,7 @@ def _grid_cells() -> list[Cell]:
 
 
 def cells() -> list[Cell]:
-    return _kernel_cells() + _window_cells() + _facade_cells() + _grid_cells()
+    return _kernel_cells() + _window_cells() + _facade_cells() + _grid_cells() + nan_cells()
 
 
 WRITES: dict[str, tuple[str, str]] = {

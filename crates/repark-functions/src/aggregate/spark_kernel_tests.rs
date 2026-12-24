@@ -366,3 +366,105 @@ async fn an_empty_window_frame_collects_an_empty_list() {
         ]
     );
 }
+
+fn hex_cells(value: &ScalarValue) -> Vec<String> {
+    match value {
+        ScalarValue::Float64(Some(v)) => vec![format!("{:016x}", v.to_bits())],
+        ScalarValue::Float32(Some(v)) => vec![format!("{:08x}", v.to_bits())],
+        ScalarValue::List(list) => {
+            let items = list.value(0);
+            let mut cells: Vec<String> = (0..items.len())
+                .flat_map(|index| {
+                    hex_cells(&ScalarValue::try_from_array(&items, index).expect("item"))
+                })
+                .collect();
+            cells.sort();
+            vec![cells.join(",")]
+        }
+        other => vec![other.to_string()],
+    }
+}
+
+async fn hex_rows(sql: &str) -> Vec<String> {
+    let ctx = SessionContext::new();
+    crate::register_all(&ctx);
+    let frame = ctx.sql(sql).await.expect("plan");
+    let mut rows = Vec::new();
+    for batch in frame.collect().await.expect("execute") {
+        for row in 0..batch.num_rows() {
+            let cells: Vec<String> = batch
+                .columns()
+                .iter()
+                .flat_map(|column| {
+                    hex_cells(&ScalarValue::try_from_array(column, row).expect("cell"))
+                })
+                .collect();
+            rows.push(cells.join(" "));
+        }
+    }
+    rows
+}
+
+const SIGNED_NANS: &str = "(SELECT i, g, x, CAST(x AS FLOAT) AS z, y, \
+    CASE WHEN i = 1 THEN CAST('Infinity' AS DOUBLE) ELSE CAST(i - 1 AS DOUBLE) END AS w FROM (VALUES \
+    (1, 1, -CAST('NaN' AS DOUBLE), CAST(1.0 AS DOUBLE)), (2, 1, CAST('NaN' AS DOUBLE), CAST(2.0 AS DOUBLE)), \
+    (3, 1, CAST(1.0 AS DOUBLE), CAST(4.0 AS DOUBLE)), (4, 2, -CAST('NaN' AS DOUBLE), CAST(3.0 AS DOUBLE))) \
+    AS v(i, g, x, y)) AS t";
+
+#[tokio::test]
+async fn float_extremes_corr_and_regr_r2_return_the_canonical_nan() {
+    let input = hex_rows(&format!("SELECT x, z FROM {SIGNED_NANS} ORDER BY i")).await;
+    assert_eq!(input[0], "fff8000000000000 ffc00000");
+    let nan = "7ff8000000000000";
+    let one = "3ff0000000000000";
+    let measures = "max(x) AS a, min(x) AS b, max(z) AS c, min(z) AS d, corr(x, y) AS e, \
+        regr_r2(x, y) AS f, regr_r2(y, x) AS h, corr(w, y) AS k, regr_r2(y, w) AS m";
+    let plain = hex_rows(&format!("SELECT {measures} FROM {SIGNED_NANS} WHERE g = 1")).await;
+    assert_eq!(
+        plain,
+        vec![format!(
+            "{nan} {one} 7fc00000 3f800000 {nan} {nan} {nan} {nan} {nan}"
+        )]
+    );
+    let lone = hex_rows(&format!("SELECT {measures} FROM {SIGNED_NANS} WHERE g = 2")).await;
+    assert_eq!(
+        lone,
+        vec![format!(
+            "{nan} {nan} 7fc00000 7fc00000 NULL NULL {one} NULL NULL"
+        )]
+    );
+    let grouped = hex_rows(&format!(
+        "SELECT g, {measures} FROM {SIGNED_NANS} GROUP BY g ORDER BY g"
+    ))
+    .await;
+    assert_eq!(
+        grouped,
+        vec![
+            format!("1 {nan} {one} 7fc00000 3f800000 {nan} {nan} {nan} {nan} {nan}"),
+            format!("2 {nan} {nan} 7fc00000 7fc00000 NULL NULL {one} NULL NULL"),
+        ]
+    );
+    let sliding = "OVER (ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)";
+    let framed = hex_rows(&format!(
+        "SELECT i, max(x) {sliding} AS a, max(z) {sliding} AS b, min(x) OVER (ORDER BY i) AS c, \
+         corr(x, y) {sliding} AS d, regr_r2(y, x) OVER (ORDER BY i) AS e, \
+         corr(w, y) {sliding} AS f FROM {SIGNED_NANS} ORDER BY i"
+    ))
+    .await;
+    assert_eq!(
+        framed,
+        vec![
+            format!("1 {nan} 7fc00000 {nan} NULL {one} NULL"),
+            format!("2 {nan} 7fc00000 {nan} {nan} {nan} {nan}"),
+            format!("3 {nan} 7fc00000 {one} {nan} {nan} {one}"),
+            format!("4 {nan} 7fc00000 {one} {nan} {nan} bff0000000000000"),
+        ]
+    );
+    let kept = hex_rows(&format!(
+        "SELECT collect_list(x) AS a, collect_set(x) AS b, array_agg(x) AS c \
+         FROM {SIGNED_NANS} WHERE g = 1"
+    ))
+    .await;
+    let bits = format!("{one},{nan},fff8000000000000");
+    assert_eq!(kept, vec![format!("{bits} {bits} {bits}")]);
+}

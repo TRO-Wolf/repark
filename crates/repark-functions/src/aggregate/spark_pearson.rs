@@ -13,6 +13,8 @@ use datafusion::logical_expr::{
     Accumulator, AggregateUDF, AggregateUDFImpl, EmitTo, GroupsAccumulator, Signature,
 };
 
+use super::spark_extreme::SparkFloat;
+
 #[must_use]
 pub fn corr_spark_udaf() -> Arc<AggregateUDF> {
     Arc::new(AggregateUDF::new_from_impl(SparkPearson {
@@ -150,7 +152,7 @@ impl Moments {
             let divisor = (self.x_mk * self.y_mk).sqrt();
             (divisor != 0.0).then(|| self.ck / divisor)
         };
-        match kind {
+        let answer = match kind {
             Kind::Corr => {
                 if self.n < 2.0 {
                     None
@@ -167,7 +169,8 @@ impl Moments {
                     corr().map(|c| c * c)
                 }
             }
-        }
+        };
+        answer.map(SparkFloat::canonical)
     }
 
     fn state(&self) -> Vec<ScalarValue> {

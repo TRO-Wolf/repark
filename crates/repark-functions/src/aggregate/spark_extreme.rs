@@ -180,19 +180,28 @@ impl AggregateUDFImpl for SparkExtreme {
     }
 }
 
-trait SparkFloat: Copy + PartialEq + PartialOrd {
+pub(super) trait SparkFloat: Copy + PartialEq + PartialOrd {
     fn nan(self) -> bool;
+    fn canonical(self) -> Self;
 }
 
 impl SparkFloat for f64 {
     fn nan(self) -> bool {
         self.is_nan()
     }
+
+    fn canonical(self) -> Self {
+        if self.is_nan() { Self::NAN } else { self }
+    }
 }
 
 impl SparkFloat for f32 {
     fn nan(self) -> bool {
         self.is_nan()
+    }
+
+    fn canonical(self) -> Self {
+        if self.is_nan() { Self::NAN } else { self }
     }
 }
 
@@ -260,11 +269,14 @@ where
     }
 
     fn state(&mut self) -> Result<Vec<ScalarValue>> {
-        Ok(vec![self.evaluate()?])
+        Ok(vec![ScalarValue::new_primitive::<T>(
+            self.current,
+            &self.data_type,
+        )?])
     }
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
-        ScalarValue::new_primitive::<T>(self.current, &self.data_type)
+        ScalarValue::new_primitive::<T>(self.current.map(SparkFloat::canonical), &self.data_type)
     }
 
     fn size(&self) -> usize {
@@ -315,6 +327,17 @@ where
         }
         Ok(())
     }
+
+    fn emit(&mut self, emit_to: EmitTo, leave: fn(T::Native) -> T::Native) -> ArrayRef {
+        let taken = emit_to.take_needed(&mut self.values);
+        Arc::new(
+            taken
+                .into_iter()
+                .map(|value| value.map(leave))
+                .collect::<PrimitiveArray<T>>()
+                .with_data_type(self.data_type.clone()),
+        )
+    }
 }
 
 impl<T: ArrowPrimitiveType + std::fmt::Debug> GroupsAccumulator for FloatExtremeGroups<T>
@@ -332,17 +355,11 @@ where
     }
 
     fn evaluate(&mut self, emit_to: EmitTo) -> Result<ArrayRef> {
-        let taken = emit_to.take_needed(&mut self.values);
-        Ok(Arc::new(
-            taken
-                .into_iter()
-                .collect::<PrimitiveArray<T>>()
-                .with_data_type(self.data_type.clone()),
-        ))
+        Ok(self.emit(emit_to, SparkFloat::canonical))
     }
 
     fn state(&mut self, emit_to: EmitTo) -> Result<Vec<ArrayRef>> {
-        Ok(vec![self.evaluate(emit_to)?])
+        Ok(vec![self.emit(emit_to, |value| value)])
     }
 
     fn merge_batch(
@@ -432,12 +449,15 @@ where
     }
 
     fn state(&mut self) -> Result<Vec<ScalarValue>> {
-        Ok(vec![self.evaluate()?])
+        Ok(vec![ScalarValue::new_primitive::<T>(
+            self.window.front().map(|(_, value)| *value),
+            &self.data_type,
+        )?])
     }
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
         ScalarValue::new_primitive::<T>(
-            self.window.front().map(|(_, value)| *value),
+            self.window.front().map(|(_, value)| value.canonical()),
             &self.data_type,
         )
     }

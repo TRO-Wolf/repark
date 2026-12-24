@@ -5568,8 +5568,11 @@ still open is `isModifiable`.
   `task/wo/nan-write-canonical-1/evidence/step0/`.)*
 - **Still unlike Spark** — a single sign-set or payload NaN map key in a Parquet or ORC map keeps its bits (Spark
   stores it canonical; rewriting keys could merge two keys Spark would refuse); the plain Parquet path write
-  (`df.write.parquet`, not Iceberg) keeps raw bits; `max`, `min`, `greatest`, `least` and comparisons over a sign-set
-  NaN computed in the same query answer by bits (NAN-PAYLOAD-1, option (B)).
+  (`df.write.parquet`, not Iceberg) keeps raw bits; `greatest`, `least`, comparisons and the native door's `max` and
+  `min` over a sign-set NaN computed in the same query answer by bits (NAN-PAYLOAD-1, option (B)). Since 2026-12-24
+  (SW2) the Spark door's `max` and `min` place it as Spark does, and they, `corr` and `regr_r2` answer the canonical
+  NaN where Spark keeps the sign bit (pins: the `nan-sign/` and `nan-bits/` cells of
+  `python/repark/tests/dataframe/test_spark_aggregate_frame_values_1.py`).
 - **Still unlike Spark, Avro** — Avro data keeps the raw NaN bits, as Spark's does, and RePark compares by bits: on
   a non-partition column of an Avro table RePark has just written, `= CAST('NaN' …)` finds 1 of 6 or 7 NaN rows and
   `> CAST('Infinity' …)` 3 of 6, where Spark finds all of them (NAN-COMPARE-SPARK-1; the pin holds it as a strict
