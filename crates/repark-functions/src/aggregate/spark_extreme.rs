@@ -2,7 +2,8 @@ use std::cmp::Ordering;
 use std::collections::VecDeque;
 use std::sync::Arc;
 
-use arrow::array::{Array, ArrayRef, AsArray, BooleanArray, PrimitiveArray};
+use arrow::array::{Array, ArrayRef, AsArray, BooleanArray, BooleanBufferBuilder, PrimitiveArray};
+use arrow::buffer::NullBuffer;
 use arrow::compute::cast;
 use arrow::datatypes::{ArrowPrimitiveType, DataType, FieldRef, Float32Type, Float64Type};
 use datafusion::common::{Result, ScalarValue};
@@ -183,11 +184,16 @@ impl AggregateUDFImpl for SparkExtreme {
 }
 
 pub(super) trait SparkFloat: Copy + PartialEq + PartialOrd {
+    const LOWEST: Self;
+    const HIGHEST: Self;
     fn nan(self) -> bool;
     fn canonical(self) -> Self;
 }
 
 impl SparkFloat for f64 {
+    const LOWEST: Self = Self::NEG_INFINITY;
+    const HIGHEST: Self = Self::NAN;
+
     fn nan(self) -> bool {
         self.is_nan()
     }
@@ -198,6 +204,9 @@ impl SparkFloat for f64 {
 }
 
 impl SparkFloat for f32 {
+    const LOWEST: Self = Self::NEG_INFINITY;
+    const HIGHEST: Self = Self::NAN;
+
     fn nan(self) -> bool {
         self.is_nan()
     }
@@ -217,6 +226,14 @@ fn spark_order<F: SparkFloat>(left: F, right: F) -> Ordering {
         (false, false) if left < right => Ordering::Less,
         _ => Ordering::Greater,
     }
+}
+
+fn above<F: SparkFloat>(value: F, held: F) -> bool {
+    value > held || (value.nan() && !held.nan())
+}
+
+fn below<F: SparkFloat>(value: F, held: F) -> bool {
+    value < held || (held.nan() && !value.nan())
 }
 
 fn typed(array: &ArrayRef, data_type: &DataType) -> Result<ArrayRef> {
@@ -286,14 +303,14 @@ where
     }
 }
 
-#[derive(Debug)]
-struct FloatExtremeGroups<T: ArrowPrimitiveType + std::fmt::Debug> {
+struct FloatExtremeGroups<T: ArrowPrimitiveType> {
     kind: Kind,
     data_type: DataType,
-    values: Vec<Option<T::Native>>,
+    values: Vec<T::Native>,
+    seen: BooleanBufferBuilder,
 }
 
-impl<T: ArrowPrimitiveType + std::fmt::Debug> FloatExtremeGroups<T>
+impl<T: ArrowPrimitiveType + Send> FloatExtremeGroups<T>
 where
     T::Native: SparkFloat,
 {
@@ -302,6 +319,7 @@ where
             kind,
             data_type,
             values: Vec::new(),
+            seen: BooleanBufferBuilder::new(0),
         }
     }
 
@@ -312,45 +330,89 @@ where
         opt_filter: Option<&BooleanArray>,
         total_num_groups: usize,
     ) -> Result<()> {
-        self.values.resize(total_num_groups, None);
+        let start = match self.kind {
+            Kind::Min => T::Native::HIGHEST,
+            Kind::Max => T::Native::LOWEST,
+        };
+        self.values.resize(total_num_groups, start);
+        if self.seen.len() < total_num_groups {
+            self.seen
+                .append_n(total_num_groups - self.seen.len(), false);
+        }
         let array = typed(values, &self.data_type)?;
         let array = array.as_primitive::<T>();
-        let numbers = array.values();
-        match filtered_nulls(opt_filter, array) {
-            Some(valid) => {
-                for row in valid.valid_indices() {
-                    self.offer(group_indices[row], numbers[row]);
-                }
-            }
-            None => {
-                for (group, value) in group_indices.iter().copied().zip(numbers.iter().copied()) {
-                    self.offer(group, value);
-                }
-            }
+        let valid = filtered_nulls(opt_filter, array);
+        match self.kind {
+            Kind::Min => self.walk(
+                group_indices,
+                array.values(),
+                valid.as_ref(),
+                &below::<T::Native>,
+            ),
+            Kind::Max => self.walk(
+                group_indices,
+                array.values(),
+                valid.as_ref(),
+                &above::<T::Native>,
+            ),
         }
         Ok(())
     }
 
-    fn offer(&mut self, group: usize, value: T::Native) {
-        match self.values[group] {
-            Some(current) if spark_order(value, current) != self.kind.wanted() => {}
-            _ => self.values[group] = Some(value),
+    fn walk<B: Fn(T::Native, T::Native) -> bool>(
+        &mut self,
+        group_indices: &[usize],
+        numbers: &[T::Native],
+        valid: Option<&NullBuffer>,
+        better: &B,
+    ) {
+        match valid {
+            Some(valid) => {
+                for row in valid.valid_indices() {
+                    self.offer(group_indices[row], numbers[row], better);
+                }
+            }
+            None => {
+                for (group, value) in group_indices.iter().copied().zip(numbers.iter().copied()) {
+                    self.offer(group, value, better);
+                }
+            }
         }
     }
 
-    fn emit(&mut self, emit_to: EmitTo, leave: fn(T::Native) -> T::Native) -> ArrayRef {
-        let taken = emit_to.take_needed(&mut self.values);
-        Arc::new(
-            taken
-                .into_iter()
-                .map(|value| value.map(leave))
-                .collect::<PrimitiveArray<T>>()
-                .with_data_type(self.data_type.clone()),
-        )
+    fn offer<B: Fn(T::Native, T::Native) -> bool>(
+        &mut self,
+        group: usize,
+        value: T::Native,
+        better: &B,
+    ) {
+        self.seen.set_bit(group, true);
+        if better(value, self.values[group]) {
+            self.values[group] = value;
+        }
+    }
+
+    fn emit(&mut self, emit_to: EmitTo, leave: fn(T::Native) -> T::Native) -> Result<ArrayRef> {
+        let values: Vec<T::Native> = emit_to
+            .take_needed(&mut self.values)
+            .into_iter()
+            .map(leave)
+            .collect();
+        let seen = self.seen.finish();
+        let kept = values.len().min(seen.len());
+        self.seen
+            .append_buffer(&seen.slice(kept, seen.len() - kept));
+        Ok(Arc::new(
+            PrimitiveArray::<T>::try_new(
+                values.into(),
+                Some(NullBuffer::new(seen.slice(0, kept))),
+            )?
+            .with_data_type(self.data_type.clone()),
+        ))
     }
 }
 
-impl<T: ArrowPrimitiveType + std::fmt::Debug> GroupsAccumulator for FloatExtremeGroups<T>
+impl<T: ArrowPrimitiveType + Send> GroupsAccumulator for FloatExtremeGroups<T>
 where
     T::Native: SparkFloat,
 {
@@ -365,11 +427,11 @@ where
     }
 
     fn evaluate(&mut self, emit_to: EmitTo) -> Result<ArrayRef> {
-        Ok(self.emit(emit_to, SparkFloat::canonical))
+        self.emit(emit_to, SparkFloat::canonical)
     }
 
     fn state(&mut self, emit_to: EmitTo) -> Result<Vec<ArrayRef>> {
-        Ok(vec![self.emit(emit_to, |value| value)])
+        Ok(vec![self.emit(emit_to, |value| value)?])
     }
 
     fn merge_batch(
@@ -401,7 +463,8 @@ where
 
     fn size(&self) -> usize {
         std::mem::size_of_val(self)
-            + self.values.capacity() * std::mem::size_of::<Option<T::Native>>()
+            + self.values.capacity() * std::mem::size_of::<T::Native>()
+            + self.seen.capacity() / 8
     }
 }
 
@@ -541,5 +604,66 @@ impl Accumulator for CountedFrame {
 
     fn size(&self) -> usize {
         self.inner.size() + std::mem::size_of_val(self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use arrow::array::Float64Array;
+
+    fn bits(array: &ArrayRef) -> Vec<Option<u64>> {
+        array
+            .as_primitive::<Float64Type>()
+            .iter()
+            .map(|value| value.map(f64::to_bits))
+            .collect()
+    }
+
+    #[test]
+    fn grouped_float_extremes_keep_spark_order_across_partial_emits() -> Result<()> {
+        let payload = f64::from_bits(0x7ff0_0000_0000_0001);
+        let values: ArrayRef = Arc::new(Float64Array::from(vec![
+            Some(f64::NEG_INFINITY),
+            Some(-0.0),
+            Some(payload),
+            None,
+            Some(0.0),
+            Some(1.5),
+            Some(f64::NAN),
+            Some(2.5),
+        ]));
+        let groups = [0, 1, 2, 3, 1, 4, 4, 4];
+        let filter = BooleanArray::from(vec![true, true, true, true, true, true, true, false]);
+        let mut max = FloatExtremeGroups::<Float64Type>::new(Kind::Max, DataType::Float64);
+        max.update_batch(&[Arc::clone(&values)], &groups, Some(&filter), 5)?;
+        let first = max.evaluate(EmitTo::First(2))?;
+        let rest = max.evaluate(EmitTo::All)?;
+        assert_eq!(
+            bits(&first),
+            vec![
+                Some(f64::NEG_INFINITY.to_bits()),
+                Some((-0.0_f64).to_bits())
+            ]
+        );
+        assert_eq!(
+            bits(&rest),
+            vec![Some(f64::NAN.to_bits()), None, Some(f64::NAN.to_bits())]
+        );
+        let mut min = FloatExtremeGroups::<Float64Type>::new(Kind::Min, DataType::Float64);
+        min.update_batch(&[values], &groups, Some(&filter), 5)?;
+        let state = min.state(EmitTo::All)?;
+        min.merge_batch(&state, &[0, 1, 2, 3, 4], None, 5)?;
+        assert_eq!(
+            bits(&min.evaluate(EmitTo::All)?),
+            vec![
+                Some(f64::NEG_INFINITY.to_bits()),
+                Some((-0.0_f64).to_bits()),
+                Some(f64::NAN.to_bits()),
+                None,
+                Some(1.5_f64.to_bits()),
+            ]
+        );
+        Ok(())
     }
 }
