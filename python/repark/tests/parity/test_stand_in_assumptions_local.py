@@ -153,6 +153,15 @@ class Denying(Watched):
         return super().s3tables(method, path, query, body)
 
 
+class Missing(Watched):
+    def s3tables(self, method: str, path: str, query: dict[str, str], body: bytes) -> Any:
+        parts = [unquote(part) for part in path.split("/") if part]
+        if any(part.startswith("arn:") and ABSENT_INFIX in part for part in parts):
+            self.enter("ListNamespaces" if len(parts) == 2 else "GetNamespace", "")
+            raise fake.RefusedError("NotFoundException", "The table bucket does not exist.")
+        return super().s3tables(method, path, query, body)
+
+
 def catalog_of(kind: str) -> str:
     return S3TABLES_CATALOG if kind == "s3tables" else SILVER_CATALOG
 
@@ -451,6 +460,26 @@ def test_a_denial_leaves_nothing_of_the_account_in_records_summary_or_failures(
     assert failures(records) == []
     assert requests["refused"] == ["s3tables:ListNamespaces"]
     assert requests["absent"] == ["s3tables:GetNamespace", "s3tables:ListNamespaces"]
+
+
+@pytest.mark.parametrize(("service_type", "answer"), [(Denying, "refused"), (Missing, "absent")])
+def test_the_summary_says_whether_the_changed_bucket_was_refused_or_absent(
+    tmp_path: Path, service_type: type[Watched], answer: str
+) -> None:
+    cells = [cell for cell in CELLS if cell.name in ("refused", "absent")]
+    records, requests, _ = run_on_stand_in(tmp_path, "s3tables", cells, service_type, MADE_UP_ARN)
+    summary = write_records(tmp_path / RECORDS_NAME, records)
+    heads = ("| refused | S3 Tables |", "| absent | S3 Tables |")
+    rows = [line for line in summary.splitlines() if line.startswith(heads)]
+    assert len(rows) == 2
+    assert all(f"| the bucket that does not exist: {answer}; " in row for row in rows), rows
+    assert failures(records) == []
+    made = [record for record in records if record["ok"] and "CREATE" in str(record["statement"])]
+    assert made == []
+    assert set(requests["refused"]) | set(requests["absent"]) <= {
+        "s3tables:GetNamespace",
+        "s3tables:ListNamespaces",
+    }
 
 
 def test_the_signed_get_table_signs_as_botocore_does(monkeypatch: pytest.MonkeyPatch) -> None:
