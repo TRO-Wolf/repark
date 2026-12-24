@@ -379,12 +379,8 @@ fn invoke_local_micros(
     array: &ArrayRef,
     options: &ConfigOptions,
 ) -> Result<(ArrayRef, Tz, LocalSource)> {
-    let source = match array.data_type() {
-        DataType::Timestamp(_, Some(_)) => LocalSource::Instant,
-        DataType::Timestamp(_, None) => LocalSource::NaiveTimestamp,
-        _ => LocalSource::ZoneFree,
-    };
     let zone = extraction_time_zone(options)?;
+    let (array, source) = session_wall::local_source(array, zone, options)?;
     let micros = cast(array.as_ref(), &DataType::Timestamp(TIMESTAMP_UNIT, None))?;
     Ok((micros, zone, source))
 }
@@ -537,6 +533,7 @@ pub(crate) fn compile_java_pattern(pattern: &str) -> Result<Vec<JavaPatternToken
     let characters: Vec<char> = pattern.chars().collect();
     let mut tokens = Vec::new();
     let mut index = 0;
+    let mut depth = 0;
     while index < characters.len() {
         let current = characters[index];
         if current == '\'' {
@@ -582,7 +579,10 @@ pub(crate) fn compile_java_pattern(pattern: &str) -> Result<Vec<JavaPatternToken
             if ch == '\'' || ch.is_ascii_alphabetic() {
                 break;
             }
-            literal.push(ch);
+            depth = crate::java_datetime::format_section_depth(depth, ch, pattern)?;
+            if !matches!(ch, '[' | ']') {
+                literal.push(ch);
+            }
             index += 1;
         }
         tokens.push(JavaPatternToken::Literal(literal));

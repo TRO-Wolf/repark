@@ -25,8 +25,6 @@ past its ratcheted size.
   re-annotating instant arrays in the session zone without copying ticks; a `Null` array returns
   an `Int32` null array); any other batch runs `instant_part` via `zoned_at_instant`. A zone-free
   argument (`DATE`, `TIMESTAMP_NTZ`, `TIME`) runs Arrow without zone conversion.
-  Not routed here because they are not in this workspace: `datafusion-spark`'s `from_utc_timestamp`
-  / `to_utc_timestamp` (ledger R-1, R-2).
 - `ntz_ltz_widen.rs` — **NTZ-LTZ-WIDENING-1 (2026-11-28, split to `date_trunc` alone):**
   `date_trunc_input` coerces a µs `timestamp_ntz` argument to the instant and keeps a `timestamp_ns` wall a wall,
   so a second analysis does not widen it. `SparkNtzLtzWiden`, pushed after the second `type_coercion` in

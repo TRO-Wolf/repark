@@ -2,11 +2,13 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use arrow::array::{
-    Array, ArrayRef, Decimal32Array, Decimal64Array, Decimal128Array, Decimal256Array,
+    Array, ArrayRef, AsArray, Decimal32Array, Decimal64Array, Decimal128Array, Decimal256Array,
     Float64Array, IntervalMonthDayNanoArray, IntervalYearMonthArray, StringArray, StringBuilder,
 };
 use arrow::compute::cast;
-use arrow::datatypes::{DataType, IntervalMonthDayNano, IntervalUnit};
+use arrow::datatypes::{
+    DataType, DurationMicrosecondType, IntervalMonthDayNano, IntervalUnit, TimeUnit,
+};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
 use datafusion::common::{DFSchema, Result};
@@ -459,6 +461,23 @@ pub(crate) fn format_year_month(months: i32) -> String {
     )
 }
 
+pub(crate) fn format_day_time(micros: i64) -> String {
+    let sign = if micros < 0 { "-" } else { "" };
+    let rest = micros.unsigned_abs();
+    let days = rest / 86_400_000_000;
+    let hours = rest % 86_400_000_000 / 3_600_000_000;
+    let minutes = rest % 3_600_000_000 / 60_000_000;
+    let whole = rest % 60_000_000 / 1_000_000;
+    let frac = rest % 1_000_000;
+    let seconds = if frac == 0 {
+        format!("{whole:02}")
+    } else {
+        let digits = format!("{frac:06}");
+        format!("{whole:02}.{}", digits.trim_end_matches('0'))
+    };
+    format!("INTERVAL '{sign}{days} {hours:02}:{minutes:02}:{seconds}' DAY TO SECOND")
+}
+
 pub(crate) fn format_calendar(months: i32, days: i32, nanos: i64) -> String {
     let total_months = i64::from(months);
     let years = total_months / 12;
@@ -561,9 +580,10 @@ impl ScalarUDFImpl for IntervalToString {
 
     fn coerce_types(&self, arg_types: &[DataType]) -> Result<Vec<DataType>> {
         match arg_types {
-            [DataType::Interval(IntervalUnit::YearMonth | IntervalUnit::MonthDayNano)] => {
-                Ok(arg_types.to_vec())
-            }
+            [
+                DataType::Interval(IntervalUnit::YearMonth | IntervalUnit::MonthDayNano)
+                | DataType::Duration(TimeUnit::Microsecond),
+            ] => Ok(arg_types.to_vec()),
             _ => Err(plan_error(
                 "'__repark_interval_to_string__' expects an INTERVAL argument".to_string(),
             )),
@@ -612,6 +632,11 @@ impl ScalarUDFImpl for IntervalToString {
                     }
                 }
                 Ok(ColumnarValue::Array(Arc::new(out.finish())))
+            }
+            DataType::Duration(TimeUnit::Microsecond) => {
+                let values = input.as_primitive::<DurationMicrosecondType>();
+                let out: StringArray = values.iter().map(|v| v.map(format_day_time)).collect();
+                Ok(ColumnarValue::Array(Arc::new(out)))
             }
             other => Err(plan_error(format!(
                 "'__repark_interval_to_string__' expects an INTERVAL argument, got {other}"
@@ -666,9 +691,10 @@ fn rewrite_interval_cast(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     }
     if !matches!(
         cast.expr.get_type(schema),
-        Ok(DataType::Interval(
-            IntervalUnit::YearMonth | IntervalUnit::MonthDayNano
-        ))
+        Ok(
+            DataType::Interval(IntervalUnit::YearMonth | IntervalUnit::MonthDayNano)
+                | DataType::Duration(TimeUnit::Microsecond)
+        )
     ) {
         return Transformed::no(expr);
     }
@@ -814,5 +840,67 @@ mod tests {
             .await,
             vec!["INTERVAL '2015-0' YEAR TO MONTH".to_string()]
         );
+    }
+
+    #[tokio::test]
+    async fn day_time_cast_uses_spark_text() {
+        let cases = [
+            ("0,0,0,0", "INTERVAL '0 00:00:00' DAY TO SECOND"),
+            ("0,0,0,1.5", "INTERVAL '0 00:00:01.5' DAY TO SECOND"),
+            (
+                "0,0,0,9.999999",
+                "INTERVAL '0 00:00:09.999999' DAY TO SECOND",
+            ),
+            (
+                "0,0,0,10.000001",
+                "INTERVAL '0 00:00:10.000001' DAY TO SECOND",
+            ),
+            ("0,0,0,0.1", "INTERVAL '0 00:00:00.1' DAY TO SECOND"),
+            ("0,0,0,-10", "INTERVAL '-0 00:00:10' DAY TO SECOND"),
+            (
+                "0,0,0,-0.000001",
+                "INTERVAL '-0 00:00:00.000001' DAY TO SECOND",
+            ),
+            ("1,2,3,4.5", "INTERVAL '1 02:03:04.5' DAY TO SECOND"),
+            ("-1,-2,-3,-4.5", "INTERVAL '-1 02:03:04.5' DAY TO SECOND"),
+            ("-3,0,0,0", "INTERVAL '-3 00:00:00' DAY TO SECOND"),
+            (
+                "100000000,0,0,0",
+                "INTERVAL '100000000 00:00:00' DAY TO SECOND",
+            ),
+            ("0,25,0,0", "INTERVAL '1 01:00:00' DAY TO SECOND"),
+            ("0,0,61,0", "INTERVAL '0 01:01:00' DAY TO SECOND"),
+            ("0,0,0,3600.25", "INTERVAL '0 01:00:00.25' DAY TO SECOND"),
+            ("2,-1,0,0", "INTERVAL '1 23:00:00' DAY TO SECOND"),
+            (
+                "106751991,4,0,54.775807",
+                "INTERVAL '106751991 04:00:54.775807' DAY TO SECOND",
+            ),
+            (
+                "-106751991,-4,0,-54.775808",
+                "INTERVAL '-106751991 04:00:54.775808' DAY TO SECOND",
+            ),
+        ];
+        for ansi in [true, false] {
+            let ctx = ctx_with(ansi, "America/Los_Angeles");
+            for (args, expected) in cases {
+                let sql = format!("SELECT CAST(make_dt_interval({args}) AS STRING) AS v");
+                assert_eq!(one(&ctx, &sql).await, vec![expected.to_string()], "{sql}");
+            }
+            assert_eq!(
+                one(
+                    &ctx,
+                    "SELECT CAST(make_dt_interval(x, 0, 0, 0.000001) AS STRING) AS v \
+                     FROM (VALUES (0), (-1), (1), (NULL)) AS t(x)"
+                )
+                .await,
+                vec![
+                    "INTERVAL '0 00:00:00.000001' DAY TO SECOND".to_string(),
+                    "INTERVAL '-0 23:59:59.999999' DAY TO SECOND".to_string(),
+                    "INTERVAL '1 00:00:00.000001' DAY TO SECOND".to_string(),
+                    String::new(),
+                ]
+            );
+        }
     }
 }

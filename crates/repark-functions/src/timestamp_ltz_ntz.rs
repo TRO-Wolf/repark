@@ -26,8 +26,9 @@ use crate::instant_ts::{
 use crate::java_datetime::{
     FormatPlan, compile_java_pattern, parse_wall_or_null, plan_format_column,
 };
-use crate::session_time_zone::session_time_zone_from_options;
+use crate::session_time_zone::{SessionTimeZoneConfig, session_time_zone_from_options};
 use crate::spark_string_timestamp::{StringCastFailure, cast_columnar_strings_to_ltz};
+use crate::timestamp_type::spark_timestamp_type_from_options;
 
 #[must_use]
 pub(crate) fn to_timestamp_ltz_udf() -> Arc<ScalarUDF> {
@@ -381,6 +382,25 @@ pub(crate) fn unlocalize_to_walls(ltz: &ArrayRef, zone: Tz) -> Result<ArrayRef> 
     Ok(Arc::new(builder.finish()))
 }
 
+fn wall_args(args: &ScalarFunctionArgs, zone: Tz) -> Result<(ScalarFunctionArgs, Tz)> {
+    if spark_timestamp_type_from_options(args.config_options.as_ref()).is_ntz() {
+        return Ok((args.clone(), zone));
+    }
+    let mut options = args.config_options.as_ref().clone();
+    let mut zone = SessionTimeZoneConfig::default();
+    zone.set_zone("UTC");
+    options.extensions.insert(zone);
+    let utc = session_zone(&options)?;
+    let walls = ScalarFunctionArgs {
+        args: Vec::new(),
+        arg_fields: Vec::new(),
+        number_rows: args.number_rows,
+        return_field: Arc::clone(&args.return_field),
+        config_options: Arc::new(options),
+    };
+    Ok((walls, utc))
+}
+
 fn all_null_ntz(rows: usize) -> ArrayRef {
     Arc::new(TimestampMicrosecondArray::from(vec![None::<i64>; rows]))
 }
@@ -406,9 +426,10 @@ pub(crate) fn ntz_single(
                 }
             }
             let stripped = stripped.finish();
-            let instants = ltz_of_strings(&stripped, args, tolerate)
+            let (walls, read) = wall_args(args, zone)?;
+            let instants = ltz_of_strings(&stripped, &walls, tolerate)
                 .map_err(|error| retarget_to_ntz(&error))?;
-            Ok(ColumnarValue::Array(unlocalize_to_walls(&instants, zone)?))
+            Ok(ColumnarValue::Array(unlocalize_to_walls(&instants, read)?))
         }
         DataType::Date32 | DataType::Date64 => {
             let days = cast(input.as_ref(), &DataType::Date32)?;
@@ -752,5 +773,61 @@ mod tests {
             .await
             .expect("collect");
         assert_eq!(ticks(&tried[0]), ticks(&plain[0]));
+    }
+
+    #[tokio::test]
+    async fn a_gap_wall_string_stays_the_wall_in_every_session_zone() {
+        let cases = [
+            ("2024-03-10 02:30:00.123456", 1_710_037_800_123_456_i64),
+            ("2024-11-03 01:30:00", 1_730_597_400_000_000),
+            ("1969-12-31 23:59:59.123456", -876_544),
+            ("2024-03-10 01:59:59.999999", 1_710_035_999_999_999),
+            ("2024-03-10 03:00:00", 1_710_039_600_000_000),
+            ("2024-03-31 01:30:00", 1_711_848_600_000_000),
+            ("2024-10-06 02:15:00", 1_728_180_900_000_000),
+        ];
+        let zones = [
+            "UTC",
+            "America/Los_Angeles",
+            "Asia/Kolkata",
+            "Europe/London",
+            "Australia/Lord_Howe",
+        ];
+        for ansi in [true, false] {
+            for zone in zones {
+                let config = crate::ansi::with_spark_ansi_config(SessionConfig::new(), ansi);
+                let config = crate::session_time_zone::with_session_time_zone(config, zone);
+                let ctx = crate::spark_type_planner::planned_context(config);
+                crate::register_all(&ctx);
+                for rule in crate::analyzer_rules() {
+                    ctx.add_analyzer_rule(rule);
+                }
+                for (text, wall) in cases {
+                    for sql in [
+                        format!("SELECT __repark_cast_timestamp_ntz__('{text}') AS v"),
+                        format!("SELECT __repark_try_cast_timestamp_ntz__('{text}') AS v"),
+                        format!("SELECT to_timestamp_ntz('{text}') AS v"),
+                    ] {
+                        let batches = ctx
+                            .sql(&sql)
+                            .await
+                            .expect(&sql)
+                            .collect()
+                            .await
+                            .expect(&sql);
+                        assert_eq!(ticks(&batches[0]), wall, "{zone}: {sql}");
+                    }
+                }
+            }
+        }
+        let ctx = ctx_at("America/Los_Angeles");
+        let table = ctx
+            .sql("SELECT to_timestamp_ntz('2024-01-01T03:04:05.123456+05:30') AS v")
+            .await
+            .expect("offset string")
+            .collect()
+            .await
+            .expect("collect");
+        assert_eq!(ticks(&table[0]), 1_704_078_245_123_456);
     }
 }
