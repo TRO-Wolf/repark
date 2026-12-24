@@ -16,6 +16,7 @@ from _record_spark_aggregate_frame_values_1 import (
     cells,
     measure,
 )
+from _spark_aggregate_frame_values_1_stat import REFUSED_COLUMNS
 
 from repark import ReparkSession
 from repark.spark import functions as spark_functions
@@ -32,6 +33,9 @@ USING_MERGED_KEY: frozenset[str] = frozenset(
     {"join/right", "join/full", "join/full-select", "join/right-outer", "write/join"}
 )
 NAN_BITS: list[str] = [key for key in KEYS if key.startswith("nan-bits/")]
+STAT_REFUSED: list[str] = [
+    f"stat-type/{method}/{type_name}" for method in ("corr", "cov") for type_name in REFUSED_COLUMNS
+]
 NAN_COMPARE = "NAN-COMPARE-SPARK-1: RePark orders a NaN with the sign bit set below every number"
 
 
@@ -43,6 +47,12 @@ def _marks(mode: str, key: str) -> Any:
     if mode == "true" and key in ANSI_DIVIDE:
         return pytest.mark.xfail(
             strict=True, reason="Spark raises DIVIDE_BY_ZERO under ANSI where RePark answers"
+        )
+    if key in STAT_REFUSED:
+        return pytest.mark.xfail(
+            strict=True,
+            reason="RePark refuses at planning with AnalysisException where Spark raises "
+            "IllegalArgumentException",
         )
     if key == "nan-sign/sql/compare-input":
         return pytest.mark.xfail(strict=True, reason=NAN_COMPARE)
@@ -112,3 +122,11 @@ def test_an_ansi_divide_cell_answers_what_spark_answers_without_ansi(
     found: dict[str, dict[str, Any]], key: str
 ) -> None:
     assert found["true"][key] == SPARK["false"][key], (key, found["true"][key])
+
+
+@pytest.mark.parametrize(("mode", "key"), [(m, k) for m in ANSI_MODES for k in STAT_REFUSED])
+def test_a_non_numeric_stat_column_is_refused(
+    found: dict[str, dict[str, Any]], mode: str, key: str
+) -> None:
+    assert "error" in SPARK[mode][key], (mode, key, SPARK[mode][key])
+    assert "error" in found[mode][key], (mode, key, found[mode][key])

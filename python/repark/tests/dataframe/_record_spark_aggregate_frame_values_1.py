@@ -14,6 +14,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 from _spark_aggregate_frame_values_1_nan import nan_cells, nan_tables
+from _spark_aggregate_frame_values_1_stat import stat_cells, stat_tables
 
 FIXTURE = Path(__file__).resolve().parent / "spark_aggregate_frame_values_1_spark_oracle.json"
 ANSI_MODES: tuple[str, ...] = ("true", "false")
@@ -156,6 +157,7 @@ def tables() -> dict[str, pa.Table]:
             columns[f"x_{type_name}"] = _typed(values, data_type)
         found[f"grid_{arrangement.replace('-', '_')}"] = pa.table(columns)
     found.update(nan_tables())
+    found.update(stat_tables())
     return found
 
 
@@ -809,7 +811,14 @@ def _grid_cells() -> list[Cell]:
 
 
 def cells() -> list[Cell]:
-    return _kernel_cells() + _window_cells() + _facade_cells() + _grid_cells() + nan_cells()
+    return (
+        _kernel_cells()
+        + _window_cells()
+        + _facade_cells()
+        + _grid_cells()
+        + nan_cells()
+        + stat_cells()
+    )
 
 
 WRITES: dict[str, tuple[str, str]] = {

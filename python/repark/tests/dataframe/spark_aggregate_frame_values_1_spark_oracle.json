@@ -9860,6 +9860,56 @@
      ]
     ]
    },
+   "stat-type/corr/array": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/binary": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/boolean": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/date": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/decimal": {
+    "value": [
+     [
+      "-0x1.980cc09907f87p-1"
+     ]
+    ]
+   },
+   "stat-type/corr/string": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/timestamp": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/array": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/binary": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/boolean": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/date": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/decimal": {
+    "value": [
+     [
+      "-0x1.1000000000000p+0"
+     ]
+    ]
+   },
+   "stat-type/cov/string": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/timestamp": {
+    "error": "IllegalArgumentException:-"
+   },
    "stat.corr/i-f": {
     "value": [
      [
@@ -19605,6 +19655,56 @@
       "0x1.0000000000000p+0"
      ]
     ]
+   },
+   "stat-type/corr/array": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/binary": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/boolean": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/date": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/decimal": {
+    "value": [
+     [
+      "-0x1.980cc09907f87p-1"
+     ]
+    ]
+   },
+   "stat-type/corr/string": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/corr/timestamp": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/array": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/binary": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/boolean": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/date": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/decimal": {
+    "value": [
+     [
+      "-0x1.1000000000000p+0"
+     ]
+    ]
+   },
+   "stat-type/cov/string": {
+    "error": "IllegalArgumentException:-"
+   },
+   "stat-type/cov/timestamp": {
+    "error": "IllegalArgumentException:-"
    },
    "stat.corr/i-f": {
     "value": [

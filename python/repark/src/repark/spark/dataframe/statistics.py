@@ -329,6 +329,13 @@ def _null_as_zero(name: str) -> Any:
     return when(col(name).isNull(), lit(0.0)).otherwise(col(name).cast("double"))
 
 
+def _stat_pair(frame: DataFrame, col1: str, col2: str) -> tuple[Any, Any]:
+    fields = frame.select(col1, col2).schema.fields
+    if all(_is_numeric(field.dataType) for field in fields):
+        return _null_as_zero(col1), _null_as_zero(col2)
+    return col1, col2
+
+
 def _corr(frame: DataFrame, col1: str, col2: str, method: str | None = None) -> float:
     """Pearson correlation of two columns (PySpark ``DataFrame.corr`` / ``stat.corr``)."""
     from repark.errors import PySparkTypeError, PySparkValueError
@@ -350,7 +357,8 @@ def _corr(frame: DataFrame, col1: str, col2: str, method: str | None = None) -> 
             errorClass="VALUE_NOT_PEARSON",
             messageParameters={"arg_name": "method", "arg_value": str(resolved_method)},
         )
-    rows = frame.agg(f_corr(_null_as_zero(col1), _null_as_zero(col2)).alias("_corr")).collect()
+    left, right = _stat_pair(frame, col1, col2)
+    rows = frame.agg(f_corr(left, right).alias("_corr")).collect()
     value = rows[0][0] if rows else None
     return float("nan") if value is None else float(value)
 
@@ -370,7 +378,8 @@ def _cov(frame: DataFrame, col1: str, col2: str) -> float:
             errorClass="NOT_STR",
             messageParameters={"arg_name": "col2", "arg_type": type(col2).__name__},
         )
-    rows = frame.agg(covar_samp(_null_as_zero(col1), _null_as_zero(col2)).alias("_cov")).collect()
+    left, right = _stat_pair(frame, col1, col2)
+    rows = frame.agg(covar_samp(left, right).alias("_cov")).collect()
     value = rows[0][0] if rows else None
     return 0.0 if value is None else float(value)
 
