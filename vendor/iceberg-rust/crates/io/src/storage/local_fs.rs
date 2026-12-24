@@ -24,7 +24,7 @@
 use std::fs;
 use std::io::Write;
 use std::ops::Range;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -148,35 +148,13 @@ impl Storage for LocalFsStorage {
         let path = Self::normalize_path(path);
 
         // Create parent directories if they don't exist
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).map_err(|e| {
-                Error::new(
-                    ErrorKind::Unexpected,
-                    format!("Failed to create directory {}: {}", parent.display(), e),
-                )
-            })?;
-        }
-
-        fs::write(&path, &bs).map_err(|e| {
-            Error::new(
-                ErrorKind::Unexpected,
-                format!("Failed to write file {}: {}", path.display(), e),
-            )
-        })?;
-        Ok(())
+        in_directory(&path, "write file", |path| fs::write(path, &bs))
     }
 
     async fn write_new(&self, path: &str, bs: Bytes) -> Result<()> {
         let path = Self::normalize_path(path);
 
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).map_err(|e| {
-                Error::new(
-                    ErrorKind::Unexpected,
-                    format!("Failed to create directory {}: {}", parent.display(), e),
-                )
-            })?;
-        }
+        in_directory(&path, "create directory", |_| Ok(()))?;
 
         let temp = staged_temp_path(&path)?;
         stage_and_publish(&temp, &path, &bs)
@@ -186,21 +164,7 @@ impl Storage for LocalFsStorage {
         let path = Self::normalize_path(path);
 
         // Create parent directories if they don't exist
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).map_err(|e| {
-                Error::new(
-                    ErrorKind::Unexpected,
-                    format!("Failed to create directory {}: {}", parent.display(), e),
-                )
-            })?;
-        }
-
-        let file = fs::File::create(&path).map_err(|e| {
-            Error::new(
-                ErrorKind::Unexpected,
-                format!("Failed to create file {}: {}", path.display(), e),
-            )
-        })?;
+        let file = in_directory(&path, "create file", |path| fs::File::create(path))?;
         Ok(Box::new(LocalFsFileWrite::new(file)))
     }
 
@@ -348,6 +312,53 @@ fn remove_file_if_present(path: &str) -> Result<()> {
         })?;
     }
     Ok(())
+}
+
+const DIRECTORY_ATTEMPTS: usize = 16;
+
+fn in_directory<T>(
+    path: &Path,
+    action: &str,
+    mut open: impl FnMut(&Path) -> std::io::Result<T>,
+) -> Result<T> {
+    let Some(parent) = path.parent() else {
+        return open(path).map_err(|error| write_failure(action, path, &error, false));
+    };
+    let mut attempt = 1;
+    loop {
+        let (step, at, error) = match fs::create_dir_all(parent).map(|()| open(path)) {
+            Ok(Ok(value)) => return Ok(value),
+            Ok(Err(error)) => (action, path, error),
+            Err(error) => ("create directory", parent, error),
+        };
+        let raced = removed_meanwhile(parent, &error);
+        if !raced || attempt == DIRECTORY_ATTEMPTS {
+            return Err(write_failure(step, at, &error, raced));
+        }
+        attempt += 1;
+    }
+}
+
+fn removed_meanwhile(directory: &Path, error: &std::io::Error) -> bool {
+    matches!(
+        error.kind(),
+        std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::NotFound
+    ) && directory
+        .ancestors()
+        .find(|entry| fs::symlink_metadata(entry).is_ok())
+        .is_some_and(Path::is_dir)
+}
+
+fn write_failure(action: &str, path: &Path, error: &std::io::Error, raced: bool) -> Error {
+    let reason = if raced {
+        ". Another session removed the directory while it was written; run the statement again"
+    } else {
+        ""
+    };
+    Error::new(
+        ErrorKind::Unexpected,
+        format!("Failed to {action} {}: {error}{reason}", path.display()),
+    )
 }
 
 fn staged_temp_path(dest: &std::path::Path) -> Result<PathBuf> {

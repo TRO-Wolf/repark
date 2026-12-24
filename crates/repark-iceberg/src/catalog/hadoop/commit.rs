@@ -352,7 +352,10 @@ fn removed_meanwhile(directory: &Path, error: &std::io::Error) -> bool {
     matches!(
         error.kind(),
         std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::NotFound
-    ) && !directory.is_file()
+    ) && directory
+        .ancestors()
+        .find(|entry| std::fs::symlink_metadata(entry).is_ok())
+        .is_some_and(Path::is_dir)
 }
 
 fn identity_of(location: &str, own: &TableMetadata) -> Option<String> {
