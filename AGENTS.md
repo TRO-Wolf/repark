@@ -17,9 +17,10 @@ For an explicit request, work on that request. Keep other work and local edits i
 4. Put the outcome, checks and remaining risks in the PR. Target `staging` for
    integration. Title the PR `type(scope): sentence`, as the history does: `fix`,
    `feat`, `perf`, `refactor`, `test`, `docs`, `ci` or `chore`. Committing, pushing a
-   branch and opening the PR in this repository need no authorization. Merge only the
-   tested revision after CI passes; [Who decides](#who-decides) says who may merge,
-   promote and publish, and [promotion](DEVELOPMENT.md#promotion) defines its terms.
+   branch of your own and opening the PR in this repository need no authorization.
+   Merge only the tested revision after CI passes; [Who decides](#who-decides) says who
+   may merge, promote and publish, and [promotion](DEVELOPMENT.md#promotion) defines
+   its terms.
 
 ## Who decides
 
@@ -27,11 +28,11 @@ Decide and act, then report it in the status. Ask about what is the owner's, and
 about anything this section does not name.
 
 - **Yours to decide.** The fix of a measured defect: wrong stored data, a failure
-  where the door's reference answers, or a slowdown against a recorded baseline.
+  where the door's reference answers, or a slowdown against a [recorded baseline](PROJECT.md#performance-posture).
   Wrong stored data goes first, ahead of feature work; the rest follows the
   [priority order](PROJECT.md#priority-order-when-goals-collide). A refusal by
   name where the reference refuses or data would be lost. Tests, measurements,
-  CI, tooling and documents. The order of work inside an adopted program.
+  CI, tooling and documents. The order of work inside an [adopted program](ROADMAP.md#programs-beside-the-milestones).
   Cleanup that can be undone: a merged branch, an issue a merge made moot,
   your own scratch. Writing a rule the owner has stated into the documents.
 - **Allowed when the conditions hold.** Merge into `staging`: the tested
@@ -46,7 +47,7 @@ about anything this section does not name.
 
 A trade of speed for data safety of up to 3 % on the reference workloads is
 yours to make; a larger one is the owner's. A filed rule outranks a
-recommendation. Every decision made under this section is listed in the status
+recommendation. Every decision made under this section is listed in [the status](STATUS.md#agent-decisions)
 with the rule it used and how to undo it.
 
 ## Engineering boundaries
@@ -66,14 +67,15 @@ with the rule it used and how to undo it.
 
 - Keep credentials, production data and local configuration out of Git and logs.
   PR checks use hosted runners without secrets. Live AWS runs require merged code
-  and OIDC in CI. The nightly run is scheduled; any other is dispatched only as
-  [Who decides](#who-decides) allows.
+  and OIDC in CI. The nightly run is scheduled. The acceptance set after a promotion
+  is the only other run an agent starts ([Who decides](#who-decides)); every other
+  dispatch is the owner's.
 - Require explicit permission before deleting a table in Glue or S3 Tables,
   deleting S3 data or changing IAM. Use sanctioned Iceberg paths for writes.
 - Ask before a change that cannot be undone, such as rewriting pushed history or
   deleting unmerged work.
-- Only the owner changes [Who decides](#who-decides) or what the AWS acceptance
-  workflow does in AWS.
+- Only the owner changes [Who decides](#who-decides), this list, the terms of a
+  [promotion](DEVELOPMENT.md#promotion) or what the AWS acceptance workflow does in AWS.
 - Name another project's issue, pull request or commit in plain words, never as
   `owner/repo#N` or by its URL, in a commit, a pull request or a comment. GitHub
   posts a public link back on that project's page, and it cannot be removed.

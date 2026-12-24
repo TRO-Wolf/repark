@@ -128,9 +128,9 @@ target lives in the approved performance card, never here. Regression ceilings a
 by the owner, measured by the protocol recorded with that card's evidence, and a measured
 trade-off is accepted only by a dated owner carve-out. One carve-out stands since 2026-12-24: a
 trade of speed for data safety of up to 3 % on a reference workload, measured against that
-workload's committed baseline, needs no new one ([AGENTS.md](AGENTS.md#who-decides)) and is
-listed under [agent decisions](STATUS.md#agent-decisions). Ceilings are floors of discipline,
-not the goal.
+workload's committed baseline, needs no new one where the workload's card sets no lower ceiling
+([AGENTS.md](AGENTS.md#who-decides)), and is listed under
+[agent decisions](STATUS.md#agent-decisions). Ceilings are floors of discipline, not the goal.
 
 | Surface | Reference workload |
 |---|---|

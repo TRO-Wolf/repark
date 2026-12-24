@@ -1,9 +1,9 @@
 # Tier-2 live-AWS setup — operator runbook
 
 The `aws-acceptance` workflow (phase-3 PR-6; design `docs/design/python-facade.md` §7.4) runs the
-acceptance module against real AWS nightly + on dispatch, merged code only, via OIDC. Everything on
-this page is **operator-side, one-time setup**; no agent performs any of it, and no value on this
-page is ever committed — variable/secret NAMES only.
+acceptance module against real AWS nightly + on dispatch, merged code only, via OIDC. Sections 1 to 5
+are **operator-side, one-time setup**; no agent performs any of it, and no value on this page is
+ever committed — variable/secret NAMES only. Sections 6 to 10 describe the legs and when they run.
 
 ## 1. GitHub environment — this is the branch gate
 
@@ -440,10 +440,11 @@ The requests below come from the cells, the client code and the stand-in's recor
 
 ## 10. The acceptance set after a promotion
 
-[AGENTS.md](../AGENTS.md#who-decides) allows these runs on the new `main` after a promotion.
-All runs of one set are on the same commit of `main`. Start each dispatch only when the run
-before it has completed: GitHub keeps at most one waiting run per concurrency group and cancels
-it when another arrives. A red run is reported and not started again.
+[AGENTS.md](../AGENTS.md#who-decides) allows these runs on the new `main` after a promotion,
+each once. All runs of one set are on the same commit of `main`: check that `main` has not
+moved before each dispatch. Start a dispatch only when the run before it has completed: GitHub
+keeps at most one waiting run per concurrency group and cancels it when another arrives. A red
+run is reported and not started again.
 
 | Run | How it starts |
 |---|---|
@@ -453,6 +454,7 @@ it when another arrives. A red run is reported and not started again.
 | The CTAS failure cells on Glue | `-f leg=ctas-failure -f catalog=glue` |
 | The CTAS failure cells on S3 Tables | `-f leg=ctas-failure -f catalog=s3tables` |
 | The stale-session append, on Glue and then on S3 Tables | `-f leg=stale-append` |
-| The stand-in assumptions (§9) | `-f leg=stand-in-assumptions` |
 
-Every dispatch names `--ref main` and a `purpose`. The read bench of §8 is not part of the set.
+A dispatch of the set names `--ref main`, the inputs shown and a `purpose`, and no other input.
+The stand-in assumptions leg (§9, `-f leg=stand-in-assumptions`) joins the set once, on the first
+`main` that holds a new or changed cell of it. The read bench of §8 is not part of the set.

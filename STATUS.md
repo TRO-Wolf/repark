@@ -152,14 +152,15 @@ Only **Now** is in progress. Revisit these dependencies when the evidence change
 ## Agent decisions
 
 [AGENTS.md](AGENTS.md#who-decides) lets an agent decide some things and report them here,
-each with the rule it used and how to undo it. The last ten stay; older rows move to
-`docs/history/`.
+each with the rule it used and how to undo it: a fix started, a refusal added, a promotion,
+a cleanup, a rule written down, a trade of speed for safety. Routine tests, measurements
+and documents are not listed. The last ten stay; older rows move to `docs/history/`.
 
 | Date | Decision | Rule used | To undo |
 |---|---|---|---|
 | Dec 24 | `AGENTS.md` asks about anything "Who decides" does not name. The approved sentence read "Ask only where this section says so". | The proposal's own explanation: what the list does not name stays a question to the owner. | Restore the approved sentence. |
 | Dec 24 | `AGENTS.md` states the title rule and the rule on naming another project's issue. | Writing a rule the owner has stated into the documents. | Delete the two sentences. |
-| Dec 24 | `AGENTS.md` keeps "ask before a change that cannot be undone", and leaves changes to "Who decides" and to what the AWS workflow does in AWS to the owner. | The independent review of #1709: the removed sentences left both uncovered. | Delete the two lines under Safety. |
+| Dec 24 | `AGENTS.md` keeps "ask before a change that cannot be undone". It leaves to the owner every change to "Who decides", to the Safety list, to the promotion terms and to what the AWS workflow does in AWS, and every AWS dispatch outside the acceptance set. | Two independent reviews of #1709: the removed sentences left these uncovered. | Delete or loosen the lines under Safety. |
 
 <!-- closed-campaigns -->
 
