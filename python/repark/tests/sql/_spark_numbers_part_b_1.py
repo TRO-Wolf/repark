@@ -666,6 +666,18 @@ def _number_text_cells() -> list[Cell]:
     )
     found += [
         Cell(
+            "b/number-text/cast/typed",
+            cause,
+            OFF_CAUSE,
+            partial(select_column, "st", lambda fn: fn.col("t").cast("double")),
+        ),
+        Cell(
+            "b/number-text/cast/expr",
+            cause,
+            OFF_CAUSE,
+            partial(select_expr, "st", "CAST(t AS DOUBLE)"),
+        ),
+        Cell(
             "b/number-text/from-csv/typed",
             cause,
             BOTH_CAUSE,
