@@ -5629,6 +5629,27 @@ still open is `isModifiable`.
   the umbrella key, by name returns the engine to DataFusion's default, which is on, and the wrong rows with
   it (measured on both doors; a bare `RESET`, `RESET ALL` and `spark.conf.unset` leave the filter off): card
   NAN-MINMAX-RESET-1. Restoring the filter for joins that do not match NULL is open.
+
+  Since 2026-12-24 a RePark session also keeps DataFusion from pushing a limit below a window
+  (`datafusion.optimizer.enable_window_limits = false`, `df_guards.rs`). For a bounded `ROWS` frame
+  DataFusion 54.1.0 puts the limit, widened by the frame, below the window as a top-N sort. When the window
+  has a `PARTITION BY` and its input has several partitions, that sort runs once for each input partition,
+  below the hash repartition, so a window partition can receive some of its rows and not the rows between
+  them; a `LIMIT` without `ORDER BY` then returns rows whose frame lost rows. Measured on the published
+  1.5.13 and on `staging`, on both doors, over two Parquet files:
+  `sum(id) OVER (PARTITION BY k ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) ... LIMIT 9` returned
+  wrong sums in 1 to 4 of every 10 runs, a `FOLLOWING` frame the same, and so did `limit`, `take`, `head` and
+  `toPandas` of a frame with `rowsBetween`; over Iceberg tables it was 8 and 9 of 12 runs; and on `staging`
+  ten runs of `INSERT ... SELECT ... LIMIT 9` into an Iceberg table stored 24 wrong sums of 90. The statement
+  without the limit was right, and so were `row_number`, `lag`, `lead`, a running sum, a window without
+  `PARTITION BY`, the `ta` indicators and `show()`. With the switch off every cell gives the values Spark
+  4.1.2 gives *(oracle: measured live 2026-12-24)*. Pins: `session/tests/df_guard.rs` and
+  `python/repark/tests/session/test_window_limit_frames_1.py`. What it costs, measured on a release build
+  with the switch on against off: a moving sum under `LIMIT 20` takes 0.22 s where it took 0.10 s over 15
+  million rows, and 0.53 s and 4.2 GiB where it took 0.13 s and 1.4 GiB over 60 million; a window without
+  `PARTITION BY`, which was right, loses the shortcut too (0.14 s where it took 0.06 s). A user opts back in
+  with the key; `RESET` of the key by name returns the engine to DataFusion's default (card
+  NAN-MINMAX-RESET-1). Keeping the shortcut for windows without `PARTITION BY` is open.
 - **spark** — Spark 4.1.2 reads the NaN rows of the same files, answers `max` NaN and `min` 1.0, and writes the NaN
   rows back. *(oracle: measured live 2026-11-13, `task/wo/nan-minmax-1/evidence/step0/`.)*
 - **Still unlike Spark** (each cell below that main answered as Spark did, it answered so only by reading NaN as a

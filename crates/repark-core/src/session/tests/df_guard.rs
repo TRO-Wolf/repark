@@ -817,3 +817,174 @@ async fn only_its_own_key_turns_the_join_dynamic_filter_on() {
         .expect("the specific key opts in at build");
     assert!(join_filter_on(&opted));
 }
+
+const WINDOW_LIMIT_KEY: &str = "datafusion.optimizer.enable_window_limits";
+const WINDOW_LIMIT_FRAMES: [(&str, i64, i64); 3] = [
+    (
+        "sum(id) OVER (PARTITION BY k ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)",
+        2,
+        0,
+    ),
+    (
+        "sum(id) OVER (PARTITION BY k ORDER BY id ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING)",
+        0,
+        2,
+    ),
+    (
+        "sum(id) OVER (PARTITION BY k ORDER BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)",
+        1,
+        1,
+    ),
+];
+
+fn write_window_limit_file(path: &Path, ids: Vec<i64>, keys: Vec<i64>) {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int64, false),
+        Field::new("k", DataType::Int64, false),
+    ]));
+    let batch = RecordBatch::try_new(
+        Arc::clone(&schema),
+        vec![
+            Arc::new(Int64Array::from(ids)),
+            Arc::new(Int64Array::from(keys)),
+        ],
+    )
+    .expect("the id and k batch is well formed");
+    let file = std::fs::File::create(path).expect("create the parquet file");
+    let mut writer = ArrowWriter::try_new(file, schema, None).expect("open the parquet writer");
+    writer.write(&batch).expect("write the batch");
+    writer.close().expect("close the parquet writer");
+}
+
+async fn window_limit_session(dir: &Path) -> ReparkSession {
+    let folder = dir.join("w");
+    std::fs::create_dir_all(&folder).expect("create the folder");
+    let even: Vec<i64> = (0..400).step_by(2).collect();
+    let even_keys = vec![5; even.len()];
+    write_window_limit_file(&folder.join("part-0.parquet"), even, even_keys);
+    let mut ids: Vec<i64> = (1..400).step_by(2).collect();
+    let mut keys = vec![5; ids.len()];
+    ids.extend(1000..1200);
+    keys.resize(ids.len(), 1);
+    write_window_limit_file(&folder.join("part-1.parquet"), ids, keys);
+    let session = ReparkSession::new().expect("a session");
+    let frame = session
+        .read_parquet(folder.to_str().expect("a utf-8 path"))
+        .await
+        .expect("read the folder");
+    session
+        .context()
+        .register_table("w", frame.into_view())
+        .expect("register the view");
+    session
+}
+
+fn window_limit_expected(id: i64, before: i64, after: i64) -> i64 {
+    let (first, last) = if id >= 1000 { (1000, 1199) } else { (0, 399) };
+    ((id - before).max(first)..=(id + after).min(last)).sum()
+}
+
+async fn window_limit_cells(session: &ReparkSession, query: &str) -> Vec<Vec<String>> {
+    let batches = session
+        .sql(query)
+        .await
+        .expect("plan the query")
+        .collect()
+        .await
+        .expect("run the query");
+    let mut rows: Vec<Vec<String>> = Vec::new();
+    for batch in &batches {
+        for row in 0..batch.num_rows() {
+            rows.push(
+                batch
+                    .columns()
+                    .iter()
+                    .map(|column| {
+                        arrow::util::display::array_value_to_string(column, row)
+                            .expect("display the value")
+                    })
+                    .collect(),
+            );
+        }
+    }
+    rows
+}
+
+async fn window_limit_fetch_below_window(session: &ReparkSession, query: &str) -> bool {
+    let rows = window_limit_cells(session, &format!("EXPLAIN {query}")).await;
+    let text = rows
+        .iter()
+        .map(|row| row.join(" "))
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(text.contains("WindowAggExec"), "{text}");
+    let below = text
+        .rsplit("WindowAggExec")
+        .next()
+        .expect("a split yields one part at least");
+    below.contains("fetch=") || below.contains("TopK")
+}
+
+fn window_limit_on(session: &ReparkSession) -> bool {
+    session
+        .context()
+        .state()
+        .config()
+        .options()
+        .optimizer
+        .enable_window_limits
+}
+
+#[tokio::test]
+async fn a_limit_above_a_partitioned_window_keeps_each_row_its_whole_frame() {
+    let dir = tempfile::tempdir().expect("a temp dir");
+    let session = window_limit_session(dir.path()).await;
+    assert!(!window_limit_on(&session));
+    for (window, before, after) in WINDOW_LIMIT_FRAMES {
+        let query = format!("SELECT id, {window} AS s FROM w");
+        let all = window_limit_cells(&session, &query).await;
+        assert_eq!(all.len(), 600, "{query}");
+        let limited = format!("{query} LIMIT 9");
+        assert!(
+            !window_limit_fetch_below_window(&session, &limited).await,
+            "{limited}"
+        );
+        let mut answers = vec![all];
+        for _ in 0..10 {
+            let rows = window_limit_cells(&session, &limited).await;
+            assert_eq!(rows.len(), 9, "{limited}");
+            answers.push(rows);
+        }
+        for row in answers.iter().flatten() {
+            let id: i64 = row[0].parse().expect("an id");
+            let expected = window_limit_expected(id, before, after).to_string();
+            assert_eq!(row[1], expected, "{limited}: id {id}");
+        }
+    }
+    session
+        .sql(&format!("SET {WINDOW_LIMIT_KEY} = true"))
+        .await
+        .expect("the key opts in");
+    let (window, _, _) = WINDOW_LIMIT_FRAMES[0];
+    let limited = format!("SELECT id, {window} AS s FROM w LIMIT 9");
+    assert!(
+        window_limit_fetch_below_window(&session, &limited).await,
+        "{limited}"
+    );
+}
+
+#[tokio::test]
+async fn only_its_own_key_turns_the_window_limit_on() {
+    let session = ReparkSession::new().expect("a session");
+    assert!(!window_limit_on(&session));
+    session
+        .sql(&format!("SET {WINDOW_LIMIT_KEY} = true"))
+        .await
+        .expect("the key opts in");
+    assert!(window_limit_on(&session));
+    let opted = ReparkSession::builder()
+        .config(WINDOW_LIMIT_KEY, "true")
+        .build()
+        .expect("the key opts in at build");
+    assert!(window_limit_on(&opted));
+}
