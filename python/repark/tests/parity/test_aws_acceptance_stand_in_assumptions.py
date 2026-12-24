@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import warnings
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -20,9 +21,11 @@ from _acceptance import (
     s3tables_catalog_config,
 )
 from _flat_matrix_cells import record_line
+from _signed_get_table import glue_version_id, s3tables_version_token
 from test_aws_acceptance_stale_append import error_condition, masked
 
 from repark import ReparkSession
+from repark.errors import ParseException, PySparkException
 
 LEG = "stand-in-assumptions"
 RECORDS_NAME = "stand_in_assumptions.jsonl"
@@ -33,7 +36,21 @@ COLUMNS = "id INT"
 TEXT_CHARS = 500
 DROP_STEM = "drop"
 CAPITALS_STEM = "capitals_Mixed"
+VERSIONS_STEM = "versions"
+TOKENS_STEM = "tokens"
 NOT_RUN = "not run"
+ABSENT_INFIX = "-absent-"
+BUCKET_NAME_MAX = 63
+NO_ARN = "not-an-arn"
+REFUSED_CATALOG = "si_refused"
+ABSENT_CATALOG = "si_absent"
+NO_ARN_CATALOG = "si_no_arn"
+ABSENT_STEP = "register at the absent bucket"
+LOOKUP_STEP = "look up the namespace"
+NO_ARN_STEP = "register with no ARN"
+USE_STEP = "use the catalog with no ARN"
+SHORT_NUMBER = re.compile(r"[0-9]{1,9}")
+OWN_REFUSALS = ("repark config error", "unknown catalog `")
 SERVICE_CODE = re.compile(
     r"\bcode: (?:Some\()?\"([A-Za-z][\w.]*)\"|<Code>([A-Za-z][\w.]*)</Code>"
     r"|: ([A-Z][A-Za-z]*Exception): "
@@ -46,6 +63,17 @@ VOLATILE: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"https?://[^/\s,'\"]+"), "<endpoint>"),
     (re.compile(r"[0-9a-z]+(?:-[0-9a-z]+)*--table-s3"), "<bucket>--table-s3"),
     (re.compile(r"(request_id\\?\"?:\s*\\?\"?)[\w+/=-]*", re.IGNORECASE), r"\1<id>"),
+)
+CREATE = f"CREATE TABLE {{table}} ({COLUMNS}) USING iceberg"
+DROP = "DROP TABLE {table}"
+VERSION_STEPS: tuple[tuple[str, str, int | None], ...] = (
+    ("create", CREATE, 0),
+    ("insert 1", "INSERT INTO {table} VALUES (1)", 0),
+    ("insert 2", "INSERT INTO {table} VALUES (2)", 0),
+    ("drop", DROP, None),
+    ("create again", CREATE, 1),
+    ("insert again", "INSERT INTO {table} VALUES (1)", 1),
+    ("drop again", DROP, None),
 )
 
 pytestmark = pytest.mark.skipif(
@@ -82,6 +110,7 @@ class Names(NamedTuple):
     catalog: str
     namespace: str
     prefix: str
+    settings: tuple[tuple[str, str], ...] = ()
 
     def table(self, name: str) -> str:
         return f"{self.catalog}.{self.namespace}.`{name}`"
@@ -90,7 +119,33 @@ class Names(NamedTuple):
         return f"{self.catalog}.{self.namespace}"
 
     def mask(self, text: str) -> str:
+        arn = self.table_bucket()
+        if arn is not None:
+            labels = {absent_name(arn, self.prefix): "<absent-bucket>", bucket_of(arn): "<bucket>"}
+            for name, label in labels.items():
+                text = re.sub(rf"(?<![\w-]){re.escape(name)}(?![\w-])", label, text)
         return text.replace(self.prefix, "<prefix>")
+
+    def setting(self, key: str) -> str | None:
+        return dict(self.settings).get(f"spark.sql.catalog.{self.catalog}.{key}")
+
+    def table_bucket(self) -> str | None:
+        arn = self.setting("table_bucket_arn") or self.setting("warehouse") or ""
+        return arn if arn.startswith("arn:") and ":bucket/" in arn else None
+
+    def absent_bucket(self) -> str | None:
+        arn = self.table_bucket()
+        if arn is None:
+            return None
+        return f"{arn.rpartition(':bucket/')[0]}:bucket/{absent_name(arn, self.prefix)}"
+
+    def clone(self, catalog: str, arn: str) -> dict[str, str]:
+        own, real = f"spark.sql.catalog.{self.catalog}", self.table_bucket()
+        return {
+            f"spark.sql.catalog.{catalog}{key[len(own) :]}": arn if value == real else value
+            for key, value in self.settings
+            if key == own or key.startswith(f"{own}.")
+        }
 
 
 class Cell(NamedTuple):
@@ -98,6 +153,15 @@ class Cell(NamedTuple):
     catalog: str
     assumption: str
     run: Callable[[Any, Names], list[dict[str, Any]]]
+
+
+def bucket_of(arn: str) -> str:
+    return arn.rpartition(":bucket/")[2]
+
+
+def absent_name(arn: str, prefix: str) -> str:
+    tail = f"{ABSENT_INFIX}{prefix.split('_')[1]}"
+    return f"{bucket_of(arn)[: BUCKET_NAME_MAX - len(tail)].rstrip('-')}{tail}"
 
 
 def written(name: Name, prefix: str) -> str:
@@ -117,8 +181,12 @@ def capitals_name(prefix: str) -> str:
 
 def leg_tables(prefix: str) -> dict[str, list[str]]:
     return {
-        "s3tables": [*(written(name, prefix) for name in NAMES), drop_name(prefix)],
-        "glue": [capitals_name(prefix)],
+        "s3tables": [
+            *(written(name, prefix) for name in NAMES),
+            drop_name(prefix),
+            f"{prefix}{TOKENS_STEM}",
+        ],
+        "glue": [capitals_name(prefix), f"{prefix}{VERSIONS_STEM}"],
     }
 
 
@@ -142,13 +210,25 @@ def service_error(text: str) -> str | None:
     return None if found is None else found.group(1) or found.group(2) or found.group(3)
 
 
+def answered_by(failure: BaseException, code: str | None) -> str | None:
+    if code is not None:
+        return "service"
+    if not isinstance(failure, PySparkException):
+        return "nobody"
+    if isinstance(failure, ParseException) or any(mark in str(failure) for mark in OWN_REFUSALS):
+        return "repark"
+    return None
+
+
 def refusal(failure: BaseException, names: Names) -> dict[str, Any]:
     text = str(failure)
     lines = [line.strip() for line in text.splitlines() if line.strip()]
+    code = getattr(failure, "service_error", None) or service_error(text)
     return {
         "error_type": type(failure).__name__,
         "error_condition": error_condition(failure),
-        "service_error": service_error(text),
+        "service_error": code,
+        "answered_by": answered_by(failure, code),
         "error_text": scrubbed(lines[0] if lines else "", names)[:TEXT_CHARS],
     }
 
@@ -157,6 +237,7 @@ NO_REFUSAL = {
     "error_type": None,
     "error_condition": None,
     "service_error": None,
+    "answered_by": None,
     "error_text": None,
 }
 
@@ -202,8 +283,8 @@ def rows(session: Any, statement: str) -> list[list[Any]]:
     return [list(row) for row in session.sql(statement).collect()]
 
 
-def listing(session: Any, names: Names) -> list[str]:
-    found = session.sql(f"SHOW TABLES IN {names.space()}").collect()
+def listing(session: Any, names: Names, space: str | None = None) -> list[str]:
+    found = session.sql(f"SHOW TABLES IN {space or names.space()}").collect()
     return sorted(str(row[1]) for row in found if names.prefix in str(row[1]).lower())
 
 
@@ -411,6 +492,144 @@ def capitals_cell(session: Any, names: Names) -> list[dict[str, Any]]:
     return records
 
 
+def table_version(names: Names, kind: str, name: str) -> str:
+    if kind == "glue":
+        return glue_version_id(names.setting("uri"), names.namespace, name)
+    arn = names.table_bucket() or ""
+    return s3tables_version_token(names.setting("endpoint_url"), arn, names.namespace, name)
+
+
+def shown_version(value: str | None, kind: str, labels: dict[str, str]) -> str | None:
+    if value is None:
+        return None
+    if kind == "glue" and SHORT_NUMBER.fullmatch(value):
+        return value
+    word = "id" if kind == "glue" else "token"
+    return labels.setdefault(value, f"{word} {len(labels) + 1}")
+
+
+def compared(cell: str, kind: str, seen: list[list[Any]], **fields: Any) -> dict[str, Any]:
+    first, second = seen
+    known = len(first) == 3 and len(second) == 2 and None not in (*first, *second)
+    if kind == "glue":
+        found = {
+            "second_starts_as_first": first[0] == second[0] if known else None,
+            "second_shares_an_id": bool(set(first) & set(second)) if known else None,
+        }
+    else:
+        found = {
+            "first_all_distinct": len(set(first)) == len(first) if known else None,
+            "second_all_distinct": len(set(second)) == len(second) if known else None,
+            "second_shares_a_token": bool(set(first) & set(second)) if known else None,
+        }
+    record = {"leg": LEG, "cell": cell, "step": "compared", "statement": None, **fields}
+    return {**record, "ok": None, "value": None, "compared": found, **NO_REFUSAL}
+
+
+def lineage_cell(
+    session: Any, names: Names, cell: str, stem: str, kind: str
+) -> list[dict[str, Any]]:
+    text = f"{names.prefix}{stem}"
+    table = names.table(text)
+    fields = {"table": names.mask(text)}
+    shown = f"SHOW TABLES IN {names.space()}"
+    first, listed = observe(
+        names, cell, "listed before", shown, lambda: listing(session, names), **fields
+    )
+    known = set(listed or [])
+    records = [first]
+    read = f"{kind}:GetTable {names.namespace}.{text}"
+    word = "id" if kind == "glue" else "token"
+    seen: list[list[Any]] = [[], []]
+    labels: dict[str, str] = {}
+    for step, template, lineage in VERSION_STEPS:
+        statement = template.format(table=table)
+        records.append(
+            noted(names, cell, step, statement, lambda s=statement: done(session, s), **fields)
+        )
+        if lineage is None:
+            continue
+        record, value = observe(
+            names,
+            cell,
+            f"{word} after {step}",
+            read,
+            lambda: table_version(names, kind, text),
+            **fields,
+        )
+        record["value"] = shown_version(value, kind, labels)
+        seen[lineage].append(value)
+        records.append(record)
+    records.append(compared(cell, kind, seen, **fields))
+    records.extend(removed(session, names, cell, known, **fields))
+    return records
+
+
+def versions_cell(session: Any, names: Names) -> list[dict[str, Any]]:
+    return lineage_cell(session, names, "versions", VERSIONS_STEM, "glue")
+
+
+def tokens_cell(session: Any, names: Names) -> list[dict[str, Any]]:
+    return lineage_cell(session, names, "tokens", TOKENS_STEM, "s3tables")
+
+
+def registered(session: Any, block: dict[str, str]) -> list[str]:
+    if ReparkSession.getActiveSession() is not session:
+        raise RuntimeError("the session of the cell is not the active one; nothing is registered")
+    builder = ReparkSession.builder
+    for key, value in block.items():
+        builder = builder.config(key, value)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        builder.getOrCreate()
+    return [str(warning.message) for warning in caught]
+
+
+def spaces(session: Any, names: Names, catalog: str = REFUSED_CATALOG) -> list[str]:
+    found = session.sql(f"SHOW NAMESPACES IN {catalog}").collect()
+    return sorted(str(row[0]) for row in found if str(row[0]) == names.namespace)
+
+
+def registration(
+    session: Any, names: Names, cell: str, catalog: str, arn: str | None, step: str
+) -> dict[str, Any]:
+    if arn is None:
+        return not_run(names, cell, step, "the table bucket ARN is not known", meant=True)
+    statement = f"register the catalog `{catalog}` at the table bucket ARN {arn}"
+    block = names.clone(catalog, arn)
+    record, notices = observe(
+        names, cell, step, statement, lambda: registered(session, block), meant=True
+    )
+    return {**record, "value": None, "notices": scrubbed_value(notices or [], names)}
+
+
+def meant(
+    names: Names, cell: str, step: str, statement: str, run: Callable[[], Any]
+) -> dict[str, Any]:
+    return noted(names, cell, step, statement, run, meant=True)
+
+
+def refused_cell(session: Any, names: Names) -> list[dict[str, Any]]:
+    shown = f"SHOW NAMESPACES IN {REFUSED_CATALOG}"
+    absent = names.absent_bucket()
+    return [
+        registration(session, names, "refused", REFUSED_CATALOG, absent, ABSENT_STEP),
+        meant(names, "refused", "list the namespaces", shown, lambda: spaces(session, names)),
+    ]
+
+
+def absent_cell(session: Any, names: Names) -> list[dict[str, Any]]:
+    space = f"{ABSENT_CATALOG}.{names.namespace}"
+    tables, shown = f"SHOW TABLES IN {space}", f"SHOW NAMESPACES IN {NO_ARN_CATALOG}"
+    absent = names.absent_bucket()
+    return [
+        registration(session, names, "absent", ABSENT_CATALOG, absent, ABSENT_STEP),
+        meant(names, "absent", LOOKUP_STEP, tables, lambda: listing(session, names, space)),
+        registration(session, names, "absent", NO_ARN_CATALOG, NO_ARN, NO_ARN_STEP),
+        meant(names, "absent", USE_STEP, shown, lambda: spaces(session, names, NO_ARN_CATALOG)),
+    ]
+
+
 CELLS: tuple[Cell, ...] = (
     Cell(
         "names",
@@ -420,6 +639,34 @@ CELLS: tuple[Cell, ...] = (
     ),
     Cell("drop", "s3tables", "when a table is deleted, its objects go with it", drop_cell),
     Cell("capitals", "glue", "every lookup folds the name to lower case", capitals_cell),
+    Cell(
+        "versions",
+        "glue",
+        "a table dropped and created again under its name starts again at VersionId 0, "
+        "and each commit adds 1",
+        versions_cell,
+    ),
+    Cell(
+        "tokens",
+        "s3tables",
+        "each commit gives a new version token, and a table created again never carries "
+        "a token of the dropped one",
+        tokens_cell,
+    ),
+    Cell(
+        "refused",
+        "s3tables",
+        "every table bucket ARN names its one bucket, so the namespaces of another are "
+        "listed; a refusal by the policy is AccessDeniedException",
+        refused_cell,
+    ),
+    Cell(
+        "absent",
+        "s3tables",
+        "every table bucket ARN names its one bucket, so no bucket is absent; RePark refuses "
+        "a string that is no ARN before any request",
+        absent_cell,
+    ),
 )
 
 
@@ -443,24 +690,50 @@ def run_cell(cell: Cell, session: Any, names: Names) -> list[dict[str, Any]]:
     return [{"catalog": cell.catalog, **record} for record in observed]
 
 
+def stray(record: dict[str, Any]) -> bool:
+    by = record.get("answered_by")
+    return record.get("ok") is False and (
+        by == "nobody" or (by == "repark" and not record.get("meant"))
+    )
+
+
+def reached(record: dict[str, Any]) -> bool:
+    answered = record.get("ok") is True and record.get("statement") is not None
+    return answered or record.get("answered_by") == "service"
+
+
 def failures(records: list[dict[str, Any]]) -> list[str]:
     found = []
     for record in records:
-        where = f"{record.get('cell')} {record.get('name') or record.get('table')}"
-        if record.get("step") == "cell error":
+        where = f"{record.get('cell')} {record.get('name') or record.get('table') or ''}".strip()
+        step = record.get("step")
+        if step == "cell error":
             found.append(f"{where}: the cell stopped: {record.get('error_text')}")
-        elif record.get("step") == "left" and not record.get("ok"):
+            continue
+        if step == "left" and not record.get("ok"):
             found.append(f"{where}: what is left is not known: {record.get('error_text')}")
-        elif record.get("step") == "left" and record.get("value"):
+        elif step == "left" and record.get("value"):
             found.append(f"{where}: could not remove {record['value']}")
+        if stray(record):
+            found.append(f"{where}: {step}: no request left this process: {record['error_text']}")
+    for cell in dict.fromkeys(str(record.get("cell")) for record in records):
+        if not any(reached(record) for record in records if record.get("cell") == cell):
+            found.append(f"{cell}: no step reached the service")
     return found
 
 
 def answer(record: dict[str, Any]) -> str:
+    if "compared" in record:
+        return "; ".join(f"{key}: {value}" for key, value in sorted(record["compared"].items()))
     if record.get("ok") is None:
         return NOT_RUN
     if not record["ok"]:
-        return f"refused: {record.get('service_error') or record.get('error_type')}"
+        shown = f"refused: {record.get('service_error') or record.get('error_type')}"
+        if record.get("answered_by") == "repark":
+            return f"{shown}, by RePark before any request"
+        return shown
+    if record.get("notices"):
+        return f"ok, with a notice: {service_error(' '.join(record['notices'])) or 'of RePark'}"
     value = record.get("value")
     if record.get("step") in ("show", "left", "listed after the drop", "listed before"):
         return listed_answer(record.get("table"), value)
@@ -498,6 +771,16 @@ def names_headline(found: dict[tuple[str, str, str], str]) -> str:
     return "; ".join(f"{outcome}: {', '.join(labels)}" for outcome, labels in groups.items())
 
 
+def bucket_answer(shown: str) -> str:
+    if "AccessDeniedException" in shown:
+        return "refused"
+    if "NotFoundException" in shown:
+        return "absent"
+    if shown == "ok":
+        return "listed"
+    return shown if shown == NOT_RUN else "other"
+
+
 HEADLINE_STEPS = {
     "drop": (
         "select after the drop",
@@ -513,6 +796,16 @@ HEADLINE_STEPS = {
         "drop as written",
         "drop in lower case",
     ),
+    "versions": (
+        *(f"id after {step}" for step, _, lineage in VERSION_STEPS if lineage is not None),
+        "compared",
+    ),
+    "tokens": (
+        *(f"token after {step}" for step, _, lineage in VERSION_STEPS if lineage is not None),
+        "compared",
+    ),
+    "refused": (ABSENT_STEP, "list the namespaces"),
+    "absent": (ABSENT_STEP, LOOKUP_STEP, NO_ARN_STEP, USE_STEP),
 }
 
 
@@ -525,6 +818,9 @@ def headline(cell: str, found: dict[tuple[str, str, str], str]) -> str:
     if cell == "names":
         return names_headline(found)
     parts = [f"{step}: {found.get((cell, '', step), NOT_RUN)}" for step in HEADLINE_STEPS[cell]]
+    if cell in ("refused", "absent"):
+        bucket = bucket_answer(found.get((cell, "", ABSENT_STEP), NOT_RUN))
+        parts.insert(0, f"the bucket that does not exist: {bucket}")
     return "; ".join(parts)
 
 
@@ -610,13 +906,17 @@ def write_records(path: Path, records: list[dict[str, Any]]) -> str:
     return summary
 
 
-def live_session() -> ReparkSession:
-    builder = ReparkSession.builder.appName("stand-in-assumptions")
+def live_config() -> dict[str, str]:
     config = glue_catalog_config(SILVER_CATALOG, GLUE_WAREHOUSE)
     arn = os.environ.get("TABLE_BUCKET_ARN")
     if arn:
         config = {**config, **s3tables_catalog_config(S3TABLES_CATALOG, arn)}
-    for key, value in config.items():
+    return config
+
+
+def live_session() -> ReparkSession:
+    builder = ReparkSession.builder.appName("stand-in-assumptions")
+    for key, value in live_config().items():
         builder = builder.config(key, value)
     session = builder.getOrCreate()
     try:
@@ -625,6 +925,11 @@ def live_session() -> ReparkSession:
         session.stop()
         raise
     return session
+
+
+@pytest.fixture(autouse=True)
+def _isolate_active_session() -> Iterator[None]:
+    yield
 
 
 @pytest.fixture(scope="module")
@@ -649,7 +954,8 @@ def test_a_stand_in_assumption_on_aws(
 ) -> None:
     if cell.catalog == "s3tables" and not os.environ.get("TABLE_BUCKET_ARN"):
         pytest.skip("the S3 Tables cells need TABLE_BUCKET_ARN; absent, so skipped")
-    names = Names(catalog_name(cell.catalog), ACCEPTANCE_NAMESPACE, run_table_prefix())
+    settings = tuple(live_config().items())
+    names = Names(catalog_name(cell.catalog), ACCEPTANCE_NAMESPACE, run_table_prefix(), settings)
     records = run_cell(cell, session, names)
     print(write_records(records_path, records))
     assert not failures(records), failures(records)

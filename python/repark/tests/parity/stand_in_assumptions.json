@@ -1,6 +1,7 @@
 {
  "records": [
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "names",
    "error_condition": null,
@@ -14,6 +15,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "bytes": 29,
    "catalog": "s3tables",
    "cell": "names",
@@ -30,6 +32,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 29,
    "catalog": "s3tables",
    "cell": "names",
@@ -48,6 +51,7 @@
    ]
   },
   {
+   "answered_by": null,
    "bytes": 29,
    "catalog": "s3tables",
    "cell": "names",
@@ -64,6 +68,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 29,
    "catalog": "s3tables",
    "cell": "names",
@@ -84,6 +89,7 @@
    ]
   },
   {
+   "answered_by": null,
    "bytes": 29,
    "catalog": "s3tables",
    "cell": "names",
@@ -100,6 +106,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 29,
    "catalog": "s3tables",
    "cell": "names",
@@ -116,6 +123,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "bytes": 29,
    "catalog": "s3tables",
    "cell": "names",
@@ -132,6 +140,7 @@
    "value": []
   },
   {
+   "answered_by": "service",
    "bytes": 29,
    "catalog": "s3tables",
    "cell": "names",
@@ -148,6 +157,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 29,
    "catalog": "s3tables",
    "cell": "names",
@@ -164,6 +174,7 @@
    "value": []
   },
   {
+   "answered_by": "service",
    "bytes": 28,
    "catalog": "s3tables",
    "cell": "names",
@@ -180,6 +191,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 28,
    "catalog": "s3tables",
    "cell": "names",
@@ -196,6 +208,7 @@
    "value": []
   },
   {
+   "answered_by": "service",
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -212,6 +225,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -228,6 +242,7 @@
    "value": []
   },
   {
+   "answered_by": "service",
    "bytes": 25,
    "catalog": "s3tables",
    "cell": "names",
@@ -244,6 +259,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 25,
    "catalog": "s3tables",
    "cell": "names",
@@ -260,6 +276,7 @@
    "value": []
   },
   {
+   "answered_by": "service",
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -276,6 +293,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -292,6 +310,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -308,6 +327,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -326,6 +346,7 @@
    ]
   },
   {
+   "answered_by": null,
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -342,6 +363,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -362,6 +384,7 @@
    ]
   },
   {
+   "answered_by": null,
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -378,6 +401,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -394,6 +418,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "bytes": 27,
    "catalog": "s3tables",
    "cell": "names",
@@ -410,6 +435,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "bytes": 28,
    "catalog": "s3tables",
    "cell": "names",
@@ -426,6 +452,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 28,
    "catalog": "s3tables",
    "cell": "names",
@@ -444,6 +471,7 @@
    ]
   },
   {
+   "answered_by": null,
    "bytes": 28,
    "catalog": "s3tables",
    "cell": "names",
@@ -460,6 +488,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 28,
    "catalog": "s3tables",
    "cell": "names",
@@ -480,6 +509,7 @@
    ]
   },
   {
+   "answered_by": null,
    "bytes": 28,
    "catalog": "s3tables",
    "cell": "names",
@@ -496,6 +526,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 28,
    "catalog": "s3tables",
    "cell": "names",
@@ -512,6 +543,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "bytes": 28,
    "catalog": "s3tables",
    "cell": "names",
@@ -528,6 +560,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "bytes": 255,
    "catalog": "s3tables",
    "cell": "names",
@@ -544,6 +577,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 255,
    "catalog": "s3tables",
    "cell": "names",
@@ -562,6 +596,7 @@
    ]
   },
   {
+   "answered_by": null,
    "bytes": 255,
    "catalog": "s3tables",
    "cell": "names",
@@ -578,6 +613,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 255,
    "catalog": "s3tables",
    "cell": "names",
@@ -598,6 +634,7 @@
    ]
   },
   {
+   "answered_by": null,
    "bytes": 255,
    "catalog": "s3tables",
    "cell": "names",
@@ -614,6 +651,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 255,
    "catalog": "s3tables",
    "cell": "names",
@@ -630,6 +668,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "bytes": 255,
    "catalog": "s3tables",
    "cell": "names",
@@ -646,6 +685,7 @@
    "value": []
   },
   {
+   "answered_by": "service",
    "bytes": 256,
    "catalog": "s3tables",
    "cell": "names",
@@ -662,6 +702,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "bytes": 256,
    "catalog": "s3tables",
    "cell": "names",
@@ -678,6 +719,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -692,6 +734,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -706,6 +749,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -720,6 +764,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -734,6 +779,7 @@
    "value": "s3://<bucket>"
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -748,6 +794,7 @@
    "value": "s3://<bucket>/metadata/00001-<uuid>.metadata.json"
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -766,6 +813,7 @@
    ]
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -780,6 +828,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -794,6 +843,7 @@
    "value": null
   },
   {
+   "answered_by": "service",
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -808,6 +858,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -822,6 +873,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -837,6 +889,7 @@
    "value": "s3://<bucket>"
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -851,6 +904,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -865,6 +919,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "catalog": "s3tables",
    "cell": "drop",
    "error_condition": null,
@@ -879,6 +934,347 @@
    "value": []
   },
   {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "SHOW TABLES IN s3tables_catalog.testing_repark_acceptance",
+   "step": "listed before",
+   "table": "<prefix>tokens",
+   "value": []
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "CREATE TABLE s3tables_catalog.testing_repark_acceptance.`<prefix>tokens` (id INT) USING iceberg",
+   "step": "create",
+   "table": "<prefix>tokens",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "s3tables:GetTable testing_repark_acceptance.<prefix>tokens",
+   "step": "token after create",
+   "table": "<prefix>tokens",
+   "value": "token 1"
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "INSERT INTO s3tables_catalog.testing_repark_acceptance.`<prefix>tokens` VALUES (1)",
+   "step": "insert 1",
+   "table": "<prefix>tokens",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "s3tables:GetTable testing_repark_acceptance.<prefix>tokens",
+   "step": "token after insert 1",
+   "table": "<prefix>tokens",
+   "value": "token 2"
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "INSERT INTO s3tables_catalog.testing_repark_acceptance.`<prefix>tokens` VALUES (2)",
+   "step": "insert 2",
+   "table": "<prefix>tokens",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "s3tables:GetTable testing_repark_acceptance.<prefix>tokens",
+   "step": "token after insert 2",
+   "table": "<prefix>tokens",
+   "value": "token 3"
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "DROP TABLE s3tables_catalog.testing_repark_acceptance.`<prefix>tokens`",
+   "step": "drop",
+   "table": "<prefix>tokens",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "CREATE TABLE s3tables_catalog.testing_repark_acceptance.`<prefix>tokens` (id INT) USING iceberg",
+   "step": "create again",
+   "table": "<prefix>tokens",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "s3tables:GetTable testing_repark_acceptance.<prefix>tokens",
+   "step": "token after create again",
+   "table": "<prefix>tokens",
+   "value": "token 4"
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "INSERT INTO s3tables_catalog.testing_repark_acceptance.`<prefix>tokens` VALUES (1)",
+   "step": "insert again",
+   "table": "<prefix>tokens",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "s3tables:GetTable testing_repark_acceptance.<prefix>tokens",
+   "step": "token after insert again",
+   "table": "<prefix>tokens",
+   "value": "token 5"
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "DROP TABLE s3tables_catalog.testing_repark_acceptance.`<prefix>tokens`",
+   "step": "drop again",
+   "table": "<prefix>tokens",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "compared": {
+    "first_all_distinct": true,
+    "second_all_distinct": true,
+    "second_shares_a_token": false
+   },
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": null,
+   "service_error": null,
+   "statement": null,
+   "step": "compared",
+   "table": "<prefix>tokens",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "SHOW TABLES IN s3tables_catalog.testing_repark_acceptance",
+   "step": "listed after the drop",
+   "table": "<prefix>tokens",
+   "value": []
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "tokens",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "SHOW TABLES IN s3tables_catalog.testing_repark_acceptance",
+   "step": "left",
+   "table": "<prefix>tokens",
+   "value": []
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "refused",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "meant": true,
+   "notices": [],
+   "ok": true,
+   "service_error": null,
+   "statement": "register the catalog `si_refused` at the table bucket ARN <s3tables-arn>",
+   "step": "register at the absent bucket",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "refused",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "meant": true,
+   "ok": true,
+   "service_error": null,
+   "statement": "SHOW NAMESPACES IN si_refused",
+   "step": "list the namespaces",
+   "value": [
+    "testing_repark_acceptance"
+   ]
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "absent",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "meant": true,
+   "notices": [],
+   "ok": true,
+   "service_error": null,
+   "statement": "register the catalog `si_absent` at the table bucket ARN <s3tables-arn>",
+   "step": "register at the absent bucket",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "s3tables",
+   "cell": "absent",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "meant": true,
+   "ok": true,
+   "service_error": null,
+   "statement": "SHOW TABLES IN si_absent.testing_repark_acceptance",
+   "step": "look up the namespace",
+   "value": []
+  },
+  {
+   "answered_by": "repark",
+   "catalog": "s3tables",
+   "cell": "absent",
+   "error_condition": null,
+   "error_text": "repark config error: s3tables catalog 'si_no_arn': `spark.sql.catalog.si_no_arn.table_bucket_arn / repark.sql.catalog.si_no_arn.table_bucket_arn` must be an S3 Tables table-bucket ARN starting with '<s3tables-arn>' (got a non-ARN value; do not pass an s3:// warehouse path as the ARN)",
+   "error_type": "IllegalArgumentException",
+   "leg": "stand-in-assumptions",
+   "meant": true,
+   "notices": [],
+   "ok": false,
+   "service_error": null,
+   "statement": "register the catalog `si_no_arn` at the table bucket ARN not-an-arn",
+   "step": "register with no ARN",
+   "value": null
+  },
+  {
+   "answered_by": "repark",
+   "catalog": "s3tables",
+   "cell": "absent",
+   "error_condition": null,
+   "error_text": "Error during planning: unknown catalog `si_no_arn`",
+   "error_type": "AnalysisException",
+   "leg": "stand-in-assumptions",
+   "meant": true,
+   "ok": false,
+   "service_error": null,
+   "statement": "SHOW NAMESPACES IN si_no_arn",
+   "step": "use the catalog with no ARN",
+   "value": null
+  },
+  {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -893,6 +1289,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -907,6 +1304,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -923,6 +1321,7 @@
    ]
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -937,6 +1336,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -956,6 +1356,7 @@
    ]
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -970,6 +1371,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -989,6 +1391,7 @@
    ]
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -1003,6 +1406,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": "TABLE_OR_VIEW_NOT_FOUND",
@@ -1017,6 +1421,7 @@
    "value": null
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -1031,6 +1436,7 @@
    "value": []
   },
   {
+   "answered_by": null,
    "catalog": "glue",
    "cell": "capitals",
    "error_condition": null,
@@ -1043,9 +1449,258 @@
    "step": "left",
    "table": "<prefix>capitals_Mixed",
    "value": []
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "SHOW TABLES IN glue_catalog.testing_repark_acceptance",
+   "step": "listed before",
+   "table": "<prefix>versions",
+   "value": []
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "CREATE TABLE glue_catalog.testing_repark_acceptance.`<prefix>versions` (id INT) USING iceberg",
+   "step": "create",
+   "table": "<prefix>versions",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "glue:GetTable testing_repark_acceptance.<prefix>versions",
+   "step": "id after create",
+   "table": "<prefix>versions",
+   "value": "0"
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "INSERT INTO glue_catalog.testing_repark_acceptance.`<prefix>versions` VALUES (1)",
+   "step": "insert 1",
+   "table": "<prefix>versions",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "glue:GetTable testing_repark_acceptance.<prefix>versions",
+   "step": "id after insert 1",
+   "table": "<prefix>versions",
+   "value": "1"
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "INSERT INTO glue_catalog.testing_repark_acceptance.`<prefix>versions` VALUES (2)",
+   "step": "insert 2",
+   "table": "<prefix>versions",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "glue:GetTable testing_repark_acceptance.<prefix>versions",
+   "step": "id after insert 2",
+   "table": "<prefix>versions",
+   "value": "2"
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "DROP TABLE glue_catalog.testing_repark_acceptance.`<prefix>versions`",
+   "step": "drop",
+   "table": "<prefix>versions",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "CREATE TABLE glue_catalog.testing_repark_acceptance.`<prefix>versions` (id INT) USING iceberg",
+   "step": "create again",
+   "table": "<prefix>versions",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "glue:GetTable testing_repark_acceptance.<prefix>versions",
+   "step": "id after create again",
+   "table": "<prefix>versions",
+   "value": "0"
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "INSERT INTO glue_catalog.testing_repark_acceptance.`<prefix>versions` VALUES (1)",
+   "step": "insert again",
+   "table": "<prefix>versions",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "glue:GetTable testing_repark_acceptance.<prefix>versions",
+   "step": "id after insert again",
+   "table": "<prefix>versions",
+   "value": "1"
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "DROP TABLE glue_catalog.testing_repark_acceptance.`<prefix>versions`",
+   "step": "drop again",
+   "table": "<prefix>versions",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "compared": {
+    "second_shares_an_id": true,
+    "second_starts_as_first": true
+   },
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": null,
+   "service_error": null,
+   "statement": null,
+   "step": "compared",
+   "table": "<prefix>versions",
+   "value": null
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "SHOW TABLES IN glue_catalog.testing_repark_acceptance",
+   "step": "listed after the drop",
+   "table": "<prefix>versions",
+   "value": []
+  },
+  {
+   "answered_by": null,
+   "catalog": "glue",
+   "cell": "versions",
+   "error_condition": null,
+   "error_text": null,
+   "error_type": null,
+   "leg": "stand-in-assumptions",
+   "ok": true,
+   "service_error": null,
+   "statement": "SHOW TABLES IN glue_catalog.testing_repark_acceptance",
+   "step": "left",
+   "table": "<prefix>versions",
+   "value": []
   }
  ],
  "requests": {
+  "absent": [
+   "s3tables:GetNamespace",
+   "s3tables:ListNamespaces",
+   "s3tables:ListTables"
+  ],
   "capitals": [
    "glue:CreateTable",
    "glue:DeleteTable",
@@ -1075,11 +1730,34 @@
    "s3tables:ListTables",
    "s3tables:UpdateTableMetadataLocation"
   ],
+  "refused": [
+   "s3tables:ListNamespaces"
+  ],
   "session on glue": [
    "glue:GetDatabases"
   ],
   "session on s3tables": [
    "s3tables:ListNamespaces"
+  ],
+  "tokens": [
+   "s3:GetObject (table bucket)",
+   "s3:PutObject (table bucket)",
+   "s3tables:CreateTable",
+   "s3tables:DeleteTable",
+   "s3tables:GetNamespace",
+   "s3tables:GetTable",
+   "s3tables:ListTables",
+   "s3tables:UpdateTableMetadataLocation"
+  ],
+  "versions": [
+   "glue:CreateTable",
+   "glue:DeleteTable",
+   "glue:GetDatabase",
+   "glue:GetTable",
+   "glue:GetTables",
+   "glue:UpdateTable",
+   "s3:GetObject (warehouse)",
+   "s3:PutObject (warehouse)"
   ]
  }
 }

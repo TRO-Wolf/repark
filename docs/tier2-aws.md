@@ -357,7 +357,7 @@ switch off (the timestamp predicate pushdown, the `count(*)` fold) stays on; see
 ## 9. The stand-in-assumptions leg (dispatch only)
 
 The facade suite runs the Iceberg matrix on a local stand-in for Glue and S3 Tables
-([design](design/catalog-stand-in-2026-12-22.md)). Three of its assumptions have no source in the repository
+([design](design/catalog-stand-in-2026-12-22.md)). Seven of its assumptions have no source in the repository
 or the pinned service models. This leg asks AWS about each of them once. It runs only when a dispatch from
 `main` asks for it, never on the schedule:
 
@@ -381,18 +381,39 @@ The S3 Tables model in the AWS CLI's botocore (2.27.35) gives a table name 1 to 
 `[0-9a-z_]*`. The documentation of the pinned Rust crate states neither. The 255-byte name sits at that limit.
 The model's pattern allows a leading underscore, the stand-in refuses one.
 
+**The four cells of 24 December.** `versions` (Glue) and `tokens` (S3 Tables) each create `<prefix>versions` or
+`<prefix>tokens` through the Spark door, insert two rows, drop the table, create it again under the same name,
+insert one row and drop it. After each create and insert the cell reads the table's `VersionId` or `versionToken` with one
+`GetTable` of that table, which the test signs itself from the job's credentials (`_signed_get_table.py`, standard
+library only, checked offline to sign as botocore 1.43.118 does). A Glue id is recorded as it is while it is a
+number of at most nine digits; any other id and every token is recorded only as `id 1`, `token 1`, … in the order
+of first appearance. Their last record says whether the second table starts at the first one's id and shares an
+id with it, or whether the tokens of each table are distinct and the second shares one with the first. `refused`
+and `absent` (S3 Tables) each register a catalog of their own at the real table bucket ARN with only the bucket
+name changed: the real name cut to fit, then `-absent-` and the run id, still 3 to 63 characters of `[0-9a-z-]` as
+the model asks. `refused` lists its namespaces. `absent` looks up the scratch namespace in it, then registers a
+catalog at `not-an-arn` and uses it. The two create nothing. Each of their records says who answered: the service
+(its error name and masked text), RePark before any request, or no one. The summary row says whether AWS answered
+`refused` or `absent` for the changed bucket, whose name is masked whole like the real one.
+
 **A cell observes.** Each step writes one JSON line: the statement, whether it succeeded, and for a refusal
 the error's type, condition, service error name and masked text. A refusal, also one by the role's policy, is
-recorded and the cell goes on. The test fails only when a cell stopped before its end, or when a table it made
-is still listed at its end. The records upload as `stand-in-assumptions-records-<run_id>-<attempt>`. The job
+recorded and the cell goes on. The test fails only when a cell stopped before its end, when a table it made
+is still listed at its end, when no step of a cell reached the service, or when a step that is not meant to be
+refused failed before a request left the runner, such as on a stopped session. The module overrides the facade's
+autouse fixture `_isolate_active_session` with one that does nothing, as the flat-matrix and CTAS-failure modules
+do, so the session of the leg lives across its cells; without it the dispatch of 24 December ended red in 0.64
+seconds and asked AWS nothing. The records upload as `stand-in-assumptions-records-<run_id>-<attempt>`. The job
 summary gets one row per assumption: what the stand-in answers, what AWS answered, and whether they are the
 same, then every step that differs. Its first line says whether AWS differed. A difference leaves the job green:
 finding one is the purpose of the leg, and the follow-up corrects the stand-in.
 
 The stand-in's side is
 [stand_in_assumptions.json](../python/repark/tests/parity/stand_in_assumptions.json).
-`test_stand_in_assumptions_local.py` runs the same three cell functions on the stand-in on every pull request
-and compares the records and the requests of each cell with it. After a deliberate change, write it again:
+`test_stand_in_assumptions_local.py` runs the same seven cell functions on the stand-in on every pull request
+and compares the records and the requests of each cell with it. `test_stand_in_assumptions_entry.py` runs the
+module's own entry, the job's command line with the job's variable names, made-up values and `AWS_ENDPOINT_URL`
+at the stand-in, under the facade's `conftest.py`. After a deliberate change, write it again:
 
 ```bash
 PYTHONPATH=python/repark/tests:python/repark/tests/parity \
@@ -405,7 +426,8 @@ lists the prefix instead, which a table bucket refuses. The path read uses the s
 settings, and the default credentials and endpoint where the session sets none; in the job these are the
 role's and the region's. A read before the drop is the control.
 
-**Every table the leg can make is in the cleanup.** Each name carries the run prefix. Two shapes needed the
+**Every table the leg can make is in the cleanup.** Each name carries the run prefix; `versions` and `tokens`
+add `<prefix>versions` and `<prefix>tokens`, and `refused` and `absent` make none. Two shapes needed the
 cleanup script to learn them:
 
 - A name that tests a leading underscore or digit puts that character before the prefix. `run_prefix_of`
@@ -434,6 +456,12 @@ The requests below come from the cells, the client code and the stand-in's recor
 | `names`, `drop` | S3 Tables | `GetNamespace`, `ListTables`, `CreateTable`, `GetTable`, `UpdateTableMetadataLocation`, `DeleteTable` | yes |
 | `names`, `drop` | table storage | `PutObject` (`s3tables:PutTableData`) and `GetObject` (`s3tables:GetTableData`) of a live table | yes |
 | `drop` | table storage | `GetObject` of the metadata file of a dropped table | not known; the answer is an observation |
+| `versions` | Glue | `GetDatabase`, `GetTables`, `CreateTable`, `GetTable`, `UpdateTable`, `DeleteTable` | yes; `UpdateTable` by the statement on the scratch database, `DeleteTable` by the one on `testing_*` tables |
+| `versions` | S3 | `PutObject`, `GetObject` under the warehouse scratch prefix | yes |
+| `tokens` | S3 Tables | `GetNamespace`, `ListTables`, `CreateTable`, `GetTable`, `UpdateTableMetadataLocation`, `DeleteTable` | yes |
+| `tokens` | table storage | `PutObject` (`s3tables:PutTableData`) and `GetObject` (`s3tables:GetTableData`) of a live table | yes |
+| `refused`, `absent` | S3 Tables | `ListNamespaces`, and for `absent` `GetNamespace`, at the changed bucket; `ListTables` only if `GetNamespace` answers | no: no statement names that bucket. These are the meant refusals |
+| `absent` | none | the catalog at `not-an-arn` | RePark refuses it before any request |
 | the leg cleanup | Glue | `GetTables`, `BatchDeleteTable` | yes |
 | the leg cleanup | S3 | `ListObjectsV2` (`s3:ListBucket`) and `DeleteObjects` (`s3:DeleteObject`) under the warehouse scratch prefix | yes |
 | the leg cleanup | S3 Tables | `ListTables`, `DeleteTable` | yes |

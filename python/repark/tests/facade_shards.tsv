@@ -392,6 +392,7 @@ python/repark/tests/parity/test_pr_245_revalidation.py	8	0.069
 python/repark/tests/parity/test_pyspark_compat_smoke.py	7	0.000
 python/repark/tests/parity/test_stale_append_harness.py	6	0.274
 python/repark/tests/parity/test_stand_in_assumptions_cleanup.py	5	0.009
+python/repark/tests/parity/test_stand_in_assumptions_entry.py	8	0
 python/repark/tests/parity/test_stand_in_assumptions_local.py	7	6.061
 python/repark/tests/parity/test_v3_acceptance_local.py	5	0.510
 python/repark/tests/perf/test_cache_persist.py	8	1.222
