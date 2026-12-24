@@ -25,6 +25,7 @@ mod dangling_dv_delete_tests;
 pub(crate) mod delete;
 #[cfg(test)]
 mod exact_count_tests;
+pub(crate) mod exact_filters;
 pub(crate) mod expr_to_predicate;
 pub(crate) mod file_groups;
 #[cfg(test)]
@@ -45,6 +46,7 @@ pub(crate) mod row_lineage;
 pub(crate) mod scan;
 pub(crate) mod scan_helpers;
 pub(crate) mod scan_knobs;
+pub(crate) mod scan_metrics;
 pub(crate) mod sort;
 #[cfg(test)]
 mod spark_fixture_tests;

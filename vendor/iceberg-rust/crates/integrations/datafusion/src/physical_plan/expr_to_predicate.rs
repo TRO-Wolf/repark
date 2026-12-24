@@ -26,7 +26,8 @@ use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::{Expr, Like, Operator};
 use datafusion::scalar::ScalarValue;
 use iceberg::expr::{BinaryExpression, Predicate, PredicateOperator, Reference, UnaryExpression};
-use iceberg::spec::{Datum, PrimitiveLiteral, PrimitiveType, Schema, Type};
+use iceberg::scan::sql_exact::sql_true_predicate;
+use iceberg::spec::{Datum, PrimitiveLiteral, PrimitiveType, Schema, TableMetadata, Type};
 use iceberg::table::Table;
 
 use crate::to_datafusion_error;
@@ -54,9 +55,23 @@ pub fn convert_filters_to_predicate(filters: &[Expr], schema: &Schema) -> Option
         .iter()
         .filter_map(|expr| {
             convert_filter_to_predicate(expr, schema)
+                .and_then(|predicate| align_decimal_literals(predicate, schema))
                 .filter(|predicate| predicate_binds_soundly(predicate, schema))
         })
         .reduce(Predicate::and)
+}
+
+pub(crate) fn exact_filter_predicate(
+    expr: &Expr,
+    schema: &Schema,
+    metadata: &TableMetadata,
+) -> Option<Predicate> {
+    let predicate = convert_filter_to_predicate(expr, schema)?;
+    let predicate = align_decimal_literals(predicate, schema)?;
+    if !predicate_binds_soundly(&predicate, schema) {
+        return None;
+    }
+    sql_true_predicate(&predicate, metadata, schema)
 }
 
 fn predicate_binds_soundly(predicate: &Predicate, schema: &Schema) -> bool {
@@ -92,6 +107,9 @@ fn literal_binds_soundly(schema: &Schema, column: &Reference, literal: &Datum) -
     let Some(field) = schema.field_by_name(column.name()) else {
         return false;
     };
+    if let Type::Primitive(decimal @ PrimitiveType::Decimal { .. }) = field.field_type.as_ref() {
+        return literal.data_type() == decimal;
+    }
     let Ok(converted) = literal.clone().to(&field.field_type) else {
         return false;
     };
@@ -410,6 +428,15 @@ fn cast_strips_lossless(from: &DataType, to: &DataType) -> bool {
         (DataType::Timestamp(from_unit, from_tz), DataType::Timestamp(to_unit, to_tz)) => {
             from_unit == to_unit && from_tz.is_some() == to_tz.is_some()
         }
+        (
+            DataType::Decimal128(from_precision, from_scale),
+            DataType::Decimal128(to_precision, to_scale),
+        ) => {
+            *from_scale >= 0
+                && to_scale >= from_scale
+                && i16::from(*to_precision) - i16::from(*to_scale)
+                    >= i16::from(*from_precision) - i16::from(*from_scale)
+        }
         (DataType::Time32(from_unit), DataType::Time64(to_unit))
         | (DataType::Time64(from_unit), DataType::Time64(to_unit)) => {
             time_unit_widens(from_unit, to_unit)
@@ -480,6 +507,15 @@ fn scalar_function_to_iceberg_predicate(
     }
 }
 
+fn boolean_leaf(result: TransformedResult) -> TransformedResult {
+    match result {
+        TransformedResult::Column(column) => TransformedResult::Predicate(Predicate::Binary(
+            BinaryExpression::new(PredicateOperator::Eq, column, Datum::bool(true)),
+        )),
+        other => other,
+    }
+}
+
 /// Both sides must convert. Dropping one side is a weaker AND at the top level, and
 /// `convert_filters_to_predicate` already drops unconverted top-level conjuncts. Under `NOT`
 /// a dropped side inverts and the prune keeps the wrong files.
@@ -487,7 +523,7 @@ fn to_iceberg_and_predicate(
     left: TransformedResult,
     right: TransformedResult,
 ) -> TransformedResult {
-    match (left, right) {
+    match (boolean_leaf(left), boolean_leaf(right)) {
         (TransformedResult::Predicate(left), TransformedResult::Predicate(right)) => {
             TransformedResult::Predicate(left.and(right))
         }
@@ -496,7 +532,7 @@ fn to_iceberg_and_predicate(
 }
 
 fn to_iceberg_or_predicate(left: TransformedResult, right: TransformedResult) -> TransformedResult {
-    match (left, right) {
+    match (boolean_leaf(left), boolean_leaf(right)) {
         (TransformedResult::Predicate(left), TransformedResult::Predicate(right)) => {
             TransformedResult::Predicate(left.or(right))
         }
@@ -625,6 +661,7 @@ fn scalar_value_to_datum(value: &ScalarValue) -> Option<Datum> {
         ScalarValue::Binary(Some(v)) => Some(Datum::binary(v.clone())),
         ScalarValue::LargeBinary(Some(v)) => Some(Datum::binary(v.clone())),
         ScalarValue::Date32(Some(v)) => Some(Datum::date(*v)),
+        ScalarValue::Decimal128(Some(v), precision, scale) => decimal_datum(*v, *precision, *scale),
         ScalarValue::Date64(Some(v)) => date64_millis_to_datum(*v),
         ScalarValue::TimestampSecond(Some(v), timezone) => v
             .checked_mul(1_000_000)
@@ -644,6 +681,102 @@ fn scalar_value_to_datum(value: &ScalarValue) -> Option<Datum> {
     }
 }
 
+fn decimal_datum(mantissa: i128, precision: u8, scale: i8) -> Option<Datum> {
+    let scale = u32::try_from(scale).ok()?;
+    let precision = u32::from(precision);
+    if precision == 0
+        || scale > precision
+        || mantissa.unsigned_abs() >= 10u128.checked_pow(precision)?
+    {
+        return None;
+    }
+    Some(Datum::new(
+        PrimitiveType::Decimal { precision, scale },
+        PrimitiveLiteral::Int128(mantissa),
+    ))
+}
+
+fn align_decimal_literal(literal: &Datum, precision: u32, scale: u32) -> Option<Datum> {
+    let (
+        PrimitiveType::Decimal {
+            scale: from_scale, ..
+        },
+        PrimitiveLiteral::Int128(mantissa),
+    ) = (literal.data_type(), literal.literal())
+    else {
+        return None;
+    };
+    let mantissa = if scale >= *from_scale {
+        mantissa.checked_mul(10i128.checked_pow(scale - from_scale)?)?
+    } else {
+        let divisor = 10i128.checked_pow(from_scale - scale)?;
+        if mantissa % divisor != 0 {
+            return None;
+        }
+        mantissa / divisor
+    };
+    if mantissa.unsigned_abs() >= 10u128.checked_pow(precision)? {
+        return None;
+    }
+    Some(Datum::new(
+        PrimitiveType::Decimal { precision, scale },
+        PrimitiveLiteral::Int128(mantissa),
+    ))
+}
+
+fn decimal_column(schema: &Schema, column: &Reference) -> Option<(u32, u32)> {
+    match schema.field_by_name(column.name())?.field_type.as_ref() {
+        Type::Primitive(PrimitiveType::Decimal { precision, scale }) => Some((*precision, *scale)),
+        _ => None,
+    }
+}
+
+pub(crate) fn align_decimal_literals(predicate: Predicate, schema: &Schema) -> Option<Predicate> {
+    match predicate {
+        Predicate::And(expr) => {
+            let [left, right] = expr.inputs();
+            Some(Predicate::and(
+                align_decimal_literals(left.clone(), schema)?,
+                align_decimal_literals(right.clone(), schema)?,
+            ))
+        }
+        Predicate::Or(expr) => {
+            let [left, right] = expr.inputs();
+            Some(Predicate::or(
+                align_decimal_literals(left.clone(), schema)?,
+                align_decimal_literals(right.clone(), schema)?,
+            ))
+        }
+        Predicate::Not(expr) => Some(!align_decimal_literals(expr.inputs()[0].clone(), schema)?),
+        Predicate::Binary(expr) => match decimal_column(schema, expr.term()) {
+            None => Some(Predicate::Binary(expr)),
+            Some((precision, scale)) => {
+                let literal = align_decimal_literal(expr.literal(), precision, scale)?;
+                Some(Predicate::Binary(BinaryExpression::new(
+                    expr.op(),
+                    expr.term().clone(),
+                    literal,
+                )))
+            }
+        },
+        Predicate::Set(expr) => match decimal_column(schema, expr.term()) {
+            None => Some(Predicate::Set(expr)),
+            Some((precision, scale)) => {
+                let literals = expr
+                    .literals()
+                    .iter()
+                    .map(|literal| align_decimal_literal(literal, precision, scale))
+                    .collect::<Option<Vec<Datum>>>()?;
+                Some(match expr.op() {
+                    PredicateOperator::NotIn => expr.term().clone().is_not_in(literals),
+                    _ => expr.term().clone().is_in(literals),
+                })
+            }
+        },
+        other => Some(other),
+    }
+}
+
 fn timestamp_micros_datum(micros: i64, zoned: bool) -> Datum {
     if zoned {
         Datum::timestamptz_micros(micros)
@@ -658,7 +791,7 @@ pub(crate) fn scan_predicates(
     filters: &[Expr],
     bindings: &HashMap<String, Option<String>>,
     project_current_schema: bool,
-) -> DFResult<Option<Predicate>> {
+) -> DFResult<(Option<Predicate>, Vec<Expr>)> {
     let schema = if project_current_schema {
         table.metadata().current_schema().clone()
     } else {
@@ -669,17 +802,23 @@ pub(crate) fn scan_predicates(
             None => table.metadata().current_schema().clone(),
         }
     };
-    Ok(convert_filters_to_predicate(
-        &rebind_filters(filters, bindings),
-        &schema,
-    ))
-}
-
-fn rebind_filters(filters: &[Expr], bindings: &HashMap<String, Option<String>>) -> Vec<Expr> {
-    filters
-        .iter()
-        .filter_map(|filter| rebind_filter(filter, bindings))
-        .collect()
+    let metadata = table.metadata();
+    let mut parts = Vec::with_capacity(filters.len());
+    let mut exact = Vec::new();
+    for filter in filters {
+        let Some(rebound) = rebind_filter(filter, bindings) else {
+            continue;
+        };
+        if let Some(predicate) = exact_filter_predicate(&rebound, &schema, metadata) {
+            parts.push(predicate);
+            exact.push(filter.clone());
+        } else if let Some(predicate) =
+            convert_filters_to_predicate(std::slice::from_ref(&rebound), &schema)
+        {
+            parts.push(predicate);
+        }
+    }
+    Ok((parts.into_iter().reduce(Predicate::and), exact))
 }
 
 fn rebind_filter(filter: &Expr, bindings: &HashMap<String, Option<String>>) -> Option<Expr> {

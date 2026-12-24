@@ -612,11 +612,15 @@ async fn parquet_plan_for_schema(
     context: &SessionContext,
     files: &[String],
     schema: SchemaRef,
+    filters: Vec<Expr>,
 ) -> Result<Arc<dyn ExecutionPlan>> {
-    let frame = context
+    let mut frame = context
         .read_parquet(files.to_vec(), ParquetReadOptions::default())
         .await
         .map_err(engine_err)?;
+    for filter in filters {
+        frame = frame.filter(filter).map_err(engine_err)?;
+    }
     let names: Vec<String> = schema
         .fields()
         .iter()
@@ -657,18 +661,23 @@ async fn replace_iceberg_scans(
     context: &SessionContext,
     files: &[String],
 ) -> Result<Arc<dyn ExecutionPlan>> {
-    let schema = first_named_schema(plan.as_ref(), ICEBERG_TABLE_SCAN).ok_or_else(|| {
-        codec_err("Iceberg table scan vanished while rewriting file groups".to_owned())
-    })?;
-    let replacement = parquet_plan_for_schema(context, files, schema).await?;
+    let (schema, filters) =
+        first_named_schema(plan.as_ref(), ICEBERG_TABLE_SCAN).ok_or_else(|| {
+            codec_err("Iceberg table scan vanished while rewriting file groups".to_owned())
+        })?;
+    let replacement = parquet_plan_for_schema(context, files, schema, filters).await?;
     replace_named_leaves(plan, replacement)
 }
 
-fn first_named_schema(root: &dyn ExecutionPlan, name: &str) -> Option<SchemaRef> {
+fn first_named_schema(root: &dyn ExecutionPlan, name: &str) -> Option<(SchemaRef, Vec<Expr>)> {
     let mut stack: Vec<&dyn ExecutionPlan> = vec![root];
     while let Some(node) = stack.pop() {
         if node.name() == name {
-            return Some(node.schema());
+            let filters = node
+                .downcast_ref::<IcebergTableScan>()
+                .map(|scan| scan.exact_filters().to_vec())
+                .unwrap_or_default();
+            return Some((node.schema(), filters));
         }
         for child in node.children() {
             stack.push(child.as_ref());

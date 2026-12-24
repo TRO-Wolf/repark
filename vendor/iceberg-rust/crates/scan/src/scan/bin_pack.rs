@@ -922,7 +922,7 @@ mod split_tests {
     }
 }
 
-fn split_window(task: &FileScanTask, start: u64, length: u64) -> FileScanTask {
+pub(crate) fn split_window(task: &FileScanTask, start: u64, length: u64) -> FileScanTask {
     FileScanTask {
         file_size_in_bytes: task.file_size_in_bytes,
         start,
