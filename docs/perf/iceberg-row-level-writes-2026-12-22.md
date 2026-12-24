@@ -158,6 +158,7 @@ opens and deletes them. The DataFrame writers use the same statements.
 | An error before the first row | None. A writer opens its file at its first row | Nothing to remove |
 | A step between the data files and the commit fails, also the check for conflicts | All data files, perhaps delete files | The statement |
 | The catalog reports a conflict, and no retry succeeds | All data and delete files, manifests and the manifest list | The statement |
+| The local catalog refuses the commit for a version gap | The same | The statement |
 | The statement is dropped before the commit request was sent, or after a conflict | Any of the above | The drop itself. A task that is still running cannot create another file |
 | Any other error from the catalog, also an unknown outcome | All of them | Nothing, on purpose. The commit may have landed |
 | The statement is dropped while the request is under way | All of them | Nothing, for the same reason |
@@ -183,8 +184,11 @@ catalog that RePark ships:
 | A version file `vN.metadata.json` on any store | "The file exists" is checked by reading the file back |
 
 Other kinds are not proof. Access denied, a timeout and a server error can each follow a request
-that was applied. A version gap in the local catalog is certain and is `DataInvalid`, a kind that
-other catalogs use for other things, so its files stay too.
+that was applied. A version gap in the local catalog is `DataInvalid`, a kind that other catalogs
+use for other things, so the kind proves nothing. The local catalog finds the gap before it writes
+the version file and marks that one error as a refusal in which nothing was committed
+(`Error::nothing_committed`). The statement deletes its files after that error, and after no other
+`DataInvalid`.
 
 ### Why the version file is read back
 

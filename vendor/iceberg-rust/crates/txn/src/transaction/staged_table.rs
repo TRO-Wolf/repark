@@ -32,6 +32,7 @@
 //!
 //! Java interop battery is a disclosed non-goal of the first unit (GAP_MATRIX 🟡).
 
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use repark_iceberg_catalog::catalog::Catalog;
@@ -315,26 +316,22 @@ impl Transaction {
     /// Used by [`StagedTableTransaction`]: the engine finishes FileIO work first, then publishes
     /// the pointer in one catalog step.
     pub async fn apply_locally(self) -> Result<Table> {
+        let known = snapshot_ids(&self.table);
         let current_table = self.run_actions_locally().await?;
         let next_location =
             MetadataLocation::from_file_path(current_table.metadata_location_result()?)?
                 .with_next_version()
                 .rebased(current_table.metadata())?
                 .to_string();
-        current_table
-            .metadata()
-            .write_commit_metadata(current_table.file_io(), &next_location)
-            .await?;
+        write_staged_metadata(&current_table, &known, &next_location).await?;
         Ok(current_table.with_metadata_location(next_location))
     }
 
     pub(crate) async fn apply_locally_in_place(self) -> Result<Table> {
+        let known = snapshot_ids(&self.table);
         let current_table = self.run_actions_locally().await?;
         let staged_location = current_table.metadata_location_result()?.to_string();
-        current_table
-            .metadata()
-            .write_commit_metadata(current_table.file_io(), &staged_location)
-            .await?;
+        write_staged_metadata(&current_table, &known, &staged_location).await?;
         Ok(current_table)
     }
 
@@ -361,6 +358,57 @@ impl Transaction {
         }
 
         Ok(current_table)
+    }
+}
+
+fn snapshot_ids(table: &Table) -> HashSet<i64> {
+    table
+        .metadata()
+        .snapshots()
+        .map(|snapshot| snapshot.snapshot_id())
+        .collect()
+}
+
+async fn write_staged_metadata(table: &Table, known: &HashSet<i64>, location: &str) -> Result<()> {
+    let written = table
+        .metadata()
+        .write_commit_metadata(table.file_io(), location)
+        .await;
+    if let Err(error) = &written
+        && error.kind() == ErrorKind::CatalogCommitConflicts
+    {
+        discard_new_snapshots(table, known).await;
+    }
+    written
+}
+
+async fn discard_new_snapshots(table: &Table, known: &HashSet<i64>) {
+    let file_io = table.file_io();
+    let metadata = table.metadata();
+    for snapshot in metadata
+        .snapshots()
+        .filter(|snapshot| !known.contains(&snapshot.snapshot_id()))
+    {
+        let mut paths = Vec::new();
+        match snapshot.load_manifest_list(file_io, metadata).await {
+            Ok(list) => paths.extend(
+                list.entries()
+                    .iter()
+                    .filter(|manifest| manifest.added_snapshot_id == snapshot.snapshot_id())
+                    .map(|manifest| manifest.manifest_path.clone()),
+            ),
+            Err(error) => tracing::warn!(
+                ?error,
+                manifest_list = snapshot.manifest_list(),
+                "could not read the manifest list of a refused staged commit"
+            ),
+        }
+        paths.push(snapshot.manifest_list().to_string());
+        for path in paths {
+            if let Err(error) = file_io.delete(&path).await {
+                tracing::warn!(?error, path, "a refused staged commit left a file behind");
+            }
+        }
     }
 }
 

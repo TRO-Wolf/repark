@@ -312,7 +312,7 @@ fn to_iceberg_predicate(expr: &Expr, schema: &Schema) -> TransformedResult {
 
             // Check if it's a simple prefix pattern (ends with % and no other wildcards)
             if pattern_str.ends_with('%')
-                && !pattern_str[..pattern_str.len() - 1].contains(['%', '_'])
+                && !pattern_str[..pattern_str.len() - 1].contains(['%', '_', '\\'])
             {
                 // Extract the prefix (remove trailing %)
                 let prefix = pattern_str[..pattern_str.len() - 1].to_string();
