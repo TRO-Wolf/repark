@@ -181,16 +181,16 @@ async fn small_table_scan_is_single_partition_at_target_one() {
 }
 
 #[tokio::test]
-async fn limit_cleared_at_n_gt_1_scan_emits_all_rows_with_exact_stats() {
+async fn a_limit_at_n_gt_1_caps_each_partition_and_leaves_the_row_count_unknown() {
     let (ctx, table) = ctx_with_files("par_limit", 8, 8).await;
     let plan = scan_with_limit(&ctx, &table, Some(vec![0, 1]), Some(2)).await;
     assert_eq!(plan.properties().output_partitioning().partition_count(), 8);
     let scan = (&*plan as &dyn Any)
         .downcast_ref::<IcebergTableScan>()
         .expect("IcebergTableScan");
-    assert_eq!(scan.limit(), None);
+    assert_eq!(scan.limit(), Some(2));
     let stats = plan.partition_statistics(None).expect("statistics");
-    assert!(matches!(stats.num_rows, Precision::Exact(24)));
+    assert!(matches!(stats.num_rows, Precision::Absent));
     let task_ctx = Arc::new(TaskContext::default());
     let mut total = 0;
     for partition in 0..8 {
@@ -201,10 +201,33 @@ async fn limit_cleared_at_n_gt_1_scan_emits_all_rows_with_exact_stats() {
             .await
             .expect("collect");
         let rows: usize = batches.iter().map(|batch| batch.num_rows()).sum();
-        assert_eq!(rows, 3);
+        assert_eq!(rows, 2);
         total += rows;
     }
-    assert_eq!(total, 24);
+    assert_eq!(total, 16);
+    let limited = ctx
+        .sql(&format!("SELECT foo1 FROM {table} LIMIT 5"))
+        .await
+        .expect("sql")
+        .collect()
+        .await
+        .expect("collect");
+    let mut some: Vec<i32> = limited
+        .iter()
+        .flat_map(|batch| {
+            batch
+                .column(0)
+                .as_any()
+                .downcast_ref::<Int32Array>()
+                .expect("id column")
+                .values()
+                .to_vec()
+        })
+        .collect();
+    some.sort_unstable();
+    some.dedup();
+    assert_eq!(some.len(), 5);
+    assert!(some.iter().all(|id| (1..=24).contains(id)));
     let batches = ctx
         .sql(&format!("SELECT foo1 FROM {table} ORDER BY foo1 LIMIT 2"))
         .await

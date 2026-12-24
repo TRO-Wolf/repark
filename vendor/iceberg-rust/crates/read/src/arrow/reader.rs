@@ -172,6 +172,7 @@ pub struct ArrowReaderBuilder {
     prefetched_parquet_metadata: HashMap<Arc<str>, Arc<ParquetMetaData>>,
     pub footer_cache: Option<TableFooterCache>,
     read_metrics: Option<Arc<ReadMetrics>>,
+    row_cap: Option<usize>,
 }
 
 impl ArrowReaderBuilder {
@@ -189,7 +190,13 @@ impl ArrowReaderBuilder {
             prefetched_parquet_metadata: HashMap::new(),
             footer_cache: None,
             read_metrics: None,
+            row_cap: None,
         }
+    }
+
+    pub fn with_row_cap(mut self, row_cap: Option<usize>) -> Self {
+        self.row_cap = row_cap;
+        self
     }
 
     pub fn with_read_metrics(mut self, read_metrics: Arc<ReadMetrics>) -> Self {
@@ -278,6 +285,7 @@ impl ArrowReaderBuilder {
             prefetched_parquet_metadata: Arc::new(self.prefetched_parquet_metadata),
             footer_cache: self.footer_cache,
             read_metrics: self.read_metrics.unwrap_or_default(),
+            row_cap: self.row_cap,
         }
     }
 }
@@ -298,6 +306,7 @@ pub struct ArrowReader {
     prefetched_parquet_metadata: Arc<HashMap<Arc<str>, Arc<ParquetMetaData>>>,
     footer_cache: Option<TableFooterCache>,
     read_metrics: Arc<ReadMetrics>,
+    row_cap: Option<usize>,
 }
 
 impl ArrowReader {
@@ -313,6 +322,10 @@ impl ArrowReader {
         let prefetched_parquet_metadata = self.prefetched_parquet_metadata;
         let footer_cache = self.footer_cache;
         let read_metrics = self.read_metrics;
+        let row_cap = self.row_cap;
+        if row_cap == Some(0) {
+            return Ok(Box::pin(futures::stream::empty()));
+        }
 
         // Fast-path for single concurrency to avoid overhead of try_flatten_unordered
         let stream: ArrowRecordBatchStream = if concurrency_limit_data_files == 1 {
@@ -335,6 +348,7 @@ impl ArrowReader {
                             prefetched_metadata,
                             footer_cache.clone(),
                             Arc::clone(&read_metrics),
+                            row_cap,
                         )
                     })
                     .map_err(|err| {
@@ -363,6 +377,7 @@ impl ArrowReader {
                             prefetched_metadata,
                             footer_cache.clone(),
                             Arc::clone(&read_metrics),
+                            row_cap,
                         )
                     })
                     .map_err(|err| {
@@ -374,7 +389,10 @@ impl ArrowReader {
             )
         };
 
-        Ok(stream)
+        Ok(match row_cap {
+            Some(cap) => Box::pin(super::row_cap::RowCapStream::new(stream, cap)),
+            None => stream,
+        })
     }
 
     /// Dispatches one [`FileScanTask`] on its data-file format, as Java `GenericReader` does.
@@ -397,6 +415,7 @@ impl ArrowReader {
         prefetched_metadata: Option<Arc<ParquetMetaData>>,
         footer_cache: Option<TableFooterCache>,
         read_metrics: Arc<ReadMetrics>,
+        row_cap: Option<usize>,
     ) -> Result<ArrowRecordBatchStream> {
         Self::reject_variant_projection(&task)?;
         match task.data_file_format {
@@ -412,6 +431,7 @@ impl ArrowReader {
                     prefetched_metadata,
                     footer_cache,
                     read_metrics,
+                    row_cap,
                 )
                 .await
             }
@@ -474,13 +494,15 @@ impl ArrowReader {
         prefetched_metadata: Option<Arc<ParquetMetaData>>,
         footer_cache: Option<TableFooterCache>,
         read_metrics: Arc<ReadMetrics>,
+        row_cap: Option<usize>,
     ) -> Result<ArrowRecordBatchStream> {
         let predicate_can_prune = task
             .predicate
             .as_deref()
             .is_some_and(predicate_can_prune_pages);
-        let should_load_page_index =
-            (row_selection_enabled && predicate_can_prune) || !task.deletes.is_empty();
+        let should_load_page_index = (row_selection_enabled && predicate_can_prune)
+            || !task.deletes.is_empty()
+            || row_cap.is_some();
         let mut parquet_read_options = parquet_read_options;
         parquet_read_options.preload_page_index = should_load_page_index;
         parquet_read_options.preload_column_index = should_load_page_index;
@@ -951,6 +973,16 @@ impl ArrowReader {
 
         let stream_metrics = Arc::clone(&read_metrics);
         let coalesce_residual = post_decode_residual.is_some();
+        let removes_after_decode = coalesce_residual
+            || post_decode_eq_predicate.is_some()
+            || post_decode_eq_sets.is_some()
+            || projecting_deleted;
+        if let Some(cap) = row_cap.filter(|_| !removes_after_decode) {
+            record_batch_stream_builder = record_batch_stream_builder.with_limit(cap);
+        }
+        let coalesce_target = batch_size
+            .unwrap_or(DEFAULT_PARQUET_BATCH_ROWS)
+            .min(row_cap.unwrap_or(usize::MAX));
         let record_batch_stream =
             record_batch_stream_builder
                 .build()?
@@ -984,7 +1016,7 @@ impl ArrowReader {
         let record_batch_stream: ArrowRecordBatchStream = if coalesce_residual {
             Box::pin(super::coalesce_stream::CoalescedStream::new(
                 Box::pin(record_batch_stream),
-                batch_size.unwrap_or(DEFAULT_PARQUET_BATCH_ROWS),
+                coalesce_target,
             ))
         } else {
             Box::pin(record_batch_stream)

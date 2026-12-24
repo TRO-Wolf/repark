@@ -238,6 +238,7 @@ pub fn stream_partition_work(
         row_selection_enabled,
         footer_cache,
         None,
+        None,
     )
 }
 
@@ -251,14 +252,23 @@ pub fn stream_partition_work_with_metrics(
     row_selection_enabled: bool,
     footer_cache: Option<TableFooterCache>,
     read_metrics: Option<Arc<ReadMetrics>>,
+    row_cap: Option<usize>,
 ) -> Result<ArrowRecordBatchStream> {
+    if row_cap.is_some() && work.filter_mode() == ScanFilterMode::FilePruneOnly {
+        return Err(Error::new(
+            ErrorKind::DataInvalid,
+            "partition work planned file-prune-only keeps every row of each file for a write, so \
+             it cannot stop at a row cap",
+        ));
+    }
     let tasks: Vec<FileScanTask> = work.tasks().cloned().collect();
     let task_stream = Box::pin(stream::iter(tasks.into_iter().map(Ok)));
 
     let mut builder = ArrowReaderBuilder::new(file_io)
         .with_data_file_concurrency_limit(data_file_concurrency.max(1))
         .with_row_group_filtering_enabled(row_group_filtering_enabled)
-        .with_row_selection_enabled(row_selection_enabled);
+        .with_row_selection_enabled(row_selection_enabled)
+        .with_row_cap(row_cap);
     if let Some(cache) = footer_cache {
         builder = builder.with_footer_cache(cache);
     }
@@ -359,7 +369,8 @@ impl TableScan {
         let mut configured = builder
             .with_data_file_concurrency_limit(self.concurrency_limit_data_files)
             .with_row_group_filtering_enabled(self.row_group_filtering_enabled)
-            .with_row_selection_enabled(self.row_selection_enabled);
+            .with_row_selection_enabled(self.row_selection_enabled)
+            .with_row_cap(self.row_cap);
         if let Some(cache) = self.footer_cache.clone() {
             configured = configured.with_footer_cache(cache);
         }
@@ -815,6 +826,68 @@ mod tests {
                  non-coverage annotation on the pin above is stale"
             );
         }
+    }
+
+    async fn capped_values(
+        file_io: FileIO,
+        work: &PartitionWork,
+        cap: Option<usize>,
+    ) -> Result<Vec<i64>> {
+        let stream = stream_partition_work_with_metrics(
+            file_io, work, 1, None, true, false, None, None, cap,
+        )?;
+        let batches: Vec<arrow_array::RecordBatch> = stream.try_collect().await?;
+        Ok(batches
+            .iter()
+            .flat_map(|batch| {
+                let column = batch
+                    .column(0)
+                    .as_any()
+                    .downcast_ref::<arrow_array::Int64Array>()
+                    .expect("x is Int64");
+                column.values().to_vec()
+            })
+            .collect())
+    }
+
+    #[tokio::test]
+    async fn a_capped_partition_returns_its_first_rows_and_a_write_partition_refuses_a_cap() {
+        use crate::scan::tests::TableTestFixture;
+
+        let mut fixture = TableTestFixture::new();
+        fixture.setup_manifest_files().await;
+        let scan = fixture.table.scan().build().expect("scan");
+        let parts = scan.plan_partition_work(1).await.expect("T=1");
+        assert_eq!(parts.len(), 1);
+        let file_io = fixture.table.file_io().clone();
+        let all = capped_values(file_io.clone(), &parts[0], None)
+            .await
+            .expect("uncapped");
+        assert!(all.len() > 5, "the fixture holds more than five rows");
+        for cap in [0, 1, 5, all.len(), all.len() + 7] {
+            let some = capped_values(file_io.clone(), &parts[0], Some(cap))
+                .await
+                .expect("capped");
+            assert_eq!(some, all[..cap.min(all.len())].to_vec(), "cap {cap}");
+        }
+        let write = PartitionWork {
+            snapshot_id: parts[0].snapshot_id(),
+            filter_mode: ScanFilterMode::FilePruneOnly,
+            groups: parts[0].groups().to_vec(),
+        };
+        let refused = capped_values(file_io.clone(), &write, Some(3))
+            .await
+            .expect_err("a write partition must refuse a cap");
+        assert!(
+            refused.to_string().contains("cannot stop at a row cap"),
+            "{refused}"
+        );
+        assert_eq!(
+            capped_values(file_io, &write, None)
+                .await
+                .expect("uncapped write"),
+            all
+        );
     }
 
     /// Pin 4: T=1 assigns all work to a single partition (legal N=1 form).
