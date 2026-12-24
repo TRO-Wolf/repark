@@ -393,7 +393,7 @@ def _kernel_cells() -> list[Cell]:
             lambda s, t, fn, w: s.sql("SELECT g, min(x) AS lo, max(x) AS hi FROM ties GROUP BY g"),
         ),
         (
-            "min-max/prepared/agg_negzero_first",
+            "min-max/view/agg_negzero_first",
             "rows",
             lambda s, t, fn, w: _view(
                 s, "sw2_minmax_view", "SELECT min(x) AS lo, max(x) AS hi FROM agg_negzero_first"

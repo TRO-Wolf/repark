@@ -9518,14 +9518,6 @@
      ]
     ]
    },
-   "min-max/prepared/agg_negzero_first": {
-    "value": [
-     [
-      "-0x0.0p+0",
-      "-0x0.0p+0"
-     ]
-    ]
-   },
    "min-max/sql/agg_nan": {
     "value": [
      [
@@ -9579,6 +9571,14 @@
      [
       "0x0.0p+0",
       "0x0.0p+0"
+     ]
+    ]
+   },
+   "min-max/view/agg_negzero_first": {
+    "value": [
+     [
+      "-0x0.0p+0",
+      "-0x0.0p+0"
      ]
     ]
    },
@@ -20320,14 +20320,6 @@
      ]
     ]
    },
-   "min-max/prepared/agg_negzero_first": {
-    "value": [
-     [
-      "-0x0.0p+0",
-      "-0x0.0p+0"
-     ]
-    ]
-   },
    "min-max/sql/agg_nan": {
     "value": [
      [
@@ -20381,6 +20373,14 @@
      [
       "0x0.0p+0",
       "0x0.0p+0"
+     ]
+    ]
+   },
+   "min-max/view/agg_negzero_first": {
+    "value": [
+     [
+      "-0x0.0p+0",
+      "-0x0.0p+0"
      ]
     ]
    },

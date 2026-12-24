@@ -17580,7 +17580,9 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   it is not a `createDataFrame` inference artefact. *(oracle: live PySpark 4.1.2, ANSI on,
   2026-09-04, EX-15 round 2; rows `[(1.0, 10.0), (2.0, 20.0), (2.0, 30.0), (3.0, 40.0),
   (1.0, 50.0), (2.0, None)]` over `u`/`v` doubles.)* Re-measured 2026-12-24 under `local[1]` and
-  `local[*]`: `0.07100716024967266` and `1.0000000000000002`.
+  `local[*]`: `0.07100716024967266` and `1.0000000000000002`; under `local[2]` the older
+  `0.07100716024967264` and `1.0`. The last bit follows the partitioning, so the pin compares
+  within one unit in the last place.
 - **Pin** — `python/repark/tests/parity/test_examples_dataframe_a.py::test_corr_cov_answer_the_null_pair_as_zero`
 - **Rationale** — BACKLOG, filed 2026-09-04 from the EX-15 round-2 re-measure (the inferred-schema
   reading survived the explicit-schema probe). The example covers the null-free arm, where the

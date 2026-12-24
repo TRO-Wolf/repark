@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterator
 
 import pytest
@@ -91,8 +92,10 @@ def test_corr_cov_answer_the_null_pair_as_zero(spark: ReparkSession) -> None:
         [(1.0, 10.0), (2.0, 20.0), (2.0, 30.0), (3.0, 40.0), (1.0, 50.0), (2.0, None)],
         schema,
     )
-    assert frame.corr("u", "v") == 0.07100716024967266
-    assert frame.cov("u", "v") == 1.0000000000000002
+    corr = frame.corr("u", "v")
+    cov = frame.cov("u", "v")
+    assert abs(corr - 0.07100716024967266) <= math.ulp(0.07100716024967266), corr
+    assert abs(cov - 1.0000000000000002) <= math.ulp(1.0000000000000002), cov
 
 
 def test_create_temp_view_replaces_silently(spark: ReparkSession) -> None:
