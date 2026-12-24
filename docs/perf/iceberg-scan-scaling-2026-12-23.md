@@ -9,8 +9,8 @@ change, and gives the numbers after it.
 |---|---|
 | Base | `a29524b2b` on `staging` |
 | Base wheel | release profile, `repark-1.5.13-cp312-abi3-manylinux_2_39_x86_64.whl`, SHA-256 `3880456e9ec30e52d5bde1cef098872c2300a52a1eb67f1323ec6f3537591ba0` |
-| Changed wheel | release profile of this branch, SHA-256 `26777e0a3b938e93b5029609d50d7a8728f6c653f37121855504f988aff1b00b` |
-| Host | AMD Ryzen Threadripper 3970X, 32 cores, 64 hardware threads, local NVMe, shared with other lanes. The one-minute load is beside every figure and was 10 to 30 |
+| Changed wheels | release profile of this branch: `56aee269c`, the final code, SHA-256 `4f8f2daf75d2b34cac1a6d09bf8090b8ae7fc839acc9172210ad7e3cfa72b748`; and the commit before it, SHA-256 `26777e0a3b938e93b5029609d50d7a8728f6c653f37121855504f988aff1b00b`, which differs only in float filters and in the batch of a scan that reads no column (section 8). Each figure names its wheel when it is the earlier one |
+| Host | AMD Ryzen Threadripper 3970X, 32 cores, 64 hardware threads, local NVMe, shared with other lanes. The one-minute load is beside every figure and ran from 15 to 80 |
 | Processors | 16 to 31 by affinity: one hardware thread of each of sixteen cores. "4 processors" is 16 to 19, "1 processor" is 16 |
 | Data | TPC-H lineitem at scale 10, 59,986,052 rows, zstd, row groups of 1,048,576 rows |
 | DuckDB | 1.3.2, over one Parquet file of the same rows (zstd, 60 row groups of about 1 M rows), in the same minute as every RePark figure |
@@ -27,11 +27,13 @@ and timed by [scan_cells.py](../../python/repark-parity/bench/icescan/scan_cells
 | `l20000` | 20,006 | 2.3 GB |
 | `mor_pos`, v2, position deletes of every order with `l_orderkey % 100 = 7` | 52 | 1.6 GB |
 | `mor_dv`, v3, deletion vectors of the same rows | 26 | 1.6 GB |
-| `mor_eq`, v2, one equality-delete file of the same 150,000 keys | 27 | 1.6 GB |
+| `mor_eqk`, v2, one equality-delete file of the 60 order keys with `l_orderkey % 1000000 = 7` | 32 | 1.6 GB |
+| `mor_eq`, v2, one equality-delete file of the 150,000 keys with `l_orderkey % 100 = 7`, timed once (section 6) | 27 | 1.6 GB |
 
-All three merge-on-read tables answer `count(*)` with 59,385,802 rows and `sum(l_orderkey)` with
+`mor_pos` and `mor_dv` answer `count(*)` with 59,385,802 rows and `sum(l_orderkey)` with
 1,781,474,546,579,673, on the base and on the change, the same as `l16` filtered by
-`l_orderkey % 100 <> 7`. The equality deletes are written by the ignored test
+`l_orderkey % 100 <> 7`; `mor_eqk` answers 59,985,802 rows and 1,799,458,168,418,373 on both, the
+same as `l16` filtered by `l_orderkey % 1000000 <> 7`. The equality deletes are written by the ignored test
 `crates/repark-iceberg/tests/equality_delete_bed.rs`.
 
 The cells:
@@ -130,8 +132,8 @@ Every pushed filter was applied twice, decimals reached the reader only through 
 | `b` | RPE | RPE | RPE | RPE | RPE | RPE | RPE | RPE | RPE | RPE | RPE | RPE | RPE | RPE | RPE | RPE | – |  |  |
 | `i` | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RE | RPE |  |  |
 | `l` | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RE | – |  |  |
-| `f` | RP | RP | R | RP | R | RP | R | R | RP | R | RP | RP | R | R | RP | R | RP |  |  |
-| `d` | RP | RP | R | RP | R | RP | R | R | RP | R | RP | RP | R | R | RP | R | – |  |  |
+| `f` | RP | RP | R | RP | RP | RP | RP | RP | RP | R | RP | RP | RP | RP | RP | R | RP |  |  |
+| `d` | RP | RP | R | RP | RP | RP | RP | RP | RP | R | RP | RP | RP | RP | RP | R | – |  |  |
 | `dec` | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RE | RPE |  |  |
 | `dec_int` | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RE | RPE |  |  |
 | `dt` | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RE | – |  |  |
@@ -139,7 +141,8 @@ Every pushed filter was applied twice, decimals reached the reader only through 
 | `s` | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RPE | RE | RPE | RPE | RPE | RPE | RPE | RE | RPE | RPE | RE |
 | `bin` | RP | RP | R | RP | RP | RP | RP | RP | RP | R | RP | RP | RP | RP | RP | R | – |  |  |
 
-The native door is the same except one cell: `CAST(dec AS DOUBLE) = 24` stays above the scan
+Measured on the final wheel. The float rows are the base's: the filter reaches the reader with its
+page pruning and stays above the scan. The native door is the same except one cell: `CAST(dec AS DOUBLE) = 24` stays above the scan
 there, because only the Spark door rewrites the cast into a decimal range.
 
 Where a cell has no `E`, the reader still applies the filter but the plan keeps it above the scan
@@ -212,6 +215,91 @@ cover (every row group once), the run order, the merge, the fallbacks and the de
 generated test checks 300 layouts: every partition's weight is at most the fair share plus the
 largest piece.
 
+### Measured
+
+`partitions.py` runs each cell four times in one process and reads the scan's per-partition
+metrics from `EXPLAIN ANALYZE VERBOSE`. "Before" is the metrics-only wheel, which partitions as
+the base does; "after" is the branch. Rows passed on per partition, and the best wall time:
+
+| Layout | Cell | Processors | Before: N, rows per partition min to max, wall s | After: N, rows per partition min to max, wall s | Load |
+|---|---|---:|---|---|---|
+| `l1` | `decode` | 1 | 1, 59.99 M to 59.99 M, 1.265 | 1, 59.99 M to 59.99 M, 1.236 | 52–80 |
+| `l1` | `decode` | 4 | 4, 12.58 M to 16.99 M, 0.449 | 4, 14.68 M to 15.73 M, 0.454 | 31–35 |
+| `l1` | `decode` | 16 | 16, 0.00 M to 5.24 M, 0.245 | 16, 3.15 M to 4.19 M, 0.223 | 26–29 |
+| `l1` | `q06` | 1 | 1, 1.14 M to 1.14 M, 2.070 | 1, 1.14 M to 1.14 M, 1.510 | 53–75 |
+| `l1` | `q06` | 4 | 4, 0.24 M to 0.32 M, 0.799 | 4, 0.28 M to 0.30 M, 0.431 | 31–35 |
+| `l1` | `q06` | 16 | 16, 0.00 M to 0.10 M, 0.497 | 16, 0.06 M to 0.08 M, 0.314 | 25–29 |
+| `l1` | `sum1` | 1 | 1, 59.99 M to 59.99 M, 0.727 | 1, 59.99 M to 59.99 M, 0.732 | 51–78 |
+| `l1` | `sum1` | 4 | 4, 12.58 M to 16.99 M, 0.237 | 4, 14.68 M to 15.73 M, 0.256 | 31–35 |
+| `l1` | `sum1` | 16 | 16, 0.00 M to 5.24 M, 0.113 | 16, 3.15 M to 4.19 M, 0.101 | 26–29 |
+| `l16` | `decode` | 1 | 1, 59.99 M to 59.99 M, 1.259 | 1, 59.99 M to 59.99 M, 1.458 | 58–75 |
+| `l16` | `decode` | 4 | 4, 12.02 M to 16.88 M, 0.439 | 4, 14.92 M to 15.02 M, 0.355 | 31–34 |
+| `l16` | `decode` | 16 | 16, 2.90 M to 6.10 M, 0.298 | 16, 3.15 M to 4.01 M, 0.242 | 25–30 |
+| `l16` | `q06` | 1 | 1, 1.14 M to 1.14 M, 2.159 | 1, 1.14 M to 1.14 M, 1.843 | 55–71 |
+| `l16` | `q06` | 4 | 4, 0.23 M to 0.32 M, 0.805 | 4, 0.28 M to 0.29 M, 0.432 | 31–34 |
+| `l16` | `q06` | 16 | 16, 0.06 M to 0.12 M, 0.521 | 16, 0.06 M to 0.08 M, 0.231 | 25–30 |
+| `l16` | `sum1` | 1 | 1, 59.99 M to 59.99 M, 0.721 | 1, 59.99 M to 59.99 M, 0.742 | 58–77 |
+| `l16` | `sum1` | 4 | 4, 12.02 M to 16.88 M, 0.227 | 4, 14.92 M to 15.02 M, 0.204 | 31–35 |
+| `l16` | `sum1` | 16 | 16, 2.90 M to 6.10 M, 0.186 | 16, 3.15 M to 4.01 M, 0.133 | 25–30 |
+| `l1000` | `decode` | 1 | 1, 59.99 M to 59.99 M, 1.445 | 1, 59.99 M to 59.99 M, 1.473 | 62–71 |
+| `l1000` | `decode` | 4 | 4, 14.44 M to 15.20 M, 0.559 | 4, 14.97 M to 15.02 M, 0.452 | 33–36 |
+| `l1000` | `decode` | 16 | 16, 3.35 M to 5.07 M, 0.275 | 16, 3.73 M to 3.80 M, 0.198 | 27–32 |
+| `l1000` | `q06` | 1 | 1, 1.14 M to 1.14 M, 2.067 | 1, 1.14 M to 1.14 M, 1.761 | 69–71 |
+| `l1000` | `q06` | 4 | 4, 0.27 M to 0.29 M, 1.083 | 4, 0.28 M to 0.29 M, 0.600 | 32–38 |
+| `l1000` | `q06` | 16 | 16, 0.06 M to 0.10 M, 0.538 | 16, 0.07 M to 0.07 M, 0.327 | 27–31 |
+| `l1000` | `sum1` | 1 | 1, 59.99 M to 59.99 M, 1.053 | 1, 59.99 M to 59.99 M, 0.936 | 53–69 |
+| `l1000` | `sum1` | 4 | 4, 14.44 M to 15.20 M, 0.286 | 4, 14.97 M to 15.02 M, 0.282 | 33–34 |
+| `l1000` | `sum1` | 16 | 16, 3.35 M to 5.07 M, 0.157 | 16, 3.73 M to 3.80 M, 0.117 | 27–32 |
+| `l20000` | `decode` | 1 | 1, 59.99 M to 59.99 M, 5.383 | 1, 59.99 M to 59.99 M, 5.544 | 67–80 |
+| `l20000` | `decode` | 4 | 4, 14.97 M to 15.07 M, 2.341 | 4, 15.00 M to 15.00 M, 1.995 | 35–47 |
+| `l20000` | `decode` | 16 | 16, 3.74 M to 3.84 M, 0.989 | 16, 3.75 M to 3.75 M, 1.054 | 30–31 |
+| `l20000` | `q06` | 1 | 1, 1.14 M to 1.14 M, 7.831 | 1, 1.14 M to 1.14 M, 7.260 | 64–75 |
+| `l20000` | `q06` | 4 | 4, 0.28 M to 0.29 M, 4.056 | 4, 0.28 M to 0.29 M, 2.570 | 35–54 |
+| `l20000` | `q06` | 16 | 16, 0.07 M to 0.07 M, 1.327 | 16, 0.07 M to 0.07 M, 1.464 | 29–31 |
+| `l20000` | `sum1` | 1 | 1, 59.99 M to 59.99 M, 4.098 | 1, 59.99 M to 59.99 M, 4.068 | 68–69 |
+| `l20000` | `sum1` | 4 | 4, 14.97 M to 15.07 M, 1.882 | 4, 15.00 M to 15.00 M, 1.500 | 32–44 |
+| `l20000` | `sum1` | 16 | 16, 3.74 M to 3.84 M, 0.871 | 16, 3.75 M to 3.75 M, 0.840 | 27–31 |
+
+At 16 processors, the spread across partitions of bytes read, row groups, busy time
+(`elapsed_compute`) and time waiting for the consumer, and the user and system time of the whole
+query:
+
+| Layout | Cell | Wheel | Bytes per partition, MB | Row groups | Busy s | Waiting s | Wall s | User s | System s |
+|---|---|---|---|---|---|---|---:|---:|---:|
+| `l1` | `decode` | before | 0–36 | 0–5 | 0.001–0.201 | 0.000–0.049 | 0.245 | 2.57 | 0.31 |
+| `l1` | `decode` | after | 22–29 | 3–4 | 0.105–0.165 | 0.029–0.059 | 0.223 | 1.62 | 0.30 |
+| `l1` | `q06` | before | 0–36 | 0–5 | 0.002–0.897 | 0.001–0.110 | 0.497 | 5.67 | 0.45 |
+| `l1` | `q06` | after | 22–29 | 3–4 | 0.108–0.216 | 0.040–0.117 | 0.314 | 2.00 | 0.35 |
+| `l1` | `sum1` | before | 0–18 | 0–5 | 0.000–0.098 | 0.000–0.013 | 0.113 | 1.12 | 0.07 |
+| `l1` | `sum1` | after | 11–15 | 3–4 | 0.044–0.075 | 0.007–0.020 | 0.101 | 0.84 | 0.11 |
+| `l16` | `decode` | before | 20–42 | 3–6 | 0.128–0.242 | 0.022–0.044 | 0.298 | 2.85 | 0.34 |
+| `l16` | `decode` | after | 22–28 | 3–4 | 0.119–0.202 | 0.035–0.073 | 0.242 | 1.63 | 0.35 |
+| `l16` | `q06` | before | 20–42 | 3–6 | 0.292–0.454 | 0.019–0.038 | 0.521 | 4.65 | 0.94 |
+| `l16` | `q06` | after | 22–28 | 3–4 | 0.087–0.153 | 0.020–0.030 | 0.231 | 1.94 | 0.29 |
+| `l16` | `sum1` | before | 10–21 | 3–6 | 0.067–0.157 | 0.011–0.053 | 0.186 | 1.35 | 0.19 |
+| `l16` | `sum1` | after | 11–14 | 3–4 | 0.054–0.102 | 0.029–0.055 | 0.133 | 0.97 | 0.13 |
+| `l1000` | `decode` | before | 29–43 | 64–96 | 0.155–0.217 | 0.041–0.054 | 0.275 | 2.67 | 0.28 |
+| `l1000` | `decode` | after | 32–32 | 71–72 | 0.144–0.200 | 0.053–0.102 | 0.198 | 1.89 | 0.21 |
+| `l1000` | `q06` | before | 45–69 | 64–96 | 0.446–0.599 | 0.113–0.198 | 0.538 | 5.38 | 0.70 |
+| `l1000` | `q06` | after | 32–32 | 71–72 | 0.151–0.191 | 0.039–0.067 | 0.327 | 2.58 | 0.32 |
+| `l1000` | `sum1` | before | 17–25 | 64–96 | 0.068–0.107 | 0.020–0.027 | 0.157 | 1.34 | 0.14 |
+| `l1000` | `sum1` | after | 19–19 | 71–72 | 0.066–0.077 | 0.020–0.028 | 0.117 | 1.10 | 0.14 |
+| `l20000` | `decode` | before | 181–186 | 1250–1280 | 0.370–0.405 | 0.181–0.194 | 0.989 | 6.15 | 1.38 |
+| `l20000` | `decode` | after | 182–182 | 1250–1250 | 0.421–0.459 | 0.245–0.259 | 1.054 | 6.78 | 1.55 |
+| `l20000` | `q06` | before | 199–204 | 1250–1280 | 0.638–0.710 | 0.277–0.289 | 1.327 | 10.11 | 1.80 |
+| `l20000` | `q06` | after | 182–182 | 1250–1250 | 0.563–0.623 | 0.268–0.280 | 1.464 | 9.72 | 1.58 |
+| `l20000` | `sum1` | before | 164–168 | 1250–1280 | 0.299–0.327 | 0.176–0.182 | 0.871 | 4.90 | 1.32 |
+| `l20000` | `sum1` | after | 164–164 | 1250–1250 | 0.356–0.385 | 0.195–0.204 | 0.840 | 5.01 | 1.60 |
+
+Every layout now gives each partition the same share to within one row group. On `l20000` the
+work was already even, 1,250 files of one row group each, and the wall time is not spent in the
+partitions: they are busy 0.4 to 0.7 s of a 0.9 to 1.5 s query. Planning 20,000 files and opening
+each one is the remainder, and it is the same before and after. In six alternations at 16
+processors (load 37 to 50), Q6 took 1.120 s before and 1.088 s after, sum4 0.902 s and 0.895 s;
+the instructions per query are equal for sum4 (26.66 G and 26.72 G) and 7 % higher for Q6
+(33.32 G and 35.77 G), whose decimal leaves now reach the reader, for 5 % fewer cycles. Q6 on `l1`
+and `l1000` is within 1.2 times `l16` (section 5).
+
 ### What still holds
 
 - **Every row once.** The pieces of a file cover its bytes once, and the midpoint rule gives each
@@ -226,24 +314,212 @@ largest piece.
   of `scan_knobs.rs` is unchanged, so at most `L` files are open, and a piece holds no more than
   its file did.
 - **`LIMIT`.** With `N > 1` the scan carries no limit of its own, as before; the limit above it
-  stops pulling and drops the streams. Section 4 shows a `LIMIT 10` on `l1` reading few bytes.
+  stops pulling and drops the streams. `SELECT * … LIMIT 10` on 16 processors, two runs each:
+  on `l1` the metrics-only wheel read 352 and 409 MB and opened 26 and 28 ranges, the branch read
+  58 and 230 MB from 2 and 8 pieces; on `l16` 259 and 173 MB before, 134 and 321 MB after; on
+  `l20000` 1.70 and 0.57 MB before, 0.34 MB after. How far each partition gets before the limit
+  stops it depends on the schedule.
 - **Row order.** The scan declares no output ordering, before or after. One partition reads in
   planner order and a partition reads its run in planner order. `_pos` and `_row_id` reads keep
   the physical order of each file, and `N = 1` keeps the single stream.
 
 ## 4. Where processor time goes
 
-The attribution of Q6, sum4 and Q1 before and after is being measured and follows in a later
-commit of this pull request.
+User-mode instructions and cycles per query come from `perf stat -e instructions:u,cycles:u`
+over one process that runs the query once and then five more times, minus one that runs it once;
+`perf_event_paranoid` is 2, so kernel time is not counted. The pins are processor 16, 16 to 19 and
+16 to 31; the host load is beside each row.
+
+| cell | pins | engine | instructions G / query | cycles G / query | IPC | processor s / query | load |
+|---|---|---|---:|---:|---:|---:|---|
+| q01 | 16 | base | 80.76 | 26.69 | 3.03 | 7.49 | 43.28–46.22 |
+| q01 | 16 | DuckDB | 45.27 | 17.15 | 2.64 | 4.80 | 48.24–47.66 |
+| q01 | 16 | branch | 80.34 | 28.86 | 2.78 | 8.10 | 43.49–42.56 |
+| q01 | 16-19 | base | 80.78 | 29.48 | 2.74 | 8.30 | 50.02–48.98 |
+| q01 | 16-19 | DuckDB | 45.52 | 17.37 | 2.62 | 4.89 | 51.46–51.46 |
+| q01 | 16-19 | branch | 82.17 | 24.86 | 3.31 | 6.94 | 56.78–56.78 |
+| q01 | 16-31 | base | 80.81 | 38.60 | 2.09 | 11.02 | 56.37–56.37 |
+| q01 | 16-31 | DuckDB | 45.86 | 18.96 | 2.42 | 5.36 | 56.32–56.32 |
+| q01 | 16-31 | branch | 82.17 | 27.15 | 3.03 | 7.66 | 58.78–58.78 |
+| q06 | 16 | base | 15.17 | 7.75 | 1.96 | 2.25 | 45.45–45.45 |
+| q06 | 16 | DuckDB | 12.40 | 5.09 | 2.44 | 1.49 | 45.03–44.95 |
+| q06 | 16 | branch | 14.70 | 5.91 | 2.49 | 1.74 | 43.27–43.27 |
+| q06 | 16-19 | base | 15.16 | 10.08 | 1.50 | 2.96 | 44.66–44.66 |
+| q06 | 16-19 | DuckDB | 12.47 | 5.35 | 2.33 | 1.58 | 48.89–48.89 |
+| q06 | 16-19 | branch | 15.27 | 5.78 | 2.64 | 1.70 | 47.49–47.49 |
+| q06 | 16-31 | base | 15.17 | 15.99 | 0.95 | 4.81 | 48.66–48.66 |
+| q06 | 16-31 | DuckDB | 12.50 | 5.77 | 2.17 | 1.73 | 45.81–45.81 |
+| q06 | 16-31 | branch | 15.27 | 5.96 | 2.56 | 1.83 | 48.66–45.81 |
+| sum4 | 16 | base | 12.56 | 5.46 | 2.30 | 1.60 | 45.81–43.82 |
+| sum4 | 16 | DuckDB | 14.06 | 5.16 | 2.72 | 1.50 | 43.20–43.20 |
+| sum4 | 16 | branch | 12.56 | 4.73 | 2.66 | 1.38 | 47.21–47.21 |
+| sum4 | 16-19 | base | 12.56 | 6.71 | 1.87 | 2.00 | 46.42–46.42 |
+| sum4 | 16-19 | DuckDB | 14.10 | 5.23 | 2.70 | 1.53 | 44.35–44.35 |
+| sum4 | 16-19 | branch | 12.92 | 4.91 | 2.63 | 1.46 | 46.39–46.39 |
+| sum4 | 16-31 | base | 12.57 | 9.30 | 1.35 | 2.85 | 44.35–44.35 |
+| sum4 | 16-31 | DuckDB | 14.19 | 5.92 | 2.40 | 1.75 | 43.28–43.28 |
+| sum4 | 16-31 | branch | 12.92 | 5.18 | 2.49 | 1.59 | 43.28–43.28 |
+
+`perf record -e cycles:u` over the same five runs gives the share of each symbol, and each symbol
+goes to one bucket by name (decompression: zstd; decoding: the Parquet readers and decoders;
+row filter: comparisons inside the reader; `FilterExec`: Arrow's filter kernels above the scan;
+aggregate: accumulators and arithmetic; allocation: mimalloc; copying: `memcpy`, `memset` and
+concatenation; scheduling: tokio, futures and locks; planning: Python, the SQL parser and the
+optimizer). Cycles per query in G, the share times the cycles above:
+
+| Cell | Processors | Wheel | Cycles G / query | decompress | decode | row filter | FilterExec | aggregate | alloc | copy | schedule | planning | other |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| q06 | 1 | base | 7.75 | 2.21 | 2.57 | 0.36 | 0.96 | 0.03 | 0.10 | 0.98 | 0.01 | 0.05 | 0.36 |
+| q06 | 1 | branch | 5.91 | 2.14 | 1.87 | 0.67 | 0.07 | 0.02 | 0.11 | 0.57 | 0.02 | 0.05 | 0.25 |
+| q06 | 4 | base | 10.08 | 1.85 | 3.73 | 0.36 | 1.56 | 0.04 | 0.11 | 1.88 | 0.01 | 0.03 | 0.29 |
+| q06 | 4 | branch | 5.78 | 2.10 | 1.62 | 0.69 | 0.05 | 0.04 | 0.20 | 0.54 | 0.03 | 0.05 | 0.35 |
+| q06 | 16 | base | 15.99 | 2.25 | 5.98 | 0.54 | 2.65 | 0.06 | 0.21 | 3.47 | 0.03 | 0.03 | 0.40 |
+| q06 | 16 | branch | 5.96 | 2.13 | 1.63 | 0.71 | 0.05 | 0.05 | 0.24 | 0.56 | 0.04 | 0.05 | 0.36 |
+| sum4 | 1 | base | 5.46 | 2.22 | 1.89 | 0.01 | 0.00 | 0.32 | 0.09 | 0.54 | 0.02 | 0.05 | 0.25 |
+| sum4 | 1 | branch | 4.73 | 1.97 | 1.63 | 0.00 | 0.00 | 0.29 | 0.07 | 0.42 | 0.01 | 0.05 | 0.21 |
+| sum4 | 4 | base | 6.71 | 2.17 | 2.44 | 0.01 | 0.00 | 0.51 | 0.11 | 1.01 | 0.03 | 0.04 | 0.26 |
+| sum4 | 4 | branch | 4.91 | 1.99 | 1.50 | 0.00 | 0.00 | 0.27 | 0.13 | 0.48 | 0.03 | 0.05 | 0.36 |
+| sum4 | 16 | base | 9.30 | 1.89 | 4.02 | 0.01 | 0.00 | 0.83 | 0.17 | 1.95 | 0.03 | 0.03 | 0.21 |
+| sum4 | 16 | branch | 5.18 | 2.07 | 1.55 | 0.01 | 0.00 | 0.28 | 0.14 | 0.62 | 0.04 | 0.04 | 0.34 |
+| q01 | 1 | base | 26.69 | 2.14 | 6.49 | 0.19 | 0.08 | 9.31 | 0.29 | 2.59 | 0.03 | 0.03 | 5.15 |
+| q01 | 1 | branch | 28.86 | 2.34 | 6.87 | 0.12 | 0.06 | 10.16 | 0.35 | 2.83 | 0.03 | 0.03 | 5.66 |
+| q01 | 4 | base | 29.48 | 2.15 | 7.25 | 0.21 | 0.06 | 10.41 | 0.38 | 3.30 | 0.03 | 0.03 | 5.22 |
+| q01 | 4 | branch | 24.86 | 2.14 | 5.44 | 0.12 | 0.07 | 8.85 | 0.62 | 1.74 | 0.02 | 0.02 | 5.49 |
+| q01 | 16 | base | 38.60 | 2.20 | 9.65 | 0.19 | 0.08 | 14.47 | 0.58 | 5.40 | 0.04 | 0.04 | 5.33 |
+| q01 | 16 | branch | 27.15 | 2.20 | 5.59 | 0.14 | 0.05 | 10.15 | 1.03 | 1.98 | 0.05 | 0.03 | 5.54 |
+
+What the branch removed, at 16 processors:
+
+- **Decoding and copying** fell from 5.98 G and 3.47 G to 1.63 G and 0.56 G on Q6, and from 4.02 G
+  and 1.95 G to 1.55 G and 0.62 G on sum4. The base decoded 65,536-row batches on 16 partitions at
+  once and its Parquet predicate cache copied every cached row; the post-decode path and the
+  4,096-row batch (section 8) take that away, and the cycles per instruction fall with it.
+- **`FilterExec`** fell from 2.65 G to 0.05 G on Q6: the filter is exact and applied once.
+- **The row filter** grew from 0.54 G to 0.71 G on Q6, because the decimal leaves now run in the
+  reader instead of above it.
+
+What is left. Decompression is about 2.1 G per query on every wheel and every processor count,
+and is now 36 to 41 % of the branch's cycles on Q6 and sum4: the files are zstd, and the reader
+does not decompress them faster. Decoding is about 1.6 G. DuckDB's Q6 takes 5.77 G at 16
+processors against the branch's 5.96 G.
+
+Measured above the scan and not changed: Q1's aggregate, `DecimalSumGroups` and
+`DecimalAvgGroups` with their arithmetic, takes 10.2 G at one processor and 10.2 G at 16 on the
+branch; on the base it grows from 9.3 G at one processor to 14.5 G at 16. It is a third of Q1's
+cycles; sum4's `sum_decimal::exact_total` takes 0.3 G. Q1 at one processor reads 8 % more cycles on
+the branch at load 43 for the same instructions (80.34 G against 80.76 G); earlier rounds at load
+35 to 39 had it equal (7.727 s and 7.658 s).
 
 ## 5. Targets
 
-The target table, with DuckDB in the same minute and the load, follows in a later commit of this
-pull request.
+`l16`, best of 5 in two alternating rounds, DuckDB in the same rounds. Three runs: the final wheel
+at load 47 to 75, the earlier wheel at load 30 to 43, and the earlier wheel at load 15 to 17 for
+the 16-processor cells. Seconds.
+
+| Cell | Target | Base | Branch | DuckDB | Load | Met |
+|---|---|---:|---:|---:|---|---|
+| Q6, 16 processors, wall | ≤ 0.20 | 0.555 | 0.166 | 0.142 | 47–75 | yes |
+| | | 0.441 | 0.149 | 0.153 | 30–43 | yes |
+| | | 0.574 | 0.169 | 0.161 | 15–17 | yes |
+| Q6, 16 processors, user + system | ≤ 2.4 | 4.36 | 1.83 | 1.68 | 47–75 | yes |
+| | | 3.83 | 1.75 | 1.66 | 30–43 | yes |
+| Q6, 1 processor | ≤ 1.8 | 2.135 | 1.500 | 1.362 | 46–73 | yes |
+| | | 2.033 | 1.780 | 1.277 | 31–44 | yes |
+| sum4, 16 processors, wall | ≤ 0.18 | 0.346 | 0.188 | 0.144 | 47–75 | no |
+| | | 0.318 | 0.184 | 0.126 | 30–43 | no |
+| | | 0.354 | 0.159 | 0.143 | 15–17 | yes |
+| decode, 16 processors, user | ≤ 1.5 | 2.41 | 1.37 | – | 47–75 | yes |
+| | | 2.00 | 1.36 | – | 30–43 | yes |
+| order point lookup, 16 processors | within 5 % at the median | 0.016 | 0.015 | 0.028 | 47–75 | yes |
+| order point lookup, 1 processor | within 5 % | 0.013 | 0.012 | 0.022 | 46–70 | yes |
+| `count(*)`, 16 processors | within 5 % | 0.007 | 0.007 | 0.002 | 48–75 | yes |
+| Q1, 16 processors | measure | 1.260 | 0.742 | 0.449 | 47–75 | – |
+| Q1, 1 processor | measure | 7.069 | 6.863 | 4.657 | 46–74 | – |
+
+DuckDB answers `decode`, the counts of four columns, from the file's statistics.
+
+sum4 at 16 processors meets 0.18 s only on a quiet host. At load 30 and above it reads 0.184 to
+0.188 s, 1.3 to 1.5 times DuckDB in the same rounds; its cycles per query are 5.18 G against
+DuckDB's 5.92 G (section 4), so the gap is wall time under contention, not work.
+
+Q6 on `l1` and `l1000` against `l16` at 16 processors, three alternations of the final wheel in
+the same minute, and the earlier rounds (the layouts round's `l1000` cells overlapped another test run
+on the same host and were rerun):
+
+| Run | Load | `l16` | `l1` | `l1000` | `l1` / `l16` | `l1000` / `l16` |
+|---|---|---:|---:|---:|---:|---:|
+| final wheel, alternation 1 | 71–74 | 0.166 | 0.199 | 0.249 | 1.20 | 1.50 |
+| final wheel, alternation 2 | 74–76 | 0.162 | 0.178 | 0.206 | 1.10 | 1.27 |
+| final wheel, alternation 3 | 76–77 | 0.181 | 0.208 | 0.265 | 1.15 | 1.46 |
+| earlier wheel, layouts round | 17–53 | 0.153 | 0.169 | – | 1.10 | – |
+| earlier wheel, `l1000` rerun | 24–29 | 0.190 | – | 0.207 | – | 1.09 |
+| earlier wheel, partition run | 25–31 | 0.231 | 0.314 | 0.327 | 1.36 | 1.42 |
+
+The target holds for `l1` and fails for `l1000` on a loaded host. `l1000` costs more processor
+time per query: 17.0 G instructions and 7.7 G cycles against 15.3 G and 6.1 G for `l16`, 2.33 s
+against 1.86 s at load 72 to 74. The extra 1.6 G cycles are dictionary decoding (each of the 1,138
+files carries its own dictionaries, +0.17 G), copying and zeroing (+0.28 G), allocation (+0.26 G),
+scheduling (+0.18 G) and per-file setup in the reader: field-id maps, schema filtering, the
+`INT96` visitor and hashing (about +0.2 G). With 25 % more work, the 16-processor wall time cannot
+stay within 1.2 times once the processors are contended. This is not fixed here (section 9).
 
 ## 6. Merge-on-read and memory
 
-The merge-on-read cells and the memory figures follow in a later commit of this pull request.
+Three merge-on-read copies of `l16`: `mor_pos` (format 2, position deletes of the rows with
+`l_orderkey % 100 = 7`, 26 data files and 26 delete files), `mor_dv` (format 3, the same rows as
+deletion vectors), and `mor_eqk` (format 2, 32 data files, one equality-delete file of 60 order
+keys, `l_orderkey % 1000000 = 7`, written by
+[equality_delete_bed.rs](../../crates/repark-iceberg/tests/equality_delete_bed.rs)). Best of 5 in
+two alternating rounds, seconds; `count(*)` on the final wheel, the other cells on the wheel
+before the batch-size change of section 8, which they do not reach.
+
+| Table | Cell | 1 processor, base → branch | 4 processors | 16 processors | Load |
+|---|---|---|---|---|---|
+| `mor_pos` | `count(*)` | 0.083 → 0.083 | 0.041 → 0.037 | 0.027 → 0.025 | 43–44 |
+| `mor_pos` | Q6 | 2.292 → 1.707 | 0.849 → 0.485 | 0.452 → 0.183 | 18–24 |
+| `mor_pos` | sum4 | 1.561 → 1.589 | 0.554 → 0.461 | 0.307 → 0.169 | 18–24 |
+| `mor_dv` | `count(*)` | 0.041 → 0.043 | 0.022 → 0.021 | 0.022 → 0.024 | 44–45 |
+| `mor_dv` | Q6 | 2.255 → 1.689 | 0.829 → 0.470 | 0.485 → 0.206 | 17–21 |
+| `mor_dv` | sum4 | 1.561 → 1.527 | 0.534 → 0.417 | 0.329 → 0.167 | 17–21 |
+| `mor_eqk` | `count(*)` | 2.486 → 2.591 | 0.706 → 0.726 | 0.263 → 0.261 | 42–50 |
+| `mor_eqk` | Q6 | 4.511 → 3.953 | 1.398 → 1.145 | 0.607 → 0.372 | 23–32 |
+| `mor_eqk` | sum4 | 3.789 → 3.786 | 1.165 → 1.085 | 0.497 → 0.334 | 23–32 |
+
+The cells where the branch reads slower are within the noise of these loads. At one processor the
+instructions and cycles per `count(*)` are equal: 33.375 G and 33.390 G instructions on `mor_eqk`,
+0.305 G and 0.307 G on `mor_dv`, 0.564 G and 0.566 G on `mor_pos`, with cycles within 2 % either
+way. Six more alternations of `mor_dv` `count(*)` at 16 processors give a median of 0.0213 s
+before and 0.0188 s after. The first branch wheel did read `count(*)` slower at 16 processors,
+0.027 s against 0.022 s on `mor_pos`: a scan that reads no column decoded 4,096-row batches, and
+base with 4,096-row batches read the same 0.025 s. Section 8 keeps the session batch for such
+scans.
+
+**Equality deletes cost rows × keys when the key is not read.** A first bed deleted one order in
+a hundred, 150,000 keys. A `count(*)`, Q6 or sum4 does not project `l_orderkey`, so the reader
+cannot use its key-set path and ANDs one `l_orderkey <> k` leaf per key into the row filter. No
+`count(*)` finished in 300 s, on base or on the branch. A bed of 600 keys took 3.5 s on 8
+processors, 23 s of processor time. This is unchanged by this branch and is left for the owner
+(section 9).
+
+Memory, peak resident set of one process running one cell three times, 16 processors, load 54 to 71:
+
+| Table | Cell | Base MB | Branch MB |
+|---|---|---:|---:|
+| `l16` | `count(*)` | 169 | 175 |
+| `l16` | sum4 | 638 | 578 |
+| `l16` | Q6 | 1,115 | 574 |
+| `l16` | Q1 | 892 | 701 |
+| `l20000` | `count(*)` | 539 | 542 |
+| `l20000` | sum4 | 939 | 994 |
+| `l20000` | Q6 | 1,009 | 943 |
+| `l20000` | Q1 | 1,098 | 925 |
+| `mor_pos` | Q6, 16 processors | 1,394 | 823 |
+| `mor_eqk` | Q6, 16 processors | 1,315 | 787 |
+
+Smaller batches and the post-decode path lower the peak on every filtered cell. `l20000` sum4 rises
+6 %. In the ten timing processes of each wheel that ran sum4 on `l20000` at 16 processors, beside
+Q6, the peaks span 872 to 1,108 MB on base and 966 to 1,089 MB on the branch, so the rise is inside
+the run-to-run spread.
 
 ## 7. The differential
 
@@ -278,6 +554,22 @@ columns. The run fails if no filter was applied only by the reader,
 or if no table read on more partitions than files was split. `SCAN_DIFFERENTIAL_SEED`,
 `SCAN_DIFFERENTIAL_TABLES` and `SCAN_DIFFERENTIAL_FILTERS` widen it.
 
+On the final code the default run, seeds 1 to 12, built 12 tables of 62 data files, applied 480
+filters, 138 of them only in the reader, and compared 4,587,550 rows; 3,501 rows were NaN rows lost
+to statistics pruning, and 6 of the 6 tables read with more partitions than files had a file split.
+A wide run, `SCAN_DIFFERENTIAL_SEED=13 SCAN_DIFFERENTIAL_TABLES=100 SCAN_DIFFERENTIAL_FILTERS=40`,
+built 100 tables of 500 data files, applied 4,000 filters, 1,234 of them only in the reader, and
+compared 38,270,968 rows, 6,682 of them NaN rows lost to pruning; 55 of the 55 tables read with
+more partitions than files had a file split.
+
+Three defects planted one at a time, each caught at seed 1 within a second of reading:
+
+| Plant | Where | First failure |
+|---|---|---|
+| Drop the `IS NOT NULL` guard of a negated leaf | `sql_exact.rs` | `NOT ((NOT (st['a'] < 5)) AND …)`: 6,316 rows against 6,251 |
+| Double each piece's length | `balance.rs` | 14,162 rows against 10,127, the pushed read has an extra row |
+| Do not advance the row-group base before skipping a row group | `reader.rs`, position deletes | 10,196 rows against 10,199, the pushed read lacks a live row |
+
 ## 8. The read batch size
 
 The reader decoded batches of the session batch size, 65,536 rows by default
@@ -303,3 +595,21 @@ Measured with `perf stat`, per query, one processor, the same minute (load 31 to
 This is also the cost of the metrics when nobody asks for them: 0.01 % of the instructions. The
 counters are per file and per row group, and the clocks are read once per batch and per file, never
 per row.
+
+## 9. Left for the owner
+
+- **`iceberg.*` options in RePark sessions.** A RePark session does not register
+  `IcebergScanOptions`, so `iceberg.read_batch_size`, `iceberg.multi_partition_scan`,
+  `iceberg.data_file_concurrency` and `iceberg.row_selection_enabled` are accepted by `SET` and
+  `conf.set` and have no effect; a RePark session runs the defaults. This was so before this
+  branch for the three older keys.
+- **NaN rows and statistics pruning.** Kept as Spark 4.1.2 with Iceberg 1.11.0 answers them
+  (section 2). DataFusion's own filter would keep those rows; the native door follows the same
+  scan.
+- **Float, double, timestamp and binary filters** still run twice, in the reader and above it.
+- **Equality deletes whose key is not projected** cost rows × keys (section 6): the reader ANDs
+  one leaf per key into its row filter instead of reading the key column and probing its key set.
+- **`l1000` against `l16`** (section 5): per-file costs in the reader.
+- **`repark-distributed`** replaces the scan with a plain Parquet read of its file groups; it now
+  applies the scan's exact filters, and, as before this branch, it does not apply deletes.
+

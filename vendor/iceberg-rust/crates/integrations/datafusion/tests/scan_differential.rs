@@ -208,6 +208,9 @@ fn lost_to_pruning(
     let mut lost = 0;
     let mut cursor = 0;
     for row in expected {
+        if let Some(extra) = found.get(cursor).filter(|candidate| *candidate < row) {
+            return Err(format!("the split, pushed read has the extra row {extra}"));
+        }
         if found.get(cursor) == Some(row) {
             cursor += 1;
             continue;
