@@ -95,27 +95,30 @@ Crate-root test modules. `lib.rs` declares `#[cfg(test)] mod tests;`.
   (red-first vs the old refuse pin), a supplied column is kept, and `initial_default`
   reads into files missing the column.
 - `enc_1_gate.rs` — **ENC-1 fold 1 (2026-10-09):** the source-scan gate that keeps the two
-  chokepoints closed. It reads every Rust source under `crates/`, drops test code
-  (`tests/`, `benches/`, `#[cfg(test)]` items and modules, and every module a test module
-  declares) and comment lines, and fails when product code builds a catalog
-  (`MemoryCatalogBuilder`, `GlueCatalogBuilder`, `S3TablesCatalogBuilder`, `impl Catalog
-  for`), a table handle (`Table::builder()`, `StaticTable::`,
-  `StagedTableTransaction::begin_create`) or a `FileIO` (`FileIOBuilder::new`,
-  `FileIO::new_with_`, `FileIO::from_path`, `file_io_for_location(`) outside the files the
-  list names. Reason: a catalog that does not pass `EncryptionGuardCatalog::install`, or a
-  table handle or `FileIO` built beside it, is a write path the guard does not see. An
-  allowance that no longer matches also fails, so the list stays exact. A second test
-  holds that each of the three builders returns through the guard. The allowed files and
-  why: `builders.rs` and `cache_wiring.rs` build the three catalogs and return them
-  guarded; `provider.rs` (`NamespaceScopedCatalog`) and `append_fence.rs` (`AppendFence`)
-  wrap a catalog that is already guarded and delegate every table call to it;
+  chokepoints closed. It reads every Rust source under `crates/` outside `examples/` and
+  `target/`, drops test code (`tests/`, `benches/`, `#[cfg(test)]` modules, and every module
+  a test module declares) and comment lines, and fails when product code builds a catalog
+  (`MemoryCatalogBuilder`, `GlueCatalogBuilder`, `S3TablesCatalogBuilder`,
+  `HadoopCatalog::new`, `impl Catalog for`), a table handle (`Table::builder()`,
+  `StaticTable::`, `StagedTableTransaction::begin_create`) or a `FileIO` (`FileIOBuilder::new`,
+  `FileIO::new_with_`, `FileIO::from_path`, `file_io_for_location(`, `file_io_from(`) outside
+  the files the list names. Reason: a catalog that does not pass
+  `EncryptionGuardCatalog::install`, or a table handle or `FileIO` built beside it, is a write
+  path the guard does not see. An allowance that no longer matches also fails, so the list
+  stays exact. A second test holds that each of the four catalog loads in `builders.rs`
+  returns through the guard. The allowed files and why: `builders.rs` builds the three
+  catalogs and also the local `HadoopCatalog`, and returns them guarded; `cache_wiring.rs`
+  wires the caches into the three builders; `provider.rs` (`NamespaceScopedCatalog`) and
+  `append_fence.rs` (`AppendFence`) wrap a catalog that is already guarded and delegate every
+  table call to it;
   `session_tables/mod.rs` (`SessionTablesCatalog`, `OneTableCatalog`, ICE-HELD-FRAME-SNAPSHOT-1
   unit 1a, owner 2026-11-20) on three conditions, each held by tests named in its map: they
   wrap the guarded handle only, a refused commit records nothing, and a map-served table
   behaves as a fresh guarded load;
   `output_spec.rs` builds a read-only table view; `iceberg_path.rs` builds a read-only
   `StaticTable`; `location.rs` builds the `FileIO` a staged create receives, and its three
-  callers hand it to `begin_staged_create` or to the read-only path table.
+  callers hand it to `begin_staged_create` or to the read-only path table; `builders.rs` and
+  `location.rs` are the two callers of `file_io_from(`.
   Fold 2 (2026-10-09): the scan also names the qualified spellings the verifier's mutant
   used (`<iceberg::table::Table>::builder()`, `table::TableBuilder`, an import alias of
   `Table`). The gate stays textual: it matches spellings, not resolved paths, so a new

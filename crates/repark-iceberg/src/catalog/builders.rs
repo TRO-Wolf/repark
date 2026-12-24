@@ -14,13 +14,13 @@ use tracing::Instrument;
 
 use crate::catalog::cache_wiring::wire_caches;
 use crate::catalog::caches::{CatalogCaches, IcebergCacheSettings};
-use crate::catalog::counting_storage::{
-    CountingStorageFactory, glue_default_storage_factory, s3tables_default_storage_factory,
-};
 use crate::catalog::encryption_guard::{EncryptionGuardCatalog, glue_place, s3tables_place};
 use crate::catalog::hadoop::{HadoopCatalog, TableStorageFactory};
 use crate::catalog::location::{file_io_from, storage_factory_for_location};
 use crate::catalog::service_names::ServiceNames;
+use crate::catalog::{
+    CountingStorageFactory, glue_default_storage_factory, s3tables_default_storage_factory,
+};
 
 /// Build the AWS-free in-memory catalog over `warehouse` for local development and tests.
 /// # Errors
@@ -125,8 +125,18 @@ pub(crate) async fn path_catalog(
         .load("hadoop", view_props)
         .await
         .map_err(iceberg_to_datafusion)?;
-    HadoopCatalog::new(warehouse, root, caches, props, file_io, views)
-        .map_err(iceberg_to_datafusion)
+    HadoopCatalog::new(
+        warehouse,
+        root,
+        caches.metadata_cache(),
+        caches.manifest_cache_bytes(),
+        caches.footer_cache(),
+        caches.io_counters(),
+        props,
+        file_io,
+        views,
+    )
+    .map_err(iceberg_to_datafusion)
 }
 
 /// Build the AWS Glue catalog from `props`.
