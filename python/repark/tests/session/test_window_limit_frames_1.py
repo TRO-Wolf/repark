@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -20,12 +20,14 @@ _HIGH_KEY = 5
 _LOW_KEY = 1
 _HIGH_IDS = range(400)
 _LOW_IDS = range(1000, 1200)
+_EVERY_ROW_BEFORE = 10**6
 _FRAMES = [
     ("ROWS BETWEEN 2 PRECEDING AND CURRENT ROW", 2, 0),
     ("ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING", 0, 2),
     ("ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING", 1, 1),
+    ("ROWS UNBOUNDED PRECEDING", _EVERY_ROW_BEFORE, 0),
 ]
-_FRAME_IDS = ["two_preceding", "two_following", "one_each_side"]
+_FRAME_IDS = ["two_preceding", "two_following", "one_each_side", "running_rows"]
 _QUERY = "SELECT id, sum(id) OVER (PARTITION BY k ORDER BY id {frame}) AS s FROM wl_rows"
 _WINDOW_NODE = "WindowAggExec"
 
@@ -59,6 +61,22 @@ def native() -> Iterator[Any]:
 def _expected(identity: int, before: int, after: int) -> int:
     ids = _LOW_IDS if identity in _LOW_IDS else _HIGH_IDS
     return sum(range(max(identity - before, ids[0]), min(identity + after, ids[-1]) + 1))
+
+
+def _first_id(identity: int) -> int:
+    return (_LOW_IDS if identity in _LOW_IDS else _HIGH_IDS)[0]
+
+
+def _position(identity: int) -> int:
+    return identity - _first_id(identity) + 1
+
+
+def _previous(identity: int) -> int | None:
+    return None if identity == _first_id(identity) else identity - 1
+
+
+def _running(identity: int) -> int:
+    return _expected(identity, _EVERY_ROW_BEFORE, 0)
 
 
 def _spark_door(spark: ReparkSession, source: Path, text: str) -> list[tuple[Any, ...]]:
@@ -126,6 +144,26 @@ def test_frame_calls_over_a_limited_window_keep_every_row_its_whole_frame(
         ]
         assert [len(answer) for answer in answers] == [_LIMIT] * len(answers)
         assert [_wrong(answer, 2, 0) for answer in answers] == [[]] * len(answers)
+
+
+def test_ranking_and_running_columns_of_the_frame_api_keep_their_values_under_a_limit(
+    spark: ReparkSession, source: Path
+) -> None:
+    frame = spark.read.parquet(str(source))
+    window = Window.partitionBy("k").orderBy("id")
+    cells: list[tuple[Any, Callable[[int], int | None]]] = [
+        (sf.row_number().over(window), _position),
+        (sf.rank().over(window), _position),
+        (sf.lag("id").over(window), _previous),
+        (sf.sum("id").over(window), _running),
+    ]
+    for column, due in cells:
+        for _ in range(_RUNS):
+            rows = [
+                tuple(row) for row in frame.select("id", column.alias("s")).limit(_LIMIT).collect()
+            ]
+            assert len(rows) == _LIMIT
+            assert [row for row in rows if row[1] != due(int(row[0]))] == []
 
 
 def test_an_insert_of_a_limited_window_stores_true_window_values(

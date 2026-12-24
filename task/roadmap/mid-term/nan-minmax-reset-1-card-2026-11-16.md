@@ -137,3 +137,28 @@ the card had them by reading: they leave the engine at RePark's default.
 
 The unit's step 0 list has one more key. A cure at the reset path, as the append of 17 November reads it, closes
 every key at once. The status is unchanged: its own unit, not label-blocking (owner, 2026-11-16).
+
+## Append (2026-12-24, second): the window-limit key joins the class
+
+DataFusion 54.1's push of a limit below a window, together with its copy of a top-N sort under a hash
+repartition, returns wrong window values under a `LIMIT` without `ORDER BY`
+(`docs/spark-sql-iceberg-parity.md`, the paragraph on the window limit). RePark now sets
+`optimizer.enable_window_limits = false`, and the key has this card's gap. Measured on the hosted wheel of
+that change, on both doors, on the plan of
+`SELECT id, sum(id) OVER (PARTITION BY k ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) FROM w LIMIT 9`:
+
+| Step | A fetch below the window |
+|---|---|
+| a new session | no |
+| `RESET datafusion.optimizer.enable_window_limits` | yes |
+| `SET` of the key to `true`, then to `false` | no |
+| Spark door only: a bare `RESET` | no |
+| Spark door only: `RESET ALL` | no |
+| Spark door only: `spark.conf.unset` of the key | no |
+| native door: a bare `RESET` (refused, `ParseException`) | no |
+| native door: `RESET ALL` (refused, `IllegalArgumentException`) | no |
+
+With the fetch below the window the wrong values are back: after the `RESET` of the key the statement gave a
+wrong sum in 15 of 30 runs on the Spark door and in 16 of 30 on the native door (four processors), where a new
+session gave none in 30. There is no umbrella key for this one. The unit's step 0 list has one more key; the
+status is unchanged.

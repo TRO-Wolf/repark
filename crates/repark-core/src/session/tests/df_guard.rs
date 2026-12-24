@@ -819,7 +819,7 @@ async fn only_its_own_key_turns_the_join_dynamic_filter_on() {
 }
 
 const WINDOW_LIMIT_KEY: &str = "datafusion.optimizer.enable_window_limits";
-const WINDOW_LIMIT_FRAMES: [(&str, i64, i64); 3] = [
+const WINDOW_LIMIT_FRAMES: [(&str, i64, i64); 4] = [
     (
         "sum(id) OVER (PARTITION BY k ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)",
         2,
@@ -834,6 +834,11 @@ const WINDOW_LIMIT_FRAMES: [(&str, i64, i64); 3] = [
         "sum(id) OVER (PARTITION BY k ORDER BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)",
         1,
         1,
+    ),
+    (
+        "sum(id) OVER (PARTITION BY k ORDER BY id ROWS UNBOUNDED PRECEDING)",
+        i64::MAX,
+        0,
     ),
 ];
 
