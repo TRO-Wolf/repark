@@ -138,7 +138,7 @@ def made_up_denial(action: str, resource: str) -> str:
         f"User: arn:aws:sts::{ACCOUNT}:assumed-role/{ROLE}/{SESSION_NAME} is not authorized to "
         f"perform: s3tables:{action} on resource: {resource} because no identity-based policy "
         f"allows the s3tables:{action} action; the role arn:aws:iam::{ACCOUNT}:role/{ROLE} "
-        f"has no statement for {resource.rpartition('/')[2]}"
+        f"of the account {ACCOUNT} has no statement for {resource.rpartition('/')[2]}"
     )
 
 
@@ -445,6 +445,7 @@ def test_a_denial_leaves_nothing_of_the_account_in_records_summary_or_failures(
     assert len(notices) == 2
     assert all("AccessDeniedException: User: <sts-arn>" in notice for notice in notices)
     assert all(notice.endswith("has no statement for <absent-bucket>") for notice in notices)
+    assert all("of the account <ACCOUNT> has" in notice for notice in notices)
     refused = [record for record in records if record["service_error"]]
     assert {record["service_error"] for record in refused} == {"AccessDeniedException"}
     assert failures(records) == []
