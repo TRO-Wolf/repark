@@ -618,3 +618,62 @@ fn two_databases(request: &str) -> Reply {
     };
     Reply::error(400, DENIED, &format!("no glue:{action}"))
 }
+
+async fn later_namespace(root: &TempDir) -> (Arc<RefusingCatalog>, SessionContext) {
+    let (refusing, catalog) = catalog_with(root, &["own"]).await;
+    let ctx = session_over(catalog).await;
+    refusing
+        .create_namespace(&levels("later"), HashMap::new())
+        .await
+        .expect("namespace");
+    add_table(refusing.as_ref(), root, "later", "t").await;
+    refusing.take_calls();
+    (refusing, ctx)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_namespace_created_after_the_start_resolves_with_one_check() {
+    let root = TempDir::new().expect("tempdir");
+    let (refusing, ctx) = later_namespace(&root).await;
+    assert_eq!(answer(&ctx, "ice.later.t").await.expect("rows"), 0);
+    assert_eq!(
+        refusing.take_calls(),
+        counted(&[("load_table", 1), ("namespace_exists", 1)])
+    );
+    assert_eq!(answer(&ctx, "ice.later.t").await.expect("rows"), 0);
+    assert_eq!(refusing.take_calls(), counted(&[("load_table", 1)]));
+    assert_eq!(answer(&ctx, "ice.own.t").await.expect("rows"), 0);
+    assert_eq!(refusing.take_calls(), counted(&[("load_table", 1)]));
+    let names = ctx.catalog("ice").expect("catalog").schema_names();
+    assert_eq!(names.iter().filter(|name| *name == "later").count(), 1);
+    let absent = answer(&ctx, "ice.absent.t").await.expect_err("absent");
+    assert!(absent.to_string().contains("not found"), "{absent}");
+    let calls = refusing.take_calls();
+    assert!(!calls.contains_key("load_table"), "{calls:?}");
+    assert!(calls.contains_key("namespace_exists"), "{calls:?}");
+    assert!(
+        ctx.catalog("ice")
+            .expect("catalog")
+            .schema("absent")
+            .is_none()
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn threads_of_one_session_resolve_a_later_namespace_to_one_schema() {
+    let root = TempDir::new().expect("tempdir");
+    let (_, ctx) = later_namespace(&root).await;
+    let readers: Vec<_> = (0..8)
+        .map(|_| {
+            let ctx = ctx.clone();
+            tokio::spawn(async move { answer(&ctx, "ice.later.t").await })
+        })
+        .collect();
+    for reader in readers {
+        assert_eq!(reader.await.expect("joined").expect("rows"), 0);
+    }
+    let catalog = ctx.catalog("ice").expect("catalog");
+    let first = catalog.schema("later").expect("later");
+    let again = catalog.schema("later").expect("later");
+    assert!(Arc::ptr_eq(&first, &again));
+}

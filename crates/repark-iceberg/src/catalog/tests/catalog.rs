@@ -213,24 +213,22 @@ fn fork_patch_in_effect_deletefilter_is_public() {
 
 // === AWS builder tests ===
 
-/// A missing `warehouse` fails loud and names the key, before the fork builder runs.
 #[tokio::test]
-async fn glue_catalog_missing_warehouse_names_the_key() {
-    let err = glue_catalog(&HashMap::new()).await.unwrap_err();
-    let msg = err.to_string();
-    assert!(msg.contains("warehouse"), "error must name the key: {msg}");
-    assert!(msg.contains("Glue"), "error must name the surface: {msg}");
-}
-
-/// A present-but-blank `warehouse` is rejected the same way.
-#[tokio::test]
-async fn glue_catalog_blank_warehouse_names_the_key() {
-    let props = HashMap::from([(GLUE_CATALOG_PROP_WAREHOUSE.to_string(), "   ".to_string())]);
-    let err = glue_catalog(&props).await.unwrap_err();
-    assert!(
-        err.to_string().contains("warehouse"),
-        "blank warehouse must be rejected naming the key: {err}"
-    );
+async fn glue_catalog_registers_without_a_warehouse_as_iceberg_does() {
+    for warehouse in [None, Some("   ")] {
+        let mut props = HashMap::from([
+            ("region_name".to_string(), "us-east-2".to_string()),
+            ("aws_access_key_id".to_string(), "AKIAEXAMPLE".to_string()),
+            ("aws_secret_access_key".to_string(), "secret".to_string()),
+        ]);
+        if let Some(blank) = warehouse {
+            props.insert(GLUE_CATALOG_PROP_WAREHOUSE.to_string(), blank.to_string());
+        }
+        let catalog = glue_catalog(&props)
+            .await
+            .expect("a Glue catalog registers without a warehouse");
+        assert_eq!(catalog.name(), "glue");
+    }
 }
 
 /// Glue constructs offline with `warehouse` set and forwards unrecognized props through.
