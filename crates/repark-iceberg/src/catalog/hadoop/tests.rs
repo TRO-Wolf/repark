@@ -23,6 +23,7 @@ mod lost;
 mod races;
 #[cfg(unix)]
 mod recreated;
+mod refused;
 
 struct Bed {
     warehouse: TempDir,

@@ -8,6 +8,8 @@ use async_trait::async_trait;
 use datafusion::datasource::MemTable;
 use datafusion::error::Result;
 use datafusion::prelude::SessionContext;
+use datafusion::sql::sqlparser::dialect::GenericDialect;
+use datafusion::sql::sqlparser::parser::Parser;
 use iceberg::spec::FormatVersion;
 use iceberg::table::Table;
 use iceberg::{
@@ -21,6 +23,7 @@ use crate::catalog::{CatalogCaches, IcebergCacheSettings, hadoop_catalog};
 use super::concurrency::concurrency_from_ctx;
 use super::faulty_storage_tests::{Fault, Faults, FaultyFactory};
 use super::merge::execute_merge;
+use super::meta_delete::{try_meta_delete_target, try_metadata_delete};
 use super::row_level_tests::{
     Fixture, PLAIN, Row, Shape, arrow_schema, batch, files_under, fixture, fixture_in, fixture_on,
     merge, merged, register_changes, seeded, session_with, unchanged,
@@ -44,6 +47,7 @@ enum Statement {
     Overwrite,
     Append,
     Replace,
+    MetaDelete,
 }
 
 const ROW_LEVEL: [Statement; 5] = [
@@ -118,12 +122,20 @@ impl Statement {
                 .await
                 .map(|_| ())
             }
+            Self::MetaDelete => {
+                let text = "DELETE FROM ice.sales.t WHERE id < 100";
+                let parsed = Parser::parse_sql(&GenericDialect {}, text).expect("parse");
+                let target = try_meta_delete_target(&parsed[0])?.expect("a delete");
+                assert!(try_metadata_delete(&table.catalog, &target, false).await?);
+                Ok(())
+            }
         }
     }
 
     fn rows(self) -> Vec<Row> {
         match self {
             Self::Delete | Self::DeleteIn => seeded(|id| (id % 10 != 3).then(|| unchanged(id))),
+            Self::MetaDelete => seeded(|id| (id >= 100).then(|| unchanged(id))),
             Self::Merge => merged(),
             Self::Update | Self::UpdateIn => {
                 let mut rows = merged();
@@ -375,6 +387,7 @@ async fn an_insert_whose_last_row_fails_leaves_no_file() {
 enum Reply {
     Refused,
     Fails,
+    Invalid,
     RefusedThenFails,
     LostBeforeLanding,
     LostAfterLanding,
@@ -483,6 +496,7 @@ impl Catalog for ReplyingCatalog {
             Reply::Fails | Reply::RefusedThenFails => {
                 Err(Error::new(ErrorKind::Unexpected, "the request failed"))
             }
+            Reply::Invalid => Err(Error::new(ErrorKind::DataInvalid, "the request failed")),
             Reply::LostBeforeLanding => Err(unknown()),
             Reply::LostAfterLanding => {
                 self.inner.update_table(commit).await?;
@@ -551,7 +565,7 @@ async fn replying_in(
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_refused_commit_leaves_no_file() {
-    for statement in statements() {
+    for statement in statements().chain([Statement::MetaDelete]) {
         for shape in statement.shapes() {
             let (table, _) = replying(shape, Reply::Refused).await;
             let before = table.every_file();
@@ -566,7 +580,7 @@ async fn a_refused_commit_leaves_no_file() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_commit_error_that_proves_no_refusal_keeps_the_files() {
-    for reply in [Reply::Fails, Reply::RefusedThenFails] {
+    for reply in [Reply::Fails, Reply::RefusedThenFails, Reply::Invalid] {
         for statement in statements() {
             for shape in statement.shapes() {
                 let (table, catalog) = replying(shape, reply).await;
@@ -594,16 +608,8 @@ async fn a_statement_that_loses_a_race_in_the_local_catalog_leaves_no_file() {
         for shape in statement.shapes() {
             let warehouse = TempDir::new().expect("warehouse");
             let root = warehouse.path().to_path_buf();
-            let open = || async {
-                let properties =
-                    HashMap::from([("metadata-naming".to_string(), "hadoop".to_string())]);
-                let caches = CatalogCaches::new(IcebergCacheSettings::default());
-                let text = root.to_str().expect("utf-8");
-                let opened = hadoop_catalog(text, &root, &caches, &properties).await;
-                opened.expect("local catalog")
-            };
-            let table = fixture_in(shape, warehouse, open().await).await;
-            let rival = open().await;
+            let table = fixture_in(shape, warehouse, local_catalog(&root).await).await;
+            let rival = local_catalog(&root).await;
             let (table, catalog) = replying_in(table, Reply::RivalFirst, Some(rival)).await;
             let mut expected = table.every_file();
             let ctx = session_on(&table, 1).await;
@@ -619,6 +625,61 @@ async fn a_statement_that_loses_a_race_in_the_local_catalog_leaves_no_file() {
             expected.extend(catalog.files_of_rival.lock().expect("rival").clone());
             assert_eq!(table.every_file(), expected, "{statement:?}");
             assert_eq!(table.snapshots().await, 7, "{statement:?}");
+        }
+    }
+}
+
+async fn local_catalog(root: &std::path::Path) -> Arc<dyn Catalog> {
+    let properties = HashMap::from([("metadata-naming".to_string(), "hadoop".to_string())]);
+    let caches = CatalogCaches::new(IcebergCacheSettings::default());
+    let text = root.to_str().expect("utf-8");
+    let opened = hadoop_catalog(text, root, &caches, &properties).await;
+    opened.expect("local catalog")
+}
+
+fn version_files(table: &Table) -> HashSet<PathBuf> {
+    let location = table.metadata_location().expect("location");
+    let directory = std::path::Path::new(location).parent().expect("directory");
+    std::fs::read_dir(directory)
+        .expect("metadata directory")
+        .map(|entry| entry.expect("entry").path())
+        .collect()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_statement_refused_for_a_version_gap_leaves_no_file() {
+    for statement in statements().chain([Statement::MetaDelete]) {
+        for shape in statement.shapes() {
+            let warehouse = TempDir::new().expect("warehouse");
+            let root = warehouse.path().to_path_buf();
+            let table = fixture_in(shape, warehouse, local_catalog(&root).await).await;
+            let current = table.table().await;
+            let location = current.metadata_location().expect("location");
+            let version: i32 = location
+                .rsplit_once("/v")
+                .and_then(|(_, name)| name.strip_suffix(".metadata.json"))
+                .and_then(|number| number.parse().ok())
+                .expect("a version name");
+            let later = location.replace(
+                &format!("/v{version}.metadata.json"),
+                &format!("/v{}.metadata.json", version + 2),
+            );
+            std::fs::copy(location, &later).expect("a later version");
+            let before = (table.every_file(), version_files(&current));
+            let ctx = session_on(&table, 1).await;
+            let case = format!("{statement:?} {} {:?}", shape.mode, shape.format);
+            let error = statement.run(&ctx, &table).await.expect_err(&case);
+            assert!(
+                error.to_string().contains("this commit would be lost"),
+                "{error}"
+            );
+            let after = (table.every_file(), version_files(&current));
+            assert_eq!(after, before, "{case}");
+            assert_eq!(
+                table.rows().await,
+                seeded(|id| Some(unchanged(id))),
+                "{case}"
+            );
         }
     }
 }
