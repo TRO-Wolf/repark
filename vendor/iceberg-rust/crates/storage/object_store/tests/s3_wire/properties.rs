@@ -382,3 +382,49 @@ async fn the_endpoint_forms_reach_the_bucket_path() {
          (https://HOST/bucket/f.bin)"
     );
 }
+
+#[tokio::test]
+async fn a_session_token_reaches_the_list_and_both_kinds_of_delete() {
+    let server = FakeS3::start();
+    for key in ["d/a.bin", "d/b.bin", "x.bin"] {
+        server.put_object(BUCKET, key, b"held");
+    }
+    let mut props = base_props(&server);
+    props.insert("s3.session-token".to_string(), "probe-token".to_string());
+    let io = file_io(props);
+    let swept = run(&server, io.delete_prefix(location("d"))).await;
+    let single = run(&server, io.delete(location("x.bin"))).await;
+    for lines in [&swept.lines, &single.lines] {
+        assert!(
+            lines
+                .iter()
+                .all(|line| line.contains("[signed by probe-key] [token]")),
+            "{lines:?}"
+        );
+    }
+    assert!(
+        swept
+            .lines
+            .iter()
+            .any(|line| line.starts_with("GET /bucket?list-type=2&prefix=d%2F")),
+        "{:?}",
+        swept.lines
+    );
+    assert!(
+        swept
+            .lines
+            .iter()
+            .any(|line| line.starts_with("POST /bucket/?delete")),
+        "{:?}",
+        swept.lines
+    );
+    assert_eq!(single.lines.len(), 1, "{:?}", single.lines);
+    assert!(
+        single.lines[0].starts_with("DELETE /bucket/x.bin"),
+        "{:?}",
+        single.lines
+    );
+    swept.value();
+    single.value();
+    assert!(server.keys(BUCKET).is_empty());
+}
