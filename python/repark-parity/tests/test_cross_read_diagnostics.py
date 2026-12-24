@@ -231,18 +231,18 @@ def test_fast_completion_reaps_the_waiting_watchdog(tmp_path: Path, job: str) ->
     """A quick test does not leave its delayed sampler alive or hold output pipes open."""
     environment = _prepare_processes(tmp_path)
     environment["TEST_DURATION"] = "0.001"
-    environment["TEST_DELAY"] = "1.5"
+    environment["TEST_DELAY"] = "60"
     started = time.monotonic()
     result = subprocess.run(
         ["bash", "-e", "-o", "pipefail", "-c", _cross_read_script(_text(), job)],
         cwd=tmp_path,
         env=environment,
         capture_output=True,
-        timeout=2,
+        timeout=20,
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert time.monotonic() - started < 1.0
+    assert time.monotonic() - started < 10.0
     _assert_children_reaped(tmp_path)
 
 
