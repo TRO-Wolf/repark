@@ -38,14 +38,35 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
+      - name: swap for the build
+        shell: bash
+        run: |
+          set -euo pipefail
+          free -m
+          df -h
+          target=/mnt
+          if ! mountpoint -q /mnt; then target=/; fi
+          free_gb="$(df --output=avail -BG "$target" | tail -n 1 | tr -dc 0-9)"
+          size_gb=12
+          if [ "$free_gb" -lt 40 ]; then size_gb=6; fi
+          if [ "$free_gb" -lt 24 ]; then size_gb=0; fi
+          if [ "$size_gb" -gt 0 ] && sudo dd if=/dev/zero of="$target/timing-swap" bs=1M count="$((size_gb * 1024))" status=none && sudo chmod 600 "$target/timing-swap" && sudo mkswap "$target/timing-swap" && sudo swapon "$target/timing-swap"; then
+            echo "swap added: ${size_gb} GiB on $target"
+          else
+            echo "no swap added: ${free_gb} GiB free on $target"
+          fi
+          free -m
+          swapon --show
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
         with:
           maturin-version: "v1.14.1"
           command: build
-          args: --release --locked --out dist
+          args: --release --locked --jobs 2 --out dist
           working-directory: python/repark
           manylinux: auto
           sccache: "false"
+          before-script-linux: |
+            (while true; do echo "memory $(date -u +%H:%M:%S) $(grep -E '^(MemAvailable|SwapFree):' /proc/meminfo | tr -s ' ' | tr '\n' ' ')load $(cut -d' ' -f1 /proc/loadavg)"; sleep 30; done) &
       - name: import + collect smoke, and what was built
         shell: bash
         run: |
@@ -66,3 +87,10 @@ jobs:
           path: timing-wheel/
           if-no-files-found: error
           retention-days: 14
+      - name: memory after the build
+        if: always()
+        shell: bash
+        run: |
+          free -m
+          swapon --show
+          sudo dmesg | grep -i -E 'out of memory|oom-kill|killed process' | tail -n 20 || true
