@@ -35,6 +35,7 @@ use repark_iceberg_read::scan::FileScanTask;
 use crate::delete_file_index::DeleteFileIndex;
 use crate::object_cache::ObjectCache;
 use crate::scan::metrics_collector::ScanMetricsCollector;
+use crate::scan::prune_counts::{PlanPruneCounts, PruneCounter};
 use crate::scan::{
     BoundPredicates, ExpressionEvaluatorCache, ManifestEvaluatorCache, PartitionFilterCache,
 };
@@ -94,6 +95,7 @@ pub(crate) struct ManifestScope {
     expression_evaluator_cache: Arc<ExpressionEvaluatorCache>,
     delete_file_index: DeleteFileIndex,
     case_sensitive: bool,
+    prune_counts: Arc<PlanPruneCounts>,
 
     /// The residual evaluator for this manifest's (spec, snapshot filter) pair,
     /// built once per manifest file and shared across its entries. `None` when the
@@ -134,6 +136,7 @@ pub(crate) struct ManifestEntryContext {
     pub snapshot_schema: SchemaRef,
     pub delete_file_index: DeleteFileIndex,
     pub case_sensitive: bool,
+    pub prune_counts: Arc<PlanPruneCounts>,
 
     /// The residual evaluator for the scan's (spec, snapshot filter) pair, shared
     /// across the manifest's entries. `None` when the scan has no row filter or
@@ -213,6 +216,7 @@ impl ManifestScope {
                 snapshot_schema: self.snapshot_schema.clone(),
                 delete_file_index: self.delete_file_index.clone(),
                 case_sensitive: self.case_sensitive,
+                prune_counts: Arc::clone(&self.prune_counts),
                 residual_evaluator: self.residual_evaluator.clone(),
                 partition_spec: self.partition_spec.clone(),
                 partition_type_union: self.partition_type_union.clone(),
@@ -334,6 +338,7 @@ impl ManifestEntryContext {
             self.partition_spec_id,
             self.bound_predicates.as_deref(),
             &self.expression_evaluator_cache,
+            Some(&self.prune_counts),
         )
     }
 
@@ -355,6 +360,7 @@ fn survives_plan_filter(
     partition_spec_id: i32,
     bound_predicates: Option<&BoundPredicates>,
     expression_evaluator_cache: &ExpressionEvaluatorCache,
+    prune_counts: Option<&PlanPruneCounts>,
 ) -> Result<bool> {
     if !manifest_entry.is_alive() {
         return Ok(false);
@@ -375,7 +381,14 @@ fn survives_plan_filter(
         let expression_evaluator =
             expression_evaluator_cache.get(partition_spec_id, partition_bound_predicate);
 
+        let count = |counter| {
+            if let Some(counts) = prune_counts {
+                counts.add(counter, 1);
+            }
+        };
+        count(PruneCounter::DataFilesConsidered);
         if !expression_evaluator.eval(manifest_entry.data_file())? {
+            count(PruneCounter::DataFilesSkippedPartition);
             return Ok(false);
         }
 
@@ -384,8 +397,11 @@ fn survives_plan_filter(
             manifest_entry.data_file(),
             false,
         )? {
+            count(PruneCounter::DataFilesSkippedStatistics);
             return Ok(false);
         }
+    } else if let Some(counts) = prune_counts {
+        counts.add(PruneCounter::DataFilesConsidered, 1);
     }
 
     Ok(true)
@@ -429,6 +445,7 @@ pub(crate) struct PlanContext {
     ///
     /// [`MetricsReporter`]: crate::metrics::MetricsReporter
     pub metrics_collector: Option<Arc<ScanMetricsCollector>>,
+    pub prune_counts: Arc<PlanPruneCounts>,
 }
 
 impl PlanContext {
@@ -551,6 +568,12 @@ impl PlanContext {
                     // `CloseableIterable.filter(scanMetrics.skippedDataManifests(), ...)`).
                     // Gated on a configured collector so the no-reporter path is unchanged.
                     self.record_manifest_skipped(is_delete_manifest);
+                    if !is_delete_manifest {
+                        self.prune_counts
+                            .add(PruneCounter::DataManifestsConsidered, 1);
+                        self.prune_counts
+                            .add(PruneCounter::DataManifestsSkippedPartition, 1);
+                    }
                     continue;
                 }
 
@@ -562,6 +585,10 @@ impl PlanContext {
             // The manifest survived pruning (or there was no filter): it is SCANNED (Java
             // `CloseableIterable.count(scanMetrics.scannedDataManifests(), matchingManifests)`).
             self.record_manifest_scanned(is_delete_manifest);
+            if !is_delete_manifest {
+                self.prune_counts
+                    .add(PruneCounter::DataManifestsConsidered, 1);
+            }
 
             scopes.push(self.create_manifest_scope(
                 manifest_file,
@@ -652,6 +679,7 @@ impl PlanContext {
             expression_evaluator_cache: self.expression_evaluator_cache.clone(),
             delete_file_index,
             case_sensitive: self.case_sensitive,
+            prune_counts: Arc::clone(&self.prune_counts),
             residual_evaluator,
             partition_spec,
             partition_type_union,
@@ -709,6 +737,7 @@ impl PlanContext {
                     manifest_file.partition_spec_id,
                     bound_predicates.as_ref(),
                     &self.expression_evaluator_cache,
+                    None,
                 )? && !f(manifest_entry.data_file())?
                 {
                     return Ok(false);

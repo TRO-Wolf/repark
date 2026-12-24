@@ -176,7 +176,35 @@ fn non_nan_float_comparisons_still_push() {
     );
     assert_eq!(
         push(col("qux").in_list(vec![double_lit(1.0)], true)),
-        Some(Reference::new("qux").is_not_in([Datum::double(1.0)]))
+        Some(Predicate::or(
+            Reference::new("qux").is_not_in([Datum::double(1.0)]),
+            Reference::new("qux").is_nan()
+        ))
+    );
+    assert_eq!(
+        push(col("qux").gt(double_lit(1.0))),
+        Some(Predicate::or(
+            Reference::new("qux").greater_than(Datum::double(1.0)),
+            Reference::new("qux").is_nan()
+        ))
+    );
+    assert_eq!(
+        push(double_lit(1.0).lt(col("qux"))),
+        Some(Predicate::or(
+            Reference::new("qux").greater_than(Datum::double(1.0)),
+            Reference::new("qux").is_nan()
+        ))
+    );
+    assert_eq!(
+        push(col("qux").not_eq(double_lit(1.0))),
+        Some(Predicate::or(
+            Reference::new("qux").not_equal_to(Datum::double(1.0)),
+            Reference::new("qux").is_nan()
+        ))
+    );
+    assert_eq!(
+        push(col("qux").lt_eq(double_lit(1.0))),
+        Some(Reference::new("qux").less_than_or_equal_to(Datum::double(1.0)))
     );
 }
 

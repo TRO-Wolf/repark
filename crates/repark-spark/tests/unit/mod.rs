@@ -141,6 +141,7 @@ mod resource_bound;
 mod resource_bound_kill;
 mod router;
 mod run_maintenance;
+mod scan_metrics;
 mod service_managed_ctas;
 mod session_catalog;
 mod session_write_conf;

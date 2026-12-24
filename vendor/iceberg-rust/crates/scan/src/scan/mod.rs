@@ -17,6 +17,7 @@
 
 //! Table scan api.
 
+mod balance;
 mod batch;
 pub mod bin_pack;
 mod cache;
@@ -33,6 +34,8 @@ mod partition_work;
 #[cfg(test)]
 pub mod partitioning_fixtures;
 mod plan_stream;
+mod prune_counts;
+pub mod sql_exact;
 mod task_group;
 
 use std::collections::HashMap;
@@ -42,6 +45,7 @@ use std::time::Instant;
 use futures::stream::BoxStream;
 use futures::{StreamExt, TryStreamExt};
 pub use partition_work::*;
+pub use prune_counts::{PlanPruneCounts, PruneCounter};
 use repark_iceberg_format::expr::{Bind, BoundPredicate, Predicate};
 use repark_iceberg_format::metadata_columns::{get_metadata_field_id, is_metadata_column_name};
 use repark_iceberg_format::spec::{
@@ -539,6 +543,7 @@ impl<'a> TableScanBuilder<'a> {
             manifest_evaluator_cache: Arc::new(ManifestEvaluatorCache::new()),
             expression_evaluator_cache: Arc::new(ExpressionEvaluatorCache::new()),
             metrics_collector: metrics.as_ref().map(|context| context.collector.clone()),
+            prune_counts: Arc::new(PlanPruneCounts::default()),
         };
 
         Ok(self.assemble_scan(Some(plan_context), metrics, split_config, table_name))
@@ -882,6 +887,12 @@ impl TableScan {
     /// Returns a reference to the snapshot of the table scan.
     pub fn snapshot(&self) -> Option<&SnapshotRef> {
         self.plan_context.as_ref().map(|x| &x.snapshot)
+    }
+
+    pub fn prune_counts(&self) -> Option<Arc<PlanPruneCounts>> {
+        self.plan_context
+            .as_ref()
+            .map(|context| Arc::clone(&context.prune_counts))
     }
 
     pub(crate) fn plan_context(&self) -> Option<&PlanContext> {

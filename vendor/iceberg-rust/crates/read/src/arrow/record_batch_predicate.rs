@@ -53,6 +53,7 @@
 //! DataFusion's `Inexact` pushdown re-applies its own three-valued filter on top.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use arrow_arith::boolean::{and, and_kleene, is_not_null, is_null, not, or, or_kleene};
 use arrow_array::{
@@ -60,6 +61,7 @@ use arrow_array::{
     StructArray,
 };
 use arrow_ord::cmp::{eq, gt, gt_eq, lt, lt_eq, neq};
+use arrow_cast::cast::{can_cast_types, cast};
 use arrow_schema::{ArrowError, DataType, Field};
 use arrow_string::like::starts_with;
 use fnv::FnvHashSet;
@@ -182,7 +184,7 @@ impl<'a> RecordBatchPredicateEvaluator<'a> {
         match self.column_for(reference)? {
             Some(col) => {
                 let lit = get_arrow_datum(literal)?;
-                let cast = try_cast_literal(&lit, col.data_type()).map_err(arrow_err)?;
+                let (col, cast) = comparable_operands(col, &lit)?;
                 Ok(null_filled(
                     kernel(&col, cast.as_ref()).map_err(arrow_err)?,
                     null_verdict,
@@ -255,6 +257,34 @@ fn nan_row_mask(column: &dyn Array, negate: bool) -> BooleanArray {
         // so `is_nan` is all-`false` and `not_nan` all-`true` on a non-float column.
         BooleanArray::from(vec![negate; column.len()])
     }
+}
+
+type Literal = Arc<dyn ArrowDatum + Send + Sync>;
+
+pub(crate) fn comparable_operands(column: ArrayRef, literal: &Literal) -> Result<(ArrayRef, Literal)> {
+    let narrowed = try_cast_literal(literal, column.data_type()).map_err(arrow_err)?;
+    let (original, _) = literal.get();
+    if original.data_type() == column.data_type() {
+        return Ok((column, narrowed));
+    }
+    let (cast_array, _) = narrowed.get();
+    let round_trip = cast(cast_array, original.data_type()).map_err(arrow_err)?;
+    if round_trip.as_ref() == original && cast_array.null_count() == original.null_count() {
+        return Ok((column, narrowed));
+    }
+    if !can_cast_types(column.data_type(), original.data_type()) {
+        return Err(Error::new(
+            ErrorKind::DataInvalid,
+            format!(
+                "a predicate literal of type {} does not fit the file column type {} and the \
+                 column cannot be widened to it",
+                original.data_type(),
+                column.data_type()
+            ),
+        ));
+    }
+    let widened = cast(&column, original.data_type()).map_err(arrow_err)?;
+    Ok((widened, Arc::clone(literal)))
 }
 
 fn arrow_err(e: ArrowError) -> Error {
@@ -414,7 +444,7 @@ impl BoundPredicateVisitor for RecordBatchPredicateEvaluator<'_> {
                 let mut acc = BooleanArray::from(vec![false; col.len()]);
                 for literal in literals {
                     let lit = get_arrow_datum(literal)?;
-                    let cast = try_cast_literal(&lit, col.data_type()).map_err(arrow_err)?;
+                    let (col, cast) = comparable_operands(Arc::clone(&col), &lit)?;
                     let matches = eq(&col, cast.as_ref()).map_err(arrow_err)?;
                     acc = or(&acc, &matches).map_err(arrow_err)?;
                 }
@@ -437,7 +467,7 @@ impl BoundPredicateVisitor for RecordBatchPredicateEvaluator<'_> {
                 let mut acc = BooleanArray::from(vec![true; col.len()]);
                 for literal in literals {
                     let lit = get_arrow_datum(literal)?;
-                    let cast = try_cast_literal(&lit, col.data_type()).map_err(arrow_err)?;
+                    let (col, cast) = comparable_operands(Arc::clone(&col), &lit)?;
                     let nonmatch = neq(&col, cast.as_ref()).map_err(arrow_err)?;
                     acc = and(&acc, &nonmatch).map_err(arrow_err)?;
                 }

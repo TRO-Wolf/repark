@@ -197,6 +197,30 @@ list every input that the two routes treat differently.
 | `crates/format/src/spec/manifest/{oracle,codec_timing}.rs`, `spec/manifest/differential/`, `spec/manifest_list/{oracle,differential}.rs` | New: the old route as the oracle, the tests that compare both, and the timings |
 | `crates/{avro,format,read,write}/Cargo.toml` | `repark-avro` no longer uses `apache-avro`. In `repark-iceberg-format` it is behind the feature `avro-schema`, which the crates for Avro data files enable |
 
+## Scan metrics, exact filters and balanced splits
+
+On 2026-12-23 the scan began to report what it did, to apply in the reader the filters it can
+apply exactly, and to deal row groups out to partitions by weight.
+[The measurements and the design](../../docs/perf/iceberg-scan-scaling-2026-12-23.md) give the
+numbers before and after.
+
+| Files | Change |
+|---|---|
+| `crates/read/src/arrow/read_metrics.rs` | New: the reader's counters and times, and the stream wrappers that take them |
+| `crates/read/src/arrow/{mod,reader,open_parquet,row_filter_plan,pos_apply}.rs` and the footer cache tests | The reader counts files, row groups, pages, rows, bytes and requests, and times opening, decoding and filtering. A predicate whose columns cover most of the projection is applied after decoding instead of through the Parquet row filter |
+| `crates/read/src/arrow/row_filter_cover_tests.rs` | New: the tests of that choice |
+| `crates/read/src/arrow/{coalesce_stream,coalesce_stream_tests}.rs` | New: the batches a predicate applied after decoding leaves small are joined to the read batch size, in order |
+| `crates/read/src/arrow/record_batch_predicate.rs` | A literal is compared with a promoted file column at the wider type, not truncated to the narrower one |
+| `crates/format/src/expr/predicate.rs` | Binding `IN` and `NOT IN` drops the literals outside the column's type, as Java's `bindInOperation` does. Before, the reader refused them. A test pins it |
+| `crates/scan/src/scan/{prune_counts,sql_exact,sql_exact_tests}.rs` | New: planning counters; the rewrite that makes a filter select exactly the rows where SQL is true, and its truth tables |
+| `crates/scan/src/scan/{balance,balance_tests}.rs` | New: whole Parquet files split at their row groups and dealt out as contiguous runs of equal weight |
+| `crates/scan/src/scan/{mod,context,incremental,partition_work,bin_pack}.rs` | Planning counts what it prunes; multi-partition planning uses the balanced runs |
+| `crates/integrations/datafusion/src/physical_plan/{scan_metrics,exact_filters}.rs` | New: the scan's metrics in `EXPLAIN ANALYZE`, and the answer to physical filter pushdown for the filters the reader applies exactly, which `IcebergTableScan::exact_filters` lists |
+| `crates/integrations/datafusion/src/physical_plan/{mod,scan,scan_knobs,expr_to_predicate}.rs` and their tests | Decimal comparisons reach the scan; a float `>`, `>=`, `<>` or `NOT IN` keeps NaN rows; the setting `iceberg.read_batch_size` |
+| `crates/integrations/datafusion/tests/{scan_differential.rs,scan_differential_bed/}` | New: the seeded differential of split, pushed reads against an unpushed single-partition read |
+| `crates/integrations/datafusion/tests/scan_metrics_report.rs` | New: the scan's counts on v2 and v3 tables with each kind of delete |
+| `crates/integrations/datafusion/tests/nan_pushdown.rs`, `src/table/tests.rs` | Cases for the NaN rule and the new setting |
+
 ## Building and testing
 
 This is a workspace of its own. RePark excludes it and builds the crates as path
