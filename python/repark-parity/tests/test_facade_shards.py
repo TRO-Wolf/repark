@@ -199,6 +199,20 @@ def test_missing_pytest_file_is_not_reported_as_a_zero_time(
     assert "facade-time" not in output
 
 
+@pytest.mark.parametrize("content", [None, "<testsuite><testcase"])
+def test_a_report_pytest_never_finished_fails_and_names_the_shard(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], content: str | None
+) -> None:
+    root = _tree(tmp_path, _FILES, _ROWS)
+    xml = tmp_path / "report.xml"
+    if content is not None:
+        xml.write_text(content, encoding="utf-8")
+    assert facade_shards._main(root, ["report", "1", str(xml)]) == 1
+    output = capsys.readouterr().out
+    assert "::error::Shard 1 left no readable JUnit report" in output
+    assert "facade-time" not in output
+
+
 def _log(path: Path, records: tuple[str, ...]) -> Path:
     path.write_text("".join(f"stamp facade-time\t{row}\n" for row in records), encoding="utf-8")
     return path
