@@ -17,6 +17,8 @@ use datafusion::logical_expr::{
     SetMonotonicity, Signature, StatisticsArgs,
 };
 
+use crate::avg_groups::filtered_nulls;
+
 #[must_use]
 pub fn min_spark_udaf() -> Arc<AggregateUDF> {
     Arc::new(AggregateUDF::new_from_impl(SparkExtreme {
@@ -370,6 +372,23 @@ where
         total_num_groups: usize,
     ) -> Result<()> {
         self.absorb(&values[0], group_indices, opt_filter, total_num_groups)
+    }
+
+    fn convert_to_state(
+        &self,
+        values: &[ArrayRef],
+        opt_filter: Option<&BooleanArray>,
+    ) -> Result<Vec<ArrayRef>> {
+        let array = typed(&values[0], &self.data_type)?;
+        let array = array.as_primitive::<T>();
+        Ok(vec![Arc::new(
+            PrimitiveArray::<T>::new(array.values().clone(), filtered_nulls(opt_filter, array))
+                .with_data_type(self.data_type.clone()),
+        )])
+    }
+
+    fn supports_convert_to_state(&self) -> bool {
+        true
     }
 
     fn size(&self) -> usize {
