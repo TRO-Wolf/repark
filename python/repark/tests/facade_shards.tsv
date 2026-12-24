@@ -519,6 +519,7 @@ python/repark/tests/sql/test_signed_zero_const_compare_1.py	6	50.489
 python/repark/tests/sql/test_signed_zero_keys_1.py	9	15.340
 python/repark/tests/sql/test_signed_zero_normalize_1.py	4	4.291
 python/repark/tests/sql/test_spark_door_over_accept_syntax_1.py	8	10.668
+python/repark/tests/sql/test_spark_numbers_wrong_values_1.py	8	0
 python/repark/tests/sql/test_spark_sql_grammar_1.py	7	1.108
 python/repark/tests/sql/test_sql_alias.py	7	0.010
 python/repark/tests/sql/test_sql_dml_eager.py	5	0.325
