@@ -25,6 +25,7 @@ pub mod date_alias;
 pub mod day_time;
 pub mod intervals;
 pub mod make;
+pub mod zoned_add;
 
 pub(crate) use intervals::{precast_secs, secs_to_micros};
 
@@ -71,6 +72,7 @@ pub fn functions() -> Vec<Arc<ScalarUDF>> {
     .chain(arith::functions())
     .chain(intervals::functions())
     .chain(day_time::functions())
+    .chain(std::iter::once(zoned_add::zoned_add_udf()))
     .collect()
 }
 

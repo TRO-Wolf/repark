@@ -560,6 +560,7 @@ python/repark/tests/timestamps/test_ntz_ltz_widening_1.py	4	0.288
 python/repark/tests/timestamps/test_ntz_store_doors_1.py	6	29.196
 python/repark/tests/timestamps/test_runtime_zone_spellings_1.py	6	0.439
 python/repark/tests/timestamps/test_session_timezone_parity.py	8	0.492
+python/repark/tests/timestamps/test_spark_dates_wrong_values_1.py	6	0
 python/repark/tests/timestamps/test_sql_epoch_constructors_1.py	3	5.801
 python/repark/tests/timestamps/test_store_ts_doors_2.py	4	11.729
 python/repark/tests/timestamps/test_store_ts_doors_2_fold6.py	4	0.696

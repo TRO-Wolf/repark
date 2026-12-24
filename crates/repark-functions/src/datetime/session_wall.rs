@@ -6,7 +6,7 @@ use arrow::array::temporal_conversions::{
     timestamp_us_to_datetime,
 };
 use arrow::array::timezone::Tz;
-use arrow::array::{ArrayRef, AsArray, Int32Array};
+use arrow::array::{ArrayRef, AsArray, Int32Array, TimestampMicrosecondArray};
 use arrow::compute::{DatePart, cast, date_part};
 use arrow::datatypes::{
     ArrowTimestampType, DataType, Int32Type, TimeUnit, TimestampMicrosecondType,
@@ -19,7 +19,9 @@ use datafusion::common::config::ConfigOptions;
 use datafusion::error::{DataFusionError, Result};
 use repark_common::zone_horizon::{self, offsets_at_wall, wall_at_instant, zoned_at_instant};
 
+use crate::ansi::spark_ansi_enabled_from_options;
 use crate::session_time_zone::session_time_zone_from_options;
+use crate::spark_string_timestamp::{StringCastFailure, cast_strings_to_ltz, is_string_type};
 
 pub(crate) fn extraction_time_zone(options: &ConfigOptions) -> Result<Tz> {
     let zone = session_time_zone_from_options(options);
@@ -27,6 +29,36 @@ pub(crate) fn extraction_time_zone(options: &ConfigOptions) -> Result<Tz> {
         DataFusionError::Execution(format!(
             "session timezone {zone:?} could not be resolved at query time ({error})"
         ))
+    })
+}
+
+pub(super) fn local_source(
+    array: &ArrayRef,
+    zone: Tz,
+    options: &ConfigOptions,
+) -> Result<(ArrayRef, super::LocalSource)> {
+    Ok(match array.data_type() {
+        DataType::Timestamp(_, Some(_)) => (Arc::clone(array), super::LocalSource::Instant),
+        DataType::Timestamp(TimeUnit::Microsecond, None) => {
+            let walls = array.as_primitive::<TimestampMicrosecondType>();
+            let instants: TimestampMicrosecondArray =
+                walls.unary_opt(|wall| localize_wall_micros_in_zone(wall, zone));
+            (
+                Arc::new(instants.with_timezone("UTC")),
+                super::LocalSource::Instant,
+            )
+        }
+        DataType::Timestamp(_, None) => (Arc::clone(array), super::LocalSource::NaiveTimestamp),
+        data_type if is_string_type(data_type) => {
+            let failure = if spark_ansi_enabled_from_options(options) {
+                StringCastFailure::Raise
+            } else {
+                StringCastFailure::Null
+            };
+            let instants = cast_strings_to_ltz(array, zone, failure)?;
+            (instants, super::LocalSource::Instant)
+        }
+        _ => (Arc::clone(array), super::LocalSource::ZoneFree),
     })
 }
 
@@ -234,5 +266,214 @@ pub(crate) fn instant_part(
         other => Err(DataFusionError::Internal(format!(
             "the calendar field {other} has no session-zone reader"
         ))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use datafusion::arrow::array::{Array, AsArray};
+    use datafusion::arrow::datatypes::TimestampMicrosecondType;
+    use datafusion::prelude::{SessionConfig, SessionContext};
+
+    fn context(ansi: bool, zone: &str) -> SessionContext {
+        let config = crate::ansi::with_spark_ansi_config(SessionConfig::new(), ansi);
+        let config = crate::session_time_zone::with_session_time_zone(config, zone);
+        let ctx = crate::spark_type_planner::planned_context(config);
+        crate::register_all(&ctx);
+        for rule in crate::analyzer_rules() {
+            ctx.add_analyzer_rule(rule);
+        }
+        ctx
+    }
+
+    async fn run(
+        ctx: &SessionContext,
+        sql: &str,
+    ) -> datafusion::common::Result<Vec<datafusion::arrow::record_batch::RecordBatch>> {
+        ctx.sql(sql).await?.collect().await
+    }
+
+    async fn text(ctx: &SessionContext, sql: &str) -> Option<String> {
+        let batches = run(ctx, sql).await.expect(sql);
+        let column = batches[0].column(0);
+        let strings =
+            datafusion::arrow::compute::cast(column, &datafusion::arrow::datatypes::DataType::Utf8)
+                .expect(sql);
+        let strings = strings.as_string::<i32>();
+        (!strings.is_null(0)).then(|| strings.value(0).to_string())
+    }
+
+    async fn instant(ctx: &SessionContext, sql: &str) -> i64 {
+        let batches = run(ctx, sql).await.expect(sql);
+        batches[0]
+            .column(0)
+            .as_primitive::<TimestampMicrosecondType>()
+            .value(0)
+    }
+
+    #[tokio::test]
+    async fn a_string_formats_as_a_timestamp_read_in_the_session_zone() {
+        let cases = [
+            (
+                "UTC",
+                [
+                    "2023-12-31 21:34",
+                    "2024-01-01 03:04",
+                    "2024-01-01 03:04",
+                    "2024-01-01 00:00",
+                ],
+            ),
+            (
+                "America/Los_Angeles",
+                [
+                    "2023-12-31 13:34",
+                    "2023-12-31 19:04",
+                    "2024-01-01 03:04",
+                    "2024-01-01 00:00",
+                ],
+            ),
+            (
+                "Asia/Kolkata",
+                [
+                    "2024-01-01 03:04",
+                    "2024-01-01 08:34",
+                    "2024-01-01 03:04",
+                    "2024-01-01 00:00",
+                ],
+            ),
+        ];
+        let inputs = [
+            "2024-01-01T03:04:05.123456+05:30",
+            "2024-01-01T03:04:05Z",
+            "2024-01-01 03:04",
+            " 2024-01-01 ",
+        ];
+        for ansi in [true, false] {
+            for (zone, wants) in cases {
+                let ctx = context(ansi, zone);
+                for (input, want) in inputs.iter().zip(wants) {
+                    let sql = format!("SELECT date_format('{input}', 'yyyy-MM-dd HH:mm') AS v");
+                    assert_eq!(
+                        text(&ctx, &sql).await.as_deref(),
+                        Some(want),
+                        "{zone}: {sql}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_string_truncates_as_a_timestamp_read_in_the_session_zone() {
+        let inputs = [
+            "2024-01-01T03:04:05.123456+05:30",
+            "1969-12-31 23:59:59.123456",
+            "2024-03-10 02:30:00.123456",
+            "2024-11-03 01:30:00",
+        ];
+        let cases = [
+            (
+                "UTC",
+                [
+                    1_703_980_800_000_000_i64,
+                    -86_400_000_000,
+                    1_710_028_800_000_000,
+                    1_730_592_000_000_000,
+                ],
+            ),
+            (
+                "America/Los_Angeles",
+                [
+                    1_704_009_600_000_000,
+                    -57_600_000_000,
+                    1_710_057_600_000_000,
+                    1_730_617_200_000_000,
+                ],
+            ),
+            (
+                "Asia/Kolkata",
+                [
+                    1_704_047_400_000_000,
+                    -106_200_000_000,
+                    1_710_009_000_000_000,
+                    1_730_572_200_000_000,
+                ],
+            ),
+        ];
+        for ansi in [true, false] {
+            for (zone, wants) in cases {
+                let ctx = context(ansi, zone);
+                for (input, want) in inputs.iter().zip(wants) {
+                    let sql = format!("SELECT date_trunc('DAY', '{input}') AS v");
+                    assert_eq!(instant(&ctx, &sql).await, want, "{zone}: {sql}");
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_malformed_string_raises_under_ansi_and_is_null_without() {
+        let sql = "SELECT date_format('not-a-date', 'yyyy-MM-dd HH:mm') AS v";
+        let error = run(&context(true, "America/Los_Angeles"), sql)
+            .await
+            .expect_err(sql)
+            .to_string();
+        assert!(error.contains("[CAST_INVALID_INPUT]"), "{error}");
+        assert!(error.contains("cannot be cast to \"TIMESTAMP\""), "{error}");
+        assert_eq!(
+            text(&context(false, "America/Los_Angeles"), sql).await,
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn optional_sections_print_their_contents_and_a_stray_close_raises() {
+        for ansi in [true, false] {
+            let utc = context(ansi, "UTC");
+            let los_angeles = context(ansi, "America/Los_Angeles");
+            let cases = [
+                (
+                    &utc,
+                    "SELECT date_format(timestamp_micros(1704078245000000), 'yyyy-MM-dd[ HH:mm]') AS v",
+                    "2024-01-01 03:04",
+                ),
+                (
+                    &utc,
+                    "SELECT date_format(timestamp_micros(0), 'yyyy-MM-dd[ HH:mm]') AS v",
+                    "1970-01-01 00:00",
+                ),
+                (
+                    &los_angeles,
+                    "SELECT date_format('2024-03-10 02:30:00.123456', 'yyyy-MM-dd[ HH:mm]') AS v",
+                    "2024-03-10 03:30",
+                ),
+            ];
+            for (ctx, sql, want) in cases {
+                assert_eq!(text(ctx, sql).await.as_deref(), Some(want), "{sql}");
+            }
+            let sql = "SELECT date_format(timestamp_micros(0), 'yyyy-MM-dd]') AS v";
+            let error = run(&utc, sql).await.expect_err(sql).to_string();
+            assert!(
+                error.contains("Fail to recognize 'yyyy-MM-dd]' pattern in the DateTimeFormatter."),
+                "{error}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn a_timestamp_ntz_formats_as_its_session_zone_instant() {
+        let cases = [
+            ("2024-03-10 02:30:00.123456", "2024-03-10 03:30"),
+            ("2024-11-03 01:30:00", "2024-11-03 01:30"),
+        ];
+        for ansi in [true, false] {
+            let ctx = context(ansi, "America/Los_Angeles");
+            for (input, want) in cases {
+                let sql = format!(
+                    "SELECT date_format(CAST('{input}' AS TIMESTAMP_NTZ), 'yyyy-MM-dd HH:mm') AS v"
+                );
+                assert_eq!(text(&ctx, &sql).await.as_deref(), Some(want), "{sql}");
+            }
+        }
     }
 }
