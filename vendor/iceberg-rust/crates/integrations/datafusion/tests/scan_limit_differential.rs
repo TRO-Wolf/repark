@@ -330,6 +330,7 @@ async fn run_seed(seed: u64, filters_per_table: usize, outcome: &mut Outcome) {
     bed.delete_equality(&mut rng).await;
     bed.append_files(&mut rng, 1).await;
     bed.evolve_partitioning_and_insert(&mut rng).await;
+    bed.delete_equality_first_rows(&mut rng, 97).await;
     let table = bed.table().await;
     let columns = columns_of(table.metadata().current_schema());
     let mut contexts = Vec::with_capacity(PARTITIONS.len());

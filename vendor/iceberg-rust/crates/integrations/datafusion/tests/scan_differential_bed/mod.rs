@@ -541,6 +541,60 @@ impl Bed {
     pub async fn delete_equality(&mut self, rng: &mut Rng) {
         let table = self.table().await;
         let schema = table.metadata().current_schema().clone();
+        let arrow = Arc::new(schema_to_arrow_schema(&schema).expect("arrow"));
+        let keys = batch(rng, arrow, 64, 0);
+        let ids: Vec<i64> = (0..64)
+            .map(|_| {
+                i64::try_from(rng.below(usize::try_from(self.next_id.max(1)).unwrap_or(1)))
+                    .unwrap_or(0)
+            })
+            .collect();
+        self.commit_equality_delete(&table, keys, ids).await;
+        self.steps.push("equality delete of 64 ids".to_string());
+    }
+
+    #[allow(dead_code)]
+    pub async fn delete_equality_first_rows(&mut self, rng: &mut Rng, every: usize) {
+        let table = self.table().await;
+        let order: Vec<i64> = self
+            .context(1)
+            .await
+            .sql("SELECT id FROM c.diff.t")
+            .await
+            .expect("plan the id read")
+            .collect()
+            .await
+            .expect("read ids in planner order")
+            .iter()
+            .flat_map(|batch| {
+                batch
+                    .column(0)
+                    .as_any()
+                    .downcast_ref::<datafusion::arrow::array::Int64Array>()
+                    .expect("id column")
+                    .iter()
+                    .flatten()
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        let ids: Vec<i64> = order
+            .iter()
+            .enumerate()
+            .filter(|(at, _)| *at < 2 || at % every.max(1) == 0)
+            .map(|(_, id)| *id)
+            .collect();
+        let schema = table.metadata().current_schema().clone();
+        let arrow = Arc::new(schema_to_arrow_schema(&schema).expect("arrow"));
+        let keys = batch(rng, arrow, ids.len(), 0);
+        let count = ids.len();
+        self.commit_equality_delete(&table, keys, ids).await;
+        self.steps.push(format!(
+            "equality delete of the first two rows in planner order and every {every}th, {count} ids"
+        ));
+    }
+
+    async fn commit_equality_delete(&mut self, table: &Table, keys: RecordBatch, ids: Vec<i64>) {
+        let schema = table.metadata().current_schema().clone();
         let config = EqualityDeleteWriterConfig::new(vec![1], schema.clone()).expect("config");
         let projected = Arc::new(
             iceberg::arrow::arrow_schema_to_schema(config.projected_arrow_schema_ref())
@@ -561,22 +615,14 @@ impl Bed {
             .build(None)
             .await
             .expect("eq writer");
-        let arrow = Arc::new(schema_to_arrow_schema(&schema).expect("arrow"));
-        let mut keys = batch(rng, arrow, 64, 0);
-        let ids: Vec<i64> = (0..64)
-            .map(|_| {
-                i64::try_from(rng.below(usize::try_from(self.next_id.max(1)).unwrap_or(1)))
-                    .unwrap_or(0)
-            })
-            .collect();
         self.deleted_by_equality.push((ids.clone(), self.next_id));
         let id_index = keys.schema().index_of("id").expect("id column");
         let mut columns = keys.columns().to_vec();
         columns[id_index] = Arc::new(datafusion::arrow::array::Int64Array::from(ids));
-        keys = RecordBatch::try_new(keys.schema(), columns).expect("keys");
+        let keys = RecordBatch::try_new(keys.schema(), columns).expect("keys");
         writer.write(keys).await.expect("write eq deletes");
         let files = writer.close().await.expect("close eq writer");
-        let tx = Transaction::new(&table);
+        let tx = Transaction::new(table);
         tx.row_delta()
             .add_deletes(files)
             .apply(tx)
@@ -584,7 +630,6 @@ impl Bed {
             .commit(self.catalog.as_ref())
             .await
             .expect("commit eq deletes");
-        self.steps.push("equality delete of 64 ids".to_string());
     }
 
     pub async fn evolve_partitioning_and_insert(&mut self, rng: &mut Rng) {
