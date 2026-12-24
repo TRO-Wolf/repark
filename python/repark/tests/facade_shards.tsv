@@ -460,8 +460,6 @@ python/repark/tests/session/test_catalog_hygiene.py	8	0.008
 python/repark/tests/session/test_catalog_staleness.py	4	0.141
 python/repark/tests/session/test_catalog_surface.py	1	0.316
 python/repark/tests/session/test_catalog_surface_1.py	6	1.771
-python/repark/tests/session/test_ci3_planted_hang_holds_the_gil.py	3	0
-python/repark/tests/session/test_ci3_planted_hang_releases_the_gil.py	4	0
 python/repark/tests/session/test_config_mirror.py	1	0.039
 python/repark/tests/session/test_describe_namespace.py	2	0.151
 python/repark/tests/session/test_dropin_disclosure.py	9	0.148
