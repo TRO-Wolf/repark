@@ -1,6 +1,6 @@
 # RePark status
 
-Updated December 23, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
+Updated December 24, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
 
 ## Current milestone
 
@@ -25,22 +25,28 @@ quarter-end flags on every date in the default 2025–2035 range. Both engines
 did this. Check the [calendar independently](docs/cutover/silver-exposure.md#calendar-check)
 before trusting an equal replay. Actual deployment and historical exposure remain unknown.
 
-**`main` is `6c10871e9` since December 23: the candidate `04e1841b5`, promoted.**
-The release owner approved the promotion on December 22, on condition that the candidate's
-checks pass. They passed, and #1676 merged `staging` at `216a91b77`, which is the candidate
-plus the two documents that record its check, into `main` with a merge commit. The two
-trees are equal. Nothing was published and no label changed. The candidate holds the
-[branch fix](docs/cutover/branch-merge-2026-12-21.md). Its hosted wheel gave the
-expected verdict in all 923 M0 cases; of the 358 branch scripts 329 match Spark,
-both engines refuse 16, and 13 differ in snapshot history.
-The [candidate check](docs/cutover/candidate-2026-12-23.md) records what was run,
-what differs from Spark, which defects are open, and the
+**`e6f3a0eb8` is the second candidate for `main`.** It is `staging` with the 20 merges
+since the first candidate, `04e1841b5`, which #1676 promoted on December 23. The release
+owner approved this promotion on December 24, on condition that the candidate's checks
+pass, so that the AWS acceptance workflow, which runs only from `main`, can run these
+merges. They passed. Nothing is published and no label changes. Both candidates hold the
+[branch fix](docs/cutover/branch-merge-2026-12-21.md). The second one's hosted wheel gave
+the expected verdict in all 923 M0 cases; of the 358 branch scripts 342 give Spark's
+result, both engines refuse 16, and none differs.
+The [candidate check](docs/cutover/candidate-2026-12-24.md) records what was run,
+what differs from Spark and which defects are open. The
+[first check](docs/cutover/candidate-2026-12-23.md) records the
 [six acceptance runs on AWS](docs/cutover/candidate-2026-12-23.md#after-the-promotion-six-acceptance-runs-on-main)
-that followed on `main`. Five passed. The first is red in one leg: 42 S3 Tables cases of
-the commit-unknown drills fail on a table listing that the test's own gate refuses, and
-#1664 removes that listing on `staging`. `7681a8f07` and v1.5.13 can skip branch-only rows
+on the first candidate. Five passed. The first is red in one leg: 42 S3 Tables cases of
+the commit-unknown drills fail on a table listing that the test's own gate refuses.
+#1664 removes that listing and is in the second candidate; no acceptance run has run it
+yet. `7681a8f07` and v1.5.13 can skip branch-only rows
 during a copy-on-write MERGE with unmatched-source actions. Keep affected writes
 paused or on verified Spark for released builds, including during rollback.
+
+**A statement that keeps many S3 files open does not end**, on both candidates. On the S3
+stand-in an INSERT into a table of 192 bucket partitions did not end in 90 seconds; with
+96 it took less than two. It is not measured on AWS. #1688 fixes it and is in neither.
 
 **Keep affected DataFrame decimal filters on Spark for released builds.** With `d` set to
 `DECIMAL(10,2) 0.30` or `DOUBLE 0.3`, `F.expr("d = 0.1 + 0.2")` lost the
@@ -74,7 +80,7 @@ on every ref in all 358 [branch, tag, audit and empty-write scripts](docs/cutove
 now part of the M0 cases. In 13 its snapshot history differs: an UPDATE or a DELETE
 that matches nothing commits no snapshot, and a merge-on-read MERGE that only adds
 rows is labelled `overwrite` where Spark writes `append`. #1677 closes these
-differences on `staging`; `main` still holds them.
+differences and is in the second candidate.
 A [golden metadata check](docs/cutover/golden-metadata-2026-12-22.md) now guards
 Iceberg write code against unintended changes. #1677 records its baseline again; the
 recordings were identical on 4, 26 and 64 processors.
@@ -116,8 +122,8 @@ Prior data remains unassessed. No release or label change follows from this run.
 |---|---|---|
 | Scheduled jobs migrated | No verified numerator or agreed denominator yet | Confirm the [inventory](docs/cutover/inventory.md), then qualify one silver job with output, runtime, peak memory and retry evidence. |
 | Workload replay | `5f46c4e85` candidate, 2,022/2,510 cells equal | Recheck the release revision. Require stored-row equality and classify every difference. |
-| Spark compatibility | 9,506/16,645 equal in a replay of the same corpus on `83881e438`, December 23, not filed as a scoreboard. The [December 13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md) had 9,408. The 1,397 silent ANSI-on differences were counted December 1. | Remeasure on the same corpus before comparing. |
-| Iceberg parity | `staging` with #1677 (`3280b4bd8`): 827/844 Spark-answerable cells equal out of 983 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells; 1 different, 16 refused; six nanosecond cells moved to the 139 that Spark cannot answer. `main` (`04e1841b5`): 820/850; 13 different, 17 refused | Count refusals and Spark-unanswerable cells separately. |
+| Spark compatibility | 9,506/16,645 equal in a replay of the same corpus on `e3f459418`, December 23, not filed as a scoreboard; 874 cells answer another value. The [December 13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md) had 9,408. The 1,397 silent ANSI-on differences were counted December 1. | Remeasure on the same corpus before comparing. |
+| Iceberg parity | The second candidate (`e6f3a0eb8`): 827/844 Spark-answerable cells equal out of 983 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells; 1 different, 16 refused; six nanosecond cells moved to the 139 that Spark cannot answer. The first candidate (`04e1841b5`): 820/850; 13 different, 17 refused | Count refusals and Spark-unanswerable cells separately. |
 | Owned engine | `c620832cf` bound 28,755/40,150 user statements, excluding 30,051 internal scans. Zero of four statement groups serving results. | Track routing, equality, fallback and latency per group. |
 
 The other three [historical measures](docs/history/delivery-2026-12-18.md) have
@@ -139,9 +145,9 @@ Only **Now** is in progress. Revisit these dependencies when the evidence change
 The [grouping protections](python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md)
 are temporary. Equivalent keys and alias collisions still need full Spark behavior.
 See the [previous issue inventory](docs/history/delivery-2026-12-18.md#known-correctness-issues)
-and the registry for current scope. Nine defects measured on the candidate have no
-registry row yet; the [candidate check](docs/cutover/candidate-2026-12-23.md#open-defects)
-lists them.
+and the registry for current scope. Eleven defects measured on the two candidates have no
+registry row yet; the [second check](docs/cutover/candidate-2026-12-24.md#open-defects)
+lists them and says which the second candidate closes.
 
 | Registry | Scope |
 |---|---|
