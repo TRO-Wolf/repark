@@ -15,23 +15,20 @@
 // specific language governing permissions and limitations
 // under the License.
 
-//! TaskWriter for DataFusion integration.
-//!
 //! This module provides a high-level writer that handles partitioning and routing
 //! of RecordBatch data to Iceberg tables.
 
-use datafusion::arrow::array::RecordBatch;
-use iceberg::arrow::RecordBatchPartitionSplitter;
-use iceberg::spec::{DataFile, PartitionSpecRef, SchemaRef};
-use iceberg::writer::IcebergWriterBuilder;
-use iceberg::writer::partitioning::PartitioningWriter;
-use iceberg::writer::partitioning::clustered_writer::ClusteredWriter;
-use iceberg::writer::partitioning::fanout_writer::FanoutWriter;
-use iceberg::writer::partitioning::unpartitioned_writer::UnpartitionedWriter;
-use iceberg::{Error, ErrorKind, Result};
+use arrow_array::RecordBatch;
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_format::spec::{DataFile, PartitionSpecRef, SchemaRef};
 
-/// High-level writer for DataFusion that handles partitioning and routing of RecordBatch data.
-///
+use crate::arrow::RecordBatchPartitionSplitter;
+use crate::writer::IcebergWriterBuilder;
+use crate::writer::partitioning::PartitioningWriter;
+use crate::writer::partitioning::clustered_writer::ClusteredWriter;
+use crate::writer::partitioning::fanout_writer::FanoutWriter;
+use crate::writer::partitioning::unpartitioned_writer::UnpartitionedWriter;
+
 /// TaskWriter coordinates writing data to Iceberg tables by:
 /// - Selecting the appropriate partitioning strategy (unpartitioned, fanout, or clustered)
 /// - Initializing the partition splitter in the constructor for partitioned tables
@@ -63,7 +60,7 @@ use iceberg::{Error, ErrorKind, Result};
 /// // Close and get data files
 /// let data_files = task_writer.close().await?;
 /// ```
-pub(crate) struct TaskWriter<B: IcebergWriterBuilder> {
+pub struct TaskWriter<B: IcebergWriterBuilder> {
     /// The underlying writer (UnpartitionedWriter, FanoutWriter, or ClusteredWriter)
     writer: SupportedWriter<B>,
     /// Partition splitter for partitioned tables (initialized in constructor)
@@ -269,26 +266,28 @@ mod tests {
     use std::collections::HashMap;
     use std::sync::Arc;
 
-    use datafusion::arrow::array::{ArrayRef, Int32Array, RecordBatch, StringArray, StructArray};
-    use datafusion::arrow::datatypes::{DataType, Field, Schema};
-    use iceberg::arrow::PROJECTED_PARTITION_VALUE_COLUMN;
-    use iceberg::io::FileIO;
-    use iceberg::spec::{DataFileFormat, NestedField, PartitionSpec, PrimitiveType, Type};
-    use iceberg::writer::base_writer::data_file_writer::DataFileWriterBuilder;
-    use iceberg::writer::file_writer::ParquetWriterBuilder;
-    use iceberg::writer::file_writer::location_generator::{
-        DefaultFileNameGenerator, DefaultLocationGenerator,
-    };
-    use iceberg::writer::file_writer::rolling_writer::RollingFileWriterBuilder;
+    use arrow_array::{ArrayRef, Int32Array, RecordBatch, StringArray, StructArray};
+    use arrow_schema::{DataType, Field, Schema};
     use parquet::arrow::PARQUET_FIELD_ID_META_KEY;
     use parquet::file::properties::WriterProperties;
+    use repark_iceberg_format::spec::{
+        DataFileFormat, NestedField, PartitionSpec, PrimitiveType, Type,
+    };
+    use repark_iceberg_io::FileIO;
     use tempfile::TempDir;
 
     use super::*;
+    use crate::arrow::PROJECTED_PARTITION_VALUE_COLUMN;
+    use crate::writer::base_writer::data_file_writer::DataFileWriterBuilder;
+    use crate::writer::file_writer::ParquetWriterBuilder;
+    use crate::writer::file_writer::location_generator::{
+        DefaultFileNameGenerator, DefaultLocationGenerator,
+    };
+    use crate::writer::file_writer::rolling_writer::RollingFileWriterBuilder;
 
-    fn create_test_schema() -> Result<Arc<iceberg::spec::Schema>> {
+    fn create_test_schema() -> Result<Arc<repark_iceberg_format::spec::Schema>> {
         Ok(Arc::new(
-            iceberg::spec::Schema::builder()
+            repark_iceberg_format::spec::Schema::builder()
                 .with_schema_id(1)
                 .with_fields(vec![
                     NestedField::required(1, "id", Type::Primitive(PrimitiveType::Int)).into(),
@@ -346,7 +345,7 @@ mod tests {
 
     fn create_writer_builder(
         temp_dir: &TempDir,
-        schema: Arc<iceberg::spec::Schema>,
+        schema: Arc<repark_iceberg_format::spec::Schema>,
     ) -> Result<
         DataFileWriterBuilder<
             ParquetWriterBuilder,
@@ -402,7 +401,7 @@ mod tests {
 
     /// Helper to verify partition data files
     fn verify_partition_files(
-        data_files: &[iceberg::spec::DataFile],
+        data_files: &[repark_iceberg_format::spec::DataFile],
         expected_total: u64,
     ) -> HashMap<String, u64> {
         let total_records: u64 = data_files.iter().map(|f| f.record_count()).sum();
@@ -418,7 +417,7 @@ mod tests {
                 .as_primitive_literal()
                 .expect("Should be primitive literal")
             {
-                iceberg::spec::PrimitiveLiteral::String(s) => s.clone(),
+                repark_iceberg_format::spec::PrimitiveLiteral::String(s) => s.clone(),
                 _ => panic!("Expected string partition value"),
             };
 
@@ -442,7 +441,11 @@ mod tests {
         let partition_spec = Arc::new(
             PartitionSpec::builder(schema.clone())
                 .with_spec_id(1)
-                .add_partition_field("region", "region", iceberg::spec::Transform::Identity)?
+                .add_partition_field(
+                    "region",
+                    "region",
+                    repark_iceberg_format::spec::Transform::Identity,
+                )?
                 .build()?,
         );
 
@@ -485,7 +488,11 @@ mod tests {
         let partition_spec = Arc::new(
             PartitionSpec::builder(schema.clone())
                 .with_spec_id(1)
-                .add_partition_field("region", "region", iceberg::spec::Transform::Identity)?
+                .add_partition_field(
+                    "region",
+                    "region",
+                    repark_iceberg_format::spec::Transform::Identity,
+                )?
                 .build()?,
         );
 
@@ -532,7 +539,11 @@ mod tests {
         let partition_spec = Arc::new(
             PartitionSpec::builder(schema.clone())
                 .with_spec_id(1)
-                .add_partition_field("region", "region", iceberg::spec::Transform::Identity)?
+                .add_partition_field(
+                    "region",
+                    "region",
+                    repark_iceberg_format::spec::Transform::Identity,
+                )?
                 .build()?,
         );
 
@@ -551,7 +562,7 @@ mod tests {
             .write(batch)
             .await
             .expect_err("writing without a splitter must error, not panic");
-        assert_eq!(err.kind(), iceberg::ErrorKind::Unexpected);
+        assert_eq!(err.kind(), repark_iceberg_error::ErrorKind::Unexpected);
         assert!(
             err.message().contains("Partition splitter"),
             "unexpected message: {}",

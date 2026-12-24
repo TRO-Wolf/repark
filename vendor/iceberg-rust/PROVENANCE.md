@@ -164,6 +164,10 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/txn/src/transaction/staged_table.rs` | A staged commit whose version file is refused as a conflict deletes the manifest list and the manifests of each snapshot it added | A replace with rows that lost its version to another commit left both. No version file names them |
 | `crates/io/src/storage/local_fs.rs` and `local_fs_tests.rs` | `write`, `writer` and `write_new` create the parent directory again, at most 16 times, while the directory or the file fails with `EEXIST` or `ENOENT` and every entry that exists on the path is a directory. After the last try the error says that another session removed the directory and to run the statement again | A `CREATE TABLE` racing a drop of the same name on a local warehouse answered `Failed to create directory …: File exists` or `Failed to write file …: No such file or directory` |
 | `crates/integrations/datafusion/src/physical_plan/expr_to_predicate.rs` and `expr_to_predicate_tests.rs` | A `LIKE` pattern whose prefix holds a backslash is no longer turned into a prefix predicate for the scan | The backslash is the escape character of `LIKE`: the pattern `k1\%` asks for the one value `k1%`. The scan kept only the values that start with `k1\`, so the statement lost rows that Spark answers |
+| `crates/integrations/datafusion/src/physical_plan/{commit,commit_order,delete,file_groups,nothing_changed,operation_id,row_lineage,update,write,write_compatibility}.rs`, `src/error.rs`, `src/lib.rs`, `src/physical_plan/mod.rs` and `src/table/mod.rs` | The write logic that names no DataFusion type moved to the `dml` modules of `repark-iceberg-write` and `repark-iceberg-txn`. The plan nodes keep the DataFusion work and turn a `DmlError` into the `DataFusionError` of before with `dml_error`. `task_writer.rs`, `delete_decode.rs`, `delete_position_deletes.rs`, `mor_scan.rs`, `delete_legacy_merge.rs`, `cow_affected.rs` and `snapshot_target.rs` moved whole, with their tests. RePark's import paths are re-exports | The write core needs no DataFusion. No answer, written byte or error changed |
+| `crates/integrations/datafusion/src/physical_plan/delete_tests.rs` and `delete_metrics_tests.rs` | The moved tests left with their code. The imports name `iceberg::dml` | As above |
+| `crates/write/src/lib.rs`, `src/writer/mod.rs`, `crates/txn/src/lib.rs` and `crates/iceberg/src/lib.rs` | Name the new modules | As above |
+| `crates/txn/Cargo.toml` | `arrow-schema` is a dependency and no longer only a dev-dependency | The merge-on-read and copy-on-write scans take an Arrow schema |
 
 Added files, written for RePark:
 
@@ -186,6 +190,11 @@ Added files, written for RePark:
 | `crates/scan/src/scan/plan_stream_tests.rs` | Its tests |
 | `crates/integrations/datafusion/src/physical_plan/conform_relabel_tests.rs` | The relabelled scan columns keep their buffers and stay valid, on generated nested columns |
 | `crates/write/src/writer/write_defaults_relabel_tests.rs` | The relabelled write columns keep their buffers and stay valid, hidden nulls under a required element are dropped, and a hidden entry that breaks a required field is still refused |
+| `crates/write/src/dml/` | `DmlError`, the decoding of `_file` and `_pos`, position pairs, lineage columns, write compatibility, the written-files batch and the copy-on-write file sets, moved from `iceberg-datafusion`, with their tests |
+| `crates/write/src/writer/task_writer.rs` | `TaskWriter`, moved from `iceberg-datafusion`, with its tests |
+| `crates/txn/src/dml/` | Isolation levels, operation ids, the INSERT commit, the data and delete file writers, the merge-on-read scan and commits, copy-on-write planning and commits, and the empty commit, moved from `iceberg-datafusion`, with their tests |
+| `crates/iceberg/src/dml.rs` | Re-exports both `dml` modules |
+| `crates/integrations/datafusion/src/dml_error_tests.rs` | Each moved error site still gives its variant and text |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 

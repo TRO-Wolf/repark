@@ -15,13 +15,15 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use std::collections::HashMap;
 use std::sync::Arc;
 
+use datafusion::common::Result as DFResult;
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::{DataFusionError, Result as DFResult};
 use datafusion::execution::config::SessionConfig;
+use iceberg::dml::reordered_data_files;
 use iceberg::spec::DataFile;
+
+use crate::error::dml_error;
 
 #[allow(clippy::type_complexity)]
 pub struct DataFileCommitOrder(
@@ -51,28 +53,7 @@ pub(crate) fn apply_commit_order(
     let Some(order) = config.get_extension::<DataFileCommitOrder>() else {
         return Ok(files);
     };
-    let mut expected: HashMap<String, usize> = HashMap::new();
-    for file in &files {
-        *expected.entry(file.file_path().to_string()).or_insert(0) += 1;
-    }
-    let reordered = (order.0)(files, config.options());
-    if reordered.len() != expected.values().sum::<usize>() {
-        return Err(DataFusionError::Internal(
-            "data file commit order hook must return a permutation of its input files".to_string(),
-        ));
-    }
-    for file in &reordered {
-        match expected.get_mut(file.file_path()) {
-            Some(count) if *count > 0 => *count -= 1,
-            _ => {
-                return Err(DataFusionError::Internal(
-                    "data file commit order hook must return a permutation of its input files"
-                        .to_string(),
-                ));
-            }
-        }
-    }
-    Ok(reordered)
+    reordered_data_files(files, |files| (order.0)(files, config.options())).map_err(dml_error)
 }
 
 #[cfg(test)]
