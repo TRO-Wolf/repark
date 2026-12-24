@@ -158,7 +158,7 @@ and documents are not listed. The last ten stay; older rows move to `docs/histor
 
 | Date | Decision | Rule used | To undo |
 |---|---|---|---|
-| Dec 24 | `AGENTS.md` asks about anything "Who decides" does not name. The approved sentence read "Ask only where this section says so". | The proposal's own explanation: what the list does not name stays a question to the owner. | Restore the approved sentence. |
+| Dec 24 | Two sentences of "Who decides" differ from the approved text, and both are narrower. "Ask only where this section says so" reads "Ask about what is the owner's, and about anything this section does not name". The 3 % trade is "measured and bounded as the performance posture says". | The proposal's own explanation: what the list does not name stays a question to the owner. A card's lower ceiling is a filed rule. | Restore the two approved sentences. |
 | Dec 24 | `AGENTS.md` states the title rule and the rule on naming another project's issue. | Writing a rule the owner has stated into the documents. | Delete the two sentences. |
 | Dec 24 | `AGENTS.md` keeps "ask before a change that cannot be undone". It leaves to the owner every change to "Who decides", to the Safety list, to the promotion terms and to what the AWS workflow does in AWS, and every AWS dispatch outside the acceptance set. | Two independent reviews of #1709: the removed sentences left these uncovered. | Delete or loosen the lines under Safety. |
 

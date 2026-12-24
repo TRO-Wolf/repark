@@ -45,7 +45,8 @@ about anything this section does not name.
   under the owner's name. What the product is: its scope, its formats, the look
   of its output. Money. The machine and the models. An exception to this file.
 
-A trade of speed for data safety of up to 3 % on the reference workloads is
+A trade of speed for data safety of up to 3 % on the reference workloads, measured
+and bounded as [the performance posture](PROJECT.md#performance-posture) says, is
 yours to make; a larger one is the owner's. A filed rule outranks a
 recommendation. Every decision made under this section is listed in [the status](STATUS.md#agent-decisions)
 with the rule it used and how to undo it.

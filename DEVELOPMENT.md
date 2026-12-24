@@ -268,7 +268,8 @@ promote and under which conditions. Its terms mean:
   fails and no row is worse than in the last record: no count of equal cells falls and
   no new difference from Spark appears. A row that cannot be run is named under "What
   was not checked" with the reason. Someone who did not write the record reads it
-  before the promotion.
+  before the promotion, and a row left out blocks the promotion unless that reader
+  accepts its reason.
 - **A regression from the batch.** A defect that the candidate has and the last
   promoted commit does not, whenever it is found. The record lists it under "Open
   defects".
