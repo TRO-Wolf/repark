@@ -16,7 +16,7 @@ use futures::StreamExt;
 use repark_core::{CatalogKind, CatalogSpec, ReparkSession};
 use repark_distributed::{
     DistributedExecutor, IcebergScanSpec, JobStatus, LocalDataFusionExecutor,
-    ReparkClusterExecutor, ReparkSessionProvider, encode_expr,
+    ReparkClusterExecutor, ReparkSessionProvider, encode_expr, repark_ballista_codec,
 };
 
 const DATA_FILE_COUNT: usize = 8;
@@ -347,6 +347,128 @@ fn iceberg_scan_spec_decode_rejects_truncated_payload() {
         error.contains("truncated") || error.contains("trailing"),
         "truncated decode should name the fault, got {error}"
     );
+}
+
+#[test]
+fn iceberg_scan_spec_carries_a_limit_and_refuses_an_unknown_limit_flag() {
+    let mut spec = scan_spec("/tmp/repark-m1d-warehouse", Some(42), Vec::new());
+    let plain = match spec.encode() {
+        Ok(bytes) => bytes,
+        Err(error) => panic!("encode: {error}"),
+    };
+    assert!(
+        plain.last() == Some(&0),
+        "a spec without a limit must end with flag 0"
+    );
+    spec.limit = Some(7);
+    let encoded = match spec.encode() {
+        Ok(bytes) => bytes,
+        Err(error) => panic!("encode: {error}"),
+    };
+    let decoded = match IcebergScanSpec::decode(&encoded) {
+        Ok(decoded) => decoded,
+        Err(error) => panic!("decode: {error}"),
+    };
+    assert!(decoded == spec, "decoded {decoded:?} != spec {spec:?}");
+    assert!(decoded.limit == Some(7));
+    let mut unknown = encoded;
+    let flag_at = unknown.len() - 9;
+    assert!(
+        unknown[flag_at] == 1,
+        "a limit must be flagged 1 before its eight bytes"
+    );
+    unknown[flag_at] = 2;
+    let error = match IcebergScanSpec::decode(&unknown) {
+        Ok(decoded) => panic!("unknown limit flag decoded: {decoded:?}"),
+        Err(error) => error.to_string(),
+    };
+    assert!(
+        error.contains("limit flag 2"),
+        "an unknown limit flag must refuse naming the flag, got {error}"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_capped_iceberg_scan_keeps_its_cap_through_the_codec_and_on_two_executors() {
+    let warehouse = unique_warehouse();
+    let warehouse_text = warehouse.to_string_lossy().into_owned();
+    let (session, context) = iceberg_session(&warehouse_text).await;
+    insert_id_rows(&context, DATA_FILE_COUNT).await;
+
+    let mut spec = scan_spec(&warehouse_text, None, Vec::new());
+    spec.limit = Some(3);
+    let scan = match spec.scan(&context).await {
+        Ok(plan) => plan,
+        Err(error) => panic!("spec.scan: {error}"),
+    };
+    assert!(
+        scan.fetch() == Some(3),
+        "spec.scan must cap the scan at 3, got {:?}",
+        scan.fetch()
+    );
+    let provider = ReparkSessionProvider::from_session(&session).expect("ReparkSessionProvider");
+    let codec = repark_ballista_codec(&provider);
+    let physical = codec.physical_extension_codec();
+    let mut buffer = Vec::new();
+    if let Err(error) = physical.try_encode(Arc::clone(&scan), &mut buffer) {
+        panic!("the codec refused a capped scan: {error}");
+    }
+    let wire = match IcebergScanSpec::decode(&buffer) {
+        Ok(decoded) => decoded,
+        Err(error) => panic!("encoded payload is not an IcebergScanSpec: {error}"),
+    };
+    assert!(
+        wire.limit == Some(3),
+        "wire limit {:?} != Some(3)",
+        wire.limit
+    );
+    let task = SessionContext::new().task_ctx();
+    let decoded = match physical.try_decode(&buffer, &[], &task) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the codec refused to decode a capped scan: {error}"),
+    };
+    assert!(
+        decoded.fetch() == Some(3),
+        "decoded scan fetch {:?} != Some(3)",
+        decoded.fetch()
+    );
+
+    let sql = format!("SELECT id FROM {CATALOG_NAME}.{NAMESPACE}.{TABLE} LIMIT 3");
+    let plan = physical_plan(&context, &sql).await;
+    assert!(
+        plan_text(plan.as_ref())
+            .lines()
+            .any(|line| line.contains("IcebergTableScan") && line.contains("fetch=3")),
+        "the scan under LIMIT 3 must carry the cap:\n{}",
+        plan_text(plan.as_ref())
+    );
+    let expected = local_answer(&context, Arc::clone(&plan)).await;
+    let distributed = match spec
+        .rewrite_iceberg_table_scans_as_file_groups(plan, &context)
+        .await
+    {
+        Ok(plan) => plan,
+        Err(error) => panic!("rewrite file groups for {sql}: {error}"),
+    };
+    let (got, _, status) = cluster_answer(&session, distributed).await;
+    for (label, batches) in [("local", &expected), ("cluster", &got)] {
+        let mut ids = sorted_row_keys(batches);
+        assert!(
+            ids.len() == 3,
+            "{label} {sql} returned {ids:?}, want three rows"
+        );
+        ids.dedup();
+        assert!(
+            ids.len() == 3,
+            "{label} {sql} returned a row twice: {ids:?}"
+        );
+    }
+    assert!(
+        matches!(status, JobStatus::Completed { .. }),
+        "{sql} status after drain: {status:?}"
+    );
+    drop(session);
+    let _ = std::fs::remove_dir_all(&warehouse);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

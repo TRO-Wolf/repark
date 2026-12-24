@@ -613,3 +613,202 @@ per row.
 - **`repark-distributed`** replaces the scan with a plain Parquet read of its file groups; it now
   applies the scan's exact filters, and, as before this branch, it does not apply deletes.
 
+
+## 10. A limit reaches the scan, December 24
+
+After section 3, a `LIMIT` still stopped above the scan. On one partition the reader gathered a
+whole batch or row group of matching rows before the limit above it could stop it, and a filtered
+`LIMIT 10` became 1.6 to 5.6 times slower than before this document's change. On several partitions
+the scan dropped the limit, every partition started, and a plain `LIMIT 10` on 16 processors read up
+to 400 MB where one processor read 29 MB.
+
+| Item | Value |
+|---|---|
+| Base | `91c9a0f39`, `staging` before section 3's change; release wheel SHA-256 `a1d7cfc1d4cdf7cbbd68a02beed8e97a0e7b027788f9432d4985c40002cd8943` |
+| Staging | `b62344770`; release wheel SHA-256 `9e3a9c1cf85610bc0bf0da8d33f18d9e858dc53cf8496feefdc296d0b6a7a2e1` |
+| Change | `1294c7022`; release wheel SHA-256 `2232ac1323b2cbde9f56a48a7e8c1580d7fadee22a26b928178aec381f0a2e94` |
+| Host | as above; one processor is 16, sixteen are 16 to 31 |
+| Table | `l16` |
+| Runs | three rounds in alternating order, best of 15 samples (9 for the display cells); megabytes are `rchar` of the best sample |
+
+### How a limit reaches a leaf
+
+DataFusion 54.1.0's `LimitPushdown` hands a leaf `with_fetch(skip + fetch)` when only nodes that
+keep every row stand between it and the limit (`CooperativeExec`, `ProjectionExec`, `UnionExec`), and
+gives a merging node such as `CoalescePartitionsExec` the same fetch, so the leaf's fetch is a cap on
+each of its partitions and the node above keeps the total. Its own Parquet scan works the same way:
+one count per file stream. The scan had no `fetch`, so the rule put `LocalLimitExec` and
+`GlobalLimitExec` above it and the reader never knew the limit.
+
+### The change
+
+- **The scan takes the fetch** (`fetch`, `with_fetch`) as a cap on each partition, and its line in
+  `EXPLAIN` ends `fetch=<cap>`. The reader wraps each partition's stream in a counter that stops after
+  the cap, after every delete and filter the scan applies. It hands the cap to the Parquet reader
+  only when no row is removed after decoding: a pushed row filter, position deletes and deletion
+  vectors are applied inside the reader, while the predicate applied after decoding, equality deletes
+  with their key projected, Avro and ORC files, and `_pos`, `_row_id` and `_deleted` remove rows
+  later, so there the counter alone stops the partition.
+- **The page index stays** for a capped read whose cap reaches the Parquet reader, so it fetches only
+  the pages its first rows lie in. Before, a filter whose page index kept every row (`l_quantity = 7`)
+  stripped the index, and the read fetched whole column chunks.
+- **A scan for a write refuses a cap**: the scan builder, the partition work and the plan node each
+  refuse a cap on a file-prune-only scan, so `DELETE`, `UPDATE` and `MERGE` read every row of the files
+  they rewrite.
+- **The first partition runs alone.** DuckDB and Polars share one count across their threads (an
+  atomic counter in the streaming limit, a stop token from the slice node), and plan a limit from row
+  counts only when nothing removes rows; neither keeps a filtered scan from starting every thread.
+  Here the partitions of one execution share a gate. The first partition polled runs; the others wait
+  until it either fills the cap, and then end without opening a file, or falls short: it returns
+  fewer rows than the cap, looks at 65,536 rows without filling it, ends or is dropped, and then they
+  read as before. Ending without rows is exact because the node above holds the cap on the union of
+  the partitions, which the first one has already filled. The gate lives on the plan node for one
+  execution, as DataFusion's `DataSourceExec` keeps its sibling state; a new gate starts once every
+  stream of the last is gone, and `reset_state` starts one too.
+- **`repark-distributed`** carries the limit in the scan spec (codec version 3) and puts it over the
+  Parquet read that replaces the scan.
+
+### Measured
+
+| Cell | Processors | Base s | Staging s | Change s | Base MB | Staging MB | Change MB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `SELECT * … WHERE l_quantity = 7 LIMIT 10` | 1 | 0.031 | 0.172 | 0.017 | 28.8 | 29.6 | 6.5 |
+| `SELECT * … WHERE l_quantity = 1 AND l_discount = 0.10 AND l_tax = 0.08 LIMIT 3` | 1 | 0.031 | 0.096 | 0.018 | 28.8 | 30.5 | 6.5 |
+| `SELECT * … WHERE l_quantity < 24 LIMIT 10` | 1 | 0.032 | 0.055 | 0.017 | 28.8 | 29.6 | 6.5 |
+| `SELECT l_orderkey … WHERE l_partkey = 155190 LIMIT 1` | 1 | 0.024 | 0.048 | 0.010 | 5.1 | 9.6 | 5.1 |
+| `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 LIMIT 10` | 1 | 0.008 | 0.020 | 0.007 | 2.3 | 2.3 | 0.9 |
+| `SELECT l_quantity … WHERE l_quantity = 7 LIMIT 10` | 1 | 0.004 | 0.011 | 0.004 | 0.8 | 1.5 | 0.8 |
+| `SELECT l_partkey … WHERE l_partkey = 155190 LIMIT 1` | 1 | 0.021 | 0.034 | 0.007 | 4.0 | 7.5 | 4.0 |
+| `SELECT l_partkey, l_quantity … WHERE l_partkey = 155190 AND l_quantity > 0 LIMIT 1` | 1 | 0.022 | 0.042 | 0.009 | 4.8 | 9.0 | 4.8 |
+| `SELECT * … LIMIT 10` | 1 | 0.030 | 0.029 | 0.016 | 28.8 | 28.8 | 5.7 |
+| `SELECT * … LIMIT 1000` | 1 | 0.037 | 0.037 | 0.023 | 28.8 | 28.8 | 5.7 |
+| `SELECT * … WHERE l_quantity = 7 LIMIT 10` | 16 | 0.066 | 0.120 | 0.018 | 258.9 | 64.2 | 6.5 |
+| `SELECT * … WHERE l_quantity = 1 AND l_discount = 0.10 AND l_tax = 0.08 LIMIT 3` | 16 | 0.064 | 0.148 | 0.025 | 287.7 | 416.9 | 6.5 |
+| `SELECT * … WHERE l_quantity < 24 LIMIT 10` | 16 | 0.069 | 0.078 | 0.018 | 402.8 | 246.0 | 6.3 |
+| `SELECT l_orderkey … WHERE l_partkey = 155190 LIMIT 1` | 16 | 0.031 | 0.033 | 0.016 | 101.2 | 126.3 | 23.9 |
+| `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 LIMIT 10` | 16 | 0.010 | 0.034 | 0.007 | 38.0 | 23.1 | 0.8 |
+| `SELECT l_quantity … WHERE l_quantity = 7 LIMIT 10` | 16 | 0.005 | 0.006 | 0.005 | 12.7 | 11.5 | 0.8 |
+| `SELECT l_partkey … WHERE l_partkey = 155190 LIMIT 100` (25 rows) | 16 | 0.127 | 0.090 | 0.107 | 230.0 | 230.0 | 230.0 |
+| `SELECT * … LIMIT 10` | 16 | 0.063 | 0.045 | 0.014 | 230.2 | 24.5 | 5.7 |
+| `SELECT * … LIMIT 1000` | 16 | 0.069 | 0.052 | 0.026 | 460.3 | 268.2 | 5.7 |
+| `show()` of 20 rows | 1 | 9.137 | 9.149 | 9.061 | 1,679.0 | 1,679.0 | 1,656.0 |
+| `show()` of 20 rows | 16 | 1.517 | 1.051 | 1.064 | 2,110.6 | 2,071.5 | 1,655.9 |
+| `limit(10).toPandas()` | 16 | 0.075 | 0.052 | 0.016 | 460.3 | 334.9 | 5.1 |
+| `take(5)` | 16 | 0.067 | 0.049 | 0.019 | 402.7 | 200.9 | 5.1 |
+
+Load 15 to 79. On 16 processors a `LIMIT 10` now reads what it reads on one, with a filter or
+without, and takes the same time. The 16-processor megabytes of base and staging move with the
+schedule from run to run; the change's do not, because the other partitions do not start. The cold
+first run of a process reads 40 to 75 MB more than a warm one on every build (metadata and footers);
+one round's best sample of the 25-row cell was its cold one, so the table takes the warm samples,
+which read 230.0 MB on all three builds.
+
+The first partition is worth what it saves; what it costs falls on filters that match few rows,
+whose other partitions wait for one step of the first. Nine warm samples, two rounds, the best:
+
+| Statement | Processors | Without the first partition alone s | With it s | Without MB | With MB |
+|---|---:|---:|---:|---:|---:|
+| `SELECT * … WHERE l_quantity = 7.5 LIMIT 10`, no row | 16 | 0.064 | 0.061 | 45.3 | 45.3 |
+| `SELECT l_orderkey … WHERE l_partkey = 155190 LIMIT 1` | 16 | 0.016 | 0.014 | 39.2 | 4.4 |
+| `SELECT * … LIMIT 10` | 16 | 0.024 | 0.018 | 45.4 | 5.1 |
+
+`EXPLAIN ANALYZE` of `SELECT * … WHERE l_quantity = 7 LIMIT 10` on 16 processors, the scan line:
+
+    IcebergTableScan … predicate:[l_quantity = 7.00] N=16 fetch=10, metrics=[output_rows=10, …
+      bytes_read=6.29 M, files_opened=1, requests=9, row_groups_considered=1, rows_emitted=10, …]
+
+and of `SELECT * … LIMIT 10`: `N=16 fetch=10`, `bytes_read=5.12 M`, `files_opened=1`, `requests=7`.
+On one processor the scan emits 10 rows from 7.02 MB and 5.70 MB. On staging the limit stood above
+the scan (`GlobalLimitExec` on one partition, `CoalescePartitionsExec: fetch=10` over
+`LocalLimitExec` on sixteen): on one processor the scan emitted 21,110 rows from 30.10 MB and
+65,536 rows from 28.79 MB; on sixteen it emitted 4,096 rows in both, and the plain limit read
+392.5 MB from 15 files.
+
+Section 3's cells by user-mode instructions per query, `perf stat`, (runs of 6 − runs of 1) / 5,
+the least of two rounds, staging against the change:
+
+| Table | Cell | Processors | Staging G | Change G | Change |
+|---|---|---:|---:|---:|---:|
+| `l16` | `q06` | 1 | 14.698 | 14.698 | 0.00 % |
+| `l16` | `q06` | 16 | 15.277 | 15.325 | +0.32 % |
+| `l16` | `sum4` | 1 | 12.564 | 12.564 | 0.00 % |
+| `l16` | `sum4` | 16 | 12.991 | 12.907 | −0.65 % |
+| `l16` | `q01` | 1 | 80.343 | 80.343 | 0.00 % |
+| `l16` | `q01` | 16 | 82.169 | 82.178 | +0.01 % |
+| `l16` | `count` | 1 | 0.026 | 0.026 | +0.37 % |
+| `l16` | `order_point` | 1 | 0.076 | 0.075 | −0.45 % |
+| `mor_pos` | `q06` | 1 | 16.050 | 16.049 | −0.01 % |
+| `mor_pos` | `q06` | 16 | 17.004 | 17.027 | +0.13 % |
+| `mor_pos` | `count` | 1 | 0.573 | 0.573 | +0.04 % |
+
+The small cells on 16 processors, again with runs of 21 against runs of 1, three rounds: `order_point`
+0.074 against 0.074 G (−0.89 %), `mor_pos` `count` 0.889 against 0.910 G (+2.38 %). `l16` `count`
+costs 0.02 to 0.04 G on 16 processors and changes sign from one measurement to the next (−94 %, then
++127 %): it is answered from the table's metadata and starts sixteen idle workers, whose own
+instructions are all there is to count. None of these cells has a limit, so none takes a cap or the
+gate.
+
+### TPC-H
+
+All 22 queries at scale 10 over Iceberg tables written by the base wheel into one warehouse that
+both wheels read, so the files are the same. The run used release wheels of staging `b62344770` (base)
+and of this change, 16 processors, four alternating rounds of three runs each, the best of the
+twelve, at a load of 11 to 18. The answers are equal for all 22 queries, both exactly and after
+rounding to nine digits. `EXPLAIN` of the 22 queries on this change shows 87 Iceberg scans and none
+with a `fetch`: no TPC-H query has a limit that reaches a scan, so the cap and the first partition
+running alone never run there.
+
+| Query | Base s | This change s | Ratio |
+|---|---:|---:|---:|
+| Q01 | 0.555 | 0.552 | 1.00 |
+| Q02 | 0.470 | 0.481 | 1.02 |
+| Q03 | 0.460 | 0.480 | 1.05 |
+| Q04 | 0.238 | 0.238 | 1.00 |
+| Q05 | 0.682 | 0.682 | 1.00 |
+| Q06 | 0.154 | 0.149 | 0.97 |
+| Q07 | 1.804 | 1.777 | 0.98 |
+| Q08 | 0.799 | 0.805 | 1.01 |
+| Q09 | 1.274 | 1.286 | 1.01 |
+| Q10 | 1.107 | 1.028 | 0.93 |
+| Q11 | 0.271 | 0.291 | 1.08 |
+| Q12 | 0.507 | 0.498 | 0.98 |
+| Q13 | 0.467 | 0.481 | 1.03 |
+| Q14 | 0.276 | 0.276 | 1.00 |
+| Q15 | 0.759 | 0.770 | 1.01 |
+| Q16 | 0.529 | 0.504 | 0.95 |
+| Q17 | 1.331 | 1.319 | 0.99 |
+| Q18 | 2.970 | 3.018 | 1.02 |
+| Q19 | 0.472 | 0.471 | 1.00 |
+| Q20 | 0.699 | 0.661 | 0.95 |
+| Q21 | 2.153 | 1.973 | 0.92 |
+| Q22 | 0.315 | 0.304 | 0.96 |
+| sum | 18.294 | 18.046 | 0.99 |
+
+Q11 was rerun alone, nine runs a round over four alternating rounds, and came out at 0.270 against
+0.271 s (1.00); Q03 at 0.462 against 0.465 s (1.01). Two earlier runs used a warehouse written by
+each wheel, two alternating rounds each. The first ran beside a build and the second at a load of 8
+to 26. Their sums were 0.89 and 1.00, but the queries above 1.05 differed from run to run: nine in
+the first and five in the second (Q02, Q18, Q19, Q20, Q21), and only Q20 and Q21 were above 1.05 in
+both. Neither Q20 nor Q21 is above 1.00 here.
+
+### Correctness
+
+`tests/scan_limit_differential.rs` writes tables of small row groups in format 2 and 3 with schema
+evolution, one Avro and one ORC file each, position deletes or deletion vectors, two equality
+deletes (one of the first rows in planner order) and partition evolution, and runs `LIMIT` from 0 to
+past the row count, with and without `OFFSET`, under exact and inexact filters, on 1 and 16
+partitions. Every answer has `min(limit, qualifying − offset)` rows, every row qualifies, no row is
+deleted, and on one partition the rows are the first in planner order. Default: seeds 1 to 4, 31
+files, 28 filters, 2,352 limited queries, 4,423,940 rows; 360 scans capped on each partition count.
+Four planted defects are each caught at the first seed: the cap counted before an equality delete,
+the cap counted before the filter applied after decoding, a partition that stops one row early, and
+a first partition that ends the others after any batch.
+
+### Left
+
+- **An offset is still skipped above the scan**: the scan reads `skip + fetch` rows.
+- **A capped read whose filter covers its projection** (the predicate applied after decoding) still
+  decodes whole row groups of those columns; the cap cannot reach the Parquet reader there.
+- **One plan executed twice at once** would share one gate, as two concurrent executions of one
+  `DataSourceExec` share its file queue. Nothing in the tree does it; a plan executed again after
+  the last has ended gets a new gate.

@@ -721,7 +721,7 @@ jobs:
         run: .venv/bin/python scripts/aws_acceptance_cleanup.py --run-prefix "${RUN_PREFIX}" --execute
 
   stand-in-assumptions:
-    name: stand-in assumption cells, S3 Tables names and drop and Glue capitals (dispatch only, scratch-only)
+    name: stand-in assumption cells, S3 Tables names, drop, tokens and bucket refusals, Glue capitals and versions (dispatch only, scratch-only)
     needs: [build, fetch-published]
     if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.leg == 'stand-in-assumptions' && (needs.build.result == 'success' || needs.fetch-published.result == 'success') }}
     runs-on: ubuntu-latest

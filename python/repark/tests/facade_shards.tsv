@@ -392,7 +392,10 @@ python/repark/tests/parity/test_pr_245_revalidation.py	8	0.069
 python/repark/tests/parity/test_pyspark_compat_smoke.py	7	0.000
 python/repark/tests/parity/test_stale_append_harness.py	6	0.274
 python/repark/tests/parity/test_stand_in_assumptions_cleanup.py	5	0.009
+python/repark/tests/parity/test_stand_in_assumptions_entry.py	8	0
 python/repark/tests/parity/test_stand_in_assumptions_local.py	7	6.061
+python/repark/tests/parity/test_stand_in_assumptions_masks.py	8	0
+python/repark/tests/parity/test_stand_in_assumptions_reads.py	8	0
 python/repark/tests/parity/test_v3_acceptance_local.py	5	0.510
 python/repark/tests/perf/test_cache_persist.py	8	1.222
 python/repark/tests/perf/test_dynflatten_bed_gate.py	2	0.074
@@ -491,6 +494,7 @@ python/repark/tests/session/test_temp_view_session_settings_1.py	6	42.381
 python/repark/tests/session/test_temp_view_session_settings_2.py	3	37.710
 python/repark/tests/session/test_threaded_collect_segv_1.py	5	3.450
 python/repark/tests/session/test_version_ssot.py	3	0.004
+python/repark/tests/session/test_window_limit_frames_1.py	8	0
 python/repark/tests/sql/test_decimal_double_coercion_1.py	1	12.195
 python/repark/tests/sql/test_decimal_double_coercion_2.py	2	14.329
 python/repark/tests/sql/test_decimal_double_coercion_2_delta.py	7	5.160
