@@ -15,9 +15,10 @@
 // specific language governing permissions and limitations
 // under the License.
 
+use std::fmt;
 use std::pin::Pin;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::task::{Context, Poll};
 use std::time::{Duration, Instant};
 
@@ -138,6 +139,36 @@ impl ReadCounter {
 #[derive(Debug, Default)]
 pub struct ReadMetrics {
     values: [AtomicU64; ReadCounter::ALL.len()],
+    watch: OnceLock<CounterWatch>,
+}
+
+struct CounterWatch {
+    counters: Vec<ReadCounter>,
+    threshold: u64,
+    reached: AtomicBool,
+    on_reach: Box<dyn Fn() + Send + Sync>,
+}
+
+impl fmt::Debug for CounterWatch {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("CounterWatch")
+            .field("counters", &self.counters)
+            .field("threshold", &self.threshold)
+            .field("reached", &self.reached)
+            .finish_non_exhaustive()
+    }
+}
+
+impl CounterWatch {
+    fn check(&self, metrics: &ReadMetrics) {
+        if !self.reached.load(Ordering::Acquire)
+            && metrics.sum(&self.counters) >= self.threshold
+            && !self.reached.swap(true, Ordering::AcqRel)
+        {
+            (self.on_reach)();
+        }
+    }
 }
 
 impl ReadMetrics {
@@ -148,6 +179,35 @@ impl ReadMetrics {
     pub fn add(&self, counter: ReadCounter, value: u64) {
         if value != 0 {
             self.values[counter.index()].fetch_add(value, Ordering::Relaxed);
+            if let Some(watch) = self.watch.get()
+                && watch.counters.contains(&counter)
+            {
+                watch.check(self);
+            }
+        }
+    }
+
+    pub fn sum(&self, counters: &[ReadCounter]) -> u64 {
+        counters
+            .iter()
+            .map(|counter| self.get(*counter))
+            .fold(0, u64::saturating_add)
+    }
+
+    pub fn watch(
+        &self,
+        counters: &[ReadCounter],
+        threshold: u64,
+        on_reach: impl Fn() + Send + Sync + 'static,
+    ) {
+        let _ = self.watch.set(CounterWatch {
+            counters: counters.to_vec(),
+            threshold,
+            reached: AtomicBool::new(false),
+            on_reach: Box::new(on_reach),
+        });
+        if let Some(watch) = self.watch.get() {
+            watch.check(self);
         }
     }
 
@@ -403,6 +463,40 @@ mod tests {
         assert_eq!(other.get(ReadCounter::RowsEmitted), 12);
         assert_eq!(metrics.take(ReadCounter::RowsEmitted), 12);
         assert_eq!(metrics.get(ReadCounter::RowsEmitted), 0);
+    }
+
+    #[test]
+    fn a_watch_calls_once_when_its_counters_together_reach_the_threshold() {
+        use std::sync::atomic::AtomicUsize;
+
+        let metrics = ReadMetrics::new();
+        let calls = Arc::new(AtomicUsize::new(0));
+        let seen = Arc::clone(&calls);
+        metrics.watch(
+            &[
+                ReadCounter::RowsRemovedResidual,
+                ReadCounter::RowsRemovedRowFilter,
+            ],
+            10,
+            move || {
+                seen.fetch_add(1, Ordering::SeqCst);
+            },
+        );
+        metrics.add(ReadCounter::RowsEmitted, 100);
+        metrics.add(ReadCounter::RowsRemovedResidual, 6);
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        metrics.add(ReadCounter::RowsRemovedRowFilter, 4);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        metrics.add(ReadCounter::RowsRemovedResidual, 50);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+        let late = ReadMetrics::new();
+        late.add(ReadCounter::RowsRemovedResidual, 11);
+        let seen = Arc::clone(&calls);
+        late.watch(&[ReadCounter::RowsRemovedResidual], 10, move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+        });
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
     }
 
     #[test]

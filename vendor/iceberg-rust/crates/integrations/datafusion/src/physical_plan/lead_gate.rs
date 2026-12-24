@@ -144,10 +144,17 @@ impl<S> GatedStream<S> {
     }
 
     fn looked_at(&self) -> u64 {
-        ROWS_LOOKED_AT
-            .iter()
-            .map(|counter| self.metrics.get(*counter))
-            .fold(0, u64::saturating_add)
+        self.metrics.sum(&ROWS_LOOKED_AT)
+    }
+
+    fn open_once_looked_at(&self) {
+        let gate = Arc::downgrade(&self.gate);
+        self.metrics
+            .watch(&ROWS_LOOKED_AT, ROWS_BEFORE_OPENING, move || {
+                if let Some(gate) = gate.upgrade() {
+                    gate.settle(Phase::Open);
+                }
+            });
     }
 }
 
@@ -161,6 +168,7 @@ where
         let this = self.get_mut();
         if this.role == Role::Unknown {
             this.role = if this.gate.take_lead() {
+                this.open_once_looked_at();
                 Role::Lead
             } else {
                 Role::Follower

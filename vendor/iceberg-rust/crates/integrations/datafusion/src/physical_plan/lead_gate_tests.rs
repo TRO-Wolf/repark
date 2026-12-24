@@ -33,6 +33,7 @@ use super::{GatedStream, LeadSlot, Phase, ROWS_BEFORE_OPENING};
 enum Step {
     Rows(usize),
     Pending(u64),
+    LookedAt(ReadCounter, u64),
 }
 
 struct Scripted {
@@ -53,6 +54,10 @@ impl Stream for Scripted {
                 this.metrics
                     .add(ReadCounter::RowsRemovedRowFilter, looked_at);
                 Poll::Pending
+            }
+            Some(Step::LookedAt(counter, rows)) => {
+                this.metrics.add(counter, rows);
+                Poll::Ready(Some(Ok(batch(0))))
             }
             None => Poll::Ready(None),
         }
@@ -151,6 +156,34 @@ fn a_lead_that_looks_at_many_rows_without_filling_the_cap_opens_the_gate() {
     assert_eq!(follower_polls.load(Ordering::SeqCst), 0);
     assert_eq!(poll(&mut lead), Poll::Pending);
     assert_eq!(poll(&mut follower), Poll::Ready(Some(2)));
+    assert_eq!(poll(&mut lead), Poll::Ready(Some(1)));
+}
+
+#[test]
+fn a_lead_that_looks_at_many_rows_within_one_poll_wakes_its_followers_before_it_returns() {
+    let slot = LeadSlot::default();
+    let (mut lead, _) = gated(
+        &slot,
+        vec![
+            Step::Pending(0),
+            Step::LookedAt(ReadCounter::RowsRemovedResidual, ROWS_BEFORE_OPENING),
+            Step::Rows(1),
+        ],
+        10,
+    );
+    let (mut follower, follower_polls) = gated(&slot, vec![Step::Rows(2)], 10);
+    assert_eq!(poll(&mut lead), Poll::Pending);
+    let flag = Arc::new(Flag(AtomicBool::new(false)));
+    let follower_waker = waker(Arc::clone(&flag));
+    let mut cx = Context::from_waker(&follower_waker);
+    assert_eq!(poll_with(&mut follower, &mut cx), Poll::Pending);
+    assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+    assert!(
+        flag.0.load(Ordering::SeqCst),
+        "a lead that has looked at enough rows must wake its follower without returning first"
+    );
+    assert_eq!(poll_with(&mut follower, &mut cx), Poll::Ready(Some(2)));
+    assert_eq!(follower_polls.load(Ordering::SeqCst), 1);
     assert_eq!(poll(&mut lead), Poll::Ready(Some(1)));
 }
 
