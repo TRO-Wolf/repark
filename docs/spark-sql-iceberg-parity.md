@@ -1307,8 +1307,12 @@ perfectly good read.
   before any data is written, and Iceberg's staged abort does not remove it. So a killed or
   failed Spark CTAS leaves an entry with no metadata location, which is listed and fails on
   read. Cell S1 builds that entry: Spark over REST answers `The specified metadata location is
-  not valid`, and repark answers not found. *(oracle: S1 measured live; the jar's create and
-  abort read from source.)*
+  not valid`. repark refuses the read with `Table <name> does not have metadata location`. A
+  session that was open before the entry existed answered not found until 2026-12-23, when a
+  load failure began to name its reason. *(oracle: S1 measured live on 2026-11-12, with the
+  earlier answer; today's answer is measured on the stand-in and pinned in
+  `python/repark/tests/iceberg/test_catalog_later_names.py`; the jar's create and abort read
+  from source.)*
 - **Recovery** — `DROP TABLE`, or `CREATE OR REPLACE TABLE … AS SELECT` over the leftover. A
   plain `CREATE TABLE … AS SELECT` retry fails loudly (the table exists).
 - **Retries** — the silver pattern converges after a kill. That pattern is

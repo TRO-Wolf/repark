@@ -65,6 +65,12 @@ NATIVE: dict[str, Statement] = {
 }
 READS_AND_WRITES = ("SELECT", "INSERT", "native SELECT", "native INSERT")
 DROPPED_ONLY = "CREATE NAMESPACE"
+GONE = (
+    "not found",
+    "The specified bucket does not exist",
+    "The specified key does not exist",
+)
+HALF_CREATED = "does not have metadata location"
 
 
 class World:
@@ -244,11 +250,35 @@ def test_threads_and_sessions_resolve_a_later_namespace_together(tmp_path: Path,
         rows = [tuple(answer[1]) for answer in during if answer[0] == "ok"]
         refusals = [answer[3] for answer in during if answer[0] == "refused"]
         assert set(rows) <= {(1,), (), (100,)}
-        gone_files = (
-            "not found",
-            "The specified bucket does not exist",
-            "The specified key does not exist",
-        )
-        assert [text for text in refusals if not any(part in text for part in gone_files)] == []
+        passing = GONE + ((HALF_CREATED,) if kind == "s3tables" else ())
+        assert [text for text in refusals if not any(part in text for part in passing)] == []
         assert raced(readers, read) == [("ok", [100])] * len(readers)
         assert world.uuid("later") is not None
+
+
+def test_a_reader_is_refused_in_words_while_s3_tables_holds_a_table_without_metadata(
+    tmp_path: Path,
+) -> None:
+    with stand_in(tmp_path, "s3tables") as (session, service):
+        world = World(session, service, "s3tables")
+        one, door = world.opened(False), world.opened(True)
+        before = len(service.calls)
+        world.sql("CREATE TABLE sc.ns.whole (id INT) USING iceberg")
+        steps = [action for action, _ in service.calls[before:]]
+        assert steps.index("CreateTable") < steps.index("UpdateTableMetadataLocation")
+        service.create_table("ns", "t")
+        text = "SELECT id FROM sc.ns.t"
+        during = [
+            answered(lambda: ids(one, text), "ns"),
+            answered(lambda: native_ids(door, text), "ns"),
+        ]
+        assert [answer[0] for answer in during] == ["refused", "refused"]
+        assert [HALF_CREATED in answer[3] for answer in during] == [True, True]
+        assert not any(part in answer[3] for answer in during for part in GONE)
+        world.sql(
+            "DROP TABLE sc.ns.t",
+            "CREATE TABLE sc.ns.t (id INT) USING iceberg",
+            "INSERT INTO sc.ns.t VALUES (7)",
+        )
+        assert ids(one, text) == [7]
+        assert native_ids(door, text) == [7]
