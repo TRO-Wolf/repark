@@ -169,7 +169,8 @@ pub async fn commit_metadata_delete(
         return Ok(());
     }
     let (operation_id, summary) = operation_id_and_summary();
-    let transaction = Transaction::new(&plan.table);
+    let (table, attempt) = plan.table.begin_write().map_err(iceberg_err)?;
+    let transaction = Transaction::new(&table);
     let mut action = transaction
         .delete_files()
         .delete_from_row_filter(plan.predicate)
@@ -179,7 +180,10 @@ pub async fn commit_metadata_delete(
         action = action.to_branch(branch);
     }
     let transaction = action.apply(transaction).map_err(iceberg_err)?;
-    commit_result(transaction.commit(catalog.as_ref()).await, &operation_id).map(|_| ())
+    let committed = attempt
+        .finish(transaction.commit(catalog.as_ref()).await)
+        .await;
+    commit_result(committed, &operation_id).map(|_| ())
 }
 
 fn parse_selection(selection_sql: &str) -> Option<Expr> {

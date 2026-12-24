@@ -15,6 +15,8 @@
 // specific language governing permissions and limitations
 // under the License.
 
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
 use tempfile::TempDir;
 
 use super::*;
@@ -668,4 +670,61 @@ fn test_stage_and_publish_collision_with_failing_temp_removal_still_conflicts() 
     .expect_err("collision fails");
     assert_eq!(err.kind(), ErrorKind::PreconditionFailed);
     assert_eq!(std::fs::read(&dest).expect("dest intact"), b"winner");
+}
+
+#[tokio::test]
+async fn test_local_fs_write_into_a_directory_another_session_removes_succeeds() {
+    let tmp_dir = TempDir::new().unwrap();
+    let directory = tmp_dir.path().join("t/metadata");
+    let written = Arc::new(AtomicUsize::new(0));
+    let stop = Arc::new(AtomicBool::new(false));
+    let churn = {
+        let table = tmp_dir.path().join("t");
+        let (written, stop) = (Arc::clone(&written), Arc::clone(&stop));
+        std::thread::spawn(move || {
+            let mut seen = 0;
+            while !stop.load(Ordering::Relaxed) {
+                let now = written.load(Ordering::Relaxed);
+                if now == seen {
+                    std::thread::yield_now();
+                    continue;
+                }
+                seen = now;
+                let _ = fs::remove_dir_all(&table);
+            }
+        })
+    };
+    let storage = LocalFsStorage::new();
+    for count in 0..2000 {
+        let path = directory.join(format!("{count}.json"));
+        let path = path.to_str().unwrap();
+        if count % 2 == 0 {
+            storage.write(path, Bytes::from("{}")).await.unwrap();
+        } else {
+            storage.writer(path).await.unwrap().close().await.unwrap();
+        }
+        written.fetch_add(1, Ordering::Relaxed);
+    }
+    stop.store(true, Ordering::Relaxed);
+    churn.join().unwrap();
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn test_local_fs_write_below_a_link_to_nothing_or_a_file_is_refused_at_once() {
+    let tmp_dir = TempDir::new().unwrap();
+    let root = tmp_dir.path();
+    std::os::unix::fs::symlink(root.join("nowhere"), root.join("t")).unwrap();
+    fs::create_dir(root.join("u")).unwrap();
+    fs::write(root.join("u/metadata"), b"").unwrap();
+    let storage = LocalFsStorage::new();
+    for blocked in ["t/metadata/v1.json", "u/metadata/v1.json"] {
+        let path = root.join(blocked);
+        let error = storage
+            .write(path.to_str().unwrap(), Bytes::from("{}"))
+            .await
+            .unwrap_err();
+        assert!(error.message().contains("File exists"), "{error}");
+        assert!(!error.message().contains("Another session"), "{error}");
+    }
 }

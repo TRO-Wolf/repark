@@ -25,7 +25,7 @@ v1 crate-root re-export lists.
 - `Cargo.toml` — union of the two v1 manifests: `repark-common` (error seed re-exported by the
   write half; the catalog half stays `datafusion::error::Result` — the fold lives in
   repark-core) + `iceberg` + `iceberg-datafusion` + `iceberg-catalog-glue` +
-  `iceberg-catalog-s3tables` + `iceberg-storage-opendal` (`opendal-s3`) + `datafusion` +
+  `iceberg-catalog-s3tables` + `iceberg-storage-object-store` (S3 on `object_store`) + `datafusion` +
   `parquet` + `async-trait` + `futures`/`uuid` + `tracing`. `bytes` + `serde` (ICE-READ-PERF-0: the
   counting `Storage` names `bytes::Bytes` and implements `serde::Serialize`, which the fork's
   `typetag` storage traits require; both crates were already in the lockfile). Dev-deps `tokio` + `tempfile` +

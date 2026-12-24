@@ -41,8 +41,7 @@ const MAX_NAMESPACE_DEPTH: usize = 64;
 
 /// Maximum number of catalog listing round-trips in flight at once during discovery.
 ///
-/// Discovery is N+1 over an unknown tree, so the fan-out needs a bound. 16 matches
-/// `DEFAULT_LIST_STAT_CONCURRENCY` in `iceberg-storage-opendal`.
+/// Discovery is N+1 over an unknown tree, so the fan-out needs a bound.
 const NAMESPACE_DISCOVERY_CONCURRENCY: usize = 16;
 
 /// Serves every namespace of an Iceberg [`Catalog`] as a DataFusion [`SchemaProvider`]. Each

@@ -33,7 +33,7 @@ use iceberg_catalog_glue::{
     AWS_ACCESS_KEY_ID, AWS_REGION_NAME, AWS_SECRET_ACCESS_KEY, GLUE_CATALOG_PROP_URI,
     GLUE_CATALOG_PROP_WAREHOUSE, GlueCatalog, GlueCatalogBuilder,
 };
-use iceberg_storage_opendal::OpenDalStorageFactory;
+use iceberg_storage_object_store::S3StorageFactory;
 use iceberg_test_utils::{
     cleanup_namespace, get_glue_endpoint, get_object_store_endpoint,
     normalize_test_name_with_parts, set_up,
@@ -61,12 +61,9 @@ async fn get_catalog() -> GlueCatalog {
     ]);
 
     // Wait for bucket to actually exist
-    let file_io = FileIOBuilder::new(Arc::new(OpenDalStorageFactory::S3 {
-        configured_scheme: "s3a".to_string(),
-        customized_credential_load: None,
-    }))
-    .with_props(props.clone())
-    .build();
+    let file_io = FileIOBuilder::new(Arc::new(S3StorageFactory::new("s3a")))
+        .with_props(props.clone())
+        .build();
 
     let mut retries = 0;
     while retries < 30 {

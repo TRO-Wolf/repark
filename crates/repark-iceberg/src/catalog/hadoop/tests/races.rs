@@ -362,3 +362,20 @@ async fn sessions_that_use_a_table_while_another_drops_it_see_a_whole_table_or_n
         .await
         .expect("nothing is left");
 }
+
+#[tokio::test]
+async fn a_create_below_a_link_to_nothing_is_answered_at_once_with_the_directory_error() {
+    let bed = Bed::new();
+    let catalog = bed.catalog().await;
+    catalog
+        .create_namespace(&space("ns"), HashMap::new())
+        .await
+        .expect("namespace");
+    std::os::unix::fs::symlink(bed.path("nowhere"), bed.path("ns/t")).expect("link");
+    let refused = catalog
+        .create_table(&space("ns"), creation("t"))
+        .await
+        .expect_err("the link blocks the directory");
+    assert_eq!(refused.kind(), ErrorKind::Unexpected, "{refused}");
+    assert!(refused.message().contains("File exists"), "{refused}");
+}

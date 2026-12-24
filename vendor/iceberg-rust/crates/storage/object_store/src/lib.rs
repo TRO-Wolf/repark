@@ -15,14 +15,19 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use iceberg::Result;
-use opendal::Operator;
-use opendal::services::MemoryConfig;
+mod client;
+mod credentials;
+mod failure;
+mod location;
+mod raw;
+mod redact;
+mod storage;
+mod writer;
 
-use crate::utils::from_opendal_error;
-
-pub(crate) fn memory_config_build() -> Result<Operator> {
-    Ok(Operator::from_config(MemoryConfig::default())
-        .map_err(from_opendal_error)?
-        .finish())
-}
+pub use client::{
+    AwsCredentialProvider, S3ClientSettings, S3Credentials, S3Encryption, S3Transport,
+    build_s3_client,
+};
+pub use credentials::AwsSdkCredentials;
+pub use redact::{redact_url_query_values, redacted_location};
+pub use storage::{S3Storage, S3StorageFactory};

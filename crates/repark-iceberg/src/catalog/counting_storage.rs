@@ -8,7 +8,7 @@ use iceberg::io::{
     FileInfo, FileMetadata, FileRead, FileWrite, InputFile, OutputFile, Storage, StorageConfig,
     StorageFactory,
 };
-use iceberg_storage_opendal::OpenDalStorageFactory;
+use iceberg_storage_object_store::S3StorageFactory;
 use serde::ser::SerializeStruct;
 use serde::{Serialize, Serializer};
 
@@ -21,19 +21,13 @@ pub const GLUE_DEFAULT_CONFIGURED_SCHEME: &str = "s3a";
 pub const S3TABLES_DEFAULT_CONFIGURED_SCHEME: &str = "s3";
 
 #[must_use]
-pub fn glue_default_storage_factory() -> OpenDalStorageFactory {
-    OpenDalStorageFactory::S3 {
-        configured_scheme: GLUE_DEFAULT_CONFIGURED_SCHEME.to_string(),
-        customized_credential_load: None,
-    }
+pub fn glue_default_storage_factory() -> S3StorageFactory {
+    S3StorageFactory::new(GLUE_DEFAULT_CONFIGURED_SCHEME)
 }
 
 #[must_use]
-pub fn s3tables_default_storage_factory() -> OpenDalStorageFactory {
-    OpenDalStorageFactory::S3 {
-        configured_scheme: S3TABLES_DEFAULT_CONFIGURED_SCHEME.to_string(),
-        customized_credential_load: None,
-    }
+pub fn s3tables_default_storage_factory() -> S3StorageFactory {
+    S3StorageFactory::new(S3TABLES_DEFAULT_CONFIGURED_SCHEME)
 }
 
 #[derive(Debug, Clone)]
