@@ -94,13 +94,23 @@ control matched. [#1661](docs/design/fexpr-decimal-literal-2026-12-22.md) fixes
 the defect on `staging` from its merge on. Every released build up to v1.5.13 still
 has it. Preserve inputs and replay suspect filters on a separate target.
 
-**Two more defects store wrong values, in v1.5.13, on `main` and on `staging`.** A DATE
+**Three more defects store wrong values, in v1.5.13, on `main` and on `staging`.** A window
+aggregate over a RANGE frame that lies wholly before or wholly after the current row, such
+as the sum of the seven days before a row, keeps rows of earlier frames once a frame has
+held no row: over the keys 1, 2, 10, 11, 12 a `sum` over `RANGE BETWEEN 2 PRECEDING AND
+1 PRECEDING` answers 11 and 22 at the last two rows, where Spark answers 10 and 21. An
+INSERT stores it. The owner rated
+its [card](task/roadmap/mid-term/cards-2026-12-15/window-range-null-row-1-card-2026-12-15.md)
+S2 on Dec 15 on one narrow shape; the measurement of Dec 24 shows it with no NULL, at gaps
+in the order key wider than the frame (entry 17 of the
+[third check](docs/cutover/candidate-2026-12-24-third.md#open-defects)). None of 66 settings,
+set one after another, avoids it, and its repair is the next unit of a building seat. A DATE
 joined with a TIMESTAMP inside an array, struct or map (`CASE`, `if`, `coalesce`,
 `array_union`, `UNION ALL`) becomes a nanosecond timestamp, and on a release build
 a date outside 1677 to 2262 wraps: `DATE '9999-12-31'` was stored as 1816-03-29.
 A decimal of about 17 or more significant digits stored into a DOUBLE column by a
 filtered UPDATE, a MERGE or an INSERT OVERWRITE can be off in its last digit.
-Neither is rated or fixed. Keep such writes on Spark. Both are measured in the
+Neither of these two is rated or fixed. Keep such writes on Spark. Both are measured in the
 [candidate check](docs/cutover/candidate-2026-12-23.md#open-defects).
 
 The [staging review](docs/cutover/staging-review-2026-12-21.md) fixed grouping
@@ -202,7 +212,7 @@ The [grouping protections](python/repark-parity/bench/writepath/grouping-sets-20
 are temporary. Equivalent keys and alias collisions still need full Spark behavior.
 See the [previous issue inventory](docs/history/delivery-2026-12-18.md#known-correctness-issues)
 and the registry for current scope. The
-[third check](docs/cutover/candidate-2026-12-24-third.md#open-defects) lists sixteen
+[third check](docs/cutover/candidate-2026-12-24-third.md#open-defects) lists seventeen
 defects measured on the three candidates and says which are closed; most have no registry
 row yet.
 

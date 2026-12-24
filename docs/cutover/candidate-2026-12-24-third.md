@@ -127,6 +127,26 @@ published 1.5.13; none is a regression from this batch:
     `SELECT 1` raise an internal error where Spark answers. Card
     [ICEBERG-EMPTY-PROJECTION-ORC-AVRO-1](../../task/roadmap/mid-term/cards-2026-12-24/iceberg-empty-projection-orc-avro-1-card-2026-12-24.md).
 
+Found after the checks of this record had run, by the independent review of #1705 on the
+evening of December 24. It is older than the candidate and is in the published 1.5.13; it is
+not a regression from this batch:
+
+17. **A window aggregate over a RANGE frame that lies wholly before or wholly after the current
+    row keeps rows of earlier frames: open.** After a frame that holds no row, `sum`, `count`,
+    `avg` and `min` keep the rows of the last frame that held one, for the rest of the
+    partition, and `max` does so on a descending order key. Over the order keys 1, 2, 10, 11, 12, 30, 31 a
+    `sum(x) OVER (... RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING)` answers 11, 22 and 52 where
+    Spark answers 10, 21 and 30. The candidate's wheel, the published 1.5.13 and `main`'s
+    product code give the same answers: 12 of 24 cells are wrong on the Spark door and 11 on
+    the native door, which refuses the twelfth. On the candidate an INSERT and a CTAS store
+    the wrong sums. The release owner rated
+    its card S2 on December 15 on a narrower description, one row with a NULL key. Of 66
+    planner and execution settings, set to another value one after another in one session,
+    none changed the answer. The
+    repair is ordered as the next unit of a building seat. Card
+    [WINDOW-RANGE-NULL-ROW-1](../../task/roadmap/mid-term/cards-2026-12-15/window-range-null-row-1-card-2026-12-15.md),
+    the append of December 24.
+
 A `RESET` of one of the planner settings that RePark turns off, by its name, returns
 DataFusion's default and with it the wrong values of 13 and 14 (card NAN-MINMAX-RESET-1, which
 the release owner made a unit of its own on November 16).
@@ -234,6 +254,11 @@ measured after the merge and is not safe; a second setting is right and as fast 
 made so far, and needs a sweep and a rule of its own before it can replace the guard. The ten
 statements of #1711 are with the Iceberg unit that started on December 24. So the release
 owner decides whether `main` takes the batch with these prices or waits.
+
+Defect 17 does not weigh on either side: `main` has it today, and the candidate neither
+brings it nor cures it. `main` and the published 1.5.13 store wrong sums from it, and no
+setting that was tried avoids it. Its repair is a repair of wrong stored data, which is the
+agents' to make, and it comes before feature work.
 
 When the candidate goes, it goes by a pull request from a branch that is this record's commit
 plus a merge of `main`, merged with a merge commit, and the acceptance set of
