@@ -26,6 +26,7 @@ from repark.spark import types as st
 from repark.spark.session import _reset_active_session_for_tests
 
 pytestmark = pytest.mark.xdist_group("try_cast_nonnull_field_1")
+JOIN_DYNAMIC_FILTER = "datafusion.optimizer.enable_join_dynamic_filter_pushdown"
 
 
 def normalize_value(value: Any) -> Any:
@@ -569,6 +570,8 @@ def measure_pushdown(spark: SparkSession) -> dict[str, Any]:
         ),
     )
     for key, sql, expected, unwrapped in pq_sqls:
+        dynamic = "true" if key == "pq_dynamic_join" else "false"
+        spark.sql(f"SET {JOIN_DYNAMIC_FILTER} = {dynamic}").collect()
         out[key] = {
             "cell": capture_frame(lambda q=sql: spark.sql(q)),
             "expected": expected,
@@ -579,6 +582,7 @@ def measure_pushdown(spark: SparkSession) -> dict[str, Any]:
             "unwrapped": unwrapped,
         }
 
+    spark.sql(f"SET {JOIN_DYNAMIC_FILTER} = false").collect()
     rg_sql = "SELECT id FROM pq_rg WHERE TRY_CAST(k_int AS BIGINT) > 500 ORDER BY id"
     for setting in ("false", "true"):
         spark.sql(f"SET datafusion.execution.parquet.pushdown_filters = {setting}").collect()
