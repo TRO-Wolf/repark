@@ -354,7 +354,7 @@ fn is_numeric_zero(value: &ScalarValue) -> bool {
     }
 }
 
-fn divide_by_zero_error() -> DataFusionError {
+pub(crate) fn divide_by_zero_error() -> DataFusionError {
     DataFusionError::Execution(
         "[DIVIDE_BY_ZERO] Division by zero. Use try_divide to tolerate divisor being 0 \
          and return NULL instead. If necessary set \"spark.sql.ansi.enabled\" to \"false\" \

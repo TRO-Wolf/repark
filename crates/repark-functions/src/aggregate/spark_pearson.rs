@@ -18,9 +18,19 @@ use super::spark_extreme::SparkFloat;
 #[must_use]
 pub fn corr_spark_udaf() -> Arc<AggregateUDF> {
     Arc::new(AggregateUDF::new_from_impl(SparkPearson {
-        kind: Kind::Corr,
+        kind: Kind::CorrAnsi,
         inner: corr_udaf(),
     }))
+}
+
+pub(super) fn legacy(func: &Arc<AggregateUDF>) -> Option<Arc<AggregateUDF>> {
+    let pearson = func.inner().downcast_ref::<SparkPearson>()?;
+    (pearson.kind == Kind::CorrAnsi).then(|| {
+        Arc::new(AggregateUDF::new_from_impl(SparkPearson {
+            kind: Kind::Corr,
+            inner: Arc::clone(&pearson.inner),
+        }))
+    })
 }
 
 #[must_use]
@@ -34,6 +44,7 @@ pub fn regr_r2_spark_udaf() -> Arc<AggregateUDF> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Kind {
     Corr,
+    CorrAnsi,
     RegrR2,
 }
 
@@ -147,15 +158,15 @@ impl Moments {
         self.n = n;
     }
 
-    fn evaluate(&self, kind: Kind) -> Option<f64> {
-        let corr = || {
-            let divisor = (self.x_mk * self.y_mk).sqrt();
-            (divisor != 0.0).then(|| self.ck / divisor)
-        };
+    fn evaluate(&self, kind: Kind) -> Result<Option<f64>> {
+        let divisor = (self.x_mk * self.y_mk).sqrt();
+        let corr = || (divisor != 0.0).then(|| self.ck / divisor);
         let answer = match kind {
-            Kind::Corr => {
+            Kind::Corr | Kind::CorrAnsi => {
                 if self.n < 2.0 {
                     None
+                } else if kind == Kind::CorrAnsi && divisor == 0.0 {
+                    return Err(crate::ansi::divide_by_zero_error());
                 } else {
                     corr()
                 }
@@ -170,7 +181,7 @@ impl Moments {
                 }
             }
         };
-        answer.map(SparkFloat::canonical)
+        Ok(answer.map(SparkFloat::canonical))
     }
 
     fn state(&self) -> Vec<ScalarValue> {
@@ -260,7 +271,7 @@ impl Accumulator for PearsonAccumulator {
     }
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
-        Ok(result(self.moments.evaluate(self.kind)))
+        Ok(result(self.moments.evaluate(self.kind)?))
     }
 
     fn size(&self) -> usize {
@@ -302,7 +313,7 @@ impl Accumulator for PearsonFrame {
     }
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
-        Ok(result(self.frame_moments().evaluate(self.kind)))
+        Ok(result(self.frame_moments().evaluate(self.kind)?))
     }
 
     fn size(&self) -> usize {
@@ -349,12 +360,11 @@ impl GroupsAccumulator for PearsonGroups {
 
     fn evaluate(&mut self, emit_to: EmitTo) -> Result<ArrayRef> {
         let taken = emit_to.take_needed(&mut self.moments);
-        Ok(Arc::new(
-            taken
-                .iter()
-                .map(|moments| moments.evaluate(self.kind))
-                .collect::<Float64Array>(),
-        ))
+        let answers = taken
+            .iter()
+            .map(|moments| moments.evaluate(self.kind))
+            .collect::<Result<Vec<_>>>()?;
+        Ok(Arc::new(Float64Array::from(answers)))
     }
 
     fn state(&mut self, emit_to: EmitTo) -> Result<Vec<ArrayRef>> {

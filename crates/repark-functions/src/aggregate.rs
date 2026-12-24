@@ -342,7 +342,9 @@ fn ansi_mode_udaf(
     if ansi {
         return spark_sum::placed(func, place);
     }
-    legacy_avg_udaf(func).or_else(|| spark_sum::legacy(func))
+    legacy_avg_udaf(func)
+        .or_else(|| spark_sum::legacy(func))
+        .or_else(|| spark_pearson::legacy(func))
 }
 
 fn legacy_avg_expr(expr: Expr, ansi: bool, place: sum_decimal::Place) -> Transformed<Expr> {

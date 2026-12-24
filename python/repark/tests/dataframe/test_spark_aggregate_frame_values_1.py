@@ -37,16 +37,16 @@ STAT_REFUSED: list[str] = [
     f"stat-type/{method}/{type_name}" for method in ("corr", "cov") for type_name in REFUSED_COLUMNS
 ]
 NAN_COMPARE = "NAN-COMPARE-SPARK-1: RePark orders a NaN with the sign bit set below every number"
+DIVIDE_CLASS = (
+    "DIVIDE-BY-ZERO-CLASS-1: the Spark door raises DIVIDE_BY_ZERO as PySparkException where "
+    "Spark raises ArithmeticException, for 1/0 as well"
+)
 
 
 def _marks(mode: str, key: str) -> Any:
     if key in USING_MERGED_KEY:
         return pytest.mark.xfail(
             strict=True, reason="a right or full USING join keeps the left key as the merged key"
-        )
-    if mode == "true" and key in ANSI_DIVIDE:
-        return pytest.mark.xfail(
-            strict=True, reason="Spark raises DIVIDE_BY_ZERO under ANSI where RePark answers"
         )
     if key in STAT_REFUSED:
         return pytest.mark.xfail(
@@ -67,7 +67,15 @@ def _nan_folded(value: Any) -> Any:
     return value
 
 
+def _condition_only(value: Any) -> Any:
+    if isinstance(value, str) and value.endswith(":DIVIDE_BY_ZERO"):
+        return "DIVIDE_BY_ZERO"
+    return value
+
+
 def _compared(key: str, answer: dict[str, Any]) -> dict[str, Any]:
+    if key in ANSI_DIVIDE:
+        return {name: _condition_only(value) for name, value in answer.items()}
     if key not in NAN_BITS:
         return answer
     return {name: _nan_folded(value) for name, value in answer.items()}
@@ -114,6 +122,14 @@ def test_a_cell_answers_as_spark(found: dict[str, dict[str, Any]], mode: str, ke
 @pytest.mark.parametrize("key", NAN_BITS)
 @pytest.mark.xfail(strict=True, reason=f"{NAN_COMPARE}, so the kernels return the canonical NaN")
 def test_a_kernel_nan_keeps_sparks_bits(found: dict[str, dict[str, Any]], key: str) -> None:
+    assert found["true"][key] == SPARK["true"][key], (key, found["true"][key])
+
+
+@pytest.mark.parametrize("key", ANSI_DIVIDE)
+@pytest.mark.xfail(strict=True, reason=DIVIDE_CLASS)
+def test_a_divide_by_zero_raises_sparks_exception_class(
+    found: dict[str, dict[str, Any]], key: str
+) -> None:
     assert found["true"][key] == SPARK["true"][key], (key, found["true"][key])
 
 

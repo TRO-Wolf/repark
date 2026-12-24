@@ -16050,7 +16050,7 @@ Shared roster pin for every heading:
   (`::test_the_variance_family_drifts_within_one_ulp_on_the_cancellation_fixture`). Two names could
   not be measured as controls here and are NOT claimed as such: Spark refuses `median` over any
   window frame (`INVALID_WINDOW_SPEC_FOR_AGGREGATION_FUNC`), and Spark's ANSI `corr` of a column
-  with itself raises `DIVIDE_BY_ZERO` where repark answers NULL.
+  with itself raises `DIVIDE_BY_ZERO`, as repark does since 2026-12-24 (SW2).
 - **Rationale** — BACKLOG, and **pre-existing**: this is DataFusion's sliding-accumulator path,
   which WIN-SLIDE-1 deliberately left untouched, not the frame re-scan it added. It is filed
   because WIN-SLIDE-1's own §7 argues the re-scan for `corr` / `covar` precisely on this
@@ -18018,6 +18018,21 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   disclosure family in `test_window_parity.py` (gap G5) pins the same semantics on the `sql()`
   door. The examples keep total-order keys, where the engines agree; the tie arm is pinned, not
   taught.
+
+### DIVIDE-BY-ZERO-CLASS-1 — the Spark door raises `DIVIDE_BY_ZERO` as `PySparkException` where Spark raises `ArithmeticException`
+
+- **repark** — with ANSI on, `SELECT 1/0`, a decimal `/ 0`, `7 % 0` and, since 2026-12-24 (SW2), a `corr` whose
+  divisor is zero raise `[DIVIDE_BY_ZERO]` as `PySparkException`, with a message that starts `Execution error: `. The
+  error map (`crates/repark-core/src/error_map.rs`) routes only `[ARITHMETIC_OVERFLOW]` and
+  `[CAST_OVERFLOW_IN_TABLE_INSERT]` to `ArithmeticException`. Nothing is stored: `INSERT … SELECT corr(…)` fails and
+  writes no row, as Spark's does.
+- **Apache Spark** — raises `ArithmeticException` with the condition `DIVIDE_BY_ZERO`. *(oracle: live PySpark 4.1.2,
+  ANSI on, 2026-12-24, the 42 cells of `spark_aggregate_frame_values_1_spark_oracle.json` that raise.)*
+- **Pin** — `python/repark/tests/dataframe/test_spark_aggregate_frame_values_1.py::test_a_divide_by_zero_raises_sparks_exception_class`
+  (42 strict xfails); `::test_a_cell_answers_as_spark` holds the condition and the stored rows of the same cells.
+- **Rationale** — BACKLOG, filed 2026-12-24. The fix is one more head in the error map, but it changes the class and
+  the message of every `DIVIDE_BY_ZERO` on the Spark door, the text the notebook display pins
+  (`python/repark/tests/dataframe/_notebook_display_cases.py`) included, so it is a unit of its own.
 
 ### EX-CAT-1 — `getDatabase` answers None description/locationUri where Spark fills both
 

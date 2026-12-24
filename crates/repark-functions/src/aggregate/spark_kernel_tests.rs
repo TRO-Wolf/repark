@@ -236,8 +236,12 @@ async fn corr_and_regr_r2_follow_spark_moments() {
         vec!["NULL | NULL"]
     );
     assert_eq!(
-        answer("SELECT corr(x, y) FROM (VALUES (1.0, 2.0), (1.0, 3.0)) AS t(x, y)").await,
-        vec!["NULL"]
+        ansi_answer(
+            "SELECT corr(x, y) FROM (VALUES (1.0, 2.0), (1.0, 3.0)) AS t(x, y)",
+            false
+        )
+        .await,
+        Ok(vec!["NULL".to_string()])
     );
     assert_eq!(
         answer("SELECT regr_r2(y, x) FROM (VALUES (1, 7), (2, 7), (3, 7)) AS t(x, y)").await,
@@ -497,4 +501,53 @@ async fn a_sliding_collect_list_frame_keeps_only_the_values_inside_it() {
             "8 | [7.0, 8.0] | [8.0] | [7.0] | []",
         ]
     );
+}
+
+async fn ansi_answer(sql: &str, ansi: bool) -> Result<Vec<String>, String> {
+    let config =
+        crate::ansi::with_spark_ansi_config(datafusion::prelude::SessionConfig::new(), ansi);
+    let ctx = SessionContext::new_with_config(config);
+    crate::register_all(&ctx);
+    ctx.add_analyzer_rule(std::sync::Arc::new(crate::aggregate::SparkAvgAnsiMode));
+    let frame = ctx.sql(sql).await.map_err(|error| error.to_string())?;
+    let batches = frame.collect().await.map_err(|error| error.to_string())?;
+    Ok(render(&batches))
+}
+
+#[tokio::test]
+async fn corr_with_a_zero_divisor_raises_with_ansi_on_and_answers_null_with_it_off() {
+    let source = "(VALUES (1, 'a', CAST(2.0 AS DOUBLE), CAST(1.0 AS DOUBLE)), \
+        (2, 'a', CAST(2.0 AS DOUBLE), CAST(3.0 AS DOUBLE)), \
+        (3, 'b', CAST(5.0 AS DOUBLE), CAST(4.0 AS DOUBLE))) AS t(i, g, x, y)";
+    let frame = "OVER (ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)";
+    for (sql, without) in [
+        (
+            format!("SELECT corr(x, y) AS c FROM {source} WHERE g = 'a'"),
+            vec!["NULL"],
+        ),
+        (
+            format!("SELECT g, corr(x, y) AS c FROM {source} GROUP BY g ORDER BY g"),
+            vec!["a | NULL", "b | NULL"],
+        ),
+        (
+            format!("SELECT i, corr(x, y) {frame} AS c FROM {source} ORDER BY i"),
+            vec!["1 | NULL", "2 | NULL", "3 | 1.0"],
+        ),
+    ] {
+        let raised = ansi_answer(&sql, true).await.expect_err(&sql);
+        assert!(raised.contains("[DIVIDE_BY_ZERO]"), "{sql}: {raised}");
+        let answered = ansi_answer(&sql, false).await.expect(&sql);
+        assert_eq!(answered, without, "{sql}");
+    }
+    for ansi in [true, false] {
+        let answers = ansi_answer(
+            &format!(
+                "SELECT corr(x, y) FILTER (WHERE g = 'b') AS a, regr_r2(y, x) AS b, \
+                 regr_r2(x, y) AS c FROM {source} WHERE g = 'a'"
+            ),
+            ansi,
+        )
+        .await;
+        assert_eq!(answers, Ok(vec!["NULL | NULL | 1.0".to_string()]), "{ansi}");
+    }
 }
