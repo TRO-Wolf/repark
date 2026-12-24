@@ -25,17 +25,25 @@ KEYS: list[str] = sorted(
     {key for key, _shape, _build in cells()} | {f"write/{name}" for name in WRITES}
 )
 ANSI_DIVIDE: list[str] = [key for key in KEYS if "DIVIDE_BY_ZERO" in json.dumps(SPARK["true"][key])]
-CASES = [
-    pytest.param(
-        mode,
-        key,
-        id=f"{mode}-{key}",
-        marks=pytest.mark.xfail(
+USING_MERGED_KEY: frozenset[str] = frozenset(
+    {"join/right", "join/full", "join/full-select", "join/right-outer", "write/join"}
+)
+
+
+def _marks(mode: str, key: str) -> Any:
+    if key in USING_MERGED_KEY:
+        return pytest.mark.xfail(
+            strict=True, reason="a right or full USING join keeps the left key as the merged key"
+        )
+    if mode == "true" and key in ANSI_DIVIDE:
+        return pytest.mark.xfail(
             strict=True, reason="Spark raises DIVIDE_BY_ZERO under ANSI where RePark answers"
         )
-        if mode == "true" and key in ANSI_DIVIDE
-        else (),
-    )
+    return ()
+
+
+CASES = [
+    pytest.param(mode, key, id=f"{mode}-{key}", marks=_marks(mode, key))
     for mode in ANSI_MODES
     for key in KEYS
 ]

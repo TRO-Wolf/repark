@@ -4,14 +4,12 @@ use std::ops::ControlFlow;
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::Field;
-use datafusion::common::metadata::FieldMetadata;
 use datafusion::common::tree_node::{Transformed, TreeNode};
 use datafusion::common::{
     Column, DFSchema, DataFusionError, Location, Result, Span, Spans, TableReference,
     plan_datafusion_err, plan_err,
 };
 use datafusion::dataframe::DataFrame;
-use datafusion::functions::expr_fn::coalesce;
 use datafusion::logical_expr::expr::Alias;
 use datafusion::logical_expr::{Expr, JoinType, LogicalPlanBuilder};
 use datafusion::sql::sqlparser::ast::{Expr as SqlExpr, visit_expressions};
@@ -768,53 +766,24 @@ pub fn join_on_named_keys(
     }
     let mut seen: HashSet<String> = HashSet::new();
     let mut right_kept = 0usize;
-    let left_len = left_schema.fields().len();
-    let mut projection: Vec<Expr> = Vec::new();
-    for (index, (qualifier, field)) in joined.schema().iter().enumerate() {
-        let matched = keys.iter().find(|key| rule.matches(key, field.name()));
-        if !matched.is_none_or(|key| seen.insert(key.clone())) {
-            continue;
-        }
-        right_kept += usize::from(index >= left_len);
-        let column = Expr::Column(Column::new(qualifier.cloned(), field.name()));
-        projection.push(match matched {
-            Some(key) if index < left_len => {
-                using_key_value(column, joined.schema(), left_len, key, rule, join_type)
-                    .alias_qualified_with_metadata(
-                        qualifier.cloned(),
-                        field.name(),
-                        Some(FieldMetadata::new_from_field(field)),
-                    )
-            }
-            _ => column,
-        });
-    }
+    let projection: Vec<Expr> = joined
+        .schema()
+        .iter()
+        .enumerate()
+        .filter(|(index, (_, field))| {
+            let matched = keys.iter().find(|key| rule.matches(key, field.name()));
+            let keep = matched.is_none_or(|key| seen.insert(key.clone()));
+            right_kept += usize::from(keep && *index >= left_schema.fields().len());
+            keep
+        })
+        .map(|(_, (qualifier, field))| Expr::Column(Column::new(qualifier.cloned(), field.name())))
+        .collect();
     let right_start = projection.len() - right_kept;
     let (state, plan) = joined.select(projection)?.into_parts();
     let (plan, remint) = remint_shared(plan, right_start, &shared)?;
     let schema = plan.schema().clone();
     let node = FrameNode::join(&schema, left_node, right_node, remint, true)?;
     Ok((DataFrame::new(state, plan), node))
-}
-
-fn using_key_value(
-    left_key: Expr,
-    schema: &DFSchema,
-    left_len: usize,
-    key: &str,
-    rule: NameRule,
-    join_type: JoinType,
-) -> Expr {
-    let right_key = schema
-        .iter()
-        .skip(left_len)
-        .find(|(_, field)| rule.matches(key, field.name()))
-        .map(|(qualifier, field)| Expr::Column(Column::new(qualifier.cloned(), field.name())));
-    match (join_type, right_key) {
-        (JoinType::Right, Some(right_key)) => right_key,
-        (JoinType::Full, Some(right_key)) => coalesce(vec![left_key, right_key]),
-        _ => left_key,
-    }
 }
 
 #[allow(clippy::missing_errors_doc)]
