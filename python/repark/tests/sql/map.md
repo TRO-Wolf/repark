@@ -26,6 +26,7 @@ pins.
 - [test_fuzz_smoke.py](test_fuzz_smoke.py) — R-SQL-FUZZER — always-on smoke battery (200 queries, fixed seed 42).
 - [test_ident_dialect_1.py](test_ident_dialect_1.py) — IDENT-DIALECT-1 and 1B — the AUD-015 domain table as the clause: every cell seeded as measured (1200 cells, the twelve 1B card cells among them), each answering Spark 4.1.2 (refusal condition, state change, rows); the control spellings answer RePark as measured at 4fd5c6c1.
 - [test_ident_dialect_doors.py](test_ident_dialect_doors.py) — IDENT-DIALECT-1B — every facade door that takes a table identifier string reads it with Spark's grammar (double-quoted and non-ASCII spellings refuse, back-quoted reads); load() reports the legacy snapshot option before the grammar.
+- [test_join_filter_null_keys_1.py](test_join_filter_null_keys_1.py) — JOIN-FILTER-NULL-KEYS-1: 13 cases; set operations and null-safe joins over an all-NULL row group answer Spark 4.1.2 on both doors, and only the join's own key turns its filter on.
 - [test_listview_inner_join_key_1.py](test_listview_inner_join_key_1.py) — LISTVIEW-INNER-JOIN-KEY-1
   checks 283 Spark oracles by row count and digest for ListView, LargeListView, RunEndEncoded and
   container joins, aggregates, writes, mixed keys and pandas. The 13 large xdist groups build
