@@ -16,6 +16,7 @@
 // under the License.
 
 use std::sync::Arc;
+use std::time::Instant;
 
 use arrow_arith::boolean::{and, not};
 use arrow_array::{Array, ArrayRef, BooleanArray, RecordBatch};
@@ -28,6 +29,7 @@ use repark_iceberg_format::metadata_columns::RESERVED_COL_NAME_DELETED;
 
 use crate::arrow::delete_filter::positional_delete_keep_mask;
 use crate::arrow::equality_delete_set::EqDeleteKeySet;
+use crate::arrow::read_metrics::{ReadCounter, ReadMetrics};
 use crate::arrow::record_batch_predicate::evaluate_predicate_to_mask;
 use crate::arrow::record_batch_transformer::RecordBatchTransformer;
 
@@ -102,6 +104,7 @@ pub(super) fn apply_pos_aware_batch(
     mark_deleted_and_filter(transformed, delete_keep, residual_mask)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn apply_pushdown_path_batch(
     batch: RecordBatch,
     absolute_pos: &mut u64,
@@ -110,6 +113,7 @@ pub(super) fn apply_pushdown_path_batch(
     eq_delete_sets: Option<&[EqDeleteKeySet]>,
     residual_predicate: Option<&BoundPredicate>,
     include_deleted: bool,
+    read_metrics: &ReadMetrics,
 ) -> Result<RecordBatch> {
     let row_count = batch.num_rows();
     if !include_deleted {
@@ -127,9 +131,16 @@ pub(super) fn apply_pushdown_path_batch(
                 )
                 .with_source(e)
             })?;
+            read_metrics.add_usize(
+                ReadCounter::RowsRemovedEqualityDeletes,
+                row_count.saturating_sub(batch.num_rows()),
+            );
         }
         if let Some(residual) = residual_predicate {
+            let before = batch.num_rows();
+            let started = Instant::now();
             let mask = coerce_nulls_to_false(&evaluate_predicate_to_mask(residual, &batch)?);
+            read_metrics.add_since(ReadCounter::FilterNanos, started);
             batch = filter_record_batch(&batch, &mask).map_err(|e| {
                 Error::new(
                     ErrorKind::Unexpected,
@@ -137,6 +148,10 @@ pub(super) fn apply_pushdown_path_batch(
                 )
                 .with_source(e)
             })?;
+            read_metrics.add_usize(
+                ReadCounter::RowsRemovedResidual,
+                before.saturating_sub(batch.num_rows()),
+            );
         }
         return Ok(batch);
     }
@@ -366,6 +381,7 @@ mod test {
         selected_groups_start_ordinal,
     };
     use crate::arrow::equality_delete_set::EqDeleteKeySet;
+    use crate::arrow::read_metrics::ReadMetrics;
     use crate::arrow::record_batch_transformer::RecordBatchTransformerBuilder;
 
     fn id_field_with_id() -> Field {
@@ -491,6 +507,7 @@ mod test {
             None,
             None,
             true,
+            &ReadMetrics::default(),
         )
         .expect("include_deleted apply succeeds");
         assert_eq!(out.num_rows(), 3);
@@ -506,8 +523,17 @@ mod test {
     fn pushdown_include_deleted_without_any_delete_keeps_all_false() {
         let batch = batch_with_deleted(vec![10, 20, 30], vec![false, false, false]);
         let mut absolute_pos = 7;
-        let out = apply_pushdown_path_batch(batch, &mut absolute_pos, None, None, None, None, true)
-            .expect("include_deleted apply succeeds");
+        let out = apply_pushdown_path_batch(
+            batch,
+            &mut absolute_pos,
+            None,
+            None,
+            None,
+            None,
+            true,
+            &ReadMetrics::default(),
+        )
+        .expect("include_deleted apply succeeds");
         assert_eq!(id_flag_pairs(&out), vec![
             (10, false),
             (20, false),
@@ -533,6 +559,7 @@ mod test {
             None,
             Some(&residual),
             true,
+            &ReadMetrics::default(),
         )
         .expect("include_deleted apply succeeds");
         assert_eq!(id_flag_pairs(&out), vec![(20, true), (30, false)]);
@@ -556,6 +583,7 @@ mod test {
             Some(std::slice::from_ref(&set)),
             None,
             false,
+            &ReadMetrics::default(),
         )
         .expect("exclude_deleted apply succeeds");
         assert_eq!(id_list(&out), vec![10, 30]);
@@ -565,8 +593,17 @@ mod test {
     fn pushdown_include_deleted_without_column_fails() {
         let batch = batch_without_deleted(vec![10, 20, 30]);
         let mut absolute_pos = 0;
-        let err = apply_pushdown_path_batch(batch, &mut absolute_pos, None, None, None, None, true)
-            .expect_err("a _deleted scan with no _deleted column must fail");
+        let err = apply_pushdown_path_batch(
+            batch,
+            &mut absolute_pos,
+            None,
+            None,
+            None,
+            None,
+            true,
+            &ReadMetrics::default(),
+        )
+        .expect_err("a _deleted scan with no _deleted column must fail");
         assert!(
             err.to_string().contains("no _deleted column"),
             "unexpected error: {err}"

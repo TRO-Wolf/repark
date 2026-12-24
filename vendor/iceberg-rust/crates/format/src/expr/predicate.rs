@@ -618,7 +618,15 @@ impl Predicate {
                     .literals
                     .into_iter()
                     .map(|l| l.to(&bound_expr.term.field().field_type))
-                    .collect::<Result<FnvHashSet<Datum>>>()?;
+                    .collect::<Result<Vec<Datum>>>()?
+                    .into_iter()
+                    .filter(|datum| {
+                        !matches!(
+                            datum.literal(),
+                            PrimitiveLiteral::AboveMax | PrimitiveLiteral::BelowMin
+                        )
+                    })
+                    .collect::<FnvHashSet<Datum>>();
 
                 match &bound_expr.op {
                     &PredicateOperator::In => {
@@ -1857,6 +1865,45 @@ pub(crate) mod tests {
         let bound_expr = expr.bind(schema, true).unwrap();
         assert_eq!(&format!("{bound_expr}"), "True");
         test_bound_predicate_serialize_diserialize(bound_expr);
+    }
+
+    #[test]
+    fn test_bind_set_drops_literals_outside_the_column_type() {
+        let schema = table_schema_simple();
+        let bound = |expr: Predicate| format!("{}", expr.bind(schema.clone(), true).unwrap());
+        assert_eq!(
+            bound(Reference::new("bar").is_in([
+                Datum::long(10),
+                Datum::long(3_000_000_000_i64),
+                Datum::long(-3_000_000_000_i64)
+            ])),
+            "bar = 10"
+        );
+        assert_eq!(
+            bound(Reference::new("bar").is_in([
+                Datum::long(10),
+                Datum::long(20),
+                Datum::long(3_000_000_000_i64)
+            ])),
+            bound(Reference::new("bar").is_in([Datum::int(10), Datum::int(20)]))
+        );
+        assert_eq!(
+            bound(
+                Reference::new("bar").is_not_in([Datum::long(10), Datum::long(3_000_000_000_i64)])
+            ),
+            bound(Reference::new("bar").not_equal_to(Datum::int(10)))
+        );
+        assert_eq!(
+            bound(Reference::new("bar").is_in([Datum::long(3_000_000_000_i64)])),
+            "False"
+        );
+        assert_eq!(
+            bound(Reference::new("bar").is_not_in([
+                Datum::long(3_000_000_000_i64),
+                Datum::long(-3_000_000_000_i64)
+            ])),
+            "True"
+        );
     }
 
     #[test]

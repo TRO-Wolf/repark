@@ -337,6 +337,22 @@ or SQL SET datafusion.runtime.memory_limit = 'NG' — same pool, one truth.
 
 Setting **both** on the same builder refuses too: same pool, ambiguous initial size.
 
+## Iceberg scans
+
+| Key | Default | Meaning |
+|---|---|---|
+| `repark.scan.concurrency_limit` | the processors the process may use | planning and data-file concurrency of the target scan of `MERGE`, `DELETE` and `UPDATE` |
+| `iceberg.multi_partition_scan` | `true` | `false` reads a table on one partition, whatever `spark.sql.shuffle.partitions` says |
+| `iceberg.data_file_concurrency` | `0` | data files read at a time across a scan's partitions; `0` takes `spark.sql.shuffle.partitions` |
+| `iceberg.row_selection_enabled` | `true` | page-index row selection on filtered scans |
+| `iceberg.read_batch_size` | `0` | rows per batch the reader decodes; `0` takes the session batch size, and at most 4,096 when the scan has more than one partition and reads a column or a filter |
+
+The `iceberg.*` keys are options of the vendored DataFusion integration (`IcebergScanOptions`) and
+take effect on a DataFusion `SessionConfig` that registers them. A RePark session does not register
+them yet, so it reads with their defaults, and `spark.conf.set` stores such a key without effect.
+[The scan measurements](../perf/iceberg-scan-scaling-2026-12-23.md#8-the-read-batch-size) give the
+reason for the batch-size default.
+
 ## Iceberg writers
 
 | Key | Default | Meaning |

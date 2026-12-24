@@ -33,6 +33,7 @@ use repark_iceberg_format::spec::Schema;
 use repark_iceberg_io::{FileIO, FileMetadata};
 
 use crate::arrow::footer_cache::TableFooterCache;
+use crate::arrow::read_metrics::ReadMetrics;
 use crate::arrow::reader::{
     ArrowFileReader, ArrowReader, CollectFieldIdVisitor, ParquetReadOptions,
 };
@@ -107,6 +108,7 @@ impl ArrowReader {
             parquet_read_options,
             prefetched_metadata,
             None,
+            None,
         )
         .await
     }
@@ -118,6 +120,7 @@ impl ArrowReader {
         parquet_read_options: ParquetReadOptions,
         prefetched_metadata: Option<Arc<ParquetMetaData>>,
         footer_cache: Option<TableFooterCache>,
+        read_metrics: Option<&Arc<ReadMetrics>>,
     ) -> Result<(ArrowFileReader, ArrowReaderMetadata)> {
         let first_error = match Self::open_parquet_file_sized(
             data_file_path,
@@ -126,6 +129,7 @@ impl ArrowReader {
             parquet_read_options,
             prefetched_metadata.clone(),
             footer_cache.as_ref(),
+            read_metrics,
         )
         .await
         {
@@ -151,6 +155,7 @@ impl ArrowReader {
             parquet_read_options,
             prefetched_metadata,
             footer_cache.as_ref(),
+            read_metrics,
         )
         .await
         {
@@ -216,6 +221,7 @@ impl ArrowReader {
         parquet_read_options: ParquetReadOptions,
         prefetched_metadata: Option<Arc<ParquetMetaData>>,
         footer_cache: Option<&TableFooterCache>,
+        read_metrics: Option<&Arc<ReadMetrics>>,
     ) -> std::result::Result<(ArrowFileReader, ArrowReaderMetadata), OpenParquetError> {
         let parquet_file = file_io
             .new_input(data_file_path)
@@ -230,7 +236,8 @@ impl ArrowReader {
             },
             parquet_reader,
         )
-        .with_parquet_read_options(parquet_read_options);
+        .with_parquet_read_options(parquet_read_options)
+        .with_read_metrics(read_metrics.cloned());
 
         let arrow_metadata = if let Some(footer_cache) = footer_cache {
             if let Some(prefetched) = prefetched_metadata {
