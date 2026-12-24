@@ -3,9 +3,9 @@ use std::hash::BuildHasher;
 use std::sync::Arc;
 
 use datafusion::error::{DataFusionError, Result};
-pub(crate) use iceberg::io::location::file_io_from;
 #[cfg(test)]
-pub(crate) use iceberg::io::location::{LocationBackend, has_colon_before_first_slash};
+use iceberg::io::location::LocationBackend;
+pub(crate) use iceberg::io::location::file_io_from;
 pub use iceberg::io::location::{
     NAMESPACE_LOCATION_PROPERTY, NAMESPACE_LOCATION_URI_PROPERTY, mirror_namespace_location_keys,
     resolve_namespace_location,

@@ -2864,6 +2864,7 @@ dependencies = [
  "repark-iceberg-io",
  "reqwest",
  "serde",
+ "serde_json",
  "tokio",
  "tracing",
  "typetag",

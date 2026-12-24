@@ -266,3 +266,7 @@ impl IcebergIoStats {
             .fold(IcebergIoCount::default(), |sum, count| sum.add(*count))
     }
 }
+
+#[cfg(test)]
+#[path = "io_stats_tests.rs"]
+mod tests;

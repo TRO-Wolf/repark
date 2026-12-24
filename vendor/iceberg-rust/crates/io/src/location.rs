@@ -126,3 +126,7 @@ pub fn file_io_from<S: BuildHasher>(
 ) -> FileIO {
     FileIOBuilder::new(factory).with_props(props.iter()).build()
 }
+
+#[cfg(test)]
+#[path = "location_tests.rs"]
+mod tests;

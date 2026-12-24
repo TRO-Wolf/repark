@@ -159,3 +159,7 @@ impl Storage for NoOverwriteStorage {
 
     fn typetag_deserialize(&self) {}
 }
+
+#[cfg(test)]
+#[path = "no_overwrite_storage_tests.rs"]
+mod tests;

@@ -61,3 +61,7 @@ pub fn file_io_for_location<S: BuildHasher>(
     let factory = storage_factory_for_location(location)?;
     Ok(file_io_from(factory, props))
 }
+
+#[cfg(test)]
+#[path = "scheme_factory_tests.rs"]
+mod tests;

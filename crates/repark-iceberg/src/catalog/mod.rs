@@ -239,8 +239,6 @@ async fn build_named_catalog_provider(
 }
 
 #[cfg(test)]
-pub(crate) use location::{
-    LocationBackend, classify_location_backend, has_colon_before_first_slash,
-};
+pub(crate) use location::classify_location_backend;
 #[cfg(test)]
 mod tests;
