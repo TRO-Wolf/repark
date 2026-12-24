@@ -60,10 +60,9 @@ pub(super) fn unordered_comparison(shape: &Shape, types: &[DataType]) -> DataFus
             named.join(" and ")
         ));
     }
-    let compared = types
-        .first()
-        .map(|data_type| shape.apply(data_type).unwrap_or_else(|| data_type.clone()))
-        .unwrap_or(DataType::Null);
+    let compared = types.first().map_or(DataType::Null, |data_type| {
+        shape.apply(data_type).unwrap_or_else(|| data_type.clone())
+    });
     DataFusionError::Plan(format!(
         "[DATATYPE_MISMATCH.INVALID_ORDERING_TYPE] Cannot resolve \"(<expr> = <expr>)\" due to data \
          type mismatch: The `=` does not support ordering on type \"{}\". SQLSTATE: 42K09",

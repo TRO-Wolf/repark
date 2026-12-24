@@ -390,6 +390,73 @@ async fn values_rows_share_the_timestamp_type() {
     assert_eq!(leaves(&got), vec![Some(STAMP_MICROS), Some(FAR_MICROS)]);
 }
 
+async fn run(context: &SessionContext, sql: &str) {
+    context
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"))
+        .collect()
+        .await
+        .unwrap_or_else(|error| panic!("run `{sql}`: {error}"));
+}
+
+async fn stored_days(context: &SessionContext, table: &str) -> Vec<Option<i32>> {
+    let column = first_column(context, &format!("SELECT c FROM {table} ORDER BY id")).await;
+    let days = match column.data_type() {
+        DataType::List(_) => Arc::clone(column.as_list::<i32>().values()),
+        _ => column,
+    };
+    days.as_primitive::<datafusion::arrow::datatypes::Date32Type>()
+        .iter()
+        .collect()
+}
+
+#[tokio::test]
+async fn values_typed_by_an_insert_target_keep_the_target_type() {
+    let with_rule = context(true, true);
+    let without = context(false, true);
+    let stamp = "arrow_cast('2024-01-02T03:04:05', 'Timestamp(Microsecond, Some(\"UTC\"))')";
+    let inserts = [
+        format!("INSERT INTO plain VALUES (9, NULL), (10, {stamp})"),
+        format!(
+            "INSERT INTO listed VALUES (9, make_array(DATE '9999-12-31')), (10, make_array({stamp}))"
+        ),
+    ];
+    for context in [&with_rule, &without] {
+        for ddl in [
+            "CREATE TABLE plain (id INT, c DATE)",
+            "CREATE TABLE listed (id INT, c DATE[])",
+        ] {
+            run(context, ddl).await;
+        }
+    }
+    for sql in &inserts {
+        let mut plans = Vec::new();
+        for context in [&with_rule, &without] {
+            plans.push(optimized(context, sql).await);
+        }
+        assert_eq!(plans[0], plans[1], "the rule moved `{sql}`");
+        run(&with_rule, sql).await;
+    }
+    assert_eq!(
+        stored_days(&with_rule, "plain").await,
+        vec![None, Some(NEAR_DAYS)]
+    );
+    assert_eq!(
+        stored_days(&with_rule, "listed").await,
+        vec![Some(FAR_DAYS), Some(NEAR_DAYS)]
+    );
+    let moved = format!(
+        "INSERT INTO listed VALUES (11, CASE WHEN rand() >= 0 \
+         THEN make_array(DATE '9999-12-31') ELSE make_array({stamp}) END)"
+    );
+    run(&with_rule, &moved).await;
+    assert_eq!(
+        stored_days(&with_rule, "listed").await,
+        vec![Some(FAR_DAYS), Some(NEAR_DAYS), Some(FAR_DAYS)]
+    );
+}
+
 #[tokio::test]
 async fn a_lone_date_or_equal_shapes_are_left_alone() {
     let with_rule = context(true, true);

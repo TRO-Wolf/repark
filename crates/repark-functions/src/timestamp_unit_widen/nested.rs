@@ -21,7 +21,7 @@ mod refusals;
 #[cfg(test)]
 mod tests;
 
-pub use coerce::{install_datetime_operands, spark_coalesce, spark_make_array};
+pub use coerce::{install_datetime_operands, spark_array_remove, spark_coalesce, spark_make_array};
 
 const SHARED: [&str; 6] = [
     "coalesce",
@@ -64,7 +64,9 @@ impl SparkNestedDatetimeWiden {
 impl AnalyzerRule for SparkNestedDatetimeWiden {
     fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
         let ansi = crate::ansi::spark_ansi_enabled_from_options(config);
-        self.coercion.analyze(plans::widen(plan, ansi)?, config)
+        let ntz = crate::timestamp_type::spark_timestamp_type_from_options(config).is_ntz();
+        self.coercion
+            .analyze(plans::widen(plan, ansi, ntz)?, config)
     }
 
     fn name(&self) -> &str {

@@ -18,7 +18,7 @@ mod nested;
 pub(crate) use nested::{
     SparkNestedDatetimeWiden, common_datetime_type, install_datetime_operands,
 };
-pub use nested::{spark_coalesce, spark_make_array};
+pub use nested::{spark_array_remove, spark_coalesce, spark_make_array};
 
 const SHARED_ARGUMENTS: [&str; 7] = [
     "coalesce",

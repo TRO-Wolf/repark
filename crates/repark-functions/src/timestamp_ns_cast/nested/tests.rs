@@ -145,13 +145,13 @@ fn shapes(zoned: bool) -> Vec<(&'static str, ArrayRef, DataType)> {
 }
 
 fn convert(
-    target: DataType,
+    target: &DataType,
     safe: bool,
     raise: bool,
     array: &ArrayRef,
 ) -> Result<ArrayRef, String> {
     NestedTimestampNsCast::new(safe)
-        .convert(array, &target, raise)
+        .convert(array, target, raise)
         .map_err(|error| error.to_string())
 }
 
@@ -164,7 +164,7 @@ fn a_nested_date_past_the_nanosecond_range_refuses_by_name_under_ansi() {
             "TIMESTAMP_NS"
         };
         for (shape, array, target) in shapes(zoned) {
-            let refused = convert(target, false, true, &array).expect_err(shape);
+            let refused = convert(&target, false, true, &array).expect_err(shape);
             assert!(
                 refused.contains(&format!(
                     "[CAST_OVERFLOW] The value {FAR_DAYS} of the type \"DATE\" cannot be cast \
@@ -181,7 +181,7 @@ fn without_ansi_or_under_try_cast_a_nested_date_past_the_range_is_null() {
     for zoned in [false, true] {
         for (shape, array, target) in shapes(zoned) {
             for (safe, raise) in [(false, false), (true, false)] {
-                let got = convert(target.clone(), safe, raise, &array).expect(shape);
+                let got = convert(&target, safe, raise, &array).expect(shape);
                 assert_eq!(got.data_type(), &target, "{shape}");
                 assert_eq!(leaf_nanos(&got), widened(&days()), "{shape} safe={safe}");
             }
@@ -210,7 +210,7 @@ fn an_in_range_nested_date_stores_what_the_plain_cast_stores() {
             (struct_of(Arc::clone(&column)), struct_type(leaf.clone())),
             (map_of(keys, column), map_type(DataType::Utf8, leaf)),
         ] {
-            let guarded = convert(target.clone(), false, true, &array).expect("in range");
+            let guarded = convert(&target, false, true, &array).expect("in range");
             let plain = cast(&array, &target).expect("plain cast");
             assert_eq!(guarded.as_ref(), plain.as_ref());
         }
@@ -221,12 +221,12 @@ fn an_in_range_nested_date_stores_what_the_plain_cast_stores() {
 fn a_required_leaf_or_a_map_key_past_the_range_refuses_without_ansi() {
     let column = dates(&[Some(FAR_DAYS)]);
     let required = list_of(nanos(false), false);
-    let refused = convert(required, false, false, &one_per_row(Arc::clone(&column)))
+    let refused = convert(&required, false, false, &one_per_row(Arc::clone(&column)))
         .expect_err("a required leaf cannot hold NULL");
     assert!(refused.contains("[CAST_OVERFLOW]"), "{refused}");
     let values: ArrayRef = Arc::new(Int32Array::from(vec![1]));
     let keyed = map_of(column, values);
-    let refused = convert(map_type(nanos(true), DataType::Int32), true, false, &keyed)
+    let refused = convert(&map_type(nanos(true), DataType::Int32), true, false, &keyed)
         .expect_err("a map key cannot hold NULL");
     assert!(refused.contains("TIMESTAMPTZ_NS"), "{refused}");
 }
@@ -238,7 +238,7 @@ fn a_null_slot_holding_a_far_date_neither_wraps_nor_refuses() {
         Some(NullBuffer::from(vec![false, true])),
     ));
     let got = convert(
-        list_of(nanos(false), true),
+        &list_of(nanos(false), true),
         false,
         true,
         &one_per_row(hidden),
@@ -253,7 +253,7 @@ fn a_null_slot_holding_a_far_date_neither_wraps_nor_refuses() {
         Arc::clone(list.values()),
         Some(NullBuffer::from(vec![false, true])),
     ));
-    let got = convert(list_of(nanos(true), true), false, true, &masked)
+    let got = convert(&list_of(nanos(true), true), false, true, &masked)
         .expect("an element under a NULL list is not a value");
     assert_eq!(leaf_nanos(&got), vec![None, widened(&[Some(NEAR_DAYS)])[0]]);
 }
@@ -265,7 +265,7 @@ fn a_nested_microsecond_timestamp_past_the_range_refuses_by_name() {
         Some(1),
     ]));
     let refused = convert(
-        list_of(nanos(false), true),
+        &list_of(nanos(false), true),
         false,
         true,
         &one_per_row(Arc::clone(&stamps)),
@@ -278,7 +278,7 @@ fn a_nested_microsecond_timestamp_past_the_range_refuses_by_name() {
         "{refused}"
     );
     let got = convert(
-        list_of(nanos(false), true),
+        &list_of(nanos(false), true),
         false,
         false,
         &one_per_row(stamps),

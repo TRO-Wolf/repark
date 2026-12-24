@@ -450,7 +450,10 @@ fn call_scalar_expr_inner(name: &str, exprs: Vec<Expr>) -> PyResult<Expr> {
         }
         "array_remove" => {
             need(2)?;
-            nested_fn::array_remove(exprs[0].clone(), exprs[1].clone())
+            repark_functions::timestamp_unit_widen::spark_array_remove(
+                exprs[0].clone(),
+                exprs[1].clone(),
+            )
         }
         "array_repeat" => {
             need(2)?;

@@ -350,3 +350,97 @@ async fn a_nested_union_of_a_date_and_a_timestamp_creates_spark_column_types() {
         );
     }
 }
+
+fn ntz_session(zone: &str, ansi: bool) -> ReparkSession {
+    ReparkSession::builder()
+        .with_sql_dialect(Arc::new(SparkDialect))
+        .with_extension(Arc::new(SparkExtension))
+        .config("spark.sql.timestampType", "TIMESTAMP_NTZ")
+        .config("spark.sql.session.timeZone", zone)
+        .config(
+            "spark.sql.ansi.enabled",
+            if ansi { "true" } else { "false" },
+        )
+        .build()
+        .expect("session")
+}
+
+#[tokio::test]
+async fn under_a_timestamp_ntz_session_a_nested_date_beside_a_timestamp_literal_is_its_wall() {
+    let stamp = "TIMESTAMP '2024-01-02 03:04:05'";
+    let far = "DATE '9999-12-31'";
+    for ansi in [true, false] {
+        let session = ntz_session("America/New_York", ansi);
+        for (shape, build) in SHAPES {
+            let (left, right) = (build.replace("{x}", stamp), build.replace("{x}", far));
+            for (sql, expected) in [
+                (
+                    format!("SELECT CASE WHEN length('a') = 2 THEN {left} ELSE {right} END"),
+                    vec![Some(FAR_MICROS)],
+                ),
+                (
+                    format!("SELECT coalesce(CASE WHEN length('a') = 2 THEN {left} END, {right})"),
+                    vec![Some(FAR_MICROS)],
+                ),
+                (
+                    format!(
+                        "SELECT v FROM (SELECT 1 AS n, {left} AS v UNION ALL \
+                         SELECT 2 AS n, {right} AS v) u ORDER BY n"
+                    ),
+                    vec![Some(STAMP_MICROS), Some(FAR_MICROS)],
+                ),
+            ] {
+                let got = column(&run(&session, &sql).await);
+                assert_eq!(
+                    leaf_type(got.data_type()),
+                    DataType::Timestamp(TimeUnit::Microsecond, None),
+                    "{shape}: {sql}"
+                );
+                assert_eq!(leaves(&got), expected, "{shape}: {sql}");
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn values_rows_typed_by_the_insert_target_store_into_the_target_type() {
+    const DAY_MICROS: i64 = 86_400_000_000;
+    let session = session("UTC", true);
+    let _warehouse = catalog(&session).await;
+    let stamp = "TIMESTAMP '2024-01-02 03:04:05'";
+    let near_days = STAMP_MICROS / DAY_MICROS;
+    let far_days = FAR_MICROS / DAY_MICROS;
+    for (index, (column_type, rows, expected)) in [
+        (
+            "DATE",
+            format!("(1, NULL), (2, {stamp})"),
+            vec![None, Some(near_days)],
+        ),
+        (
+            "ARRAY<DATE>",
+            format!("(1, array(DATE '9999-12-31')), (2, array({stamp}))"),
+            vec![Some(far_days), Some(near_days)],
+        ),
+        (
+            "ARRAY<TIMESTAMP>",
+            format!(
+                "(1, CASE WHEN length('a') = 1 THEN array(DATE '9999-12-31') \
+                 ELSE array({stamp}) END)"
+            ),
+            vec![Some(FAR_MICROS)],
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let table = format!("ice.ns.typed{index}");
+        run(
+            &session,
+            &format!("CREATE TABLE {table} (n INT, v {column_type}) USING iceberg"),
+        )
+        .await;
+        run(&session, &format!("INSERT INTO {table} VALUES {rows}")).await;
+        let got = column(&run(&session, &format!("SELECT n, v FROM {table} ORDER BY n")).await);
+        assert_eq!(leaves(&got), expected, "{column_type}: {rows}");
+    }
+}

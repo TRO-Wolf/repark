@@ -55,6 +55,14 @@ pub fn spark_make_array(args: Vec<Expr>) -> Expr {
     )
 }
 
+#[must_use]
+pub fn spark_array_remove(array: Expr, element: Expr) -> Expr {
+    widened_call(
+        datafusion::functions_nested::remove::array_remove_udf(),
+        vec![array, element],
+    )
+}
+
 fn widened_call(inner: Arc<ScalarUDF>, args: Vec<Expr>) -> Expr {
     let udf = match WIDENED.iter().find(|(name, _)| *name == inner.name()) {
         Some((_, operands)) => Arc::new(ScalarUDF::from(SparkDatetimeOperands::new(
@@ -102,10 +110,9 @@ impl Operands {
             Self::From(start) => shared_from(arg_types, start),
             Self::Tested => shared_from(arg_types, 1).or_else(|| kept_timestamps(arg_types)),
             Self::Element(value) => {
-                let list = arg_types.first()?;
-                let element = match list {
-                    DataType::List(field) | DataType::LargeList(field) => field,
-                    _ => return None,
+                let (DataType::List(element) | DataType::LargeList(element)) = arg_types.first()?
+                else {
+                    return None;
                 };
                 let common = common_datetime_type(element.data_type(), arg_types.get(value)?)?;
                 let mut coerced = arg_types.to_vec();

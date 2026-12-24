@@ -6,7 +6,8 @@ use datafusion::common::{Column, DFSchema, JoinType, NullEquality, Result, Table
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::type_coercion::binary::type_union_resolution;
 use datafusion::logical_expr::{
-    Distinct, Expr, ExprSchemable, Join, JoinConstraint, LogicalPlan, Projection, Union, Values,
+    Cast, Distinct, Expr, ExprSchemable, Join, JoinConstraint, LogicalPlan, Projection, Union,
+    Values, WriteOp,
 };
 
 use datafusion::logical_expr::expr::ScalarFunction;
@@ -16,27 +17,87 @@ use super::{
     widen_to,
 };
 
-pub(super) fn widen(plan: LogicalPlan, ansi: bool) -> Result<LogicalPlan> {
+pub(super) fn widen(plan: LogicalPlan, ansi: bool, ntz: bool) -> Result<LogicalPlan> {
+    let typed_by_target = plan.exists(|node| {
+        Ok(matches!(node, LogicalPlan::Dml(dml) if matches!(dml.op, WriteOp::Insert(_))))
+    })?;
+    let seat = Seat {
+        ansi,
+        ntz,
+        typed_by_target,
+    };
     let mut moved = false;
-    plan.transform_up_with_subqueries(|node| widen_node(node, ansi, &mut moved))
+    plan.transform_up_with_subqueries(|node| widen_node(node, seat, &mut moved))
         .data()
 }
 
-fn widen_node(plan: LogicalPlan, ansi: bool, moved: &mut bool) -> Result<Transformed<LogicalPlan>> {
+#[derive(Clone, Copy)]
+struct Seat {
+    ansi: bool,
+    ntz: bool,
+    typed_by_target: bool,
+}
+
+fn eventual(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
+    expr.transform_up(|node| Ok(crate::instant_ts::rewrite_cast_as_ntz(node, schema)))
+}
+
+fn eventual_input(input: &Arc<LogicalPlan>) -> Result<Arc<LogicalPlan>> {
+    let LogicalPlan::Projection(projection) = input.as_ref() else {
+        return Ok(Arc::clone(input));
+    };
+    let schema = Arc::clone(projection.input.schema());
+    let name_preserver = NamePreserver::new(input.as_ref());
+    let mut moved = false;
+    let mut exprs = Vec::with_capacity(projection.expr.len());
+    for expr in &projection.expr {
+        let saved_name = name_preserver.save(expr);
+        let rewritten = eventual(expr.clone(), &schema)?;
+        moved |= rewritten.transformed;
+        exprs.push(saved_name.restore(rewritten.data));
+    }
+    if !moved {
+        return Ok(Arc::clone(input));
+    }
+    Ok(Arc::new(LogicalPlan::Projection(Projection::try_new(
+        exprs,
+        Arc::clone(&projection.input),
+    )?)))
+}
+
+fn eventual_inputs(
+    inputs: &[&Arc<LogicalPlan>],
+    seat: Seat,
+) -> Result<Option<Vec<Arc<LogicalPlan>>>> {
+    if !seat.ntz {
+        return Ok(None);
+    }
+    let settled = inputs
+        .iter()
+        .map(|input| eventual_input(input))
+        .collect::<Result<Vec<_>>>()?;
+    let moved = settled
+        .iter()
+        .zip(inputs)
+        .any(|(settled, input)| !Arc::ptr_eq(settled, input));
+    Ok(moved.then_some(settled))
+}
+
+fn widen_node(plan: LogicalPlan, seat: Seat, moved: &mut bool) -> Result<Transformed<LogicalPlan>> {
     let plan = if *moved {
         plan.recompute_schema()?
     } else {
         plan
     };
     let widened = match plan {
-        LogicalPlan::Values(values) => widen_values(values, ansi)?,
-        other => widen_expressions(other, ansi)?.transform_data(widen_inputs)?,
+        LogicalPlan::Values(values) => widen_values(values, seat)?,
+        other => widen_expressions(other, seat)?.transform_data(|plan| widen_inputs(plan, seat))?,
     };
     *moved |= widened.transformed;
     Ok(widened)
 }
 
-fn widen_expressions(plan: LogicalPlan, ansi: bool) -> Result<Transformed<LogicalPlan>> {
+fn widen_expressions(plan: LogicalPlan, seat: Seat) -> Result<Transformed<LogicalPlan>> {
     let mut schema = DFSchema::empty();
     for input in plan.inputs() {
         schema.merge(input.schema());
@@ -44,7 +105,7 @@ fn widen_expressions(plan: LogicalPlan, ansi: bool) -> Result<Transformed<Logica
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
-        let rewritten = widen_tree(expr, &schema, ansi)?;
+        let rewritten = widen_session_tree(expr, &schema, seat)?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;
     if !transformed.transformed {
@@ -53,6 +114,19 @@ fn widen_expressions(plan: LogicalPlan, ansi: bool) -> Result<Transformed<Logica
     transformed
         .map_data(LogicalPlan::recompute_schema)?
         .map_data(|plan| plan.resolve_lambda_variables().data())
+}
+
+fn widen_session_tree(expr: Expr, schema: &DFSchema, seat: Seat) -> Result<Transformed<Expr>> {
+    if seat.ntz {
+        let settled = eventual(expr.clone(), schema)?;
+        if settled.transformed {
+            let widened = widen_tree(settled.data, schema, seat.ansi)?;
+            if widened.transformed {
+                return Ok(widened);
+            }
+        }
+    }
+    widen_tree(expr, schema, seat.ansi)
 }
 
 fn widen_tree(expr: Expr, schema: &DFSchema, ansi: bool) -> Result<Transformed<Expr>> {
@@ -116,11 +190,11 @@ fn pin_operands(operands: Vec<Expr>, schema: &DFSchema) -> Result<Transformed<Ve
         .map(Transformed::yes)
 }
 
-fn widen_inputs(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
+fn widen_inputs(plan: LogicalPlan, seat: Seat) -> Result<Transformed<LogicalPlan>> {
     match plan {
-        LogicalPlan::Union(union) => widen_union(union),
-        LogicalPlan::Join(join) if is_set_operation(&join) => widen_set_operation(join),
-        LogicalPlan::Join(join) => widen_join_keys(join),
+        LogicalPlan::Union(union) => widen_union(union, seat),
+        LogicalPlan::Join(join) if is_set_operation(&join) => widen_set_operation(join, seat),
+        LogicalPlan::Join(join) => widen_join_keys(join, seat),
         other => Ok(Transformed::no(other)),
     }
 }
@@ -178,13 +252,22 @@ fn column_shapes(inputs: &[&Arc<LogicalPlan>], label: &str) -> Result<Option<Vec
     Ok(shapes.iter().any(Shape::active).then_some(shapes))
 }
 
-fn widen_union(union: Union) -> Result<Transformed<LogicalPlan>> {
+fn widen_union(union: Union, seat: Seat) -> Result<Transformed<LogicalPlan>> {
     let inputs: Vec<&Arc<LogicalPlan>> = union.inputs.iter().collect();
-    let Some(shapes) = column_shapes(&inputs, "UNION")? else {
-        return Ok(Transformed::no(LogicalPlan::Union(union)));
+    let settled = eventual_inputs(&inputs, seat)?;
+    let settled_shapes = match &settled {
+        Some(settled) => column_shapes(&settled.iter().collect::<Vec<_>>(), "UNION")?,
+        None => None,
     };
-    let mut widened = Vec::with_capacity(union.inputs.len());
-    for input in &union.inputs {
+    let (inputs, shapes) = match (settled, settled_shapes) {
+        (Some(settled), Some(shapes)) => (settled, shapes),
+        _ => match column_shapes(&inputs, "UNION")? {
+            Some(shapes) => (union.inputs.clone(), shapes),
+            None => return Ok(Transformed::no(LogicalPlan::Union(union))),
+        },
+    };
+    let mut widened = Vec::with_capacity(inputs.len());
+    for input in &inputs {
         widened.push(project_shapes(input, &shapes)?);
     }
     Ok(Transformed::yes(LogicalPlan::Union(
@@ -223,17 +306,34 @@ fn is_set_operation(join: &Join) -> bool {
         )
 }
 
-fn widen_set_operation(join: Join) -> Result<Transformed<LogicalPlan>> {
-    let Some(shapes) = column_shapes(&[&join.left, &join.right], "SET OPERATION")? else {
-        return Ok(Transformed::no(LogicalPlan::Join(join)));
+fn widen_set_operation(join: Join, seat: Seat) -> Result<Transformed<LogicalPlan>> {
+    let left_input = match join.left.as_ref() {
+        LogicalPlan::Distinct(Distinct::All(input)) => Arc::clone(input),
+        _ => Arc::clone(&join.left),
+    };
+    let sides = [&left_input, &join.right];
+    let settled = eventual_inputs(&sides, seat)?;
+    let settled_shapes = match &settled {
+        Some(settled) => column_shapes(&settled.iter().collect::<Vec<_>>(), "SET OPERATION")?,
+        None => None,
+    };
+    let (left_input, right, shapes) = match (settled, settled_shapes) {
+        (Some(settled), Some(shapes)) => {
+            let [left, right] = super::super::exactly(settled)?;
+            (left, right, shapes)
+        }
+        _ => match column_shapes(&sides, "SET OPERATION")? {
+            Some(shapes) => (Arc::clone(&left_input), Arc::clone(&join.right), shapes),
+            None => return Ok(Transformed::no(LogicalPlan::Join(join))),
+        },
     };
     let left = match join.left.as_ref() {
-        LogicalPlan::Distinct(Distinct::All(input)) => Arc::new(LogicalPlan::Distinct(
-            Distinct::All(project_shapes(input, &shapes)?),
-        )),
-        _ => project_shapes(&join.left, &shapes)?,
+        LogicalPlan::Distinct(Distinct::All(_)) => Arc::new(LogicalPlan::Distinct(Distinct::All(
+            project_shapes(&left_input, &shapes)?,
+        ))),
+        _ => project_shapes(&left_input, &shapes)?,
     };
-    let right = project_shapes(&join.right, &shapes)?;
+    let right = project_shapes(&right, &shapes)?;
     rebuild_join(join, left, right, None)
 }
 
@@ -264,20 +364,28 @@ fn rebuild_join(
     )?)))
 }
 
-fn widen_join_keys(join: Join) -> Result<Transformed<LogicalPlan>> {
+fn widen_join_keys(join: Join, seat: Seat) -> Result<Transformed<LogicalPlan>> {
     let left_schema = Arc::clone(join.left.schema());
     let right_schema = Arc::clone(join.right.schema());
     let mut moved = false;
     let mut on = Vec::with_capacity(join.on.len());
-    for (left, right) in &join.on {
+    for (written_left, written_right) in &join.on {
+        let (left, right) = if seat.ntz {
+            (
+                eventual(written_left.clone(), &left_schema)?.data,
+                eventual(written_right.clone(), &right_schema)?.data,
+            )
+        } else {
+            (written_left.clone(), written_right.clone())
+        };
         let types = (left.get_type(&left_schema), right.get_type(&right_schema));
         let (Ok(left_type), Ok(right_type)) = types else {
-            on.push((left.clone(), right.clone()));
+            on.push((written_left.clone(), written_right.clone()));
             continue;
         };
         let shape = Shape::of(&[left_type.clone(), right_type.clone()]);
         if !shape.active() {
-            on.push((left.clone(), right.clone()));
+            on.push((written_left.clone(), written_right.clone()));
             continue;
         }
         if shape.clashes() {
@@ -285,8 +393,8 @@ fn widen_join_keys(join: Join) -> Result<Transformed<LogicalPlan>> {
         }
         moved = true;
         on.push((
-            cast_by(left.clone(), &left_type, &shape, &left_schema)?,
-            cast_by(right.clone(), &right_type, &shape, &right_schema)?,
+            cast_by(left, &left_type, &shape, &left_schema)?,
+            cast_by(right, &right_type, &shape, &right_schema)?,
         ));
     }
     if !moved {
@@ -334,7 +442,20 @@ fn values_column_type(
     Ok(type_union_resolution(&widened).filter(|target| target != declared))
 }
 
-fn widen_values(values: Values, ansi: bool) -> Result<Transformed<LogicalPlan>> {
+fn kept_declared(rows: &mut [Vec<Expr>], column: usize, declared: &DataType) -> Result<()> {
+    let empty = DFSchema::empty();
+    for row in rows {
+        if let Some(cell) = row.get_mut(column)
+            && cell.get_type(&empty)? != *declared
+        {
+            let source = std::mem::take(cell);
+            *cell = Expr::Cast(Cast::new(Box::new(source), declared.clone()));
+        }
+    }
+    Ok(())
+}
+
+fn widen_values(values: Values, seat: Seat) -> Result<Transformed<LogicalPlan>> {
     let empty = DFSchema::empty();
     let Values { schema, values } = values;
     let width = schema.fields().len();
@@ -343,7 +464,7 @@ fn widen_values(values: Values, ansi: bool) -> Result<Transformed<LogicalPlan>> 
     for row in values {
         let mut cells = Vec::with_capacity(row.len());
         for (column, cell) in row.into_iter().enumerate() {
-            let widened = cell.transform_up(|node| widen_expr(node, &empty, ansi))?;
+            let widened = cell.transform_up(|node| widen_expr(node, &empty, seat.ansi))?;
             if widened.transformed
                 && let Some(moved) = cells_moved.get_mut(column)
             {
@@ -361,6 +482,12 @@ fn widen_values(values: Values, ansi: bool) -> Result<Transformed<LogicalPlan>> 
     for (column, (_, field)) in fields.iter_mut().enumerate() {
         let declared = field.data_type().clone();
         let moved = cells_moved.get(column).copied().unwrap_or(false);
+        if seat.typed_by_target {
+            if moved {
+                kept_declared(&mut rows, column, &declared)?;
+            }
+            continue;
+        }
         let Some(target) = values_column_type(&rows, column, &declared, moved)? else {
             continue;
         };
