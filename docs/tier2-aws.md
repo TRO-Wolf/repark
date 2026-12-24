@@ -384,8 +384,8 @@ The model's pattern allows a leading underscore, the stand-in refuses one.
 **The four cells of 24 December.** `versions` (Glue) and `tokens` (S3 Tables) each create `<prefix>versions` or
 `<prefix>tokens` through the Spark door, insert two rows, drop the table, create it again under the same name,
 insert one row and drop it. After each create and insert the cell reads the table's `VersionId` or `versionToken` with one
-`GetTable` of that table, which the test signs itself from the job's credentials (`_signed_get_table.py`, standard
-library only, checked offline to sign as botocore 1.43.118 does). A Glue id is recorded as it is while it is a
+`GetTable` of that table, which the test sends itself from the job's credentials (`_signed_get_table.py`, signed
+by the standard-library signer of `_acceptance_sigv4.py` and checked offline to sign as botocore 1.43.118 does). A Glue id is recorded as it is while it is a
 number of at most nine digits; any other id and every token is recorded only as `id 1`, `token 1`, … in the order
 of first appearance. Their last record says whether the second table starts at the first one's id and shares an
 id with it, or whether the tokens of each table are distinct and the second shares one with the first. `refused`

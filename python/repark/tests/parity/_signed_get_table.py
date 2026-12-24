@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-import hmac
 import json
 import os
-from datetime import UTC, datetime
-from hashlib import sha256
 from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
+
+from _acceptance_sigv4 import Credentials, amz_date, sign
 
 SERVICE_SECONDS = 60
 
@@ -44,27 +43,23 @@ def signed(
     service: str, method: str, url: str, body: bytes, headers: dict[str, str], stamp: str
 ) -> Request:
     parts = urlsplit(url)
-    sent = {"host": parts.netloc, "x-amz-date": stamp, **headers}
-    if os.environ.get("AWS_SESSION_TOKEN"):
-        sent["x-amz-security-token"] = os.environ["AWS_SESSION_TOKEN"]
-    listed = ";".join(sorted(sent))
-    lines = [method, parts.path, parts.query, *(f"{key}:{sent[key]}" for key in sorted(sent))]
-    canonical = "\n".join([*lines, "", listed, sha256(body).hexdigest()])
-    scope = f"{stamp[:8]}/{region()}/{service}/aws4_request"
-    text = "\n".join(["AWS4-HMAC-SHA256", stamp, scope, sha256(canonical.encode()).hexdigest()])
-    key = f"AWS4{os.environ['AWS_SECRET_ACCESS_KEY']}".encode()
-    for part in scope.split("/"):
-        key = hmac.new(key, part.encode(), "sha256").digest()
-    signature = hmac.new(key, text.encode(), "sha256").hexdigest()
-    credential = f"{os.environ['AWS_ACCESS_KEY_ID']}/{scope}"
-    sent["authorization"] = (
-        f"AWS4-HMAC-SHA256 Credential={credential}, SignedHeaders={listed}, Signature={signature}"
+    credentials = Credentials(
+        os.environ["AWS_ACCESS_KEY_ID"],
+        os.environ["AWS_SECRET_ACCESS_KEY"],
+        os.environ.get("AWS_SESSION_TOKEN") or None,
     )
-    return Request(url, data=body or None, headers=sent, method=method)
-
-
-def now() -> str:
-    return datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    done = sign(
+        method=method,
+        path=parts.path,
+        query=parts.query,
+        headers=[("host", parts.netloc), *headers.items()],
+        body=body,
+        credentials=credentials,
+        region=region(),
+        service=service,
+        stamp=stamp,
+    )
+    return Request(url, data=body or None, headers=dict(done.headers), method=method)
 
 
 def asked(request: Request) -> dict[str, Any]:
@@ -90,8 +85,8 @@ def s3tables_request(own: str | None, arn: str, namespace: str, table: str, stam
 
 
 def glue_version_id(own: str | None, database: str, table: str) -> str:
-    return str(asked(glue_request(own, database, table, now()))["Table"]["VersionId"])
+    return str(asked(glue_request(own, database, table, amz_date()))["Table"]["VersionId"])
 
 
 def s3tables_version_token(own: str | None, arn: str, namespace: str, table: str) -> str:
-    return str(asked(s3tables_request(own, arn, namespace, table, now()))["versionToken"])
+    return str(asked(s3tables_request(own, arn, namespace, table, amz_date()))["versionToken"])
