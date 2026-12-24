@@ -71,7 +71,10 @@ async fn a_limited_min_or_max_order_keeps_every_group_whose_value_is_null() {
         let plan = physical_text(&frame).await;
         assert!(!plan.contains("lim=["), "{order}: {plan}");
         let batches = frame.collect().await.unwrap();
-        let found: usize = batches.iter().map(|batch| batch.num_rows()).sum();
+        let found: usize = batches
+            .iter()
+            .map(datafusion::arrow::array::RecordBatch::num_rows)
+            .sum();
         let empty: usize = batches
             .iter()
             .map(|batch| batch.column(1).null_count())
