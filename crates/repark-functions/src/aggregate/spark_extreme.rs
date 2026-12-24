@@ -315,19 +315,27 @@ where
         self.values.resize(total_num_groups, None);
         let array = typed(values, &self.data_type)?;
         let array = array.as_primitive::<T>();
-        for (row, group) in group_indices.iter().copied().enumerate() {
-            let selected =
-                opt_filter.is_none_or(|filter| filter.is_valid(row) && filter.value(row));
-            if !selected || array.is_null(row) {
-                continue;
+        let numbers = array.values();
+        match filtered_nulls(opt_filter, array) {
+            Some(valid) => {
+                for row in valid.valid_indices() {
+                    self.offer(group_indices[row], numbers[row]);
+                }
             }
-            let value = array.value(row);
-            match self.values[group] {
-                Some(current) if spark_order(value, current) != self.kind.wanted() => {}
-                _ => self.values[group] = Some(value),
+            None => {
+                for (group, value) in group_indices.iter().copied().zip(numbers.iter().copied()) {
+                    self.offer(group, value);
+                }
             }
         }
         Ok(())
+    }
+
+    fn offer(&mut self, group: usize, value: T::Native) {
+        match self.values[group] {
+            Some(current) if spark_order(value, current) != self.kind.wanted() => {}
+            _ => self.values[group] = Some(value),
+        }
     }
 
     fn emit(&mut self, emit_to: EmitTo, leave: fn(T::Native) -> T::Native) -> ArrayRef {
