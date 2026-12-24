@@ -256,6 +256,27 @@ Tier-2 (live AWS / real Spark) **never runs against unmerged code** — nightly 
 `workflow_dispatch` only, via OIDC role assumption, no self-hosted runners: `aws-acceptance.yml`,
 `parity-live.yml`, and `wheels.yml` (release wheels). See [.github/map.md](.github/map.md).
 
+## Promotion
+
+`staging` goes to `main` by a pull request merged with a merge commit, so the next
+promotion contains only new work. [AGENTS.md](AGENTS.md#who-decides) says who may
+promote and under which conditions. Its terms mean:
+
+- **The candidate checks.** Every row under "What was run" in the last candidate
+  record, which [STATUS.md](STATUS.md#now) links, run again on the `staging` commit
+  to be promoted, with the results in a new record beside it. They pass when no test
+  fails and no row is worse than in the last record: no count of equal cells falls and
+  no new difference from Spark appears. A row that cannot be run is named under "What
+  was not checked" with the reason. Someone who did not write the record reads it
+  before the promotion, and a row left out blocks the promotion unless that reader
+  accepts its reason.
+- **A regression from the batch.** A defect that the candidate has and the last
+  promoted commit does not, whenever it is found. The record lists it under "Open
+  defects".
+- **The AWS acceptance set.** The runs that
+  [the AWS runbook](docs/tier2-aws.md#10-the-acceptance-set-after-a-promotion) lists,
+  on the new `main`.
+
 ## Troubleshooting
 
 | Symptom | First check |

@@ -10,6 +10,15 @@ The original port's milestone one is complete. The private predecessor is bugfix
 
 ## Now
 
+**In progress** — the seven
+[programs beside the milestones](ROADMAP.md#programs-beside-the-milestones) that the
+owner adopted on December 22; free seats fill in the order given there. One seat stays
+on Spark compatibility and takes wrong values, lost data and wrong writes only. The
+[program slate](briefs/long-horizon-programs-2026-12-22.md) holds each program's scope
+and the standing rules; [AGENTS.md](AGENTS.md#who-decides) says who decides what. The
+objective below blocks none of them: it waits on the operator, as
+[Next decision](#next-decision) says.
+
 **Next engineering objective** — determine whether any run of the scheduled
 silver dimensions job was exposed to the known wrong-write paths. Use the
 [offline exposure check](docs/cutover/silver-exposure.md). The local DAG variants
@@ -139,6 +148,19 @@ Only **Now** is in progress. Revisit these dependencies when the evidence change
 |---|---|---|
 | M1 · Iceberg qualification | Release owner selects a candidate and authorizes private scratch access or runs the live checks | Reconcile G1–G10. The prior 8/10 included G5/G6 on v1.5.11 only. Repeat G5/G6/G8 on the release commit, reassess G9 and seek G10 approval. G8 requires 334 cells per catalog and 2,176 local cells. |
 | M3 · S3-SCALAR and B1c-1 | Engine maintainer resumes when safety work clears or depends on external evidence | The [integrated grid](docs/cutover/staging-review-2026-12-21.md#shadow-comparisons) has 148 differences and 547 unjudged cases. Resolve serving type drift and recheck mutations on the candidate. |
+
+## Agent decisions
+
+[AGENTS.md](AGENTS.md#who-decides) lets an agent decide some things and report them here,
+each with the rule it used and how to undo it: a fix started, a refusal added, a promotion,
+a cleanup, a rule written down, a trade of speed for safety. Routine tests, measurements
+and documents are not listed. The last ten stay; older rows move to `docs/history/`.
+
+| Date | Decision | Rule used | To undo |
+|---|---|---|---|
+| Dec 24 | Two sentences of "Who decides" differ from the approved text, and both are narrower. "Ask only where this section says so" reads "Ask about what is the owner's, and about anything this section does not name". The 3 % trade is "measured and bounded as the performance posture says". | The proposal's own explanation: what the list does not name stays a question to the owner. A card's lower ceiling is a filed rule. | Restore the two approved sentences. |
+| Dec 24 | `AGENTS.md` states the title rule and the rule on naming another project's issue. | Writing a rule the owner has stated into the documents. | Delete the two sentences. |
+| Dec 24 | `AGENTS.md` keeps "ask before a change that cannot be undone". It leaves to the owner every change to "Who decides", to the Safety list, to the promotion terms and to what the AWS workflow does in AWS, and every AWS dispatch outside the acceptance set. | Two independent reviews of #1709: the removed sentences left these uncovered. | Delete or loosen the lines under Safety. |
 
 <!-- closed-campaigns -->
 
