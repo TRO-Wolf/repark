@@ -16,6 +16,8 @@
 // under the License.
 
 use anyhow::anyhow;
+use datafusion::error::DataFusionError;
+use iceberg::dml::DmlError;
 use iceberg::{Error, ErrorKind};
 
 /// Converts a datafusion error into an iceberg error.
@@ -30,3 +32,18 @@ pub fn from_datafusion_error(error: datafusion::error::DataFusionError) -> Error
 pub fn to_datafusion_error(error: Error) -> datafusion::error::DataFusionError {
     datafusion::error::DataFusionError::External(error.into())
 }
+
+pub(crate) fn dml_error(error: DmlError) -> DataFusionError {
+    match error {
+        DmlError::Invariant(message) => DataFusionError::Internal(message),
+        DmlError::Arrow(error, context) => DataFusionError::ArrowError(Box::new(error), context),
+        DmlError::InvalidProperty(message) => DataFusionError::Plan(message),
+        DmlError::Unsupported(message) => DataFusionError::NotImplemented(message),
+        DmlError::Aborted(message) => DataFusionError::Execution(message),
+        DmlError::Iceberg(error) => to_datafusion_error(error),
+    }
+}
+
+#[cfg(test)]
+#[path = "dml_error_tests.rs"]
+mod dml_error_tests;

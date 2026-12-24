@@ -51,7 +51,7 @@ use iceberg::{Catalog, NamespaceIdent, Result, TableIdent};
 use metadata_table::IcebergMetadataTableProvider;
 pub use static_provider::IcebergStaticTableProvider;
 
-use crate::error::to_datafusion_error;
+use crate::error::{dml_error, to_datafusion_error};
 use crate::physical_plan::commit::IcebergCommitExec;
 use crate::physical_plan::delete::{
     IcebergDeleteExec, IsolationLevel, WRITE_DELETE_ISOLATION_LEVEL, WRITE_DELETE_MODE,
@@ -195,11 +195,9 @@ impl TableProvider for IcebergTableProvider {
         limit: Option<usize>,
     ) -> DFResult<Arc<dyn ExecutionPlan>> {
         let table = self.planning_table_or_load().await?;
-        let snapshot_id = crate::physical_plan::snapshot_target::resolve_scan_snapshot_id(
-            &table,
-            self.commit_branch.as_deref(),
-        )
-        .map_err(to_datafusion_error)?;
+        let snapshot_id =
+            iceberg::dml::resolve_scan_snapshot_id(&table, self.commit_branch.as_deref())
+                .map_err(to_datafusion_error)?;
         let project_current_schema = match self.commit_branch.as_deref() {
             None => true,
             Some(name) => table
@@ -318,7 +316,8 @@ impl TableProvider for IcebergTableProvider {
             .await
             .map_err(to_datafusion_error)?;
         let mode = WriteMode::from_property(&table, WRITE_DELETE_MODE);
-        let isolation = IsolationLevel::for_row_level_op(&table, WRITE_DELETE_ISOLATION_LEVEL)?;
+        let isolation = IsolationLevel::for_row_level_op(&table, WRITE_DELETE_ISOLATION_LEVEL)
+            .map_err(dml_error)?;
         let output_spec = iceberg::writer::resolve_output_spec(&table, self.output_spec_id)
             .map_err(to_datafusion_error)?;
 
@@ -376,7 +375,8 @@ impl TableProvider for IcebergTableProvider {
             .await
             .map_err(to_datafusion_error)?;
         let mode = WriteMode::from_property(&table, WRITE_UPDATE_MODE);
-        let isolation = IsolationLevel::for_row_level_op(&table, WRITE_UPDATE_ISOLATION_LEVEL)?;
+        let isolation = IsolationLevel::for_row_level_op(&table, WRITE_UPDATE_ISOLATION_LEVEL)
+            .map_err(dml_error)?;
         let output_spec = iceberg::writer::resolve_output_spec(&table, self.output_spec_id)
             .map_err(to_datafusion_error)?;
 

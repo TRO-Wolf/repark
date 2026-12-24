@@ -17,23 +17,14 @@
 
 use std::collections::{HashMap, HashSet};
 
-use datafusion::common::{DataFusionError, Result as DFResult};
-use iceberg::spec::{DataFile, Struct};
-use iceberg::table::Table;
+use repark_iceberg_format::spec::{DataFile, Struct};
+use repark_iceberg_scan::table::Table;
+use repark_iceberg_write::dml::DmlError;
 
-use crate::to_datafusion_error;
-
-pub(crate) fn position_delete_unpartitioned_fast_path(
-    spec_count: usize,
-    default_field_count: usize,
-) -> bool {
-    spec_count == 1 && default_field_count == 0
-}
-
-pub(crate) fn snapshot_for_scan(
+pub fn snapshot_for_scan(
     table: &Table,
     snapshot_id: Option<i64>,
-) -> Option<&iceberg::spec::SnapshotRef> {
+) -> Option<&repark_iceberg_format::spec::SnapshotRef> {
     let metadata = table.metadata();
     match snapshot_id {
         Some(id) => metadata.snapshot_by_id(id),
@@ -41,11 +32,11 @@ pub(crate) fn snapshot_for_scan(
     }
 }
 
-pub(crate) async fn live_data_file_partitions(
+pub async fn live_data_file_partitions(
     table: &Table,
     snapshot_id: Option<i64>,
     wanted: Option<&HashSet<&str>>,
-) -> DFResult<HashMap<String, (i32, Struct, Option<i64>)>> {
+) -> Result<HashMap<String, (i32, Struct, Option<i64>)>, DmlError> {
     let metadata = table.metadata();
     let mut path_to_partition: HashMap<String, (i32, Struct, Option<i64>)> = HashMap::new();
     let Some(snapshot) = snapshot_for_scan(table, snapshot_id) else {
@@ -54,19 +45,20 @@ pub(crate) async fn live_data_file_partitions(
     let manifest_list = snapshot
         .load_manifest_list(table.file_io(), metadata)
         .await
-        .map_err(to_datafusion_error)?;
+        .map_err(DmlError::Iceberg)?;
 
     for manifest_entry in manifest_list.entries() {
-        if manifest_entry.content != iceberg::spec::ManifestContentType::Data {
+        if manifest_entry.content != repark_iceberg_format::spec::ManifestContentType::Data {
             continue;
         }
         let manifest = manifest_entry
             .load_manifest(table.file_io())
             .await
-            .map_err(to_datafusion_error)?;
+            .map_err(DmlError::Iceberg)?;
         for entry in manifest.entries() {
             if entry.is_alive()
-                && entry.data_file().content_type() == iceberg::spec::DataContentType::Data
+                && entry.data_file().content_type()
+                    == repark_iceberg_format::spec::DataContentType::Data
             {
                 let data_file = entry.data_file();
                 if let Some(wanted) = wanted
@@ -89,11 +81,11 @@ pub(crate) async fn live_data_file_partitions(
     Ok(path_to_partition)
 }
 
-pub(crate) async fn resolve_affected_data_files(
+pub async fn resolve_affected_data_files(
     table: &Table,
     affected: &HashSet<String>,
     snapshot_id: Option<i64>,
-) -> DFResult<Vec<DataFile>> {
+) -> Result<Vec<DataFile>, DmlError> {
     let metadata = table.metadata();
     let mut resolved: Vec<DataFile> = Vec::with_capacity(affected.len());
     let mut found: HashSet<String> = HashSet::with_capacity(affected.len());
@@ -102,18 +94,19 @@ pub(crate) async fn resolve_affected_data_files(
         let manifest_list = snapshot
             .load_manifest_list(table.file_io(), metadata)
             .await
-            .map_err(to_datafusion_error)?;
+            .map_err(DmlError::Iceberg)?;
         for manifest_entry in manifest_list.entries() {
-            if manifest_entry.content != iceberg::spec::ManifestContentType::Data {
+            if manifest_entry.content != repark_iceberg_format::spec::ManifestContentType::Data {
                 continue;
             }
             let manifest = manifest_entry
                 .load_manifest(table.file_io())
                 .await
-                .map_err(to_datafusion_error)?;
+                .map_err(DmlError::Iceberg)?;
             for entry in manifest.entries() {
                 if entry.is_alive()
-                    && entry.data_file().content_type() == iceberg::spec::DataContentType::Data
+                    && entry.data_file().content_type()
+                        == repark_iceberg_format::spec::DataContentType::Data
                     && affected.contains(entry.file_path())
                     && !found.contains(entry.file_path())
                 {
@@ -130,7 +123,7 @@ pub(crate) async fn resolve_affected_data_files(
             .map(String::as_str)
             .filter(|path| !found.contains(*path))
             .collect();
-        return Err(DataFusionError::Internal(format!(
+        return Err(DmlError::Invariant(format!(
             "copy-on-write: scanned data file(s) not live in the scanned snapshot: {}",
             missing.join(", ")
         )));

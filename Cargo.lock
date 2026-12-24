@@ -5399,6 +5399,7 @@ name = "repark-iceberg-txn"
 version = "0.9.1"
 dependencies = [
  "arrow-array",
+ "arrow-schema",
  "as-any",
  "async-trait",
  "backon",

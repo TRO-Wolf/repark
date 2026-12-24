@@ -31,13 +31,10 @@
 //! | merge-on-read DELETE (V3) | every replacement DV reference exists; `validate_deleted_files` (F-17, named Java skip-delete divergence) | no conflicting data files |
 //! | merge-on-read UPDATE | files exist, deleted files, no conflicting delete files | no conflicting data files |
 
-use std::collections::{HashMap, HashSet};
 use std::fmt::{Debug, Formatter};
 use std::sync::Arc;
 
-use datafusion::arrow::array::{
-    Array, ArrayRef, BooleanArray, Int64Array, RecordBatch, StringArray, UInt64Array,
-};
+use datafusion::arrow::array::{Array, ArrayRef, BooleanArray, RecordBatch, UInt64Array};
 use datafusion::arrow::compute::kernels::zip::zip;
 use datafusion::arrow::compute::{filter_record_batch, not};
 use datafusion::arrow::datatypes::{DataType, Field, Schema as ArrowSchema, SchemaRef};
@@ -50,112 +47,24 @@ use datafusion::physical_plan::{DisplayAs, DisplayFormatType, ExecutionPlan, Pla
 use futures::TryStreamExt;
 use iceberg::Catalog;
 use iceberg::delete_vector_container::DvContainerClose;
+pub(crate) use iceberg::dml::{
+    IsolationLevel, WRITE_DELETE_ISOLATION_LEVEL, WRITE_DELETE_MODE, WRITE_UPDATE_ISOLATION_LEVEL,
+    WRITE_UPDATE_MODE, WriteMode,
+};
+use iceberg::dml::{
+    MergeOnReadScan, Unchanged, attach_lineage, attach_update_lineage, commit_copy_on_write_delete,
+    commit_copy_on_write_update, filter_lineage_columns, matched_rows_per_file, push_deleted_pairs,
+    push_updated_pairs, resolve_scan_snapshot_id,
+};
 use iceberg::expr::Predicate;
-use iceberg::metadata_columns::{RESERVED_COL_NAME_FILE, RESERVED_COL_NAME_POS};
-use iceberg::spec::{
-    DataFile, DataFileFormat, FormatVersion, MetricsConfig, PartitionKey, PartitionSpecRef, Struct,
-};
+use iceberg::spec::PartitionSpecRef;
 use iceberg::table::Table;
-use iceberg::transaction::{ApplyTransactionAction, Transaction};
-use iceberg::writer::base_writer::position_delete_writer::{
-    PositionDeleteFileWriterBuilder, PositionDeleteWriterConfig,
-};
-use iceberg::writer::file_writer::ParquetWriterBuilder;
-use iceberg::writer::file_writer::location_generator::{
-    DefaultFileNameGenerator, TableLocationGenerator,
-};
-use iceberg::writer::file_writer::rolling_writer::RollingFileWriterBuilder;
-use iceberg::writer::{IcebergWriter, IcebergWriterBuilder};
 
-use super::cow_affected::{live_data_file_partitions, resolve_affected_data_files};
 use super::file_groups::{CopyOnWriteFiles, MatchedRows, RewriteRows};
-use super::nothing_changed::Unchanged;
-use super::row_lineage::{
-    StreamingDataFileWriter, attach_lineage, attach_update_lineage, filter_lineage_columns,
-    push_lineage_scan_columns,
-};
-use super::snapshot_target::{
-    maybe_to_branch, maybe_validate_from_snapshot, resolve_scan_snapshot_id,
-};
-use crate::physical_plan::delete_legacy_merge::write_deletion_vectors;
+use super::nothing_changed::commit_if_asked;
+use super::row_lineage::StreamingDataFileWriter;
+use crate::error::dml_error;
 use crate::to_datafusion_error;
-
-#[path = "delete_decode.rs"]
-mod delete_decode;
-use delete_decode::{decode_file_path, decode_file_paths_batch, decode_position};
-
-#[path = "delete_position_deletes.rs"]
-mod delete_position_deletes;
-use delete_position_deletes::write_position_deletes;
-
-#[path = "mor_scan.rs"]
-mod mor_scan;
-use mor_scan::{dv_partitions_for, mor_scan_stream};
-
-pub(crate) use super::cow_affected::position_delete_unpartitioned_fast_path;
-
-pub(crate) const WRITE_DELETE_MODE: &str = "write.delete.mode";
-pub(crate) const WRITE_UPDATE_MODE: &str = "write.update.mode";
-const MODE_MERGE_ON_READ: &str = "merge-on-read";
-
-/// The resolved row-level write strategy for a `DELETE` or `UPDATE`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum WriteMode {
-    /// Write position-delete files (+ for UPDATE, new data files) + commit a `RowDelta`.
-    MergeOnRead,
-    /// Rewrite affected data files + commit an `OverwriteFiles`.
-    CopyOnWrite,
-}
-
-impl WriteMode {
-    /// Resolves the mode from a table property. Iceberg defaults to copy-on-write.
-    pub(crate) fn from_property(table: &Table, property: &str) -> Self {
-        match table
-            .metadata()
-            .properties()
-            .get(property)
-            .map(String::as_str)
-        {
-            Some(MODE_MERGE_ON_READ) => WriteMode::MergeOnRead,
-            _ => WriteMode::CopyOnWrite,
-        }
-    }
-}
-
-/// The Iceberg row-level isolation-level table properties. Both default to `"serializable"`.
-pub(crate) const WRITE_DELETE_ISOLATION_LEVEL: &str = "write.delete.isolation-level";
-pub(crate) const WRITE_UPDATE_ISOLATION_LEVEL: &str = "write.update.isolation-level";
-
-/// The isolation level of a row-level write. It picks the §5 validations the commit arms.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum IsolationLevel {
-    /// Reject concurrent conflicting DATA and concurrent conflicting DELETES.
-    Serializable,
-    /// Reject only concurrent conflicting DELETES; concurrent inserts are tolerated.
-    Snapshot,
-}
-
-impl IsolationLevel {
-    /// Parses a level name case-insensitively. An unknown name fails LOUD, never defaulted.
-    pub(crate) fn parse(name: &str) -> DFResult<Self> {
-        match name.to_ascii_lowercase().as_str() {
-            "serializable" => Ok(IsolationLevel::Serializable),
-            "snapshot" => Ok(IsolationLevel::Snapshot),
-            _ => Err(DataFusionError::Plan(format!(
-                "Invalid isolation level: {name}"
-            ))),
-        }
-    }
-
-    /// Resolves the isolation level from the table property, defaulting to serializable as Java
-    /// does. Resolution happens at PLAN time, so an invalid value fails before any scan or write.
-    pub(crate) fn for_row_level_op(table: &Table, property: &str) -> DFResult<Self> {
-        match table.metadata().properties().get(property) {
-            Some(name) => Self::parse(name),
-            None => Ok(IsolationLevel::Serializable),
-        }
-    }
-}
 
 /// `DELETE FROM` plan. It finds the matching rows, writes the deletes, commits, and counts.
 pub(crate) struct IcebergDeleteExec {
@@ -335,11 +244,7 @@ impl ExecutionPlan for IcebergDeleteExec {
                 }
             };
             let deleted = match deleted {
-                Ok(deleted) => {
-                    unchanged
-                        .commit_if_asked(context.session_config(), deleted)
-                        .await
-                }
+                Ok(deleted) => commit_if_asked(unchanged, context.session_config(), deleted).await,
                 Err(error) => Err(error),
             };
             let deleted = attempt.finish(deleted).await?;
@@ -351,92 +256,6 @@ impl ExecutionPlan for IcebergDeleteExec {
             stream,
         )))
     }
-}
-
-/// The delete-file kind a table's format version requires for merge-on-read.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum MergeOnReadDeleteKind {
-    /// V2: Parquet position-delete files.
-    PositionDeletes,
-    /// V3: Puffin deletion vectors. The spec forbids NEW position-delete files at this version.
-    DeletionVectors,
-}
-
-/// Resolves which delete-file kind this table takes. Call it BEFORE any I/O: a format rejection at
-/// commit time would orphan an already written delete or data file.
-///
-/// # Errors
-///
-/// `NotImplemented` for a V1 table, which has no delete files of any kind.
-fn merge_on_read_delete_kind(table: &Table) -> DFResult<MergeOnReadDeleteKind> {
-    match table.metadata().format_version() {
-        FormatVersion::V2 => Ok(MergeOnReadDeleteKind::PositionDeletes),
-        FormatVersion::V3 => Ok(MergeOnReadDeleteKind::DeletionVectors),
-        version => Err(DataFusionError::NotImplemented(format!(
-            "merge-on-read DELETE/UPDATE needs delete files, which a {version:?} table does not \
-             have — use copy-on-write instead"
-        ))),
-    }
-}
-
-/// Writes the merge-on-read delete files for `pairs`, which the caller already sorted by
-/// `(path, pos)` for the V2 writer. Returns `(files to add, files the commit must remove)`. The
-/// removal half is non-empty on the V3 path: a merged DV supersedes the DV or file-scoped parquet it absorbed.
-async fn write_merge_on_read_deletes(
-    table: &Table,
-    kind: MergeOnReadDeleteKind,
-    pairs: &[(String, i64)],
-    known_partitions: &HashMap<String, (i32, Struct)>,
-    scan_snapshot_id: Option<i64>,
-) -> DFResult<DvContainerClose> {
-    match kind {
-        MergeOnReadDeleteKind::PositionDeletes => Ok(DvContainerClose {
-            added: write_position_deletes(table, pairs, scan_snapshot_id).await?,
-            ..DvContainerClose::default()
-        }),
-        MergeOnReadDeleteKind::DeletionVectors => {
-            write_deletion_vectors(table, pairs, known_partitions, scan_snapshot_id).await
-        }
-    }
-}
-
-fn apply_dv_container_close(
-    mut action: iceberg::transaction::RowDeltaAction,
-    close: &DvContainerClose,
-) -> iceberg::transaction::RowDeltaAction {
-    if !close.added.is_empty() {
-        action = action.add_deletes(close.added.clone());
-    }
-    if !close.removed.is_empty() {
-        action = action.remove_deletes_many(close.removed.clone());
-    }
-    action
-}
-
-/// Sorts position-delete pairs into the ascending order the Iceberg spec requires. The concurrent
-/// scan interleaves files, so the pairs arrive unordered. A named seam, so a test can pin it.
-fn sort_position_delete_pairs(pairs: &mut [(String, i64)]) {
-    pairs.sort();
-}
-
-fn files_exist_set(close: &DvContainerClose, pairs: &[(String, i64)]) -> HashSet<String> {
-    if close
-        .added
-        .iter()
-        .any(|file| file.file_format() == DataFileFormat::Puffin)
-    {
-        return close.referenced_data_files();
-    }
-    let mut paths = HashSet::new();
-    let mut previous: Option<&str> = None;
-    for (path, _) in pairs {
-        if previous == Some(path.as_str()) {
-            continue;
-        }
-        paths.insert(path.clone());
-        previous = Some(path.as_str());
-    }
-    paths
 }
 
 /// Merge-on-read DELETE: finds the matching rows' `_file`/`_pos`, writes the delete files, and
@@ -454,19 +273,10 @@ async fn merge_on_read_delete(
     isolation: IsolationLevel,
     commit_branch: Option<&str>,
 ) -> DFResult<(u64, DvContainerClose)> {
-    let delete_kind = merge_on_read_delete_kind(table)?;
-    let scan_snapshot_id =
-        resolve_scan_snapshot_id(table, commit_branch).map_err(to_datafusion_error)?;
-    let mut projection: Vec<String> = table_schema
-        .fields()
-        .iter()
-        .map(|field| field.name().clone())
-        .collect();
-    projection.push(RESERVED_COL_NAME_FILE.to_string());
-    projection.push(RESERVED_COL_NAME_POS.to_string());
-
-    let (mut stream, shared_partitions) =
-        mor_scan_stream(table, projection, prune.clone(), scan_snapshot_id).await?;
+    let (scan, mut stream) =
+        MergeOnReadScan::open(table, table_schema, prune.clone(), commit_branch, false)
+            .await
+            .map_err(dml_error)?;
 
     let mut pairs: Vec<(String, i64)> = Vec::new();
     while let Some(batch) = stream.try_next().await.map_err(to_datafusion_error)? {
@@ -503,83 +313,12 @@ async fn merge_on_read_delete(
             }
         };
 
-        let file_col = batch
-            .column_by_name(RESERVED_COL_NAME_FILE)
-            .ok_or_else(|| {
-                DataFusionError::Internal("delete scan missing _file column".to_string())
-            })?;
-        let pos_col = batch
-            .column_by_name(RESERVED_COL_NAME_POS)
-            .ok_or_else(|| {
-                DataFusionError::Internal("delete scan missing _pos column".to_string())
-            })?
-            .as_any()
-            .downcast_ref::<Int64Array>()
-            .ok_or_else(|| DataFusionError::Internal("_pos column is not Int64".to_string()))?;
-
-        for row in 0..batch.num_rows() {
-            // A NULL predicate result does NOT match, per SQL three-valued logic.
-            let delete_row = match &keep_mask {
-                None => true,
-                Some(mask) => mask.is_valid(row) && mask.value(row),
-            };
-            if delete_row {
-                pairs.push((
-                    decode_file_path(file_col, row)?,
-                    decode_position(pos_col, row)?,
-                ));
-            }
-        }
+        push_deleted_pairs(&batch, keep_mask.as_ref(), &mut pairs).map_err(dml_error)?;
     }
 
-    // No matching rows → no-op (an empty RowDelta would be a pointless snapshot).
-    if pairs.is_empty() {
-        return Ok((0, DvContainerClose::default()));
-    }
-
-    // Position deletes MUST be sorted by (path, pos) per the spec.
-    sort_position_delete_pairs(&mut pairs);
-    let deleted = pairs.len() as u64;
-
-    // The §5 `validate_data_files_exist` set. Java arms this for every command, DELETE included: a
-    // referenced file rewritten away by a concurrent commit would silently lose these deletes.
-    let known_partitions = dv_partitions_for(delete_kind, &pairs, &shared_partitions)?;
-    let close = write_merge_on_read_deletes(
-        table,
-        delete_kind,
-        &pairs,
-        &known_partitions,
-        scan_snapshot_id,
-    )
-    .await?;
-    let referenced_files = files_exist_set(&close, &pairs);
-
-    let tx = Transaction::new(table);
-    let mut action = tx
-        .row_delta()
-        .conflict_detection_filter(prune.unwrap_or(Predicate::AlwaysTrue))
-        .validate_data_files_exist(referenced_files);
-    if delete_kind == MergeOnReadDeleteKind::DeletionVectors {
-        action = action.validate_deleted_files();
-    }
-    action = apply_dv_container_close(action, &close);
-    action = maybe_validate_from_snapshot(action, scan_snapshot_id, |action, snapshot_id| {
-        action.validate_from_snapshot(snapshot_id)
-    });
-    if isolation == IsolationLevel::Serializable {
-        action = action.validate_no_conflicting_data_files();
-    }
-    let action = maybe_to_branch(action, commit_branch, |action, branch| {
-        action.to_branch(branch)
-    });
-    action
-        .apply(tx)
-        .map_err(to_datafusion_error)?
-        .commit(catalog)
+    scan.commit_delete(table, catalog, pairs, prune, isolation, commit_branch)
         .await
-        .map_err(to_datafusion_error)?;
-
-    Ok((deleted, close))
+        .map_err(dml_error)
 }
 
 /// Copy-on-write DELETE: a file-level rewrite. It finds the data files holding at least one deleted
@@ -636,33 +375,18 @@ async fn copy_on_write_delete(
             .await?
     };
 
-    // Commit: remove the affected source files, add the rewritten ones. The removals carry FULL
-    // `DataFile` metadata, so the §5 conflicting-deletes check is LIVE. It tests concurrent delete
-    // files against partition and metrics, which a bare path cannot carry.
-    let removed_data_files =
-        resolve_affected_data_files(table, &affected, scan_snapshot_id).await?;
-    let tx = Transaction::new(table);
-    let mut action = tx
-        .overwrite_files()
-        .delete_data_files(removed_data_files)
-        .add_files(new_files)
-        .conflict_detection_filter(prune.unwrap_or(Predicate::AlwaysTrue))
-        .validate_no_conflicting_deletes();
-    action = maybe_validate_from_snapshot(action, scan_snapshot_id, |action, snapshot_id| {
-        action.validate_from_snapshot(snapshot_id)
-    });
-    if isolation == IsolationLevel::Serializable {
-        action = action.validate_no_conflicting_data();
-    }
-    let action = maybe_to_branch(action, commit_branch, |action, branch| {
-        action.to_branch(branch)
-    });
-    action
-        .apply(tx)
-        .map_err(to_datafusion_error)?
-        .commit(catalog)
-        .await
-        .map_err(to_datafusion_error)?;
+    commit_copy_on_write_delete(
+        table,
+        catalog,
+        &affected,
+        new_files,
+        prune,
+        isolation,
+        scan_snapshot_id,
+        commit_branch,
+    )
+    .await
+    .map_err(dml_error)?;
 
     Ok(deleted)
 }
@@ -674,26 +398,7 @@ fn matched_rows_by_file(
     let table_schema = Arc::clone(table_schema);
     Arc::new(move |batch| {
         let mask = match_mask(&predicate, &table_column_batch(batch, &table_schema)?)?;
-        let mut matched: HashMap<String, u64> = HashMap::new();
-        if mask.true_count() == 0 {
-            return Ok(matched);
-        }
-        let file_col = batch
-            .column_by_name(RESERVED_COL_NAME_FILE)
-            .ok_or_else(|| {
-                DataFusionError::Internal("copy-on-write scan missing _file column".to_string())
-            })?;
-        for (row, path) in decode_file_paths_batch(file_col)?.into_iter().enumerate() {
-            if mask.value(row) {
-                match matched.get_mut(path) {
-                    Some(rows) => *rows += 1,
-                    None => {
-                        matched.insert(path.to_string(), 1);
-                    }
-                }
-            }
-        }
-        Ok(matched)
+        matched_rows_per_file(batch, &mask).map_err(dml_error)
     })
 }
 
@@ -709,10 +414,14 @@ fn surviving_rows(
             return Ok(None);
         }
         let surviving = filter_record_batch(&table_batch, &keep)?;
-        Ok(Some(match filter_lineage_columns(batch, &keep)? {
-            Some((row_id, last_updated)) => attach_lineage(surviving, row_id, last_updated)?,
-            None => surviving,
-        }))
+        Ok(Some(
+            match filter_lineage_columns(batch, &keep).map_err(dml_error)? {
+                Some((row_id, last_updated)) => {
+                    attach_lineage(surviving, row_id, last_updated).map_err(dml_error)?
+                }
+                None => surviving,
+            },
+        ))
     })
 }
 
@@ -728,7 +437,9 @@ fn updated_rows(
         let mask = match_mask(&predicate, &table_batch)?;
         let rewritten = apply_assignments(&table_batch, &assignments, &table_schema, Some(&mask))?;
         let every_row = BooleanArray::from(vec![true; batch.num_rows()]);
-        attach_update_lineage(batch, &every_row, rewritten, Some(&mask)).map(Some)
+        attach_update_lineage(batch, &every_row, rewritten, Some(&mask))
+            .map(Some)
+            .map_err(dml_error)
     })
 }
 
@@ -825,21 +536,10 @@ pub(crate) async fn merge_on_read_update(
     commit_branch: Option<&str>,
     partition_spec: PartitionSpecRef,
 ) -> DFResult<(u64, DvContainerClose)> {
-    let delete_kind = merge_on_read_delete_kind(table)?;
-    let scan_snapshot_id =
-        resolve_scan_snapshot_id(table, commit_branch).map_err(to_datafusion_error)?;
-
-    let mut projection: Vec<String> = table_schema
-        .fields()
-        .iter()
-        .map(|field| field.name().clone())
-        .collect();
-    projection.push(RESERVED_COL_NAME_FILE.to_string());
-    projection.push(RESERVED_COL_NAME_POS.to_string());
-    push_lineage_scan_columns(&mut projection, table.metadata().format_version());
-
-    let (mut stream, shared_partitions) =
-        mor_scan_stream(table, projection, prune.clone(), scan_snapshot_id).await?;
+    let (scan, mut stream) =
+        MergeOnReadScan::open(table, table_schema, prune.clone(), commit_branch, true)
+            .await
+            .map_err(dml_error)?;
 
     // The delete side buffers the matched pairs, because `write_position_deletes` must group and
     // sort them. The new-row side streams into the writer per batch.
@@ -852,33 +552,14 @@ pub(crate) async fn merge_on_read_update(
             continue;
         }
 
-        let file_col = batch
-            .column_by_name(RESERVED_COL_NAME_FILE)
-            .ok_or_else(|| {
-                DataFusionError::Internal("update scan missing _file column".to_string())
-            })?;
-        let pos_col = batch
-            .column_by_name(RESERVED_COL_NAME_POS)
-            .ok_or_else(|| {
-                DataFusionError::Internal("update scan missing _pos column".to_string())
-            })?
-            .as_any()
-            .downcast_ref::<Int64Array>()
-            .ok_or_else(|| DataFusionError::Internal("_pos column is not Int64".to_string()))?;
-        for row in 0..mask.len() {
-            if mask.value(row) {
-                pairs.push((
-                    decode_file_path(file_col, row)?,
-                    decode_position(pos_col, row)?,
-                ));
-            }
-        }
+        push_updated_pairs(&batch, &mask, &mut pairs).map_err(dml_error)?;
 
         // All rows here match, so the assignments need no per-row mask.
         let matching = filter_record_batch(&table_batch, &mask)
             .map_err(|e| DataFusionError::ArrowError(Box::new(e), None))?;
         let new_rows_batch = apply_assignments(&matching, assignments, table_schema, None)?;
-        let new_rows_batch = attach_update_lineage(&batch, &mask, new_rows_batch, None)?;
+        let new_rows_batch =
+            attach_update_lineage(&batch, &mask, new_rows_batch, None).map_err(dml_error)?;
         data_writer.write_batch(new_rows_batch).await?;
     }
 
@@ -892,46 +573,24 @@ pub(crate) async fn merge_on_read_update(
 
     // Grouping and sorting need the whole pair set up front. Both sides complete BEFORE the single
     // commit below.
-    sort_position_delete_pairs(&mut pairs);
-    let known_partitions = dv_partitions_for(delete_kind, &pairs, &shared_partitions)?;
-    let close = write_merge_on_read_deletes(
-        table,
-        delete_kind,
-        &pairs,
-        &known_partitions,
-        scan_snapshot_id,
-    )
-    .await?;
-    let referenced_files = files_exist_set(&close, &pairs);
+    let (close, referenced_files) = scan
+        .write_update_deletes(table, &mut pairs)
+        .await
+        .map_err(dml_error)?;
     let data_files = data_writer.finish().await?;
 
-    // §5 row-delta recipe, MoR UPDATE. UPDATE arms the deleted-files checks at BOTH levels, because
-    // the op READ the rows it rewrote: a concurrent delete of them conflicts. Java arms these for
-    // UPDATE and MERGE only, never DELETE.
-    let tx = Transaction::new(table);
-    let mut action = tx
-        .row_delta()
-        .add_data_files(data_files)
-        .conflict_detection_filter(prune.unwrap_or(Predicate::AlwaysTrue))
-        .validate_data_files_exist(referenced_files)
-        .validate_deleted_files()
-        .validate_no_conflicting_delete_files();
-    action = apply_dv_container_close(action, &close);
-    action = maybe_validate_from_snapshot(action, scan_snapshot_id, |action, snapshot_id| {
-        action.validate_from_snapshot(snapshot_id)
-    });
-    if isolation == IsolationLevel::Serializable {
-        action = action.validate_no_conflicting_data_files();
-    }
-    let action = maybe_to_branch(action, commit_branch, |action, branch| {
-        action.to_branch(branch)
-    });
-    action
-        .apply(tx)
-        .map_err(to_datafusion_error)?
-        .commit(catalog)
-        .await
-        .map_err(to_datafusion_error)?;
+    scan.commit_update(
+        table,
+        catalog,
+        data_files,
+        &close,
+        referenced_files,
+        prune,
+        isolation,
+        commit_branch,
+    )
+    .await
+    .map_err(dml_error)?;
 
     Ok((updated, close))
 }
@@ -988,33 +647,18 @@ pub(crate) async fn copy_on_write_update(
         )
         .await?;
 
-    // Commit: remove the affected source files, add the rewritten ones. The removals carry FULL
-    // metadata, not bare paths, because the §5 conflicting-deletes check needs partition and metrics.
-    // Java's isolation switch does not branch on the command, so this matches the DELETE recipe.
-    let removed_data_files =
-        resolve_affected_data_files(table, &affected, scan_snapshot_id).await?;
-    let tx = Transaction::new(table);
-    let mut action = tx
-        .overwrite_files()
-        .delete_data_files(removed_data_files)
-        .add_files(new_files)
-        .conflict_detection_filter(prune.unwrap_or(Predicate::AlwaysTrue))
-        .validate_no_conflicting_deletes();
-    action = maybe_validate_from_snapshot(action, scan_snapshot_id, |action, snapshot_id| {
-        action.validate_from_snapshot(snapshot_id)
-    });
-    if isolation == IsolationLevel::Serializable {
-        action = action.validate_no_conflicting_data();
-    }
-    let action = maybe_to_branch(action, commit_branch, |action, branch| {
-        action.to_branch(branch)
-    });
-    action
-        .apply(tx)
-        .map_err(to_datafusion_error)?
-        .commit(catalog)
-        .await
-        .map_err(to_datafusion_error)?;
+    commit_copy_on_write_update(
+        table,
+        catalog,
+        &affected,
+        new_files,
+        prune,
+        isolation,
+        scan_snapshot_id,
+        commit_branch,
+    )
+    .await
+    .map_err(dml_error)?;
 
     Ok(updated)
 }

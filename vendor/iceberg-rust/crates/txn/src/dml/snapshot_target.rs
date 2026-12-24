@@ -15,10 +15,10 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use iceberg::table::Table;
-use iceberg::{Error, ErrorKind, Result};
+use repark_iceberg_error::{Error, ErrorKind, Result};
+use repark_iceberg_scan::table::Table;
 
-pub(crate) fn maybe_to_branch<A>(
+pub fn maybe_to_branch<A>(
     action: A,
     branch: Option<&str>,
     to_branch: impl FnOnce(A, &str) -> A,
@@ -29,7 +29,7 @@ pub(crate) fn maybe_to_branch<A>(
     }
 }
 
-pub(crate) fn maybe_validate_from_snapshot<A>(
+pub fn maybe_validate_from_snapshot<A>(
     action: A,
     snapshot_id: Option<i64>,
     validate: impl FnOnce(A, i64) -> A,
@@ -40,10 +40,7 @@ pub(crate) fn maybe_validate_from_snapshot<A>(
     }
 }
 
-pub(crate) fn resolve_scan_snapshot_id(
-    table: &Table,
-    commit_branch: Option<&str>,
-) -> Result<Option<i64>> {
+pub fn resolve_scan_snapshot_id(table: &Table, commit_branch: Option<&str>) -> Result<Option<i64>> {
     match commit_branch {
         None => Ok(table.metadata().current_snapshot_id()),
         Some(name) => table
@@ -59,7 +56,7 @@ pub(crate) fn resolve_scan_snapshot_id(
     }
 }
 
-pub(crate) fn optional_ref_snapshot_id(table: &Table, commit_branch: Option<&str>) -> Option<i64> {
+pub fn optional_ref_snapshot_id(table: &Table, commit_branch: Option<&str>) -> Option<i64> {
     match commit_branch {
         None => table.metadata().current_snapshot_id(),
         Some(name) => table
