@@ -217,7 +217,7 @@ class _Watchdog:
                 "stacks, then its end follow"
             )
             self._dump(state.pid)
-            with (self.directory / ENDED).open("a") as ended:
+            with contextlib.suppress(OSError), (self.directory / ENDED).open("a") as ended:
                 ended.write(f"{state.worker}\t{state.nodeid}\n")
             os.kill(state.pid, signal.SIGKILL)
             self._say(f"hang-guard: killed {state.worker} (pid {state.pid}) in {state.nodeid}")
