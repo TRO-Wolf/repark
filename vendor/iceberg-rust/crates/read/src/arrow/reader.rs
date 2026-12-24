@@ -500,9 +500,19 @@ impl ArrowReader {
             .predicate
             .as_deref()
             .is_some_and(predicate_can_prune_pages);
+        let cap_reaches_decoder = row_cap.is_some()
+            && !task.predicate.as_deref().is_some_and(|predicate| {
+                let mut collector = CollectFieldIdVisitor::default();
+                visit(&mut collector, predicate).is_ok()
+                    && predicate_covers_projection(
+                        &task.schema,
+                        task.project_field_ids(),
+                        &collector.field_ids(),
+                    )
+            });
         let should_load_page_index = (row_selection_enabled && predicate_can_prune)
             || !task.deletes.is_empty()
-            || row_cap.is_some();
+            || cap_reaches_decoder;
         let mut parquet_read_options = parquet_read_options;
         parquet_read_options.preload_page_index = should_load_page_index;
         parquet_read_options.preload_column_index = should_load_page_index;
@@ -594,6 +604,7 @@ impl ArrowReader {
                 row_group_filtering_enabled,
                 row_selection_enabled,
                 predicate_can_prune,
+                cap_reaches_decoder,
             )?;
 
         let mut record_batch_stream_builder =
