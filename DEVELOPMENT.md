@@ -240,8 +240,9 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
 
 - `ci.yml` — the `make ci` chain (fmt, clippy, panic/async bans, crate dependency policy,
   thinness, structural manifest, `cargo check`, ruff, uv-lock, toml, spell) plus the workspace
-  tests (compiled once by `make rust-test-archive`, run in three `make rust-test-partition`
-  jobs) and the Python parity step, and the engine crates' own two jobs (the DataFusion bridge
+  tests (compiled once by `make rust-test-archive`, run in eight `make rust-test-partition`
+  jobs; a change that only Rust tests read runs `make rust-test-reads` instead) and the Python
+  parity step, and the engine crates' own two jobs (the DataFusion bridge
   crate alone, every other engine crate in the second), which a change under an engine crate
   runs instead of the old Rust and wheel jobs.
 - `cluster-nightly.yml` — `make rust-test-cluster` (the `cluster` feature), nightly from `main`
