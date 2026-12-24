@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING, Any
 
 from repark.errors import AnalysisException, UnsupportedOperationException
@@ -9,6 +10,8 @@ from repark.spark._idents import quote_ident as _quote_ident_sql
 
 if TYPE_CHECKING:
     from repark.spark.dataframe.core import DataFrame
+
+_INT_MAX = 2147483647
 
 
 def _describe(frame: DataFrame, *cols: str) -> DataFrame:
@@ -206,14 +209,9 @@ def _approx_quantile(
     probabilities: list[float] | tuple[float, ...],
     relativeError: float,  # noqa: N803
 ) -> list[float] | list[list[float]]:
-    """Approximate quantiles of numeric columns (PySpark ``DataFrame.approxQuantile``).
-
-    Lowers to engine ``approx_percentile_cont`` via :func:`repark.functions.percentile_approx`
-    ( FAIL-MISSING family). ``relativeError`` is validated (non-negative number) for API
-    parity; the engine path is fixed-accuracy today (t-digest accuracy).
-    """
+    """Approximate quantiles of numeric columns (PySpark ``DataFrame.approxQuantile``)."""
     from repark.errors import PySparkTypeError, PySparkValueError
-    from repark.spark.functions import percentile_approx
+    from repark.spark import functions as spark_functions
 
     if isinstance(relativeError, bool) or not isinstance(relativeError, (int, float)):
         raise PySparkTypeError(
@@ -285,15 +283,31 @@ def _approx_quantile(
     if not columns or not probs:
         empty: list[list[float]] = [[] for _ in columns]
         return empty[0] if single else empty
-    cells = frame.agg(
-        *[percentile_approx(name, probs).alias(f"_q{index}") for index, name in enumerate(columns)]
-    ).collect()
+    accuracy = (
+        _INT_MAX
+        if relative_error_value == 0.0
+        else min(_INT_MAX, math.ceil(1.0 / relative_error_value))
+    )
+    measures = []
+    for index, name in enumerate(columns):
+        value = spark_functions.col(name).cast("double")
+        valid = spark_functions.when(~spark_functions.isnan(value), value)
+        measures.append(
+            spark_functions.percentile_approx(valid, probs, accuracy).alias(f"_q{index}")
+        )
+    cells = frame.agg(*measures).collect()
     row = list(cells[0]) if cells else [None] * len(columns)
     results: list[list[float]] = []
     for raw in row:
-        values = raw if raw is not None else [None] * len(probs)
+        values = raw if raw is not None else []
         results.append([float("nan") if value is None else float(value) for value in values])
     return results[0] if single else results
+
+
+def _null_as_zero(name: str) -> Any:
+    from repark.spark.functions import col, lit, when
+
+    return when(col(name).isNull(), lit(0.0)).otherwise(col(name).cast("double"))
 
 
 def _corr(frame: DataFrame, col1: str, col2: str, method: str | None = None) -> float:
@@ -317,7 +331,7 @@ def _corr(frame: DataFrame, col1: str, col2: str, method: str | None = None) -> 
             errorClass="VALUE_NOT_PEARSON",
             messageParameters={"arg_name": "method", "arg_value": str(resolved_method)},
         )
-    rows = frame.agg(f_corr(col1, col2).alias("_corr")).collect()
+    rows = frame.agg(f_corr(_null_as_zero(col1), _null_as_zero(col2)).alias("_corr")).collect()
     value = rows[0][0] if rows else None
     return float("nan") if value is None else float(value)
 
@@ -337,9 +351,9 @@ def _cov(frame: DataFrame, col1: str, col2: str) -> float:
             errorClass="NOT_STR",
             messageParameters={"arg_name": "col2", "arg_type": type(col2).__name__},
         )
-    rows = frame.agg(covar_samp(col1, col2).alias("_cov")).collect()
+    rows = frame.agg(covar_samp(_null_as_zero(col1), _null_as_zero(col2)).alias("_cov")).collect()
     value = rows[0][0] if rows else None
-    return float("nan") if value is None else float(value)
+    return 0.0 if value is None else float(value)
 
 
 def _crosstab(frame: DataFrame, col1: str, col2: str) -> DataFrame:
@@ -349,7 +363,7 @@ def _crosstab(frame: DataFrame, col1: str, col2: str) -> DataFrame:
     string forms of ``col2`` values with occurrence counts (missing pairs → 0).
     """
     from repark.errors import PySparkTypeError
-    from repark.spark.functions import col
+    from repark.spark.functions import col, lit, regexp_replace, when
 
     if not isinstance(col1, str):
         raise PySparkTypeError(
@@ -362,10 +376,11 @@ def _crosstab(frame: DataFrame, col1: str, col2: str) -> DataFrame:
             messageParameters={"arg_name": "col2", "arg_type": type(col2).__name__},
         )
     left_name = f"{col1}_{col2}"
-    staged = frame.select(
-        col(col1).cast("string").alias(left_name),
-        col(col2).cast("string").alias(col2),
+    left = when(col(col1).isNull(), lit("null")).otherwise(col(col1).cast("string"))
+    right = when(col(col2).isNull(), lit("null")).otherwise(
+        regexp_replace(col(col2).cast("string"), "`", "")
     )
+    staged = frame.select(left.alias(left_name), right.alias(col2))
     pivoted = staged.groupBy(left_name).pivot(col2).count()
     return pivoted.na.fill(0)
 

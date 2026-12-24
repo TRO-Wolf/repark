@@ -490,13 +490,16 @@ pub(super) fn window_from_aggregate(
 impl PyColumn {
     /// Build Spark `collect_list` / `collect_set` semantics for NULL and empty groups.
     pub(super) fn collect_aggregate(column: &PyColumn, distinct: bool) -> PyResult<Self> {
-        let base = array_agg_udaf().call(vec![column.expr()]);
         let aggregated = if distinct {
-            base.distinct()
+            Ok(
+                repark_functions::aggregate::spark_collect::collect_set_udaf()
+                    .call(vec![column.expr()]),
+            )
+        } else {
+            array_agg_udaf()
+                .call(vec![column.expr()])
                 .null_treatment(NullTreatment::IgnoreNulls)
                 .build()
-        } else {
-            base.null_treatment(NullTreatment::IgnoreNulls).build()
         }
         .map_err(|err| {
             PyValueError::new_err(crate::exceptions::mask_user_visible(format!(

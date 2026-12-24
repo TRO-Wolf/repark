@@ -42,6 +42,7 @@ from repark.spark.dataframe.grouped_pivot import (
     _pivot_aggregate_input,
     _pivot_column_engine_type,
     _pivot_count_one_is_row_count,
+    _pivot_first_types,
     _pivot_is_count_distinct_name,
     _pivot_is_typed_scalar_inner,
     _pivot_max_values,
@@ -411,7 +412,7 @@ class GroupedData:
         assert pivot_col is not None
         values = self._resolve_pivot_values(pivot_col)
         multi = len(aggregate_columns) > 1
-        pivoted: list[Column] = []
+        cells: list[tuple[Column, Column, str]] = []
         for value in values:
             cond = self._pivot_value_condition(pivot_col, value)
             value_name = _pivot_value_column_name(value)
@@ -422,7 +423,7 @@ class GroupedData:
                 out_name = (
                     f"{value_name}_{_pivot_agg_output_suffix(aggregate)}" if multi else value_name
                 )
-                pivoted.append(conditional.alias(out_name))
+                cells.append((cond, conditional, out_name))
 
         plain = GroupedData(
             self._dataframe,
@@ -430,7 +431,15 @@ class GroupedData:
             sql_group_clause=None,
             raw_group_columns=list(self._raw_group_columns),
         )
-        return plain.agg(*pivoted)
+        pivoted = [conditional.alias(out_name) for _, conditional, out_name in cells]
+        width = len(aggregate_columns)
+        if not cells or not _pivot_first_types(plain.agg(*pivoted[:width]), width):
+            return plain.agg(*pivoted)
+        gated = [
+            F.when(F.count(F.when(cond, F.lit(1))) > 0, conditional).alias(out_name)
+            for cond, conditional, out_name in cells
+        ]
+        return plain.agg(*gated)
 
     def _resolve_pivot_values(self, pivot_col: str) -> list[Any]:
         """Return explicit values or capped inferred distinct values."""

@@ -75,6 +75,7 @@ python/repark/tests/dataframe/test_row.py	8	0.017
 python/repark/tests/dataframe/test_row_tuple_1.py	2	0.025
 python/repark/tests/dataframe/test_select_global_agg.py	8	0.867
 python/repark/tests/dataframe/test_select_naming.py	2	0.303
+python/repark/tests/dataframe/test_spark_aggregate_frame_values_1.py	8	0
 python/repark/tests/dataframe/test_t0_df_regions_import_freeze.py	5	0.002
 python/repark/tests/dataframe/test_t3_ux_polish.py	3	0.169
 python/repark/tests/dataframe/test_t7_census_r6.py	3	0.039

@@ -22,6 +22,8 @@ mod door_parity_tests;
 pub(crate) mod expr_build;
 #[cfg(test)]
 mod expr_tests;
+#[cfg(test)]
+mod frame_value_tests;
 mod function_dispatch;
 mod levels;
 pub(crate) mod series;
