@@ -42,3 +42,5 @@ The two scripts were run by the measuring worker in their original layout; the c
 are `ruff format`ed (the repository's `py-lint` gate reads every tracked `*.py`, including these),
 which moved line breaks only. No statement, value or captured output changed.
 
+
+CI3 measures green facade rounds on this scratch branch; it is never merged.
