@@ -19,6 +19,8 @@ from repark import functions as sf
 from repark._native import PyReparkSession
 from repark.spark.session import _reset_active_session_for_tests
 
+pytestmark = pytest.mark.timeout(420)
+
 ORACLE = json.loads(Path(__file__).with_name("round_double_exact_1_spark_oracle.json").read_text())
 BASE_SCALES = list(range(-3, 19))
 EXTREME_SCALES = [-400, -309, -308, -20, 19, 20, 22, 23, 30, 308, 309, 400]

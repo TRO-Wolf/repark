@@ -696,9 +696,9 @@ only, merged code only, no self-hosted runners.
 - **Credentials:** `permissions: { id-token: write, contents: read }` scoped to the job. Role
   assumption via the SHA-pinned AWS credentials action with a repository **variable** holding the
   role ARN and region, and a short session name. No long-lived keys, ever, anywhere.
-- **Environment gate:** the job runs in a GitHub **environment** (`aws-acceptance`) carrying
-  deployment protection — a manual dispatch still requires a human approval step before credentials
-  can be minted.
+- **Environment gate:** the job runs in a GitHub **environment** (`aws-acceptance`) whose
+  deployment branch policy admits `main` only. No required reviewer is set, so no approval step
+  stands before credentials are minted ([tier2-aws.md](../tier2-aws.md) §1).
 - **Trust policy (user-side):** OIDC trust and permission ARNs live only in
   [tier2-aws.md](../tier2-aws.md) §1–§2. This design does not restate the `sub` claim.
 - **Never-teardown as a permissions fact, not a convention:** the role's policy grants **no

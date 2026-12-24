@@ -247,6 +247,15 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
   runs instead of the old Rust and wheel jobs.
 - `cluster-nightly.yml` — `make rust-test-cluster` (the `cluster` feature), nightly from `main`
   against `staging` and by `workflow_dispatch`. Not a pull-request check (D24).
+- `timing-wheel.yml` — one release wheel for Linux x86-64 (`maturin build --release --locked`, no
+  cache), kept 14 days as the artifact `timing-wheel-manylinux-x86_64` with `commit.txt` (the
+  commit built, then its parents) and `sha256.txt`. It runs on every push to `staging` that changes
+  product code, on a pull request when the label `timing-wheel` is put on it (it then builds the
+  pull request merged into its base), and by `workflow_dispatch` once the file is on `main`. It
+  holds no secret and publishes nothing. It exists so that a change is timed against its base
+  without a release build on the workstation: time two wheels of this workflow against each
+  other, never one of them against a wheel built elsewhere, and never a wheel of the `ci`
+  profile. Not a required check.
 - `iceberg-vendor.yml` — the vendored Iceberg crates' own tests, only when `vendor/iceberg-rust/`
   changes. Not a required check.
 - `taplo.yml`, `typos.yml`, `zizmor.yml` (workflow linter, blocking), `cargo-deny.yml`,
@@ -255,6 +264,27 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
 Tier-2 (live AWS / real Spark) **never runs against unmerged code** — nightly on `main` and manual
 `workflow_dispatch` only, via OIDC role assumption, no self-hosted runners: `aws-acceptance.yml`,
 `parity-live.yml`, and `wheels.yml` (release wheels). See [.github/map.md](.github/map.md).
+
+## Promotion
+
+`staging` goes to `main` by a pull request merged with a merge commit, so the next
+promotion contains only new work. [AGENTS.md](AGENTS.md#who-decides) says who may
+promote and under which conditions. Its terms mean:
+
+- **The candidate checks.** Every row under "What was run" in the last candidate
+  record, which [STATUS.md](STATUS.md#now) links, run again on the `staging` commit
+  to be promoted, with the results in a new record beside it. They pass when no test
+  fails and no row is worse than in the last record: no count of equal cells falls and
+  no new difference from Spark appears. A row that cannot be run is named under "What
+  was not checked" with the reason. Someone who did not write the record reads it
+  before the promotion, and a row left out blocks the promotion unless that reader
+  accepts its reason.
+- **A regression from the batch.** A defect that the candidate has and the last
+  promoted commit does not, whenever it is found. The record lists it under "Open
+  defects".
+- **The AWS acceptance set.** The runs that
+  [the AWS runbook](docs/tier2-aws.md#10-the-acceptance-set-after-a-promotion) lists,
+  on the new `main`.
 
 ## Troubleshooting
 

@@ -97,10 +97,17 @@ def _empty_shards(rows: Sequence[_Row], shards: Sequence[int]) -> list[str]:
     ]
 
 
-def _report(rows: Sequence[_Row], shard: int, report: Path) -> None:
+def _report(rows: Sequence[_Row], shard: int, report: Path) -> int:
     expected = {row.path for row in rows if row.shard == shard}
     durations: dict[str, float] = {}
-    for case in ET.parse(report).iter("testcase"):
+    try:
+        cases = list(ET.parse(report).iter("testcase"))
+    except (OSError, ET.ParseError) as error:
+        print(
+            f"::error::Shard {shard} left no readable JUnit report ({error}); pytest did not finish"
+        )
+        return 1
+    for case in cases:
         name = case.get("file", "")
         path = f"python/repark/{name}" if name.startswith("tests/") else name
         if path in expected:
@@ -109,6 +116,7 @@ def _report(rows: Sequence[_Row], shard: int, report: Path) -> None:
         print(f"::warning::Incomplete durations for shard {shard}, check pytest file attributes")
     for path, seconds in sorted(durations.items()):
         print(f"facade-time\t{path}\t{shard}\t{seconds:.3f}")
+    return 0
 
 
 def _timings(log: Path, expected: dict[str, int], any_shard: bool) -> dict[str, float]:
@@ -189,8 +197,7 @@ def _main(root: Path, argv: Sequence[str]) -> int:
             print(f"ERROR: shard {arguments.shard} is not in {WORKFLOW}", file=sys.stderr)
             return 1
         if arguments.command == "report":
-            _report(rows, arguments.shard, arguments.xml)
-            return 0
+            return _report(rows, arguments.shard, arguments.xml)
         selected = (row for row in rows if row.shard == arguments.shard)
         for row in sorted(selected, key=lambda row: (-row.seconds, row.path)):
             print(row.path)

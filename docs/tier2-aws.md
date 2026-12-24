@@ -1,22 +1,24 @@
 # Tier-2 live-AWS setup — operator runbook
 
 The `aws-acceptance` workflow (phase-3 PR-6; design `docs/design/python-facade.md` §7.4) runs the
-acceptance module against real AWS nightly + on dispatch, merged code only, via OIDC. Everything on
-this page is **operator-side, one-time setup**; no agent performs any of it, and no value on this
-page is ever committed — variable/secret NAMES only.
+acceptance module against real AWS nightly + on dispatch, merged code only, via OIDC. Sections 1 to 5
+are **operator-side, one-time setup**; no agent performs any of it, and no value on this page is
+ever committed — variable/secret NAMES only. Sections 6 to 10 describe the legs and when they run.
 
 ## 1. GitHub environment — this is the branch gate
 
 Create environment **`aws-acceptance`** (Settings → Environments):
 
-- **Required reviewers**: add yourself. A dispatch waits for your approval before any credential
-  mints. At approval time your job is to check the run's **ref and commit** (the approval UI shows
-  the environment name, not a diff) — approval is the one human control in the credential path.
+- **Required reviewers**: none is set, as read through the GitHub API on 19 September and again
+  on 24 December 2026. So no approval step stands in the credential path: a run mints its
+  credentials as soon as it starts. [AGENTS.md](../AGENTS.md#who-decides) says which runs an
+  agent may start. A reviewer added here would hold every run, the nightly one included, until
+  that reviewer approves it.
 - **Deployment branches and tags**: set to **Selected branches and tags** with a single rule
   `main`. This — NOT the in-workflow ref guard and NOT the IAM sub — is what makes "merged code
   only" a platform fact. GitHub's default is *All branches*; leaving it there would let anyone with
   push access dispatch a modified workflow from a topic branch (the `environment:` line, hence the
-  OIDC sub, is unchanged), and the only remaining gate would be the reviewer.
+  OIDC sub, is unchanged), and with no reviewer set nothing else would stop it.
 
 ## 2. IAM role (OIDC trust: one environment sub; permissions: create-only tables, scoped object-delete)
 
@@ -41,7 +43,7 @@ single `StringEquals` on the one presented sub:
 
 Do NOT also add the `...:ref:refs/heads/main` form: only one sub is presented, so ANDing two exact
 values never matches, and ORing them (a JSON array) is strictly *weaker* — the ref form would let a
-job that omits `environment:` (bypassing the approval gate) assume the role. Branch binding comes
+job that omits `environment:` (bypassing the environment and its branch policy) assume the role. Branch binding comes
 from §1's deployment-branch policy, not from the sub. Confirm the exact sub with
 `gh api repos/TRO-Wolf/repark --jq '{id, owner_id: .owner.id}'`, or copy it verbatim from the
 `AssumeRoleWithWebIdentity` CloudTrail event of a first (failing) dispatch.
@@ -168,8 +170,8 @@ before a client exists. A bucket-root warehouse is allowed: the deletes stay und
 Both scopes work and **the names are identical either way**, so nothing in the workflow changes
 with the choice. Prefer **environment-scoped** values (Settings → Environments → `aws-acceptance`)
 over repository-level ones: an environment secret is readable only by a job that declares
-`environment: aws-acceptance`, and such a job has already passed §1's required-reviewer approval
-and `main`-only deployment-branch rule. Repository-level values are readable by any job in any
+`environment: aws-acceptance`, and such a job has already passed §1's `main`-only
+deployment-branch rule. Repository-level values are readable by any job in any
 workflow on any branch, which puts them one workflow edit away from a topic-branch read. The
 gating you configured in §1 is worth more when the values sit behind it.
 
@@ -213,7 +215,7 @@ aws glue delete-database --name testing_repark_acceptance
 If `get-database` returns `EntityNotFoundException`, there is no stale state and nothing to do.
 
 Runner behaviour (OIDC exchange, environment gating, cron) cannot be proven locally. After setup,
-trigger one `workflow_dispatch` and confirm: the environment approval gate fires; the role assumes;
+trigger one `workflow_dispatch` and confirm: the environment admits the run from `main`; the role assumes;
 the module runs green (or the S3 Tables leg skips if `TABLE_BUCKET_ARN` is unset). That dispatch is
 the acceptance step the design's §11 assigns to the operator. The parity-live workflow's first
 dispatch is its own separate acceptance step (no AWS involved there). Whether that dispatch has
@@ -280,9 +282,10 @@ and writes the file name and hash to the job summary.
 gh workflow run aws-acceptance.yml -f leg=ice-read-perf-bench -f purpose=<unit, e.g. ice-read-perf-0-baseline>
 ```
 
-**The owner approves each dispatch at the `aws-acceptance` environment gate (§1)**: the job
-declares the same environment, so no credential mints before that approval. Check the ref and
-the commit, then approve.
+**No approval step holds this dispatch** (§1): the job declares the same environment, whose
+branch policy admits `main` only, and it mints credentials as soon as it starts. The leg is not
+part of the acceptance set (§10), so the owner decides each dispatch of it
+([AGENTS.md](../AGENTS.md#who-decides)). Check the ref and the commit before dispatching.
 
 What the job does, in order (the same pinned actions as the build and leg jobs, the same ref guard,
 `persist-credentials: false`, `id-token: write` scoped to the job):
@@ -434,3 +437,24 @@ The requests below come from the cells, the client code and the stand-in's recor
 | the leg cleanup | Glue | `GetTables`, `BatchDeleteTable` | yes |
 | the leg cleanup | S3 | `ListObjectsV2` (`s3:ListBucket`) and `DeleteObjects` (`s3:DeleteObject`) under the warehouse scratch prefix | yes |
 | the leg cleanup | S3 Tables | `ListTables`, `DeleteTable` | yes |
+
+## 10. The acceptance set after a promotion
+
+[AGENTS.md](../AGENTS.md#who-decides) allows these runs on the new `main` after a promotion,
+each once. All runs of one set are on the same commit of `main`: check that `main` has not
+moved before each dispatch. Start a dispatch only when the run before it has completed: GitHub
+keeps at most one waiting run per concurrency group and cancels it when another arrives. A red
+run is reported and not started again.
+
+| Run | How it starts |
+|---|---|
+| The acceptance module (the nightly's jobs) | the nightly schedule, or `-f leg=acceptance` once if the set cannot wait for it |
+| The flat matrix on Glue | `-f leg=flat-matrix -f group=all -f catalog=glue -f parallel=3` |
+| The flat matrix on S3 Tables | `-f leg=flat-matrix -f group=all -f catalog=s3tables -f parallel=3` |
+| The CTAS failure cells on Glue | `-f leg=ctas-failure -f catalog=glue` |
+| The CTAS failure cells on S3 Tables | `-f leg=ctas-failure -f catalog=s3tables` |
+| The stale-session append, on Glue and then on S3 Tables | `-f leg=stale-append` |
+
+A dispatch of the set names `--ref main`, the inputs shown and a `purpose`, and no other input.
+The stand-in assumptions leg (§9, `-f leg=stand-in-assumptions`) joins the set once, on the first
+`main` that holds a new or changed cell of it. The read bench of §8 is not part of the set.
