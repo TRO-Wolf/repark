@@ -231,7 +231,7 @@ def hypot(col1: Column | str | float | int, col2: Column | str | float | int) ->
 def dayname(col: Column | str) -> Column:
     """Abbreviated weekday name (PySpark ``functions.dayname`` → ``date_format(..., 'EEE')``)."""
     column = _column_argument(col)
-    result = date_format(column, "EEE")
+    result = date_format(column.cast("date"), "EEE")
     display = f"dayname({column.spark_wrap_display_part()})"
     return Column(
         result._inner,
@@ -250,7 +250,7 @@ def dayname(col: Column | str) -> Column:
 def monthname(col: Column | str) -> Column:
     """Abbreviated month name (PySpark ``functions.monthname`` → ``date_format(..., 'MMM')``)."""
     column = _column_argument(col)
-    result = date_format(column, "MMM")
+    result = date_format(column.cast("date"), "MMM")
     display = f"monthname({column.spark_wrap_display_part()})"
     return Column(
         result._inner,
