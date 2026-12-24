@@ -283,6 +283,7 @@
 pub mod base_writer;
 pub mod file_writer;
 pub mod partitioning;
+pub mod task_writer;
 pub(crate) mod write_defaults;
 #[cfg(test)]
 mod write_defaults_relabel_tests;

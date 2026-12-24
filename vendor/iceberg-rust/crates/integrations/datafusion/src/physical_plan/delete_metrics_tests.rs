@@ -15,9 +15,6 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use iceberg::metadata_columns::{
-    RESERVED_FIELD_ID_DELETE_FILE_PATH, RESERVED_FIELD_ID_DELETE_FILE_POS,
-};
 use iceberg::{CatalogBuilder, NamespaceIdent, TableCreation};
 
 use super::*;
@@ -96,53 +93,4 @@ async fn test_streaming_data_file_writer_honors_metrics_default_none() {
     ] {
         assert_eq!(len, 0, "metrics.default=none must strip {name}");
     }
-}
-
-#[tokio::test]
-async fn test_write_position_deletes_honors_metrics_default_none() {
-    let (table, _warehouse) = metrics_none_table().await;
-    let deleted_path = format!(
-        "{}/data/a-very-long-referenced-data-file-name.parquet",
-        table.metadata().location()
-    );
-    let pairs = vec![(deleted_path.clone(), 0), (deleted_path.clone(), 7)];
-    let files = crate::physical_plan::delete::delete_position_deletes::write_position_deletes(
-        &table, &pairs, None,
-    )
-    .await
-    .expect("write position deletes");
-    assert_eq!(files.len(), 1);
-    let file = &files[0];
-
-    let reserved: HashSet<i32> = HashSet::from([
-        RESERVED_FIELD_ID_DELETE_FILE_PATH,
-        RESERVED_FIELD_ID_DELETE_FILE_POS,
-    ]);
-    for keys in [
-        file.column_sizes()
-            .keys()
-            .copied()
-            .collect::<HashSet<i32>>(),
-        file.lower_bounds()
-            .keys()
-            .copied()
-            .collect::<HashSet<i32>>(),
-        file.upper_bounds()
-            .keys()
-            .copied()
-            .collect::<HashSet<i32>>(),
-    ] {
-        assert_eq!(keys, reserved);
-    }
-    assert!(file.value_counts().is_empty());
-    assert!(file.null_value_counts().is_empty());
-    assert!(file.nan_value_counts().is_empty());
-    let bound = file
-        .lower_bounds()
-        .get(&RESERVED_FIELD_ID_DELETE_FILE_PATH)
-        .expect("file_path lower bound")
-        .to_bytes()
-        .unwrap();
-    let path_str = String::from_utf8(bound.as_ref().to_vec()).unwrap();
-    assert_eq!(path_str, deleted_path, "file_path bound must be FULL");
 }

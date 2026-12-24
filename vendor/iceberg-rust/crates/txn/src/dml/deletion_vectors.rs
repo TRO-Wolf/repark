@@ -15,27 +15,28 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
-use datafusion::common::{DataFusionError, Result as DFResult};
-use iceberg::delete_vector_container::{
+use repark_iceberg_format::spec::{DataFileFormat, Struct};
+use repark_iceberg_scan::table::Table;
+use repark_iceberg_write::dml::DmlError;
+
+use super::{MergeOnReadDeleteKind, write_position_deletes};
+use crate::delete_vector_container::{
     DvContainerClose, close_touched_dv_containers_with_partitions,
 };
-use iceberg::spec::Struct;
-use iceberg::table::Table;
+use crate::transaction::RowDeltaAction;
 
-use crate::to_datafusion_error;
-
-pub(crate) async fn write_deletion_vectors(
+pub async fn write_deletion_vectors(
     table: &Table,
     pairs: &[(String, i64)],
     known_partitions: &HashMap<String, (i32, Struct)>,
     scan_snapshot_id: Option<i64>,
-) -> DFResult<DvContainerClose> {
+) -> Result<DvContainerClose, DmlError> {
     let mut new_positions: HashMap<String, Vec<u64>> = HashMap::new();
     for (path, position) in pairs {
         let position = u64::try_from(*position).map_err(|_| {
-            DataFusionError::Internal(format!(
+            DmlError::Invariant(format!(
                 "deletion-vector: negative row position {position} for data file `{path}`"
             ))
         })?;
@@ -52,12 +53,66 @@ pub(crate) async fn write_deletion_vectors(
         None,
     )
     .await
-    .map_err(to_datafusion_error)
+    .map_err(DmlError::Iceberg)
+}
+
+/// Writes the merge-on-read delete files for `pairs`, which the caller already sorted by
+/// `(path, pos)` for the V2 writer. Returns `(files to add, files the commit must remove)`. The
+/// removal half is non-empty on the V3 path: a merged DV supersedes the DV or file-scoped parquet it absorbed.
+pub async fn write_merge_on_read_deletes(
+    table: &Table,
+    kind: MergeOnReadDeleteKind,
+    pairs: &[(String, i64)],
+    known_partitions: &HashMap<String, (i32, Struct)>,
+    scan_snapshot_id: Option<i64>,
+) -> Result<DvContainerClose, DmlError> {
+    match kind {
+        MergeOnReadDeleteKind::PositionDeletes => Ok(DvContainerClose {
+            added: write_position_deletes(table, pairs, scan_snapshot_id).await?,
+            ..DvContainerClose::default()
+        }),
+        MergeOnReadDeleteKind::DeletionVectors => {
+            write_deletion_vectors(table, pairs, known_partitions, scan_snapshot_id).await
+        }
+    }
+}
+
+pub fn apply_dv_container_close(
+    mut action: RowDeltaAction,
+    close: &DvContainerClose,
+) -> RowDeltaAction {
+    if !close.added.is_empty() {
+        action = action.add_deletes(close.added.clone());
+    }
+    if !close.removed.is_empty() {
+        action = action.remove_deletes_many(close.removed.clone());
+    }
+    action
+}
+
+pub fn files_exist_set(close: &DvContainerClose, pairs: &[(String, i64)]) -> HashSet<String> {
+    if close
+        .added
+        .iter()
+        .any(|file| file.file_format() == DataFileFormat::Puffin)
+    {
+        return close.referenced_data_files();
+    }
+    let mut paths = HashSet::new();
+    let mut previous: Option<&str> = None;
+    for (path, _) in pairs {
+        if previous == Some(path.as_str()) {
+            continue;
+        }
+        paths.insert(path.clone());
+        previous = Some(path.as_str());
+    }
+    paths
 }
 
 #[cfg(test)]
 mod tests {
-    use iceberg::spec::{
+    use repark_iceberg_format::spec::{
         DataContentType, DataFile, DataFileBuilder, DataFileFormat, Datum, Literal,
         Struct as IcebergStruct, referenced_data_file_location,
     };
@@ -94,11 +149,11 @@ mod tests {
             .partition_spec_id(7)
             .partition(IcebergStruct::from_iter([Some(Literal::long(999))]))
             .lower_bounds(std::collections::HashMap::from([(
-                iceberg::metadata_columns::RESERVED_FIELD_ID_DELETE_FILE_PATH,
+                repark_iceberg_format::metadata_columns::RESERVED_FIELD_ID_DELETE_FILE_PATH,
                 Datum::string("s3://b/a.parquet"),
             )]))
             .upper_bounds(std::collections::HashMap::from([(
-                iceberg::metadata_columns::RESERVED_FIELD_ID_DELETE_FILE_PATH,
+                repark_iceberg_format::metadata_columns::RESERVED_FIELD_ID_DELETE_FILE_PATH,
                 Datum::string("s3://b/a.parquet"),
             )]))
             .build()
@@ -124,12 +179,12 @@ mod tests {
     fn test_puffin_position_delete_is_a_deletion_vector() {
         let file = delete_file_of(DataContentType::PositionDeletes, DataFileFormat::Puffin);
         assert!(
-            iceberg::spec::is_deletion_vector(&file),
+            repark_iceberg_format::spec::is_deletion_vector(&file),
             "a puffin position delete is a deletion vector"
         );
         let parquet = delete_file_of(DataContentType::PositionDeletes, DataFileFormat::Parquet);
         assert!(
-            !iceberg::spec::is_deletion_vector(&parquet),
+            !repark_iceberg_format::spec::is_deletion_vector(&parquet),
             "a parquet position delete is a live legacy delete"
         );
     }

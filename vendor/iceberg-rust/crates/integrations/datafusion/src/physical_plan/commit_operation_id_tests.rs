@@ -29,16 +29,17 @@ use datafusion::logical_expr::dml::InsertOp;
 use datafusion::physical_plan::ExecutionPlan;
 use datafusion::physical_plan::common::collect;
 use datafusion::prelude::SessionContext;
+use iceberg::dml::OPERATION_ID_PROP;
 use iceberg::table::Table;
 use iceberg::{
     Catalog, Error, ErrorKind, Namespace, NamespaceIdent, TableCommit, TableCreation, TableIdent,
 };
 
+use super::IcebergCommitExec;
 use super::tests::{
     BoxResult, MockWriteExec, TestResult, append_files_direct, data_file_json, live_paths_in,
     make_data_file, setup_table,
 };
-use super::{IcebergCommitExec, OPERATION_ID_PROP};
 use crate::physical_plan::DATA_FILES_COL_NAME;
 use crate::{IcebergCatalogProvider, IcebergOperationId, OperationIdReused, commit_operation_id};
 

@@ -11,6 +11,7 @@ repository = { workspace = true }
 
 [dependencies]
 arrow-array = { workspace = true }
+arrow-schema = { workspace = true }
 as-any = { workspace = true }
 async-trait = { workspace = true }
 backon = { workspace = true }
@@ -32,7 +33,6 @@ tracing = { workspace = true }
 uuid = { workspace = true }
 
 [dev-dependencies]
-arrow-schema = { workspace = true }
 arrow-select = { workspace = true }
 bytes = { workspace = true }
 regex = { workspace = true }
