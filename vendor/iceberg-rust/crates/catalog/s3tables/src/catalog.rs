@@ -36,7 +36,7 @@ use iceberg::{
     TableMetadataCache, UNNAMED_CATALOG, commit_base_conflict_error, load_or_fetch_table_metadata,
     plan_commit_base_load,
 };
-use iceberg_storage_opendal::OpenDalStorageFactory;
+use iceberg_storage_object_store::S3StorageFactory;
 
 #[cfg(test)]
 use crate::commit_transport::S3TablesCommitHarness;
@@ -270,12 +270,7 @@ impl S3TablesCatalog {
 
         let injected_io = config.client.is_some() || storage_factory.is_some();
 
-        let factory = storage_factory.unwrap_or_else(|| {
-            Arc::new(OpenDalStorageFactory::S3 {
-                configured_scheme: "s3".to_string(),
-                customized_credential_load: None,
-            })
-        });
+        let factory = storage_factory.unwrap_or_else(|| Arc::new(S3StorageFactory::new("s3")));
         let file_io = FileIOBuilder::new(factory)
             .with_props(&config.props)
             .build();

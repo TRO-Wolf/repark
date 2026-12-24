@@ -42,11 +42,11 @@ iceberg-datafusion.workspace = true
 # `s3://` / `s3a://` Parquet reads: `object_store` (AWS S3 store) is registered on the DataFusion
 # `RuntimeEnv`; `aws-config` resolves the credential chain (env → shared file → IMDS) + region —
 # at `register_configured_catalogs` time only (E-2) — and `aws-credential-types` is the credential
-# type bridged into `object_store::CredentialProvider`. `async-trait` implements that trait (and
-# the `SqlDialect` seam); `url` builds the per-bucket store URLs.
+# type bridged into `object_store::CredentialProvider`. `url` builds the per-bucket store URLs.
 object_store.workspace = true
 aws-config.workspace = true
 aws-credential-types.workspace = true
+iceberg-storage-object-store.workspace = true
 async-trait.workspace = true
 url.workspace = true
 # Hoisted `parse_timestamp_to_ms` (TIMESTAMP AS OF string → epoch ms; UTC wall clock).

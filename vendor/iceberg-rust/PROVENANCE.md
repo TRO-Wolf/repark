@@ -14,8 +14,10 @@ an imported file without recording it below and running
 
 ## What is here
 
-- The five crates RePark names in `[patch.crates-io]`: `iceberg`, `iceberg-datafusion`,
-  `iceberg-catalog-glue`, `iceberg-catalog-s3tables` and `iceberg-storage-opendal`.
+- The four imported crates RePark names in `[patch.crates-io]`: `iceberg`, `iceberg-datafusion`,
+  `iceberg-catalog-glue` and `iceberg-catalog-s3tables`. The fifth, `iceberg-storage-object-store`,
+  was written for RePark and replaced the imported `iceberg-storage-opendal`; see
+  [One storage layer](#one-storage-layer).
 - `iceberg-sketches`, which `iceberg` depends on.
 - `iceberg_test_utils`, a dev-dependency of four of those crates.
 - Eleven crates split out of `iceberg` here: `repark-iceberg-error`, `repark-avro`,
@@ -79,8 +81,9 @@ in. It changes 31 imported files: 19 modified and 12 new.
 | `f1bb9e63`, `980254a4` | This tree's `Cargo.lock` moves to the versions RePark resolves; `sqlx` 0.9.1 in the root manifest | lockfile of the nested workspace only |
 | `ebf32186`, `1aef6d8e`, `82a79a66` | Fork documents and CI | `docs/ENGINE_CONTRACT.md` and `docs/parity/GAP_MATRIX.md` only |
 
-RePark builds this crate with the features `opendal-s3`, `opendal-fs` and `opendal-memory`.
-The same error-text and path rules reach Google Cloud Storage and OSS, which are also off.
+Until 2026-12-23 RePark built `iceberg-storage-opendal` with the features `opendal-s3`,
+`opendal-fs` and `opendal-memory`. The same error-text and path rules reached Google Cloud Storage
+and OSS, which were also off. The crate left with [One storage layer](#one-storage-layer).
 
 ## Split into crates
 
@@ -167,7 +170,7 @@ Added files, written for RePark:
 | `crates/io/src/write_attempt.rs` | Records the files a statement opens and deletes them unless its commit was sent |
 | `crates/io/src/write_attempt_tests.rs` | Its tests |
 | `crates/txn/src/catalog_tests/version_file_reply_tests.rs` | Commits over a store that loses, delays or falsifies the reply for a version file. `mod.rs` beside it names it |
-| `crates/storage/opendal/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply |
+| `crates/storage/object_store/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply. It was `crates/storage/opendal/tests/lost_reply_test.rs` until 2026-12-23 |
 | `crates/txn/src/catalog_tests/hadoop_recreated_table_tests.rs` | The refusal, and that the other metadata naming keeps its behaviour |
 | `crates/integrations/datafusion/src/physical_plan/nothing_changed.rs` | The session flag and the empty commit of a DELETE or UPDATE that changes no row |
 | `crates/integrations/datafusion/src/physical_plan/nothing_changed_tests.rs` | Its tests |
@@ -233,7 +236,11 @@ noticed: the workflow runs `cargo metadata` without `--locked` first and checks 
 new checksum appears, so it prunes a stale lockfile in its checkout before the `--locked` test
 runs read it, and the commands below do the same. Twelve
 packages resolve to an older patch version here than in RePark's `Cargo.lock`, among them
-`bytes`, `serde` and `uuid`. Test a copy so that the tree stays equal to the manifest:
+`bytes`, `serde` and `uuid`. On 2026-12-23 [One storage layer](#one-storage-layer) took 38
+packages out of it, among them `opendal`, `reqsign` and the two copies of `quick-xml` they used,
+and brought in `iceberg-storage-object-store` and the `quick-xml` 0.39.4 of `object_store`'s
+`aws` feature. No version of a package that stayed moved. Test a copy so that the tree stays
+equal to the manifest:
 
 ```bash
 copy=$(mktemp -d)
@@ -242,10 +249,30 @@ cd "$copy/vendor/iceberg-rust"
 export RUSTUP_TOOLCHAIN=1.96.0
 cargo metadata --format-version 1 > /dev/null
 cargo nextest run --locked --workspace --all-features \
-  -E 'not (binary(file_io_s3_test) + binary(file_io_gcs_test) + binary(glue_catalog_test))'
+  -E 'not (binary(file_io_s3_test) + binary(glue_catalog_test))'
 cargo test --locked --workspace --all-features --doc
 ```
 
-The three excluded test binaries need the Docker services of the source repository.
+The two excluded test binaries need the Docker services of the source repository.
+`file_io_gcs_test` left with `iceberg-storage-opendal`. cargo-nextest refuses a filter that names
+a test binary which does not exist, so the filter in the workflow must drop it too.
 [The workflow](../../.github/workflows/iceberg-vendor.yml) runs the same commands. These
 tests resolve the versions in this `Cargo.lock`, not those in RePark's.
+
+## One storage layer
+
+On 2026-12-23 S3 storage moved from OpenDAL to the `object_store` crate that the engine already
+uses. [The inventory](../../docs/design/one-storage-layer-2026-12-23.md) lists every property,
+credential source, request, error and retry before and after, and how each was observed.
+
+| Files | Change | Reason |
+|---|---|---|
+| `crates/storage/opendal/` (24 files) | Removed: the S3, local, memory, Azure, GCS and OSS storages on OpenDAL 0.55 and reqsign 0.16 | RePark built only S3, local and memory. Local and memory are in the io crate |
+| `crates/storage/object_store/` | New, written for RePark: `S3StorageFactory`, `S3Storage` and `build_s3_client`, the one place that builds an S3 client for Iceberg storage and for the engine, and `AwsSdkCredentials`, the one bridge from an `aws-config` credential chain to `object_store`. `src/redact.rs` is the former `crates/storage/opendal/src/utils/redact.rs` without the OpenDAL retry interceptor and its tests | One client and one credential chain |
+| `crates/storage/object_store/Cargo.toml` | `reqwest` with the feature `rustls-tls`, which OpenDAL turned on | HTTPS trusts the bundled Mozilla roots as well as the system's, as before |
+| `crates/storage/object_store/tests/file_io_s3_test.rs` | The former `crates/storage/opendal/tests/file_io_s3_test.rs` on the new factory, without the three tests of the OpenDAL credential loader hook, which left with it | The tests need the Docker services and keep their binary name |
+| `Cargo.toml` and `Cargo.lock` | The workspace dependencies `object_store`, `aws-credential-types`, `aws-sdk-sts`, `md-5`, `percent-encoding` and `quick-xml` 0.39 in place of `opendal`; the new crate in place of the old one | As above |
+| `crates/catalog/glue/Cargo.toml`, `src/catalog.rs`, `tests/glue_catalog_test.rs`, `crates/catalog/s3tables/Cargo.toml` and `src/catalog.rs` | The default storage factory is `S3StorageFactory` with the scheme `s3a` (Glue) or `s3` (S3 Tables). The comment that named the OpenDAL factory was deleted | As above |
+| `crates/catalog/base/src/catalog/mod.rs`, `crates/integrations/datafusion/src/catalog.rs`, `crates/io/src/file_io.rs` and `crates/io/src/storage/config/mod.rs` | Documentation that named `iceberg-storage-opendal` was deleted | It was no longer true |
+| `crates/io/map.md` and `crates/iceberg/README.md` | Name the new crate | As above |
+

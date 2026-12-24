@@ -34,7 +34,7 @@ Catalog adapter tests. `catalog/mod.rs` declares `#[cfg(test)] mod tests;`.
   `footer_read`, every other ranged read (and every ranged read on another class) stays
   `ranged_read`; every counter cell is 64-byte aligned (`size_of` = cells × 64);
   `InputFile` / `OutputFile` / `writer()` obtained through the wrapper still count; the Glue and
-  S3 Tables defaults are the fork's `s3a` / `s3` OpenDAL factories and the counted builders keep
+  S3 Tables defaults are the fork's `s3a` / `s3` `S3StorageFactory` and the counted builders keep
   their prop errors (called with `CatalogCaches::disabled()` since ICE-CATALOG-CACHE-1); the classifier over literal paths, over every file a memory-catalog INSERT
   writes, and over the names the `pos-del` / `dv` generators produce; a scan reads data-file
   ranges through the counter; a second `load_table` with the metadata cache on reads fewer

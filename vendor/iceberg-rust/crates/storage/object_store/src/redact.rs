@@ -17,9 +17,6 @@
 
 use std::error::Error as StdError;
 use std::fmt::{self, Display, Formatter};
-use std::time::Duration;
-
-use opendal::layers::RetryInterceptor;
 
 const REDACTED: &str = "REDACTED";
 
@@ -108,19 +105,7 @@ impl StdError for RedactedError {
     }
 }
 
-pub(crate) struct RedactingRetryInterceptor;
-
-impl RetryInterceptor for RedactingRetryInterceptor {
-    fn intercept(&self, error: &opendal::Error, retry_after: Duration) {
-        tracing::warn!(
-            retry_after_seconds = retry_after.as_secs_f64(),
-            error = %redact_url_query_values(&error.to_string()),
-            "retrying a storage operation"
-        );
-    }
-}
-
-pub(crate) fn redact_url_query_values(text: &str) -> String {
+pub fn redact_url_query_values(text: &str) -> String {
     let mut redacted = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(separator) = rest.find(URL_SCHEME_SEPARATOR) {
@@ -144,7 +129,7 @@ fn is_url_terminator(character: char) -> bool {
     character.is_whitespace() || character.is_control() || matches!(character, '"' | '<' | '>')
 }
 
-pub(crate) fn redacted_location(location: &str) -> String {
+pub fn redacted_location(location: &str) -> String {
     let (scheme, rest) = match location.find(URL_SCHEME_SEPARATOR) {
         Some(separator) => location.split_at(separator + URL_SCHEME_SEPARATOR.len()),
         None => ("", location),
@@ -282,15 +267,14 @@ fn is_allowed_query_parameter(key: &str) -> bool {
 mod tests {
     use std::error::Error as StdError;
     use std::fmt::{self, Display, Formatter};
-    use std::time::Duration;
 
-    use opendal::layers::RetryInterceptor;
+    use super::{RedactedError, redact_url_query_values, redacted_location};
 
-    use super::{
-        RedactedError, RedactingRetryInterceptor, redact_url_query_values, redacted_location,
-    };
-    use crate::utils::from_opendal_error;
-    use crate::utils::test_support::{ThreadEventCapture, error_chain_texts};
+    fn error_chain_texts(error: &(dyn StdError + 'static)) -> Vec<String> {
+        std::iter::successors(Some(error), |&level| level.source())
+            .map(ToString::to_string)
+            .collect()
+    }
 
     #[test]
     fn test_sas_signature_is_redacted_and_the_rest_of_the_url_is_kept() {
@@ -473,42 +457,6 @@ mod tests {
     }
 
     #[test]
-    fn test_retry_interceptor_warns_with_the_delay_and_the_redacted_error() {
-        let error = opendal::Error::new(opendal::ErrorKind::Unexpected, "send http request")
-            .with_context(
-                "url",
-                "https://h.example/myfs/a.parquet?action=getStatus&sv=1&sig=RetrySecret",
-            )
-            .set_temporary();
-        let capture = ThreadEventCapture::start();
-
-        RedactingRetryInterceptor.intercept(&error, Duration::from_millis(1500));
-
-        let events = capture.events();
-        assert_eq!(events.len(), 1, "{events:#?}");
-        let event = &events[0];
-        assert_eq!(event.level, tracing::Level::WARN);
-        assert!(
-            event.target.starts_with("iceberg_storage_opendal"),
-            "{events:#?}"
-        );
-        assert_eq!(
-            event.fields.get("retry_after_seconds").map(String::as_str),
-            Some("1.5")
-        );
-        assert_eq!(
-            event.fields.get("error").map(String::as_str),
-            Some(
-                "Unexpected (temporary) at , context: { url: https://h.example/myfs/a.parquet?action=REDACTED&sv=1&sig=REDACTED } => send http request"
-            )
-        );
-        assert!(
-            !format!("{events:?}").contains("RetrySecret"),
-            "{events:#?}"
-        );
-    }
-
-    #[test]
     fn test_a_url_without_a_query_is_unchanged() {
         for text in [
             "https://myaccount.dfs.core.windows.net/myfs/a.parquet",
@@ -606,11 +554,14 @@ mod tests {
         let original = chain_of(3);
         let redacted = RedactedError::new(&original);
 
-        assert_eq!(error_chain_texts(&redacted), vec![
-            "level 0 https://h.example/p?sig=REDACTED",
-            "level 1 https://h.example/p?sig=REDACTED",
-            "level 2 https://h.example/p?sig=REDACTED",
-        ]);
+        assert_eq!(
+            error_chain_texts(&redacted),
+            vec![
+                "level 0 https://h.example/p?sig=REDACTED",
+                "level 1 https://h.example/p?sig=REDACTED",
+                "level 2 https://h.example/p?sig=REDACTED",
+            ]
+        );
         let expected: Vec<String> = error_chain_texts(&original)
             .iter()
             .map(|text| redact_url_query_values(text))
@@ -636,50 +587,6 @@ mod tests {
             error_chain_texts(&RedactedError::new(&chain_of(16))).len(),
             16
         );
-    }
-
-    const SAS_URL: &str = "https://myaccount.dfs.core.windows.net/myfs/a.parquet?action=getStatus&sv=2024-01-01&sig=s1";
-
-    fn send_failure() -> opendal::Error {
-        let transport = anyhow::anyhow!("tcp connect error: Connection refused")
-            .context(format!("error sending request for url ({SAS_URL})"));
-        opendal::Error::new(opendal::ErrorKind::Unexpected, "send http request")
-            .with_operation("http_util::Client::send")
-            .with_context("url", SAS_URL)
-            .with_context("service", "azdls")
-            .set_persistent()
-            .set_source(transport)
-    }
-
-    fn without_backtrace(text: &str) -> &str {
-        text.split("\nBacktrace:").next().unwrap_or_default()
-    }
-
-    #[test]
-    fn test_converted_error_renders_as_the_original_with_only_query_values_redacted() {
-        let original = iceberg::Error::new(
-            iceberg::ErrorKind::Unexpected,
-            "Failure in doing io operation",
-        )
-        .with_source(send_failure());
-        let converted = from_opendal_error(send_failure());
-
-        let original_display = format!("{original}");
-        let original_debug = format!("{original:?}");
-        assert!(original_display.contains("sig=s1"), "{original_display}");
-        assert_eq!(
-            format!("{converted}"),
-            redact_url_query_values(&original_display)
-        );
-        assert_eq!(
-            without_backtrace(&format!("{converted:?}")),
-            redact_url_query_values(without_backtrace(&original_debug))
-        );
-        assert_eq!(
-            error_chain_texts(&converted).len(),
-            error_chain_texts(&original).len()
-        );
-        assert_eq!(error_chain_texts(&converted).len(), 4);
     }
 
     const LOCATION_SECRET: &str = "LocationSecret";

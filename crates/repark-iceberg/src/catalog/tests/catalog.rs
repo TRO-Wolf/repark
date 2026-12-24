@@ -320,7 +320,6 @@ async fn s3tables_catalog_constructs_and_passes_props_through() {
     );
 }
 
-/// `s3://` selects the OpenDAL S3 backend so returned object paths round-trip as `s3://`.
 #[test]
 fn classify_s3_scheme_selects_object_store() {
     assert_eq!(
@@ -454,9 +453,8 @@ fn classify_empty_location_fails_loud() {
     );
 }
 
-/// Structural: an `s3://` location selects the OpenDAL S3 factory.
 #[test]
-fn factory_for_s3_is_opendal_s3() {
+fn factory_for_s3_is_object_store_s3() {
     let factory =
         storage_factory_for_location("s3://bucket/warehouse").expect("s3 factory builds offline");
     let debug = format!("{factory:?}");
