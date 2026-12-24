@@ -164,6 +164,10 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/txn/src/transaction/staged_table.rs` | A staged commit whose version file is refused as a conflict deletes the manifest list and the manifests of each snapshot it added | A replace with rows that lost its version to another commit left both. No version file names them |
 | `crates/io/src/storage/local_fs.rs` and `local_fs_tests.rs` | `write`, `writer` and `write_new` create the parent directory again, at most 16 times, while the directory or the file fails with `EEXIST` or `ENOENT` and every entry that exists on the path is a directory. After the last try the error says that another session removed the directory and to run the statement again | A `CREATE TABLE` racing a drop of the same name on a local warehouse answered `Failed to create directory …: File exists` or `Failed to write file …: No such file or directory` |
 | `crates/integrations/datafusion/src/physical_plan/expr_to_predicate.rs` and `expr_to_predicate_tests.rs` | A `LIKE` pattern whose prefix holds a backslash is no longer turned into a prefix predicate for the scan | The backslash is the escape character of `LIKE`: the pattern `k1\%` asks for the one value `k1%`. The scan kept only the values that start with `k1\`, so the statement lost rows that Spark answers |
+| `crates/integrations/datafusion/src/physical_plan/{commit,commit_order,delete,file_groups,nothing_changed,operation_id,row_lineage,update,write,write_compatibility}.rs`, `src/error.rs`, `src/lib.rs`, `src/physical_plan/mod.rs` and `src/table/mod.rs` | The write logic that names no DataFusion type moved to the `dml` modules of `repark-iceberg-write` and `repark-iceberg-txn`. The plan nodes keep the DataFusion work and turn a `DmlError` into the `DataFusionError` of before with `dml_error`. `task_writer.rs`, `delete_decode.rs`, `delete_position_deletes.rs`, `mor_scan.rs`, `delete_legacy_merge.rs`, `cow_affected.rs` and `snapshot_target.rs` moved whole, with their tests. RePark's import paths are re-exports | The write core needs no DataFusion. No answer, written byte or error changed |
+| `crates/integrations/datafusion/src/physical_plan/delete_tests.rs` and `delete_metrics_tests.rs` | The moved tests left with their code. The imports name `iceberg::dml` | As above |
+| `crates/write/src/lib.rs`, `src/writer/mod.rs`, `crates/txn/src/lib.rs` and `crates/iceberg/src/lib.rs` | Name the new modules | As above |
+| `crates/txn/Cargo.toml` | `arrow-schema` is a dependency and no longer only a dev-dependency | The merge-on-read and copy-on-write scans take an Arrow schema |
 | `crates/io/src/{counting_storage,files,hadoop_versions,io_stats,location,no_overwrite_storage,path_escape}.rs`, their `*_tests.rs` and `lib.rs`; `crates/storage/object_store/src/scheme_factory.rs`, `scheme_factory_tests.rs`, `lib.rs` and `Cargo.toml`; `crates/catalog/base/src/catalog/{cache_credential,service_error,service_names}.rs`, `hadoop/` and `mod.rs`; `crates/catalog/base/Cargo.toml` | RePark's local (Hadoop) catalog, the storage wrappers, the I/O counters, the location classifier, the scheme-selected storage factory and the service-error mapping moved here from `crates/repark-iceberg/src/catalog`, with their tests that need no DataFusion. Only paths, visibility, the error type of the location classifier and the cache parts that `HadoopCatalog::new` takes changed. The catalog crate depends on `bytes`, `flate2`, `serde` with `derive` and `uuid`, and the object-store crate's tests on `serde_json`, which their dependency closures already held | RePark's own engine will reach Iceberg through crates with no DataFusion in their closure |
 
 Added files, written for RePark:
@@ -187,6 +191,11 @@ Added files, written for RePark:
 | `crates/scan/src/scan/plan_stream_tests.rs` | Its tests |
 | `crates/integrations/datafusion/src/physical_plan/conform_relabel_tests.rs` | The relabelled scan columns keep their buffers and stay valid, on generated nested columns |
 | `crates/write/src/writer/write_defaults_relabel_tests.rs` | The relabelled write columns keep their buffers and stay valid, hidden nulls under a required element are dropped, and a hidden entry that breaks a required field is still refused |
+| `crates/write/src/dml/` | `DmlError`, the decoding of `_file` and `_pos`, position pairs, lineage columns, write compatibility, the written-files batch and the copy-on-write file sets, moved from `iceberg-datafusion`, with their tests |
+| `crates/write/src/writer/task_writer.rs` | `TaskWriter`, moved from `iceberg-datafusion`, with its tests |
+| `crates/txn/src/dml/` | Isolation levels, operation ids, the INSERT commit, the data and delete file writers, the merge-on-read scan and commits, copy-on-write planning and commits, and the empty commit, moved from `iceberg-datafusion`, with their tests |
+| `crates/iceberg/src/dml.rs` | Re-exports both `dml` modules |
+| `crates/integrations/datafusion/src/dml_error_tests.rs` | Each moved error site still gives its variant and text |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 
@@ -205,6 +214,30 @@ list every input that the two routes treat differently.
 | `crates/format/src/spec/manifest/{mod,data_file,entry,metadata,writer,_serde}.rs`, `spec/manifest_list.rs` | The public functions call the codec. The schemas and serde types of the old route are compiled for tests only. Its field schemas moved from `entry.rs` to `entry_schema.rs` |
 | `crates/format/src/spec/manifest/{oracle,codec_timing}.rs`, `spec/manifest/differential/`, `spec/manifest_list/{oracle,differential}.rs` | New: the old route as the oracle, the tests that compare both, and the timings |
 | `crates/{avro,format,read,write}/Cargo.toml` | `repark-avro` no longer uses `apache-avro`. In `repark-iceberg-format` it is behind the feature `avro-schema`, which the crates for Avro data files enable |
+
+## Scan metrics, exact filters and balanced splits
+
+On 2026-12-23 the scan began to report what it did, to apply in the reader the filters it can
+apply exactly, and to deal row groups out to partitions by weight.
+[The measurements and the design](../../docs/perf/iceberg-scan-scaling-2026-12-23.md) give the
+numbers before and after.
+
+| Files | Change |
+|---|---|
+| `crates/read/src/arrow/read_metrics.rs` | New: the reader's counters and times, and the stream wrappers that take them |
+| `crates/read/src/arrow/{mod,reader,open_parquet,row_filter_plan,pos_apply}.rs` and the footer cache tests | The reader counts files, row groups, pages, rows, bytes and requests, and times opening, decoding and filtering. A predicate whose columns cover most of the projection is applied after decoding instead of through the Parquet row filter |
+| `crates/read/src/arrow/row_filter_cover_tests.rs` | New: the tests of that choice |
+| `crates/read/src/arrow/{coalesce_stream,coalesce_stream_tests}.rs` | New: the batches a predicate applied after decoding leaves small are joined to the read batch size, in order |
+| `crates/read/src/arrow/record_batch_predicate.rs` | A literal is compared with a promoted file column at the wider type, not truncated to the narrower one |
+| `crates/format/src/expr/predicate.rs` | Binding `IN` and `NOT IN` drops the literals outside the column's type, as Java's `bindInOperation` does. Before, the reader refused them. A test pins it |
+| `crates/scan/src/scan/{prune_counts,sql_exact,sql_exact_tests}.rs` | New: planning counters; the rewrite that makes a filter select exactly the rows where SQL is true, and its truth tables |
+| `crates/scan/src/scan/{balance,balance_tests}.rs` | New: whole Parquet files split at their row groups and dealt out as contiguous runs of equal weight |
+| `crates/scan/src/scan/{mod,context,incremental,partition_work,bin_pack}.rs` | Planning counts what it prunes; multi-partition planning uses the balanced runs |
+| `crates/integrations/datafusion/src/physical_plan/{scan_metrics,exact_filters}.rs` | New: the scan's metrics in `EXPLAIN ANALYZE`, and the answer to physical filter pushdown for the filters the reader applies exactly, which `IcebergTableScan::exact_filters` lists |
+| `crates/integrations/datafusion/src/physical_plan/{mod,scan,scan_knobs,expr_to_predicate}.rs` and their tests | Decimal comparisons reach the scan; the setting `iceberg.read_batch_size` |
+| `crates/integrations/datafusion/tests/{scan_differential.rs,scan_differential_bed/}` | New: the seeded differential of split, pushed reads against an unpushed single-partition read |
+| `crates/integrations/datafusion/tests/scan_metrics_report.rs` | New: the scan's counts on v2 and v3 tables with each kind of delete |
+| `crates/integrations/datafusion/src/table/tests.rs` | Cases for the new setting |
 
 ## Building and testing
 

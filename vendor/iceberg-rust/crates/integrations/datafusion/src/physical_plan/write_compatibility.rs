@@ -17,68 +17,16 @@
 
 use std::sync::Arc;
 
-use datafusion::arrow::datatypes::{DataType, Field, Fields, SchemaRef};
+use datafusion::arrow::datatypes::{Field, Fields, SchemaRef};
 use datafusion::common::Result as DFResult;
 use datafusion::physical_expr::PhysicalExpr;
 use datafusion::physical_expr::expressions::{CastExpr, Column};
 use datafusion::physical_plan::ExecutionPlan;
 use datafusion::physical_plan::projection::ProjectionExec;
-
-pub(super) const MAX_WRITE_COMPATIBILITY_DEPTH: usize = 64;
-
-pub(super) fn field_is_write_compatible(input: &Field, expected: &Field, depth: usize) -> bool {
-    input.name() == expected.name()
-        && (!input.is_nullable() || expected.is_nullable())
-        && data_type_is_write_compatible(input.data_type(), expected.data_type(), depth)
-}
-
-fn data_type_is_write_compatible(input: &DataType, expected: &DataType, depth: usize) -> bool {
-    if depth >= MAX_WRITE_COMPATIBILITY_DEPTH {
-        return input == expected;
-    }
-    let depth = depth + 1;
-    match (input, expected) {
-        (DataType::Struct(input_fields), DataType::Struct(expected_fields)) => {
-            input_fields.len() == expected_fields.len()
-                && input_fields
-                    .iter()
-                    .zip(expected_fields.iter())
-                    .all(|(input, expected)| field_is_write_compatible(input, expected, depth))
-        }
-        (DataType::List(input_element), DataType::List(expected_element))
-        | (DataType::LargeList(input_element), DataType::LargeList(expected_element)) => {
-            field_is_write_compatible(input_element, expected_element, depth)
-        }
-        (
-            DataType::FixedSizeList(input_element, input_len),
-            DataType::FixedSizeList(expected_element, expected_len),
-        ) => {
-            input_len == expected_len
-                && field_is_write_compatible(input_element, expected_element, depth)
-        }
-        (
-            DataType::Map(input_entries, input_sorted),
-            DataType::Map(expected_entries, expected_sorted),
-        ) => {
-            input_sorted == expected_sorted
-                && field_is_write_compatible(input_entries, expected_entries, depth)
-        }
-        (input, expected) => input == expected || leaf_layout_compatible(input, expected),
-    }
-}
-
-pub(super) fn leaf_layout_compatible(input: &DataType, expected: &DataType) -> bool {
-    matches!(
-        (input, expected),
-        (
-            DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View,
-            DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View
-        ) | (
-            DataType::Binary | DataType::LargeBinary | DataType::BinaryView,
-            DataType::Binary | DataType::LargeBinary | DataType::BinaryView
-        )
-    )
-}
+#[cfg(test)]
+pub(super) use iceberg::dml::MAX_WRITE_COMPATIBILITY_DEPTH;
+pub(super) use iceberg::dml::field_is_write_compatible;
+use iceberg::dml::leaf_layout_compatible;
 
 pub(super) fn canonical_layout_input(
     input: Arc<dyn ExecutionPlan>,

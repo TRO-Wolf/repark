@@ -238,6 +238,7 @@ async fn v_stale_manifest_size_retries_and_later_tasks_hit_actual() {
         opts_unfiltered(),
         None,
         Some(handle.clone()),
+        None,
     )
     .await
     .expect("stale size retries with the real file size");
@@ -268,6 +269,7 @@ async fn v_stale_manifest_size_retries_and_later_tasks_hit_actual() {
         opts_unfiltered(),
         None,
         Some(handle.clone()),
+        None,
     )
     .await
     .expect("actual-size hit");
@@ -283,6 +285,7 @@ async fn v_stale_manifest_size_retries_and_later_tasks_hit_actual() {
         opts_unfiltered(),
         None,
         Some(handle.clone()),
+        None,
     )
     .await
     .expect("later stale-size task still opens");

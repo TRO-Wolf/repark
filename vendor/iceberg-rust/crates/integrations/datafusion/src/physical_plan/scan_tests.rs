@@ -699,6 +699,7 @@ fn test_get_batch_stream_clamps_zero_knobs_at_apply() {
         multi_partition_scan: true,
         row_selection_enabled: true,
         uuid_as_string: false,
+        read_batch_size: 0,
     };
     let effective_batch = knobs.batch_size.map(clamp_scan_knob);
     let effective_conc = knobs.data_file_concurrency.map(clamp_scan_knob);
@@ -750,6 +751,7 @@ fn test_pin13_off_switch_independent_of_target_partitions() {
         multi_partition_scan: false,
         data_file_concurrency: 0,
         row_selection_enabled: true,
+        read_batch_size: 0,
     });
     let state = SessionStateBuilder::new().with_config(config).build();
     let knobs = scan_knobs_from_context(&state.task_ctx());
@@ -774,6 +776,7 @@ fn test_pin14_distinct_l_surface() {
         multi_partition_scan: true,
         data_file_concurrency: 16,
         row_selection_enabled: true,
+        read_batch_size: 0,
     });
     let state = SessionStateBuilder::new().with_config(config).build();
     let knobs = scan_knobs_from_context(&state.task_ctx());
@@ -785,6 +788,7 @@ fn test_pin14_distinct_l_surface() {
         multi_partition_scan: true,
         data_file_concurrency: 2,
         row_selection_enabled: true,
+        read_batch_size: 0,
     });
     let state2 = SessionStateBuilder::new().with_config(config2).build();
     let knobs2 = scan_knobs_from_context(&state2.task_ctx());
@@ -832,6 +836,7 @@ async fn test_pin2_execute_out_of_range_multipath() {
         multi_partition_scan: true,
         row_selection_enabled: true,
         uuid_as_string: false,
+        read_batch_size: 0,
     };
     let scan = IcebergTableScan::plan(
         table,
@@ -869,4 +874,59 @@ pub(crate) fn test_arrow_schema_with_field_ids() -> ArrowSchemaRef {
             "2".to_string(),
         )])),
     ]))
+}
+
+#[test]
+fn read_batch_size_caps_only_scans_of_several_partitions_that_decode_columns() {
+    use datafusion::common::config::ExtensionOptions;
+    use datafusion::execution::SessionStateBuilder;
+    use datafusion::prelude::SessionConfig;
+
+    let rows_decoding =
+        |session_batch: usize, setting: Option<&str>, partitions: usize, decodes_columns: bool| {
+            let mut config =
+                SessionConfig::new().set_usize("datafusion.execution.batch_size", session_batch);
+            ensure_iceberg_scan_options(&mut config);
+            if let Some(value) = setting {
+                config
+                    .options_mut()
+                    .set("iceberg.read_batch_size", value)
+                    .expect("set iceberg.read_batch_size");
+            }
+            let state = SessionStateBuilder::new().with_config(config).build();
+            read_batch_rows(
+                &scan_knobs_from_context(&state.task_ctx()),
+                partitions,
+                decodes_columns,
+            )
+        };
+    let rows_for = |session_batch: usize, setting: Option<&str>, partitions: usize| {
+        rows_decoding(session_batch, setting, partitions, true)
+    };
+    assert_eq!(rows_for(65536, None, 16), Some(4096));
+    assert_eq!(rows_for(65536, None, 2), Some(4096));
+    assert_eq!(rows_for(65536, None, 1), Some(65536));
+    assert_eq!(rows_for(8192, None, 4), Some(4096));
+    assert_eq!(rows_for(1000, None, 4), Some(1000));
+    assert_eq!(rows_for(65536, Some("0"), 4), Some(4096));
+    assert_eq!(rows_for(65536, Some("20000"), 4), Some(20000));
+    assert_eq!(rows_for(65536, Some("20000"), 1), Some(20000));
+    assert_eq!(rows_for(8, Some("16384"), 1), Some(16384));
+    assert_eq!(rows_decoding(65536, None, 16, false), Some(65536));
+    assert_eq!(rows_decoding(65536, Some("20000"), 16, false), Some(20000));
+    assert_eq!(IcebergScanOptions::default().read_batch_size, 0);
+
+    let mut config = SessionConfig::new();
+    ensure_iceberg_scan_options(&mut config);
+    assert!(
+        config
+            .options_mut()
+            .set("iceberg.read_batch_size", "many")
+            .is_err()
+    );
+    let listed = IcebergScanOptions::default()
+        .entries()
+        .into_iter()
+        .any(|entry| entry.key == "read_batch_size" && entry.value.as_deref() == Some("0"));
+    assert!(listed);
 }

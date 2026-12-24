@@ -344,6 +344,7 @@ impl<'a> IncrementalAppendScanBuilder<'a> {
             expression_evaluator_cache: Arc::new(ExpressionEvaluatorCache::new()),
             // Java reports scan metrics on the snapshot scan only.
             metrics_collector: None,
+            prune_counts: Arc::new(super::PlanPruneCounts::default()),
         };
 
         Ok(IncrementalAppendScan {

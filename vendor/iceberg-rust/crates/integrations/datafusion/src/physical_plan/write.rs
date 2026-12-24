@@ -16,14 +16,10 @@
 // under the License.
 
 use std::fmt::{Debug, Formatter};
-use std::str::FromStr;
 use std::sync::Arc;
 
-use datafusion::arrow::array::{ArrayRef, RecordBatch, StringArray, UInt64Array};
 use datafusion::arrow::compute::SortOptions;
-use datafusion::arrow::datatypes::{
-    DataType, Field, Schema as ArrowSchema, SchemaRef as ArrowSchemaRef,
-};
+use datafusion::arrow::datatypes::SchemaRef as ArrowSchemaRef;
 use datafusion::common::Result as DFResult;
 use datafusion::error::DataFusionError;
 use datafusion::execution::{SendableRecordBatchStream, TaskContext};
@@ -38,22 +34,13 @@ use datafusion::physical_plan::{
     PlanProperties, execute_input_stream,
 };
 use futures::StreamExt;
-use iceberg::arrow::{FieldMatchMode, PROJECTED_PARTITION_VALUE_COLUMN};
-use iceberg::spec::{
-    DataFileFormat, MetricsConfig, PartitionSpecRef, TableProperties, serialize_data_file_to_json,
-};
+use iceberg::arrow::PROJECTED_PARTITION_VALUE_COLUMN;
+use iceberg::dml::{TableFileWriter, written_files_batch, written_files_schema};
+use iceberg::spec::{PartitionSpecRef, TableProperties};
 use iceberg::table::Table;
-use iceberg::writer::base_writer::data_file_writer::DataFileWriterBuilder;
-use iceberg::writer::file_writer::AnyFileWriterBuilder;
-use iceberg::writer::file_writer::location_generator::{
-    DefaultFileNameGenerator, TableLocationGenerator,
-};
-use iceberg::writer::file_writer::rolling_writer::RollingFileWriterBuilder;
-use uuid::Uuid;
 
+use crate::error::dml_error;
 use crate::physical_plan::sort::write_sort_plan;
-use crate::physical_plan::{DATA_FILES_COL_NAME, WRITE_PARTITION_INDEX_COL_NAME};
-use crate::task_writer::TaskWriter;
 use crate::to_datafusion_error;
 
 /// An execution plan node that writes data to an Iceberg table.
@@ -105,7 +92,7 @@ impl IcebergWriteExec {
         partition_spec: PartitionSpecRef,
         sort_order_id: Option<i32>,
     ) -> Self {
-        let result_schema = Self::make_result_schema();
+        let result_schema = written_files_schema();
         let plan_properties = Self::compute_properties(&input, Arc::clone(&result_schema));
 
         Self {
@@ -184,30 +171,6 @@ impl IcebergWriteExec {
             EmissionType::Final,
             Boundedness::Bounded,
         ))
-    }
-
-    // Create a record batch with serialized data files
-    fn make_result_batch(data_files: Vec<String>, partition: u64) -> DFResult<RecordBatch> {
-        let len = data_files.len();
-        let files_array = Arc::new(StringArray::from(data_files)) as ArrayRef;
-        let index_array = Arc::new(UInt64Array::from_value(partition, len)) as ArrayRef;
-
-        RecordBatch::try_new(Self::make_result_schema(), vec![files_array, index_array]).map_err(
-            |e| {
-                DataFusionError::ArrowError(
-                    Box::new(e),
-                    Some("Failed to make result batch".to_string()),
-                )
-            },
-        )
-    }
-
-    fn make_result_schema() -> ArrowSchemaRef {
-        // Define a schema.
-        Arc::new(ArrowSchema::new(vec![
-            Field::new(DATA_FILES_COL_NAME, DataType::Utf8, false),
-            Field::new(WRITE_PARTITION_INDEX_COL_NAME, DataType::UInt64, false),
-        ]))
     }
 }
 
@@ -296,60 +259,9 @@ impl ExecutionPlan for IcebergWriteExec {
         partition: usize,
         context: Arc<TaskContext>,
     ) -> DFResult<SendableRecordBatchStream> {
-        let format_version = self.table.metadata().format_version();
-
-        // Get typed table properties
-        let table_props = self
-            .table
-            .metadata()
-            .table_properties()
-            .map_err(to_datafusion_error)?;
-
-        // Check data file format
-        let file_format = DataFileFormat::from_str(&table_props.write_format_default)
-            .map_err(to_datafusion_error)?;
-        let file_writer_builder = AnyFileWriterBuilder::for_format(
-            file_format,
-            self.table.metadata().current_schema().clone(),
-            self.table.metadata().properties(),
-            MetricsConfig::for_table(self.table.metadata()).map_err(to_datafusion_error)?,
-            FieldMatchMode::Name,
-        )
-        .map_err(to_datafusion_error)?;
-        let target_file_size = table_props.write_target_file_size_bytes;
-
-        let file_io = self.table.file_io().clone();
-        // todo location_gen and file_name_gen should be configurable
-        let location_generator =
-            TableLocationGenerator::new(self.table.metadata()).map_err(to_datafusion_error)?;
-        // todo filename prefix/suffix should be configurable
-        let file_name_generator =
-            DefaultFileNameGenerator::new(Uuid::now_v7().to_string(), None, file_format);
-        let rolling_writer_builder = RollingFileWriterBuilder::new(
-            file_writer_builder,
-            target_file_size,
-            file_io,
-            location_generator,
-            file_name_generator,
-        );
-        let fanout_enabled = table_props.write_datafusion_fanout_enabled;
-        let schema = self.table.metadata().current_schema().clone();
-        let partition_spec = self.partition_spec.clone();
-        let partition_type = partition_spec
-            .partition_type(&schema)
-            .map_err(to_datafusion_error)?;
-        let mut data_file_writer_builder = DataFileWriterBuilder::new(rolling_writer_builder)
-            .with_partition_spec(partition_spec.as_ref().clone());
-        if let Some(sort_order_id) = self.sort_order_id {
-            data_file_writer_builder = data_file_writer_builder.with_sort_order_id(sort_order_id);
-        }
-        let task_writer = TaskWriter::try_new(
-            data_file_writer_builder,
-            fanout_enabled,
-            schema.clone(),
-            partition_spec,
-        )
-        .map_err(to_datafusion_error)?;
+        let task_writer =
+            TableFileWriter::try_new(&self.table, self.partition_spec.clone(), self.sort_order_id)
+                .map_err(to_datafusion_error)?;
 
         // Get input data
         let data = execute_input_stream(
@@ -372,18 +284,9 @@ impl ExecutionPlan for IcebergWriteExec {
                     .map_err(to_datafusion_error)?;
             }
 
-            let data_files = task_writer.close().await.map_err(to_datafusion_error)?;
+            let data_files_strs = task_writer.close().await.map_err(to_datafusion_error)?;
 
-            // Convert builders to data files and then to JSON strings
-            let data_files_strs: Vec<String> = data_files
-                .into_iter()
-                .map(|data_file| {
-                    serialize_data_file_to_json(data_file, &partition_type, format_version)
-                        .map_err(to_datafusion_error)
-                })
-                .collect::<DFResult<Vec<String>>>()?;
-
-            Self::make_result_batch(data_files_strs, partition as u64)
+            written_files_batch(data_files_strs, partition as u64).map_err(dml_error)
         })
         .boxed();
 
