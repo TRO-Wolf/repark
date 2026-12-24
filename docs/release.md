@@ -63,10 +63,11 @@ No registry token is ever stored as a GitHub Actions secret.
 ## Release checklist
 
 1. Check [current blockers](../STATUS.md) and the [versioning policy](#versioning-policy).
-   Obtain approval for the exact candidate and its promotion to `main`.
+   Obtain the owner's approval to release the exact candidate;
+   [AGENTS.md](../AGENTS.md#who-decides) covers its promotion to `main`.
 2. Match the workspace version, lockfile, release notes and status. Verify the
    merged tree against the reviewed revision and record candidate wheel digests.
-3. A maintainer explicitly authorizes the annotated version tag. Pushing it
+3. The owner explicitly authorizes the annotated version tag. Pushing it
    triggers [release.yml](../.github/workflows/release.yml). Never move a published tag.
 4. Check the workflow and registry artifacts, reconcile filenames and digests,
    and smoke-test the published package in a clean environment. Record the evidence
