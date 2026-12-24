@@ -20,9 +20,10 @@ to discuss the problem or proposed change with the maintainer.
 
 Use the [contributor guide](AGENTS.md) and [development commands](DEVELOPMENT.md).
 Include [tests](docs/testing.md) with the change. Open a PR against `staging`
-with the expected outcome, verification results and remaining risks. Review the
-diff and merge the tested revision once CI is green and the merge is authorized.
-Promotion to `main` and [release](docs/release.md) are separate decisions.
+with the expected outcome, verification results and remaining risks. Merge the
+tested revision once CI is green and someone who did not write it has reviewed the
+diff. [AGENTS.md](AGENTS.md#who-decides) says who may merge and promote to `main`;
+a [release](docs/release.md) is the owner's decision.
 
 ## Security
 

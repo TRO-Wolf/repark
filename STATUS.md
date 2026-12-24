@@ -149,6 +149,18 @@ Only **Now** is in progress. Revisit these dependencies when the evidence change
 | M1 · Iceberg qualification | Release owner selects a candidate and authorizes private scratch access or runs the live checks | Reconcile G1–G10. The prior 8/10 included G5/G6 on v1.5.11 only. Repeat G5/G6/G8 on the release commit, reassess G9 and seek G10 approval. G8 requires 334 cells per catalog and 2,176 local cells. |
 | M3 · S3-SCALAR and B1c-1 | Engine maintainer resumes when safety work clears or depends on external evidence | The [integrated grid](docs/cutover/staging-review-2026-12-21.md#shadow-comparisons) has 148 differences and 547 unjudged cases. Resolve serving type drift and recheck mutations on the candidate. |
 
+## Agent decisions
+
+[AGENTS.md](AGENTS.md#who-decides) lets an agent decide some things and report them here,
+each with the rule it used and how to undo it. The last ten stay; older rows move to
+`docs/history/`.
+
+| Date | Decision | Rule used | To undo |
+|---|---|---|---|
+| Dec 24 | `AGENTS.md` asks about anything "Who decides" does not name. The approved sentence read "Ask only where this section says so". | The proposal's own explanation: what the list does not name stays a question to the owner. | Restore the approved sentence. |
+| Dec 24 | `AGENTS.md` states the title rule and the rule on naming another project's issue. | Writing a rule the owner has stated into the documents. | Delete the two sentences. |
+| Dec 24 | `AGENTS.md` keeps "ask before a change that cannot be undone", and leaves changes to "Who decides" and to what the AWS workflow does in AWS to the owner. | The independent review of #1709: the removed sentences left both uncovered. | Delete the two lines under Safety. |
+
 <!-- closed-campaigns -->
 
 ## Known correctness issues

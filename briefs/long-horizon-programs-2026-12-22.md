@@ -62,7 +62,9 @@ Decisions:
   one full pass of every instrument on that `staging` revision, promotion to
   `main`, then the AWS acceptance runs. About 19:13 the owner gave both words
   in advance for that revision once the full pass is green. A release, a
-  change to IAM and any other revision still need their own word.
+  change to IAM and any other revision still need their own word. (Since
+  24 December a later promotion and its AWS runs follow the standing rules
+  below.)
 
 ### B · Spark compatibility
 
