@@ -8875,6 +8875,112 @@ mod avro_scan_tests {
         assert!(!ids.contains(&1), "position-0 row (id=1) must be deleted");
         assert_eq!(ids, vec![2, 3]);
     }
+
+    async fn rows_without_columns(task: FileScanTask, row_cap: Option<usize>) -> usize {
+        let reader = ArrowReaderBuilder::new(FileIO::new_with_fs())
+            .with_row_cap(row_cap)
+            .build();
+        let tasks = Box::pin(futures::stream::iter(vec![Ok(task)])) as FileScanTaskStream;
+        let batches = reader
+            .read(tasks)
+            .expect("build scan stream")
+            .try_collect::<Vec<RecordBatch>>()
+            .await
+            .expect("a read that needs no column answers");
+        assert!(batches.iter().all(|batch| batch.num_columns() == 0));
+        batches.iter().map(RecordBatch::num_rows).sum()
+    }
+
+    fn greater_than(
+        schema: &SchemaRef,
+        value: i64,
+    ) -> Option<Arc<repark_iceberg_format::expr::BoundPredicate>> {
+        use repark_iceberg_format::expr::{Bind, Reference};
+        use repark_iceberg_format::spec::Datum;
+        let bound = Reference::new("id")
+            .greater_than(Datum::long(value))
+            .bind(schema.clone(), true)
+            .expect("bind id > value");
+        Some(Arc::new(bound))
+    }
+
+    #[tokio::test]
+    async fn an_avro_read_that_needs_no_column_counts_the_rows_after_every_delete_and_filter() {
+        let tmp = TempDir::new().unwrap();
+        let schema = test_schema();
+        let data_path = tmp.path().join("data.avro").to_string_lossy().to_string();
+        write_avro_data_file(
+            &data_path,
+            &schema,
+            &[
+                (10, Some("a")),
+                (20, Some("b")),
+                (30, Some("c")),
+                (40, Some("d")),
+                (50, Some("e")),
+            ],
+        );
+        let pos_path = tmp.path().join("pos.parquet").to_string_lossy().to_string();
+        let pos_del = write_pos_delete_file(&pos_path, &data_path, &[1, 3]);
+        let eq_path = tmp.path().join("eq.parquet").to_string_lossy().to_string();
+        let eq_del = write_eq_delete_file(&eq_path, &[50]);
+        let task = |deletes: Vec<FileScanTaskDeleteFile>| {
+            avro_task(&data_path, schema.clone(), vec![], deletes)
+        };
+        assert_eq!(rows_without_columns(task(vec![]), None).await, 5);
+        assert_eq!(
+            rows_without_columns(task(vec![pos_del.clone()]), None).await,
+            3
+        );
+        assert_eq!(
+            rows_without_columns(task(vec![eq_del.clone()]), None).await,
+            4
+        );
+        let both = task(vec![pos_del.clone(), eq_del]);
+        assert_eq!(rows_without_columns(both, None).await, 2);
+        let mut filtered = task(vec![pos_del.clone()]);
+        filtered.predicate = greater_than(&schema, 15);
+        assert_eq!(rows_without_columns(filtered.clone(), None).await, 2);
+        for cap in [0, 1, 2, 3, 9] {
+            let capped = rows_without_columns(task(vec![pos_del.clone()]), Some(cap)).await;
+            assert_eq!(capped, cap.min(3), "cap {cap}");
+            let capped = rows_without_columns(filtered.clone(), Some(cap)).await;
+            assert_eq!(capped, cap.min(2), "cap {cap} over a filter");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_orc_read_that_needs_no_column_counts_the_rows_after_every_delete_and_filter() {
+        let tmp = TempDir::new().unwrap();
+        let path = orc_fixture_on_disk(&tmp);
+        let schema = orc_fixture_schema();
+        let pos_path = tmp.path().join("pos.parquet").to_string_lossy().to_string();
+        let pos_del = write_pos_delete_file(&pos_path, &path, &[1]);
+        let eq_path = tmp.path().join("eq.parquet").to_string_lossy().to_string();
+        let eq_del = write_eq_delete_file(&eq_path, &[3]);
+        let task =
+            |deletes: Vec<FileScanTaskDeleteFile>| orc_task(&path, schema.clone(), vec![], deletes);
+        assert_eq!(rows_without_columns(task(vec![]), None).await, 3);
+        assert_eq!(
+            rows_without_columns(task(vec![pos_del.clone()]), None).await,
+            2
+        );
+        assert_eq!(
+            rows_without_columns(task(vec![eq_del.clone()]), None).await,
+            2
+        );
+        let both = task(vec![pos_del.clone(), eq_del]);
+        assert_eq!(rows_without_columns(both, None).await, 1);
+        let mut filtered = task(vec![pos_del.clone()]);
+        filtered.predicate = greater_than(&schema, 1);
+        assert_eq!(rows_without_columns(filtered.clone(), None).await, 1);
+        for cap in [0, 1, 2, 9] {
+            let capped = rows_without_columns(task(vec![pos_del.clone()]), Some(cap)).await;
+            assert_eq!(capped, cap.min(2), "cap {cap}");
+            let capped = rows_without_columns(filtered.clone(), Some(cap)).await;
+            assert_eq!(capped, cap.min(1), "cap {cap} over a filter");
+        }
+    }
 }
 #[cfg(test)]
 mod parquet_eq_keyset_mor_tests {
