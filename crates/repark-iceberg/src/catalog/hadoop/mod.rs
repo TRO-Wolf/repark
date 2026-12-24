@@ -31,7 +31,7 @@ pub mod versions;
 pub use commit::custom_location_refusal;
 use identity::VersionFile;
 use layout::{WarehouseLayout, metadata_directory, path_text};
-pub(crate) use storage::TableStorageFactory;
+pub(crate) use storage::{TableStorageFactory, staged_version_gap};
 use versions::{
     TableVersion, hadoop_metadata_file, newest_listed_version, newest_version_after,
     read_version_hint,

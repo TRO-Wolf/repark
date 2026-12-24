@@ -32,19 +32,33 @@ def _load(name: str) -> ModuleType:
 ci_path_filter = _load("ci_path_filter")
 guard = _load("check_ci_path_filter")
 
-ALL = {"rust": True, "python_wheel": True, "engine": True}
-BOTH = {"rust": True, "python_wheel": True, "engine": False}
-RUST_ONLY = {"rust": True, "python_wheel": False, "engine": False}
-WHEEL_ONLY = {"rust": False, "python_wheel": True, "engine": False}
-NEITHER = {"rust": False, "python_wheel": False, "engine": False}
-ENGINE_ONLY = {"rust": False, "python_wheel": False, "engine": True}
-RUST_AND_ENGINE = {"rust": True, "python_wheel": False, "engine": True}
+NEITHER = {"rust": False, "rust_reads": False, "python_wheel": False, "engine": False}
+ALL = dict.fromkeys(NEITHER, True)
+BUILD = {**ALL, "rust_reads": False}
+BOTH = {**NEITHER, "rust": True, "python_wheel": True}
+RUST_ONLY = {**NEITHER, "rust": True}
+WHEEL_ONLY = {**NEITHER, "python_wheel": True}
+ENGINE_ONLY = {**NEITHER, "engine": True}
+RUST_AND_ENGINE = {**NEITHER, "rust": True, "engine": True}
+READS_ONLY = {**NEITHER, "rust_reads": True}
+READS_AND_WHEEL = {**NEITHER, "rust_reads": True, "python_wheel": True}
 
 CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("pure-rs", ("crates/repark-core/src/session.rs",), BOTH),
     ("pure-facade-source", ("python/repark/src/repark/spark/functions.py",), WHEEL_ONLY),
     ("facade-test-source", ("python/repark/tests/sql/test_merge_into.py",), WHEEL_ONLY),
-    ("rust-read-fixture", ("python/repark/tests/writes/u8_write_sql_spark_oracle.json",), BOTH),
+    (
+        "rust-read-fixture",
+        ("python/repark/tests/writes/u8_write_sql_spark_oracle.json",),
+        READS_AND_WHEEL,
+    ),
+    ("recorded-answer", ("python/repark/tests/writes/test_merge_answers.json",), WHEEL_ONLY),
+    ("registry-row", ("docs/spark-sql-iceberg-parity.md",), READS_AND_WHEEL),
+    (
+        "registry-and-source",
+        ("docs/spark-sql-iceberg-parity.md", "crates/repark-sql/src/lib.rs"),
+        {**BOTH, "rust_reads": True},
+    ),
     ("task-wo-probe", ("task/wo/some-unit-1/evidence/probes/probe.py",), NEITHER),
     (
         "task-wo-evidence",
@@ -68,7 +82,7 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("smoke-and-rust", (".github/workflows/smoke.yml", "crates/repark-core/src/lib.rs"), BOTH),
     ("cache-action", (".github/actions/rust-cache/action.yml",), ALL),
     ("build-metrics", ("scripts/ci_build_metrics.py",), ALL),
-    ("cache-warm-alone", (".github/workflows/cache-warm.yml",), ALL),
+    ("cache-warm-alone", (".github/workflows/cache-warm.yml",), BUILD),
     ("parity-harness-test", ("python/repark-parity/tests/test_ci_path_filter.py",), NEITHER),
     ("guard-script", ("scripts/check_docs_links.py",), NEITHER),
     ("example-coverage-script", ("scripts/check_example_coverage.py",), WHEEL_ONLY),
@@ -79,11 +93,14 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("dbt-adapter", ("python/dbt-repark/src/dbt/adapters/repark/impl.py",), WHEEL_ONLY),
     ("classifier-itself", ("scripts/ci_path_filter.py",), ALL),
     ("unclassified-path", ("tools/new-thing.cfg",), ALL),
-    ("workspace-manifest", ("Cargo.lock",), ALL),
+    ("workspace-manifest", ("Cargo.lock",), BUILD),
     ("empty-diff", (), ALL),
-    ("engine-crate-a-shipping-crate-builds", ("crates/repark-types/src/lib.rs",), ALL),
-    ("engine-crate-the-shadow-builds", ("crates/repark-bridge-datafusion/src/lib.rs",), ALL),
-    ("root-manifest", ("Cargo.toml",), ALL),
+    ("engine-crate-a-shipping-crate-builds", ("crates/repark-types/src/lib.rs",), BUILD),
+    ("engine-crate-the-shadow-builds", ("crates/repark-bridge-datafusion/src/lib.rs",), BUILD),
+    ("root-manifest", ("Cargo.toml",), BUILD),
+    ("rust-reads-selector", ("scripts/ci_rust_reads.py",), RUST_ONLY),
+    ("artifact-fetcher", ("scripts/ci_artifact_fetch.py",), RUST_ONLY),
+    ("named-only-in-messages", ("docs/design/sql-doors.md", "docs/testing.md"), NEITHER),
     ("vendored-iceberg", ("vendor/iceberg-rust/crates/iceberg/src/lib.rs",), BOTH),
     ("vendored-iceberg-lockfile", ("vendor/iceberg-rust/Cargo.lock",), BOTH),
     ("lint-configuration", ("clippy.toml",), RUST_AND_ENGINE),
@@ -92,50 +109,65 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
 )
 
 INVENTORY: tuple[tuple[str, dict[str, bool]], ...] = (
-    ("docs/corpus/commit-cells-2026-11-04.jsonl", BOTH),
-    ("docs/corpus/hadoop-discovery-cells-2026-11-03.jsonl", BOTH),
-    ("docs/corpus/hadoop-discovery-repark-goldens-2026-11-13.jsonl", BOTH),
-    ("docs/corpus/nested-cells-2026-11-03.jsonl", BOTH),
-    ("docs/design/python-facade.md", RUST_ONLY),
-    ("docs/design/sql-doors.md", RUST_ONLY),
-    ("docs/examples/config/map.md", BOTH),
-    ("docs/examples/config/read.toml", BOTH),
-    ("docs/examples/config/write.toml", BOTH),
-    ("docs/spark-sql-iceberg-parity.md", BOTH),
-    ("docs/testing.md", RUST_ONLY),
-    ("docs/tier2-aws.md", RUST_ONLY),
-    ("python/repark-parity/fixtures/torture/data/ice_nested_evo_1/oracle.json", BOTH),
-    ("python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/map.md", BOTH),
-    ("python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/spark_occ_oracle.json", BOTH),
-    ("python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/spark_occ_oracle2.json", BOTH),
-    ("python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/spark_occ_oracle3.json", BOTH),
-    ("python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/spark_occ_oracle4.json", BOTH),
-    ("python/repark-parity/tests/live_spark/c3_stride_grid.txt", RUST_ONLY),
-    ("python/repark/tests/iceberg/test_v3_cow_dml.py", BOTH),
-    ("python/repark/tests/sql/data/struct_compare_by_position_cells.jsonl", BOTH),
-    ("python/repark/tests/sql/data/struct_compare_seat_family_cells.jsonl", BOTH),
-    ("python/repark/tests/writes/ice_merge_append_1_truth.json", BOTH),
-    ("python/repark/tests/writes/u8_write_sql_nested_spark_oracle.json", BOTH),
-    ("python/repark/tests/writes/u8_write_sql_spark_oracle.json", BOTH),
-    ("task/ledgers/archive/2026-08/2026-08-31-v3-4-serve-lineage-columns-ledger.md", RUST_ONLY),
-    ("task/todo.md", RUST_ONLY),
+    ("docs/corpus/commit-cells-2026-11-04.jsonl", READS_AND_WHEEL),
+    ("docs/corpus/hadoop-discovery-cells-2026-11-03.jsonl", READS_AND_WHEEL),
+    ("docs/corpus/hadoop-discovery-repark-goldens-2026-11-13.jsonl", READS_AND_WHEEL),
+    ("docs/corpus/nested-cells-2026-11-03.jsonl", READS_AND_WHEEL),
+    ("docs/examples/config/map.md", READS_AND_WHEEL),
+    ("docs/examples/config/read.toml", READS_AND_WHEEL),
+    ("docs/examples/config/write.toml", READS_AND_WHEEL),
+    ("docs/spark-sql-iceberg-parity.md", READS_AND_WHEEL),
+    ("python/repark-parity/fixtures/torture/data/ice_nested_evo_1/oracle.json", READS_AND_WHEEL),
+    ("python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/map.md", READS_AND_WHEEL),
+    (
+        "python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/spark_occ_oracle.json",
+        READS_AND_WHEEL,
+    ),
+    (
+        "python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/spark_occ_oracle2.json",
+        READS_AND_WHEEL,
+    ),
+    (
+        "python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/spark_occ_oracle3.json",
+        READS_AND_WHEEL,
+    ),
+    (
+        "python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/spark_occ_oracle4.json",
+        READS_AND_WHEEL,
+    ),
+    ("python/repark-parity/tests/live_spark/c3_stride_grid.txt", READS_ONLY),
+    ("python/repark/tests/iceberg/test_v3_cow_dml.py", READS_AND_WHEEL),
+    ("python/repark/tests/sql/data/struct_compare_by_position_cells.jsonl", READS_AND_WHEEL),
+    ("python/repark/tests/sql/data/struct_compare_seat_family_cells.jsonl", READS_AND_WHEEL),
+    ("python/repark/tests/writes/ice_merge_append_1_truth.json", READS_AND_WHEEL),
+    ("python/repark/tests/writes/u8_write_sql_nested_spark_oracle.json", READS_AND_WHEEL),
+    ("python/repark/tests/writes/u8_write_sql_spark_oracle.json", READS_AND_WHEEL),
+    ("task/ledgers/archive/2026-08/2026-08-31-v3-4-serve-lineage-columns-ledger.md", READS_ONLY),
+    ("task/todo.md", READS_ONLY),
     ("vendor/iceberg-rust/PROVENANCE.md", BOTH),
+)
+
+MENTIONED: tuple[str, ...] = (
+    "docs/design/python-facade.md",
+    "docs/design/sql-doors.md",
+    "docs/testing.md",
+    "docs/tier2-aws.md",
 )
 
 
 WHEEL_INVENTORY: tuple[tuple[str, dict[str, bool]], ...] = (
-    ("python/repark-parity/pyproject.toml", BOTH),
+    ("python/repark-parity/pyproject.toml", WHEEL_ONLY),
     ("python/repark-parity/src/repark_parity/compare.py", WHEEL_ONLY),
     ("python/repark-parity/compat/smoke_suite.py", WHEEL_ONLY),
     ("python/repark-parity/bench/tpch/runner.py", WHEEL_ONLY),
     ("python/repark-parity/datasets/map.md", WHEEL_ONLY),
     ("python/repark-parity/fixtures/torture/data/ice_spark_table_1/map.md", WHEEL_ONLY),
-    ("python/repark-parity/tests/live_spark/fw1_callback_oracle.json", BOTH),
+    ("python/repark-parity/tests/live_spark/fw1_callback_oracle.json", WHEEL_ONLY),
     ("python/dbt-repark/tests/test_aws_acceptance_gold.py", WHEEL_ONLY),
     ("python/repark/tests/parity/data/write_path_envelope_matrix_1/envelope-table.md", WHEEL_ONLY),
     ("docs/examples/catalog/cache_table.py", WHEEL_ONLY),
     ("docs/examples/inventory.txt", WHEEL_ONLY),
-    ("docs/corpus/reaudit-cells-2026-11-05.jsonl", BOTH),
+    ("docs/corpus/reaudit-cells-2026-11-05.jsonl", WHEEL_ONLY),
     ("docs/guide/iceberg-guide.md", WHEEL_ONLY),
     ("docs/perf/profiles-1-probe/map.md", WHEEL_ONLY),
     ("task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md", WHEEL_ONLY),
@@ -144,7 +176,7 @@ WHEEL_INVENTORY: tuple[tuple[str, dict[str, bool]], ...] = (
     ("scripts/check_parity_live_dual_wire.py", WHEEL_ONLY),
     (".github/workflows/parity-live.yml", WHEEL_ONLY),
     ("uv.lock", WHEEL_ONLY),
-    ("Makefile", ALL),
+    ("Makefile", BUILD),
     ("python/repark-parity/tests/test_ci_path_filter.py", NEITHER),
     ("python/repark-parity/record_ta_goldens.py", NEITHER),
 )
@@ -193,7 +225,11 @@ OLD_JOBS = ("rust", "python_wheel")
 OUTSIDE_CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("engine-crate-source", (f"crates/{OUTSIDE}/src/lib.rs",), ENGINE_ONLY),
     ("engine-crate-contract", (f"crates/{OUTSIDE}/map.md",), ENGINE_ONLY),
-    ("engine-and-old-crate", (f"crates/{OUTSIDE}/src/lib.rs", "crates/repark-sql/src/lib.rs"), ALL),
+    (
+        "engine-and-old-crate",
+        (f"crates/{OUTSIDE}/src/lib.rs", "crates/repark-sql/src/lib.rs"),
+        BUILD,
+    ),
 )
 
 
@@ -235,9 +271,18 @@ def test_every_measured_wheel_read_runs_the_wheel_jobs(
 def test_inventory_table_is_the_tree_derived_read_set() -> None:
     files = guard._tracked_files(_REPO)
     reads, opaque = guard.rust_reads(_REPO, files)
-    derived = {path for read in reads for path in guard._required_paths(read, files)}
+    derived = {
+        path for read in reads if not read.mention for path in guard._required_paths(read, files)
+    }
+    named = {path for read in reads for path in guard._required_paths(read, files)}
     assert opaque == []
     assert derived == {path for path, _ in INVENTORY}
+    assert named - derived == set(MENTIONED)
+
+
+@pytest.mark.parametrize("path", MENTIONED)
+def test_a_path_rust_names_only_in_messages_runs_no_rust_job(path: str) -> None:
+    assert ci_path_filter.classify([path]) == NEITHER
 
 
 def test_a_fourth_output_is_one_more_row(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -326,7 +371,13 @@ def test_command_line_writes_github_outputs(repo: Path) -> None:
         check=True,
         cwd=repo,
     )
-    assert run.stdout.splitlines() == ["rust=false", "python_wheel=false", "engine=false"]
+    assert run.stdout.splitlines() == [
+        "rust=false",
+        "rust_reads=false",
+        "python_wheel=false",
+        "engine=false",
+        "rust_reads_paths=[]",
+    ]
     missing = subprocess.run(
         [sys.executable, script, "--base", "", "--head", after],
         capture_output=True,
@@ -334,7 +385,13 @@ def test_command_line_writes_github_outputs(repo: Path) -> None:
         check=True,
         cwd=repo,
     )
-    assert missing.stdout.splitlines() == ["rust=true", "python_wheel=true", "engine=true"]
+    assert missing.stdout.splitlines() == [
+        "rust=true",
+        "rust_reads=true",
+        "python_wheel=true",
+        "engine=true",
+        "rust_reads_paths=[]",
+    ]
 
 
 def test_guard_passes_on_the_tree() -> None:
@@ -344,10 +401,10 @@ def test_guard_passes_on_the_tree() -> None:
 
 
 def test_guard_fails_when_a_listed_read_leaves_the_filter(monkeypatch: pytest.MonkeyPatch) -> None:
-    rust, wheel, engine = ci_path_filter.JOBS
+    rust, reads, wheel, engine = ci_path_filter.JOBS
     dropped = "python/repark/tests/iceberg/test_v3_cow_dml.py"
-    narrowed = rust._replace(reads=tuple(g for g in rust.reads if g != dropped))
-    monkeypatch.setattr(ci_path_filter, "JOBS", (narrowed, wheel, engine))
+    narrowed = reads._replace(reads=tuple(g for g in reads.reads if g != dropped))
+    monkeypatch.setattr(ci_path_filter, "JOBS", (rust, narrowed, wheel, engine))
     problems, _ = guard.findings(_REPO)
     assert len(problems) == 1
     assert "crates/repark-spark/tests/unit/v3_lineage.rs:" in problems[0]
@@ -398,12 +455,20 @@ def test_guard_and_classifier_are_dual_wired() -> None:
         text = (_WORKFLOWS / name).read_text(encoding="utf-8")
         block = _job_block(text, "changes")
         assert invocation in block
-        assert "BASE: ${{ github.event.pull_request.base.sha || github.event.before }}" in block
+        assert (
+            "BASE: ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) "
+            "|| github.event.before }}" in block
+        )
         assert "filter: blob:none" in block
         assert "fetch-depth: 0" in block
     guards = _job_block(workflow, "guards")
     assert "fetch-depth: 0" in guards
     assert "filter:" not in guards
+    first_parent = "${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) || "
+    assert f"BASE_SHA: {first_parent}github.event.before }}}}" in guards
+    safety = (_WORKFLOWS / "safety.yml").read_text(encoding="utf-8")
+    assert f"BASE: {first_parent}github.event.before }}}}" in safety
+    assert "pull_request.base.sha" not in workflow + safety
 
 
 def _job_block(text: str, job: str) -> str:
@@ -572,19 +637,22 @@ ENGINE = tuple(check_crate_dag.engine_packages())
 OUTCOMES = ("success", "failure")
 
 
-def _test_gate_passes(
-    changes: str,
-    rust: str,
-    run: str,
-    partitions: str,
-    engine: str,
-    engine_run: str,
-    bridge_run: str,
-) -> bool:
+def _test_gate_passes(env: dict[str, str]) -> bool:
+    changes, rust, reads, engine = (env[key] for key in ("CHANGES", "RUST", "READS", "ENGINE"))
     if changes != "success" or engine not in ("true", "false") or rust not in ("true", "false"):
         return False
-    engine_ok = engine == "false" or (engine_run == "success" and bridge_run == "success")
-    return engine_ok and (rust == "false" or (run == "success" and partitions == "success"))
+    if engine == "true" and not (env["ENGINE_RUN"] == env["BRIDGE_RUN"] == "success"):
+        return False
+    if rust == "true":
+        return env["RUN"] == env["PARTITIONS"] == "success"
+    return reads == "false" or (reads == "true" and env["READS_RUN"] == "success")
+
+
+def _reads_job_result(changes: str, rust: str, reads: str, if_line: str, outcome: str) -> str:
+    assert if_line == (
+        "needs.changes.outputs.rust == 'false' && needs.changes.outputs.rust_reads == 'true'"
+    )
+    return outcome if changes == "success" and rust == "false" and reads == "true" else "skipped"
 
 
 def test_rust_test_gate_on_the_real_job_graph_with_both_engine_jobs() -> None:
@@ -593,51 +661,60 @@ def test_rust_test_gate_on_the_real_job_graph_with_both_engine_jobs() -> None:
     engine = _job_block(text, "engine")
     bridge = _job_block(text, "engine-bridge")
     partitions = _job_block(text, "rust-test-run")
+    reads_job = _job_block(text, "rust-reads")
     rust_if = _field(_job_block(text, "rust-test"), "if")
     engine_if = _field(engine, "if")
     bridge_if = _field(bridge, "if")
+    reads_if = _field(reads_job, "if")
     assert rust_if == "needs.changes.outputs.rust == 'true'"
     assert engine_if == "needs.changes.outputs.engine == 'true'"
     assert bridge_if == engine_if
     assert _field(engine, "needs") == "changes"
     assert _field(bridge, "needs") == "changes"
+    assert _field(reads_job, "needs") == "changes"
     assert _field(partitions, "needs") == "rust-test"
     assert re.search(r"(?m)^    if:", partitions) is None
     assert "fail-fast: false" in partitions
-    assert _field(gate, "needs") == "[changes, rust-test, rust-test-run, engine, engine-bridge]"
+    assert _field(gate, "needs") == (
+        "[changes, rust-test, rust-test-run, rust-reads, engine, engine-bridge]"
+    )
     assert _field(gate, "if") == "always()"
     assert _gate_env(gate) == {
         "RUST": "needs.changes.outputs.rust",
         "CHANGES": "needs.changes.result",
         "RUN": "needs.rust-test.result",
         "PARTITIONS": "needs.rust-test-run.result",
+        "READS": "needs.changes.outputs.rust_reads",
+        "READS_RUN": "needs.rust-reads.result",
         "ENGINE": "needs.changes.outputs.engine",
         "ENGINE_RUN": "needs.engine.result",
         "BRIDGE_RUN": "needs.engine-bridge.result",
     }
     script = _gate_script(gate)
-    outcomes = list(itertools.product(OUTCOMES, RESULTS, OUTCOMES, OUTCOMES))
-    for changes in RESULTS:
-        for rust in CLASSIFIER:
-            for engine_output in CLASSIFIER:
-                for rust_outcome, part_outcome, engine_outcome, bridge_outcome in outcomes:
-                    run = _run_job_result(changes, rust, rust_if, rust_outcome)
-                    parts = part_outcome if run == "success" else "skipped"
-                    engine_run = _run_job_result(changes, engine_output, engine_if, engine_outcome)
-                    bridge_run = _run_job_result(changes, engine_output, bridge_if, bridge_outcome)
-                    env = {
-                        "CHANGES": changes,
-                        "RUST": rust,
-                        "RUN": run,
-                        "PARTITIONS": parts,
-                        "ENGINE": engine_output,
-                        "ENGINE_RUN": engine_run,
-                        "BRIDGE_RUN": bridge_run,
-                    }
-                    expected = _test_gate_passes(
-                        changes, rust, run, parts, engine_output, engine_run, bridge_run
-                    )
-                    assert _gate_passes(script, env) is expected, env
+    outcomes = list(itertools.product(OUTCOMES, RESULTS, RESULTS, OUTCOMES, OUTCOMES))
+    seen: set[tuple[tuple[str, str], ...]] = set()
+    for changes, rust, reads, engine_output in itertools.product(
+        RESULTS, CLASSIFIER, CLASSIFIER, CLASSIFIER
+    ):
+        for rust_outcome, part_outcome, reads_outcome, engine_outcome, bridge in outcomes:
+            run = _run_job_result(changes, rust, rust_if, rust_outcome)
+            env = {
+                "CHANGES": changes,
+                "RUST": rust,
+                "RUN": run,
+                "PARTITIONS": part_outcome if run == "success" else "skipped",
+                "READS": reads,
+                "READS_RUN": _reads_job_result(changes, rust, reads, reads_if, reads_outcome),
+                "ENGINE": engine_output,
+                "ENGINE_RUN": _run_job_result(changes, engine_output, engine_if, engine_outcome),
+                "BRIDGE_RUN": _run_job_result(changes, engine_output, bridge_if, bridge),
+            }
+            key = tuple(sorted(env.items()))
+            if key in seen:
+                continue
+            seen.add(key)
+            assert _gate_passes(script, env) is _test_gate_passes(env), env
+    assert len(seen) == 225
 
 
 def test_the_partitions_cover_every_slice_of_one_archive() -> None:
@@ -653,18 +730,30 @@ def test_the_partitions_cover_every_slice_of_one_archive() -> None:
     assert numbers == list(range(1, count + 1))
     assert f"partition ${{{{ matrix.partition }}}} of {count})" in partitions
     archive = 'NEXTEST_ARCHIVE="$RUNNER_TEMP/workspace-tests.tar.zst"'
-    assert f"run: make rust-test-archive {archive}" in build
+    assert build.index("run: make rust-test-strip\n") < build.index(
+        f"run: make rust-test-archive {archive}"
+    )
     assert "run: python3 scripts/run_doctests.py" in build
     assert "run: ./scripts/check_matrix_test_liveness.sh" in build
-    assert "name: rust-tests\n          path: ${{ runner.temp }}/workspace-tests.tar.zst" in build
-    assert "name: rust-tests\n          path: ${{ runner.temp }}/rust-tests" in partitions
-    assert 'NEXTEST_ARCHIVE="$RUNNER_TEMP/rust-tests/workspace-tests.tar.zst"' in partitions
+    assert "path: ${{ runner.temp }}/workspace-tests.tar.zst\n          archive: false" in build
+    assert "archive: ${{ steps.archive.outputs.artifact-id }}" in build
+    assert "digest: ${{ steps.archive.outputs.artifact-digest }}" in build
+    assert "ARCHIVE: ${{ needs.rust-test.outputs.archive }}" in partitions
+    assert "DIGEST: ${{ needs.rust-test.outputs.digest }}" in partitions
+    assert (
+        'run: python3 scripts/ci_artifact_fetch.py "$ARCHIVE" "$DIGEST" '
+        '"$RUNNER_TEMP/workspace-tests.tar.zst"' in partitions
+    )
+    assert f"make rust-test-partition {archive}" in partitions
+    assert "actions: read" in partitions
     makefile = (_REPO / "Makefile").read_text(encoding="utf-8")
     for recipe in (
         "cargo nextest archive --locked --workspace $(ENGINE_EXCLUDES) "
         "--archive-file $(NEXTEST_ARCHIVE)",
         "cargo nextest run --archive-file $(NEXTEST_ARCHIVE) --workspace-remap . "
         "--partition count:$(TEST_PARTITION)",
+        "python3 scripts/ci_strip_tests.py",
+        'python3 scripts/ci_rust_reads.py --json "$$READS"',
     ):
         assert f"\t{recipe}\n" in makefile, recipe
 
@@ -673,7 +762,14 @@ def test_rust_test_gate_fails_on_either_engine_job_and_passes_when_both_are_skip
     script = _gate_script(
         _job_block((_WORKFLOWS / "ci.yml").read_text(encoding="utf-8"), "rust-test-gate")
     )
-    base = {"CHANGES": "success", "RUST": "false", "RUN": "skipped", "ENGINE": "true"}
+    base = {
+        "CHANGES": "success",
+        "RUST": "false",
+        "RUN": "skipped",
+        "READS": "false",
+        "READS_RUN": "skipped",
+        "ENGINE": "true",
+    }
     ran = {"ENGINE_RUN": "success", "BRIDGE_RUN": "success"}
     assert _gate_passes(script, {**base, **ran})
     for job in ran:
@@ -681,10 +777,14 @@ def test_rust_test_gate_fails_on_either_engine_job_and_passes_when_both_are_skip
             assert not _gate_passes(script, {**base, **ran, job: result}), (job, result)
     skipped = {"ENGINE": "false", "ENGINE_RUN": "skipped", "BRIDGE_RUN": "skipped"}
     assert _gate_passes(script, {**base, **skipped})
-    rust = {"CHANGES": "success", "RUST": "true", "RUN": "success", "PARTITIONS": "success"}
+    rust = {**base, "RUST": "true", "RUN": "success", "PARTITIONS": "success"}
     assert _gate_passes(script, {**rust, **skipped})
     for result in ("failure", "cancelled", "skipped"):
         assert not _gate_passes(script, {**rust, **skipped, "PARTITIONS": result}), result
+    reads = {**base, **skipped, "READS": "true", "READS_RUN": "success"}
+    assert _gate_passes(script, reads)
+    for result in ("failure", "cancelled", "skipped"):
+        assert not _gate_passes(script, {**reads, "READS_RUN": result}), result
 
 
 def test_the_engine_jobs_and_their_warm_jobs_spell_no_crate_name() -> None:
@@ -830,7 +930,7 @@ def test_an_old_crate_that_depends_on_an_engine_crate_fails_until_the_old_rows_r
     )
     monkeypatch.setattr(ci_path_filter, "JOBS", jobs)
     assert guard.engine_boundary(_REPO, seeded) == []
-    assert ci_path_filter.classify([f"crates/{OUTSIDE}/src/lib.rs"]) == ALL
+    assert ci_path_filter.classify([f"crates/{OUTSIDE}/src/lib.rs"]) == BUILD
 
 
 def test_an_engine_crate_that_reads_outside_itself_must_run_the_engine_job(repo: Path) -> None:
@@ -846,3 +946,22 @@ def test_an_engine_crate_that_reads_outside_itself_must_run_the_engine_job(repo:
         "crates/repark-types/src/seeded.rs:1: names '../../../docs/notes/table.json'; a change "
         "to docs/notes/table.json would skip the engine job (scripts/ci_path_filter.py JOBS)"
     ]
+
+
+def test_a_pull_request_diffs_from_the_commit_it_was_merged_onto(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opened_on = _git(repo, "rev-parse", "HEAD").strip()
+    _git(repo, "checkout", "-q", "-b", "feature")
+    _write(repo, "task/ledgers/staging/x-ledger.md", "# x\n\nmore\n")
+    branch = _commit(repo, "records only")
+    _git(repo, "checkout", "-q", "main")
+    _write(repo, "crates/repark-core/src/lib.rs", "pub fn g() {}\n")
+    _commit(repo, "the base moves by a Rust change")
+    _git(repo, "merge", "-q", "--no-ff", "-m", "merge", branch)
+    merge = _git(repo, "rev-parse", "HEAD").strip()
+    monkeypatch.chdir(repo)
+    assert ci_path_filter.classify(ci_path_filter.changed_paths(opened_on, merge)) == BOTH
+    paths = ci_path_filter.changed_paths(f"{merge}^1", merge)
+    assert paths == ["task/ledgers/staging/x-ledger.md"]
+    assert ci_path_filter.classify(paths) == NEITHER

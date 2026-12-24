@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 10
     outputs:
       rust: ${{ steps.diff.outputs.rust }}
+      rust_reads: ${{ steps.diff.outputs.rust_reads }}
+      rust_reads_paths: ${{ steps.diff.outputs.rust_reads_paths }}
       python_wheel: ${{ steps.diff.outputs.python_wheel }}
       engine: ${{ steps.diff.outputs.engine }}
     steps:
@@ -34,7 +36,7 @@ jobs:
           sparse-checkout: scripts
       - id: diff
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: python3 scripts/ci_path_filter.py --base "$BASE" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
@@ -95,6 +97,9 @@ jobs:
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      archive: ${{ steps.archive.outputs.artifact-id }}
+      digest: ${{ steps.archive.outputs.artifact-digest }}
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -123,21 +128,23 @@ jobs:
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f  # v2
         with:
           tool: cargo-nextest@0.9.143
+      - name: strip the symbol tables of the test binaries
+        run: make rust-test-strip
       - name: build the test archive
         run: make rust-test-archive NEXTEST_ARCHIVE="$RUNNER_TEMP/workspace-tests.tar.zst"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: archive
+        with:
+          path: ${{ runner.temp }}/workspace-tests.tar.zst
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
       - name: doctests
         run: python3 scripts/run_doctests.py
       # This gate needs the test binaries from this job. It keeps every matrix.rs test citation
       # live and mirrors `make check-matrix-test-liveness`.
       - name: matrix test-name liveness
         run: ./scripts/check_matrix_test_liveness.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: rust-tests
-          path: ${{ runner.temp }}/workspace-tests.tar.zst
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
       - name: Rust build measurements
         if: always() && steps.dependencies.outcome == 'success'
         env:
@@ -152,14 +159,17 @@ jobs:
           save: ${{ steps.dependencies.outputs.save }}
 
   rust-test-run:
-    name: Rust test run (workspace, partition ${{ matrix.partition }} of 3)
+    name: Rust test run (workspace, partition ${{ matrix.partition }} of 8)
     needs: rust-test
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
-        partition: [1, 2, 3]
+        partition: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -170,14 +180,57 @@ jobs:
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
         with:
           tool: cargo-nextest@0.9.143
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: rust-tests
-          path: ${{ runner.temp }}/rust-tests
+      - name: download the test archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ needs.rust-test.outputs.archive }}
+          DIGEST: ${{ needs.rust-test.outputs.digest }}
+        run: python3 scripts/ci_artifact_fetch.py "$ARCHIVE" "$DIGEST" "$RUNNER_TEMP/workspace-tests.tar.zst"
       - name: test
         env:
           PARTITION: ${{ matrix.partition }}
-        run: make rust-test-partition NEXTEST_ARCHIVE="$RUNNER_TEMP/rust-tests/workspace-tests.tar.zst" TEST_PARTITION="$PARTITION/3"
+        run: make rust-test-partition NEXTEST_ARCHIVE="$RUNNER_TEMP/workspace-tests.tar.zst" TEST_PARTITION="$PARTITION/8"
+
+  rust-reads:
+    name: Rust test run (the binaries that read the changed files)
+    needs: changes
+    if: needs.changes.outputs.rust == 'false' && needs.changes.outputs.rust_reads == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: free runner disk
+        run: |
+          df -h /
+          sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+      - uses: ./.github/actions/rust-cache
+        id: dependencies
+        with:
+          family: test
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+        with:
+          tool: cargo-nextest@0.9.143
+      - name: test
+        env:
+          READS: ${{ needs.changes.outputs.rust_reads_paths }}
+        run: make rust-test-reads
+      - name: Rust build measurements
+        if: always() && steps.dependencies.outcome == 'success'
+        env:
+          CACHE_HIT: ${{ steps.dependencies.outputs.cache-hit }}
+        run: python3 scripts/ci_build_metrics.py
 
   engine:
     name: engine crates (fmt + clippy + test)
@@ -289,7 +342,7 @@ jobs:
 
   rust-test-gate:
     name: Rust test (workspace)
-    needs: [changes, rust-test, rust-test-run, engine, engine-bridge]
+    needs: [changes, rust-test, rust-test-run, rust-reads, engine, engine-bridge]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -299,6 +352,8 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           RUN: ${{ needs.rust-test.result }}
           PARTITIONS: ${{ needs.rust-test-run.result }}
+          READS: ${{ needs.changes.outputs.rust_reads }}
+          READS_RUN: ${{ needs.rust-reads.result }}
           ENGINE: ${{ needs.changes.outputs.engine }}
           ENGINE_RUN: ${{ needs.engine.result }}
           BRIDGE_RUN: ${{ needs.engine-bridge.result }}
@@ -309,13 +364,34 @@ jobs:
           if [ "$ENGINE" != "false" ] && { [ "$ENGINE" != "true" ] || [ "$ENGINE_RUN" != "success" ] || [ "$BRIDGE_RUN" != "success" ]; }; then
             echo "engine=$ENGINE engine-run=$ENGINE_RUN bridge-run=$BRIDGE_RUN"; exit 1
           fi
-          if [ "$RUST" = "false" ]; then
+          if [ "$RUST" = "false" ] && [ "$READS" = "false" ]; then
             echo "no path the Rust jobs read changed"; exit 0
           fi
+          if [ "$RUST" = "false" ] && [ "$READS" = "true" ] && [ "$READS_RUN" = "success" ]; then
+            echo "rust-reads succeeded"; exit 0
+          fi
           if [ "$RUST" != "true" ] || [ "$RUN" != "success" ] || [ "$PARTITIONS" != "success" ]; then
-            echo "rust=$RUST rust-test=$RUN rust-test-run=$PARTITIONS"; exit 1
+            echo "rust=$RUST rust-test=$RUN rust-test-run=$PARTITIONS rust_reads=$READS rust-reads=$READS_RUN"; exit 1
           fi
           echo "rust-test and every rust-test-run partition succeeded"
+
+  cache-prune:
+    name: Prune the Rust build caches this push superseded
+    needs: [rust-lint, rust-test, engine, engine-bridge]
+    if: always() && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: delete each family's builds older than its newest on this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci_cache_prune.py --family lint --family test --family engine --family engine-bridge
 
   guards:
     # The display name is a required status check in branch protection — keyed by this exact
@@ -368,7 +444,7 @@ jobs:
         run: python3 scripts/check_map_size.py
       - name: Archived evidence integrity
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && format('{0}^1', github.sha) || github.event.before }}
         run: python3 scripts/check_history.py --base "$BASE_SHA"
       - name: live-document guard (check_docs_compaction)
         run: python3 scripts/check_docs_compaction.py
