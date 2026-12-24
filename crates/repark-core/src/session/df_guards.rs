@@ -170,6 +170,7 @@ pub(super) fn apply_df_54_1_config_guards(config: &mut SessionConfig) {
     optimizer.enable_aggregate_dynamic_filter_pushdown = false;
     optimizer.enable_join_dynamic_filter_pushdown = false;
     optimizer.enable_topk_aggregation = false;
+    optimizer.enable_window_limits = false;
     config.options_mut().execution.max_spill_file_size_bytes = 0;
 }
 

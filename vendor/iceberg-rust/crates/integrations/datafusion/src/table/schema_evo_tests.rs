@@ -871,6 +871,7 @@ async fn test_scan_reads_only_the_projected_column() {
         vec!["name".to_string()],
         None,
         crate::physical_plan::scan::ScanKnobs::default(),
+        None,
     )
     .await
     .expect("open the scan stream")

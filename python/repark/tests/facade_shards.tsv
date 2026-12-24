@@ -492,6 +492,7 @@ python/repark/tests/session/test_temp_view_session_settings_1.py	6	42.381
 python/repark/tests/session/test_temp_view_session_settings_2.py	3	37.710
 python/repark/tests/session/test_threaded_collect_segv_1.py	5	3.450
 python/repark/tests/session/test_version_ssot.py	3	0.004
+python/repark/tests/session/test_window_limit_frames_1.py	8	0
 python/repark/tests/sql/test_decimal_double_coercion_1.py	1	12.195
 python/repark/tests/sql/test_decimal_double_coercion_2.py	2	14.329
 python/repark/tests/sql/test_decimal_double_coercion_2_delta.py	7	5.160

@@ -259,6 +259,7 @@ async fn single_stream_scan_builder_receives_row_selection_knob() {
             row_selection_enabled: true,
             ..Default::default()
         },
+        None,
     )
     .expect("scan on");
     assert!(scan_on.row_selection_enabled());
@@ -273,6 +274,7 @@ async fn single_stream_scan_builder_receives_row_selection_knob() {
             row_selection_enabled: false,
             ..Default::default()
         },
+        None,
     )
     .expect("scan off");
     assert!(!scan_off.row_selection_enabled());

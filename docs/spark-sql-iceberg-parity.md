@@ -5637,6 +5637,38 @@ still open is `isModifiable`.
   the umbrella key, by name returns the engine to DataFusion's default, which is on, and the wrong rows with
   it (measured on both doors; a bare `RESET`, `RESET ALL` and `spark.conf.unset` leave the filter off): card
   NAN-MINMAX-RESET-1. Restoring the filter for joins that do not match NULL is open.
+
+  Since 2026-12-24 a RePark session also keeps DataFusion from pushing a limit below a window
+  (`datafusion.optimizer.enable_window_limits = false`, `df_guards.rs`). Two rules of DataFusion 54.1.0 meet
+  there. For a `ROWS` frame whose end is not `UNBOUNDED FOLLOWING`, the first gives the sort below the window
+  the limit as a fetch, grown by the rows the frame reads ahead. The second (`enable_topk_repartition`)
+  copies a sort that has a fetch to the input side of the hash repartition under it, where it runs once for
+  each input partition and keeps that partition's first rows over all keys. That serves one top-N over the
+  whole result and not a window: a window partition can receive some of its rows and not the rows between
+  them, and a `LIMIT` without `ORDER BY` returns rows whose window value lost rows. Measured on the
+  published 1.5.13 and on `staging`, on both doors, over two Parquet files:
+  `sum(id) OVER (PARTITION BY k ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) ... LIMIT 9` returned
+  wrong sums in 1 to 5 of every 10 runs, a `FOLLOWING` frame and a running `ROWS UNBOUNDED PRECEDING` sum the
+  same, and so did `limit`, `take`, `head` and `toPandas` of a frame with `rowsBetween`. Through the
+  DataFrame API it is wider: `row_number`, `rank`, `lag` and a `sum` over
+  `Window.partitionBy(...).orderBy(...)` with no `rowsBetween` were wrong under `limit(9)` in 6 to 10 of 20
+  runs on four processors (1.5.13). Over Iceberg tables the SQL statement was wrong in 8 and 9 of 12 runs,
+  and on `staging` ten runs of `INSERT ... SELECT ... LIMIT 9` into an Iceberg table stored 24 wrong sums
+  of 90. The statement without the limit was right, and so were, in SQL, `row_number`, `lag`, `lead` and a
+  running sum with their default frame; a window without `PARTITION BY`; an input read as one partition;
+  the `ta` indicators; and `show()`. With either switch off alone the four `ROWS` frames are right (30 runs
+  each on four processors); RePark turns off the first, so that no sort below a window carries a fetch for
+  another rule to copy. Every cell then gives the values Spark 4.1.2 gives
+  *(oracle: measured live 2026-12-24)*. Pins: `session/tests/df_guard.rs` and
+  `python/repark/tests/session/test_window_limit_frames_1.py`. What it costs, measured on a release build
+  with the switch on against off: a moving sum under `LIMIT 20` takes 0.22 s where it took 0.10 s over 15
+  million rows, and 0.53 s and 4.2 GiB where it took 0.13 s and 1.4 GiB over 60 million; a window without
+  `PARTITION BY`, which was right, loses the shortcut too (0.14 s where it took 0.06 s). A user opts back in
+  with the key. `RESET` of the key by name returns the engine to DataFusion's default, which is on, and the
+  wrong values with it (measured on both doors; on the Spark door a bare `RESET`, `RESET ALL` and
+  `spark.conf.unset` leave it off): card NAN-MINMAX-RESET-1. Keeping the limit and turning off only the copy
+  under the repartition is open: it first needs proof that nothing else reads the fetch of a sort below a
+  window as one top-N over the whole result.
 - **spark** — Spark 4.1.2 reads the NaN rows of the same files, answers `max` NaN and `min` 1.0, and writes the NaN
   rows back. *(oracle: measured live 2026-11-13, `task/wo/nan-minmax-1/evidence/step0/`.)*
 - **Still unlike Spark** (each cell below that main answered as Spark did, it answered so only by reading NaN as a

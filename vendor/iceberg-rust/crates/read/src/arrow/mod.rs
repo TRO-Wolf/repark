@@ -51,6 +51,7 @@ pub mod read_metrics;
 mod reader;
 pub mod record_batch_predicate;
 pub mod record_batch_transformer;
+mod row_cap;
 pub(crate) mod row_filter_plan;
 mod value;
 
