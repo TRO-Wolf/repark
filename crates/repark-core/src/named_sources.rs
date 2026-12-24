@@ -198,6 +198,7 @@ impl NamedSource {
     }
 
     #[allow(clippy::missing_errors_doc)]
+    #[cfg_attr(not(feature = "postgres"), allow(clippy::unused_async))]
     pub async fn ping(&self) -> Result<()> {
         #[cfg(feature = "postgres")]
         if let Some(source) = &self.postgres {
@@ -280,6 +281,7 @@ impl ReparkSession {
             })
     }
 
+    #[cfg_attr(not(feature = "postgres"), allow(clippy::unused_self))]
     fn named_source(&self, spec: &SourceSpec) -> NamedSource {
         NamedSource {
             name: spec.identity.name.clone(),
