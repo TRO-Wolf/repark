@@ -311,23 +311,6 @@ pub trait CatalogBuilder: Default + Debug + Send + Sync {
     ///
     /// The catalog builds every FileIO instance from `storage_factory` instead of from the
     /// default factory.
-    ///
-    /// # Example
-    ///
-    /// ```rust,ignore
-    /// use iceberg::CatalogBuilder;
-    /// use iceberg::io::StorageFactory;
-    /// use iceberg_storage_opendal::OpenDalStorageFactory;
-    /// use std::sync::Arc;
-    ///
-    /// let catalog = MyCatalogBuilder::default()
-    ///     .with_storage_factory(Arc::new(OpenDalStorageFactory::S3 {
-    ///         configured_scheme: "s3a".to_string(),
-    ///         customized_credential_load: None,
-    ///     }))
-    ///     .load("my_catalog", props)
-    ///     .await?;
-    /// ```
     fn with_storage_factory(self, storage_factory: Arc<dyn StorageFactory>) -> Self;
 
     /// Create a new catalog instance.

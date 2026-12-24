@@ -7,7 +7,6 @@ exclude = [
   "target/**",
   ".venv/**",
   "vendor/iceberg-rust/Cargo.toml",
-  "vendor/iceberg-rust/crates/storage/opendal/Cargo.toml",
 ]
 
 [formatting]

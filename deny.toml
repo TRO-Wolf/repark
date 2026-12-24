@@ -20,14 +20,11 @@ ignore = [
   # RUSTSEC-2026-0195 unbounded namespace-declaration allocation in `NsReader`). The fixed version
   # is >=0.41.0 and is semver-unreachable from every entry path in this tree. Verified against the
   # live lockfile on 2026-08-18 with `cargo tree --workspace -i quick-xml@<v>` and a `cargo audit`
-  # run with these two ids un-ignored (6 findings = 3 copies x 2 advisories) — quick-xml enters
-  # THREE times:
+  # run with these two ids un-ignored:
   #   * 0.39.4 <- object_store 0.13.2 (requires ^0.39.0) <- datafusion 54.1.0
-  #   * 0.38.4 <- opendal 0.55.0 (requires ^0.38) <- the owned fork's iceberg-storage-opendal 0.9.1
-  #   * 0.37.5 <- reqsign 0.16.5 (requires ^0.37) <- opendal 0.55.0 / iceberg-storage-opendal 0.9.1
   # Exposure is DoS-only and the parser here only ever sees S3 API responses — XML authored by AWS
   # endpoints, not attacker-controlled input. Revisit at the next DataFusion-family bump (when
-  # object_store moves past ^0.39) and when the fork bumps opendal/reqsign. Tracked in task/todo.md.
+  # object_store moves past ^0.39). Tracked in task/todo.md.
   # Mirrored in .cargo/audit.toml.
   "RUSTSEC-2026-0194",
   "RUSTSEC-2026-0195",

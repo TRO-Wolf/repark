@@ -3,9 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use async_trait::async_trait;
 use aws_config::SdkConfig;
-use aws_credential_types::provider::{ProvideCredentials, SharedCredentialsProvider};
 use datafusion::execution::object_store::ObjectStoreUrl;
 use datafusion::prelude::SessionContext;
 use futures::StreamExt;
@@ -13,10 +11,11 @@ use iceberg::io::{
     S3_ACCESS_KEY_ID, S3_ENDPOINT, S3_PATH_STYLE_ACCESS, S3_REGION, S3_SECRET_ACCESS_KEY,
     S3_SESSION_TOKEN,
 };
-use object_store::CredentialProvider;
+use iceberg_storage_object_store::{
+    AwsSdkCredentials, S3ClientSettings, S3Credentials, S3Encryption, S3Transport, build_s3_client,
+};
 use object_store::ObjectStore;
 use object_store::ObjectStoreExt;
-use object_store::aws::{AmazonS3Builder, AwsCredential};
 use object_store::path::Path as ObjectPath;
 use url::Url;
 
@@ -322,41 +321,6 @@ pub(crate) async fn resolve_s3_prefix_for_read(
     }
 }
 
-/// Bridges the resolved `aws-config` credential provider into `object_store`.
-#[derive(Debug)]
-pub(crate) struct AwsConfigCredentialProvider {
-    inner: SharedCredentialsProvider,
-}
-
-impl AwsConfigCredentialProvider {
-    /// Wrap an already-resolved SDK credentials provider.
-    pub(crate) fn new(inner: SharedCredentialsProvider) -> Self {
-        Self { inner }
-    }
-}
-
-#[async_trait]
-impl CredentialProvider for AwsConfigCredentialProvider {
-    type Credential = AwsCredential;
-
-    /// Resolve the current AWS credentials from the wrapped chain and adapt them to `object_store`.
-    /// # Errors
-    /// Returns an `object_store` `Generic` error if the provider cannot supply credentials.
-    async fn get_credential(&self) -> object_store::Result<Arc<AwsCredential>> {
-        let credentials = self.inner.provide_credentials().await.map_err(|source| {
-            object_store::Error::Generic {
-                store: "S3",
-                source: Box::new(source),
-            }
-        })?;
-        Ok(Arc::new(AwsCredential {
-            key_id: credentials.access_key_id().to_string(),
-            secret_key: credentials.secret_access_key().to_string(),
-            token: credentials.session_token().map(str::to_string),
-        }))
-    }
-}
-
 /// Build an authenticated Amazon S3 store from the SDK config and an optional region.
 /// # Errors
 /// Returns [`Error::DataFusion`] if region, credentials, or the store builder fail.
@@ -387,26 +351,31 @@ pub(crate) fn build_amazon_s3_store(
              chain found no env vars, shared-credentials file, or instance role)"
         ))
     })?;
-    let bridge = Arc::new(AwsConfigCredentialProvider::new(credentials_provider));
-
-    let mut builder = AmazonS3Builder::new()
-        .with_bucket_name(bucket)
-        .with_region(region)
-        .with_credentials(bridge);
+    let mut settings = S3ClientSettings {
+        bucket: bucket.to_string(),
+        region,
+        endpoint: None,
+        virtual_hosted_style: false,
+        allow_http: false,
+        credentials: S3Credentials::Provider(Arc::new(AwsSdkCredentials::new(
+            credentials_provider,
+        ))),
+        encryption: S3Encryption::None,
+        transport: S3Transport::Engine,
+    };
     if let Some(config) = endpoint {
         if let Some(url) = &config.endpoint {
             let normalized = normalize_endpoint(url, config.ssl_enabled)?;
-            builder =
-                builder.with_allow_http(endpoint_allows_http(&normalized, config.ssl_enabled));
-            builder = builder.with_endpoint(normalized);
+            settings.allow_http = endpoint_allows_http(&normalized, config.ssl_enabled);
+            settings.endpoint = Some(normalized);
         } else if let Some(ssl_enabled) = config.ssl_enabled {
-            builder = builder.with_allow_http(!ssl_enabled);
+            settings.allow_http = !ssl_enabled;
         }
         if let Some(path_style) = config.path_style_access {
-            builder = builder.with_virtual_hosted_style_request(!path_style);
+            settings.virtual_hosted_style = !path_style;
         }
     }
-    let store = builder.build().map_err(|source| {
+    let store = build_s3_client(&settings).map_err(|source| {
         Error::DataFusion(format!(
             "failed to build s3 store for bucket '{bucket}': {source}"
         ))
@@ -438,6 +407,8 @@ pub(crate) fn register_bucket_store(
 mod tests {
     use super::*;
     use aws_credential_types::Credentials;
+    use aws_credential_types::provider::SharedCredentialsProvider;
+    use object_store::CredentialProvider;
     use object_store::PutPayload;
     use object_store::memory::InMemory;
 
@@ -917,7 +888,7 @@ mod tests {
     #[tokio::test]
     async fn credential_bridge_maps_static_credentials() {
         // The adapter must surface the wrapped provider's key/secret/token as an `AwsCredential`.
-        let bridge = AwsConfigCredentialProvider::new(static_provider());
+        let bridge = AwsSdkCredentials::new(static_provider());
         let credential = bridge
             .get_credential()
             .await
