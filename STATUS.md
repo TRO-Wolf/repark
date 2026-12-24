@@ -25,11 +25,12 @@ quarter-end flags on every date in the default 2025–2035 range. Both engines
 did this. Check the [calendar independently](docs/cutover/silver-exposure.md#calendar-check)
 before trusting an equal replay. Actual deployment and historical exposure remain unknown.
 
-**`e6f3a0eb8` is the second candidate for `main`.** It is `staging` with the 20 merges
-since the first candidate, `04e1841b5`, which #1676 promoted on December 23. The release
-owner approved this promotion on December 24, on condition that the candidate's checks
-pass, so that the AWS acceptance workflow, which runs only from `main`, can run these
-merges. They passed. Nothing is published and no label changes. Both candidates hold the
+**`main` holds the second candidate, `e6f3a0eb8`, since December 24** (#1698). It is
+`staging` with the 20 merges since the first candidate, `04e1841b5`, which #1676 promoted
+on December 23. The release owner approved this promotion on condition that the
+candidate's checks pass, so that the AWS acceptance workflow, which runs only from `main`,
+can run these merges. They passed, and the pull request into `main` ran every check again
+on all twenty. Nothing is published and no label changes. Both candidates hold the
 [branch fix](docs/cutover/branch-merge-2026-12-21.md). The second one's hosted wheel gave
 the expected verdict in all 923 M0 cases; of the 358 branch scripts 342 give Spark's
 result, both engines refuse 16, and none differs.
@@ -44,9 +45,10 @@ yet. `7681a8f07` and v1.5.13 can skip branch-only rows
 during a copy-on-write MERGE with unmatched-source actions. Keep affected writes
 paused or on verified Spark for released builds, including during rollback.
 
-**A statement that keeps many S3 files open does not end**, on both candidates. On the S3
-stand-in an INSERT into a table of 192 bucket partitions did not end in 90 seconds; with
-96 it took less than two. It is not measured on AWS. #1688 fixes it and is in neither.
+**A statement that keeps many S3 files open does not end**, on both candidates and so on
+`main`. On the S3 stand-in an INSERT into a table of 192 bucket partitions did not end in
+90 seconds; with 96 it took less than two. It is not measured on AWS. #1688 fixes it on
+`staging`, where the same INSERT takes 0.2 seconds, and is in neither candidate.
 
 **Keep affected DataFrame decimal filters on Spark for released builds.** With `d` set to
 `DECIMAL(10,2) 0.30` or `DOUBLE 0.3`, `F.expr("d = 0.1 + 0.2")` lost the
