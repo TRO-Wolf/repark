@@ -197,7 +197,8 @@ def test_min_and_max_over_both_zeros_keep_the_declared_sign(
                 functions.min("d"), functions.max("d"), functions.min("f"), functions.max("f")
             )
         )
-    assert rows == [["-0.0", "0.0", "-0.0", "0.0"]]
+    first_zero = [["0.0", "0.0", "0.0", "0.0"]]
+    assert rows == ([["-0.0", "0.0", "-0.0", "0.0"]] if route == "native" else first_zero)
 
 
 def test_the_pins_cover_the_moved_rows() -> None:

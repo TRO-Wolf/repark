@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 use std::collections::VecDeque;
 use std::sync::Arc;
 
-use arrow::array::{Array, ArrayRef, AsArray};
+use arrow::array::{Array, ArrayRef, AsArray, BooleanArray, PrimitiveArray};
 use arrow::compute::cast;
 use arrow::datatypes::{ArrowPrimitiveType, DataType, FieldRef, Float32Type, Float64Type};
 use datafusion::common::{Result, ScalarValue};
@@ -13,7 +13,7 @@ use datafusion::logical_expr::function::{
 };
 use datafusion::logical_expr::utils::AggregateOrderSensitivity;
 use datafusion::logical_expr::{
-    Accumulator, AggregateUDF, AggregateUDFImpl, Expr, GroupsAccumulator, ReversedUDAF,
+    Accumulator, AggregateUDF, AggregateUDFImpl, EmitTo, Expr, GroupsAccumulator, ReversedUDAF,
     SetMonotonicity, Signature, StatisticsArgs,
 };
 
@@ -110,14 +110,24 @@ impl AggregateUDFImpl for SparkExtreme {
     }
 
     fn groups_accumulator_supported(&self, args: AccumulatorArgs) -> bool {
-        !is_float(args.return_field.data_type()) && self.inner.groups_accumulator_supported(args)
+        is_float(args.return_field.data_type()) || self.inner.groups_accumulator_supported(args)
     }
 
     fn create_groups_accumulator(
         &self,
         args: AccumulatorArgs,
     ) -> Result<Box<dyn GroupsAccumulator>> {
-        self.inner.create_groups_accumulator(args)
+        match args.return_field.data_type() {
+            DataType::Float64 => Ok(Box::new(FloatExtremeGroups::<Float64Type>::new(
+                self.kind,
+                DataType::Float64,
+            ))),
+            DataType::Float32 => Ok(Box::new(FloatExtremeGroups::<Float32Type>::new(
+                self.kind,
+                DataType::Float32,
+            ))),
+            _ => self.inner.create_groups_accumulator(args),
+        }
     }
 
     fn create_sliding_accumulator(&self, args: AccumulatorArgs) -> Result<Box<dyn Accumulator>> {
@@ -259,6 +269,95 @@ where
 
     fn size(&self) -> usize {
         std::mem::size_of_val(self)
+    }
+}
+
+#[derive(Debug)]
+struct FloatExtremeGroups<T: ArrowPrimitiveType + std::fmt::Debug> {
+    kind: Kind,
+    data_type: DataType,
+    values: Vec<Option<T::Native>>,
+}
+
+impl<T: ArrowPrimitiveType + std::fmt::Debug> FloatExtremeGroups<T>
+where
+    T::Native: SparkFloat,
+{
+    fn new(kind: Kind, data_type: DataType) -> Self {
+        Self {
+            kind,
+            data_type,
+            values: Vec::new(),
+        }
+    }
+
+    fn absorb(
+        &mut self,
+        values: &ArrayRef,
+        group_indices: &[usize],
+        opt_filter: Option<&BooleanArray>,
+        total_num_groups: usize,
+    ) -> Result<()> {
+        self.values.resize(total_num_groups, None);
+        let array = typed(values, &self.data_type)?;
+        let array = array.as_primitive::<T>();
+        for (row, group) in group_indices.iter().copied().enumerate() {
+            let selected =
+                opt_filter.is_none_or(|filter| filter.is_valid(row) && filter.value(row));
+            if !selected || array.is_null(row) {
+                continue;
+            }
+            let value = array.value(row);
+            match self.values[group] {
+                Some(current) if spark_order(value, current) != self.kind.wanted() => {}
+                _ => self.values[group] = Some(value),
+            }
+        }
+        Ok(())
+    }
+}
+
+impl<T: ArrowPrimitiveType + std::fmt::Debug> GroupsAccumulator for FloatExtremeGroups<T>
+where
+    T::Native: SparkFloat,
+{
+    fn update_batch(
+        &mut self,
+        values: &[ArrayRef],
+        group_indices: &[usize],
+        opt_filter: Option<&BooleanArray>,
+        total_num_groups: usize,
+    ) -> Result<()> {
+        self.absorb(&values[0], group_indices, opt_filter, total_num_groups)
+    }
+
+    fn evaluate(&mut self, emit_to: EmitTo) -> Result<ArrayRef> {
+        let taken = emit_to.take_needed(&mut self.values);
+        Ok(Arc::new(
+            taken
+                .into_iter()
+                .collect::<PrimitiveArray<T>>()
+                .with_data_type(self.data_type.clone()),
+        ))
+    }
+
+    fn state(&mut self, emit_to: EmitTo) -> Result<Vec<ArrayRef>> {
+        Ok(vec![self.evaluate(emit_to)?])
+    }
+
+    fn merge_batch(
+        &mut self,
+        values: &[ArrayRef],
+        group_indices: &[usize],
+        opt_filter: Option<&BooleanArray>,
+        total_num_groups: usize,
+    ) -> Result<()> {
+        self.absorb(&values[0], group_indices, opt_filter, total_num_groups)
+    }
+
+    fn size(&self) -> usize {
+        std::mem::size_of_val(self)
+            + self.values.capacity() * std::mem::size_of::<Option<T::Native>>()
     }
 }
 

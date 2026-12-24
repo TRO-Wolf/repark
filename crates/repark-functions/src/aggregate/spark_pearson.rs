@@ -1,7 +1,7 @@
 use std::collections::VecDeque;
 use std::sync::Arc;
 
-use arrow::array::{Array, ArrayRef, AsArray};
+use arrow::array::{Array, ArrayRef, AsArray, BooleanArray, Float64Array, PrimitiveArray};
 use arrow::compute::cast;
 use arrow::datatypes::{DataType, Field, FieldRef, Float64Type};
 use datafusion::common::{Result, ScalarValue};
@@ -9,7 +9,9 @@ use datafusion::functions_aggregate::correlation::corr_udaf;
 use datafusion::functions_aggregate::regr::regr_r2_udaf;
 use datafusion::logical_expr::function::{AccumulatorArgs, StateFieldsArgs};
 use datafusion::logical_expr::utils::format_state_name;
-use datafusion::logical_expr::{Accumulator, AggregateUDF, AggregateUDFImpl, Signature};
+use datafusion::logical_expr::{
+    Accumulator, AggregateUDF, AggregateUDFImpl, EmitTo, GroupsAccumulator, Signature,
+};
 
 #[must_use]
 pub fn corr_spark_udaf() -> Arc<AggregateUDF> {
@@ -82,6 +84,20 @@ impl AggregateUDFImpl for SparkPearson {
         Ok(Box::new(PearsonFrame {
             kind: self.kind,
             rows: VecDeque::new(),
+        }))
+    }
+
+    fn groups_accumulator_supported(&self, args: AccumulatorArgs) -> bool {
+        !args.is_distinct
+    }
+
+    fn create_groups_accumulator(
+        &self,
+        _args: AccumulatorArgs,
+    ) -> Result<Box<dyn GroupsAccumulator>> {
+        Ok(Box::new(PearsonGroups {
+            kind: self.kind,
+            moments: Vec::new(),
         }))
     }
 }
@@ -185,6 +201,28 @@ fn result(value: Option<f64>) -> ScalarValue {
     ScalarValue::Float64(value)
 }
 
+fn state_columns(states: &[ArrayRef]) -> Result<Vec<ArrayRef>> {
+    states.iter().map(float_column).collect()
+}
+
+fn state_row(columns: &[&PrimitiveArray<Float64Type>], index: usize) -> Option<Moments> {
+    if columns.iter().any(|column| column.is_null(index)) {
+        return None;
+    }
+    Some(Moments {
+        n: columns[0].value(index),
+        x_avg: columns[1].value(index),
+        y_avg: columns[2].value(index),
+        ck: columns[3].value(index),
+        x_mk: columns[4].value(index),
+        y_mk: columns[5].value(index),
+    })
+}
+
+fn selected(opt_filter: Option<&BooleanArray>, row: usize) -> bool {
+    opt_filter.is_none_or(|filter| filter.is_valid(row) && filter.value(row))
+}
+
 #[derive(Debug)]
 struct PearsonAccumulator {
     kind: Kind,
@@ -197,27 +235,15 @@ impl Accumulator for PearsonAccumulator {
     }
 
     fn merge_batch(&mut self, states: &[ArrayRef]) -> Result<()> {
-        let columns = states
-            .iter()
-            .map(float_column)
-            .collect::<Result<Vec<_>>>()?;
+        let columns = state_columns(states)?;
         let columns: Vec<_> = columns
             .iter()
             .map(AsArray::as_primitive::<Float64Type>)
             .collect();
         for index in 0..columns[0].len() {
-            if columns.iter().any(|column| column.is_null(index)) {
-                continue;
+            if let Some(part) = state_row(&columns, index) {
+                self.moments.merge(&part);
             }
-            let part = Moments {
-                n: columns[0].value(index),
-                x_avg: columns[1].value(index),
-                y_avg: columns[2].value(index),
-                ck: columns[3].value(index),
-                x_mk: columns[4].value(index),
-                y_mk: columns[5].value(index),
-            };
-            self.moments.merge(&part);
         }
         Ok(())
     }
@@ -284,5 +310,94 @@ impl PearsonFrame {
             moments.update(*x, *y);
         }
         moments
+    }
+}
+
+#[derive(Debug)]
+struct PearsonGroups {
+    kind: Kind,
+    moments: Vec<Moments>,
+}
+
+impl GroupsAccumulator for PearsonGroups {
+    fn update_batch(
+        &mut self,
+        values: &[ArrayRef],
+        group_indices: &[usize],
+        opt_filter: Option<&BooleanArray>,
+        total_num_groups: usize,
+    ) -> Result<()> {
+        self.moments.resize(total_num_groups, Moments::default());
+        let left = float_column(&values[0])?;
+        let right = float_column(&values[1])?;
+        let left = left.as_primitive::<Float64Type>();
+        let right = right.as_primitive::<Float64Type>();
+        for (row, group) in group_indices.iter().copied().enumerate() {
+            if selected(opt_filter, row) && left.is_valid(row) && right.is_valid(row) {
+                self.moments[group].update(left.value(row), right.value(row));
+            }
+        }
+        Ok(())
+    }
+
+    fn evaluate(&mut self, emit_to: EmitTo) -> Result<ArrayRef> {
+        let taken = emit_to.take_needed(&mut self.moments);
+        Ok(Arc::new(
+            taken
+                .iter()
+                .map(|moments| moments.evaluate(self.kind))
+                .collect::<Float64Array>(),
+        ))
+    }
+
+    fn state(&mut self, emit_to: EmitTo) -> Result<Vec<ArrayRef>> {
+        let taken = emit_to.take_needed(&mut self.moments);
+        let parts: [fn(&Moments) -> f64; 6] = [
+            |moments| moments.n,
+            |moments| moments.x_avg,
+            |moments| moments.y_avg,
+            |moments| moments.ck,
+            |moments| moments.x_mk,
+            |moments| moments.y_mk,
+        ];
+        Ok(parts
+            .iter()
+            .map(|part| {
+                Arc::new(
+                    taken
+                        .iter()
+                        .map(|moments| Some(part(moments)))
+                        .collect::<Float64Array>(),
+                ) as ArrayRef
+            })
+            .collect())
+    }
+
+    fn merge_batch(
+        &mut self,
+        values: &[ArrayRef],
+        group_indices: &[usize],
+        opt_filter: Option<&BooleanArray>,
+        total_num_groups: usize,
+    ) -> Result<()> {
+        self.moments.resize(total_num_groups, Moments::default());
+        let columns = state_columns(values)?;
+        let columns: Vec<_> = columns
+            .iter()
+            .map(AsArray::as_primitive::<Float64Type>)
+            .collect();
+        for (row, group) in group_indices.iter().copied().enumerate() {
+            if !selected(opt_filter, row) {
+                continue;
+            }
+            if let Some(part) = state_row(&columns, row) {
+                self.moments[group].merge(&part);
+            }
+        }
+        Ok(())
+    }
+
+    fn size(&self) -> usize {
+        std::mem::size_of_val(self) + self.moments.capacity() * std::mem::size_of::<Moments>()
     }
 }

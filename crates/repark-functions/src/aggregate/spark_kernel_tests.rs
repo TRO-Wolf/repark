@@ -300,3 +300,69 @@ async fn corr_and_regr_r2_window_frames_recompute_each_frame() {
         ]
     );
 }
+
+const GROUPS: &str = "(VALUES (1, CAST('0.0' AS DOUBLE), CAST(1.0 AS DOUBLE)), \
+    (1, CAST('-0.0' AS DOUBLE), CAST(2.0 AS DOUBLE)), (1, CAST('NaN' AS DOUBLE), CAST(4.0 AS DOUBLE)), \
+    (2, CAST(NULL AS DOUBLE), CAST(1.0 AS DOUBLE)), (2, CAST(NULL AS DOUBLE), CAST(2.0 AS DOUBLE)), \
+    (3, CAST('-0.0' AS DOUBLE), CAST(5.0 AS DOUBLE)), (3, CAST('0.0' AS DOUBLE), CAST(6.0 AS DOUBLE)), \
+    (3, CAST(4.0 AS DOUBLE), CAST(8.0 AS DOUBLE))) AS t(g, x, y)";
+
+const MEASURES: &str = "min(x) AS a, max(x) AS b, min(z) AS c, \
+    max(z) AS d, corr(x, y) AS e, regr_r2(y, x) AS f, collect_list(x) AS h, \
+    array_agg(x) AS k";
+
+#[tokio::test]
+async fn grouped_kernels_answer_what_each_group_answers_alone() {
+    let floated = format!("(SELECT g, x, y, CAST(x AS FLOAT) AS z FROM {GROUPS})");
+    let grouped = answer(&format!(
+        "SELECT g, {MEASURES} FROM {floated} GROUP BY g ORDER BY g"
+    ))
+    .await;
+    let mut alone = Vec::new();
+    for group in 1..=3 {
+        alone.extend(
+            answer(&format!(
+                "SELECT {group}, {MEASURES} FROM {floated} WHERE g = {group}"
+            ))
+            .await,
+        );
+    }
+    assert_eq!(grouped, alone);
+    assert!(
+        grouped[0].starts_with("1 | 0.0 | NaN | 0.0 | NaN | NaN"),
+        "{}",
+        grouped[0]
+    );
+    assert_eq!(
+        grouped[1],
+        "2 | NULL | NULL | NULL | NULL | NULL | NULL | [] | []"
+    );
+    assert!(
+        grouped[2].starts_with("3 | -0.0 | 4.0 | -0.0 | 4.0"),
+        "{}",
+        grouped[2]
+    );
+}
+
+#[tokio::test]
+async fn an_empty_window_frame_collects_an_empty_list() {
+    let frame = "OVER (ORDER BY i ROWS BETWEEN 5 PRECEDING AND 4 PRECEDING)";
+    let rows = answer(&format!(
+        "SELECT i, collect_list(x) {frame} AS l, array_agg(x) {frame} AS a \
+         FROM (VALUES (1, CAST(1.0 AS DOUBLE)), (2, CAST(2.0 AS DOUBLE)), (3, CAST(3.0 AS DOUBLE)), \
+         (4, CAST(4.0 AS DOUBLE)), (5, CAST(5.0 AS DOUBLE)), (6, CAST(6.0 AS DOUBLE))) AS t(i, x) \
+         ORDER BY i"
+    ))
+    .await;
+    assert_eq!(
+        rows,
+        vec![
+            "1 | [] | []",
+            "2 | [] | []",
+            "3 | [] | []",
+            "4 | [] | []",
+            "5 | [1.0] | [1.0]",
+            "6 | [1.0, 2.0] | [1.0, 2.0]",
+        ]
+    );
+}

@@ -1,7 +1,12 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use arrow::array::{Array, ArrayRef, AsArray, PrimitiveArray, new_empty_array};
+use arrow::array::{
+    Array, ArrayRef, AsArray, BooleanArray, ListArray, PrimitiveArray, new_empty_array,
+};
+use arrow::buffer::OffsetBuffer;
+use arrow::compute::is_not_null;
+use arrow::compute::kernels::zip::zip;
 use arrow::datatypes::{ArrowPrimitiveType, DataType, Field, FieldRef, Float32Type, Float64Type};
 use datafusion::common::utils::SingleRowListArrayBuilder;
 use datafusion::common::{Result, ScalarValue};
@@ -11,7 +16,8 @@ use datafusion::logical_expr::function::{
 };
 use datafusion::logical_expr::utils::{AggregateOrderSensitivity, format_state_name};
 use datafusion::logical_expr::{
-    Accumulator, AggregateUDF, AggregateUDFImpl, ReversedUDAF, Signature, Volatility,
+    Accumulator, AggregateUDF, AggregateUDFImpl, EmitTo, GroupsAccumulator, ReversedUDAF,
+    Signature, Volatility,
 };
 
 #[must_use]
@@ -117,6 +123,109 @@ impl AggregateUDFImpl for SparkCollectList {
     fn supports_null_handling_clause(&self) -> bool {
         self.inner.inner().supports_null_handling_clause()
     }
+
+    fn groups_accumulator_supported(&self, args: AccumulatorArgs) -> bool {
+        self.inner.groups_accumulator_supported(AccumulatorArgs {
+            ignore_nulls: true,
+            ..args
+        })
+    }
+
+    fn create_groups_accumulator(
+        &self,
+        args: AccumulatorArgs,
+    ) -> Result<Box<dyn GroupsAccumulator>> {
+        Ok(Box::new(EmptyListGroups {
+            inner: self.inner.create_groups_accumulator(AccumulatorArgs {
+                ignore_nulls: true,
+                ..args
+            })?,
+        }))
+    }
+
+    fn default_value(&self, data_type: &DataType) -> Result<ScalarValue> {
+        empty_list_value(data_type)
+    }
+}
+
+fn empty_list_value(data_type: &DataType) -> Result<ScalarValue> {
+    match data_type {
+        DataType::List(field) => Ok(ScalarValue::List(Arc::new(ListArray::new(
+            Arc::clone(field),
+            OffsetBuffer::new_zeroed(1),
+            new_empty_array(field.data_type()),
+            None,
+        )))),
+        other => ScalarValue::try_from(other),
+    }
+}
+
+fn non_null_lists(lists: ArrayRef) -> Result<ArrayRef> {
+    let DataType::List(field) = lists.data_type() else {
+        return Ok(lists);
+    };
+    if lists.null_count() == 0 {
+        return Ok(lists);
+    }
+    let empty: ArrayRef = Arc::new(ListArray::new(
+        Arc::clone(field),
+        OffsetBuffer::new_zeroed(lists.len()),
+        new_empty_array(field.data_type()),
+        None,
+    ));
+    Ok(zip(&is_not_null(&lists)?, &lists, &empty)?)
+}
+
+struct EmptyListGroups {
+    inner: Box<dyn GroupsAccumulator>,
+}
+
+impl GroupsAccumulator for EmptyListGroups {
+    fn update_batch(
+        &mut self,
+        values: &[ArrayRef],
+        group_indices: &[usize],
+        opt_filter: Option<&BooleanArray>,
+        total_num_groups: usize,
+    ) -> Result<()> {
+        self.inner
+            .update_batch(values, group_indices, opt_filter, total_num_groups)
+    }
+
+    fn evaluate(&mut self, emit_to: EmitTo) -> Result<ArrayRef> {
+        non_null_lists(self.inner.evaluate(emit_to)?)
+    }
+
+    fn state(&mut self, emit_to: EmitTo) -> Result<Vec<ArrayRef>> {
+        self.inner.state(emit_to)
+    }
+
+    fn merge_batch(
+        &mut self,
+        values: &[ArrayRef],
+        group_indices: &[usize],
+        opt_filter: Option<&BooleanArray>,
+        total_num_groups: usize,
+    ) -> Result<()> {
+        self.inner
+            .merge_batch(values, group_indices, opt_filter, total_num_groups)
+    }
+
+    fn convert_to_state(
+        &self,
+        values: &[ArrayRef],
+        opt_filter: Option<&BooleanArray>,
+    ) -> Result<Vec<ArrayRef>> {
+        self.inner.convert_to_state(values, opt_filter)
+    }
+
+    fn supports_convert_to_state(&self) -> bool {
+        self.inner.supports_convert_to_state()
+    }
+
+    fn size(&self) -> usize {
+        self.inner.size() + std::mem::size_of_val(self)
+    }
 }
 
 #[derive(Debug)]
@@ -218,6 +327,10 @@ impl AggregateUDFImpl for SparkCollectSet {
 
     fn simplify(&self) -> Option<AggregateFunctionSimplification> {
         Some(super::spark_extreme::drop_distinct())
+    }
+
+    fn default_value(&self, data_type: &DataType) -> Result<ScalarValue> {
+        empty_list_value(data_type)
     }
 }
 

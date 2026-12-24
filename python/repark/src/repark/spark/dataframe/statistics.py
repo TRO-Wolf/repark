@@ -288,8 +288,12 @@ def _approx_quantile(
         if relative_error_value == 0.0
         else min(_INT_MAX, math.ceil(1.0 / relative_error_value))
     )
+    fields = frame.select(*columns).schema.fields
     measures = []
-    for index, name in enumerate(columns):
+    for index, (name, field) in enumerate(zip(columns, fields, strict=True)):
+        if not _is_numeric(field.dataType):
+            measures.append(spark_functions.percentile_approx(name, probs).alias(f"_q{index}"))
+            continue
         value = spark_functions.col(name).cast("double")
         valid = spark_functions.when(~spark_functions.isnan(value), value)
         measures.append(
@@ -302,6 +306,21 @@ def _approx_quantile(
         values = raw if raw is not None else []
         results.append([float("nan") if value is None else float(value) for value in values])
     return results[0] if single else results
+
+
+def _is_numeric(data_type: Any) -> bool:
+    from repark.spark.types import (
+        ByteType,
+        DecimalType,
+        DoubleType,
+        FloatType,
+        IntegerType,
+        LongType,
+        ShortType,
+    )
+
+    numeric = (ByteType, ShortType, IntegerType, LongType, FloatType, DoubleType, DecimalType)
+    return isinstance(data_type, numeric)
 
 
 def _null_as_zero(name: str) -> Any:

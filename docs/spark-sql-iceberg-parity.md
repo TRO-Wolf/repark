@@ -5428,11 +5428,13 @@ still open is `isModifiable`.
 - **Rationale** — FIXED 2026-11-12 (owner ruling G 2026-11-08; part 1 of PR B, rulings 2026-11-11 Q3/Q4 and
   2026-11-12 Q1–Q11). Float grouping and join keys are in the scoped v2 label (G3 of ICE-V2-FLAT-AWS-LABEL-1).
 
-### SIGNED-ZERO-KEYS-1-MINMAX — `min` / `max` over both zeros may return the other sign — **DECLARED 2026-11-08 (ruling G)**
+### SIGNED-ZERO-KEYS-1-MINMAX — `min` / `max` over both zeros may return the other sign — **DECLARED 2026-11-08 (ruling G); Spark door FIXED 2026-12-24 (SW2)**
 
 - **repark** — When the minimum or maximum of a FLOAT or DOUBLE column is a zero, RePark may return the other sign
   than Spark: RePark orders `-0.0` below `0.0`. Over the four zeros `0.0, -0.0, 0.0, -0.0`,
   `SELECT min(d), max(d)` answers `-0.0, 0.0` on the Spark SQL, typed and native doors (MM-1).
+  Since 2026-12-24 (SW2) the Spark SQL, `F.expr` and typed doors keep the first of equal values, as Spark does
+  (`0.0, 0.0` for MM-1); the native door still answers `-0.0, 0.0`.
 - **Apache Spark** — Spark returns the first zero it meets: `0.0, 0.0` over the same rows. The two values are equal
   under SQL comparison. *(oracle: recorded PySpark 4.1.2, 2026-11-12, step-0 cell MM-1.)*
 - **Pin** — `python/repark/tests/sql/test_signed_zero_keys_1.py::test_min_and_max_over_both_zeros_keep_the_declared_sign`.
@@ -5454,8 +5456,9 @@ still open is `isModifiable`.
   `task/wo/signed-zero-normalize-1/evidence/part-b/after/delta/legs-spark.jsonl`.)*
 - **SQL door** — The SQL `collect_set(x)` on RePark still returns both zeros, `[-0.0, 0.0]`. That is a
   function-internal comparison (`COLLECTION-FLOAT-EQ-1`), outside part 1.
-- **Pin** — `python/repark/tests/dataframe/test_group_agg.py::test_collect_set_keeps_one_zero_and_its_sign_is_the_declared_residue`
-  asserts one zero element and does not assert its sign. It keeps a non-zero control value.
+- **Pin** — `python/repark/tests/dataframe/test_group_agg.py::test_collect_set_keeps_one_zero_and_every_nan_row`
+  asserts one zero element and does not assert its sign. It keeps a non-zero control value. Since 2026-12-24 (SW2)
+  `collect_set` on the SQL and DataFrame doors keeps the first zero it meets, as Spark does.
 - **Rationale** — DECLARED by the owner on 2026-11-12, verbatim: "Go with the defaults on 1,2,4" (item 1: declare
   `F.collect_set`'s zero sign SIGN-ONLY beside MM-1, and the pin asserts one element). This is the same "first zero it
   meets" class that ruling G declared for `min` / `max`.
@@ -5474,8 +5477,10 @@ still open is `isModifiable`.
   holds for the DataFrame and SQL forms, under `local[1]` and `local[4]`, over one file, over four files and after
   `repartition(4)`. *(oracle: PySpark 4.1.2, measured 2026-11-13,
   `task/wo/signed-zero-normalize-1/evidence/part-b/after/delta/legs-spark.jsonl`.)*
-- **Pin** — `python/repark/tests/dataframe/test_group_agg.py::test_collect_set_keeps_one_zero_and_its_sign_is_the_declared_residue`
-  asserts RePark's declared answer: one canonical NaN element and the `1.5` control.
+- **Pin** — `python/repark/tests/dataframe/test_group_agg.py::test_collect_set_keeps_one_zero_and_every_nan_row`
+  asserts Spark's answer: one element per NaN row and the `1.5` control. **FIXED 2026-12-24 (SW2)**: `collect_set`
+  on the SQL and DataFrame doors keeps every NaN row apart, as Spark does, which closes card
+  `COLLECTSET-NAN-ELEMENTS-1`.
 - **Rationale** — DECLARED under the order author's rule for D3 (orchestrator, 2026-11-13): Spark's rule is not "NaNs
   separated by their bits", so RePark does not change code in part 1. Spark's answer counts NaN rows rather than
   values; matching it is card `COLLECTSET-NAN-ELEMENTS-1` (S3).
@@ -17559,11 +17564,11 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
 - **Rationale** — FIXED 2026-09-11 by DF-DESCRIBE-STR-1 (filed 2026-09-04 from the EX-15
   measurement; the string arm was added by EX-29 the morning of the fix).
 
-### EX-DF-5 — `corr` / `cov` skip NULL pairs; Spark's stat arms answer the NULL as 0.0
+### EX-DF-5 — `corr` / `cov` skip NULL pairs; Spark's stat arms answer the NULL as 0.0 — **FIXED 2026-12-24 (SW2)**
 
-- **repark** — on the six-row frame below, `corr("u", "v")` = `0.18898223650461363` and
-  `cov("u", "v")` = `2.5`: the NULL pair is skipped, the SQL `corr` / `covar_samp` semantics
-  the engine lowers to.
+- **repark** — **FIXED 2026-12-24 (SW2).** `corr` / `cov` read a NULL as `0.0`, as Spark's
+  StatFunctions do: the frame below answers `corr` = `0.07100716024967266` and
+  `cov` = `1.0000000000000002`. Before, the NULL pair was skipped (`0.18898223650461363`, `2.5`).
 - **Apache Spark** — the same frame answers `corr` = `0.07100716024967264` and `cov` = `1.0`,
   exactly the values the five real pairs produce when the NULL `v` enters the moment arms as
   `0.0` (the five-pair-plus-`(2.0, 0.0)` moments reproduce both numbers to the last digit). The
@@ -17571,8 +17576,9 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   `StructType([StructField("u", DoubleType(), True), StructField("v", DoubleType(), True)])`, so
   it is not a `createDataFrame` inference artefact. *(oracle: live PySpark 4.1.2, ANSI on,
   2026-09-04, EX-15 round 2; rows `[(1.0, 10.0), (2.0, 20.0), (2.0, 30.0), (3.0, 40.0),
-  (1.0, 50.0), (2.0, None)]` over `u`/`v` doubles.)*
-- **Pin** — `python/repark/tests/parity/test_examples_dataframe_a.py::test_corr_cov_null_pair_divergence`
+  (1.0, 50.0), (2.0, None)]` over `u`/`v` doubles.)* Re-measured 2026-12-24 under `local[1]` and
+  `local[*]`: `0.07100716024967266` and `1.0000000000000002`.
+- **Pin** — `python/repark/tests/parity/test_examples_dataframe_a.py::test_corr_cov_answer_the_null_pair_as_zero`
 - **Rationale** — BACKLOG, filed 2026-09-04 from the EX-15 round-2 re-measure (the inferred-schema
   reading survived the explicit-schema probe). The example covers the null-free arm, where the
   engines agree bit-for-bit; this row records the NULL-pair arm until Spark's NULL handling is
@@ -17905,8 +17911,10 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   `percentile_approx` per column: 2 columns × 3 probabilities collect 6 → 1,
   4 × 5 collect 20 → 1, single-column 3 → 1, empty shapes 0 → 0; 1e6-row wall
   medians 0.155 → 0.052 s (2x3) and 0.572 → 0.087 s (4x5), 1x1 unchanged at
-  0.028 s. Values, shapes, error classes and the ignored `relativeError` are
-  unchanged: x = 1..1000 answers `[[250, 500, 750], [500, 1000, 1500]]` on both
+  0.028 s. Values, shapes and error classes are
+  unchanged (since 2026-12-24, SW2, `relativeError` sets Spark's accuracy and NULL and NaN
+  values are dropped, so x = 1..1000 at `0.5` answers `[[1, 1, 1000], [2, 2, 2000]]` and a
+  column with no values answers `[]`, as live Spark does): x = 1..1000 answers `[[250, 500, 750], [500, 1000, 1500]]` on both
   doors, exactly as live Spark does.
 - **Apache Spark** — one job per `approxQuantile` call; the same frame answers
   `[[250.0, 500.0, 750.0], [500.0, 1000.0, 1500.0]]`.
@@ -17986,10 +17994,12 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   aliased read, where the engines agree; `getField` teaches its bare-name arm only after repark
   projects `r.a`.
 
-### EX-WIN-1 — an ordered window with tied keys runs per-row where Spark shares peer sums
+### EX-WIN-1 — an ordered window with tied keys runs per-row where Spark shares peer sums — **FIXED 2026-12-24 (SW2)**
 
-- **repark** — `F.sum("v").over(Window.orderBy("k"))` over a frame whose `k` repeats answers a
-  per-row running sum in repark's tie order: the two `k=1` rows answer `10.0` and `60.0`, and
+- **repark** — **FIXED 2026-12-24 (SW2).** An ordered `Window` with no frame now takes
+  `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, so tied rows share the peer sum
+  (`60.0, 140.0, 240.0`). Before, `F.sum("v").over(Window.orderBy("k"))` over a frame whose `k`
+  repeats answered a per-row running sum in repark's tie order: the two `k=1` rows answer `10.0` and `60.0`, and
   each later row adds its own value (`10.0, 80.0, 170.0, 60.0, 140.0, 240.0` by `g/k`). The
   builder itself is Spark-equal: on a total-order key (unique `k`) every `Window` / `WindowSpec`
   arm measured agrees, as do all explicit-frame arms (`rowsBetween` / `rangeBetween`, offsets

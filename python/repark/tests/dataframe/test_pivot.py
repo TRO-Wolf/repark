@@ -91,7 +91,7 @@ def test_pivot_multi_agg_values(frame: object) -> None:
     assert b_row["1_count(x)"] == 1 and b_row["2_count(x)"] == 0
     none_row = next(row for row in out if row["g"] is None)
     assert none_row["1_sum(x)"] == 40 and none_row["1_count(x)"] == 1
-    assert none_row["2_sum(x)"] is None and none_row["2_count(x)"] == 0
+    assert none_row["2_sum(x)"] is None and none_row["2_count(x)"] is None
 
 
 def test_pivot_null_value_column_name(frame: object) -> None:
@@ -126,7 +126,7 @@ def test_pivot_count_shortcut_values(frame: object) -> None:
     b_row = next(row for row in out if row["g"] == "b")
     assert b_row["1"] == 1 and b_row["2"] == 1  # counts the null-x row too
     none_row = next(row for row in out if row["g"] is None)
-    assert none_row["1"] == 1 and none_row["2"] == 0
+    assert none_row["1"] == 1 and none_row["2"] is None
 
 
 def test_pivot_agg_with_explicit_alias(frame: object) -> None:
@@ -319,7 +319,7 @@ def test_pivot_count_measure_named_distinct_id(spark: ReparkSession) -> None:
     # Non-null count of measure: p=1 has one non-null (10), p=2 has one (20).
     assert a_row["1"] == 1 and a_row["2"] == 1
     b_row = next(row for row in out if row["g"] == "b")
-    assert b_row["1"] == 1 and b_row["2"] == 0
+    assert b_row["1"] == 1 and b_row["2"] is None
 
     # Column literally named ``distinct`` (agg name ``count(distinct)``) must also work.
     distinct_col = spark.createDataFrame(
