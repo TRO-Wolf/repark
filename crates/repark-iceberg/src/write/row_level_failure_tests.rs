@@ -734,7 +734,7 @@ async fn a_retried_commit_keeps_its_files() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_commit_whose_outcome_is_unknown_keeps_its_files() {
-    for statement in statements() {
+    for statement in statements().chain([Statement::MetaDelete]) {
         for shape in statement.shapes() {
             let (table, _) = replying(shape, Reply::LostAfterLanding).await;
             let ctx = session_on(&table, 1).await;
@@ -753,7 +753,7 @@ async fn a_commit_whose_outcome_is_unknown_keeps_its_files() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn cancelling_a_statement_whose_commit_was_sent_keeps_its_files() {
-    for statement in statements() {
+    for statement in statements().chain([Statement::MetaDelete]) {
         for shape in statement.shapes() {
             let (table, catalog) = replying(shape, Reply::NeverAfterLanding).await;
             let ctx = session_on(&table, 1).await;
