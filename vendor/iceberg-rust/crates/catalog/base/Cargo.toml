@@ -14,7 +14,9 @@ test-support = ["dep:mockall", "dep:tempfile"]
 
 [dependencies]
 async-trait = { workspace = true }
+bytes = { workspace = true }
 chrono = { workspace = true }
+flate2 = { workspace = true }
 futures = { workspace = true }
 itertools = { workspace = true }
 mockall = { workspace = true, optional = true }
@@ -24,10 +26,12 @@ repark-iceberg-format = { workspace = true }
 repark-iceberg-io = { workspace = true }
 repark-iceberg-read = { workspace = true }
 repark-iceberg-scan = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 tempfile = { workspace = true, optional = true }
 tracing = { workspace = true }
 typed-builder = { workspace = true }
+uuid = { workspace = true }
 
 [dev-dependencies]
 arrow-array = { workspace = true }

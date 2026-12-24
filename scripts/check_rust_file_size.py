@@ -72,7 +72,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Extract the duration-string parser from the bucket kernels.",
     ),
     "crates/repark-iceberg/src/catalog/tests/catalog.rs": (
-        1653,
+        1406,
         "Memory, Glue, and S3 Tables catalog adapter tests share one battery.",
         "Split tests by catalog backend with shared helpers kept local.",
     ),

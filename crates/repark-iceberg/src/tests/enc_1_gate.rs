@@ -18,11 +18,11 @@ const PRIMITIVES: &[(&str, &[&str])] = &[
         "S3TablesCatalogBuilder",
         &[BUILDERS, "repark-iceberg/src/catalog/cache_wiring.rs"],
     ),
+    ("HadoopCatalog::new", &[BUILDERS]),
     (
         "impl Catalog for",
         &[
             GUARD,
-            "repark-iceberg/src/catalog/hadoop/catalog_impl.rs",
             "repark-iceberg/src/catalog/provider.rs",
             "repark-iceberg/src/catalog/session_tables/mod.rs",
             "repark-iceberg/src/write/sink_offsets/append_fence.rs",
@@ -38,17 +38,13 @@ const PRIMITIVES: &[(&str, &[&str])] = &[
         "Table::builder",
         &[
             GUARD,
-            "repark-iceberg/src/catalog/hadoop/mod.rs",
             "repark-iceberg/src/write/output_spec.rs",
             "repark-iceberg/src/write/staged_publish.rs",
         ],
     ),
     ("StaticTable::", &["repark-core/src/iceberg_path.rs"]),
     ("StagedTableTransaction::begin_create", &[GUARD]),
-    (
-        "FileIOBuilder::new",
-        &[GUARD, "repark-iceberg/src/catalog/location.rs"],
-    ),
+    ("FileIOBuilder::new", &[GUARD]),
     ("FileIO::new_with_", &[]),
     ("FileIO::from_path", &[]),
     (
@@ -58,6 +54,10 @@ const PRIMITIVES: &[(&str, &[&str])] = &[
             "repark-sql/src/create_table.rs",
             "repark-spark/src/ctas.rs",
         ],
+    ),
+    (
+        "file_io_from(",
+        &[BUILDERS, "repark-iceberg/src/catalog/location.rs"],
     ),
 ];
 

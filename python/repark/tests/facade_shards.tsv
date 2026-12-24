@@ -506,6 +506,7 @@ python/repark/tests/sql/test_f1_sql_expander.py	9	0.402
 python/repark/tests/sql/test_fuzz_smoke.py	8	0.000
 python/repark/tests/sql/test_ident_dialect_1.py	3	220.915
 python/repark/tests/sql/test_ident_dialect_doors.py	4	2.486
+python/repark/tests/sql/test_join_filter_null_keys_1.py	8	0
 python/repark/tests/sql/test_listview_inner_join_key_1.py	5	46.117
 python/repark/tests/sql/test_make_dt_interval_overflow_1.py	2	11.792
 python/repark/tests/sql/test_native_ctas_iceberg_refuse_1.py	6	5.273

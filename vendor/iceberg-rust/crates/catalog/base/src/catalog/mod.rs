@@ -17,9 +17,13 @@
 
 //! Catalog API for Apache Iceberg
 
+pub mod cache_credential;
 mod commit_freshness;
+pub mod hadoop;
 pub mod lock;
 pub mod memory;
+pub mod service_error;
+pub mod service_names;
 mod table_metadata_cache;
 
 use std::collections::{HashMap, HashSet};
