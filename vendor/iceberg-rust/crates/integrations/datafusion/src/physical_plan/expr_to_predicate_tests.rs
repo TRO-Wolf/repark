@@ -575,10 +575,7 @@ fn cast_wrapped_float_column_with_exact_literal_is_pushed() {
     let expr = cast_col("flt", DataType::Float64).gt_eq(lit(-2.0_f64));
     assert_eq!(
         push(expr),
-        Some(Predicate::or(
-            Reference::new("flt").greater_than_or_equal_to(Datum::double(-2.0)),
-            Reference::new("flt").is_nan()
-        ))
+        Some(Reference::new("flt").greater_than_or_equal_to(Datum::double(-2.0)))
     );
 }
 

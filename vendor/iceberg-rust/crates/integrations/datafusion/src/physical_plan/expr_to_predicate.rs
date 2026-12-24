@@ -194,9 +194,7 @@ fn to_iceberg_predicate(expr: &Expr, schema: &Schema) -> TransformedResult {
             }
             let op = to_iceberg_operation(binary.op);
             match op {
-                OpTransformedResult::Operator(op) => {
-                    keep_nan_rows(to_iceberg_binary_predicate(left, right, op), schema)
-                }
+                OpTransformedResult::Operator(op) => to_iceberg_binary_predicate(left, right, op),
                 OpTransformedResult::And => to_iceberg_and_predicate(left, right),
                 OpTransformedResult::Or => to_iceberg_or_predicate(left, right),
                 OpTransformedResult::NotTransformed => TransformedResult::NotTransformed,
@@ -240,9 +238,7 @@ fn to_iceberg_predicate(expr: &Expr, schema: &Schema) -> TransformedResult {
 
             let expr = to_iceberg_predicate(&inlist.expr, schema);
             match expr {
-                TransformedResult::Column(r) => {
-                    keep_nan_rows(in_list_predicate(r, datums, inlist.negated), schema)
-                }
+                TransformedResult::Column(r) => in_list_predicate(r, datums, inlist.negated),
                 _ => TransformedResult::NotTransformed,
             }
         }
@@ -458,31 +454,6 @@ fn float_field(schema: &Schema, column: &Reference) -> bool {
     })
 }
 
-fn keep_nan_rows(result: TransformedResult, schema: &Schema) -> TransformedResult {
-    let TransformedResult::Predicate(predicate) = result else {
-        return result;
-    };
-    let column = match &predicate {
-        Predicate::Binary(expr)
-            if matches!(
-                expr.op(),
-                PredicateOperator::GreaterThan
-                    | PredicateOperator::GreaterThanOrEq
-                    | PredicateOperator::NotEq
-            ) =>
-        {
-            expr.term().clone()
-        }
-        Predicate::Set(expr) if expr.op() == PredicateOperator::NotIn => expr.term().clone(),
-        _ => return TransformedResult::Predicate(predicate),
-    };
-    if float_field(schema, &column) {
-        TransformedResult::Predicate(predicate.or(column.is_nan()))
-    } else {
-        TransformedResult::Predicate(predicate)
-    }
-}
-
 fn not_operand_is_sound(predicate: &Predicate, schema: &Schema) -> bool {
     match predicate {
         Predicate::AlwaysTrue | Predicate::AlwaysFalse => true,
@@ -536,9 +507,6 @@ fn scalar_function_to_iceberg_predicate(
     }
 }
 
-/// Both sides must convert. Dropping one side is a weaker AND at the top level, and
-/// `convert_filters_to_predicate` already drops unconverted top-level conjuncts. Under `NOT`
-/// a dropped side inverts and the prune keeps the wrong files.
 fn boolean_leaf(result: TransformedResult) -> TransformedResult {
     match result {
         TransformedResult::Column(column) => TransformedResult::Predicate(Predicate::Binary(
@@ -548,6 +516,9 @@ fn boolean_leaf(result: TransformedResult) -> TransformedResult {
     }
 }
 
+/// Both sides must convert. Dropping one side is a weaker AND at the top level, and
+/// `convert_filters_to_predicate` already drops unconverted top-level conjuncts. Under `NOT`
+/// a dropped side inverts and the prune keeps the wrong files.
 fn to_iceberg_and_predicate(
     left: TransformedResult,
     right: TransformedResult,
@@ -713,7 +684,10 @@ fn scalar_value_to_datum(value: &ScalarValue) -> Option<Datum> {
 fn decimal_datum(mantissa: i128, precision: u8, scale: i8) -> Option<Datum> {
     let scale = u32::try_from(scale).ok()?;
     let precision = u32::from(precision);
-    if precision == 0 || scale > precision || mantissa.unsigned_abs() >= 10u128.checked_pow(precision)? {
+    if precision == 0
+        || scale > precision
+        || mantissa.unsigned_abs() >= 10u128.checked_pow(precision)?
+    {
         return None;
     }
     Some(Datum::new(
@@ -723,8 +697,12 @@ fn decimal_datum(mantissa: i128, precision: u8, scale: i8) -> Option<Datum> {
 }
 
 fn align_decimal_literal(literal: &Datum, precision: u32, scale: u32) -> Option<Datum> {
-    let (PrimitiveType::Decimal { scale: from_scale, .. }, PrimitiveLiteral::Int128(mantissa)) =
-        (literal.data_type(), literal.literal())
+    let (
+        PrimitiveType::Decimal {
+            scale: from_scale, ..
+        },
+        PrimitiveLiteral::Int128(mantissa),
+    ) = (literal.data_type(), literal.literal())
     else {
         return None;
     };

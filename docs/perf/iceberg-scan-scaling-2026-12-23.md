@@ -147,14 +147,11 @@ too:
 
 | Column or form | Why the filter stays above the scan |
 |---|---|
-| `f`, `d` | Spark and DataFusion order NaN above every number and treat `-0.0` as `0.0`. The reader's comparisons and the statistics do neither, so a pushed float filter is widened to keep NaN rows (below) and cannot be exact |
+| `f`, `d` | Spark and DataFusion order NaN above every number and treat `-0.0` as `0.0`. The statistics leave NaN out, and the reader's float comparisons do not follow those rules, so a float filter cannot be exact |
 | `ts` | Left off the exact list. The reader converts timestamp literals between units and zones (`timestamp`, `timestamptz`, nanoseconds), and the differential covers only `timestamp` in microseconds, so no exact answer is claimed |
 | `bin` | Not covered by the differential |
 | a column promoted in an older schema, or added with a default | Older files hold the narrower type or no column at all, so the reader's answer for those files is not proven equal |
 | casts of a column to another type | Never reach the reader |
-
-`f`, `d` and the widened forms of `>`, `>=`, `<>` and `NOT IN` lose page pruning: `isnan` cannot
-prune pages.
 
 ### What changed
 
@@ -170,12 +167,12 @@ prune pages.
   `NOT (NULL = 5)` as true, so each such leaf gets `IS NOT NULL`, and so does a comparison with a
   literal outside the column's type. DataFusion's `FilterPushdown` rule then drops the conjunct, or
   the whole `FilterExec`. A filter it cannot prove stays above the scan.
-- **NaN rows were lost.** Before the change, `d > 2.5`, `d >= 2.0`, `d <> 1.0` and
-  `d NOT IN (1.0, 2.0)` returned no NaN row, where Spark and DataFusion return them: the
-  statistics bounds leave NaN out, so a file whose numbers all lie at or below the bound was pruned with its NaN rows. The
-  pushed predicate is now `(d > 2.5) OR isnan(d)` and the filter above the scan stays.
-  [nan_pushdown.rs](../../vendor/iceberg-rust/crates/integrations/datafusion/tests/nan_pushdown.rs)
-  holds each form.
+- **NaN rows and statistics, unchanged.** Statistics bounds leave NaN out, so `d > 2.5` prunes a
+  file whose numbers all lie at or below 2.5 together with its NaN rows, which DataFusion's own
+  filter would keep. Iceberg Java prunes the same way, and Spark 4.1.2 with Iceberg 1.11.0
+  answers the same rows: [the recorded answers](../../python/repark/tests/iceberg/test_ice_nan_pushdown_1.py)
+  hold it for `d BETWEEN 1.0 AND NaN`. The Spark door follows that measured answer, so the scan
+  keeps it. The differential accepts exactly these rows and counts them (section 7).
 - **`IN` with a literal outside the column's type failed.** `i NOT IN (13, 3000000000)` on an int
   column made the reader fail. Binding `IN` and `NOT IN` now drops such literals, as Java's
   `bindInOperation` does.
@@ -269,6 +266,10 @@ It then reads the table three ways and compares every row:
 3. `SELECT id, <the filter's columns>` with the filter, the narrow form that takes the
    post-decode path, and `count(*)` with the filter.
 
+A pushed read may lack only rows holding NaN in a float column the filter names, which statistics
+pruning drops as Iceberg Java drops them (section 2); any other missing row, and any extra row,
+fails the run, and the summary counts the NaN rows so accepted.
+
 Filters are generated trees of depth two over comparisons with the literal on either side,
 `IN`, `NOT IN`, `IS NULL`, `IS NOT NULL`, `BETWEEN`, `NOT BETWEEN`, `LIKE 'prefix%'`,
 `NOT LIKE`, `isnan`, a cast to `BIGINT`, `NOT`, `AND` and `OR`. Literals include NaN and `-0.0`,
@@ -287,7 +288,9 @@ not, so the likely cause is the caches: sixteen partitions holding 65,536 rows o
 run 1.5 % and 2.8 % more instructions at 4,096 rows.
 
 So the new setting `iceberg.read_batch_size` defaults to `0`: the session batch size when the scan
-has one partition, and at most 4,096 rows when it has more. A positive value is used as it is.
+has one partition, and at most 4,096 rows when it has more and reads a column or a filter. A
+`count(*)` over a table with deletes reads neither, and at 4,096 rows it ran 5 to 6 ms slower at 16
+processors (section 6), so it keeps the session batch. A positive value is used as it is.
 `scan_tests.rs` holds the rule.
 
 Measured with `perf stat`, per query, one processor, the same minute (load 31 to 34):

@@ -302,11 +302,8 @@ pub async fn plan_partition_work_from_scan(
         && super::balance::balances(t, filter_mode == ScanFilterMode::Residual, field_ids)
     {
         let tasks: Vec<FileScanTask> = scan.plan_files().await?.try_collect().await?;
-        let groups = super::balance::balanced_groups(
-            &tasks,
-            t,
-            scan.split_config.split_open_file_cost,
-        );
+        let groups =
+            super::balance::balanced_groups(&tasks, t, scan.split_config.split_open_file_cost);
         return Ok(assign_partition_work(snapshot_id, filter_mode, groups, t));
     }
     let groups: Vec<CombinedScanTask> = scan.plan_tasks().await?.try_collect().await?;

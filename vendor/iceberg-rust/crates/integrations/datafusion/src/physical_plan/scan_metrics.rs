@@ -29,7 +29,10 @@ use iceberg::scan::PruneCounter;
 
 type BatchStream = Pin<Box<dyn Stream<Item = DFResult<RecordBatch>> + Send>>;
 
-pub(crate) fn record_plan_counts(metrics: &ExecutionPlanMetricsSet, counts: &[(PruneCounter, u64)]) {
+pub(crate) fn record_plan_counts(
+    metrics: &ExecutionPlanMetricsSet,
+    counts: &[(PruneCounter, u64)],
+) {
     for (counter, value) in counts {
         MetricBuilder::new(metrics)
             .global_counter(counter.name())

@@ -98,5 +98,8 @@ async fn an_error_is_passed_on_and_the_rows_before_it_are_kept() {
 async fn an_empty_stream_yields_nothing() {
     assert!(collect(Vec::new(), 8).await.is_empty());
     let out = collect(vec![Ok(batch(0, 0))], 8).await;
-    assert!(out.iter().all(|batch| batch.as_ref().is_ok_and(|b| b.num_rows() == 0)));
+    assert!(
+        out.iter()
+            .all(|batch| batch.as_ref().is_ok_and(|b| b.num_rows() == 0))
+    );
 }

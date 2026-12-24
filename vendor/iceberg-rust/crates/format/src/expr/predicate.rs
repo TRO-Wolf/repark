@@ -1888,7 +1888,9 @@ pub(crate) mod tests {
             bound(Reference::new("bar").is_in([Datum::int(10), Datum::int(20)]))
         );
         assert_eq!(
-            bound(Reference::new("bar").is_not_in([Datum::long(10), Datum::long(3_000_000_000_i64)])),
+            bound(
+                Reference::new("bar").is_not_in([Datum::long(10), Datum::long(3_000_000_000_i64)])
+            ),
             bound(Reference::new("bar").not_equal_to(Datum::int(10)))
         );
         assert_eq!(

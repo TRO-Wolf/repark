@@ -60,8 +60,8 @@ use arrow_array::{
     Array, ArrayRef, BooleanArray, Datum as ArrowDatum, Float32Array, Float64Array, RecordBatch,
     StructArray,
 };
-use arrow_ord::cmp::{eq, gt, gt_eq, lt, lt_eq, neq};
 use arrow_cast::cast::{can_cast_types, cast};
+use arrow_ord::cmp::{eq, gt, gt_eq, lt, lt_eq, neq};
 use arrow_schema::{ArrowError, DataType, Field};
 use arrow_string::like::starts_with;
 use fnv::FnvHashSet;
@@ -261,7 +261,10 @@ fn nan_row_mask(column: &dyn Array, negate: bool) -> BooleanArray {
 
 type Literal = Arc<dyn ArrowDatum + Send + Sync>;
 
-pub(crate) fn comparable_operands(column: ArrayRef, literal: &Literal) -> Result<(ArrayRef, Literal)> {
+pub(crate) fn comparable_operands(
+    column: ArrayRef,
+    literal: &Literal,
+) -> Result<(ArrayRef, Literal)> {
     let narrowed = try_cast_literal(literal, column.data_type()).map_err(arrow_err)?;
     let (original, _) = literal.get();
     if original.data_type() == column.data_type() {

@@ -147,10 +147,13 @@ async fn delete_by_equality(catalog: &Arc<MemoryCatalog>, ident: &TableIdent, id
         .await
         .expect("equality writer");
     let arrow = Arc::new(schema_to_arrow_schema(&schema).expect("arrow schema"));
-    let rows = RecordBatch::try_new(arrow, vec![
-        Arc::new(Int32Array::from(vec![id])) as Arc<dyn Array>,
-        Arc::new(StringArray::from(vec!["x"])) as Arc<dyn Array>,
-    ])
+    let rows = RecordBatch::try_new(
+        arrow,
+        vec![
+            Arc::new(Int32Array::from(vec![id])) as Arc<dyn Array>,
+            Arc::new(StringArray::from(vec!["x"])) as Arc<dyn Array>,
+        ],
+    )
     .expect("delete rows");
     writer.write(rows).await.expect("write equality delete");
     let files = writer.close().await.expect("close equality writer");
@@ -208,8 +211,7 @@ async fn scan_metrics(context: &SessionContext) -> (Vec<i32>, HashMap<String, us
         .expect("scan metrics");
     let mut values = HashMap::new();
     for metric in metrics.iter() {
-        *values.entry(metric.value().name().to_string()).or_insert(0) +=
-            metric.value().as_usize();
+        *values.entry(metric.value().name().to_string()).or_insert(0) += metric.value().as_usize();
     }
     (ids, values)
 }
@@ -242,7 +244,11 @@ fn assert_accounts(values: &HashMap<String, usize>) {
         1,
         "{values:?}"
     );
-    assert_eq!(value(values, "rows_removed_equality_deletes"), 1, "{values:?}");
+    assert_eq!(
+        value(values, "rows_removed_equality_deletes"),
+        1,
+        "{values:?}"
+    );
     assert_eq!(
         value(values, "rows_considered"),
         value(values, "rows_skipped_statistics")
@@ -272,8 +278,16 @@ async fn the_scan_counts_position_and_equality_deletes_and_the_filter() {
     let (ids, values) = scan_metrics(&context(&catalog).await).await;
     assert_eq!(ids, vec![5, 6, 7, 9, 10, 12]);
     assert_accounts(&values);
-    assert_eq!(value(&values, "rows_removed_position_deletes"), 1, "{values:?}");
-    assert_eq!(value(&values, "rows_removed_deletion_vectors"), 0, "{values:?}");
+    assert_eq!(
+        value(&values, "rows_removed_position_deletes"),
+        1,
+        "{values:?}"
+    );
+    assert_eq!(
+        value(&values, "rows_removed_deletion_vectors"),
+        0,
+        "{values:?}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -284,6 +298,14 @@ async fn the_scan_counts_deletion_vectors_apart_from_position_deletes() {
     let (ids, values) = scan_metrics(&context(&catalog).await).await;
     assert_eq!(ids, vec![5, 6, 7, 9, 10, 12]);
     assert_accounts(&values);
-    assert_eq!(value(&values, "rows_removed_deletion_vectors"), 1, "{values:?}");
-    assert_eq!(value(&values, "rows_removed_position_deletes"), 0, "{values:?}");
+    assert_eq!(
+        value(&values, "rows_removed_deletion_vectors"),
+        1,
+        "{values:?}"
+    );
+    assert_eq!(
+        value(&values, "rows_removed_position_deletes"),
+        0,
+        "{values:?}"
+    );
 }

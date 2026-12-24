@@ -92,10 +92,11 @@ fn assert_cover(tasks: &[FileScanTask], groups: &[CombinedScanTask]) {
 
 fn starts_at_row_group(task: &FileScanTask, start: u64) -> bool {
     start == 0
-        || task
-            .split_offsets
-            .as_ref()
-            .is_some_and(|offsets| offsets.iter().any(|offset| u64::try_from(*offset) == Ok(start)))
+        || task.split_offsets.as_ref().is_some_and(|offsets| {
+            offsets
+                .iter()
+                .any(|offset| u64::try_from(*offset) == Ok(start))
+        })
 }
 
 fn group_weights(groups: &[CombinedScanTask]) -> Vec<u64> {

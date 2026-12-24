@@ -533,7 +533,7 @@ mod test {
             true,
             &ReadMetrics::default(),
         )
-            .expect("include_deleted apply succeeds");
+        .expect("include_deleted apply succeeds");
         assert_eq!(id_flag_pairs(&out), vec![
             (10, false),
             (20, false),
@@ -603,7 +603,7 @@ mod test {
             true,
             &ReadMetrics::default(),
         )
-            .expect_err("a _deleted scan with no _deleted column must fail");
+        .expect_err("a _deleted scan with no _deleted column must fail");
         assert!(
             err.to_string().contains("no _deleted column"),
             "unexpected error: {err}"

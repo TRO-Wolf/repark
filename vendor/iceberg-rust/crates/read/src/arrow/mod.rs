@@ -36,6 +36,7 @@ mod field_id_stamping_tests;
 mod footer_cache;
 mod idless_read;
 pub use footer_cache::{ParquetFooterCache, ParquetFooterCacheStats, TableFooterCache};
+pub(crate) mod coalesce_stream;
 mod int96;
 pub mod null_propagation;
 mod open_parquet;
@@ -51,7 +52,6 @@ mod reader;
 pub mod record_batch_predicate;
 pub mod record_batch_transformer;
 pub(crate) mod row_filter_plan;
-pub(crate) mod coalesce_stream;
 mod value;
 
 pub use read_metrics::{ClockedStream, ReadCounter, ReadMetrics};

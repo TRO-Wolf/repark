@@ -26,13 +26,29 @@ use super::predicate_covers_projection;
 fn schema() -> Schema {
     Schema::builder()
         .with_fields(vec![
-            Arc::new(NestedField::optional(1, "qty", Type::Primitive(PrimitiveType::Long))),
-            Arc::new(NestedField::optional(2, "price", Type::Primitive(PrimitiveType::Decimal {
-                precision: 15,
-                scale: 2,
-            }))),
-            Arc::new(NestedField::optional(3, "ship", Type::Primitive(PrimitiveType::Date))),
-            Arc::new(NestedField::optional(4, "comment", Type::Primitive(PrimitiveType::String))),
+            Arc::new(NestedField::optional(
+                1,
+                "qty",
+                Type::Primitive(PrimitiveType::Long),
+            )),
+            Arc::new(NestedField::optional(
+                2,
+                "price",
+                Type::Primitive(PrimitiveType::Decimal {
+                    precision: 15,
+                    scale: 2,
+                }),
+            )),
+            Arc::new(NestedField::optional(
+                3,
+                "ship",
+                Type::Primitive(PrimitiveType::Date),
+            )),
+            Arc::new(NestedField::optional(
+                4,
+                "comment",
+                Type::Primitive(PrimitiveType::String),
+            )),
             Arc::new(NestedField::optional(
                 5,
                 "st",
@@ -54,7 +70,11 @@ fn ids(values: &[i32]) -> HashSet<i32> {
 #[test]
 fn a_predicate_over_most_of_the_projection_is_applied_after_decoding() {
     let schema = schema();
-    assert!(predicate_covers_projection(&schema, &[1, 2, 3], &ids(&[1, 3])));
+    assert!(predicate_covers_projection(
+        &schema,
+        &[1, 2, 3],
+        &ids(&[1, 3])
+    ));
     assert!(predicate_covers_projection(&schema, &[1, 2], &ids(&[1])));
     assert!(predicate_covers_projection(&schema, &[1], &ids(&[1])));
     assert!(predicate_covers_projection(&schema, &[5], &ids(&[6])));
@@ -68,7 +88,11 @@ fn a_predicate_over_most_of_the_projection_is_applied_after_decoding() {
 #[test]
 fn a_predicate_that_leaves_most_of_the_projection_out_keeps_the_row_filter() {
     let schema = schema();
-    assert!(!predicate_covers_projection(&schema, &[1, 2, 3], &ids(&[1])));
+    assert!(!predicate_covers_projection(
+        &schema,
+        &[1, 2, 3],
+        &ids(&[1])
+    ));
     assert!(!predicate_covers_projection(&schema, &[1, 4], &ids(&[1])));
     assert!(!predicate_covers_projection(&schema, &[1, 5], &ids(&[1])));
     assert!(!predicate_covers_projection(&schema, &[2, 3], &ids(&[1])));

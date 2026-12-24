@@ -217,10 +217,10 @@ numbers before and after.
 | `crates/scan/src/scan/{balance,balance_tests}.rs` | New: whole Parquet files split at their row groups and dealt out as contiguous runs of equal weight |
 | `crates/scan/src/scan/{mod,context,incremental,partition_work,bin_pack}.rs` | Planning counts what it prunes; multi-partition planning uses the balanced runs |
 | `crates/integrations/datafusion/src/physical_plan/{scan_metrics,exact_filters}.rs` | New: the scan's metrics in `EXPLAIN ANALYZE`, and the answer to physical filter pushdown for the filters the reader applies exactly, which `IcebergTableScan::exact_filters` lists |
-| `crates/integrations/datafusion/src/physical_plan/{mod,scan,scan_knobs,expr_to_predicate}.rs` and their tests | Decimal comparisons reach the scan; a float `>`, `>=`, `<>` or `NOT IN` keeps NaN rows; the setting `iceberg.read_batch_size` |
+| `crates/integrations/datafusion/src/physical_plan/{mod,scan,scan_knobs,expr_to_predicate}.rs` and their tests | Decimal comparisons reach the scan; the setting `iceberg.read_batch_size` |
 | `crates/integrations/datafusion/tests/{scan_differential.rs,scan_differential_bed/}` | New: the seeded differential of split, pushed reads against an unpushed single-partition read |
 | `crates/integrations/datafusion/tests/scan_metrics_report.rs` | New: the scan's counts on v2 and v3 tables with each kind of delete |
-| `crates/integrations/datafusion/tests/nan_pushdown.rs`, `src/table/tests.rs` | Cases for the NaN rule and the new setting |
+| `crates/integrations/datafusion/src/table/tests.rs` | Cases for the new setting |
 
 ## Building and testing
 

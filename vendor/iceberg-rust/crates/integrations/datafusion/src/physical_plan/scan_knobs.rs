@@ -133,7 +133,7 @@ impl ExtensionOptions for IcebergScanOptions {
             ConfigEntry {
                 key: "read_batch_size".to_string(),
                 value: Some(self.read_batch_size.to_string()),
-                description: "Rows per batch the Iceberg reader decodes (0 = the session batch size, at most 4096)",
+                description: "Rows per batch the Iceberg reader decodes (0 = the session batch size, at most 4096 when a scan of several partitions reads columns)",
             },
         ]
     }
@@ -215,12 +215,16 @@ pub(crate) fn scan_knobs_from_context(context: &TaskContext) -> ScanKnobs {
     }
 }
 
-pub(crate) fn read_batch_rows(knobs: &ScanKnobs, partitions: usize) -> Option<usize> {
+pub(crate) fn read_batch_rows(
+    knobs: &ScanKnobs,
+    partitions: usize,
+    decodes_columns: bool,
+) -> Option<usize> {
     if knobs.read_batch_size > 0 {
         return Some(knobs.read_batch_size);
     }
     knobs.batch_size.map(|session| {
-        if partitions > 1 {
+        if partitions > 1 && decodes_columns {
             session.min(DEFAULT_READ_BATCH_ROWS)
         } else {
             session
@@ -299,7 +303,7 @@ pub(crate) fn build_table_scan(
     if let Some(pred) = predicates {
         scan_builder = scan_builder.with_filter(pred);
     }
-    if let Some(batch_size) = read_batch_rows(&knobs, 1) {
+    if let Some(batch_size) = read_batch_rows(&knobs, 1, true) {
         scan_builder = scan_builder.with_batch_size(Some(clamp_scan_knob(batch_size)));
     }
     if let Some(concurrency) = knobs.data_file_concurrency {

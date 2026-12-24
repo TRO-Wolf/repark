@@ -21,10 +21,10 @@ use std::vec;
 
 use datafusion::arrow::array::RecordBatch;
 use datafusion::arrow::datatypes::SchemaRef as ArrowSchemaRef;
+use datafusion::common::config::ConfigOptions;
 use datafusion::common::stats::{Precision, Statistics};
 use datafusion::error::{DataFusionError, Result as DFResult};
 use datafusion::execution::{SendableRecordBatchStream, TaskContext};
-use datafusion::common::config::ConfigOptions;
 use datafusion::physical_expr::{EquivalenceProperties, PhysicalExpr};
 use datafusion::physical_plan::execution_plan::{Boundedness, EmissionType};
 use datafusion::physical_plan::filter_pushdown::{
@@ -35,8 +35,8 @@ use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
 use datafusion::physical_plan::{DisplayAs, ExecutionPlan, Partitioning, PlanProperties};
 use datafusion::prelude::Expr;
 use futures::{Stream, TryStreamExt};
-use iceberg::expr::Predicate;
 use iceberg::arrow::{ClockedStream, ReadMetrics};
+use iceberg::expr::Predicate;
 use iceberg::scan::{PartitionWork, PruneCounter, stream_partition_work_with_metrics};
 use iceberg::table::Table;
 
@@ -48,13 +48,13 @@ use super::conform::{
 use super::conform::{conform_column, is_arrow_promotion_allowed};
 use super::exact_filters::{answer_pushed_filters, physical_exact_filters};
 use super::expr_to_predicate::scan_predicates;
-use super::scan_metrics::{FlushOnEnd, record_plan_counts};
 use super::scan_helpers::{exact_table_row_count, project_bindings, resolve_bindings};
 pub use super::scan_knobs::{IcebergScanOptions, ensure_iceberg_scan_options};
 pub(crate) use super::scan_knobs::{
     ScanKnobs, advertised_schema, clamp_scan_knob, get_batch_stream, read_batch_rows,
     scan_knobs_from_context,
 };
+use super::scan_metrics::{FlushOnEnd, record_plan_counts};
 use crate::table::uuid_text;
 use crate::to_datafusion_error;
 
@@ -244,7 +244,8 @@ impl IcebergTableScan {
         scan.partition_work = work;
         scan.exact_row_count = exact_table_row_count(&scan.partition_work);
         scan.per_partition_concurrency = p;
-        scan.batch_size = read_batch_rows(&knobs, n).map(clamp_scan_knob);
+        let decodes_columns = !scan.scan_columns.is_empty() || scan.predicates.is_some();
+        scan.batch_size = read_batch_rows(&knobs, n, decodes_columns).map(clamp_scan_knob);
         scan.row_selection_enabled = knobs.row_selection_enabled;
         scan.plan_properties = Self::compute_properties(scan.schema(), n);
         if knobs.uuid_as_string {

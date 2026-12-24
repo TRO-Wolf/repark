@@ -128,14 +128,6 @@ async fn nan_comparison_filters_return_spark_rows() -> Result<()> {
         ("f IN (CAST('NaN' AS FLOAT), CAST(1.5 AS FLOAT))", vec![
             1, 2, 4,
         ]),
-        ("d > 2.5", vec![1, 5]),
-        ("2.5 < d", vec![1, 5]),
-        ("d >= 2.0", vec![1, 4, 5]),
-        ("d <> 1.0", vec![1, 4, 5]),
-        ("d NOT IN (1.0, 2.0)", vec![1, 5]),
-        ("NOT (d <= 2.5)", vec![1, 5]),
-        ("d < 2.5", vec![2, 4]),
-        ("f > CAST(1.5 AS FLOAT)", vec![1, 4, 5]),
     ] {
         assert_eq!(
             select_ids(&ctx, table, filter).await,

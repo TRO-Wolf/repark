@@ -826,7 +826,10 @@ impl ArrowReader {
             record_batch_stream_builder.metadata(),
             &read_groups,
             row_selection.as_ref(),
-            &projected_leaf_columns(&projection_mask, record_batch_stream_builder.parquet_schema()),
+            &projected_leaf_columns(
+                &projection_mask,
+                record_batch_stream_builder.parquet_schema(),
+            ),
         );
         let window_rows = row_group_rows(record_batch_stream_builder.metadata(), &window_groups);
         read_metrics.add_usize(ReadCounter::RowGroupsConsidered, window_groups.len());
@@ -837,7 +840,11 @@ impl ArrowReader {
         read_metrics.add(
             ReadCounter::RowGroupsSkippedPageIndex,
             row_selection.as_ref().map_or(0, |selection| {
-                groups_without_rows(record_batch_stream_builder.metadata(), &read_groups, selection)
+                groups_without_rows(
+                    record_batch_stream_builder.metadata(),
+                    &read_groups,
+                    selection,
+                )
             }),
         );
         read_metrics.add(ReadCounter::RowsConsidered, window_rows);
@@ -982,7 +989,10 @@ impl ArrowReader {
         } else {
             Box::pin(record_batch_stream)
         };
-        Ok(Box::pin(TimedFileStream::new(record_batch_stream, read_metrics)) as ArrowRecordBatchStream)
+        Ok(
+            Box::pin(TimedFileStream::new(record_batch_stream, read_metrics))
+                as ArrowRecordBatchStream,
+        )
     }
 
     /// Fail closed on a task carrying a real byte sub-window for a format whose reader materializes
@@ -1531,6 +1541,17 @@ impl ArrowReader {
         }
     }
 
+    fn window_row_groups(
+        parquet_metadata: &Arc<ParquetMetaData>,
+        start: u64,
+        length: u64,
+    ) -> Result<Vec<usize>> {
+        if start != 0 || length != 0 {
+            return Self::filter_row_groups_by_byte_range(parquet_metadata, start, length);
+        }
+        Ok((0..parquet_metadata.num_row_groups()).collect())
+    }
+
     /// Filters row groups by byte range to support Iceberg's file splitting.
     ///
     /// A row group is kept when its MIDPOINT falls in the half-open window
@@ -1555,17 +1576,6 @@ impl ArrowReader {
     ///
     /// Midpoint selection means a window that misses a row group's midpoint reads none of its
     /// rows. Callers must TILE `[0, file_size)`. Java behaves the same way.
-    fn window_row_groups(
-        parquet_metadata: &Arc<ParquetMetaData>,
-        start: u64,
-        length: u64,
-    ) -> Result<Vec<usize>> {
-        if start != 0 || length != 0 {
-            return Self::filter_row_groups_by_byte_range(parquet_metadata, start, length);
-        }
-        Ok((0..parquet_metadata.num_row_groups()).collect())
-    }
-
     pub(crate) fn filter_row_groups_by_byte_range(
         parquet_metadata: &Arc<ParquetMetaData>,
         start: u64,
@@ -1853,7 +1863,10 @@ impl ArrowFileReader {
     fn count_request(&self, range: &Range<u64>) {
         if let Some(metrics) = &self.read_metrics {
             metrics.add(ReadCounter::Requests, 1);
-            metrics.add(ReadCounter::BytesRead, range.end.saturating_sub(range.start));
+            metrics.add(
+                ReadCounter::BytesRead,
+                range.end.saturating_sub(range.start),
+            );
         }
     }
 

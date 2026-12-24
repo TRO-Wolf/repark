@@ -102,10 +102,14 @@ fn base_schema() -> Schema {
             NestedField::optional(2, "i", Type::Primitive(PrimitiveType::Int)).into(),
             NestedField::optional(3, "f", Type::Primitive(PrimitiveType::Float)).into(),
             NestedField::optional(4, "d", Type::Primitive(PrimitiveType::Double)).into(),
-            NestedField::optional(5, "dec", Type::Primitive(PrimitiveType::Decimal {
-                precision: 9,
-                scale: 2,
-            }))
+            NestedField::optional(
+                5,
+                "dec",
+                Type::Primitive(PrimitiveType::Decimal {
+                    precision: 9,
+                    scale: 2,
+                }),
+            )
             .into(),
             NestedField::optional(6, "dt", Type::Primitive(PrimitiveType::Date)).into(),
             NestedField::optional(7, "ts", Type::Primitive(PrimitiveType::Timestamp)).into(),
@@ -395,10 +399,13 @@ impl Bed {
             done.push("f to double");
         }
         if rng.chance(60) {
-            update = update.update_column("dec", PrimitiveType::Decimal {
-                precision: 18,
-                scale: 2,
-            });
+            update = update.update_column(
+                "dec",
+                PrimitiveType::Decimal {
+                    precision: 18,
+                    scale: 2,
+                },
+            );
             done.push("dec to decimal(18,2)");
         }
         if rng.chance(70) {
@@ -464,7 +471,10 @@ impl Bed {
         let arrow = Arc::new(schema_to_arrow_schema(&schema).expect("arrow"));
         let mut keys = batch(rng, arrow, 64, 0);
         let ids: Vec<i64> = (0..64)
-            .map(|_| i64::try_from(rng.below(usize::try_from(self.next_id.max(1)).unwrap_or(1))).unwrap_or(0))
+            .map(|_| {
+                i64::try_from(rng.below(usize::try_from(self.next_id.max(1)).unwrap_or(1)))
+                    .unwrap_or(0)
+            })
             .collect();
         let id_index = keys.schema().index_of("id").expect("id column");
         let mut columns = keys.columns().to_vec();

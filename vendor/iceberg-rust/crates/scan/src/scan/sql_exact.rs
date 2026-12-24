@@ -16,7 +16,9 @@
 // under the License.
 
 use repark_iceberg_format::expr::{Predicate, PredicateOperator, Reference};
-use repark_iceberg_format::spec::{Datum, PrimitiveLiteral, PrimitiveType, Schema, TableMetadata, Type};
+use repark_iceberg_format::spec::{
+    Datum, PrimitiveLiteral, PrimitiveType, Schema, TableMetadata, Type,
+};
 
 pub fn exact_column(metadata: &TableMetadata, schema: &Schema, name: &str) -> bool {
     let Some(field) = schema.as_struct().field_by_name(name) else {

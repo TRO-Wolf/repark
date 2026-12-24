@@ -233,11 +233,9 @@ pub(crate) fn count_pages(
                     continue;
                 };
                 let first = u64::try_from(location.first_row_index).unwrap_or(0);
-                let end = locations
-                    .get(page + 1)
-                    .map_or(group_rows, |next| {
-                        u64::try_from(next.first_row_index).unwrap_or(group_rows)
-                    });
+                let end = locations.get(page + 1).map_or(group_rows, |next| {
+                    u64::try_from(next.first_row_index).unwrap_or(group_rows)
+                });
                 if !overlaps(ranges, base + first, base + end) {
                     skipped += 1;
                 }
@@ -248,7 +246,10 @@ pub(crate) fn count_pages(
     (considered, skipped)
 }
 
-pub(crate) fn projected_leaf_columns(mask: &ProjectionMask, schema: &SchemaDescriptor) -> Vec<usize> {
+pub(crate) fn projected_leaf_columns(
+    mask: &ProjectionMask,
+    schema: &SchemaDescriptor,
+) -> Vec<usize> {
     (0..schema.num_columns())
         .filter(|leaf| mask.leaf_included(*leaf))
         .collect()
@@ -382,8 +383,10 @@ mod tests {
 
     #[test]
     fn every_counter_has_a_distinct_name_and_slot() {
-        let names: std::collections::HashSet<&str> =
-            ReadCounter::ALL.iter().map(|counter| counter.name()).collect();
+        let names: std::collections::HashSet<&str> = ReadCounter::ALL
+            .iter()
+            .map(|counter| counter.name())
+            .collect();
         assert_eq!(names.len(), ReadCounter::ALL.len());
         for (index, counter) in ReadCounter::ALL.iter().enumerate() {
             assert_eq!(counter.index(), index);

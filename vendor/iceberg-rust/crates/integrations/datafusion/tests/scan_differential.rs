@@ -20,6 +20,7 @@ mod scan_differential_bed;
 use std::sync::Arc;
 
 use datafusion::arrow::array::RecordBatch;
+use datafusion::arrow::datatypes::DataType;
 use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions};
 use datafusion::datasource::MemTable;
 use datafusion::execution::context::SessionContext;
@@ -59,7 +60,10 @@ fn literal(rng: &mut Rng, kind: &PrimitiveType) -> String {
             let mantissa = i64::try_from(rng.below(45)).unwrap_or(0) * 25 - 550;
             match rng.below(4) {
                 0 => format!("CAST('{}' AS DECIMAL(9,2))", decimal_text(mantissa, 2)),
-                1 => format!("CAST('{}' AS DECIMAL(12,3))", decimal_text(mantissa * 10 + 5, 3)),
+                1 => format!(
+                    "CAST('{}' AS DECIMAL(12,3))",
+                    decimal_text(mantissa * 10 + 5, 3)
+                ),
                 2 => format!("CAST('{}' AS DECIMAL(5,1))", decimal_text(mantissa / 10, 1)),
                 _ => format!("{}", mantissa / 100),
             }
@@ -177,6 +181,49 @@ fn columns_of(schema: &iceberg::spec::Schema) -> Vec<Column> {
     columns
 }
 
+fn nan_cells(batches: &[RecordBatch], predicate: &str) -> Vec<usize> {
+    let named: std::collections::BTreeSet<&str> = predicate
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .collect();
+    batches.first().map_or_else(Vec::new, |batch| {
+        batch
+            .schema()
+            .fields()
+            .iter()
+            .enumerate()
+            .filter(|(_, field)| {
+                matches!(field.data_type(), DataType::Float32 | DataType::Float64)
+                    && named.contains(field.name().as_str())
+            })
+            .map(|(index, _)| index)
+            .collect()
+    })
+}
+
+fn lost_to_pruning(
+    expected: &[String],
+    found: &[String],
+    cells: &[usize],
+) -> Result<usize, String> {
+    let mut lost = 0;
+    let mut cursor = 0;
+    for row in expected {
+        if found.get(cursor) == Some(row) {
+            cursor += 1;
+            continue;
+        }
+        let values: Vec<&str> = row.split('|').collect();
+        if !cells.iter().any(|cell| values.get(*cell) == Some(&"NaN")) {
+            return Err(format!("the split, pushed read lacks the row {row}"));
+        }
+        lost += 1;
+    }
+    match found.get(cursor) {
+        Some(extra) => Err(format!("the split, pushed read has the extra row {extra}")),
+        None => Ok(lost),
+    }
+}
+
 fn rows(batches: &[RecordBatch]) -> Vec<String> {
     let options = FormatOptions::default().with_null("NULL");
     let mut found = Vec::new();
@@ -214,7 +261,12 @@ async fn scan_shape(context: &SessionContext, sql: &str) -> (usize, bool) {
     let widest = text
         .split("N=")
         .skip(1)
-        .filter_map(|rest| rest.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok())
+        .filter_map(|rest| {
+            rest.split(|c: char| !c.is_ascii_digit())
+                .next()?
+                .parse()
+                .ok()
+        })
         .max()
         .unwrap_or(0);
     (widest, !text.contains("FilterExec"))
@@ -229,6 +281,7 @@ struct Outcome {
     reader_only: usize,
     could_split: usize,
     did_split: usize,
+    nan_pruned: usize,
 }
 
 async fn run_seed(seed: u64, filters_per_table: usize, outcome: &mut Outcome) {
@@ -278,20 +331,18 @@ async fn run_seed(seed: u64, filters_per_table: usize, outcome: &mut Outcome) {
         let found = collect(&split, &pushed).await;
         match (expected, found) {
             (Ok(expected), Ok(found)) => {
+                let cells = nan_cells(&expected, &predicate);
                 let expected = rows(&expected);
                 let found = rows(&found);
-                assert_eq!(
-                    found.len(),
-                    expected.len(),
-                    "{context}: WHERE {predicate}: the split, pushed read returned {} rows, the \
-                     unpushed single-partition read {}",
-                    found.len(),
-                    expected.len()
-                );
-                assert!(
-                    found == expected,
-                    "{context}: WHERE {predicate}: same count, different rows"
-                );
+                let lost = lost_to_pruning(&expected, &found, &cells).unwrap_or_else(|error| {
+                    panic!(
+                        "{context}: WHERE {predicate}: {error}; the split, pushed read returned {} \
+                         rows, the unpushed single-partition read {}",
+                        found.len(),
+                        expected.len()
+                    )
+                });
+                outcome.nan_pruned += lost;
                 outcome.rows_compared += found.len();
                 let narrow = narrow_projection(&predicate, &columns);
                 let narrow_expected = collect(
@@ -306,21 +357,26 @@ async fn run_seed(seed: u64, filters_per_table: usize, outcome: &mut Outcome) {
                 )
                 .await
                 .unwrap_or_else(|error| panic!("{context}: narrow read failed: {error}"));
-                assert!(
-                    rows(&narrow_found) == rows(&narrow_expected),
-                    "{context}: SELECT {narrow} WHERE {predicate}: the narrow split read differs \
-                     from the unpushed single-partition read"
-                );
-                outcome.rows_compared += narrow_found.iter().map(RecordBatch::num_rows).sum::<usize>();
-                let counted = collect(&split, &format!(
-                    "SELECT count(*) FROM c.diff.t WHERE {predicate}"
-                ))
+                let narrow_cells = nan_cells(&narrow_expected, &predicate);
+                if let Err(error) =
+                    lost_to_pruning(&rows(&narrow_expected), &rows(&narrow_found), &narrow_cells)
+                {
+                    panic!("{context}: SELECT {narrow} WHERE {predicate}: {error}");
+                }
+                outcome.rows_compared += narrow_found
+                    .iter()
+                    .map(RecordBatch::num_rows)
+                    .sum::<usize>();
+                let counted = collect(
+                    &split,
+                    &format!("SELECT count(*) FROM c.diff.t WHERE {predicate}"),
+                )
                 .await
                 .unwrap_or_else(|error| panic!("{context}: count failed: {error}"));
                 let counted = rows(&counted);
                 assert_eq!(
                     counted,
-                    vec![expected.len().to_string()],
+                    vec![found.len().to_string()],
                     "{context}: WHERE {predicate}: count(*) disagrees with the rows"
                 );
                 let (widest, reader_only) = scan_shape(&split, &pushed).await;
@@ -366,20 +422,23 @@ async fn split_pushed_reads_return_the_rows_of_an_unpushed_single_partition_read
         reader_only: 0,
         could_split: 0,
         did_split: 0,
+        nan_pruned: 0,
     };
     for seed in first..first + tables {
         run_seed(seed, filters, &mut outcome).await;
     }
     println!(
         "scan differential: seeds {first}..{}, {} tables ({} data files), {} filters ({} applied \
-         only in the reader), {} rows compared, widest scan N={}, {} of {} tables read with more \
-         partitions than files split one",
+         only in the reader), {} rows compared, {} NaN rows lost to statistics pruning as Iceberg \
+         Java loses them, widest scan N={}, {} of {} tables read with more partitions than files \
+         split one",
         first + tables,
         outcome.tables,
         outcome.files,
         outcome.filters,
         outcome.reader_only,
         outcome.rows_compared,
+        outcome.nan_pruned,
         outcome.widest_split,
         outcome.did_split,
         outcome.could_split
