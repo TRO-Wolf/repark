@@ -62,6 +62,7 @@ pub fn functions() -> Vec<Arc<ScalarUDF>> {
         crate::timestamp_ns_cast::timestamp_ns_cast_udf(true),
         crate::timestamp_ntz_cast::timestamp_ntz_cast_udf(false),
         crate::timestamp_ntz_cast::timestamp_ntz_cast_udf(true),
+        crate::timestamp_ntz_cast::fragment_timestamp_ntz_cast_udf(),
         crate::timestamp_ntz_cast::timestamp_ntz_literal_udf(),
     ]
 }
@@ -692,7 +693,7 @@ fn wrap_as_ltz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
 }
 
 /// `spark.sql.timestampType=TIMESTAMP_NTZ`: bare `TIMESTAMP` literals / casts become naive µs.
-fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     if let Expr::Cast(cast) = &expr {
         let targeting_naive_us = matches!(
             cast.field.data_type(),

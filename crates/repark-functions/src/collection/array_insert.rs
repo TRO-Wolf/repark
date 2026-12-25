@@ -61,7 +61,7 @@ pub(crate) fn tightest_common(left: &DataType, right: &DataType) -> Option<DataT
     if is_text(left) && is_text(right) {
         return comparison_coercion(left, right);
     }
-    None
+    crate::timestamp_unit_widen::common_datetime_type(left, right)
 }
 
 fn element_type(data_type: &DataType) -> Result<DataType> {

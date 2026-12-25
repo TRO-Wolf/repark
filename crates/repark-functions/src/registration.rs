@@ -23,6 +23,11 @@ pub fn register_udf_families(ctx: &SessionContext) {
             .as_ref()
             .clone(),
     );
+    for safe in [false, true] {
+        let udf = crate::timestamp_ns_cast::nested_timestamp_ns_cast_udf(safe);
+        ctx.register_udf(udf.as_ref().clone());
+    }
+    crate::timestamp_unit_widen::install_datetime_operands(ctx);
 }
 
 #[must_use]

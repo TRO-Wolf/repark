@@ -294,7 +294,7 @@ impl PyColumn {
         fenced!("Column.coalesce", {
             let exprs = columns.iter().map(PyColumn::expr).collect();
             Ok(Self::combine_surveyed(
-                datafusion::functions::expr_fn::coalesce(exprs),
+                repark_functions::timestamp_unit_widen::spark_coalesce(exprs),
                 &columns,
             ))
         })

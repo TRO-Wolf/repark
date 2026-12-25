@@ -435,6 +435,18 @@ pub fn built_sql_user_fragment(sql: &str, keep_verbatim: bool) -> PyResult<Strin
 
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
+#[pyo3(signature = (sql, keep_verbatim))]
+pub fn ntz_session_fragment(sql: &str, keep_verbatim: bool) -> PyResult<Option<String>> {
+    fenced_span!("py.sql", "ntz_session_fragment", {
+        Ok(repark_spark::values_marker::respell_ntz_session_timestamps(
+            sql,
+            keep_verbatim,
+        ))
+    })
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
 #[pyo3(signature = (session, frame, view, options, partition_by, stored_as))]
 pub fn session_text_write_copy_parts(
     session: PyRef<'_, PyReparkSession>,
@@ -494,6 +506,7 @@ pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(session_write_path, module)?)?;
     module.add_function(wrap_pyfunction!(refuse_dynamic_path_overwrite, module)?)?;
     module.add_function(wrap_pyfunction!(built_sql_user_fragment, module)?)?;
+    module.add_function(wrap_pyfunction!(ntz_session_fragment, module)?)?;
     module.add_function(wrap_pyfunction!(session_text_write_copy_parts, module)?)?;
     Ok(())
 }

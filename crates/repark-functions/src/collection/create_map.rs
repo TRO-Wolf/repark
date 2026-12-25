@@ -91,7 +91,7 @@ fn key_value_types(arg_types: &[DataType]) -> Result<(DataType, DataType)> {
     Ok((key, value))
 }
 
-fn map_type(key: DataType, value: DataType, value_contains_null: bool) -> DataType {
+pub(crate) fn map_type(key: DataType, value: DataType, value_contains_null: bool) -> DataType {
     DataType::Map(
         Arc::new(Field::new(
             "entries",
