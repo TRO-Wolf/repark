@@ -1,14 +1,18 @@
 from __future__ import annotations
 
+import gc
 import importlib
 import json
 import socketserver
 import sys
+import tempfile
 import threading
+import warnings
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import unquote
 
@@ -41,6 +45,7 @@ from test_aws_acceptance_stand_in_assumptions import (
     failures,
     meant,
     read_records,
+    registered,
     registration,
     run_cell,
     scrubbed,
@@ -587,6 +592,36 @@ def test_the_signed_get_table_signs_as_botocore_does(monkeypatch: pytest.MonkeyP
         shown = request.get_header("Authorization") or ""
         assert shown.endswith(f"Signature={BOTOCORE_SIGNATURES[service]}"), service
         assert f"/{STAMP[:8]}/us-east-2/{service}/aws4_request, " in shown
+
+
+LEAKING_SESSION = "the session of the leaking builder"
+OWN_NOTICE = "a notice of RePark"
+LATER_NOTICE = "a notice of RePark about a later release"
+
+
+def leak_then_notice() -> str:
+    tempfile.TemporaryDirectory()
+    gc.collect()
+    warnings.warn(OWN_NOTICE, UserWarning, stacklevel=1)
+    warnings.warn(LATER_NOTICE, FutureWarning, stacklevel=1)
+    return LEAKING_SESSION
+
+
+def test_a_directory_the_garbage_collector_removes_is_not_a_notice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with warnings.catch_warnings(record=True) as raised:
+        warnings.simplefilter("always")
+        leak_then_notice()
+    *collected, own, later = [warning.category for warning in raised]
+    assert (own, later) == (UserWarning, FutureWarning)
+    assert set(collected) == {ResourceWarning}
+    sessions = SimpleNamespace(
+        builder=SimpleNamespace(getOrCreate=leak_then_notice),
+        getActiveSession=lambda: LEAKING_SESSION,
+    )
+    monkeypatch.setattr(f"{registered.__module__}.ReparkSession", sessions)
+    assert registered(LEAKING_SESSION, {}) == [OWN_NOTICE, LATER_NOTICE]
 
 
 if __name__ == "__main__":

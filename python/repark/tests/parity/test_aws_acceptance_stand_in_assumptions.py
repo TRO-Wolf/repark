@@ -620,7 +620,11 @@ def registered(session: Any, block: dict[str, str]) -> list[str]:
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         builder.getOrCreate()
-    return [str(warning.message) for warning in caught]
+    return [
+        str(warning.message)
+        for warning in caught
+        if not issubclass(warning.category, ResourceWarning)
+    ]
 
 
 def spaces(session: Any, names: Names, catalog: str = REFUSED_CATALOG) -> list[str]:
