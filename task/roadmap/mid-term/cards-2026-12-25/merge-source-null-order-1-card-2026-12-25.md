@@ -60,11 +60,21 @@ argument errors of four CALL procedures, the DEFAULT error of `ALTER TABLE … A
 statement" for `EXPLAIN MERGE` and `EXPLAIN CACHE TABLE … AS`, the suggestions of an unresolved column, a schema
 error, and one error location). The DEFAULT error quoted the user's text before, as Spark does; the two
 suggestion lists now show the placement that Spark shows. No statement is newly refused or newly answered, and no test pinned any of the texts.
-The orchestrator merged with it and ordered the repair, an unplaced copy of the statement for messages, into the
-unit of [MERGE-SKIPS-SPARK-REWRITES-1](merge-skips-spark-rewrites-1-card-2026-12-25.md), which works in the
-same files.
+The orchestrator merged with it and ordered the repair.
 
-Two smaller notes of the review go to the same unit: no test would catch the pass starting to place the ORDER BY
+**The repair, decided later on 2026-12-25.** It is a unit of its own and goes first. The Spark door's session sets
+DataFusion's option for the placement of NULL in a bare sort key (`sql_parser.default_null_ordering`, `nulls_min`),
+as the `F.expr` context already does, and the pass that writes the placement into the statement is removed from
+every seat. Then, by reading, no message can quote a placement its author did not write, and the three lists of
+column names keep Spark's placement, because they print the planned sort. The change can reach more than the pass
+did. The option applies to every plan of the session: the SQL the product writes itself and an aggregate's ORDER
+BY. And with the pass gone, code that reads a placement from a parsed statement finds none where the pass wrote
+one; whether a sort order that is stored in table metadata is read that way is not known yet. A unit that builds
+nothing audits both before the build.
+An unplaced copy of the statement kept for messages was the first plan; it needs five seats and one more for
+every later rewrite, and is built only if the audit shows the option cannot be made safe.
+
+Two smaller notes of the review go to that unit: no test would catch the pass starting to place the ORDER BY
 inside an aggregate, and the `WITH ORDER` keys of a `CREATE EXTERNAL TABLE` are not placed (the Spark door
 refuses that statement at default settings).
 
