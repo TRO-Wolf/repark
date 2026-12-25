@@ -23,7 +23,7 @@ On a table of four rows (ids 1 to 4) in two data files of 3 rows and 1 row:
 | `SELECT id FROM t ORDER BY id DESC LIMIT 2` | `SELECT * FROM v ORDER BY 1` | 3, 4 | 2, 3, 4 |
 | `SELECT k, count(*) AS c FROM t GROUP BY k ORDER BY c DESC, k LIMIT 2` | `SELECT count(*) FROM v` | 2 | 4 |
 | `SELECT id FROM (SELECT id FROM t ORDER BY id DESC LIMIT 2) s WHERE id > 0` | `SELECT count(*) FROM v` | 2 | 3 |
-| `SELECT id FROM t LIMIT 2` | `SELECT * FROM v` | two rows | three rows |
+| `SELECT id FROM t LIMIT 2` | `SELECT * FROM v` | two rows | three rows in 12 of 15 runs (five runs of each of the three builds) |
 | `SELECT id FROM t ORDER BY id DESC LIMIT 2 OFFSET 1` | `SELECT * FROM v ORDER BY 1` | 2, 3 | 1, 2 in some runs |
 | `SELECT id FROM t ORDER BY id DESC LIMIT 2` | `CREATE TABLE s USING iceberg AS SELECT * FROM v ORDER BY 1` | stores 3, 4 | stores 2, 3, 4 |
 
@@ -36,8 +36,8 @@ Two tables of four rows, one of two data files and one of four; five view querie
 make the relation (a temporary view by SQL, a global temporary view, a view from a frame made by SQL, a view from
 a frame made by DataFrame calls, a persistent view, a cached frame, a CTE and an inline subquery); seven reads
 (`SELECT *`, with an `ORDER BY`, with a `WHERE`, `count(*)`, the count of a cross join, the DataFrame API's
-`orderBy`, and a CTAS with an `ORDER BY`). Spark answers all 560 cells, each with two rows. RePark refuses `CREATE
-GLOBAL TEMPORARY VIEW` by name (70 cells not run) and fails 10 cells for a cause that
+`orderBy`, and a CTAS with an `ORDER BY`). Spark answers all 560 cells, and every relation holds two rows. RePark refuses `CREATE
+GLOBAL TEMPORARY VIEW` by name at each of its 10 views (their 70 cells are not run) and fails 10 cells for a cause that
 [CTE-TEMP-VIEW-PRECEDENCE-1](../cte-temp-view-precedence-1-card-2026-10-01.md) records (a CTAS whose query starts
 with a `WITH` clause). Five runs of each build, the 70 cells of the temporary view made by SQL:
 
@@ -68,7 +68,8 @@ not traced.
 ## Until it is repaired
 
 A view made with `spark.sql("…").createOrReplaceTempView("v")`, a `WITH` clause, a subquery and a persistent view
-were right in every cell of every run.
+held no wrong answer in any run. A `CREATE TABLE … AS` whose query starts with the `WITH` clause fails, for the
+cause named above; with that query in parentheses it stores Spark's rows.
 
 ## Repair
 

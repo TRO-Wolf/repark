@@ -1,4 +1,4 @@
-# MERGE-SOURCE-READ-TWICE-1 — a MERGE evaluates its source two to five times; a source that changes between two reads stores an id twice or loses updates
+# MERGE-SOURCE-READ-TWICE-1 — a MERGE evaluates its source once for each pass, up to five times; a source that changes between two reads stores an id twice or loses updates
 
 **Rating: proposed S1 (the orchestrator; not yet rated by the owner).** A MERGE evaluates the query in its USING
 clause once for each of its passes. Where a later evaluation returns other rows than the first, the statement

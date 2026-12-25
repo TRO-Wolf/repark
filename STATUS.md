@@ -123,29 +123,29 @@ on Spark. Both are measured in the
 
 **Six more were measured on December 24 and 25, in v1.5.13 and on the third candidate, each with
 no error.** The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) hold the
-measurements. A MERGE evaluates the query in its `USING` clause once for each of its passes, two
-to five times, where Spark reads it once. If a later read returns other rows, a row whose id is
-already in the target is inserted again, or updates are lost. A `LIMIT` without `ORDER BY` is
-such a source on more than one processor. So is a Postgres table that another connection writes
-to during the MERGE (right in 0 of 10 runs, 4,334 to 9,000 ids stored twice in each) and a
-folder that gains files. A source that is an Iceberg table is right. The repair, a source read
-once and held, is in work. A MERGE whose source ranks or sorts by a column that holds a NULL
-stores other rows than Spark; its repair is #1723, in review. A temporary view made by `CREATE
-TEMP VIEW … AS` whose query holds a `LIMIT` gives a statement that sorts, filters, counts or
-joins it more rows than its limit, over a table of more than one data file, and a CTAS or a
-MERGE from it stores them; its repair is briefed. A moving window frame keeps the residue of a
-value that has left it: after an extreme value, a NaN or an infinity, a moving `sum`, `avg`,
-standard deviation or regression over floats is wrong on every later row, and a deviation over
-equal values is not zero; of the 2,256 moving-frame statements measured, 1,099 hold a row that
-differs from Spark's by more than one part in a billion (1,355 differ in some digit), and an
-INSERT stores them. A RANGE frame bound of a day counts 24 hours where Spark counts a calendar
-day, so it is wrong after a clock change in the session zone. `ta_stddev`, `ta_var` and the
-Bollinger bands equal TA-Lib 0.4.0 to the bit, its wrong values after an extreme value or a NaN
-included; that is their contract. Until the repairs: cache the source of a MERGE and run an
-action on it first, or write it into a table first, unless it is a plain Iceberg table; make a
-view that holds a `LIMIT` with `createOrReplaceTempView` on a DataFrame, or use a `WITH` clause;
-and keep moving statistics over floats that can hold an extreme value, a NaN or an infinity on
-Spark.
+measurements. A MERGE evaluates the query in its `USING` clause once for each of its passes, up
+to five times, where Spark reads it once for a merge-on-read table. If a later read returns
+other rows, a row whose id is already in the target is inserted again, or updates are lost. A
+`LIMIT` without `ORDER BY` is such a source on more than one processor. So is a Postgres table
+that another connection writes to during the MERGE (right in 0 of 10 runs, 4,334 to 9,000 ids
+stored twice in each) and a folder that gains files. A plain Iceberg table as the source is
+right. The repair, a source read once and held, is in work. A MERGE whose source ranks or sorts
+by a column that holds a NULL stores other rows than Spark; its repair is #1723, in review. A
+temporary view made by `CREATE TEMP VIEW … AS` whose query holds a `LIMIT` gives a statement
+that sorts, filters, counts or joins it more rows than its limit, over a table of more than one
+data file, and a CTAS or a MERGE from it stores them; its repair is briefed. A moving window
+frame keeps the residue of a value that has left it: after an extreme value, a NaN or an
+infinity, a moving `sum`, `avg`, standard deviation or regression over floats is wrong on every
+later row, and a deviation over equal values is not zero; of the 2,256 moving-frame statements
+measured, 1,099 hold a row that differs from Spark's by more than one part in a billion (1,355
+differ in some digit), and an INSERT stores them. A RANGE frame bound of a day counts 24 hours
+where Spark counts a calendar day, so it is wrong after a clock change in the session zone.
+`ta_stddev`, `ta_var` and the Bollinger bands equal TA-Lib 0.4.0 to the bit, its wrong values
+after an extreme value or a NaN included; that is their contract. Until the repairs: cache the
+source of a MERGE and run an action on it first, or write it into a table first, unless it is a
+plain Iceberg table; make a view that holds a `LIMIT` with `createOrReplaceTempView` on a
+DataFrame; and keep moving statistics over floats that can hold an extreme value, a NaN or an
+infinity on Spark.
 
 The [staging review](docs/cutover/staging-review-2026-12-21.md) fixed grouping
 and XOR writes in #1645. The follow-up CI-profile wheel passed all 565
