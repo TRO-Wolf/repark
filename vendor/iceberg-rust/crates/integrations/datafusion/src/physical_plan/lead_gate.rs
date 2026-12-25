@@ -21,6 +21,7 @@ use std::task::{Context, Poll, Waker};
 
 use datafusion::arrow::array::RecordBatch;
 use datafusion::error::Result as DFResult;
+use datafusion::execution::TaskContext;
 use futures::Stream;
 use iceberg::arrow::{ReadCounter, ReadMetrics};
 
@@ -38,17 +39,24 @@ const ROWS_LOOKED_AT: [ReadCounter; 7] = [
 
 #[derive(Debug, Default)]
 pub(crate) struct LeadSlot {
-    current: Mutex<Weak<LeadGate>>,
+    runs: Mutex<Vec<(Weak<TaskContext>, Weak<LeadGate>)>>,
 }
 
 impl LeadSlot {
-    pub(crate) fn join(&self) -> Arc<LeadGate> {
-        let mut current = self.current.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(gate) = current.upgrade() {
+    pub(crate) fn join(&self, run: &Arc<TaskContext>) -> Arc<LeadGate> {
+        let mut runs = self.runs.lock().unwrap_or_else(PoisonError::into_inner);
+        runs.retain(|(context, gate)| context.strong_count() > 0 && gate.strong_count() > 0);
+        let joined = runs.iter().find_map(|(context, gate)| {
+            context
+                .upgrade()
+                .filter(|context| Arc::ptr_eq(context, run))
+                .and_then(|_| gate.upgrade())
+        });
+        if let Some(gate) = joined {
             return gate;
         }
         let gate = Arc::new(LeadGate::default());
-        *current = Arc::downgrade(&gate);
+        runs.push((Arc::downgrade(run), Arc::downgrade(&gate)));
         gate
     }
 }

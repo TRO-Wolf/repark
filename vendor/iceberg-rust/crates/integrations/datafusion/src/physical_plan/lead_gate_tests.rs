@@ -17,13 +17,14 @@
 
 use std::collections::VecDeque;
 use std::pin::Pin;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, LazyLock};
 use std::task::{Context, Poll};
 
 use datafusion::arrow::array::{Int32Array, RecordBatch};
 use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use datafusion::error::Result as DFResult;
+use datafusion::execution::TaskContext;
 use futures::Stream;
 use futures::task::{ArcWake, noop_waker_ref, waker};
 use iceberg::arrow::{ReadCounter, ReadMetrics};
@@ -78,8 +79,19 @@ fn batch(rows: usize) -> RecordBatch {
     RecordBatch::try_new(schema, vec![Arc::new(values)]).expect("batch")
 }
 
+static RUN: LazyLock<Arc<TaskContext>> = LazyLock::new(Arc::default);
+
 fn gated(
     slot: &LeadSlot,
+    steps: Vec<Step>,
+    cap: usize,
+) -> (GatedStream<Scripted>, Arc<AtomicUsize>) {
+    gated_in(slot, &RUN, steps, cap)
+}
+
+fn gated_in(
+    slot: &LeadSlot,
+    run: &Arc<TaskContext>,
     steps: Vec<Step>,
     cap: usize,
 ) -> (GatedStream<Scripted>, Arc<AtomicUsize>) {
@@ -90,7 +102,7 @@ fn gated(
         polls: Arc::clone(&polls),
         metrics: Arc::clone(&metrics),
     };
-    (GatedStream::new(inner, slot.join(), metrics, cap), polls)
+    (GatedStream::new(inner, slot.join(run), metrics, cap), polls)
 }
 
 fn poll(stream: &mut GatedStream<Scripted>) -> Poll<Option<usize>> {
@@ -236,14 +248,36 @@ fn a_lead_that_ends_or_is_dropped_before_the_cap_frees_its_followers() {
 fn the_slot_starts_a_new_gate_once_every_stream_of_the_last_is_gone() {
     let slot = LeadSlot::default();
     let (mut lead, _) = gated(&slot, vec![Step::Rows(3)], 3);
-    let held = slot.join();
+    let held = slot.join(&RUN);
     assert_eq!(poll(&mut lead), Poll::Ready(Some(3)));
     assert_eq!(held.phase(), Phase::Filled);
-    assert!(Arc::ptr_eq(&held, &slot.join()));
+    assert!(Arc::ptr_eq(&held, &slot.join(&RUN)));
     drop(lead);
     drop(held);
-    assert_eq!(slot.join().phase(), Phase::Waiting);
+    assert_eq!(slot.join(&RUN).phase(), Phase::Waiting);
     let (mut again, polls) = gated(&slot, vec![Step::Rows(3)], 3);
     assert_eq!(poll(&mut again), Poll::Ready(Some(3)));
     assert_eq!(polls.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn two_runs_of_one_plan_each_have_a_gate_of_their_own() {
+    let slot = LeadSlot::default();
+    let first: Arc<TaskContext> = Arc::default();
+    let second: Arc<TaskContext> = Arc::default();
+    let (mut first_lead, _) = gated_in(&slot, &first, vec![Step::Rows(10)], 10);
+    let (mut first_follower, first_polls) = gated_in(&slot, &first, vec![Step::Rows(10)], 10);
+    let (mut second_lead, second_polls) = gated_in(&slot, &second, vec![Step::Rows(10)], 10);
+    let (mut second_follower, _) = gated_in(&slot, &second, vec![Step::Rows(10)], 10);
+    assert_eq!(poll(&mut first_lead), Poll::Ready(Some(10)));
+    assert_eq!(poll(&mut first_follower), Poll::Ready(None));
+    assert_eq!(first_polls.load(Ordering::SeqCst), 0);
+    assert_eq!(
+        poll(&mut second_lead),
+        Poll::Ready(Some(10)),
+        "the first run filling its cap must not end the second run"
+    );
+    assert_eq!(second_polls.load(Ordering::SeqCst), 1);
+    assert_eq!(poll(&mut second_follower), Poll::Ready(None));
+    assert!(!Arc::ptr_eq(&slot.join(&first), &slot.join(&second)));
 }

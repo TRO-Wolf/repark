@@ -532,3 +532,45 @@ async fn a_lead_that_passes_many_deleted_rows_lets_the_other_partition_read() {
         "{lead_ids:?} {follower_ids:?}"
     );
 }
+
+#[tokio::test]
+async fn a_plan_run_twice_at_once_gives_each_run_every_row_it_asks_for() {
+    let (ctx, table) = ctx_with_files("par_twice", 8, 8).await;
+    let plan = scan_with_limit(&ctx, &table, Some(vec![0]), Some(2)).await;
+    let runs = [ctx.task_ctx(), ctx.task_ctx()];
+    let streams: Vec<Vec<SendableRecordBatchStream>> = runs
+        .iter()
+        .map(|run| {
+            (0..8)
+                .map(|partition| plan.execute(partition, Arc::clone(run)).expect("execute"))
+                .collect()
+        })
+        .collect();
+    for (run, partitions) in streams.into_iter().enumerate() {
+        let mut rows = 0;
+        for stream in partitions {
+            rows += ids_of(stream).await.len();
+        }
+        assert!(rows >= 2, "run {run} of the scan returned {rows} rows");
+    }
+    let sql = format!("SELECT foo1 FROM {table} LIMIT 2");
+    let physical = ctx
+        .sql(&sql)
+        .await
+        .expect("sql")
+        .create_physical_plan()
+        .await
+        .expect("physical plan");
+    let (first, second) = tokio::join!(
+        collect(Arc::clone(&physical), ctx.task_ctx()),
+        collect(Arc::clone(&physical), ctx.task_ctx())
+    );
+    for batches in [first, second] {
+        let rows: usize = batches
+            .expect("collect")
+            .iter()
+            .map(|batch| batch.num_rows())
+            .sum();
+        assert_eq!(rows, 2, "{sql}");
+    }
+}
