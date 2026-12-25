@@ -3,8 +3,8 @@
 **Rating: proposed S1 (the orchestrator; not yet rated by the owner).** A temporary view made by `CREATE TEMP VIEW
 … AS …` whose query holds a `LIMIT` gives the statement that reads it up to that many rows from each partition of
 the table's files instead of that many rows in all, with no error, when the reading statement sorts, filters,
-counts or joins. A `CREATE TABLE … AS SELECT` from the view stores those rows, and a MERGE that uses the view
-changes rows the view does not hold. The published 1.5.13 has it.
+counts or joins. An `INSERT … SELECT`, a CTAS with an `ORDER BY` and `insertInto` from the view store those rows,
+and a MERGE that uses the view changes rows the view does not hold. The published 1.5.13 has it.
 
 **Date:** 2026-12-25. **Filed by:** the orchestrator (`claude-fable-5-2`). **Found by:** the unit that repaired
 MERGE-SOURCE-NULL-ORDER-1 (#1723 names it as left over). **Measured:** 2026-12-25 by the orchestrator on the 1.5.13
@@ -12,7 +12,8 @@ from PyPI, on the third candidate (`416f7a286`) and on the hosted wheel of #1718
 of `staging` on that day), against Spark 4.1.2 with the Iceberg 1.11.0 runtime, live. Raw outputs are outside the
 tree, in the orchestrator's plan folder (`results/temp-view-limit`).
 
-**Status:** open. A repair unit is briefed for a building seat.
+**Status:** open. The class is measured in full and the repair is decided (last section); its build unit takes the
+next building seat.
 
 ## Finding
 
@@ -62,8 +63,7 @@ and that second pass replaces the merge of partitions that carried the limit: un
 becomes a merge over a sort of each partition over the top-2 of each partition. A view made from a frame
 (`FrameView`, `view_ddl/frame_settings.rs`) hands over its logical plan and is optimized once. Both providers have
 a second road that also hands over a planned plan, taken when the view was made under other settings than the
-reader's; it was not measured. Which optimizer rule drops the limit under a filter, a count and a plain read is
-not traced.
+reader's. The last section holds that road's measurement and the rules that drop the limit.
 
 ## Until it is repaired
 
@@ -78,5 +78,49 @@ under other settings than the reader's), names the rule, and repairs every seat 
 handed to a statement that is optimized again: by giving the reader the view's logical plan, or by making the
 planned plan safe from the second pass. Turning an optimizer rule off for the session is not the repair. Proof:
 rows stored and read back by Spark, pins recorded from live Spark, and reads of a view within 3 % of their time.
+
+## Appended 2026-12-25: the class measured in full, and the repair decided
+
+A unit that built nothing (`claude-opus-5-5`) measured the class on the hosted wheel of `staging`'s product code at
+`8f1736fda`, five runs a cell, against live Spark, and ran the decisive cells on the wheel of #1723 as well: no
+cell with a stable answer differs between the two. Raw outputs are in the orchestrator's plan folder
+(`results/tv0`).
+
+- **What the defect needs is more than one partition below the limit**, not more than one data file. Over one data
+  file a view whose query aggregates (`SELECT k AS id, count(*) AS c FROM t GROUP BY k ORDER BY c DESC, k LIMIT 2`)
+  is wrong in every run: the repartition of the aggregate gives the partitions.
+- **The class.** With 16 partitions planned, of 788 cells 497 are right in every run, 159 wrong in every run, 102
+  wrong in some runs and 30 fail. With one partition planned: 757, 1, 0 and 30.
+- **Two rules of DataFusion's physical optimizer.** EnforceDistribution removes a merge or a coalesce together
+  with the fetch it carries and puts a fetch back in one place only. AggregateStatistics answers a count from the
+  statistics of an in-memory source, which ignore the fetch: `count(*)` over a view of 16 `VALUES` rows with
+  `LIMIT 3` answers 16, with one partition too.
+- **The seats.** `ReplanningTempView::scan`; and `plan_under_overlay`, reached from a view made by SQL and from a
+  view made from a frame when the reader's settings differ from the view's (right in 0 of 5 runs each).
+- **Stored rows**, five runs each, read back by Spark from the same files, for a view of the top 3 of 16 ids over
+  16 data files:
+
+| Form | runs that stored Spark's rows | what was stored |
+|---|---|---|
+| `INSERT INTO s SELECT * FROM v` | 0 of 5 | 16 rows where the view holds 3 |
+| a CTAS with an `ORDER BY` | 0 of 5 | 16 rows |
+| `spark.table(v).write.insertInto(s)` | 0 of 5 | 16 rows |
+| MERGE, update arm | 0 of 5 | 16 rows updated where Spark updates 3 |
+| MERGE, insert arm | 0 of 5 | 17 rows where Spark has 4 |
+| MERGE, delete arm | 0 of 5 | 1 row left where Spark leaves 14 |
+| `CREATE TABLE s USING iceberg AS SELECT * FROM v` | 5 of 5 | 3 rows |
+| `INSERT OVERWRITE s SELECT * FROM v` | 5 of 5 | 3 rows |
+| `spark.table(v).writeTo(s).using("iceberg").create()` | 5 of 5 | 3 rows |
+
+  Why `INSERT … SELECT` and `insertInto` lose the limit where `INSERT OVERWRITE` keeps it is not traced.
+- **The repair, decided by the orchestrator.** The view's planned plan is handed to the reader as a leaf that the
+  reader's rules cannot look into, with inexact statistics, at the three places where a planned plan is returned.
+  Of the three designs weighed against the measured class it is the one that repairs every family on both roads and moves
+  no refusal. Its cost: the reader's physical rules no longer reach inside the view (a dynamic filter from an outer
+  join, a projection across the boundary). If a statement that is right today measures more than 3 % slower, the
+  unit gives the reader the view's logical plan on the road with the reader's own settings and keeps the leaf on
+  the other road.
+- **Pins** recorded from live Spark: 50 cells for the defect and 21 controls, in both ANSI modes. On the base wheel
+  every defect test failed in 5 of 5 runs and every control passed in 5 of 5.
 
 Up: [map.md](map.md).
