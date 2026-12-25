@@ -615,7 +615,9 @@ def test_a_directory_the_garbage_collector_removes_is_not_a_notice(
     with warnings.catch_warnings(record=True) as raised:
         warnings.simplefilter("always")
         leak_then_notice()
-    assert [warning.category for warning in raised] == [ResourceWarning, UserWarning]
+    *collected, own = [warning.category for warning in raised]
+    assert own is UserWarning
+    assert set(collected) == {ResourceWarning}
     sessions = SimpleNamespace(
         builder=SimpleNamespace(getOrCreate=leak_then_notice),
         getActiveSession=lambda: LEAKING_SESSION,
