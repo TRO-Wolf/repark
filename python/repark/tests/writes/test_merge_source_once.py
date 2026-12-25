@@ -50,7 +50,7 @@ def run_case(
 ) -> list[dict[str, Any]]:
     prepare(spark, case, SOURCE)
     verdicts = []
-    for run in range(RUNS):
+    for run in range(RUNS * case.get("repeat", 1)):
         table = f"hc.db.t_{name.replace('-', '_')}_{'held' if held else 'plain'}_{run}"
         spark.sql(
             f"CREATE TABLE {table} (id INT, k INT, s STRING) USING iceberg "
@@ -76,7 +76,9 @@ def assert_spark_and_repark_agree(spark: Any, name: str, verdicts: list[dict[str
     recorded = RECORDED["cases"][f"{name}|ansi={ansi}"]
     assert recorded["right_runs"] == RECORDED["runs"], f"{name}: Spark itself breaks the bar"
     wrong = [verdict for verdict in verdicts if not verdict["right"]]
-    assert not wrong, f"{name}: {len(wrong)} of {RUNS} runs break the bar, first {wrong[0]}"
+    assert not wrong, (
+        f"{name}: {len(wrong)} of {len(verdicts)} runs break the bar, first {wrong[0]}"
+    )
 
 
 def test_the_recording_is_spark_on_every_case_and_mode() -> None:

@@ -9,7 +9,7 @@ use datafusion::arrow::array::{
 };
 use datafusion::arrow::compute::{max, min};
 use datafusion::arrow::datatypes::{
-    DataType, Int32Type, Int64Type, Schema as ArrowSchema, SchemaRef,
+    DataType, Int32Type, Int64Type, Schema as ArrowSchema, SchemaRef, TimeUnit,
 };
 use datafusion::catalog::{Session, TableProvider};
 use datafusion::common::runtime::JoinSet;
@@ -47,8 +47,8 @@ const SOURCE_ALIAS: &str = "__repark_src_inner";
 const HELD_SCAN: &str = "__repark_src_held";
 pub(super) const VIEW_DEPTH: usize = 16;
 const COMPACT_SLACK: usize = 1 << 16;
-const SETTLED_AGGREGATES: [&str; 8] = [
-    "count", "min", "max", "bool_and", "bool_or", "bit_and", "bit_or", "bit_xor",
+const SETTLED_AGGREGATES: [&str; 6] = [
+    "count", "bool_and", "bool_or", "bit_and", "bit_or", "bit_xor",
 ];
 
 type KeyRange = Option<(i64, i64)>;
@@ -224,9 +224,30 @@ fn aggregate_unchanging(aggregate: &Aggregate) -> bool {
         match (name.as_str(), argument) {
             ("sum", Some(argument)) => argument.is_integer() || is_decimal(&argument),
             ("avg", Some(argument)) => is_decimal(&argument),
+            ("min" | "max", Some(argument)) => exactly_ordered(&argument),
             _ => false,
         }
     })
+}
+
+fn exactly_ordered(data_type: &DataType) -> bool {
+    matches!(
+        data_type,
+        DataType::Int8
+            | DataType::Int16
+            | DataType::Int32
+            | DataType::Int64
+            | DataType::Decimal128(..)
+            | DataType::Boolean
+            | DataType::Utf8
+            | DataType::LargeUtf8
+            | DataType::Utf8View
+            | DataType::Binary
+            | DataType::LargeBinary
+            | DataType::BinaryView
+            | DataType::Date32
+            | DataType::Timestamp(TimeUnit::Microsecond, _)
+    )
 }
 
 fn is_decimal(data_type: &DataType) -> bool {

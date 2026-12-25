@@ -326,6 +326,32 @@ async fn the_exemption_holds_every_source_whose_rows_can_change() {
             false,
         ),
         ("(SELECT part, avg(id) AS t FROM mem GROUP BY part)", false),
+        (
+            "(SELECT part, min(id) AS lo, max(v) AS hi, max(CAST(id AS DECIMAL(10, 2))) AS d \
+             FROM mem GROUP BY part)",
+            true,
+        ),
+        (
+            "(SELECT part, min(to_timestamp_micros(id)) AS t, max(CAST(v AS BYTEA)) AS b, \
+             min(id > 3) AS f, max(CAST('2026-12-25' AS DATE)) AS d FROM mem GROUP BY part)",
+            true,
+        ),
+        (
+            "(SELECT part, min(CAST(id AS DOUBLE)) AS m FROM mem GROUP BY part)",
+            false,
+        ),
+        (
+            "(SELECT part, max(CAST(id AS FLOAT)) AS m FROM mem GROUP BY part)",
+            false,
+        ),
+        (
+            "(SELECT part, max(make_array(id)) AS m FROM mem GROUP BY part)",
+            false,
+        ),
+        (
+            "(SELECT part, min(to_timestamp_nanos(id)) AS t FROM mem GROUP BY part)",
+            false,
+        ),
         ("(SELECT id, random() AS r FROM mem)", false),
         ("(SELECT id, now() AS ts FROM mem)", false),
         ("(SELECT id FROM mem WHERE random() > 0.5)", false),

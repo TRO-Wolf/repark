@@ -20,6 +20,18 @@ CLOCK_ASSIGNMENTS = (
     "WHEN NOT MATCHED THEN INSERT (id, k, s) "
     "VALUES (u.id, u.k, concat('new-', CAST(current_timestamp() AS STRING)))"
 )
+
+
+def _nan_files() -> list[tuple[str, str]]:
+    files: dict[int, list[str]] = {part: [] for part in range(16)}
+    for group in range(1200):
+        files[group % 16].append(f"({group}, 1.0)")
+        if group < 100 or group >= 1100:
+            files[(group + 5) % 16].append(f"({group}, CAST('NaN' AS DOUBLE))")
+            files[(group + 11) % 16].append(f"({group}, 0.0)")
+    return [("sql", "INSERT INTO hc.db.nan VALUES " + ", ".join(rows)) for rows in files.values()]
+
+
 CASES: dict[str, dict[str, Any]] = {
     "limit-upsert": {
         "seed": "id % 3 = 0",
@@ -108,6 +120,20 @@ CASES: dict[str, dict[str, Any]] = {
         "setup": [("view", "kf", "SELECT * FROM {src} WHERE id BETWEEN 2200 AND 2214")],
         "sql": "MERGE INTO {t} t USING kf u ON t.id = u.id " + UPSERT,
         "source_rows": 15,
+    },
+    "nan-max-group": {
+        "seed": "id % 3 = 0",
+        "setup": [
+            (
+                "sql",
+                "CREATE TABLE hc.db.nan (g INT, f DOUBLE) USING iceberg "
+                "TBLPROPERTIES ('format-version'='2')",
+            ),
+            *_nan_files(),
+        ],
+        "sql": "MERGE INTO {t} t USING (SELECT g AS id, 0 AS k, 'x' AS s FROM hc.db.nan "
+        "GROUP BY g HAVING max(f) > 0.5) u ON t.id = u.id " + UPSERT,
+        "repeat": 3,
     },
 }
 
