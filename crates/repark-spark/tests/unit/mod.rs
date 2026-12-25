@@ -98,6 +98,7 @@ mod mem_layout;
 mod merge;
 mod merge_cardinality_mor;
 mod merge_nmbs;
+mod merge_null_order;
 mod metadata_columns;
 mod metadata_columns_deleted;
 mod metadata_columns_reserved;
