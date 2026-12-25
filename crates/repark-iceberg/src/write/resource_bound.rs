@@ -14,10 +14,12 @@ use futures::{Stream, TryStreamExt};
 pub const ORDERED_INPUT_FRACTION_KEY: &str = "repark.write.ordered.max-input-fraction";
 pub const MOR_UPDATED_FRACTION_KEY: &str = "repark.merge.mor.max-updated-fraction";
 pub const CHANGELOG_SOURCE_FRACTION_KEY: &str = "repark.changelog.max-source-fraction";
-pub const RESOURCE_BOUND_KEYS: [&str; 3] = [
+pub const MERGE_SOURCE_FRACTION_KEY: &str = "repark.merge.max-source-fraction";
+pub const RESOURCE_BOUND_KEYS: [&str; 4] = [
     ORDERED_INPUT_FRACTION_KEY,
     MOR_UPDATED_FRACTION_KEY,
     CHANGELOG_SOURCE_FRACTION_KEY,
+    MERGE_SOURCE_FRACTION_KEY,
 ];
 
 const PARTS_PER_MILLION: u64 = 1_000_000;
@@ -27,6 +29,7 @@ pub struct ResourceBounds {
     pub ordered_input_ppm: u64,
     pub mor_updated_ppm: u64,
     pub changelog_source_ppm: u64,
+    pub merge_source_ppm: u64,
     pub pool_bytes: Option<usize>,
 }
 
@@ -36,6 +39,7 @@ impl Default for ResourceBounds {
             ordered_input_ppm: 100_000,
             mor_updated_ppm: 50_000,
             changelog_source_ppm: 62_500,
+            merge_source_ppm: 100_000,
             pool_bytes: None,
         }
     }
@@ -59,6 +63,7 @@ impl ResourceBounds {
                 CHANGELOG_SOURCE_FRACTION_KEY,
                 defaults.changelog_source_ppm,
             )?,
+            merge_source_ppm: read(MERGE_SOURCE_FRACTION_KEY, defaults.merge_source_ppm)?,
             pool_bytes: None,
         })
     }
@@ -106,6 +111,15 @@ impl ResourceBounds {
             self.pool_bytes,
         )
     }
+
+    #[must_use]
+    pub fn merge_source(&self) -> Option<ByteBound> {
+        ByteBound::resolve(
+            BoundPath::MergeSource,
+            self.merge_source_ppm,
+            self.pool_bytes,
+        )
+    }
 }
 
 #[allow(
@@ -132,6 +146,7 @@ pub enum BoundPath {
     OrderedWrite,
     MergeOnRead,
     Changelog,
+    MergeSource,
 }
 
 impl BoundPath {
@@ -140,6 +155,7 @@ impl BoundPath {
             Self::OrderedWrite => "ordered write",
             Self::MergeOnRead => "merge-on-read MERGE",
             Self::Changelog => "changelog read",
+            Self::MergeSource => "MERGE",
         }
     }
 
@@ -148,6 +164,7 @@ impl BoundPath {
             Self::OrderedWrite => "its input before the sort",
             Self::MergeOnRead => "its updated rows",
             Self::Changelog => "the changelog window",
+            Self::MergeSource => "its source",
         }
     }
 
@@ -156,6 +173,7 @@ impl BoundPath {
             Self::OrderedWrite => ORDERED_INPUT_FRACTION_KEY,
             Self::MergeOnRead => MOR_UPDATED_FRACTION_KEY,
             Self::Changelog => CHANGELOG_SOURCE_FRACTION_KEY,
+            Self::MergeSource => MERGE_SOURCE_FRACTION_KEY,
         }
     }
 }
@@ -462,6 +480,39 @@ mod tests {
              memory outside the memory pool; its input before the sort reached at least 100001 \
              bytes, above the bound 0.1 x pool 1000000 bytes = 100000 bytes. Raise \
              `repark.write.ordered.max-input-fraction` (0 = no bound) or raise the memory pool."
+        );
+    }
+
+    #[test]
+    fn the_merge_source_bound_is_a_tenth_of_the_pool_and_reads_its_key() {
+        let pooled =
+            ResourceBounds::default().at_pool(&MemoryLimit::Finite(8 * 1024 * 1024 * 1024));
+        assert_eq!(pooled.merge_source().unwrap().limit_bytes(), 858_993_459);
+        assert!(RESOURCE_BOUND_KEYS.contains(&MERGE_SOURCE_FRACTION_KEY));
+        let mut map = std::collections::HashMap::new();
+        map.insert(MERGE_SOURCE_FRACTION_KEY.to_string(), "0".to_string());
+        let unbounded = ResourceBounds::from_config_map(&map).unwrap();
+        assert!(
+            unbounded
+                .at_pool(&MemoryLimit::Finite(1024))
+                .merge_source()
+                .is_none()
+        );
+        map.insert(MERGE_SOURCE_FRACTION_KEY.to_string(), "abc".to_string());
+        let error = ResourceBounds::from_config_map(&map).unwrap_err();
+        assert!(error.to_string().contains(MERGE_SOURCE_FRACTION_KEY));
+        let error = ResourceBounds::default()
+            .at_pool(&MemoryLimit::Finite(1_000_000))
+            .merge_source()
+            .unwrap()
+            .check(100_001)
+            .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "Resources exhausted: REPARK: the MERGE holds its source in memory outside the memory \
+             pool; its source reached at least 100001 bytes, above the bound 0.1 x pool 1000000 \
+             bytes = 100000 bytes. Raise `repark.merge.max-source-fraction` (0 = no bound) or \
+             raise the memory pool."
         );
     }
 

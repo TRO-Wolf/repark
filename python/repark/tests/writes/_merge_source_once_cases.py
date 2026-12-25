@@ -1,0 +1,108 @@
+from __future__ import annotations
+
+import collections
+from typing import Any
+
+MOR = (
+    "'write.delete.mode'='merge-on-read', 'write.update.mode'='merge-on-read', "
+    "'write.merge.mode'='merge-on-read'"
+)
+COW = (
+    "'write.delete.mode'='copy-on-write', 'write.update.mode'='copy-on-write', "
+    "'write.merge.mode'='copy-on-write'"
+)
+UPSERT = (
+    "WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) "
+    "WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))"
+)
+CLOCK_ASSIGNMENTS = (
+    "WHEN MATCHED THEN UPDATE SET s = concat('upd-', CAST(current_timestamp() AS STRING)) "
+    "WHEN NOT MATCHED THEN INSERT (id, k, s) "
+    "VALUES (u.id, u.k, concat('new-', CAST(current_timestamp() AS STRING)))"
+)
+CASES: dict[str, dict[str, Any]] = {
+    "limit-upsert": {
+        "seed": "id % 3 = 0",
+        "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} LIMIT 15) u ON t.id = u.id " + UPSERT,
+        "source_rows": 15,
+    },
+    "limit-update-only": {
+        "seed": "true",
+        "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} LIMIT 15) u ON t.id = u.id "
+        "WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s)",
+        "updated": 15,
+    },
+    "limit-delete-only": {
+        "seed": "true",
+        "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} LIMIT 15) u ON t.id = u.id "
+        "WHEN MATCHED THEN DELETE",
+        "deleted": 15,
+    },
+    "ties-limit-upsert": {
+        "seed": "id % 3 = 0",
+        "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} ORDER BY k LIMIT 15) u "
+        "ON t.id = u.id " + UPSERT,
+        "source_rows": 15,
+    },
+    "order-dependent-aggregate": {
+        "seed": "id % 3 = 0",
+        "sql": "MERGE INTO {t} t USING (SELECT element_at(collect_list(id), 1) AS id, k, "
+        "'x' AS s FROM {src} GROUP BY k) u ON t.id = u.id " + UPSERT,
+        "source_rows": 7,
+    },
+    "clock-in-assignments": {
+        "seed": "id % 3 = 0",
+        "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} WHERE id BETWEEN 2200 AND 2214) u "
+        "ON t.id = u.id " + CLOCK_ASSIGNMENTS,
+        "source_rows": 15,
+        "one_clock": True,
+    },
+    "clock-in-source": {
+        "seed": "id % 3 = 0",
+        "sql": "MERGE INTO {t} t USING (SELECT id, k, CAST(current_timestamp() AS STRING) AS s "
+        "FROM {src} WHERE id < 30) u ON t.id = u.id " + UPSERT,
+        "source_rows": 30,
+        "one_clock": True,
+    },
+    "control-key-range": {
+        "seed": "id % 3 = 0",
+        "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} WHERE id BETWEEN 2200 AND 2214) u "
+        "ON t.id = u.id " + UPSERT,
+        "source_rows": 15,
+    },
+}
+
+
+def judge(spark: Any, table: str, case: dict[str, Any], before: int) -> dict[str, Any]:
+    frame = spark.sql(f"SELECT id, s FROM {table}")
+    if hasattr(frame, "to_arrow"):
+        arrow = frame.to_arrow()
+        got = list(zip(arrow.column("id").to_pylist(), arrow.column("s").to_pylist(), strict=True))
+    else:
+        got = [(row[0], row[1]) for row in frame.collect()]
+    counts = collections.Counter(pair[0] for pair in got)
+    updated = [pair[0] for pair in got if pair[1].startswith("upd-")]
+    inserted = [pair[0] for pair in got if pair[1].startswith("new-")]
+    clocks = {pair[1].split("-", 1)[1] for pair in got if pair[1].startswith(("upd-", "new-"))}
+    verdict = {
+        "ids_twice": sum(1 for count in counts.values() if count > 1),
+        "inserted_on_a_target_id": sum(
+            1 for value in inserted if case["seed"] == "true" or value % 3 == 0
+        ),
+        "updated": len(updated),
+        "inserted": len(inserted),
+        "deleted": before - len(got) + len(inserted),
+    }
+    if case.get("one_clock"):
+        verdict["distinct_clock_values"] = len(clocks)
+    right = verdict["ids_twice"] == 0 and verdict["inserted_on_a_target_id"] == 0
+    if "source_rows" in case:
+        right = right and verdict["updated"] + verdict["inserted"] == case["source_rows"]
+    if "updated" in case:
+        right = right and verdict["updated"] == case["updated"]
+    if "deleted" in case:
+        right = right and verdict["deleted"] == case["deleted"]
+    if case.get("one_clock"):
+        right = right and verdict["distinct_clock_values"] == 1
+    verdict["right"] = right
+    return verdict
