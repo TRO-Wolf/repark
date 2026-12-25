@@ -83,17 +83,20 @@ only on Spark. Frames that hold the current row and ROWS frames are right, as th
 
 ## Repair (2026-12-24)
 
-Built by the unit WR1 (`claude-opus-5-5`) in pull request #1719, against `staging` `8186612f0`. The class and the
-function list are those of the measuring unit RG0 (`review/rg0-range-frame-class.md` in the plan folder).
+Built by the units WR1 and WR2 (`claude-opus-5-5`) in pull request #1719, against `staging` `8f1736fda`. The class and
+the function list are those of the measuring unit RG0 (`review/rg0-range-frame-class.md` in the plan folder).
 
-**What changed.** The analyzer rule `sliding_frame_rescan` (`crates/repark-core/src/session/df_guards/window_rescan.rs`)
-now also takes a window aggregate whose accumulator retracts, when its frame can hold rows again after holding none.
-That is a RANGE frame whose bounds are both PRECEDING or both FOLLOWING, the nearer one above zero and the far one
-bounded. Such a window gets a new evaluator. It keeps one sliding accumulator and builds it fresh from the frame's
-rows at five points: a frame that holds no row, new arrays from the bounded operator, a frame that moved back, a
-retract that leaves no row with a value, and a NaN that leaves. The last two answer RG0's O1 to O4 (NaN, `min`,
-`bit_xor`, the variance family) for frames of the class. The FILTER mask applies to the rows that leave as to the rows
-that enter. Aggregates that cannot retract keep the per-row re-scan.
+**What changed.** A new analyzer rule, `refilling_frame_rescan`
+(`crates/repark-core/src/session/df_guards/window_rescan.rs`), seated just before `scalar_nullable`, takes a window
+aggregate whose accumulator retracts, when its frame can hold rows again after holding none; `sliding_frame_rescan`
+keeps its decision. That is a RANGE frame whose bounds are both PRECEDING or both FOLLOWING, the nearer one above zero
+and the far one bounded. Such a window gets a new evaluator. It keeps one sliding accumulator and builds it fresh from
+the frame's rows on new arrays from the bounded operator, at a frame that moved back, when a NaN or an infinity
+leaves, when the state is not finite after a row left in a batch that holds a value beyond the reach of a BIGINT, and
+when the last row with a value leaves, for the aggregates a probe finds wrong there: `min`, `bit_xor`, the variance
+family and a filtered `max`. These answer RG0's O1 to O4 (NaN, `min`, `bit_xor`, the variance family) for frames of
+the class. A frame that holds no row answers what the aggregate answers over no rows. The FILTER mask applies to the
+rows that leave as to the rows that enter. Aggregates that cannot retract keep the per-row re-scan.
 
 **Why not the plain re-scan.** RG0's release-wheel timings put the per-row re-scan at 1.575 times the processor time
 at 1,000 rows a frame and 5.95 times at 10,000 (`try_sum` against `sum`), above the bar of 1.10.
@@ -109,8 +112,11 @@ covers 50,000 rows in 32 partitions with gaps, ties, NULL keys and values, four 
 Differing cells fall from 704 of 736 to 66 on the Spark door and from 288 of 304 to 20 on the native door. The cells
 left are `array_agg` (O7, O8) and the drift of the variance and regression accumulators, which is the same on frames
 outside the class. Of RG0's 1,295 cells, 481 move from wrong to right on the Spark door and 331 on the native door,
-and none moves from right to wrong. The processor time against the base release wheel is not measured yet. The
-head's timing wheel is built, but the processors kept for timing were in use by other units when the unit ended.
+and none moves from right to wrong. On GitHub's release wheels, in 12 pairs, the processor time against the base is
+within 1.03 wherever the base answers right, except `var_pop` over frames whose only valued row leaves at every second
+row, 1.14, a trade that is the owner's. There the base is right only because a frame holds at most one valued row;
+over a frame that refills with two it answers NaN. Where the base answers wrong, `min` over the same frames takes
+1.13.
 
 **Left.** `array_agg`'s empty value and NULL elements (O7, O8), `corr`'s NULL for NaN (O6), `var_pop` of a single NaN
 (O5) and the refusal gaps (O9, O10) are RG0's other causes and are not repaired here. Frames outside the class keep
