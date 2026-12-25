@@ -56,24 +56,21 @@ candidate. `7681a8f07` and v1.5.13 can skip branch-only rows
 during a copy-on-write MERGE with unmatched-source actions. Keep affected writes
 paused or on verified Spark for released builds, including during rollback.
 
-**`staging` holds the third candidate, `416f7a286`, and two changes of product code since;
-its promotion waits for the release owner's word.** The candidate adds sixteen merges to `main`.
-[Its check](docs/cutover/candidate-2026-12-24-third.md) passes: no test fails, no count of
-equal cells falls and no new difference from Spark appears. The merges since are records
-(the first, #1717, is the record of that check), a test fix (#1720), and #1718 and #1723; the
-wheels of these two moved no cell of the Iceberg matrix or of the Spark-door corpus. Two regressions of speed from the batch are
-open, each the price of a fix in the next paragraph. Of the third, the ten limited statements
+**`staging` holds the fourth candidate, `67aea8425`, and the release owner approved its
+promotion on December 25.** It adds 24 merges to `main`: the sixteen of the third candidate,
+which was not promoted, and eight since, of which #1718 and #1723 change product code.
+[Its check](docs/cutover/candidate-2026-12-25.md) passes: no test fails, no count of equal
+cells falls and no new difference from Spark appears. Four regressions from the batch are
+open, and the approval names them; [AGENTS.md](AGENTS.md#who-decides) lets an agent promote
+only when none is open, and that rule stands for the next candidate. Three are of speed. Two
+are each the price of a fix in the next paragraph. Of the third, the ten limited statements
 recorded after #1711 are cured by #1718; its review measured one more that stays slower than
 before #1711, a `LIMIT 1` that no row can fill, at 1.2 times (medians of 24 pairs: 80.6 ms
-for 66.5 ms on 16 processors). The cost that #1718 brought on tables with many deleted rows
-is not such a regression: those statements are still faster than on `main`. #1723 brought one
-of error text: the messages of 16 statements changed, and 12 of them now quote the statement
-with a `NULLS FIRST` or `NULLS LAST` the user did not write, among them the DEFAULT error of
-`ALTER TABLE … ADD COLUMN`, which quoted the user's own text, as Spark's does. Its repair is
-ordered.
-[AGENTS.md](AGENTS.md#who-decides) lets an agent promote only when none is open.
-Until then `main` keeps those wrong values and no code of these merges has met AWS. A
-promotion publishes nothing.
+for 66.5 ms on 16 processors). The fourth is of error text: #1723 changed the messages of 16
+statements, and 12 of them now quote the statement with a `NULLS FIRST` or `NULLS LAST` the
+user did not write; its repair is ordered. Until the promotion `main` keeps the wrong values
+of the next paragraph, and no code of these merges has met AWS. A promotion publishes
+nothing.
 
 **Three shortcuts of the query planner give wrong values without an error, in v1.5.13
 and on `main`.** Each is a default of the pinned DataFusion. A hash join dropped NULL
@@ -81,8 +78,8 @@ keys of `INTERSECT`, `EXCEPT` and null-safe joins over Parquet files (#1714). A 
 value under a `LIMIT` without `ORDER BY` lost rows of its frame, also through
 `row_number`, `rank` and `lag` of the DataFrame API, and an `INSERT ... SELECT ... LIMIT`
 stored it (#1715). `GROUP BY ... ORDER BY min(x) ... LIMIT n` drops groups whose minimum
-or maximum is NULL (#1705, open). The first two are fixed in the third candidate. A check
-of limited statements on that candidate (windows, aggregates, joins, sorts, scans, generators
+or maximum is NULL (#1705, open). The first two are fixed in the third and fourth candidates. A check
+of limited statements on each (windows, aggregates, joins, sorts, scans, generators
 and stored rows; 16,686 cells on both doors) found no other answer with a row that the
 unlimited statement lacks. On a
 released build, set `datafusion.optimizer.enable_join_dynamic_filter_pushdown`,
@@ -215,8 +212,8 @@ Prior data remains unassessed. No release or label change follows from this run.
 |---|---|---|
 | Scheduled jobs migrated | No verified numerator or agreed denominator yet | Confirm the [inventory](docs/cutover/inventory.md), then qualify one silver job with output, runtime, peak memory and retry evidence. |
 | Workload replay | `5f46c4e85` candidate, 2,022/2,510 cells equal | Recheck the release revision. Require stored-row equality and classify every difference. |
-| Spark compatibility | 9,835/16,645 equal in a replay of the same corpus on the third candidate (`416f7a286`), December 24, not filed as a scoreboard; 594 cells answer another value. On `e3f459418`, December 23, it was 9,506 and 874. The [December 13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md) had 9,408. The 1,397 silent ANSI-on differences were counted December 1. | Remeasure on the same corpus before comparing. |
-| Iceberg parity | The third candidate (`416f7a286`) and the second (`e6f3a0eb8`): 827/844 Spark-answerable cells equal out of 983 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells; 1 different, 16 refused; six nanosecond cells moved to the 139 that Spark cannot answer. The first candidate (`04e1841b5`): 820/850; 13 different, 17 refused | Count refusals and Spark-unanswerable cells separately. |
+| Spark compatibility | 9,835/16,645 equal in replays of the same corpus on the third candidate (`416f7a286`, December 24) and on the fourth's product code (`ac6f6498d`, December 25), not filed as scoreboards; 594 cells answer another value. On `e3f459418`, December 23, it was 9,506 and 874. The [December 13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md) had 9,408. The 1,397 silent ANSI-on differences were counted December 1. | Remeasure on the same corpus before comparing. |
+| Iceberg parity | The fourth candidate's product code (`ac6f6498d`), the third candidate (`416f7a286`) and the second (`e6f3a0eb8`): 827/844 Spark-answerable cells equal out of 983 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells; 1 different, 16 refused; six nanosecond cells moved to the 139 that Spark cannot answer. The first candidate (`04e1841b5`): 820/850; 13 different, 17 refused | Count refusals and Spark-unanswerable cells separately. |
 | Owned engine | `c620832cf` bound 28,755/40,150 user statements, excluding 30,051 internal scans. Zero of four statement groups serving results. | Track routing, equality, fallback and latency per group. |
 
 The other three [historical measures](docs/history/delivery-2026-12-18.md) have
@@ -260,10 +257,10 @@ The [grouping protections](python/repark-parity/bench/writepath/grouping-sets-20
 are temporary. Equivalent keys and alias collisions still need full Spark behavior.
 See the [previous issue inventory](docs/history/delivery-2026-12-18.md#known-correctness-issues)
 and the registry for current scope. The
-[third check](docs/cutover/candidate-2026-12-24-third.md#open-defects) lists seventeen
-defects measured on the three candidates and says which are closed; most have no registry
-row yet. The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) add those
-measured since.
+[fourth check](docs/cutover/candidate-2026-12-25.md#open-defects) lists 26 defects
+measured on the four candidates and says which are closed; most have no registry row yet.
+The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) hold the newest
+but two, which have no card yet.
 
 | Registry | Scope |
 |---|---|
