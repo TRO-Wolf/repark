@@ -90,7 +90,20 @@ CASES: dict[str, dict[str, Any]] = {
             ("sql", "CREATE OR REPLACE TEMP VIEW r_in AS SELECT * FROM {src} LIMIT 15"),
         ],
         "sql": "MERGE INTO {t} t USING r_out u ON t.id = u.id " + UPSERT,
-        "source_rows": 15,
+    },
+    "sql-view-over-a-replaced-sql-view-aggregate": {
+        "seed": "id % 3 = 0",
+        "setup": [
+            ("sql", "CREATE OR REPLACE TEMP VIEW ra_in AS SELECT * FROM {src}"),
+            ("sql", "CREATE OR REPLACE TEMP VIEW ra_out AS SELECT * FROM ra_in"),
+            (
+                "sql",
+                "CREATE OR REPLACE TEMP VIEW ra_in AS "
+                "SELECT element_at(collect_list(id), 1) AS id, k, 'x' AS s FROM {src} GROUP BY k",
+            ),
+        ],
+        "sql": "MERGE INTO {t} t USING ra_out u ON t.id = u.id " + UPSERT,
+        "source_rows": 7,
     },
     "sql-view-over-a-replaced-frame-view": {
         "seed": "id % 3 = 0",
@@ -100,7 +113,20 @@ CASES: dict[str, dict[str, Any]] = {
             ("view", "rf_in", "SELECT * FROM {src} LIMIT 15"),
         ],
         "sql": "MERGE INTO {t} t USING rf_out u ON t.id = u.id " + UPSERT,
-        "source_rows": 15,
+    },
+    "sql-view-over-a-replaced-frame-view-aggregate": {
+        "seed": "id % 3 = 0",
+        "setup": [
+            ("view", "rfa_in", "SELECT * FROM {src}"),
+            ("sql", "CREATE OR REPLACE TEMP VIEW rfa_out AS SELECT * FROM rfa_in"),
+            (
+                "view",
+                "rfa_in",
+                "SELECT element_at(collect_list(id), 1) AS id, k, 'x' AS s FROM {src} GROUP BY k",
+            ),
+        ],
+        "sql": "MERGE INTO {t} t USING rfa_out u ON t.id = u.id " + UPSERT,
+        "source_rows": 7,
     },
     "control-sql-view-over-a-kept-sql-view": {
         "seed": "id % 3 = 0",
