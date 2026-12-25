@@ -9,7 +9,8 @@ repair (#1719), in its step 0. **Measured:** 2026-12-24 by the orchestrator on t
 (`e6f3a0eb8`) and on the third candidate (`416f7a286`), against Spark 4.1.2 live; the candidate and Spark with
 ANSI on and off. Raw outputs are outside the tree, in the orchestrator's plan folder (`results/merge-null-order`).
 
-**Status:** open. Its repair is pull request #1723, in review since 2026-12-25.
+**Status:** repaired on `staging` by #1723, merged 2026-12-25; not on `main` and in no release. One thing is
+left, the error texts of the last section.
 
 ## Finding
 
@@ -39,5 +40,29 @@ With ANSI off the candidate and Spark give the same 98 verdicts.
 Seat the pass where no kind of statement can go around it, the source of a MERGE included, and pin it with
 answers recorded from live Spark. The unit also measures every other statement kind that carries a query
 (prepared statements, stored views, `F.expr`, string filters) for the same gap, and reports each one it finds.
+
+## Appended 2026-12-25: merged, and what its independent review found
+
+#1723 seats the pass in the router's one parse and in the passthrough's parsed statement, so a MERGE, an EXPLAIN
+and a COPY get Spark's placement. On the 98 cells of this card the repair's unit measured 70 equal where 52 were;
+the 18 MERGE cells all moved to Spark's answer. The independent review ran 80 statements of its own against live Spark, 1,280 cells for
+each wheel (format 2 and 3, copy-on-write and merge-on-read, ANSI on and off, 1 and 16 partitions): in no cell is
+the wheel before #1723 right and the wheel after it wrong, 44 statements moved onto Spark's rows, and Spark read
+back the 1,120 tables the new wheel wrote as RePark reads them. On release wheels it timed no cell above 1.03.
+
+**Left: error texts.** The router now renders its messages from the statement with the placement written in. Of
+the review's 46 error probes, 16 changed their text, each by a `NULLS FIRST` or `NULLS LAST` that the user did
+not write: four refusals `[UNSUPPORTED_MERGE_CONDITION.SUBQUERY]`, and twelve in eight other messages (the
+argument errors of four CALL procedures, the DEFAULT error of `ALTER TABLE … ADD COLUMN`, "Unsupported SQL
+statement" for `EXPLAIN MERGE` and `EXPLAIN CACHE TABLE … AS`, the suggestions of an unresolved column, a schema
+error, and one error location). The DEFAULT error quoted the user's text before, as Spark does; the two
+suggestion lists now show the placement that Spark shows. No statement is newly refused or newly answered, and no test pinned any of the texts.
+The orchestrator merged with it and ordered the repair, an unplaced copy of the statement for messages, into the
+unit of [MERGE-SKIPS-SPARK-REWRITES-1](merge-skips-spark-rewrites-1-card-2026-12-25.md), which works in the
+same files.
+
+Two smaller notes of the review go to the same unit: no test would catch the pass starting to place the ORDER BY
+inside an aggregate, and the `WITH ORDER` keys of a `CREATE EXTERNAL TABLE` are not placed (the Spark door
+refuses that statement at default settings).
 
 Up: [map.md](map.md).

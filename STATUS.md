@@ -56,17 +56,20 @@ candidate. `7681a8f07` and v1.5.13 can skip branch-only rows
 during a copy-on-write MERGE with unmatched-source actions. Keep affected writes
 paused or on verified Spark for released builds, including during rollback.
 
-**`staging` holds the third candidate, `416f7a286`, and three merges since; its promotion
+**`staging` holds the third candidate, `416f7a286`, and four merges since; its promotion
 waits for the release owner's word.** The candidate adds sixteen merges to `main`.
 [Its check](docs/cutover/candidate-2026-12-24-third.md) passes: no test fails, no count of
-equal cells falls and no new difference from Spark appears. The three merges since are the
-record of that check (#1717), a test fix (#1720) and #1718, whose own wheel moved no cell of
-the Iceberg matrix or of the Spark-door corpus. Two regressions of speed from the batch are
+equal cells falls and no new difference from Spark appears. The four merges since are the
+record of that check (#1717), a test fix (#1720), #1718 and #1723; the wheels of the last two
+moved no cell of the Iceberg matrix or of the Spark-door corpus. Two regressions of speed from the batch are
 open, each the price of a fix in the next paragraph. Of the third, the ten limited statements
 recorded after #1711 are cured by #1718; its review measured one more that stays slower than
 before #1711, a `LIMIT 1` that no row can fill, at 1.2 times (medians of 24 pairs: 80.6 ms
 for 66.5 ms on 16 processors). The cost that #1718 brought on tables with many deleted rows
-is not such a regression: those statements are still faster than on `main`.
+is not such a regression: those statements are still faster than on `main`. #1723 brought one
+of error text: 16 messages that quote the statement show a `NULLS FIRST` or `NULLS LAST` the
+user did not write, among them the DEFAULT error of `ALTER TABLE … ADD COLUMN`, which quoted
+the user's text as Spark does. Its repair is ordered.
 [AGENTS.md](AGENTS.md#who-decides) lets an agent promote only when none is open.
 Until then `main` keeps those wrong values and no code of these merges has met AWS. A
 promotion publishes nothing.
@@ -121,8 +124,8 @@ filtered UPDATE, a MERGE or an INSERT OVERWRITE can be off in its last digit.
 on Spark. Both are measured in the
 [candidate check](docs/cutover/candidate-2026-12-23.md#open-defects).
 
-**Six more were measured on December 24 and 25, in v1.5.13 and on the third candidate, each with
-no error.** The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) hold the
+**Seven more were measured on December 24 and 25, in v1.5.13 and on the third candidate or
+`staging`, each with no error.** The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) hold the
 measurements. A MERGE evaluates the query in its `USING` clause once for each of its passes, up
 to five times, where Spark reads it once for a merge-on-read table. If a later read returns
 other rows, a row whose id is already in the target is inserted again, or updates are lost. A
@@ -130,7 +133,9 @@ other rows, a row whose id is already in the target is inserted again, or update
 that another connection writes to during the MERGE (right in 0 of 10 runs, 4,334 to 9,000 ids
 stored twice in each) and a folder that gains files. A plain Iceberg table as the source is
 right. The repair, a source read once and held, is in work. A MERGE whose source ranks or sorts
-by a column that holds a NULL stores other rows than Spark; its repair is #1723, in review. A
+by a column that holds a NULL stored other rows than Spark; #1723 repaired it on `staging`. A
+SQL MERGE does not get the rewrites the Spark door gives other statements: a window in its
+source with a number as RANGE bound over a DATE key stores other rows than Spark; carded. A
 temporary view made by `CREATE TEMP VIEW … AS` whose query holds a `LIMIT` gives a statement
 that sorts, filters, counts or joins it more rows than its limit, over a table of more than one
 data file, and a CTAS or a MERGE from it stores them; its repair is briefed. A moving window
@@ -143,7 +148,8 @@ where Spark counts a calendar day, so it is wrong after a clock change in the se
 `ta_stddev`, `ta_var` and the Bollinger bands equal TA-Lib 0.4.0 to the bit, its wrong values
 after an extreme value or a NaN included; that is their contract. Until the repairs: cache the
 source of a MERGE and run an action on it first, or write it into a table first, unless it is a
-plain Iceberg table; make a view that holds a `LIMIT` with `createOrReplaceTempView` on a
+plain Iceberg table; write a source that holds a RANGE frame over a date into a table first;
+make a view that holds a `LIMIT` with `createOrReplaceTempView` on a
 DataFrame; and keep moving statistics over floats that can hold an extreme value, a NaN or an
 infinity on Spark.
 
@@ -237,7 +243,7 @@ and documents are not listed. The last ten stay; older rows are in
 | Dec 24 | Cleanups: the draft #1505 closed, the merged branch `candidate/2026-12-24` deleted, build folders of merged units removed (67, 20 and 69 GiB). | Cleanup that can be undone. | Reopen it; push `c2f02141a` back to that name; rebuild. |
 | Dec 24 | `AGENTS.md` keeps "ask before a change that cannot be undone". It leaves to the owner every change to "Who decides", to the Safety list, to the promotion terms and to what the AWS workflow does in AWS, and every AWS dispatch outside the acceptance set. | Two independent reviews of #1709: the removed sentences left these uncovered. | Delete or loosen the lines under Safety. |
 | Dec 25 | #1718 merged with one cost that its review found: on a table whose first data file has 65,536 or more deleted rows, `LIMIT 20` and `LIMIT 100` open four files for one, at up to 2.24 times the processor time after #1711, with the wall time within 4 %; each of these cells is still faster than before #1711. Six choices of its lane are in it: a count over a limit is answered from statistics; a watch on the read metrics opens the gate; the gate's threshold scales with the limit, so a `LIMIT 1` to `LIMIT 15` that cannot be filled waits up to a row group (a `LIMIT 1` that no row fills measured 1.2 times its time before #1711); the position-delete parse appends sorted runs; rows removed by deletes count as rows looked at; each run has a gate of its own. | The fix of a slowdown against a recorded baseline; the order of work inside an adopted program. | Revert `8f1736fda`. The cost has the card ICEBERG-LIMIT-GATE-DELETED-ROWS-1. |
-| Dec 25 | Repairs of wrong stored data started without a ruling: the window frame beside the current row (#1719, in review; the owner rated its card S2 on a narrower shape), the MERGE source that sorts by a column holding a NULL (#1723, in review), the MERGE that reads its source more than once (designed; the build, a source read once and held, started December 25), and the temporary view that loses its `LIMIT` (briefed). | The fix of a measured defect: wrong stored data. | Stop the unit; close its pull request. |
+| Dec 25 | Repairs of wrong stored data started without a ruling: the window frame beside the current row (#1719, in review; the owner rated its card S2 on a narrower shape), the MERGE source that sorts by a column holding a NULL (#1723, merged), the MERGE that reads its source more than once (designed; the build, a source read once and held, started December 25), the temporary view that loses its `LIMIT` (briefed), and the MERGE that misses the Spark door's rewrites (carded). #1723 was merged with a cost its review found, the 16 error messages named above; the next unit in those files gives them back the user's text. | The fix of a measured defect: wrong stored data. | Stop the unit; close its pull request; revert `ac6f6498d`. |
 | Dec 25 | For moving window frames the repair ordered is a running state that starts afresh, with Spark's digits where they cost at most 3 %. Spark's digits in every frame cost 11 to 19 % on the two float cells of the window benchmark (`sliding_sum` and `sliding_avg` over 100 rows) and 17 times for a sum over 10,000 rows, and are left to the owner. The technical-analysis functions keep their contract, equality with TA-Lib 0.4.0. | The fix of wrong stored data within the 3 % an agent may trade; a larger trade and what the product is are the owner's. | Do not start the unit. |
 
 <!-- closed-campaigns -->
