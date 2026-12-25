@@ -1,10 +1,12 @@
 use std::fmt;
 use std::sync::Arc;
 
+use datafusion::common::tree_node::TreeNode;
 use datafusion::common::{Statistics, internal_err};
 use datafusion::error::Result;
 use datafusion::execution::TaskContext;
 use datafusion::physical_plan::execution_plan::reset_plan_states;
+use datafusion::physical_plan::limit::GlobalLimitExec;
 use datafusion::physical_plan::metrics::MetricsSet;
 use datafusion::physical_plan::{
     DisplayAs, DisplayFormatType, ExecutionPlan, PlanProperties, SendableRecordBatchStream,
@@ -16,6 +18,7 @@ const NODE_NAME: &str = "SealedPlanExec";
 #[derive(Debug)]
 struct SealedPlanExec {
     inner: Arc<dyn ExecutionPlan>,
+    exact: bool,
 }
 
 #[must_use]
@@ -23,7 +26,13 @@ pub fn seal_planned(plan: Arc<dyn ExecutionPlan>) -> Arc<dyn ExecutionPlan> {
     if plan.is::<SealedPlanExec>() {
         return plan;
     }
-    Arc::new(SealedPlanExec { inner: plan })
+    let exact = !holds_a_limit(&plan);
+    Arc::new(SealedPlanExec { inner: plan, exact })
+}
+
+fn holds_a_limit(plan: &Arc<dyn ExecutionPlan>) -> bool {
+    plan.exists(|node| Ok(node.fetch().is_some() || node.is::<GlobalLimitExec>()))
+        .unwrap_or(true)
 }
 
 #[must_use]
@@ -72,6 +81,7 @@ impl ExecutionPlan for SealedPlanExec {
     fn reset_state(self: Arc<Self>) -> Result<Arc<dyn ExecutionPlan>> {
         Ok(Arc::new(Self {
             inner: reset_plan_states(Arc::clone(&self.inner))?,
+            exact: self.exact,
         }))
     }
 
@@ -89,6 +99,9 @@ impl ExecutionPlan for SealedPlanExec {
 
     fn partition_statistics(&self, partition: Option<usize>) -> Result<Arc<Statistics>> {
         let statistics = self.inner.partition_statistics(partition)?;
+        if self.exact {
+            return Ok(statistics);
+        }
         Ok(Arc::new(Arc::unwrap_or_clone(statistics).to_inexact()))
     }
 }
@@ -139,25 +152,45 @@ mod tests {
     }
 
     #[test]
-    fn a_sealed_plan_reports_no_exact_count() {
-        let inner = rows(2);
-        let exact = inner
-            .partition_statistics(None)
-            .unwrap_or_else(|error| panic!("inner statistics: {error}"));
-        assert_eq!(exact.num_rows, Precision::Exact(8));
-        let sealed = seal_planned(inner);
-        let statistics = sealed
+    fn a_sealed_plan_that_holds_a_limit_reports_no_exact_count() {
+        let fetched = rows(2)
+            .with_fetch(Some(3))
+            .unwrap_or_else(|| panic!("a memory source takes a fetch"));
+        let skipped: Arc<dyn ExecutionPlan> = Arc::new(GlobalLimitExec::new(rows(1), 1, None));
+        for inner in [fetched, skipped] {
+            let exact = inner
+                .partition_statistics(None)
+                .unwrap_or_else(|error| panic!("inner statistics: {error}"));
+            assert!(
+                matches!(exact.num_rows, Precision::Exact(_)),
+                "{:?}",
+                exact.num_rows
+            );
+            let statistics = seal_planned(inner)
+                .partition_statistics(None)
+                .unwrap_or_else(|error| panic!("sealed statistics: {error}"));
+            assert!(
+                matches!(statistics.num_rows, Precision::Inexact(_)),
+                "{:?}",
+                statistics.num_rows
+            );
+            assert!(
+                statistics
+                    .column_statistics
+                    .iter()
+                    .all(|column| !matches!(column.null_count, Precision::Exact(_)))
+            );
+        }
+    }
+
+    #[test]
+    fn a_sealed_plan_without_a_limit_keeps_its_exact_count() {
+        let statistics = seal_planned(rows(2))
             .partition_statistics(None)
             .unwrap_or_else(|error| panic!("sealed statistics: {error}"));
-        assert_eq!(statistics.num_rows, Precision::Inexact(8));
-        assert!(
-            statistics
-                .column_statistics
-                .iter()
-                .all(|column| !matches!(column.null_count, Precision::Exact(_)))
-        );
+        assert_eq!(statistics.num_rows, Precision::Exact(8));
         assert!(matches!(
-            exact
+            statistics
                 .column_statistics
                 .first()
                 .map(|column| &column.null_count),

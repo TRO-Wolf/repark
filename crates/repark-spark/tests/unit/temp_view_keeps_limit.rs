@@ -148,6 +148,37 @@ async fn a_sql_view_of_values_counts_its_limit() {
     }
 }
 
+async fn physical_text(session: &ReparkSession, sql: &str) -> String {
+    let plan = session
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("{sql}: {error}"))
+        .create_physical_plan()
+        .await
+        .unwrap_or_else(|error| panic!("{sql}: {error}"));
+    datafusion::physical_plan::displayable(plan.as_ref())
+        .indent(true)
+        .to_string()
+}
+
+#[tokio::test]
+async fn a_count_over_a_view_without_a_limit_still_comes_from_statistics() {
+    for ansi in MODES {
+        let reader = session(ansi);
+        run(&reader, "CREATE TEMP VIEW s AS SELECT id FROM spread").await;
+        assert_eq!(
+            longs(&reader, "SELECT count(*) FROM s").await,
+            vec![vec![16]],
+            "ansi {ansi}"
+        );
+        let plan = physical_text(&reader, "SELECT count(*) FROM s").await;
+        assert!(
+            plan.contains("PlaceholderRowExec") && !plan.contains("AggregateExec"),
+            "ansi {ansi}: {plan}"
+        );
+    }
+}
+
 #[tokio::test]
 async fn a_sql_view_over_sixteen_partitions_keeps_its_top_three() {
     for ansi in MODES {
