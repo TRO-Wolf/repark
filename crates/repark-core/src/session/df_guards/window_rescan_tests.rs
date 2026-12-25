@@ -25,8 +25,8 @@ use datafusion::logical_expr::{
 };
 
 use super::{
-    FrameInputs, ReScanAggregateWindow, SlidingFrameEvaluator, frame_can_refill, keeps_float_state,
-    synthetic_expressions,
+    FrameInputs, ReScanAggregateWindow, Restart, SlidingFrameEvaluator, frame_can_refill,
+    keeps_float_state, synthetic_expressions,
 };
 
 fn range_frame(start: WindowFrameBound, end: WindowFrameBound) -> WindowFrame {
@@ -138,10 +138,8 @@ fn inputs_over(aggregate: Arc<AggregateUDF>, data_types: &[DataType]) -> FrameIn
 fn sliding(inputs: FrameInputs) -> SlidingFrameEvaluator {
     let mut probe = inputs.sliding_accumulator().expect("a sliding accumulator");
     let float_state = keeps_float_state(&inputs.fields, probe.as_mut());
-    let restarts = inputs
-        .answers_wrong_after_its_last_value_left()
-        .expect("probed");
-    SlidingFrameEvaluator::new(inputs, float_state, restarts)
+    let restart = inputs.restart_once_no_value_is_left();
+    SlidingFrameEvaluator::new(inputs, float_state, restart)
 }
 
 fn doubles(values: &[Option<f64>]) -> ArrayRef {
@@ -572,6 +570,8 @@ fn only_an_aggregate_that_answers_wrong_after_its_last_value_left_restarts_there
         (var_samp_udaf(), one(DataType::Float64)),
         (stddev_udaf(), one(DataType::Float64)),
         (stddev_pop_udaf(), one(DataType::Float64)),
+        (sum_udaf(), one(DataType::Float64)),
+        (avg_udaf(), one(DataType::Float64)),
     ] {
         assert!(
             verdict(Arc::clone(&aggregate), &data_types),
@@ -581,9 +581,7 @@ fn only_an_aggregate_that_answers_wrong_after_its_last_value_left_restarts_there
     }
     for (aggregate, data_types) in [
         (sum_udaf(), one(DataType::Int64)),
-        (sum_udaf(), one(DataType::Float64)),
         (count_udaf(), one(DataType::Int64)),
-        (avg_udaf(), one(DataType::Float64)),
         (max_udaf(), one(DataType::Int64)),
         (max_udaf(), one(DataType::Utf8)),
         (regr_count_udaf(), two.clone()),
@@ -614,11 +612,140 @@ fn a_filtered_aggregate_also_restarts_when_it_answers_wrong_once_no_value_is_lef
             "{data_type}"
         );
     }
-    for aggregate in [sum_udaf(), count_udaf(), avg_udaf()] {
+    for aggregate in [sum_udaf(), avg_udaf()] {
         assert!(
-            !verdict(Arc::clone(&aggregate), DataType::Float64, true),
+            verdict(Arc::clone(&aggregate), DataType::Float64, true),
             "{}",
             aggregate.name()
+        );
+    }
+    assert!(!verdict(count_udaf(), DataType::Float64, true));
+}
+
+#[test]
+fn a_filtered_max_that_keeps_rows_without_a_value_restarts_from_the_rows_of_its_frame() {
+    let mut filtered = inputs(max_udaf(), DataType::Float64);
+    filtered.filtered = true;
+    assert_eq!(
+        filtered.restart_once_no_value_is_left(),
+        Restart::FromTheFrame
+    );
+    let mask: ArrayRef = Arc::new(BooleanArray::from(vec![Some(true); 6]));
+    let values = [
+        doubles(&[Some(9.0), None, None, Some(7.0), Some(2.0), Some(1.0)]),
+        mask,
+    ];
+    assert_eq!(
+        answers(
+            &mut sliding(filtered),
+            &values,
+            &[0..0, 0..1, 0..2, 1..3, 2..4, 3..5]
+        ),
+        sums(&[None, Some(9.0), Some(9.0), None, Some(7.0), Some(7.0)])
+    );
+}
+
+static ROWS_FED: AtomicUsize = AtomicUsize::new(0);
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct RowsFed {
+    inner: Arc<AggregateUDF>,
+}
+
+impl AggregateUDFImpl for RowsFed {
+    fn name(&self) -> &str {
+        self.inner.name()
+    }
+
+    fn signature(&self) -> &Signature {
+        self.inner.signature()
+    }
+
+    fn return_type(&self, arg_types: &[DataType]) -> DataFusionResult<DataType> {
+        self.inner.return_type(arg_types)
+    }
+
+    fn accumulator(&self, args: AccumulatorArgs) -> DataFusionResult<Box<dyn Accumulator>> {
+        Ok(Box::new(RowsFedAccumulator {
+            inner: self.inner.accumulator(args)?,
+        }))
+    }
+
+    fn create_sliding_accumulator(
+        &self,
+        args: AccumulatorArgs,
+    ) -> DataFusionResult<Box<dyn Accumulator>> {
+        Ok(Box::new(RowsFedAccumulator {
+            inner: self.inner.create_sliding_accumulator(args)?,
+        }))
+    }
+
+    fn state_fields(&self, args: StateFieldsArgs) -> DataFusionResult<Vec<FieldRef>> {
+        self.inner.state_fields(args)
+    }
+}
+
+#[derive(Debug)]
+struct RowsFedAccumulator {
+    inner: Box<dyn Accumulator>,
+}
+
+impl Accumulator for RowsFedAccumulator {
+    fn update_batch(&mut self, values: &[ArrayRef]) -> DataFusionResult<()> {
+        let rows = values.first().map_or(0, |column| column.len());
+        ROWS_FED.fetch_add(rows, AtomicOrdering::SeqCst);
+        self.inner.update_batch(values)
+    }
+
+    fn retract_batch(&mut self, values: &[ArrayRef]) -> DataFusionResult<()> {
+        self.inner.retract_batch(values)
+    }
+
+    fn supports_retract_batch(&self) -> bool {
+        self.inner.supports_retract_batch()
+    }
+
+    fn evaluate(&mut self) -> DataFusionResult<ScalarValue> {
+        self.inner.evaluate()
+    }
+
+    fn state(&mut self) -> DataFusionResult<Vec<ScalarValue>> {
+        self.inner.state()
+    }
+
+    fn merge_batch(&mut self, states: &[ArrayRef]) -> DataFusionResult<()> {
+        self.inner.merge_batch(states)
+    }
+
+    fn size(&self) -> usize {
+        self.inner.size()
+    }
+}
+
+#[test]
+fn a_restart_once_no_value_is_left_reads_no_row_of_the_frame_again_however_wide_it_is() {
+    let counted = Arc::new(AggregateUDF::new_from_impl(RowsFed { inner: sum_udaf() }));
+    for nulls in [2, 200] {
+        let mut column = vec![Some(5.0)];
+        column.extend(std::iter::repeat_n(None, nulls + 1));
+        column.extend([Some(7.0), None]);
+        let frames: Vec<Range<usize>> = (1..=column.len())
+            .map(|key| key.saturating_sub(nulls + 2)..key - 1)
+            .collect();
+        let mut spark = vec![None];
+        spark.extend(std::iter::repeat_n(Some(5.0), nulls + 1));
+        spark.extend([None, Some(7.0)]);
+        let mut evaluator = sliding(inputs(Arc::clone(&counted), DataType::Float64));
+        let before = ROWS_FED.load(AtomicOrdering::SeqCst);
+        assert_eq!(
+            answers(&mut evaluator, &[doubles(&column)], &frames),
+            sums(&spark),
+            "{nulls}"
+        );
+        assert_eq!(
+            ROWS_FED.load(AtomicOrdering::SeqCst) - before,
+            column.len() - 1,
+            "{nulls}"
         );
     }
 }

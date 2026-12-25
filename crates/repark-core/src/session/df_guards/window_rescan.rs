@@ -321,13 +321,11 @@ impl WindowUDFImpl for ReScanAggregateWindow {
             .filter(|accumulator| accumulator.supports_retract_batch());
         if let Some(mut accumulator) = sliding {
             let float_state = keeps_float_state(&inputs.fields, accumulator.as_mut());
-            let restarts = inputs
-                .answers_wrong_after_its_last_value_left()
-                .unwrap_or(true);
+            let restart = inputs.restart_once_no_value_is_left();
             return Ok(Box::new(SlidingFrameEvaluator::new(
                 inputs,
                 float_state,
-                restarts,
+                restart,
             )));
         }
         Ok(Box::new(FrameReScanEvaluator { inputs }))
@@ -434,29 +432,61 @@ impl FrameInputs {
             .collect()
     }
 
-    fn answers_wrong_after_its_last_value_left(&self) -> DataFusionResult<bool> {
-        if self.answers_wrong_once_a_value_left(&[None])? {
-            return Ok(true);
+    fn restart_once_no_value_is_left(&self) -> Restart {
+        match self.answers_wrong_after_its_last_value_left() {
+            Ok(false) => Restart::Never,
+            Ok(true) if self.ignores_rows_without_a_value().unwrap_or(false) => Restart::Afresh,
+            _ => Restart::FromTheFrame,
         }
-        Ok(self.filtered && self.answers_wrong_once_a_value_left(&[])?)
     }
 
-    fn answers_wrong_once_a_value_left(&self, staying: &[Option<i64>]) -> DataFusionResult<bool> {
+    fn answers_wrong_after_its_last_value_left(&self) -> DataFusionResult<bool> {
+        if self.answers_wrong_once_its_values_left(&[None])? {
+            return Ok(true);
+        }
+        Ok(self.filtered && self.answers_wrong_once_its_values_left(&[])?)
+    }
+
+    fn answers_wrong_once_its_values_left(
+        &self,
+        staying: &[Option<i64>],
+    ) -> DataFusionResult<bool> {
         let mut slid = self.sliding_accumulator()?;
         let mut fresh = self.sliding_accumulator()?;
-        let entered: Vec<Option<i64>> = std::iter::once(Some(1))
-            .chain(staying.iter().copied())
-            .collect();
+        let entered: Vec<Option<i64>> = RESIDUE.iter().chain(staying).copied().collect();
         slid.update_batch(&self.probe_rows(&entered)?)?;
-        slid.retract_batch(&self.probe_rows(&[Some(1)])?)?;
+        for value in RESIDUE {
+            slid.retract_batch(&self.probe_rows(&[value])?)?;
+        }
         fresh.update_batch(&self.probe_rows(staying)?)?;
         if slid.evaluate()? != fresh.evaluate()? {
             return Ok(true);
         }
-        let entering = self.probe_rows(&[Some(2), Some(4)])?;
+        let entering = self.probe_rows(&[Some(5), Some(7)])?;
         slid.update_batch(&entering)?;
         fresh.update_batch(&entering)?;
         Ok(slid.evaluate()? != fresh.evaluate()?)
+    }
+
+    fn ignores_rows_without_a_value(&self) -> DataFusionResult<bool> {
+        let without = self.probe_rows(&[None])?;
+        let mut kept = self.sliding_accumulator()?;
+        let mut fresh = self.sliding_accumulator()?;
+        kept.update_batch(&without)?;
+        let entering = self.probe_rows(&[Some(5), Some(9), Some(7)])?;
+        kept.update_batch(&entering)?;
+        fresh.update_batch(&entering)?;
+        if kept.evaluate()? != fresh.evaluate()? {
+            return Ok(false);
+        }
+        for leaving in [without, self.probe_rows(&[Some(5)])?] {
+            kept.retract_batch(&leaving)?;
+            fresh.retract_batch(&leaving)?;
+            if kept.evaluate()? != fresh.evaluate()? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     fn input_columns<'a>(&self, values: &'a [ArrayRef]) -> DataFusionResult<&'a [ArrayRef]> {
@@ -524,6 +554,15 @@ fn same_columns(held: &[Weak<dyn Array>], columns: &[ArrayRef]) -> bool {
 }
 
 const BIGINT_REACH: f64 = 9_223_372_036_854_775_808.0;
+
+const RESIDUE: [Option<i64>; 2] = [Some(10_000_000_000_000_000), Some(1)];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Restart {
+    Never,
+    Afresh,
+    FromTheFrame,
+}
 
 #[derive(Debug, Default)]
 struct FloatScreen {
@@ -596,18 +635,22 @@ struct SlidingFrameEvaluator {
     held: Option<HeldFrame>,
     screen: FloatScreen,
     float_state: bool,
-    restarts: bool,
+    restart: Restart,
 }
 
 impl SlidingFrameEvaluator {
-    fn new(inputs: FrameInputs, float_state: bool, restarts: bool) -> Self {
+    fn new(inputs: FrameInputs, float_state: bool, restart: Restart) -> Self {
         Self {
             inputs,
             held: None,
             screen: FloatScreen::default(),
             float_state,
-            restarts,
+            restart,
         }
+    }
+
+    fn counts_values(&self) -> bool {
+        self.restart != Restart::Never
     }
 
     fn enter(
@@ -621,7 +664,7 @@ impl SlidingFrameEvaluator {
         }
         let frame = self.inputs.rows(values, rows)?;
         accumulator.update_batch(&frame)?;
-        Ok(if self.restarts {
+        Ok(if self.counts_values() {
             valued_rows(&frame)
         } else {
             0
@@ -639,7 +682,7 @@ impl SlidingFrameEvaluator {
         }
         let frame = self.inputs.rows(values, rows)?;
         accumulator.retract_batch(&frame)?;
-        let left = if self.restarts {
+        let left = if self.counts_values() {
             valued_rows(&frame)
         } else {
             0
@@ -664,8 +707,16 @@ impl SlidingFrameEvaluator {
             &(held.range.start..range.start),
         )?;
         held.valued = (held.valued + entered).saturating_sub(left);
-        if poisoned || (left > 0 && held.valued == 0) {
+        if poisoned {
             return Ok(None);
+        }
+        if left > 0 && held.valued == 0 {
+            if self.restart != Restart::Afresh {
+                return Ok(None);
+            }
+            held.accumulator = self.inputs.sliding_accumulator()?;
+            held.range = range.clone();
+            return Ok(Some(held));
         }
         if self.float_state
             && self.screen.beyond_bigint

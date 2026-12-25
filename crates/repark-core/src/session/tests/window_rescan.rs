@@ -554,7 +554,7 @@ async fn a_frame_that_holds_no_row_answers_what_the_aggregate_answers_over_no_ro
     .await;
 }
 
-async fn values_answers(aggregate: &str, rows: &str) -> Vec<String> {
+async fn values_numbers(aggregate: &str, rows: &str) -> Vec<Option<f64>> {
     let session = ReparkSession::new().unwrap();
     let query = format!(
         "SELECT {aggregate} OVER (ORDER BY v RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING) AS r \
@@ -571,14 +571,66 @@ async fn values_answers(aggregate: &str, rows: &str) -> Vec<String> {
     let mut answers = Vec::new();
     for batch in batches {
         let column = cast(batch.column(0), &DataType::Float64).unwrap();
-        answers.extend(
-            column
-                .as_primitive::<Float64Type>()
-                .iter()
-                .map(|value| format!("{value:?}")),
-        );
+        answers.extend(column.as_primitive::<Float64Type>().iter());
     }
     answers
+}
+
+async fn values_answers(aggregate: &str, rows: &str) -> Vec<String> {
+    values_numbers(aggregate, rows)
+        .await
+        .into_iter()
+        .map(|value| format!("{value:?}"))
+        .collect()
+}
+
+fn close_to_spark(found: &[Option<f64>], spark: &[Option<f64>]) -> bool {
+    found.len() == spark.len()
+        && found.iter().zip(spark).all(|pair| match pair {
+            (Some(found), Some(spark)) => {
+                (found - spark).abs() <= 1e-9 * found.abs().max(spark.abs())
+            }
+            (None, None) => true,
+            _ => false,
+        })
+}
+
+#[tokio::test]
+async fn a_sum_or_average_whose_state_is_not_exact_starts_afresh_once_no_value_is_left() {
+    let residue = "(1, CAST('1048576' AS DOUBLE)), (2, CAST('0.3' AS DOUBLE)), \
+                   (3, CAST(NULL AS DOUBLE)), (4, CAST(NULL AS DOUBLE)), \
+                   (5, CAST('0.001' AS DOUBLE)), (6, CAST('0.002' AS DOUBLE)), \
+                   (7, CAST(NULL AS DOUBLE)), (8, CAST(NULL AS DOUBLE))";
+    let sums = [
+        None,
+        Some(1_048_576.0),
+        Some(1_048_576.3),
+        Some(0.3),
+        None,
+        Some(0.001),
+        Some(0.003),
+        Some(0.002),
+    ];
+    let averages = [
+        None,
+        Some(1_048_576.0),
+        Some(524_288.15),
+        Some(0.3),
+        None,
+        Some(0.001),
+        Some(0.0015),
+        Some(0.002),
+    ];
+    for (aggregate, spark) in [
+        ("sum(x)", sums),
+        ("sum(x) FILTER (WHERE x IS NOT NULL)", sums),
+        ("avg(x)", averages),
+        ("avg(x) FILTER (WHERE x IS NOT NULL)", averages),
+        ("mean(x)", averages),
+    ] {
+        let found = values_numbers(aggregate, residue).await;
+        assert!(close_to_spark(&found, &spark), "{aggregate}: {found:?}");
+    }
 }
 
 #[tokio::test]
