@@ -22,4 +22,22 @@ NATIVE-DECIMAL-AVG-DIVIDE-1 (the same door's `avg`, `mean` and decimal `/` trunc
 
 SUM-DEC-I128WRAP-1 step 0 hand-back, "Native door" line; step 0 sketch §6 question 3. The sum critic did not re-measure the native door.
 
+## Appended 2026-12-25: a running and a moving sum wrap too
+
+Source: the independent review of #1719's fix round met it in window frames; measured again by the orchestrator
+(`claude-fable-5-2`) on the 1.5.13 from PyPI and on the hosted wheel of #1718 at `0a23de677`, through `repark.sql`.
+Both builds answer alike. The rows are `99999999999999999999999999999999999999` as DECIMAL(38,0), twice, and a
+third row of 1 for the moving frame.
+
+| Statement | RePark, native door | Reference |
+|---|---|---|
+| `SELECT sum(x)` | `-140282366920938463463374607431768211458` | DuckDB 1.5.6 raises "Overflow in HUGEINT addition" |
+| `sum(x) OVER (ORDER BY i)`, second row | the same wrapped value | not run on DuckDB |
+| `sum(x) OVER (ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)` | second row the wrapped value; third row `100000000000000000000000000000000000000`, 39 digits in a DECIMAL(38,0) | DuckDB raises the same error |
+| `SELECT avg(x)` | raises "Arithmetic Overflow in AvgAccumulator" | not run on DuckDB |
+
+The Spark door on the same wheel raises with the ANSI setting on (`ARITHMETIC_OVERFLOW` for the plain sum,
+`NUMERIC_VALUE_OUT_OF_RANGE` for the two window sums) and answers NULL with it off. The severity stays the owner's
+S2; the card is not dispatched.
+
 Up: [map.md](map.md).
