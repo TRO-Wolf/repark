@@ -676,9 +676,13 @@ async fn test_limit_pushdown_static_provider() {
 
     assert_eq!(
         iceberg_scan.limit(),
-        Some(10),
-        "Limit should be set to 10 in the scan plan"
+        None,
+        "the provider leaves the cap to with_fetch"
     );
+    let capped = scan_plan
+        .with_fetch(Some(10))
+        .expect("a read scan takes a cap");
+    assert_eq!(capped.fetch(), Some(10), "with_fetch caps the scan at 10");
 }
 
 #[tokio::test]
@@ -703,9 +707,13 @@ async fn test_limit_pushdown_catalog_backed_provider() {
 
     assert_eq!(
         iceberg_scan.limit(),
-        Some(5),
-        "Limit should be set to 5 in the scan plan"
+        None,
+        "the provider leaves the cap to with_fetch"
     );
+    let capped = scan_plan
+        .with_fetch(Some(5))
+        .expect("a read scan takes a cap");
+    assert_eq!(capped.fetch(), Some(5), "with_fetch caps the scan at 5");
 }
 
 pub(super) enum SchemaOp<'a> {

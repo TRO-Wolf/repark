@@ -549,6 +549,29 @@ fn test_batching_splits_rows() {
 }
 
 #[test]
+fn an_empty_projection_returns_the_row_count_of_every_batch() {
+    let schema = schema_of(vec![NestedField::required(
+        1,
+        "a",
+        Type::Primitive(PrimitiveType::Int),
+    )]);
+    let rows: Vec<AvroWriteValue> = (0..5)
+        .map(|i| rec(vec![("a", AvroWriteValue::Int(i))]))
+        .collect();
+    let bytes = write_avro(&schema, rows);
+    let empty = schema_of(vec![]);
+    let batches = read_avro_data_bytes(&bytes, &empty, 2).expect("decode with no column");
+    assert!(batches.iter().all(|batch| batch.num_columns() == 0));
+    assert_eq!(
+        batches
+            .iter()
+            .map(RecordBatch::num_rows)
+            .collect::<Vec<_>>(),
+        vec![2, 2, 1]
+    );
+}
+
+#[test]
 fn test_zero_batch_size_errors() {
     let schema = schema_of(vec![NestedField::required(
         1,
