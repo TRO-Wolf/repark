@@ -188,6 +188,33 @@ fn a_lead_that_looks_at_many_rows_within_one_poll_wakes_its_followers_before_it_
 }
 
 #[test]
+fn rows_a_delete_removes_count_as_rows_the_lead_has_looked_at() {
+    for counter in [
+        ReadCounter::RowsRemovedPositionDeletes,
+        ReadCounter::RowsRemovedDeletionVectors,
+        ReadCounter::RowsRemovedEqualityDeletes,
+    ] {
+        let slot = LeadSlot::default();
+        let (mut lead, _) = gated(
+            &slot,
+            vec![
+                Step::LookedAt(counter, ROWS_BEFORE_OPENING - 1),
+                Step::LookedAt(counter, 1),
+                Step::Rows(10),
+            ],
+            10,
+        );
+        let (mut follower, follower_polls) = gated(&slot, vec![Step::Rows(2)], 10);
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+        assert_eq!(poll(&mut follower), Poll::Pending, "{counter:?}");
+        assert_eq!(follower_polls.load(Ordering::SeqCst), 0);
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+        assert_eq!(poll(&mut follower), Poll::Ready(Some(2)), "{counter:?}");
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(10)));
+    }
+}
+
+#[test]
 fn a_lead_that_ends_or_is_dropped_before_the_cap_frees_its_followers() {
     let slot = LeadSlot::default();
     let (mut lead, _) = gated(&slot, vec![Step::Pending(0)], 10);

@@ -26,11 +26,14 @@ use iceberg::arrow::{ReadCounter, ReadMetrics};
 
 pub(crate) const ROWS_BEFORE_OPENING: u64 = 65_536;
 
-const ROWS_LOOKED_AT: [ReadCounter; 4] = [
+const ROWS_LOOKED_AT: [ReadCounter; 7] = [
     ReadCounter::RowsRemovedRowFilter,
     ReadCounter::RowsRemovedResidual,
     ReadCounter::RowsSkippedStatistics,
     ReadCounter::RowsSkippedPageIndex,
+    ReadCounter::RowsRemovedPositionDeletes,
+    ReadCounter::RowsRemovedDeletionVectors,
+    ReadCounter::RowsRemovedEqualityDeletes,
 ];
 
 #[derive(Debug, Default)]

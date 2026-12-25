@@ -19,11 +19,13 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use datafusion::arrow::array::{Int32Array, Int64Array};
+use datafusion::arrow::array::{Int32Array, Int64Array, RecordBatch, StringArray};
+use datafusion::arrow::datatypes::{DataType, Field, Schema as ArrowSchema};
 use datafusion::common::stats::Precision;
-use datafusion::execution::TaskContext;
+use datafusion::datasource::MemTable;
 use datafusion::execution::config::SessionConfig;
 use datafusion::execution::context::SessionContext;
+use datafusion::execution::{SendableRecordBatchStream, TaskContext};
 use datafusion::physical_plan::{ExecutionPlan, collect};
 use futures::TryStreamExt;
 use iceberg::io::LocalFsStorageFactory;
@@ -424,4 +426,84 @@ async fn a_small_limit_on_eight_partitions_opens_only_the_file_of_the_partition_
             "{sql}: the first partition fills the cap, so no other partition opens a file"
         );
     }
+}
+
+async fn run(ctx: &SessionContext, sql: &str) {
+    ctx.sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("plan {sql}: {error}"))
+        .collect()
+        .await
+        .unwrap_or_else(|error| panic!("run {sql}: {error}"));
+}
+
+async fn ids_of(stream: SendableRecordBatchStream) -> Vec<i32> {
+    let batches: Vec<RecordBatch> = stream.try_collect().await.expect("collect");
+    batches
+        .iter()
+        .flat_map(|batch| {
+            batch
+                .column(0)
+                .as_any()
+                .downcast_ref::<Int32Array>()
+                .expect("id column")
+                .values()
+                .to_vec()
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn a_lead_that_passes_many_deleted_rows_lets_the_other_partition_read() {
+    let properties =
+        HashMap::from([("write.delete.mode".to_string(), "merge-on-read".to_string())]);
+    let (writer, table) = ctx_with_table("par_deleted", 0, 1, properties).await;
+    let schema = Arc::new(ArrowSchema::new(vec![
+        Field::new("foo1", DataType::Int32, false),
+        Field::new("foo2", DataType::Utf8, false),
+    ]));
+    for file in 0..2 {
+        let ids: Vec<i32> = (file * 100_000..(file + 1) * 100_000).collect();
+        let names = StringArray::from(vec!["x"; ids.len()]);
+        let batch = RecordBatch::try_new(
+            Arc::clone(&schema),
+            vec![Arc::new(Int32Array::from(ids)), Arc::new(names)],
+        )
+        .expect("batch");
+        let source = MemTable::try_new(Arc::clone(&schema), vec![vec![batch]]).expect("source");
+        writer
+            .register_table(format!("source{file}"), Arc::new(source))
+            .expect("register source");
+        run(
+            &writer,
+            &format!("INSERT INTO {table} SELECT foo1, foo2 FROM source{file}"),
+        )
+        .await;
+    }
+    run(
+        &writer,
+        &format!("DELETE FROM {table} WHERE foo1 % 100000 < 70000"),
+    )
+    .await;
+    let ctx = SessionContext::new_with_config(SessionConfig::new().with_target_partitions(2));
+    ctx.register_catalog("catalog", writer.catalog("catalog").expect("catalog"));
+    let plan = scan_with_limit(&ctx, &table, Some(vec![0]), Some(10)).await;
+    assert_eq!(plan.properties().output_partitioning().partition_count(), 2);
+    let lead = plan.execute(0, ctx.task_ctx()).expect("execute");
+    let follower = plan.execute(1, ctx.task_ctx()).expect("execute");
+    let lead_ids = ids_of(lead).await;
+    let follower_ids = ids_of(follower).await;
+    assert_eq!(lead_ids.len(), 10);
+    assert_eq!(
+        follower_ids.len(),
+        10,
+        "a lead that has passed 70,000 deleted rows must let the other partition read"
+    );
+    assert!(
+        lead_ids
+            .iter()
+            .chain(&follower_ids)
+            .all(|id| id % 100_000 >= 70_000),
+        "{lead_ids:?} {follower_ids:?}"
+    );
 }
