@@ -70,7 +70,54 @@ CASES: dict[str, dict[str, Any]] = {
         "ON t.id = u.id " + UPSERT,
         "source_rows": 15,
     },
+    "sql-view-over-a-replaced-sql-view": {
+        "seed": "id % 3 = 0",
+        "setup": [
+            ("sql", "CREATE OR REPLACE TEMP VIEW r_in AS SELECT * FROM {src}"),
+            ("sql", "CREATE OR REPLACE TEMP VIEW r_out AS SELECT * FROM r_in"),
+            ("sql", "CREATE OR REPLACE TEMP VIEW r_in AS SELECT * FROM {src} LIMIT 15"),
+        ],
+        "sql": "MERGE INTO {t} t USING r_out u ON t.id = u.id " + UPSERT,
+        "source_rows": 15,
+    },
+    "sql-view-over-a-replaced-frame-view": {
+        "seed": "id % 3 = 0",
+        "setup": [
+            ("view", "rf_in", "SELECT * FROM {src}"),
+            ("sql", "CREATE OR REPLACE TEMP VIEW rf_out AS SELECT * FROM rf_in"),
+            ("view", "rf_in", "SELECT * FROM {src} LIMIT 15"),
+        ],
+        "sql": "MERGE INTO {t} t USING rf_out u ON t.id = u.id " + UPSERT,
+        "source_rows": 15,
+    },
+    "control-sql-view-over-a-kept-sql-view": {
+        "seed": "id % 3 = 0",
+        "setup": [
+            (
+                "sql",
+                "CREATE OR REPLACE TEMP VIEW k_in AS SELECT * FROM {src} "
+                "WHERE id BETWEEN 2200 AND 2214",
+            ),
+            ("sql", "CREATE OR REPLACE TEMP VIEW k_out AS SELECT * FROM k_in"),
+        ],
+        "sql": "MERGE INTO {t} t USING k_out u ON t.id = u.id " + UPSERT,
+        "source_rows": 15,
+    },
+    "control-frame-view": {
+        "seed": "id % 3 = 0",
+        "setup": [("view", "kf", "SELECT * FROM {src} WHERE id BETWEEN 2200 AND 2214")],
+        "sql": "MERGE INTO {t} t USING kf u ON t.id = u.id " + UPSERT,
+        "source_rows": 15,
+    },
 }
+
+
+def prepare(spark: Any, case: dict[str, Any], source: str) -> None:
+    for step in case.get("setup", []):
+        if step[0] == "view":
+            spark.sql(step[2].format(src=source)).createOrReplaceTempView(step[1])
+        else:
+            spark.sql(step[1].format(src=source))
 
 
 def judge(spark: Any, table: str, case: dict[str, Any], before: int) -> dict[str, Any]:

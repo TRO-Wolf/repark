@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from _merge_source_once_cases import CASES, MOR, judge
+from _merge_source_once_cases import CASES, MOR, judge, prepare
 
 RUNS = int(os.environ.get("MERGE_SOURCE_ONCE_RUNS", "20"))
 SOURCE = "hc.db.src"
@@ -46,6 +46,7 @@ def seed(spark: Any) -> None:
 
 
 def record_case(spark: Any, name: str, case: dict[str, Any]) -> list[dict[str, Any]]:
+    prepare(spark, case, SOURCE)
     runs = []
     for run in range(RUNS):
         table = f"hc.db.t_{name.replace('-', '_')}_{run}"
@@ -61,20 +62,23 @@ def record_case(spark: Any, name: str, case: dict[str, Any]) -> list[dict[str, A
     return runs
 
 
-def main(target: Path) -> int:
+def main(target: Path, names: list[str]) -> int:
     recorded: dict[str, Any] = {
         "engine": "spark 4.1.2 + iceberg-spark-runtime-4.1_2.13 1.11.0",
         "target": "merge-on-read, format-version 2",
         "runs": RUNS,
         "cases": {},
     }
+    if names:
+        recorded = json.loads(target.read_text())
+    wanted = {name: CASES[name] for name in names} if names else CASES
     for ansi in ("true", "false"):
         warehouse = Path(tempfile.mkdtemp(prefix="merge-source-once-"))
         try:
             spark = session(warehouse, ansi)
             spark.sparkContext.setLogLevel("ERROR")
             seed(spark)
-            for name, case in CASES.items():
+            for name, case in wanted.items():
                 runs = record_case(spark, name, case)
                 right = sum(1 for verdict in runs if verdict["right"])
                 recorded["cases"][f"{name}|ansi={ansi}"] = {
@@ -91,4 +95,4 @@ def main(target: Path) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(Path(sys.argv[1])))
+    raise SystemExit(main(Path(sys.argv[1]), sys.argv[2:]))

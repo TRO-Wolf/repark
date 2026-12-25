@@ -40,7 +40,6 @@ use tracing::Instrument;
 
 use super::MergeSpec;
 use crate::write::concurrency::concurrency_from_ctx;
-use crate::write::negated_null_store::ViewDefinitionPlans;
 use crate::write::resource_bound::{ByteBound, counted_bytes};
 use crate::write::scan_prune::{BareEquality, IntKey, IntKeyWidth, int_keys};
 
@@ -72,8 +71,7 @@ impl MergeSource {
         };
         let state = source.state(ctx);
         let plan = source_plan(&state, &spec.source_from_sql).await?;
-        let views = state.config().get_extension::<ViewDefinitionPlans>();
-        if unchanging(&plan, views.as_deref(), VIEW_DEPTH) {
+        if unchanging(&plan, VIEW_DEPTH) {
             return Ok(source);
         }
         let keys = int_keys(write_schema, plan.schema().as_arrow(), equalities);
@@ -172,14 +170,10 @@ pub(super) async fn source_plan(
     })
 }
 
-pub(crate) fn unchanging(
-    plan: &LogicalPlan,
-    views: Option<&ViewDefinitionPlans>,
-    depth: usize,
-) -> bool {
+pub(crate) fn unchanging(plan: &LogicalPlan, depth: usize) -> bool {
     let mut settled = true;
     let walked = plan.apply_with_subqueries(|node| {
-        settled = node_unchanging(node, views, depth) && expressions_unchanging(node);
+        settled = node_unchanging(node, depth) && expressions_unchanging(node);
         Ok(if settled {
             TreeNodeRecursion::Continue
         } else {
@@ -189,7 +183,7 @@ pub(crate) fn unchanging(
     walked.is_ok() && settled
 }
 
-fn node_unchanging(node: &LogicalPlan, views: Option<&ViewDefinitionPlans>, depth: usize) -> bool {
+fn node_unchanging(node: &LogicalPlan, depth: usize) -> bool {
     match node {
         LogicalPlan::Projection(_)
         | LogicalPlan::Filter(_)
@@ -204,7 +198,7 @@ fn node_unchanging(node: &LogicalPlan, views: Option<&ViewDefinitionPlans>, dept
         | LogicalPlan::Distinct(Distinct::All(_)) => true,
         LogicalPlan::Sort(sort) => sort.fetch.is_none(),
         LogicalPlan::Aggregate(aggregate) => aggregate_unchanging(aggregate),
-        LogicalPlan::TableScan(scan) => scan.fetch.is_none() && leaf_unchanging(scan, views, depth),
+        LogicalPlan::TableScan(scan) => scan.fetch.is_none() && leaf_unchanging(scan, depth),
         _ => false,
     }
 }
@@ -269,7 +263,7 @@ fn expressions_unchanging(node: &LogicalPlan) -> bool {
     walked.is_ok() && settled
 }
 
-fn leaf_unchanging(scan: &TableScan, views: Option<&ViewDefinitionPlans>, depth: usize) -> bool {
+fn leaf_unchanging(scan: &TableScan, depth: usize) -> bool {
     let Ok(provider) = source_as_provider(&scan.source) else {
         return false;
     };
@@ -283,11 +277,9 @@ fn leaf_unchanging(scan: &TableScan, views: Option<&ViewDefinitionPlans>, depth:
     if depth == 0 {
         return false;
     }
-    let definition = provider
+    provider
         .get_logical_plan()
-        .map(std::borrow::Cow::into_owned)
-        .or_else(|| views.and_then(|views| views.definition_plan(provider.as_ref())));
-    definition.is_some_and(|plan| unchanging(&plan, views, depth - 1))
+        .is_some_and(|plan| unchanging(&plan, depth - 1))
 }
 
 #[cfg(test)]

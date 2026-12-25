@@ -7,6 +7,7 @@ use datafusion::arrow::array::{AsArray, Int32Array, RecordBatch, StringArray};
 use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{DataType, Field, Int32Type, Schema, SchemaRef};
 use datafusion::catalog::streaming::StreamingTable;
+use datafusion::datasource::MemTable;
 use datafusion::execution::{SendableRecordBatchStream, TaskContext};
 use datafusion::physical_plan::memory::MemoryStream;
 use datafusion::physical_plan::streaming::PartitionStream;
@@ -620,6 +621,77 @@ async fn an_unheld_iceberg_source_reads_one_snapshot_in_every_pass() {
             }
             if advancing.loads.load(Ordering::SeqCst) == 0 {
                 failures.push(format!("{door_kind:?} {mode}: the source was never loaded"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Inner {
+    Sql,
+    Frame,
+}
+
+async fn inner_view(session: &ReparkSession, inner: Inner, body: &str) {
+    match inner {
+        Inner::Sql => {
+            let statement = format!("CREATE OR REPLACE TEMP VIEW r_in AS {body}");
+            run(session, &statement).await.expect(&statement);
+        }
+        Inner::Frame => {
+            let frame = session.sql(body).await.expect(body);
+            session
+                .create_or_replace_temp_view_from("r_in", &frame)
+                .expect("frame view");
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_temp_view_over_an_inner_view_replaced_after_it_was_made_reads_its_source_once() {
+    let mut failures = Vec::new();
+    for inner in [Inner::Sql, Inner::Frame] {
+        for mode in [COW, MOR] {
+            let warehouse = TempDir::new().expect("warehouse");
+            let session = door(Door::Spark, &warehouse).await;
+            let name = format!("r_{inner:?}_{}", mode.replace('-', "_")).to_lowercase();
+            create_target(&session, &name, mode, ["id", "k", "s"], &target_rows()).await;
+            let still = MemTable::try_new(
+                arrow_schema(["id", "k", "s"]),
+                vec![vec![batch_of(["id", "k", "s"], &shifted(0))]],
+            )
+            .expect("memory table");
+            session
+                .context()
+                .register_table("still", Arc::new(still))
+                .expect("register the memory table");
+            let executions = register_shifting(&session, "moving");
+            inner_view(&session, inner, "SELECT * FROM still").await;
+            run(
+                &session,
+                "CREATE OR REPLACE TEMP VIEW r_out AS SELECT * FROM r_in",
+            )
+            .await
+            .expect("outer view");
+            inner_view(&session, inner, "SELECT * FROM moving").await;
+            let statement = Shape::Upsert.statement(&format!("ice.ns.{name}"), "r_out");
+            if let Err(error) = run(&session, &statement).await {
+                failures.push(format!("{inner:?} {mode}: {error}"));
+                continue;
+            }
+            let evaluated = executions.load(Ordering::SeqCst);
+            if evaluated != 1 {
+                failures.push(format!(
+                    "{inner:?} {mode}: the source ran {evaluated} times"
+                ));
+            }
+            let stored = rows(&session, &format!("ice.ns.{name}"), ["id", "k", "s"]).await;
+            let wanted = Shape::Upsert.expected(&target_rows(), &shifted(1));
+            if stored != wanted {
+                failures.push(format!(
+                    "{inner:?} {mode}: stored {stored:?}, wanted {wanted:?}"
+                ));
             }
         }
     }

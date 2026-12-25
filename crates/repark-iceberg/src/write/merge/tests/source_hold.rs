@@ -338,11 +338,7 @@ async fn the_exemption_holds_every_source_whose_rows_can_change() {
         let plan = source_plan(&ctx.state(), source)
             .await
             .unwrap_or_else(|error| panic!("{source}: {error}"));
-        assert_eq!(
-            unchanging(&plan, None, VIEW_DEPTH),
-            expected,
-            "{source}: {plan}"
-        );
+        assert_eq!(unchanging(&plan, VIEW_DEPTH), expected, "{source}: {plan}");
     }
 }
 

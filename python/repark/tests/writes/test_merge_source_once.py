@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from _merge_source_once_cases import CASES, COW, MOR, judge
+from _merge_source_once_cases import CASES, COW, MOR, judge, prepare
 
 pytestmark = pytest.mark.slow
 
@@ -48,6 +48,7 @@ def spark(request: pytest.FixtureRequest, tmp_path: Path) -> Any:
 def run_case(
     spark: Any, name: str, case: dict[str, Any], properties: str, held: bool
 ) -> list[dict[str, Any]]:
+    prepare(spark, case, SOURCE)
     verdicts = []
     for run in range(RUNS):
         table = f"hc.db.t_{name.replace('-', '_')}_{'held' if held else 'plain'}_{run}"
