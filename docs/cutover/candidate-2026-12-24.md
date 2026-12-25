@@ -147,3 +147,39 @@ Costs, measured on release builds, no wrong answer:
 - #1688, the fix of defect 10, merged into `staging` at 03:45 UTC, after the promotion.
   #1693, which leaves no file after a write the local catalog refuses, followed at 06:23
   UTC. `main` holds neither.
+
+## After the promotion: the acceptance runs on `main`
+
+All ran on `578f39422`, on December 24. The nightly run started by itself at 08:44 UTC (run
+51548356248) and is green: the acceptance module with the dbt gold models, the cross-release
+leg and the commit-unknown drills in all 96 cases. The 42 S3 Tables cases of those drills that
+failed on the first candidate pass: #1664 removed the listing that their gate refuses.
+
+The release owner approved six more runs. They were dispatched one at a time between 11:36 and
+13:21 UTC. No run was dispatched twice and no job was run again.
+
+| Run | Workflow run | Leg | Catalog | Result | Tests |
+|---|---|---|---|---|---|
+| 1 | 51576725753 | flat matrix | Glue | red in one of nine groups | 884 of 886 cells pass |
+| 2 | 51584065303 | flat matrix | S3 Tables | green | 886 of 886 |
+| 3 | 51590137350 | CTAS failure | Glue | green | 8 passed, 1 skipped: its cell is an S3 Tables cell |
+| 4 | 51591295901 | CTAS failure | S3 Tables | green | 9 passed |
+| 5 | 51592088516 | stale-session append | Glue, then S3 Tables | green | 2 passed |
+| 6 | 51593445752 | stand-in assumptions | Glue and S3 Tables | red, and AWS was asked nothing | 2 failed, 1 passed |
+
+No log holds a refusal by IAM.
+
+The two failures of run 1 are one statement on two table layouts:
+`DELETE FROM t WHERE i NOT IN (1, NULL)`, which matches no row. Spark commits no snapshot and
+RePark commits one; no row differs. Measured again on a local catalog, on three layouts: the
+published 1.5.13 differs from Spark in 18 of 36 statements that change no row, and a wheel
+with #1677 in these three. So #1677 closed 18 such differences and opened this one. Run 2 has
+the same difference in its records and is green, because the matrix does not grade commit
+counts on S3 Tables, where the service adds commits of its own. No check of a pull request
+holds such a cell. The repair is queued with the next small write unit.
+
+Run 6 failed in 0.64 seconds through a fault of its own test. The module of #1670 opens one
+session for all its cells, and the suite stops the active session before every test. The other
+live modules switch that off; this one did not. Nothing was created on AWS, and its cleanup
+found nothing. #1713 repairs the test, adds four cells and runs the module's own entry against
+the stand-in on every pull request. The leg runs once on the first `main` that holds it.
