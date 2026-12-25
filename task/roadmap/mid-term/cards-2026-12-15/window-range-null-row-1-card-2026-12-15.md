@@ -81,4 +81,49 @@ candidate's wheel, 92 values in all, set one after another in one session (numer
 set back), none changed the answer of the first statement on either door. Until the repair such a frame is right
 only on Spark. Frames that hold the current row and ROWS frames are right, as the controls above show.
 
+## Repair (2026-12-24)
+
+Built by the unit WR1 (`claude-opus-5-5`) in pull request #1719, against `staging` `8186612f0`. The class and the
+function list are those of the measuring unit RG0 (`review/rg0-range-frame-class.md` in the plan folder).
+
+**What changed.** The analyzer rule `sliding_frame_rescan` (`crates/repark-core/src/session/df_guards/window_rescan.rs`)
+now also takes a window aggregate whose accumulator retracts, when its frame can hold rows again after holding none.
+That is a RANGE frame whose bounds are both PRECEDING or both FOLLOWING, the nearer one above zero and the far one
+bounded. Such a window gets a new evaluator. It keeps one sliding accumulator and builds it fresh from the frame's
+rows at five points: a frame that holds no row, new arrays from the bounded operator, a frame that moved back, a
+retract that leaves no row with a value, and a NaN that leaves. The last two answer RG0's O1 to O4 (NaN, `min`,
+`bit_xor`, the variance family) for frames of the class. The FILTER mask applies to the rows that leave as to the rows
+that enter. Aggregates that cannot retract keep the per-row re-scan.
+
+**Why not the plain re-scan.** RG0's release-wheel timings put the per-row re-scan at 1.575 times the processor time
+at 1,000 rows a frame and 5.95 times at 10,000 (`try_sum` against `sum`), above the bar of 1.10.
+
+**The pin.** The statement pinned as `DEPARTURES` in `windows.rs` moved to `EMPTY_BETWEEN` in `window_answers.rs`,
+among the frames that answer as Spark. Today's route and the bridged plan both answer 2.5, 4, 4, 9, 2.5, 7, 13, NULL.
+The pin of the second shape of WINDOW-FRAME-FOLLOWING-1 (`window_temporal_range.rs`, 1 to 2 days FOLLOWING) holds
+Spark's 30, NULL, 90, NULL, NULL.
+
+**Results.** On the head's CI wheel the kit's 24 cells answer as Spark on the Spark door (12 differed) and 23 on the
+native door, where the 24th is the same refusal of a DATE spelling as before. A differential against Spark 4.1.2
+covers 50,000 rows in 32 partitions with gaps, ties, NULL keys and values, four input files and RG0's function list.
+Differing cells fall from 704 of 736 to 66 on the Spark door and from 288 of 304 to 20 on the native door. The cells
+left are `array_agg` (O7, O8) and the drift of the variance and regression accumulators, which is the same on frames
+outside the class. Of RG0's 1,295 cells, 481 move from wrong to right on the Spark door and 331 on the native door,
+and none moves from right to wrong. The processor time against the base release wheel is not measured yet. The
+head's timing wheel is built, but the processors kept for timing were in use by other units when the unit ended.
+
+**Left.** `array_agg`'s empty value and NULL elements (O7, O8), `corr`'s NULL for NaN (O6), `var_pop` of a single NaN
+(O5) and the refusal gaps (O9, O10) are RG0's other causes and are not repaired here. Frames outside the class keep
+O1 to O5. `sum(DISTINCT x)` over a DOUBLE in a frame of the class now answers where it failed with an execution error;
+Spark refuses it by name. Three findings of the unit need cards of their own:
+- a DAY bound over a TIMESTAMP key is 24 hours on RePark and a calendar day on Spark, so New York's daylight-saving
+  change moves frames, also frames that hold the current row;
+- the retracting variance and regression accumulators drift on every sliding frame;
+- a MERGE source orders NULL keys last where Spark orders them first, which stores wrong rows of its own.
+
+The sentence above, "Frames that hold the current row and ROWS frames are right", holds only without NULL values
+(O2 to O4), without NaN (O1) and without that drift.
+
+**To undo.** Revert the pull request's commits.
+
 Up: [map.md](map.md).

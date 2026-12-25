@@ -104,7 +104,8 @@ its [card](task/roadmap/mid-term/cards-2026-12-15/window-range-null-row-1-card-2
 S2 on Dec 15 on one narrow shape; the measurement of Dec 24 shows it with no NULL, at gaps
 in the order key wider than the frame (entry 17 of the
 [third check](docs/cutover/candidate-2026-12-24-third.md#open-defects)). None of 66 settings,
-set one after another, avoids it, and its repair is the next unit of a building seat. A DATE
+set one after another, avoids it. Its repair, #1719, is in review: frames of that class
+answer as Spark on both doors, and the rows that INSERT, CTAS and MERGE store are Spark's. A DATE
 joined with a TIMESTAMP inside an array, struct or map (`CASE`, `if`, `coalesce`,
 `array_union`, `UNION ALL`) becomes a nanosecond timestamp, and on a release build
 a date outside 1677 to 2262 wraps: `DATE '9999-12-31'` was stored as 1816-03-29.
@@ -194,6 +195,7 @@ and documents are not listed. The last ten stay; older rows move to `docs/histor
 
 | Date | Decision | Rule used | To undo |
 |---|---|---|---|
+| Dec 24 | A window aggregate over a RANGE frame wholly before or after the current row is evaluated by RePark's rule `sliding_frame_rescan` (#1719, in review). Once a frame had held no row, DataFusion 54.1's sliding path kept the rows of the last frame that held one, and INSERT, CTAS and MERGE stored them. Price: not measured yet; the timing pairs on the release wheels are owed. | The fix of a measured defect: wrong stored data. | Revert the commits of #1719. |
 | Dec 24 | Two sentences of "Who decides" differ from the approved text, and both are narrower. "Ask only where this section says so" reads "Ask about what is the owner's, and about anything this section does not name". The 3 % trade is "measured and bounded as the performance posture says". | The proposal's own explanation: what the list does not name stays a question to the owner. A card's lower ceiling is a filed rule. | Restore the two approved sentences. |
 | Dec 24 | `AGENTS.md` states the title rule and the rule on naming another project's issue. | Writing a rule the owner has stated into the documents. | Delete the two sentences. |
 | Dec 24 | The hash join's dynamic filter is off in every session (#1714). Over Parquet files it dropped NULL keys of `INTERSECT`, `EXCEPT` and null-safe joins, and an INSERT stored the result. Price: a join that pruned a 60-million-row file sorted by its key reads 232 MB where it read 4, in 0.19 to 0.28 seconds where it took 0.05; TPC-H takes the same time, and its query 18 reads 376 to 556 MB where it read 279. | The fix of a measured defect: wrong stored data. | Revert `72c87ec10`; a session opts in with `datafusion.optimizer.enable_join_dynamic_filter_pushdown`. |
