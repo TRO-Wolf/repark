@@ -721,4 +721,45 @@ async fn a_fresh_read_of_an_unchanged_table_after_another_writer_moves_nothing()
     assert_eq!((kept.rows, kept.buffer), (vec![1, 2], first.buffer));
 }
 
+#[tokio::test]
+async fn a_held_view_scanned_directly_hands_over_a_sealed_plan() {
+    let bed = bed().await;
+    let held = bed.held().await;
+    bed.session
+        .create_or_replace_temp_view_from("v", &held)
+        .unwrap_or_else(|error| panic!("view: {error}"));
+    let home = bed
+        .session
+        .resolve_temp_view_home_ref("v")
+        .unwrap_or_else(|error| panic!("home: {error}"))
+        .unwrap_or_else(|| panic!("v is registered"));
+    let [catalog, schema, table] = home.as_slice() else {
+        panic!("a three-part home: {home:?}");
+    };
+    let provider = bed
+        .session
+        .context()
+        .table_provider(datafusion::common::TableReference::full(
+            catalog.as_str(),
+            schema.as_str(),
+            table.as_str(),
+        ))
+        .await
+        .unwrap_or_else(|error| panic!("provider: {error}"));
+    assert!((provider.as_ref() as &dyn std::any::Any).is::<HeldView>());
+    let state = bed.session.context().state();
+    let plan = provider
+        .scan(&state, None, &[], None)
+        .await
+        .unwrap_or_else(|error| panic!("scan: {error}"));
+    assert!(repark_core::sealed_inner(plan.as_ref()).is_some());
+    let batches = datafusion::physical_plan::collect(plan, state.task_ctx())
+        .await
+        .unwrap_or_else(|error| panic!("collect: {error}"));
+    assert_eq!(
+        batches.iter().map(|batch| batch.num_rows()).sum::<usize>(),
+        2
+    );
+}
+
 mod levels;

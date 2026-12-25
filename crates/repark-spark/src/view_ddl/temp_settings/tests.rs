@@ -5,6 +5,7 @@ use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::arrow::util::pretty::pretty_format_batches;
 use datafusion::common::DFSchema;
+use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::{
     Expr, LogicalPlanBuilder, ScalarUDF, cast, col, in_list, lit, try_cast,
@@ -239,12 +240,47 @@ fn a_nested_overlay_keeps_the_outermost_reader_zone() {
 }
 
 async fn rows_under_overlay(filters: &[Expr], limit: Option<usize>) -> (String, String) {
-    let creation = spark_state(true, "UTC");
     let reader = spark_state(false, LA);
+    let plan = planned_under_overlay(&reader, filters, limit).await;
+    let shape = shape_of(&plan);
+    let batches = collect(Arc::clone(&plan), reader.task_ctx())
+        .await
+        .unwrap_or_else(|error| panic!("collect: {error}"));
+    let rows = pretty_format_batches(&batches)
+        .unwrap_or_else(|error| panic!("format: {error}"))
+        .to_string();
+    assert_global_limit(&plan, limit);
+    (rows, shape)
+}
+
+fn shape_of(plan: &Arc<dyn ExecutionPlan>) -> String {
+    let mut shape = datafusion::physical_plan::displayable(plan.as_ref())
+        .indent(false)
+        .to_string();
+    let mut inners = Vec::new();
+    plan.apply(|node| {
+        if let Some(inner) = repark_core::sealed_inner(node.as_ref()) {
+            inners.push(Arc::clone(inner));
+        }
+        Ok(TreeNodeRecursion::Continue)
+    })
+    .unwrap_or_else(|error| panic!("walk: {error}"));
+    for inner in &inners {
+        shape.push_str(&shape_of(inner));
+    }
+    shape
+}
+
+async fn planned_under_overlay(
+    reader: &SessionState,
+    filters: &[Expr],
+    limit: Option<usize>,
+) -> Arc<dyn ExecutionPlan> {
+    let creation = spark_state(true, "UTC");
     let overlay = TempViewSettings::capture(creation.config_options())
-        .overlay(&reader, reader.config_options())
+        .overlay(reader, reader.config_options())
         .unwrap_or_else(|| panic!("overlay"));
-    let zone = function(&reader, "current_timezone");
+    let zone = function(reader, "current_timezone");
     let body =
         LogicalPlanBuilder::values(vec![vec![lit(1_i32)], vec![lit(2_i32)], vec![lit(3_i32)]])
             .and_then(|builder| {
@@ -255,20 +291,9 @@ async fn rows_under_overlay(filters: &[Expr], limit: Option<usize>) -> (String, 
             })
             .and_then(LogicalPlanBuilder::build)
             .unwrap_or_else(|error| panic!("body: {error}"));
-    let plan = plan_under_overlay(&overlay, &reader, body, None, filters, limit)
+    plan_under_overlay(&overlay, reader, body, None, filters, limit)
         .await
-        .unwrap_or_else(|error| panic!("plan: {error}"));
-    let shape = datafusion::physical_plan::displayable(plan.as_ref())
-        .indent(false)
-        .to_string();
-    let batches = collect(Arc::clone(&plan), reader.task_ctx())
-        .await
-        .unwrap_or_else(|error| panic!("collect: {error}"));
-    let rows = pretty_format_batches(&batches)
-        .unwrap_or_else(|error| panic!("format: {error}"))
-        .to_string();
-    assert_global_limit(&plan, limit);
-    (rows, shape)
+        .unwrap_or_else(|error| panic!("plan: {error}"))
 }
 
 fn assert_global_limit(plan: &Arc<dyn ExecutionPlan>, limit: Option<usize>) {
@@ -296,6 +321,24 @@ async fn sensitive_conjuncts_run_under_the_reader_with_the_limit_above() {
     assert!(rows.contains("| 1 | America/Los_Angeles |"), "{rows}");
     assert!(rows.contains("| 2 | America/Los_Angeles |"), "{rows}");
     assert!(!rows.contains("| 3 |"), "{rows}");
+}
+
+#[tokio::test]
+async fn the_overlay_hands_its_planned_plan_over_sealed() {
+    let reader = spark_state(false, LA);
+    let zone = function(&reader, "current_timezone");
+    let free = planned_under_overlay(&reader, &[col("a").not_eq(lit(2_i32))], Some(1)).await;
+    assert!(
+        repark_core::sealed_inner(free.as_ref()).is_some(),
+        "{}",
+        shape_of(&free)
+    );
+    let sensitive = planned_under_overlay(&reader, &[zone.call(vec![]).eq(lit(LA))], Some(2)).await;
+    assert!(repark_core::sealed_inner(sensitive.as_ref()).is_none());
+    let sealed = sensitive
+        .exists(|node| Ok(repark_core::sealed_inner(node.as_ref()).is_some()))
+        .unwrap_or_else(|error| panic!("walk: {error}"));
+    assert!(sealed, "{}", shape_of(&sensitive));
 }
 
 #[tokio::test]

@@ -47,6 +47,9 @@ fn collect_files(plan: &Arc<dyn ExecutionPlan>, seen: &mut HashSet<String>, out:
             }
         }
     }
+    if let Some(inner) = crate::sealed_inner(plan.as_ref()) {
+        collect_files(inner, seen, out);
+    }
     for child in plan.children() {
         collect_files(child, seen, out);
     }

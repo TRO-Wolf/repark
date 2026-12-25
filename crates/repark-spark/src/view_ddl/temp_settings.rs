@@ -253,10 +253,12 @@ pub(crate) async fn plan_under_overlay(
     let plan = builder.build()?;
     let below = Arc::clone(plan.schema());
     let plan = overlay.optimizer().optimize(plan, overlay, |_, _| {})?;
-    let input = overlay
-        .query_planner()
-        .create_physical_plan(&plan, overlay)
-        .await?;
+    let input = repark_core::seal_planned(
+        overlay
+            .query_planner()
+            .create_physical_plan(&plan, overlay)
+            .await?,
+    );
     match conjunction(sensitive) {
         None => Ok(input),
         Some(predicate) => {

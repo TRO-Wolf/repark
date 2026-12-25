@@ -1,0 +1,2390 @@
+{
+ "body.aggregate-over-limit.star.off": {
+  "ok": true,
+  "rows": [
+   [
+    16,
+    3
+   ]
+  ]
+ },
+ "body.aggregate-over-limit.star.on": {
+  "ok": true,
+  "rows": [
+   [
+    16,
+    3
+   ]
+  ]
+ },
+ "body.join.ordered.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "body.join.ordered.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "body.limit-over-window.ordered.off": {
+  "ok": true,
+  "rows": [
+   [
+    14,
+    3
+   ],
+   [
+    15,
+    3
+   ],
+   [
+    16,
+    4
+   ]
+  ]
+ },
+ "body.limit-over-window.ordered.on": {
+  "ok": true,
+  "rows": [
+   [
+    14,
+    3
+   ],
+   [
+    15,
+    3
+   ],
+   [
+    16,
+    4
+   ]
+  ]
+ },
+ "body.limit.star-rowcount.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "body.limit.star-rowcount.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "body.limit.where-rowcount.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "body.limit.where-rowcount.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "body.offset.ordered.off": {
+  "ok": true,
+  "rows": [
+   [
+    12
+   ],
+   [
+    13
+   ],
+   [
+    14
+   ]
+  ]
+ },
+ "body.offset.ordered.on": {
+  "ok": true,
+  "rows": [
+   [
+    12
+   ],
+   [
+    13
+   ],
+   [
+    14
+   ]
+  ]
+ },
+ "body.offset.paired-files.off": {
+  "ok": true,
+  "rows": [
+   [
+    28
+   ],
+   [
+    29
+   ],
+   [
+    30
+   ]
+  ]
+ },
+ "body.offset.paired-files.on": {
+  "ok": true,
+  "rows": [
+   [
+    28
+   ],
+   [
+    29
+   ],
+   [
+    30
+   ]
+  ]
+ },
+ "body.subquery.count.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "body.subquery.count.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "body.union.ordered.off": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "body.union.ordered.on": {
+  "ok": true,
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "body.window-over-limit.star.off": {
+  "ok": true,
+  "rows": [
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    2
+   ],
+   [
+    16,
+    3
+   ]
+  ]
+ },
+ "body.window-over-limit.star.on": {
+  "ok": true,
+  "rows": [
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    2
+   ],
+   [
+    16,
+    3
+   ]
+  ]
+ },
+ "control.cached-frame-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.cached-frame-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.ctas.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.ctas.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.cte.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.cte.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.frame-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.frame-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.frame-write-to.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.frame-write-to.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.frame.limit-count.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "control.frame.limit-count.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "control.inline.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.inline.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.insert-overwrite.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.insert-overwrite.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.no-limit.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.no-limit.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.persistent-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.persistent-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.plain-read.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.plain-read.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.read.count-from-statistics.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "control.read.count-from-statistics.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "control.read.distinct.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.read.distinct.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "control.read.filter-into-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    2,
+    4
+   ]
+  ]
+ },
+ "control.read.filter-into-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    2,
+    4
+   ]
+  ]
+ },
+ "control.read.input-files.off": {
+  "ok": true,
+  "rows": [
+   [
+    16
+   ]
+  ]
+ },
+ "control.read.input-files.on": {
+  "ok": true,
+  "rows": [
+   [
+    16
+   ]
+  ]
+ },
+ "control.read.limit-above.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "control.read.limit-above.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "control.read.scalar.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "control.read.scalar.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "control.refuse.dropped-view.off": {
+  "condition": "TABLE_OR_VIEW_NOT_FOUND",
+  "ok": false
+ },
+ "control.refuse.dropped-view.on": {
+  "condition": "TABLE_OR_VIEW_NOT_FOUND",
+  "ok": false
+ },
+ "control.refuse.nested-depth.off": {
+  "condition": "VIEW_EXCEED_MAX_NESTED_DEPTH",
+  "ok": false
+ },
+ "control.refuse.nested-depth.on": {
+  "condition": "VIEW_EXCEED_MAX_NESTED_DEPTH",
+  "ok": false
+ },
+ "control.schema-fixed.off": {
+  "ok": true,
+  "rows": [
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "control.schema-fixed.on": {
+  "ok": true,
+  "rows": [
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "control.settings-captured.off": {
+  "condition": "CAST_INVALID_INPUT",
+  "ok": false
+ },
+ "control.settings-captured.on": {
+  "ok": true,
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "control.table-replaced.off": {
+  "ok": true,
+  "rows": [
+   [
+    8
+   ],
+   [
+    9
+   ],
+   [
+    10
+   ]
+  ]
+ },
+ "control.table-replaced.on": {
+  "ok": true,
+  "rows": [
+   [
+    8
+   ],
+   [
+    9
+   ],
+   [
+    10
+   ]
+  ]
+ },
+ "files.one.aggregate-count.off": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "files.one.aggregate-count.on": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "files.one.aggregate-ordered.off": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    3
+   ],
+   [
+    2,
+    4
+   ]
+  ]
+ },
+ "files.one.aggregate-ordered.on": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    3
+   ],
+   [
+    2,
+    4
+   ]
+  ]
+ },
+ "files.sixteen.ordered.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "files.sixteen.ordered.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "frame.count.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "frame.count.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "frame.filter-count.off": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "frame.filter-count.on": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "frame.join.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "frame.join.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "frame.limit-count.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "frame.limit-count.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "frame.order-by.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "frame.order-by.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "maker.column-list.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "maker.column-list.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "maker.frame-over-sql-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "maker.frame-over-sql-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "maker.or-replace.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "maker.or-replace.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "maker.temporary.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "maker.temporary.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.count.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.count.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.distinct.off": {
+  "ok": true,
+  "rows": [
+   [
+    0
+   ],
+   [
+    2
+   ]
+  ]
+ },
+ "read.distinct.on": {
+  "ok": true,
+  "rows": [
+   [
+    0
+   ],
+   [
+    2
+   ]
+  ]
+ },
+ "read.exists.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.exists.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.group.off": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ]
+  ]
+ },
+ "read.group.on": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    1
+   ]
+  ]
+ },
+ "read.in.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.in.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.join-table.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.join-table.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.limit-above.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.limit-above.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.limit-below.off": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "read.limit-below.on": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "read.scalar.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.scalar.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "read.self-join.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.self-join.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.union-self.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.union-self.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.view-over-view-2.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.view-over-view-2.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.view-over-view-3.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.view-over-view-3.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "read.window.off": {
+  "ok": true,
+  "rows": [
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    2
+   ],
+   [
+    16,
+    3
+   ]
+  ]
+ },
+ "read.window.on": {
+  "ok": true,
+  "rows": [
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    2
+   ],
+   [
+    16,
+    3
+   ]
+  ]
+ },
+ "settings.ansi.frame-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "settings.ansi.frame-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "settings.ansi.sql-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "settings.ansi.sql-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "settings.zone.frame-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "settings.zone.frame-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "settings.zone.sql-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "settings.zone.sql-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "source.frame-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "source.frame-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "source.parquet-frame.off": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    3
+   ],
+   [
+    2,
+    4
+   ]
+  ]
+ },
+ "source.parquet-frame.on": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    3
+   ],
+   [
+    2,
+    4
+   ]
+  ]
+ },
+ "source.sql-view.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "source.sql-view.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "source.values-count.off": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "source.values-count.on": {
+  "ok": true,
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "stored.aggregate-merge-update.off": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    -1
+   ],
+   [
+    10,
+    -1
+   ],
+   [
+    11,
+    -1
+   ],
+   [
+    12,
+    -1
+   ],
+   [
+    13,
+    -1
+   ],
+   [
+    14,
+    -1
+   ],
+   [
+    15,
+    -1
+   ],
+   [
+    16,
+    -1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    5,
+    -1
+   ],
+   [
+    6,
+    -1
+   ],
+   [
+    7,
+    -1
+   ],
+   [
+    8,
+    -1
+   ],
+   [
+    9,
+    -1
+   ]
+  ]
+ },
+ "stored.aggregate-merge-update.on": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    -1
+   ],
+   [
+    10,
+    -1
+   ],
+   [
+    11,
+    -1
+   ],
+   [
+    12,
+    -1
+   ],
+   [
+    13,
+    -1
+   ],
+   [
+    14,
+    -1
+   ],
+   [
+    15,
+    -1
+   ],
+   [
+    16,
+    -1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    5,
+    -1
+   ],
+   [
+    6,
+    -1
+   ],
+   [
+    7,
+    -1
+   ],
+   [
+    8,
+    -1
+   ],
+   [
+    9,
+    -1
+   ]
+  ]
+ },
+ "stored.ctas-ordered.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.ctas-ordered.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.frame-insert-into.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.frame-insert-into.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.insert-select.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.insert-select.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.merge-delete.off": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ],
+   [
+    10,
+    -1
+   ],
+   [
+    11,
+    -1
+   ],
+   [
+    12,
+    -1
+   ],
+   [
+    13,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    5,
+    -1
+   ],
+   [
+    6,
+    -1
+   ],
+   [
+    7,
+    -1
+   ],
+   [
+    8,
+    -1
+   ],
+   [
+    9,
+    -1
+   ]
+  ]
+ },
+ "stored.merge-delete.on": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ],
+   [
+    10,
+    -1
+   ],
+   [
+    11,
+    -1
+   ],
+   [
+    12,
+    -1
+   ],
+   [
+    13,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    5,
+    -1
+   ],
+   [
+    6,
+    -1
+   ],
+   [
+    7,
+    -1
+   ],
+   [
+    8,
+    -1
+   ],
+   [
+    9,
+    -1
+   ]
+  ]
+ },
+ "stored.merge-insert.off": {
+  "ok": true,
+  "rows": [
+   [
+    100,
+    -1
+   ],
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    1
+   ],
+   [
+    16,
+    1
+   ]
+  ]
+ },
+ "stored.merge-insert.on": {
+  "ok": true,
+  "rows": [
+   [
+    100,
+    -1
+   ],
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    1
+   ],
+   [
+    16,
+    1
+   ]
+  ]
+ },
+ "stored.merge-update.off": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ],
+   [
+    10,
+    -1
+   ],
+   [
+    11,
+    -1
+   ],
+   [
+    12,
+    -1
+   ],
+   [
+    13,
+    -1
+   ],
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    1
+   ],
+   [
+    16,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    5,
+    -1
+   ],
+   [
+    6,
+    -1
+   ],
+   [
+    7,
+    -1
+   ],
+   [
+    8,
+    -1
+   ],
+   [
+    9,
+    -1
+   ]
+  ]
+ },
+ "stored.merge-update.on": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ],
+   [
+    10,
+    -1
+   ],
+   [
+    11,
+    -1
+   ],
+   [
+    12,
+    -1
+   ],
+   [
+    13,
+    -1
+   ],
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    1
+   ],
+   [
+    16,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    5,
+    -1
+   ],
+   [
+    6,
+    -1
+   ],
+   [
+    7,
+    -1
+   ],
+   [
+    8,
+    -1
+   ],
+   [
+    9,
+    -1
+   ]
+  ]
+ },
+ "stored.settings.ansi.frame-insert-select.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.settings.ansi.frame-insert-select.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.settings.ansi.frame-merge-insert.off": {
+  "ok": true,
+  "rows": [
+   [
+    100,
+    -1
+   ],
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    1
+   ],
+   [
+    16,
+    1
+   ]
+  ]
+ },
+ "stored.settings.ansi.frame-merge-insert.on": {
+  "ok": true,
+  "rows": [
+   [
+    100,
+    -1
+   ],
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    1
+   ],
+   [
+    16,
+    1
+   ]
+  ]
+ },
+ "stored.settings.ansi.insert-select.off": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.settings.ansi.insert-select.on": {
+  "ok": true,
+  "rows": [
+   [
+    14
+   ],
+   [
+    15
+   ],
+   [
+    16
+   ]
+  ]
+ },
+ "stored.settings.ansi.merge-delete.off": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ],
+   [
+    10,
+    -1
+   ],
+   [
+    11,
+    -1
+   ],
+   [
+    12,
+    -1
+   ],
+   [
+    13,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    5,
+    -1
+   ],
+   [
+    6,
+    -1
+   ],
+   [
+    7,
+    -1
+   ],
+   [
+    8,
+    -1
+   ],
+   [
+    9,
+    -1
+   ]
+  ]
+ },
+ "stored.settings.ansi.merge-delete.on": {
+  "ok": true,
+  "rows": [
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ],
+   [
+    10,
+    -1
+   ],
+   [
+    11,
+    -1
+   ],
+   [
+    12,
+    -1
+   ],
+   [
+    13,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    5,
+    -1
+   ],
+   [
+    6,
+    -1
+   ],
+   [
+    7,
+    -1
+   ],
+   [
+    8,
+    -1
+   ],
+   [
+    9,
+    -1
+   ]
+  ]
+ },
+ "stored.settings.ansi.merge-insert.off": {
+  "ok": true,
+  "rows": [
+   [
+    100,
+    -1
+   ],
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    1
+   ],
+   [
+    16,
+    1
+   ]
+  ]
+ },
+ "stored.settings.ansi.merge-insert.on": {
+  "ok": true,
+  "rows": [
+   [
+    100,
+    -1
+   ],
+   [
+    14,
+    1
+   ],
+   [
+    15,
+    1
+   ],
+   [
+    16,
+    1
+   ]
+  ]
+ }
+}

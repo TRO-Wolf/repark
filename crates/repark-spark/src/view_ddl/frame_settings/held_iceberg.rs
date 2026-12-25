@@ -387,7 +387,10 @@ impl TableProvider for HeldView {
         filters: &[Expr],
         limit: Option<usize>,
     ) -> Result<Arc<dyn ExecutionPlan>> {
-        self.view.scan(state, projection, filters, limit).await
+        self.view
+            .scan(state, projection, filters, limit)
+            .await
+            .map(repark_core::seal_planned)
     }
 }
 

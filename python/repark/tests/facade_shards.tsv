@@ -536,6 +536,7 @@ python/repark/tests/sql/test_struct_compare_by_position_1.py	6	22.657
 python/repark/tests/sql/test_struct_compare_seat_family_1.py	6	33.250
 python/repark/tests/sql/test_struct_setop_reorder_refusal_1.py	3	31.950
 python/repark/tests/sql/test_struct_setop_type_family_1.py	5	10.906
+python/repark/tests/sql/test_temp_view_keeps_limit_1.py	4	15.000
 python/repark/tests/sql/test_three_valued_logic_parity.py	6	0.105
 python/repark/tests/sql/test_try_cast_nonnull_field_1.py	2	4.361
 python/repark/tests/timestamps/test_cast_ts_string_1.py	9	10.460
