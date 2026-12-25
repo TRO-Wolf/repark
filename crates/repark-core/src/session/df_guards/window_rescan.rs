@@ -1,6 +1,7 @@
 use std::cmp::Ordering;
+use std::hash::{Hash, Hasher};
 use std::ops::Range;
-use std::sync::{Arc, Weak};
+use std::sync::{Arc, OnceLock, Weak};
 
 use datafusion::arrow::array::{
     Array, ArrayRef, BooleanArray, Float32Array, Float64Array, Int64Array,
@@ -259,6 +260,22 @@ struct ReScanAggregateWindow {
     literals: Vec<Option<ScalarValue>>,
     filtered: bool,
     reversible: bool,
+    planned: Planned,
+}
+
+#[derive(Debug, Clone, Default)]
+struct Planned(OnceLock<Arc<FramePlan>>);
+
+impl PartialEq for Planned {
+    fn eq(&self, _other: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for Planned {}
+
+impl Hash for Planned {
+    fn hash<H: Hasher>(&self, _state: &mut H) {}
 }
 
 impl ReScanAggregateWindow {
@@ -276,7 +293,29 @@ impl ReScanAggregateWindow {
             literals,
             filtered,
             reversible,
+            planned: Planned::default(),
         }
+    }
+
+    fn plan(&self, fields: &[FieldRef], ignore_nulls: bool) -> DataFusionResult<Arc<FramePlan>> {
+        let cached = self.planned.0.get();
+        if let Some(plan) = cached.filter(|plan| plan.serves(fields, ignore_nulls)) {
+            return Ok(Arc::clone(plan));
+        }
+        let plan = Arc::new(FramePlan::new(FrameInputs {
+            aggregate: Arc::clone(&self.aggregate),
+            argument_count: fields.len(),
+            fields: fields.to_vec(),
+            exprs: synthetic_expressions(&self.literals, fields),
+            schema: Arc::new(Schema::new(fields.to_vec())),
+            distinct: self.distinct,
+            ignore_nulls,
+            filtered: self.filtered,
+        })?);
+        if cached.is_none() {
+            self.planned.0.get_or_init(|| Arc::clone(&plan));
+        }
+        Ok(plan)
     }
 
     fn aggregate_fields<'a>(&self, input_fields: &'a [FieldRef]) -> &'a [FieldRef] {
@@ -301,34 +340,14 @@ impl WindowUDFImpl for ReScanAggregateWindow {
         &self,
         args: PartitionEvaluatorArgs,
     ) -> DataFusionResult<Box<dyn PartitionEvaluator>> {
-        let fields: Vec<FieldRef> = self.aggregate_fields(args.input_fields()).to_vec();
-        let exprs = synthetic_expressions(&self.literals, &fields);
-        let schema = Arc::new(Schema::new(fields.clone()));
-        let inputs = FrameInputs {
-            aggregate: Arc::clone(&self.aggregate),
-            argument_count: fields.len(),
-            fields,
-            exprs,
-            schema,
-            distinct: self.distinct,
-            ignore_nulls: args.ignore_nulls(),
-            filtered: self.filtered,
-        };
-        inputs.accumulator()?;
-        let sliding = inputs
-            .sliding_accumulator()
-            .ok()
-            .filter(|accumulator| accumulator.supports_retract_batch());
-        if let Some(mut accumulator) = sliding {
-            let float_state = keeps_float_state(&inputs.fields, accumulator.as_mut());
-            let restart = inputs.restart_once_no_value_is_left();
-            return Ok(Box::new(SlidingFrameEvaluator::new(
-                inputs,
-                float_state,
-                restart,
-            )));
+        let plan = self.plan(
+            self.aggregate_fields(args.input_fields()),
+            args.ignore_nulls(),
+        )?;
+        if plan.slides {
+            return Ok(Box::new(SlidingFrameEvaluator::new(plan)));
         }
-        Ok(Box::new(FrameReScanEvaluator { inputs }))
+        Ok(Box::new(FrameReScanEvaluator { plan }))
     }
 
     fn reverse_expr(&self) -> ReversedUDWF {
@@ -501,8 +520,53 @@ impl FrameInputs {
 }
 
 #[derive(Debug)]
-struct FrameReScanEvaluator {
+struct FramePlan {
     inputs: FrameInputs,
+    over_no_rows: Option<ScalarValue>,
+    slides: bool,
+    float_state: bool,
+    restart: Restart,
+}
+
+impl FramePlan {
+    fn new(inputs: FrameInputs) -> DataFusionResult<Self> {
+        let over_no_rows = inputs.accumulator()?.evaluate().ok();
+        let sliding = inputs
+            .sliding_accumulator()
+            .ok()
+            .filter(|accumulator| accumulator.supports_retract_batch());
+        let (slides, float_state, restart) = match sliding {
+            Some(mut accumulator) => (
+                true,
+                keeps_float_state(&inputs.fields, accumulator.as_mut()),
+                inputs.restart_once_no_value_is_left(),
+            ),
+            None => (false, false, Restart::Never),
+        };
+        Ok(Self {
+            inputs,
+            over_no_rows,
+            slides,
+            float_state,
+            restart,
+        })
+    }
+
+    fn serves(&self, fields: &[FieldRef], ignore_nulls: bool) -> bool {
+        self.inputs.ignore_nulls == ignore_nulls && self.inputs.fields == fields
+    }
+
+    fn answer_over_no_rows(&self) -> DataFusionResult<ScalarValue> {
+        match &self.over_no_rows {
+            Some(answer) => Ok(answer.clone()),
+            None => self.inputs.accumulator()?.evaluate(),
+        }
+    }
+}
+
+#[derive(Debug)]
+struct FrameReScanEvaluator {
+    plan: Arc<FramePlan>,
 }
 
 impl PartitionEvaluator for FrameReScanEvaluator {
@@ -519,11 +583,12 @@ impl PartitionEvaluator for FrameReScanEvaluator {
         values: &[ArrayRef],
         range: &Range<usize>,
     ) -> DataFusionResult<ScalarValue> {
-        let mut accumulator = self.inputs.accumulator()?;
-        if range.end > range.start {
-            let frame = self.inputs.rows(values, range)?;
-            accumulator.update_batch(&frame)?;
+        if range.end <= range.start {
+            return self.plan.answer_over_no_rows();
         }
+        let inputs = &self.plan.inputs;
+        let mut accumulator = inputs.accumulator()?;
+        accumulator.update_batch(&inputs.rows(values, range)?)?;
         accumulator.evaluate()
     }
 }
@@ -631,26 +696,22 @@ fn holds_non_finite_state(accumulator: &mut dyn Accumulator) -> DataFusionResult
 
 #[derive(Debug)]
 struct SlidingFrameEvaluator {
-    inputs: FrameInputs,
+    plan: Arc<FramePlan>,
     held: Option<HeldFrame>,
     screen: FloatScreen,
-    float_state: bool,
-    restart: Restart,
 }
 
 impl SlidingFrameEvaluator {
-    fn new(inputs: FrameInputs, float_state: bool, restart: Restart) -> Self {
+    fn new(plan: Arc<FramePlan>) -> Self {
         Self {
-            inputs,
+            plan,
             held: None,
             screen: FloatScreen::default(),
-            float_state,
-            restart,
         }
     }
 
     fn counts_values(&self) -> bool {
-        self.restart != Restart::Never
+        self.plan.restart != Restart::Never
     }
 
     fn enter(
@@ -662,7 +723,7 @@ impl SlidingFrameEvaluator {
         if rows.start >= rows.end {
             return Ok(0);
         }
-        let frame = self.inputs.rows(values, rows)?;
+        let frame = self.plan.inputs.rows(values, rows)?;
         accumulator.update_batch(&frame)?;
         Ok(if self.counts_values() {
             valued_rows(&frame)
@@ -680,7 +741,7 @@ impl SlidingFrameEvaluator {
         if rows.start >= rows.end {
             return Ok((0, false));
         }
-        let frame = self.inputs.rows(values, rows)?;
+        let frame = self.plan.inputs.rows(values, rows)?;
         accumulator.retract_batch(&frame)?;
         let left = if self.counts_values() {
             valued_rows(&frame)
@@ -711,14 +772,14 @@ impl SlidingFrameEvaluator {
             return Ok(None);
         }
         if left > 0 && held.valued == 0 {
-            if self.restart != Restart::Afresh {
+            if self.plan.restart != Restart::Afresh {
                 return Ok(None);
             }
-            held.accumulator = self.inputs.sliding_accumulator()?;
+            held.accumulator = self.plan.inputs.sliding_accumulator()?;
             held.range = range.clone();
             return Ok(Some(held));
         }
-        if self.float_state
+        if self.plan.float_state
             && self.screen.beyond_bigint
             && range.start > held.range.start
             && holds_non_finite_state(held.accumulator.as_mut())?
@@ -735,7 +796,7 @@ impl SlidingFrameEvaluator {
         values: &[ArrayRef],
         range: &Range<usize>,
     ) -> DataFusionResult<HeldFrame> {
-        let mut accumulator = self.inputs.sliding_accumulator()?;
+        let mut accumulator = self.plan.inputs.sliding_accumulator()?;
         let counted = self.enter(accumulator.as_mut(), values, range)?;
         Ok(HeldFrame {
             columns: columns.iter().map(Arc::downgrade).collect(),
@@ -762,9 +823,9 @@ impl PartitionEvaluator for SlidingFrameEvaluator {
     ) -> DataFusionResult<ScalarValue> {
         if range.start >= range.end {
             self.held = None;
-            return self.inputs.accumulator()?.evaluate();
+            return self.plan.answer_over_no_rows();
         }
-        let columns = self.inputs.input_columns(values)?;
+        let columns = self.plan.inputs.input_columns(values)?;
         self.screen.refresh(columns);
         let slid = match self.held.take() {
             Some(held) if held.continues_into(columns, range) => self.slide(held, values, range)?,

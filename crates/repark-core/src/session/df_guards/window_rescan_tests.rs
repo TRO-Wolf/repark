@@ -28,8 +28,8 @@ use datafusion::logical_expr::{
 };
 
 use super::{
-    FrameInputs, ReScanAggregateWindow, Restart, SlidingFrameEvaluator, frame_can_refill,
-    keeps_float_state, synthetic_expressions,
+    FrameInputs, FramePlan, ReScanAggregateWindow, Restart, SlidingFrameEvaluator,
+    frame_can_refill, synthetic_expressions,
 };
 
 fn range_frame(start: WindowFrameBound, end: WindowFrameBound) -> WindowFrame {
@@ -139,10 +139,7 @@ fn inputs_over(aggregate: Arc<AggregateUDF>, data_types: &[DataType]) -> FrameIn
 }
 
 fn sliding(inputs: FrameInputs) -> SlidingFrameEvaluator {
-    let mut probe = inputs.sliding_accumulator().expect("a sliding accumulator");
-    let float_state = keeps_float_state(&inputs.fields, probe.as_mut());
-    let restart = inputs.restart_once_no_value_is_left();
-    SlidingFrameEvaluator::new(inputs, float_state, restart)
+    SlidingFrameEvaluator::new(Arc::new(FramePlan::new(inputs).expect("a plan")))
 }
 
 fn doubles(values: &[Option<f64>]) -> ArrayRef {
@@ -350,17 +347,24 @@ fn distinct_reaches_the_sliding_accumulator() {
     );
 }
 
+fn evaluator_from(
+    wrapper: &ReScanAggregateWindow,
+    data_types: &[DataType],
+    ignore_nulls: bool,
+) -> Box<dyn PartitionEvaluator> {
+    let fields = inputs_over(Arc::clone(&wrapper.aggregate), data_types).fields;
+    let exprs = synthetic_expressions(&vec![None; fields.len()], &fields);
+    let args = PartitionEvaluatorArgs::new(&exprs, &fields, false, ignore_nulls);
+    wrapper.partition_evaluator(args).expect("an evaluator")
+}
+
 fn evaluator_over(
     aggregate: Arc<AggregateUDF>,
     data_types: &[DataType],
 ) -> Box<dyn PartitionEvaluator> {
-    let fields = inputs_over(Arc::clone(&aggregate), data_types).fields;
-    let exprs = synthetic_expressions(&vec![None; fields.len()], &fields);
-    let wrapper =
-        ReScanAggregateWindow::new(aggregate, false, vec![None; fields.len()], false, true);
-    wrapper
-        .partition_evaluator(PartitionEvaluatorArgs::new(&exprs, &fields, false, false))
-        .expect("an evaluator")
+    let literals = vec![None; data_types.len()];
+    let wrapper = ReScanAggregateWindow::new(aggregate, false, literals, false, true);
+    evaluator_from(&wrapper, data_types, false)
 }
 
 fn evaluator_of(aggregate: Arc<AggregateUDF>, data_type: DataType) -> String {
@@ -438,10 +442,21 @@ static STATE_ASKED: AtomicUsize = AtomicUsize::new(0);
 
 static ROWS_FED: AtomicUsize = AtomicUsize::new(0);
 
+static BUILT: AtomicUsize = AtomicUsize::new(0);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Counted {
     StateAsked,
     RowsFed,
+    Built,
+}
+
+impl Counted {
+    fn built(self) {
+        if self == Self::Built {
+            BUILT.fetch_add(1, AtomicOrdering::SeqCst);
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Hash)]
@@ -464,6 +479,7 @@ impl AggregateUDFImpl for Counting {
     }
 
     fn accumulator(&self, args: AccumulatorArgs) -> DataFusionResult<Box<dyn Accumulator>> {
+        self.counted.built();
         Ok(Box::new(CountingAccumulator {
             inner: self.inner.accumulator(args)?,
             counted: self.counted,
@@ -474,6 +490,7 @@ impl AggregateUDFImpl for Counting {
         &self,
         args: AccumulatorArgs,
     ) -> DataFusionResult<Box<dyn Accumulator>> {
+        self.counted.built();
         Ok(Box::new(CountingAccumulator {
             inner: self.inner.create_sliding_accumulator(args)?,
             counted: self.counted,
@@ -622,15 +639,36 @@ const SPARK_ON_A_RESIDUE: [&str; 19] = [
     "max w NULL k1048576 k3 k3 NULL k1 k2 k2",
 ];
 
-#[test]
-fn every_aggregate_answers_sparks_rows_once_a_residue_is_left_in_a_frame_without_a_value() {
+const RESIDUE_FRAMES: [Range<usize>; 8] = [0..0, 0..1, 0..2, 1..3, 2..4, 3..5, 4..6, 5..7];
+
+fn residue_column(name: char) -> ArrayRef {
     let (double, long, utf8) = (DataType::Float64, DataType::Int64, DataType::Utf8);
-    let column = |name: char| match name {
+    match name {
         'x' => spark_column("1048576 0.3 NULL NULL 0.001 0.002 NULL NULL", &double),
         'v' => spark_column("1 2 3 4 5 6 7 8", &double),
         'l' => spark_column("1048576 3 NULL NULL 1 2 NULL NULL", &long),
         _ => spark_column("k1048576 k3 NULL NULL k1 k2 NULL NULL", &utf8),
-    };
+    }
+}
+
+fn recorded(case: &str) -> &'static str {
+    SPARK_ON_A_RESIDUE
+        .iter()
+        .find_map(|recorded| recorded.strip_prefix(case))
+        .expect("a recorded case")
+}
+
+fn agrees_with_spark_rows(found: &[ScalarValue], rows: &str) -> bool {
+    let spark: Vec<&str> = rows.split(' ').collect();
+    found.len() == spark.len()
+        && found
+            .iter()
+            .zip(spark)
+            .all(|(found, spark)| agrees_with_spark(found, spark))
+}
+
+#[test]
+fn every_aggregate_answers_sparks_rows_once_a_residue_is_left_in_a_frame_without_a_value() {
     let aggregates = [
         sum_udaf(),
         avg_udaf(),
@@ -646,33 +684,23 @@ fn every_aggregate_answers_sparks_rows_once_a_residue_is_left_in_a_frame_without
         regr_r2_udaf(),
         bit_xor_udaf(),
     ];
-    let frames = [0..0, 0..1, 0..2, 1..3, 2..4, 3..5, 4..6, 5..7];
     for case in SPARK_ON_A_RESIDUE {
-        let mut words = case.split(' ');
-        let (name, names) = (
-            words.next().expect("a name"),
-            words.next().expect("columns"),
-        );
-        let spark: Vec<&str> = words.collect();
+        let (name, case_rest) = case.split_once(' ').expect("a name");
+        let (names, rows) = case_rest.split_once(' ').expect("columns");
         let aggregate = aggregates
             .iter()
             .find(|aggregate| {
                 aggregate.name() == name || aggregate.aliases().iter().any(|alias| alias == name)
             })
             .expect("an aggregate of the case");
-        let columns: Vec<ArrayRef> = names.chars().map(column).collect();
+        let columns: Vec<ArrayRef> = names.chars().map(residue_column).collect();
         let data_types: Vec<DataType> = columns
             .iter()
             .map(|column| column.data_type().clone())
             .collect();
         let mut evaluator = evaluator_over(Arc::clone(aggregate), &data_types);
-        let found = answers(evaluator.as_mut(), &columns, &frames);
-        let agrees = found.len() == spark.len()
-            && found
-                .iter()
-                .zip(&spark)
-                .all(|(found, spark)| agrees_with_spark(found, spark));
-        assert!(agrees, "{case}: {found:?}");
+        let found = answers(evaluator.as_mut(), &columns, &RESIDUE_FRAMES);
+        assert!(agrees_with_spark_rows(&found, rows), "{case}: {found:?}");
     }
 }
 
@@ -691,12 +719,7 @@ fn an_exact_state_keeps_its_saving_and_an_inexact_one_starts_afresh_once_no_valu
         (avg_udaf(), DataType::Float64, Restart::Afresh),
         (var_pop_udaf(), DataType::Float64, Restart::Afresh),
     ] {
-        assert_eq!(
-            restart(&aggregate, &data_type),
-            expected,
-            "{} {data_type}",
-            aggregate.name()
-        );
+        assert_eq!(restart(&aggregate, &data_type), expected, "{aggregate:?}");
     }
 }
 
@@ -775,6 +798,30 @@ fn a_restart_once_no_value_is_left_reads_no_row_of_the_frame_again_however_wide_
             "{nulls}"
         );
     }
+}
+
+#[test]
+fn a_window_expression_decides_its_frame_once_and_anew_only_for_other_inputs() {
+    let counted = counting(sum_udaf(), Counted::Built);
+    let wrapper = ReScanAggregateWindow::new(counted, false, vec![None], false, true);
+    let evaluator = |data_type: DataType, ignore_nulls: bool| {
+        evaluator_from(&wrapper, &[data_type], ignore_nulls)
+    };
+    let built = || BUILT.load(AtomicOrdering::SeqCst);
+    let before = built();
+    evaluator(DataType::Float64, false);
+    let decided = built();
+    (0..50).for_each(|_| drop(evaluator(DataType::Float64, false)));
+    assert!(decided > before);
+    assert_eq!(built(), decided);
+    evaluator(DataType::Float64, true);
+    let ignoring = built();
+    assert!(ignoring > decided);
+    let mut summed = evaluator(DataType::Int64, false);
+    assert!(built() > ignoring);
+    let found = answers(summed.as_mut(), &[residue_column('l')], &RESIDUE_FRAMES);
+    let spark = recorded("sum l ");
+    assert!(agrees_with_spark_rows(&found, spark), "{found:?}");
 }
 
 #[test]
