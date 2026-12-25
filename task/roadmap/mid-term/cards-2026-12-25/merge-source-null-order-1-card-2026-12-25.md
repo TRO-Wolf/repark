@@ -43,16 +43,19 @@ answers recorded from live Spark. The unit also measures every other statement k
 
 ## Appended 2026-12-25: merged, and what its independent review found
 
-#1723 seats the pass in the router's one parse and in the passthrough's parsed statement, so a MERGE, an EXPLAIN
-and a COPY get Spark's placement. On the 98 cells of this card the repair's unit measured 70 equal where 52 were;
+#1723 seats the pass in the router's one parse and in the passthrough's parsed statement, so a MERGE and an
+EXPLAIN get Spark's placement; by reading a COPY does too (the Spark door refuses a COPY to the local file
+system, so none was run). On the 98 cells of this card the repair's unit measured 70 equal where 52 were;
 the 18 MERGE cells all moved to Spark's answer. The independent review ran 80 statements of its own against live Spark, 1,280 cells for
 each wheel (format 2 and 3, copy-on-write and merge-on-read, ANSI on and off, 1 and 16 partitions): in no cell is
 the wheel before #1723 right and the wheel after it wrong, 44 statements moved onto Spark's rows, and Spark read
 back the 1,120 tables the new wheel wrote as RePark reads them. On release wheels it timed no cell above 1.03.
 
 **Left: error texts.** The router now renders its messages from the statement with the placement written in. Of
-the review's 46 error probes, 16 changed their text, each by a `NULLS FIRST` or `NULLS LAST` that the user did
-not write: four refusals `[UNSUPPORTED_MERGE_CONDITION.SUBQUERY]`, and twelve in eight other messages (the
+the review's 46 error probes, 16 changed their text. In 12 the quoted statement now holds a `NULLS FIRST` or
+`NULLS LAST` that the user did not write; in three a list of column names shows Spark's placement where it showed
+DataFusion's; in one an error position moved by the added words. They are four refusals
+`[UNSUPPORTED_MERGE_CONDITION.SUBQUERY]`, and twelve in eight other messages (the
 argument errors of four CALL procedures, the DEFAULT error of `ALTER TABLE … ADD COLUMN`, "Unsupported SQL
 statement" for `EXPLAIN MERGE` and `EXPLAIN CACHE TABLE … AS`, the suggestions of an unresolved column, a schema
 error, and one error location). The DEFAULT error quoted the user's text before, as Spark does; the two

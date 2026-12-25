@@ -41,16 +41,18 @@ different rows. That form was not compared with Spark.
 The Spark door rewrites a statement before DataFusion plans it. The rewrites live in two functions of
 `crates/repark-spark/src/spark_ast.rs`, `apply_pregate_rewrites_before_identity_dml` and
 `apply_pregate_rewrites_after_identity_dml`, and in a restating of temporal RANGE bounds after planning
-(`conform_temporal_range_frames`). They run on the passthrough. A MERGE does not take the passthrough: the router
-parses it (`spark_ast::parse_routed`, which since #1723 applies the placement of NULLs and nothing else) and
+(`conform_temporal_range_frames`). They run on the passthrough, and in three probes that judge the types of a
+statement. A MERGE does not take the passthrough: the router parses it (`spark_ast::parse_routed`, which of
+these rewrites applies one, the placement of NULLs, since #1723) and
 `crates/repark-spark/src/merge.rs` lowers it to text that the Iceberg crate plans.
 
 So the class is every rewrite of that list, not only the three measured: the cast gate and the rewrite of casts to
 BINARY, the rewrite of bare datetime units, the quoting of interval RANGE bounds, the restating of bare bounds as
-days and of interval bounds as numbers, the grouping by a time window, the lowering of Spark keywords and of
-empty `map()` calls, the nullary calls, the sort-key projection, and the refusals of a collation, of a declared
-function and of a subquery predicate in DML. Which of them a MERGE
-gets by another road is not measured. Whether an UPDATE, a DELETE or another statement that the router runs
+days and of interval bounds as numbers, the grouping by a time window, the lowering of Spark keywords, the
+nullary calls, the sort-key projection, and the refusals of a collation, of a declared function and of a subquery
+predicate in DML. One rewrite of the list a MERGE has by a road of its own: `merge.rs` lowers empty `map()` calls
+and casts to a nanosecond timestamp before it runs. Which of the others a MERGE gets by another road is not
+measured. Whether an UPDATE, a DELETE or another statement that the router runs
 itself misses them is not measured either.
 
 ## Until it is repaired
