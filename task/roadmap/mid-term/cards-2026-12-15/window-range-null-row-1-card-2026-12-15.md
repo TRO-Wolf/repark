@@ -129,13 +129,22 @@ door. The lane's own checks (the kit's 24 cells, RG0's 1,295 cells and the 50,00
 head and were not run again. On GitHub's release wheels, in 24 pairs, the processor time against the base is 0.966 to
 1.026 for the first review's (a) and (b), 0.995 to 1.007 for `count` and `sum` over BIGINT and DECIMAL where the
 valued count falls to zero at every second row, 0.971 and 0.989 over an input sorted the other way, and 0.992 to 1.002
-over 1,000,000 partitions of 5 rows; `sum` with FILTER there costs 1.060 (and 1.045 in a first block), spread over the
+over 1,000,000 partitions of 5 rows (1.022 in a second block); `sum` with FILTER there costs 1.060 (and 1.045 in a first block), spread over the
 wrapper's FILTER path in a profile, and not cured here. Where the answer needs the restart it is 1.089 for `sum` over
 DOUBLE, 1.080 for `avg` over DOUBLE, 1.081 for `avg` over BIGINT, 1.070 for `var_pop`, a price the orchestrator
 accepted on 25 December, and 1.067 for `min`, where the base answers wrong; against the first head the DOUBLE `sum`
 and `avg` and `var_pop` cost 0.928 to 0.964 (12 pairs). Over frames that keep a value, `sum`, `avg` and `var_pop` over
 DOUBLE are 0.976 to 1.005 of the base (12 pairs), and over 1,000,000 partitions of 5 rows the decision once for each
 expression took 26 to 31 % off the second head.
+
+**The third review, on the final head.** It measured against GitHub's release build of `ac6f6498d`, the code this
+repair merges onto; the figures above are against `0333c31d4`, whose own times moved by 3 to 4 % between that
+review's blocks. Where the base answers right and nothing restarts: 1.03 to 1.04 for `sum`, `avg` and `var_pop` over
+frames that keep a value, and 1.06 for `sum` with FILTER over 1,000,000 partitions of 5 rows. Where a restart is
+taken: 1.08 to 1.10 on that review's five statements, and 1.11 to 1.12 for `sum` and `avg` over floats when every
+second frame holds no value. The orchestrator accepted these on 25 December as the price of the fix: only a frame
+of this class pays them, and no committed reference workload holds one. The same review found that the restart
+moves which rows F2 hits; card WINDOW-MOVING-FRAME-STATE-1 has the counts.
 
 **Left.** F2: a retracting float accumulator cancels while values stay in the frame. `sum` and `avg` over DOUBLE keep
 the residue of a large value that left: over 1E16, 1 and NULLs, the frame that holds only the 1 answers 0.0 where
