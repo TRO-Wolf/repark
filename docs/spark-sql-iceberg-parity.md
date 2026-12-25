@@ -12124,16 +12124,16 @@ the pin rather than obeying it.
 > `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_unquoted_interval_literal]`
 > (now equality). A fixed defect gets this dated note, never a live divergence row.
 
-### G5b-R4 — FOLLOWING-to-FOLLOWING frame includes the current row
-
-- **repark** — `INTERVAL '1' DAY FOLLOWING AND INTERVAL '2' DAY FOLLOWING` includes the
-  current row (sums 120 where Spark sums 90 on the recorded seed).
-- **Apache Spark** — the current row lies outside that frame. *(oracle: recorded.)*
-- **Pin** — `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_following_to_following_window]`
-- **Rationale** — BACKLOG (G5b-R). Range-search boundary. Still OPEN.
-  W-4 re-verified on this base: DF 54.1.0 still 120; Spark 4.1.2 is 90;
-  `sqlparser` 0.62 `WindowFrame` is `// TBD: EXCLUDE`; no dependency bump. Rust pin
-  `temporal_range_following_to_following_still_includes_current_row` still asserts 120.
+> **G5b-R4 — FOLLOWING-to-FOLLOWING frame — FIXED (2026-12-24, WR1 / #1719).**
+> `INTERVAL '1' DAY FOLLOWING AND INTERVAL '2' DAY FOLLOWING` sums 90 for id 3 as Spark does,
+> where it summed 120. The cause was not the range search: the frame of id 2 holds no row,
+> and DataFusion 54.1's sliding path kept the rows of the last frame that held rows. The
+> analyzer rule `sliding_frame_rescan` now evaluates a RANGE frame wholly before or after the
+> current row itself. Pins:
+> `crates/repark-spark/tests/unit/window_temporal_range.rs::temporal_range_following_to_following_answers_as_spark`
+> and
+> `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_following_to_following_window]`
+> (now equality).
 
 > **G5b-R5 — interval bound over a numeric order key — FIXED (2026-08-13, W-4 / #82).**
 > `INTERVAL 'n' UNIT` over a numeric order key is restated to unit-less `n` RANGE (unit

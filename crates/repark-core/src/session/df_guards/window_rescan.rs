@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 use std::ops::Range;
 use std::sync::{Arc, Weak};
 
-use datafusion::arrow::array::{Array, ArrayRef, BooleanArray};
+use datafusion::arrow::array::{Array, ArrayRef, BooleanArray, Float32Array, Float64Array};
 use datafusion::arrow::buffer::NullBuffer;
 use datafusion::arrow::compute::filter;
 use datafusion::arrow::datatypes::{FieldRef, Schema};
@@ -450,6 +450,17 @@ fn valued_rows(frame: &[ArrayRef]) -> usize {
     first.len() - validity.map_or(0, |nulls| nulls.null_count())
 }
 
+fn holds_nan(frame: &[ArrayRef]) -> bool {
+    frame.iter().any(|column| {
+        let any = column.as_any();
+        any.downcast_ref::<Float64Array>()
+            .is_some_and(|array| array.values().iter().any(|value| value.is_nan()))
+            || any
+                .downcast_ref::<Float32Array>()
+                .is_some_and(|array| array.values().iter().any(|value| value.is_nan()))
+    })
+}
+
 #[derive(Debug)]
 struct SlidingFrameEvaluator {
     inputs: FrameInputs,
@@ -476,13 +487,13 @@ impl SlidingFrameEvaluator {
         accumulator: &mut dyn Accumulator,
         values: &[ArrayRef],
         rows: &Range<usize>,
-    ) -> DataFusionResult<usize> {
+    ) -> DataFusionResult<(usize, bool)> {
         if rows.start >= rows.end {
-            return Ok(0);
+            return Ok((0, false));
         }
         let frame = self.inputs.rows(values, rows)?;
         accumulator.retract_batch(&frame)?;
-        Ok(valued_rows(&frame))
+        Ok((valued_rows(&frame), holds_nan(&frame)))
     }
 
     fn slide(
@@ -496,13 +507,13 @@ impl SlidingFrameEvaluator {
             values,
             &(held.range.end..range.end),
         )?;
-        let left = self.leave(
+        let (left, poisoned) = self.leave(
             held.accumulator.as_mut(),
             values,
             &(held.range.start..range.start),
         )?;
         held.valued = (held.valued + entered).saturating_sub(left);
-        if left > 0 && held.valued == 0 {
+        if poisoned || (left > 0 && held.valued == 0) {
             return Ok(None);
         }
         held.range = range.clone();
@@ -516,11 +527,11 @@ impl SlidingFrameEvaluator {
         range: &Range<usize>,
     ) -> DataFusionResult<HeldFrame> {
         let mut accumulator = self.inputs.sliding_accumulator()?;
-        let valued = self.enter(accumulator.as_mut(), values, range)?;
+        let counted = self.enter(accumulator.as_mut(), values, range)?;
         Ok(HeldFrame {
             columns: columns.iter().map(Arc::downgrade).collect(),
             range: range.clone(),
-            valued,
+            valued: counted,
             accumulator,
         })
     }
@@ -570,6 +581,7 @@ mod tests {
     };
     use datafusion::common::ScalarValue;
     use datafusion::functions_aggregate::array_agg::array_agg_udaf;
+    use datafusion::functions_aggregate::average::avg_udaf;
     use datafusion::functions_aggregate::bit_and_or_xor::{bit_or_udaf, bit_xor_udaf};
     use datafusion::functions_aggregate::count::count_udaf;
     use datafusion::functions_aggregate::min_max::min_udaf;
@@ -757,7 +769,10 @@ mod tests {
     fn a_remembered_frame_is_trusted_only_against_the_same_arrays() {
         let mut evaluator = sum_of_doubles();
         let first = [doubles(&[Some(1.0), Some(2.0), Some(4.0)])];
-        assert_eq!(answers(&mut evaluator, &first, &[0..2]), sums(&[Some(3.0)]));
+        assert_eq!(
+            evaluator.evaluate(&first, &(0..2)).expect("evaluated"),
+            ScalarValue::Float64(Some(3.0))
+        );
         let pruned = [doubles(&[Some(2.0), Some(4.0), Some(8.0), Some(16.0)])];
         assert_eq!(
             answers(&mut evaluator, &pruned, &[1..3, 1..4]),
@@ -834,6 +849,22 @@ mod tests {
             answers(&mut variance, &spread, &[0..1, 0..2, 1..3, 2..4, 3..5]),
             sums(&[Some(0.0), Some(0.0), None, Some(0.0), Some(1.0)])
         );
+    }
+
+    #[test]
+    fn a_nan_that_leaves_the_frame_takes_its_poison_with_it() {
+        let values = [doubles(&[Some(1.0), Some(f64::NAN), Some(2.0), Some(3.0)])];
+        let frames = [0..1, 0..2, 1..3, 2..4];
+        for (aggregate, last) in [(sum_udaf(), 5.0), (avg_udaf(), 2.5), (var_pop_udaf(), 0.25)] {
+            let found = answers(
+                &mut sliding(inputs(aggregate, DataType::Float64)),
+                &values,
+                &frames,
+            );
+            let nan = |answer: &ScalarValue| matches!(answer, ScalarValue::Float64(Some(value)) if value.is_nan());
+            assert!(nan(&found[1]) && nan(&found[2]), "{found:?}");
+            assert_eq!(found[3], ScalarValue::Float64(Some(last)), "{found:?}");
+        }
     }
 
     #[test]

@@ -618,24 +618,44 @@ async fn temporal_range_unquoted_interval_literal_matches_quoted() {
     );
 }
 
-/// Both-bounds-FOLLOWING includes the current row (120 vs Spark 90).
 #[tokio::test]
-async fn temporal_range_following_to_following_still_includes_current_row() {
-    let warehouse = TempDir::new().unwrap();
-    let (ctx, catalogs) = setup(&warehouse).await;
-    register_timestamp_seed(&ctx);
-    let sums = collect_measured_int64(
-        &ctx,
-        &catalogs,
-        "SELECT id, sum(v) OVER (ORDER BY ts RANGE BETWEEN INTERVAL '1' DAY FOLLOWING \
-         AND INTERVAL '2' DAY FOLLOWING) AS s FROM wt ORDER BY id",
-    )
-    .await;
+async fn temporal_range_following_to_following_answers_as_spark() {
+    use repark_core::ReparkSession;
+
+    use crate::{SparkDialect, SparkExtension};
+
+    let session = ReparkSession::builder()
+        .with_extension(Arc::new(SparkExtension))
+        .with_sql_dialect(Arc::new(SparkDialect))
+        .build()
+        .unwrap();
+    register_timestamp_seed(session.context());
+    let batches = session
+        .sql(
+            "SELECT id, sum(v) OVER (ORDER BY ts RANGE BETWEEN INTERVAL '1' DAY FOLLOWING \
+             AND INTERVAL '2' DAY FOLLOWING) AS s FROM wt ORDER BY id",
+        )
+        .await
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    let sums: Vec<Option<i64>> = batches
+        .iter()
+        .flat_map(|batch| {
+            batch
+                .column(1)
+                .as_any()
+                .downcast_ref::<Int64Array>()
+                .unwrap()
+                .iter()
+                .collect::<Vec<_>>()
+        })
+        .collect();
     assert_eq!(
         sums,
-        vec![Some(30), None, Some(120), None, None],
-        "R4 stays the recorded silent off-by-one (Spark is 30/NULL/90/NULL/NULL) until a \
-         DataFusion range-search fix; do not absorb a move off this pin"
+        vec![Some(30), None, Some(90), None, None],
+        "Spark 4.1.2 answers 30/NULL/90/NULL/NULL"
     );
 }
 
