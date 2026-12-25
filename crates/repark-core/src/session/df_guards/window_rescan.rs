@@ -324,12 +324,11 @@ impl WindowUDFImpl for ReScanAggregateWindow {
             let restarts = inputs
                 .answers_wrong_after_its_last_value_left()
                 .unwrap_or(true);
-            return Ok(Box::new(SlidingFrameEvaluator {
+            return Ok(Box::new(SlidingFrameEvaluator::new(
                 inputs,
-                held: None,
                 float_state,
                 restarts,
-            }));
+            )));
         }
         Ok(Box::new(FrameReScanEvaluator { inputs }))
     }
@@ -510,14 +509,39 @@ struct HeldFrame {
 impl HeldFrame {
     fn continues_into(&self, columns: &[ArrayRef], range: &Range<usize>) -> bool {
         !columns.is_empty()
-            && self.columns.len() == columns.len()
-            && self
-                .columns
-                .iter()
-                .zip(columns)
-                .all(|(held, column)| std::ptr::addr_eq(held.as_ptr(), Arc::as_ptr(column)))
+            && same_columns(&self.columns, columns)
             && self.range.start <= range.start
             && self.range.end <= range.end
+    }
+}
+
+fn same_columns(held: &[Weak<dyn Array>], columns: &[ArrayRef]) -> bool {
+    held.len() == columns.len()
+        && held
+            .iter()
+            .zip(columns)
+            .all(|(held, column)| std::ptr::addr_eq(held.as_ptr(), Arc::as_ptr(column)))
+}
+
+const BIGINT_REACH: f64 = 9_223_372_036_854_775_808.0;
+
+#[derive(Debug, Default)]
+struct FloatScreen {
+    columns: Vec<Weak<dyn Array>>,
+    non_finite: bool,
+    beyond_bigint: bool,
+}
+
+impl FloatScreen {
+    fn refresh(&mut self, columns: &[ArrayRef]) {
+        if same_columns(&self.columns, columns) {
+            return;
+        }
+        self.columns = columns.iter().map(Arc::downgrade).collect();
+        self.non_finite = holds_float(columns, |value| !value.is_finite());
+        self.beyond_bigint = holds_float(columns, |value| {
+            value.is_finite() && value.abs() > BIGINT_REACH
+        });
     }
 }
 
@@ -534,15 +558,19 @@ fn valued_rows(frame: &[ArrayRef]) -> usize {
     first.len() - validity.map_or(0, |nulls| nulls.null_count())
 }
 
-fn holds_non_finite(frame: &[ArrayRef]) -> bool {
-    frame.iter().any(|column| {
+fn holds_float(columns: &[ArrayRef], found: impl Fn(f64) -> bool) -> bool {
+    columns.iter().any(|column| {
         let any = column.as_any();
         any.downcast_ref::<Float64Array>()
-            .is_some_and(|array| array.values().iter().any(|value| !value.is_finite()))
+            .is_some_and(|array| array.values().iter().any(|value| found(*value)))
             || any
                 .downcast_ref::<Float32Array>()
-                .is_some_and(|array| array.values().iter().any(|value| !value.is_finite()))
+                .is_some_and(|array| array.values().iter().any(|value| found(f64::from(*value))))
     })
+}
+
+fn holds_non_finite(frame: &[ArrayRef]) -> bool {
+    holds_float(frame, |value| !value.is_finite())
 }
 
 fn keeps_float_state(fields: &[FieldRef], accumulator: &mut dyn Accumulator) -> bool {
@@ -566,11 +594,22 @@ fn holds_non_finite_state(accumulator: &mut dyn Accumulator) -> DataFusionResult
 struct SlidingFrameEvaluator {
     inputs: FrameInputs,
     held: Option<HeldFrame>,
+    screen: FloatScreen,
     float_state: bool,
     restarts: bool,
 }
 
 impl SlidingFrameEvaluator {
+    fn new(inputs: FrameInputs, float_state: bool, restarts: bool) -> Self {
+        Self {
+            inputs,
+            held: None,
+            screen: FloatScreen::default(),
+            float_state,
+            restarts,
+        }
+    }
+
     fn enter(
         &self,
         accumulator: &mut dyn Accumulator,
@@ -605,7 +644,7 @@ impl SlidingFrameEvaluator {
         } else {
             0
         };
-        Ok((left, holds_non_finite(&frame)))
+        Ok((left, self.screen.non_finite && holds_non_finite(&frame)))
     }
 
     fn slide(
@@ -629,6 +668,7 @@ impl SlidingFrameEvaluator {
             return Ok(None);
         }
         if self.float_state
+            && self.screen.beyond_bigint
             && range.start > held.range.start
             && holds_non_finite_state(held.accumulator.as_mut())?
         {
@@ -674,6 +714,7 @@ impl PartitionEvaluator for SlidingFrameEvaluator {
             return self.inputs.accumulator()?.evaluate();
         }
         let columns = self.inputs.input_columns(values)?;
+        self.screen.refresh(columns);
         let slid = match self.held.take() {
             Some(held) if held.continues_into(columns, range) => self.slide(held, values, range)?,
             _ => None,

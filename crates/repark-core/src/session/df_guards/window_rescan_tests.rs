@@ -141,12 +141,7 @@ fn sliding(inputs: FrameInputs) -> SlidingFrameEvaluator {
     let restarts = inputs
         .answers_wrong_after_its_last_value_left()
         .expect("probed");
-    SlidingFrameEvaluator {
-        inputs,
-        held: None,
-        float_state,
-        restarts,
-    }
+    SlidingFrameEvaluator::new(inputs, float_state, restarts)
 }
 
 fn doubles(values: &[Option<f64>]) -> ArrayRef {
@@ -429,6 +424,131 @@ fn an_infinity_that_leaves_while_only_nulls_stay_is_not_carried_into_the_next_va
         answers(&mut sum_of_doubles(), &values, &[0..1, 0..2, 1..2, 1..3]),
         sums(&[Some(f64::INFINITY), Some(f64::INFINITY), None, Some(5.0)])
     );
+}
+
+static STATE_ASKED: AtomicUsize = AtomicUsize::new(0);
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct StateCounting {
+    inner: Arc<AggregateUDF>,
+}
+
+impl AggregateUDFImpl for StateCounting {
+    fn name(&self) -> &str {
+        self.inner.name()
+    }
+
+    fn signature(&self) -> &Signature {
+        self.inner.signature()
+    }
+
+    fn return_type(&self, arg_types: &[DataType]) -> DataFusionResult<DataType> {
+        self.inner.return_type(arg_types)
+    }
+
+    fn accumulator(&self, args: AccumulatorArgs) -> DataFusionResult<Box<dyn Accumulator>> {
+        Ok(Box::new(StateCountingAccumulator {
+            inner: self.inner.accumulator(args)?,
+        }))
+    }
+
+    fn create_sliding_accumulator(
+        &self,
+        args: AccumulatorArgs,
+    ) -> DataFusionResult<Box<dyn Accumulator>> {
+        Ok(Box::new(StateCountingAccumulator {
+            inner: self.inner.create_sliding_accumulator(args)?,
+        }))
+    }
+
+    fn state_fields(&self, args: StateFieldsArgs) -> DataFusionResult<Vec<FieldRef>> {
+        self.inner.state_fields(args)
+    }
+}
+
+#[derive(Debug)]
+struct StateCountingAccumulator {
+    inner: Box<dyn Accumulator>,
+}
+
+impl Accumulator for StateCountingAccumulator {
+    fn update_batch(&mut self, values: &[ArrayRef]) -> DataFusionResult<()> {
+        self.inner.update_batch(values)
+    }
+
+    fn retract_batch(&mut self, values: &[ArrayRef]) -> DataFusionResult<()> {
+        self.inner.retract_batch(values)
+    }
+
+    fn supports_retract_batch(&self) -> bool {
+        self.inner.supports_retract_batch()
+    }
+
+    fn evaluate(&mut self) -> DataFusionResult<ScalarValue> {
+        self.inner.evaluate()
+    }
+
+    fn state(&mut self) -> DataFusionResult<Vec<ScalarValue>> {
+        STATE_ASKED.fetch_add(1, AtomicOrdering::SeqCst);
+        self.inner.state()
+    }
+
+    fn merge_batch(&mut self, states: &[ArrayRef]) -> DataFusionResult<()> {
+        self.inner.merge_batch(states)
+    }
+
+    fn size(&self) -> usize {
+        self.inner.size()
+    }
+}
+
+#[test]
+fn only_a_double_column_beyond_the_reach_of_a_bigint_has_the_state_checked_as_rows_leave() {
+    let counting = Arc::new(AggregateUDF::new_from_impl(StateCounting {
+        inner: sum_udaf(),
+    }));
+    let mut evaluator = sliding(inputs(counting, DataType::Float64));
+    let frames = [0..2, 1..3, 2..4, 3..5];
+    for (column, expected, asked) in [
+        (
+            [Some(1.5), Some(-2.0), Some(3.0), Some(4.0), Some(0.25)],
+            [Some(-0.5), Some(1.0), Some(7.0), Some(4.25)],
+            false,
+        ),
+        (
+            [
+                Some(1.5),
+                Some(f64::INFINITY),
+                Some(2.0),
+                Some(4.0),
+                Some(0.25),
+            ],
+            [
+                Some(f64::INFINITY),
+                Some(f64::INFINITY),
+                Some(6.0),
+                Some(4.25),
+            ],
+            false,
+        ),
+        (
+            [Some(1.5), Some(-2.0), Some(3.0), Some(4.0), Some(1e19)],
+            [Some(-0.5), Some(1.0), Some(7.0), Some(4.0 + 1e19)],
+            true,
+        ),
+    ] {
+        let before = STATE_ASKED.load(AtomicOrdering::SeqCst);
+        assert_eq!(
+            answers(&mut evaluator, &[doubles(&column)], &frames),
+            sums(&expected),
+            "{column:?}"
+        );
+        assert_eq!(
+            STATE_ASKED.load(AtomicOrdering::SeqCst) > before,
+            asked,
+            "{column:?}"
+        );
+    }
 }
 
 #[test]
