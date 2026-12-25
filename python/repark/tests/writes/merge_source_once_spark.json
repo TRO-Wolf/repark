@@ -1,0 +1,5067 @@
+{
+ "engine": "spark 4.1.2 + iceberg-spark-runtime-4.1_2.13 1.11.0",
+ "target": "merge-on-read, format-version 2",
+ "runs": 20,
+ "cases": {
+  "limit-upsert|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} LIMIT 15) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "limit-update-only|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} LIMIT 15) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s)",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "limit-delete-only|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} LIMIT 15) u ON t.id = u.id WHEN MATCHED THEN DELETE",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    }
+   ]
+  },
+  "ties-limit-upsert|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} ORDER BY k LIMIT 15) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 4,
+     "inserted": 11,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 7,
+     "inserted": 8,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 6,
+     "inserted": 9,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 6,
+     "inserted": 9,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 4,
+     "inserted": 11,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 4,
+     "inserted": 11,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 4,
+     "inserted": 11,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 6,
+     "inserted": 9,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 4,
+     "inserted": 11,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "order-dependent-aggregate|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT element_at(collect_list(id), 1) AS id, k, 'x' AS s FROM {src} GROUP BY k) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "clock-in-assignments|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} WHERE id BETWEEN 2200 AND 2214) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', CAST(current_timestamp() AS STRING)) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', CAST(current_timestamp() AS STRING)))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    }
+   ]
+  },
+  "clock-in-source|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT id, k, CAST(current_timestamp() AS STRING) AS s FROM {src} WHERE id < 30) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    }
+   ]
+  },
+  "control-key-range|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} WHERE id BETWEEN 2200 AND 2214) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "limit-upsert|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} LIMIT 15) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "limit-update-only|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} LIMIT 15) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s)",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 15,
+     "inserted": 0,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "limit-delete-only|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} LIMIT 15) u ON t.id = u.id WHEN MATCHED THEN DELETE",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 0,
+     "inserted": 0,
+     "deleted": 15,
+     "right": true
+    }
+   ]
+  },
+  "ties-limit-upsert|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} ORDER BY k LIMIT 15) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 6,
+     "inserted": 9,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 6,
+     "inserted": 9,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 6,
+     "inserted": 9,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 6,
+     "inserted": 9,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 6,
+     "inserted": 9,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 6,
+     "inserted": 9,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "order-dependent-aggregate|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT element_at(collect_list(id), 1) AS id, k, 'x' AS s FROM {src} GROUP BY k) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "clock-in-assignments|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} WHERE id BETWEEN 2200 AND 2214) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', CAST(current_timestamp() AS STRING)) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', CAST(current_timestamp() AS STRING)))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    }
+   ]
+  },
+  "clock-in-source|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT id, k, CAST(current_timestamp() AS STRING) AS s FROM {src} WHERE id < 30) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 10,
+     "inserted": 20,
+     "deleted": 0,
+     "distinct_clock_values": 1,
+     "right": true
+    }
+   ]
+  },
+  "control-key-range|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} WHERE id BETWEEN 2200 AND 2214) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "sql-view-over-a-replaced-sql-view|ansi=true": {
+   "sql": "MERGE INTO {t} t USING r_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "sql-view-over-a-replaced-frame-view|ansi=true": {
+   "sql": "MERGE INTO {t} t USING rf_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "control-sql-view-over-a-kept-sql-view|ansi=true": {
+   "sql": "MERGE INTO {t} t USING k_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "control-frame-view|ansi=true": {
+   "sql": "MERGE INTO {t} t USING kf u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "sql-view-over-a-replaced-sql-view|ansi=false": {
+   "sql": "MERGE INTO {t} t USING r_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "sql-view-over-a-replaced-frame-view|ansi=false": {
+   "sql": "MERGE INTO {t} t USING rf_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "control-sql-view-over-a-kept-sql-view|ansi=false": {
+   "sql": "MERGE INTO {t} t USING k_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "control-frame-view|ansi=false": {
+   "sql": "MERGE INTO {t} t USING kf u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 5,
+     "inserted": 10,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "nan-max-group|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT g AS id, 0 AS k, 'x' AS s FROM hc.db.nan GROUP BY g HAVING max(f) > 0.5) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "nan-max-group|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT g AS id, 0 AS k, 'x' AS s FROM hc.db.nan GROUP BY g HAVING max(f) > 0.5) u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 400,
+     "inserted": 800,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "sql-view-over-a-replaced-sql-view-aggregate|ansi=true": {
+   "sql": "MERGE INTO {t} t USING ra_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "sql-view-over-a-replaced-frame-view-aggregate|ansi=true": {
+   "sql": "MERGE INTO {t} t USING rfa_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "sql-view-over-a-replaced-sql-view-aggregate|ansi=false": {
+   "sql": "MERGE INTO {t} t USING ra_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  },
+  "sql-view-over-a-replaced-frame-view-aggregate|ansi=false": {
+   "sql": "MERGE INTO {t} t USING rfa_out u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "right_runs": 20,
+   "runs": [
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 3,
+     "inserted": 4,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    },
+    {
+     "ids_twice": 0,
+     "inserted_on_a_target_id": 0,
+     "updated": 2,
+     "inserted": 5,
+     "deleted": 0,
+     "right": true
+    }
+   ]
+  }
+ }
+}

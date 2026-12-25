@@ -16,6 +16,7 @@ use tracing::Instrument;
 
 use super::insert::{insert_plan_checked, rewrite_plan_checked};
 use super::merge_sql::MergeSql;
+use super::source_hold::MergeSource;
 use super::{
     MergeSpec, MergeTarget, commit_on_ref, cow_scratch, iceberg_err, not_matched_by_source,
     note_discovery_path_alloc, require_non_null_i64, skip_cardinality, stream_sql, strict_cast,
@@ -34,18 +35,19 @@ pub(super) async fn plan_and_commit_cow(
         table,
         write_schema,
         snapshot_id,
+        source,
         ..
     } = *target;
     let (affected, new_files, snapshot_extra) = async {
         let affected = if not_matched_by_source::is_present(spec) {
             if !spec.matched.is_empty() {
-                let _ = affected_files(ctx, sql, skip_cardinality(spec)).await?;
+                let _ = affected_files(ctx, source, sql, skip_cardinality(spec)).await?;
             }
             not_matched_by_source::all_data_file_paths(table, snapshot_id).await?
         } else if spec.matched.is_empty() {
             Vec::new()
         } else {
-            affected_files(ctx, sql, skip_cardinality(spec)).await?
+            affected_files(ctx, source, sql, skip_cardinality(spec)).await?
         };
         let mut rows: Vec<Arc<dyn ExecutionPlan>> = Vec::new();
         let mut rewrite_scratches = cow_scratch::MergeScratchGuard::new(ctx);
@@ -71,11 +73,11 @@ pub(super) async fn plan_and_commit_cow(
             } else {
                 rewrite_sql
             };
-            rows.push(rewrite_plan_checked(ctx, sql, &rewrite_sql, write_schema).await?);
+            rows.push(rewrite_plan_checked(ctx, source, sql, &rewrite_sql, write_schema).await?);
         }
         for index in 0..spec.not_matched.len() {
             let insert_sql = sql.insert_sql(index, table, write_schema)?;
-            rows.push(insert_plan_checked(ctx, &insert_sql, write_schema).await?);
+            rows.push(insert_plan_checked(ctx, source, &insert_sql, write_schema).await?);
         }
         let (snapshot_extra, staging) = resolve_empty_session_write(ctx)?;
         let write = RowLevelWrite::new(ctx, table, write_schema, &staging);
@@ -180,10 +182,11 @@ pub(crate) async fn resolve_affected_data_files(
 
 async fn affected_files(
     ctx: &SessionContext,
+    source: &MergeSource,
     sql: &MergeSql<'_>,
     skip_cardinality: bool,
 ) -> Result<Vec<String>> {
-    let mut stream = stream_sql(ctx, &sql.match_discovery_sql()).await?;
+    let mut stream = stream_sql(ctx, source, &sql.match_discovery_sql()).await?;
     let mut seen: HashSet<String> = HashSet::new();
     while let Some(batch_result) = stream.next().await {
         let batch = batch_result?;
