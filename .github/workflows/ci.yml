@@ -125,7 +125,7 @@ jobs:
         with:
           family: test
           writer: "true"
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f  # v2
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c  # v2
         with:
           tool: cargo-nextest@0.9.143
       - name: strip the symbol tables of the test binaries
@@ -177,7 +177,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c
         with:
           tool: cargo-nextest@0.9.143
       - name: download the test archive
@@ -219,7 +219,7 @@ jobs:
         id: dependencies
         with:
           family: test
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c
         with:
           tool: cargo-nextest@0.9.143
       - name: test
@@ -256,7 +256,7 @@ jobs:
         with:
           family: engine
           writer: "true"
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c
         with:
           tool: cargo-nextest@0.9.143
       - name: rustfmt
@@ -298,7 +298,7 @@ jobs:
         with:
           family: engine-bridge
           writer: "true"
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c
         with:
           tool: cargo-nextest@0.9.143
       - name: rustfmt
