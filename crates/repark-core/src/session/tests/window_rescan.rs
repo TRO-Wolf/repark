@@ -617,6 +617,23 @@ async fn a_value_that_is_not_finite_leaves_nothing_behind_once_it_left_the_frame
     }
 }
 
+#[tokio::test]
+async fn a_filtered_max_answers_null_once_no_row_that_passes_its_filter_is_left_in_the_frame() {
+    let rows = "(1, CAST('5' AS DOUBLE)), (2, CAST('7' AS DOUBLE)), (3, CAST('8' AS DOUBLE)), \
+                (4, CAST('2' AS DOUBLE)), (5, CAST('9' AS DOUBLE))";
+    let spark = ["None", "Some(5.0)", "Some(5.0)", "None", "Some(2.0)"];
+    for aggregate in [
+        "max(x) FILTER (WHERE x < 6)",
+        "max(CASE WHEN x < 6 THEN x END)",
+    ] {
+        assert_eq!(
+            values_answers(aggregate, rows).await,
+            spark,
+            "{aggregate} over {rows}"
+        );
+    }
+}
+
 fn reversal_context() -> SessionContext {
     let session = ReparkSession::new().unwrap();
     let context = session.context().clone();

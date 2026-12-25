@@ -478,6 +478,48 @@ fn only_an_aggregate_that_answers_wrong_after_its_last_value_left_restarts_there
     }
 }
 
+#[test]
+fn a_filtered_aggregate_also_restarts_when_it_answers_wrong_once_no_value_is_left_behind() {
+    let verdict = |aggregate: Arc<AggregateUDF>, data_type: DataType, filtered: bool| {
+        let mut probed = inputs(aggregate, data_type);
+        probed.filtered = filtered;
+        probed
+            .answers_wrong_after_its_last_value_left()
+            .expect("probed")
+    };
+    for data_type in [DataType::Int64, DataType::Float64, DataType::Utf8] {
+        assert!(verdict(max_udaf(), data_type.clone(), true), "{data_type}");
+        assert!(
+            !verdict(max_udaf(), data_type.clone(), false),
+            "{data_type}"
+        );
+    }
+    for aggregate in [sum_udaf(), count_udaf(), avg_udaf()] {
+        assert!(
+            !verdict(Arc::clone(&aggregate), DataType::Float64, true),
+            "{}",
+            aggregate.name()
+        );
+    }
+}
+
+#[test]
+fn a_filtered_max_answers_null_once_no_row_that_passes_its_filter_is_left_in_the_frame() {
+    let mut filtered = inputs(max_udaf(), DataType::Float64);
+    filtered.filtered = true;
+    let mask: ArrayRef = Arc::new(BooleanArray::from(vec![
+        Some(true),
+        Some(false),
+        Some(false),
+        Some(true),
+    ]));
+    let values = [doubles(&[Some(5.0), Some(7.0), Some(3.0), Some(9.0)]), mask];
+    assert_eq!(
+        answers(&mut sliding(filtered), &values, &[0..2, 1..3, 2..4]),
+        sums(&[Some(5.0), None, Some(9.0)])
+    );
+}
+
 static MADE_UP_BUILDS: AtomicUsize = AtomicUsize::new(0);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

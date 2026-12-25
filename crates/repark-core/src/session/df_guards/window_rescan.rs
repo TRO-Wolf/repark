@@ -436,11 +436,21 @@ impl FrameInputs {
     }
 
     fn answers_wrong_after_its_last_value_left(&self) -> DataFusionResult<bool> {
+        if self.answers_wrong_once_a_value_left(&[None])? {
+            return Ok(true);
+        }
+        Ok(self.filtered && self.answers_wrong_once_a_value_left(&[])?)
+    }
+
+    fn answers_wrong_once_a_value_left(&self, staying: &[Option<i64>]) -> DataFusionResult<bool> {
         let mut slid = self.sliding_accumulator()?;
         let mut fresh = self.sliding_accumulator()?;
-        slid.update_batch(&self.probe_rows(&[Some(1), None])?)?;
+        let entered: Vec<Option<i64>> = std::iter::once(Some(1))
+            .chain(staying.iter().copied())
+            .collect();
+        slid.update_batch(&self.probe_rows(&entered)?)?;
         slid.retract_batch(&self.probe_rows(&[Some(1)])?)?;
-        fresh.update_batch(&self.probe_rows(&[None])?)?;
+        fresh.update_batch(&self.probe_rows(staying)?)?;
         if slid.evaluate()? != fresh.evaluate()? {
             return Ok(true);
         }
