@@ -174,6 +174,7 @@ async fn merge_statement(
     let file_scoped = file_scoped_rewrite_from_ctx(ctx);
     let equalities = bounds_equalities(ctx, spec, mode, file_scoped);
     let source = MergeSource::settle(ctx, spec, &write_schema, &equalities).await?;
+    // PERF-04: join-key min/max bounds may be pushed onto the primary target scan when safe.
     let residual = residual_join_key_filter(ctx, spec, &write_schema, &equalities, &source).await?;
     let scan_concurrency = scan_concurrency_from_ctx(ctx);
     let partitions = new_partition_sink();
