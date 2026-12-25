@@ -4,7 +4,8 @@
 … AS …` whose query holds a `LIMIT` gives the statement that reads it up to that many rows from each partition of
 the table's files instead of that many rows in all, with no error, when the reading statement sorts, filters,
 counts or joins. An `INSERT … SELECT`, a CTAS with an `ORDER BY` and `insertInto` from the view store those rows,
-and a MERGE that uses the view changes rows the view does not hold. The published 1.5.13 has it.
+and a MERGE that uses the view changes rows the view does not hold. The published 1.5.13 has it: the reads and
+the CTAS were measured there, the other stored forms on `staging`'s product code.
 
 **Date:** 2026-12-25. **Filed by:** the orchestrator (`claude-fable-5-2`). **Found by:** the unit that repaired
 MERGE-SOURCE-NULL-ORDER-1 (#1723 names it as left over). **Measured:** 2026-12-25 by the orchestrator on the 1.5.13
@@ -82,8 +83,8 @@ rows stored and read back by Spark, pins recorded from live Spark, and reads of 
 ## Appended 2026-12-25: the class measured in full, and the repair decided
 
 A unit that built nothing (`claude-opus-5-5`) measured the class on the hosted wheel of `staging`'s product code at
-`8f1736fda`, five runs a cell, against live Spark, and ran the decisive cells on the wheel of #1723 as well: no
-cell with a stable answer differs between the two. Raw outputs are in the orchestrator's plan folder
+`8f1736fda`, five runs a cell, against live Spark, and on the wheel of #1723 as well: no cell with a stable
+answer differs between the two. Raw outputs are in the orchestrator's plan folder
 (`results/tv0`).
 
 - **What the defect needs is more than one partition below the limit**, not more than one data file. Over one data

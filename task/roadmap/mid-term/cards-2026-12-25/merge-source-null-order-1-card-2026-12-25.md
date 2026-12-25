@@ -65,10 +65,12 @@ The orchestrator merged with it and ordered the repair.
 **The repair, decided later on 2026-12-25.** It is a unit of its own and goes first. The Spark door's session sets
 DataFusion's option for the placement of NULL in a bare sort key (`sql_parser.default_null_ordering`, `nulls_min`),
 as the `F.expr` context already does, and the pass that writes the placement into the statement is removed from
-every seat. Then no message can quote a placement its author did not write, and the three lists of column names
-keep Spark's placement, because they print the planned sort. The option reaches more than the pass did: the SQL
-the product writes itself, an aggregate's ORDER BY, and every reader of a placement in a parsed statement, the
-sort orders stored in table metadata among them. A unit that builds nothing audits that reach before the build.
+every seat. Then, by reading, no message can quote a placement its author did not write, and the three lists of
+column names keep Spark's placement, because they print the planned sort. The change can reach more than the pass
+did. The option applies to every plan of the session: the SQL the product writes itself and an aggregate's ORDER
+BY. And with the pass gone, code that reads a placement from a parsed statement finds none where the pass wrote
+one; whether a sort order that is stored in table metadata is read that way is not known yet. A unit that builds
+nothing audits both before the build.
 An unplaced copy of the statement kept for messages was the first plan; it needs five seats and one more for
 every later rewrite, and is built only if the audit shows the option cannot be made safe.
 

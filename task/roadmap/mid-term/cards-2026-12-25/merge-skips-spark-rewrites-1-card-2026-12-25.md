@@ -107,12 +107,14 @@ statement is right as a SELECT and wrong on the road.
   stores (1, 1) … (8, 8) in a MERGE where Spark refuses with `RANGE_FRAME_INVALID_TYPE`.
 - The two ANSI modes give the same verdict in every cell of the class. The 1.5.13 and the wheel before #1723 give
   the same answer in all 1,606 cells. Spark read back the 2,055 tables RePark wrote as RePark reads them.
-- **Right on every query measured:** SELECT, every INSERT, CTAS, REPLACE TABLE AS, both kinds of view,
+- **Right on every query of the class:** SELECT, every INSERT, CTAS, REPLACE TABLE AS, both kinds of view,
   `MERGE … USING` a temporary view, the source of `mergeInto`, `selectExpr`, and an UPDATE without a predicate.
+  Beside the class, 156 cells are wrong on the SELECT road too (`ORDER BY ALL`, an aggregate's ORDER BY, a LATERAL
+  subquery and an inverted RANGE frame over a DATE key); they are other defects.
 - **Pins** recorded from live Spark: 552 cells, 342 for the defect (the class without its six cells of a lambda
   inside `F.expr`, which fail for another cause) and 210 controls. On the base wheel 0 of the 342 equal Spark and
   210 of the 210 controls do.
-- **The native door** gets none of the Spark door's rewrites, on a read or on a write. That is its contract today
-  and not this card's.
+- **The native door** gets none of the Spark door's rewrites, on a read or on a write. That is how it behaves
+  today, and it is not this card's.
 
 Up: [map.md](map.md).

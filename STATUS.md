@@ -125,7 +125,7 @@ filtered UPDATE, a MERGE or an INSERT OVERWRITE can be off in its last digit.
 on Spark. Both are measured in the
 [candidate check](docs/cutover/candidate-2026-12-23.md#open-defects).
 
-**Eight more were measured on December 24 and 25, in v1.5.13 and on the third candidate or
+**Seven more, and one limitation by contract, were measured on December 24 and 25, in v1.5.13 and on the third candidate or
 `staging`, each with no error.** The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) hold the
 measurements. A MERGE evaluates the query in its `USING` clause once for each of its passes, up
 to five times, where Spark reads it once for a merge-on-read table. If a later read returns
