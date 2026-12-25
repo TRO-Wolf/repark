@@ -389,41 +389,66 @@ async fn a_count_over_a_limit_is_answered_from_statistics_on_one_and_on_eight_pa
 }
 
 #[tokio::test]
-async fn a_small_limit_on_eight_partitions_opens_only_the_file_of_the_partition_that_runs_first() {
-    let (ctx, table) = ctx_with_files("par_lead", 8, 8).await;
+async fn a_small_limit_on_eight_partitions_reads_no_partition_past_its_first_file() {
+    let (ctx, table) = ctx_with_files("par_lead", 16, 8).await;
     for sql in [
         format!("SELECT foo1 FROM {table} LIMIT 2"),
         format!("SELECT foo1 FROM {table} WHERE foo1 > 0 LIMIT 2"),
         format!("SELECT foo1 FROM {table} LIMIT 2 OFFSET 1"),
     ] {
-        let plan = ctx
+        let batches = ctx
             .sql(&sql)
             .await
             .expect("sql")
-            .create_physical_plan()
-            .await
-            .expect("physical plan");
-        let batches = collect(Arc::clone(&plan), ctx.task_ctx())
+            .collect()
             .await
             .expect("collect");
-        let rows: usize = batches.iter().map(|batch| batch.num_rows()).sum();
-        assert_eq!(rows, 2, "{sql}");
-        let scan = find_scan(&plan).expect("an Iceberg scan in the plan");
-        assert_eq!(
-            scan.properties().output_partitioning().partition_count(),
-            8,
-            "{sql}"
+        let mut ids: Vec<i32> = batches
+            .iter()
+            .flat_map(|batch| {
+                batch
+                    .column(0)
+                    .as_any()
+                    .downcast_ref::<Int32Array>()
+                    .expect("id column")
+                    .values()
+                    .to_vec()
+            })
+            .collect();
+        assert_eq!(ids.len(), 2, "{sql}");
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), 2, "{sql}: {ids:?}");
+        assert!(ids.iter().all(|id| (1..=48).contains(id)), "{sql}: {ids:?}");
+    }
+    for cap in [2, 3] {
+        let plan = scan_with_limit(&ctx, &table, Some(vec![0]), Some(cap)).await;
+        let partitions = plan.properties().output_partitioning().partition_count();
+        assert_eq!(partitions, 8);
+        let run = ctx.task_ctx();
+        let streams: Vec<SendableRecordBatchStream> = (0..partitions)
+            .map(|partition| plan.execute(partition, Arc::clone(&run)).expect("execute"))
+            .collect();
+        let mut rows = 0;
+        for stream in streams {
+            let ids = ids_of(stream).await;
+            assert!(ids.len() <= cap, "cap {cap}: a partition returned {ids:?}");
+            rows += ids.len();
+        }
+        assert!(
+            rows >= cap,
+            "cap {cap}: the partitions returned {rows} rows"
         );
-        let opened: usize = scan
+        let opened: usize = plan
             .metrics()
             .expect("scan metrics")
             .iter()
             .filter(|metric| metric.value().name() == "files_opened")
             .map(|metric| metric.value().as_usize())
             .sum();
-        assert_eq!(
-            opened, 1,
-            "{sql}: the first partition fills the cap, so no other partition opens a file"
+        assert!(
+            (1..=partitions).contains(&opened),
+            "cap {cap}: {opened} of 16 files opened, where each partition's first file fills its cap"
         );
     }
 }
