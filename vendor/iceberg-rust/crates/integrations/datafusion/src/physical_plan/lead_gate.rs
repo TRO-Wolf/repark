@@ -34,14 +34,11 @@ pub(crate) fn rows_before_opening(cap: usize) -> u64 {
     (ROWS_FOR_EACH_ROW_OWED / cap).max(ROWS_BEFORE_OPENING)
 }
 
-const ROWS_LOOKED_AT: [ReadCounter; 7] = [
+const ROWS_LOOKED_AT: [ReadCounter; 4] = [
     ReadCounter::RowsRemovedRowFilter,
     ReadCounter::RowsRemovedResidual,
     ReadCounter::RowsSkippedStatistics,
     ReadCounter::RowsSkippedPageIndex,
-    ReadCounter::RowsRemovedPositionDeletes,
-    ReadCounter::RowsRemovedDeletionVectors,
-    ReadCounter::RowsRemovedEqualityDeletes,
 ];
 
 #[derive(Debug, Default)]
