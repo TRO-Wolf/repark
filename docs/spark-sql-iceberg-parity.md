@@ -12128,7 +12128,7 @@ the pin rather than obeying it.
 > `INTERVAL '1' DAY FOLLOWING AND INTERVAL '2' DAY FOLLOWING` sums 90 for id 3 as Spark does,
 > where it summed 120. The cause was not the range search: the frame of id 2 holds no row,
 > and DataFusion 54.1's sliding path kept the rows of the last frame that held rows. The
-> analyzer rule `sliding_frame_rescan` now evaluates a RANGE frame wholly before or after the
+> analyzer rule `refilling_frame_rescan` now evaluates a RANGE frame wholly before or after the
 > current row itself. Pins:
 > `crates/repark-spark/tests/unit/window_temporal_range.rs::temporal_range_following_to_following_answers_as_spark`
 > and
