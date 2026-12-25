@@ -20,7 +20,7 @@ use datafusion::logical_expr::{
 };
 
 use super::{
-    FrameInputs, ReScanAggregateWindow, SlidingFrameEvaluator, frame_can_refill,
+    FrameInputs, ReScanAggregateWindow, SlidingFrameEvaluator, frame_can_refill, keeps_float_state,
     synthetic_expressions,
 };
 
@@ -121,7 +121,13 @@ fn inputs(aggregate: Arc<AggregateUDF>, data_type: DataType) -> FrameInputs {
 }
 
 fn sliding(inputs: FrameInputs) -> SlidingFrameEvaluator {
-    SlidingFrameEvaluator { inputs, held: None }
+    let mut probe = inputs.sliding_accumulator().expect("a sliding accumulator");
+    let float_state = keeps_float_state(&inputs.fields, probe.as_mut());
+    SlidingFrameEvaluator {
+        inputs,
+        held: None,
+        float_state,
+    }
 }
 
 fn doubles(values: &[Option<f64>]) -> ArrayRef {
@@ -364,5 +370,44 @@ fn a_frame_that_holds_no_row_answers_the_aggregate_over_no_rows_not_its_sliding_
             ScalarValue::Int64(Some(12)),
             ScalarValue::Int64(None),
         ]
+    );
+}
+
+#[test]
+fn an_infinity_that_leaves_the_frame_takes_its_poison_with_it() {
+    let values = [doubles(&[
+        Some(1.0),
+        Some(f64::INFINITY),
+        Some(2.0),
+        Some(3.0),
+    ])];
+    let frames = [0..1, 0..2, 1..3, 2..4];
+    for (aggregate, last) in [(sum_udaf(), 5.0), (avg_udaf(), 2.5), (var_pop_udaf(), 0.25)] {
+        let found = answers(
+            &mut sliding(inputs(aggregate, DataType::Float64)),
+            &values,
+            &frames,
+        );
+        let not_finite = |answer: &ScalarValue| matches!(answer, ScalarValue::Float64(Some(value)) if !value.is_finite());
+        assert!(not_finite(&found[1]) && not_finite(&found[2]), "{found:?}");
+        assert_eq!(found[3], ScalarValue::Float64(Some(last)), "{found:?}");
+    }
+}
+
+#[test]
+fn a_sum_that_overflowed_to_infinity_is_rebuilt_once_a_large_value_left() {
+    let values = [doubles(&[Some(1e308), Some(1e308), Some(1.0)])];
+    assert_eq!(
+        answers(&mut sum_of_doubles(), &values, &[0..1, 0..2, 1..3]),
+        sums(&[Some(1e308), Some(f64::INFINITY), Some(1e308)])
+    );
+}
+
+#[test]
+fn an_infinity_that_leaves_while_only_nulls_stay_is_not_carried_into_the_next_value() {
+    let values = [doubles(&[Some(f64::INFINITY), None, Some(5.0)])];
+    assert_eq!(
+        answers(&mut sum_of_doubles(), &values, &[0..1, 0..2, 1..2, 1..3]),
+        sums(&[Some(f64::INFINITY), Some(f64::INFINITY), None, Some(5.0)])
     );
 }

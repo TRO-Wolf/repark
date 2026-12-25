@@ -309,11 +309,17 @@ impl WindowUDFImpl for ReScanAggregateWindow {
             filtered: self.filtered,
         };
         inputs.accumulator()?;
-        if inputs
+        let sliding = inputs
             .sliding_accumulator()
-            .is_ok_and(|accumulator| accumulator.supports_retract_batch())
-        {
-            return Ok(Box::new(SlidingFrameEvaluator { inputs, held: None }));
+            .ok()
+            .filter(|accumulator| accumulator.supports_retract_batch());
+        if let Some(mut accumulator) = sliding {
+            let float_state = keeps_float_state(&inputs.fields, accumulator.as_mut());
+            return Ok(Box::new(SlidingFrameEvaluator {
+                inputs,
+                held: None,
+                float_state,
+            }));
         }
         Ok(Box::new(FrameReScanEvaluator { inputs }))
     }
@@ -474,21 +480,39 @@ fn valued_rows(frame: &[ArrayRef]) -> usize {
     first.len() - validity.map_or(0, |nulls| nulls.null_count())
 }
 
-fn holds_nan(frame: &[ArrayRef]) -> bool {
+fn holds_non_finite(frame: &[ArrayRef]) -> bool {
     frame.iter().any(|column| {
         let any = column.as_any();
         any.downcast_ref::<Float64Array>()
-            .is_some_and(|array| array.values().iter().any(|value| value.is_nan()))
+            .is_some_and(|array| array.values().iter().any(|value| !value.is_finite()))
             || any
                 .downcast_ref::<Float32Array>()
-                .is_some_and(|array| array.values().iter().any(|value| value.is_nan()))
+                .is_some_and(|array| array.values().iter().any(|value| !value.is_finite()))
     })
+}
+
+fn keeps_float_state(fields: &[FieldRef], accumulator: &mut dyn Accumulator) -> bool {
+    fields.iter().any(|field| field.data_type().is_floating())
+        && accumulator.state().is_ok_and(|state| {
+            state
+                .iter()
+                .any(|value| matches!(value, ScalarValue::Float64(_) | ScalarValue::Float32(_)))
+        })
+}
+
+fn holds_non_finite_state(accumulator: &mut dyn Accumulator) -> DataFusionResult<bool> {
+    Ok(accumulator.state()?.iter().any(|value| match value {
+        ScalarValue::Float64(Some(value)) => !value.is_finite(),
+        ScalarValue::Float32(Some(value)) => !value.is_finite(),
+        _ => false,
+    }))
 }
 
 #[derive(Debug)]
 struct SlidingFrameEvaluator {
     inputs: FrameInputs,
     held: Option<HeldFrame>,
+    float_state: bool,
 }
 
 impl SlidingFrameEvaluator {
@@ -517,7 +541,7 @@ impl SlidingFrameEvaluator {
         }
         let frame = self.inputs.rows(values, rows)?;
         accumulator.retract_batch(&frame)?;
-        Ok((valued_rows(&frame), holds_nan(&frame)))
+        Ok((valued_rows(&frame), holds_non_finite(&frame)))
     }
 
     fn slide(
@@ -538,6 +562,12 @@ impl SlidingFrameEvaluator {
         )?;
         held.valued = (held.valued + entered).saturating_sub(left);
         if poisoned || (left > 0 && held.valued == 0) {
+            return Ok(None);
+        }
+        if self.float_state
+            && range.start > held.range.start
+            && holds_non_finite_state(held.accumulator.as_mut())?
+        {
             return Ok(None);
         }
         held.range = range.clone();

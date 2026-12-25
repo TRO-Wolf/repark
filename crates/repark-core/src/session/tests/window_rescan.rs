@@ -553,3 +553,66 @@ async fn a_frame_that_holds_no_row_answers_what_the_aggregate_answers_over_no_ro
     )
     .await;
 }
+
+async fn values_answers(aggregate: &str, rows: &str) -> Vec<String> {
+    let session = ReparkSession::new().unwrap();
+    let query = format!(
+        "SELECT {aggregate} OVER (ORDER BY v RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING) AS r \
+         FROM (VALUES {rows}) AS t(v, x) ORDER BY v"
+    );
+    let batches = session
+        .context()
+        .sql(&query)
+        .await
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    let mut answers = Vec::new();
+    for batch in batches {
+        let column = cast(batch.column(0), &DataType::Float64).unwrap();
+        answers.extend(
+            column
+                .as_primitive::<Float64Type>()
+                .iter()
+                .map(|value| format!("{value:?}")),
+        );
+    }
+    answers
+}
+
+#[tokio::test]
+async fn a_value_that_is_not_finite_leaves_nothing_behind_once_it_left_the_frame() {
+    let infinity = "(1, CAST('1' AS DOUBLE)), (2, CAST('Infinity' AS DOUBLE)), \
+                    (3, CAST('2' AS DOUBLE)), (4, CAST('3' AS DOUBLE)), (5, CAST('4' AS DOUBLE))";
+    let large = "(1, CAST('1E308' AS DOUBLE)), (2, CAST('1E308' AS DOUBLE)), \
+                 (3, CAST('1' AS DOUBLE)), (4, CAST('5' AS DOUBLE))";
+    for (aggregate, rows, spark) in [
+        (
+            "sum(x)",
+            infinity,
+            &["None", "Some(1.0)", "Some(inf)", "Some(inf)", "Some(5.0)"][..],
+        ),
+        (
+            "avg(x)",
+            infinity,
+            &["None", "Some(1.0)", "Some(inf)", "Some(inf)", "Some(2.5)"][..],
+        ),
+        (
+            "var_pop(x)",
+            infinity,
+            &["None", "Some(0.0)", "Some(NaN)", "Some(NaN)", "Some(0.25)"][..],
+        ),
+        (
+            "sum(x)",
+            large,
+            &["None", "Some(1e308)", "Some(inf)", "Some(1e308)"][..],
+        ),
+    ] {
+        assert_eq!(
+            values_answers(aggregate, rows).await,
+            spark,
+            "{aggregate} over {rows}"
+        );
+    }
+}
