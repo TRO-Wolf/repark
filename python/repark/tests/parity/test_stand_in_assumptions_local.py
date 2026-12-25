@@ -1,14 +1,18 @@
 from __future__ import annotations
 
+import gc
 import importlib
 import json
 import socketserver
 import sys
+import tempfile
 import threading
+import warnings
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import unquote
 
@@ -41,6 +45,7 @@ from test_aws_acceptance_stand_in_assumptions import (
     failures,
     meant,
     read_records,
+    registered,
     registration,
     run_cell,
     scrubbed,
@@ -591,3 +596,29 @@ def test_the_signed_get_table_signs_as_botocore_does(monkeypatch: pytest.MonkeyP
 
 if __name__ == "__main__":
     write_stored(Path(sys.argv[1]))
+
+
+LEAKING_SESSION = "the session of the leaking builder"
+OWN_NOTICE = "a notice of RePark"
+
+
+def leak_then_notice() -> str:
+    tempfile.TemporaryDirectory()
+    gc.collect()
+    warnings.warn(OWN_NOTICE, UserWarning, stacklevel=1)
+    return LEAKING_SESSION
+
+
+def test_a_directory_the_garbage_collector_removes_is_not_a_notice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with warnings.catch_warnings(record=True) as raised:
+        warnings.simplefilter("always")
+        leak_then_notice()
+    assert [warning.category for warning in raised] == [ResourceWarning, UserWarning]
+    sessions = SimpleNamespace(
+        builder=SimpleNamespace(getOrCreate=leak_then_notice),
+        getActiveSession=lambda: LEAKING_SESSION,
+    )
+    monkeypatch.setattr(f"{registered.__module__}.ReparkSession", sessions)
+    assert registered(LEAKING_SESSION, {}) == [OWN_NOTICE]
