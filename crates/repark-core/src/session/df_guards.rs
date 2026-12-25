@@ -237,6 +237,7 @@ pub(super) fn finish_session_build(
     context.add_analyzer_rule(Arc::new(xor::PreserveXor));
     signed_zero::install_literal_seat(context, extension.signed_zero_policy());
     context.add_analyzer_rule(Arc::new(cast_shield::CastShieldRule));
+    context.add_analyzer_rule(Arc::new(window_rescan::RefillingFrameReScan));
     context.add_analyzer_rule(scalar_nullable::analyzer_rule());
 }
 
