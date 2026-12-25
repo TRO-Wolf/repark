@@ -43,8 +43,8 @@ The gate's threshold grows as the limit shrinks, so a small limit that cannot be
 waiting. The same review measured it (its finding F6): `SELECT … WHERE l_quantity = 7.5 LIMIT 1`, which no row
 matches, on 16 processors runs at 1.203 of its time before #1711 (66.47 to 80.63 ms, 23 of 24 pairs slower) and at
 1.012 of its time after #1711. The lane of #1718 disclosed it as a choice: a `LIMIT 1` to `LIMIT 15` that cannot
-be filled waits up to a row group. It is the one statement of the limit work measured above 1.05 of its time
-before #1711.
+be filled waits up to a row group. Of the statements the review timed against the state before #1711 (the ten of
+the card of 24 December, the table above and this one), it is the only one above 1.05.
 
 ## Repair
 
