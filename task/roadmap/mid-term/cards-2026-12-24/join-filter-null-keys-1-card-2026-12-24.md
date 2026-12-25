@@ -8,7 +8,8 @@ ran each planner switch of DataFusion on and off over the same statements. **Mea
 from PyPI, on `staging` and on the wheel of the fix, against Spark 4.1.2 live. Raw outputs are
 outside the tree, in the orchestrator's plan folder (`results/f1`, `results/opt1`).
 
-**Status:** part 1 fixed by #1714 (`72c87ec10`). Part 2 open, not dispatched.
+**Status:** part 1 fixed by #1714 (`72c87ec10`). Part 2 was measured on 2026-12-25: its proposal as written here
+would be wrong for `NOT IN`; a wider gate is designed and not built.
 
 ## Finding
 
@@ -49,5 +50,34 @@ Keep the filter for joins that do not match NULL to NULL, which is every ordinar
 only where the join's NULL equality is "NULL equals NULL". The switch is one value for a session, so this needs
 RePark's own rule after the join is planned, or a session value set per statement. It restores the pruning of
 part 1's second measurement.
+
+## Part 2, measured on 2026-12-25: a second cause, and the gate that covers both
+
+A unit that does not compile (CURE1) ran the filter on and off over 13,450 valid cells and 163,320 runs on the
+wheel of the third candidate: both doors, `pushdown_filters` off and on, both join modes, nine key types and a key of two
+columns, NaN, both zeros, and empty build sides. Raw outputs are in the orchestrator's plan folder
+(`results/cure1`, `results/cure1-check`).
+
+**The filter is wrong in two classes, and only there.** In all 1,050 failing cells, each in ten of ten runs:
+
+1. joins that match NULL to NULL, as this card says: `INTERSECT`, `EXCEPT`, `IS NOT DISTINCT FROM`,
+   `df.intersect` and `df.subtract`;
+2. **the join that an uncorrelated `NOT IN` becomes, which this card did not name.** It must see a NULL of the
+   subquery to answer no row, and the filter keeps NULL keys from reaching it.
+   `SELECT id FROM p WHERE k NOT IN (SELECT k FROM b)`, with only NULLs in `b`, returned all 8,000 rows where the
+   answer is none. The published 1.5.13 does the same: the orchestrator ran the count on the 1.5.13 from PyPI
+   (8,000) and on Spark 4.1.2 (0). With the guard of part 1 `staging` answers 0.
+
+No ordinary join failed. **So "leave it off only where NULL equals NULL", as part 2 above proposes, would let the
+`NOT IN` failure back in.**
+
+**The gate, designed and not built:** the session value goes back to DataFusion's default, and a physical rule of
+RePark's own, after DataFusion's last filter pushdown, rebuilds without its filter every hash join that matches
+NULL to NULL or is the null-aware join of `NOT IN`. Mark joins (`IN` and `EXISTS` under `OR`) were not swept and
+are the build unit's first measurement.
+
+What comes back, measured with the setting alone on a release build, 12 pairs: the join of the 60-million-row
+`lineitem` file to a thousand neighbouring keys reads 3.9 MB for 232.3 MB, in 0.02 of the processor seconds.
+TPC-H query 18 reads 279 MB for 526 MB and finishes in 0.41 of the time, at 1.17 times the processor seconds.
 
 Up: [map.md](map.md).

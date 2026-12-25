@@ -1,6 +1,6 @@
 # RePark status
 
-Updated December 24, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
+Updated December 25, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
 
 ## Current milestone
 
@@ -56,13 +56,16 @@ candidate. `7681a8f07` and v1.5.13 can skip branch-only rows
 during a copy-on-write MERGE with unmatched-source actions. Keep affected writes
 paused or on verified Spark for released builds, including during rollback.
 
-**`staging` at `416f7a286` is the third candidate, and its promotion waits for the release
-owner's word.** It adds sixteen merges. [Its check](docs/cutover/candidate-2026-12-24-third.md)
-passes: no test fails, no count of equal cells falls and no new difference from Spark
-appears. Three regressions of speed from the batch are open, two of them the price of the
-fixes in the next paragraph, and [AGENTS.md](AGENTS.md#who-decides) lets an agent promote
-only when none is. Until then `main` keeps those wrong values and no code of the sixteen
-merges has met AWS. A promotion publishes nothing.
+**`staging` holds the third candidate, `416f7a286`, and two merges since its check; its
+promotion waits for the release owner's word.** The candidate adds sixteen merges to `main`.
+[Its check](docs/cutover/candidate-2026-12-24-third.md) passes: no test fails, no count of
+equal cells falls and no new difference from Spark appears. Since then `staging` took a test
+fix (#1720) and #1718, whose own wheel moved no cell of the Iceberg matrix or of the Spark-door
+corpus. Two regressions of speed from the batch are open, each the price of a fix in the next
+paragraph; the third, ten limited statements after #1711, is closed by #1718.
+[AGENTS.md](AGENTS.md#who-decides) lets an agent promote only when none is open. Until then
+`main` keeps those wrong values and no code of these merges has met AWS. A promotion
+publishes nothing.
 
 **Three shortcuts of the query planner give wrong values without an error, in v1.5.13
 and on `main`.** Each is a default of the pinned DataFusion. A hash join dropped NULL
@@ -104,14 +107,31 @@ its [card](task/roadmap/mid-term/cards-2026-12-15/window-range-null-row-1-card-2
 S2 on Dec 15 on one narrow shape; the measurement of Dec 24 shows it with no NULL, at gaps
 in the order key wider than the frame (entry 17 of the
 [third check](docs/cutover/candidate-2026-12-24-third.md#open-defects)). None of 66 settings,
-set one after another, avoids it, and its repair is the next unit of a building seat. A DATE
+set one after another, avoids it; its repair is #1719, in review. A DATE
 joined with a TIMESTAMP inside an array, struct or map (`CASE`, `if`, `coalesce`,
 `array_union`, `UNION ALL`) becomes a nanosecond timestamp, and on a release build
 a date outside 1677 to 2262 wraps: `DATE '9999-12-31'` was stored as 1816-03-29.
 A decimal of about 17 or more significant digits stored into a DOUBLE column by a
 filtered UPDATE, a MERGE or an INSERT OVERWRITE can be off in its last digit.
-Neither of these two is rated or fixed. Keep such writes on Spark. Both are measured in the
+#1716, which is open, repairs the first of these two; the second is not fixed. Keep such writes
+on Spark. Both are measured in the
 [candidate check](docs/cutover/candidate-2026-12-23.md#open-defects).
+
+**Five more were measured on December 24 and 25, in v1.5.13 and on the third candidate, each
+with no error.** The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) hold the
+measurements. A MERGE whose source can return other rows on a second read, such as a `LIMIT`
+without `ORDER BY` on more than one processor, inserts a row whose id is already in the
+target. A MERGE whose source ranks or sorts by a column that holds a NULL stores other rows
+than Spark; its repair is in work. A moving window frame keeps the residue of a value that
+has left it: after an extreme value, a NaN or an infinity, a moving `sum`, `avg`, standard
+deviation or regression over floats is wrong on every later row, and a deviation over equal
+values is not zero; 1,355 of the 2,256 moving-frame statements measured hold a row that is
+not Spark's, and an INSERT stores them. A RANGE frame bound of a day counts 24 hours where
+Spark counts a calendar day, so it is wrong after a clock change in the session zone.
+`ta_stddev`, `ta_var` and the Bollinger bands equal TA-Lib 0.4.0 to the bit, its wrong values
+after an extreme value or a NaN included; that is their contract. Until the repairs, sort the
+source of a MERGE on a unique key, and keep moving statistics over floats that can hold an
+extreme value, a NaN or an infinity on Spark.
 
 The [staging review](docs/cutover/staging-review-2026-12-21.md) fixed grouping
 and XOR writes in #1645. The follow-up CI-profile wheel passed all 565
@@ -190,7 +210,8 @@ Only **Now** is in progress. Revisit these dependencies when the evidence change
 [AGENTS.md](AGENTS.md#who-decides) lets an agent decide some things and report them here,
 each with the rule it used and how to undo it: a fix started, a refusal added, a promotion,
 a cleanup, a rule written down, a trade of speed for safety. Routine tests, measurements
-and documents are not listed. The last ten stay; older rows move to `docs/history/`.
+and documents are not listed. The last ten stay; older rows are in
+[docs/history/agent-decisions.md](docs/history/agent-decisions.md).
 
 | Date | Decision | Rule used | To undo |
 |---|---|---|---|
@@ -198,11 +219,12 @@ and documents are not listed. The last ten stay; older rows move to `docs/histor
 | Dec 24 | `AGENTS.md` states the title rule and the rule on naming another project's issue. | Writing a rule the owner has stated into the documents. | Delete the two sentences. |
 | Dec 24 | The hash join's dynamic filter is off in every session (#1714). Over Parquet files it dropped NULL keys of `INTERSECT`, `EXCEPT` and null-safe joins, and an INSERT stored the result. Price: a join that pruned a 60-million-row file sorted by its key reads 232 MB where it read 4, in 0.19 to 0.28 seconds where it took 0.05; TPC-H takes the same time, and its query 18 reads 376 to 556 MB where it read 279. | The fix of a measured defect: wrong stored data. | Revert `72c87ec10`; a session opts in with `datafusion.optimizer.enable_join_dynamic_filter_pushdown`. |
 | Dec 24 | A limit stays above a window in every session (#1715). Pushed below it, a window value under a `LIMIT` without `ORDER BY` lost rows, and an INSERT stored it. Price: a limited moving sum over 60 million rows takes 0.67 to 0.72 seconds and 4.2 to 4.7 GiB where it took 0.12 to 0.13 and 1.3 to 1.4. The cheaper cure that turns off only the copy under the repartition was measured and is not safe. One that keeps the window's input as one partition is right in 1,100 runs and as fast as before the guard; it is not swept yet and needs a rule of its own. | The fix of a measured defect: wrong stored data. | Revert `2fc2b6eaa`; a session opts in with `datafusion.optimizer.enable_window_limits`. |
-| Dec 24 | #1711 merged with ten of 78 limited statements 0.6 to 10.7 ms slower, by the best of three rounds, and 53 faster. The repair is card ICEBERG-SCAN-LIMIT-FOLLOW-UPS-1; the Iceberg unit that started on Dec 24 has it. | The order of work inside an adopted program. | Revert `0333c31d4`. |
 | Dec 24 | In #1705, which is open: the limited aggregation is off in every session; a NaN that its kernels return is the canonical one until comparisons ignore a NaN's sign; with ANSI on, `corr` raises on a zero divisor as Spark does. | The fix of a measured defect, a silent wrong value; a refusal by name where the reference refuses. | Each is one line or one helper of that pull request. |
-| Dec 24 | The stand-in assumptions leg records a read of its own that gets no answer in four attempts as "not learned" and stays green; the first line of its summary names the fact (#1713). | Tests are an agent's; a red AWS run is not started again. | `_signed_get_table.py` and `_stand_in_answers.py` of that leg. |
 | Dec 24 | Cleanups: the draft #1505 closed, the merged branch `candidate/2026-12-24` deleted, build folders of merged units removed (67, 20 and 69 GiB). | Cleanup that can be undone. | Reopen it; push `c2f02141a` back to that name; rebuild. |
 | Dec 24 | `AGENTS.md` keeps "ask before a change that cannot be undone". It leaves to the owner every change to "Who decides", to the Safety list, to the promotion terms and to what the AWS workflow does in AWS, and every AWS dispatch outside the acceptance set. | Two independent reviews of #1709: the removed sentences left these uncovered. | Delete or loosen the lines under Safety. |
+| Dec 25 | #1718 merged with one cost that its review found: on a table whose first data file has 65,536 or more deleted rows, `LIMIT 20` and `LIMIT 100` open four files for one, at up to 2.27 times the processor time after #1711, with the wall time within 4 %; every cell is still faster than before #1711. Six choices of its lane are in it: a count over a limit is answered from statistics; a watch on the read metrics opens the gate; the gate's threshold scales with the limit, so a `LIMIT 1` to `LIMIT 15` that cannot be filled waits up to a row group; the position-delete parse appends sorted runs; rows removed by deletes count as rows looked at; each run has a gate of its own. | The fix of a slowdown against a recorded baseline; the order of work inside an adopted program. | Revert `8f1736fda`. The cost has the card ICEBERG-LIMIT-GATE-DELETED-ROWS-1. |
+| Dec 25 | Repairs of wrong stored data started without a ruling: the window frame beside the current row (#1719, in review; the owner rated its card S2 on a narrower shape), the MERGE source that sorts by a column holding a NULL (in work), and the design for the MERGE that reads its source twice. | The fix of a measured defect: wrong stored data. | Stop the unit; close its pull request. |
+| Dec 25 | For moving window frames the repair ordered is a running state that starts afresh, with Spark's digits where they cost at most 3 %. Spark's digits in every frame cost 11 to 19 % on the window benchmark's two float cells, 17 times at 10,000 rows a frame, and are left to the owner. The technical-analysis functions keep their contract, equality with TA-Lib 0.4.0. | The fix of wrong stored data within the 3 % an agent may trade; a larger trade and what the product is are the owner's. | Do not start the unit. |
 
 <!-- closed-campaigns -->
 
@@ -214,7 +236,8 @@ See the [previous issue inventory](docs/history/delivery-2026-12-18.md#known-cor
 and the registry for current scope. The
 [third check](docs/cutover/candidate-2026-12-24-third.md#open-defects) lists seventeen
 defects measured on the three candidates and says which are closed; most have no registry
-row yet.
+row yet. The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) add those
+measured since.
 
 | Registry | Scope |
 |---|---|
