@@ -256,7 +256,9 @@ impl TableProvider for FrameView {
             .await
         } else {
             let view = ViewTable::new(self.plan.clone(), None);
-            Box::pin(view.scan(state, projection, filters, limit)).await
+            Box::pin(view.scan(state, projection, filters, limit))
+                .await
+                .map(repark_core::seal_planned)
         }
     }
 }

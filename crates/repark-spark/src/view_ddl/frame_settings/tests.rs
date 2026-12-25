@@ -881,3 +881,29 @@ async fn a_live_read_waits_for_a_writer_and_decides_under_its_setting() {
     assert!(!holds_marker(&inlined).unwrap_or(true));
     assert_eq!(closed_views(&inlined), 1);
 }
+
+#[tokio::test]
+async fn a_closed_view_under_its_own_settings_hands_over_a_sealed_plan() {
+    let reader = session(true);
+    let state = reader.context().state();
+    let plan = unanalysed(
+        &reader,
+        "SELECT id FROM VALUES (1), (2), (3), (4) AS t(id) ORDER BY id DESC LIMIT 2",
+    )
+    .await;
+    let settings = Arc::new(TempViewSettings::capture(state.config_options()));
+    let view = FrameView::closed(analysed(&state, plan), settings);
+    let scanned = view
+        .scan(&state, None, &[], None)
+        .await
+        .unwrap_or_else(|error| panic!("scan: {error}"));
+    assert!(repark_core::sealed_inner(scanned.as_ref()).is_some());
+    let batches = datafusion::physical_plan::collect(scanned, state.task_ctx())
+        .await
+        .unwrap_or_else(|error| panic!("collect: {error}"));
+    let rows = pretty_format_batches(&batches)
+        .unwrap_or_else(|error| panic!("format: {error}"))
+        .to_string();
+    assert!(rows.contains("| 4  |") && rows.contains("| 3  |"), "{rows}");
+    assert!(!rows.contains("| 2  |"), "{rows}");
+}
