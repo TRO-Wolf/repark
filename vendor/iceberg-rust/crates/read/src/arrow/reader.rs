@@ -21,6 +21,7 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::str::FromStr;
 use std::sync::Arc;
+use std::time::Instant;
 
 use arrow_array::{Datum as ArrowDatum, RecordBatch, Scalar};
 use arrow_cast::cast::cast;
@@ -72,12 +73,16 @@ use crate::arrow::open_parquet::{effective_row_selection, page_index_policy};
 use crate::arrow::orc_reader::read_orc_data_file;
 use crate::arrow::partition_constant::partition_value_for_task;
 use crate::arrow::ranges::merge_ranges;
+use crate::arrow::read_metrics::{
+    ReadCounter, ReadMetrics, TimedFileStream, count_pages, groups_without_rows,
+    projected_leaf_columns, row_group_rows, selection_rows,
+};
 use crate::arrow::record_batch_transformer::{
     RecordBatchTransformer, RecordBatchTransformerBuilder,
 };
 use crate::arrow::row_filter_plan::{
-    RowFilterPlan, dropped_equality_key_mask, plan_row_filter, top_level_ancestor_id,
-    validity_leaves,
+    RowFilterPlan, dropped_equality_key_mask, plan_row_filter, predicate_covers_projection,
+    top_level_ancestor_id, validity_leaves,
 };
 use crate::scan::{ArrowRecordBatchStream, FileScanTask, FileScanTaskStream};
 use crate::utils::available_parallelism;
@@ -93,6 +98,8 @@ const DEFAULT_RANGE_FETCH_CONCURRENCY: usize = 10;
 /// Default number of bytes to prefetch when parsing Parquet footer metadata.
 /// Matches DataFusion's default `ParquetOptions::metadata_size_hint`.
 const DEFAULT_METADATA_SIZE_HINT: usize = 512 * 1024;
+
+const DEFAULT_PARQUET_BATCH_ROWS: usize = 1024;
 
 /// Options for tuning Parquet file I/O.
 #[derive(Clone, Copy, Debug, TypedBuilder)]
@@ -164,6 +171,8 @@ pub struct ArrowReaderBuilder {
     parquet_read_options: ParquetReadOptions,
     prefetched_parquet_metadata: HashMap<Arc<str>, Arc<ParquetMetaData>>,
     pub footer_cache: Option<TableFooterCache>,
+    read_metrics: Option<Arc<ReadMetrics>>,
+    row_cap: Option<usize>,
 }
 
 impl ArrowReaderBuilder {
@@ -180,7 +189,19 @@ impl ArrowReaderBuilder {
             parquet_read_options: ParquetReadOptions::builder().build(),
             prefetched_parquet_metadata: HashMap::new(),
             footer_cache: None,
+            read_metrics: None,
+            row_cap: None,
         }
+    }
+
+    pub fn with_row_cap(mut self, row_cap: Option<usize>) -> Self {
+        self.row_cap = row_cap;
+        self
+    }
+
+    pub fn with_read_metrics(mut self, read_metrics: Arc<ReadMetrics>) -> Self {
+        self.read_metrics = Some(read_metrics);
+        self
     }
 
     /// Sets the max number of in flight data files that are being fetched
@@ -263,6 +284,8 @@ impl ArrowReaderBuilder {
             parquet_read_options: self.parquet_read_options,
             prefetched_parquet_metadata: Arc::new(self.prefetched_parquet_metadata),
             footer_cache: self.footer_cache,
+            read_metrics: self.read_metrics.unwrap_or_default(),
+            row_cap: self.row_cap,
         }
     }
 }
@@ -282,6 +305,8 @@ pub struct ArrowReader {
     parquet_read_options: ParquetReadOptions,
     prefetched_parquet_metadata: Arc<HashMap<Arc<str>, Arc<ParquetMetaData>>>,
     footer_cache: Option<TableFooterCache>,
+    read_metrics: Arc<ReadMetrics>,
+    row_cap: Option<usize>,
 }
 
 impl ArrowReader {
@@ -296,6 +321,11 @@ impl ArrowReader {
         let parquet_read_options = self.parquet_read_options;
         let prefetched_parquet_metadata = self.prefetched_parquet_metadata;
         let footer_cache = self.footer_cache;
+        let read_metrics = self.read_metrics;
+        let row_cap = self.row_cap;
+        if row_cap == Some(0) {
+            return Ok(Box::pin(futures::stream::empty()));
+        }
 
         // Fast-path for single concurrency to avoid overhead of try_flatten_unordered
         let stream: ArrowRecordBatchStream = if concurrency_limit_data_files == 1 {
@@ -317,6 +347,8 @@ impl ArrowReader {
                             parquet_read_options,
                             prefetched_metadata,
                             footer_cache.clone(),
+                            Arc::clone(&read_metrics),
+                            row_cap,
                         )
                     })
                     .map_err(|err| {
@@ -344,6 +376,8 @@ impl ArrowReader {
                             parquet_read_options,
                             prefetched_metadata,
                             footer_cache.clone(),
+                            Arc::clone(&read_metrics),
+                            row_cap,
                         )
                     })
                     .map_err(|err| {
@@ -355,7 +389,10 @@ impl ArrowReader {
             )
         };
 
-        Ok(stream)
+        Ok(match row_cap {
+            Some(cap) => Box::pin(super::row_cap::RowCapStream::new(stream, cap)),
+            None => stream,
+        })
     }
 
     /// Dispatches one [`FileScanTask`] on its data-file format, as Java `GenericReader` does.
@@ -377,6 +414,8 @@ impl ArrowReader {
         parquet_read_options: ParquetReadOptions,
         prefetched_metadata: Option<Arc<ParquetMetaData>>,
         footer_cache: Option<TableFooterCache>,
+        read_metrics: Arc<ReadMetrics>,
+        row_cap: Option<usize>,
     ) -> Result<ArrowRecordBatchStream> {
         Self::reject_variant_projection(&task)?;
         match task.data_file_format {
@@ -391,16 +430,30 @@ impl ArrowReader {
                     parquet_read_options,
                     prefetched_metadata,
                     footer_cache,
+                    read_metrics,
+                    row_cap,
                 )
                 .await
             }
             DataFileFormat::Avro => {
-                Self::process_avro_file_scan_task(task, batch_size, file_io, delete_file_loader)
-                    .await
+                Self::process_avro_file_scan_task(
+                    task,
+                    batch_size,
+                    file_io,
+                    delete_file_loader,
+                    read_metrics,
+                )
+                .await
             }
             DataFileFormat::Orc => {
-                Self::process_orc_file_scan_task(task, batch_size, file_io, delete_file_loader)
-                    .await
+                Self::process_orc_file_scan_task(
+                    task,
+                    batch_size,
+                    file_io,
+                    delete_file_loader,
+                    read_metrics,
+                )
+                .await
             }
             DataFileFormat::Puffin => Err(Error::new(
                 ErrorKind::FeatureUnsupported,
@@ -452,13 +505,26 @@ impl ArrowReader {
         parquet_read_options: ParquetReadOptions,
         prefetched_metadata: Option<Arc<ParquetMetaData>>,
         footer_cache: Option<TableFooterCache>,
+        read_metrics: Arc<ReadMetrics>,
+        row_cap: Option<usize>,
     ) -> Result<ArrowRecordBatchStream> {
         let predicate_can_prune = task
             .predicate
             .as_deref()
             .is_some_and(predicate_can_prune_pages);
-        let should_load_page_index =
-            (row_selection_enabled && predicate_can_prune) || !task.deletes.is_empty();
+        let cap_reaches_decoder = row_cap.is_some()
+            && !task.predicate.as_deref().is_some_and(|predicate| {
+                let mut collector = CollectFieldIdVisitor::default();
+                visit(&mut collector, predicate).is_ok()
+                    && predicate_covers_projection(
+                        &task.schema,
+                        task.project_field_ids(),
+                        &collector.field_ids(),
+                    )
+            });
+        let should_load_page_index = (row_selection_enabled && predicate_can_prune)
+            || !task.deletes.is_empty()
+            || cap_reaches_decoder;
         let mut parquet_read_options = parquet_read_options;
         parquet_read_options.preload_page_index = should_load_page_index;
         parquet_read_options.preload_column_index = should_load_page_index;
@@ -467,6 +533,7 @@ impl ArrowReader {
         let delete_filter_rx =
             delete_file_loader.load_deletes(&task.deletes, Arc::clone(&task.schema));
 
+        let opening = Instant::now();
         let (parquet_file_reader, arrow_metadata) = Self::open_parquet_file_cached(
             &task.data_file_path,
             &file_io,
@@ -474,8 +541,11 @@ impl ArrowReader {
             parquet_read_options,
             prefetched_metadata,
             footer_cache,
+            Some(&read_metrics),
         )
         .await?;
+        read_metrics.add_since(ReadCounter::OpenNanos, opening);
+        read_metrics.add(ReadCounter::FilesOpened, 1);
 
         // Java `ParquetSchemaUtil.hasIds()`.
         let missing_field_ids = !file_has_field_ids(arrow_metadata.schema());
@@ -546,6 +616,7 @@ impl ArrowReader {
                 row_group_filtering_enabled,
                 row_selection_enabled,
                 predicate_can_prune,
+                cap_reaches_decoder,
             )?;
 
         let mut record_batch_stream_builder =
@@ -636,8 +707,13 @@ impl ArrowReader {
                     record_batch_stream_builder.with_batch_size(batch_size);
             }
             let parquet_stream = record_batch_stream_builder.build()?;
-            return Self::stream_pos_projection_scan_task(task, parquet_stream, delete_filter_rx)
-                .await;
+            return Self::stream_pos_projection_scan_task(
+                task,
+                parquet_stream,
+                delete_filter_rx,
+                Arc::clone(&read_metrics),
+            )
+            .await;
         }
 
         if let Some(batch_size) = batch_size {
@@ -706,6 +782,11 @@ impl ArrowReader {
                 &predicate,
             )?;
 
+            let prefer_residual = predicate_covers_projection(
+                &task.schema,
+                task.project_field_ids(),
+                &iceberg_field_ids,
+            );
             match plan_row_filter(
                 &predicate,
                 &task.schema,
@@ -713,6 +794,8 @@ impl ArrowReader {
                 record_batch_stream_builder.schema(),
                 &iceberg_field_ids,
                 projecting_deleted,
+                prefer_residual,
+                Arc::clone(&read_metrics),
             )? {
                 RowFilterPlan::Push(pushed) => {
                     record_batch_stream_builder =
@@ -779,6 +862,54 @@ impl ArrowReader {
 
         let positional_delete_indexes = delete_filter.get_delete_vector(&task);
 
+        let window_groups = Self::window_row_groups(
+            record_batch_stream_builder.metadata(),
+            task.start,
+            task.length,
+        )?;
+        let read_groups = selected_row_group_indices
+            .clone()
+            .unwrap_or_else(|| window_groups.clone());
+        let read_rows = row_group_rows(record_batch_stream_builder.metadata(), &read_groups);
+        let filtered_rows = row_selection.as_ref().map_or(read_rows, selection_rows);
+        let (pages_considered, pages_skipped) = count_pages(
+            record_batch_stream_builder.metadata(),
+            &read_groups,
+            row_selection.as_ref(),
+            &projected_leaf_columns(
+                &projection_mask,
+                record_batch_stream_builder.parquet_schema(),
+            ),
+        );
+        let window_rows = row_group_rows(record_batch_stream_builder.metadata(), &window_groups);
+        read_metrics.add_usize(ReadCounter::RowGroupsConsidered, window_groups.len());
+        read_metrics.add_usize(
+            ReadCounter::RowGroupsSkippedStatistics,
+            window_groups.len().saturating_sub(read_groups.len()),
+        );
+        read_metrics.add(
+            ReadCounter::RowGroupsSkippedPageIndex,
+            row_selection.as_ref().map_or(0, |selection| {
+                groups_without_rows(
+                    record_batch_stream_builder.metadata(),
+                    &read_groups,
+                    selection,
+                )
+            }),
+        );
+        read_metrics.add(ReadCounter::RowsConsidered, window_rows);
+        read_metrics.add(
+            ReadCounter::RowsSkippedStatistics,
+            window_rows.saturating_sub(read_rows),
+        );
+        read_metrics.add(
+            ReadCounter::RowsSkippedPageIndex,
+            read_rows.saturating_sub(filtered_rows),
+        );
+        read_metrics.add(ReadCounter::PagesConsidered, pages_considered);
+        read_metrics.add(ReadCounter::PagesSkippedPageIndex, pages_skipped);
+        let mut decoded_rows = filtered_rows;
+
         if !projecting_deleted
             && let Some(positional_delete_indexes) = positional_delete_indexes.as_ref()
         {
@@ -795,7 +926,11 @@ impl ArrowReader {
                     Some(filter_row_selection.intersection(&delete_row_selection))
                 }
             };
+            decoded_rows = row_selection.as_ref().map_or(filtered_rows, selection_rows);
+            let removed = filtered_rows.saturating_sub(decoded_rows);
+            read_metrics.add(positional_removed_counter(&task), removed);
         }
+        read_metrics.add(ReadCounter::RowsDecoded, decoded_rows);
 
         if let Some(row_selection) = effective_row_selection(row_selection) {
             record_batch_stream_builder =
@@ -856,6 +991,18 @@ impl ArrowReader {
         let prune_extra_columns = transformer_field_ids.len() > task.project_field_ids().len();
         let projected_column_indices: Vec<usize> = (0..task.project_field_ids().len()).collect();
 
+        let stream_metrics = Arc::clone(&read_metrics);
+        let coalesce_residual = post_decode_residual.is_some();
+        let removes_after_decode = coalesce_residual
+            || post_decode_eq_predicate.is_some()
+            || post_decode_eq_sets.is_some()
+            || projecting_deleted;
+        if let Some(cap) = row_cap.filter(|_| !removes_after_decode) {
+            record_batch_stream_builder = record_batch_stream_builder.with_limit(cap);
+        }
+        let coalesce_target = batch_size
+            .unwrap_or(DEFAULT_PARQUET_BATCH_ROWS)
+            .min(row_cap.unwrap_or(usize::MAX));
         let record_batch_stream =
             record_batch_stream_builder
                 .build()?
@@ -870,6 +1017,7 @@ impl ArrowReader {
                             post_decode_eq_sets.as_deref(),
                             post_decode_residual.as_ref(),
                             projecting_deleted,
+                            &stream_metrics,
                         )?;
                         if prune_extra_columns {
                             batch = batch.project(&projected_column_indices).map_err(|e| {
@@ -885,7 +1033,18 @@ impl ArrowReader {
                     Err(err) => Err(err.into()),
                 });
 
-        Ok(Box::pin(record_batch_stream) as ArrowRecordBatchStream)
+        let record_batch_stream: ArrowRecordBatchStream = if coalesce_residual {
+            Box::pin(super::coalesce_stream::CoalescedStream::new(
+                Box::pin(record_batch_stream),
+                coalesce_target,
+            ))
+        } else {
+            Box::pin(record_batch_stream)
+        };
+        Ok(
+            Box::pin(TimedFileStream::new(record_batch_stream, read_metrics))
+                as ArrowRecordBatchStream,
+        )
     }
 
     /// Fail closed on a task carrying a real byte sub-window for a format whose reader materializes
@@ -920,6 +1079,7 @@ impl ArrowReader {
         batch_size: Option<usize>,
         file_io: FileIO,
         delete_file_loader: CachingDeleteFileLoader,
+        read_metrics: Arc<ReadMetrics>,
     ) -> Result<ArrowRecordBatchStream> {
         Self::reject_ranged_whole_file_task(&task, "AVRO")?;
 
@@ -936,7 +1096,7 @@ impl ArrowReader {
         let batches = read_avro_data_file(&input_file, expected, avro_batch_size).await?;
 
         // The tail after the decode is shared with the ORC path.
-        Self::finish_whole_file_scan_task(task, batches, delete_filter_rx).await
+        Self::finish_whole_file_scan_task(task, batches, delete_filter_rx, read_metrics).await
     }
 
     /// Read one **ORC** data-file scan task into an [`ArrowRecordBatchStream`].
@@ -950,6 +1110,7 @@ impl ArrowReader {
         batch_size: Option<usize>,
         file_io: FileIO,
         delete_file_loader: CachingDeleteFileLoader,
+        read_metrics: Arc<ReadMetrics>,
     ) -> Result<ArrowRecordBatchStream> {
         Self::reject_ranged_whole_file_task(&task, "ORC")?;
 
@@ -965,7 +1126,7 @@ impl ArrowReader {
         let batches = read_orc_data_file(&input_file, expected, orc_batch_size).await?;
 
         // The shared tail. See [`Self::finish_whole_file_scan_task`].
-        Self::finish_whole_file_scan_task(task, batches, delete_filter_rx).await
+        Self::finish_whole_file_scan_task(task, batches, delete_filter_rx, read_metrics).await
     }
 
     /// The Parquet path when `_pos` is projected. It decodes in physical order with no
@@ -976,6 +1137,7 @@ impl ArrowReader {
         delete_filter_rx: tokio::sync::oneshot::Receiver<
             Result<crate::arrow::delete_filter::DeleteFilter>,
         >,
+        read_metrics: Arc<ReadMetrics>,
     ) -> Result<ArrowRecordBatchStream>
     where
         S: Stream<Item = parquet::errors::Result<RecordBatch>> + Send + 'static,
@@ -983,6 +1145,7 @@ impl ArrowReader {
         let mut record_batch_transformer = Self::build_scan_task_transformer(&task)?;
         let (positional_deletes, residual_predicate, eq_delete_predicate, eq_delete_sets) =
             Self::resolve_whole_file_delete_context(&task, delete_filter_rx).await?;
+        let positional_counter = positional_removed_counter(&task);
 
         let mut absolute_pos: u64 = 0;
         let record_batch_stream = parquet_stream.map(move |batch_result| {
@@ -999,6 +1162,7 @@ impl ArrowReader {
                 residual_predicate.as_deref(),
                 task.project_field_ids()
                     .contains(&RESERVED_FIELD_ID_DELETED),
+                Some((read_metrics.as_ref(), positional_counter)),
             )
         });
 
@@ -1015,10 +1179,12 @@ impl ArrowReader {
         delete_filter_rx: tokio::sync::oneshot::Receiver<
             Result<crate::arrow::delete_filter::DeleteFilter>,
         >,
+        read_metrics: Arc<ReadMetrics>,
     ) -> Result<ArrowRecordBatchStream> {
         let mut record_batch_transformer = Self::build_scan_task_transformer(&task)?;
         let (positional_deletes, residual_predicate, eq_delete_predicate, eq_delete_sets) =
             Self::resolve_whole_file_delete_context(&task, delete_filter_rx).await?;
+        let positional_counter = positional_removed_counter(&task);
 
         // The file is already decoded, so an eager loop costs nothing here.
         let mut output: Vec<Result<RecordBatch>> = Vec::with_capacity(batches.len());
@@ -1036,6 +1202,7 @@ impl ArrowReader {
                 residual_predicate.as_deref(),
                 task.project_field_ids()
                     .contains(&RESERVED_FIELD_ID_DELETED),
+                Some((read_metrics.as_ref(), positional_counter)),
             ) {
                 Ok(b) => output.push(Ok(b)),
                 Err(e) => {
@@ -1434,6 +1601,17 @@ impl ArrowReader {
         }
     }
 
+    fn window_row_groups(
+        parquet_metadata: &Arc<ParquetMetaData>,
+        start: u64,
+        length: u64,
+    ) -> Result<Vec<usize>> {
+        if start != 0 || length != 0 {
+            return Self::filter_row_groups_by_byte_range(parquet_metadata, start, length);
+        }
+        Ok((0..parquet_metadata.num_row_groups()).collect())
+    }
+
     /// Filters row groups by byte range to support Iceberg's file splitting.
     ///
     /// A row group is kept when its MIDPOINT falls in the half-open window
@@ -1529,6 +1707,18 @@ impl ArrowReader {
         }
 
         Ok(selected)
+    }
+}
+
+fn positional_removed_counter(task: &FileScanTask) -> ReadCounter {
+    if task
+        .deletes
+        .iter()
+        .any(|delete| delete.file_format == DataFileFormat::Puffin)
+    {
+        ReadCounter::RowsRemovedDeletionVectors
+    } else {
+        ReadCounter::RowsRemovedPositionDeletes
     }
 }
 
@@ -1723,6 +1913,7 @@ pub struct ArrowFileReader {
     meta: FileMetadata,
     parquet_read_options: ParquetReadOptions,
     r: Box<dyn FileRead>,
+    read_metrics: Option<Arc<ReadMetrics>>,
 }
 
 impl ArrowFileReader {
@@ -1732,6 +1923,22 @@ impl ArrowFileReader {
             meta,
             parquet_read_options: ParquetReadOptions::builder().build(),
             r,
+            read_metrics: None,
+        }
+    }
+
+    pub fn with_read_metrics(mut self, read_metrics: Option<Arc<ReadMetrics>>) -> Self {
+        self.read_metrics = read_metrics;
+        self
+    }
+
+    fn count_request(&self, range: &Range<u64>) {
+        if let Some(metrics) = &self.read_metrics {
+            metrics.add(ReadCounter::Requests, 1);
+            metrics.add(
+                ReadCounter::BytesRead,
+                range.end.saturating_sub(range.start),
+            );
         }
     }
 
@@ -1744,6 +1951,7 @@ impl ArrowFileReader {
 
 impl AsyncFileReader for ArrowFileReader {
     fn get_bytes(&mut self, range: Range<u64>) -> BoxFuture<'_, parquet::errors::Result<Bytes>> {
+        self.count_request(&range);
         Box::pin(
             self.r
                 .read(range.start..range.end)
@@ -1764,6 +1972,9 @@ impl AsyncFileReader for ArrowFileReader {
         async move {
             // Merge nearby ranges to reduce the number of object store requests.
             let fetch_ranges = merge_ranges(&ranges, coalesce_bytes);
+            for range in &fetch_ranges {
+                self.count_request(range);
+            }
             let r = &self.r;
 
             // Fetch merged ranges concurrently.
@@ -1881,6 +2092,7 @@ mod tests {
     use roaring::RoaringTreemap;
     use tempfile::TempDir;
 
+    use crate::arrow::read_metrics::{ReadCounter, ReadMetrics};
     use crate::arrow::reader::{CollectFieldIdVisitor, PARQUET_FIELD_ID_META_KEY};
     use crate::arrow::record_batch_predicate::evaluate_predicate_to_mask;
     use crate::arrow::{ArrowReader, ArrowReaderBuilder};
@@ -5080,7 +5292,7 @@ message schema {
             first_row_id: None,
             file_sequence_number: None,
         };
-        let pairs = collect_id_pos_pairs(&run_pos_scan(task, Some(3)).await);
+        let pairs = collect_id_pos_pairs(&run_pos_scan(task.clone(), Some(3)).await);
         // residual [2,9) minus pos{1,8} minus eq{4} → 2,3,5,6,7 (pos 1,8 outside residual for 1)
         // pos 8 is in residual range and deleted; pos 1 is outside residual.
         assert_eq!(
@@ -5088,6 +5300,25 @@ message schema {
             vec![(2, 2), (3, 3), (5, 5), (6, 6), (7, 7)],
             "residual∩¬pos∩¬eq must keep true physical _pos"
         );
+
+        let metrics = ReadMetrics::new();
+        let rows: usize = ArrowReaderBuilder::new(FileIO::new_with_fs())
+            .with_batch_size(3)
+            .with_read_metrics(Arc::clone(&metrics))
+            .build()
+            .read(Box::pin(futures::stream::iter(vec![Ok(task)])) as FileScanTaskStream)
+            .expect("read")
+            .try_collect::<Vec<RecordBatch>>()
+            .await
+            .expect("collect")
+            .iter()
+            .map(RecordBatch::num_rows)
+            .sum();
+        assert_eq!(rows, 5);
+        assert_eq!(metrics.get(ReadCounter::RowsRemovedPositionDeletes), 2);
+        assert_eq!(metrics.get(ReadCounter::RowsRemovedDeletionVectors), 0);
+        assert_eq!(metrics.get(ReadCounter::RowsRemovedEqualityDeletes), 1);
+        assert_eq!(metrics.get(ReadCounter::RowsRemovedResidual), 2);
     }
 
     /// FK5 MERGE-shaped pin: streamed `(_file,_pos)` scan → write pos deletes → MoR omits rows.
@@ -7812,6 +8043,7 @@ mod avro_scan_tests {
     use tempfile::TempDir;
 
     use crate::arrow::ArrowReaderBuilder;
+    use crate::arrow::read_metrics::{ReadCounter, ReadMetrics};
     use crate::scan::{FileScanTask, FileScanTaskDeleteFile, FileScanTaskStream};
 
     /// The 2-field test table schema `{1 id long required, 2 data string optional}` (the same shape
@@ -8692,6 +8924,182 @@ mod avro_scan_tests {
         // id=1 MUST be gone; 2 and 3 survive. A reader ignoring the delete vector would keep 1.
         assert!(!ids.contains(&1), "position-0 row (id=1) must be deleted");
         assert_eq!(ids, vec![2, 3]);
+    }
+
+    async fn rows_without_columns(task: FileScanTask, row_cap: Option<usize>) -> usize {
+        let reader = ArrowReaderBuilder::new(FileIO::new_with_fs())
+            .with_row_cap(row_cap)
+            .build();
+        let tasks = Box::pin(futures::stream::iter(vec![Ok(task)])) as FileScanTaskStream;
+        let batches = reader
+            .read(tasks)
+            .expect("build scan stream")
+            .try_collect::<Vec<RecordBatch>>()
+            .await
+            .expect("a read that needs no column answers");
+        assert!(batches.iter().all(|batch| batch.num_columns() == 0));
+        batches.iter().map(RecordBatch::num_rows).sum()
+    }
+
+    fn greater_than(
+        schema: &SchemaRef,
+        value: i64,
+    ) -> Option<Arc<repark_iceberg_format::expr::BoundPredicate>> {
+        use repark_iceberg_format::expr::{Bind, Reference};
+        use repark_iceberg_format::spec::Datum;
+        let bound = Reference::new("id")
+            .greater_than(Datum::long(value))
+            .bind(schema.clone(), true)
+            .expect("bind id > value");
+        Some(Arc::new(bound))
+    }
+
+    #[tokio::test]
+    async fn an_avro_read_that_needs_no_column_counts_the_rows_after_every_delete_and_filter() {
+        let tmp = TempDir::new().unwrap();
+        let schema = test_schema();
+        let data_path = tmp.path().join("data.avro").to_string_lossy().to_string();
+        write_avro_data_file(
+            &data_path,
+            &schema,
+            &[
+                (10, Some("a")),
+                (20, Some("b")),
+                (30, Some("c")),
+                (40, Some("d")),
+                (50, Some("e")),
+            ],
+        );
+        let pos_path = tmp.path().join("pos.parquet").to_string_lossy().to_string();
+        let pos_del = write_pos_delete_file(&pos_path, &data_path, &[1, 3]);
+        let eq_path = tmp.path().join("eq.parquet").to_string_lossy().to_string();
+        let eq_del = write_eq_delete_file(&eq_path, &[50]);
+        let task = |deletes: Vec<FileScanTaskDeleteFile>| {
+            avro_task(&data_path, schema.clone(), vec![], deletes)
+        };
+        assert_eq!(rows_without_columns(task(vec![]), None).await, 5);
+        assert_eq!(
+            rows_without_columns(task(vec![pos_del.clone()]), None).await,
+            3
+        );
+        assert_eq!(
+            rows_without_columns(task(vec![eq_del.clone()]), None).await,
+            4
+        );
+        let both = task(vec![pos_del.clone(), eq_del]);
+        assert_eq!(rows_without_columns(both, None).await, 2);
+        let mut filtered = task(vec![pos_del.clone()]);
+        filtered.predicate = greater_than(&schema, 15);
+        assert_eq!(rows_without_columns(filtered.clone(), None).await, 2);
+        for cap in [0, 1, 2, 3, 9] {
+            let capped = rows_without_columns(task(vec![pos_del.clone()]), Some(cap)).await;
+            assert_eq!(capped, cap.min(3), "cap {cap}");
+            let capped = rows_without_columns(filtered.clone(), Some(cap)).await;
+            assert_eq!(capped, cap.min(2), "cap {cap} over a filter");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_orc_read_that_needs_no_column_counts_the_rows_after_every_delete_and_filter() {
+        let tmp = TempDir::new().unwrap();
+        let path = orc_fixture_on_disk(&tmp);
+        let schema = orc_fixture_schema();
+        let pos_path = tmp.path().join("pos.parquet").to_string_lossy().to_string();
+        let pos_del = write_pos_delete_file(&pos_path, &path, &[1]);
+        let eq_path = tmp.path().join("eq.parquet").to_string_lossy().to_string();
+        let eq_del = write_eq_delete_file(&eq_path, &[3]);
+        let task =
+            |deletes: Vec<FileScanTaskDeleteFile>| orc_task(&path, schema.clone(), vec![], deletes);
+        assert_eq!(rows_without_columns(task(vec![]), None).await, 3);
+        assert_eq!(
+            rows_without_columns(task(vec![pos_del.clone()]), None).await,
+            2
+        );
+        assert_eq!(
+            rows_without_columns(task(vec![eq_del.clone()]), None).await,
+            2
+        );
+        let both = task(vec![pos_del.clone(), eq_del]);
+        assert_eq!(rows_without_columns(both, None).await, 1);
+        let mut filtered = task(vec![pos_del.clone()]);
+        filtered.predicate = greater_than(&schema, 1);
+        assert_eq!(rows_without_columns(filtered.clone(), None).await, 1);
+        for cap in [0, 1, 2, 9] {
+            let capped = rows_without_columns(task(vec![pos_del.clone()]), Some(cap)).await;
+            assert_eq!(capped, cap.min(2), "cap {cap}");
+            let capped = rows_without_columns(filtered.clone(), Some(cap)).await;
+            assert_eq!(capped, cap.min(1), "cap {cap} over a filter");
+        }
+    }
+
+    async fn rows_and_removed(task: FileScanTask) -> (usize, [u64; 4]) {
+        let metrics = ReadMetrics::new();
+        let tasks = Box::pin(futures::stream::iter(vec![Ok(task)])) as FileScanTaskStream;
+        let rows = ArrowReaderBuilder::new(FileIO::new_with_fs())
+            .with_read_metrics(Arc::clone(&metrics))
+            .build()
+            .read(tasks)
+            .expect("build scan stream")
+            .try_collect::<Vec<RecordBatch>>()
+            .await
+            .expect("collect scan batches")
+            .iter()
+            .map(RecordBatch::num_rows)
+            .sum();
+        let removed = [
+            ReadCounter::RowsRemovedPositionDeletes,
+            ReadCounter::RowsRemovedDeletionVectors,
+            ReadCounter::RowsRemovedEqualityDeletes,
+            ReadCounter::RowsRemovedResidual,
+        ]
+        .map(|counter| metrics.get(counter));
+        (rows, removed)
+    }
+
+    #[tokio::test]
+    async fn an_avro_or_orc_read_counts_the_rows_each_delete_and_the_filter_remove() {
+        let tmp = TempDir::new().unwrap();
+        let schema = test_schema();
+        let data_path = tmp.path().join("data.avro").to_string_lossy().to_string();
+        write_avro_data_file(
+            &data_path,
+            &schema,
+            &[
+                (10, Some("a")),
+                (20, Some("b")),
+                (30, Some("c")),
+                (40, Some("d")),
+                (50, Some("e")),
+                (60, Some("f")),
+            ],
+        );
+        let pos_path = tmp.path().join("avro-pos.parquet");
+        let pos_del = write_pos_delete_file(&pos_path.to_string_lossy(), &data_path, &[0, 1]);
+        let eq_path = tmp.path().join("avro-eq.parquet");
+        let eq_del = write_eq_delete_file(&eq_path.to_string_lossy(), &[20, 50]);
+        let mut task = avro_task(
+            &data_path,
+            schema.clone(),
+            vec![1, 2],
+            vec![pos_del, eq_del],
+        );
+        task.predicate = greater_than(&schema, 30);
+        assert_eq!(rows_and_removed(task).await, (2, [2, 0, 1, 1]));
+
+        let orc_path = orc_fixture_on_disk(&tmp);
+        let orc_schema = orc_fixture_schema();
+        let pos_path = tmp.path().join("orc-pos.parquet");
+        let pos_del = write_pos_delete_file(&pos_path.to_string_lossy(), &orc_path, &[2]);
+        let eq_path = tmp.path().join("orc-eq.parquet");
+        let eq_del = write_eq_delete_file(&eq_path.to_string_lossy(), &[1]);
+        let mut task = orc_task(
+            &orc_path,
+            orc_schema.clone(),
+            vec![1],
+            vec![pos_del, eq_del],
+        );
+        task.predicate = greater_than(&orc_schema, 2);
+        assert_eq!(rows_and_removed(task).await, (0, [1, 0, 1, 1]));
     }
 }
 #[cfg(test)]

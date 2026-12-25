@@ -20,17 +20,17 @@ pub mod commit_order;
 pub(crate) mod conform;
 #[cfg(test)]
 mod conform_relabel_tests;
-pub(crate) mod cow_affected;
 #[cfg(test)]
 mod dangling_dv_delete_tests;
 pub(crate) mod delete;
-pub(crate) mod delete_legacy_merge;
 #[cfg(test)]
 mod exact_count_tests;
+pub(crate) mod exact_filters;
 pub(crate) mod expr_to_predicate;
 pub(crate) mod file_groups;
 #[cfg(test)]
 mod file_groups_tests;
+pub(crate) mod lead_gate;
 #[cfg(test)]
 mod list_null_tests;
 pub(crate) mod metadata_scan;
@@ -47,18 +47,17 @@ pub(crate) mod row_lineage;
 pub(crate) mod scan;
 pub(crate) mod scan_helpers;
 pub(crate) mod scan_knobs;
-pub(crate) mod snapshot_target;
+pub(crate) mod scan_metrics;
 pub(crate) mod sort;
 #[cfg(test)]
 mod spark_fixture_tests;
 pub(crate) mod update;
 pub(crate) mod write;
 
-pub(crate) const DATA_FILES_COL_NAME: &str = "data_files";
-pub(crate) const WRITE_PARTITION_INDEX_COL_NAME: &str = "write_partition_index";
-
 pub use commit_order::DataFileCommitOrder;
 pub use file_groups::{SingleRewriteWriter, split_files_by_size};
+#[cfg(test)]
+pub(crate) use iceberg::dml::{DATA_FILES_COL_NAME, WRITE_PARTITION_INDEX_COL_NAME};
 pub use nothing_changed::CommitWhenNothingChanges;
 pub use operation_id::{IcebergOperationId, OperationIdReused, commit_operation_id};
 pub use project::project_with_partition;

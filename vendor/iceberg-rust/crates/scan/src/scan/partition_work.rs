@@ -34,7 +34,7 @@ use futures::{StreamExt, TryStreamExt, stream};
 use repark_iceberg_error::{Error, ErrorKind, Result};
 use repark_iceberg_format::spec::Struct;
 use repark_iceberg_io::FileIO;
-use repark_iceberg_read::arrow::{ArrowReaderBuilder, TableFooterCache};
+use repark_iceberg_read::arrow::{ArrowReaderBuilder, ReadMetrics, TableFooterCache};
 use repark_iceberg_read::scan::task::FileScanTask;
 
 use super::task_group::CombinedScanTask;
@@ -229,18 +229,54 @@ pub fn stream_partition_work(
     row_selection_enabled: bool,
     footer_cache: Option<TableFooterCache>,
 ) -> Result<ArrowRecordBatchStream> {
+    stream_partition_work_with_metrics(
+        file_io,
+        work,
+        data_file_concurrency,
+        batch_size,
+        row_group_filtering_enabled,
+        row_selection_enabled,
+        footer_cache,
+        None,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn stream_partition_work_with_metrics(
+    file_io: FileIO,
+    work: &PartitionWork,
+    data_file_concurrency: usize,
+    batch_size: Option<usize>,
+    row_group_filtering_enabled: bool,
+    row_selection_enabled: bool,
+    footer_cache: Option<TableFooterCache>,
+    read_metrics: Option<Arc<ReadMetrics>>,
+    row_cap: Option<usize>,
+) -> Result<ArrowRecordBatchStream> {
+    if row_cap.is_some() && work.filter_mode() == ScanFilterMode::FilePruneOnly {
+        return Err(Error::new(
+            ErrorKind::DataInvalid,
+            "partition work planned file-prune-only keeps every row of each file for a write, so \
+             it cannot stop at a row cap",
+        ));
+    }
     let tasks: Vec<FileScanTask> = work.tasks().cloned().collect();
     let task_stream = Box::pin(stream::iter(tasks.into_iter().map(Ok)));
 
     let mut builder = ArrowReaderBuilder::new(file_io)
         .with_data_file_concurrency_limit(data_file_concurrency.max(1))
         .with_row_group_filtering_enabled(row_group_filtering_enabled)
-        .with_row_selection_enabled(row_selection_enabled);
+        .with_row_selection_enabled(row_selection_enabled)
+        .with_row_cap(row_cap);
     if let Some(cache) = footer_cache {
         builder = builder.with_footer_cache(cache);
     }
     if let Some(bs) = batch_size {
         builder = builder.with_batch_size(bs.max(1));
+    }
+    if let Some(metrics) = read_metrics {
+        builder = builder.with_read_metrics(metrics);
     }
     builder.build().read(task_stream)
 }
@@ -267,11 +303,20 @@ pub async fn plan_partition_work_from_scan(
         }
     };
 
-    let groups: Vec<CombinedScanTask> = scan.plan_tasks().await?.try_collect().await?;
     let plan = scan.plan_context.as_ref();
     let field_ids = plan
         .map(|context| context.field_ids.as_slice())
         .unwrap_or(&[]);
+    if scan.split_config.split_size > 0
+        && scan.split_config.split_lookback > 0
+        && super::balance::balances(t, filter_mode == ScanFilterMode::Residual, field_ids)
+    {
+        let tasks: Vec<FileScanTask> = scan.plan_files().await?.try_collect().await?;
+        let groups =
+            super::balance::balanced_groups(&tasks, t, scan.split_config.split_open_file_cost);
+        return Ok(assign_partition_work(snapshot_id, filter_mode, groups, t));
+    }
+    let groups: Vec<CombinedScanTask> = scan.plan_tasks().await?.try_collect().await?;
     let groups = super::bin_pack::expand_groups_for_target(
         groups,
         t,
@@ -324,7 +369,8 @@ impl TableScan {
         let mut configured = builder
             .with_data_file_concurrency_limit(self.concurrency_limit_data_files)
             .with_row_group_filtering_enabled(self.row_group_filtering_enabled)
-            .with_row_selection_enabled(self.row_selection_enabled);
+            .with_row_selection_enabled(self.row_selection_enabled)
+            .with_row_cap(self.row_cap);
         if let Some(cache) = self.footer_cache.clone() {
             configured = configured.with_footer_cache(cache);
         }
@@ -637,12 +683,36 @@ mod tests {
             assert_eq!(parts.len(), group_count);
         }
 
-        let planned: HashSet<_> = groups
-            .iter()
-            .flat_map(|g| g.tasks().iter().map(FileScanTaskId::from_task))
-            .collect();
-        // Pin 2 structural cover at range grain
-        assert_partition_cover(&planned, &parts).expect("pin 2 cover");
+        fn byte_spans<'a>(
+            tasks: impl Iterator<Item = &'a FileScanTask>,
+        ) -> HashMap<String, Vec<(u64, u64)>> {
+            let mut spans: HashMap<String, Vec<(u64, u64)>> = HashMap::new();
+            for task in tasks {
+                spans
+                    .entry(task.data_file_path.to_string())
+                    .or_default()
+                    .push((task.start, task.start + task.length));
+            }
+            for windows in spans.values_mut() {
+                windows.sort_unstable();
+                let mut merged: Vec<(u64, u64)> = Vec::new();
+                for (start, end) in windows.drain(..) {
+                    match merged.last_mut() {
+                        Some(last) if last.1 == start => last.1 = end,
+                        Some(last) => {
+                            assert!(last.1 < start, "pin 2: overlapping windows");
+                            merged.push((start, end));
+                        }
+                        None => merged.push((start, end)),
+                    }
+                }
+                *windows = merged;
+            }
+            spans
+        }
+        let planned = byte_spans(groups.iter().flat_map(|g| g.tasks().iter()));
+        let assigned = byte_spans(parts.iter().flat_map(|work| work.tasks()));
+        assert_eq!(assigned, planned, "pin 2 cover");
         for i in 0..parts.len() {
             for j in (i + 1)..parts.len() {
                 assert!(
@@ -756,6 +826,68 @@ mod tests {
                  non-coverage annotation on the pin above is stale"
             );
         }
+    }
+
+    async fn capped_values(
+        file_io: FileIO,
+        work: &PartitionWork,
+        cap: Option<usize>,
+    ) -> Result<Vec<i64>> {
+        let stream = stream_partition_work_with_metrics(
+            file_io, work, 1, None, true, false, None, None, cap,
+        )?;
+        let batches: Vec<arrow_array::RecordBatch> = stream.try_collect().await?;
+        Ok(batches
+            .iter()
+            .flat_map(|batch| {
+                let column = batch
+                    .column(0)
+                    .as_any()
+                    .downcast_ref::<arrow_array::Int64Array>()
+                    .expect("x is Int64");
+                column.values().to_vec()
+            })
+            .collect())
+    }
+
+    #[tokio::test]
+    async fn a_capped_partition_returns_its_first_rows_and_a_write_partition_refuses_a_cap() {
+        use crate::scan::tests::TableTestFixture;
+
+        let mut fixture = TableTestFixture::new();
+        fixture.setup_manifest_files().await;
+        let scan = fixture.table.scan().build().expect("scan");
+        let parts = scan.plan_partition_work(1).await.expect("T=1");
+        assert_eq!(parts.len(), 1);
+        let file_io = fixture.table.file_io().clone();
+        let all = capped_values(file_io.clone(), &parts[0], None)
+            .await
+            .expect("uncapped");
+        assert!(all.len() > 5, "the fixture holds more than five rows");
+        for cap in [0, 1, 5, all.len(), all.len() + 7] {
+            let some = capped_values(file_io.clone(), &parts[0], Some(cap))
+                .await
+                .expect("capped");
+            assert_eq!(some, all[..cap.min(all.len())].to_vec(), "cap {cap}");
+        }
+        let write = PartitionWork {
+            snapshot_id: parts[0].snapshot_id(),
+            filter_mode: ScanFilterMode::FilePruneOnly,
+            groups: parts[0].groups().to_vec(),
+        };
+        let refused = capped_values(file_io.clone(), &write, Some(3))
+            .await
+            .expect_err("a write partition must refuse a cap");
+        assert!(
+            refused.to_string().contains("cannot stop at a row cap"),
+            "{refused}"
+        );
+        assert_eq!(
+            capped_values(file_io, &write, None)
+                .await
+                .expect("uncapped write"),
+            all
+        );
     }
 
     /// Pin 4: T=1 assigns all work to a single partition (legal N=1 form).

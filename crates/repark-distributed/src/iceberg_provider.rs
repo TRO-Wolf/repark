@@ -15,7 +15,7 @@ use repark_core::{CatalogKind, CatalogSpec, Error, Result, engine_err};
 use crate::predicate_expr::{decode_expr, encode_expr, predicate_to_expr};
 
 pub(crate) const MAGIC: &[u8; 4] = b"RPIC";
-const CODEC_VERSION: u8 = 2;
+const CODEC_VERSION: u8 = 3;
 const MAX_ITEM_BYTES: usize = 1_048_576;
 const KIND_GLUE: u8 = 0;
 const KIND_S3_TABLES: u8 = 1;
@@ -34,6 +34,7 @@ pub struct IcebergScanSpec {
     pub projection: Option<Vec<String>>,
     pub filters: Vec<String>,
     pub filter_expr_bytes: Vec<Vec<u8>>,
+    pub limit: Option<usize>,
 }
 
 impl IcebergScanSpec {
@@ -52,6 +53,7 @@ impl IcebergScanSpec {
             projection,
             filters,
             filter_expr_bytes: Vec::new(),
+            limit: None,
         }
     }
 
@@ -92,6 +94,7 @@ impl IcebergScanSpec {
             projection,
             filters: Vec::new(),
             filter_expr_bytes,
+            limit: scan.limit(),
         })
     }
 
@@ -113,6 +116,7 @@ impl IcebergScanSpec {
             }
         }
         write_bytes_list(&mut buffer, &self.wire_filter_bytes())?;
+        write_optional_count(&mut buffer, self.limit)?;
         Ok(buffer)
     }
 
@@ -146,6 +150,7 @@ impl IcebergScanSpec {
             }
         };
         let raw_filters = read_bytes_list(bytes, &mut cursor)?;
+        let limit = read_optional_count(bytes, &mut cursor)?;
         if cursor != bytes.len() {
             return Err(codec_err(format!(
                 "Iceberg scan spec has {} trailing byte(s)",
@@ -165,6 +170,7 @@ impl IcebergScanSpec {
             projection,
             filters,
             filter_expr_bytes,
+            limit,
         })
     }
 
@@ -195,10 +201,18 @@ impl IcebergScanSpec {
         let df_schema = DFSchema::try_from(schema.as_ref().clone()).map_err(engine_err)?;
         let filters = self.scan_filter_exprs(context, &df_schema)?;
         let state = context.state();
-        provider
+        let plan = provider
             .scan(&state, projection.as_ref(), &filters, None)
             .await
-            .map_err(engine_err)
+            .map_err(engine_err)?;
+        match self.limit {
+            None => Ok(plan),
+            Some(limit) => plan.with_fetch(Some(limit)).ok_or_else(|| {
+                codec_err(format!(
+                    "the Iceberg scan refused the limit {limit} of its scan spec"
+                ))
+            }),
+        }
     }
 
     #[allow(clippy::missing_errors_doc)]
@@ -415,6 +429,19 @@ fn write_props(buffer: &mut Vec<u8>, props: &HashMap<String, String>) -> Result<
     Ok(())
 }
 
+fn write_optional_count(buffer: &mut Vec<u8>, value: Option<usize>) -> Result<()> {
+    match value {
+        None => buffer.push(0),
+        Some(count) => {
+            let count = u64::try_from(count)
+                .map_err(|_| codec_err(format!("Iceberg scan spec limit {count} exceeds u64")))?;
+            buffer.push(1);
+            buffer.extend_from_slice(&count.to_le_bytes());
+        }
+    }
+    Ok(())
+}
+
 fn write_optional_i64(buffer: &mut Vec<u8>, value: Option<i64>) {
     match value {
         None => buffer.push(0),
@@ -566,6 +593,24 @@ fn read_props(bytes: &[u8], cursor: &mut usize) -> Result<HashMap<String, String
     Ok(props)
 }
 
+fn read_optional_count(bytes: &[u8], cursor: &mut usize) -> Result<Option<usize>> {
+    match read_u8(bytes, cursor)? {
+        0 => Ok(None),
+        1 => {
+            let slice = read_exact(bytes, cursor, 8)?;
+            let mut raw = [0_u8; 8];
+            raw.copy_from_slice(slice);
+            let count = u64::from_le_bytes(raw);
+            usize::try_from(count)
+                .map(Some)
+                .map_err(|_| codec_err(format!("Iceberg scan spec limit {count} exceeds usize")))
+        }
+        flag => Err(codec_err(format!(
+            "Iceberg scan spec limit flag {flag} is not 0 or 1"
+        ))),
+    }
+}
+
 fn read_optional_i64(bytes: &[u8], cursor: &mut usize) -> Result<Option<i64>> {
     match read_u8(bytes, cursor)? {
         0 => Ok(None),
@@ -612,11 +657,19 @@ async fn parquet_plan_for_schema(
     context: &SessionContext,
     files: &[String],
     schema: SchemaRef,
+    filters: Vec<Expr>,
+    limit: Option<usize>,
 ) -> Result<Arc<dyn ExecutionPlan>> {
-    let frame = context
+    let mut frame = context
         .read_parquet(files.to_vec(), ParquetReadOptions::default())
         .await
         .map_err(engine_err)?;
+    for filter in filters {
+        frame = frame.filter(filter).map_err(engine_err)?;
+    }
+    if limit.is_some() {
+        frame = frame.limit(0, limit).map_err(engine_err)?;
+    }
     let names: Vec<String> = schema
         .fields()
         .iter()
@@ -657,18 +710,27 @@ async fn replace_iceberg_scans(
     context: &SessionContext,
     files: &[String],
 ) -> Result<Arc<dyn ExecutionPlan>> {
-    let schema = first_named_schema(plan.as_ref(), ICEBERG_TABLE_SCAN).ok_or_else(|| {
-        codec_err("Iceberg table scan vanished while rewriting file groups".to_owned())
-    })?;
-    let replacement = parquet_plan_for_schema(context, files, schema).await?;
+    let (schema, filters, limit) = first_named_schema(plan.as_ref(), ICEBERG_TABLE_SCAN)
+        .ok_or_else(|| {
+            codec_err("Iceberg table scan vanished while rewriting file groups".to_owned())
+        })?;
+    let replacement = parquet_plan_for_schema(context, files, schema, filters, limit).await?;
     replace_named_leaves(plan, replacement)
 }
 
-fn first_named_schema(root: &dyn ExecutionPlan, name: &str) -> Option<SchemaRef> {
+fn first_named_schema(
+    root: &dyn ExecutionPlan,
+    name: &str,
+) -> Option<(SchemaRef, Vec<Expr>, Option<usize>)> {
     let mut stack: Vec<&dyn ExecutionPlan> = vec![root];
     while let Some(node) = stack.pop() {
         if node.name() == name {
-            return Some(node.schema());
+            let scan = node.downcast_ref::<IcebergTableScan>();
+            let filters = scan
+                .map(|scan| scan.exact_filters().to_vec())
+                .unwrap_or_default();
+            let limit = scan.and_then(IcebergTableScan::limit);
+            return Some((node.schema(), filters, limit));
         }
         for child in node.children() {
             stack.push(child.as_ref());

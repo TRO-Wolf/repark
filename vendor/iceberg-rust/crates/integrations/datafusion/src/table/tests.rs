@@ -258,6 +258,7 @@ async fn test_pin13_off_switch_forces_n1_with_target_partitions_gt1() {
         multi_partition_scan: false,
         data_file_concurrency: 8,
         row_selection_enabled: true,
+        read_batch_size: 0,
     });
     let ctx = SessionContext::new_with_config(config);
     ctx.register_table("test_table", Arc::new(provider))
@@ -369,6 +370,7 @@ async fn test_pin1_pin5_multi_file_partitioning_and_limit() {
         multi_partition_scan: true,
         data_file_concurrency: 4,
         row_selection_enabled: true,
+        read_batch_size: 0,
     });
     let ctx = SessionContext::new_with_config(config);
     ctx.register_table("test_table", Arc::new(provider))
@@ -419,7 +421,11 @@ async fn test_pin1_pin5_multi_file_partitioning_and_limit() {
         n > 1,
         "pin 1: multi-file + tiny split props must yield N>1, got N={n}"
     );
-    assert_eq!(scan.limit(), None, "pin 5: provider limit demoted when N>1");
+    assert_eq!(
+        scan.limit(),
+        Some(2),
+        "pin 5: each partition stops at the limit, and the node above keeps it on the whole"
+    );
     assert!(
         scan.properties().output_partitioning().partition_count() > 1,
         "pin 1: UnknownPartitioning(N>1)"
@@ -670,9 +676,13 @@ async fn test_limit_pushdown_static_provider() {
 
     assert_eq!(
         iceberg_scan.limit(),
-        Some(10),
-        "Limit should be set to 10 in the scan plan"
+        None,
+        "the provider leaves the cap to with_fetch"
     );
+    let capped = scan_plan
+        .with_fetch(Some(10))
+        .expect("a read scan takes a cap");
+    assert_eq!(capped.fetch(), Some(10), "with_fetch caps the scan at 10");
 }
 
 #[tokio::test]
@@ -697,9 +707,13 @@ async fn test_limit_pushdown_catalog_backed_provider() {
 
     assert_eq!(
         iceberg_scan.limit(),
-        Some(5),
-        "Limit should be set to 5 in the scan plan"
+        None,
+        "the provider leaves the cap to with_fetch"
     );
+    let capped = scan_plan
+        .with_fetch(Some(5))
+        .expect("a read scan takes a cap");
+    assert_eq!(capped.fetch(), Some(5), "with_fetch caps the scan at 5");
 }
 
 pub(super) enum SchemaOp<'a> {

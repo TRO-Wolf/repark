@@ -2,10 +2,11 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use arrow::array::timezone::Tz;
 use arrow::array::{Array, ArrayRef, BooleanArray, Float64Array, TimestampMicrosecondArray};
 use arrow::compute::cast;
 use arrow::datatypes::{DataType, TimeUnit};
-use chrono::NaiveDate;
+use chrono::{Datelike, NaiveDate, NaiveTime};
 use datafusion::common::Result;
 use datafusion::error::DataFusionError;
 use datafusion::logical_expr::{
@@ -18,7 +19,10 @@ use super::{
     plan_error, resolve_session_zone,
 };
 use crate::ansi::spark_ansi_enabled_from_options;
-use crate::datetime::local_datetime_from_micros;
+use crate::datetime::{
+    datetime_from_micros, local_datetime_from_micros, micros_from_local_datetime,
+};
+use crate::spark_string_timestamp::{StringCastFailure, cast_strings_to_ltz, is_string_type};
 
 #[must_use]
 pub fn functions() -> Vec<Arc<ScalarUDF>> {
@@ -107,11 +111,11 @@ impl ScalarUDFImpl for MonthsBetween {
             } else {
                 true
             };
-            let first = nullable_wall(&arrays[0], row, zone, ansi)?;
-            let second = nullable_wall(&arrays[1], row, zone, ansi)?;
+            let first = day_seconds(&arrays[0], row, zone, ansi)?;
+            let second = day_seconds(&arrays[1], row, zone, ansi)?;
             match (first, second) {
                 (Some(first), Some(second)) => {
-                    values.push(Some(months_between_walls(&first, &second, round)));
+                    values.push(Some(months_between_days(&first, &second, round)));
                 }
                 _ => values.push(None),
             }
@@ -141,42 +145,105 @@ fn round_argument(array: &dyn Array, row: usize) -> Result<Option<bool>> {
     }
 }
 
-fn months_between_walls(first: &WallFields, second: &WallFields, round: bool) -> f64 {
-    if first.year == second.year
-        && first.month == second.month
-        && first.day == second.day
-        && first.day_micros == second.day_micros
-    {
-        return 0.0;
+struct DaySeconds {
+    year: i32,
+    month: u32,
+    day: u32,
+    seconds: i64,
+}
+
+fn day_seconds(array: &ArrayRef, row: usize, zone: Tz, ansi: bool) -> Result<Option<DaySeconds>> {
+    if array.is_null(row) {
+        return Ok(None);
     }
+    let instant = match array.data_type() {
+        DataType::Timestamp(_, Some(_)) => timestamp_micros(array, row)?,
+        DataType::Timestamp(_, None) => {
+            let wall = timestamp_micros(array, row)?.and_then(datetime_from_micros);
+            wall.and_then(|wall| micros_from_local_datetime(wall, zone, None))
+        }
+        data_type if is_string_type(data_type) => {
+            let failure = if ansi {
+                StringCastFailure::Raise
+            } else {
+                StringCastFailure::Null
+            };
+            let one = array.slice(row, 1);
+            timestamp_micros(&cast_strings_to_ltz(&one, zone, failure)?, 0)?
+        }
+        _ => {
+            return Ok(
+                nullable_wall(array.as_ref(), row, zone, ansi)?.map(|wall| DaySeconds {
+                    year: wall.year,
+                    month: wall.month,
+                    day: wall.day,
+                    seconds: wall.day_micros / super::MICROS_PER_SECOND,
+                }),
+            );
+        }
+    };
+    let Some(instant) = instant else {
+        return Ok(None);
+    };
+    let Some(local) = local_datetime_from_micros(instant, zone) else {
+        return Ok(None);
+    };
+    let date = local.date();
+    let Some(start) = micros_from_local_datetime(date.and_time(NaiveTime::MIN), zone, None) else {
+        return Ok(None);
+    };
+    Ok(Some(DaySeconds {
+        year: date.year(),
+        month: date.month(),
+        day: date.day(),
+        seconds: (instant - start) / super::MICROS_PER_SECOND,
+    }))
+}
+
+fn timestamp_micros(array: &ArrayRef, row: usize) -> Result<Option<i64>> {
+    if array.is_null(row) {
+        return Ok(None);
+    }
+    let micros = cast(
+        array.as_ref(),
+        &DataType::Timestamp(TimeUnit::Microsecond, None),
+    )
+    .map_err(|_| exec_error("timestamp cast failed".to_string()))?;
+    let micros = micros
+        .as_any()
+        .downcast_ref::<TimestampMicrosecondArray>()
+        .ok_or_else(|| exec_error("timestamp cast failed".to_string()))?;
+    Ok(Some(micros.value(row)))
+}
+
+fn java_round(value: f64) -> f64 {
+    let floor = value.floor();
+    if value - floor >= 0.5 {
+        floor + 1.0
+    } else {
+        floor
+    }
+}
+
+fn months_between_days(first: &DaySeconds, second: &DaySeconds, round: bool) -> f64 {
     let months =
         i64::from(first.year - second.year) * 12 + i64::from(first.month) - i64::from(second.month);
+    #[allow(clippy::cast_precision_loss)]
+    let month_diff = months as f64;
     if first.day == second.day
         || (is_last_day(first.year, first.month, first.day)
             && is_last_day(second.year, second.month, second.day))
     {
-        #[allow(clippy::cast_precision_loss)]
-        return months as f64;
+        return month_diff;
     }
+    let seconds_diff =
+        (i64::from(first.day) - i64::from(second.day)) * 86_400 + first.seconds - second.seconds;
     #[allow(clippy::cast_precision_loss)]
-    let micros_span = (first.day_micros - second.day_micros) as f64 / 86_400_000_000.0;
-    #[allow(clippy::cast_precision_loss)]
-    let (whole, day_span) = if first.day > second.day {
-        (
-            months as f64,
-            f64::from(first.day - second.day) + micros_span,
-        )
-    } else {
-        (
-            (months - 1) as f64,
-            f64::from(31 + first.day - second.day) + micros_span,
-        )
-    };
-    let value = whole + day_span / 31.0;
+    let diff = month_diff + seconds_diff as f64 / 2_678_400.0;
     if round {
-        (value * 1e8).round() / 1e8
+        java_round(diff * 1e8) / 1e8
     } else {
-        value
+        diff
     }
 }
 
@@ -439,6 +506,127 @@ mod tests {
             }
         }
         out
+    }
+
+    fn planned_with(ansi: bool, zone: &str) -> SessionContext {
+        let config = crate::ansi::with_spark_ansi_config(SessionConfig::new(), ansi);
+        let config = crate::session_time_zone::with_session_time_zone(config, zone);
+        let ctx = crate::spark_type_planner::planned_context(config);
+        crate::register_all(&ctx);
+        for rule in crate::analyzer_rules() {
+            ctx.add_analyzer_rule(rule);
+        }
+        ctx
+    }
+
+    async fn float(ctx: &SessionContext, sql: &str) -> f64 {
+        let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
+        datafusion::arrow::array::AsArray::as_primitive::<
+            datafusion::arrow::datatypes::Float64Type,
+        >(batches[0].column(0))
+        .value(0)
+    }
+
+    #[tokio::test]
+    async fn months_between_counts_elapsed_whole_seconds_since_the_local_midnight() {
+        for ansi in [true, false] {
+            for (zone, sql, want) in [
+                (
+                    "America/Los_Angeles",
+                    "SELECT months_between(TIMESTAMP'2024-11-03 23:00:00', TIMESTAMP'2024-02-29 00:00:00', false)",
+                    8.193_548_387_096_774,
+                ),
+                (
+                    "America/Los_Angeles",
+                    "SELECT months_between(TIMESTAMP'2024-03-10 23:00:00', TIMESTAMP'2024-02-29 00:00:00', false)",
+                    0.416_666_666_666_666_63,
+                ),
+                (
+                    "America/Los_Angeles",
+                    "SELECT months_between(TIMESTAMP'2024-03-10 23:00:00', TIMESTAMP'2024-02-29 00:00:00')",
+                    0.416_666_67,
+                ),
+                (
+                    "America/Los_Angeles",
+                    "SELECT months_between(TIMESTAMP_NTZ'2024-03-10 02:30:00', TIMESTAMP_NTZ'2024-02-29 00:00:00', false)",
+                    0.390_456_989_247_311_87,
+                ),
+                (
+                    "America/Los_Angeles",
+                    "SELECT months_between(TIMESTAMP_NTZ'2024-11-03 01:30:00', TIMESTAMP_NTZ'2024-02-29 00:00:00', false)",
+                    8.163_306_451_612_904,
+                ),
+                (
+                    "America/Los_Angeles",
+                    "SELECT months_between(TIMESTAMP'2100-11-07 23:00:00', TIMESTAMP'2100-10-01 00:00:00', false)",
+                    1.225_806_451_612_903_2,
+                ),
+                (
+                    "America/Los_Angeles",
+                    "SELECT months_between(TIMESTAMP'2100-03-14 23:00:00', TIMESTAMP'2100-02-28 00:00:00', false)",
+                    0.577_956_989_247_311_8,
+                ),
+                (
+                    "America/Los_Angeles",
+                    "SELECT months_between(TIMESTAMP'2024-03-31 23:59:59', TIMESTAMP'2024-02-29 01:00:00', false)",
+                    1.0,
+                ),
+                (
+                    "UTC",
+                    "SELECT months_between(TIMESTAMP'2024-01-15 10:00:00.5', TIMESTAMP'2024-02-01 00:00:00.7', false)",
+                    -0.534_946_236_559_139_8,
+                ),
+                (
+                    "UTC",
+                    "SELECT months_between(TIMESTAMP'1969-12-31 23:59:59.5', TIMESTAMP'1970-01-15 00:00:00', false)",
+                    -0.451_613_276_583_034_63,
+                ),
+                (
+                    "UTC",
+                    "SELECT months_between('2024-01-01T03:04:05+05:30', '2024-02-15 00:00:00', false)",
+                    -1.454_881_645_758_662,
+                ),
+                (
+                    "UTC",
+                    "SELECT months_between(DATE'2024-01-10', TIMESTAMP'2024-02-15 12:00:00', false)",
+                    -1.177_419_354_838_709_7,
+                ),
+                (
+                    "UTC",
+                    "SELECT months_between(TIMESTAMP'2024-03-15 00:00:00', TIMESTAMP'2024-01-14 12:00:00')",
+                    2.016_129_03,
+                ),
+                (
+                    "UTC",
+                    "SELECT months_between(TIMESTAMP'2024-01-14 12:00:00', TIMESTAMP'2024-03-15 00:00:00')",
+                    -2.016_129_03,
+                ),
+                (
+                    "UTC",
+                    "SELECT months_between(TIMESTAMP'9999-12-31 23:59:59', TIMESTAMP'0001-01-01 00:00:00', false)",
+                    119_987.999_999_626_64,
+                ),
+                (
+                    "UTC",
+                    "SELECT months_between(TIMESTAMP'2100-07-10 12:00:00', TIMESTAMP'1900-02-28 06:30:00')",
+                    2_404.426_747_31,
+                ),
+                (
+                    "Asia/Kolkata",
+                    "SELECT months_between('2024-01-01T03:04:05+05:30', '2024-02-15 00:00:00', false)",
+                    -1.447_489_172_640_382_2,
+                ),
+                (
+                    "Asia/Kolkata",
+                    "SELECT months_between(TIMESTAMP'1945-10-14 12:00:00', TIMESTAMP'1945-10-20 00:00:00', false)",
+                    -0.177_419_354_838_709_7,
+                ),
+            ] {
+                let ctx = planned_with(ansi, zone);
+                let got = float(&ctx, sql).await;
+                assert_eq!(got.to_bits(), f64::to_bits(want), "{zone}: {sql}: {got}");
+            }
+        }
     }
 
     #[tokio::test]

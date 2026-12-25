@@ -2,9 +2,10 @@ use std::collections::HashMap;
 use std::hash::BuildHasher;
 use std::sync::Arc;
 
+use iceberg::TableMetadataCache;
 use iceberg::arrow::ParquetFooterCache;
+pub(crate) use iceberg::cache_credential::cache_credential_context;
 use iceberg::memory::MemoryCatalogBuilder;
-use iceberg::{CacheScope, TableMetadataCache};
 use iceberg_catalog_glue::GlueCatalogBuilder;
 use iceberg_catalog_s3tables::S3TablesCatalogBuilder;
 
@@ -76,15 +77,6 @@ impl CacheWiredBuilder for S3TablesCatalogBuilder {
     fn wire_credential_context(self, context: String) -> Self {
         self.with_cache_credential_context(context)
     }
-}
-
-#[must_use]
-pub(crate) fn cache_credential_context<S: BuildHasher>(
-    props: &HashMap<String, String, S>,
-) -> Option<String> {
-    let props: HashMap<String, String> =
-        props.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
-    CacheScope::credential_context_from_props(&props)
 }
 
 #[must_use]

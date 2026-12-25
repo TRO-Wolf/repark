@@ -5607,6 +5607,60 @@ still open is `isModifiable`.
 
   A user opts back in with the specific key; `datafusion.optimizer.enable_dynamic_filter_pushdown = true`, which
   DataFusion applies to all four dynamic-filter keys, is refused.
+
+  Since 2026-12-24 a RePark session turns DataFusion's join dynamic filter off by default as well
+  (`datafusion.optimizer.enable_join_dynamic_filter_pushdown = false`, `df_guards.rs`). DataFusion 54.1.0 fills
+  that filter with the bounds of the build side's keys, which never hold NULL, and hands it to the probe side's
+  Parquet scan whatever the join's NULL equality (`hash_join/exec.rs:842-848` reads the join type and the switch
+  only). A row group whose key is all NULL is then pruned, although `INTERSECT`, `EXCEPT` and a null-safe join
+  match NULL to NULL. Measured over Parquet files with such a row group, on the published 1.5.13 and on
+  `staging`: `INTERSECT` lost its NULL row and `EXCEPT` returned a row too many on both doors (the frame's
+  `intersect` and `subtract` too), `INSERT ... SELECT ... INTERSECT` into an Iceberg table stored 2 rows where
+  Spark stores 3, and on the native door `IS NOT DISTINCT FROM` joins answered 20 rows where 1,020 are due.
+  Iceberg tables as inputs were right, because the Iceberg scan takes no dynamic filter; `INTERSECT ALL`,
+  `EXCEPT ALL` and the Spark door's `<=>` joins were right too. With the switch off every cell answers as
+  Spark 4.1.2 does *(oracle: measured live 2026-12-24)*. Pins: `session/tests/df_guard.rs` and
+  `python/repark/tests/sql/test_join_filter_null_keys_1.py`. The switch costs the pruning of Parquet files by
+  join keys. Measured on a release build, the filter on against off: TPC-H at scale 10 over Parquet files takes
+  the same time (19.4 s and 19.5 s summed over the 22 queries; Q9 reads 4 % more and Q18 35 % more, the other
+  20 read the same); a join of the 60-million-row `lineitem` file, which lies in the order of its join key, to
+  a thousand neighbouring keys chosen by another column reads 232 MB where it read 4 MB and takes 0.18 to
+  0.22 s where it took 0.04 to 0.05 s. A user opts back in with the specific key. `RESET` of that key, or of
+  the umbrella key, by name returns the engine to DataFusion's default, which is on, and the wrong rows with
+  it (measured on both doors; a bare `RESET`, `RESET ALL` and `spark.conf.unset` leave the filter off): card
+  NAN-MINMAX-RESET-1. Restoring the filter for joins that do not match NULL is open.
+
+  Since 2026-12-24 a RePark session also keeps DataFusion from pushing a limit below a window
+  (`datafusion.optimizer.enable_window_limits = false`, `df_guards.rs`). Two rules of DataFusion 54.1.0 meet
+  there. For a `ROWS` frame whose end is not `UNBOUNDED FOLLOWING`, the first gives the sort below the window
+  the limit as a fetch, grown by the rows the frame reads ahead. The second (`enable_topk_repartition`)
+  copies a sort that has a fetch to the input side of the hash repartition under it, where it runs once for
+  each input partition and keeps that partition's first rows over all keys. That serves one top-N over the
+  whole result and not a window: a window partition can receive some of its rows and not the rows between
+  them, and a `LIMIT` without `ORDER BY` returns rows whose window value lost rows. Measured on the
+  published 1.5.13 and on `staging`, on both doors, over two Parquet files:
+  `sum(id) OVER (PARTITION BY k ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) ... LIMIT 9` returned
+  wrong sums in 1 to 5 of every 10 runs, a `FOLLOWING` frame and a running `ROWS UNBOUNDED PRECEDING` sum the
+  same, and so did `limit`, `take`, `head` and `toPandas` of a frame with `rowsBetween`. Through the
+  DataFrame API it is wider: `row_number`, `rank`, `lag` and a `sum` over
+  `Window.partitionBy(...).orderBy(...)` with no `rowsBetween` were wrong under `limit(9)` in 6 to 10 of 20
+  runs on four processors (1.5.13). Over Iceberg tables the SQL statement was wrong in 8 and 9 of 12 runs,
+  and on `staging` ten runs of `INSERT ... SELECT ... LIMIT 9` into an Iceberg table stored 24 wrong sums
+  of 90. The statement without the limit was right, and so were, in SQL, `row_number`, `lag`, `lead` and a
+  running sum with their default frame; a window without `PARTITION BY`; an input read as one partition;
+  the `ta` indicators; and `show()`. With either switch off alone the four `ROWS` frames are right (30 runs
+  each on four processors); RePark turns off the first, so that no sort below a window carries a fetch for
+  another rule to copy. Every cell then gives the values Spark 4.1.2 gives
+  *(oracle: measured live 2026-12-24)*. Pins: `session/tests/df_guard.rs` and
+  `python/repark/tests/session/test_window_limit_frames_1.py`. What it costs, measured on a release build
+  with the switch on against off: a moving sum under `LIMIT 20` takes 0.22 s where it took 0.10 s over 15
+  million rows, and 0.53 s and 4.2 GiB where it took 0.13 s and 1.4 GiB over 60 million; a window without
+  `PARTITION BY`, which was right, loses the shortcut too (0.14 s where it took 0.06 s). A user opts back in
+  with the key. `RESET` of the key by name returns the engine to DataFusion's default, which is on, and the
+  wrong values with it (measured on both doors; on the Spark door a bare `RESET`, `RESET ALL` and
+  `spark.conf.unset` leave it off): card NAN-MINMAX-RESET-1. Keeping the limit and turning off only the copy
+  under the repartition is open: it first needs proof that nothing else reads the fetch of a sort below a
+  window as one top-N over the whole result.
 - **spark** — Spark 4.1.2 reads the NaN rows of the same files, answers `max` NaN and `min` 1.0, and writes the NaN
   rows back. *(oracle: measured live 2026-11-13, `task/wo/nan-minmax-1/evidence/step0/`.)*
 - **Still unlike Spark** (each cell below that main answered as Spark did, it answered so only by reading NaN as a
@@ -16018,39 +16072,77 @@ Shared roster pin for every heading:
   knob was accepted and ignored. Scope narrowed 2026-09-06 (round 2): the exactness
   claim holds on the pinned frame matrix (`FN-APPROXPCT-ORDER-1`).
 
-### WIN-SLIDE-FLOAT-1 — a retracting sliding `sum` / `avg` loses a summand Spark's re-scan keeps
+### WIN-SLIDE-FLOAT-1 — a moving frame's running state is not its rows: residue, NaN, ∞, cancellation and stale state, stored by INSERT
 
-- **repark** — DataFusion evaluates a sliding `sum` / `avg` by **retraction**: it adds the entering
-  rows to a running accumulator and subtracts the leaving ones. Catastrophic cancellation therefore
-  survives into the answer. On `v = [1e16, 1.0, 1.0, 1e16, 1.0, 1.0]` over
-  `ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`, `sum(v)` is
-  `(1e16, 1e16, 0.0, 1e16, 1e16, 0.0)` and `avg(v)` is
-  `(1e16, 5e15, 0.0, 5e15, 5e15, 0.0)`: the third frame is `[1.0, 1.0]`, but adding `1.0` to a
-  running `1e16` and then subtracting `1e16` leaves `0.0`.
-- **Apache Spark** — re-scans every frame, so the same cells are `2.0` and `1.0`:
-  `sum` `(1e16, 1e16, 2.0, 1e16, 1e16, 2.0)`, `avg` `(1e16, 5e15, 1.0, 5e15, 5e15, 1.0)`.
-  *(oracle: live PySpark 4.1.2, 2026-09-04.)*
-- **Pin** — `python/repark/tests/functions/test_win_slide_1.py::test_sliding_sum_and_avg_retract_where_spark_rescans`
-  (repark's current column AND that it differs from Spark's), with the oracle half in
-  `::test_live_spark_rescans_the_cancellation_fixture`.
-- **Controls, measured on the same fixture** — `min`, `max`, `count`, `stddev_pop`,
-  `stddev_samp`, `bit_and`, `bit_xor`, `covar_pop` are **bit-identical** on both engines
-  (`::test_the_cancellation_fixture_is_spark_equal_off_the_sum_path`), so the divergence is the
-  running-sum path and not the frame. `var_pop`, `var_samp` and `regr_avgx` retract too and drift
-  **within one ulp** (`2.4999999999999997e31` vs `2.5e31`), which the pin holds to a 1e-15 relative
-  bound rather than to bit-equality
-  (`::test_the_variance_family_drifts_within_one_ulp_on_the_cancellation_fixture`). Two names could
-  not be measured as controls here and are NOT claimed as such: Spark refuses `median` over any
-  window frame (`INVALID_WINDOW_SPEC_FOR_AGGREGATION_FUNC`), and Spark's ANSI `corr` of a column
-  with itself raises `DIVIDE_BY_ZERO` where repark answers NULL.
-- **Rationale** — BACKLOG, and **pre-existing**: this is DataFusion's sliding-accumulator path,
-  which WIN-SLIDE-1 deliberately left untouched, not the frame re-scan it added. It is filed
-  because WIN-SLIDE-1's own §7 argues the re-scan for `corr` / `covar` precisely on this
-  cancellation ground, and the same argument convicts `sum` / `avg`. The fix is to route these
-  through the frame re-scan as well, at the O(frame x rows) cost the rest of the thirteen already
-  pay — a deliberate speed-for-exactness trade that needs an owner ruling, not a silent flip.
-  The thirteen aggregates WIN-SLIDE-1 re-scans (including `corr`, `covar_pop`, `covar_samp`) carry
-  no such drift by construction.
+- **repark** — Over any frame that is not ever-expanding, DataFusion 54.1 evaluates an
+  aggregate that can retract by **retraction**. It adds the rows that enter to one accumulator
+  per partition, takes away the rows that leave, and never resets the error
+  (`datafusion-physical-expr-54.1.0/src/window/sliding_aggregate.rs:201–245`). Wherever
+  taking a row away does not undo adding it, the answer differs from Spark's with no error.
+  Measured against live Spark 4.1.2 on 6,480 cells (SQL, DataFrame and native doors; DOUBLE,
+  FLOAT, DECIMAL(18,4), DECIMAL(38,10), BIGINT, INT; eight moving frames and a running-total
+  control): 1,355 of 2,256 answered moving-frame SQL cells hold a row that is not Spark's, and
+  1,099 hold a row beyond 1e-9. By cause:
+  - **Residue of a large value that has left**: float `sum`/`avg`, and `avg` over BIGINT (a
+    double sum, `crates/repark-functions/src/aggregate.rs:384–452`). `sum` R1 after a 1e9:
+    `3.409999966621399` for `3.41`. `avg` R4 BIGINT after a 1e16: `156.8` for `156.2`.
+    `var_samp` R1 at row 229, long after the spike has left: `127.98555001330367` for `0.0`.
+  - **Cancellation over equal rows**: the variance family and `regr_*`. They answer nonzero,
+    negative (−2.1e-12 over prices) or NaN (`stddev` of a negative m2) where Spark answers 0.0, on every
+    input type, decimals and integers included (DataFusion computes them in Float64).
+  - **A NaN that has left stays; an ∞ that has left leaves NaN; an overflow to ∞ stays**:
+    `sum`, `avg`, the variance and regression families.
+  - **State not reset when the last valued row leaves**: the variance family is NaN for good,
+    `min` and `max` keep a stale value (783 DOUBLE rows), `bit_xor` answers 0 for NULL (1,564 rows).
+  - **Drift that grows with the rows taken away**: on one partition of 1e6 prices, `stddev_pop`
+    over 20 rows reaches 7.4e-7 relative at row 901,177 (3.9e-7 in the last 50,000-row bin,
+    5.5e-9 in the first). `sum` stays within 5.4e-14.
+  - **Stored**: INSERT … SELECT and CTAS into Iceberg store these values. Spark reads them back
+    from the same files: 246 nonzero rows for 0.0 over a flat stretch, 346 NaN rows after a NaN,
+    329 rows beyond 1e-9 after a spike.
+  - Exact today: `count`, `count_if`, `regr_count`, `bool_*`, `bit_and`, `bit_or`, `sum` and
+    `avg` over DECIMAL, `sum` over BIGINT and INT. `covar_pop` and `covar_samp` are re-scanned
+    with Spark's own update and are bit-equal.
+  - In the published 1.5.13 (identical in every value on the Spark door, the door it was run
+    on), and unchanged by #1719 outside its frame class.
+- **Apache Spark** — `SlidingWindowFunctionFrame` (`WindowFunctionFrame.scala:422–500`)
+  computes every frame afresh from its buffered rows (`processor.initialize`, `update` per
+  row, `evaluate`, 492–497), with a sequential sum and `CentralMomentAgg`'s update
+  (115–120). Its error does not carry from frame to frame. *(oracle: live PySpark 4.1.2,
+  2026-12-24/25, default settings, session zone UTC.)*
+- **Pin** — the September pins stay (`python/repark/tests/functions/test_win_slide_1.py`). The
+  build unit is to add the recorder `_record_spark_moving_float_state_1.py`: 22 statements, the
+  smallest of each cause, both ANSI modes, from `results/mv0/pins`. Today 4 of 22 pass on
+  the base and on #1719's wheel.
+- **Controls, corrected** — The September claim that `stddev_pop`/`stddev_samp` are
+  bit-identical and that the variance family drifts "within one ulp" holds on that one fixture
+  only. On ordinary prices the variance family answers NaN and negative values. After a spike it
+  answers 0.0 where Spark answers 0.1177, and stores it.
+  Three further corrections:
+  - Re-scanning with DataFusion's own accumulators, today's path for `corr` and the
+    covariances, is within 1e-12 of Spark but not bit-equal for `sum`, `avg`, the variance and
+    the regression families (52–94 % of rows bit-equal). Bit-equality needs Spark's update and
+    evaluate formulas inside the re-scan.
+  - `corr` re-scanned differs in the last bit.
+  - Under ANSI, Spark raises `DIVIDE_BY_ZERO` for `corr` over a frame with a constant argument
+    where repark answers NULL.
+  - −0.0 against 0.0 in `min`/`max` is a comparison rule, not retraction; it shows on the
+    running total too, and belongs in an entry of its own.
+- **Rationale** — BACKLOG, wrong stored data, pre-existing. Measured 2026-12-24/25 by a unit that
+  built nothing; its raw outputs are outside the tree, in the orchestrator's plan folder
+  (`results/mv0`). The cure that gives Spark's answer is to re-scan every moving frame of float
+  `sum`/`avg`, `avg` over integers, the variance family and `regr_*` with Spark's formulas, at
+  O(frame) per row; Spark pays the same order. It moves the W-0 Analytics cells (`sliding_sum`,
+  `sliding_avg`, 100-row frame) by +11 % to +19 %, is within 3 % at 5 and 20 rows a frame and
+  costs 17× at 10,000; a variance, measured with `covar_pop(x, x)` as a stand-in and so an upper
+  bound, costs 1.3× at 20 rows and 125× at 10,000. The bounded
+  alternative is a running state that starts afresh (a value that is not finite or far larger
+  than the rest leaves, the state is not finite, no value is left): no NaN, sign or stale-state
+  difference at O(1), within 1e-9 of Spark and within 1e-12 for `sum`/`avg`, but not Spark's bits.
+  **Decided 2026-12-25 by the orchestrator, inside the 3 % an agent may trade:** the bounded
+  repair for all of these functions on both doors, and Spark's bits wherever they cost at most
+  3 % (`sum`/`avg` over frames up to about 20 rows); the card is WINDOW-MOVING-FRAME-STATE-1.
+  Spark's bits in every frame are the owner's ruling.
 
 ### WIN-RANGE-DF-1 — DataFrame-door `rangeBetween` ignored its offsets unless the ORDER BY key was BIGINT — **FIXED 2026-09-04 (WIN-SLIDE-1)**
 

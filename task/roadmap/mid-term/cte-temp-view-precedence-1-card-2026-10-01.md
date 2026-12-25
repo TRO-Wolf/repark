@@ -63,3 +63,20 @@ Source: NATIVE-CTAS-ICEBERG-REFUSE-1 (PR #1317) verifiers 1 and 2 (findings F6 a
 - Builds: #1317's head `ed9f678c` and its base, main `a3f8c7d9`, identical; the same on the delta head `dbd86fd6`.
 - The native workaround (`CREATE TABLE` with columns, then `INSERT … WITH x AS (…) SELECT id FROM x`) stores `2, 3`.
 - Filed 2026-11-13, not dispatched; this card's severity stays unrated.
+
+## Appended 2026-12-25: measured again, with the forms that work
+
+Source: the orchestrator's measurement for
+[TEMP-VIEW-LIMIT-LOST-1](cards-2026-12-25/temp-view-limit-lost-1-card-2026-12-25.md), on the 1.5.13 from PyPI and on
+the hosted wheel of #1718 at `0a23de677`, against Spark 4.1.2 with the Iceberg 1.11.0 runtime, live. Thirteen
+statements; Spark answers all thirteen, and both RePark builds answer alike.
+
+- Still failing with `table 'spark_catalog.default.q' not found`, six of six: `CREATE TABLE a USING iceberg AS WITH
+  q AS (…) SELECT * FROM q` with a literal CTE, with a CTE over a table and with an `ORDER BY` after it; the same
+  without `USING`; with two CTEs; and `CREATE OR REPLACE TABLE … AS WITH …`.
+- Still refused as not implemented: `WITH q AS (…) INSERT INTO sink SELECT * FROM q` (the over-refusal that
+  [FACADE-OVER-REFUSALS-1](facade-over-refusals-1-card-2026-11-05.md) lists).
+- Spark's rows: the query of the CTAS in parentheses (`CREATE TABLE a USING iceberg AS (WITH q AS (…) SELECT * FROM
+  q)`); the CTE inside a subquery; `INSERT INTO sink WITH q AS (…) SELECT …`; `INSERT OVERWRITE sink WITH …`; a
+  temporary view over a CTE; the plain `WITH … SELECT`.
+- Until it is repaired: put the query of the `CREATE TABLE … AS` in parentheses.

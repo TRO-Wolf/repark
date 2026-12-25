@@ -1,22 +1,24 @@
 # Tier-2 live-AWS setup — operator runbook
 
 The `aws-acceptance` workflow (phase-3 PR-6; design `docs/design/python-facade.md` §7.4) runs the
-acceptance module against real AWS nightly + on dispatch, merged code only, via OIDC. Everything on
-this page is **operator-side, one-time setup**; no agent performs any of it, and no value on this
-page is ever committed — variable/secret NAMES only.
+acceptance module against real AWS nightly + on dispatch, merged code only, via OIDC. Sections 1 to 5
+are **operator-side, one-time setup**; no agent performs any of it, and no value on this page is
+ever committed — variable/secret NAMES only. Sections 6 to 10 describe the legs and when they run.
 
 ## 1. GitHub environment — this is the branch gate
 
 Create environment **`aws-acceptance`** (Settings → Environments):
 
-- **Required reviewers**: add yourself. A dispatch waits for your approval before any credential
-  mints. At approval time your job is to check the run's **ref and commit** (the approval UI shows
-  the environment name, not a diff) — approval is the one human control in the credential path.
+- **Required reviewers**: none is set, as read through the GitHub API on 19 September and again
+  on 24 December 2026. So no approval step stands in the credential path: a run mints its
+  credentials as soon as it starts. [AGENTS.md](../AGENTS.md#who-decides) says which runs an
+  agent may start. A reviewer added here would hold every run, the nightly one included, until
+  that reviewer approves it.
 - **Deployment branches and tags**: set to **Selected branches and tags** with a single rule
   `main`. This — NOT the in-workflow ref guard and NOT the IAM sub — is what makes "merged code
   only" a platform fact. GitHub's default is *All branches*; leaving it there would let anyone with
   push access dispatch a modified workflow from a topic branch (the `environment:` line, hence the
-  OIDC sub, is unchanged), and the only remaining gate would be the reviewer.
+  OIDC sub, is unchanged), and with no reviewer set nothing else would stop it.
 
 ## 2. IAM role (OIDC trust: one environment sub; permissions: create-only tables, scoped object-delete)
 
@@ -41,7 +43,7 @@ single `StringEquals` on the one presented sub:
 
 Do NOT also add the `...:ref:refs/heads/main` form: only one sub is presented, so ANDing two exact
 values never matches, and ORing them (a JSON array) is strictly *weaker* — the ref form would let a
-job that omits `environment:` (bypassing the approval gate) assume the role. Branch binding comes
+job that omits `environment:` (bypassing the environment and its branch policy) assume the role. Branch binding comes
 from §1's deployment-branch policy, not from the sub. Confirm the exact sub with
 `gh api repos/TRO-Wolf/repark --jq '{id, owner_id: .owner.id}'`, or copy it verbatim from the
 `AssumeRoleWithWebIdentity` CloudTrail event of a first (failing) dispatch.
@@ -168,8 +170,8 @@ before a client exists. A bucket-root warehouse is allowed: the deletes stay und
 Both scopes work and **the names are identical either way**, so nothing in the workflow changes
 with the choice. Prefer **environment-scoped** values (Settings → Environments → `aws-acceptance`)
 over repository-level ones: an environment secret is readable only by a job that declares
-`environment: aws-acceptance`, and such a job has already passed §1's required-reviewer approval
-and `main`-only deployment-branch rule. Repository-level values are readable by any job in any
+`environment: aws-acceptance`, and such a job has already passed §1's `main`-only
+deployment-branch rule. Repository-level values are readable by any job in any
 workflow on any branch, which puts them one workflow edit away from a topic-branch read. The
 gating you configured in §1 is worth more when the values sit behind it.
 
@@ -213,7 +215,7 @@ aws glue delete-database --name testing_repark_acceptance
 If `get-database` returns `EntityNotFoundException`, there is no stale state and nothing to do.
 
 Runner behaviour (OIDC exchange, environment gating, cron) cannot be proven locally. After setup,
-trigger one `workflow_dispatch` and confirm: the environment approval gate fires; the role assumes;
+trigger one `workflow_dispatch` and confirm: the environment admits the run from `main`; the role assumes;
 the module runs green (or the S3 Tables leg skips if `TABLE_BUCKET_ARN` is unset). That dispatch is
 the acceptance step the design's §11 assigns to the operator. The parity-live workflow's first
 dispatch is its own separate acceptance step (no AWS involved there). Whether that dispatch has
@@ -280,9 +282,10 @@ and writes the file name and hash to the job summary.
 gh workflow run aws-acceptance.yml -f leg=ice-read-perf-bench -f purpose=<unit, e.g. ice-read-perf-0-baseline>
 ```
 
-**The owner approves each dispatch at the `aws-acceptance` environment gate (§1)**: the job
-declares the same environment, so no credential mints before that approval. Check the ref and
-the commit, then approve.
+**No approval step holds this dispatch** (§1): the job declares the same environment, whose
+branch policy admits `main` only, and it mints credentials as soon as it starts. The leg is not
+part of the acceptance set (§10), so the owner decides each dispatch of it
+([AGENTS.md](../AGENTS.md#who-decides)). Check the ref and the commit before dispatching.
 
 What the job does, in order (the same pinned actions as the build and leg jobs, the same ref guard,
 `persist-credentials: false`, `id-token: write` scoped to the job):
@@ -354,7 +357,7 @@ switch off (the timestamp predicate pushdown, the `count(*)` fold) stays on; see
 ## 9. The stand-in-assumptions leg (dispatch only)
 
 The facade suite runs the Iceberg matrix on a local stand-in for Glue and S3 Tables
-([design](design/catalog-stand-in-2026-12-22.md)). Three of its assumptions have no source in the repository
+([design](design/catalog-stand-in-2026-12-22.md)). Seven of its assumptions have no source in the repository
 or the pinned service models. This leg asks AWS about each of them once. It runs only when a dispatch from
 `main` asks for it, never on the schedule:
 
@@ -378,18 +381,81 @@ The S3 Tables model in the AWS CLI's botocore (2.27.35) gives a table name 1 to 
 `[0-9a-z_]*`. The documentation of the pinned Rust crate states neither. The 255-byte name sits at that limit.
 The model's pattern allows a leading underscore, the stand-in refuses one.
 
+**The four cells of 24 December.** `versions` (Glue) and `tokens` (S3 Tables) each create `<prefix>versions` or
+`<prefix>tokens` through the Spark door, insert two rows, drop the table, create it again under the same name,
+insert one row and drop it. After each create and insert the cell reads the table's `VersionId` or `versionToken` with one
+`GetTable` of that table, which the test sends itself from the job's credentials (`_signed_get_table.py`, signed
+by the standard-library signer of `_acceptance_sigv4.py` and checked offline to sign as botocore 1.43.118 does).
+The read follows no redirect: a 3xx is recorded as the service's answer, `HTTP 307` for example, and no header
+goes to another host. The read is sent again, signed afresh with a new date after a pause of 1, 2 and then 4
+seconds, up to four attempts, when the connection drops, 20 seconds pass without an answer, TLS or the host name
+fails, the body is no JSON object, the status is 5xx or 429, the error is `ThrottlingException` or
+`TooManyRequestsException`, or the table is not found directly after its create. When the attempts are spent,
+when the answer is another refusal, or when a Glue answer has no `VersionId`, the read is *not learned*: its
+record says what happened (`no answer came: a timeout`, `ThrottlingException`, `no VersionId`, …) and how many
+attempts it took, and the cell goes on. A Glue id is recorded as it is while it is a number of at most nine
+digits; any other id and every token is recorded only as `id <n>` or `token <n>`, where n is the place, 1 to 5,
+of the read that first saw it. Their last record says whether the second table starts at the first one's id and
+shares an id with it, or whether the tokens of each table are distinct and the second shares one with the
+first. A fact that needs a value the cell did not learn stays open, and the answer starts with `not learned:`
+and its name. `refused`
+and `absent` (S3 Tables) each register a catalog of their own at the real table bucket ARN with only the bucket
+name changed: the real name cut to fit, then `-absent-` and the run id, still 3 to 63 characters of `[0-9a-z-]` as
+the model asks. `refused` lists its namespaces. `absent` looks up the scratch namespace in it, then registers a
+catalog at `not-an-arn` and uses it. The two create nothing. Each of their records says who answered: the service
+(its error name and masked text), RePark before any request, or no one. The summary row says whether AWS answered
+`refused` or `absent` for the changed bucket, whose name is masked whole like the real one.
+
 **A cell observes.** Each step writes one JSON line: the statement, whether it succeeded, and for a refusal
-the error's type, condition, service error name and masked text. A refusal, also one by the role's policy, is
-recorded and the cell goes on. The test fails only when a cell stopped before its end, or when a table it made
-is still listed at its end. The records upload as `stand-in-assumptions-records-<run_id>-<attempt>`. The job
+the error's type, condition, service error name and masked text. `answered_by` says who answered: `service`,
+`repark` before any request, `nobody` for a RePark statement that failed before a request left the runner,
+and for the test's own reads `no answer` or `not sent`. A refusal, also one by the role's policy, is recorded
+and the cell goes on. The test fails only when a cell stopped before its end, when a table it made is still
+listed at its end, when no RePark statement of a cell reached the service (the test's own reads do not count),
+or when a step that is not meant to be refused failed before a request left the runner, such as on a stopped
+session. A read that is not learned fails nothing. The module overrides the facade's
+autouse fixture `_isolate_active_session` with one that does nothing, as the flat-matrix and CTAS-failure modules
+do, so the session of the leg lives across its cells; without it the dispatch of 24 December ended red in 0.64
+seconds and asked AWS nothing. The records upload as `stand-in-assumptions-records-<run_id>-<attempt>`. The job
 summary gets one row per assumption: what the stand-in answers, what AWS answered, and whether they are the
-same, then every step that differs. Its first line says whether AWS differed. A difference leaves the job green:
-finding one is the purpose of the leg, and the follow-up corrects the stand-in.
+same (`yes`, `no`, or `not learned` when a step was not learned on AWS and every learned one agrees), then every
+step that differs. The row of a cell with a read not learned starts with `not learned:` and the facts it could
+not learn, or the reads when every fact was learned. The first line says whether AWS differed and names the
+cells not learned on AWS. A difference leaves the job green: finding one is the purpose of the leg, and the
+follow-up corrects the stand-in.
+
+After its last drop a cell lists the run's tables, drops any it still finds and lists once more. Whether Glue
+or S3 Tables still lists a table directly after its drop is unmeasured. A cell that finds one at that last
+listing is red with `could not remove` and the table's masked name, and that red is recorded as such: the cells
+neither wait nor list again for it.
+
+**What a record holds is masked.** Every text passes the shared masker of
+`test_aws_acceptance_stale_append.py` and the leg's own, `_stand_in_masks.py`: ARNs of every partition, also with
+their colons encoded once or more (`%3A`, `%253A`, …) or JSON-escaped; an account number, twelve digits next to
+anything but a digit, and `dddd-dddd-dddd`; access key ids; the value after `x-amz-security-token`, after a
+session-token key and after a secret-key key; a base64 run of 100 characters or more with a digit, an upper-case
+and a lower-case letter; the job's own `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` of 16
+characters or more; the real bucket name, the changed one and the real one as cut, in any case and after an
+encoded slash; and a role, user or session name once an ARN in an earlier text of the run named it. A refusal
+keeps its first line, a notice is masked whole. `test_stand_in_assumptions_masks.py` holds the 24 inputs of the
+review of 24 December and 24 more; every value with the shape of a credential is built at run time. The
+signer's `Credentials` keeps its secret and its token out of its `repr`.
 
 The stand-in's side is
 [stand_in_assumptions.json](../python/repark/tests/parity/stand_in_assumptions.json).
-`test_stand_in_assumptions_local.py` runs the same three cell functions on the stand-in on every pull request
-and compares the records and the requests of each cell with it. After a deliberate change, write it again:
+`test_stand_in_assumptions_local.py` runs the same seven cell functions on the stand-in on every pull request
+and compares the records and the requests of each cell with it. `test_stand_in_assumptions_entry.py` runs the
+module's own entry, the job's command line with the job's variable names, made-up values and `AWS_ENDPOINT_URL`
+at the stand-in, under the facade's `conftest.py`. `test_stand_in_assumptions_reads.py` runs the version reads
+against a stand-in that drops, delays, throttles, redirects or answers without the field.
+
+These tests, the entry and every other test that reaches the stand-in through `offline()` set `REPARK_CONFIG`
+to the empty string, which switches off RePark's search for a `repark.toml`
+([discovery.rs](../crates/repark-core/src/config_file/discovery.rs)): a developer's file, named by
+`REPARK_CONFIG`, in the working directory or in `~/.config/repark/`, names no catalog in them. A test of each
+places such a file with a catalog at a second loopback address that records every request it gets.
+
+After a deliberate change, write the stand-in's side again:
 
 ```bash
 PYTHONPATH=python/repark/tests:python/repark/tests/parity \
@@ -402,7 +468,8 @@ lists the prefix instead, which a table bucket refuses. The path read uses the s
 settings, and the default credentials and endpoint where the session sets none; in the job these are the
 role's and the region's. A read before the drop is the control.
 
-**Every table the leg can make is in the cleanup.** Each name carries the run prefix. Two shapes needed the
+**Every table the leg can make is in the cleanup.** Each name carries the run prefix; `versions` and `tokens`
+add `<prefix>versions` and `<prefix>tokens`, and `refused` and `absent` make none. Two shapes needed the
 cleanup script to learn them:
 
 - A name that tests a leading underscore or digit puts that character before the prefix. `run_prefix_of`
@@ -431,6 +498,36 @@ The requests below come from the cells, the client code and the stand-in's recor
 | `names`, `drop` | S3 Tables | `GetNamespace`, `ListTables`, `CreateTable`, `GetTable`, `UpdateTableMetadataLocation`, `DeleteTable` | yes |
 | `names`, `drop` | table storage | `PutObject` (`s3tables:PutTableData`) and `GetObject` (`s3tables:GetTableData`) of a live table | yes |
 | `drop` | table storage | `GetObject` of the metadata file of a dropped table | not known; the answer is an observation |
+| `versions` | Glue | `GetDatabase`, `GetTables`, `CreateTable`, `GetTable`, `UpdateTable`, `DeleteTable` | yes; `UpdateTable` by the statement on the scratch database, `DeleteTable` by the one on `testing_*` tables |
+| `versions` | S3 | `PutObject`, `GetObject` under the warehouse scratch prefix | yes |
+| `tokens` | S3 Tables | `GetNamespace`, `ListTables`, `CreateTable`, `GetTable`, `UpdateTableMetadataLocation`, `DeleteTable` | yes |
+| `tokens` | table storage | `PutObject` (`s3tables:PutTableData`) and `GetObject` (`s3tables:GetTableData`) of a live table | yes |
+| `refused`, `absent` | S3 Tables | `ListNamespaces`, and for `absent` `GetNamespace`, at the changed bucket; `ListTables` only if `GetNamespace` answers | no: no statement names that bucket. These are the meant refusals |
+| `absent` | none | the catalog at `not-an-arn` | RePark refuses it before any request |
 | the leg cleanup | Glue | `GetTables`, `BatchDeleteTable` | yes |
 | the leg cleanup | S3 | `ListObjectsV2` (`s3:ListBucket`) and `DeleteObjects` (`s3:DeleteObject`) under the warehouse scratch prefix | yes |
 | the leg cleanup | S3 Tables | `ListTables`, `DeleteTable` | yes |
+
+The test's own read in `versions` and `tokens` is the `GetTable` of the cell's own table that the rows above
+list. A retry repeats that request, at most four attempts for each read, and adds no action.
+
+## 10. The acceptance set after a promotion
+
+[AGENTS.md](../AGENTS.md#who-decides) allows these runs on the new `main` after a promotion,
+each once. All runs of one set are on the same commit of `main`: check that `main` has not
+moved before each dispatch. Start a dispatch only when the run before it has completed: GitHub
+keeps at most one waiting run per concurrency group and cancels it when another arrives. A red
+run is reported and not started again.
+
+| Run | How it starts |
+|---|---|
+| The acceptance module (the nightly's jobs) | the nightly schedule, or `-f leg=acceptance` once if the set cannot wait for it |
+| The flat matrix on Glue | `-f leg=flat-matrix -f group=all -f catalog=glue -f parallel=3` |
+| The flat matrix on S3 Tables | `-f leg=flat-matrix -f group=all -f catalog=s3tables -f parallel=3` |
+| The CTAS failure cells on Glue | `-f leg=ctas-failure -f catalog=glue` |
+| The CTAS failure cells on S3 Tables | `-f leg=ctas-failure -f catalog=s3tables` |
+| The stale-session append, on Glue and then on S3 Tables | `-f leg=stale-append` |
+
+A dispatch of the set names `--ref main`, the inputs shown and a `purpose`, and no other input.
+The stand-in assumptions leg (§9, `-f leg=stand-in-assumptions`) joins the set once, on the first
+`main` that holds a new or changed cell of it. The read bench of §8 is not part of the set.

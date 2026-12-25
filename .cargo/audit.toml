@@ -11,9 +11,8 @@ ignore = [
   "RUSTSEC-2024-0436",
   # quick-xml DoS advisories (quadratic duplicate-attribute check / unbounded namespace allocation).
   # Fix is >=0.41.0, semver-unreachable from every entry path. Verified against the live lockfile
-  # 2026-08-18 — THREE copies: 0.39.4 via object_store 0.13.2 (requires ^0.39.0, pulled by
-  # datafusion 54.1.0), 0.38.4 via opendal 0.55.0 (requires ^0.38, via the fork's
-  # iceberg-storage-opendal 0.9.1), and 0.37.5 via reqsign 0.16.5 (requires ^0.37). In this tree
+  # 2026-08-18 — 0.39.4 via object_store 0.13.2 (requires ^0.39.0, pulled by
+  # datafusion 54.1.0). In this tree
   # quick-xml only parses S3 API responses (AWS-originated XML), never attacker-controlled input.
   # See deny.toml for the full rationale. Revisit at the next DataFusion-family bump.
   "RUSTSEC-2026-0194",

@@ -81,6 +81,8 @@ neither the repository nor a model says how the real service behaves.
 | all | JSON over REST, the error name in `x-amzn-ErrorType` | model |
 | all | HTTP status 400, 403, 404, 409 or 429 for each error name | assumed |
 | all | `AccessDeniedException` for a refused action | [the nightly run](unlistable-namespace.md) |
+| all | one table bucket, which every ARN names, so the namespaces of a bucket the role has no statement for are listed | assumed; live cell exists, not yet run |
+| all | no table bucket is absent, for the same reason; the model has `NotFoundException` | assumed; live cell exists, not yet run |
 | `ListNamespaces`, `ListTables` | pages with `continuationToken` | model |
 | the same | 100 entries on a page, ordered by name | assumed |
 | `CreateNamespace` | takes a name and nothing else | model |
@@ -91,6 +93,7 @@ neither the repository nor a model says how the real service behaves.
 | the same | the location is a bucket of its own, `s3://<id>--table-s3` | [registry](../spark-sql-iceberg-parity.md) row ORPHAN-S3TABLES-1, measured |
 | the same | a name is `[a-z0-9][a-z0-9_]*`, otherwise `BadRequestException` | assumed; live cell exists, not yet run |
 | `UpdateTableMetadataLocation` | `ConflictException` for a stale `versionToken`, a new token for each update | model; the client's `commit_transport.rs` |
+| `CreateTable`, `UpdateTableMetadataLocation` | the tokens are the stand-in's own, `token-<n>` from one counter, so a table created again carries no token of the dropped one | assumed; live cell exists, not yet run |
 | the same | the location must be under the table's warehouse | [registry](../spark-sql-iceberg-parity.md) row S3T-1 |
 | the same | the file must exist, and the text of the refusal | assumed |
 | `RenameTable` | moves the entry, `ConflictException` when the target exists | model has the error, the case is assumed |
@@ -113,7 +116,8 @@ neither the repository nor a model says how the real service behaves.
 | the same | 100 entries on a page, ordered by name | assumed |
 | `DeleteDatabase` | removes a database that has tables | model |
 | `UpdateTable` | `ConcurrentModificationException` for a stale `VersionId`; `TableInput` replaces the entry | model; the client's `commit_transport.rs` |
-| the same | versions count up from 0; without a `VersionId` the update is taken | assumed |
+| the same | versions count up from 0, one for each commit, and a table created again under a dropped one's name starts again at 0 | assumed; live cell exists, not yet run |
+| the same | without a `VersionId` the update is taken | assumed |
 | `CreateTable`, `UpdateTable` | every column type and comment that a client sends is taken | assumed |
 
 ### Object storage
@@ -168,7 +172,8 @@ python -m repark_parity.icematrix judge --catalog stand-in-glue --local local.js
 `local` is the default and unchanged. On a stand-in, `sc` and `hc` are two catalogs of the same service, the
 namespace `ns` has a location on Glue, and the path that a cell writes to is a path in the warehouse bucket.
 The AWS clients get fake credentials. A client without an endpoint of its own falls back to the
-stand-in, under another host name, and the run records which cell did that.
+stand-in, under another host name, and the run records which cell did that. `REPARK_CONFIG` is the empty
+string, so RePark reads no `repark.toml` and a developer's file names no catalog in the run.
 
 | Verdict | Meaning | Glue | S3 Tables |
 |---|---|---:|---:|
@@ -306,6 +311,9 @@ The three catalogs keep their files in `/dev/shm` where it exists. On a disk the
   what `DROP TABLE` leaves in a table bucket, the refusal for an unknown namespace, and how Glue looks up a
   name with capitals. Three of them now have a live cell, not yet run: the `stand-in-assumptions` leg of
   [tier2-aws.md](../tier2-aws.md#9-the-stand-in-assumptions-leg-dispatch-only). The unknown namespace has none.
+  Four more have one in the same leg, not yet run: the versions of a Glue table created again, the version
+  tokens of S3 Tables, and what S3 Tables answers for a table bucket the role has no statement for and for one
+  that does not exist.
 - One writer. The conflict test has two commits, not a race.
 
 ## 8. The findings fixed on 2026-12-23

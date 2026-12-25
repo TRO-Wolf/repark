@@ -313,7 +313,7 @@ header cannot disagree with the JSON a reader keeps.
   source-binding pin holds `register_remote_catalog` to `register_late_configured_catalogs` and
   keeps the bare-handle builders out of `remote.rs` (Grok verification, PR #724).
 - Q3's scan predicate is the `ts` window since RP-36 (fork #312 F-TS-PUSHDOWN-1; it was `""`
-  before) and Q7's is `(id >= 540) AND (id < 552)` on the three-file bed, with the same twelve
+  before), Q7's `(id >= 540) AND ((id IS NOT NULL) AND (id < 552))` on the 3-file bed, 12
   ids; the plan-line parser.
 - Q1 reads NO data file at all since ICE-COUNT-FOLD-1 (0 footer reads, 0 page reads, 0 data-file
   requests of any op, in every mode — the count folds to the scan's exact row count); Q2 reads 3

@@ -14,6 +14,7 @@ Links from these frozen copies to ledgers or cards that later moved are left as 
 ## Contents
 
 - [December 18 delivery snapshot](delivery-2026-12-18.md) preserves the previous status, issue inventory and queue.
+- [Agent decisions, older rows](agent-decisions.md) holds the rows that left the "Agent decisions" table of STATUS.md, which keeps the last ten.
 
 - [port-v2/](port-v2/map.md) — the v1 → v2 port (2026-08-06 → 2026-08-08, closed at milestone one):
   the four phase briefs, the seventeen unit ledgers, the port execution log with its three

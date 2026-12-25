@@ -14,8 +14,10 @@ an imported file without recording it below and running
 
 ## What is here
 
-- The five crates RePark names in `[patch.crates-io]`: `iceberg`, `iceberg-datafusion`,
-  `iceberg-catalog-glue`, `iceberg-catalog-s3tables` and `iceberg-storage-opendal`.
+- The four imported crates RePark names in `[patch.crates-io]`: `iceberg`, `iceberg-datafusion`,
+  `iceberg-catalog-glue` and `iceberg-catalog-s3tables`. The fifth, `iceberg-storage-object-store`,
+  was written for RePark and replaced the imported `iceberg-storage-opendal`; see
+  [One storage layer](#one-storage-layer).
 - `iceberg-sketches`, which `iceberg` depends on.
 - `iceberg_test_utils`, a dev-dependency of four of those crates.
 - Eleven crates split out of `iceberg` here: `repark-iceberg-error`, `repark-avro`,
@@ -79,8 +81,9 @@ in. It changes 31 imported files: 19 modified and 12 new.
 | `f1bb9e63`, `980254a4` | This tree's `Cargo.lock` moves to the versions RePark resolves; `sqlx` 0.9.1 in the root manifest | lockfile of the nested workspace only |
 | `ebf32186`, `1aef6d8e`, `82a79a66` | Fork documents and CI | `docs/ENGINE_CONTRACT.md` and `docs/parity/GAP_MATRIX.md` only |
 
-RePark builds this crate with the features `opendal-s3`, `opendal-fs` and `opendal-memory`.
-The same error-text and path rules reach Google Cloud Storage and OSS, which are also off.
+Until 2026-12-23 RePark built `iceberg-storage-opendal` with the features `opendal-s3`,
+`opendal-fs` and `opendal-memory`. The same error-text and path rules reached Google Cloud Storage
+and OSS, which were also off. The crate left with [One storage layer](#one-storage-layer).
 
 ## Split into crates
 
@@ -157,6 +160,15 @@ RePark changed these files for its own work. The paths are those of today.
 | `crates/integrations/datafusion/src/lib.rs` | `#![forbid(unsafe_code)]` | The library of `iceberg-datafusion` forbids `unsafe` code like the other crates; its manifest only denies it, for the two tests below |
 | `crates/integrations/datafusion/tests/cow_memory_bound.rs` and `tests/shared_puffin_dv/extra.rs` | `#![allow(unsafe_code)]` | The first counts allocations with a global allocator, the second sets and removes an environment variable. Both need `unsafe`; the other tests of the crate stay under the denial |
 | `crates/avro/map.md`, `crates/format/map.md` and `crates/format/src/spec/manifest/map.md` | Rows for the files and directories these maps did not name, the manifest codec's among them | Navigation only. No code changed |
+| `crates/error/src/error.rs` and `crates/txn/src/transaction/mod.rs` | `Error::with_nothing_committed` and `Error::nothing_committed`: a flag that the text and the kind of the error do not show. A commit answered with an error that carries it tells the write attempt that the commit was refused, as a conflict does | The local catalog finds a version gap before it writes the version file and answers `DataInvalid`, a kind that proves nothing in other catalogs, so the statement kept its files. See [the note](../../docs/perf/iceberg-row-level-writes-2026-12-22.md#why-a-conflict-is-proof) |
+| `crates/txn/src/transaction/staged_table.rs` | A staged commit whose version file is refused as a conflict deletes the manifest list and the manifests of each snapshot it added | A replace with rows that lost its version to another commit left both. No version file names them |
+| `crates/io/src/storage/local_fs.rs` and `local_fs_tests.rs` | `write`, `writer` and `write_new` create the parent directory again, at most 16 times, while the directory or the file fails with `EEXIST` or `ENOENT` and every entry that exists on the path is a directory. After the last try the error says that another session removed the directory and to run the statement again | A `CREATE TABLE` racing a drop of the same name on a local warehouse answered `Failed to create directory …: File exists` or `Failed to write file …: No such file or directory` |
+| `crates/integrations/datafusion/src/physical_plan/expr_to_predicate.rs` and `expr_to_predicate_tests.rs` | A `LIKE` pattern whose prefix holds a backslash is no longer turned into a prefix predicate for the scan | The backslash is the escape character of `LIKE`: the pattern `k1\%` asks for the one value `k1%`. The scan kept only the values that start with `k1\`, so the statement lost rows that Spark answers |
+| `crates/integrations/datafusion/src/physical_plan/{commit,commit_order,delete,file_groups,nothing_changed,operation_id,row_lineage,update,write,write_compatibility}.rs`, `src/error.rs`, `src/lib.rs`, `src/physical_plan/mod.rs` and `src/table/mod.rs` | The write logic that names no DataFusion type moved to the `dml` modules of `repark-iceberg-write` and `repark-iceberg-txn`. The plan nodes keep the DataFusion work and turn a `DmlError` into the `DataFusionError` of before with `dml_error`. `task_writer.rs`, `delete_decode.rs`, `delete_position_deletes.rs`, `mor_scan.rs`, `delete_legacy_merge.rs`, `cow_affected.rs` and `snapshot_target.rs` moved whole, with their tests. RePark's import paths are re-exports | The write core needs no DataFusion. No answer, written byte or error changed |
+| `crates/integrations/datafusion/src/physical_plan/delete_tests.rs` and `delete_metrics_tests.rs` | The moved tests left with their code. The imports name `iceberg::dml` | As above |
+| `crates/write/src/lib.rs`, `src/writer/mod.rs`, `crates/txn/src/lib.rs` and `crates/iceberg/src/lib.rs` | Name the new modules | As above |
+| `crates/txn/Cargo.toml` | `arrow-schema` is a dependency and no longer only a dev-dependency | The merge-on-read and copy-on-write scans take an Arrow schema |
+| `crates/io/src/{counting_storage,files,hadoop_versions,io_stats,location,no_overwrite_storage,path_escape}.rs`, their `*_tests.rs` and `lib.rs`; `crates/storage/object_store/src/scheme_factory.rs`, `scheme_factory_tests.rs`, `lib.rs` and `Cargo.toml`; `crates/catalog/base/src/catalog/{cache_credential,service_error,service_names}.rs`, `hadoop/` and `mod.rs`; `crates/catalog/base/Cargo.toml` | RePark's local (Hadoop) catalog, the storage wrappers, the I/O counters, the location classifier, the scheme-selected storage factory and the service-error mapping moved here from `crates/repark-iceberg/src/catalog`, with their tests that need no DataFusion. Only paths, visibility, the error type of the location classifier and the cache parts that `HadoopCatalog::new` takes changed. The eight log events of the moved files name their former targets (`repark_iceberg::catalog::hadoop::commit`, `drop` and `publish`, and `repark_iceberg::catalog::service_error`), so a log filter written for the old module paths still matches. The catalog crate depends on `bytes`, `flate2`, `serde` with `derive` and `uuid`, and the object-store crate's tests on `serde_json`, which their dependency closures already held | RePark's own engine will reach Iceberg through crates with no DataFusion in their closure |
 
 Added files, written for RePark:
 
@@ -167,7 +179,7 @@ Added files, written for RePark:
 | `crates/io/src/write_attempt.rs` | Records the files a statement opens and deletes them unless its commit was sent |
 | `crates/io/src/write_attempt_tests.rs` | Its tests |
 | `crates/txn/src/catalog_tests/version_file_reply_tests.rs` | Commits over a store that loses, delays or falsifies the reply for a version file. `mod.rs` beside it names it |
-| `crates/storage/opendal/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply |
+| `crates/storage/object_store/tests/lost_reply_test.rs` | The S3 client against a local server that stores a put and cuts the reply. It was `crates/storage/opendal/tests/lost_reply_test.rs` until 2026-12-23 |
 | `crates/txn/src/catalog_tests/hadoop_recreated_table_tests.rs` | The refusal, and that the other metadata naming keeps its behaviour |
 | `crates/integrations/datafusion/src/physical_plan/nothing_changed.rs` | The session flag and the empty commit of a DELETE or UPDATE that changes no row |
 | `crates/integrations/datafusion/src/physical_plan/nothing_changed_tests.rs` | Its tests |
@@ -179,6 +191,11 @@ Added files, written for RePark:
 | `crates/scan/src/scan/plan_stream_tests.rs` | Its tests |
 | `crates/integrations/datafusion/src/physical_plan/conform_relabel_tests.rs` | The relabelled scan columns keep their buffers and stay valid, on generated nested columns |
 | `crates/write/src/writer/write_defaults_relabel_tests.rs` | The relabelled write columns keep their buffers and stay valid, hidden nulls under a required element are dropped, and a hidden entry that breaks a required field is still refused |
+| `crates/write/src/dml/` | `DmlError`, the decoding of `_file` and `_pos`, position pairs, lineage columns, write compatibility, the written-files batch and the copy-on-write file sets, moved from `iceberg-datafusion`, with their tests |
+| `crates/write/src/writer/task_writer.rs` | `TaskWriter`, moved from `iceberg-datafusion`, with its tests |
+| `crates/txn/src/dml/` | Isolation levels, operation ids, the INSERT commit, the data and delete file writers, the merge-on-read scan and commits, copy-on-write planning and commits, and the empty commit, moved from `iceberg-datafusion`, with their tests |
+| `crates/iceberg/src/dml.rs` | Re-exports both `dml` modules |
+| `crates/integrations/datafusion/src/dml_error_tests.rs` | Each moved error site still gives its variant and text |
 
 The [split plan](docs/split-plan.md#items-opened-after-the-split) lists the items that this work made public.
 
@@ -198,6 +215,30 @@ list every input that the two routes treat differently.
 | `crates/format/src/spec/manifest/{oracle,codec_timing}.rs`, `spec/manifest/differential/`, `spec/manifest_list/{oracle,differential}.rs` | New: the old route as the oracle, the tests that compare both, and the timings |
 | `crates/{avro,format,read,write}/Cargo.toml` | `repark-avro` no longer uses `apache-avro`. In `repark-iceberg-format` it is behind the feature `avro-schema`, which the crates for Avro data files enable |
 
+## Scan metrics, exact filters and balanced splits
+
+On 2026-12-23 the scan began to report what it did, to apply in the reader the filters it can
+apply exactly, and to deal row groups out to partitions by weight.
+[The measurements and the design](../../docs/perf/iceberg-scan-scaling-2026-12-23.md) give the
+numbers before and after.
+
+| Files | Change |
+|---|---|
+| `crates/read/src/arrow/read_metrics.rs` | New: the reader's counters and times, and the stream wrappers that take them |
+| `crates/read/src/arrow/{mod,reader,open_parquet,row_filter_plan,pos_apply}.rs` and the footer cache tests | The reader counts files, row groups, pages, rows, bytes and requests, and times opening, decoding and filtering. A predicate whose columns cover most of the projection is applied after decoding instead of through the Parquet row filter |
+| `crates/read/src/arrow/row_filter_cover_tests.rs` | New: the tests of that choice |
+| `crates/read/src/arrow/{coalesce_stream,coalesce_stream_tests}.rs` | New: the batches a predicate applied after decoding leaves small are joined to the read batch size, in order |
+| `crates/read/src/arrow/record_batch_predicate.rs` | A literal is compared with a promoted file column at the wider type, not truncated to the narrower one |
+| `crates/format/src/expr/predicate.rs` | Binding `IN` and `NOT IN` drops the literals outside the column's type, as Java's `bindInOperation` does. Before, the reader refused them. A test pins it |
+| `crates/scan/src/scan/{prune_counts,sql_exact,sql_exact_tests}.rs` | New: planning counters; the rewrite that makes a filter select exactly the rows where SQL is true, and its truth tables |
+| `crates/scan/src/scan/{balance,balance_tests}.rs` | New: whole Parquet files split at their row groups and dealt out as contiguous runs of equal weight |
+| `crates/scan/src/scan/{mod,context,incremental,partition_work,bin_pack}.rs` | Planning counts what it prunes; multi-partition planning uses the balanced runs |
+| `crates/integrations/datafusion/src/physical_plan/{scan_metrics,exact_filters}.rs` | New: the scan's metrics in `EXPLAIN ANALYZE`, and the answer to physical filter pushdown for the filters the reader applies exactly, which `IcebergTableScan::exact_filters` lists |
+| `crates/integrations/datafusion/src/physical_plan/{mod,scan,scan_knobs,expr_to_predicate}.rs` and their tests | Decimal comparisons reach the scan; the setting `iceberg.read_batch_size` |
+| `crates/integrations/datafusion/tests/{scan_differential.rs,scan_differential_bed/}` | New: the seeded differential of split, pushed reads against an unpushed single-partition read |
+| `crates/integrations/datafusion/tests/scan_metrics_report.rs` | New: the scan's counts on v2 and v3 tables with each kind of delete |
+| `crates/integrations/datafusion/src/table/tests.rs` | Cases for the new setting |
+
 ## Building and testing
 
 This is a workspace of its own. RePark excludes it and builds the crates as path
@@ -209,7 +250,11 @@ noticed: the workflow runs `cargo metadata` without `--locked` first and checks 
 new checksum appears, so it prunes a stale lockfile in its checkout before the `--locked` test
 runs read it, and the commands below do the same. Twelve
 packages resolve to an older patch version here than in RePark's `Cargo.lock`, among them
-`bytes`, `serde` and `uuid`. Test a copy so that the tree stays equal to the manifest:
+`bytes`, `serde` and `uuid`. On 2026-12-23 [One storage layer](#one-storage-layer) took 38
+packages out of it, among them `opendal`, `reqsign` and the two copies of `quick-xml` they used,
+and brought in `iceberg-storage-object-store` and the `quick-xml` 0.39.4 of `object_store`'s
+`aws` feature. No version of a package that stayed moved. Test a copy so that the tree stays
+equal to the manifest:
 
 ```bash
 copy=$(mktemp -d)
@@ -218,10 +263,30 @@ cd "$copy/vendor/iceberg-rust"
 export RUSTUP_TOOLCHAIN=1.96.0
 cargo metadata --format-version 1 > /dev/null
 cargo nextest run --locked --workspace --all-features \
-  -E 'not (binary(file_io_s3_test) + binary(file_io_gcs_test) + binary(glue_catalog_test))'
+  -E 'not (binary(file_io_s3_test) + binary(glue_catalog_test))'
 cargo test --locked --workspace --all-features --doc
 ```
 
-The three excluded test binaries need the Docker services of the source repository.
+The two excluded test binaries need the Docker services of the source repository.
+`file_io_gcs_test` left with `iceberg-storage-opendal`. cargo-nextest refuses a filter that names
+a test binary which does not exist, so the filter in the workflow must drop it too.
 [The workflow](../../.github/workflows/iceberg-vendor.yml) runs the same commands. These
 tests resolve the versions in this `Cargo.lock`, not those in RePark's.
+
+## One storage layer
+
+On 2026-12-23 S3 storage moved from OpenDAL to the `object_store` crate that the engine already
+uses. [The inventory](../../docs/design/one-storage-layer-2026-12-23.md) lists every property,
+credential source, request, error and retry before and after, and how each was observed.
+
+| Files | Change | Reason |
+|---|---|---|
+| `crates/storage/opendal/` (24 files) | Removed: the S3, local, memory, Azure, GCS and OSS storages on OpenDAL 0.55 and reqsign 0.16 | RePark built only S3, local and memory. Local and memory are in the io crate |
+| `crates/storage/object_store/` | New, written for RePark: `S3StorageFactory`, `S3Storage` and `build_s3_client`, the one place that builds an S3 client for Iceberg storage and for the engine, and `AwsSdkCredentials`, the one bridge from an `aws-config` credential chain to `object_store`. `src/redact.rs` is the former `crates/storage/opendal/src/utils/redact.rs` without the OpenDAL retry interceptor and its tests | One client and one credential chain |
+| `crates/storage/object_store/Cargo.toml` | `reqwest` with the feature `rustls-tls`, which OpenDAL turned on | HTTPS trusts the bundled Mozilla roots as well as the system's, as before |
+| `crates/storage/object_store/tests/file_io_s3_test.rs` | The former `crates/storage/opendal/tests/file_io_s3_test.rs` on the new factory, without the three tests of the OpenDAL credential loader hook, which left with it | The tests need the Docker services and keep their binary name |
+| `Cargo.toml` and `Cargo.lock` | The workspace dependencies `object_store`, `aws-credential-types`, `aws-sdk-sts`, `md-5`, `percent-encoding` and `quick-xml` 0.39 in place of `opendal`; the new crate in place of the old one | As above |
+| `crates/catalog/glue/Cargo.toml`, `src/catalog.rs`, `tests/glue_catalog_test.rs`, `crates/catalog/s3tables/Cargo.toml` and `src/catalog.rs` | The default storage factory is `S3StorageFactory` with the scheme `s3a` (Glue) or `s3` (S3 Tables). The comment that named the OpenDAL factory was deleted | As above |
+| `crates/catalog/base/src/catalog/mod.rs`, `crates/integrations/datafusion/src/catalog.rs`, `crates/io/src/file_io.rs` and `crates/io/src/storage/config/mod.rs` | Documentation that named `iceberg-storage-opendal` was deleted | It was no longer true |
+| `crates/io/map.md` and `crates/iceberg/README.md` | Name the new crate | As above |
+

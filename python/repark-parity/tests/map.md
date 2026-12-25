@@ -88,6 +88,7 @@ only above 3x measured noise floor—wide floor queues nothing.
   C-002 covers `smoke.yml` on PRs and pushes to `main` and `staging`. The aggregate
   accepts that condition alone or with `always() &&`. Negative tests reject missing
   branches, extra triggers, weakened gates, a changed host and publishing steps.
+- `test_timing_wheel_workflow.py` — Added 2026-12-24. Two tests over `timing-wheel.yml`. The first passes only with: push to `staging` (nine paths); `pull_request` labeled only; `workflow_dispatch`; `contents: read` alone; the `if:` label; no-cancel concurrency group; `persist-credentials: false`; `fetch-depth: 2`; `--release --locked --jobs 2`; manylinux container; `sccache: "false"`; a swap switched on before the build and the removal of a refused swap file; the memory sampler every 30 seconds in `before-script-linux`; the `memory after the build` step with `if: always()`; debug-assertion refusal; record lines, upload path; and no `pull_request_target`, tags, schedules, secrets, `id-token`, write permissions, cache restores or publishing. The second doctors it twenty-nine ways; each needs its own named finding.
 - `test_ice_read_perf_bench_workflow.py` — **ICE-READ-PERF-0 (2026-09-19):** pins over the
   dispatch-only `ice-read-perf-bench` job of `aws-acceptance.yml`. The three leg jobs keep the nightly
   and run only on the schedule or `leg == acceptance`, once a wheel job passed. The dispatch offers `leg` (choice,
@@ -437,6 +438,7 @@ only above 3x measured noise floor—wide floor queues nothing.
 - `test_pr_247_owner_ruling.py` — source size and manifest gates, plus historical PR #247 evidence.
 - `test_ci_build_metrics.py` checks cache writers, warmer agreement, engine test settings, rebuild warnings, overlapping Cargo intervals, the five longest per-package unit times and the PR performance report.
 - `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph. **B1b-2a:** bridge files classify as `ALL`; skipping them in the shipping jobs classifies by the engine job. **CI engine split (2026-12-15):** real job graph gates both engine jobs (every result); either failing/cancelled/skipped fails it; both engine and warm jobs run `make engine-*` with their `ENGINE_SET`/cache keys, no crate names; `--engine-packages --bridge`/`--without-bridge` split exactly; either beside a crate exits 2.
+- `test_hang_guard.py` checks that `repark_parity._hang_guard` names, dumps and ends planted native hangs and stalls.
 - `test_run_doctests.py`, `test_facade_shards.py`, `test_engine_gates.py` — **packet 4, unit F0:** doctest guard, shard table, timing reports, deterministic balancing and engine gates, including rejection of incomplete timing logs.
 - `test_proc_1_tiered_review.py` — PR-244 evidence, map and source checks and historical handoff records.
 - `test_pr_245_revalidation_record.py` — PR #245 source-size ratchets, frozen SQP-1 artifacts,

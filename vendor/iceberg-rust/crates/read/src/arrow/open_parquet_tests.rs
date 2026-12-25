@@ -20,7 +20,9 @@ use std::sync::Arc;
 
 use arrow_array::{ArrayRef, Int32Array, RecordBatch, StringArray};
 use arrow_schema::{DataType, Schema as ArrowSchema};
-use parquet::arrow::arrow_reader::{RowSelection, RowSelector};
+use parquet::arrow::arrow_reader::{
+    ArrowReaderMetadata, ArrowReaderOptions, RowSelection, RowSelector,
+};
 use parquet::basic::Compression;
 use parquet::file::metadata::{PageIndexPolicy, ParquetMetaDataReader};
 use parquet::file::properties::WriterProperties;
@@ -250,6 +252,34 @@ async fn all_keep_predicate_hands_no_selection_to_parquet() {
         1,
         "a predicate that keeps every page must not let decode see the page index"
     );
+}
+
+#[test]
+fn a_capped_read_keeps_the_page_index_a_selection_of_every_row_would_strip() {
+    let tmp = tmpdir();
+    let data_path = path(&tmp, "data.parquet");
+    let ids: Vec<i32> = (0..ROWS as i32).collect();
+    write_id_pages(&data_path, &ids);
+    let schema = id_schema();
+    let predicate = bound(
+        &schema,
+        Reference::new("id").greater_than_or_equal_to(Datum::int(0)),
+    );
+    let scan_task = task(&data_path, schema, &[1], Some(predicate));
+    for (capped, stripped) in [(false, true), (true, false)] {
+        let metadata =
+            ArrowReaderMetadata::try_new(file_metadata(&data_path), ArrowReaderOptions::new())
+                .expect("arrow metadata");
+        let (kept, _, _) = ArrowReader::prune_indexed_metadata_for_scan(
+            &scan_task, metadata, true, true, true, capped,
+        )
+        .expect("prune");
+        assert_eq!(
+            kept.metadata().offset_index().is_none(),
+            stripped,
+            "a read capped {capped} must strip the page index only when it is not capped"
+        );
+    }
 }
 
 #[tokio::test]

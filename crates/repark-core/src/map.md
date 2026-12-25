@@ -129,7 +129,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   `named_sources.rs`), carries the **two DF-54.1 regression guards** (`session/df_guards.rs`) at
   two altitudes — a config default,
   `optimizer.enable_physical_uncorrelated_scalar_subquery = false` (the 54.1 physical
-  scalar-subquery path drops a top-level Sort), `optimizer.enable_aggregate_dynamic_filter_pushdown = false`, and, since DEFECT-2 2026-08-18, a **scoped
+  scalar-subquery path drops a top-level Sort), `optimizer.enable_{aggregate,join}_dynamic_filter_pushdown = false`, `optimizer.enable_window_limits = false`, and, since DEFECT-2 2026-08-18, a **scoped
   optimizer rule**: DataFusion's rule list with `push_down_leaf_projections` wrapped so it
   declines on the `Unnest`-carrying plans it miscompiles (the shape every repeated `explode` /
   `dynamicFlatten` builds) and runs untouched everywhere else — installs a

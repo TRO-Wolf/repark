@@ -19,23 +19,6 @@ use super::tests::{create_test_table, test_arrow_schema, test_arrow_schema_with_
 use super::*;
 
 #[test]
-fn test_pin5_limit_demoted_when_n_gt_1() {
-    let n = 3usize;
-    let mut limit = Some(5usize);
-    if n > 1 {
-        limit = None;
-    }
-    assert_eq!(limit, None, "pin 5: limit demoted when N>1");
-
-    let n1 = 1usize;
-    let mut limit1 = Some(5usize);
-    if n1 > 1 {
-        limit1 = None;
-    }
-    assert_eq!(limit1, Some(5), "pin 5: limit retained when N=1");
-}
-
-#[test]
 fn test_pin5_mutation_per_partition_hard_limit_overcounts() {
     let n = 3usize;
     let k = 2usize;
@@ -57,6 +40,7 @@ fn test_pin13_effective_t_with_off_switch() {
         multi_partition_scan: false,
         row_selection_enabled: true,
         uuid_as_string: false,
+        read_batch_size: 0,
     };
     let t = if knobs.multi_partition_scan {
         knobs.target_partitions.max(1)
@@ -99,6 +83,7 @@ async fn test_pin12_snapshot_frozen_on_work() {
         multi_partition_scan: true,
         row_selection_enabled: true,
         uuid_as_string: false,
+        read_batch_size: 0,
     };
     let scan = IcebergTableScan::plan(
         table,

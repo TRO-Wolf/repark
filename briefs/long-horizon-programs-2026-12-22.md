@@ -62,7 +62,9 @@ Decisions:
   one full pass of every instrument on that `staging` revision, promotion to
   `main`, then the AWS acceptance runs. About 19:13 the owner gave both words
   in advance for that revision once the full pass is green. A release, a
-  change to IAM and any other revision still need their own word.
+  change to IAM and any other revision still need their own word. (Since
+  24 December a later promotion and its AWS runs follow the standing rules
+  below.)
 
 ### B · Spark compatibility
 
@@ -193,6 +195,27 @@ Decisions, about 18:28:
   build, fetched at a pinned tag. The job is not a required check at first.
 - **The Ballista job moves to a nightly run** (about 19:10). In the sample it
   used 469 of 3,861 runner-minutes.
+
+## Standing rules written down on 24 December 2026
+
+The owner approved writing them down that day. Each binds every lane and every brief.
+
+- **Who decides.** [AGENTS.md](../AGENTS.md#who-decides) now says what an agent decides,
+  what is allowed when its conditions hold, and what stays the owner's. For a promotion
+  and for the AWS runs it replaces the sentence above that every other revision needs its
+  own word. A release and a change to IAM still need the owner's word.
+- **Titles** (the owner). A pull request's title and its squash subject start with
+  `type(scope): `, as the history before 20 December does. The rule is in
+  [AGENTS.md](../AGENTS.md#deliver-a-change).
+- **No links to other projects.** On 24 December a commit message named another
+  project's issue in GitHub's short form, and GitHub posted a public link to this
+  repository on that issue. It cannot be removed. The rule is in
+  [AGENTS.md](../AGENTS.md#safety).
+- **One seat on Spark** (the owner). One seat stays on Spark compatibility. It takes wrong
+  values, lost data and wrong writes only, as the rule of 6 December says.
+- **No report to DataFusion** (the owner). No report, issue or pull request goes upstream
+  to DataFusion, because the project is moving off it. The rule of 6 December decides
+  what the route itself still takes.
 
 ## Still open
 

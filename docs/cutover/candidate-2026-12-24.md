@@ -126,3 +126,60 @@ Costs, measured on release builds, no wrong answer:
 - The CTAS probe and the system-call counts of small statements that the first record has.
 - The workload replay, the exposure check and every other measure in STATUS.md that this record
   does not name.
+
+## The promotion
+
+- #1697 put this record and the summary in STATUS.md on `staging` as `9ec052812`, a
+  documents-only commit on top of the candidate.
+- #1698 promoted that commit on December 24 at 03:18 UTC with a merge commit, `578f39422`.
+  `main` accepts only a branch that holds its newest commit, so the pull request came from
+  a branch that is `staging` plus a merge of `main`. That merge changes no file, and the
+  tree of `578f39422` equals the tree of `9ec052812`.
+- The pull request ran every check on all twenty merges, green on the first attempt: `CI`
+  run 51493877792 with the whole workspace in eight partitions, 9,570 Rust tests run and
+  passed; `smoke` run 51493877668 with the wheel, ten shards of the Python tests, the
+  safety replay and the integrated shadow grid, a step that only a round into `main` runs;
+  `Vendored Iceberg` run 51493877595.
+- The push round on `main` was green on the first attempt too: `CI` run 51499217612,
+  `Vendored Iceberg` run 51499218109 and `smoke` run 51499217583.
+- No acceptance run on AWS has run on `578f39422`. The six runs wait for the release
+  owner's word; the nightly run starts by itself.
+- #1688, the fix of defect 10, merged into `staging` at 03:45 UTC, after the promotion.
+  #1693, which leaves no file after a write the local catalog refuses, followed at 06:23
+  UTC. `main` holds neither.
+
+## After the promotion: the acceptance runs on `main`
+
+All ran on `578f39422`, on December 24. The nightly run started by itself at 08:44 UTC (run
+51548356248) and is green: the acceptance module with the dbt gold models, the cross-release
+leg and the commit-unknown drills in all 96 cases. The 42 S3 Tables cases of those drills that
+failed on the first candidate pass: #1664 removed the listing that their gate refuses.
+
+The release owner approved six more runs. They were dispatched one at a time between 11:36 and
+13:21 UTC. No run was dispatched twice and no job was run again.
+
+| Run | Workflow run | Leg | Catalog | Result | Tests |
+|---|---|---|---|---|---|
+| 1 | 51576725753 | flat matrix | Glue | red in one of nine groups | 884 of 886 cells pass |
+| 2 | 51584065303 | flat matrix | S3 Tables | green | 886 of 886 |
+| 3 | 51590137350 | CTAS failure | Glue | green | 8 passed, 1 skipped: its cell is an S3 Tables cell |
+| 4 | 51591295901 | CTAS failure | S3 Tables | green | 9 passed |
+| 5 | 51592088516 | stale-session append | Glue, then S3 Tables | green | 2 passed |
+| 6 | 51593445752 | stand-in assumptions | Glue and S3 Tables | red, and AWS was asked nothing | 2 failed, 1 passed |
+
+No log holds a refusal by IAM.
+
+The two failures of run 1 are one statement on two table layouts:
+`DELETE FROM t WHERE i NOT IN (1, NULL)`, which matches no row. Spark commits no snapshot and
+RePark commits one; no row differs. Measured again on a local catalog, on three layouts: the
+published 1.5.13 differs from Spark in 18 of 36 statements that change no row, and a wheel
+with #1677 in these three. So #1677 closed 18 such differences and opened this one. Run 2 has
+the same difference in its records and is green, because the matrix does not grade commit
+counts on S3 Tables, where the service adds commits of its own. No check of a pull request
+holds such a cell. The repair is queued with the next small write unit.
+
+Run 6 failed in 0.64 seconds through a fault of its own test. The module of #1670 opens one
+session for all its cells, and the suite stops the active session before every test. The other
+live modules switch that off; this one did not. Nothing was created on AWS, and its cleanup
+found nothing. #1713 repairs the test, adds four cells and runs the module's own entry against
+the stand-in on every pull request. The leg runs once on the first `main` that holds it.

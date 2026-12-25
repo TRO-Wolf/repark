@@ -67,6 +67,8 @@ pub(super) const OPTIMIZER_SEAT_KEYS: &[&str] = &[
 const AGGREGATE_DYNAMIC_FILTER_KEY: &str =
     "datafusion.optimizer.enable_aggregate_dynamic_filter_pushdown";
 
+const JOIN_DYNAMIC_FILTER_KEY: &str = "datafusion.optimizer.enable_join_dynamic_filter_pushdown";
+
 const DYNAMIC_FILTER_UMBRELLA_KEY: &str = "datafusion.optimizer.enable_dynamic_filter_pushdown";
 
 fn dynamic_filter_umbrella_refusal(key: &str, value: &str) -> Option<Error> {
@@ -75,11 +77,13 @@ fn dynamic_filter_umbrella_refusal(key: &str, value: &str) -> Option<Error> {
     }
     Some(Error::Config(format!(
         "unsupported DataFusion session config '{key}' = '{}': it would also set \
-         '{AGGREGATE_DYNAMIC_FILTER_KEY}' to true, and RePark keeps that filter off because \
-         DataFusion 54.1's aggregate dynamic filter can prune the rows that hold a column's \
-         true min or max; set datafusion.optimizer.enable_topk_dynamic_filter_pushdown and \
-         datafusion.optimizer.enable_join_dynamic_filter_pushdown directly, and set \
-         '{AGGREGATE_DYNAMIC_FILTER_KEY}' = true only to opt into the aggregate filter",
+         '{AGGREGATE_DYNAMIC_FILTER_KEY}' and '{JOIN_DYNAMIC_FILTER_KEY}' to true, and RePark \
+         keeps those two filters off because DataFusion 54.1's aggregate dynamic filter can \
+         prune the rows that hold a column's true min or max, and its join dynamic filter can \
+         prune the NULL keys that INTERSECT, EXCEPT and a null-safe join match; set \
+         datafusion.optimizer.enable_topk_dynamic_filter_pushdown directly, and set \
+         '{AGGREGATE_DYNAMIC_FILTER_KEY}' or '{JOIN_DYNAMIC_FILTER_KEY}' = true only to opt \
+         into that filter",
         repark_common::redaction::mask_value_credentials(value)
     )))
 }
@@ -164,6 +168,9 @@ pub(super) fn apply_df_54_1_config_guards(config: &mut SessionConfig) {
     let optimizer = &mut config.options_mut().optimizer;
     optimizer.enable_physical_uncorrelated_scalar_subquery = false;
     optimizer.enable_aggregate_dynamic_filter_pushdown = false;
+    optimizer.enable_join_dynamic_filter_pushdown = false;
+    optimizer.enable_window_limits = false;
+    config.options_mut().execution.max_spill_file_size_bytes = 0;
 }
 
 /// The session context, built with DF 54.1 regression guard 2 of 2 installed.

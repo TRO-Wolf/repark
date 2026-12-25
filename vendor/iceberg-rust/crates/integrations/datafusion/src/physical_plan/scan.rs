@@ -15,23 +15,30 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use std::pin::Pin;
 use std::sync::Arc;
 use std::vec;
 
 use datafusion::arrow::array::RecordBatch;
 use datafusion::arrow::datatypes::SchemaRef as ArrowSchemaRef;
+use datafusion::common::config::ConfigOptions;
 use datafusion::common::stats::{Precision, Statistics};
 use datafusion::error::{DataFusionError, Result as DFResult};
 use datafusion::execution::{SendableRecordBatchStream, TaskContext};
-use datafusion::physical_expr::EquivalenceProperties;
+use datafusion::physical_expr::{EquivalenceProperties, PhysicalExpr};
 use datafusion::physical_plan::execution_plan::{Boundedness, EmissionType};
+use datafusion::physical_plan::filter_pushdown::{
+    ChildPushdownResult, FilterPushdownPhase, FilterPushdownPropagation,
+};
+use datafusion::physical_plan::metrics::{ExecutionPlanMetricsSet, MetricsSet};
 use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
 use datafusion::physical_plan::{DisplayAs, ExecutionPlan, Partitioning, PlanProperties};
 use datafusion::prelude::Expr;
-use futures::{Stream, TryStreamExt};
+use futures::TryStreamExt;
+use iceberg::arrow::{ClockedStream, ReadMetrics};
 use iceberg::expr::Predicate;
-use iceberg::scan::{PartitionWork, stream_partition_work};
+use iceberg::scan::{
+    PartitionWork, PruneCounter, ScanFilterMode, stream_partition_work_with_metrics,
+};
 use iceberg::table::Table;
 
 use super::conform::{
@@ -40,18 +47,22 @@ use super::conform::{
 };
 #[cfg(test)]
 use super::conform::{conform_column, is_arrow_promotion_allowed};
+use super::exact_filters::{answer_pushed_filters, physical_exact_filters};
 use super::expr_to_predicate::scan_predicates;
+use super::lead_gate::{GatedStream, LeadSlot};
 use super::scan_helpers::{exact_table_row_count, project_bindings, resolve_bindings};
 pub use super::scan_knobs::{IcebergScanOptions, ensure_iceberg_scan_options};
 pub(crate) use super::scan_knobs::{
-    ScanKnobs, advertised_schema, clamp_scan_knob, get_batch_stream, scan_knobs_from_context,
+    ScanKnobs, advertised_schema, clamp_scan_knob, get_batch_stream, read_batch_rows,
+    scan_knobs_from_context,
 };
+use super::scan_metrics::{FlushOnEnd, record_plan_counts};
 use crate::table::uuid_text;
 use crate::to_datafusion_error;
 
 /// Manages the scanning process of an Iceberg [`Table`]. [`IcebergTableScan::plan`] assigns the
 /// work of core `plan_tasks` into `N` [`PartitionWork`] units, as `UnknownPartitioning(N)`.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct IcebergTableScan {
     table: Table,
     /// `None` means the current snapshot at plan time.
@@ -67,8 +78,6 @@ pub struct IcebergTableScan {
     sources: Vec<ColumnSource>,
     conform_schema: ArrowSchemaRef,
     predicates: Option<Predicate>,
-    /// Optional row limit. It applies only when `N = 1`, because a per-partition cap over-counts,
-    /// so `GlobalLimitExec` owns the limit above that.
     limit: Option<usize>,
     /// Empty when built by [`Self::new`] without planning, which takes the single-stream path.
     partition_work: Vec<PartitionWork>,
@@ -79,6 +88,11 @@ pub struct IcebergTableScan {
     pub(crate) row_selection_enabled: bool,
     uuid_as_string: bool,
     text_schema: Option<ArrowSchemaRef>,
+    metrics: ExecutionPlanMetricsSet,
+    plan_counts: Vec<(PruneCounter, u64)>,
+    exact_filters: Vec<Arc<dyn PhysicalExpr>>,
+    exact_exprs: Vec<Expr>,
+    lead: Arc<LeadSlot>,
 }
 
 impl IcebergTableScan {
@@ -112,13 +126,14 @@ impl IcebergTableScan {
         let (scan_columns, sources) = project_bindings(&output_schema, &bindings)?;
         let emit_schema = Arc::new(strip_nested_metadata_from_schema(&output_schema));
         let plan_properties = Self::compute_properties(emit_schema, 1);
-        let predicates = scan_predicates(
+        let (predicates, exact) = scan_predicates(
             &table,
             snapshot_id,
             filters,
             &bindings,
             project_current_schema,
         )?;
+        let (exact_exprs, exact_filters) = physical_exact_filters(&exact, &output_schema);
 
         let resolved_snapshot_id = match snapshot_id {
             Some(id) => id,
@@ -148,6 +163,11 @@ impl IcebergTableScan {
             row_selection_enabled: true,
             uuid_as_string: false,
             text_schema: None,
+            metrics: ExecutionPlanMetricsSet::new(),
+            plan_counts: Vec::new(),
+            exact_filters,
+            exact_exprs,
+            lead: Arc::default(),
         })
     }
 
@@ -207,6 +227,11 @@ impl IcebergTableScan {
             .await
             .map_err(to_datafusion_error)?;
 
+        scan.plan_counts = table_scan
+            .prune_counts()
+            .map(|counts| counts.snapshot())
+            .unwrap_or_default();
+        record_plan_counts(&scan.metrics, &scan.plan_counts);
         let n = work.len().max(1);
         // With N > L this gives P = 1, and the total may exceed L. That is intended.
         let p = l.div_ceil(n).max(1);
@@ -214,14 +239,11 @@ impl IcebergTableScan {
         if let Some(first) = work.first() {
             scan.resolved_snapshot_id = first.snapshot_id();
         }
-        // A sole per-partition hard limit over-counts when N > 1.
-        if n > 1 {
-            scan.limit = None;
-        }
         scan.partition_work = work;
         scan.exact_row_count = exact_table_row_count(&scan.partition_work);
         scan.per_partition_concurrency = p;
-        scan.batch_size = knobs.batch_size.map(clamp_scan_knob);
+        let decodes_columns = !scan.scan_columns.is_empty() || scan.predicates.is_some();
+        scan.batch_size = read_batch_rows(&knobs, n, decodes_columns).map(clamp_scan_knob);
         scan.row_selection_enabled = knobs.row_selection_enabled;
         scan.plan_properties = Self::compute_properties(scan.schema(), n);
         if knobs.uuid_as_string {
@@ -269,6 +291,14 @@ impl IcebergTableScan {
         self.limit
     }
 
+    pub fn exact_filters(&self) -> &[Expr] {
+        &self.exact_exprs
+    }
+
+    pub fn plan_counts(&self) -> &[(PruneCounter, u64)] {
+        &self.plan_counts
+    }
+
     fn compute_properties(schema: ArrowSchemaRef, n: usize) -> Arc<PlanProperties> {
         Arc::new(PlanProperties::new(
             EquivalenceProperties::new(schema),
@@ -295,8 +325,47 @@ impl ExecutionPlan for IcebergTableScan {
         Ok(self)
     }
 
+    fn reset_state(self: Arc<Self>) -> DFResult<Arc<dyn ExecutionPlan>> {
+        let mut scan = Arc::unwrap_or_clone(self);
+        scan.lead = Arc::default();
+        Ok(Arc::new(scan))
+    }
+
     fn properties(&self) -> &Arc<PlanProperties> {
         &self.plan_properties
+    }
+
+    fn handle_child_pushdown_result(
+        &self,
+        phase: FilterPushdownPhase,
+        child_pushdown_result: ChildPushdownResult,
+        _config: &ConfigOptions,
+    ) -> DFResult<FilterPushdownPropagation<Arc<dyn ExecutionPlan>>> {
+        answer_pushed_filters(&self.exact_filters, phase, child_pushdown_result)
+    }
+
+    fn metrics(&self) -> Option<MetricsSet> {
+        Some(self.metrics.clone_inner())
+    }
+
+    fn fetch(&self) -> Option<usize> {
+        self.limit
+    }
+
+    fn with_fetch(&self, limit: Option<usize>) -> Option<Arc<dyn ExecutionPlan>> {
+        if self
+            .partition_work
+            .iter()
+            .any(|work| work.filter_mode() == ScanFilterMode::FilePruneOnly)
+        {
+            return None;
+        }
+        let mut scan = self.clone();
+        scan.limit = limit;
+        scan.lead = Arc::default();
+        scan.metrics = ExecutionPlanMetricsSet::new();
+        record_plan_counts(&scan.metrics, &scan.plan_counts);
+        Some(Arc::new(scan))
     }
 
     fn partition_statistics(&self, partition: Option<usize>) -> DFResult<Arc<Statistics>> {
@@ -349,7 +418,8 @@ impl ExecutionPlan for IcebergTableScan {
             let batch_size = self.batch_size;
             let row_selection = self.row_selection_enabled;
             let footer_cache = self.table.footer_cache();
-            let stream = stream_partition_work(
+            let read_metrics = ReadMetrics::new();
+            let stream = stream_partition_work_with_metrics(
                 file_io,
                 &work,
                 concurrency,
@@ -357,6 +427,8 @@ impl ExecutionPlan for IcebergTableScan {
                 true,
                 row_selection,
                 footer_cache,
+                Some(Arc::clone(&read_metrics)),
+                self.limit,
             )
             .map_err(to_datafusion_error)?
             .map_err(to_datafusion_error)
@@ -370,33 +442,21 @@ impl ExecutionPlan for IcebergTableScan {
                 ))
             });
 
-            // GlobalLimitExec owns the limit when N > 1.
-            let limited_stream: Pin<Box<dyn Stream<Item = DFResult<RecordBatch>> + Send>> =
-                if n == 1 {
-                    if let Some(limit) = self.limit {
-                        let mut remaining = limit;
-                        Box::pin(stream.try_filter_map(move |batch| {
-                            futures::future::ready(if remaining == 0 {
-                                Ok(None)
-                            } else if batch.num_rows() <= remaining {
-                                remaining -= batch.num_rows();
-                                Ok(Some(batch))
-                            } else {
-                                let limited_batch = batch.slice(0, remaining);
-                                remaining = 0;
-                                Ok(Some(limited_batch))
-                            })
-                        }))
-                    } else {
-                        Box::pin(stream)
-                    }
-                } else {
-                    Box::pin(stream)
-                };
-
+            let clocked = FlushOnEnd::new(
+                ClockedStream::new(Box::pin(stream), Arc::clone(&read_metrics)),
+                &self.metrics,
+                partition,
+            );
+            if let Some(cap) = self.limit.filter(|_| n > 1) {
+                let gated = GatedStream::new(clocked, self.lead.join(&context), read_metrics, cap);
+                return Ok(Box::pin(RecordBatchStreamAdapter::new(
+                    self.schema(),
+                    gated,
+                )));
+            }
             return Ok(Box::pin(RecordBatchStreamAdapter::new(
                 self.schema(),
-                limited_stream,
+                clocked,
             )));
         }
 
@@ -413,6 +473,7 @@ impl ExecutionPlan for IcebergTableScan {
             self.scan_columns.clone(),
             self.predicates.clone(),
             knobs,
+            self.limit,
         );
         let stream = futures::stream::once(fut)
             .try_flatten()
@@ -426,28 +487,14 @@ impl ExecutionPlan for IcebergTableScan {
                 ))
             });
 
-        let limited_stream: Pin<Box<dyn Stream<Item = DFResult<RecordBatch>> + Send>> =
-            if let Some(limit) = self.limit {
-                let mut remaining = limit;
-                Box::pin(stream.try_filter_map(move |batch| {
-                    futures::future::ready(if remaining == 0 {
-                        Ok(None)
-                    } else if batch.num_rows() <= remaining {
-                        remaining -= batch.num_rows();
-                        Ok(Some(batch))
-                    } else {
-                        let limited_batch = batch.slice(0, remaining);
-                        remaining = 0;
-                        Ok(Some(limited_batch))
-                    })
-                }))
-            } else {
-                Box::pin(stream)
-            };
-
+        let clocked = FlushOnEnd::new(
+            ClockedStream::new(Box::pin(stream), ReadMetrics::new()),
+            &self.metrics,
+            partition,
+        );
         Ok(Box::pin(RecordBatchStreamAdapter::new(
             self.schema(),
-            limited_stream,
+            clocked,
         )))
     }
 }
@@ -490,7 +537,11 @@ impl DisplayAs for IcebergTableScan {
         if matches!(t, datafusion::physical_plan::DisplayFormatType::Verbose) {
             write!(f, " snapshot_id={}", self.resolved_snapshot_id)?;
         }
-        write!(f, " N={n}")
+        write!(f, " N={n}")?;
+        if let Some(limit) = self.limit {
+            write!(f, " fetch={limit}")?;
+        }
+        Ok(())
     }
 }
 
