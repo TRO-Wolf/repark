@@ -192,7 +192,7 @@ impl TableProvider for IcebergTableProvider {
         state: &dyn Session,
         projection: Option<&Vec<usize>>,
         filters: &[Expr],
-        limit: Option<usize>,
+        _limit: Option<usize>,
     ) -> DFResult<Arc<dyn ExecutionPlan>> {
         let table = self.planning_table_or_load().await?;
         let snapshot_id =
@@ -224,7 +224,7 @@ impl TableProvider for IcebergTableProvider {
                 self.schema.clone(),
                 projection,
                 filters,
-                limit,
+                None,
                 knobs,
             )
             .await?,

@@ -201,10 +201,18 @@ impl IcebergScanSpec {
         let df_schema = DFSchema::try_from(schema.as_ref().clone()).map_err(engine_err)?;
         let filters = self.scan_filter_exprs(context, &df_schema)?;
         let state = context.state();
-        provider
-            .scan(&state, projection.as_ref(), &filters, self.limit)
+        let plan = provider
+            .scan(&state, projection.as_ref(), &filters, None)
             .await
-            .map_err(engine_err)
+            .map_err(engine_err)?;
+        match self.limit {
+            None => Ok(plan),
+            Some(limit) => plan.with_fetch(Some(limit)).ok_or_else(|| {
+                codec_err(format!(
+                    "the Iceberg scan refused the limit {limit} of its scan spec"
+                ))
+            }),
+        }
     }
 
     #[allow(clippy::missing_errors_doc)]
