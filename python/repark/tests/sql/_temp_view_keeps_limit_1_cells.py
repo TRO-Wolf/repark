@@ -29,6 +29,7 @@ BODIES = {
         "SELECT max(id) AS id, count(*) AS c FROM (SELECT id FROM {t} ORDER BY id DESC LIMIT 3) x"
     ),
     "agg2": "SELECT k AS id, count(*) AS c FROM {t} GROUP BY k ORDER BY c DESC, k LIMIT 2",
+    "agg-limit": "SELECT k AS id, count(*) AS c FROM {t} GROUP BY k LIMIT 2",
     "window-over-limit": (
         "SELECT id, row_number() OVER (ORDER BY id) AS rn "
         "FROM (SELECT id FROM {t} ORDER BY id DESC LIMIT 3) x"
@@ -73,6 +74,8 @@ DEFECTS: dict[str, tuple[str, str, str, str]] = {
     "files.sixteen.ordered": ("sql", "top3", "t16", "ordered"),
     "files.one.aggregate-count": ("sql", "agg2", "t1", "count"),
     "files.one.aggregate-ordered": ("sql", "agg2", "t1", "ordered"),
+    "files.one.aggregate-limit-count": ("sql", "agg-limit", "t1", "count"),
+    "files.one.aggregate-limit-rowcount": ("sql", "agg-limit", "t1", "star-rowcount"),
     "body.limit.star-rowcount": ("sql", "limit", "t16", "star-rowcount"),
     "body.limit.where-rowcount": ("sql", "limit", "t16", "where-rowcount"),
     "body.offset.ordered": ("sql", "offset", "t16", "ordered"),

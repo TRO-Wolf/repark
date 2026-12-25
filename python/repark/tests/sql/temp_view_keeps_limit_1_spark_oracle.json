@@ -769,6 +769,38 @@
    ]
   ]
  },
+ "files.one.aggregate-limit-count.off": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "files.one.aggregate-limit-count.on": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "files.one.aggregate-limit-rowcount.off": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "files.one.aggregate-limit-rowcount.on": {
+  "ok": true,
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
  "files.one.aggregate-ordered.off": {
   "ok": true,
   "rows": [

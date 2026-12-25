@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +8,9 @@ import _temp_view_keeps_limit_1_cells as cells
 import pytest
 
 from repark.spark import SparkSession as ReparkSession
+from repark.spark.session import _reset_active_session_for_tests
+
+pytestmark = pytest.mark.xdist_group("test_temp_view_keeps_limit_1")
 
 _HERE = Path(__file__).resolve().parent
 _ORACLE = json.loads(
@@ -17,8 +19,9 @@ _ORACLE = json.loads(
 
 
 @pytest.fixture(scope="module")
-def seeded(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[Any, Path]]:
+def measured(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     scratch = tmp_path_factory.mktemp("temp-view-keeps-limit-1")
+    _reset_active_session_for_tests()
     spark = (
         ReparkSession.builder.appName("temp-view-keeps-limit-1")
         .config("spark.sql.warehouse.dir", str(scratch / "session"))
@@ -28,9 +31,11 @@ def seeded(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[Any, Path
         .config("repark.target.partitions", "16")
         .getOrCreate()
     )
-    parquet = cells.seed(spark, scratch)
-    yield spark, parquet
-    spark.stop()
+    try:
+        return cells.all_cells(spark, scratch)
+    finally:
+        spark.stop()
+        _reset_active_session_for_tests()
 
 
 def test_the_oracle_holds_every_cell_in_both_modes() -> None:
@@ -40,16 +45,14 @@ def test_the_oracle_holds_every_cell_in_both_modes() -> None:
 @pytest.mark.parametrize("mode", sorted(cells.MODES))
 @pytest.mark.parametrize("key", sorted(cells.DEFECTS))
 def test_a_temp_view_made_by_sql_keeps_its_limit(
-    seeded: tuple[Any, Path], key: str, mode: str
+    measured: dict[str, Any], key: str, mode: str
 ) -> None:
-    spark, parquet = seeded
-    assert cells.run_cell(spark, key, mode, parquet) == _ORACLE[f"{key}.{mode}"]
+    assert measured[f"{key}.{mode}"] == _ORACLE[f"{key}.{mode}"]
 
 
 @pytest.mark.parametrize("mode", sorted(cells.MODES))
 @pytest.mark.parametrize("key", sorted(cells.CONTROLS))
 def test_what_holds_sparks_rows_today_keeps_them(
-    seeded: tuple[Any, Path], key: str, mode: str
+    measured: dict[str, Any], key: str, mode: str
 ) -> None:
-    spark, parquet = seeded
-    assert cells.run_cell(spark, key, mode, parquet) == _ORACLE[f"{key}.{mode}"]
+    assert measured[f"{key}.{mode}"] == _ORACLE[f"{key}.{mode}"]
