@@ -220,7 +220,7 @@ jobs:
           uv pip install --python .venv/bin/python --no-deps wheel/repark-*.whl
           uv pip install --python .venv/bin/python --only-binary :all: py-spy==0.4.1 boto3==1.43.111
           VIRTUAL_ENV="$PWD/.venv" uv pip install --quiet dbt-core==1.9.11 dbt-spark==1.9.3
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
           aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
@@ -251,7 +251,7 @@ jobs:
         run: >
           VIRTUAL_ENV="$PWD/.venv"
           uv run --no-project python -m pytest python/dbt-repark/tests/test_aws_acceptance_gold.py -q -rA
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
@@ -300,7 +300,7 @@ jobs:
           kill "$watchdog_pid" 2>/dev/null || true
           wait "$watchdog_pid" || true
           exit "$pytest_status"
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         if: ${{ always() && github.ref == 'refs/heads/main' }}
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
@@ -363,7 +363,7 @@ jobs:
           uv sync --locked --extra record --no-install-package repark
           uv pip install --python .venv/bin/python --no-deps wheel/repark-*.whl
           uv pip install --python .venv/bin/python --only-binary :all: py-spy==0.4.1 boto3==1.43.111
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
           aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
@@ -380,7 +380,7 @@ jobs:
           uv run --no-project python -m pytest
           python/repark/tests/parity/test_aws_acceptance_commit_unknown.py
           -q -rA
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
@@ -429,7 +429,7 @@ jobs:
           kill "$watchdog_pid" 2>/dev/null || true
           wait "$watchdog_pid" || true
           exit "$pytest_status"
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         if: ${{ always() && github.ref == 'refs/heads/main' }}
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
@@ -497,7 +497,7 @@ jobs:
             -r python/repark/tests/parity/previous_release_requirements.txt
           .venv-previous/bin/python -c \
             "import repark; assert repark.__version__ == '1.5.5', repark.__version__"
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
           aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
@@ -515,7 +515,7 @@ jobs:
           uv run --no-project python -m pytest
           python/repark/tests/parity/test_aws_acceptance_cross_release.py
           -q -rA
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
@@ -564,7 +564,7 @@ jobs:
           kill "$watchdog_pid" 2>/dev/null || true
           wait "$watchdog_pid" || true
           exit "$pytest_status"
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         if: ${{ always() && github.ref == 'refs/heads/main' }}
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
@@ -632,7 +632,7 @@ jobs:
           uv sync --locked --extra record --no-install-package repark
           uv pip install --python .venv/bin/python --no-deps wheel/repark-*.whl
           uv pip install --python .venv/bin/python --only-binary :all: py-spy==0.4.1 boto3==1.43.111
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
           aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
@@ -705,7 +705,7 @@ jobs:
         run: |
           uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python --only-binary :all: boto3==1.43.111
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         if: ${{ always() && github.ref == 'refs/heads/main' }}
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
@@ -760,7 +760,7 @@ jobs:
           uv sync --locked --extra record --no-install-package repark
           uv pip install --python .venv/bin/python --no-deps wheel/repark-*.whl
           uv pip install --python .venv/bin/python --only-binary :all: boto3==1.43.111
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
           aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
@@ -793,7 +793,7 @@ jobs:
           name: stand-in-assumptions-records-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/stand-in-assumptions/*.jsonl
           if-no-files-found: warn
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         if: ${{ always() && github.ref == 'refs/heads/main' }}
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
@@ -839,7 +839,7 @@ jobs:
         run: |
           uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python --only-binary :all: boto3==1.43.111
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
           aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
@@ -901,7 +901,7 @@ jobs:
             exit 1
           fi
           mkdir -p "${RUNNER_TEMP}/ice-read-perf-out"
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
           aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
