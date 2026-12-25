@@ -617,7 +617,7 @@ async fn a_value_that_is_not_finite_leaves_nothing_behind_once_it_left_the_frame
     }
 }
 
-async fn reversal_context() -> SessionContext {
+fn reversal_context() -> SessionContext {
     let session = ReparkSession::new().unwrap();
     let context = session.context().clone();
     let keys = [
@@ -690,7 +690,7 @@ async fn sorted_rows(context: &SessionContext, query: &str) -> Vec<String> {
 
 #[tokio::test]
 async fn a_window_over_an_input_sorted_the_other_way_is_reversed_and_answers_as_the_forward_one() {
-    let context = reversal_context().await;
+    let context = reversal_context();
     let window = "ORDER BY k ASC NULLS FIRST RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING";
     let calls = format!(
         "sum(x) OVER ({window}) AS s, min(x) OVER ({window}) AS m, count(x) OVER ({window}) AS c"

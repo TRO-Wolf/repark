@@ -98,11 +98,11 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat) -> Transformed<Expr> 
         return Transformed::no(expr);
     };
     let literals = argument_literals(&window.params.args);
-    let wrapped = match seat {
+    let rewrites = match seat {
         Seat::Sliding => needs_frame_rescan(aggregate, &literals, &fields, window.params.distinct),
         Seat::Refilling => frame_can_refill(&window.params.window_frame),
     };
-    if !wrapped {
+    if !rewrites {
         return Transformed::no(expr);
     }
     let wrapper = ReScanAggregateWindow::new(
