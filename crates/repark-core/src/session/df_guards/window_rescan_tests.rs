@@ -20,8 +20,8 @@ use datafusion::logical_expr::function::{
     AccumulatorArgs, PartitionEvaluatorArgs, StateFieldsArgs,
 };
 use datafusion::logical_expr::{
-    Accumulator, AggregateUDF, AggregateUDFImpl, PartitionEvaluator, Signature, Volatility,
-    WindowFrame, WindowFrameBound, WindowFrameUnits, WindowUDFImpl,
+    Accumulator, AggregateUDF, AggregateUDFImpl, PartitionEvaluator, ReversedUDWF, Signature,
+    Volatility, WindowFrame, WindowFrameBound, WindowFrameUnits, WindowUDFImpl,
 };
 
 use super::{
@@ -357,7 +357,7 @@ fn distinct_reaches_the_sliding_accumulator() {
 fn evaluator_of(aggregate: Arc<AggregateUDF>, data_type: DataType) -> String {
     let fields: Vec<FieldRef> = vec![Arc::new(Field::new("x", data_type, true))];
     let exprs = synthetic_expressions(&[None], &fields);
-    let wrapper = ReScanAggregateWindow::new(aggregate, false, vec![None], false);
+    let wrapper = ReScanAggregateWindow::new(aggregate, false, vec![None], false, true);
     let evaluator = wrapper
         .partition_evaluator(PartitionEvaluatorArgs::new(&exprs, &fields, false, false))
         .expect("an evaluator");
@@ -604,4 +604,27 @@ fn a_made_up_retracting_aggregate_restarts_after_its_last_value_left_only_when_i
             "stale {stale}"
         );
     }
+}
+
+#[test]
+fn a_wrapper_from_the_refilling_seat_reverses_as_an_aggregate_whose_answer_ignores_row_order() {
+    let reversal = |aggregate: Arc<AggregateUDF>, reversible: bool| {
+        ReScanAggregateWindow::new(aggregate, false, vec![None], false, reversible).reverse_expr()
+    };
+    assert!(matches!(
+        reversal(sum_udaf(), true),
+        ReversedUDWF::Identical
+    ));
+    assert!(matches!(
+        reversal(min_udaf(), true),
+        ReversedUDWF::Identical
+    ));
+    assert!(matches!(
+        reversal(array_agg_udaf(), true),
+        ReversedUDWF::NotSupported
+    ));
+    assert!(matches!(
+        reversal(sum_udaf(), false),
+        ReversedUDWF::NotSupported
+    ));
 }

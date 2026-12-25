@@ -16,9 +16,9 @@ use datafusion::logical_expr::function::{
     AccumulatorArgs, PartitionEvaluatorArgs, WindowUDFFieldArgs,
 };
 use datafusion::logical_expr::{
-    Accumulator, AggregateUDF, Expr, ExprSchemable, LogicalPlan, PartitionEvaluator, Signature,
-    Volatility, WindowFrame, WindowFrameBound, WindowFrameUnits, WindowFunctionDefinition,
-    WindowUDF, WindowUDFImpl,
+    Accumulator, AggregateUDF, Expr, ExprSchemable, LogicalPlan, PartitionEvaluator, ReversedUDAF,
+    ReversedUDWF, Signature, Volatility, WindowFrame, WindowFrameBound, WindowFrameUnits,
+    WindowFunctionDefinition, WindowUDF, WindowUDFImpl,
 };
 use datafusion::optimizer::{Analyzer, AnalyzerRule};
 use datafusion::physical_expr::PhysicalExpr;
@@ -110,6 +110,7 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat) -> Transformed<Expr> 
         window.params.distinct,
         literals,
         window.params.filter.is_some(),
+        seat == Seat::Refilling,
     );
     let mut rewritten = window.as_ref().clone();
     if let Some(predicate) = rewritten.params.filter.take() {
@@ -257,6 +258,7 @@ struct ReScanAggregateWindow {
     distinct: bool,
     literals: Vec<Option<ScalarValue>>,
     filtered: bool,
+    reversible: bool,
 }
 
 impl ReScanAggregateWindow {
@@ -265,6 +267,7 @@ impl ReScanAggregateWindow {
         distinct: bool,
         literals: Vec<Option<ScalarValue>>,
         filtered: bool,
+        reversible: bool,
     ) -> Self {
         Self {
             aggregate,
@@ -272,6 +275,7 @@ impl ReScanAggregateWindow {
             distinct,
             literals,
             filtered,
+            reversible,
         }
     }
 
@@ -328,6 +332,13 @@ impl WindowUDFImpl for ReScanAggregateWindow {
             }));
         }
         Ok(Box::new(FrameReScanEvaluator { inputs }))
+    }
+
+    fn reverse_expr(&self) -> ReversedUDWF {
+        match self.aggregate.reverse_udf() {
+            ReversedUDAF::Identical if self.reversible => ReversedUDWF::Identical,
+            _ => ReversedUDWF::NotSupported,
+        }
     }
 
     fn field(&self, field_args: WindowUDFFieldArgs) -> DataFusionResult<FieldRef> {

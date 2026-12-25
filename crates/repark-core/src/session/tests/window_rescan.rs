@@ -616,3 +616,105 @@ async fn a_value_that_is_not_finite_leaves_nothing_behind_once_it_left_the_frame
         );
     }
 }
+
+async fn reversal_context() -> SessionContext {
+    let session = ReparkSession::new().unwrap();
+    let context = session.context().clone();
+    let keys = [
+        Some(1),
+        Some(2),
+        Some(2),
+        Some(5),
+        Some(6),
+        Some(6),
+        Some(7),
+        Some(20),
+        Some(21),
+        None,
+        None,
+        Some(3),
+    ];
+    let values = [
+        Some(1.0),
+        Some(2.0),
+        Some(4.0),
+        Some(8.0),
+        None,
+        Some(16.0),
+        Some(32.0),
+        Some(64.0),
+        Some(128.0),
+        Some(256.0),
+        Some(512.0),
+        Some(1024.0),
+    ];
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("k", DataType::Int64, true),
+        Field::new("x", DataType::Float64, true),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int64Array::from(keys.to_vec())) as ArrayRef,
+            Arc::new(Float64Array::from(values.to_vec())) as ArrayRef,
+        ],
+    )
+    .unwrap();
+    context.register_batch("reversal_probe", batch).unwrap();
+    context
+}
+
+async fn sorted_rows(context: &SessionContext, query: &str) -> Vec<String> {
+    let batches = context.sql(query).await.unwrap().collect().await.unwrap();
+    let mut rows = Vec::new();
+    for batch in batches {
+        let columns: Vec<ArrayRef> = batch
+            .columns()
+            .iter()
+            .map(|column| cast(column, &DataType::Float64).unwrap())
+            .collect();
+        for row in 0..batch.num_rows() {
+            let cells: Vec<String> = columns
+                .iter()
+                .map(|column| {
+                    let column = column.as_primitive::<Float64Type>();
+                    format!("{:?}", column.is_valid(row).then(|| column.value(row)))
+                })
+                .collect();
+            rows.push(cells.join("|"));
+        }
+    }
+    rows.sort();
+    rows
+}
+
+#[tokio::test]
+async fn a_window_over_an_input_sorted_the_other_way_is_reversed_and_answers_as_the_forward_one() {
+    let context = reversal_context().await;
+    let window = "ORDER BY k ASC NULLS FIRST RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING";
+    let calls = format!(
+        "sum(x) OVER ({window}) AS s, min(x) OVER ({window}) AS m, count(x) OVER ({window}) AS c"
+    );
+    let forward = format!("SELECT k, x, {calls} FROM reversal_probe");
+    let reversed = format!(
+        "SELECT k, x, {calls} FROM (SELECT k, x FROM reversal_probe \
+         ORDER BY k DESC NULLS LAST LIMIT 1000) AS sd"
+    );
+    assert_eq!(
+        sorted_rows(&context, &reversed).await,
+        sorted_rows(&context, &forward).await
+    );
+    let physical = context
+        .sql(&reversed)
+        .await
+        .unwrap()
+        .create_physical_plan()
+        .await
+        .unwrap();
+    let shown = displayable(physical.as_ref()).indent(true).to_string();
+    assert_eq!(shown.matches("SortExec").count(), 1, "{shown}");
+    assert!(
+        shown.contains("frame: RANGE BETWEEN 1 FOLLOWING AND 2 FOLLOWING"),
+        "{shown}"
+    );
+}
