@@ -34,7 +34,8 @@ pub struct SlidingFrameReScan;
 
 impl AnalyzerRule for SlidingFrameReScan {
     fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
-        plan.transform_up_with_subqueries(rewrite_plan).data()
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Sliding))
+            .data()
     }
 
     #[allow(clippy::unnecessary_literal_bound)]
@@ -43,7 +44,28 @@ impl AnalyzerRule for SlidingFrameReScan {
     }
 }
 
-fn rewrite_plan(plan: LogicalPlan) -> DataFusionResult<Transformed<LogicalPlan>> {
+#[derive(Debug, Default)]
+pub struct RefillingFrameReScan;
+
+impl AnalyzerRule for RefillingFrameReScan {
+    fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Refilling))
+            .data()
+    }
+
+    #[allow(clippy::unnecessary_literal_bound)]
+    fn name(&self) -> &str {
+        "refilling_frame_rescan"
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Seat {
+    Sliding,
+    Refilling,
+}
+
+fn rewrite_plan(plan: LogicalPlan, seat: Seat) -> DataFusionResult<Transformed<LogicalPlan>> {
     if !matches!(plan, LogicalPlan::Window(_)) {
         return Ok(Transformed::no(plan));
     }
@@ -54,13 +76,13 @@ fn rewrite_plan(plan: LogicalPlan) -> DataFusionResult<Transformed<LogicalPlan>>
     let preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved = preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema)))?;
+        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema, seat)))?;
         Ok(rewritten.update_data(|node| saved.restore(node)))
     })?;
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
-fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat) -> Transformed<Expr> {
     let Expr::WindowFunction(ref window) = expr else {
         return Transformed::no(expr);
     };
@@ -74,9 +96,11 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
         return Transformed::no(expr);
     };
     let literals = argument_literals(&window.params.args);
-    if !needs_frame_rescan(aggregate, &literals, &fields, window.params.distinct)
-        && !frame_can_refill(&window.params.window_frame)
-    {
+    let wrapped = match seat {
+        Seat::Sliding => needs_frame_rescan(aggregate, &literals, &fields, window.params.distinct),
+        Seat::Refilling => frame_can_refill(&window.params.window_frame),
+    };
+    if !wrapped {
         return Transformed::no(expr);
     }
     let wrapper = ReScanAggregateWindow::new(
