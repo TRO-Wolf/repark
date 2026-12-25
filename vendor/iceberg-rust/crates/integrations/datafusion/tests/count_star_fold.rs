@@ -240,6 +240,9 @@ async fn scan_statistics_unknown_with_limit() {
     .expect("collect");
     let plan = scan_plan(&ctx, &table, Some(vec![0]), &[], Some(1)).await;
     let stats = plan.partition_statistics(None).expect("statistics");
+    assert!(matches!(stats.num_rows, Precision::Exact(3)));
+    let capped = plan.with_fetch(Some(1)).expect("a read scan takes a cap");
+    let stats = capped.partition_statistics(None).expect("statistics");
     assert!(matches!(stats.num_rows, Precision::Absent));
 }
 
