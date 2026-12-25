@@ -2693,12 +2693,13 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
   `[UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE]` (`SQLSTATE: 0A000`), while distinct forms keep
   main's top-level left refusal. When a multiset key's cast back from DataFusion's coerced key type
   to the left output type is not lossless (such as `STRING` left against numeric, `DATE` or
-  `TIMESTAMP`, lossy `INT`/`BIGINT` against `FLOAT`/`DOUBLE`, `DATE`/`TIMESTAMP` narrowing, or
-  nested containers), `setop_all_multiset` refuses during analysis before any write with
-  `AnalysisException` naming `SETOP-MIXED-TYPE-COERCION-1` (lossless widenings such as `INT`/`BIGINT`,
-  `FLOAT`/`DOUBLE` and Spark-door `DECIMAL`/`DOUBLE` keep answering). The native door's persistent
-  view, CTAS into Iceberg (`NATIVE-CTAS-ICEBERG-REFUSE-1`) and `MERGE` shapes keep their own
-  refusals.
+  `TIMESTAMP`, lossy `INT`/`BIGINT` against `FLOAT`/`DOUBLE`, `DATE`/`TIMESTAMP` narrowing on the
+  native door, or nested containers), `setop_all_multiset` refuses during analysis before any write
+  with `AnalysisException` naming `SETOP-MIXED-TYPE-COERCION-1` (lossless widenings such as
+  `INT`/`BIGINT`, `FLOAT`/`DOUBLE`, Spark-door `DECIMAL`/`DOUBLE`, and on the Spark door a `DATE`
+  beside a `TIMESTAMP` or `TIMESTAMP_NTZ`, which widens to the timestamp type first, keep
+  answering). The native door's persistent view, CTAS into Iceberg (`NATIVE-CTAS-ICEBERG-REFUSE-1`)
+  and `MERGE` shapes keep their own refusals.
 - **Apache Spark** — `INTERSECT ALL` keeps each row at the smaller of the two sides'
   multiplicities (`1, 2, 2`); `EXCEPT ALL` and its synonym `MINUS ALL` subtract the right side's
   count (`1, 1, 4`). *(oracle: recorded PySpark 4.1.2 with Iceberg 1.11.0, 2026-11-23,

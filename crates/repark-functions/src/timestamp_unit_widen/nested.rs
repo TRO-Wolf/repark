@@ -407,11 +407,38 @@ fn widen_to(operand: Expr, target: &DataType, schema: &DFSchema) -> Result<Expr>
         .get_type(schema)
         .is_ok_and(|source| matches!(source, DataType::Date32 | DataType::Date64));
     if dated && matches!(target, DataType::Timestamp(TimeUnit::Microsecond, None)) {
-        return Ok(crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(
-            operand, false,
-        ));
+        return Ok(Expr::ScalarFunction(ScalarFunction::new_udf(
+            crate::decimal_cast::spark_decimal_cast_nullable_udf(),
+            vec![crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(
+                operand, false,
+            )],
+        )));
     }
-    operand.cast_to(target, schema)
+    if dated && target == &crate::instant_ts::ltz_timestamp_type() {
+        return Ok(Expr::ScalarFunction(ScalarFunction::new_udf(
+            crate::instant_ts::to_timestamp_udf(),
+            vec![operand],
+        )));
+    }
+    let cast = operand.cast_to(target, schema)?;
+    if holds_zoned(target)
+        && let Some(seamed) = crate::zone_seam::rewrite_zone_seam(&cast, schema)
+    {
+        return Ok(seamed);
+    }
+    Ok(cast)
+}
+
+fn holds_zoned(data_type: &DataType) -> bool {
+    match data_type {
+        DataType::Timestamp(_, Some(_)) => true,
+        DataType::List(field) | DataType::LargeList(field) | DataType::FixedSizeList(field, _) => {
+            holds_zoned(field.data_type())
+        }
+        DataType::Struct(fields) => fields.iter().any(|field| holds_zoned(field.data_type())),
+        DataType::Map(entries, _) => holds_zoned(entries.data_type()),
+        _ => false,
+    }
 }
 
 fn share(operands: Vec<Expr>, schema: &DFSchema, label: &str) -> Result<Transformed<Vec<Expr>>> {

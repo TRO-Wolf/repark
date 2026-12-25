@@ -544,6 +544,8 @@ python/repark/tests/timestamps/test_date_part_session_zone_1.py	2	7.789
 python/repark/tests/timestamps/test_date_string_parse_1.py	9	4.137
 python/repark/tests/timestamps/test_datetime_pattern_parse_1.py	5	4.271
 python/repark/tests/timestamps/test_extract_field_aliases_1.py	6	95.631
+python/repark/tests/timestamps/test_fexpr_ntz_cast_date_1.py	8	0
+python/repark/tests/timestamps/test_fexpr_ntz_cast_store_1.py	8	0
 python/repark/tests/timestamps/test_ice_ntz_nested_refuse_1.py	4	7.425
 python/repark/tests/timestamps/test_ice_tsns_coercion_1.py	7	1.246
 python/repark/tests/timestamps/test_ice_tsns_floor_doors_1.py	2	255.336

@@ -19,12 +19,15 @@ use crate::timestamp_ltz_ntz::wall_without_zone;
 
 pub use repark_common::udf_names::TIMESTAMP_NTZ_CAST_NAME;
 pub const TRY_TIMESTAMP_NTZ_CAST_NAME: &str = "__repark_try_cast_timestamp_ntz__";
+pub const FRAGMENT_TIMESTAMP_NTZ_CAST_NAME: &str = "__repark_fragment_cast_timestamp_ntz__";
 pub const TIMESTAMP_NTZ_LITERAL_NAME: &str = "__repark_timestamp_ntz__";
 
 static TIMESTAMP_NTZ_CAST: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzCast::new(false))));
 static TRY_TIMESTAMP_NTZ_CAST: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzCast::new(true))));
+static FRAGMENT_TIMESTAMP_NTZ_CAST: LazyLock<Arc<ScalarUDF>> =
+    LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzCast::fragment())));
 static TIMESTAMP_NTZ_LITERAL: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzLiteral::new())));
 
@@ -35,6 +38,17 @@ pub fn timestamp_ntz_cast_udf(try_cast: bool) -> Arc<ScalarUDF> {
     } else {
         Arc::clone(&TIMESTAMP_NTZ_CAST)
     }
+}
+
+#[must_use]
+pub fn fragment_timestamp_ntz_cast_udf() -> Arc<ScalarUDF> {
+    Arc::clone(&FRAGMENT_TIMESTAMP_NTZ_CAST)
+}
+
+#[must_use]
+pub fn timestamp_text_is_wall(text: &str) -> bool {
+    crate::spark_string_timestamp::grammar::parse_timestamp_string(text)
+        .is_some_and(|parsed| parsed.zone.is_none())
 }
 
 #[must_use]
@@ -255,6 +269,7 @@ fn cast_refusal(
 #[derive(Debug)]
 struct SparkTimestampNtzCast {
     try_cast: bool,
+    fragment: bool,
     signature: Signature,
 }
 
@@ -262,14 +277,27 @@ impl SparkTimestampNtzCast {
     fn new(try_cast: bool) -> Self {
         Self {
             try_cast,
+            fragment: false,
             signature: Signature::any(1, Volatility::Volatile),
         }
+    }
+
+    fn fragment() -> Self {
+        Self {
+            fragment: true,
+            ..Self::new(false)
+        }
+    }
+
+    fn forces_null(&self, source: &DataType) -> bool {
+        self.fragment
+            && (is_string_source(source) || matches!(source, DataType::Date32 | DataType::Date64))
     }
 }
 
 impl PartialEq for SparkTimestampNtzCast {
     fn eq(&self, other: &Self) -> bool {
-        self.try_cast == other.try_cast
+        self.try_cast == other.try_cast && self.fragment == other.fragment
     }
 }
 
@@ -283,7 +311,9 @@ impl Hash for SparkTimestampNtzCast {
 
 impl ScalarUDFImpl for SparkTimestampNtzCast {
     fn name(&self) -> &str {
-        if self.try_cast {
+        if self.fragment {
+            FRAGMENT_TIMESTAMP_NTZ_CAST_NAME
+        } else if self.try_cast {
             TRY_TIMESTAMP_NTZ_CAST_NAME
         } else {
             TIMESTAMP_NTZ_CAST_NAME
@@ -311,7 +341,7 @@ impl ScalarUDFImpl for SparkTimestampNtzCast {
                     let arg = scalar.map_or_else(|| field.name().to_owned(), ToString::to_string);
                     return Err(cast_refusal(self.try_cast, &arg, field.data_type(), scalar));
                 }
-                field.is_nullable() || self.try_cast
+                field.is_nullable() || self.try_cast || self.forces_null(field.data_type())
             }
             None => true,
         };
@@ -325,13 +355,15 @@ impl ScalarUDFImpl for SparkTimestampNtzCast {
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let ansi = spark_ansi_enabled_from_options(args.config_options.as_ref());
         let tolerate = self.try_cast || !ansi;
+        let single_of = if self.fragment {
+            crate::timestamp_ltz_ntz::ntz_fragment_single
+        } else {
+            crate::timestamp_ltz_ntz::ntz_single
+        };
         match args.args.first() {
-            Some(ColumnarValue::Array(array)) => {
-                crate::timestamp_ltz_ntz::ntz_single(array, &args, tolerate)
-            }
+            Some(ColumnarValue::Array(array)) => single_of(array, &args, tolerate),
             Some(ColumnarValue::Scalar(scalar)) => {
-                let single =
-                    crate::timestamp_ltz_ntz::ntz_single(&scalar.to_array()?, &args, tolerate)?;
+                let single = single_of(&scalar.to_array()?, &args, tolerate)?;
                 let arrays = ColumnarValue::values_to_arrays(std::slice::from_ref(&single))?;
                 Ok(ColumnarValue::Scalar(ScalarValue::try_from_array(
                     &arrays[0], 0,

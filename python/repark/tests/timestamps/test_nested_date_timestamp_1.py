@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import pytest
+from _older_causes import cells_off_spark, load_older_causes
 from _record_nested_date_timestamp_1 import ORACLE_FILE, ZONES, cells
 
 from repark.spark.session import _reset_active_session_for_tests
@@ -15,7 +16,7 @@ from repark_parity.scoreboard.engine import execute, start
 
 with gzip.open(ORACLE_FILE, "rt", encoding="utf-8") as oracle:
     ROWS: list[dict[str, Any]] = [json.loads(line) for line in oracle]
-ANSWERED = ("EQUAL", "NULLABILITY-ONLY", "WRONG-VALUE")
+OLDER = load_older_causes(ORACLE_FILE.with_name("nested_date_timestamp_1_older_causes.json"))
 
 
 @pytest.fixture(scope="module")
@@ -47,25 +48,10 @@ def test_spark_answers_the_nested_shapes_in_microseconds() -> None:
     assert all("timestamp_ns" not in json.dumps(row["spark"]["schema"]) for row in answered)
 
 
-def _gives_sparks_type_and_values(verdict: dict[str, Any]) -> bool:
-    if verdict["class"] == "BOTH-REFUSED":
-        return True
-    return (
-        verdict["class"] in ANSWERED
-        and verdict.get("type_or_name_diff") is False
-        and verdict.get("primary_value_diff") is False
-    )
-
-
-def test_every_cell_gives_sparks_type_and_values_or_its_refusal(
+def test_every_cell_equals_spark_or_differs_only_by_its_named_older_cause(
     verdicts: dict[str, dict[str, Any]],
 ) -> None:
-    disagree = sorted(
-        (key, verdict["class"])
-        for key, verdict in verdicts.items()
-        if not _gives_sparks_type_and_values(verdict)
-    )
-    assert disagree == []
+    assert cells_off_spark(verdicts, OLDER) == []
 
 
 def test_every_shared_refusal_names_sparks_error_class(

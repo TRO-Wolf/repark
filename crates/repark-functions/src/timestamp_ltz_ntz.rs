@@ -6,7 +6,7 @@ use chrono::NaiveDateTime;
 use datafusion::arrow::array::{
     Array, ArrayRef, AsArray, StringArray, StringBuilder, TimestampMicrosecondArray,
 };
-use datafusion::arrow::compute::cast;
+use datafusion::arrow::compute::{CastOptions, cast, cast_with_options};
 use datafusion::arrow::datatypes::{
     DataType, Date32Type, Field, FieldRef, TimestampMicrosecondType,
 };
@@ -462,6 +462,39 @@ pub(crate) fn ntz_single(
             ))?;
             Ok(ColumnarValue::Array(unlocalize_to_walls(&arrays[0], zone)?))
         }
+    }
+}
+
+pub(crate) fn ntz_fragment_single(
+    input: &ArrayRef,
+    args: &ScalarFunctionArgs,
+    tolerate: bool,
+) -> Result<ColumnarValue> {
+    match input.data_type() {
+        DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View => {
+            if spark_timestamp_type_from_options(args.config_options.as_ref()).is_ntz() {
+                let options = CastOptions {
+                    safe: false,
+                    ..CastOptions::default()
+                };
+                let walls = cast_with_options(input.as_ref(), &ntz_timestamp_type(), &options)?;
+                return Ok(ColumnarValue::Array(walls));
+            }
+            let zone = session_zone(args.config_options.as_ref())?;
+            let failure = if tolerate {
+                StringCastFailure::Null
+            } else {
+                StringCastFailure::Raise
+            };
+            let instants = cast_columnar_strings_to_ltz(
+                &ColumnarValue::Array(Arc::clone(input)),
+                zone,
+                failure,
+            )?
+            .into_array(input.len())?;
+            Ok(ColumnarValue::Array(unlocalize_to_walls(&instants, zone)?))
+        }
+        _ => ntz_single(input, args, tolerate),
     }
 }
 

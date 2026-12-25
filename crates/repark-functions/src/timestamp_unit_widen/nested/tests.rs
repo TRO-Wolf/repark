@@ -44,6 +44,13 @@ fn batch() -> RecordBatch {
 }
 
 fn context(with_rule: bool, ansi: bool) -> SessionContext {
+    context_in(
+        with_rule,
+        crate::ansi::with_spark_ansi_config(SessionConfig::new(), ansi),
+    )
+}
+
+fn context_in(with_rule: bool, config: SessionConfig) -> SessionContext {
     let rules = Analyzer::new().rules;
     let rules = if with_rule {
         crate::analyzer_rules_with_higher_order_preparation(rules)
@@ -51,7 +58,6 @@ fn context(with_rule: bool, ansi: bool) -> SessionContext {
     } else {
         rules
     };
-    let config = crate::ansi::with_spark_ansi_config(SessionConfig::new(), ansi);
     let state = SessionStateBuilder::new()
         .with_config(config)
         .with_default_features()
@@ -273,6 +279,82 @@ async fn a_date_widened_beside_a_naive_timestamp_is_nullable_in_its_container() 
         panic!("not a struct: {}", got.data_type());
     };
     assert!(fields.iter().all(|field| field.is_nullable()));
+}
+
+const NEW_YORK_MIDNIGHT_MICROS: i64 = 18_000_000_000;
+
+#[tokio::test]
+async fn a_date_widened_beside_a_zoned_timestamp_sits_at_the_session_midnight() {
+    let config = crate::session_time_zone::with_session_time_zone(
+        crate::ansi::with_spark_ansi_config(SessionConfig::new(), true),
+        "America/New_York",
+    );
+    let context = context_in(true, config);
+    let near = Some(NEAR_MICROS + NEW_YORK_MIDNIGHT_MICROS);
+    let far = Some(FAR_MICROS + NEW_YORK_MIDNIGHT_MICROS);
+    let stamp = Some(STAMP_MICROS);
+    for (sql, expected) in [
+        (
+            "SELECT array_append(make_array(d), ts) FROM t",
+            vec![near, stamp, far, stamp, None, None],
+        ),
+        (
+            "SELECT array_append(make_array(ts), d) FROM t",
+            vec![stamp, near, stamp, far, None, None],
+        ),
+        (
+            "SELECT CASE WHEN flag THEN make_array(ts) ELSE make_array(d) END FROM t",
+            vec![stamp, far, None],
+        ),
+    ] {
+        let got = first_column(&context, sql).await;
+        assert_eq!(
+            outline(got.data_type()),
+            "[Timestamp(µs, \"UTC\")]",
+            "`{sql}`"
+        );
+        assert_eq!(leaves(&got), expected, "`{sql}`");
+    }
+}
+
+#[tokio::test]
+async fn a_date_widened_beside_a_naive_timestamp_is_a_nullable_wall_at_midnight() {
+    let config = crate::session_time_zone::with_session_time_zone(
+        crate::ansi::with_spark_ansi_config(SessionConfig::new(), true),
+        "America/New_York",
+    );
+    let context = context_in(true, config);
+    let sql = "SELECT CASE WHEN flag THEN arrow_cast('2024-01-02T03:04:05', \
+               'Timestamp(Microsecond, None)') ELSE DATE '9999-12-31' END AS v FROM t";
+    let state = context.state();
+    let plan = state
+        .create_logical_plan(sql)
+        .await
+        .unwrap_or_else(|error| panic!("plan: {error}"));
+    let analyzed = state
+        .analyzer()
+        .execute_and_check(plan, state.config_options(), |_, _| {})
+        .unwrap_or_else(|error| panic!("analyze: {error}"));
+    let field = analyzed.schema().field(0);
+    assert_eq!(field.data_type(), &naive());
+    assert!(field.is_nullable(), "{field:?}");
+    let got = first_column(&context, sql).await;
+    assert_eq!(
+        leaves(&got),
+        vec![Some(STAMP_MICROS), Some(FAR_MICROS), Some(FAR_MICROS)]
+    );
+    let got = first_column(&context, "SELECT array_append(make_array(tz), d) FROM t").await;
+    assert_eq!(
+        leaves(&got),
+        vec![
+            Some(STAMP_MICROS),
+            Some(NEAR_MICROS),
+            Some(STAMP_MICROS),
+            Some(FAR_MICROS),
+            None,
+            None,
+        ]
+    );
 }
 
 #[tokio::test]

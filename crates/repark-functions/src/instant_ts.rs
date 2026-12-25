@@ -62,6 +62,7 @@ pub fn functions() -> Vec<Arc<ScalarUDF>> {
         crate::timestamp_ns_cast::timestamp_ns_cast_udf(true),
         crate::timestamp_ntz_cast::timestamp_ntz_cast_udf(false),
         crate::timestamp_ntz_cast::timestamp_ntz_cast_udf(true),
+        crate::timestamp_ntz_cast::fragment_timestamp_ntz_cast_udf(),
         crate::timestamp_ntz_cast::timestamp_ntz_literal_udf(),
     ]
 }
