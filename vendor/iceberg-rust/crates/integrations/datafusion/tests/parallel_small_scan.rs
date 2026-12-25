@@ -514,8 +514,9 @@ async fn a_lead_that_passes_many_deleted_rows_lets_the_other_partition_read() {
     ctx.register_catalog("catalog", writer.catalog("catalog").expect("catalog"));
     let plan = scan_with_limit(&ctx, &table, Some(vec![0]), Some(20)).await;
     assert_eq!(plan.properties().output_partitioning().partition_count(), 2);
-    let lead = plan.execute(0, ctx.task_ctx()).expect("execute");
-    let follower = plan.execute(1, ctx.task_ctx()).expect("execute");
+    let task = ctx.task_ctx();
+    let lead = plan.execute(0, Arc::clone(&task)).expect("execute");
+    let follower = plan.execute(1, task).expect("execute");
     let lead_ids = ids_of(lead).await;
     let follower_ids = ids_of(follower).await;
     assert_eq!(lead_ids.len(), 20);
