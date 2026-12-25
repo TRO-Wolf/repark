@@ -9,7 +9,7 @@ repair (#1719), in its step 0. **Measured:** 2026-12-24 by the orchestrator on t
 (`e6f3a0eb8`) and on the third candidate (`416f7a286`), against Spark 4.1.2 live; the candidate and Spark with
 ANSI on and off. Raw outputs are outside the tree, in the orchestrator's plan folder (`results/merge-null-order`).
 
-**Status:** open. Its repair unit has been building since 2026-12-25.
+**Status:** open. Its repair is pull request #1723, in review since 2026-12-25.
 
 ## Finding
 
