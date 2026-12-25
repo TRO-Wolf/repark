@@ -141,7 +141,7 @@ expression took 26 to 31 % off the second head.
 repair merges onto; the figures above are against `0333c31d4`, whose own times moved by 3 to 4 % between that
 review's blocks. Where the base answers right and nothing restarts: 1.03 to 1.04 for `sum`, `avg` and `var_pop` over
 frames that keep a value, and 1.06 for `sum` with FILTER over 1,000,000 partitions of 5 rows. Where a restart is
-taken: 1.08 to 1.10 on that review's five statements, and 1.11 to 1.12 for `sum` and `avg` over floats when every
+taken: 1.08 to 1.10 on four statements of that review, and 1.11 to 1.12 for `sum` and `avg` over floats when every
 second frame holds no value. The orchestrator accepted these on 25 December as the price of the fix: only a frame
 of this class pays them, and no committed reference workload holds one. The same review found that the restart
 moves which rows F2 hits; card WINDOW-MOVING-FRAME-STATE-1 has the counts.
