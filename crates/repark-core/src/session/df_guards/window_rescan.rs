@@ -806,20 +806,24 @@ mod tests {
             Some(true),
             Some(false),
             Some(true),
+            Some(true),
             None,
             Some(true),
         ]));
         let values = [
-            doubles(&[Some(1.0), Some(2.0), Some(4.0), Some(8.0), Some(16.0)]),
+            doubles(&[
+                Some(1.0),
+                Some(2.0),
+                Some(4.0),
+                Some(8.0),
+                Some(16.0),
+                Some(32.0),
+            ]),
             mask,
         ];
         assert_eq!(
-            answers(
-                &mut sliding(filtered),
-                &values,
-                &[0..2, 1..3, 2..4, 3..5, 4..5]
-            ),
-            sums(&[Some(1.0), Some(4.0), Some(4.0), Some(16.0), Some(16.0)])
+            answers(&mut sliding(filtered), &values, &[0..3, 1..4, 2..5, 3..6]),
+            sums(&[Some(5.0), Some(12.0), Some(12.0), Some(40.0)])
         );
     }
 
