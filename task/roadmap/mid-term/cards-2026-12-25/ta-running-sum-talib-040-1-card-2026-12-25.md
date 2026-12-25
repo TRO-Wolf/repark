@@ -17,8 +17,8 @@ TA-Lib 0.4.0 computes a moving standard deviation and variance from running sums
 leaves the window. RePark's ports do the same, bit for bit: seven functions equal polars-talib 0.1.5 on all
 44,100 values of MV0's comparison.
 
-Over 20 values around 1.7 with one value of 1e9 among them, windows of 5 rows, in the ten windows after the
-large value has left:
+Over 20 values around 1.7 with one value of 1e9 among them, windows of 5 rows, in the first window after the
+large value has left. The nine windows after it are wrong in the same way, with other digits:
 
 | | `ta_stddev` | `ta_var` |
 |---|---|---|
@@ -33,8 +33,11 @@ them. MV0 found the same residue in `ta_bbands_upper`, which equals the middle b
 (1.7359999780654907 where the exact value is 1.9714909764725603). A column that is flat from its first row is
 right in every engine.
 
-Ordinary prices do not trigger it. It takes a value many orders of magnitude larger than its neighbours, or a
-NaN inside the series; every later row of that series is then affected, with no error.
+Ordinary prices show a far smaller error of the same kind. On MV0's price series `ta_var` over 5 rows differs from
+the exact value by more than one part in a billion on 33 of 446 rows, and after varied values a flat stretch
+answers 3.6e-12 where the exact value is 0.0. TA-Lib 0.4.0 answers the same; TA-Lib 0.8.4 is within one part in a
+trillion on every one of those rows. A value many orders of magnitude larger than its neighbours, or a NaN inside
+the series, makes every later row of that series wrong outright, with no error.
 
 ## If the contract moves
 

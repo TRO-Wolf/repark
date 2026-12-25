@@ -16086,14 +16086,14 @@ Shared roster pin for every heading:
   - **Residue of a large value that has left**: float `sum`/`avg`, and `avg` over BIGINT (a
     double sum, `crates/repark-functions/src/aggregate.rs:384–452`). `sum` R1 after a 1e9:
     `3.409999966621399` for `3.41`. `avg` R4 BIGINT after a 1e16: `156.8` for `156.2`.
-    `var_samp` R1, 128 rows after the spike: `127.98555001330367` for `0.0`.
+    `var_samp` R1 at row 229, long after the spike has left: `127.98555001330367` for `0.0`.
   - **Cancellation over equal rows**: the variance family and `regr_*`. They answer nonzero,
-    negative or NaN (`stddev` of a negative m2) where Spark answers 0.0, on every
+    negative (−2.1e-12 over prices) or NaN (`stddev` of a negative m2) where Spark answers 0.0, on every
     input type, decimals and integers included (DataFusion computes them in Float64).
   - **A NaN that has left stays; an ∞ that has left leaves NaN; an overflow to ∞ stays**:
     `sum`, `avg`, the variance and regression families.
   - **State not reset when the last valued row leaves**: the variance family is NaN for good,
-    `min` keeps a stale value (783 DOUBLE rows), `bit_xor` answers 0 for NULL (1,564 rows).
+    `min` and `max` keep a stale value (783 DOUBLE rows), `bit_xor` answers 0 for NULL (1,564 rows).
   - **Drift that grows with the rows taken away**: on one partition of 1e6 prices, `stddev_pop`
     over 20 rows reaches 7.4e-7 relative at row 901,177 (3.9e-7 in the last 50,000-row bin,
     5.5e-9 in the first). `sum` stays within 5.4e-14.
@@ -16103,8 +16103,8 @@ Shared roster pin for every heading:
   - Exact today: `count`, `count_if`, `regr_count`, `bool_*`, `bit_and`, `bit_or`, `sum` and
     `avg` over DECIMAL, `sum` over BIGINT and INT. `covar_pop` and `covar_samp` are re-scanned
     with Spark's own update and are bit-equal.
-  - In the published 1.5.13 (identical in every value), and unchanged by #1719 outside its
-    frame class.
+  - In the published 1.5.13 (identical in every value on the Spark door, the door it was run
+    on), and unchanged by #1719 outside its frame class.
 - **Apache Spark** — `SlidingWindowFunctionFrame` (`WindowFunctionFrame.scala:422–500`)
   computes every frame afresh from its buffered rows (`processor.initialize`, `update` per
   row, `evaluate`, 492–497), with a sequential sum and `CentralMomentAgg`'s update
@@ -16134,7 +16134,8 @@ Shared roster pin for every heading:
   `sum`/`avg`, `avg` over integers, the variance family and `regr_*` with Spark's formulas, at
   O(frame) per row; Spark pays the same order. It moves the W-0 Analytics cells (`sliding_sum`,
   `sliding_avg`, 100-row frame) by +11 % to +19 %, is within 3 % at 5 and 20 rows a frame and
-  costs 17× at 10,000; a variance costs 1.3× at 20 rows and 125× at 10,000. The bounded
+  costs 17× at 10,000; a variance, measured with `covar_pop(x, x)` as a stand-in and so an upper
+  bound, costs 1.3× at 20 rows and 125× at 10,000. The bounded
   alternative is a running state that starts afresh (a value that is not finite or far larger
   than the rest leaves, the state is not finite, no value is left): no NaN, sign or stale-state
   difference at O(1), within 1e-9 of Spark and within 1e-12 for `sum`/`avg`, but not Spark's bits.

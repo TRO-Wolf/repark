@@ -3,7 +3,7 @@
 **Rating: proposed S1 (the orchestrator; not yet rated by the owner).** A window aggregate over a frame that moves
 answers a wrong value with no error after an extreme value, a NaN or an infinity has passed through the frame,
 over equal values, and when every value of the frame has left. INSERT and CTAS store it. The published 1.5.13
-has it on both doors.
+has it: all 3,618 cells of its Spark door are identical in every value; its native door was not run.
 
 **Date:** 2026-12-25. **Filed by:** the orchestrator (`claude-fable-5-2`). **Found by:** the independent review of
 #1719 and measuring unit MV0. **Measured:** 2026-12-25 by MV0 on the third candidate's product code, on its
@@ -50,7 +50,9 @@ On release builds built by GitHub, 12 pairs of runs, processor seconds against t
 | 2,000 | 4.41 | 27.0 |
 | 10,000 | 17.4 | 124.7 |
 
-The cells at 100 rows were timed while the kernel was compacting memory. Computing each frame from its rows with
+The variance column was measured with `covar_pop(x, x)`, which is computed from its rows today, as a stand-in. It
+makes two divisions a row where Spark's variance makes one, so it is an upper bound. The `sum` column was
+measured with `try_sum`. The cells at 100 rows were timed while the kernel was compacting memory. Computing each frame from its rows with
 Spark's own formulas gives Spark's bits in a model that reproduces today's build bit for bit; with DataFusion's
 accumulators it gives 52 % to 94 % of them. A running state that starts afresh (when a value that is not finite
 or far larger than the rest leaves, when the state is not finite, when no value is left) leaves no NaN, wrong

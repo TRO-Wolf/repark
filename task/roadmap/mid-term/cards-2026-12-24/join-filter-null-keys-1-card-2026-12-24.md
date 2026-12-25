@@ -53,7 +53,7 @@ part 1's second measurement.
 
 ## Part 2, measured on 2026-12-25: a second cause, and the gate that covers both
 
-A unit that does not compile (CURE1) ran the filter on and off over 13,450 valid cells and 163,320 runs on the
+A unit that does not compile (CURE1) ran the filter on and off over 13,450 valid cells, ten runs each (134,500 runs), on the
 wheel of the third candidate: both doors, `pushdown_filters` off and on, both join modes, nine key types and a key of two
 columns, NaN, both zeros, and empty build sides. Raw outputs are in the orchestrator's plan folder
 (`results/cure1`, `results/cure1-check`).

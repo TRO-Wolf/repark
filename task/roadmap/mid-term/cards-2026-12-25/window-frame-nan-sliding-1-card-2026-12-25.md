@@ -1,7 +1,8 @@
 # WINDOW-FRAME-NAN-SLIDING-1 — a NaN that has left a moving frame stays in its sum, average and deviation
 
 **Rating: proposed S2 (the orchestrator; not yet rated by the owner).** A wrong window value with no error on both
-doors, for every row after a NaN, in a frame that moves. The published 1.5.13 has it.
+doors, for every row after a NaN, in a frame that moves. The published 1.5.13 has it. RG0 rated it S1, as a silent
+wrong value; the class it belongs to is proposed S1 on WINDOW-MOVING-FRAME-STATE-1.
 
 **Date:** 2026-12-25. **Filed by:** the orchestrator (`claude-fable-5-2`). **Found by:** measuring unit RG0, which
 swept window frames against live Spark for the repair of WINDOW-RANGE-NULL-ROW-1 (its cause O1). **Measured:**
@@ -30,8 +31,8 @@ the 472 on the native door; it also reaches the variance and the regression fami
 ## What #1719 repairs
 
 For a RANGE frame that lies wholly before or wholly after the current row, RePark evaluates the frame itself
-after #1719, and starts afresh when a NaN leaves. On that pull request's wheel 76 cells of this cause are left
-on the Spark door and 59 on the native door, by its lane's run of RG0's kit: the frames that hold the current
+after #1719, and starts afresh when a NaN leaves. On the hosted wheel of that pull request at `366fb8084` 76 cells of this cause are left
+on the Spark door and 59 on the native door, by its lane's run of RG0's kit (`results/wr1`): the frames that hold the current
 row and the ROWS frames, which stay on DataFusion's path.
 
 ## Repair

@@ -1,13 +1,15 @@
-# WINDOW-FRAME-OTHER-CAUSES-1 — six smaller causes by which a window aggregate differs from Spark
+# WINDOW-FRAME-OTHER-CAUSES-1 — six smaller causes by which a window aggregate differs from Spark, and the variance of a single NaN
 
 **Rating: proposed S2 for each cause (the orchestrator; not yet rated by the owner).** Each is a wrong value with
 no error, in a narrow shape: a frame of only NULLs after frames with values, a NaN, an empty frame, or an
-aggregate that collects. The owner rated the wider defect of the same sweep, WINDOW-RANGE-NULL-ROW-1, S2. The
+aggregate that collects. The owner rated the wider defect of the same sweep, WINDOW-RANGE-NULL-ROW-1, S2. RG0
+rated each of these S1, as a silent wrong value; which of the two it is, is the owner's to say. The
 published 1.5.13 has them.
 
 **Date:** 2026-12-25. **Filed by:** the orchestrator (`claude-fable-5-2`). **Found by:** measuring unit RG0 (its
 causes O3 to O8) and the lane of the window repair (#1719). **Measured:** 2026-12-24 on the third candidate
-against Spark 4.1.2 live: 1,295 cells a door (window functions by frames by orderings), of which 993 could be
+against Spark 4.1.2 live: 1,295 cells on the Spark door and 1,215 on the native door (window functions by frames
+by orderings), of which 993 could be
 compared on the Spark door and 699 on the native door. Raw outputs are outside the tree, in the orchestrator's
 plan folder (`results/rg0`). No stored row was measured for any of them.
 
@@ -28,8 +30,10 @@ Cells of RG0's sweep that differ from Spark for each cause, on the Spark door an
 | An empty frame answers NULL where Spark answers an empty array | `collect_list(x) OVER (… RANGE BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)`, first row: Spark [], RePark NULL | 2 | not counted |
 | An empty frame answers NULL where Spark answers 0, on the native door only | `regr_count(y, x) OVER (ORDER BY i RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING)` over i = 1, 10, 11: Spark 0, 0, 1; RePark NULL, NULL, 1 | 0 | 4 |
 
-One more is counted inside WINDOW-FRAME-NAN-SLIDING-1: `var_pop` and `stddev_pop` of a single NaN answer 0.0 where
-Spark answers NaN, with GROUP BY and in a window.
+One more is not a window cause, and this card holds it until it is dispatched: `var_pop` and `stddev_pop` of a
+single NaN answer 0.0 where Spark answers NaN, with GROUP BY and in a window (`SELECT var_pop(x) FROM VALUES
+(NaN)`). By RG0's reading, the population form answers 0.0 for a count of one before it looks at the value. RG0
+rates it S1; its window cells are counted among the NaN cells of WINDOW-FRAME-NAN-SLIDING-1.
 
 The lane of #1719 found a seventh, which RG0's comparison did not separate because it allowed for rounding. The
 variance and the regression functions keep rounding from rows that have left a moving frame: where Spark answers
