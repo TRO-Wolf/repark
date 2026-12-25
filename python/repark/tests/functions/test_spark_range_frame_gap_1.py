@@ -15,6 +15,7 @@ from _record_spark_range_frame_gap_1 import (
     FIXTURE,
     FRAMES,
     ORDERS,
+    RESIDUE_WRITES,
     REVERSED,
     STORES,
     TABLES,
@@ -39,7 +40,7 @@ ORACLE: dict[str, Any] = json.loads(FIXTURE.read_text(encoding="utf-8"))
 SPARK: dict[str, dict[str, Any]] = ORACLE["modes"]
 KEYS: list[str] = sorted(
     [cell["key"] for cell in cells()]
-    + [f"write/{write}" for write in (*WRITES, *STORES)]
+    + [f"write/{write}" for write in (*WRITES, *STORES, *RESIDUE_WRITES)]
     + [f"zone/{zone}/{name}" for zone in ZONES for name in ZONED]
 )
 NATIVE_KEYS: list[str] = [cell["key"] for cell in native_cells()]

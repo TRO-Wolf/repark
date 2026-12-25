@@ -2,7 +2,10 @@ use std::ops::Range;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering as AtomicOrdering};
 
-use datafusion::arrow::array::{ArrayRef, AsArray, BooleanArray, Float64Array, Int64Array};
+use datafusion::arrow::array::{
+    ArrayRef, AsArray, BooleanArray, Float64Array, Int64Array, StringArray,
+};
+use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{
     DataType, Field, FieldRef, Float64Type, Int64Type, IntervalMonthDayNano, Schema,
 };
@@ -151,7 +154,7 @@ fn longs(values: &[Option<i64>]) -> ArrayRef {
 }
 
 fn answers(
-    evaluator: &mut SlidingFrameEvaluator,
+    evaluator: &mut dyn PartitionEvaluator,
     values: &[ArrayRef],
     frames: &[Range<usize>],
 ) -> Vec<ScalarValue> {
@@ -347,14 +350,21 @@ fn distinct_reaches_the_sliding_accumulator() {
     );
 }
 
-fn evaluator_of(aggregate: Arc<AggregateUDF>, data_type: DataType) -> String {
-    let fields: Vec<FieldRef> = vec![Arc::new(Field::new("x", data_type, true))];
-    let exprs = synthetic_expressions(&[None], &fields);
-    let wrapper = ReScanAggregateWindow::new(aggregate, false, vec![None], false, true);
-    let evaluator = wrapper
+fn evaluator_over(
+    aggregate: Arc<AggregateUDF>,
+    data_types: &[DataType],
+) -> Box<dyn PartitionEvaluator> {
+    let fields = inputs_over(Arc::clone(&aggregate), data_types).fields;
+    let exprs = synthetic_expressions(&vec![None; fields.len()], &fields);
+    let wrapper =
+        ReScanAggregateWindow::new(aggregate, false, vec![None; fields.len()], false, true);
+    wrapper
         .partition_evaluator(PartitionEvaluatorArgs::new(&exprs, &fields, false, false))
-        .expect("an evaluator");
-    format!("{evaluator:?}")
+        .expect("an evaluator")
+}
+
+fn evaluator_of(aggregate: Arc<AggregateUDF>, data_type: DataType) -> String {
+    format!("{:?}", evaluator_over(aggregate, &[data_type]))
 }
 
 #[test]
@@ -426,12 +436,21 @@ fn an_infinity_that_leaves_while_only_nulls_stay_is_not_carried_into_the_next_va
 
 static STATE_ASKED: AtomicUsize = AtomicUsize::new(0);
 
-#[derive(Debug, PartialEq, Eq, Hash)]
-struct StateCounting {
-    inner: Arc<AggregateUDF>,
+static ROWS_FED: AtomicUsize = AtomicUsize::new(0);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Counted {
+    StateAsked,
+    RowsFed,
 }
 
-impl AggregateUDFImpl for StateCounting {
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct Counting {
+    inner: Arc<AggregateUDF>,
+    counted: Counted,
+}
+
+impl AggregateUDFImpl for Counting {
     fn name(&self) -> &str {
         self.inner.name()
     }
@@ -445,8 +464,9 @@ impl AggregateUDFImpl for StateCounting {
     }
 
     fn accumulator(&self, args: AccumulatorArgs) -> DataFusionResult<Box<dyn Accumulator>> {
-        Ok(Box::new(StateCountingAccumulator {
+        Ok(Box::new(CountingAccumulator {
             inner: self.inner.accumulator(args)?,
+            counted: self.counted,
         }))
     }
 
@@ -454,8 +474,9 @@ impl AggregateUDFImpl for StateCounting {
         &self,
         args: AccumulatorArgs,
     ) -> DataFusionResult<Box<dyn Accumulator>> {
-        Ok(Box::new(StateCountingAccumulator {
+        Ok(Box::new(CountingAccumulator {
             inner: self.inner.create_sliding_accumulator(args)?,
+            counted: self.counted,
         }))
     }
 
@@ -464,13 +485,22 @@ impl AggregateUDFImpl for StateCounting {
     }
 }
 
-#[derive(Debug)]
-struct StateCountingAccumulator {
-    inner: Box<dyn Accumulator>,
+fn counting(inner: Arc<AggregateUDF>, counted: Counted) -> Arc<AggregateUDF> {
+    Arc::new(AggregateUDF::new_from_impl(Counting { inner, counted }))
 }
 
-impl Accumulator for StateCountingAccumulator {
+#[derive(Debug)]
+struct CountingAccumulator {
+    inner: Box<dyn Accumulator>,
+    counted: Counted,
+}
+
+impl Accumulator for CountingAccumulator {
     fn update_batch(&mut self, values: &[ArrayRef]) -> DataFusionResult<()> {
+        if self.counted == Counted::RowsFed {
+            let rows = values.first().map_or(0, |column| column.len());
+            ROWS_FED.fetch_add(rows, AtomicOrdering::SeqCst);
+        }
         self.inner.update_batch(values)
     }
 
@@ -487,7 +517,9 @@ impl Accumulator for StateCountingAccumulator {
     }
 
     fn state(&mut self) -> DataFusionResult<Vec<ScalarValue>> {
-        STATE_ASKED.fetch_add(1, AtomicOrdering::SeqCst);
+        if self.counted == Counted::StateAsked {
+            STATE_ASKED.fetch_add(1, AtomicOrdering::SeqCst);
+        }
         self.inner.state()
     }
 
@@ -502,10 +534,8 @@ impl Accumulator for StateCountingAccumulator {
 
 #[test]
 fn only_a_double_column_beyond_the_reach_of_a_bigint_has_the_state_checked_as_rows_leave() {
-    let counting = Arc::new(AggregateUDF::new_from_impl(StateCounting {
-        inner: sum_udaf(),
-    }));
-    let mut evaluator = sliding(inputs(counting, DataType::Float64));
+    let counted = counting(sum_udaf(), Counted::StateAsked);
+    let mut evaluator = sliding(inputs(counted, DataType::Float64));
     let frames = [0..2, 1..3, 2..4, 3..5];
     for (column, expected, asked) in [
         (
@@ -549,48 +579,122 @@ fn only_a_double_column_beyond_the_reach_of_a_bigint_has_the_state_checked_as_ro
     }
 }
 
-#[test]
-fn only_an_aggregate_that_answers_wrong_after_its_last_value_left_restarts_there() {
-    let verdict = |aggregate: Arc<AggregateUDF>, data_types: &[DataType]| {
-        let inputs = inputs_over(aggregate, data_types);
-        let sliding = inputs.sliding_accumulator().expect("a sliding accumulator");
-        assert!(sliding.supports_retract_batch(), "{data_types:?}");
-        inputs
-            .answers_wrong_after_its_last_value_left()
-            .expect("probed")
-    };
-    let one = |data_type: DataType| vec![data_type];
-    let two = vec![DataType::Float64, DataType::Float64];
-    for (aggregate, data_types) in [
-        (min_udaf(), one(DataType::Int64)),
-        (min_udaf(), one(DataType::Float64)),
-        (min_udaf(), one(DataType::Utf8)),
-        (bit_xor_udaf(), one(DataType::Int64)),
-        (var_pop_udaf(), one(DataType::Float64)),
-        (var_samp_udaf(), one(DataType::Float64)),
-        (stddev_udaf(), one(DataType::Float64)),
-        (stddev_pop_udaf(), one(DataType::Float64)),
-        (sum_udaf(), one(DataType::Float64)),
-        (avg_udaf(), one(DataType::Float64)),
-    ] {
-        assert!(
-            verdict(Arc::clone(&aggregate), &data_types),
-            "{}",
-            aggregate.name()
-        );
+fn agrees_with_spark(found: &ScalarValue, spark: &str) -> bool {
+    if found.is_null() || spark == "NULL" {
+        return found.is_null() && spark == "NULL";
     }
-    for (aggregate, data_types) in [
-        (sum_udaf(), one(DataType::Int64)),
-        (count_udaf(), one(DataType::Int64)),
-        (max_udaf(), one(DataType::Int64)),
-        (max_udaf(), one(DataType::Utf8)),
-        (regr_count_udaf(), two.clone()),
-        (regr_slope_udaf(), two.clone()),
-        (regr_r2_udaf(), two.clone()),
+    let found = found.to_string();
+    match (found.parse::<f64>(), spark.parse::<f64>()) {
+        (Ok(found), Ok(spark)) => {
+            (found - spark).abs() <= (1e-9 * found.abs().max(spark.abs())).max(1e-12)
+        }
+        _ => found == spark,
+    }
+}
+
+fn spark_column(text: &str, data_type: &DataType) -> ArrayRef {
+    let words: Vec<Option<&str>> = text
+        .split(' ')
+        .map(|word| (word != "NULL").then_some(word))
+        .collect();
+    cast(&StringArray::from(words), data_type).expect("a column")
+}
+
+const SPARK_ON_A_RESIDUE: [&str; 19] = [
+    "sum x NULL 1048576.0 1048576.3 0.3 NULL 0.001 0.003 0.002",
+    "avg x NULL 1048576.0 524288.15 0.3 NULL 0.001 0.0015 0.002",
+    "count x 0 1 2 1 0 1 2 1",
+    "min x NULL 1048576.0 0.3 0.3 NULL 0.001 0.001 0.002",
+    "max x NULL 1048576.0 1048576.0 0.3 NULL 0.001 0.002 0.002",
+    "var_pop x NULL 0.0 274877749657.62247 0.0 NULL 0.0 2.5e-07 0.0",
+    "var_samp x NULL NULL 549755499315.24493 NULL NULL NULL 5e-07 NULL",
+    "stddev x NULL NULL 741454.9880574308 NULL NULL NULL 0.0007071067811865475 NULL",
+    "stddev_pop x NULL 0.0 524287.85 0.0 NULL 0.0 0.0005 0.0",
+    "regr_count xv 0 1 2 1 0 1 2 1",
+    "regr_slope xv NULL NULL -1048575.7000000001 NULL NULL NULL 0.001 NULL",
+    "regr_r2 xv NULL NULL 1.0 NULL NULL NULL 1.0 NULL",
+    "sum l NULL 1048576 1048579 3 NULL 1 3 2",
+    "count l 0 1 2 1 0 1 2 1",
+    "min l NULL 1048576 3 3 NULL 1 1 2",
+    "max l NULL 1048576 1048576 3 NULL 1 2 2",
+    "bit_xor l NULL 1048576 1048579 3 NULL 1 3 2",
+    "min w NULL k1048576 k1048576 k3 NULL k1 k1 k2",
+    "max w NULL k1048576 k3 k3 NULL k1 k2 k2",
+];
+
+#[test]
+fn every_aggregate_answers_sparks_rows_once_a_residue_is_left_in_a_frame_without_a_value() {
+    let (double, long, utf8) = (DataType::Float64, DataType::Int64, DataType::Utf8);
+    let column = |name: char| match name {
+        'x' => spark_column("1048576 0.3 NULL NULL 0.001 0.002 NULL NULL", &double),
+        'v' => spark_column("1 2 3 4 5 6 7 8", &double),
+        'l' => spark_column("1048576 3 NULL NULL 1 2 NULL NULL", &long),
+        _ => spark_column("k1048576 k3 NULL NULL k1 k2 NULL NULL", &utf8),
+    };
+    let aggregates = [
+        sum_udaf(),
+        avg_udaf(),
+        count_udaf(),
+        min_udaf(),
+        max_udaf(),
+        var_pop_udaf(),
+        var_samp_udaf(),
+        stddev_udaf(),
+        stddev_pop_udaf(),
+        regr_count_udaf(),
+        regr_slope_udaf(),
+        regr_r2_udaf(),
+        bit_xor_udaf(),
+    ];
+    let frames = [0..0, 0..1, 0..2, 1..3, 2..4, 3..5, 4..6, 5..7];
+    for case in SPARK_ON_A_RESIDUE {
+        let mut words = case.split(' ');
+        let (name, names) = (
+            words.next().expect("a name"),
+            words.next().expect("columns"),
+        );
+        let spark: Vec<&str> = words.collect();
+        let aggregate = aggregates
+            .iter()
+            .find(|aggregate| {
+                aggregate.name() == name || aggregate.aliases().iter().any(|alias| alias == name)
+            })
+            .expect("an aggregate of the case");
+        let columns: Vec<ArrayRef> = names.chars().map(column).collect();
+        let data_types: Vec<DataType> = columns
+            .iter()
+            .map(|column| column.data_type().clone())
+            .collect();
+        let mut evaluator = evaluator_over(Arc::clone(aggregate), &data_types);
+        let found = answers(evaluator.as_mut(), &columns, &frames);
+        let agrees = found.len() == spark.len()
+            && found
+                .iter()
+                .zip(&spark)
+                .all(|(found, spark)| agrees_with_spark(found, spark));
+        assert!(agrees, "{case}: {found:?}");
+    }
+}
+
+#[test]
+fn an_exact_state_keeps_its_saving_and_an_inexact_one_starts_afresh_once_no_value_is_left() {
+    let restart = |aggregate: &Arc<AggregateUDF>, data_type: &DataType| {
+        inputs(Arc::clone(aggregate), data_type.clone()).restart_once_no_value_is_left()
+    };
+    let decimal = DataType::Decimal128(38, 10);
+    for (aggregate, data_type, expected) in [
+        (count_udaf(), DataType::Float64, Restart::Never),
+        (sum_udaf(), DataType::Int64, Restart::Never),
+        (sum_udaf(), decimal.clone(), Restart::Never),
+        (avg_udaf(), decimal, Restart::Never),
+        (sum_udaf(), DataType::Float64, Restart::Afresh),
+        (avg_udaf(), DataType::Float64, Restart::Afresh),
+        (var_pop_udaf(), DataType::Float64, Restart::Afresh),
     ] {
-        assert!(
-            !verdict(Arc::clone(&aggregate), &data_types),
-            "{}",
+        assert_eq!(
+            restart(&aggregate, &data_type),
+            expected,
+            "{} {data_type}",
             aggregate.name()
         );
     }
@@ -645,86 +749,9 @@ fn a_filtered_max_that_keeps_rows_without_a_value_restarts_from_the_rows_of_its_
     );
 }
 
-static ROWS_FED: AtomicUsize = AtomicUsize::new(0);
-
-#[derive(Debug, PartialEq, Eq, Hash)]
-struct RowsFed {
-    inner: Arc<AggregateUDF>,
-}
-
-impl AggregateUDFImpl for RowsFed {
-    fn name(&self) -> &str {
-        self.inner.name()
-    }
-
-    fn signature(&self) -> &Signature {
-        self.inner.signature()
-    }
-
-    fn return_type(&self, arg_types: &[DataType]) -> DataFusionResult<DataType> {
-        self.inner.return_type(arg_types)
-    }
-
-    fn accumulator(&self, args: AccumulatorArgs) -> DataFusionResult<Box<dyn Accumulator>> {
-        Ok(Box::new(RowsFedAccumulator {
-            inner: self.inner.accumulator(args)?,
-        }))
-    }
-
-    fn create_sliding_accumulator(
-        &self,
-        args: AccumulatorArgs,
-    ) -> DataFusionResult<Box<dyn Accumulator>> {
-        Ok(Box::new(RowsFedAccumulator {
-            inner: self.inner.create_sliding_accumulator(args)?,
-        }))
-    }
-
-    fn state_fields(&self, args: StateFieldsArgs) -> DataFusionResult<Vec<FieldRef>> {
-        self.inner.state_fields(args)
-    }
-}
-
-#[derive(Debug)]
-struct RowsFedAccumulator {
-    inner: Box<dyn Accumulator>,
-}
-
-impl Accumulator for RowsFedAccumulator {
-    fn update_batch(&mut self, values: &[ArrayRef]) -> DataFusionResult<()> {
-        let rows = values.first().map_or(0, |column| column.len());
-        ROWS_FED.fetch_add(rows, AtomicOrdering::SeqCst);
-        self.inner.update_batch(values)
-    }
-
-    fn retract_batch(&mut self, values: &[ArrayRef]) -> DataFusionResult<()> {
-        self.inner.retract_batch(values)
-    }
-
-    fn supports_retract_batch(&self) -> bool {
-        self.inner.supports_retract_batch()
-    }
-
-    fn evaluate(&mut self) -> DataFusionResult<ScalarValue> {
-        self.inner.evaluate()
-    }
-
-    fn state(&mut self) -> DataFusionResult<Vec<ScalarValue>> {
-        self.inner.state()
-    }
-
-    fn merge_batch(&mut self, states: &[ArrayRef]) -> DataFusionResult<()> {
-        self.inner.merge_batch(states)
-    }
-
-    fn size(&self) -> usize {
-        self.inner.size()
-    }
-}
-
 #[test]
 fn a_restart_once_no_value_is_left_reads_no_row_of_the_frame_again_however_wide_it_is() {
-    let counted = Arc::new(AggregateUDF::new_from_impl(RowsFed { inner: sum_udaf() }));
+    let counted = counting(sum_udaf(), Counted::RowsFed);
     for nulls in [2, 200] {
         let mut column = vec![Some(5.0)];
         column.extend(std::iter::repeat_n(None, nulls + 1));

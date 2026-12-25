@@ -50,6 +50,7 @@ INFINITY = float("inf")
 EDGE_GROUPS = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3]
 EDGE_KEYS = [1, 2, 3, 4, 5, 1, 2, 3, 4, 1, 2, 3, 4, 5]
 EDGE_VALUES = [1.0, INFINITY, 2.0, 3.0, 4.0, 1e308, 1e308, 1.0, 5.0, INFINITY, None, None, 5.0, 7.0]
+RESIDUE_VALUES = [1048576.0, 0.3, None, None, 0.001, 0.002, None, None]
 
 Build = Callable[[Any], Any]
 
@@ -115,7 +116,22 @@ def edge_table() -> pa.Table:
     )
 
 
-TABLES: dict[str, Callable[[], pa.Table]] = {"pin": pin_table, "big": big_table, "edge": edge_table}
+def residue_table() -> pa.Table:
+    return pa.table(
+        {
+            "id": pa.array(range(1, len(RESIDUE_VALUES) + 1), pa.int32()),
+            "v": pa.array(range(1, len(RESIDUE_VALUES) + 1), pa.int32()),
+            "x": pa.array(RESIDUE_VALUES, pa.float64()),
+        }
+    )
+
+
+TABLES: dict[str, Callable[[], pa.Table]] = {
+    "pin": pin_table,
+    "big": big_table,
+    "edge": edge_table,
+    "residue": residue_table,
+}
 FUNCTIONS: dict[str, tuple[str, Build | None]] = {
     "sum.int": ("sum(i)", lambda f: f.sum("i")),
     "sum.bigint": ("sum(l)", lambda f: f.sum("l")),
@@ -259,6 +275,18 @@ STORES = {
     ),
     "large": ("(v INT, s DOUBLE)", f"SELECT v, sum(x) {BESIDE} AS s FROM edge WHERE g = 2"),
 }
+VALUED = "x IS NOT NULL"
+RESIDUES: dict[str, tuple[str, str | None]] = {
+    "sum": ("sum(x)", None),
+    "avg": ("avg(x)", None),
+    "mean": ("mean(x)", None),
+    "try_avg": ("try_avg(x)", None),
+    "sum-filter": (f"sum(x) FILTER (WHERE {VALUED})", f"sum(CASE WHEN {VALUED} THEN x END)"),
+    "avg-filter": (f"avg(x) FILTER (WHERE {VALUED})", f"avg(CASE WHEN {VALUED} THEN x END)"),
+}
+NATIVE_RESIDUES = ("sum", "avg", "mean", "sum-filter", "avg-filter")
+RESIDUE_COLUMNS = "(v INT, s DOUBLE, a DOUBLE)"
+RESIDUE_WRITES = ("residue-insert", "residue-ctas", "residue-merge", "residue-insert-filter")
 
 
 def window_sql(fid: str, frame_id: str, order_id: str) -> str:
@@ -283,6 +311,23 @@ def reversed_sql(name: str) -> str:
     return f"SELECT id, {call} OVER ({window}) AS r FROM {source}"
 
 
+def residue_sql(call: str) -> str:
+    return f"SELECT v, {call} {BESIDE} AS r FROM residue ORDER BY v"
+
+
+def residue_call(name: str, spark: bool) -> str:
+    call, twin = RESIDUES[name]
+    return twin if spark and twin is not None else call
+
+
+def residue_select(spark: bool, filtered: bool) -> str:
+    sums, averages = ("sum-filter", "avg-filter") if filtered else ("sum", "avg")
+    return (
+        f"SELECT v, {residue_call(sums, spark)} {BESIDE} AS s, "
+        f"{residue_call(averages, spark)} {BESIDE} AS a FROM residue"
+    )
+
+
 def cells() -> list[dict[str, Any]]:
     found: list[dict[str, Any]] = []
     for fid, (_call, build) in FUNCTIONS.items():
@@ -300,6 +345,11 @@ def cells() -> list[dict[str, Any]]:
         found.append({"key": f"sql/edge/{name}", "sql": edge_sql(name)})
     for name in REVERSED:
         found.append({"key": f"sql/reverse/{name}", "sql": f"{reversed_sql(name)} ORDER BY id"})
+    for name, (call, twin) in RESIDUES.items():
+        cell = {"key": f"sql/residue/{name}", "sql": residue_sql(call)}
+        if twin is not None:
+            cell["spark_sql"] = residue_sql(twin)
+        found.append(cell)
     return found
 
 
@@ -315,7 +365,11 @@ def native_cells() -> list[dict[str, Any]]:
         {"key": f"native/reverse/{name}", "sql": f"{reversed_sql(name)} ORDER BY id"}
         for name in REVERSED
     ]
-    return windows + edges + reverses
+    residues = [
+        {"key": f"native/residue/{name}", "sql": residue_sql(RESIDUES[name][0])}
+        for name in NATIVE_RESIDUES
+    ]
+    return windows + edges + reverses + residues
 
 
 def render(value: Any) -> Any:
@@ -397,7 +451,33 @@ def inserted(session: Any, namespace: str, name: str) -> dict[str, Any]:
     return answer(lambda: session.sql(f"SELECT * FROM {target} ORDER BY v"))
 
 
-def measure(session: Any, functions: Any, window: Any, root: Path, ansi: str) -> dict[str, Any]:
+def residue_stored(session: Any, namespace: str, name: str, spark: bool) -> dict[str, Any]:
+    target = f"{namespace}.{name.replace('-', '_')}"
+    select = residue_select(spark, name.endswith("-filter"))
+    create = f"CREATE TABLE {target} {RESIDUE_COLUMNS} USING iceberg"
+    if name == "residue-ctas":
+        statements = [f"CREATE TABLE {target} USING iceberg AS {select}"]
+    elif name == "residue-merge":
+        statements = [
+            create,
+            f"INSERT INTO {target} VALUES (6, -1.0, -1.0), (7, -1.0, -1.0)",
+            f"MERGE INTO {target} AS t USING ({select}) AS src ON t.v = src.v "
+            "WHEN MATCHED THEN UPDATE SET s = src.s, a = src.a "
+            "WHEN NOT MATCHED THEN INSERT (v, s, a) VALUES (src.v, src.s, src.a)",
+        ]
+    else:
+        statements = [create, f"INSERT INTO {target} {select}"]
+    for statement in statements:
+        try:
+            session.sql(statement).collect()
+        except Exception as error:
+            return {"error": outcome(error)}
+    return answer(lambda: session.sql(f"SELECT * FROM {target} ORDER BY v"))
+
+
+def measure(
+    session: Any, functions: Any, window: Any, root: Path, ansi: str, spark: bool = False
+) -> dict[str, Any]:
     session.conf.set("spark.sql.ansi.enabled", ansi)
     session.conf.set("spark.sql.session.timeZone", "UTC")
     views: dict[str, Any] = {}
@@ -410,7 +490,8 @@ def measure(session: Any, functions: Any, window: Any, root: Path, ansi: str) ->
     found: dict[str, Any] = {}
     for cell in cells():
         if "sql" in cell:
-            found[cell["key"]] = answer(lambda c=cell: session.sql(c["sql"]))
+            sql = cell.get("spark_sql", cell["sql"]) if spark else cell["sql"]
+            found[cell["key"]] = answer(lambda s=sql: session.sql(s))
         else:
             found[cell["key"]] = answer(lambda c=cell: dataframe(functions, window, frame, c["df"]))
     namespace = f"{CATALOG}.gap_{ansi}"
@@ -419,6 +500,8 @@ def measure(session: Any, functions: Any, window: Any, root: Path, ansi: str) ->
         found[f"write/{write}"] = stored(session, namespace, write)
     for name in STORES:
         found[f"write/{name}"] = inserted(session, namespace, name)
+    for name in RESIDUE_WRITES:
+        found[f"write/{name}"] = residue_stored(session, namespace, name, spark)
     zoned = root / f"zoned-{ansi}.parquet"
     pq.write_table(zoned_table(), zoned)
     for zone in ZONES:
@@ -452,12 +535,15 @@ def record(path: Path, scratch: Path, jar: str) -> None:
     session.sparkContext.setLogLevel("OFF")
     document = {
         "spark": session.version,
-        "recorded": "2026-12-24",
+        "recorded": "2026-12-25",
         "settings": {
             "spark.sql.session.timeZone": ["UTC", *ZONES],
             "spark.sql.ansi.enabled": list(ANSI_MODES),
         },
-        "modes": {ansi: measure(session, functions, Window, scratch, ansi) for ansi in ANSI_MODES},
+        "modes": {
+            ansi: measure(session, functions, Window, scratch, ansi, spark=True)
+            for ansi in ANSI_MODES
+        },
     }
     session.stop()
     path.write_text(json.dumps(document, indent=1, sort_keys=True) + "\n", encoding="utf-8")
