@@ -691,6 +691,7 @@ python/repark/tests/writes/test_merge_insert_scope.py	7	0.244
 python/repark/tests/writes/test_merge_into.py	5	0.875
 python/repark/tests/writes/test_merge_scan_prune_semantics.py	7	0.507
 python/repark/tests/writes/test_merge_semantics_audit.py	1	0.422
+python/repark/tests/writes/test_merge_source_null_order_1.py	8	0
 python/repark/tests/writes/test_merge_store_assign.py	8	0.514
 python/repark/tests/writes/test_mw9_delete_granularity.py	6	0.146
 python/repark/tests/writes/test_native_dataframe_write_silent_1.py	9	133.135
