@@ -18,11 +18,11 @@ SOURCE_BOUND_KEY = "repark.merge.max-source-fraction"
 HELD_TODAY = ["limit-upsert", "ties-limit-upsert", "order-dependent-aggregate", "clock-in-source"]
 
 
-@pytest.fixture(scope="module", params=["true", "false"], ids=["ansi", "legacy"])
-def spark(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory) -> Any:
+@pytest.fixture(params=["true", "false"], ids=["ansi", "legacy"])
+def spark(request: pytest.FixtureRequest, tmp_path: Path) -> Any:
     from repark.spark import SparkSession
 
-    warehouse: Path = tmp_path_factory.mktemp(f"merge-source-once-{request.param}")
+    warehouse = tmp_path / "warehouse"
     session = (
         SparkSession.builder.config("datafusion.execution.target_partitions", PARTITIONS)
         .config("spark.sql.ansi.enabled", request.param)
