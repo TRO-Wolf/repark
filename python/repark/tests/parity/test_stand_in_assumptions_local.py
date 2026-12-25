@@ -594,18 +594,16 @@ def test_the_signed_get_table_signs_as_botocore_does(monkeypatch: pytest.MonkeyP
         assert f"/{STAMP[:8]}/us-east-2/{service}/aws4_request, " in shown
 
 
-if __name__ == "__main__":
-    write_stored(Path(sys.argv[1]))
-
-
 LEAKING_SESSION = "the session of the leaking builder"
 OWN_NOTICE = "a notice of RePark"
+LATER_NOTICE = "a notice of RePark about a later release"
 
 
 def leak_then_notice() -> str:
     tempfile.TemporaryDirectory()
     gc.collect()
     warnings.warn(OWN_NOTICE, UserWarning, stacklevel=1)
+    warnings.warn(LATER_NOTICE, FutureWarning, stacklevel=1)
     return LEAKING_SESSION
 
 
@@ -615,12 +613,16 @@ def test_a_directory_the_garbage_collector_removes_is_not_a_notice(
     with warnings.catch_warnings(record=True) as raised:
         warnings.simplefilter("always")
         leak_then_notice()
-    *collected, own = [warning.category for warning in raised]
-    assert own is UserWarning
+    *collected, own, later = [warning.category for warning in raised]
+    assert (own, later) == (UserWarning, FutureWarning)
     assert set(collected) == {ResourceWarning}
     sessions = SimpleNamespace(
         builder=SimpleNamespace(getOrCreate=leak_then_notice),
         getActiveSession=lambda: LEAKING_SESSION,
     )
     monkeypatch.setattr(f"{registered.__module__}.ReparkSession", sessions)
-    assert registered(LEAKING_SESSION, {}) == [OWN_NOTICE]
+    assert registered(LEAKING_SESSION, {}) == [OWN_NOTICE, LATER_NOTICE]
+
+
+if __name__ == "__main__":
+    write_stored(Path(sys.argv[1]))
