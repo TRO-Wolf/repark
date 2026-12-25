@@ -347,8 +347,25 @@ pub async fn residual_bounds_predicate(
     equalities: &[BareEquality],
 ) -> Option<Predicate> {
     let source_schema = source_schema_for_bounds(ctx, source_from_sql, source_alias).await?;
+    known_source_bounds_predicate(
+        ctx,
+        source_from_sql,
+        &source_schema,
+        write_schema,
+        equalities,
+    )
+    .await
+}
+
+pub(crate) async fn known_source_bounds_predicate(
+    ctx: &SessionContext,
+    source_from_sql: &str,
+    source_schema: &ArrowSchema,
+    write_schema: &ArrowSchema,
+    equalities: &[BareEquality],
+) -> Option<Predicate> {
     let mut predicates = Vec::new();
-    for key in int_keys(write_schema, source_schema.as_ref(), equalities) {
+    for key in int_keys(write_schema, source_schema, equalities) {
         if let Some(predicate) = try_int_key_range_predicate(
             ctx,
             source_from_sql,

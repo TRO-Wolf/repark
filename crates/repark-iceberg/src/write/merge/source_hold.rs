@@ -55,6 +55,7 @@ type KeyRange = Option<(i64, i64)>;
 
 pub(crate) struct MergeSource {
     clock: ExecutionProps,
+    schema: ArrowSchema,
     hold: Option<Arc<SourceHold>>,
 }
 
@@ -65,16 +66,17 @@ impl MergeSource {
         write_schema: &ArrowSchema,
         equalities: &[BareEquality],
     ) -> Result<Self> {
+        let state = ctx.state();
+        let plan = source_plan(&state, &spec.source_from_sql).await?;
         let mut source = Self {
-            clock: ctx.state().execution_props().clone(),
+            clock: state.execution_props().clone(),
+            schema: plan.schema().as_arrow().clone(),
             hold: None,
         };
-        let state = source.state(ctx);
-        let plan = source_plan(&state, &spec.source_from_sql).await?;
         if unchanging(&plan, VIEW_DEPTH) {
             return Ok(source);
         }
-        let keys = int_keys(write_schema, plan.schema().as_arrow(), equalities);
+        let keys = int_keys(write_schema, &source.schema, equalities);
         let hold = SourceHold::drain(ctx, &state, &plan, keys)
             .instrument(tracing::info_span!("merge.source_hold"))
             .await?;
@@ -91,7 +93,10 @@ impl MergeSource {
     }
 
     pub(crate) fn frame(&self, ctx: &SessionContext, plan: LogicalPlan) -> Result<DataFrame> {
-        let state = self.state(ctx);
+        self.frame_in(self.state(ctx), plan)
+    }
+
+    pub(crate) fn frame_in(&self, state: SessionState, plan: LogicalPlan) -> Result<DataFrame> {
         let plan = match &self.hold {
             Some(hold) => {
                 let analyzed =
@@ -103,6 +108,10 @@ impl MergeSource {
             None => plan,
         };
         Ok(DataFrame::new(state, plan))
+    }
+
+    pub(crate) fn schema(&self) -> &ArrowSchema {
+        &self.schema
     }
 
     pub(crate) fn held_bounds(&self) -> Option<(&[IntKey], &[KeyRange])> {

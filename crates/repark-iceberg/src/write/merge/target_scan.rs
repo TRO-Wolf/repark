@@ -25,7 +25,7 @@ use super::{
 };
 use crate::write::file_scoped_rewrite::filter_tasks_to_allowlist_nonempty;
 use crate::write::scan_prune::{
-    BareEquality, bare_equalities_from_on, held_bounds_predicate, residual_bounds_predicate,
+    BareEquality, bare_equalities_from_on, held_bounds_predicate, known_source_bounds_predicate,
     scan_pruning_from_ctx,
 };
 
@@ -64,10 +64,10 @@ pub(crate) async fn residual_join_key_filter(
     let residual = match source.held_bounds() {
         Some((keys, ranges)) => held_bounds_predicate(keys, ranges),
         None => {
-            residual_bounds_predicate(
+            known_source_bounds_predicate(
                 ctx,
                 &spec.source_from_sql,
-                &spec.source_alias,
+                source.schema(),
                 write_schema.as_ref(),
                 equalities,
             )

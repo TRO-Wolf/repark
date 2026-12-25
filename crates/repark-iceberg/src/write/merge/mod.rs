@@ -567,8 +567,9 @@ async fn stream_sql(
     sql: &str,
 ) -> Result<impl Stream<Item = Result<RecordBatch>> + Unpin + use<>> {
     note_logical_target_sql_pass();
-    let plan = source.state(ctx).create_logical_plan(sql).await?;
-    source.frame(ctx, plan)?.execute_stream().await
+    let state = source.state(ctx);
+    let plan = state.create_logical_plan(sql).await?;
+    source.frame_in(state, plan)?.execute_stream().await
 }
 
 /// Spark `isCardinalityCheckNeeded`: skip only a lone unconditional MATCHED DELETE.
