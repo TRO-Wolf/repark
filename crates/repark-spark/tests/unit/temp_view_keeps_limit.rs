@@ -23,12 +23,13 @@ fn session(ansi: bool) -> ReparkSession {
     let schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int32, false)]));
     let partitions = (1..=16)
         .map(|id| {
-            RecordBatch::try_new(
-                Arc::clone(&schema),
-                vec![Arc::new(Int32Array::from(vec![id]))],
-            )
-            .map(|batch| vec![batch])
-            .unwrap_or_else(|error| panic!("batch: {error}"))
+            vec![
+                RecordBatch::try_new(
+                    Arc::clone(&schema),
+                    vec![Arc::new(Int32Array::from(vec![id]))],
+                )
+                .unwrap_or_else(|error| panic!("batch: {error}")),
+            ]
         })
         .collect::<Vec<_>>();
     let spread = MemTable::try_new(schema, partitions)
@@ -96,11 +97,10 @@ fn long_at(column: &dyn Array, row: usize) -> i64 {
     if let Some(ints) = column.as_any().downcast_ref::<Int32Array>() {
         return i64::from(ints.value(row));
     }
-    column
-        .as_any()
-        .downcast_ref::<Int64Array>()
-        .map(|longs| longs.value(row))
-        .unwrap_or_else(|| panic!("an integer column, got {:?}", column.data_type()))
+    column.as_any().downcast_ref::<Int64Array>().map_or_else(
+        || panic!("an integer column, got {:?}", column.data_type()),
+        |longs| longs.value(row),
+    )
 }
 
 async fn sealed_roots(session: &ReparkSession, sql: &str) -> Vec<String> {

@@ -757,7 +757,10 @@ async fn a_held_view_scanned_directly_hands_over_a_sealed_plan() {
         .await
         .unwrap_or_else(|error| panic!("collect: {error}"));
     assert_eq!(
-        batches.iter().map(|batch| batch.num_rows()).sum::<usize>(),
+        batches
+            .iter()
+            .map(datafusion::arrow::array::RecordBatch::num_rows)
+            .sum::<usize>(),
         2
     );
 }
