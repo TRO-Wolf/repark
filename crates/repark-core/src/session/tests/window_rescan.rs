@@ -518,3 +518,38 @@ async fn a_retractable_aggregate_over_a_frame_that_can_refill_is_planned_as_a_bo
         assert!(shown.contains("BoundedWindowAggExec"), "{frame}: {shown}");
     }
 }
+
+#[tokio::test]
+async fn a_frame_that_holds_no_row_answers_what_the_aggregate_answers_over_no_rows() {
+    assert_spark_answers(
+        "",
+        "2 PRECEDING AND 1 PRECEDING",
+        &[
+            (
+                "sum(DISTINCT CAST(x AS BIGINT))",
+                [
+                    None,
+                    Some(1.0),
+                    None,
+                    Some(10.0),
+                    Some(21.0),
+                    None,
+                    Some(30.0),
+                ],
+            ),
+            (
+                "regr_count(x, x)",
+                [
+                    Some(0.0),
+                    Some(1.0),
+                    Some(0.0),
+                    Some(1.0),
+                    Some(2.0),
+                    Some(0.0),
+                    Some(1.0),
+                ],
+            ),
+        ],
+    )
+    .await;
+}

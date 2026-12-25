@@ -577,7 +577,7 @@ impl PartitionEvaluator for SlidingFrameEvaluator {
     ) -> DataFusionResult<ScalarValue> {
         if range.start >= range.end {
             self.held = None;
-            return self.inputs.sliding_accumulator()?.evaluate();
+            return self.inputs.accumulator()?.evaluate();
         }
         let columns = self.inputs.input_columns(values)?;
         let slid = match self.held.take() {

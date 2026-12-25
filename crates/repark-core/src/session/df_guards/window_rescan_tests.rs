@@ -345,3 +345,24 @@ fn an_accumulator_that_retracts_slides_and_one_that_cannot_re_scans() {
     assert!(evaluator_of(min_udaf(), DataType::Int64).starts_with("SlidingFrameEvaluator"));
     assert!(evaluator_of(bit_or_udaf(), DataType::Int64).starts_with("FrameReScanEvaluator"));
 }
+
+#[test]
+fn a_frame_that_holds_no_row_answers_the_aggregate_over_no_rows_not_its_sliding_accumulator() {
+    let mut distinct = inputs(sum_udaf(), DataType::Int64);
+    distinct.distinct = true;
+    let values = [longs(&[Some(1), Some(2), Some(10)])];
+    assert_eq!(
+        answers(
+            &mut sliding(distinct),
+            &values,
+            &[0..0, 0..1, 1..1, 1..3, 3..3]
+        ),
+        vec![
+            ScalarValue::Int64(None),
+            ScalarValue::Int64(Some(1)),
+            ScalarValue::Int64(None),
+            ScalarValue::Int64(Some(12)),
+            ScalarValue::Int64(None),
+        ]
+    );
+}
