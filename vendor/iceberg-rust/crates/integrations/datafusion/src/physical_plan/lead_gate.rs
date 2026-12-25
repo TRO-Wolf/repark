@@ -21,31 +21,49 @@ use std::task::{Context, Poll, Waker};
 
 use datafusion::arrow::array::RecordBatch;
 use datafusion::error::Result as DFResult;
+use datafusion::execution::TaskContext;
 use futures::Stream;
 use iceberg::arrow::{ReadCounter, ReadMetrics};
 
 pub(crate) const ROWS_BEFORE_OPENING: u64 = 65_536;
 
-const ROWS_LOOKED_AT: [ReadCounter; 4] = [
+pub(crate) const ROWS_FOR_EACH_ROW_OWED: u64 = 1_048_576;
+
+pub(crate) fn rows_before_opening(cap: usize) -> u64 {
+    let cap = u64::try_from(cap.max(1)).unwrap_or(u64::MAX);
+    (ROWS_FOR_EACH_ROW_OWED / cap).max(ROWS_BEFORE_OPENING)
+}
+
+const ROWS_LOOKED_AT: [ReadCounter; 7] = [
     ReadCounter::RowsRemovedRowFilter,
     ReadCounter::RowsRemovedResidual,
     ReadCounter::RowsSkippedStatistics,
     ReadCounter::RowsSkippedPageIndex,
+    ReadCounter::RowsRemovedPositionDeletes,
+    ReadCounter::RowsRemovedDeletionVectors,
+    ReadCounter::RowsRemovedEqualityDeletes,
 ];
 
 #[derive(Debug, Default)]
 pub(crate) struct LeadSlot {
-    current: Mutex<Weak<LeadGate>>,
+    runs: Mutex<Vec<(Weak<TaskContext>, Weak<LeadGate>)>>,
 }
 
 impl LeadSlot {
-    pub(crate) fn join(&self) -> Arc<LeadGate> {
-        let mut current = self.current.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(gate) = current.upgrade() {
+    pub(crate) fn join(&self, run: &Arc<TaskContext>) -> Arc<LeadGate> {
+        let mut runs = self.runs.lock().unwrap_or_else(PoisonError::into_inner);
+        runs.retain(|(context, gate)| context.strong_count() > 0 && gate.strong_count() > 0);
+        let joined = runs.iter().find_map(|(context, gate)| {
+            context
+                .upgrade()
+                .filter(|context| Arc::ptr_eq(context, run))
+                .and_then(|_| gate.upgrade())
+        });
+        if let Some(gate) = joined {
             return gate;
         }
         let gate = Arc::new(LeadGate::default());
-        *current = Arc::downgrade(&gate);
+        runs.push((Arc::downgrade(run), Arc::downgrade(&gate)));
         gate
     }
 }
@@ -144,10 +162,17 @@ impl<S> GatedStream<S> {
     }
 
     fn looked_at(&self) -> u64 {
-        ROWS_LOOKED_AT
-            .iter()
-            .map(|counter| self.metrics.get(*counter))
-            .fold(0, u64::saturating_add)
+        self.metrics.sum(&ROWS_LOOKED_AT)
+    }
+
+    fn open_once_looked_at(&self) {
+        let gate = Arc::downgrade(&self.gate);
+        self.metrics
+            .watch(&ROWS_LOOKED_AT, rows_before_opening(self.cap), move || {
+                if let Some(gate) = gate.upgrade() {
+                    gate.settle(Phase::Open);
+                }
+            });
     }
 }
 
@@ -161,6 +186,7 @@ where
         let this = self.get_mut();
         if this.role == Role::Unknown {
             this.role = if this.gate.take_lead() {
+                this.open_once_looked_at();
                 Role::Lead
             } else {
                 Role::Follower
@@ -190,7 +216,9 @@ where
                     }
                 }
                 Poll::Ready(_) => Some(Phase::Open),
-                Poll::Pending => (this.looked_at() >= ROWS_BEFORE_OPENING).then_some(Phase::Open),
+                Poll::Pending => {
+                    (this.looked_at() >= rows_before_opening(this.cap)).then_some(Phase::Open)
+                }
             };
             if let Some(phase) = settled {
                 this.gate.settle(phase);

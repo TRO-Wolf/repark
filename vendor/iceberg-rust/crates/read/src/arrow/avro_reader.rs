@@ -103,8 +103,8 @@ use apache_avro::{Reader as AvroReader, Schema as AvroSchema};
 use arrow_array::builder::{FixedSizeBinaryBuilder, LargeBinaryBuilder, StringBuilder};
 use arrow_array::{
     ArrayRef, BooleanArray, Date32Array, Decimal128Array, Float32Array, Float64Array, Int32Array,
-    Int64Array, ListArray, MapArray, RecordBatch, StructArray, Time64MicrosecondArray,
-    TimestampMicrosecondArray, TimestampNanosecondArray,
+    Int64Array, ListArray, MapArray, RecordBatch, RecordBatchOptions, StructArray,
+    Time64MicrosecondArray, TimestampMicrosecondArray, TimestampNanosecondArray,
 };
 use arrow_schema::{DataType, Field, Fields, Schema as ArrowSchema};
 use repark_iceberg_error::{Error, ErrorKind, Result, ensure_data_valid};
@@ -407,7 +407,12 @@ impl StructPlan {
             arrays.push(array);
         }
 
-        RecordBatch::try_new(arrow_schema.clone(), arrays).map_err(|e| {
+        RecordBatch::try_new_with_options(
+            arrow_schema.clone(),
+            arrays,
+            &RecordBatchOptions::new().with_row_count(Some(num_rows)),
+        )
+        .map_err(|e| {
             Error::new(
                 ErrorKind::DataInvalid,
                 "Failed to assemble Arrow RecordBatch from decoded Avro rows",

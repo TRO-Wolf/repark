@@ -17,22 +17,26 @@
 
 use std::collections::VecDeque;
 use std::pin::Pin;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, LazyLock};
 use std::task::{Context, Poll};
 
 use datafusion::arrow::array::{Int32Array, RecordBatch};
 use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use datafusion::error::Result as DFResult;
+use datafusion::execution::TaskContext;
 use futures::Stream;
 use futures::task::{ArcWake, noop_waker_ref, waker};
 use iceberg::arrow::{ReadCounter, ReadMetrics};
 
-use super::{GatedStream, LeadSlot, Phase, ROWS_BEFORE_OPENING};
+use super::{
+    GatedStream, LeadSlot, Phase, ROWS_BEFORE_OPENING, ROWS_FOR_EACH_ROW_OWED, rows_before_opening,
+};
 
 enum Step {
     Rows(usize),
     Pending(u64),
+    LookedAt(ReadCounter, u64),
 }
 
 struct Scripted {
@@ -54,6 +58,10 @@ impl Stream for Scripted {
                     .add(ReadCounter::RowsRemovedRowFilter, looked_at);
                 Poll::Pending
             }
+            Some(Step::LookedAt(counter, rows)) => {
+                this.metrics.add(counter, rows);
+                Poll::Ready(Some(Ok(batch(0))))
+            }
             None => Poll::Ready(None),
         }
     }
@@ -73,8 +81,19 @@ fn batch(rows: usize) -> RecordBatch {
     RecordBatch::try_new(schema, vec![Arc::new(values)]).expect("batch")
 }
 
+static RUN: LazyLock<Arc<TaskContext>> = LazyLock::new(Arc::default);
+
 fn gated(
     slot: &LeadSlot,
+    steps: Vec<Step>,
+    cap: usize,
+) -> (GatedStream<Scripted>, Arc<AtomicUsize>) {
+    gated_in(slot, &RUN, steps, cap)
+}
+
+fn gated_in(
+    slot: &LeadSlot,
+    run: &Arc<TaskContext>,
     steps: Vec<Step>,
     cap: usize,
 ) -> (GatedStream<Scripted>, Arc<AtomicUsize>) {
@@ -85,7 +104,7 @@ fn gated(
         polls: Arc::clone(&polls),
         metrics: Arc::clone(&metrics),
     };
-    (GatedStream::new(inner, slot.join(), metrics, cap), polls)
+    (GatedStream::new(inner, slot.join(run), metrics, cap), polls)
 }
 
 fn poll(stream: &mut GatedStream<Scripted>) -> Poll<Option<usize>> {
@@ -139,7 +158,7 @@ fn a_lead_that_looks_at_many_rows_without_filling_the_cap_opens_the_gate() {
     let (mut lead, _) = gated(
         &slot,
         vec![
-            Step::Pending(ROWS_BEFORE_OPENING - 1),
+            Step::Pending(rows_before_opening(10) - 1),
             Step::Pending(1),
             Step::Rows(1),
         ],
@@ -152,6 +171,91 @@ fn a_lead_that_looks_at_many_rows_without_filling_the_cap_opens_the_gate() {
     assert_eq!(poll(&mut lead), Poll::Pending);
     assert_eq!(poll(&mut follower), Poll::Ready(Some(2)));
     assert_eq!(poll(&mut lead), Poll::Ready(Some(1)));
+}
+
+#[test]
+fn a_lead_that_looks_at_many_rows_within_one_poll_wakes_its_followers_before_it_returns() {
+    let slot = LeadSlot::default();
+    let (mut lead, _) = gated(
+        &slot,
+        vec![
+            Step::Pending(0),
+            Step::LookedAt(ReadCounter::RowsRemovedResidual, rows_before_opening(10)),
+            Step::Rows(1),
+        ],
+        10,
+    );
+    let (mut follower, follower_polls) = gated(&slot, vec![Step::Rows(2)], 10);
+    assert_eq!(poll(&mut lead), Poll::Pending);
+    let flag = Arc::new(Flag(AtomicBool::new(false)));
+    let follower_waker = waker(Arc::clone(&flag));
+    let mut cx = Context::from_waker(&follower_waker);
+    assert_eq!(poll_with(&mut follower, &mut cx), Poll::Pending);
+    assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+    assert!(
+        flag.0.load(Ordering::SeqCst),
+        "a lead that has looked at enough rows must wake its follower without returning first"
+    );
+    assert_eq!(poll_with(&mut follower, &mut cx), Poll::Ready(Some(2)));
+    assert_eq!(follower_polls.load(Ordering::SeqCst), 1);
+    assert_eq!(poll(&mut lead), Poll::Ready(Some(1)));
+}
+
+#[test]
+fn rows_a_delete_removes_count_as_rows_the_lead_has_looked_at() {
+    for counter in [
+        ReadCounter::RowsRemovedPositionDeletes,
+        ReadCounter::RowsRemovedDeletionVectors,
+        ReadCounter::RowsRemovedEqualityDeletes,
+    ] {
+        let slot = LeadSlot::default();
+        let (mut lead, _) = gated(
+            &slot,
+            vec![
+                Step::LookedAt(counter, rows_before_opening(10) - 1),
+                Step::LookedAt(counter, 1),
+                Step::Rows(10),
+            ],
+            10,
+        );
+        let (mut follower, follower_polls) = gated(&slot, vec![Step::Rows(2)], 10);
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+        assert_eq!(poll(&mut follower), Poll::Pending, "{counter:?}");
+        assert_eq!(follower_polls.load(Ordering::SeqCst), 0);
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+        assert_eq!(poll(&mut follower), Poll::Ready(Some(2)), "{counter:?}");
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(10)));
+    }
+}
+
+#[test]
+fn a_lead_looks_at_one_row_group_of_rows_for_each_row_it_owes_before_the_others_start() {
+    assert_eq!(rows_before_opening(0), ROWS_FOR_EACH_ROW_OWED);
+    assert_eq!(rows_before_opening(1), 1_048_576);
+    assert_eq!(rows_before_opening(3), 349_525);
+    assert_eq!(rows_before_opening(10), 104_857);
+    assert_eq!(rows_before_opening(16), ROWS_BEFORE_OPENING);
+    assert_eq!(rows_before_opening(100), ROWS_BEFORE_OPENING);
+    assert_eq!(rows_before_opening(usize::MAX), ROWS_BEFORE_OPENING);
+    for (cap, owed) in [(1, 1_048_576), (100, ROWS_BEFORE_OPENING)] {
+        let slot = LeadSlot::default();
+        let (mut lead, _) = gated(
+            &slot,
+            vec![
+                Step::LookedAt(ReadCounter::RowsRemovedResidual, owed - 1),
+                Step::LookedAt(ReadCounter::RowsRemovedResidual, 1),
+                Step::Rows(cap),
+            ],
+            cap,
+        );
+        let (mut follower, follower_polls) = gated(&slot, vec![Step::Rows(1)], cap);
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+        assert_eq!(poll(&mut follower), Poll::Pending, "cap {cap}");
+        assert_eq!(follower_polls.load(Ordering::SeqCst), 0);
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+        assert_eq!(poll(&mut follower), Poll::Ready(Some(1)), "cap {cap}");
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(cap)));
+    }
 }
 
 #[test]
@@ -176,14 +280,36 @@ fn a_lead_that_ends_or_is_dropped_before_the_cap_frees_its_followers() {
 fn the_slot_starts_a_new_gate_once_every_stream_of_the_last_is_gone() {
     let slot = LeadSlot::default();
     let (mut lead, _) = gated(&slot, vec![Step::Rows(3)], 3);
-    let held = slot.join();
+    let held = slot.join(&RUN);
     assert_eq!(poll(&mut lead), Poll::Ready(Some(3)));
     assert_eq!(held.phase(), Phase::Filled);
-    assert!(Arc::ptr_eq(&held, &slot.join()));
+    assert!(Arc::ptr_eq(&held, &slot.join(&RUN)));
     drop(lead);
     drop(held);
-    assert_eq!(slot.join().phase(), Phase::Waiting);
+    assert_eq!(slot.join(&RUN).phase(), Phase::Waiting);
     let (mut again, polls) = gated(&slot, vec![Step::Rows(3)], 3);
     assert_eq!(poll(&mut again), Poll::Ready(Some(3)));
     assert_eq!(polls.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn two_runs_of_one_plan_each_have_a_gate_of_their_own() {
+    let slot = LeadSlot::default();
+    let first: Arc<TaskContext> = Arc::default();
+    let second: Arc<TaskContext> = Arc::default();
+    let (mut first_lead, _) = gated_in(&slot, &first, vec![Step::Rows(10)], 10);
+    let (mut first_follower, first_polls) = gated_in(&slot, &first, vec![Step::Rows(10)], 10);
+    let (mut second_lead, second_polls) = gated_in(&slot, &second, vec![Step::Rows(10)], 10);
+    let (mut second_follower, _) = gated_in(&slot, &second, vec![Step::Rows(10)], 10);
+    assert_eq!(poll(&mut first_lead), Poll::Ready(Some(10)));
+    assert_eq!(poll(&mut first_follower), Poll::Ready(None));
+    assert_eq!(first_polls.load(Ordering::SeqCst), 0);
+    assert_eq!(
+        poll(&mut second_lead),
+        Poll::Ready(Some(10)),
+        "the first run filling its cap must not end the second run"
+    );
+    assert_eq!(second_polls.load(Ordering::SeqCst), 1);
+    assert_eq!(poll(&mut second_follower), Poll::Ready(None));
+    assert!(!Arc::ptr_eq(&slot.join(&first), &slot.join(&second)));
 }
