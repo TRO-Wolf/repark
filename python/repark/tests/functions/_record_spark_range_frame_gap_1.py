@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import math
 import re
 import sys
 from collections.abc import Callable
@@ -42,6 +43,13 @@ INSTANTS = [
 ZONE_GROUPS = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2]
 ZONE_VALUES = [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0, 512.0, 5.0, None, 3.0, 7.0]
 ZONE_DAYS = [1, 2, 2, 4, 5, 5, 9, 10, 14, 15, None, 2, 3, 7]
+BIG_KEYS = [1, 2, 3, 10]
+BIG_DECIMALS = [Decimal(6 * 10**37)] * 3 + [Decimal(5)]
+BIG_LONGS = [9 * 10**18] * 3 + [5]
+INFINITY = float("inf")
+EDGE_GROUPS = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3]
+EDGE_KEYS = [1, 2, 3, 4, 5, 1, 2, 3, 4, 1, 2, 3, 4, 5]
+EDGE_VALUES = [1.0, INFINITY, 2.0, 3.0, 4.0, 1e308, 1e308, 1.0, 5.0, INFINITY, None, None, 5.0, 7.0]
 
 Build = Callable[[Any], Any]
 
@@ -85,6 +93,29 @@ def zoned_table() -> pa.Table:
     )
 
 
+def big_table() -> pa.Table:
+    return pa.table(
+        {
+            "id": pa.array(range(1, len(BIG_KEYS) + 1), pa.int32()),
+            "v": pa.array(BIG_KEYS, pa.int32()),
+            "z": pa.array(BIG_DECIMALS, pa.decimal128(38, 0)),
+            "l": pa.array(BIG_LONGS, pa.int64()),
+        }
+    )
+
+
+def edge_table() -> pa.Table:
+    return pa.table(
+        {
+            "id": pa.array(range(1, len(EDGE_KEYS) + 1), pa.int32()),
+            "g": pa.array(EDGE_GROUPS, pa.int32()),
+            "v": pa.array(EDGE_KEYS, pa.int32()),
+            "x": pa.array(EDGE_VALUES, pa.float64()),
+        }
+    )
+
+
+TABLES: dict[str, Callable[[], pa.Table]] = {"pin": pin_table, "big": big_table, "edge": edge_table}
 FUNCTIONS: dict[str, tuple[str, Build | None]] = {
     "sum.int": ("sum(i)", lambda f: f.sum("i")),
     "sum.bigint": ("sum(l)", lambda f: f.sum("l")),
@@ -129,6 +160,12 @@ FUNCTIONS: dict[str, tuple[str, Build | None]] = {
     "bit_xor.bigint": ("bit_xor(l)", lambda f: f.bit_xor("l")),
     "corr": ("corr(x, y)", lambda f: f.corr("x", "y")),
     "collect_list.control": ("collect_list(x)", lambda f: f.collect_list("x")),
+    "sum_distinct.int": ("sum(DISTINCT i)", None),
+    "count_distinct.double": ("count(DISTINCT x)", None),
+}
+DISTINCT_TWINS = {
+    "sum_distinct.int": "sum.int",
+    "count_distinct.double": "count.double",
 }
 NATIVE_FUNCTIONS = (
     "sum.int",
@@ -148,6 +185,9 @@ NATIVE_FUNCTIONS = (
     "regr_sxx",
     "bit_xor.int",
     "corr",
+    "regr_count",
+    "sum_distinct.int",
+    "count_distinct.double",
 )
 FRAMES = {
     "before": ("RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING", (-2, -1)),
@@ -178,7 +218,7 @@ ZONED = {
     "FOLLOWING AND INTERVAL 2 HOURS FOLLOWING)",
     "ts-days-before": "sum(x) OVER (PARTITION BY g ORDER BY ts RANGE BETWEEN INTERVAL 2 DAYS "
     "PRECEDING AND INTERVAL 1 DAYS PRECEDING)",
-    "ts-days-desc": "max(x) OVER (PARTITION BY g ORDER BY ts DESC RANGE BETWEEN INTERVAL 2 DAYS "
+    "ts-days-refill": "max(x) OVER (PARTITION BY g ORDER BY ts DESC RANGE BETWEEN INTERVAL 3 DAYS "
     "PRECEDING AND INTERVAL 1 DAYS PRECEDING)",
     "date-days-before": "sum(x) OVER (PARTITION BY g ORDER BY d RANGE BETWEEN INTERVAL 2 DAYS "
     "PRECEDING AND INTERVAL 1 DAYS PRECEDING)",
@@ -191,12 +231,56 @@ WRITE_SELECT = (
     "1 FOLLOWING AND 2 FOLLOWING) AS m FROM pin"
 )
 WRITES = ("insert", "ctas", "merge")
+BESIDE = "OVER (ORDER BY v RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING)"
+OVERFLOWS = {"decimal-sum": "sum(z)", "decimal-avg": "avg(z)", "bigint-sum": "sum(l)"}
+EDGES = {
+    "infinity-sum": ("sum(x)", 1),
+    "infinity-avg": ("avg(x)", 1),
+    "infinity-var_pop": ("var_pop(x)", 1),
+    "large-sum": ("sum(x)", 2),
+    "infinity-nulls-stay-sum": ("sum(x)", 3),
+}
+REVERSED = {
+    "sum-before": ("sum(x)", "before"),
+    "sum-after": ("sum(x)", "after"),
+    "min-before": ("min(x)", "before"),
+    "min-after": ("min(x)", "after"),
+}
+STORES = {
+    "overflow-decimal": (
+        "(v INT, s DECIMAL(38,0), a DECIMAL(38,4))",
+        f"SELECT v, sum(z) {BESIDE} AS s, avg(z) {BESIDE} AS a FROM big",
+    ),
+    "overflow-bigint": ("(v INT, s BIGINT)", f"SELECT v, sum(l) {BESIDE} AS s FROM big"),
+    "infinity": (
+        "(v INT, s DOUBLE, a DOUBLE, p DOUBLE)",
+        f"SELECT v, sum(x) {BESIDE} AS s, avg(x) {BESIDE} AS a, var_pop(x) {BESIDE} AS p "
+        "FROM edge WHERE g = 1",
+    ),
+    "large": ("(v INT, s DOUBLE)", f"SELECT v, sum(x) {BESIDE} AS s FROM edge WHERE g = 2"),
+}
 
 
 def window_sql(fid: str, frame_id: str, order_id: str) -> str:
     call = FUNCTIONS[fid][0]
     window = f"PARTITION BY g ORDER BY v {ORDERS[order_id][0]} {FRAMES[frame_id][0]}"
     return f"SELECT id, {call} OVER ({window}) AS r FROM pin ORDER BY id"
+
+
+def overflow_sql(name: str) -> str:
+    return f"SELECT v, {OVERFLOWS[name]} {BESIDE} AS r FROM big ORDER BY v"
+
+
+def edge_sql(name: str) -> str:
+    call, group = EDGES[name]
+    return f"SELECT v, {call} {BESIDE} AS r FROM edge WHERE g = {group} ORDER BY v"
+
+
+def reversed_sql(name: str) -> str:
+    call, frame_id = REVERSED[name]
+    window = f"ORDER BY v ASC NULLS FIRST {FRAMES[frame_id][0]}"
+    source = "(SELECT id, v, x FROM pin ORDER BY v DESC NULLS LAST LIMIT 100) AS sd"
+    return f"SELECT id, {call} OVER ({window}) AS r FROM {source}"
 
 
 def cells() -> list[dict[str, Any]]:
@@ -210,19 +294,33 @@ def cells() -> list[dict[str, Any]]:
                     found.append({"key": f"df/{key}", "df": (build, frame_id, order_id)})
     for key, sql in SMALLEST.items():
         found.append({"key": f"smallest/{key}", "sql": sql})
+    for name in OVERFLOWS:
+        found.append({"key": f"sql/overflow/{name}", "sql": overflow_sql(name)})
+    for name in EDGES:
+        found.append({"key": f"sql/edge/{name}", "sql": edge_sql(name)})
+    for name in REVERSED:
+        found.append({"key": f"sql/reverse/{name}", "sql": f"{reversed_sql(name)} ORDER BY id"})
     return found
 
 
 def native_cells() -> list[dict[str, Any]]:
-    return [
+    windows = [
         {"key": f"native/{fid}/{frame_id}/{order_id}", "sql": window_sql(fid, frame_id, order_id)}
         for fid in NATIVE_FUNCTIONS
         for frame_id in FRAMES
         for order_id in ORDERS
     ]
+    edges = [{"key": f"native/edge/{name}", "sql": edge_sql(name)} for name in EDGES]
+    reverses = [
+        {"key": f"native/reverse/{name}", "sql": f"{reversed_sql(name)} ORDER BY id"}
+        for name in REVERSED
+    ]
+    return windows + edges + reverses
 
 
 def render(value: Any) -> Any:
+    if isinstance(value, float) and not math.isfinite(value):
+        return f"double:{value!r}"
     if isinstance(value, Decimal):
         return str(value)
     if isinstance(value, datetime.datetime | datetime.date):
@@ -285,13 +383,30 @@ def stored(session: Any, namespace: str, write: str) -> dict[str, Any]:
     return answer(lambda: session.sql(f"SELECT * FROM {target} ORDER BY id"))
 
 
+def inserted(session: Any, namespace: str, name: str) -> dict[str, Any]:
+    columns, select = STORES[name]
+    target = f"{namespace}.{name.replace('-', '_')}"
+    for statement in (
+        f"CREATE TABLE {target} {columns} USING iceberg",
+        f"INSERT INTO {target} {select}",
+    ):
+        try:
+            session.sql(statement).collect()
+        except Exception as error:
+            return {"error": outcome(error)}
+    return answer(lambda: session.sql(f"SELECT * FROM {target} ORDER BY v"))
+
+
 def measure(session: Any, functions: Any, window: Any, root: Path, ansi: str) -> dict[str, Any]:
     session.conf.set("spark.sql.ansi.enabled", ansi)
     session.conf.set("spark.sql.session.timeZone", "UTC")
-    path = root / f"pin-{ansi}.parquet"
-    pq.write_table(pin_table(), path)
-    frame = session.read.parquet(str(path))
-    frame.createOrReplaceTempView("pin")
+    views: dict[str, Any] = {}
+    for name, table in TABLES.items():
+        path = root / f"{name}-{ansi}.parquet"
+        pq.write_table(table(), path)
+        views[name] = session.read.parquet(str(path))
+        views[name].createOrReplaceTempView(name)
+    frame = views["pin"]
     found: dict[str, Any] = {}
     for cell in cells():
         if "sql" in cell:
@@ -302,6 +417,8 @@ def measure(session: Any, functions: Any, window: Any, root: Path, ansi: str) ->
     session.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace}").collect()
     for write in WRITES:
         found[f"write/{write}"] = stored(session, namespace, write)
+    for name in STORES:
+        found[f"write/{name}"] = inserted(session, namespace, name)
     zoned = root / f"zoned-{ansi}.parquet"
     pq.write_table(zoned_table(), zoned)
     for zone in ZONES:

@@ -13864,6 +13864,18 @@
      "int"
     ]
    },
+   "sql/count_distinct.double/after/asc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_distinct.double/after/desc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_distinct.double/before/asc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_distinct.double/before/desc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
    "sql/count_if/after/asc": {
     "rows": [
      [
@@ -14114,6 +14126,142 @@
     ],
     "types": [
      "int"
+    ]
+   },
+   "sql/edge/infinity-avg": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      "double:inf"
+     ],
+     [
+      5,
+      2.5
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/edge/infinity-nulls-stay-sum": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      "double:inf"
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      null
+     ],
+     [
+      5,
+      5.0
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/edge/infinity-sum": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      "double:inf"
+     ],
+     [
+      5,
+      5.0
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/edge/infinity-var_pop": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      0.0
+     ],
+     [
+      3,
+      "double:nan"
+     ],
+     [
+      4,
+      "double:nan"
+     ],
+     [
+      5,
+      0.25
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/edge/large-sum": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      1e+308
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      1e+308
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
     ]
    },
    "sql/max.date/after/asc": {
@@ -16932,6 +17080,77 @@
      "str"
     ]
    },
+   "sql/overflow/bigint-sum": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      9000000000000000000
+     ],
+     [
+      3,
+      -446744073709551616
+     ],
+     [
+      10,
+      null
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "int"
+    ]
+   },
+   "sql/overflow/decimal-avg": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      null
+     ],
+     [
+      3,
+      null
+     ],
+     [
+      10,
+      null
+     ]
+    ],
+    "types": [
+     "NoneType"
+    ]
+   },
+   "sql/overflow/decimal-sum": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      "60000000000000000000000000000000000000"
+     ],
+     [
+      3,
+      null
+     ],
+     [
+      10,
+      null
+     ]
+    ],
+    "types": [
+     "Decimal",
+     "NoneType"
+    ]
+   },
    "sql/regr_avgx/after/asc": {
     "rows": [
      [
@@ -19232,6 +19451,262 @@
      "float"
     ]
    },
+   "sql/reverse/min-after": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      -7.0
+     ],
+     [
+      3,
+      12.0
+     ],
+     [
+      4,
+      null
+     ],
+     [
+      5,
+      8.0
+     ],
+     [
+      6,
+      null
+     ],
+     [
+      7,
+      30.0
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      4.0
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      11,
+      -7.0
+     ],
+     [
+      12,
+      12.0
+     ],
+     [
+      13,
+      8.0
+     ],
+     [
+      14,
+      null
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/reverse/min-before": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      null
+     ],
+     [
+      3,
+      40.0
+     ],
+     [
+      4,
+      -7.0
+     ],
+     [
+      5,
+      null
+     ],
+     [
+      6,
+      21.0
+     ],
+     [
+      7,
+      null
+     ],
+     [
+      8,
+      -2.0
+     ],
+     [
+      9,
+      4.0
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      11,
+      null
+     ],
+     [
+      12,
+      40.0
+     ],
+     [
+      13,
+      null
+     ],
+     [
+      14,
+      21.0
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/reverse/sum-after": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      18.0
+     ],
+     [
+      3,
+      12.0
+     ],
+     [
+      4,
+      null
+     ],
+     [
+      5,
+      25.0
+     ],
+     [
+      6,
+      null
+     ],
+     [
+      7,
+      30.0
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      4.0
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      11,
+      18.0
+     ],
+     [
+      12,
+      12.0
+     ],
+     [
+      13,
+      25.0
+     ],
+     [
+      14,
+      null
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/reverse/sum-before": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      null
+     ],
+     [
+      3,
+      40.0
+     ],
+     [
+      4,
+      46.0
+     ],
+     [
+      5,
+      null
+     ],
+     [
+      6,
+      46.0
+     ],
+     [
+      7,
+      null
+     ],
+     [
+      8,
+      -2.0
+     ],
+     [
+      9,
+      4.0
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      11,
+      null
+     ],
+     [
+      12,
+      40.0
+     ],
+     [
+      13,
+      null
+     ],
+     [
+      14,
+      46.0
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
    "sql/stddev/after/asc": {
     "rows": [
      [
@@ -21280,6 +21755,18 @@
      "int"
     ]
    },
+   "sql/sum_distinct.int/after/asc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum_distinct.int/after/desc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum_distinct.int/before/asc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum_distinct.int/before/desc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
    "sql/try_avg.double/after/asc": {
     "rows": [
      [
@@ -22126,6 +22613,44 @@
      "float"
     ]
    },
+   "write/infinity": {
+    "rows": [
+     [
+      1,
+      null,
+      null,
+      null
+     ],
+     [
+      2,
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      3,
+      "double:inf",
+      "double:inf",
+      "double:nan"
+     ],
+     [
+      4,
+      "double:inf",
+      "double:inf",
+      "double:nan"
+     ],
+     [
+      5,
+      5.0,
+      2.5,
+      0.25
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
    "write/insert": {
     "rows": [
      [
@@ -22197,6 +22722,30 @@
       14,
       21.0,
       null
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "write/large": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      1e+308
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      1e+308
      ]
     ],
     "types": [
@@ -22280,6 +22829,57 @@
     "types": [
      "NoneType",
      "float"
+    ]
+   },
+   "write/overflow-bigint": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      9000000000000000000
+     ],
+     [
+      3,
+      -446744073709551616
+     ],
+     [
+      10,
+      null
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "int"
+    ]
+   },
+   "write/overflow-decimal": {
+    "rows": [
+     [
+      1,
+      null,
+      null
+     ],
+     [
+      2,
+      "60000000000000000000000000000000000000",
+      null
+     ],
+     [
+      3,
+      null,
+      null
+     ],
+     [
+      10,
+      null,
+      null
+     ]
+    ],
+    "types": [
+     "NoneType"
     ]
    },
    "zone/America/New_York/date-days-after": {
@@ -22474,15 +23074,15 @@
      "float"
     ]
    },
-   "zone/America/New_York/ts-days-desc": {
+   "zone/America/New_York/ts-days-refill": {
     "rows": [
      [
       1,
-      8.0
+      64.0
      ],
      [
       2,
-      64.0
+      128.0
      ],
      [
       3,
@@ -22502,11 +23102,11 @@
      ],
      [
       7,
-      null
+      256.0
      ],
      [
       8,
-      null
+      256.0
      ],
      [
       9,
@@ -22522,7 +23122,7 @@
      ],
      [
       12,
-      null
+      7.0
      ],
      [
       13,
@@ -22857,11 +23457,11 @@
      "float"
     ]
    },
-   "zone/Asia/Kolkata/ts-days-desc": {
+   "zone/Asia/Kolkata/ts-days-refill": {
     "rows": [
      [
       1,
-      8.0
+      128.0
      ],
      [
       2,
@@ -22885,11 +23485,11 @@
      ],
      [
       7,
-      null
+      256.0
      ],
      [
       8,
-      null
+      256.0
      ],
      [
       9,
@@ -22905,7 +23505,7 @@
      ],
      [
       12,
-      null
+      7.0
      ],
      [
       13,
@@ -36913,6 +37513,18 @@
      "int"
     ]
    },
+   "sql/count_distinct.double/after/asc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_distinct.double/after/desc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_distinct.double/before/asc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_distinct.double/before/desc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
    "sql/count_if/after/asc": {
     "rows": [
      [
@@ -37163,6 +37775,142 @@
     ],
     "types": [
      "int"
+    ]
+   },
+   "sql/edge/infinity-avg": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      "double:inf"
+     ],
+     [
+      5,
+      2.5
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/edge/infinity-nulls-stay-sum": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      "double:inf"
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      null
+     ],
+     [
+      5,
+      5.0
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/edge/infinity-sum": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      1.0
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      "double:inf"
+     ],
+     [
+      5,
+      5.0
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/edge/infinity-var_pop": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      0.0
+     ],
+     [
+      3,
+      "double:nan"
+     ],
+     [
+      4,
+      "double:nan"
+     ],
+     [
+      5,
+      0.25
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/edge/large-sum": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      1e+308
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      1e+308
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
     ]
    },
    "sql/max.date/after/asc": {
@@ -39981,6 +40729,15 @@
      "str"
     ]
    },
+   "sql/overflow/bigint-sum": {
+    "error": "ArithmeticException:ARITHMETIC_OVERFLOW"
+   },
+   "sql/overflow/decimal-avg": {
+    "error": "ArithmeticException:[NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION]  60000000000000000000000000000000000000.00000000000000000000000000000000000"
+   },
+   "sql/overflow/decimal-sum": {
+    "error": "ArithmeticException:[NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION]  120000000000000000000000000000000000000 cannot be represented as Decimal(3"
+   },
    "sql/regr_avgx/after/asc": {
     "rows": [
      [
@@ -42281,6 +43038,262 @@
      "float"
     ]
    },
+   "sql/reverse/min-after": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      -7.0
+     ],
+     [
+      3,
+      12.0
+     ],
+     [
+      4,
+      null
+     ],
+     [
+      5,
+      8.0
+     ],
+     [
+      6,
+      null
+     ],
+     [
+      7,
+      30.0
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      4.0
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      11,
+      -7.0
+     ],
+     [
+      12,
+      12.0
+     ],
+     [
+      13,
+      8.0
+     ],
+     [
+      14,
+      null
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/reverse/min-before": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      null
+     ],
+     [
+      3,
+      40.0
+     ],
+     [
+      4,
+      -7.0
+     ],
+     [
+      5,
+      null
+     ],
+     [
+      6,
+      21.0
+     ],
+     [
+      7,
+      null
+     ],
+     [
+      8,
+      -2.0
+     ],
+     [
+      9,
+      4.0
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      11,
+      null
+     ],
+     [
+      12,
+      40.0
+     ],
+     [
+      13,
+      null
+     ],
+     [
+      14,
+      21.0
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/reverse/sum-after": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      18.0
+     ],
+     [
+      3,
+      12.0
+     ],
+     [
+      4,
+      null
+     ],
+     [
+      5,
+      25.0
+     ],
+     [
+      6,
+      null
+     ],
+     [
+      7,
+      30.0
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      4.0
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      11,
+      18.0
+     ],
+     [
+      12,
+      12.0
+     ],
+     [
+      13,
+      25.0
+     ],
+     [
+      14,
+      null
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "sql/reverse/sum-before": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      null
+     ],
+     [
+      3,
+      40.0
+     ],
+     [
+      4,
+      46.0
+     ],
+     [
+      5,
+      null
+     ],
+     [
+      6,
+      46.0
+     ],
+     [
+      7,
+      null
+     ],
+     [
+      8,
+      -2.0
+     ],
+     [
+      9,
+      4.0
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      11,
+      null
+     ],
+     [
+      12,
+      40.0
+     ],
+     [
+      13,
+      null
+     ],
+     [
+      14,
+      46.0
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
    "sql/stddev/after/asc": {
     "rows": [
      [
@@ -44329,6 +45342,18 @@
      "int"
     ]
    },
+   "sql/sum_distinct.int/after/asc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum_distinct.int/after/desc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum_distinct.int/before/asc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum_distinct.int/before/desc": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
    "sql/try_avg.double/after/asc": {
     "rows": [
      [
@@ -45175,6 +46200,44 @@
      "float"
     ]
    },
+   "write/infinity": {
+    "rows": [
+     [
+      1,
+      null,
+      null,
+      null
+     ],
+     [
+      2,
+      1.0,
+      1.0,
+      0.0
+     ],
+     [
+      3,
+      "double:inf",
+      "double:inf",
+      "double:nan"
+     ],
+     [
+      4,
+      "double:inf",
+      "double:inf",
+      "double:nan"
+     ],
+     [
+      5,
+      5.0,
+      2.5,
+      0.25
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
    "write/insert": {
     "rows": [
      [
@@ -45246,6 +46309,30 @@
       14,
       21.0,
       null
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "float"
+    ]
+   },
+   "write/large": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      1e+308
+     ],
+     [
+      3,
+      "double:inf"
+     ],
+     [
+      4,
+      1e+308
      ]
     ],
     "types": [
@@ -45330,6 +46417,12 @@
      "NoneType",
      "float"
     ]
+   },
+   "write/overflow-bigint": {
+    "error": "ArithmeticException:ARITHMETIC_OVERFLOW"
+   },
+   "write/overflow-decimal": {
+    "error": "ArithmeticException:[NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION]  60000000000000000000000000000000000000.00000000000000000000000000000000000"
    },
    "zone/America/New_York/date-days-after": {
     "rows": [
@@ -45523,15 +46616,15 @@
      "float"
     ]
    },
-   "zone/America/New_York/ts-days-desc": {
+   "zone/America/New_York/ts-days-refill": {
     "rows": [
      [
       1,
-      8.0
+      64.0
      ],
      [
       2,
-      64.0
+      128.0
      ],
      [
       3,
@@ -45551,11 +46644,11 @@
      ],
      [
       7,
-      null
+      256.0
      ],
      [
       8,
-      null
+      256.0
      ],
      [
       9,
@@ -45571,7 +46664,7 @@
      ],
      [
       12,
-      null
+      7.0
      ],
      [
       13,
@@ -45906,11 +46999,11 @@
      "float"
     ]
    },
-   "zone/Asia/Kolkata/ts-days-desc": {
+   "zone/Asia/Kolkata/ts-days-refill": {
     "rows": [
      [
       1,
-      8.0
+      128.0
      ],
      [
       2,
@@ -45934,11 +47027,11 @@
      ],
      [
       7,
-      null
+      256.0
      ],
      [
       8,
-      null
+      256.0
      ],
      [
       9,
@@ -45954,7 +47047,7 @@
      ],
      [
       12,
-      null
+      7.0
      ],
      [
       13,
