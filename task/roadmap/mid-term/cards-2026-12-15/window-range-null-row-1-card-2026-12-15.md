@@ -83,7 +83,7 @@ only on Spark. Frames that hold the current row and ROWS frames are right, as th
 
 ## Repair (2026-12-24, revised 2026-12-25)
 
-Built by the units WR1, WR2 and WR3 (`claude-opus-5-5`) in pull request #1719, against `staging` `8d8972cc5`. The
+Built by the units WR1, WR2 and WR3 (`claude-opus-5-5`) in pull request #1719, against `staging` `67aea8425`. The
 class and the function list are those of the measuring unit RG0 (`review/rg0-range-frame-class.md` in the plan
 folder).
 
