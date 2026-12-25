@@ -2,9 +2,11 @@ use std::cmp::Ordering;
 use std::ops::Range;
 use std::sync::{Arc, Weak};
 
-use datafusion::arrow::array::{Array, ArrayRef, BooleanArray, Float32Array, Float64Array};
+use datafusion::arrow::array::{
+    Array, ArrayRef, BooleanArray, Float32Array, Float64Array, Int64Array,
+};
 use datafusion::arrow::buffer::NullBuffer;
-use datafusion::arrow::compute::filter;
+use datafusion::arrow::compute::{cast, filter};
 use datafusion::arrow::datatypes::{FieldRef, Schema};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
@@ -315,10 +317,14 @@ impl WindowUDFImpl for ReScanAggregateWindow {
             .filter(|accumulator| accumulator.supports_retract_batch());
         if let Some(mut accumulator) = sliding {
             let float_state = keeps_float_state(&inputs.fields, accumulator.as_mut());
+            let restarts = inputs
+                .answers_wrong_after_its_last_value_left()
+                .unwrap_or(true);
             return Ok(Box::new(SlidingFrameEvaluator {
                 inputs,
                 held: None,
                 float_state,
+                restarts,
             }));
         }
         Ok(Box::new(FrameReScanEvaluator { inputs }))
@@ -404,6 +410,33 @@ impl FrameInputs {
             self.distinct,
             self.ignore_nulls,
         )
+    }
+
+    fn probe_rows(&self, seed: &[Option<i64>]) -> DataFusionResult<Vec<ArrayRef>> {
+        let seed: ArrayRef = Arc::new(Int64Array::from(seed.to_vec()));
+        self.fields
+            .iter()
+            .zip(&self.exprs)
+            .map(|(field, expr)| match expr.downcast_ref::<Literal>() {
+                Some(literal) => literal.value().to_array_of_size(seed.len()),
+                None => cast(&seed, field.data_type()).map_err(DataFusionError::from),
+            })
+            .collect()
+    }
+
+    fn answers_wrong_after_its_last_value_left(&self) -> DataFusionResult<bool> {
+        let mut slid = self.sliding_accumulator()?;
+        let mut fresh = self.sliding_accumulator()?;
+        slid.update_batch(&self.probe_rows(&[Some(1), None])?)?;
+        slid.retract_batch(&self.probe_rows(&[Some(1)])?)?;
+        fresh.update_batch(&self.probe_rows(&[None])?)?;
+        if slid.evaluate()? != fresh.evaluate()? {
+            return Ok(true);
+        }
+        let entering = self.probe_rows(&[Some(2), Some(4)])?;
+        slid.update_batch(&entering)?;
+        fresh.update_batch(&entering)?;
+        Ok(slid.evaluate()? != fresh.evaluate()?)
     }
 
     fn input_columns<'a>(&self, values: &'a [ArrayRef]) -> DataFusionResult<&'a [ArrayRef]> {
@@ -513,6 +546,7 @@ struct SlidingFrameEvaluator {
     inputs: FrameInputs,
     held: Option<HeldFrame>,
     float_state: bool,
+    restarts: bool,
 }
 
 impl SlidingFrameEvaluator {
@@ -527,7 +561,11 @@ impl SlidingFrameEvaluator {
         }
         let frame = self.inputs.rows(values, rows)?;
         accumulator.update_batch(&frame)?;
-        Ok(valued_rows(&frame))
+        Ok(if self.restarts {
+            valued_rows(&frame)
+        } else {
+            0
+        })
     }
 
     fn leave(
@@ -541,7 +579,12 @@ impl SlidingFrameEvaluator {
         }
         let frame = self.inputs.rows(values, rows)?;
         accumulator.retract_batch(&frame)?;
-        Ok((valued_rows(&frame), holds_non_finite(&frame)))
+        let left = if self.restarts {
+            valued_rows(&frame)
+        } else {
+            0
+        };
+        Ok((left, holds_non_finite(&frame)))
     }
 
     fn slide(

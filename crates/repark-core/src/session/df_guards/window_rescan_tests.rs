@@ -1,22 +1,27 @@
 use std::ops::Range;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering as AtomicOrdering};
 
 use datafusion::arrow::array::{ArrayRef, AsArray, BooleanArray, Float64Array, Int64Array};
 use datafusion::arrow::datatypes::{
-    DataType, Field, FieldRef, Float64Type, IntervalMonthDayNano, Schema,
+    DataType, Field, FieldRef, Float64Type, Int64Type, IntervalMonthDayNano, Schema,
 };
-use datafusion::common::ScalarValue;
+use datafusion::common::{Result as DataFusionResult, ScalarValue};
 use datafusion::functions_aggregate::array_agg::array_agg_udaf;
 use datafusion::functions_aggregate::average::avg_udaf;
 use datafusion::functions_aggregate::bit_and_or_xor::{bit_or_udaf, bit_xor_udaf};
 use datafusion::functions_aggregate::count::count_udaf;
-use datafusion::functions_aggregate::min_max::min_udaf;
+use datafusion::functions_aggregate::min_max::{max_udaf, min_udaf};
+use datafusion::functions_aggregate::regr::{regr_count_udaf, regr_r2_udaf, regr_slope_udaf};
+use datafusion::functions_aggregate::stddev::{stddev_pop_udaf, stddev_udaf};
 use datafusion::functions_aggregate::sum::sum_udaf;
-use datafusion::functions_aggregate::variance::var_pop_udaf;
-use datafusion::logical_expr::function::PartitionEvaluatorArgs;
+use datafusion::functions_aggregate::variance::{var_pop_udaf, var_samp_udaf};
+use datafusion::logical_expr::function::{
+    AccumulatorArgs, PartitionEvaluatorArgs, StateFieldsArgs,
+};
 use datafusion::logical_expr::{
-    AggregateUDF, PartitionEvaluator, WindowFrame, WindowFrameBound, WindowFrameUnits,
-    WindowUDFImpl,
+    Accumulator, AggregateUDF, AggregateUDFImpl, PartitionEvaluator, Signature, Volatility,
+    WindowFrame, WindowFrameBound, WindowFrameUnits, WindowUDFImpl,
 };
 
 use super::{
@@ -106,27 +111,41 @@ fn rows_and_groups_frames_never_hold_rows_again_after_an_empty_frame() {
 }
 
 fn inputs(aggregate: Arc<AggregateUDF>, data_type: DataType) -> FrameInputs {
-    let fields: Vec<FieldRef> = vec![Arc::new(Field::new("x", data_type, true))];
-    let exprs = synthetic_expressions(&[None], &fields);
+    inputs_over(aggregate, &[data_type])
+}
+
+fn inputs_over(aggregate: Arc<AggregateUDF>, data_types: &[DataType]) -> FrameInputs {
+    let fields: Vec<FieldRef> = data_types
+        .iter()
+        .enumerate()
+        .map(|(index, data_type)| {
+            Arc::new(Field::new(format!("x{index}"), data_type.clone(), true))
+        })
+        .collect();
+    let exprs = synthetic_expressions(&vec![None; fields.len()], &fields);
     FrameInputs {
         aggregate,
         schema: Arc::new(Schema::new(fields.clone())),
+        argument_count: fields.len(),
         fields,
         exprs,
         distinct: false,
         ignore_nulls: false,
         filtered: false,
-        argument_count: 1,
     }
 }
 
 fn sliding(inputs: FrameInputs) -> SlidingFrameEvaluator {
     let mut probe = inputs.sliding_accumulator().expect("a sliding accumulator");
     let float_state = keeps_float_state(&inputs.fields, probe.as_mut());
+    let restarts = inputs
+        .answers_wrong_after_its_last_value_left()
+        .expect("probed");
     SlidingFrameEvaluator {
         inputs,
         held: None,
         float_state,
+        restarts,
     }
 }
 
@@ -410,4 +429,179 @@ fn an_infinity_that_leaves_while_only_nulls_stay_is_not_carried_into_the_next_va
         answers(&mut sum_of_doubles(), &values, &[0..1, 0..2, 1..2, 1..3]),
         sums(&[Some(f64::INFINITY), Some(f64::INFINITY), None, Some(5.0)])
     );
+}
+
+#[test]
+fn only_an_aggregate_that_answers_wrong_after_its_last_value_left_restarts_there() {
+    let verdict = |aggregate: Arc<AggregateUDF>, data_types: &[DataType]| {
+        let inputs = inputs_over(aggregate, data_types);
+        let sliding = inputs.sliding_accumulator().expect("a sliding accumulator");
+        assert!(sliding.supports_retract_batch(), "{data_types:?}");
+        inputs
+            .answers_wrong_after_its_last_value_left()
+            .expect("probed")
+    };
+    let one = |data_type: DataType| vec![data_type];
+    let two = vec![DataType::Float64, DataType::Float64];
+    for (aggregate, data_types) in [
+        (min_udaf(), one(DataType::Int64)),
+        (min_udaf(), one(DataType::Float64)),
+        (min_udaf(), one(DataType::Utf8)),
+        (bit_xor_udaf(), one(DataType::Int64)),
+        (var_pop_udaf(), one(DataType::Float64)),
+        (var_samp_udaf(), one(DataType::Float64)),
+        (stddev_udaf(), one(DataType::Float64)),
+        (stddev_pop_udaf(), one(DataType::Float64)),
+    ] {
+        assert!(
+            verdict(Arc::clone(&aggregate), &data_types),
+            "{}",
+            aggregate.name()
+        );
+    }
+    for (aggregate, data_types) in [
+        (sum_udaf(), one(DataType::Int64)),
+        (sum_udaf(), one(DataType::Float64)),
+        (count_udaf(), one(DataType::Int64)),
+        (avg_udaf(), one(DataType::Float64)),
+        (max_udaf(), one(DataType::Int64)),
+        (max_udaf(), one(DataType::Utf8)),
+        (regr_count_udaf(), two.clone()),
+        (regr_slope_udaf(), two.clone()),
+        (regr_r2_udaf(), two.clone()),
+    ] {
+        assert!(
+            !verdict(Arc::clone(&aggregate), &data_types),
+            "{}",
+            aggregate.name()
+        );
+    }
+}
+
+static MADE_UP_BUILDS: AtomicUsize = AtomicUsize::new(0);
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct MadeUpSum {
+    signature: Signature,
+    stale: bool,
+}
+
+impl AggregateUDFImpl for MadeUpSum {
+    fn name(&self) -> &str {
+        if self.stale {
+            "made_up_stale_sum"
+        } else {
+            "made_up_sum"
+        }
+    }
+
+    fn signature(&self) -> &Signature {
+        &self.signature
+    }
+
+    fn return_type(&self, _arg_types: &[DataType]) -> DataFusionResult<DataType> {
+        Ok(DataType::Int64)
+    }
+
+    fn accumulator(&self, _args: AccumulatorArgs) -> DataFusionResult<Box<dyn Accumulator>> {
+        MADE_UP_BUILDS.fetch_add(1, AtomicOrdering::SeqCst);
+        Ok(Box::new(MadeUpSumAccumulator {
+            stale: self.stale,
+            ..MadeUpSumAccumulator::default()
+        }))
+    }
+
+    fn create_sliding_accumulator(
+        &self,
+        args: AccumulatorArgs,
+    ) -> DataFusionResult<Box<dyn Accumulator>> {
+        self.accumulator(args)
+    }
+
+    fn state_fields(&self, args: StateFieldsArgs) -> DataFusionResult<Vec<FieldRef>> {
+        Ok(vec![Arc::new(Field::new(
+            format!("{}[sum]", args.name),
+            DataType::Int64,
+            true,
+        ))])
+    }
+}
+
+#[derive(Debug, Default)]
+struct MadeUpSumAccumulator {
+    stale: bool,
+    sum: i64,
+    count: usize,
+    last: Option<i64>,
+}
+
+impl Accumulator for MadeUpSumAccumulator {
+    fn update_batch(&mut self, values: &[ArrayRef]) -> DataFusionResult<()> {
+        for value in values[0].as_primitive::<Int64Type>().iter().flatten() {
+            self.sum += value;
+            self.count += 1;
+            self.last = Some(self.sum);
+        }
+        Ok(())
+    }
+
+    fn retract_batch(&mut self, values: &[ArrayRef]) -> DataFusionResult<()> {
+        for value in values[0].as_primitive::<Int64Type>().iter().flatten() {
+            self.sum -= value;
+            self.count -= 1;
+        }
+        Ok(())
+    }
+
+    fn supports_retract_batch(&self) -> bool {
+        true
+    }
+
+    fn evaluate(&mut self) -> DataFusionResult<ScalarValue> {
+        Ok(ScalarValue::Int64(match (self.count, self.stale) {
+            (0, true) => self.last,
+            (0, false) => None,
+            _ => Some(self.sum),
+        }))
+    }
+
+    fn state(&mut self) -> DataFusionResult<Vec<ScalarValue>> {
+        Ok(vec![self.evaluate()?])
+    }
+
+    fn merge_batch(&mut self, _states: &[ArrayRef]) -> DataFusionResult<()> {
+        Ok(())
+    }
+
+    fn size(&self) -> usize {
+        std::mem::size_of_val(self)
+    }
+}
+
+#[test]
+fn a_made_up_retracting_aggregate_restarts_after_its_last_value_left_only_when_it_answers_wrong() {
+    let values = [longs(&[Some(5), None, None, Some(7), None])];
+    let frames = [0..1, 0..2, 1..3, 2..4, 3..5, 4..5];
+    let expected: Vec<ScalarValue> = [Some(5), Some(5), None, Some(7), Some(7), None]
+        .into_iter()
+        .map(ScalarValue::Int64)
+        .collect();
+    for (stale, builds) in [(false, 1), (true, 3)] {
+        let aggregate = Arc::new(AggregateUDF::new_from_impl(MadeUpSum {
+            signature: Signature::exact(vec![DataType::Int64], Volatility::Immutable),
+            stale,
+        }));
+        let mut evaluator = sliding(inputs(aggregate, DataType::Int64));
+        let before = MADE_UP_BUILDS.load(AtomicOrdering::SeqCst);
+        assert_eq!(
+            answers(&mut evaluator, &values, &frames),
+            expected,
+            "stale {stale}"
+        );
+        assert_eq!(
+            MADE_UP_BUILDS.load(AtomicOrdering::SeqCst) - before,
+            builds,
+            "stale {stale}"
+        );
+    }
 }
