@@ -512,16 +512,16 @@ async fn a_lead_that_passes_many_deleted_rows_lets_the_other_partition_read() {
     .await;
     let ctx = SessionContext::new_with_config(SessionConfig::new().with_target_partitions(2));
     ctx.register_catalog("catalog", writer.catalog("catalog").expect("catalog"));
-    let plan = scan_with_limit(&ctx, &table, Some(vec![0]), Some(10)).await;
+    let plan = scan_with_limit(&ctx, &table, Some(vec![0]), Some(20)).await;
     assert_eq!(plan.properties().output_partitioning().partition_count(), 2);
     let lead = plan.execute(0, ctx.task_ctx()).expect("execute");
     let follower = plan.execute(1, ctx.task_ctx()).expect("execute");
     let lead_ids = ids_of(lead).await;
     let follower_ids = ids_of(follower).await;
-    assert_eq!(lead_ids.len(), 10);
+    assert_eq!(lead_ids.len(), 20);
     assert_eq!(
         follower_ids.len(),
-        10,
+        20,
         "a lead that has passed 70,000 deleted rows must let the other partition read"
     );
     assert!(

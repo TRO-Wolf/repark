@@ -27,6 +27,13 @@ use iceberg::arrow::{ReadCounter, ReadMetrics};
 
 pub(crate) const ROWS_BEFORE_OPENING: u64 = 65_536;
 
+pub(crate) const ROWS_FOR_EACH_ROW_OWED: u64 = 1_048_576;
+
+pub(crate) fn rows_before_opening(cap: usize) -> u64 {
+    let cap = u64::try_from(cap.max(1)).unwrap_or(u64::MAX);
+    (ROWS_FOR_EACH_ROW_OWED / cap).max(ROWS_BEFORE_OPENING)
+}
+
 const ROWS_LOOKED_AT: [ReadCounter; 7] = [
     ReadCounter::RowsRemovedRowFilter,
     ReadCounter::RowsRemovedResidual,
@@ -161,7 +168,7 @@ impl<S> GatedStream<S> {
     fn open_once_looked_at(&self) {
         let gate = Arc::downgrade(&self.gate);
         self.metrics
-            .watch(&ROWS_LOOKED_AT, ROWS_BEFORE_OPENING, move || {
+            .watch(&ROWS_LOOKED_AT, rows_before_opening(self.cap), move || {
                 if let Some(gate) = gate.upgrade() {
                     gate.settle(Phase::Open);
                 }
@@ -209,7 +216,9 @@ where
                     }
                 }
                 Poll::Ready(_) => Some(Phase::Open),
-                Poll::Pending => (this.looked_at() >= ROWS_BEFORE_OPENING).then_some(Phase::Open),
+                Poll::Pending => {
+                    (this.looked_at() >= rows_before_opening(this.cap)).then_some(Phase::Open)
+                }
             };
             if let Some(phase) = settled {
                 this.gate.settle(phase);

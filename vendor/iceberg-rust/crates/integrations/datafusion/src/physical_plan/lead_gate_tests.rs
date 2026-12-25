@@ -29,7 +29,9 @@ use futures::Stream;
 use futures::task::{ArcWake, noop_waker_ref, waker};
 use iceberg::arrow::{ReadCounter, ReadMetrics};
 
-use super::{GatedStream, LeadSlot, Phase, ROWS_BEFORE_OPENING};
+use super::{
+    GatedStream, LeadSlot, Phase, ROWS_BEFORE_OPENING, ROWS_FOR_EACH_ROW_OWED, rows_before_opening,
+};
 
 enum Step {
     Rows(usize),
@@ -156,7 +158,7 @@ fn a_lead_that_looks_at_many_rows_without_filling_the_cap_opens_the_gate() {
     let (mut lead, _) = gated(
         &slot,
         vec![
-            Step::Pending(ROWS_BEFORE_OPENING - 1),
+            Step::Pending(rows_before_opening(10) - 1),
             Step::Pending(1),
             Step::Rows(1),
         ],
@@ -178,7 +180,7 @@ fn a_lead_that_looks_at_many_rows_within_one_poll_wakes_its_followers_before_it_
         &slot,
         vec![
             Step::Pending(0),
-            Step::LookedAt(ReadCounter::RowsRemovedResidual, ROWS_BEFORE_OPENING),
+            Step::LookedAt(ReadCounter::RowsRemovedResidual, rows_before_opening(10)),
             Step::Rows(1),
         ],
         10,
@@ -210,7 +212,7 @@ fn rows_a_delete_removes_count_as_rows_the_lead_has_looked_at() {
         let (mut lead, _) = gated(
             &slot,
             vec![
-                Step::LookedAt(counter, ROWS_BEFORE_OPENING - 1),
+                Step::LookedAt(counter, rows_before_opening(10) - 1),
                 Step::LookedAt(counter, 1),
                 Step::Rows(10),
             ],
@@ -223,6 +225,36 @@ fn rows_a_delete_removes_count_as_rows_the_lead_has_looked_at() {
         assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
         assert_eq!(poll(&mut follower), Poll::Ready(Some(2)), "{counter:?}");
         assert_eq!(poll(&mut lead), Poll::Ready(Some(10)));
+    }
+}
+
+#[test]
+fn a_lead_looks_at_one_row_group_of_rows_for_each_row_it_owes_before_the_others_start() {
+    assert_eq!(rows_before_opening(0), ROWS_FOR_EACH_ROW_OWED);
+    assert_eq!(rows_before_opening(1), 1_048_576);
+    assert_eq!(rows_before_opening(3), 349_525);
+    assert_eq!(rows_before_opening(10), 104_857);
+    assert_eq!(rows_before_opening(16), ROWS_BEFORE_OPENING);
+    assert_eq!(rows_before_opening(100), ROWS_BEFORE_OPENING);
+    assert_eq!(rows_before_opening(usize::MAX), ROWS_BEFORE_OPENING);
+    for (cap, owed) in [(1, 1_048_576), (100, ROWS_BEFORE_OPENING)] {
+        let slot = LeadSlot::default();
+        let (mut lead, _) = gated(
+            &slot,
+            vec![
+                Step::LookedAt(ReadCounter::RowsRemovedResidual, owed - 1),
+                Step::LookedAt(ReadCounter::RowsRemovedResidual, 1),
+                Step::Rows(cap),
+            ],
+            cap,
+        );
+        let (mut follower, follower_polls) = gated(&slot, vec![Step::Rows(1)], cap);
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+        assert_eq!(poll(&mut follower), Poll::Pending, "cap {cap}");
+        assert_eq!(follower_polls.load(Ordering::SeqCst), 0);
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(0)));
+        assert_eq!(poll(&mut follower), Poll::Ready(Some(1)), "cap {cap}");
+        assert_eq!(poll(&mut lead), Poll::Ready(Some(cap)));
     }
 }
 
