@@ -137,6 +137,9 @@ _DATAFUSION_CONF_KEY_RE = re.compile(r"^datafusion\.[A-Za-z_][A-Za-z0-9_.]*\Z")
 _DATAFUSION_RUNTIME_MEMORY_LIMIT_KEY = "datafusion.runtime.memory_limit"
 
 
+_SPARK_DOOR_NULL_ORDERING_KEY = "datafusion.sql_parser.default_null_ordering"
+
+
 _MEMORY_LIMIT_KEY_LOWER: frozenset[str] = frozenset(key.lower() for key in _MEMORY_LIMIT_KEYS)
 
 
@@ -320,6 +323,9 @@ def _apply_builder_datafusion_conf(session: ReparkSession, config: dict[str, str
 
         # Build-time only: Rust already applied with_temp_file_path. A runtime SET refuses.
         if key.lower() == "datafusion.runtime.temp_directory":
+            continue
+
+        if key == _SPARK_DOOR_NULL_ORDERING_KEY:
             continue
 
         runtime.set(key, value)

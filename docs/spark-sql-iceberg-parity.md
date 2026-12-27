@@ -2710,6 +2710,39 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
   Spark's multiset answer
   ([card](../task/roadmap/mid-term/sql-setop-all-multiset-1-card-2026-11-12.md)).
 
+### 2.9 DataFusion statement forms on the Spark door
+
+#### SPARK-DOOR-WITH-ORDER-1 — a bare key in `CREATE EXTERNAL TABLE … WITH ORDER` declares ascending with NULL first on the Spark door — **DECLARED 2026-12-27 (NP1)**
+
+- **repark** — The Spark door accepts DataFusion's `CREATE EXTERNAL TABLE … WITH ORDER (k)`, a
+  declaration that the files are already sorted. It is reachable at default settings for `s3://` and
+  `s3a://` locations; a local location needs `repark.sql.allowLocalFilesystemDDL = true`. A bare key
+  takes the door's rule, as every other bare sort key on the door does: `WITH ORDER (k)` declares
+  `k ASC NULLS FIRST`, and `WITH ORDER (k DESC)` declares `k DESC NULLS LAST`. The door trusts the
+  declaration and does not check the files. A query whose `ORDER BY` the declaration satisfies is not
+  sorted again, so a declaration that the files do not hold gives the files' order. Over a file
+  holding `[1, 2, 3, NULL, NULL]` (sorted with NULL last) declared `WITH ORDER (k)`,
+  `SELECT k … ORDER BY k` answers `[1, 2, 3, NULL, NULL]`; declare it `WITH ORDER (k ASC NULLS LAST)`
+  instead. Over a file holding `[NULL, NULL, 1, 2, 3]` declared `WITH ORDER (k)`, `ORDER BY k`
+  answers that order and `ORDER BY k NULLS LAST` sorts to `[1, 2, 3, NULL, NULL]`. Before NP1 a bare
+  key here declared DataFusion's `nulls_max` (`k ASC NULLS LAST`), the one bare key on the door that
+  did not follow Spark's rule; a declaration written that way over a file sorted with NULL last
+  answered sorted then and answers the file's order now. The native `repark.sql()` door keeps
+  DataFusion's `nulls_max`. On the Spark door the session places every bare key through DataFusion's
+  `sql_parser.default_null_ordering = 'nulls_min'`, and a `SET`, `RESET` or `spark.conf.set` that
+  gives the key another value is refused by name.
+- **Apache Spark** — Spark's grammar has no `WITH ORDER` clause: the statement fails with
+  `[PARSE_SYNTAX_ERROR] Syntax error at or near end of input` (`42601`). *(oracle: recorded — live
+  PySpark 4.1.2 with Iceberg 1.11.0 `local[2]`, 2026-12-27, both files above.)*
+- **Pin** —
+  `python/repark/tests/writes/test_spark_door_null_placement_1.py::test_a_bare_with_order_key_is_ascending_with_nulls_first`,
+  `python/repark/tests/writes/test_spark_door_null_placement_1.py::test_a_with_order_that_does_not_match_the_file_gives_the_file_order`,
+  and `crates/repark-spark/tests/unit/merge_null_order.rs::with_order_plans_a_bare_key_ascending_with_nulls_first`.
+- **Rationale** — DECLARED. The statement is a DataFusion form Spark does not have, and its bare key
+  follows the door's rule so that one bare key means one thing on the door, the order the door's own
+  `COPY` writes included. Whether the door should check a declaration against its files is not
+  decided.
+
 ## 3. Identifier resolution (DECLARED)
 
 ### ID-1 — quoted identifiers stay exact on the ANSI door, fold on the Spark door

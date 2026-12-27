@@ -112,7 +112,7 @@ def _sample(
             planned = frame._session.sql_built(f"SELECT * FROM {view} WHERE 1 = 0")
         else:
             order_fields = frame._engine_names if frame._engine_names is not None else frame.columns
-            order_sql = ", ".join(_quote_ident_sql(c) for c in order_fields)
+            order_sql = ", ".join(f"{_quote_ident_sql(c)} ASC NULLS FIRST" for c in order_fields)
             order_clause = f"ORDER BY {order_sql}" if order_sql else ""
             planned = frame._session.sql_built(
                 f"SELECT * EXCEPT (__repark_rn) FROM ("
@@ -159,7 +159,7 @@ def _random_split(
     frame._session.create_or_replace_temp_view(view, frame._plan())
     try:
         order_fields = frame._engine_names if frame._engine_names is not None else frame.columns
-        order_sql = ", ".join(_quote_ident_sql(c) for c in order_fields)
+        order_sql = ", ".join(f"{_quote_ident_sql(c)} ASC NULLS FIRST" for c in order_fields)
         order_clause = f"ORDER BY {order_sql}" if order_sql else ""
         if seed is None:
             bucket_sql = f"SELECT *, random() AS __repark_split_u FROM {view}"

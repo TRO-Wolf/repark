@@ -11,6 +11,7 @@ use super::SparkDialect;
 fn spark_session() -> ReparkSession {
     ReparkSession::builder()
         .with_sql_dialect(Arc::new(SparkDialect) as Arc<dyn SqlDialect>)
+        .with_extension(Arc::new(crate::SparkExtension))
         .build()
         .expect("session build")
 }
