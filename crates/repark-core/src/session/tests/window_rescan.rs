@@ -193,7 +193,7 @@ async fn a_non_retractable_aggregate_is_planned_as_a_frame_rescan() {
 #[tokio::test]
 async fn a_retractable_aggregate_keeps_datafusions_sliding_accumulator() {
     let context = probe_context();
-    let query = format!("SELECT sum(v) OVER ({FRAME}) AS w FROM winslide_probe");
+    let query = format!("SELECT sum(id) OVER ({FRAME}) AS w FROM winslide_probe");
     let plan = context
         .sql(&query)
         .await
@@ -504,7 +504,7 @@ async fn a_retractable_aggregate_over_a_frame_that_can_refill_is_planned_as_a_bo
         ("", "UNBOUNDED PRECEDING AND 1 PRECEDING", "aggregate:sum"),
     ] {
         let frame_of = context
-            .sql(&gap_query("sum(x)", order, frame))
+            .sql(&gap_query("sum(v)", order, frame))
             .await
             .unwrap();
         let plan = frame_of.clone().into_optimized_plan().unwrap();
