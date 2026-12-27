@@ -55,6 +55,7 @@ CASES: dict[str, dict[str, Any]] = {
         "sql": "MERGE INTO {t} t USING (SELECT * FROM {src} ORDER BY k LIMIT 15) u "
         "ON t.id = u.id " + UPSERT,
         "source_rows": 15,
+        "repeat": 10,
     },
     "order-dependent-aggregate": {
         "seed": "id % 3 = 0",
