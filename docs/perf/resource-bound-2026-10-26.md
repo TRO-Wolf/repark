@@ -6,13 +6,14 @@ Unit ICE-RESOURCE-BOUND-1 (U-11, release 1.5.6). Order: [order](../../task/wo/ic
 
 ## What is bounded
 
-Three paths hold their input outside the session memory pool. Above a stated fraction of the live pool, the statement refuses before any data or delete file is staged. Each path has one key.
+Four paths hold their input outside the session memory pool. Above a stated fraction of the live pool, the first three refuse before any data or delete file is staged, and the fourth spills to disk. Each path has one key.
 
 | Path | Statement | Key | Default | Bound at the 8 GiB default pool |
 |---|---|---|---|---|
 | PP-01 | ordered write: the input drained before the sort | `repark.write.ordered.max-input-fraction` | 0.10 | 819 MiB |
 | PP-02 | merge-on-read MERGE: updated rows, matched and NOT MATCHED BY SOURCE | `repark.merge.mor.max-updated-fraction` | 0.05 | 410 MiB |
 | PA-11 | changelog read: the source window | `repark.changelog.max-source-fraction` | 0.0625 | 512 MiB |
+| MERGE source | MERGE: the held rows of a source that can change | `repark.merge.max-source-fraction` | 0.10 | 819 MiB |
 
 Rules, as ruled (order Q1, Q2 and O-5):
 
@@ -22,6 +23,8 @@ Rules, as ruled (order Q1, Q2 and O-5):
 - Dated 2026-10-26 (verification V-3, owner ruling Q-V1): fractions above 1 are accepted by design. `1.5` is accepted; `-0.1`, `abc`, `inf`, `nan` and `''` refuse at build, naming the key.
 - The three keys are build-time only. A runtime `conf.set` of one refuses with an `IllegalArgumentException` that names the builder door. A value that is not a number, is negative or is not finite refuses at build, as `IllegalArgumentException`, and names the key. Fractions above 1 are accepted.
 - The refusal has the pool's own class: DataFusion `ResourcesExhausted`, which surfaces as `PySparkException` (Q1). It names the statement kind, the estimate, the fraction times the pool and the key. It names no data-deleting action (ruling 76(a)). Its remedies are raising the key or the pool.
+
+Dated 2026-12-25, the fourth key (#1726). `repark.merge.max-source-fraction` bounds the rows a MERGE holds when its source can change between two reads; a source that provably cannot change is not held. Its default is 0.10 of the memory pool's size, 858,993,459 bytes at the 8 GiB default pool. It is set when the session is built, like the three keys above, and a runtime `conf.set` of it refuses. A fraction of 0 means no bound. The hold is not charged to the pool: it is a separate limit beside the pool, and each MERGE has its own. Above the bound the hold spills through the runtime's disk manager instead of refusing; only with the disk manager off does it refuse, in the ruled text with the statement kind `MERGE` and `its source` for what it holds.
 
 The ruled text, with `{...}` filled at the crossing:
 
