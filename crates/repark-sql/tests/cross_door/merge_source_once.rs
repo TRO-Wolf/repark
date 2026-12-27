@@ -1,4 +1,5 @@
 use std::collections::{BTreeSet, HashMap};
+use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -25,6 +26,7 @@ type Row = (i32, String, String);
 const COW: &str = "copy-on-write";
 const MOR: &str = "merge-on-read";
 const SNAPSHOTS: usize = 12;
+const SPILL_POOL: usize = 32 * 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Door {
@@ -34,7 +36,27 @@ enum Door {
 
 impl Door {
     fn session(self) -> ReparkSession {
-        let builder = ReparkSession::builder();
+        self.built(ReparkSession::builder())
+    }
+
+    fn bounded_session(self, spill: &Path) -> ReparkSession {
+        self.built(
+            ReparkSession::builder()
+                .memory_limit_bytes(SPILL_POOL)
+                .target_partitions(2)
+                .config(
+                    "datafusion.runtime.temp_directory",
+                    spill.to_str().expect("path"),
+                )
+                .config("repark.merge.max-source-fraction", "0.000001")
+                .config(
+                    "datafusion.execution.sort_spill_reservation_bytes",
+                    "1048576",
+                ),
+        )
+    }
+
+    fn built(self, builder: repark_core::ReparkSessionBuilder) -> ReparkSession {
         let builder = match self {
             Self::Spark => builder
                 .with_extension(Arc::new(SparkExtension))
@@ -67,7 +89,10 @@ async fn run(session: &ReparkSession, sql: &str) -> Result<Vec<RecordBatch>, Str
 }
 
 async fn door(door: Door, warehouse: &TempDir) -> ReparkSession {
-    let session = door.session();
+    prepared(door.session(), door, warehouse).await
+}
+
+async fn prepared(session: ReparkSession, door: Door, warehouse: &TempDir) -> ReparkSession {
     session
         .register_memory_catalog("ice", warehouse.path().to_str().expect("path"))
         .await
@@ -541,6 +566,15 @@ impl Catalog for Advancing {
     }
 }
 
+fn take_away_spill_folders(root: &Path) {
+    let mut taken = 0;
+    for entry in std::fs::read_dir(root).expect("spill root") {
+        std::fs::remove_dir_all(entry.expect("spill entry").path()).expect("spill folder");
+        taken += 1;
+    }
+    assert!(taken > 0, "the session made no spill folder to take away");
+}
+
 fn snapshot_rows(state: usize) -> Vec<Row> {
     let letter = char::from(b'a' + u8::try_from(state).expect("state"));
     let last = 14 + i32::try_from(state).expect("state");
@@ -594,7 +628,14 @@ async fn an_unheld_iceberg_source_reads_one_snapshot_in_every_pass() {
     for door_kind in [Door::Spark, Door::Native] {
         for mode in [COW, MOR] {
             let warehouse = TempDir::new().expect("warehouse");
-            let session = door(door_kind, &warehouse).await;
+            let spill = TempDir::new().expect("spill folder");
+            let session = prepared(
+                door_kind.bounded_session(spill.path()),
+                door_kind,
+                &warehouse,
+            )
+            .await;
+            take_away_spill_folders(spill.path());
             let advancing = Arc::new(Advancing {
                 inner: Arc::clone(&inner),
                 ident: ident.clone(),
@@ -610,7 +651,9 @@ async fn an_unheld_iceberg_source_reads_one_snapshot_in_every_pass() {
             create_target(&session, "t", mode, ["id", "k", "s"], &target_rows()).await;
             let statement = Shape::Upsert.statement("ice.ns.t", "alt.ns.src");
             if let Err(error) = run(&session, &statement).await {
-                failures.push(format!("{door_kind:?} {mode}: {error}"));
+                failures.push(format!(
+                    "{door_kind:?} {mode}: the MERGE failed where only a held source spills: {error}"
+                ));
                 continue;
             }
             let stored = rows(&session, "ice.ns.t", ["id", "k", "s"]).await;
