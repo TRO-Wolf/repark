@@ -6,11 +6,11 @@ use datafusion::common::{Statistics, internal_err};
 use datafusion::error::Result;
 use datafusion::execution::TaskContext;
 use datafusion::physical_plan::execution_plan::reset_plan_states;
-use datafusion::physical_plan::limit::GlobalLimitExec;
+use datafusion::physical_plan::limit::{GlobalLimitExec, LocalLimitExec};
 use datafusion::physical_plan::metrics::MetricsSet;
+use datafusion::physical_plan::sorts::partitioned_topk::PartitionedTopKExec;
 use datafusion::physical_plan::{
     DisplayAs, DisplayFormatType, ExecutionPlan, PlanProperties, SendableRecordBatchStream,
-    displayable,
 };
 
 const NODE_NAME: &str = "SealedPlanExec";
@@ -18,21 +18,27 @@ const NODE_NAME: &str = "SealedPlanExec";
 #[derive(Debug)]
 struct SealedPlanExec {
     inner: Arc<dyn ExecutionPlan>,
-    exact: bool,
 }
 
 #[must_use]
 pub fn seal_planned(plan: Arc<dyn ExecutionPlan>) -> Arc<dyn ExecutionPlan> {
-    if plan.is::<SealedPlanExec>() {
+    if plan.is::<SealedPlanExec>() || !holds_a_limit(&plan) {
         return plan;
     }
-    let exact = !holds_a_limit(&plan);
-    Arc::new(SealedPlanExec { inner: plan, exact })
+    Arc::new(SealedPlanExec { inner: plan })
 }
 
 fn holds_a_limit(plan: &Arc<dyn ExecutionPlan>) -> bool {
-    plan.exists(|node| Ok(node.fetch().is_some() || node.is::<GlobalLimitExec>()))
+    plan.exists(|node| Ok(limits_its_rows(node)))
         .unwrap_or(true)
+}
+
+fn limits_its_rows(node: &Arc<dyn ExecutionPlan>) -> bool {
+    node.fetch().is_some()
+        || node.is::<GlobalLimitExec>()
+        || node.is::<LocalLimitExec>()
+        || node.is::<PartitionedTopKExec>()
+        || sealed_inner(node.as_ref()).is_some_and(holds_a_limit)
 }
 
 #[must_use]
@@ -44,11 +50,10 @@ pub fn sealed_inner(plan: &dyn ExecutionPlan) -> Option<&Arc<dyn ExecutionPlan>>
 impl DisplayAs for SealedPlanExec {
     fn fmt_as(&self, mode: DisplayFormatType, formatter: &mut fmt::Formatter) -> fmt::Result {
         match mode {
-            DisplayFormatType::Default | DisplayFormatType::Verbose => write!(
-                formatter,
-                "{NODE_NAME}: {}",
-                displayable(self.inner.as_ref()).one_line()
-            ),
+            DisplayFormatType::Default | DisplayFormatType::Verbose => {
+                write!(formatter, "{NODE_NAME}: ")?;
+                self.inner.fmt_as(mode, formatter)
+            }
             DisplayFormatType::TreeRender => write!(formatter, "inner={}", self.inner.name()),
         }
     }
@@ -81,7 +86,6 @@ impl ExecutionPlan for SealedPlanExec {
     fn reset_state(self: Arc<Self>) -> Result<Arc<dyn ExecutionPlan>> {
         Ok(Arc::new(Self {
             inner: reset_plan_states(Arc::clone(&self.inner))?,
-            exact: self.exact,
         }))
     }
 
@@ -99,9 +103,6 @@ impl ExecutionPlan for SealedPlanExec {
 
     fn partition_statistics(&self, partition: Option<usize>) -> Result<Arc<Statistics>> {
         let statistics = self.inner.partition_statistics(partition)?;
-        if self.exact {
-            return Ok(statistics);
-        }
         Ok(Arc::new(Arc::unwrap_or_clone(statistics).to_inexact()))
     }
 }
@@ -113,7 +114,11 @@ mod tests {
     use datafusion::arrow::record_batch::RecordBatch;
     use datafusion::common::stats::Precision;
     use datafusion::datasource::memory::MemorySourceConfig;
-    use datafusion::physical_plan::{ExecutionPlanProperties, collect};
+    use datafusion::physical_expr::{LexOrdering, PhysicalSortExpr};
+    use datafusion::physical_plan::coalesce_partitions::CoalescePartitionsExec;
+    use datafusion::physical_plan::expressions::col;
+    use datafusion::physical_plan::repartition::RepartitionExec;
+    use datafusion::physical_plan::{ExecutionPlanProperties, Partitioning, collect, displayable};
     use datafusion::prelude::SessionContext;
 
     use super::*;
@@ -135,29 +140,97 @@ mod tests {
             .unwrap_or_else(|error| panic!("memory source: {error}"))
     }
 
+    fn fetched(partitions: i32, fetch: usize) -> Arc<dyn ExecutionPlan> {
+        rows(partitions)
+            .with_fetch(Some(fetch))
+            .unwrap_or_else(|| panic!("a memory source takes a fetch"))
+    }
+
+    fn is_sealed(plan: &Arc<dyn ExecutionPlan>) -> bool {
+        let sealed = seal_planned(Arc::clone(plan));
+        let held = sealed_inner(sealed.as_ref()).is_some_and(|inner| Arc::ptr_eq(inner, plan));
+        assert!(held || Arc::ptr_eq(&sealed, plan));
+        held
+    }
+
+    #[test]
+    fn a_plan_without_a_limit_is_handed_back_as_it_is() {
+        let scan = rows(3);
+        let merged: Arc<dyn ExecutionPlan> = Arc::new(CoalescePartitionsExec::new(rows(3)));
+        for plan in [scan, merged] {
+            assert!(
+                !is_sealed(&plan),
+                "{}",
+                displayable(plan.as_ref()).one_line()
+            );
+            let statistics = seal_planned(plan)
+                .partition_statistics(None)
+                .unwrap_or_else(|error| panic!("statistics: {error}"));
+            assert_eq!(statistics.num_rows, Precision::Exact(12));
+        }
+    }
+
+    #[test]
+    fn a_plan_with_an_operator_that_reports_a_fetch_is_sealed() {
+        let at_the_root = fetched(2, 3);
+        let below: Arc<dyn ExecutionPlan> = Arc::new(
+            RepartitionExec::try_new(fetched(2, 3), Partitioning::RoundRobinBatch(4))
+                .unwrap_or_else(|error| panic!("repartition: {error}")),
+        );
+        assert!(is_sealed(&at_the_root));
+        assert!(is_sealed(&below));
+    }
+
+    #[test]
+    fn a_limit_operator_is_a_limit_even_when_it_only_skips() {
+        let skipped: Arc<dyn ExecutionPlan> = Arc::new(GlobalLimitExec::new(rows(1), 1, None));
+        assert!(skipped.fetch().is_none());
+        let local: Arc<dyn ExecutionPlan> = Arc::new(LocalLimitExec::new(rows(2), 3));
+        assert!(is_sealed(&skipped));
+        assert!(is_sealed(&local));
+    }
+
+    #[test]
+    fn a_window_top_n_is_a_limit() {
+        let input = rows(2);
+        let ordering = LexOrdering::new(vec![PhysicalSortExpr::new_default(
+            col("id", input.schema().as_ref()).unwrap_or_else(|error| panic!("id: {error}")),
+        )])
+        .unwrap_or_else(|| panic!("an ordering of one key"));
+        let top: Arc<dyn ExecutionPlan> = Arc::new(
+            PartitionedTopKExec::try_new(input, ordering, 0, 2)
+                .unwrap_or_else(|error| panic!("window top-n: {error}")),
+        );
+        assert!(is_sealed(&top));
+    }
+
+    #[test]
+    fn a_plan_over_a_sealed_plan_is_sealed() {
+        let nested = seal_planned(fetched(2, 3));
+        assert!(sealed_inner(nested.as_ref()).is_some());
+        let over: Arc<dyn ExecutionPlan> = Arc::new(
+            RepartitionExec::try_new(nested, Partitioning::RoundRobinBatch(4))
+                .unwrap_or_else(|error| panic!("repartition: {error}")),
+        );
+        assert!(is_sealed(&over));
+    }
+
     #[test]
     fn a_sealed_plan_has_no_child_and_keeps_the_inner_properties() {
-        let inner = rows(3);
+        let inner = fetched(3, 2);
         let sealed = seal_planned(Arc::clone(&inner));
         assert!(sealed.children().is_empty());
         assert!(Arc::ptr_eq(sealed.properties(), inner.properties()));
         assert_eq!(sealed.output_partitioning().partition_count(), 3);
-        assert!(
-            sealed_inner(sealed.as_ref()).is_some_and(|found| Arc::ptr_eq(found, &inner)),
-            "the seal hands back the plan it holds"
-        );
         assert!(sealed_inner(inner.as_ref()).is_none());
         assert!(Arc::ptr_eq(&seal_planned(Arc::clone(&sealed)), &sealed));
         assert!(Arc::clone(&sealed).with_new_children(vec![inner]).is_err());
     }
 
     #[test]
-    fn a_sealed_plan_that_holds_a_limit_reports_no_exact_count() {
-        let fetched = rows(2)
-            .with_fetch(Some(3))
-            .unwrap_or_else(|| panic!("a memory source takes a fetch"));
+    fn a_sealed_plan_reports_no_exact_count() {
         let skipped: Arc<dyn ExecutionPlan> = Arc::new(GlobalLimitExec::new(rows(1), 1, None));
-        for inner in [fetched, skipped] {
+        for inner in [fetched(2, 3), skipped] {
             let exact = inner
                 .partition_statistics(None)
                 .unwrap_or_else(|error| panic!("inner statistics: {error}"));
@@ -183,31 +256,18 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_sealed_plan_without_a_limit_keeps_its_exact_count() {
-        let statistics = seal_planned(rows(2))
-            .partition_statistics(None)
-            .unwrap_or_else(|error| panic!("sealed statistics: {error}"));
-        assert_eq!(statistics.num_rows, Precision::Exact(8));
-        assert!(matches!(
-            statistics
-                .column_statistics
-                .first()
-                .map(|column| &column.null_count),
-            Some(Precision::Exact(0))
-        ));
-    }
-
     #[tokio::test]
-    async fn a_sealed_plan_runs_what_it_holds_and_names_it() {
-        let sealed = seal_planned(rows(2));
-        let line = displayable(sealed.as_ref()).one_line().to_string();
-        assert!(line.starts_with("SealedPlanExec: DataSourceExec"), "{line}");
+    async fn a_sealed_plan_runs_what_it_holds_and_names_it_on_one_line() {
+        let sealed = seal_planned(Arc::new(GlobalLimitExec::new(rows(1), 1, Some(2))));
+        let line = "SealedPlanExec: GlobalLimitExec: skip=1, fetch=2\n";
+        assert_eq!(displayable(sealed.as_ref()).one_line().to_string(), line);
+        assert_eq!(displayable(sealed.as_ref()).indent(false).to_string(), line);
+        assert_eq!(displayable(sealed.as_ref()).indent(true).to_string(), line);
         let context = SessionContext::new().task_ctx();
         let batches = collect(Arc::clone(&sealed), Arc::clone(&context))
             .await
             .unwrap_or_else(|error| panic!("collect: {error}"));
-        assert_eq!(batches.iter().map(RecordBatch::num_rows).sum::<usize>(), 8);
+        assert_eq!(batches.iter().map(RecordBatch::num_rows).sum::<usize>(), 2);
         let reset = Arc::clone(&sealed)
             .reset_state()
             .unwrap_or_else(|error| panic!("reset: {error}"));
@@ -216,7 +276,7 @@ mod tests {
         let again = collect(reset, context)
             .await
             .unwrap_or_else(|error| panic!("collect again: {error}"));
-        assert_eq!(again.iter().map(RecordBatch::num_rows).sum::<usize>(), 8);
+        assert_eq!(again.iter().map(RecordBatch::num_rows).sum::<usize>(), 2);
     }
 
     #[tokio::test]
@@ -244,12 +304,15 @@ mod tests {
                 datafusion::prelude::ParquetReadOptions::default(),
             )
             .await
+            .and_then(|frame| frame.limit(0, Some(2)))
             .unwrap_or_else(|error| panic!("read: {error}"))
             .create_physical_plan()
             .await
             .unwrap_or_else(|error| panic!("plan: {error}"));
         let open = crate::input_files(&plan);
         assert_eq!(open.len(), 1, "{open:?}");
-        assert_eq!(crate::input_files(&seal_planned(plan)), open);
+        let sealed = seal_planned(plan);
+        assert!(sealed_inner(sealed.as_ref()).is_some());
+        assert_eq!(crate::input_files(&sealed), open);
     }
 }

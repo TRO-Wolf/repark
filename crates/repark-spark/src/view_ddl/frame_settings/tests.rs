@@ -3,6 +3,7 @@ use std::sync::Arc;
 use chrono::{TimeZone, Utc};
 use datafusion::arrow::util::pretty::pretty_format_batches;
 use datafusion::common::TableReference;
+use datafusion::common::tree_node::TreeNode;
 use datafusion::execution::session_state::SessionState;
 use datafusion::logical_expr::LogicalPlanBuilder;
 use repark_core::ReparkSession;
@@ -883,9 +884,20 @@ async fn a_live_read_waits_for_a_writer_and_decides_under_its_setting() {
 }
 
 #[tokio::test]
-async fn a_closed_view_under_its_own_settings_hands_over_a_sealed_plan() {
+async fn a_closed_view_under_its_own_settings_seals_only_a_plan_with_a_limit() {
     let reader = session(true);
     let state = reader.context().state();
+    let open = unanalysed(&reader, "SELECT id FROM VALUES (1), (2), (3), (4) AS t(id)").await;
+    let settings = Arc::new(TempViewSettings::capture(state.config_options()));
+    let unlimited = FrameView::closed(analysed(&state, open), settings)
+        .scan(&state, None, &[], None)
+        .await
+        .unwrap_or_else(|error| panic!("scan: {error}"));
+    assert!(
+        !unlimited
+            .exists(|node| Ok(repark_core::sealed_inner(node.as_ref()).is_some()))
+            .unwrap_or_else(|error| panic!("walk: {error}"))
+    );
     let plan = unanalysed(
         &reader,
         "SELECT id FROM VALUES (1), (2), (3), (4) AS t(id) ORDER BY id DESC LIMIT 2",

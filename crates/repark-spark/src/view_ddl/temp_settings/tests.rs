@@ -276,6 +276,15 @@ async fn planned_under_overlay(
     filters: &[Expr],
     limit: Option<usize>,
 ) -> Arc<dyn ExecutionPlan> {
+    planned_over_body(reader, None, filters, limit).await
+}
+
+async fn planned_over_body(
+    reader: &SessionState,
+    body_limit: Option<usize>,
+    filters: &[Expr],
+    limit: Option<usize>,
+) -> Arc<dyn ExecutionPlan> {
     let creation = spark_state(true, "UTC");
     let overlay = TempViewSettings::capture(creation.config_options())
         .overlay(reader, reader.config_options())
@@ -288,6 +297,10 @@ async fn planned_under_overlay(
                     col("column1").alias("a"),
                     zone.call(vec![]).alias("z"),
                 ])
+            })
+            .and_then(|builder| match body_limit {
+                Some(fetch) => builder.limit(0, Some(fetch)),
+                None => Ok(builder),
             })
             .and_then(LogicalPlanBuilder::build)
             .unwrap_or_else(|error| panic!("body: {error}"));
@@ -324,21 +337,42 @@ async fn sensitive_conjuncts_run_under_the_reader_with_the_limit_above() {
 }
 
 #[tokio::test]
-async fn the_overlay_hands_its_planned_plan_over_sealed() {
+async fn the_overlay_seals_only_a_planned_plan_that_holds_a_limit() {
     let reader = spark_state(false, LA);
     let zone = function(&reader, "current_timezone");
-    let free = planned_under_overlay(&reader, &[col("a").not_eq(lit(2_i32))], Some(1)).await;
+    let free = [col("a").not_eq(lit(2_i32))];
+    let sensitive = [zone.call(vec![]).eq(lit(LA))];
+    let limited = planned_under_overlay(&reader, &free, Some(1)).await;
     assert!(
-        repark_core::sealed_inner(free.as_ref()).is_some(),
+        repark_core::sealed_inner(limited.as_ref()).is_some(),
         "{}",
-        shape_of(&free)
+        shape_of(&limited)
     );
-    let sensitive = planned_under_overlay(&reader, &[zone.call(vec![]).eq(lit(LA))], Some(2)).await;
-    assert!(repark_core::sealed_inner(sensitive.as_ref()).is_none());
-    let sealed = sensitive
-        .exists(|node| Ok(repark_core::sealed_inner(node.as_ref()).is_some()))
-        .unwrap_or_else(|error| panic!("walk: {error}"));
-    assert!(sealed, "{}", shape_of(&sensitive));
+    let open = planned_under_overlay(&reader, &free, None).await;
+    assert!(!holds_a_seal(&open), "{}", shape_of(&open));
+    let above = planned_under_overlay(&reader, &sensitive, Some(2)).await;
+    assert!(!holds_a_seal(&above), "{}", shape_of(&above));
+    let held = planned_over_body(&reader, Some(2), &sensitive, Some(2)).await;
+    assert!(repark_core::sealed_inner(held.as_ref()).is_none());
+    assert!(holds_a_seal(&held), "{}", shape_of(&held));
+    let rows = rows_of(&reader, held).await;
+    assert!(rows.contains("| 1 | America/Los_Angeles |"), "{rows}");
+    assert!(rows.contains("| 2 | America/Los_Angeles |"), "{rows}");
+    assert!(!rows.contains("| 3 |"), "{rows}");
+}
+
+fn holds_a_seal(plan: &Arc<dyn ExecutionPlan>) -> bool {
+    plan.exists(|node| Ok(repark_core::sealed_inner(node.as_ref()).is_some()))
+        .unwrap_or_else(|error| panic!("walk: {error}"))
+}
+
+async fn rows_of(reader: &SessionState, plan: Arc<dyn ExecutionPlan>) -> String {
+    let batches = collect(plan, reader.task_ctx())
+        .await
+        .unwrap_or_else(|error| panic!("collect: {error}"));
+    pretty_format_batches(&batches)
+        .unwrap_or_else(|error| panic!("format: {error}"))
+        .to_string()
 }
 
 #[tokio::test]

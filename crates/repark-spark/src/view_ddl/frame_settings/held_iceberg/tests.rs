@@ -722,7 +722,7 @@ async fn a_fresh_read_of_an_unchanged_table_after_another_writer_moves_nothing()
 }
 
 #[tokio::test]
-async fn a_held_view_scanned_directly_hands_over_a_sealed_plan() {
+async fn a_held_view_scanned_directly_seals_only_a_plan_with_a_limit() {
     let bed = bed().await;
     let held = bed.held().await;
     bed.session
@@ -748,21 +748,28 @@ async fn a_held_view_scanned_directly_hands_over_a_sealed_plan() {
         .unwrap_or_else(|error| panic!("provider: {error}"));
     assert!((provider.as_ref() as &dyn std::any::Any).is::<HeldView>());
     let state = bed.session.context().state();
-    let plan = provider
-        .scan(&state, None, &[], None)
-        .await
-        .unwrap_or_else(|error| panic!("scan: {error}"));
-    assert!(repark_core::sealed_inner(plan.as_ref()).is_some());
-    let batches = datafusion::physical_plan::collect(plan, state.task_ctx())
-        .await
-        .unwrap_or_else(|error| panic!("collect: {error}"));
-    assert_eq!(
-        batches
-            .iter()
-            .map(datafusion::arrow::array::RecordBatch::num_rows)
-            .sum::<usize>(),
-        2
-    );
+    for (limit, sealed, count) in [(None, false, 2), (Some(1), true, 1)] {
+        let plan = provider
+            .scan(&state, None, &[], limit)
+            .await
+            .unwrap_or_else(|error| panic!("scan: {error}"));
+        assert_eq!(
+            repark_core::sealed_inner(plan.as_ref()).is_some(),
+            sealed,
+            "{limit:?}"
+        );
+        let batches = datafusion::physical_plan::collect(plan, state.task_ctx())
+            .await
+            .unwrap_or_else(|error| panic!("collect: {error}"));
+        assert_eq!(
+            batches
+                .iter()
+                .map(datafusion::arrow::array::RecordBatch::num_rows)
+                .sum::<usize>(),
+            count,
+            "{limit:?}"
+        );
+    }
 }
 
 mod levels;

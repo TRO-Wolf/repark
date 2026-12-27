@@ -309,3 +309,61 @@ async fn views_over_the_view_keep_its_limit() {
         );
     }
 }
+
+async fn read_text(session: &ReparkSession, sql: &str) -> String {
+    let plan = session
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("{sql}: {error}"))
+        .create_physical_plan()
+        .await
+        .unwrap_or_else(|error| panic!("{sql}: {error}"));
+    datafusion::physical_plan::displayable(plan.as_ref())
+        .indent(false)
+        .to_string()
+}
+
+#[tokio::test]
+async fn a_view_without_a_limit_is_handed_over_unsealed_on_both_roads() {
+    for ansi in MODES {
+        let reader = session(ansi);
+        run(&reader, "CREATE TEMP VIEW s AS SELECT id FROM spread").await;
+        set_ansi(&reader, !ansi);
+        run(&reader, "CREATE TEMP VIEW o AS SELECT id FROM spread").await;
+        set_ansi(&reader, ansi);
+        for view in ["s", "o"] {
+            let sql = format!("SELECT * FROM {view} WHERE id > 14 ORDER BY 1");
+            assert_eq!(
+                longs(&reader, &sql).await,
+                vec![vec![15], vec![16]],
+                "ansi {ansi}"
+            );
+            assert!(sealed_roots(&reader, &sql).await.is_empty(), "ansi {ansi}");
+            assert!(
+                !read_text(&reader, &sql).await.contains("SealedPlanExec"),
+                "ansi {ansi}"
+            );
+        }
+    }
+}
+
+const PINNED_PLAN: &str = "CooperativeExec\n  SealedPlanExec: FilterExec: id@0 > 14\n";
+
+#[tokio::test]
+async fn the_plan_of_a_view_with_a_limit_is_pinned_on_both_roads() {
+    let reader = session(true);
+    let body = "SELECT id FROM spread ORDER BY id DESC LIMIT 3";
+    run(&reader, &format!("CREATE TEMP VIEW t AS {body}")).await;
+    set_ansi(&reader, false);
+    run(&reader, &format!("CREATE TEMP VIEW o AS {body}")).await;
+    set_ansi(&reader, true);
+    for view in ["t", "o"] {
+        let sql = format!("SELECT * FROM {view} WHERE id > 14");
+        let text = read_text(&reader, &sql).await;
+        assert_eq!(text, PINNED_PLAN, "{view}");
+        assert!(!text.contains("\n\n"), "{text}");
+        let mut answer = longs(&reader, &sql).await;
+        answer.sort();
+        assert_eq!(answer, vec![vec![15], vec![16]], "{view}");
+    }
+}
