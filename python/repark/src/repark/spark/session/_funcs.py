@@ -287,6 +287,7 @@ from repark.spark.session.session_configuration import (
     _refuse_runtime_memory_limit_gb,
     _refuse_runtime_resource_bound_key,
     _reuse_display_ints,
+    _store_config_entry,
     default_display_style,
     logger,
     normalize_display_style,

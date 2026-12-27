@@ -250,6 +250,7 @@ async fn execute_passthrough_inner(
     if crate::values_marker::session_marks_values(&state) {
         crate::values_marker::mark_df_statement(statement.as_mut());
     }
+    crate::extension::place_declared_file_order(&mut state, &statement);
     let plan = crate::insert_values_source::plan_values_insert(
         &state,
         *statement,
@@ -257,7 +258,7 @@ async fn execute_passthrough_inner(
         values_seat,
     )
     .await?;
-    crate::extension::refuse_null_ordering_change(&plan)?;
+    crate::extension::refuse_null_ordering_change(&state, &plan)?;
     crate::router::door_tag::record_planned_update(ctx, &plan);
     // G5b: a unit-less RANGE offset over datetime is Spark refusal or DAYS, never silent MONTHS.
     let plan = if may_have_bare_range_bound {

@@ -173,13 +173,22 @@ const REFUSED_SETTINGS: &[&str] = &[
     "SET datafusion.sql_parser.default_null_ordering = 'bogus-value'",
     "SET datafusion.sql_parser.default_null_ordering = nulls_first",
     "SET DATAFUSION.SQL_PARSER.DEFAULT_NULL_ORDERING = 'nulls_last'",
+    "SET datafusion.sql_parser.default_null_ordering.x = 'nulls_max'",
+    "SET DATAFUSION.SQL_PARSER.DEFAULT_NULL_ORDERING.VALUE = nulls_last",
+    "SET datafusion.sql_parser.default_null_ordering.x.y = 'nulls_first'",
     "RESET datafusion.sql_parser.default_null_ordering",
 ];
 
 const ACCEPTED_SETTINGS: &[&str] = &[
     "SET datafusion.sql_parser.default_null_ordering = 'nulls_min'",
     "SET datafusion.sql_parser.default_null_ordering = nulls_min",
+    "SET datafusion.sql_parser.default_null_ordering.x = 'nulls_min'",
 ];
+
+const FAILED_SETTINGS: &[(&str, &str)] = &[(
+    "RESET datafusion.sql_parser.default_null_ordering.x",
+    "does not have nested field \"x\"",
+)];
 
 const MERGES: &[(&str, &str, Rows)] = &[
     (
@@ -437,7 +446,7 @@ async fn ordered_file(
         ctx,
         catalogs,
         &format!(
-            "COPY (SELECT y AS k FROM cv UNION ALL SELECT CAST(1 AS INT) AS k ORDER BY k ASC \
+            "COPY (SELECT y AS k FROM cv UNION ALL SELECT CAST(1 AS INT) AS k ORDER BY k \
              {placement}) TO '{}' STORED AS PARQUET",
             file.display()
         ),
@@ -571,38 +580,68 @@ async fn copy_stores_rows_in_sparks_order_for_a_bare_key() {
 }
 
 #[tokio::test]
-async fn with_order_plans_a_bare_key_ascending_with_nulls_first() {
+async fn with_order_plans_a_key_without_a_placement_as_datafusion_does() {
     let wh = TempDir::new().unwrap();
-    let (ctx, _catalogs) = setup_allow_local_fs_ddl(&wh).await;
+    let (ctx, catalogs) = setup_allow_local_fs_ddl(&wh).await;
+    register_t(&ctx);
+    register_cv(&ctx);
     let files = TempDir::new().unwrap();
-    for (declared, asc, nulls_first) in [
-        ("k", true, true),
-        ("k DESC", false, false),
-        ("k ASC NULLS LAST", true, false),
-    ] {
-        let sql = format!(
-            "CREATE EXTERNAL TABLE e (k INT) STORED AS PARQUET LOCATION '{}/' WITH ORDER ({declared})",
-            files.path().display()
+    for (index, (declared, held, descending, nulls_first)) in [
+        ("k", "ASC NULLS LAST", false, false),
+        ("k ASC", "ASC NULLS LAST", false, false),
+        ("k DESC", "DESC NULLS FIRST", true, true),
+        ("k ASC NULLS FIRST", "ASC NULLS FIRST", false, true),
+        ("k DESC NULLS LAST", "DESC NULLS LAST", true, false),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let location =
+            ordered_file(&ctx, &catalogs, files.path(), &format!("f{index}"), held).await;
+        run(
+            &ctx,
+            &catalogs,
+            &format!(
+                "CREATE EXTERNAL TABLE e{index} (k INT) STORED AS PARQUET LOCATION '{location}' \
+                 WITH ORDER ({declared})"
+            ),
+        )
+        .await;
+        let plan = execute(&ctx, &catalogs, &format!("SELECT k FROM e{index}"))
+            .await
+            .unwrap()
+            .create_physical_plan()
+            .await
+            .unwrap();
+        let ordering = plan.properties().output_ordering().expect(declared);
+        let options = ordering.first().options;
+        assert_eq!(
+            (options.descending, options.nulls_first),
+            (descending, nulls_first),
+            "{declared}"
         );
-        let plan = ctx.state().create_logical_plan(&sql).await.unwrap();
-        let datafusion::logical_expr::LogicalPlan::Ddl(
-            datafusion::logical_expr::DdlStatement::CreateExternalTable(create),
-        ) = plan
-        else {
-            panic!("{sql}: {plan}");
-        };
-        let key = &create.order_exprs[0][0];
-        assert_eq!((key.asc, key.nulls_first), (asc, nulls_first), "{sql}");
     }
+    assert_eq!(
+        ctx.state()
+            .config()
+            .options()
+            .sql_parser
+            .default_null_ordering,
+        "nulls_min"
+    );
+    assert_eq!(
+        i32_column(&ctx, &catalogs, "SELECT k FROM t ORDER BY k", "k").await,
+        vec![None, Some(10), Some(20), Some(30)]
+    );
 }
 
 #[tokio::test]
-async fn a_bare_with_order_over_a_file_sorted_nulls_last_gives_the_file_order() {
+async fn a_bare_with_order_over_a_file_sorted_nulls_last_is_sorted_for_either_placement() {
     let wh = TempDir::new().unwrap();
     let (ctx, catalogs) = setup_allow_local_fs_ddl(&wh).await;
     register_cv(&ctx);
     let files = TempDir::new().unwrap();
-    let location = ordered_file(&ctx, &catalogs, files.path(), "nl", "NULLS LAST").await;
+    let location = ordered_file(&ctx, &catalogs, files.path(), "nl", "ASC NULLS LAST").await;
     run(
         &ctx,
         &catalogs,
@@ -613,17 +652,27 @@ async fn a_bare_with_order_over_a_file_sorted_nulls_last_gives_the_file_order() 
     .await;
     assert_eq!(
         i32_column(&ctx, &catalogs, "SELECT k FROM e_nl ORDER BY k", "k").await,
+        vec![None, None, Some(1), Some(5), Some(10), Some(30)]
+    );
+    assert_eq!(
+        i32_column(
+            &ctx,
+            &catalogs,
+            "SELECT k FROM e_nl ORDER BY k NULLS LAST",
+            "k"
+        )
+        .await,
         vec![Some(1), Some(5), Some(10), Some(30), None, None]
     );
 }
 
 #[tokio::test]
-async fn a_bare_with_order_over_a_file_sorted_nulls_first_sorts_for_nulls_last() {
+async fn a_bare_with_order_over_a_file_sorted_nulls_first_is_sorted_for_a_bare_order_by() {
     let wh = TempDir::new().unwrap();
     let (ctx, catalogs) = setup_allow_local_fs_ddl(&wh).await;
     register_cv(&ctx);
     let files = TempDir::new().unwrap();
-    let location = ordered_file(&ctx, &catalogs, files.path(), "nf", "NULLS FIRST").await;
+    let location = ordered_file(&ctx, &catalogs, files.path(), "nf", "ASC NULLS FIRST").await;
     run(
         &ctx,
         &catalogs,
@@ -632,16 +681,6 @@ async fn a_bare_with_order_over_a_file_sorted_nulls_first_sorts_for_nulls_last()
         ),
     )
     .await;
-    assert_eq!(
-        i32_column(
-            &ctx,
-            &catalogs,
-            "SELECT k FROM e_nf ORDER BY k NULLS LAST",
-            "k"
-        )
-        .await,
-        vec![Some(1), Some(5), Some(10), Some(30), None, None]
-    );
     assert_eq!(
         i32_column(&ctx, &catalogs, "SELECT k FROM e_nf ORDER BY k", "k").await,
         vec![None, None, Some(1), Some(5), Some(10), Some(30)]
@@ -681,9 +720,19 @@ async fn the_null_ordering_key_is_refused_by_name_on_the_spark_door() {
     register_t(session.context());
     for &sql in REFUSED_SETTINGS {
         let message = session.sql(sql).await.expect_err(sql).to_string();
+        let variable = sql.split_whitespace().nth(1).unwrap().to_lowercase();
         assert!(
             message.contains("[UNSUPPORTED_FEATURE]")
+                && message.contains(&format!("\"{variable}\""))
                 && message.contains(crate::extension::NULL_ORDERING_KEY),
+            "{sql}: {message}"
+        );
+        assert_eq!(null_ordering_of(&session), "nulls_min", "{sql}");
+    }
+    for &(sql, reason) in FAILED_SETTINGS {
+        let message = session.sql(sql).await.expect_err(sql).to_string();
+        assert!(
+            message.contains(reason) && !message.contains("[UNSUPPORTED_FEATURE]"),
             "{sql}: {message}"
         );
         assert_eq!(null_ordering_of(&session), "nulls_min", "{sql}");
