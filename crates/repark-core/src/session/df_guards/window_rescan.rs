@@ -1,8 +1,13 @@
+use std::cmp::Ordering;
+use std::hash::{Hash, Hasher};
 use std::ops::Range;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock, Weak};
 
-use datafusion::arrow::array::{ArrayRef, BooleanArray};
-use datafusion::arrow::compute::filter;
+use datafusion::arrow::array::{
+    Array, ArrayRef, BooleanArray, Float32Array, Float64Array, Int64Array,
+};
+use datafusion::arrow::buffer::NullBuffer;
+use datafusion::arrow::compute::{cast, filter};
 use datafusion::arrow::datatypes::{FieldRef, Schema};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
@@ -12,8 +17,9 @@ use datafusion::logical_expr::function::{
     AccumulatorArgs, PartitionEvaluatorArgs, WindowUDFFieldArgs,
 };
 use datafusion::logical_expr::{
-    Accumulator, AggregateUDF, Expr, ExprSchemable, LogicalPlan, PartitionEvaluator, Signature,
-    Volatility, WindowFunctionDefinition, WindowUDF, WindowUDFImpl,
+    Accumulator, AggregateUDF, Expr, ExprSchemable, LogicalPlan, PartitionEvaluator, ReversedUDAF,
+    ReversedUDWF, Signature, Volatility, WindowFrame, WindowFrameBound, WindowFrameUnits,
+    WindowFunctionDefinition, WindowUDF, WindowUDFImpl,
 };
 use datafusion::optimizer::{Analyzer, AnalyzerRule};
 use datafusion::physical_expr::PhysicalExpr;
@@ -31,7 +37,8 @@ pub struct SlidingFrameReScan;
 
 impl AnalyzerRule for SlidingFrameReScan {
     fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
-        plan.transform_up_with_subqueries(rewrite_plan).data()
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Sliding))
+            .data()
     }
 
     #[allow(clippy::unnecessary_literal_bound)]
@@ -40,7 +47,28 @@ impl AnalyzerRule for SlidingFrameReScan {
     }
 }
 
-fn rewrite_plan(plan: LogicalPlan) -> DataFusionResult<Transformed<LogicalPlan>> {
+#[derive(Debug, Default)]
+pub struct RefillingFrameReScan;
+
+impl AnalyzerRule for RefillingFrameReScan {
+    fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Refilling))
+            .data()
+    }
+
+    #[allow(clippy::unnecessary_literal_bound)]
+    fn name(&self) -> &str {
+        "refilling_frame_rescan"
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Seat {
+    Sliding,
+    Refilling,
+}
+
+fn rewrite_plan(plan: LogicalPlan, seat: Seat) -> DataFusionResult<Transformed<LogicalPlan>> {
     if !matches!(plan, LogicalPlan::Window(_)) {
         return Ok(Transformed::no(plan));
     }
@@ -51,13 +79,13 @@ fn rewrite_plan(plan: LogicalPlan) -> DataFusionResult<Transformed<LogicalPlan>>
     let preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved = preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema)))?;
+        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema, seat)))?;
         Ok(rewritten.update_data(|node| saved.restore(node)))
     })?;
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
-fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat) -> Transformed<Expr> {
     let Expr::WindowFunction(ref window) = expr else {
         return Transformed::no(expr);
     };
@@ -71,7 +99,11 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
         return Transformed::no(expr);
     };
     let literals = argument_literals(&window.params.args);
-    if !needs_frame_rescan(aggregate, &literals, &fields, window.params.distinct) {
+    let rewrites = match seat {
+        Seat::Sliding => needs_frame_rescan(aggregate, &literals, &fields, window.params.distinct),
+        Seat::Refilling => frame_can_refill(&window.params.window_frame),
+    };
+    if !rewrites {
         return Transformed::no(expr);
     }
     let wrapper = ReScanAggregateWindow::new(
@@ -79,6 +111,7 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
         window.params.distinct,
         literals,
         window.params.filter.is_some(),
+        seat == Seat::Refilling,
     );
     let mut rewritten = window.as_ref().clone();
     if let Some(predicate) = rewritten.params.filter.take() {
@@ -87,6 +120,27 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     rewritten.fun =
         WindowFunctionDefinition::WindowUDF(Arc::new(WindowUDF::new_from_impl(wrapper)));
     Transformed::yes(Expr::WindowFunction(Box::new(rewritten)))
+}
+
+fn frame_can_refill(frame: &WindowFrame) -> bool {
+    if frame.units != WindowFrameUnits::Range {
+        return false;
+    }
+    match (&frame.start_bound, &frame.end_bound) {
+        (WindowFrameBound::Preceding(start), WindowFrameBound::Preceding(end)) => {
+            !start.is_null() && past_current_row(end)
+        }
+        (WindowFrameBound::Following(start), WindowFrameBound::Following(end)) => {
+            !end.is_null() && past_current_row(start)
+        }
+        _ => false,
+    }
+}
+
+fn past_current_row(offset: &ScalarValue) -> bool {
+    !offset.is_null()
+        && ScalarValue::new_zero(&offset.data_type())
+            .is_ok_and(|zero| offset.partial_cmp(&zero) == Some(Ordering::Greater))
 }
 
 fn argument_fields(args: &[Expr], schema: &DFSchema) -> Option<Vec<FieldRef>> {
@@ -168,6 +222,7 @@ fn build_sliding_accumulator(
     exprs: &[Arc<dyn PhysicalExpr>],
     schema: &Schema,
     distinct: bool,
+    ignore_nulls: bool,
 ) -> DataFusionResult<Box<dyn Accumulator>> {
     let return_field = aggregate.return_field(fields)?;
     aggregate.create_sliding_accumulator(accumulator_arguments(
@@ -177,7 +232,7 @@ fn build_sliding_accumulator(
         schema,
         return_field,
         distinct,
-        false,
+        ignore_nulls,
     ))
 }
 
@@ -189,7 +244,8 @@ fn needs_frame_rescan(
 ) -> bool {
     let exprs = synthetic_expressions(literals, fields);
     let schema = Schema::new(fields.to_vec());
-    let Ok(accumulator) = build_sliding_accumulator(aggregate, fields, &exprs, &schema, distinct)
+    let Ok(accumulator) =
+        build_sliding_accumulator(aggregate, fields, &exprs, &schema, distinct, false)
     else {
         return false;
     };
@@ -203,6 +259,23 @@ struct ReScanAggregateWindow {
     distinct: bool,
     literals: Vec<Option<ScalarValue>>,
     filtered: bool,
+    reversible: bool,
+    planned: Planned,
+}
+
+#[derive(Debug, Clone, Default)]
+struct Planned(OnceLock<Arc<FramePlan>>);
+
+impl PartialEq for Planned {
+    fn eq(&self, _other: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for Planned {}
+
+impl Hash for Planned {
+    fn hash<H: Hasher>(&self, _state: &mut H) {}
 }
 
 impl ReScanAggregateWindow {
@@ -211,6 +284,7 @@ impl ReScanAggregateWindow {
         distinct: bool,
         literals: Vec<Option<ScalarValue>>,
         filtered: bool,
+        reversible: bool,
     ) -> Self {
         Self {
             aggregate,
@@ -218,7 +292,30 @@ impl ReScanAggregateWindow {
             distinct,
             literals,
             filtered,
+            reversible,
+            planned: Planned::default(),
         }
+    }
+
+    fn plan(&self, fields: &[FieldRef], ignore_nulls: bool) -> DataFusionResult<Arc<FramePlan>> {
+        let cached = self.planned.0.get();
+        if let Some(plan) = cached.filter(|plan| plan.serves(fields, ignore_nulls)) {
+            return Ok(Arc::clone(plan));
+        }
+        let plan = Arc::new(FramePlan::new(FrameInputs {
+            aggregate: Arc::clone(&self.aggregate),
+            argument_count: fields.len(),
+            fields: fields.to_vec(),
+            exprs: synthetic_expressions(&self.literals, fields),
+            schema: Arc::new(Schema::new(fields.to_vec())),
+            distinct: self.distinct,
+            ignore_nulls,
+            filtered: self.filtered,
+        })?);
+        if cached.is_none() {
+            self.planned.0.get_or_init(|| Arc::clone(&plan));
+        }
+        Ok(plan)
     }
 
     fn aggregate_fields<'a>(&self, input_fields: &'a [FieldRef]) -> &'a [FieldRef] {
@@ -243,21 +340,21 @@ impl WindowUDFImpl for ReScanAggregateWindow {
         &self,
         args: PartitionEvaluatorArgs,
     ) -> DataFusionResult<Box<dyn PartitionEvaluator>> {
-        let fields: Vec<FieldRef> = self.aggregate_fields(args.input_fields()).to_vec();
-        let exprs = synthetic_expressions(&self.literals, &fields);
-        let schema = Arc::new(Schema::new(fields.clone()));
-        let evaluator = FrameReScanEvaluator {
-            aggregate: Arc::clone(&self.aggregate),
-            argument_count: fields.len(),
-            fields,
-            exprs,
-            schema,
-            distinct: self.distinct,
-            ignore_nulls: args.ignore_nulls(),
-            filtered: self.filtered,
-        };
-        evaluator.accumulator()?;
-        Ok(Box::new(evaluator))
+        let plan = self.plan(
+            self.aggregate_fields(args.input_fields()),
+            args.ignore_nulls(),
+        )?;
+        if plan.slides {
+            return Ok(Box::new(SlidingFrameEvaluator::new(plan)));
+        }
+        Ok(Box::new(FrameReScanEvaluator { plan }))
+    }
+
+    fn reverse_expr(&self) -> ReversedUDWF {
+        match self.aggregate.reverse_udf() {
+            ReversedUDAF::Identical if self.reversible => ReversedUDWF::Identical,
+            _ => ReversedUDWF::NotSupported,
+        }
     }
 
     fn field(&self, field_args: WindowUDFFieldArgs) -> DataFusionResult<FieldRef> {
@@ -271,7 +368,7 @@ impl WindowUDFImpl for ReScanAggregateWindow {
 }
 
 #[derive(Debug)]
-struct FrameReScanEvaluator {
+struct FrameInputs {
     aggregate: Arc<AggregateUDF>,
     fields: Vec<FieldRef>,
     exprs: Vec<Arc<dyn PhysicalExpr>>,
@@ -282,7 +379,7 @@ struct FrameReScanEvaluator {
     argument_count: usize,
 }
 
-impl FrameReScanEvaluator {
+impl FrameInputs {
     fn apply_frame_filter(
         &self,
         values: &[ArrayRef],
@@ -306,6 +403,20 @@ impl FrameReScanEvaluator {
             .collect()
     }
 
+    fn rows(&self, values: &[ArrayRef], range: &Range<usize>) -> DataFusionResult<Vec<ArrayRef>> {
+        let length = range.end - range.start;
+        let frame: Vec<ArrayRef> = values
+            .iter()
+            .take(self.argument_count)
+            .map(|column| column.slice(range.start, length))
+            .collect();
+        if self.filtered {
+            self.apply_frame_filter(values, range, &frame)
+        } else {
+            Ok(frame)
+        }
+    }
+
     fn accumulator(&self) -> DataFusionResult<Box<dyn Accumulator>> {
         build_accumulator(
             &self.aggregate,
@@ -316,6 +427,146 @@ impl FrameReScanEvaluator {
             self.ignore_nulls,
         )
     }
+
+    fn sliding_accumulator(&self) -> DataFusionResult<Box<dyn Accumulator>> {
+        build_sliding_accumulator(
+            &self.aggregate,
+            &self.fields,
+            &self.exprs,
+            &self.schema,
+            self.distinct,
+            self.ignore_nulls,
+        )
+    }
+
+    fn probe_rows(&self, seed: &[Option<i64>]) -> DataFusionResult<Vec<ArrayRef>> {
+        let seed: ArrayRef = Arc::new(Int64Array::from(seed.to_vec()));
+        self.fields
+            .iter()
+            .zip(&self.exprs)
+            .map(|(field, expr)| match expr.downcast_ref::<Literal>() {
+                Some(literal) => literal.value().to_array_of_size(seed.len()),
+                None => cast(&seed, field.data_type()).map_err(DataFusionError::from),
+            })
+            .collect()
+    }
+
+    fn restart_once_no_value_is_left(&self) -> Restart {
+        match self.answers_wrong_after_its_last_value_left() {
+            Ok(false) => Restart::Never,
+            Ok(true) if self.ignores_rows_without_a_value().unwrap_or(false) => Restart::Afresh,
+            _ => Restart::FromTheFrame,
+        }
+    }
+
+    fn answers_wrong_after_its_last_value_left(&self) -> DataFusionResult<bool> {
+        if self.answers_wrong_once_its_values_left(&[None])? {
+            return Ok(true);
+        }
+        Ok(self.filtered && self.answers_wrong_once_its_values_left(&[])?)
+    }
+
+    fn answers_wrong_once_its_values_left(
+        &self,
+        staying: &[Option<i64>],
+    ) -> DataFusionResult<bool> {
+        let mut slid = self.sliding_accumulator()?;
+        let mut fresh = self.sliding_accumulator()?;
+        let entered: Vec<Option<i64>> = RESIDUE.iter().chain(staying).copied().collect();
+        slid.update_batch(&self.probe_rows(&entered)?)?;
+        for value in RESIDUE {
+            slid.retract_batch(&self.probe_rows(&[value])?)?;
+        }
+        fresh.update_batch(&self.probe_rows(staying)?)?;
+        if slid.evaluate()? != fresh.evaluate()? {
+            return Ok(true);
+        }
+        let entering = self.probe_rows(&[Some(5), Some(7)])?;
+        slid.update_batch(&entering)?;
+        fresh.update_batch(&entering)?;
+        Ok(slid.evaluate()? != fresh.evaluate()?)
+    }
+
+    fn ignores_rows_without_a_value(&self) -> DataFusionResult<bool> {
+        let without = self.probe_rows(&[None])?;
+        let mut kept = self.sliding_accumulator()?;
+        let mut fresh = self.sliding_accumulator()?;
+        kept.update_batch(&without)?;
+        let entering = self.probe_rows(&[Some(5), Some(9), Some(7)])?;
+        kept.update_batch(&entering)?;
+        fresh.update_batch(&entering)?;
+        if kept.evaluate()? != fresh.evaluate()? {
+            return Ok(false);
+        }
+        for leaving in [without, self.probe_rows(&[Some(5)])?] {
+            kept.retract_batch(&leaving)?;
+            fresh.retract_batch(&leaving)?;
+            if kept.evaluate()? != fresh.evaluate()? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    fn input_columns<'a>(&self, values: &'a [ArrayRef]) -> DataFusionResult<&'a [ArrayRef]> {
+        values
+            .get(..self.argument_count + usize::from(self.filtered))
+            .ok_or_else(|| {
+                DataFusionError::Internal(
+                    "the sliding frame evaluator lost an argument column".to_string(),
+                )
+            })
+    }
+}
+
+#[derive(Debug)]
+struct FramePlan {
+    inputs: FrameInputs,
+    over_no_rows: Option<ScalarValue>,
+    slides: bool,
+    float_state: bool,
+    restart: Restart,
+}
+
+impl FramePlan {
+    fn new(inputs: FrameInputs) -> DataFusionResult<Self> {
+        let over_no_rows = inputs.accumulator()?.evaluate().ok();
+        let sliding = inputs
+            .sliding_accumulator()
+            .ok()
+            .filter(|accumulator| accumulator.supports_retract_batch());
+        let (slides, float_state, restart) = match sliding {
+            Some(mut accumulator) => (
+                true,
+                keeps_float_state(&inputs.fields, accumulator.as_mut()),
+                inputs.restart_once_no_value_is_left(),
+            ),
+            None => (false, false, Restart::Never),
+        };
+        Ok(Self {
+            inputs,
+            over_no_rows,
+            slides,
+            float_state,
+            restart,
+        })
+    }
+
+    fn serves(&self, fields: &[FieldRef], ignore_nulls: bool) -> bool {
+        self.inputs.ignore_nulls == ignore_nulls && self.inputs.fields == fields
+    }
+
+    fn answer_over_no_rows(&self) -> DataFusionResult<ScalarValue> {
+        match &self.over_no_rows {
+            Some(answer) => Ok(answer.clone()),
+            None => self.inputs.accumulator()?.evaluate(),
+        }
+    }
+}
+
+#[derive(Debug)]
+struct FrameReScanEvaluator {
+    plan: Arc<FramePlan>,
 }
 
 impl PartitionEvaluator for FrameReScanEvaluator {
@@ -332,21 +583,264 @@ impl PartitionEvaluator for FrameReScanEvaluator {
         values: &[ArrayRef],
         range: &Range<usize>,
     ) -> DataFusionResult<ScalarValue> {
-        let mut accumulator = self.accumulator()?;
-        if range.end > range.start {
-            let length = range.end - range.start;
-            let frame: Vec<ArrayRef> = values
-                .iter()
-                .take(self.argument_count)
-                .map(|column| column.slice(range.start, length))
-                .collect();
-            let frame = if self.filtered {
-                self.apply_frame_filter(values, range, &frame)?
-            } else {
-                frame
-            };
-            accumulator.update_batch(&frame)?;
+        if range.end <= range.start {
+            return self.plan.answer_over_no_rows();
         }
+        let inputs = &self.plan.inputs;
+        let mut accumulator = inputs.accumulator()?;
+        accumulator.update_batch(&inputs.rows(values, range)?)?;
         accumulator.evaluate()
     }
 }
+
+#[derive(Debug)]
+struct HeldFrame {
+    columns: Vec<Weak<dyn Array>>,
+    range: Range<usize>,
+    valued: usize,
+    accumulator: Box<dyn Accumulator>,
+}
+
+impl HeldFrame {
+    fn continues_into(&self, columns: &[ArrayRef], range: &Range<usize>) -> bool {
+        !columns.is_empty()
+            && same_columns(&self.columns, columns)
+            && self.range.start <= range.start
+            && self.range.end <= range.end
+    }
+}
+
+fn same_columns(held: &[Weak<dyn Array>], columns: &[ArrayRef]) -> bool {
+    held.len() == columns.len()
+        && held
+            .iter()
+            .zip(columns)
+            .all(|(held, column)| std::ptr::addr_eq(held.as_ptr(), Arc::as_ptr(column)))
+}
+
+const BIGINT_REACH: f64 = 9_223_372_036_854_775_808.0;
+
+const RESIDUE: [Option<i64>; 2] = [Some(10_000_000_000_000_000), Some(1)];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Restart {
+    Never,
+    Afresh,
+    FromTheFrame,
+}
+
+#[derive(Debug, Default)]
+struct FloatScreen {
+    columns: Vec<Weak<dyn Array>>,
+    non_finite: bool,
+    beyond_bigint: bool,
+}
+
+impl FloatScreen {
+    fn refresh(&mut self, columns: &[ArrayRef]) {
+        if same_columns(&self.columns, columns) {
+            return;
+        }
+        self.columns = columns.iter().map(Arc::downgrade).collect();
+        self.non_finite = holds_float(columns, |value| !value.is_finite());
+        self.beyond_bigint = holds_float(columns, |value| {
+            value.is_finite() && value.abs() > BIGINT_REACH
+        });
+    }
+}
+
+fn valued_rows(frame: &[ArrayRef]) -> usize {
+    let Some(first) = frame.first() else {
+        return 0;
+    };
+    let validity = frame
+        .iter()
+        .skip(1)
+        .fold(first.logical_nulls(), |validity, column| {
+            NullBuffer::union(validity.as_ref(), column.logical_nulls().as_ref())
+        });
+    first.len() - validity.map_or(0, |nulls| nulls.null_count())
+}
+
+fn holds_float(columns: &[ArrayRef], found: impl Fn(f64) -> bool) -> bool {
+    columns.iter().any(|column| {
+        let any = column.as_any();
+        any.downcast_ref::<Float64Array>()
+            .is_some_and(|array| array.values().iter().any(|value| found(*value)))
+            || any
+                .downcast_ref::<Float32Array>()
+                .is_some_and(|array| array.values().iter().any(|value| found(f64::from(*value))))
+    })
+}
+
+fn holds_non_finite(frame: &[ArrayRef]) -> bool {
+    holds_float(frame, |value| !value.is_finite())
+}
+
+fn keeps_float_state(fields: &[FieldRef], accumulator: &mut dyn Accumulator) -> bool {
+    fields.iter().any(|field| field.data_type().is_floating())
+        && accumulator.state().is_ok_and(|state| {
+            state
+                .iter()
+                .any(|value| matches!(value, ScalarValue::Float64(_) | ScalarValue::Float32(_)))
+        })
+}
+
+fn holds_non_finite_state(accumulator: &mut dyn Accumulator) -> DataFusionResult<bool> {
+    Ok(accumulator.state()?.iter().any(|value| match value {
+        ScalarValue::Float64(Some(value)) => !value.is_finite(),
+        ScalarValue::Float32(Some(value)) => !value.is_finite(),
+        _ => false,
+    }))
+}
+
+#[derive(Debug)]
+struct SlidingFrameEvaluator {
+    plan: Arc<FramePlan>,
+    held: Option<HeldFrame>,
+    screen: FloatScreen,
+}
+
+impl SlidingFrameEvaluator {
+    fn new(plan: Arc<FramePlan>) -> Self {
+        Self {
+            plan,
+            held: None,
+            screen: FloatScreen::default(),
+        }
+    }
+
+    fn counts_values(&self) -> bool {
+        self.plan.restart != Restart::Never
+    }
+
+    fn enter(
+        &self,
+        accumulator: &mut dyn Accumulator,
+        values: &[ArrayRef],
+        rows: &Range<usize>,
+    ) -> DataFusionResult<usize> {
+        if rows.start >= rows.end {
+            return Ok(0);
+        }
+        let frame = self.plan.inputs.rows(values, rows)?;
+        accumulator.update_batch(&frame)?;
+        Ok(if self.counts_values() {
+            valued_rows(&frame)
+        } else {
+            0
+        })
+    }
+
+    fn leave(
+        &self,
+        accumulator: &mut dyn Accumulator,
+        values: &[ArrayRef],
+        rows: &Range<usize>,
+    ) -> DataFusionResult<(usize, bool)> {
+        if rows.start >= rows.end {
+            return Ok((0, false));
+        }
+        let frame = self.plan.inputs.rows(values, rows)?;
+        accumulator.retract_batch(&frame)?;
+        let left = if self.counts_values() {
+            valued_rows(&frame)
+        } else {
+            0
+        };
+        Ok((left, self.screen.non_finite && holds_non_finite(&frame)))
+    }
+
+    fn slide(
+        &self,
+        mut held: HeldFrame,
+        values: &[ArrayRef],
+        range: &Range<usize>,
+    ) -> DataFusionResult<Option<HeldFrame>> {
+        let entered = self.enter(
+            held.accumulator.as_mut(),
+            values,
+            &(held.range.end..range.end),
+        )?;
+        let (left, poisoned) = self.leave(
+            held.accumulator.as_mut(),
+            values,
+            &(held.range.start..range.start),
+        )?;
+        held.valued = (held.valued + entered).saturating_sub(left);
+        if poisoned {
+            return Ok(None);
+        }
+        if left > 0 && held.valued == 0 {
+            if self.plan.restart != Restart::Afresh {
+                return Ok(None);
+            }
+            held.accumulator = self.plan.inputs.sliding_accumulator()?;
+            held.range = range.clone();
+            return Ok(Some(held));
+        }
+        if self.plan.float_state
+            && self.screen.beyond_bigint
+            && range.start > held.range.start
+            && holds_non_finite_state(held.accumulator.as_mut())?
+        {
+            return Ok(None);
+        }
+        held.range = range.clone();
+        Ok(Some(held))
+    }
+
+    fn rebuild(
+        &self,
+        columns: &[ArrayRef],
+        values: &[ArrayRef],
+        range: &Range<usize>,
+    ) -> DataFusionResult<HeldFrame> {
+        let mut accumulator = self.plan.inputs.sliding_accumulator()?;
+        let counted = self.enter(accumulator.as_mut(), values, range)?;
+        Ok(HeldFrame {
+            columns: columns.iter().map(Arc::downgrade).collect(),
+            range: range.clone(),
+            valued: counted,
+            accumulator,
+        })
+    }
+}
+
+impl PartitionEvaluator for SlidingFrameEvaluator {
+    fn uses_window_frame(&self) -> bool {
+        true
+    }
+
+    fn supports_bounded_execution(&self) -> bool {
+        true
+    }
+
+    fn evaluate(
+        &mut self,
+        values: &[ArrayRef],
+        range: &Range<usize>,
+    ) -> DataFusionResult<ScalarValue> {
+        if range.start >= range.end {
+            self.held = None;
+            return self.plan.answer_over_no_rows();
+        }
+        let columns = self.plan.inputs.input_columns(values)?;
+        self.screen.refresh(columns);
+        let slid = match self.held.take() {
+            Some(held) if held.continues_into(columns, range) => self.slide(held, values, range)?,
+            _ => None,
+        };
+        let mut held = match slid {
+            Some(held) => held,
+            None => self.rebuild(columns, values, range)?,
+        };
+        let value = held.accumulator.evaluate();
+        self.held = Some(held);
+        value
+    }
+}
+
+#[cfg(test)]
+#[path = "window_rescan_tests.rs"]
+mod tests;

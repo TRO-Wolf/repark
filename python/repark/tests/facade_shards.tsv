@@ -168,6 +168,7 @@ python/repark/tests/functions/test_sem3_string_idx.py	3	0.072
 python/repark/tests/functions/test_sem4_regex_group_index_message.py	4	0.083
 python/repark/tests/functions/test_sem6_substr_zero_width_null.py	7	0.116
 python/repark/tests/functions/test_sliding_avg_parity.py	1	0.040
+python/repark/tests/functions/test_spark_range_frame_gap_1.py	8	0
 python/repark/tests/functions/test_sql_explode_1.py	3	8.271
 python/repark/tests/functions/test_ta.py	1	1.353
 python/repark/tests/functions/test_ta_series.py	1	1.834
