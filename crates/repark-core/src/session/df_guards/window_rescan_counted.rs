@@ -13,24 +13,36 @@ use datafusion::logical_expr::{
 };
 
 pub(super) fn counts_valued_rows(aggregate: &AggregateUDF, distinct: bool) -> bool {
+    !distinct && matches!(aggregate.name(), "min" | "max" | "bit_xor")
+}
+
+pub(super) fn guarded(aggregate: &AggregateUDF) -> bool {
     let inner: &dyn Any = aggregate.inner().as_ref();
-    !distinct
-        && !inner.is::<ValuedRowsAggregate>()
-        && matches!(aggregate.name(), "min" | "max" | "bit_xor")
+    inner.is::<SlidingGuard>()
 }
 
 #[derive(Debug, PartialEq, Eq, Hash)]
-pub(super) struct ValuedRowsAggregate {
+pub(super) struct SlidingGuard {
     inner: Arc<AggregateUDF>,
+    counts: bool,
+    over_no_rows: Option<ScalarValue>,
 }
 
-impl ValuedRowsAggregate {
-    pub(super) fn new(inner: Arc<AggregateUDF>) -> Self {
-        Self { inner }
+impl SlidingGuard {
+    pub(super) fn new(
+        inner: Arc<AggregateUDF>,
+        counts: bool,
+        over_no_rows: Option<ScalarValue>,
+    ) -> Self {
+        Self {
+            inner,
+            counts,
+            over_no_rows,
+        }
     }
 }
 
-impl AggregateUDFImpl for ValuedRowsAggregate {
+impl AggregateUDFImpl for SlidingGuard {
     fn name(&self) -> &str {
         self.inner.name()
     }
@@ -105,8 +117,12 @@ impl AggregateUDFImpl for ValuedRowsAggregate {
         args: AccumulatorArgs,
     ) -> DataFusionResult<Box<dyn Accumulator>> {
         let none = ScalarValue::try_from(args.return_field.data_type())?;
+        let sliding = self.inner.create_sliding_accumulator(args)?;
+        if !self.counts {
+            return Ok(sliding);
+        }
         Ok(Box::new(ValuedRows {
-            inner: self.inner.create_sliding_accumulator(args)?,
+            inner: sliding,
             valued: 0,
             none,
         }))
@@ -121,7 +137,11 @@ impl AggregateUDFImpl for ValuedRowsAggregate {
             ReversedUDAF::Identical => ReversedUDAF::Identical,
             ReversedUDAF::NotSupported => ReversedUDAF::NotSupported,
             ReversedUDAF::Reversed(reversed) => {
-                ReversedUDAF::Reversed(Arc::new(AggregateUDF::new_from_impl(Self::new(reversed))))
+                ReversedUDAF::Reversed(Arc::new(AggregateUDF::new_from_impl(Self::new(
+                    reversed,
+                    self.counts,
+                    self.over_no_rows.clone(),
+                ))))
             }
         }
     }
@@ -135,7 +155,10 @@ impl AggregateUDFImpl for ValuedRowsAggregate {
     }
 
     fn default_value(&self, data_type: &DataType) -> DataFusionResult<ScalarValue> {
-        self.inner.default_value(data_type)
+        match &self.over_no_rows {
+            Some(answer) => Ok(answer.clone()),
+            None => self.inner.default_value(data_type),
+        }
     }
 
     fn supports_null_handling_clause(&self) -> bool {

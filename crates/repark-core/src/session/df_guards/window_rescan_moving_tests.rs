@@ -239,7 +239,14 @@ fn new_arrays_restart_the_stacks() {
         moving.answer(&before, &frame).unwrap();
     }
     let found = moving.answer(&after, &(1..4)).unwrap();
-    let fresh = run::<MomentState>(Moving::VarPop, &after, &[1..4], false, true).unwrap();
+    let fresh = run::<MomentState>(
+        Moving::VarPop,
+        &after,
+        std::slice::from_ref(&(1..4)),
+        false,
+        true,
+    )
+    .unwrap();
     assert_eq!(bits(&[found]), bits(&fresh));
     assert!(within(found, Some(224.0 / 9.0), 1e-12), "{found:?}");
 }
@@ -367,6 +374,7 @@ fn corr_under_ansi_raises_divide_by_zero_where_spark_does_and_answers_null_witho
 const REG_Y: [f64; 10] = [3.3, 1.7, 9.1, 4.4, 0.2, 7.7, 5.5, 2.9, 8.8, 6.1];
 const REG_X: [f64; 10] = [0.5, 2.25, 1.75, 3.5, 6.0, 2.0, 4.75, 9.5, 7.0, 8.25];
 
+#[allow(clippy::too_many_lines)]
 fn recorded(kind: Moving) -> [Option<f64>; 10] {
     let answers: [f64; 10] = match kind {
         Moving::RegrSlope => [

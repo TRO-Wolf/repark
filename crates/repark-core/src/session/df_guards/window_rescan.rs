@@ -32,7 +32,7 @@ mod moving;
 #[path = "window_rescan_spark.rs"]
 mod spark;
 
-use counted::{ValuedRowsAggregate, counts_valued_rows};
+use counted::{SlidingGuard, counts_valued_rows, guarded};
 use moving::{MovingFrameWindow, moving_kind};
 
 pub(super) fn analyzer_rules_with_sliding_rescan()
@@ -141,11 +141,18 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, ansi: bool) -> Transf
             window.params.filter.is_some(),
             true,
         )),
-        (Seat::Refilling, None) if counts_valued_rows(aggregate, window.params.distinct) => {
+        (Seat::Refilling, None) if !guarded(aggregate) => {
+            let counts = counts_valued_rows(aggregate, window.params.distinct);
+            let over_no_rows =
+                answer_over_no_rows(aggregate, &literals, &fields, window.params.distinct);
+            if !counts && over_no_rows.is_none() {
+                return Transformed::no(expr);
+            }
             let mut rewritten = window.as_ref().clone();
-            rewritten.fun = WindowFunctionDefinition::AggregateUDF(Arc::new(
-                AggregateUDF::new_from_impl(ValuedRowsAggregate::new(Arc::clone(aggregate))),
-            ));
+            rewritten.fun =
+                WindowFunctionDefinition::AggregateUDF(Arc::new(AggregateUDF::new_from_impl(
+                    SlidingGuard::new(Arc::clone(aggregate), counts, over_no_rows),
+                )));
             return Transformed::yes(Expr::WindowFunction(Box::new(rewritten)));
         }
         _ => return Transformed::no(expr),
@@ -270,6 +277,23 @@ fn build_sliding_accumulator(
         distinct,
         ignore_nulls,
     ))
+}
+
+fn answer_over_no_rows(
+    aggregate: &AggregateUDF,
+    literals: &[Option<ScalarValue>],
+    fields: &[FieldRef],
+    distinct: bool,
+) -> Option<ScalarValue> {
+    let exprs = synthetic_expressions(literals, fields);
+    let schema = Schema::new(fields.to_vec());
+    let fresh = build_accumulator(aggregate, fields, &exprs, &schema, distinct, false)
+        .ok()?
+        .evaluate()
+        .ok()?;
+    let returned = aggregate.return_field(fields).ok()?;
+    let answered = aggregate.default_value(returned.data_type()).ok()?;
+    (fresh != answered).then_some(fresh)
 }
 
 fn needs_frame_rescan(

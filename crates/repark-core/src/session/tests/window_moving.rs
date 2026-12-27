@@ -160,12 +160,17 @@ async fn a_double_aggregate_over_a_moving_frame_is_planned_as_the_moving_frame_w
         (
             "min(p)",
             "ROWS BETWEEN 4 PRECEDING AND CURRENT ROW",
-            "aggregate:min:ValuedRowsAggregate",
+            "aggregate:min:SlidingGuard",
         ),
         (
             "max(p)",
             "ROWS BETWEEN 4 PRECEDING AND CURRENT ROW",
-            "aggregate:max:ValuedRowsAggregate",
+            "aggregate:max:SlidingGuard",
+        ),
+        (
+            "regr_count(p, p)",
+            "ROWS BETWEEN 4 PRECEDING AND CURRENT ROW",
+            "aggregate:regr_count:SlidingGuard",
         ),
         (
             "sum(id)",
@@ -293,6 +298,18 @@ async fn a_min_max_or_bit_xor_answers_null_once_no_valued_row_is_left_in_its_fra
         values("max(v) FILTER (WHERE v < 5)", frame, filtered).await,
         spark
     );
+}
+
+#[tokio::test]
+async fn regr_count_over_a_frame_that_holds_no_row_answers_zero_as_spark_does() {
+    let rows = "(1, CAST(1.0 AS DOUBLE)), (2, CAST(2.0 AS DOUBLE)), (3, CAST(NULL AS DOUBLE))";
+    let found = values(
+        "regr_count(v, v)",
+        "ROWS BETWEEN 1 FOLLOWING AND 5 FOLLOWING",
+        rows,
+    )
+    .await;
+    assert_eq!(found, [Some(1.0), Some(0.0), Some(0.0)]);
 }
 
 #[tokio::test]
