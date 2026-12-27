@@ -53,6 +53,7 @@ mod not_matched_by_source;
 pub(crate) mod row_lineage;
 pub(super) mod session_staging;
 mod snapshot_commit;
+mod source_hold;
 pub(crate) mod spec;
 pub(crate) mod target_scan;
 pub(crate) mod target_table;
@@ -69,12 +70,14 @@ use merge_on_read::consume_matched_work_batch;
 use merge_on_read::plan_and_commit_mor;
 use merge_sql::MergeSql;
 pub use not_matched_by_source::{NotMatchedBySourceAction, NotMatchedBySourceClause};
+use source_hold::MergeSource;
 pub use spec::{InsertAction, InsertClause, MatchedAction, MatchedClause, MergeSpec};
 pub(crate) use target_scan::{
-    KnownPartitions, PartitionSink, TargetScanStream, drain_partition_sink, new_partition_sink,
-    residual_join_key_filter,
+    KnownPartitions, PartitionSink, TargetScanStream, bounds_equalities, drain_partition_sink,
+    new_partition_sink, residual_join_key_filter,
 };
 
+use crate::catalog::session_tables::{StatementTables, current_statement, in_statement};
 use crate::catalog::uuid_presentation::{convert_uuid_column, presented_arrow_schema};
 #[cfg(test)]
 use crate::write::concurrency::WriteConcurrency;
@@ -121,6 +124,17 @@ async fn execute_merge_inner(
         static LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         LOCK.lock().await
     };
+    if current_statement().is_some() {
+        return merge_statement(ctx, catalog, spec).await;
+    }
+    in_statement(StatementTables::new(), merge_statement(ctx, catalog, spec)).await
+}
+
+async fn merge_statement(
+    ctx: &SessionContext,
+    catalog: &Arc<dyn Catalog>,
+    spec: &MergeSpec,
+) -> Result<()> {
     let table = catalog
         .load_table(&spec.target)
         .await
@@ -157,9 +171,11 @@ async fn execute_merge_inner(
         crate::write::commit_target::snapshot_id_for_commit(&table, spec.commit_branch.as_deref());
 
     let scratch = row_lineage::scratch_schema_for_table(&write_schema, &table);
-    // PERF-04: join-key min/max bounds may be pushed onto the primary target scan when safe.
     let file_scoped = file_scoped_rewrite_from_ctx(ctx);
-    let residual = residual_join_key_filter(ctx, spec, &write_schema, mode, file_scoped).await?;
+    let equalities = bounds_equalities(ctx, spec, mode, file_scoped);
+    let source = MergeSource::settle(ctx, spec, &write_schema, &equalities).await?;
+    // PERF-04: join-key min/max bounds may be pushed onto the primary target scan when safe.
+    let residual = residual_join_key_filter(ctx, spec, &write_schema, &equalities, &source).await?;
     let scan_concurrency = scan_concurrency_from_ctx(ctx);
     let partitions = new_partition_sink();
     let scan = TargetScanStream::new(
@@ -181,6 +197,7 @@ async fn execute_merge_inner(
         snapshot_id,
         partitions,
         conflict_filter: merge_conflict_filter(spec, &table),
+        source: &source,
     };
     let result = plan_and_commit(ctx, catalog, spec, &target, &target_name, mode).await;
     let result = attempt.finish(result).await;
@@ -506,6 +523,7 @@ struct MergeTarget<'a> {
     snapshot_id: Option<i64>,
     partitions: PartitionSink,
     conflict_filter: Predicate,
+    source: &'a MergeSource,
 }
 
 fn merge_conflict_filter(spec: &MergeSpec, table: &Table) -> Predicate {
@@ -545,11 +563,13 @@ async fn plan_and_commit(
 /// Stream a SQL query as `RecordBatch` results (no full collect).
 async fn stream_sql(
     ctx: &SessionContext,
+    source: &MergeSource,
     sql: &str,
 ) -> Result<impl Stream<Item = Result<RecordBatch>> + Unpin + use<>> {
     note_logical_target_sql_pass();
-    let dataframe = ctx.sql(sql).await?;
-    dataframe.execute_stream().await
+    let state = source.state(ctx);
+    let plan = state.create_logical_plan(sql).await?;
+    source.frame_in(state, plan)?.execute_stream().await
 }
 
 /// Spark `isCardinalityCheckNeeded`: skip only a lone unconditional MATCHED DELETE.
