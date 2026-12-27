@@ -347,14 +347,58 @@ pub async fn residual_bounds_predicate(
     equalities: &[BareEquality],
 ) -> Option<Predicate> {
     let source_schema = source_schema_for_bounds(ctx, source_from_sql, source_alias).await?;
+    known_source_bounds_predicate(
+        ctx,
+        source_from_sql,
+        &source_schema,
+        write_schema,
+        equalities,
+    )
+    .await
+}
+
+pub(crate) async fn known_source_bounds_predicate(
+    ctx: &SessionContext,
+    source_from_sql: &str,
+    source_schema: &ArrowSchema,
+    write_schema: &ArrowSchema,
+    equalities: &[BareEquality],
+) -> Option<Predicate> {
     let mut predicates = Vec::new();
+    for key in int_keys(write_schema, source_schema, equalities) {
+        if let Some(predicate) = try_int_key_range_predicate(
+            ctx,
+            source_from_sql,
+            source_schema.field(key.source_index).name(),
+            &key.target_column,
+            key.width,
+        )
+        .await
+        {
+            predicates.push(predicate);
+        }
+    }
+    conjoin(predicates)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct IntKey {
+    pub(crate) source_index: usize,
+    pub(crate) target_column: String,
+    pub(crate) width: IntKeyWidth,
+}
+
+pub(crate) fn int_keys(
+    write_schema: &ArrowSchema,
+    source_schema: &ArrowSchema,
+    equalities: &[BareEquality],
+) -> Vec<IntKey> {
+    let mut keys = Vec::new();
     for equality in equalities {
         let Some(target_field) = unique_schema_field(write_schema, &equality.target_column) else {
             continue;
         };
-        let Some(source_field) =
-            unique_schema_field(source_schema.as_ref(), &equality.source_column)
-        else {
+        let Some(source_field) = unique_schema_field(source_schema, &equality.source_column) else {
             continue;
         };
         let Some(width) =
@@ -362,18 +406,38 @@ pub async fn residual_bounds_predicate(
         else {
             continue;
         };
-        if let Some(predicate) = try_int_key_range_predicate(
-            ctx,
-            source_from_sql,
-            source_field.name(),
-            target_field.name(),
+        let Ok(source_index) = source_schema.index_of(source_field.name()) else {
+            continue;
+        };
+        keys.push(IntKey {
+            source_index,
+            target_column: target_field.name().clone(),
             width,
-        )
-        .await
-        {
-            predicates.push(predicate);
-        }
+        });
     }
+    keys
+}
+
+pub(crate) fn held_bounds_predicate(
+    keys: &[IntKey],
+    ranges: &[Option<(i64, i64)>],
+) -> Option<Predicate> {
+    let predicates = keys
+        .iter()
+        .zip(ranges)
+        .filter_map(|(key, range)| {
+            let (min, max) = (*range)?;
+            match key.width {
+                IntKeyWidth::I32 => range_predicate_i32(
+                    &key.target_column,
+                    i32::try_from(min).ok()?,
+                    i32::try_from(max).ok()?,
+                )
+                .ok(),
+                IntKeyWidth::I64 => range_predicate_i64(&key.target_column, min, max).ok(),
+            }
+        })
+        .collect();
     conjoin(predicates)
 }
 

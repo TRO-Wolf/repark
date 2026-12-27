@@ -9,6 +9,7 @@ use datafusion::logical_expr::LogicalPlan;
 use datafusion::physical_plan::{ExecutionPlan, SendableRecordBatchStream};
 use datafusion::prelude::{DataFrame, SessionContext};
 
+use super::source_hold::MergeSource;
 use super::{InsertAction, InsertClause, MatchedAction, quote_ident};
 use crate::write::conform_stage::{StageRequest, StageSite, conform_stage};
 use crate::write::insert_defaults::{ColumnDefaults, column_defaults, schema_has_primitive_fill};
@@ -115,6 +116,7 @@ pub(super) fn insert_projection_with_defaults(
 
 pub(super) async fn insert_plan_checked(
     ctx: &SessionContext,
+    source: &MergeSource,
     sql: &str,
     write_schema: &ArrowSchema,
 ) -> Result<Arc<dyn ExecutionPlan>> {
@@ -147,10 +149,7 @@ pub(super) async fn insert_plan_checked(
         table: "``",
     };
     let wrapped = conform_stage(ctx, raw, &request)?;
-    ctx.execute_logical_plan(wrapped)
-        .await?
-        .create_physical_plan()
-        .await
+    source.frame(ctx, wrapped)?.create_physical_plan().await
 }
 
 fn write_targets(write_schema: &ArrowSchema) -> Vec<(String, DataType)> {
@@ -194,22 +193,24 @@ fn validate_insert_store_assignment(
 
 pub(super) async fn update_stream_checked(
     ctx: &SessionContext,
+    source: &MergeSource,
     sql: &super::MergeSql<'_>,
     rewrite_sql: &str,
     write_schema: &ArrowSchema,
 ) -> Result<SendableRecordBatchStream> {
     let plan = update_rows_checked(ctx, sql, rewrite_sql, write_schema).await?;
-    ctx.execute_logical_plan(plan).await?.execute_stream().await
+    source.frame(ctx, plan)?.execute_stream().await
 }
 
 pub(super) async fn rewrite_plan_checked(
     ctx: &SessionContext,
+    source: &MergeSource,
     sql: &super::MergeSql<'_>,
     rewrite_sql: &str,
     write_schema: &ArrowSchema,
 ) -> Result<Arc<dyn ExecutionPlan>> {
     let plan = update_rows_checked(ctx, sql, rewrite_sql, write_schema).await?;
-    let mut state = ctx.state();
+    let (mut state, plan) = source.frame(ctx, plan)?.into_parts();
     let optimizer = &mut state.config_mut().options_mut().optimizer;
     optimizer.enable_round_robin_repartition = false;
     DataFrame::new(state, plan).create_physical_plan().await

@@ -165,6 +165,9 @@ MERGE unit tests. `merge/mod.rs` declares `#[cfg(test)] mod tests;`.
   (deleting the carve-out reds both).
 - `streaming_scan.rs` — streaming target-scan pins + PERF-04 residual-push + MG-1.
 - `streaming.rs` — stream write interleaving pins.
+- `source_hold.rs` — the tests of the MERGE source walk and of its hold: the `unchanging` cells,
+  `min` and `max` by type among them; a small bound that spills; spill files gone after a failure
+  and after a cancellation; an unchanging source that is not held; a source the disk cannot take.
 - `writer_metrics.rs` + `writer_metrics_truth.json` — **ICE-WRITER-METRICS-1 (2026-09-20):**
   the twelve recorded Spark 4.1.2 metrics cells (`default`, `none`, `counts`, `truncate4`,
   `full`, `col_none`, `col_nested`, `max_inferred_2`, `max_inferred_2_default_set`,
