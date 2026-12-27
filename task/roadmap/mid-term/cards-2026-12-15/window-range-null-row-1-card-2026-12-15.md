@@ -81,4 +81,92 @@ candidate's wheel, 92 values in all, set one after another in one session (numer
 set back), none changed the answer of the first statement on either door. Until the repair such a frame is right
 only on Spark. Frames that hold the current row and ROWS frames are right, as the controls above show.
 
+## Repair (2026-12-24, revised 2026-12-25)
+
+Built by the units WR1, WR2 and WR3 (`claude-opus-5-5`) in pull request #1719, against `staging` `67aea8425`. The
+class and the function list are those of the measuring unit RG0 (`review/rg0-range-frame-class.md` in the plan
+folder).
+
+**What changed.** A new analyzer rule, `refilling_frame_rescan`
+(`crates/repark-core/src/session/df_guards/window_rescan.rs`), seated just before `scalar_nullable`, takes a window
+aggregate whose accumulator retracts, when its frame can hold rows again after holding none; `sliding_frame_rescan`
+keeps its decision. That is a RANGE frame whose bounds are both PRECEDING or both FOLLOWING, the nearer one above zero
+and the far one bounded. Such a window gets a new evaluator. It keeps one sliding accumulator and builds it again from
+the frame's rows on new arrays from the bounded operator, at a frame that moved back, when a NaN or an infinity
+leaves, and when the state is not finite after a row left in a batch that holds a value beyond the reach of a BIGINT.
+When the last row with a value leaves, an aggregate whose running state is not exact starts afresh: `sum`, `avg`,
+`mean` and `try_avg` over DOUBLE and FLOAT, `avg` over integers, whose state is a DOUBLE sum, the variance family,
+`min` and `bit_xor` take a new state, and the frame, which then holds no value, is not read again. A filtered `max`,
+whose state keeps rows without a value, is built again from the frame's rows. `count`, and `sum` over integers and
+decimals, keep their state. A probe decides this once for each window expression, and again only on a thread that asks
+before the first decision is kept: it gives the sliding accumulator 1E16 and 1, takes them out one at a time, and
+compares what it answers then with a fresh accumulator. A state of floats keeps a residue there; an exact state does
+not. A frame that holds no row answers what the aggregate answers over no rows. The FILTER mask applies to the rows
+that leave as to the rows that enter. Aggregates that cannot retract keep the per-row re-scan. These answer RG0's O1
+to O4 (NaN, `min`, `bit_xor`, the variance family) for frames of the class, and the residue of a cancellation that
+survived a frame without values at the pull request's second head (the second review's N1).
+
+**Why not the plain re-scan.** RG0's release-wheel timings put the per-row re-scan at 1.575 times the processor time
+at 1,000 rows a frame and 5.95 times at 10,000 (`try_sum` against `sum`), above the bar of 1.10.
+
+**The pin.** The statement pinned as `DEPARTURES` in `windows.rs` moved to `EMPTY_BETWEEN` in `window_answers.rs`,
+among the frames that answer as Spark. Today's route and the bridged plan both answer 2.5, 4, 4, 9, 2.5, 7, 13, NULL.
+The pin of the second shape of WINDOW-FRAME-FOLLOWING-1 (`window_temporal_range.rs`, 1 to 2 days FOLLOWING) holds
+Spark's 30, NULL, 90, NULL, NULL.
+
+**Results.** On the CI wheel of the final head's product code, against Spark 4.1.2 in both ANSI modes: the second
+review's minimal case (1E16, 1, eight NULLs, 5, 7) answers 5, 12 and 7 at its last three rows on both doors, and the
+row INSERT stores reads back in Spark as the same; the review's 366 rows per mode on the Spark door and 319 on the
+native door that the second head lost are right again. A residue cell for every aggregate the rule can wrap and every
+input type it can meet leaves 74 wrong rows on the Spark door and 59 on the native door, the rows the first head left
+too, where the second head had 170 and 110. Among them are F2's rows in what INSERT, CTAS and MERGE store on the Spark
+door, read back by Spark; the native door stores by INSERT and refuses CTAS into Iceberg and MERGE by name, as the
+base does. The Python cells that store a residue of 1048576 and 0.3 by INSERT, CTAS and MERGE on the Spark door,
+recorded on Spark, store Spark's rows within one part in a billion; on the second head's CI wheel they fail. In the
+first review's differential no cell that the base or an earlier head answered as Spark answers otherwise, and the
+cells move as at the second head: 882 repaired on the Spark door with ANSI on, 886 with it off, 511 on the native
+door. The lane's own checks (the kit's 24 cells, RG0's 1,295 cells and the 50,000-row differential) ran on the second
+head and were not run again. On GitHub's release wheels, in 24 pairs, the processor time against the base is 0.966 to
+1.026 for the first review's (a) and (b), 0.995 to 1.007 for `count` and `sum` over BIGINT and DECIMAL where the
+valued count falls to zero at every second row, 0.971 and 0.989 over an input sorted the other way, and 0.992 to 1.002
+over 1,000,000 partitions of 5 rows (1.022 in a second block); `sum` with FILTER there costs 1.060 (and 1.045 in a first block), spread over the
+wrapper's FILTER path in a profile, and not cured here. Where the answer needs the restart it is 1.089 for `sum` over
+DOUBLE, 1.080 for `avg` over DOUBLE, 1.081 for `avg` over BIGINT, 1.070 for `var_pop`, a price the orchestrator
+accepted on 25 December, and 1.067 for `min`, where the base answers wrong; against the first head the DOUBLE `sum`
+and `avg` and `var_pop` cost 0.928 to 0.964 (12 pairs). Over frames that keep a value, `sum`, `avg` and `var_pop` over
+DOUBLE are 0.976 to 1.005 of the base (12 pairs), and over 1,000,000 partitions of 5 rows the decision once for each
+expression took 26 to 31 % off the second head.
+
+**The third review, on the final head.** It measured against GitHub's release build of `ac6f6498d`, the code this
+repair merges onto; the figures above are against `0333c31d4`, whose own times moved by 3 to 4 % between that
+review's blocks. Where the base answers right and nothing restarts: 1.03 to 1.04 for `sum`, `avg` and `var_pop` over
+frames that keep a value, and 1.06 for `sum` with FILTER over 1,000,000 partitions of 5 rows. Where a restart is
+taken: 1.08 to 1.10 on four statements of that review, and 1.11 to 1.12 for `sum` and `avg` over floats when every
+second frame holds no value. The orchestrator accepted these on 25 December as the price of the fix: only a frame
+of this class pays them, and no committed reference workload holds one. The same review found that the restart
+moves which rows F2 hits; card WINDOW-MOVING-FRAME-STATE-1 has the counts.
+
+**Left.** F2: a retracting float accumulator cancels while values stay in the frame. `sum` and `avg` over DOUBLE keep
+the residue of a large value that left: over 1E16, 1 and NULLs, the frame that holds only the 1 answers 0.0 where
+Spark answers 1.0, and the variance and regression accumulators drift. The repair above ends that residue once the
+frame holds no value; it does not end it while a value stays. `array_agg`'s empty value and NULL elements (O7, O8),
+`corr`'s NULL for NaN (O6), `var_pop` of a single NaN (O5) and the refusal gaps (O9, O10) are RG0's other causes and
+are not repaired here. The second review's older findings stand: the native door wraps a DECIMAL `sum` past its type
+whatever the ANSI setting (X4); `i DIV 5` inside a nested subquery under a window fails to parse on the Spark door
+(X5); `variance`, `first`, `last`, `any_value`, `every`, `some`, `std`, `kurtosis` and `mode` do not resolve there
+(X6); interval averages and sums fail or answer wrong (X7); and the Spark door answers an aggregate with FILTER in a
+window, which Spark refuses (X8). Frames outside the class keep O1 to O5. `sum(DISTINCT x)` over a DOUBLE in a frame
+of the class now answers where it failed with an execution error; Spark refuses it by name. Two findings of the unit
+have cards of 25 December: a DAY bound over a TIMESTAMP key is 24 hours on RePark and a calendar day on Spark, so New
+York's daylight-saving change moves frames, also frames that hold the current row
+([card](../cards-2026-12-25/window-range-day-bound-zone-1-card-2026-12-25.md)); and the retracting variance and
+regression accumulators drift on every sliding frame
+([card](../cards-2026-12-25/window-moving-frame-state-1-card-2026-12-25.md)).
+
+The sentence above, "Frames that hold the current row and ROWS frames are right", holds only without NULL values (O2
+to O4), without NaN (O1) and without that drift.
+
+**To undo.** Revert the pull request's commits. That brings back the rows of the last frame that held rows after a
+frame that held none, in what a query reads and in what INSERT, CTAS and MERGE store.
+
 Up: [map.md](map.md).

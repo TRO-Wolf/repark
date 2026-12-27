@@ -57,8 +57,15 @@ Spark's own formulas gives Spark's bits in a model that reproduces today's build
 accumulators it gives 52 % to 94 % of them. A running state that starts afresh (when a value that is not finite
 or far larger than the rest leaves, when the state is not finite, when no value is left) leaves no NaN, wrong
 sign or stale value in that model and agrees with Spark to 1e-9, to 1e-12 for `sum` and `avg`; it does not bound
-the drift over a long partition by itself. The evaluator of #1719, which works that way for its own frames,
-measured at most 1.7 % over today's path.
+the drift over a long partition by itself. The evaluator of #1719 restarts for its own frames when no value is
+left, when a NaN or an infinity leaves and when its state is not finite, but not when a value far larger than the
+rest leaves. Its third review measured its restarts at 1.08 to 1.12 of today's path.
+
+**What #1719 changes for this class.** Its restart moves which rows the residue hits. At its third review, in six
+cells over a partition of 120,000 rows, 143,248 rows for each door and ANSI mode moved onto Spark's answer and 36
+moved off it; all 36 are wrong on `staging` too. In one cell, an outer `sum` over inner sums of 1e16 scale, 1,840
+rows moved onto Spark's answer and 6 moved off it that `staging` had right. The orchestrator accepted these rows on
+25 December: they are rows of this card's class, and its repair replaces the state they come from.
 
 ## Decision
 
