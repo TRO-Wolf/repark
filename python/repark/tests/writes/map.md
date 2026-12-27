@@ -70,6 +70,7 @@ FACADE-TESTS-LAYOUT-1 (2026-10-19); rules in
 - [test_merge_into.py](test_merge_into.py) — R-MERGEINTO — ``DataFrame.mergeInto`` builder lowers to existing SQL MERGE.
 - [test_merge_scan_prune_semantics.py](test_merge_scan_prune_semantics.py) — MERGE scan-prune / residual-probe hardening — M1, M5, M6, M7 (r1 / r2 / r3 / r11).
 - [test_merge_semantics_audit.py](test_merge_semantics_audit.py) — MERGE-audit corpus — green pins for gap-map holes verified in the MERGE audit.
+- [test_merge_source_once.py](test_merge_source_once.py) — MERGE reads its source once: each source-once case runs on the Spark door in merge-on-read and copy-on-write, ANSI on and off, and must meet the bar that Spark's recording meets; the four held sources that meet it today; the build-time and runtime refusals of `repark.merge.max-source-fraction`.
 - [test_merge_store_assign.py](test_merge_store_assign.py) — MERGE INSERT/UPDATE ANSI store-assignment gate (audit M9 / BL-4, repros r13b/r13c).
 - [test_mw9_delete_granularity.py](test_mw9_delete_granularity.py) — MW-9: facade Spark `.sql()` honors `write.delete.granularity`.
 - [test_partition_value_audit.py](test_partition_value_audit.py) — Write-path partition-key VALUE audit — CTAS + INSERT vs live Spark 4.1.2 + Iceberg.
@@ -107,7 +108,9 @@ FACADE-TESTS-LAYOUT-1 (2026-10-19); rules in
 - [_record_ice_write_options_2_oracle.py](_record_ice_write_options_2_oracle.py) — Follow-up Spark probes for ICE-WRITE-OPTIONS-1 (appends cells P2-* to the fixture).
 - [_record_ice_write_options_3_oracle.py](_record_ice_write_options_3_oracle.py) — Snapshot-property collision cells for ICE-WRITE-OPTIONS-1 (appends COLL-* to the fixture).
 - [_record_ice_write_options_rp_1.py](_record_ice_write_options_rp_1.py) — Record Spark 4.1.2's answers for ICE-WRITE-OPTIONS-RP-1 — caller summary on replace commits.
+- [_merge_source_once_cases.py](_merge_source_once_cases.py) — the source-once corpus: MERGE statements over a source read through LIMIT, ties, order-dependent aggregates, clocks, SQL and DataFrame view replacements and a NaN-keyed group, with their set-up steps and the `judge` that scores one run.
 - [_record_merge_differential_goldens.py](_record_merge_differential_goldens.py) — Record mode for the MERGE INTO differential corpus — re-derive Spark halves from live Iceberg.
+- [_record_merge_source_once.py](_record_merge_source_once.py) — Record mode for the source-once corpus: runs each case 20 times on Spark 4.1.2 in merge-on-read, ANSI on and off, and writes `merge_source_once_spark.json`; named cases re-record only into an existing file.
 - [_record_partition_value_goldens.py](_record_partition_value_goldens.py) — Record mode for the V-4 partition-value corpus — re-derive every Spark half from live Iceberg.
 - [_record_write_body_carriers_1_main.py](_record_write_body_carriers_1_main.py) — Record main's answers for CTAS statements whose body is a write, and the wrappers.
 - [_record_write_body_carriers_1_spark.py](_record_write_body_carriers_1_spark.py) — Record live Spark 4.1.2 answers for CTAS statements whose body is a write.
@@ -126,6 +129,7 @@ FACADE-TESTS-LAYOUT-1 (2026-10-19); rules in
 - [ice_wap_branch_1_spark_oracle.json](ice_wap_branch_1_spark_oracle.json) — Spark oracle (27 cells) read by `test_ice_wap_branch_1.py`; re-derived by `_record_ice_wap_branch_1_oracle.py`.
 - [ice_write_df_1_spark_oracle.json](ice_write_df_1_spark_oracle.json) — The U7 writer oracle: recorded scoreboard observations and each probe shape's measured error or state; read by the `test_ice_write_df_*.py` files and `test_io_bucket_cluster_1.py`.
 - [ice_write_options_1_spark_oracle.json](ice_write_options_1_spark_oracle.json) — Spark oracle (52 cells) read by `test_ice_write_options_1.py`; re-derived by the three `_record_ice_write_options_*_oracle.py` recorders.
+- [merge_source_once_spark.json](merge_source_once_spark.json) — Spark 4.1.2 answers for the source-once cases read by `test_merge_source_once.py`: each case under ANSI on and off with its SQL and 20 run verdicts; re-derived by `_record_merge_source_once.py`.
 - [u8_write_sql_spark_oracle.json](u8_write_sql_spark_oracle.json), [u8_write_sql_nested_spark_oracle.json](u8_write_sql_nested_spark_oracle.json) — Spark oracles read by `test_ice_write_sql_1.py`.
 
 ## Path expressions

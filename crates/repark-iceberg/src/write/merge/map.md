@@ -234,6 +234,12 @@ MERGE records an overwrite. Native MERGE skips empty changes.
   after a proven refusal only: a `CatalogCommitConflicts` from the catalog, or a failure before the
   request. A failed delete warns and never masks the error of the statement. Pins:
   `tests/occ_conflict.rs` (M14), `tests/commit_unknown.rs`, `../row_level_failure_tests.rs`.
+- `source_hold.rs` — the MERGE source of a statement: `MergeSource::settle` asks `unchanging`
+  whether the analyzed source plan can change (a leaf that is not an Iceberg provider or a memory
+  table counts only if its own plan is unchanging; `min` and `max` are exempt only over types
+  whose answer cannot depend on row order), and a changing source is held in `SourceHold`, which
+  keeps batches in memory up to the merge-source byte bound and spills the rest of a partition to
+  a temp file; `frame_in` and `schema` give the arms the source's frame and schema.
 - `not_matched_by_source.rs` — **DML-A:** `WHEN NOT MATCHED BY SOURCE` types, SQL
   fragments, pinned branch file listing, MOR work SQL. COW rewrite applies the arm
   through `rewrite_column` ELSE / combined DELETE.
