@@ -18,6 +18,7 @@ mod occ_scoped_insert;
 mod parallel_write;
 mod partition_sink;
 mod promoted_scan;
+mod source_hold;
 mod streaming;
 mod streaming_scan;
 mod writer_metrics;

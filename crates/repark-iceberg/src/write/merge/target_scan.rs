@@ -18,47 +18,62 @@ use iceberg::spec::Struct;
 use iceberg::table::Table;
 use tracing::Instrument;
 
+use super::source_hold::MergeSource;
 use super::{
     MergeMode, MergeSpec, conform_scan_batch, iceberg_err, not_matched_by_source,
     note_residual_push,
 };
 use crate::write::file_scoped_rewrite::filter_tasks_to_allowlist_nonempty;
 use crate::write::scan_prune::{
-    bare_equalities_from_on, residual_bounds_predicate, scan_pruning_from_ctx,
+    BareEquality, bare_equalities_from_on, held_bounds_predicate, known_source_bounds_predicate,
+    scan_pruning_from_ctx,
 };
 
 type PlannedFileTasks = Arc<futures::lock::Mutex<Option<Arc<Vec<FileScanTask>>>>>;
+
+pub(crate) fn bounds_equalities(
+    ctx: &SessionContext,
+    spec: &MergeSpec,
+    mode: MergeMode,
+    file_scoped_rewrite: bool,
+) -> Vec<BareEquality> {
+    if !scan_pruning_from_ctx(ctx) {
+        return Vec::new();
+    }
+    if not_matched_by_source::is_present(spec) {
+        return Vec::new();
+    }
+    // COW full-target rewrite must not residual-filter the primary, or unmatched survivors drop.
+    if matches!(mode, MergeMode::CopyOnWrite) && !file_scoped_rewrite {
+        return Vec::new();
+    }
+    bare_equalities_from_on(&spec.on_sql, &spec.target_alias, &spec.source_alias)
+}
 
 /// PERF-04: residual join-key bounds.
 pub(crate) async fn residual_join_key_filter(
     ctx: &SessionContext,
     spec: &MergeSpec,
     write_schema: &SchemaRef,
-    mode: MergeMode,
-    file_scoped_rewrite: bool,
+    equalities: &[BareEquality],
+    source: &MergeSource,
 ) -> Result<Option<Predicate>, DataFusionError> {
-    if !scan_pruning_from_ctx(ctx) {
-        return Ok(None);
-    }
-    if not_matched_by_source::is_present(spec) {
-        return Ok(None);
-    }
-    // COW full-target rewrite must not residual-filter the primary, or unmatched survivors drop.
-    if matches!(mode, MergeMode::CopyOnWrite) && !file_scoped_rewrite {
-        return Ok(None);
-    }
-    let equalities = bare_equalities_from_on(&spec.on_sql, &spec.target_alias, &spec.source_alias);
     if equalities.is_empty() {
         return Ok(None);
     }
-    let residual = residual_bounds_predicate(
-        ctx,
-        &spec.source_from_sql,
-        &spec.source_alias,
-        write_schema.as_ref(),
-        &equalities,
-    )
-    .await;
+    let residual = match source.held_bounds() {
+        Some((keys, ranges)) => held_bounds_predicate(keys, ranges),
+        None => {
+            known_source_bounds_predicate(
+                ctx,
+                &spec.source_from_sql,
+                source.schema(),
+                write_schema.as_ref(),
+                equalities,
+            )
+            .await
+        }
+    };
     if residual.is_some() {
         note_residual_push();
     }
