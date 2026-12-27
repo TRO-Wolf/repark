@@ -2614,6 +2614,14 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
   (`59d104d9`). The key `repark.changelog.max-source-fraction` (0.0625) is read at build; bound-
   ledger clause C-003 holds it. Carried on the format-v2 label (ICE-V2-LABEL-1).
 
+#### MERGE-SOURCE-HELD — DATED ROW 2026-12-25: a MERGE holds a source that can change under a bound of the pool and spills above it
+
+- **repark** — a MERGE whose source can change between two reads evaluates it once and holds its rows for every pass. The hold keeps the rows in memory up to `repark.merge.max-source-fraction` (default 0.10) times the memory pool's size and spills the rest through the runtime's disk manager; with the disk manager off it refuses in the family's text. The key is set when the session is built: a runtime `conf.set` of it refuses as build-time, as for the three keys above. Key 0 means no bound, and a pool with no finite limit means no bound. The hold is not charged to the pool, so it sits beside the pool, and each MERGE has a bound of its own.
+- **Apache Spark** — a merge-on-read MERGE reads its source once in one join and spills in execution memory; it has no such key.
+- **Pin** — `crates/repark-iceberg/src/write/resource_bound.rs` (`the_merge_source_bound_is_a_tenth_of_the_pool_and_reads_its_key`), `crates/repark-iceberg/src/write/merge/tests/source_hold.rs` (the spill under a small bound, the files gone after success, failure and cancellation, the refusal with the disk manager off) and `python/repark/tests/writes/test_merge_source_once.py` (set at build, refused at runtime, an invalid fraction refused at build).
+- **Rationale** — DATED ROW 2026-12-25: the fourth key of the family. A source that provably cannot change is not held and is not bounded by this key.
+- **Status as of 2026-12-25:** in the draft pull request #1726, not merged.
+
 #### ICE-RESOURCE-BOUND-1-CTX-LESS — DATED ROW 2026-10-26: the ctx-less public Rust APIs carry no pool and so no bound
 
 - **repark** — the public Rust functions `append`, `write_data_files`, `write_data_files_from_stream`, `write_partitioned_data_files` and `write_partitioned_data_files_from_stream` build `WriteConcurrency::default()`, which has no pool, so the ordered-input bound never fires through them. The `_with_concurrency` variants carry whatever bound the caller resolved.

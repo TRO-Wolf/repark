@@ -281,6 +281,7 @@ _RESOURCE_BOUND_KEYS_LOWER: frozenset[str] = frozenset(
         "repark.write.ordered.max-input-fraction",
         "repark.merge.mor.max-updated-fraction",
         "repark.changelog.max-source-fraction",
+        "repark.merge.max-source-fraction",
     )
 )
 

@@ -145,6 +145,11 @@ that module's child. See [../map.md](../map.md).
   floors (`-0.5 s → -1`). Its second pin is the honest negative: a bare session still returns the
   raw nanosecond tick (`-1800000000000`), correct for that profile.
 
+- `merge_source_once.rs` — MERGE reads its source once: the ten clause shapes on both doors and in
+  both table modes (38 cells, `Star` not on the native door), one clock read per statement, an
+  unheld Iceberg source read at one snapshot per pass on a session with a small memory bound, and
+  a temp view replaced after an inner view was made, over SQL and DataFrame inner views.
+
 ## Pointers
 
 - Up: [../map.md](../map.md)
