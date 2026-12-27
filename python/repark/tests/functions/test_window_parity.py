@@ -144,12 +144,6 @@ TEMPORAL_NULL_TS_SQL = f"FROM {TEMPORAL_NULL_TS_VIEW}"
 # the budget test can name-gate the family.
 TEMPORAL_FAMILY = "temporal_range"
 
-# Named so every temporal disclosure cites the same follow-up rather than inventing per-row IDs.
-FIX_G5B = (
-    "the temporal-RANGE residual follow-up (G5b ledger task/g5b-temporal-range-ledger.md "
-    "section 6 handoff; each row names the exact spelling or bound class it is waiting on)"
-)
-
 
 # Row shape
 
@@ -998,15 +992,12 @@ ROWS: list[WindowRow] = [
             [("id", pa.int64(), True), ("s", pa.int64(), True)],
             {"id": [1, 2, 3, 4, 5], "s": [30, None, 90, None, None]},
         ),
-        _table(
-            [("id", pa.int64(), True), ("s", pa.int64(), True)],
-            {"id": [1, 2, 3, 4, 5], "s": [30, None, 120, None, None]},
-        ),
-        "DISCLOSURE (value): a frame entirely in the FUTURE (both bounds FOLLOWING). For id 3 "
-        "the frame is (ts+1d, ts+2d] = ids 4 and 5 -> Spark 90; repark answers 120, i.e. it also "
-        "counts the current row, which is OUTSIDE its own frame. Silent: no error, a plausible "
-        "number. W-4 re-verified (DF 54.1.0 still 120; sqlparser 0.62 `WindowFrame` is "
-        "`// TBD: EXCLUDE`; plan rewrite strands names; no Cargo.lock bump). Flipped by " + FIX_G5B,
+        None,
+        "EQUALITY (WR1, #1719): a frame entirely in the FUTURE (both bounds FOLLOWING). For id 3 "
+        "the frame is (ts+1d, ts+2d] = ids 4 and 5 -> Spark 90. Was a disclosure: repark "
+        "answered 120, because DataFusion 54.1's sliding path kept the rows of the last frame "
+        "that held rows after the empty frame of id 2. The analyzer rule sliding_frame_rescan "
+        "now evaluates a RANGE frame wholly before or after the current row itself.",
     ),
     WindowRow(
         "temporal_range_interval_bound_over_int_key",
@@ -1253,14 +1244,8 @@ def test_window_row_set_covers_gap_budgets() -> None:
         assert any(needle in name for name in temporal_names), (
             f"temporal-RANGE family is missing coverage for {needle!r}"
         )
-    # The family must keep BOTH halves: working-path equalities and recorded residuals. An edit
-    # that deletes either side would leave the claim unbacked or the divergences unrecorded.
     assert sum(row.is_equality() for row in temporal) >= 8, (
         "temporal-RANGE family must keep >=8 equality rows (the working interval-bounded path)"
-    )
-    assert sum(row.is_disclosure() for row in temporal) >= 1, (
-        "temporal-RANGE family must keep >=1 recorded residual divergence "
-        "(R4 following-to-following; R1/R5 flipped by W-4; R2/R3 flipped by Y-1)"
     )
 
     # Row-shape well-formedness.

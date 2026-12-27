@@ -291,7 +291,27 @@ pub(super) const AGGREGATES: [Answer; 5] = [
     },
 ];
 
-pub(super) const FRAMES: [Answer; 4] = [
+pub(super) const EMPTY_BETWEEN: Answer = Answer {
+    sql: concat!(
+        "SELECT i, sum(d) OVER (ORDER BY o DESC NULLS FIRST RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING) AS r1, sum(d) OVER (ORDER BY o RANGE BETWEEN UNBOUNDED PRECEDING AND 1 FOLLOWING) AS r2 FROM ",
+        w!()
+    ),
+    outcome: "bridged",
+    names: &["i", "r1", "r2"],
+    types: &["int", "double", "double"],
+    spark: &[
+        "1|2.5|11.5",
+        "2|4.0|11.5",
+        "3|4.0|11.5",
+        "4|9.0|24.5",
+        "5|2.5|11.5",
+        "6|7.0|7.0",
+        "7|13.0|15.5",
+        "8|NULL|24.5",
+    ],
+};
+
+pub(super) const FRAMES: [Answer; 5] = [
     Answer {
         sql: concat!(
             "SELECT i, sum(b) OVER (ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS a1, sum(b) OVER (ORDER BY i ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS a2, sum(b) OVER (ORDER BY i ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS a3, sum(b) OVER (ORDER BY i ROWS BETWEEN 1 FOLLOWING AND 2 FOLLOWING) AS a4, count(b) OVER (ORDER BY i ROWS BETWEEN 2 PRECEDING AND 1 PRECEDING) AS a5 FROM ",
@@ -362,6 +382,7 @@ pub(super) const FRAMES: [Answer; 4] = [
             "8|NULL|9",
         ],
     },
+    EMPTY_BETWEEN,
 ];
 
 pub(super) const PLACES: [Answer; 4] = [

@@ -3,8 +3,12 @@ use std::collections::HashSet;
 use repark_bridge_datafusion::NAMINGS;
 use repark_core::TempViewSession;
 
-use super::fixture::{Answer, Fixture, attempt, expect, fixture, mismatches, refused, rows};
-use super::window_answers::{AGGREGATES, FRAMES, OFFSETS, PLACES, RANKING, VALUES, w};
+use super::fixture::{
+    Answer, Fixture, attempt, expect, fixture, fixture_with, mismatches, refused, rows,
+};
+use super::window_answers::{
+    AGGREGATES, EMPTY_BETWEEN, FRAMES, OFFSETS, PLACES, RANKING, VALUES, w,
+};
 use crate::write_options::StatementWriteOptions;
 
 pub(super) type Pin = Result<&'static [&'static str], &'static str>;
@@ -16,44 +20,6 @@ pub(super) struct Pinned {
     pub(super) today: Pin,
     pub(super) bridged: Pin,
 }
-
-const DEPARTURES: [Pinned; 1] = [Pinned {
-    sql: concat!(
-        "SELECT i, sum(d) OVER (ORDER BY o DESC NULLS FIRST RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING) AS r1, sum(d) OVER (ORDER BY o RANGE BETWEEN UNBOUNDED PRECEDING AND 1 FOLLOWING) AS r2 FROM ",
-        w!()
-    ),
-    outcome: "bridged",
-    spark: Ok(&[
-        "1|2.5|11.5",
-        "2|4.0|11.5",
-        "3|4.0|11.5",
-        "4|9.0|24.5",
-        "5|2.5|11.5",
-        "6|7.0|7.0",
-        "7|13.0|15.5",
-        "8|NULL|24.5",
-    ]),
-    today: Ok(&[
-        "1|9.5|11.5",
-        "2|11.0|11.5",
-        "3|11.0|11.5",
-        "4|16.0|24.5",
-        "5|9.5|11.5",
-        "6|7.0|7.0",
-        "7|20.0|15.5",
-        "8|NULL|24.5",
-    ]),
-    bridged: Ok(&[
-        "1|9.5|11.5",
-        "2|11.0|11.5",
-        "3|11.0|11.5",
-        "4|16.0|24.5",
-        "5|9.5|11.5",
-        "6|7.0|7.0",
-        "7|20.0|15.5",
-        "8|NULL|24.5",
-    ]),
-}];
 
 const SPELLINGS: [Pinned; 3] = [
     Pinned {
@@ -274,10 +240,11 @@ async fn windows_over_aggregates_in_expressions_and_under_a_sort_answer_as_spark
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_range_frame_where_todays_route_departs_from_spark_keeps_todays_answer() {
+async fn a_range_frame_that_holds_no_row_between_two_that_do_answers_as_spark_on_todays_route() {
     let fx = fixture().await;
-    let found = pinned(&fx, &DEPARTURES).await;
-    assert!(found.is_empty(), "{}", found.join("\n"));
+    let (planned, now) = today(&fx, EMPTY_BETWEEN.sql).await;
+    assert!(planned, "{now:?}");
+    assert!(held(&now, Ok(EMPTY_BETWEEN.spark)), "{now:?}");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -299,5 +266,88 @@ async fn an_int_or_bigint_sum_or_avg_over_a_window_widens_its_argument_with_spar
 async fn a_window_the_bridge_cannot_state_or_beside_a_later_kind_stays_not_bridged() {
     let fx = fixture().await;
     let found = pinned(&fx, &KINDS).await;
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+const BIG_DECIMALS: &str = "FROM VALUES (1, CAST('60000000000000000000000000000000000000' AS DECIMAL(38,0))), (2, CAST('60000000000000000000000000000000000000' AS DECIMAL(38,0))), (3, CAST('60000000000000000000000000000000000000' AS DECIMAL(38,0))), (10, CAST(5 AS DECIMAL(38,0))) AS t(v, z)";
+
+const BIG_LONGS: &str = "FROM VALUES (1, 9000000000000000000L), (2, 9000000000000000000L), (3, 9000000000000000000L), (10, 5L) AS t(v, z)";
+
+const BEFORE: &str = "OVER (ORDER BY v RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING)";
+
+fn overflowing() -> [(String, &'static [&'static str]); 3] {
+    [
+        (
+            format!("SELECT v, sum(z) {BEFORE} AS s {BIG_DECIMALS}"),
+            &[
+                "1|NULL",
+                "2|60000000000000000000000000000000000000",
+                "3|NULL",
+                "10|NULL",
+            ],
+        ),
+        (
+            format!("SELECT v, avg(z) {BEFORE} AS s {BIG_DECIMALS}"),
+            &["1|NULL", "2|NULL", "3|NULL", "10|NULL"],
+        ),
+        (
+            format!("SELECT v, sum(z) {BEFORE} AS s {BIG_LONGS}"),
+            &[
+                "1|NULL",
+                "2|9000000000000000000",
+                "3|-446744073709551616",
+                "10|NULL",
+            ],
+        ),
+    ]
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn with_ansi_off_a_sum_or_avg_over_a_frame_beside_the_current_row_overflows_as_spark_and_stores_it()
+ {
+    let fx = fixture_with(&[("spark.sql.ansi.enabled", "false")]).await;
+    let mut found = Vec::new();
+    for (sql, spark) in overflowing() {
+        let (planned, now) = today(&fx, &sql).await;
+        if !planned || !held(&now, Ok(spark)) {
+            found.push(format!("{sql}: today {now:?}"));
+        }
+        for naming in NAMINGS {
+            let tried = attempt(&fx, &sql, naming).await;
+            if let Some(answer) = tried.answer {
+                let answer = answer.map(|(rows, _)| rows);
+                if !held(&answer, Ok(spark)) {
+                    found.push(format!("{sql}: {naming:?} {} {answer:?}", tried.outcome));
+                }
+            } else {
+                found.push(format!("{sql}: {naming:?} {}", tried.outcome));
+            }
+        }
+    }
+    let target = "ice.ns.overflowing";
+    for sql in [
+        format!("CREATE TABLE {target} (v INT, s DECIMAL(38,0)) USING iceberg"),
+        format!("INSERT INTO {target} SELECT v, sum(z) {BEFORE} {BIG_DECIMALS}"),
+    ] {
+        let collected = match fx.session.sql(&sql).await {
+            Ok(frame) => frame.collect().await.map_err(|error| error.to_string()),
+            Err(error) => Err(error.to_string()),
+        };
+        if let Err(error) = collected {
+            found.push(format!("{sql}: {error}"));
+        }
+    }
+    let stored = match fx.session.sql(&format!("SELECT * FROM {target}")).await {
+        Ok(frame) => frame
+            .collect()
+            .await
+            .map(|batches| rows(&batches))
+            .map_err(|error| error.to_string()),
+        Err(error) => Err(error.to_string()),
+    };
+    match stored {
+        Ok(stored) if stored == expect(overflowing()[0].1) => {}
+        other => found.push(format!("{target}: stored {other:?}")),
+    }
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
