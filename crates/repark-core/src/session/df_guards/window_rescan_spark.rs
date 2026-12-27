@@ -6,7 +6,7 @@ use datafusion::common::{DataFusionError, Result as DataFusionResult};
 pub(super) const UNIT_ROUNDOFF: f64 = 1.0 / 9_007_199_254_740_992.0;
 pub(super) const SUM_HUGE: f64 = 1e300;
 pub(super) const HUGE: f64 = 1e150;
-pub(super) const SPARK_DIGITS_WIDTH: usize = 200;
+pub(super) const SPARK_DIGITS_WIDTH: usize = 60;
 const SUM_BAR: f64 = 1e-12;
 const BAR: f64 = 1e-9;
 const MARGIN: f64 = 8.0;

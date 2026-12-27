@@ -551,7 +551,6 @@ impl<S: Stacked> MovingEvaluator<S> {
         range: &Range<usize>,
     ) -> DataFusionResult<Option<f64>> {
         if range.end <= range.start {
-            self.stacks.forget();
             return Ok(None);
         }
         let columns = Columns::new(self.kind, values, self.filtered)?;
