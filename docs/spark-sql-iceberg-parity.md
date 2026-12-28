@@ -16235,15 +16235,17 @@ Shared roster pin for every heading:
   exactly. `sum` is the exact sum correctly rounded; `avg` the exact sum over the count, rounded
   once; the spreads n·Σx² − (Σx)², n·Σy² − (Σy)², n·Σxy − Σx·Σy are exact, and the moments and
   pairs are finished from them in doubles with an exponent of their own, within 4 units in the
-  last place. NaN, +∞ and −∞ are counted and answer by Spark's rules, recorded from Spark 4.1.2,
-  including `regr_sxy`'s infinity while the first column's only infinity is among the frame's last
-  two rows. Spark's own order stays for `sum` and `avg` over a frame of at most 60 rows without
-  tied ORDER BY keys, where it gives Spark's bits, and for a frame holding a value above 1e300 (a
-  sum) or 1e150 (a moment or pair). Nothing else is read again. `min`, `max` and `bit_xor` keep
-  DataFusion's sliding loop and answer NULL once no valued row is left; `regr_count` answers 0
-  over a frame that holds no row. `corr` raises `DIVIDE_BY_ZERO` with ANSI on where a frame holds
-  no spread and answers NULL with it off; the native door, which has no ANSI carrier, answers
-  NULL, as its grouped and running `corr` do.
+  last place and not correctly rounded: of the 4,631,435 rows of the second review's differential
+  where such an answer differs from Spark's inside the bar, Spark's is the nearer to the exact
+  value in 286,593. NaN, +∞ and −∞ are counted and answer by Spark's rules, recorded from Spark
+  4.1.2, including `regr_sxy`'s infinity while the first column's only infinity is among the
+  frame's last two rows. Spark's own order stays for `sum` and `avg` over a frame of at most 60
+  rows without tied ORDER BY keys, where it gives Spark's bits, and for a frame holding a value
+  above 1e300 (a sum) or 1e150 (a moment or pair). Nothing else is read again. `min`, `max` and
+  `bit_xor` keep DataFusion's sliding loop and answer NULL once no valued row is left;
+  `regr_count` answers 0 over a frame that holds no row. `corr` raises `DIVIDE_BY_ZERO` with ANSI
+  on where a frame holds no spread and answers NULL with it off; the native door, which has no
+  ANSI carrier, answers NULL, as its grouped and running `corr` do.
   **What stays:**
   - Where Spark's own arithmetic rounds a spread away or keeps a sum's rounding, RePark answers
     the exact value: on the review's edge series (x = A, B, A with A = 1e9 + 2^-22, B = 1e9 +
@@ -16253,6 +16255,9 @@ Shared roster pin for every heading:
   - Over tied ORDER BY keys the order among peers is DataFusion's: a `sum` or `avg` of at most 60
     rows answers the exact sum there, not Spark's digits, and `regr_sxy`'s trailing infinity is
     not given.
+  - GROUPS frames and `FILTER (WHERE …)` on a window aggregate: Spark 4.1.2 refuses both
+    (`PARSE_SYNTAX_ERROR` for GROUPS; "Window aggregate function with filter predicate is not
+    supported yet."), and RePark's Spark door answers both from the exact state.
   - `regr_avgx` and `regr_avgy` over DECIMAL: Spark averages the decimal and rounds it to four
     more digits of scale, RePark answers a DOUBLE; on the running total too, a difference of
     result type, not of the frame's state. On the native door `avg` over DECIMAL rounds as
