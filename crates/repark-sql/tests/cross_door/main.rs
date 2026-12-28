@@ -10,6 +10,7 @@ mod local_catalog_sessions;
 mod map_struct_key_subscript;
 mod map_struct_key_subscript_2;
 mod merge_source_once;
+mod merge_source_pinned;
 mod row_level_commits;
 mod session_timestamp_type_ansi_door;
 mod session_timezone_ansi_door;

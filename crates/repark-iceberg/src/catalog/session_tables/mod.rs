@@ -27,9 +27,10 @@ pub mod statement;
 
 pub use conform::conformed;
 pub use statement::{
-    InStatement, Known, StatementGuard, StatementLoads, StatementTables, TableHandle,
-    current_statement, enter_spanning_statement, enter_statement, enter_statement_unless_open,
-    in_statement, notice, statement_of, statement_of_frame, statement_of_state,
+    InStatement, Known, PinnedStatement, StatementGuard, StatementLoads, StatementPins,
+    StatementTables, TableHandle, current_statement, enter_spanning_statement, enter_statement,
+    enter_statement_unless_open, in_statement, notice, pin_table, pin_view, pinned_statement,
+    pinned_table, pinned_view, statement_of, statement_of_frame, statement_of_state,
     stream_in_statement, take_notices, with_statement,
 };
 
@@ -304,6 +305,7 @@ fn session_catalog(
 #[derive(Debug, Clone)]
 struct Resolved {
     tables: Weak<SessionTables>,
+    guard: usize,
     catalog: String,
     ident: TableIdent,
     table: HeldTable,
@@ -349,6 +351,22 @@ impl Binding {
             .tables
             .upgrade()?
             .current(&self.resolved.catalog, &self.resolved.ident)
+    }
+
+    #[must_use]
+    pub fn current_in_statement(&self) -> Option<TableState> {
+        let guard = self.resolved.guard;
+        if let Some(pinned) = pinned_table(guard, &self.resolved.ident) {
+            return Some(TableState::Live(HeldTable(pinned)));
+        }
+        match self.current()? {
+            TableState::Live(current) => Some(TableState::Live(HeldTable(pin_table(
+                guard,
+                &self.resolved.ident,
+                current.0,
+            )))),
+            TableState::Dropped => Some(TableState::Dropped),
+        }
     }
 
     #[must_use]
@@ -424,7 +442,7 @@ pub fn rebound_clone(
 #[must_use]
 pub fn referenced_clone(provider: &Arc<dyn TableProvider>) -> Option<Arc<dyn TableProvider>> {
     let found = binding(provider).filter(|found| found.mode == BindMode::View)?;
-    let Some(TableState::Live(current)) = found.current() else {
+    let Some(TableState::Live(current)) = found.current_in_statement() else {
         return None;
     };
     let clone: Arc<dyn TableProvider> = if same_state(found.table(), current.table()) {
@@ -669,6 +687,10 @@ impl SessionTablesCatalog {
         self.guarded.handle().as_ref()
     }
 
+    fn guard(&self) -> usize {
+        Arc::as_ptr(self.guarded.handle()).cast::<()>().addr()
+    }
+
     fn recorded(&self, table: Table) -> Table {
         self.tables.record(
             &self.name,
@@ -761,17 +783,23 @@ impl Catalog for SessionTablesCatalog {
     }
 
     async fn load_table(&self, ident: &TableIdent) -> Result<Table> {
-        let refresh = REFRESHING.with(Cell::get);
-        let before = self.tables.epoch(&self.name, ident);
-        let held = HeldTable(self.inner().load_table(ident).await?);
-        self.tables
-            .observe(&self.name, ident, &held, before, refresh);
+        let held = if let Some(pinned) = pinned_table(self.guard(), ident) {
+            HeldTable(pinned)
+        } else {
+            let refresh = REFRESHING.with(Cell::get);
+            let before = self.tables.epoch(&self.name, ident);
+            let held = HeldTable(self.inner().load_table(ident).await?);
+            self.tables
+                .observe(&self.name, ident, &held, before, refresh);
+            held
+        };
         RESOLVING.with(|current| {
             if let Some(slot) = current.borrow().as_ref() {
                 let mut slot = locked(slot);
                 if slot.is_none() {
                     *slot = Some(Resolved {
                         tables: Arc::downgrade(&self.tables),
+                        guard: self.guard(),
                         catalog: self.name.clone(),
                         ident: ident.clone(),
                         table: held.clone(),

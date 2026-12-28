@@ -7,6 +7,7 @@ use datafusion::prelude::DataFrame;
 use datafusion::sql::parser::Statement as DFStatement;
 use datafusion::sql::sqlparser::ast::{CreateTable, Insert, ObjectType, Statement, TableObject};
 use repark_core::EngineContext;
+use repark_iceberg::catalog::session_tables::pinned_statement;
 use repark_iceberg::write::insert_defaults;
 use repark_iceberg::write::predicate_dml::subquery_where::refuse_dml_subquery_predicate;
 
@@ -111,6 +112,7 @@ async fn execute_time_travelled(
         // DataFusion's parser extensions use the delegated plan path.
         return delegate(cx, sql, None, None).await;
     };
+    refusals::refuse_dml_column_aliases(&statement)?;
     let rewrite = match insert_defaults::insert_target(&statement) {
         Some((catalog_name, ident)) => match cx.catalogs.get(&catalog_name) {
             Some(catalog) => {
@@ -313,8 +315,9 @@ async fn commit_identity_dml(
     allowed.spec.case_insensitive = false;
     guards::refuse_mor_multi_spec_dml(cx, statement).await?;
     let handle = schema_ddl::catalog_handle(cx.catalogs, &allowed.catalog_name)?;
-    repark_iceberg::write::predicate_dml::execute_predicate_dml(cx.ctx, handle, &allowed.spec)
-        .await?;
+    let statement =
+        repark_iceberg::write::predicate_dml::execute_predicate_dml(cx.ctx, handle, &allowed.spec);
+    pinned_statement(Some(&allowed.spec.target), statement).await?;
     cx.ctx.read_empty()
 }
 
