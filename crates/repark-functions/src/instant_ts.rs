@@ -62,6 +62,7 @@ pub fn functions() -> Vec<Arc<ScalarUDF>> {
         crate::timestamp_ns_cast::timestamp_ns_cast_udf(true),
         crate::timestamp_ntz_cast::timestamp_ntz_cast_udf(false),
         crate::timestamp_ntz_cast::timestamp_ntz_cast_udf(true),
+        crate::timestamp_ntz_cast::fragment_timestamp_ntz_cast_udf(),
         crate::timestamp_ntz_cast::timestamp_ntz_literal_udf(),
     ]
 }
@@ -453,7 +454,7 @@ fn try_localize_date_or_ntz(value: &ColumnarValue, zone: Tz) -> Result<Option<Co
                 builder.finish().with_timezone("UTC"),
             ))))
         }
-        DataType::Timestamp(TimeUnit::Microsecond, None) => {
+        DataType::Timestamp(unit, None) if *unit != TimeUnit::Nanosecond => {
             let micros = cast(
                 array.as_ref(),
                 &DataType::Timestamp(TimeUnit::Microsecond, None),
@@ -595,10 +596,7 @@ fn rewrite_cast(
         return Transformed::yes(rewritten);
     }
     if let Expr::Cast(cast) = &expr {
-        let targeting_naive_us = matches!(
-            cast.field.data_type(),
-            DataType::Timestamp(TimeUnit::Microsecond, None)
-        );
+        let targeting_naive_us = cast.field.data_type() == &ntz_timestamp_type();
         let child_is_to_timestamp = matches!(
             cast.expr.as_ref(),
             Expr::ScalarFunction(function) if function.func.name() == "to_timestamp"
@@ -626,7 +624,9 @@ fn rewrite_cast(
                     *cast.expr.clone(),
                 ));
             }
-            if targeting_timestamp && !targeting_ns && is_wall_clock_cast_source(&source) {
+            let retyped = &source != cast.field.data_type();
+            if retyped && targeting_timestamp && !targeting_ns && is_wall_clock_cast_source(&source)
+            {
                 if let Some(literal) = spark_string_literal(&cast.expr, zone) {
                     return Transformed::yes(literal);
                 }
@@ -692,7 +692,7 @@ fn wrap_as_ltz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
 }
 
 /// `spark.sql.timestampType=TIMESTAMP_NTZ`: bare `TIMESTAMP` literals / casts become naive µs.
-fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     if let Expr::Cast(cast) = &expr {
         let targeting_naive_us = matches!(
             cast.field.data_type(),
@@ -725,10 +725,11 @@ fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
             if let Some(planned) = planned_instant_cast(cast, &source, schema, true) {
                 return Transformed::yes(planned);
             }
-            if targeting_timestamp && !targeting_ns && is_ltz_timestamp(&source) {
-                return wrap_as_ntz(*cast.expr.clone(), schema);
-            }
-            if targeting_timestamp && !targeting_ns && is_wall_clock_cast_source(&source) {
+            let wall = match &source {
+                DataType::Timestamp(unit, None) => *unit != TimeUnit::Nanosecond,
+                other => is_wall_clock_cast_source(other),
+            };
+            if targeting_timestamp && !targeting_ns && (wall || is_ltz_timestamp(&source)) {
                 return wrap_as_ntz(*cast.expr.clone(), schema);
             }
             let source_is_int_or_null = source.is_integer() || matches!(source, DataType::Null);

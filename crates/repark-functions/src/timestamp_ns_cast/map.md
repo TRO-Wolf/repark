@@ -34,12 +34,12 @@ allowed to answer NULL with ANSI off, as INSERT stores it. `tests.rs`
   nullable or string source only): fold 1 had widened both, and a required `timestamptz_ns`
   column then refused an overflow with a second sentence appended to main's text, six control
   cells of the re-verify.
-- **No nested form.** Folds 1 and 2 gave the kernel a nested form with a pairing word, a
+- **No nested form in the wall kernel.** Folds 1 and 2 gave the kernel a nested form with a pairing word, a
   layout `match`, a lineage guard and a named refusal. Three verifies found a wrong or a cut
   value in it each time, so the owner split the unit: that code is deleted, a nested
   `timestamp_ns` leaf is refused by `repark-iceberg/src/write/nested_ns_gate.rs`, and the
   design is card ICE-TSNS-NESTED-1 (`task/roadmap/mid-term/`). A `timestamptz_ns` leaf was
-  never converted by the wall kernel (control; parity row ICE-TSNS-SQL-1-R-008).
+  never converted by the wall kernel (control; parity row ICE-TSNS-SQL-1-R-008). The nested cast into nanoseconds is a separate UDF, in `nested.rs` below.
 
 - `tests.rs` — the module's `#[cfg(test)]` suite: nine fraction digits from strings, an explicit
   offset versus the session zone, malformed strings under ANSI on and off, exact microsecond
@@ -51,6 +51,8 @@ allowed to answer NULL with ANSI off, as INSERT stores it. `tests.rs`
   `an_encoded_source_gets_the_verdict_and_the_value_of_its_value_type` (ruling 92,
   2026-10-15): a dictionary and a run-end encoded instant plan to the type and convert to
   the values of the plain instant, naive and zoned kernels; an encoded integer refuses.
+- `nested.rs` — the nested cast into nanoseconds: `guard` rewrites a `CAST`, `TRY_CAST` or `arrow_cast` whose target reaches nanoseconds inside an array, struct or map to `__repark_cast_nested_timestamp_ns__` (`__repark_try_cast_nested_timestamp_ns__` for `TRY_CAST`), with the target as a literal, and `nested_timestamp_ns_cast_udf(safe)` returns that UDF. Under ANSI a nested DATE or microsecond timestamp past the nanosecond range refuses by name; without ANSI a nested DATE answers NULL, and a required leaf or a map key refuses without ANSI too.
+- `nested/tests.rs` — the `#[cfg(test)]` suite of `nested.rs`: the refusal by name under ANSI, the NULL without ANSI or under `TRY_CAST`, an in-range nested date storing what the plain cast stores, a NULL slot holding a far date neither wrapping nor refusing, and the guard's reach (only a nested cast into nanoseconds takes it).
 - `values_evidence.rs` — **WO NTZ-STORE-DOORS-1 third re-verify fold (2026-09-29, RD4-1):**
   the syntactic evidence the parent's `VALUES` widening reads per cell. `values_cell_evidence`
   peels the `Alias` / non-null wrappers, at most one planner coercion `CAST` to a naive
