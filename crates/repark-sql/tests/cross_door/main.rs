@@ -11,6 +11,7 @@ mod map_struct_key_subscript;
 mod map_struct_key_subscript_2;
 mod merge_source_once;
 mod merge_source_pinned;
+mod merge_source_roads;
 mod null_placement_door;
 mod row_level_commits;
 mod session_timestamp_type_ansi_door;
