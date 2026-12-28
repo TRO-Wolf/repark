@@ -119,7 +119,7 @@ EXPECTED_SYMBOL_HASHES = {
     "_UPDATE_PREFIX_RE": ("c4648cd4fe7322523964882afed556654dca844366eb3d9c2b556bcc968967b4"),
     "_active_session": ("42f1cae2431da56af3fdcc6c9e96134a73146a0e10492fe56a10912b8dcd4086"),
     "_apply_builder_datafusion_conf": (
-        "a45aebf3f9dbc663ea8893754b07aea6452e2d5edf769bb3488b94210cf1fad5"
+        "aaad585bd8a289de4da967874300a99b384d4552ae87beffafbbca3ef862b915"
     ),
     "_apply_permutation": ("51615a98da8a4613ffdf603ad85718ffcefadaa4af7a1bdaefbca5ddd895b1f4"),
     "_array_typecodes_supported": (
