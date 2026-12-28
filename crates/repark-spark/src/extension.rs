@@ -2,9 +2,13 @@
 
 use std::sync::Arc;
 
+use datafusion::config::{ConfigField, ConfigOptions, SqlParserOptions};
+use datafusion::execution::SessionState;
 use datafusion::logical_expr::planner::TypePlanner;
+use datafusion::logical_expr::{LogicalPlan, Statement as PlanStatement};
 use datafusion::optimizer::AnalyzerRule;
 use datafusion::prelude::{SessionConfig, SessionContext};
+use datafusion::sql::planner::NullOrdering;
 use repark_core::{SessionBuildConf, SessionExtension};
 use repark_ta::TaExtension;
 
@@ -38,6 +42,75 @@ pub(crate) fn apply_spark_float_as_decimal(mut config: SessionConfig) -> Session
 pub(crate) fn apply_spark_parser_dialect(mut config: SessionConfig) -> SessionConfig {
     config.options_mut().sql_parser.dialect = datafusion::config::Dialect::Databricks;
     config
+}
+
+pub(crate) const SPARK_NULL_ORDERING: &str = "nulls_min";
+
+pub(crate) const NULL_ORDERING_KEY: &str = "datafusion.sql_parser.default_null_ordering";
+
+pub(crate) fn apply_spark_null_ordering(mut config: SessionConfig) -> SessionConfig {
+    config.options_mut().sql_parser.default_null_ordering = SPARK_NULL_ORDERING.to_string();
+    config
+}
+
+pub(crate) fn place_declared_file_order(
+    state: &mut SessionState,
+    statement: &datafusion::sql::parser::Statement,
+) {
+    use datafusion::sql::parser::Statement as DfStatement;
+    let declared = match statement {
+        DfStatement::CreateExternalTable(_) => true,
+        DfStatement::Explain(explain) => {
+            matches!(
+                explain.statement.as_ref(),
+                DfStatement::CreateExternalTable(_)
+            )
+        }
+        _ => false,
+    };
+    if declared {
+        state
+            .config_mut()
+            .options_mut()
+            .sql_parser
+            .default_null_ordering = SqlParserOptions::default().default_null_ordering;
+    }
+}
+
+pub(crate) fn refuse_null_ordering_change(
+    state: &SessionState,
+    plan: &LogicalPlan,
+) -> datafusion::error::Result<()> {
+    let LogicalPlan::Statement(statement) = plan else {
+        return Ok(());
+    };
+    let mut options = ConfigOptions::clone(state.config().options());
+    let (variable, verb, applied) = match statement {
+        PlanStatement::SetVariable(set) => {
+            (&set.variable, "=", options.set(&set.variable, &set.value))
+        }
+        PlanStatement::ResetVariable(reset) => {
+            (&reset.variable, "reset to", options.reset(&reset.variable))
+        }
+        _ => return Ok(()),
+    };
+    let placed = options.sql_parser.default_null_ordering.as_str();
+    if applied.is_err() || matches!(NullOrdering::from(placed), NullOrdering::NullsMin) {
+        return Ok(());
+    }
+    let reached = if variable == NULL_ORDERING_KEY {
+        String::new()
+    } else {
+        format!(", which sets \"{NULL_ORDERING_KEY}\"")
+    };
+    Err(datafusion::error::DataFusionError::NotImplemented(format!(
+        "[UNSUPPORTED_FEATURE] The feature is not supported: the configuration \
+         \"{variable}\" {verb} '{}' on the Spark door{reached}. The Spark door places NULL as \
+         Spark does, first in an ascending sort key and last in a descending one, which is \
+         '{SPARK_NULL_ORDERING}'; write NULLS FIRST or NULLS LAST on a sort key to place NULL \
+         another way. The session configuration is unchanged. SQLSTATE: 0A000",
+        repark_common::redaction::mask_value_credentials(placed)
+    )))
 }
 
 fn mask_session_conf_configuration(
@@ -143,6 +216,7 @@ fn install_spark_session_conf(
         repark_functions::decimal_precision::install_pick_minimum_precision(config, session.conf)?;
     config = apply_spark_float_as_decimal(config);
     config = apply_spark_parser_dialect(config);
+    config = apply_spark_null_ordering(config);
     config = config.with_extension(Arc::new(SparkDoorSession));
     config = crate::router::door_tag::with_write_door_record(config);
     let verbatim = crate::spark_literals::escaped_string_literals_from_config_map(session.conf)?;

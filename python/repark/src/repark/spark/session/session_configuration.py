@@ -137,6 +137,12 @@ _DATAFUSION_CONF_KEY_RE = re.compile(r"^datafusion\.[A-Za-z_][A-Za-z0-9_.]*\Z")
 _DATAFUSION_RUNTIME_MEMORY_LIMIT_KEY = "datafusion.runtime.memory_limit"
 
 
+_SPARK_DOOR_NULL_ORDERING_KEY = "datafusion.sql_parser.default_null_ordering"
+
+
+_SPARK_DOOR_NULL_ORDERING = "nulls_min"
+
+
 _MEMORY_LIMIT_KEY_LOWER: frozenset[str] = frozenset(key.lower() for key in _MEMORY_LIMIT_KEYS)
 
 
@@ -144,6 +150,23 @@ def _is_datafusion_conf_key(key: str) -> bool:
     """Return whether ``key`` is a well-formed canonical ``datafusion.*`` identifier path."""
 
     return bool(_DATAFUSION_CONF_KEY_RE.match(key))
+
+
+def _is_spark_door_null_ordering_key(key: str) -> bool:
+    lowered = key.strip().lower()
+    return lowered == _SPARK_DOOR_NULL_ORDERING_KEY or lowered.startswith(
+        _SPARK_DOOR_NULL_ORDERING_KEY + "."
+    )
+
+
+def _store_config_entry(config: dict[str, str | None], key: str, value: str | None) -> None:
+    if not _is_spark_door_null_ordering_key(key):
+        config[key] = value
+        return
+    for existing in list(config):
+        if _is_spark_door_null_ordering_key(existing):
+            del config[existing]
+    config[_SPARK_DOOR_NULL_ORDERING_KEY] = _SPARK_DOOR_NULL_ORDERING
 
 
 def _looks_like_datafusion_conf_key(key: str) -> bool:
@@ -321,6 +344,9 @@ def _apply_builder_datafusion_conf(session: ReparkSession, config: dict[str, str
 
         # Build-time only: Rust already applied with_temp_file_path. A runtime SET refuses.
         if key.lower() == "datafusion.runtime.temp_directory":
+            continue
+
+        if _is_spark_door_null_ordering_key(key):
             continue
 
         runtime.set(key, value)
