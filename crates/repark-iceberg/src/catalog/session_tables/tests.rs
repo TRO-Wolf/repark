@@ -405,7 +405,7 @@ async fn a_load_older_than_a_commit_does_not_put_the_older_table_back() {
     let stale = HeldTable(bed.session.load_table(&ident()).await.expect("load"));
     let before = tables.epoch("c", &ident());
     let committed = set_property(&bed.session, "v1").await;
-    tables.observe("c", &ident(), &stale, before, false);
+    tables.observe("c", &ident(), &stale, before, false, false);
     assert_eq!(
         location(tables.current("c", &ident())),
         committed.metadata_location().map(str::to_string)
@@ -441,9 +441,10 @@ async fn a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_
 
 struct HadoopBed {
     _warehouse: TempDir,
+    _context: SessionContext,
     raw: Arc<dyn Catalog>,
     session: Arc<dyn Catalog>,
-    context: SessionContext,
+    tables: Arc<SessionTables>,
 }
 
 fn plain_creation() -> TableCreation {
@@ -488,11 +489,18 @@ async fn hadoop_bed() -> HadoopBed {
         .await
         .expect("decorated");
     context.register_catalog("c", provider);
+    let tables = context
+        .state_ref()
+        .read()
+        .config()
+        .get_extension::<SessionTables>()
+        .expect("session tables");
     HadoopBed {
         _warehouse: warehouse,
+        _context: context,
         raw,
         session,
-        context,
+        tables,
     }
 }
 
@@ -512,25 +520,16 @@ async fn written_data_commit(catalog: &dyn Catalog, table: &Table) -> Table {
     data_commit(catalog, table).await
 }
 
-fn current_location(context: &SessionContext) -> Option<String> {
-    let tables = context
-        .state_ref()
-        .read()
-        .config()
-        .get_extension::<SessionTables>()
-        .expect("session tables");
-    location(tables.current("c", &ident()))
-}
-
-fn answer_older(context: &SessionContext, older: &Table) {
-    let tables = context
-        .state_ref()
-        .read()
-        .config()
-        .get_extension::<SessionTables>()
-        .expect("session tables");
+fn answer_kept(tables: &SessionTables, older: &Table) {
     let before = tables.epoch("c", &ident());
-    tables.observe("c", &ident(), &HeldTable(older.clone()), before, false);
+    tables.observe(
+        "c",
+        &ident(),
+        &HeldTable(older.clone()),
+        before,
+        false,
+        true,
+    );
 }
 
 #[tokio::test]
@@ -552,12 +551,12 @@ async fn a_newer_state_wins_when_it_points_at_older_or_other_data() {
         Some(first_snapshot)
     );
     assert_eq!(
-        current_location(&bed.context),
+        location(bed.tables.current("c", &ident())),
         rolled.metadata_location().map(str::to_string)
     );
-    answer_older(&bed.context, &second);
+    answer_kept(&bed.tables, &second);
     assert_eq!(
-        current_location(&bed.context),
+        location(bed.tables.current("c", &ident())),
         rolled.metadata_location().map(str::to_string)
     );
     let replaced = StagedTableTransaction::begin_replace(&rolled, plain_creation())
@@ -569,35 +568,55 @@ async fn a_newer_state_wins_when_it_points_at_older_or_other_data() {
     assert_eq!(replaced.metadata().uuid(), rolled.metadata().uuid());
     assert_eq!(replaced.metadata().current_snapshot_id(), None);
     assert_eq!(
-        current_location(&bed.context),
+        location(bed.tables.current("c", &ident())),
         replaced.metadata_location().map(str::to_string)
     );
-    answer_older(&bed.context, &rolled);
+    answer_kept(&bed.tables, &rolled);
     assert_eq!(
-        current_location(&bed.context),
+        location(bed.tables.current("c", &ident())),
         replaced.metadata_location().map(str::to_string)
     );
     bed.raw.drop_table(&ident()).await.expect("drop");
-    bed.raw
+    let created_again = bed
+        .raw
         .create_table(&NamespaceIdent::new("ns".to_string()), plain_creation())
         .await
         .expect("create again");
-    let again = bed
-        .session
-        .load_table(&ident())
-        .await
-        .expect("load the new table");
-    assert_ne!(again.metadata().uuid(), replaced.metadata().uuid());
+    assert_ne!(created_again.metadata().uuid(), replaced.metadata().uuid());
     assert!(
         replaced
             .metadata()
             .metadata_log()
             .iter()
-            .any(|entry| Some(entry.metadata_file.as_str()) == again.metadata_location())
+            .any(|entry| Some(entry.metadata_file.as_str()) == created_again.metadata_location())
     );
+    answer_kept(&bed.tables, &created_again);
     assert_eq!(
-        current_location(&bed.context),
-        again.metadata_location().map(str::to_string)
+        location(bed.tables.current("c", &ident())),
+        created_again.metadata_location().map(str::to_string)
+    );
+}
+
+#[tokio::test]
+async fn a_fresh_load_follows_the_catalog_when_its_pointer_moves_back() {
+    let bed = hadoop_bed().await;
+    let created = bed.session.load_table(&ident()).await.expect("load");
+    let first = written_data_commit(bed.session.as_ref(), &created).await;
+    let second = written_data_commit(bed.session.as_ref(), &first).await;
+    let first_file = first.metadata_location().expect("a metadata file");
+    let version = first_file
+        .rsplit_once("/v")
+        .and_then(|(_, name)| name.strip_suffix(".metadata.json"))
+        .expect("a hadoop metadata file name");
+    let newest = second.metadata_location().expect("a metadata file");
+    std::fs::remove_file(newest.trim_start_matches("file://")).expect("remove the newest file");
+    let hint = format!("{}/metadata/version-hint.text", first.metadata().location());
+    std::fs::write(hint.trim_start_matches("file://"), version).expect("point the hint back");
+    let loaded = bed.session.load_table(&ident()).await.expect("load");
+    assert_eq!(loaded.metadata_location(), Some(first_file));
+    assert_eq!(
+        location(bed.tables.current("c", &ident())),
+        Some(first_file.to_string())
     );
 }
 
@@ -705,7 +724,7 @@ async fn a_refresh_that_loses_the_race_guard_still_moves_refreshed() {
     let committed = set_property(&bed.session, "v1").await;
     let raced = tables.epoch("c", &ident());
     let local = tables.local_epoch("c", &ident());
-    tables.observe("c", &ident(), &stale, before, true);
+    tables.observe("c", &ident(), &stale, before, true, false);
     assert_eq!(tables.epoch("c", &ident()), raced);
     assert_eq!(
         location(tables.current("c", &ident())),
@@ -714,7 +733,7 @@ async fn a_refresh_that_loses_the_race_guard_still_moves_refreshed() {
     let after = tables.local_epoch("c", &ident());
     assert!(after.refreshed > local.changed);
     assert_eq!(after.changed, after.refreshed);
-    tables.observe("c", &ident(), &stale, before, false);
+    tables.observe("c", &ident(), &stale, before, false, false);
     assert_eq!(tables.local_epoch("c", &ident()), after);
 }
 

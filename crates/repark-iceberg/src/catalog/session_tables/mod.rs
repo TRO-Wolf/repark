@@ -212,6 +212,7 @@ impl SessionTables {
         table: &HeldTable,
         before: u64,
         refresh: bool,
+        kept: bool,
     ) {
         let key = (catalog.to_string(), ident.clone());
         let mut seen = locked(&self.seen);
@@ -230,7 +231,7 @@ impl SessionTables {
             Some(entry)
                 if !refresh
                     && (entry.state.same_as(table.table())
-                        || entry.state.supersedes(table.table())) =>
+                        || (kept && entry.state.supersedes(table.table()))) =>
             {
                 return;
             }
@@ -836,9 +837,10 @@ impl Catalog for SessionTablesCatalog {
         } else {
             let refresh = REFRESHING.with(Cell::get);
             let before = self.tables.epoch(&self.name, ident);
+            let kept = EncryptionGuardCatalog::known(self.guarded.handle(), ident) == Some(true);
             let held = HeldTable(self.inner().load_table(ident).await?);
             self.tables
-                .observe(&self.name, ident, &held, before, refresh);
+                .observe(&self.name, ident, &held, before, refresh, kept);
             held
         };
         RESOLVING.with(|current| {

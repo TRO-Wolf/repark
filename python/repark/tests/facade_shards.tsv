@@ -712,6 +712,7 @@ python/repark/tests/writes/test_ntz_delete_zone_shift_1.py	3	3.434
 python/repark/tests/writes/test_partition_value_audit.py	3	1.321
 python/repark/tests/writes/test_pre_epoch_day_partition_1.py	3	1.770
 python/repark/tests/writes/test_profiles1_table_properties.py	2	0.308
+python/repark/tests/writes/test_read_after_own_commit.py	3	32.350
 python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py	4	1.703
 python/repark/tests/writes/test_repark_sql_update_subquery_where_1_spark_door.py	6	0.803
 python/repark/tests/writes/test_signed_zero_update_in_list_1.py	3	8.146
