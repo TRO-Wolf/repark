@@ -16118,66 +16118,69 @@ Shared roster pin for every heading:
   knob was accepted and ignored. Scope narrowed 2026-09-06 (round 2): the exactness
   claim holds on the pinned frame matrix (`FN-APPROXPCT-ORDER-1`).
 
-### WIN-SLIDE-FLOAT-1 — a moving frame's running state is not its rows: residue, NaN, ∞, cancellation and stale state, stored by INSERT — **REPAIRED 2026-12-27 (MF1); the last digit stays on frames wider than 60 rows**
+### WIN-SLIDE-FLOAT-1 — a moving frame's running state is not its rows: residue, NaN, ∞, cancellation and stale state, stored by INSERT — **REPAIRED 2026-12-27 (MF1) and 2026-12-28 (MF2): one exact running state**
 
-- **repark** — **REPAIRED 2026-12-27 (MF1).** Over every frame that is not ever-expanding, with
-  ROWS, RANGE or GROUPS bounds, with and without `FILTER` and `PARTITION BY`, on both doors,
-  float `sum` and `avg`, `avg` over integers, `var_pop`, `var_samp`, `stddev_pop`, `stddev_samp`,
-  the `regr_*` family and `corr` are evaluated by a moving-frame window of RePark's own
+- **repark** — **REPAIRED 2026-12-28 (MF2).** Over every frame that is not ever-expanding, with
+  ROWS, RANGE or GROUPS bounds, with and without `FILTER` and `PARTITION BY`, on the Spark door and
+  on the native door, float `sum` and `avg`, `try_sum` and `try_avg` over DOUBLE or FLOAT, `avg`
+  over integers, `var_pop`, `var_samp`, `stddev_pop`, `stddev_samp`, the `regr_*` family and
+  `corr` are evaluated by a moving-frame window of RePark's own
   (`crates/repark-core/src/session/df_guards/window_rescan_moving.rs`), seated by
-  `refilling_frame_rescan` after every other analyzer rule. No row is ever taken away from a
-  state: two stacks of partial states (sums started from +0.0, Welford moments and the
-  two-variable moments merged by Chan's exact formulas) answer the frame. The frame is read
-  again from its rows with Spark's own update, in Spark's order, when it holds a value that is
-  not finite or very large (above 1e300 for a sum, 1e150 for a moment), when an a-posteriori
-  bound of the answer's rounding error exceeds an eighth of the bar (1e-12 for `sum` and `avg`,
-  1e-9 otherwise), and, for `sum` and `avg`, always over a frame of at most 60 rows, where it
-  gives Spark's bits. New arrays and a frame that does not continue the one held restart the
-  stacks. `min`, `max` and `bit_xor` keep DataFusion's sliding loop and answer NULL once no
-  valued row is left; `regr_count` answers 0 over a frame that holds no row. `corr` raises
-  `DIVIDE_BY_ZERO` with ANSI on where Spark does and answers NULL with it off.
-  On MV0's matrix (DOUBLE, no FILTER, eight moving frames, fourteen functions, 554,400 rows) the
-  evaluator answers every row as its model does, bit for bit: none beyond the bound, none with a
-  named difference (NaN, sign, stale value, nonzero for 0.0); `sum` and `avg` bit-equal with
-  Spark on every frame of up to 60 rows; 330,196 rows bit-equal in all.
+  `refilling_frame_rescan`, the analyzer rule before `scalar_nullable`'s. One running state per
+  partition holds exact fixed-point sums of the column and of x·x, y·y and x·y
+  (`window_rescan_exact.rs`, `window_rescan_states.rs`): a row that leaves the frame is taken away
+  exactly. `sum` is the exact sum correctly rounded; `avg` the exact sum over the count, rounded
+  once; the spreads n·Σx² − (Σx)², n·Σy² − (Σy)², n·Σxy − Σx·Σy are exact, and the moments and
+  pairs are finished from them in doubles with an exponent of their own, within 4 units in the
+  last place. NaN, +∞ and −∞ are counted and answer by Spark's rules, recorded from Spark 4.1.2,
+  including `regr_sxy`'s infinity while the first column's only infinity is among the frame's last
+  two rows. Spark's own order stays for `sum` and `avg` over a frame of at most 60 rows without
+  tied ORDER BY keys, where it gives Spark's bits, and for a frame holding a value above 1e300 (a
+  sum) or 1e150 (a moment or pair). Nothing else is read again. `min`, `max` and `bit_xor` keep
+  DataFusion's sliding loop and answer NULL once no valued row is left; `regr_count` answers 0
+  over a frame that holds no row. `corr` raises `DIVIDE_BY_ZERO` with ANSI on where a frame holds
+  no spread and answers NULL with it off; the native door, which has no ANSI carrier, answers
+  NULL, as its grouped and running `corr` do.
   **What stays:**
-  - The last digit of `sum` and `avg` over a frame wider than 60 rows (within 1e-12 of Spark;
-    over 200 rows, 2,105 and 2,087 of 4,950 rows), and of the variance and regression families
-    over any moving frame where the stacks answer (within 1e-9).
+  - Where Spark's own arithmetic rounds a spread away or keeps a sum's rounding, RePark answers
+    the exact value: on the review's edge series (x = A, B, A with A = 1e9 + 2^-22, B = 1e9 +
+    2^-23) `var_pop` is (2/9)·2^-46, `regr_slope` and `corr` are 0, where Spark answers
+    2.368e-15, −8388608 and −0.3536. These cells differ from Spark's by more than the bar and are
+    nearer the exact value.
+  - Over tied ORDER BY keys the order among peers is DataFusion's: a `sum` or `avg` of at most 60
+    rows answers the exact sum there, not Spark's digits, and `regr_sxy`'s trailing infinity is
+    not given.
   - `regr_avgx` and `regr_avgy` over DECIMAL: Spark averages the decimal and rounds it to four
     more digits of scale, RePark answers a DOUBLE; on the running total too, a difference of
     result type, not of the frame's state. On the native door `avg` over DECIMAL rounds as
     DataFusion does, on the running total too.
   - −0.0 against 0.0 in `min`/`max` is a comparison rule, not retraction, and belongs in an
     entry of its own.
-  - Price, on GitHub's release wheels against `staging`'s, processor seconds, median of 12
-    adjacent pairs: a sum in Spark's order costs 0.70, 0.83, 0.90, 0.98 and 1.15 of `staging` at
-    30, 50, 60, 70 and 100 rows over a million rows in one partition, and 0.65, 0.71, 0.86, 0.92,
-    1.01 and 1.18 at 5, 20, 50, 60, 70 and 100 rows over 5 million rows in 100 partitions; the
-    stacks cost 0.65 for a sum and 0.75 to 0.80 for `var_pop` at 2,000 and 10,000 rows. The final
-    head's cells are in the pull request.
+  - `EXPLAIN` does not show which path a frame takes.
+  - Price: the final head's cells, on GitHub's release wheels against `staging`'s, are in the
+    pull request.
 - **Apache Spark** — `SlidingWindowFunctionFrame` (`WindowFunctionFrame.scala:422–500`)
   computes every frame afresh from its buffered rows (`processor.initialize`, `update` per
   row, `evaluate`, 492–497), with a sequential sum and `CentralMomentAgg`'s update
-  (115–120). Its error does not carry from frame to frame. *(oracle: live PySpark 4.1.2,
-  2026-12-24/25 and 2026-12-27, default settings, session zone UTC.)*
-- **Pin** — `python/repark/tests/functions/test_spark_moving_float_state_1.py`, its recorder
-  `_record_spark_moving_float_state_1.py` and oracle `spark_moving_float_state_1_spark_oracle.json`:
-  MV0's 22 statements in both ANSI modes, on the Spark door and the native door, two replaced as
-  MV0's section 9 says (`bigint/avg` with a larger BIGINT spike, `class/sum_nan` with two-row
-  K51 frames after a NaN); each fails on the base wheel and passes on MF1's. The September pin
-  `test_win_slide_1.py::test_sliding_sum_and_avg_retract_where_spark_rescans`, which held
-  today's wrong value, is now `test_a_moving_sum_and_avg_keep_the_summand_spark_keeps` and holds
-  Spark's. Rust: `crates/repark-core/src/session/df_guards/window_rescan_moving_tests.rs` and
-  `crates/repark-core/src/session/tests/window_moving.rs`.
-- **Rationale** — BACKLOG for the last digit only. Spark's bits in every frame cost 1.15 to 1.18
-  at 100 rows, 1.74 at 200 and grow with the frame; they are the owner's ruling (decided
-  2026-12-25 by the orchestrator, inside the 3 % an agent may trade: the bounded repair, and
-  Spark's bits where they cost at most 3 %). History: measured 2026-12-24/25 by MV0, a unit that
-  built nothing (raw outputs in the orchestrator's plan folder, `results/mv0`): 1,355 of 2,256
-  answered moving-frame SQL cells held a row that was not Spark's and 1,099 a row beyond 1e-9;
-  INSERT and CTAS stored 246 nonzero rows for 0.0, 346 rows wrong after a spike and 346 NaN
-  after a NaN.
+  (115–120). Its error does not carry from frame to frame, but each frame's own rounding does:
+  a spread of values equal in their leading digits is rounded away. *(oracle: live PySpark
+  4.1.2, 2026-12-24/25, 2026-12-27 and 2026-12-28, default settings, session zone UTC.)*
+- **Pin** — `python/repark/tests/functions/test_spark_moving_float_state_1.py` (MV0's 22
+  statements, both ANSI modes, both doors) and `test_spark_moving_float_state_2.py`, its recorder
+  `_record_spark_moving_float_state_2.py` and oracle `spark_moving_float_state_2_spark_oracle.json`
+  (168 cells: the native door's `corr`, the edge series against its exact values, `try_sum` and
+  `try_avg` over DOUBLE and FLOAT at 60 and 70 rows, 120 placements of NaN and ∞, 32 trailing
+  infinities of `regr_sxy`, an underflow, and a frame of 95,000 rows against its exact sum).
+  Rust: `window_rescan_running_tests.rs`, `window_rescan_exact_tests.rs` (the merge of two states
+  equals the state of their rows; a state with rows taken away equals one built afresh),
+  `window_rescan_moving_tests.rs` and `crates/repark-core/src/session/tests/window_moving.rs`.
+- **Rationale** — REPAIRED. History: MF1 (2026-12-27) answered from two stacks of float partial
+  states with a re-scan in Spark's order past an error estimate; its review found the estimate
+  was not a bound, a re-scan cliff past about 79,240 rows and the native door's `corr` raising.
+  MF2 replaced the stacks with the exact state. Measured 2026-12-24/25 by MV0, a unit that built
+  nothing (raw outputs in the orchestrator's plan folder, `results/mv0`): 1,355 of 2,256 answered
+  moving-frame SQL cells held a row that was not Spark's and 1,099 a row beyond 1e-9; INSERT and
+  CTAS stored 246 nonzero rows for 0.0, 346 rows wrong after a spike and 346 NaN after a NaN.
 
 ### WIN-RANGE-DF-1 — DataFrame-door `rangeBetween` ignored its offsets unless the ORDER BY key was BIGINT — **FIXED 2026-09-04 (WIN-SLIDE-1)**
 
