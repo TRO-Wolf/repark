@@ -79,6 +79,18 @@ pub fn same_state(seen: &Table, table: &Table) -> bool {
         && seen.metadata().last_updated_ms() == table.metadata().last_updated_ms()
 }
 
+fn supersedes(newer: &Table, table: &Table) -> bool {
+    newer.metadata().uuid() == table.metadata().uuid()
+        && table.metadata_location().is_some_and(|location| {
+            newer.metadata_location() != Some(location)
+                && newer
+                    .metadata()
+                    .metadata_log()
+                    .iter()
+                    .any(|earlier| earlier.metadata_file == location)
+        })
+}
+
 #[must_use]
 pub fn same_data(seen: &Table, current: &Table) -> bool {
     let (seen, current) = (seen.metadata(), current.metadata());
@@ -108,6 +120,13 @@ impl TableState {
     fn same_as(&self, table: &Table) -> bool {
         match self {
             Self::Live(seen) => same_state(seen.table(), table),
+            Self::Dropped => false,
+        }
+    }
+
+    fn supersedes(&self, table: &Table) -> bool {
+        match self {
+            Self::Live(seen) => supersedes(seen.table(), table),
             Self::Dropped => false,
         }
     }
@@ -208,7 +227,13 @@ impl SessionTables {
                 }
                 return;
             }
-            Some(entry) if !refresh && entry.state.same_as(table.table()) => return,
+            Some(entry)
+                if !refresh
+                    && (entry.state.same_as(table.table())
+                        || entry.state.supersedes(table.table())) =>
+            {
+                return;
+            }
             Some(entry) if !refresh => Some(entry.local),
             _ => None,
         };
@@ -248,6 +273,12 @@ impl SessionTables {
                 refreshed: entry.local.refreshed,
             },
         );
+        let state = match (seen.get(&key), state) {
+            (Some(entry), TableState::Live(table)) if entry.state.supersedes(table.table()) => {
+                entry.state.clone()
+            }
+            (_, state) => state,
+        };
         seen.insert(
             key,
             Entry {

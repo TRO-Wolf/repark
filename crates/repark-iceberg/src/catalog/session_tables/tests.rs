@@ -8,23 +8,33 @@ use iceberg::io::LocalFsStorageFactory;
 use iceberg::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
 use iceberg::spec::{NestedField, PrimitiveType, Schema, Type};
 use iceberg::table::Table;
-use iceberg::transaction::{ApplyTransactionAction, Transaction};
+use iceberg::transaction::{ApplyTransactionAction, StagedTableTransaction, Transaction};
 use iceberg::{
     Catalog, CatalogBuilder, Namespace, NamespaceIdent, Result, TableCommit, TableCreation,
     TableIdent,
 };
 use tempfile::TempDir;
+use tokio::sync::Notify;
 
 use super::*;
+use crate::catalog::builders::path_catalog;
+use crate::catalog::caches::{CatalogCaches, IcebergCacheSettings};
 use crate::write::EncryptedTableRefusal;
 
 const KEY: &str = "SEKRETKEYVAL9f3a7";
 const KEY_PROPERTY: &str = "encryption.key-id";
 
+#[derive(Debug, Default)]
+struct Gate {
+    reached: Notify,
+    open: Notify,
+}
+
 #[derive(Debug)]
 struct Counted {
     inner: Arc<dyn Catalog>,
     loads: AtomicUsize,
+    held: Mutex<Option<Arc<Gate>>>,
 }
 
 impl Counted {
@@ -104,6 +114,11 @@ impl Catalog for Counted {
     }
 
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
+        let gate = locked(&self.held).take();
+        if let Some(gate) = gate {
+            gate.reached.notify_one();
+            gate.open.notified().await;
+        }
         self.inner.update_table(commit).await
     }
 }
@@ -144,6 +159,7 @@ async fn bed_with(properties: &[(&str, &str)]) -> Bed {
     let counted = Arc::new(Counted {
         inner: raw,
         loads: AtomicUsize::new(0),
+        held: Mutex::new(None),
     });
     let namespace = NamespaceIdent::new("ns".to_string());
     counted
@@ -393,6 +409,195 @@ async fn a_load_older_than_a_commit_does_not_put_the_older_table_back() {
     assert_eq!(
         location(tables.current("c", &ident())),
         committed.metadata_location().map(str::to_string)
+    );
+}
+
+#[tokio::test]
+async fn a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_table_back() {
+    let bed = bed().await;
+    let tables = tables(&bed);
+    let base = bed.session.load_table(&ident()).await.expect("load");
+    let gate = Arc::new(Gate::default());
+    *locked(&bed.counted.held) = Some(Arc::clone(&gate));
+    let session = Arc::clone(&bed.session);
+    let commit = tokio::spawn(async move { data_commit(session.as_ref(), &base).await });
+    gate.reached.notified().await;
+    let statement = StatementTables::new();
+    let kept = in_statement(Arc::clone(&statement), bed.session.load_table(&ident()))
+        .await
+        .expect("a load while the commit is under way");
+    gate.open.notify_one();
+    let committed = commit.await.expect("the commit");
+    let again = in_statement(statement, bed.session.load_table(&ident()))
+        .await
+        .expect("the statement's next load");
+    assert_eq!(again.metadata_location(), kept.metadata_location());
+    assert_ne!(kept.metadata_location(), committed.metadata_location());
+    assert_eq!(
+        location(tables.current("c", &ident())),
+        committed.metadata_location().map(str::to_string)
+    );
+}
+
+struct HadoopBed {
+    _warehouse: TempDir,
+    raw: Arc<dyn Catalog>,
+    session: Arc<dyn Catalog>,
+    context: SessionContext,
+}
+
+fn plain_creation() -> TableCreation {
+    let schema = Schema::builder()
+        .with_schema_id(0)
+        .with_fields(vec![
+            NestedField::optional(1, "n", Type::Primitive(PrimitiveType::Int)).into(),
+        ])
+        .build()
+        .expect("schema");
+    TableCreation::builder()
+        .name("t".to_string())
+        .schema(schema)
+        .build()
+}
+
+async fn hadoop_bed() -> HadoopBed {
+    let warehouse = TempDir::new().expect("warehouse");
+    let root = warehouse.path();
+    let caches = CatalogCaches::new(IcebergCacheSettings::default());
+    let properties = HashMap::from([("metadata-naming".to_string(), "hadoop".to_string())]);
+    let raw: Arc<dyn Catalog> = Arc::new(
+        path_catalog(
+            root.to_str().expect("utf-8 path"),
+            root,
+            &caches,
+            properties,
+        )
+        .await
+        .expect("hadoop catalog"),
+    );
+    let namespace = NamespaceIdent::new("ns".to_string());
+    raw.create_namespace(&namespace, HashMap::new())
+        .await
+        .expect("namespace");
+    raw.create_table(&namespace, plain_creation())
+        .await
+        .expect("create");
+    let context = SessionContext::new_with_config(with_session_tables(SessionConfig::new()));
+    let guarded = EncryptionGuardCatalog::install(Arc::clone(&raw));
+    let (session, provider) = session_catalog_provider(&context, "c", guarded)
+        .await
+        .expect("decorated");
+    context.register_catalog("c", provider);
+    HadoopBed {
+        _warehouse: warehouse,
+        raw,
+        session,
+        context,
+    }
+}
+
+async fn written_data_commit(catalog: &dyn Catalog, table: &Table) -> Table {
+    let path = format!(
+        "{}/data/f{}.parquet",
+        table.metadata().location(),
+        table.metadata().snapshots().count()
+    );
+    table
+        .file_io()
+        .new_output(&path)
+        .expect("a data file")
+        .write(Bytes::from_static(b"x"))
+        .await
+        .expect("write the data file");
+    data_commit(catalog, table).await
+}
+
+fn current_location(context: &SessionContext) -> Option<String> {
+    let tables = context
+        .state_ref()
+        .read()
+        .config()
+        .get_extension::<SessionTables>()
+        .expect("session tables");
+    location(tables.current("c", &ident()))
+}
+
+fn answer_older(context: &SessionContext, older: &Table) {
+    let tables = context
+        .state_ref()
+        .read()
+        .config()
+        .get_extension::<SessionTables>()
+        .expect("session tables");
+    let before = tables.epoch("c", &ident());
+    tables.observe("c", &ident(), &HeldTable(older.clone()), before, false);
+}
+
+#[tokio::test]
+async fn a_newer_state_wins_when_it_points_at_older_or_other_data() {
+    let bed = hadoop_bed().await;
+    let created = bed.session.load_table(&ident()).await.expect("load");
+    let first = written_data_commit(bed.session.as_ref(), &created).await;
+    let second = written_data_commit(bed.session.as_ref(), &first).await;
+    let first_snapshot = first.metadata().current_snapshot_id().expect("a snapshot");
+    let tx = Transaction::new(&second);
+    let tx = tx
+        .manage_snapshots()
+        .rollback_to(first_snapshot)
+        .apply(tx)
+        .expect("rollback");
+    let rolled = tx.commit(bed.session.as_ref()).await.expect("roll back");
+    assert_eq!(
+        rolled.metadata().current_snapshot_id(),
+        Some(first_snapshot)
+    );
+    assert_eq!(
+        current_location(&bed.context),
+        rolled.metadata_location().map(str::to_string)
+    );
+    answer_older(&bed.context, &second);
+    assert_eq!(
+        current_location(&bed.context),
+        rolled.metadata_location().map(str::to_string)
+    );
+    let replaced = StagedTableTransaction::begin_replace(&rolled, plain_creation())
+        .await
+        .expect("stage a replace")
+        .commit(bed.session.as_ref())
+        .await
+        .expect("replace");
+    assert_eq!(replaced.metadata().uuid(), rolled.metadata().uuid());
+    assert_eq!(replaced.metadata().current_snapshot_id(), None);
+    assert_eq!(
+        current_location(&bed.context),
+        replaced.metadata_location().map(str::to_string)
+    );
+    answer_older(&bed.context, &rolled);
+    assert_eq!(
+        current_location(&bed.context),
+        replaced.metadata_location().map(str::to_string)
+    );
+    bed.raw.drop_table(&ident()).await.expect("drop");
+    bed.raw
+        .create_table(&NamespaceIdent::new("ns".to_string()), plain_creation())
+        .await
+        .expect("create again");
+    let again = bed
+        .session
+        .load_table(&ident())
+        .await
+        .expect("load the new table");
+    assert_ne!(again.metadata().uuid(), replaced.metadata().uuid());
+    assert!(
+        replaced
+            .metadata()
+            .metadata_log()
+            .iter()
+            .any(|entry| Some(entry.metadata_file.as_str()) == again.metadata_location())
+    );
+    assert_eq!(
+        current_location(&bed.context),
+        again.metadata_location().map(str::to_string)
     );
 }
 

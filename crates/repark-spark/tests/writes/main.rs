@@ -7,6 +7,7 @@ mod dml_sessions;
 mod hadoop_discovery_catalog_cells;
 mod posdel_batch_door;
 mod post_publish_outcome;
+mod read_after_own_commit;
 mod staged_publish_cleanup;
 mod store_kernel_registry;
 mod temp_view_write_target;
