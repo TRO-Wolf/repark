@@ -641,3 +641,21 @@ async fn nullif_of_maps_that_differ_by_a_date_is_refused_with_spark_class() {
         }
     }
 }
+
+#[test]
+fn a_coarse_timestamp_beside_a_date_widens_to_a_microsecond_leaf() {
+    for unit in [TimeUnit::Second, TimeUnit::Millisecond] {
+        let wall = DataType::Timestamp(unit, None);
+        let shape = super::Shape::of(&[wall.clone(), DataType::Date32]);
+        assert_eq!(shape, super::Shape::Widen(naive()), "{unit:?}");
+        assert_eq!(shape.apply(&wall), Some(naive()), "{unit:?}");
+        assert_eq!(shape.apply(&DataType::Date32), Some(naive()), "{unit:?}");
+        let instant = DataType::Timestamp(unit, Some(Arc::from("UTC")));
+        let shape = super::Shape::of(&[instant.clone(), DataType::Date32]);
+        assert_eq!(shape, super::Shape::Widen(zoned()), "{unit:?}");
+        assert_eq!(shape.apply(&instant), Some(zoned()), "{unit:?}");
+    }
+    let shape = super::Shape::of(&[zoned(), DataType::Date32]);
+    assert_eq!(shape.apply(&zoned()), None);
+    assert_eq!(shape.apply(&DataType::Date32), Some(zoned()));
+}

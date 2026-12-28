@@ -6,7 +6,7 @@ use chrono::NaiveDateTime;
 use datafusion::arrow::array::{
     Array, ArrayRef, AsArray, StringArray, StringBuilder, TimestampMicrosecondArray,
 };
-use datafusion::arrow::compute::{CastOptions, cast, cast_with_options};
+use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{
     DataType, Date32Type, Field, FieldRef, TimestampMicrosecondType,
 };
@@ -27,7 +27,9 @@ use crate::java_datetime::{
     FormatPlan, compile_java_pattern, parse_wall_or_null, plan_format_column,
 };
 use crate::session_time_zone::{SessionTimeZoneConfig, session_time_zone_from_options};
-use crate::spark_string_timestamp::{StringCastFailure, cast_columnar_strings_to_ltz};
+use crate::spark_string_timestamp::{
+    StringCastFailure, cast_columnar_strings_to_ltz, cast_strings_to_walls,
+};
 use crate::timestamp_type::spark_timestamp_type_from_options;
 
 #[must_use]
@@ -472,27 +474,12 @@ pub(crate) fn ntz_fragment_single(
 ) -> Result<ColumnarValue> {
     match input.data_type() {
         DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View => {
-            if spark_timestamp_type_from_options(args.config_options.as_ref()).is_ntz() {
-                let options = CastOptions {
-                    safe: false,
-                    ..CastOptions::default()
-                };
-                let walls = cast_with_options(input.as_ref(), &ntz_timestamp_type(), &options)?;
-                return Ok(ColumnarValue::Array(walls));
-            }
-            let zone = session_zone(args.config_options.as_ref())?;
             let failure = if tolerate {
                 StringCastFailure::Null
             } else {
                 StringCastFailure::Raise
             };
-            let instants = cast_columnar_strings_to_ltz(
-                &ColumnarValue::Array(Arc::clone(input)),
-                zone,
-                failure,
-            )?
-            .into_array(input.len())?;
-            Ok(ColumnarValue::Array(unlocalize_to_walls(&instants, zone)?))
+            Ok(ColumnarValue::Array(cast_strings_to_walls(input, failure)?))
         }
         _ => ntz_single(input, args, tolerate),
     }

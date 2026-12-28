@@ -61,6 +61,34 @@ fn localized_instant(expr: &Expr, schema: &DFSchema) -> Option<Expr> {
     crate::zone_seam::seam_call(*cast.expr.clone(), cast.field.data_type(), false)
 }
 
+pub(crate) fn instant_date_trunc(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+    let Expr::ScalarFunction(function) = &expr else {
+        return Transformed::no(expr);
+    };
+    let walled = function.args.get(1).is_some_and(|value| {
+        value.get_type(schema).is_ok_and(|data_type| {
+            matches!(data_type, DataType::Timestamp(unit, None) if unit != TimeUnit::Nanosecond)
+        })
+    });
+    if function.func.name() != "date_trunc" || function.args.len() != 2 || !walled {
+        return Transformed::no(expr);
+    }
+    let wall = DataType::Timestamp(TimeUnit::Microsecond, None);
+    let Ok(walls) = function.args[1].clone().cast_to(&wall, schema) else {
+        return Transformed::no(expr);
+    };
+    let instant = crate::instant_ts::ltz_timestamp_type();
+    let Some(seamed) = crate::zone_seam::seam_call(walls, &instant, false) else {
+        return Transformed::no(expr);
+    };
+    let mut args = function.args.clone();
+    args[1] = seamed;
+    Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
+        Arc::clone(&function.func),
+        args,
+    )))
+}
+
 fn localize_date_trunc(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     let Expr::ScalarFunction(function) = &expr else {
         return Transformed::no(expr);

@@ -6,8 +6,8 @@ use datafusion::common::{Column, DFSchema, JoinType, NullEquality, Result, Table
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::type_coercion::binary::type_union_resolution;
 use datafusion::logical_expr::{
-    Cast, Distinct, Expr, ExprSchemable, Join, JoinConstraint, LogicalPlan, Projection, Union,
-    Values, WriteOp,
+    Cast, Distinct, Expr, ExprSchemable, Join, JoinConstraint, LogicalPlan, Projection,
+    SubqueryAlias, Union, Values, WriteOp,
 };
 
 use datafusion::logical_expr::expr::ScalarFunction;
@@ -39,20 +39,42 @@ struct Seat {
 }
 
 fn eventual(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
-    expr.transform_up(|node| Ok(crate::instant_ts::rewrite_cast_as_ntz(node, schema)))
+    settled(expr, schema, true)
+}
+
+fn settled(expr: Expr, schema: &DFSchema, instants: bool) -> Result<Transformed<Expr>> {
+    expr.transform_up(|node| {
+        let instant = matches!(&node, Expr::Cast(cast) if cast.expr.get_type(schema)
+            .is_ok_and(|source| matches!(source, DataType::Timestamp(_, Some(_)))));
+        if instant && !instants {
+            return Ok(Transformed::no(node));
+        }
+        crate::datetime::ntz_ltz_widen::instant_date_trunc(node, schema)
+            .transform_data(|node| Ok(crate::instant_ts::rewrite_cast_as_ntz(node, schema)))
+    })
 }
 
 fn eventual_input(input: &Arc<LogicalPlan>) -> Result<Arc<LogicalPlan>> {
+    if let LogicalPlan::SubqueryAlias(alias) = input.as_ref() {
+        let settled = eventual_input(&alias.input)?;
+        if Arc::ptr_eq(&settled, &alias.input) {
+            return Ok(Arc::clone(input));
+        }
+        return Ok(Arc::new(LogicalPlan::SubqueryAlias(
+            SubqueryAlias::try_new(settled, alias.alias.clone())?,
+        )));
+    }
     let LogicalPlan::Projection(projection) = input.as_ref() else {
         return Ok(Arc::clone(input));
     };
-    let schema = Arc::clone(projection.input.schema());
+    let beneath = eventual_input(&projection.input)?;
+    let schema = Arc::clone(beneath.schema());
     let name_preserver = NamePreserver::new(input.as_ref());
-    let mut moved = false;
+    let mut moved = !Arc::ptr_eq(&beneath, &projection.input);
     let mut exprs = Vec::with_capacity(projection.expr.len());
     for expr in &projection.expr {
         let saved_name = name_preserver.save(expr);
-        let rewritten = eventual(expr.clone(), &schema)?;
+        let rewritten = settled(expr.clone(), &schema, false)?;
         moved |= rewritten.transformed;
         exprs.push(saved_name.restore(rewritten.data));
     }
@@ -60,8 +82,7 @@ fn eventual_input(input: &Arc<LogicalPlan>) -> Result<Arc<LogicalPlan>> {
         return Ok(Arc::clone(input));
     }
     Ok(Arc::new(LogicalPlan::Projection(Projection::try_new(
-        exprs,
-        Arc::clone(&projection.input),
+        exprs, beneath,
     )?)))
 }
 

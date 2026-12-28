@@ -285,6 +285,7 @@ impl SparkTimestampNtzCast {
     fn fragment() -> Self {
         Self {
             fragment: true,
+            signature: Signature::any(1, Volatility::Stable),
             ..Self::new(false)
         }
     }

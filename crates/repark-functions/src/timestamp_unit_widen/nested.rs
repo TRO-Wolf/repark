@@ -155,6 +155,9 @@ impl Shape {
     fn apply(&self, data_type: &DataType) -> Option<DataType> {
         match (self, data_type) {
             (Self::Widen(target), DataType::Date32 | DataType::Date64) => Some(target.clone()),
+            (Self::Widen(target), DataType::Timestamp(_, _)) if retimed(data_type, target) => {
+                Some(target.clone())
+            }
             (Self::List(element), DataType::List(field)) => {
                 element.apply_field(field).map(DataType::List)
             }
@@ -236,27 +239,32 @@ const fn is_datetime(data_type: &DataType) -> bool {
 
 fn widened_leaf(types: &[&DataType]) -> Option<DataType> {
     let mut dated = false;
-    let mut finest: Option<TimeUnit> = None;
-    let mut zone: Option<Arc<str>> = None;
+    let mut stamped = false;
+    let mut zoned = false;
     for data_type in types {
         match data_type {
             DataType::Date32 | DataType::Date64 => dated = true,
             DataType::Timestamp(TimeUnit::Nanosecond, _) => return None,
-            DataType::Timestamp(unit, stamp_zone) => {
-                if finest.is_none_or(|seen| super::unit_rank(*unit) > super::unit_rank(seen)) {
-                    finest = Some(*unit);
-                }
-                if zone.is_none() {
-                    zone.clone_from(stamp_zone);
-                }
+            DataType::Timestamp(_, zone) => {
+                stamped = true;
+                zoned |= zone.is_some();
             }
             _ => return None,
         }
     }
-    if !dated {
-        return None;
-    }
-    finest.map(|unit| DataType::Timestamp(unit, zone))
+    (dated && stamped).then(|| {
+        if zoned {
+            crate::instant_ts::ltz_timestamp_type()
+        } else {
+            crate::instant_ts::ntz_timestamp_type()
+        }
+    })
+}
+
+fn retimed(leaf: &DataType, target: &DataType) -> bool {
+    leaf != target
+        && !(crate::instant_ts::is_ltz_timestamp(leaf)
+            && crate::instant_ts::is_ltz_timestamp(target))
 }
 
 fn list_field(data_type: &DataType) -> Option<&FieldRef> {

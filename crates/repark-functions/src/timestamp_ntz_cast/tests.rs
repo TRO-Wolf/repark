@@ -310,3 +310,109 @@ async fn in_a_session_built_with_timestamp_ntz_the_fragment_cast_keeps_a_gap_str
         vec![Some(1_541_291_400_000_000)]
     );
 }
+
+fn session_ctx(zone: &str, ansi: bool, ntz: bool) -> SessionContext {
+    let session_type = if ntz {
+        crate::timestamp_type::SparkTimestampType::Ntz
+    } else {
+        crate::timestamp_type::SparkTimestampType::Ltz
+    };
+    let config = crate::timestamp_type::with_spark_timestamp_type(
+        crate::ansi::with_spark_ansi_config(
+            crate::session_time_zone::with_session_time_zone(SessionConfig::new(), zone),
+            ansi,
+        ),
+        session_type,
+    );
+    let ctx = crate::spark_type_planner::planned_context(config);
+    crate::register_all(&ctx);
+    for rule in crate::analyzer_rules() {
+        ctx.add_analyzer_rule(rule);
+    }
+    ctx
+}
+
+async fn walls_of(ctx: &SessionContext, call: &str, texts: &[&str]) -> Vec<Option<i64>> {
+    let rows = texts
+        .iter()
+        .map(|text| format!("('{text}')"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let sql = format!("SELECT {call}(s) AS v FROM (VALUES {rows}) AS t(s)");
+    let batches = ctx
+        .sql(&sql)
+        .await
+        .expect("plan")
+        .collect()
+        .await
+        .expect("collect");
+    batches
+        .iter()
+        .flat_map(|batch| array_ticks(batch.column(0)))
+        .collect()
+}
+
+#[tokio::test]
+async fn in_a_zoned_session_the_fragment_cast_keeps_a_gap_string_at_its_wall() {
+    let ctx = session_ctx("America/New_York", false, false);
+    assert_eq!(
+        walls_of(
+            &ctx,
+            FRAGMENT_TIMESTAMP_NTZ_CAST_NAME,
+            &["2024-03-10 02:30:00"]
+        )
+        .await,
+        vec![Some(1_710_037_800_000_000)]
+    );
+}
+
+#[tokio::test]
+async fn in_a_session_built_with_timestamp_ntz_the_fragment_cast_reads_a_zone_part_with_sparks_grammar()
+ {
+    let texts = [
+        "2024-03-10 12:30:00+19:00",
+        "2024-03-10 12:30:00z",
+        "2024-03-10 02:30:00 America/New_York",
+        "2024-03-10 12:30:00 GMT+01:00",
+    ];
+    let ctx = session_ctx("America/New_York", false, true);
+    assert_eq!(
+        walls_of(&ctx, FRAGMENT_TIMESTAMP_NTZ_CAST_NAME, &texts).await,
+        vec![
+            None,
+            None,
+            Some(1_710_037_800_000_000),
+            Some(1_710_073_800_000_000)
+        ]
+    );
+    let strict = session_ctx("America/New_York", true, true);
+    let failure = strict
+        .sql(&format!(
+            "SELECT {FRAGMENT_TIMESTAMP_NTZ_CAST_NAME}(s) AS v \
+             FROM (VALUES ('2024-03-10 12:30:00+19:00')) AS t(s)"
+        ))
+        .await
+        .expect("plan")
+        .collect()
+        .await
+        .expect_err("ansi raises")
+        .to_string();
+    assert!(
+        failure.contains("[CAST_INVALID_INPUT]") && failure.contains("\"TIMESTAMP_NTZ\""),
+        "{failure}"
+    );
+}
+
+#[test]
+fn the_fragment_cast_is_stable_and_the_sql_door_casts_stay_volatile() {
+    assert_eq!(
+        fragment_timestamp_ntz_cast_udf().signature().volatility,
+        Volatility::Stable
+    );
+    for try_cast in [false, true] {
+        assert_eq!(
+            timestamp_ntz_cast_udf(try_cast).signature().volatility,
+            Volatility::Volatile
+        );
+    }
+}
