@@ -5,207 +5,190 @@ type Rows = &'static [(i32, Option<i64>)];
 
 const KEYED: &str = "ice.sales.keyed";
 
-const ROUTED: &[(&str, usize, usize)] = &[
-    ("SELECT id FROM t ORDER BY k", 1, 0),
-    ("SELECT id FROM t ORDER BY k DESC, id", 1, 1),
-    ("SELECT id FROM t ORDER BY k ASC LIMIT 2", 1, 0),
+const PLANNED: &[(&str, &[&str])] = &[
+    ("SELECT id FROM t ORDER BY k", &["ASC NULLS FIRST"]),
+    (
+        "SELECT id FROM t ORDER BY k DESC, id",
+        &["ASC NULLS FIRST", "DESC NULLS LAST"],
+    ),
+    (
+        "SELECT id FROM t ORDER BY k ASC LIMIT 2",
+        &["ASC NULLS FIRST"],
+    ),
     (
         "SELECT id, row_number() OVER (PARTITION BY g ORDER BY k DESC) FROM t",
-        0,
-        1,
+        &["DESC NULLS LAST"],
     ),
     (
         "SELECT id, sum(x) OVER w FROM t WINDOW w AS (ORDER BY k)",
-        1,
-        0,
+        &["ASC NULLS FIRST"],
     ),
     (
         "SELECT id FROM (SELECT id FROM t ORDER BY k LIMIT 2) q",
-        1,
-        0,
+        &["ASC NULLS FIRST"],
     ),
     (
         "WITH q AS (SELECT id FROM t ORDER BY k DESC LIMIT 2) SELECT id FROM q",
-        0,
-        1,
+        &["DESC NULLS LAST"],
     ),
-    ("SELECT (SELECT id FROM t ORDER BY k LIMIT 1)", 1, 0),
     (
-        "SELECT s1.id FROM t s1, LATERAL (SELECT id FROM t ORDER BY k LIMIT 1) l",
-        1,
-        0,
+        "SELECT (SELECT id FROM t ORDER BY k LIMIT 1)",
+        &["ASC NULLS FIRST"],
     ),
     (
         "(SELECT id FROM t ORDER BY k LIMIT 3) EXCEPT (SELECT id FROM t ORDER BY k DESC LIMIT 1)",
-        1,
-        1,
+        &["ASC NULLS FIRST", "DESC NULLS LAST"],
     ),
     (
-        "CREATE TABLE ice.sales.c USING iceberg AS SELECT id FROM t ORDER BY k LIMIT 2",
-        1,
-        0,
+        "SELECT array_agg(id ORDER BY k) FROM t",
+        &["ASC NULLS FIRST"],
     ),
     (
-        "REPLACE TABLE ice.sales.c USING iceberg AS SELECT id, rank() OVER (ORDER BY k) AS r FROM t",
-        1,
-        0,
+        "SELECT string_agg(CAST(id AS STRING), ',' ORDER BY k DESC) FROM t",
+        &["DESC NULLS LAST"],
     ),
     (
-        "CREATE OR REPLACE TABLE ice.sales.c USING iceberg AS \
-         SELECT id FROM t ORDER BY k DESC LIMIT 2",
-        0,
-        1,
+        "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY k) FROM t",
+        &["ASC NULLS FIRST"],
     ),
     (
-        "INSERT INTO ice.sales.c SELECT id FROM t ORDER BY k LIMIT 2",
-        1,
-        0,
+        "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY k DESC) FROM t",
+        &["DESC NULLS LAST"],
     ),
     (
-        "INSERT OVERWRITE ice.sales.c SELECT id, lag(id) OVER (ORDER BY k) FROM t",
-        1,
-        0,
+        "SELECT id FROM t ORDER BY k ASC NULLS LAST",
+        &["ASC NULLS LAST"],
     ),
     (
-        "INSERT INTO ice.sales.c VALUES ((SELECT id FROM t ORDER BY k LIMIT 1))",
-        1,
-        0,
+        "SELECT id FROM t ORDER BY k DESC NULLS FIRST",
+        &["DESC NULLS FIRST"],
     ),
     (
-        "MERGE INTO ice.sales.c t USING (SELECT id FROM s ORDER BY k LIMIT 2) s \
-         ON t.id = s.id WHEN MATCHED THEN DELETE",
-        1,
-        0,
+        "SELECT id, row_number() OVER (ORDER BY k DESC NULLS FIRST) FROM t",
+        &["DESC NULLS FIRST"],
     ),
     (
-        "MERGE INTO ice.sales.c t USING (SELECT id, row_number() OVER w AS v FROM s \
-         WINDOW w AS (ORDER BY k DESC)) s ON t.id = s.id WHEN MATCHED THEN UPDATE SET t.v = s.v",
-        0,
-        1,
+        "SELECT array_agg(id ORDER BY k NULLS LAST) FROM t",
+        &["ASC NULLS LAST"],
     ),
-    (
-        "MERGE INTO ice.sales.c t USING s ON t.id = (SELECT id FROM s ORDER BY k LIMIT 1) \
-         WHEN MATCHED THEN DELETE",
-        1,
-        0,
-    ),
-    (
-        "MERGE INTO ice.sales.c t USING s ON t.id = s.id \
-         WHEN MATCHED AND t.v > (SELECT v FROM s ORDER BY k DESC LIMIT 1) THEN DELETE",
-        0,
-        1,
-    ),
-    (
-        "MERGE INTO ice.sales.c t USING s ON t.id = s.id \
-         WHEN MATCHED THEN UPDATE SET t.v = (SELECT id FROM s ORDER BY k LIMIT 1)",
-        1,
-        0,
-    ),
-    (
-        "MERGE INTO ice.sales.c t USING s ON t.id = s.id WHEN NOT MATCHED THEN \
-         INSERT (id, v) VALUES (s.id, (SELECT id FROM s ORDER BY k DESC LIMIT 1))",
-        0,
-        1,
-    ),
-    (
-        "MERGE INTO ice.sales.c t USING s ON t.id = s.id \
-         WHEN NOT MATCHED BY SOURCE AND t.v < (SELECT v FROM s ORDER BY k LIMIT 1) \
-         THEN UPDATE SET t.v = (SELECT id FROM s ORDER BY k DESC LIMIT 1)",
-        1,
-        1,
-    ),
-    (
-        "DELETE FROM ice.sales.c WHERE id IN (SELECT id FROM s ORDER BY k LIMIT 2)",
-        1,
-        0,
-    ),
-    (
-        "UPDATE ice.sales.c SET v = (SELECT id FROM s ORDER BY k LIMIT 1)",
-        1,
-        0,
-    ),
-    (
-        "UPDATE ice.sales.c SET v = 1 WHERE id IN (SELECT id FROM s ORDER BY k DESC LIMIT 2)",
-        0,
-        1,
-    ),
-    ("EXPLAIN SELECT id FROM t ORDER BY k", 1, 0),
-    (
-        "EXPLAIN MERGE INTO ice.sales.c t USING (SELECT id FROM s ORDER BY k DESC LIMIT 2) s \
-         ON t.id = s.id WHEN MATCHED THEN DELETE",
-        0,
-        1,
-    ),
-    ("PREPARE p AS SELECT id FROM t ORDER BY k DESC", 0, 1),
-    (
-        "CREATE VIEW ice.sales.v AS SELECT id FROM t ORDER BY k",
-        1,
-        0,
-    ),
-    (
-        "CREATE TEMPORARY VIEW v AS SELECT id FROM t ORDER BY k DESC LIMIT 1",
-        0,
-        1,
-    ),
-    (
-        "ALTER VIEW ice.sales.v AS SELECT id FROM t ORDER BY k",
-        1,
-        0,
-    ),
-    ("CACHE TABLE c AS SELECT id FROM t ORDER BY k", 1, 0),
 ];
 
-const UNPLACED: &[&str] = &[
-    "SELECT id FROM t",
-    "SELECT id FROM t ORDER BY k ASC NULLS LAST",
-    "SELECT id FROM t ORDER BY k DESC NULLS FIRST",
-    "SELECT id, row_number() OVER (ORDER BY k DESC NULLS FIRST) FROM t",
-    "MERGE INTO ice.sales.c t USING (SELECT id FROM s ORDER BY k NULLS LAST LIMIT 2) s \
-     ON t.id = s.id WHEN MATCHED THEN DELETE",
-    "MERGE INTO ice.sales.c t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET t.v = s.v",
-    "CREATE TABLE ice.sales.c (id INT, k INT) USING iceberg",
-    "DROP TABLE ice.sales.c",
-    "DROP VIEW ice.sales.v",
-    "DROP NAMESPACE ice.sales",
-    "ALTER TABLE ice.sales.c ADD COLUMN x INT",
-    "CALL ice.system.rewrite_data_files(table => 'sales.c', sort_order => 'k')",
-    "TRUNCATE TABLE ice.sales.c",
-    "USE ice.sales",
-    "SHOW TABLES IN ice.sales",
-    "SHOW COLUMNS IN ice.sales.c",
+const STORED: &[(&str, &[&str], Rows)] = &[
+    (
+        "insert.top-n",
+        &[
+            "CREATE TABLE {t} (id INT, v BIGINT) USING iceberg",
+            "INSERT INTO {t} SELECT id, CAST(1 AS BIGINT) FROM {s} ORDER BY k LIMIT 2",
+        ],
+        &[(1, Some(1)), (2, Some(1))],
+    ),
+    (
+        "insert.window",
+        &[
+            "CREATE TABLE {t} (id INT, v BIGINT) USING iceberg",
+            "INSERT INTO {t} SELECT id, CAST(row_number() OVER (ORDER BY k) AS BIGINT) FROM {s}",
+        ],
+        &[(1, Some(1)), (2, Some(2)), (3, Some(3)), (4, Some(4))],
+    ),
+    (
+        "insert-overwrite.lag-desc",
+        &[
+            "CREATE TABLE {t} (id INT, v BIGINT) USING iceberg",
+            "INSERT OVERWRITE {t} SELECT id, CAST(lag(id) OVER (ORDER BY k DESC) AS BIGINT) FROM {s}",
+        ],
+        &[(1, Some(2)), (2, Some(3)), (3, Some(4)), (4, None)],
+    ),
+    (
+        "insert.in-subquery-desc",
+        &[
+            "CREATE TABLE {t} (id INT, v BIGINT) USING iceberg",
+            "INSERT INTO {t} SELECT id, CAST(1 AS BIGINT) FROM {s} \
+             WHERE id IN (SELECT id FROM {s} ORDER BY k DESC LIMIT 2)",
+        ],
+        &[(3, Some(1)), (4, Some(1))],
+    ),
+    (
+        "ctas.top-n-desc",
+        &["CREATE TABLE {t} USING iceberg AS \
+             SELECT id, CAST(1 AS BIGINT) AS v FROM {s} ORDER BY k DESC LIMIT 2"],
+        &[(3, Some(1)), (4, Some(1))],
+    ),
+    (
+        "ctas.window",
+        &["CREATE TABLE {t} USING iceberg AS \
+             SELECT id, CAST(row_number() OVER (ORDER BY k) AS BIGINT) AS v FROM {s}"],
+        &[(1, Some(1)), (2, Some(2)), (3, Some(3)), (4, Some(4))],
+    ),
+    (
+        "rtas.rank",
+        &[
+            "CREATE TABLE {t} (id INT, v BIGINT) USING iceberg",
+            "REPLACE TABLE {t} USING iceberg AS \
+             SELECT id, CAST(rank() OVER (ORDER BY k) AS BIGINT) AS v FROM {s}",
+        ],
+        &[(1, Some(1)), (2, Some(2)), (3, Some(3)), (4, Some(4))],
+    ),
+    (
+        "insert.dedup",
+        &[
+            "CREATE TABLE {t} (id INT, v BIGINT) USING iceberg",
+            "INSERT INTO {t} SELECT g + 1, CAST(id AS BIGINT) FROM (SELECT id, id % 2 AS g, \
+             row_number() OVER (PARTITION BY id % 2 ORDER BY k) AS rn FROM {s}) WHERE rn = 1",
+        ],
+        &[(1, Some(2)), (2, Some(1))],
+    ),
 ];
 
-const PASSTHROUGH: &[(&str, usize, usize)] = &[
-    ("SELECT id FROM t ORDER BY k", 1, 0),
-    ("EXPLAIN SELECT id FROM t ORDER BY k DESC", 0, 1),
+const QUOTED: &[(&str, &str)] = &[
     (
-        "EXPLAIN VERBOSE SELECT id, row_number() OVER (ORDER BY k) FROM t",
-        1,
-        0,
-    ),
-    ("EXPLAIN ANALYZE SELECT id FROM t ORDER BY k LIMIT 1", 1, 0),
-    (
-        "COPY (SELECT id FROM t ORDER BY k) TO 'out.parquet' STORED AS PARQUET",
-        1,
-        0,
+        "CALL ice.system.rollback_to_snapshot(table => 'sales.keyed', \
+         snapshot_id => (SELECT 1 FROM t ORDER BY k LIMIT 1))",
+        "(SELECT 1 FROM t ORDER BY k LIMIT 1)",
     ),
     (
-        "EXPLAIN COPY (SELECT id FROM t ORDER BY k DESC) TO 'out.parquet' STORED AS PARQUET",
-        0,
-        1,
+        "CALL ice.system.expire_snapshots(table => 'sales.keyed', \
+         older_than => (SELECT id FROM t ORDER BY k DESC LIMIT 1))",
+        "(SELECT id FROM t ORDER BY k DESC LIMIT 1)",
     ),
-    ("INSERT INTO c SELECT id FROM t ORDER BY k LIMIT 2", 1, 0),
-    ("CREATE TABLE c AS SELECT id FROM t ORDER BY k", 1, 0),
-    ("PREPARE p AS SELECT id FROM t ORDER BY k", 1, 0),
-    ("CREATE VIEW v AS SELECT id FROM t ORDER BY k DESC", 0, 1),
+    (
+        "ALTER TABLE ice.sales.keyed ADD COLUMN z INT DEFAULT (SELECT 1 FROM t ORDER BY k LIMIT 1)",
+        "DEFAULT (SELECT 1 FROM t ORDER BY k LIMIT 1)",
+    ),
+    (
+        "MERGE INTO ice.sales.keyed t USING ice.sales.keyed s ON t.id = s.id WHEN MATCHED AND \
+         t.id IN (SELECT max(x.id) FROM ice.sales.keyed x WHERE x.id = t.id ORDER BY max(x.k) \
+         LIMIT 1) THEN DELETE",
+        "t.id IN (SELECT max(x.id) FROM ice.sales.keyed x WHERE x.id = t.id ORDER BY max(x.k) \
+         LIMIT 1)",
+    ),
+    (
+        "EXPLAIN CACHE TABLE ec AS SELECT id FROM t ORDER BY k",
+        "CACHE TABLE ec AS SELECT id FROM t ORDER BY k",
+    ),
 ];
 
-const PASSTHROUGH_UNPLACED: &[&str] = &[
-    "COPY t TO 'out.parquet' STORED AS PARQUET",
-    "CREATE EXTERNAL TABLE e STORED AS PARQUET LOCATION 'in.parquet'",
-    "RESET datafusion.execution.batch_size",
-    "EXPLAIN SELECT id FROM t ORDER BY k ASC NULLS LAST",
+const REFUSED_SETTINGS: &[&str] = &[
+    "SET datafusion.sql_parser.default_null_ordering = 'nulls_max'",
+    "SET datafusion.sql_parser.default_null_ordering = 'NULLS_MIN'",
+    "SET datafusion.sql_parser.default_null_ordering = 'bogus-value'",
+    "SET datafusion.sql_parser.default_null_ordering = nulls_first",
+    "SET DATAFUSION.SQL_PARSER.DEFAULT_NULL_ORDERING = 'nulls_last'",
+    "SET datafusion.sql_parser.default_null_ordering.x = 'nulls_max'",
+    "SET DATAFUSION.SQL_PARSER.DEFAULT_NULL_ORDERING.VALUE = nulls_last",
+    "SET datafusion.sql_parser.default_null_ordering.x.y = 'nulls_first'",
+    "RESET datafusion.sql_parser.default_null_ordering",
 ];
+
+const ACCEPTED_SETTINGS: &[&str] = &[
+    "SET datafusion.sql_parser.default_null_ordering = 'nulls_min'",
+    "SET datafusion.sql_parser.default_null_ordering = nulls_min",
+    "SET datafusion.sql_parser.default_null_ordering.x = 'nulls_min'",
+];
+
+const FAILED_SETTINGS: &[(&str, &str)] = &[(
+    "RESET datafusion.sql_parser.default_null_ordering.x",
+    "does not have nested field \"x\"",
+)];
 
 const MERGES: &[(&str, &str, Rows)] = &[
     (
@@ -322,92 +305,452 @@ const PLACEMENTS: [&str; 4] = [
     "DESC NULLS LAST",
 ];
 
-fn counted(text: &str) -> (usize, usize, usize) {
-    (
-        text.matches(" NULLS FIRST").count(),
-        text.matches(" NULLS LAST").count(),
-        text.matches(" DESC NULLS LAST").count(),
+fn register_t(ctx: &SessionContext) {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("g", DataType::Int32, false),
+        Field::new("k", DataType::Int32, true),
+        Field::new("x", DataType::Float64, false),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2, 3, 4])),
+            Arc::new(Int32Array::from(vec![0, 1, 0, 1])),
+            Arc::new(Int32Array::from(vec![None, Some(10), Some(20), Some(30)])),
+            Arc::new(datafusion::arrow::array::Float64Array::from(vec![
+                10.0, 20.0, 30.0, 40.0,
+            ])),
+        ],
     )
+    .unwrap();
+    ctx.register_batch("t", batch).unwrap();
 }
 
-fn routed_text(sql: &str) -> String {
-    crate::spark_ast::parse_routed(sql)
+fn register_cv(ctx: &SessionContext) {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("y", DataType::Int32, true),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2, 3, 4, 5])),
+            Arc::new(Int32Array::from(vec![
+                Some(10),
+                None,
+                Some(30),
+                Some(5),
+                None,
+            ])),
+        ],
+    )
+    .unwrap();
+    ctx.register_batch("cv", batch).unwrap();
+}
+
+fn placements_in(text: &str) -> Vec<&'static str> {
+    PLACEMENTS
+        .into_iter()
+        .filter(|placement| text.contains(placement))
+        .collect()
+}
+
+fn i32_values(batches: &[RecordBatch], column: &str) -> Vec<Option<i32>> {
+    let mut values = Vec::new();
+    for batch in batches {
+        let array = batch
+            .column_by_name(column)
+            .unwrap()
+            .as_any()
+            .downcast_ref::<Int32Array>()
+            .unwrap();
+        for index in 0..array.len() {
+            values.push(array.is_valid(index).then(|| array.value(index)));
+        }
+    }
+    values
+}
+
+async fn i32_column(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    sql: &str,
+    column: &str,
+) -> Vec<Option<i32>> {
+    let batches = execute(ctx, catalogs, sql)
+        .await
         .unwrap()
-        .unwrap_or_else(|| panic!("{sql}"))
-        .0
-        .to_string()
+        .collect()
+        .await
+        .unwrap();
+    i32_values(&batches, column)
 }
 
-fn unrouted_text(sql: &str) -> String {
-    crate::normalize::parse_single_normalized(sql)
-        .unwrap()
-        .unwrap_or_else(|| panic!("{sql}"))
-        .0
-        .to_string()
+async fn seed_keyed(ctx: &SessionContext, catalogs: &CatalogRegistry) {
+    run(
+        ctx,
+        catalogs,
+        &format!("CREATE TABLE {KEYED} (id INT, k INT, x DOUBLE) USING iceberg"),
+    )
+    .await;
+    run(
+        ctx,
+        catalogs,
+        &format!("INSERT INTO {KEYED} VALUES (1, NULL, 10.0), (2, 10, 20.0), (3, 20, 30.0), (4, 30, 40.0)"),
+    )
+    .await;
 }
 
-fn passthrough_text(sql: &str, placed: bool) -> String {
-    let state = SessionContext::new().state();
-    let dialect =
-        crate::dialect_for_executing_parse(sql, state.config().options().sql_parser.dialect);
-    let mut statement = state.sql_to_statement(sql, &dialect).unwrap();
-    if placed {
-        crate::spark_ast::apply_spark_order_by_defaults_to_parsed(&mut statement);
+async fn refusal(ctx: &SessionContext, catalogs: &CatalogRegistry, sql: &str) -> String {
+    let outcome = match execute(ctx, catalogs, sql).await {
+        Ok(frame) => frame.collect().await.map(|_| ()),
+        Err(error) => Err(error),
+    };
+    let message = outcome.expect_err(sql).to_string();
+    message.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn door_session(keys: &[(&str, &str)]) -> repark_core::ReparkSession {
+    let mut builder = repark_core::ReparkSession::builder()
+        .with_sql_dialect(Arc::new(crate::SparkDialect))
+        .with_extension(Arc::new(crate::SparkExtension));
+    for &(key, value) in keys {
+        builder = builder.config(key, value);
     }
-    statement.to_string()
+    builder.build().unwrap()
 }
 
-#[test]
-fn every_routed_statement_kind_leaves_the_parse_with_a_placement_on_each_bare_key() {
-    for &(sql, ascending, descending) in ROUTED {
-        assert_eq!(counted(&unrouted_text(sql)), (0, 0, 0), "{sql}");
-        let routed = routed_text(sql);
-        assert_eq!(
-            counted(&routed),
-            (ascending, descending, descending),
-            "{sql}: {routed}"
-        );
+fn null_ordering_of(session: &repark_core::ReparkSession) -> String {
+    session
+        .context()
+        .state()
+        .config()
+        .options()
+        .sql_parser
+        .default_null_ordering
+        .clone()
+}
+
+async fn ordered_file(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    root: &std::path::Path,
+    name: &str,
+    placement: &str,
+) -> String {
+    let location = root.join(name);
+    std::fs::create_dir_all(&location).unwrap();
+    let file = location.join("part-0.parquet");
+    run(
+        ctx,
+        catalogs,
+        &format!(
+            "COPY (SELECT y AS k FROM cv UNION ALL SELECT CAST(1 AS INT) AS k ORDER BY k \
+             {placement}) TO '{}' STORED AS PARQUET",
+            file.display()
+        ),
+    )
+    .await;
+    format!("{}/", location.display())
+}
+
+#[tokio::test]
+async fn every_read_kind_plans_a_bare_key_with_sparks_placement() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    register_t(&ctx);
+    for &(sql, expected) in PLANNED {
+        let frame = execute(&ctx, &catalogs, sql).await.unwrap();
+        let plan = frame.logical_plan().display_indent().to_string();
+        assert_eq!(placements_in(&plan), expected.to_vec(), "{sql}: {plan}");
     }
 }
 
-#[test]
-fn the_routed_parse_leaves_explicit_placements_and_unsorted_statements_alone() {
-    for &sql in UNPLACED {
-        assert_eq!(routed_text(sql), unrouted_text(sql), "{sql}");
+#[tokio::test]
+async fn an_aggregate_order_by_answers_with_sparks_placement() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    register_t(&ctx);
+    for (order, every_row, null_group) in [
+        ("k", "[1, 2, 3, 4]", "[1, 3]"),
+        ("k DESC", "[4, 3, 2, 1]", "[3, 1]"),
+    ] {
+        for (sql, expected) in [
+            (
+                format!("SELECT array_agg(id ORDER BY {order}) AS a FROM t"),
+                every_row,
+            ),
+            (
+                format!("SELECT g, array_agg(id ORDER BY {order}) AS a FROM t GROUP BY g"),
+                null_group,
+            ),
+        ] {
+            let batches = execute(&ctx, &catalogs, &sql)
+                .await
+                .unwrap()
+                .collect()
+                .await
+                .unwrap();
+            let text = datafusion::arrow::util::pretty::pretty_format_batches(&batches)
+                .unwrap()
+                .to_string();
+            assert!(text.contains(expected), "{sql}: {text}");
+        }
     }
 }
 
-#[test]
-fn every_passthrough_statement_kind_leaves_the_parse_with_a_placement_on_each_bare_key() {
-    for &(sql, ascending, descending) in PASSTHROUGH {
-        assert_eq!(counted(&passthrough_text(sql, false)), (0, 0, 0), "{sql}");
-        let placed = passthrough_text(sql, true);
-        assert_eq!(
-            counted(&placed),
-            (ascending, descending, descending),
-            "{sql}: {placed}"
-        );
-    }
-    for &sql in PASSTHROUGH_UNPLACED {
-        assert_eq!(
-            passthrough_text(sql, true),
-            passthrough_text(sql, false),
-            "{sql}"
-        );
-    }
-}
-
-#[test]
-fn the_router_parses_a_statement_only_through_the_placing_seat() {
-    let router = include_str!("../../src/router.rs");
-    assert_eq!(router.matches("spark_ast::parse_routed(sql)?").count(), 1);
-    assert_eq!(router.matches("parse_single_normalized(").count(), 0);
-    let passthrough = include_str!("../../src/spark_ast.rs");
+#[tokio::test]
+async fn a_prepared_statement_plans_a_bare_key_with_sparks_placement() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    register_t(&ctx);
+    run(
+        &ctx,
+        &catalogs,
+        "PREPARE up AS SELECT id FROM t ORDER BY k LIMIT 2",
+    )
+    .await;
+    run(
+        &ctx,
+        &catalogs,
+        "PREPARE down AS SELECT id FROM t ORDER BY k DESC LIMIT 2",
+    )
+    .await;
     assert_eq!(
-        passthrough
-            .matches("apply_spark_order_by_defaults_to_parsed(statement.as_mut());")
-            .count(),
-        1
+        i32_column(&ctx, &catalogs, "EXECUTE up", "id").await,
+        vec![Some(1), Some(2)]
+    );
+    assert_eq!(
+        i32_column(&ctx, &catalogs, "EXECUTE down", "id").await,
+        vec![Some(4), Some(3)]
+    );
+}
+
+#[tokio::test]
+async fn every_write_kind_stores_sparks_rows_for_a_bare_key() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    seed_keyed(&ctx, &catalogs).await;
+    for (index, &(key, statements, rows)) in STORED.iter().enumerate() {
+        let table = format!("ice.sales.w{index}");
+        for statement in statements {
+            let statement = statement.replace("{t}", &table).replace("{s}", KEYED);
+            run(&ctx, &catalogs, &statement).await;
+        }
+        assert_eq!(
+            read_id_v(&ctx, &catalogs, &table).await,
+            rows.to_vec(),
+            "{key}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn copy_stores_rows_in_sparks_order_for_a_bare_key() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup_allow_local_fs_ddl(&wh).await;
+    register_cv(&ctx);
+    let out = TempDir::new().unwrap();
+    for (name, order, expected) in [
+        ("asc", "y", vec![None, None, Some(5), Some(10), Some(30)]),
+        (
+            "desc",
+            "y DESC",
+            vec![Some(30), Some(10), Some(5), None, None],
+        ),
+    ] {
+        let path = out.path().join(format!("{name}.parquet"));
+        let path = path.to_str().unwrap();
+        run(
+            &ctx,
+            &catalogs,
+            &format!("COPY (SELECT id, y FROM cv ORDER BY {order}) TO '{path}' STORED AS PARQUET"),
+        )
+        .await;
+        let stored = ctx
+            .read_parquet(path, datafusion::prelude::ParquetReadOptions::default())
+            .await
+            .unwrap()
+            .collect()
+            .await
+            .unwrap();
+        assert_eq!(i32_values(&stored, "y"), expected, "{name}");
+    }
+}
+
+#[tokio::test]
+async fn with_order_plans_a_key_without_a_placement_as_datafusion_does() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup_allow_local_fs_ddl(&wh).await;
+    register_t(&ctx);
+    register_cv(&ctx);
+    let files = TempDir::new().unwrap();
+    for (index, (declared, held, descending, nulls_first)) in [
+        ("k", "ASC NULLS LAST", false, false),
+        ("k ASC", "ASC NULLS LAST", false, false),
+        ("k DESC", "DESC NULLS FIRST", true, true),
+        ("k ASC NULLS FIRST", "ASC NULLS FIRST", false, true),
+        ("k DESC NULLS LAST", "DESC NULLS LAST", true, false),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let location =
+            ordered_file(&ctx, &catalogs, files.path(), &format!("f{index}"), held).await;
+        run(
+            &ctx,
+            &catalogs,
+            &format!(
+                "CREATE EXTERNAL TABLE e{index} (k INT) STORED AS PARQUET LOCATION '{location}' \
+                 WITH ORDER ({declared})"
+            ),
+        )
+        .await;
+        let plan = execute(&ctx, &catalogs, &format!("SELECT k FROM e{index}"))
+            .await
+            .unwrap()
+            .create_physical_plan()
+            .await
+            .unwrap();
+        let ordering = plan.properties().output_ordering().expect(declared);
+        let options = ordering.first().options;
+        assert_eq!(
+            (options.descending, options.nulls_first),
+            (descending, nulls_first),
+            "{declared}"
+        );
+    }
+    assert_eq!(
+        ctx.state()
+            .config()
+            .options()
+            .sql_parser
+            .default_null_ordering,
+        "nulls_min"
+    );
+    assert_eq!(
+        i32_column(&ctx, &catalogs, "SELECT k FROM t ORDER BY k", "k").await,
+        vec![None, Some(10), Some(20), Some(30)]
+    );
+}
+
+#[tokio::test]
+async fn a_bare_with_order_over_a_file_sorted_nulls_last_is_sorted_for_either_placement() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup_allow_local_fs_ddl(&wh).await;
+    register_cv(&ctx);
+    let files = TempDir::new().unwrap();
+    let location = ordered_file(&ctx, &catalogs, files.path(), "nl", "ASC NULLS LAST").await;
+    run(
+        &ctx,
+        &catalogs,
+        &format!(
+            "CREATE EXTERNAL TABLE e_nl (k INT) STORED AS PARQUET LOCATION '{location}' WITH ORDER (k)"
+        ),
+    )
+    .await;
+    assert_eq!(
+        i32_column(&ctx, &catalogs, "SELECT k FROM e_nl ORDER BY k", "k").await,
+        vec![None, None, Some(1), Some(5), Some(10), Some(30)]
+    );
+    assert_eq!(
+        i32_column(
+            &ctx,
+            &catalogs,
+            "SELECT k FROM e_nl ORDER BY k NULLS LAST",
+            "k"
+        )
+        .await,
+        vec![Some(1), Some(5), Some(10), Some(30), None, None]
+    );
+}
+
+#[tokio::test]
+async fn a_bare_with_order_over_a_file_sorted_nulls_first_is_sorted_for_a_bare_order_by() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup_allow_local_fs_ddl(&wh).await;
+    register_cv(&ctx);
+    let files = TempDir::new().unwrap();
+    let location = ordered_file(&ctx, &catalogs, files.path(), "nf", "ASC NULLS FIRST").await;
+    run(
+        &ctx,
+        &catalogs,
+        &format!(
+            "CREATE EXTERNAL TABLE e_nf (k INT) STORED AS PARQUET LOCATION '{location}' WITH ORDER (k)"
+        ),
+    )
+    .await;
+    assert_eq!(
+        i32_column(&ctx, &catalogs, "SELECT k FROM e_nf ORDER BY k", "k").await,
+        vec![None, None, Some(1), Some(5), Some(10), Some(30)]
+    );
+}
+
+#[tokio::test]
+async fn a_refused_statement_quotes_the_users_own_words() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    register_t(&ctx);
+    seed_keyed(&ctx, &catalogs).await;
+    for &(sql, quoted) in QUOTED {
+        let message = refusal(&ctx, &catalogs, sql).await;
+        assert!(message.contains(quoted), "{sql}: {message}");
+        assert!(
+            !message.contains("NULLS FIRST") && !message.contains("NULLS LAST"),
+            "{sql}: {message}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn the_spark_door_session_places_null_as_spark_and_a_plain_session_does_not() {
+    assert_eq!(null_ordering_of(&door_session(&[])), "nulls_min");
+    let plain = repark_core::ReparkSession::builder().build().unwrap();
+    assert_eq!(null_ordering_of(&plain), "nulls_max");
+    for value in ["nulls_max", "nulls_last", "bogus-value"] {
+        let session = door_session(&[(crate::extension::NULL_ORDERING_KEY, value)]);
+        assert_eq!(null_ordering_of(&session), "nulls_min", "{value}");
+    }
+}
+
+#[tokio::test]
+async fn the_null_ordering_key_is_refused_by_name_on_the_spark_door() {
+    let session = door_session(&[]);
+    register_t(session.context());
+    for &sql in REFUSED_SETTINGS {
+        let message = session.sql(sql).await.expect_err(sql).to_string();
+        let variable = sql.split_whitespace().nth(1).unwrap().to_lowercase();
+        assert!(
+            message.contains("[UNSUPPORTED_FEATURE]")
+                && message.contains(&format!("\"{variable}\""))
+                && message.contains(crate::extension::NULL_ORDERING_KEY),
+            "{sql}: {message}"
+        );
+        assert_eq!(null_ordering_of(&session), "nulls_min", "{sql}");
+    }
+    for &(sql, reason) in FAILED_SETTINGS {
+        let message = session.sql(sql).await.expect_err(sql).to_string();
+        assert!(
+            message.contains(reason) && !message.contains("[UNSUPPORTED_FEATURE]"),
+            "{sql}: {message}"
+        );
+        assert_eq!(null_ordering_of(&session), "nulls_min", "{sql}");
+    }
+    for &sql in ACCEPTED_SETTINGS {
+        session.sql(sql).await.unwrap().collect().await.unwrap();
+        assert_eq!(null_ordering_of(&session), "nulls_min", "{sql}");
+    }
+    let batches = session
+        .sql("SELECT k FROM t ORDER BY k")
+        .await
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    assert_eq!(
+        i32_values(&batches, "k"),
+        vec![None, Some(10), Some(20), Some(30)]
     );
 }
 
@@ -529,18 +872,7 @@ async fn assert_merges_store_sparks_rows(
     catalogs: &CatalogRegistry,
     version: u8,
 ) {
-    run(
-        ctx,
-        catalogs,
-        &format!("CREATE TABLE {KEYED} (id INT, k INT, x DOUBLE) USING iceberg"),
-    )
-    .await;
-    run(
-        ctx,
-        catalogs,
-        &format!("INSERT INTO {KEYED} VALUES (1, NULL, 10.0), (2, 10, 20.0), (3, 20, 30.0), (4, 30, 40.0)"),
-    )
-    .await;
+    seed_keyed(ctx, catalogs).await;
     for (mode, short) in [("copy-on-write", "cow"), ("merge-on-read", "mor")] {
         let properties = format!(
             "'format-version' = '{version}', 'write.delete.mode' = '{mode}', \

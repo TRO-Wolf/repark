@@ -179,7 +179,11 @@ async fn setup_with_runtime(
         .await
         .unwrap();
     let config = repark_functions::cardinality::with_repark_sql_config(
-        crate::extension::apply_spark_float_as_decimal(datafusion::prelude::SessionConfig::new()),
+        crate::extension::apply_spark_null_ordering(
+            crate::extension::apply_spark_float_as_decimal(
+                datafusion::prelude::SessionConfig::new(),
+            ),
+        ),
         settings,
     );
     let config = repark_functions::ansi::with_spark_ansi_config(config, ansi_enabled);
