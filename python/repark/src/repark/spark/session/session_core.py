@@ -1999,7 +1999,7 @@ class ReparkSession:
             refuse_collation_session_key(key)
             if _sf._canonicalize_display_key(self._config, key, value):
                 return
-            self._config[key] = value
+            _sf._store_config_entry(self._config, key, value)
 
         def app_name(self, name: str) -> Self:
             """Set the application name (PySpark ``.appName``).

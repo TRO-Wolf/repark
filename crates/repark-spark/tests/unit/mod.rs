@@ -162,6 +162,7 @@ mod subscript_dot_access;
 mod temp_view_alter;
 mod temp_view_attr_ids;
 mod temp_view_errors;
+mod temp_view_keeps_limit;
 mod temp_view_routing;
 mod time_travel;
 mod transform_overwrite;

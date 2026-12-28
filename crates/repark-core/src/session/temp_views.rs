@@ -19,9 +19,11 @@ use super::ReparkSession;
 use crate::engine_err;
 
 mod lazy_cache;
+mod sealed;
 
 pub use lazy_cache::CacheLevel;
 pub(crate) use lazy_cache::lazy_cache_of;
+pub use sealed::{seal_planned, sealed_inner};
 
 const LIVE_READ_WAIT: Duration = Duration::from_secs(1);
 

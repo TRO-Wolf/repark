@@ -172,7 +172,9 @@ impl ReplanningTempView {
         .await?;
         let frame = conform_to_creation_schema(frame, &self.schema, &self.definition.display)?;
         let view = ViewTable::new(frame.logical_plan().clone(), None);
-        Box::pin(view.scan(state, projection, filters, limit)).await
+        Box::pin(view.scan(state, projection, filters, limit))
+            .await
+            .map(repark_core::seal_planned)
     }
 
     async fn scan_under(
