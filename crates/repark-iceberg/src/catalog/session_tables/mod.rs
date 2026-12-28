@@ -26,13 +26,13 @@ mod conform;
 pub mod statement;
 
 pub use conform::conformed;
+pub(crate) use statement::load_written;
 pub use statement::{
     InStatement, Known, PinnedStatement, StatementGuard, StatementLoads, StatementPins,
     StatementTables, TableHandle, current_statement, enter_spanning_statement, enter_statement,
-    enter_statement_unless_open, in_statement, load_written, notice, pin_road, pin_table,
-    pin_temp_view, pin_view, pinned_statement, pinned_table, pinned_temp_view, pinned_view,
-    statement_of, statement_of_frame, statement_of_state, stream_in_statement, take_notices,
-    with_statement,
+    enter_statement_unless_open, in_statement, notice, pin_road, pin_table, pin_temp_view,
+    pin_view, pinned_statement, pinned_table, pinned_temp_view, pinned_view, statement_of,
+    statement_of_frame, statement_of_state, stream_in_statement, take_notices, with_statement,
 };
 
 type TableKey = (String, TableIdent);
@@ -40,6 +40,7 @@ type Slot = Arc<Mutex<Option<Resolved>>>;
 type BoxedResolve<'a> =
     Pin<Box<dyn Future<Output = DataFusionResult<Option<Arc<dyn TableProvider>>>> + Send + 'a>>;
 type BoxedLoad<'a> = Pin<Box<dyn Future<Output = Result<Table>> + Send + 'a>>;
+type OverGuards = Vec<(Weak<SessionTablesCatalog>, usize)>;
 
 const SWEEP_FLOOR: usize = 64;
 
@@ -48,8 +49,7 @@ thread_local! {
     static REFRESHING: Cell<bool> = const { Cell::new(false) };
 }
 
-static OVER_GUARDS: LazyLock<Mutex<Vec<(Weak<SessionTablesCatalog>, usize)>>> =
-    LazyLock::new(|| Mutex::new(Vec::new()));
+static OVER_GUARDS: LazyLock<Mutex<OverGuards>> = LazyLock::new(|| Mutex::new(Vec::new()));
 
 static BINDINGS: LazyLock<Mutex<Bindings>> = LazyLock::new(|| {
     Mutex::new(Bindings {

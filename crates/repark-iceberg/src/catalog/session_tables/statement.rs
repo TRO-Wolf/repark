@@ -138,6 +138,7 @@ impl StatementTables {
 }
 
 type HeldKey = (usize, TableIdent);
+type TempViewPins = HashMap<usize, HashMap<String, Arc<dyn TableProvider>>>;
 
 #[derive(Debug, Default)]
 pub struct StatementLoads {
@@ -227,7 +228,7 @@ pub struct StatementPins {
     roads: Mutex<HashMap<HeldKey, Table>>,
     tables: Mutex<HashMap<HeldKey, Table>>,
     views: Mutex<HashMap<HeldKey, View>>,
-    temp_views: Mutex<HashMap<usize, HashMap<String, Arc<dyn TableProvider>>>>,
+    temp_views: Mutex<TempViewPins>,
 }
 
 impl StatementPins {
@@ -308,7 +309,7 @@ pub fn pin_road(catalog: &Arc<dyn Catalog>, ident: &TableIdent, table: &Table) {
     }
 }
 
-pub async fn load_written(
+pub(crate) async fn load_written(
     catalog: &Arc<dyn Catalog>,
     ident: &TableIdent,
 ) -> iceberg::Result<Table> {
