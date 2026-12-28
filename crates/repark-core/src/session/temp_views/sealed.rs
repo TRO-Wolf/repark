@@ -1,7 +1,6 @@
 use std::fmt;
 use std::sync::Arc;
 
-use datafusion::common::tree_node::TreeNode;
 use datafusion::common::{Statistics, internal_err};
 use datafusion::error::Result;
 use datafusion::execution::TaskContext;
@@ -29,8 +28,7 @@ pub fn seal_planned(plan: Arc<dyn ExecutionPlan>) -> Arc<dyn ExecutionPlan> {
 }
 
 fn holds_a_limit(plan: &Arc<dyn ExecutionPlan>) -> bool {
-    plan.exists(|node| Ok(limits_its_rows(node)))
-        .unwrap_or(true)
+    limits_its_rows(plan) || plan.children().into_iter().any(holds_a_limit)
 }
 
 fn limits_its_rows(node: &Arc<dyn ExecutionPlan>) -> bool {
