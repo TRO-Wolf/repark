@@ -317,7 +317,7 @@ async fn commit_identity_dml(
     let handle = schema_ddl::catalog_handle(cx.catalogs, &allowed.catalog_name)?;
     let statement =
         repark_iceberg::write::predicate_dml::execute_predicate_dml(cx.ctx, handle, &allowed.spec);
-    pinned_statement(Some(&allowed.spec.target), statement).await?;
+    pinned_statement(Some((handle, &allowed.spec.target)), statement).await?;
     cx.ctx.read_empty()
 }
 

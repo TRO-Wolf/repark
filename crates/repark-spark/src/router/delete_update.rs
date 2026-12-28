@@ -1,9 +1,12 @@
+use std::sync::Arc;
+
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::{DataFrame, SessionContext};
 use datafusion::sql::sqlparser::ast::FromTable;
-use iceberg::TableIdent;
+use iceberg::{Catalog, TableIdent};
 use repark_core::CatalogRegistry;
 use repark_iceberg::catalog::session_tables::pinned_statement;
+use repark_iceberg::write::predicate_dml::AllowedDeleteIn;
 
 use crate::merge::column_aliases::refuse_column_aliases;
 
@@ -47,26 +50,28 @@ pub(crate) async fn execute_delete(
     if try_metadata_delete_door(ctx, catalogs, delete).await? {
         return ctx.read_empty();
     }
-    passthrough_pinned(
-        ctx,
-        catalogs,
-        sql,
-        allowed.map(|allowed| allowed.spec.target),
-    )
-    .await
+    passthrough_pinned(ctx, catalogs, sql, allowed).await
 }
 
 async fn passthrough_pinned(
     ctx: &SessionContext,
     catalogs: &CatalogRegistry,
     sql: &str,
-    written: Option<TableIdent>,
+    allowed: Option<AllowedDeleteIn>,
 ) -> Result<DataFrame> {
     let statement = spark_ast::execute_passthrough(ctx, catalogs, sql);
-    match written {
-        Some(target) => pinned_statement(Some(&target), statement).await,
+    match allowed.and_then(|allowed| written_target(catalogs, allowed)) {
+        Some((catalog, target)) => pinned_statement(Some((&catalog, &target)), statement).await,
         None => statement.await,
     }
+}
+
+fn written_target(
+    catalogs: &CatalogRegistry,
+    allowed: AllowedDeleteIn,
+) -> Option<(Arc<dyn Catalog>, TableIdent)> {
+    let catalog = catalogs.get(&allowed.catalog_name)?;
+    Some((Arc::clone(catalog), allowed.spec.target))
 }
 
 async fn try_metadata_delete_door(
@@ -121,11 +126,5 @@ pub(crate) async fn execute_update(
     crate::catalog_ops::refuse_encrypted_write_target(ctx, catalogs, object_name).await?;
     let folded = crate::update_cast::refuse_cast_then_fold_nested(ctx, catalogs, update).await?;
     let sql = folded.as_deref().unwrap_or(sql);
-    passthrough_pinned(
-        ctx,
-        catalogs,
-        sql,
-        allowed.map(|allowed| allowed.spec.target),
-    )
-    .await
+    passthrough_pinned(ctx, catalogs, sql, allowed).await
 }

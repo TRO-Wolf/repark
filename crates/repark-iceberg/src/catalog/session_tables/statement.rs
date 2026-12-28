@@ -8,16 +8,17 @@ use std::task::{Context, Poll};
 
 use datafusion::arrow::datatypes::SchemaRef;
 use datafusion::arrow::record_batch::RecordBatch;
+use datafusion::catalog::TableProvider;
 use datafusion::error::Result as DataFusionResult;
 use datafusion::execution::{RecordBatchStream, SendableRecordBatchStream, SessionState};
 use datafusion::prelude::{DataFrame, SessionConfig};
 use futures::Stream;
-use iceberg::TableIdent;
 use iceberg::table::Table;
 use iceberg::view::View;
+use iceberg::{Catalog, TableIdent};
 use uuid::Uuid;
 
-use super::locked;
+use super::{catalog_key, locked};
 
 const PENDING_CAPACITY: usize = 256;
 
@@ -222,63 +223,124 @@ impl StatementLoads {
 
 #[derive(Debug, Default)]
 pub struct StatementPins {
-    written: Mutex<HashSet<TableIdent>>,
+    written: Mutex<HashSet<HeldKey>>,
+    roads: Mutex<HashMap<HeldKey, Table>>,
     tables: Mutex<HashMap<HeldKey, Table>>,
     views: Mutex<HashMap<HeldKey, View>>,
+    temp_views: Mutex<HashMap<usize, HashMap<String, Arc<dyn TableProvider>>>>,
 }
 
 impl StatementPins {
-    fn writes(&self, ident: &TableIdent) -> bool {
-        locked(&self.written).contains(ident)
+    fn writes(&self, key: &HeldKey) -> bool {
+        locked(&self.written).contains(key)
     }
 
-    fn write(&self, ident: &TableIdent) {
-        locked(&self.written).insert(ident.clone());
-        locked(&self.tables).retain(|(_, held), _| held != ident);
-        locked(&self.views).retain(|(_, held), _| held != ident);
+    fn write(&self, key: HeldKey) {
+        locked(&self.roads).remove(&key);
+        locked(&self.tables).remove(&key);
+        locked(&self.views).remove(&key);
+        locked(&self.written).insert(key);
     }
 }
 
-fn open_pins(ident: &TableIdent) -> Option<Arc<StatementPins>> {
+fn entered_pins() -> Option<Arc<StatementPins>> {
+    PINS.with(|current| current.borrow().clone())
+}
+
+fn open_pins() -> Option<Arc<StatementPins>> {
     if iceberg::wants_fresh_table() {
         return None;
     }
-    PINS.with(|current| current.borrow().clone())
-        .filter(|pins| !pins.writes(ident))
+    entered_pins()
 }
 
 #[must_use]
 pub fn pinned_table(catalog: usize, ident: &TableIdent) -> Option<Table> {
-    let pins = open_pins(ident)?;
-    locked(&pins.tables).get(&(catalog, ident.clone())).cloned()
+    let pins = open_pins()?;
+    let key = (catalog, ident.clone());
+    if pins.writes(&key) {
+        return locked(&pins.roads).get(&key).cloned();
+    }
+    locked(&pins.tables).get(&key).cloned()
 }
 
 #[must_use]
 pub fn pin_table(catalog: usize, ident: &TableIdent, table: Table) -> Table {
-    let Some(pins) = open_pins(ident) else {
+    let Some(pins) = open_pins() else {
         return table;
     };
-    locked(&pins.tables)
-        .entry((catalog, ident.clone()))
-        .or_insert(table)
-        .clone()
+    let key = (catalog, ident.clone());
+    if pins.writes(&key) {
+        return table;
+    }
+    locked(&pins.tables).entry(key).or_insert(table).clone()
 }
 
 #[must_use]
 pub fn pinned_view(catalog: usize, ident: &TableIdent) -> Option<View> {
-    let pins = open_pins(ident)?;
-    locked(&pins.views).get(&(catalog, ident.clone())).cloned()
+    let pins = open_pins()?;
+    let key = (catalog, ident.clone());
+    if pins.writes(&key) {
+        return None;
+    }
+    locked(&pins.views).get(&key).cloned()
 }
 
 #[must_use]
 pub fn pin_view(catalog: usize, ident: &TableIdent, view: View) -> View {
-    let Some(pins) = open_pins(ident) else {
+    let Some(pins) = open_pins() else {
         return view;
     };
-    locked(&pins.views)
-        .entry((catalog, ident.clone()))
-        .or_insert(view)
-        .clone()
+    let key = (catalog, ident.clone());
+    if pins.writes(&key) {
+        return view;
+    }
+    locked(&pins.views).entry(key).or_insert(view).clone()
+}
+
+pub fn pin_road(catalog: &Arc<dyn Catalog>, ident: &TableIdent, table: &Table) {
+    let Some(pins) = entered_pins() else {
+        return;
+    };
+    let key = (catalog_key(catalog), ident.clone());
+    if pins.writes(&key) {
+        locked(&pins.roads).insert(key, table.clone());
+    }
+}
+
+pub async fn load_written(
+    catalog: &Arc<dyn Catalog>,
+    ident: &TableIdent,
+) -> iceberg::Result<Table> {
+    let table = catalog.load_table(ident).await?;
+    pin_road(catalog, ident, &table);
+    Ok(table)
+}
+
+#[must_use]
+pub fn pinned_temp_view(registry: usize, name: &str) -> Option<Arc<dyn TableProvider>> {
+    let pins = entered_pins()?;
+    let views = locked(&pins.temp_views);
+    views.get(&registry)?.get(name).cloned()
+}
+
+#[must_use]
+pub fn pin_temp_view(
+    registry: usize,
+    name: &str,
+    provider: Arc<dyn TableProvider>,
+) -> Arc<dyn TableProvider> {
+    let Some(pins) = entered_pins() else {
+        return provider;
+    };
+    let mut views = locked(&pins.temp_views);
+    Arc::clone(
+        views
+            .entry(registry)
+            .or_default()
+            .entry(name.to_string())
+            .or_insert(provider),
+    )
 }
 
 fn address(statement: &Arc<StatementTables>) -> usize {
@@ -428,12 +490,13 @@ pub struct PinnedStatement<F> {
 }
 
 #[must_use]
-pub fn pinned_statement<F: Future>(written: Option<&TableIdent>, inner: F) -> PinnedStatement<F> {
-    let pins = PINS
-        .with(|current| current.borrow().clone())
-        .unwrap_or_default();
-    if let Some(ident) = written {
-        pins.write(ident);
+pub fn pinned_statement<F: Future>(
+    written: Option<(&Arc<dyn Catalog>, &TableIdent)>,
+    inner: F,
+) -> PinnedStatement<F> {
+    let pins = entered_pins().unwrap_or_default();
+    if let Some((catalog, ident)) = written {
+        pins.write((catalog_key(catalog), ident.clone()));
     }
     PinnedStatement {
         inner: Box::pin(inner),

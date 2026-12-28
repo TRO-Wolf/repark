@@ -29,9 +29,10 @@ pub use conform::conformed;
 pub use statement::{
     InStatement, Known, PinnedStatement, StatementGuard, StatementLoads, StatementPins,
     StatementTables, TableHandle, current_statement, enter_spanning_statement, enter_statement,
-    enter_statement_unless_open, in_statement, notice, pin_table, pin_view, pinned_statement,
-    pinned_table, pinned_view, statement_of, statement_of_frame, statement_of_state,
-    stream_in_statement, take_notices, with_statement,
+    enter_statement_unless_open, in_statement, load_written, notice, pin_road, pin_table,
+    pin_temp_view, pin_view, pinned_statement, pinned_table, pinned_temp_view, pinned_view,
+    statement_of, statement_of_frame, statement_of_state, stream_in_statement, take_notices,
+    with_statement,
 };
 
 type TableKey = (String, TableIdent);
@@ -47,6 +48,9 @@ thread_local! {
     static REFRESHING: Cell<bool> = const { Cell::new(false) };
 }
 
+static OVER_GUARDS: LazyLock<Mutex<Vec<(Weak<SessionTablesCatalog>, usize)>>> =
+    LazyLock::new(|| Mutex::new(Vec::new()));
+
 static BINDINGS: LazyLock<Mutex<Bindings>> = LazyLock::new(|| {
     Mutex::new(Bindings {
         by_provider: HashMap::new(),
@@ -56,6 +60,15 @@ static BINDINGS: LazyLock<Mutex<Bindings>> = LazyLock::new(|| {
 
 fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[must_use]
+pub fn catalog_key(handle: &Arc<dyn Catalog>) -> usize {
+    let address = Arc::as_ptr(handle).cast::<()>().addr();
+    locked(&OVER_GUARDS)
+        .iter()
+        .find(|(held, _)| held.strong_count() > 0 && held.as_ptr().addr() == address)
+        .map_or(address, |(_, guard)| *guard)
 }
 
 #[must_use]
@@ -676,11 +689,15 @@ impl fmt::Debug for SessionTablesCatalog {
 
 impl SessionTablesCatalog {
     fn over(guarded: GuardedCatalog, name: &str, tables: Arc<SessionTables>) -> Arc<dyn Catalog> {
-        Arc::new(Self {
+        let catalog = Arc::new(Self {
             guarded,
             name: name.to_string(),
             tables,
-        })
+        });
+        let mut over = locked(&OVER_GUARDS);
+        over.retain(|(held, _)| held.strong_count() > 0);
+        over.push((Arc::downgrade(&catalog), catalog.guard()));
+        catalog
     }
 
     fn inner(&self) -> &dyn Catalog {

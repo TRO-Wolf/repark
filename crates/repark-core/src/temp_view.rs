@@ -1,11 +1,17 @@
 //! Temp-view name resolution is centralized here because DataFusion has no session-local namespace.
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
-use datafusion::catalog::SchemaProvider;
+use async_trait::async_trait;
+use datafusion::catalog::{CatalogProvider, SchemaProvider, TableProvider};
+use datafusion::common::exec_err;
+use datafusion::error::Result as DataFusionResult;
 use datafusion::prelude::SessionContext;
 use datafusion::sql::TableReference;
+use futures::FutureExt;
 use repark_common::{Error, Result};
+use repark_iceberg::catalog::session_tables::{pin_temp_view, pinned_temp_view};
 
 /// Where a session's temp views live: snapshotted once at builder `build` from the final config.
 #[derive(Debug, Clone)]
@@ -16,6 +22,119 @@ pub(crate) struct TempViewHome {
     pub(crate) provider: Option<Arc<dyn SchemaProvider>>,
 }
 
+impl TempViewHome {
+    pub(crate) fn registry(&self) -> Option<&TempViewRegistry> {
+        self.provider.as_deref()?.downcast_ref::<TempViewRegistry>()
+    }
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct TempViewRegistry {
+    views: RwLock<HashMap<String, Arc<dyn TableProvider>>>,
+}
+
+impl TempViewRegistry {
+    fn over(built: &dyn SchemaProvider) -> Option<Self> {
+        let mut views = HashMap::new();
+        for name in built.table_names() {
+            let provider = built.table(&name).now_or_never()?.ok()??;
+            views.insert(name, provider);
+        }
+        Some(Self {
+            views: RwLock::new(views),
+        })
+    }
+
+    fn read(&self) -> RwLockReadGuard<'_, HashMap<String, Arc<dyn TableProvider>>> {
+        self.views.read().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn write(&self) -> RwLockWriteGuard<'_, HashMap<String, Arc<dyn TableProvider>>> {
+        self.views.write().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn address(&self) -> usize {
+        std::ptr::from_ref(self).addr()
+    }
+
+    fn resolve(&self, name: &str) -> Option<Arc<dyn TableProvider>> {
+        if let Some(pinned) = pinned_temp_view(self.address(), name) {
+            return Some(pinned);
+        }
+        let found = self.read().get(name).cloned()?;
+        Some(pin_temp_view(self.address(), name, found))
+    }
+
+    pub(crate) fn replace(
+        &self,
+        name: &str,
+        provider: Arc<dyn TableProvider>,
+    ) -> Option<Arc<dyn TableProvider>> {
+        self.write().insert(name.to_string(), provider)
+    }
+}
+
+#[async_trait]
+impl SchemaProvider for TempViewRegistry {
+    fn table_names(&self) -> Vec<String> {
+        self.read().keys().cloned().collect()
+    }
+
+    async fn table(&self, name: &str) -> DataFusionResult<Option<Arc<dyn TableProvider>>> {
+        Ok(self.resolve(name))
+    }
+
+    fn register_table(
+        &self,
+        name: String,
+        table: Arc<dyn TableProvider>,
+    ) -> DataFusionResult<Option<Arc<dyn TableProvider>>> {
+        let mut views = self.write();
+        if views.contains_key(name.as_str()) {
+            return exec_err!("The table {name} already exists");
+        }
+        Ok(views.insert(name, table))
+    }
+
+    fn deregister_table(&self, name: &str) -> DataFusionResult<Option<Arc<dyn TableProvider>>> {
+        Ok(self.write().remove(name))
+    }
+
+    fn table_exist(&self, name: &str) -> bool {
+        pinned_temp_view(self.address(), name).is_some() || self.read().contains_key(name)
+    }
+}
+
+pub(crate) fn drop_cached_entries(
+    context: &SessionContext,
+    reference: &TableReference,
+) -> DataFusionResult<()> {
+    let manager = &context.runtime_env().cache_manager;
+    let reference = Some(reference.clone());
+    if let Some(cache) = manager.get_list_files_cache() {
+        cache.drop_table_entries(&reference)?;
+    }
+    if let Some(cache) = manager.get_file_statistic_cache() {
+        cache.drop_table_entries(&reference)?;
+    }
+    Ok(())
+}
+
+fn seated_registry(
+    catalog: &Arc<dyn CatalogProvider>,
+    schema_name: &str,
+) -> Option<Arc<dyn SchemaProvider>> {
+    let built = catalog.schema(schema_name)?;
+    let Some(registry) = TempViewRegistry::over(built.as_ref()) else {
+        return Some(built);
+    };
+    let registry: Arc<dyn SchemaProvider> = Arc::new(registry);
+    match catalog.register_schema(schema_name, Arc::clone(&registry)) {
+        Ok(_) => Some(registry),
+        Err(_) => Some(built),
+    }
+}
+
 pub(crate) fn build_temp_view_home(context: &SessionContext) -> TempViewHome {
     let options = context.copied_config();
     let catalog_options = &options.options().catalog;
@@ -23,7 +142,7 @@ pub(crate) fn build_temp_view_home(context: &SessionContext) -> TempViewHome {
     let schema_name = catalog_options.default_schema.clone();
     let provider = context
         .catalog(&catalog_name)
-        .and_then(|catalog| catalog.schema(&schema_name));
+        .and_then(|catalog| seated_registry(&catalog, &schema_name));
     TempViewHome {
         catalog: catalog_name,
         schema: schema_name,
