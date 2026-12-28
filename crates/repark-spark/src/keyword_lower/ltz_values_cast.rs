@@ -129,7 +129,7 @@ mod tests {
         assert!(
             twice
                 .to_string()
-                .contains("VALUES (1, CAST(CAST(d AS TIMESTAMP) AS TIMESTAMP))"),
+                .contains("VALUES (1, CAST(CAST(d AS TIMESTAMP_LTZ) AS TIMESTAMP_LTZ))"),
             "{twice}"
         );
     }
