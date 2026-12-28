@@ -151,11 +151,13 @@ def _external(spark: Any, tmp_path: Path, tag: str, keys: list[int | None], orde
     ("order", "keys", "query", "expected"),
     [
         ("k", [1, 2, 3, None, None], "k", [None, None, 1, 2, 3]),
-        ("k", [1, 2, 3, None, None], "k NULLS LAST", [1, 2, 3, None, None]),
+        ("k", [3, 1, 2, None, None], "k NULLS LAST", [3, 1, 2, None, None]),
         ("k ASC", [1, 2, 3, None, None], "k", [None, None, 1, 2, 3]),
         ("k DESC", [None, None, 3, 2, 1], "k DESC", [3, 2, 1, None, None]),
-        ("k DESC", [None, None, 3, 2, 1], "k DESC NULLS FIRST", [None, None, 3, 2, 1]),
-        ("k", [None, None, 1, 2, 3], "k", [None, None, 1, 2, 3]),
+        ("k DESC", [None, None, 1, 3, 2], "k DESC NULLS FIRST", [None, None, 1, 3, 2]),
+        ("k", [None, None, 3, 1, 2], "k", [None, None, 1, 2, 3]),
+        ("k", [None, None, 1, 2, 3], "k NULLS LAST", [None, None, 1, 2, 3]),
+        ("k DESC", [3, 2, 1, None, None], "k DESC NULLS FIRST", [3, 2, 1, None, None]),
     ],
 )
 def test_a_with_order_key_without_a_placement_keeps_its_meaning_from_before(
