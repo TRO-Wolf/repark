@@ -8,6 +8,8 @@ and the star-sentinel rewrite live here instead of in it.
 
 ## Contents
 
+- `column_aliases.rs` — `refuse_unsupported_merge`: a MERGE with an `OUTPUT` or `RETURNING` clause is refused, and so is a column list on its target or source (`MERGE INTO t USING src AS u(a, b)`), as Spark refuses it; `refuse_column_aliases` checks one table factor.
+
 - `nested_assign.rs` — **WRITE-SPINE-1 step 3a round 2 (2026-10-24):** `fold_merge_clauses`
   records the doors of the MERGE's arms (`record_merge_doors`) on each path: D7 for every
   insert arm (`INSERT *` included); D8 for `UPDATE SET *` and for an assignment the fold

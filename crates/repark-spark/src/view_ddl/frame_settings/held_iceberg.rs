@@ -172,7 +172,7 @@ fn decide(bound: &Binding, key: &str, memo: Option<&ReaderParseMemo>) -> Decided
     if let Some(held) = memo.and_then(|memo| memo.held_table(key)) {
         return Decided::Live(held);
     }
-    match bound.current() {
+    match bound.current_in_statement() {
         Some(TableState::Live(table)) => {
             if let Some(memo) = memo {
                 memo.hold_table(key, table.clone());

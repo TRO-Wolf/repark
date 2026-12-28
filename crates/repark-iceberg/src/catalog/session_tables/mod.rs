@@ -26,11 +26,13 @@ mod conform;
 pub mod statement;
 
 pub use conform::conformed;
+pub(crate) use statement::load_written;
 pub use statement::{
-    InStatement, Known, StatementGuard, StatementLoads, StatementTables, TableHandle,
-    current_statement, enter_spanning_statement, enter_statement, enter_statement_unless_open,
-    in_statement, notice, statement_of, statement_of_frame, statement_of_state,
-    stream_in_statement, take_notices, with_statement,
+    InStatement, Known, PinnedStatement, StatementGuard, StatementLoads, StatementPins,
+    StatementTables, TableHandle, current_statement, enter_spanning_statement, enter_statement,
+    enter_statement_unless_open, in_statement, notice, pin_road, pin_table, pin_temp_view,
+    pin_view, pinned_statement, pinned_table, pinned_temp_view, pinned_view, statement_of,
+    statement_of_frame, statement_of_state, stream_in_statement, take_notices, with_statement,
 };
 
 type TableKey = (String, TableIdent);
@@ -38,6 +40,7 @@ type Slot = Arc<Mutex<Option<Resolved>>>;
 type BoxedResolve<'a> =
     Pin<Box<dyn Future<Output = DataFusionResult<Option<Arc<dyn TableProvider>>>> + Send + 'a>>;
 type BoxedLoad<'a> = Pin<Box<dyn Future<Output = Result<Table>> + Send + 'a>>;
+type OverGuards = Vec<(Weak<SessionTablesCatalog>, usize)>;
 
 const SWEEP_FLOOR: usize = 64;
 
@@ -45,6 +48,8 @@ thread_local! {
     static RESOLVING: RefCell<Option<Slot>> = const { RefCell::new(None) };
     static REFRESHING: Cell<bool> = const { Cell::new(false) };
 }
+
+static OVER_GUARDS: LazyLock<Mutex<OverGuards>> = LazyLock::new(|| Mutex::new(Vec::new()));
 
 static BINDINGS: LazyLock<Mutex<Bindings>> = LazyLock::new(|| {
     Mutex::new(Bindings {
@@ -55,6 +60,15 @@ static BINDINGS: LazyLock<Mutex<Bindings>> = LazyLock::new(|| {
 
 fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[must_use]
+pub fn catalog_key(handle: &Arc<dyn Catalog>) -> usize {
+    let address = Arc::as_ptr(handle).cast::<()>().addr();
+    locked(&OVER_GUARDS)
+        .iter()
+        .find(|(held, _)| held.strong_count() > 0 && held.as_ptr().addr() == address)
+        .map_or(address, |(_, guard)| *guard)
 }
 
 #[must_use]
@@ -304,6 +318,7 @@ fn session_catalog(
 #[derive(Debug, Clone)]
 struct Resolved {
     tables: Weak<SessionTables>,
+    guard: usize,
     catalog: String,
     ident: TableIdent,
     table: HeldTable,
@@ -349,6 +364,22 @@ impl Binding {
             .tables
             .upgrade()?
             .current(&self.resolved.catalog, &self.resolved.ident)
+    }
+
+    #[must_use]
+    pub fn current_in_statement(&self) -> Option<TableState> {
+        let guard = self.resolved.guard;
+        if let Some(pinned) = pinned_table(guard, &self.resolved.ident) {
+            return Some(TableState::Live(HeldTable(pinned)));
+        }
+        match self.current()? {
+            TableState::Live(current) => Some(TableState::Live(HeldTable(pin_table(
+                guard,
+                &self.resolved.ident,
+                current.0,
+            )))),
+            TableState::Dropped => Some(TableState::Dropped),
+        }
     }
 
     #[must_use]
@@ -424,7 +455,7 @@ pub fn rebound_clone(
 #[must_use]
 pub fn referenced_clone(provider: &Arc<dyn TableProvider>) -> Option<Arc<dyn TableProvider>> {
     let found = binding(provider).filter(|found| found.mode == BindMode::View)?;
-    let Some(TableState::Live(current)) = found.current() else {
+    let Some(TableState::Live(current)) = found.current_in_statement() else {
         return None;
     };
     let clone: Arc<dyn TableProvider> = if same_state(found.table(), current.table()) {
@@ -658,15 +689,23 @@ impl fmt::Debug for SessionTablesCatalog {
 
 impl SessionTablesCatalog {
     fn over(guarded: GuardedCatalog, name: &str, tables: Arc<SessionTables>) -> Arc<dyn Catalog> {
-        Arc::new(Self {
+        let catalog = Arc::new(Self {
             guarded,
             name: name.to_string(),
             tables,
-        })
+        });
+        let mut over = locked(&OVER_GUARDS);
+        over.retain(|(held, _)| held.strong_count() > 0);
+        over.push((Arc::downgrade(&catalog), catalog.guard()));
+        catalog
     }
 
     fn inner(&self) -> &dyn Catalog {
         self.guarded.handle().as_ref()
+    }
+
+    fn guard(&self) -> usize {
+        Arc::as_ptr(self.guarded.handle()).cast::<()>().addr()
     }
 
     fn recorded(&self, table: Table) -> Table {
@@ -761,17 +800,23 @@ impl Catalog for SessionTablesCatalog {
     }
 
     async fn load_table(&self, ident: &TableIdent) -> Result<Table> {
-        let refresh = REFRESHING.with(Cell::get);
-        let before = self.tables.epoch(&self.name, ident);
-        let held = HeldTable(self.inner().load_table(ident).await?);
-        self.tables
-            .observe(&self.name, ident, &held, before, refresh);
+        let held = if let Some(pinned) = pinned_table(self.guard(), ident) {
+            HeldTable(pinned)
+        } else {
+            let refresh = REFRESHING.with(Cell::get);
+            let before = self.tables.epoch(&self.name, ident);
+            let held = HeldTable(self.inner().load_table(ident).await?);
+            self.tables
+                .observe(&self.name, ident, &held, before, refresh);
+            held
+        };
         RESOLVING.with(|current| {
             if let Some(slot) = current.borrow().as_ref() {
                 let mut slot = locked(slot);
                 if slot.is_none() {
                     *slot = Some(Resolved {
                         tables: Arc::downgrade(&self.tables),
+                        guard: self.guard(),
                         catalog: self.name.clone(),
                         ident: ident.clone(),
                         table: held.clone(),

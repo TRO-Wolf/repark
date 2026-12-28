@@ -424,12 +424,21 @@ impl ReparkSession {
         provider: Arc<dyn datafusion::datasource::TableProvider>,
     ) -> Result<()> {
         let reference = self.temp_view_ref(name)?;
-        self.context()
-            .deregister_table(reference.clone())
-            .map_err(engine_err)?;
-        self.context()
-            .register_table(reference, provider)
-            .map_err(engine_err)?;
+        let Some(registry) = self.temp_view_home.registry() else {
+            self.context()
+                .deregister_table(reference.clone())
+                .map_err(engine_err)?;
+            self.context()
+                .register_table(reference, provider)
+                .map_err(engine_err)?;
+            return Ok(());
+        };
+        if let Some(replaced) = registry.replace(reference.table(), provider)
+            && replaced.table_type() == datafusion::logical_expr::TableType::Base
+        {
+            crate::temp_view::drop_cached_entries(self.context(), &reference)
+                .map_err(engine_err)?;
+        }
         Ok(())
     }
 

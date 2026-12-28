@@ -177,17 +177,17 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   named internal services is **deferred and driver-gated** —
   [../../../docs/adr/0005-defer-session-decomposition.md](../../../docs/adr/0005-defer-session-decomposition.md)
   names the triggers, so do not split it opportunistically.
-  **REVIEW-FIX-5 C-006 (2026-09-10):** `build()` installs `DescribeOwnerConfig` once via
+  **REVIEW-FIX-5 C-006:** `build()` installs `DescribeOwnerConfig` once via
   `with_session_owner` with the owner snapshotted from the process environment at build;
   the query path never reads the environment. `catalogs_snapshot` is `pub` so doors
   outside this crate can route over the session's registry.
-  **EAGER-BUDGET-1 step 1 (2026-09-13):** one `mod cache_budget;` line: the D-2 retained-bytes
+  **EAGER-BUDGET-1 step 1:** one `mod cache_budget;` line: the D-2 retained-bytes
   accounting (`retained_cache_bytes` / `distinct_buffer_bytes`) lives in
   `session/cache_budget.rs`, keeping this file under the default ceiling at 988.
-  **EAGER-BUDGET-1 step 2 (2026-09-13):** the D-1/D-3 incremental admission loop and the
+  **EAGER-BUDGET-1 step 2:** the D-1/D-3 incremental admission loop and the
   live-buffer seed (`live_cache_buffer_set`) live in `session/temp_views.rs` and
   `session/cache_budget.rs` — this file is unchanged.
-  **S3-PATH-WRITE-1 round 2 (2026-09-28):** `read_json` resolves the S3 prefix
+  **S3-PATH-WRITE-1 round 2:** `read_json` resolves the S3 prefix
   once per call through `object_store_s3` (parquet and csv resolve inside their
   reader bodies, so this file grows by one line and stays under its ceiling).
   **ATTR-ID-1 S3d R-S3d-1 (2026-10-01):** re-exports `repark_common::java_case::{fold_a_equal, fold_b_equal}`
@@ -1395,13 +1395,13 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   and `ReparkSession::set_runtime_zone` (the live zone behind `RwLock<Arc<_>>`, shared by
   clones; `session_time_zone` now returns the snapshot `Arc`). Pedantic-clean (nested
   or-patterns, method-ref digit checks).
-  **TEXT-WRITE-TIMESTAMP-ZONE-1 verifier fold (2026-09-29):** `java_display_zone_id`
+  **TEXT-WRITE-TIMESTAMP-ZONE-1 verifier fold:** `java_display_zone_id`
   (`ZoneId.of(raw, SHORT_IDS).getId()` semantics for `VV`, jshell-verified) and the
   `spark.sql.legacy.timeParserPolicy` carrier (`TimeParserPolicyConfig`, lazily
   installed by the `ReparkSession` setter; only the key rides the crate root so
   `lib.rs` holds its ceiling; builder-seeded values are read back from the conf
   dump).
-  **SOURCE-URL-REDACT-1 fold 1 (2026-10-06):** the refusals here echo a rejected config value through
+  **SOURCE-URL-REDACT-1 fold 1:** the refusals here echo a rejected config value through
   `mask_value_credentials`.
 - `temp_view.rs` (+ `temp_view/tests.rs`) — **the temp-view NAME choke point (round 6, R6-1):**
   `TempViewHome` (the build-time `catalog.schema` a session's temp views live in, snapshotted
@@ -1421,9 +1421,9 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   whole family refuses loud rather than write or answer for it.
   Parsing is DataFusion's own `TableReference::parse_str` — identifier normalization is
   unchanged from BASE.
-  **CASESENS-1 S3 (2026-09-27):** plus `temp_view_ref_from_segment_exact` (no fold;
+  **CASESENS-1 S3:** plus `temp_view_ref_from_segment_exact` (no fold;
   the exact session probe builds through it).
-  **SPARK-DOOR-TEMP-VIEW-TARGET-1 fix round 1 (2026-10-29):** `legacy_temp_view_segment` is the rule-free segment `temp_view_target_ref` uses: a quoted name verbatim with `""` unescaped, an unquoted one lower-cased by Unicode `to_lowercase` (fix round 2; ASCII-only before).
+  **SPARK-DOOR-TEMP-VIEW-TARGET-1 fix round 1:** `legacy_temp_view_segment` is the rule-free segment `temp_view_target_ref` uses: a quoted name verbatim with `""` unescaped, an unquoted one lower-cased by Unicode `to_lowercase` (fix round 2; ASCII-only before). `TempViewRegistry` is the session's own temporary-view registry: `build_temp_view_home` seats it over the home schema, `resolve` answers a name from the statement pin first, and `replace` swaps a view in one step under its lock.
 - `session/` — `temp_views.rs` (the temp-view family: register / replace / materialize / cache /
   declare-sorted / drop, all through `temp_view_ref`; split out of `session.rs` in round 6) and
   `spill.rs` (S-1: FairSpillPool install + runtime SET intercept; production
@@ -1439,7 +1439,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   census)
   and `tests/conf_unread.rs` (CONF-UNREAD-1 step 1: the four accepted-but-unread
   keys — coalesce refusal plus three wiring pins).
-  **DF-SUBQUERY-1 (2026-09-16):** `session/df_guards/subquery.rs` adds the subquery
+  **DF-SUBQUERY-1:** `session/df_guards/subquery.rs` adds the subquery
   family — scoped expression/plan resolution (`resolve_bound_expr` /
   `resolve_scoped_expr` / `resolve_subquery_plan`, innermost-first per Spark
   classic's recorded quirk), the `__repark_single_row` guard UDAF (multi-row
@@ -1451,23 +1451,23 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   `__repark_any_row` sibling UDAF (a correlated `LIMIT` is stripped before
   wrapping) and made the hoist preserve a `SubqueryAlias` qualifier on lifted
   outputs. `session.rs` re-exports the resolvers for the Python bindings.
-- **CATALOG-1 (2026-09-26):** `catalog_state.rs` holds the current catalog as
+- **CATALOG-1:** `catalog_state.rs` holds the current catalog as
   `session_catalog::CurrentCatalog` (catalog, namespace, pinned); `catalog_state/session_catalog.rs`
   owns `with_session_catalogs` (the build-time `spark.sql.defaultCatalog`), `apply_default_catalog`
   (moves an unpinned current catalog), `set_defaults` (pins), `current_catalog_error` (Spark's
   `CATALOG_NOT_FOUND` text) and `default_namespace_for`. `session.rs` builds the registry with it and
   declares `session/session_catalog.rs`.
-  **CATALOG-1 fold V-007 (2026-09-26):** `refused_catalog_names` lists the refused-kind
+  **CATALOG-1 fold V-007:** `refused_catalog_names` lists the refused-kind
   placeholder names beside `registered_catalog_names`.
 
-- **ZONE-HORIZON-RENDER-1 (2026-10-08):** three files read the zone through
+- **ZONE-HORIZON-RENDER-1:** three files read the zone through
   `repark_common::zone_horizon` instead of chrono-tz directly, so a value after 2099 follows
   the zone's final rule: `orc_scan.rs::writer_wall_to_utc` (`offsets_at_wall`, earlier offset
   in an overlap as before), `partition_discovery.rs::parse_timestamp_micros_zone`
   (`offsets_at_wall`; `zoned_wall_micros` is gone, its one caller builds the instant from
   the offset) and `text_partition.rs::timestamp_partition_text` (`wall_at_instant`). Each
   carries one pin at 2099 and 2100 in its own test module.
-  **Fold 1 Item A (2026-10-08):** `writer_wall_to_utc` is the shared
+  **Fold 1 Item A:** `writer_wall_to_utc` is the shared
   `wall_to_micros_earlier` (tabulated: main's `from_local_datetime`);
   `parse_timestamp_micros_zone` restores `zoned_wall_micros` and runs main's
   expression at or before 2099, the helper only after.
@@ -1477,7 +1477,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
 - Up: [../map.md](../map.md)
 - `dynamic_flatten/`: [dynamic_flatten/map.md](dynamic_flatten/map.md)
 
-### P3E B-1 (2026-08-08)
+### P3E B-1
 - `session.rs` re-exports `REPARK_OWNED_DATAFUSION_PSEUDO_KEYS` from `session/spill.rs` —
   the exact-key exclusion set for facade-owned `datafusion.`-prefixed pseudo-keys the
   build-time sweep must skip (`datafusion.runtime.memory_limit`, applied to a FairSpillPool
@@ -1503,12 +1503,12 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
 
 First checks: `cargo test -p repark-core`. Escalate to: [../map.md#debug](../map.md).
 
-- **EC-9 scrub (2026-08-08, phase-3 PR-5):** private fixture/doc literals
+- **EC-9 scrub (phase-3 PR-5):** private fixture/doc literals
   replaced with `example-team` equivalents — outcome-neutral
   (fixtures/oracles changed together); enumerated in docs/history/port-v2/p3e-facade-ledger.md.
-- **B-2 scrub sites (2026-08-08):** `catalog_config.rs` (doc header + fixtures) and `object_store_s3.rs` (fixtures) carry `example-team` replacements, enumerated in docs/history/port-v2/p3e-facade-ledger.md.
+- **B-2 scrub sites:** `catalog_config.rs` (doc header + fixtures) and `object_store_s3.rs` (fixtures) carry `example-team` replacements, enumerated in docs/history/port-v2/p3e-facade-ledger.md.
 
-- **Neutral-fixture scrub (2026-08-10, hardening-prep):** owner-approved, forward-only,
+- **Neutral-fixture scrub (hardening-prep):** owner-approved, forward-only,
   comment-and-fixture-only pass moved doc text and literals to
   neutral placeholders — the upstream job is named generically
   ("the source publish job"); example names are placeholders carrying no
@@ -1523,7 +1523,7 @@ around the R6-1 home check. `temp_view.rs` additionally accepts the session's OW
 (`<home.catalog>.<home.schema>.<view>`) as that same session-local view — any other qualified
 name still refuses. Raw SQL bodies on `Session::sql` are unchanged (still DataFusion's
 live-default resolution; pinned by `set_to_a_plain_catalog_keeps_the_write_home_and_moves_only_the_read`).
-- **FNP-AGG-1 slice (d) (2026-09-22):** `error_map.rs` adds `grouping_refusal_message`, the
+- **FNP-AGG-1 slice (d):** `error_map.rs` adds `grouping_refusal_message`, the
   grouping-refusal peel. Only the `Analysis` arm of `engine_err` calls it, and
   `unwrap_or(display)` passes the full display through when it declines. The peel reads the
   display's final segment (after the last `caused by` separator, with a leading
