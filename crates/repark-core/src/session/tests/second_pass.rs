@@ -1,3 +1,4 @@
+use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -27,9 +28,13 @@ use datafusion::physical_planner::DefaultPhysicalPlanner;
 use datafusion::prelude::{ParquetReadOptions, SessionContext};
 use tempfile::TempDir;
 
-use crate::{ReparkSession, apply_stack};
+use iceberg::spec::{FormatVersion, NestedField, PrimitiveType, Schema as IcebergSchema, Type};
+use iceberg::{NamespaceIdent, TableCreation};
 
-const HELD: [(&str, &str, &str); 10] = [
+use super::operator_needs::{OPERATORS, RULES, Reach};
+use crate::{CacheLevel, ReparkSession, apply_stack};
+
+const HELD: [(&str, &str, &str); 14] = [
     (
         "a scalar subquery",
         "SELECT id, (SELECT max(id) FROM t16) AS m FROM t16",
@@ -83,14 +88,58 @@ const HELD: [(&str, &str, &str); 10] = [
         "SELECT first_value(id) OVER () + 1 AS f, last_value(id) OVER () * 2 AS l FROM u4",
         "ParallelProjectionExec",
     ),
+    (
+        "a partitioned folder with a file at its root",
+        "SELECT id, p FROM j",
+        "ListedOnlyExec",
+    ),
+    (
+        "an unordered window over a lazy cache",
+        "SELECT id, first_value(id) OVER () AS f, last_value(id) OVER () AS l FROM c4",
+        "LazyCacheExec",
+    ),
+    (
+        "an unordered window over an Iceberg table",
+        "SELECT id, first_value(id) OVER () AS f, last_value(id) OVER () AS l FROM ice.db.t",
+        "ParallelWindowExec",
+    ),
+    (
+        "an Iceberg metadata table",
+        "SELECT count(*) FROM ice.db.\"t$snapshots\"",
+        "IcebergMetadataScan",
+    ),
+];
+
+const WRITES: [(&str, &str, &str); 1] = [(
+    "an insert",
+    "INSERT INTO ice.db.TARGET SELECT id, k FROM ice.db.t WHERE k <> 2",
+    "IcebergCommitExec",
+)];
+
+const SELF_CHECKED: [(&str, &str); 2] = [
+    (
+        "a skipping limit",
+        "SELECT id FROM t16 ORDER BY id LIMIT 5 OFFSET 3",
+    ),
+    (
+        "a try_cast in a projection and a filter",
+        "SELECT TRY_CAST(CAST(id AS VARCHAR) AS INT) AS t FROM t16 \
+         WHERE TRY_CAST(CAST(k AS VARCHAR) AS INT) > 2",
+    ),
 ];
 
 struct Sources {
     session: ReparkSession,
-    _files: TempDir,
+    files: TempDir,
 }
 
-async fn written(context: &SessionContext, dir: &Path, name: &str, files: i64, rows: i64) {
+pub(super) async fn written(
+    context: &SessionContext,
+    dir: &Path,
+    name: &str,
+    files: i64,
+    rows: i64,
+) {
     let folder = dir.join(name);
     std::fs::create_dir_all(&folder).unwrap_or_else(|error| panic!("{name}: {error}"));
     for file in 0..files {
@@ -280,17 +329,123 @@ async fn sources() -> Sources {
             .register_table(name, table)
             .unwrap_or_else(|error| panic!("{name}: {error}"));
     }
-    Sources {
-        session,
-        _files: files,
+    listed(&session, files.path()).await;
+    cached(&session).await;
+    iceberg(&session, files.path()).await;
+    Sources { session, files }
+}
+
+async fn listed(session: &ReparkSession, dir: &Path) {
+    let root = dir.join("j");
+    for (part, ids) in [("p=1", [1, 2]), ("p=2", [3, 4])] {
+        let folder = root.join(part);
+        std::fs::create_dir_all(&folder).unwrap_or_else(|error| panic!("j: {error}"));
+        let lines = ids.map(|id| format!("{{\"id\": {id}}}")).join("\n");
+        std::fs::write(folder.join("part-0.json"), lines + "\n")
+            .unwrap_or_else(|error| panic!("j: {error}"));
+    }
+    std::fs::write(root.join("at-the-root.json"), "{\"id\": 99}\n")
+        .unwrap_or_else(|error| panic!("j: {error}"));
+    let frame = session
+        .read_json_with_case_sensitivity(root.to_str().unwrap_or_default(), &HashMap::new(), false)
+        .await
+        .unwrap_or_else(|error| panic!("j: {error}"));
+    session
+        .context()
+        .register_table("j", frame.into_view())
+        .unwrap_or_else(|error| panic!("j: {error}"));
+}
+
+async fn cached(session: &ReparkSession) {
+    let frame = session
+        .sql("SELECT id, k FROM t4")
+        .await
+        .unwrap_or_else(|error| panic!("c4: {error}"));
+    session
+        .register_lazy_cache_view("c4", frame, (None, None), None, None, CacheLevel::Query)
+        .await
+        .unwrap_or_else(|error| panic!("c4: {error}"));
+}
+
+async fn run(session: &ReparkSession, sql: &str) {
+    session
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("{sql}: {error}"))
+        .collect()
+        .await
+        .unwrap_or_else(|error| panic!("{sql}: {error}"));
+}
+
+async fn created(session: &ReparkSession, root: &Path, name: &str) {
+    let handle = session
+        .catalogs_snapshot()
+        .get("ice")
+        .cloned()
+        .unwrap_or_else(|| panic!("the ice catalog"));
+    let namespace = NamespaceIdent::new("db".to_string());
+    let exists = handle
+        .namespace_exists(&namespace)
+        .await
+        .unwrap_or_else(|error| panic!("db: {error}"));
+    if !exists {
+        handle
+            .create_namespace(&namespace, HashMap::new())
+            .await
+            .unwrap_or_else(|error| panic!("db: {error}"));
+    }
+    let schema = IcebergSchema::builder()
+        .with_fields(vec![
+            NestedField::optional(1, "id", Type::Primitive(PrimitiveType::Long)).into(),
+            NestedField::optional(2, "k", Type::Primitive(PrimitiveType::Int)).into(),
+        ])
+        .build()
+        .unwrap_or_else(|error| panic!("{name}: {error}"));
+    let creation = TableCreation::builder()
+        .name(name.to_string())
+        .location(format!("{}/db/{name}", root.display()))
+        .schema(schema)
+        .format_version(FormatVersion::V2)
+        .properties(HashMap::from([(
+            "write.delete.mode".to_string(),
+            "merge-on-read".to_string(),
+        )]))
+        .build();
+    handle
+        .create_table(&namespace, creation)
+        .await
+        .unwrap_or_else(|error| panic!("{name}: {error}"));
+    session
+        .refresh_catalog_provider("ice")
+        .await
+        .unwrap_or_else(|error| panic!("{name}: {error}"));
+}
+
+async fn iceberg(session: &ReparkSession, dir: &Path) {
+    let root = dir.join("ice");
+    std::fs::create_dir_all(&root).unwrap_or_else(|error| panic!("ice: {error}"));
+    session
+        .register_memory_catalog("ice", root.to_str().unwrap_or_default())
+        .await
+        .unwrap_or_else(|error| panic!("ice: {error}"));
+    created(session, &root, "t").await;
+    for (low, high) in [(1, 1000), (1001, 2000)] {
+        run(
+            session,
+            &format!(
+                "INSERT INTO ice.db.t SELECT value AS id, CAST(value % 7 AS INT) AS k \
+                 FROM generate_series({low}, {high})"
+            ),
+        )
+        .await;
     }
 }
 
-fn text(plan: &Arc<dyn ExecutionPlan>) -> String {
+pub(super) fn text(plan: &Arc<dyn ExecutionPlan>) -> String {
     displayable(plan.as_ref()).indent(true).to_string()
 }
 
-async fn planned(context: &SessionContext, sql: &str) -> Arc<dyn ExecutionPlan> {
+pub(super) async fn planned(context: &SessionContext, sql: &str) -> Arc<dyn ExecutionPlan> {
     context
         .sql(sql)
         .await
@@ -300,13 +455,16 @@ async fn planned(context: &SessionContext, sql: &str) -> Arc<dyn ExecutionPlan> 
         .unwrap_or_else(|error| panic!("{sql}: {error}"))
 }
 
-fn second_pass(context: &SessionContext, plan: Arc<dyn ExecutionPlan>) -> Arc<dyn ExecutionPlan> {
+pub(super) fn second_pass(
+    context: &SessionContext,
+    plan: Arc<dyn ExecutionPlan>,
+) -> Arc<dyn ExecutionPlan> {
     DefaultPhysicalPlanner::default()
         .optimize_physical_plan(plan, &context.state(), |_, _| {})
         .unwrap_or_else(|error| panic!("second pass: {error}"))
 }
 
-async fn rows(context: &SessionContext, plan: Arc<dyn ExecutionPlan>) -> Vec<String> {
+pub(super) async fn rows(context: &SessionContext, plan: Arc<dyn ExecutionPlan>) -> Vec<String> {
     let batches = collect(plan, context.task_ctx())
         .await
         .unwrap_or_else(|error| panic!("collect: {error}"));
@@ -434,26 +592,49 @@ async fn every_rule_of_reparks_leaves_its_own_output_alone() {
     let sources = sources().await;
     let context = sources.session.context();
     let state = context.state();
-    for (name, sql, _) in HELD {
+    let listed: Vec<&str> = RULES.iter().map(|(_, _, shown)| *shown).collect();
+    let checked = HELD
+        .iter()
+        .map(|(name, sql, _)| (*name, *sql))
+        .chain(SELF_CHECKED);
+    let mut seen = BTreeSet::new();
+    for (name, sql) in checked {
         let first = planned(context, sql).await;
         for rule in state.physical_optimizers() {
-            if !matches!(
+            if !listed.contains(&rule.name()) {
+                continue;
+            }
+            seen.insert(rule.name().to_string());
+            let once = rule
+                .optimize(Arc::clone(&first), state.config_options())
+                .unwrap_or_else(|error| panic!("{name}: {}: {error}", rule.name()));
+            if matches!(
                 rule.name(),
                 "nlj_build_side_reset" | "parallel_window" | "parallel_projection"
             ) {
-                continue;
+                assert_eq!(
+                    text(&once),
+                    text(&first),
+                    "{name}: {} changes its own output",
+                    rule.name()
+                );
             }
-            let again = rule
-                .optimize(Arc::clone(&first), state.config_options())
+            let twice = rule
+                .optimize(Arc::clone(&once), state.config_options())
                 .unwrap_or_else(|error| panic!("{name}: {}: {error}", rule.name()));
             assert_eq!(
-                text(&again),
-                text(&first),
-                "{name}: {} changes its own output",
+                text(&twice),
+                text(&once),
+                "{name}: {} changes what it made",
                 rule.name()
             );
         }
     }
+    assert_eq!(
+        seen.len(),
+        RULES.len(),
+        "every listed rule runs in the session and is checked: {seen:?}"
+    );
 }
 
 #[tokio::test]
@@ -482,7 +663,7 @@ async fn a_non_equi_join_whose_sides_datafusion_swaps_keeps_its_answer() {
 }
 
 #[tokio::test]
-async fn a_second_pass_keeps_the_plan_and_the_answer_of_a_stack() {
+async fn guard_a_second_pass_keeps_the_plan_and_the_answer_of_a_stack() {
     let sources = sources().await;
     let session = &sources.session;
     let context = session.context();
@@ -512,4 +693,112 @@ async fn a_second_pass_keeps_the_plan_and_the_answer_of_a_stack() {
     let twice = rows(context, second_pass(context, stacked().await)).await;
     assert_eq!(once.len(), 160_000, "two rows for each of 80000");
     assert_eq!(twice, once, "a second pass changes the answer");
+}
+
+fn names(plan: &Arc<dyn ExecutionPlan>, into: &mut BTreeSet<String>) {
+    plan.apply(|node| {
+        into.insert(node.name().to_string());
+        Ok(TreeNodeRecursion::Continue)
+    })
+    .unwrap_or_else(|error| panic!("walk: {error}"));
+}
+
+async fn write_target(sources: &Sources, index: usize, passes: usize, sql: &str) -> String {
+    let target = format!("w{index}p{passes}");
+    let root = sources.files.path().join("ice");
+    created(&sources.session, &root, &target).await;
+    if !sql.starts_with("INSERT") {
+        run(
+            &sources.session,
+            &format!("INSERT INTO ice.db.{target} SELECT id, k FROM ice.db.t"),
+        )
+        .await;
+    }
+    target
+}
+
+#[tokio::test]
+async fn guard_a_second_pass_keeps_the_plan_and_the_stored_rows_of_each_write() {
+    let sources = sources().await;
+    let context = sources.session.context();
+    let mut problems = Vec::new();
+    for (index, (name, sql, operator)) in WRITES.iter().enumerate() {
+        let mut stored = Vec::new();
+        for passes in 1..=3 {
+            let target = write_target(&sources, index, passes, sql).await;
+            let sql = sql.replace("TARGET", &target);
+            let first = planned(context, &sql).await;
+            assert!(
+                holds(&first, operator),
+                "{name}: the first pass makes {operator}\n{}",
+                text(&first)
+            );
+            let mut again = Arc::clone(&first);
+            for pass in 2..=passes {
+                again = second_pass(context, again);
+                if text(&again) != text(&first) {
+                    problems.push(format!(
+                        "{name}: pass {pass} changes the plan\n{}\nfrom\n{}",
+                        text(&again),
+                        text(&first)
+                    ));
+                }
+            }
+            collect(again, context.task_ctx())
+                .await
+                .unwrap_or_else(|error| panic!("{name}: {error}"));
+            let read = format!("SELECT id, k FROM ice.db.{target}");
+            stored.push(rows(context, planned(context, &read).await).await);
+        }
+        assert!(!stored[0].is_empty(), "{name}: the write stores rows");
+        for passes in 2..=3 {
+            if stored[passes - 1] != stored[0] {
+                problems.push(format!("{name}: {passes} passes store other rows"));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+#[tokio::test]
+async fn guard_the_held_plans_hold_every_operator_a_pass_of_the_session_reaches() {
+    let sources = sources().await;
+    let session = &sources.session;
+    let context = session.context();
+    let mut held = BTreeSet::new();
+    for (_, sql, _) in HELD {
+        names(&planned(context, sql).await, &mut held);
+    }
+    let frame = session
+        .sql("SELECT id, k FROM t4")
+        .await
+        .unwrap_or_else(|error| panic!("frame: {error}"));
+    let stacked = apply_stack(frame, 2, 0, None)
+        .unwrap_or_else(|error| panic!("stack: {error}"))
+        .create_physical_plan()
+        .await
+        .unwrap_or_else(|error| panic!("plan: {error}"));
+    names(&stacked, &mut held);
+    for (index, (_, sql, _)) in WRITES.iter().enumerate() {
+        let target = write_target(&sources, index, 9, sql).await;
+        names(
+            &planned(context, &sql.replace("TARGET", &target)).await,
+            &mut held,
+        );
+    }
+    for (name, _, _, reach) in OPERATORS {
+        match reach {
+            Reach::Held => assert!(
+                held.contains(*name),
+                "{name} is listed as reached by a pass, and no held plan holds it"
+            ),
+            Reach::NotHeld(reason) => {
+                assert!(!reason.is_empty(), "{name} names no reason");
+                assert!(
+                    !held.contains(*name),
+                    "{name} is in a held plan: list it as held"
+                );
+            }
+        }
+    }
 }

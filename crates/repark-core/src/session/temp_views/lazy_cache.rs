@@ -15,6 +15,7 @@ use arrow::datatypes::SchemaRef;
 use async_trait::async_trait;
 use datafusion::catalog::{Session, TableProvider};
 use datafusion::common::config::ConfigOptions;
+use datafusion::common::runtime::SpawnedTask;
 use datafusion::common::tree_node::TreeNodeRecursion;
 use datafusion::common::{DFSchema, Statistics};
 use datafusion::datasource::memory::MemorySourceConfig;
@@ -30,12 +31,12 @@ use datafusion::physical_plan::{
     DisplayAs, DisplayFormatType, ExecutionPlan, ExecutionPlanProperties, PlanProperties,
 };
 use datafusion::prelude::DataFrame;
-use futures::TryStreamExt;
+use futures::{StreamExt, TryStreamExt};
 use repark_common::{Error, Result};
 use repark_iceberg::catalog::session_tables::{
     HeldTable, SessionTables, TableState, Ticks, binding, same_data, same_state,
 };
-use tokio::sync::OnceCell;
+use tokio::sync::{OnceCell, mpsc};
 
 use super::super::ReparkSession;
 use crate::column_resolution::{on_grown_stack_with, run_on_grown_stack};
@@ -580,9 +581,9 @@ impl Shared {
         } else {
             (HashSet::new(), 0)
         };
-        let task = Arc::new(TaskContext::from(&decided.state));
-        let stream = datafusion::physical_plan::execute_stream(physical, task)?;
+        let (stream, arrivals) = partitions_as_they_arrive(physical, fill_context(&decided.state))?;
         let batches = within(memo, super::drain_budgeted(stream, budgets, retained)).await?;
+        let batches = in_partition_order(batches, &arrivals)?;
         let batches = self
             .stacks
             .run(|| self.stored(&decided.analyzed, batches))?;
@@ -645,6 +646,95 @@ impl Shared {
 
 fn external(error: Error) -> DataFusionError {
     DataFusionError::External(Box::new(error))
+}
+
+type Arrivals = Arc<Mutex<Vec<usize>>>;
+
+type Arrival = (usize, FusionResult<RecordBatch>);
+
+fn fill_context(state: &SessionState) -> Arc<TaskContext> {
+    let task = TaskContext::from(state);
+    let mut config = task.session_config().clone();
+    config
+        .options_mut()
+        .execution
+        .enable_file_stream_work_stealing = false;
+    Arc::new(task.with_session_config(config))
+}
+
+fn partitions_as_they_arrive(
+    plan: Arc<dyn ExecutionPlan>,
+    context: Arc<TaskContext>,
+) -> FusionResult<(SendableRecordBatchStream, Arrivals)> {
+    let arrivals: Arrivals = Arc::new(Mutex::new(Vec::new()));
+    let partitions = plan.output_partitioning().partition_count();
+    if partitions < 2 {
+        return Ok((
+            datafusion::physical_plan::execute_stream(plan, context)?,
+            arrivals,
+        ));
+    }
+    let (sender, receiver) = mpsc::channel::<Arrival>(partitions);
+    let mut tasks = Vec::with_capacity(partitions);
+    for partition in 0..partitions {
+        let mut stream = plan.execute(partition, Arc::clone(&context))?;
+        let sender = sender.clone();
+        tasks.push(SpawnedTask::spawn(async move {
+            while let Some(item) = stream.next().await {
+                let failed = item.is_err();
+                if sender.send((partition, item)).await.is_err() || failed {
+                    break;
+                }
+            }
+        }));
+    }
+    drop(sender);
+    let noted = Arc::clone(&arrivals);
+    let merged = futures::stream::unfold(Some((receiver, tasks)), move |state| {
+        let noted = Arc::clone(&noted);
+        async move {
+            let (mut receiver, tasks) = state?;
+            if let Some((partition, item)) = receiver.recv().await {
+                if item.is_ok() {
+                    noted
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .push(partition);
+                }
+                return Some((item, Some((receiver, tasks))));
+            }
+            for task in tasks {
+                if let Err(error) = task.join().await {
+                    return Some((Err(DataFusionError::ExecutionJoin(Box::new(error))), None));
+                }
+            }
+            None
+        }
+    });
+    Ok((
+        Box::pin(RecordBatchStreamAdapter::new(plan.schema(), merged)),
+        arrivals,
+    ))
+}
+
+fn in_partition_order(
+    batches: Vec<RecordBatch>,
+    arrivals: &Arrivals,
+) -> FusionResult<Vec<RecordBatch>> {
+    let arrivals = std::mem::take(&mut *arrivals.lock().unwrap_or_else(PoisonError::into_inner));
+    if arrivals.is_empty() {
+        return Ok(batches);
+    }
+    if arrivals.len() != batches.len() {
+        return Err(DataFusionError::Internal(format!(
+            "lazy cache: {} batches kept for {} batches read",
+            batches.len(),
+            arrivals.len()
+        )));
+    }
+    let mut tagged: Vec<(usize, RecordBatch)> = arrivals.into_iter().zip(batches).collect();
+    tagged.sort_by_key(|(partition, _)| *partition);
+    Ok(tagged.into_iter().map(|(_, batch)| batch).collect())
 }
 
 fn sorted_by(
