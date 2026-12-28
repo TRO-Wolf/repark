@@ -5,80 +5,149 @@ use datafusion::physical_optimizer::optimizer::PhysicalOptimizer;
 
 use crate::ReparkSession;
 
-enum Needs {
+pub(super) enum Needs {
     Leaf,
-    Stated,
-    Inherited(&'static str),
+    Stated([&'static str; 3]),
+    Inherited(&'static str, [&'static str; 3]),
 }
+
+pub(super) enum Reach {
+    Held,
+    NotHeld(&'static str),
+}
+
+const INHERITED: &str = "";
 
 const VENDORED: &str = "vendored Iceberg integration, changed only through the vendor registry; \
      it runs in a write's own first pass, which no later pass replans";
 
-const OPERATORS: &[(&str, &str, Needs)] = &[
+const BY_HAND: &str = "built and executed by the write itself; no pass of an optimizer plans it";
+
+const DOORS: &str = "made only by the Spark door's own planning, which this crate's session does \
+     not run; the door's tests hold it";
+
+const COOPERATIVE_LEAF: &str = "a later pass puts a round-robin between DataFusion's cooperative \
+     wrapper and this leaf, so a held plan of it does not keep its text; the stored rows stay equal";
+
+pub(super) const OPERATORS: &[(&str, &str, Needs, Reach)] = &[
     (
         "NljBuildSideExec",
         "crates/repark-core/src/nlj_build_reset.rs",
-        Needs::Stated,
+        Needs::Stated([
+            "vec![Distribution::SinglePartition]",
+            "vec![false]",
+            "vec![true]",
+        ]),
+        Reach::Held,
     ),
     (
         "ParallelWindowExec",
         "crates/repark-core/src/parallel_window/exec.rs",
-        Needs::Stated,
+        Needs::Stated([
+            "matchself.input_order{InputOrder::Single=>vec![Distribution::SinglePartition],\
+             InputOrder::PartitionIndex=>vec![Distribution::UnspecifiedDistribution],}",
+            "vec![false]",
+            "vec![self.input_order==InputOrder::Single]",
+        ]),
+        Reach::Held,
     ),
     (
         "ParallelProjectionExec",
         "crates/repark-core/src/parallel_window/projection.rs",
-        Needs::Stated,
+        Needs::Stated([
+            "vec![Distribution::UnspecifiedDistribution]",
+            "vec![false]",
+            "vec![true]",
+        ]),
+        Reach::Held,
     ),
     (
         "UnpivotExec",
         "crates/repark-core/src/stack/exec.rs",
-        Needs::Stated,
+        Needs::Stated([
+            "vec![Distribution::UnspecifiedDistribution]",
+            "vec![true]",
+            "vec![false]",
+        ]),
+        Reach::Held,
     ),
     (
         "ListedOnlyExec",
         "crates/repark-core/src/spark_nullable/partition.rs",
-        Needs::Stated,
+        Needs::Stated([
+            "vec![Distribution::UnspecifiedDistribution]",
+            "vec![false]",
+            "vec![false]",
+        ]),
+        Reach::Held,
     ),
     (
         "TailSourceExec",
         "crates/repark-core/src/text_partition_fallback.rs",
         Needs::Leaf,
+        Reach::NotHeld(
+            "built and executed by the text write's partition fallback; no pass of an optimizer \
+             plans it",
+        ),
     ),
     (
         "SealedPlanExec",
         "crates/repark-core/src/session/temp_views/sealed.rs",
         Needs::Leaf,
+        Reach::NotHeld(DOORS),
     ),
     (
         "LazyCacheExec",
         "crates/repark-core/src/session/temp_views/lazy_cache.rs",
         Needs::Leaf,
+        Reach::Held,
     ),
     (
         "SealedSkippingLimitExec",
         "crates/repark-core/src/session/df_guards/skipping_limit.rs",
         Needs::Leaf,
+        Reach::NotHeld(
+            "exists only while SkipSafeEnforceSorting runs; the rule self-check holds that rule \
+             over a skipping limit",
+        ),
     ),
     (
         "RowInputExec",
         "crates/repark-iceberg/src/write/row_level.rs",
-        Needs::Stated,
+        Needs::Stated([
+            "vec![Distribution::UnspecifiedDistribution;self.inputs.len()]",
+            "vec![true;self.inputs.len()]",
+            "vec![false;self.inputs.len()]",
+        ]),
+        Reach::NotHeld(BY_HAND),
     ),
     (
         "IcebergPartitionWriteExec",
         "crates/repark-iceberg/src/write/partition_write.rs",
-        Needs::Stated,
+        Needs::Stated([
+            "vec![Distribution::UnspecifiedDistribution]",
+            "vec![false]",
+            "vec![true;self.children().len()]",
+        ]),
+        Reach::NotHeld(BY_HAND),
     ),
     (
         "TargetScanExec",
         "crates/repark-iceberg/src/write/merge/target_table.rs",
         Needs::Leaf,
+        Reach::NotHeld(
+            "made inside a MERGE's own planning, which only the doors start; this crate's session \
+             has no MERGE",
+        ),
     ),
     (
         "HeldSourceExec",
         "crates/repark-iceberg/src/write/merge/source_hold.rs",
         Needs::Leaf,
+        Reach::NotHeld(
+            "made inside a MERGE's own planning, which only the doors start; this crate's session \
+             has no MERGE",
+        ),
     ),
     (
         "HeldConformExec",
@@ -86,51 +155,72 @@ const OPERATORS: &[(&str, &str, Needs)] = &[
         Needs::Inherited(
             "a per-partition relabel that a table scan makes before DataFusion's rules, so every \
              pass applies the same defaults to it",
+            [INHERITED, INHERITED, INHERITED],
         ),
+        Reach::NotHeld(DOORS),
     ),
     (
         "PostgresScanExec",
         "crates/repark-connect/src/provider/scan.rs",
         Needs::Leaf,
+        Reach::NotHeld("reads a Postgres server, which no test of this crate starts"),
     ),
     (
         "IcebergWriteExec",
         "vendor/iceberg-rust/crates/integrations/datafusion/src/physical_plan/write.rs",
-        Needs::Stated,
+        Needs::Stated([
+            "vec![self.input_distribution.clone()]",
+            "vec![false]",
+            "vec![true;self.children().len()]",
+        ]),
+        Reach::Held,
     ),
     (
         "IcebergCommitExec",
         "vendor/iceberg-rust/crates/integrations/datafusion/src/physical_plan/commit.rs",
-        Needs::Inherited(VENDORED),
+        Needs::Inherited(
+            VENDORED,
+            [
+                "vec![datafusion::physical_plan::Distribution::SinglePartition;self.children().len()]",
+                "vec![false]",
+                INHERITED,
+            ],
+        ),
+        Reach::Held,
     ),
     (
         "UuidTextToBytesExec",
         "vendor/iceberg-rust/crates/integrations/datafusion/src/table/uuid_text.rs",
-        Needs::Inherited(VENDORED),
+        Needs::Inherited(VENDORED, [INHERITED, INHERITED, INHERITED]),
+        Reach::Held,
     ),
     (
         "IcebergTableScan",
         "vendor/iceberg-rust/crates/integrations/datafusion/src/physical_plan/scan.rs",
         Needs::Leaf,
+        Reach::Held,
     ),
     (
         "IcebergMetadataScan",
         "vendor/iceberg-rust/crates/integrations/datafusion/src/physical_plan/metadata_scan.rs",
         Needs::Leaf,
+        Reach::Held,
     ),
     (
         "IcebergDeleteExec",
         "vendor/iceberg-rust/crates/integrations/datafusion/src/physical_plan/delete.rs",
         Needs::Leaf,
+        Reach::NotHeld(COOPERATIVE_LEAF),
     ),
     (
         "IcebergUpdateExec",
         "vendor/iceberg-rust/crates/integrations/datafusion/src/physical_plan/update.rs",
         Needs::Leaf,
+        Reach::NotHeld(COOPERATIVE_LEAF),
     ),
 ];
 
-const RULES: &[(&str, &str, &str)] = &[
+pub(super) const RULES: &[(&str, &str, &str)] = &[
     (
         "NljBuildSideReset",
         "crates/repark-core/src/nlj_build_reset.rs",
@@ -293,6 +383,37 @@ fn children_are_empty(block: &str) -> bool {
     body == "{Vec::new()}" || body == "{vec![]}"
 }
 
+fn statement_body(block: &str, statement: &str) -> Option<String> {
+    let at = block.find(statement)?;
+    let open = at + block[at..].find('{')?;
+    let body = &block[open + 1..block_end(block.as_bytes(), open).saturating_sub(1)];
+    Some(
+        body.lines()
+            .map(|line| line.split("//").next().unwrap_or_default())
+            .flat_map(str::chars)
+            .filter(|c| !c.is_whitespace())
+            .collect(),
+    )
+}
+
+fn compare(name: &str, block: &str, values: &[&str; 3], problems: &mut Vec<String>) {
+    for (statement, listed) in STATEMENTS.iter().zip(values) {
+        match statement_body(block, statement) {
+            None if listed.is_empty() => {}
+            None => problems.push(format!(
+                "{name} does not state `{statement}`, listed as `{listed}`"
+            )),
+            Some(body) if listed.is_empty() => problems.push(format!(
+                "{name} states `{statement}` as `{body}`, listed as inherited: list the value"
+            )),
+            Some(body) if body != *listed => problems.push(format!(
+                "{name} states `{statement}` as `{body}`, listed as `{listed}`"
+            )),
+            Some(_) => {}
+        }
+    }
+}
+
 #[test]
 fn every_operator_of_reparks_is_listed_and_states_what_it_needs_of_its_input() {
     let mut problems = Vec::new();
@@ -300,7 +421,7 @@ fn every_operator_of_reparks_is_listed_and_states_what_it_needs_of_its_input() {
     for (file, text) in sources() {
         for (name, block) in impls(&text, "ExecutionPlan") {
             seen.insert(name.clone());
-            let Some((_, listed, needs)) = OPERATORS.iter().find(|(listed, ..)| *listed == name)
+            let Some((_, listed, needs, _)) = OPERATORS.iter().find(|(listed, ..)| *listed == name)
             else {
                 problems.push(format!(
                     "{file}: {name} is not in OPERATORS: add it, with what it needs of its input"
@@ -314,17 +435,21 @@ fn every_operator_of_reparks_is_listed_and_states_what_it_needs_of_its_input() {
                 Needs::Leaf if !children_are_empty(&block) => {
                     problems.push(format!("{name} is listed as a leaf and has children"));
                 }
-                Needs::Stated => {
-                    for statement in STATEMENTS {
-                        if !block.contains(statement) {
+                Needs::Leaf => {}
+                Needs::Stated(values) => {
+                    for (statement, value) in STATEMENTS.iter().zip(values) {
+                        if value.is_empty() {
                             problems.push(format!("{name} has children and no `{statement}`"));
                         }
                     }
+                    compare(&name, &block, values, &mut problems);
                 }
-                Needs::Inherited("") => {
-                    problems.push(format!("{name} inherits its needs and names no reason"));
+                Needs::Inherited(reason, values) => {
+                    if reason.is_empty() {
+                        problems.push(format!("{name} inherits its needs and names no reason"));
+                    }
+                    compare(&name, &block, values, &mut problems);
                 }
-                _ => {}
             }
         }
         for (name, _) in impls(&text, "PhysicalOptimizerRule") {
@@ -338,7 +463,7 @@ fn every_operator_of_reparks_is_listed_and_states_what_it_needs_of_its_input() {
             seen.insert(name);
         }
     }
-    for (name, file, _) in OPERATORS {
+    for (name, file, ..) in OPERATORS {
         if !seen.contains(*name) {
             problems.push(format!("{name} is listed in {file} and not found"));
         }
@@ -352,7 +477,7 @@ fn every_operator_of_reparks_is_listed_and_states_what_it_needs_of_its_input() {
 }
 
 #[test]
-fn the_session_runs_datafusions_rules_and_only_the_listed_rules_of_reparks() {
+fn guard_the_session_runs_datafusions_rules_and_only_the_listed_rules_of_reparks() {
     let session = ReparkSession::builder()
         .build()
         .unwrap_or_else(|error| panic!("session: {error}"));
