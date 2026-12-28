@@ -160,6 +160,94 @@ fn merged<const N: usize>(mut left: Exact<N>, right: &Exact<N>) -> Exact<N> {
     left
 }
 
+fn decoded(value: f64) -> (bool, u64, usize) {
+    let bits = value.to_bits();
+    let biased = (bits >> 52) & 0x7ff;
+    let fraction = bits & ((1u64 << 52) - 1);
+    if biased == 0 {
+        (bits >> 63 == 1, fraction, 0)
+    } else {
+        (
+            bits >> 63 == 1,
+            fraction | (1u64 << 52),
+            biased as usize - 1,
+        )
+    }
+}
+
+#[derive(Default)]
+struct Ledger {
+    limbs: Vec<i64>,
+}
+
+impl Ledger {
+    fn put(&mut self, magnitude: u128, position: usize, negative: bool) {
+        let index = position / 32;
+        let shift = position % 32;
+        if self.limbs.len() < index + 6 {
+            self.limbs.resize(index + 6, 0);
+        }
+        let sign = if negative { -1 } else { 1 };
+        for chunk in 0..4 {
+            let part = (((magnitude >> (32 * chunk)) as u64) & 0xffff_ffff) << shift;
+            self.limbs[index + chunk] += sign * (part & 0xffff_ffff) as i64;
+            self.limbs[index + chunk + 1] += sign * (part >> 32) as i64;
+        }
+    }
+
+    fn value(&mut self, value: f64) {
+        let (negative, mantissa, position) = decoded(value);
+        self.put(u128::from(mantissa), position, negative);
+    }
+
+    fn product(&mut self, left: f64, right: f64) {
+        let (left_negative, left_mantissa, left_position) = decoded(left);
+        let (right_negative, right_mantissa, right_position) = decoded(right);
+        self.put(
+            u128::from(left_mantissa) * u128::from(right_mantissa),
+            left_position + right_position,
+            left_negative != right_negative,
+        );
+    }
+
+    fn wide(&self, scale: i64) -> Wide {
+        let mut limbs = self.limbs.clone();
+        limbs.push(0);
+        let mut carry = 0i64;
+        for limb in &mut limbs {
+            let value = *limb + carry;
+            *limb = value & 0xffff_ffff;
+            carry = value >> 32;
+        }
+        let negative = carry < 0;
+        if negative {
+            let mut borrow = 1i64;
+            for limb in &mut limbs {
+                let value = (!*limb & 0xffff_ffff) + borrow;
+                *limb = value & 0xffff_ffff;
+                borrow = value >> 32;
+            }
+        }
+        if limbs.len() % 2 == 1 {
+            limbs.push(0);
+        }
+        let mut words: Vec<u64> = limbs
+            .chunks(2)
+            .map(|pair| pair[0] as u64 | ((pair[1] as u64) << 32))
+            .collect();
+        while words.last() == Some(&0) {
+            words.pop();
+        }
+        let low = words.iter().take_while(|word| **word == 0).count();
+        words.drain(..low);
+        Wide {
+            negative: negative && !words.is_empty(),
+            exponent: scale + 64 * low as i64,
+            words,
+        }
+    }
+}
+
 #[test]
 fn the_merge_of_two_states_equals_the_state_of_their_rows_together() {
     for seed in 1..=8 {
@@ -168,37 +256,37 @@ fn the_merge_of_two_states_equals_the_state_of_their_rows_together() {
         let second: Vec<f64> = (0..400).map(|_| seeds.value()).collect();
         let mut left = Exact::<SUM_CELLS>::default();
         let mut right = Exact::<SUM_CELLS>::default();
-        let mut together = Exact::<SUM_CELLS>::default();
         let mut left_products = Exact::<PRODUCT_CELLS>::default();
         let mut right_products = Exact::<PRODUCT_CELLS>::default();
-        let mut together_products = Exact::<PRODUCT_CELLS>::default();
+        let mut sums = Ledger::default();
+        let mut products = Ledger::default();
         for (value, other) in first.iter().zip(&second) {
             left.add(*value, false);
             left_products.add_product(*value, *other, false);
-            together.add(*value, false);
-            together_products.add_product(*value, *other, false);
         }
         for (value, other) in second.iter().zip(&first) {
             right.add(*value, false);
             right_products.add_product(*value, *other, false);
-            together.add(*value, false);
-            together_products.add_product(*value, *other, false);
+        }
+        let rows: Vec<f64> = first.iter().chain(&second).copied().collect();
+        let others: Vec<f64> = second.iter().chain(&first).copied().collect();
+        for (value, other) in rows.iter().zip(&others) {
+            sums.value(*value);
+            products.product(*value, *other);
         }
         let mut whole = merged(left, &right);
-        assert_eq!(
-            rounded(&mut whole, SUM_SCALE).0,
-            rounded(&mut together, SUM_SCALE).0
-        );
+        let (whole_wide, whole_value) = rounded(&mut whole, SUM_SCALE);
+        let ledger = sums.wide(SUM_SCALE);
+        assert!(!ledger.is_zero(), "seed {seed}");
+        assert_eq!(whole_wide, ledger, "seed {seed}: the merged sum");
+        assert_eq!(whole_value.to_bits(), ledger.rounded().to_bits());
+        assert_eq!(whole_value.to_bits(), fsum(&rows).to_bits(), "seed {seed}");
         let mut whole_products = merged(left_products, &right_products);
-        assert_eq!(
-            rounded(&mut whole_products, PRODUCT_SCALE).0,
-            rounded(&mut together_products, PRODUCT_SCALE).0
-        );
-        let rows: Vec<f64> = first.iter().chain(&second).copied().collect();
-        assert_eq!(
-            rounded(&mut whole, SUM_SCALE).1.to_bits(),
-            fsum(&rows).to_bits()
-        );
+        let (products_wide, products_value) = rounded(&mut whole_products, PRODUCT_SCALE);
+        let ledger = products.wide(PRODUCT_SCALE);
+        assert!(!ledger.is_zero(), "seed {seed}");
+        assert_eq!(products_wide, ledger, "seed {seed}: the merged products");
+        assert_eq!(products_value.to_bits(), ledger.rounded().to_bits());
     }
 }
 

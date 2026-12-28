@@ -226,7 +226,11 @@ fn a_sum_whose_ones_spark_absorbs_answers_the_exact_sum_of_its_frame() {
             0..=250 => 1e16,
             251..=300 => 0.0,
             301 => -9_999_999_999_999_750.0,
-            _ => -9_999_999_999_999_752.0,
+            302..=304 => -9_999_999_999_999_752.0,
+            305 => -9_999_999_999_999_754.0,
+            306..=308 => -9_999_999_999_999_756.0,
+            309 => -9_999_999_999_999_758.0,
+            _ => -9_999_999_999_999_760.0,
         };
         let exact = exact_sum(&series, frame);
         let expected = if frame.len() <= SPARK_DIGITS_WIDTH {
@@ -240,6 +244,13 @@ fn a_sum_whose_ones_spark_absorbs_answers_the_exact_sum_of_its_frame() {
             "row {row}: {sum:?} where the exact sum is {exact} and Spark answers {spark}"
         );
         assert!((exact - spark).abs() >= (sum.unwrap_or(f64::NAN) - exact).abs());
+        if row > 300 {
+            assert_eq!(
+                spark.to_bits(),
+                exact.to_bits(),
+                "row {row}: Spark adds the ones before the large value and rounds once"
+            );
+        }
     }
     assert!(sums[251..=300].iter().all(|sum| *sum == Some(250.0)));
 }
