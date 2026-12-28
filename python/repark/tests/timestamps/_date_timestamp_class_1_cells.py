@@ -191,7 +191,7 @@ O1 = {
     "tots-ms": ("z", {"sql": "SELECT rid, to_timestamp(ntz_ms) AS v FROM z"}),
     "tots-s": ("zs", {"sql": "SELECT rid, to_timestamp(ntz_s) AS v FROM zs"}),
 }
-O1_BUILT = ("cast-ms", "cast-s", "col-ms", "col-s")
+O1_BUILT = ("cast-ms", "cast-s", "eq-ms", "col-ms", "col-s")
 EPOCH = dt.datetime(1970, 1, 1, tzinfo=dt.UTC)
 
 
