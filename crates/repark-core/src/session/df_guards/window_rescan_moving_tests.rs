@@ -1,3 +1,5 @@
+#![allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+
 use std::ops::Range;
 use std::sync::Arc;
 
@@ -11,11 +13,11 @@ use datafusion::functions_aggregate::regr::{regr_count_udaf, regr_slope_udaf};
 use datafusion::functions_aggregate::stddev::stddev_udaf;
 use datafusion::functions_aggregate::sum::sum_udaf;
 use datafusion::functions_aggregate::variance::var_samp_udaf;
+use datafusion::logical_expr::{AggregateUDF, WindowFrame};
 
 use super::super::spark::{Columns, Moving, SPARK_DIGITS_WIDTH, spark_answer};
-use super::{
-    MomentState, MovingEvaluator, MovingFrameWindow, PairState, Stacked, SumState, moving_kind,
-};
+use super::super::states::{MomentState, PairState, Running, SumState};
+use super::{MovingEvaluator, MovingFrameWindow, moving_kind};
 
 fn doubles(values: &[Option<f64>]) -> ArrayRef {
     Arc::new(Float64Array::from(values.to_vec()))
@@ -43,19 +45,33 @@ fn following(rows: usize, following: usize) -> Vec<Range<usize>> {
         .collect()
 }
 
-fn evaluator<S: Stacked>(
+fn range_frame() -> WindowFrame {
+    WindowFrame::new(Some(false))
+}
+
+fn framed<S: Running>(
+    kind: Moving,
+    filtered: bool,
+    ansi: bool,
+    reversed: bool,
+    frame: &WindowFrame,
+) -> MovingEvaluator<S> {
+    MovingEvaluator::new(
+        &MovingFrameWindow::new(sum_udaf(), kind, filtered, ansi, frame),
+        reversed,
+    )
+}
+
+fn evaluator<S: Running>(
     kind: Moving,
     filtered: bool,
     ansi: bool,
     reversed: bool,
 ) -> MovingEvaluator<S> {
-    MovingEvaluator::new(
-        &MovingFrameWindow::new(sum_udaf(), kind, filtered, ansi),
-        reversed,
-    )
+    framed(kind, filtered, ansi, reversed, &range_frame())
 }
 
-fn run<S: Stacked>(
+fn run<S: Running>(
     kind: Moving,
     values: &[ArrayRef],
     frames: &[Range<usize>],
@@ -95,28 +111,58 @@ const TENTHS: [f64; 7] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1.1];
 fn a_double_aggregate_over_a_moving_frame_takes_the_moving_evaluator_and_an_exact_one_does_not() {
     let double = fields(&DataType::Float64, 1);
     let pair = fields(&DataType::Float64, 2);
-    assert_eq!(moving_kind(&sum_udaf(), &double, false), Some(Moving::Sum));
-    assert_eq!(moving_kind(&avg_udaf(), &double, false), Some(Moving::Avg));
     assert_eq!(
-        moving_kind(&var_samp_udaf(), &double, false),
+        moving_kind(&sum_udaf(), &double, false, true),
+        Some(Moving::Sum)
+    );
+    assert_eq!(
+        moving_kind(&avg_udaf(), &double, false, true),
+        Some(Moving::Avg)
+    );
+    assert_eq!(
+        moving_kind(&var_samp_udaf(), &double, false, true),
         Some(Moving::VarSamp)
     );
     assert_eq!(
-        moving_kind(&stddev_udaf(), &double, false),
+        moving_kind(&stddev_udaf(), &double, false, true),
         Some(Moving::StddevSamp)
     );
     assert_eq!(
-        moving_kind(&regr_slope_udaf(), &pair, false),
+        moving_kind(&regr_slope_udaf(), &pair, false, true),
         Some(Moving::RegrSlope)
     );
-    assert_eq!(moving_kind(&corr_udaf(), &pair, false), Some(Moving::Corr));
-    assert_eq!(moving_kind(&sum_udaf(), &double, true), None);
     assert_eq!(
-        moving_kind(&sum_udaf(), &fields(&DataType::Int64, 1), false),
+        moving_kind(&corr_udaf(), &pair, false, true),
+        Some(Moving::Corr)
+    );
+    assert_eq!(moving_kind(&sum_udaf(), &double, true, true), None);
+    assert_eq!(
+        moving_kind(&sum_udaf(), &fields(&DataType::Int64, 1), false, true),
         None
     );
-    assert_eq!(moving_kind(&count_udaf(), &double, false), None);
-    assert_eq!(moving_kind(&regr_count_udaf(), &pair, false), None);
+    assert_eq!(moving_kind(&count_udaf(), &double, false, true), None);
+    assert_eq!(moving_kind(&regr_count_udaf(), &pair, false, true), None);
+}
+
+#[test]
+fn try_sum_and_try_avg_over_a_float_take_the_moving_evaluator_and_over_an_integer_do_not() {
+    let double = fields(&DataType::Float64, 1);
+    let tried_sum = AggregateUDF::clone(&sum_udaf()).with_aliases(["try_sum"]);
+    let tried_avg = AggregateUDF::clone(&avg_udaf()).with_aliases(["try_avg"]);
+    assert_eq!(
+        moving_kind(&tried_sum, &double, false, true),
+        Some(Moving::Sum)
+    );
+    assert_eq!(
+        moving_kind(&tried_avg, &double, false, true),
+        Some(Moving::Avg)
+    );
+    assert_eq!(moving_kind(&tried_sum, &double, false, false), None);
+    assert_eq!(moving_kind(&tried_avg, &double, false, false), None);
+    assert_eq!(
+        moving_kind(&avg_udaf(), &double, false, false),
+        Some(Moving::Avg)
+    );
 }
 
 #[test]
@@ -162,44 +208,68 @@ fn absorbed() -> Vec<f64> {
     values
 }
 
+fn exact_sum(values: &[f64], frame: &Range<usize>) -> f64 {
+    values[frame.clone()]
+        .iter()
+        .map(|value| *value as i128)
+        .sum::<i128>() as f64
+}
+
 #[test]
-fn a_sum_whose_ones_spark_absorbs_is_read_again_in_sparks_order() {
+fn a_sum_whose_ones_spark_absorbs_answers_the_exact_sum_of_its_frame() {
     let series = absorbed();
     assert!(series.len() > SPARK_DIGITS_WIDTH + 1);
-    let sums = run::<SumState>(
-        Moving::Sum,
-        &[valued(&series)],
-        &preceding(series.len(), 300),
-        false,
-        true,
-    )
-    .unwrap();
-    for (row, sum) in sums.iter().enumerate() {
+    let frames = preceding(series.len(), 300);
+    let sums = run::<SumState>(Moving::Sum, &[valued(&series)], &frames, false, true).unwrap();
+    for (row, (sum, frame)) in sums.iter().zip(&frames).enumerate() {
         let spark = match row {
             0..=250 => 1e16,
             251..=300 => 0.0,
             301 => -9_999_999_999_999_750.0,
             _ => -9_999_999_999_999_752.0,
         };
-        assert!(
-            within(*sum, Some(spark), 1e-12),
-            "row {row}: {sum:?} where Spark answers {spark}"
+        let exact = exact_sum(&series, frame);
+        let expected = if frame.len() <= SPARK_DIGITS_WIDTH {
+            spark
+        } else {
+            exact
+        };
+        assert_eq!(
+            sum.map(f64::to_bits),
+            Some(expected.to_bits()),
+            "row {row}: {sum:?} where the exact sum is {exact} and Spark answers {spark}"
         );
+        assert!((exact - spark).abs() >= (sum.unwrap_or(f64::NAN) - exact).abs());
     }
-    assert!(sums[251..=300].iter().all(|sum| *sum == Some(0.0)));
+    assert!(sums[251..=300].iter().all(|sum| *sum == Some(250.0)));
+}
+
+fn exact_variance(values: &[f64], frame: &Range<usize>, scale: i32, sample: bool) -> f64 {
+    let rows = frame.len() as i128;
+    let integers: Vec<i128> = values[frame.clone()]
+        .iter()
+        .map(|value| (value * 2f64.powi(scale)) as i128)
+        .collect();
+    let total: i128 = integers.iter().sum();
+    let squares: i128 = integers.iter().map(|value| value * value).sum();
+    let spread = rows * squares - total * total;
+    let divisor = if sample {
+        rows * (rows - 1)
+    } else {
+        rows * rows
+    };
+    spread as f64 / divisor as f64 / 2f64.powi(2 * scale)
+}
+
+fn ulps(found: f64, expected: f64) -> u64 {
+    found.to_bits().abs_diff(expected.to_bits())
 }
 
 #[test]
-fn a_variance_whose_mean_is_far_from_its_spread_is_read_again_in_sparks_order() {
+fn a_variance_whose_mean_is_far_from_its_spread_answers_the_exact_variance() {
     let far: Vec<f64> = (1..=8).map(|step| 1e9 + 0.1 * f64::from(step)).collect();
-    let found = run::<MomentState>(
-        Moving::VarSamp,
-        &[valued(&far)],
-        &preceding(8, 2),
-        false,
-        true,
-    )
-    .unwrap();
+    let frames = preceding(8, 2);
+    let found = run::<MomentState>(Moving::VarSamp, &[valued(&far)], &frames, false, true).unwrap();
     let spark = [
         None,
         Some(0.005_000_002_384_186_075),
@@ -210,7 +280,27 @@ fn a_variance_whose_mean_is_far_from_its_spread_is_read_again_in_sparks_order() 
         Some(0.010_000_010_728_839_232),
         Some(0.009_999_986_886_985_113),
     ];
-    assert_eq!(bits(&found), bits(&spark));
+    assert_eq!(found[0], None);
+    for row in 1..8 {
+        let exact = exact_variance(&far, &frames[row], 23, true);
+        let mine = found[row].unwrap_or(f64::NAN);
+        let theirs = spark[row].unwrap_or(f64::NAN);
+        assert!(
+            ulps(mine, exact) <= 4,
+            "row {row}: {mine} where exact is {exact}"
+        );
+        assert!(
+            (theirs - exact).abs() >= (mine - exact).abs(),
+            "row {row}: Spark's {theirs} is nearer {exact} than {mine}"
+        );
+    }
+    assert!(
+        found
+            .iter()
+            .zip(spark)
+            .skip(1)
+            .any(|(mine, theirs)| mine.map(f64::to_bits) != theirs.map(f64::to_bits))
+    );
 }
 
 #[test]
@@ -231,7 +321,7 @@ fn a_frame_holding_an_infinity_answers_as_spark_does() {
 }
 
 #[test]
-fn new_arrays_restart_the_stacks() {
+fn new_arrays_of_a_frame_without_row_bounds_rebuild_the_state() {
     let before = [valued(&[1.0, 2.0, 4.0, 8.0, 16.0, 32.0])];
     let after = [valued(&[2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0])];
     let mut moving = evaluator::<MomentState>(Moving::VarPop, false, true, false);
@@ -252,7 +342,7 @@ fn new_arrays_restart_the_stacks() {
 }
 
 #[test]
-fn a_frame_that_moves_back_over_the_same_arrays_restarts_the_stacks() {
+fn a_frame_that_moves_back_over_the_same_arrays_rebuilds_the_state() {
     let values = [valued(&[1.0, 2.0, 4.0, 8.0, 16.0, 32.0])];
     let mut moving = evaluator::<MomentState>(Moving::VarPop, false, true, false);
     moving.answer(&values, &(2..5)).unwrap();
@@ -570,7 +660,8 @@ fn moving_answers(kind: Moving, values: &[ArrayRef], frames: &[Range<usize>]) ->
 }
 
 #[test]
-fn every_kind_answers_sparks_formula_to_the_bit_on_a_re_scan_and_within_the_bar_on_the_stacks() {
+fn every_kind_answers_sparks_formula_to_the_bit_on_a_re_scan_and_within_the_bar_on_the_running_state()
+ {
     let y = valued(&REG_Y);
     let x = valued(&REG_X);
     let frames = preceding(10, 3);
@@ -619,7 +710,7 @@ fn walk(rows: usize) -> Vec<f64> {
 }
 
 #[test]
-fn the_stacks_answer_a_long_walk_within_the_bar_of_sparks_formula_in_every_row() {
+fn the_running_state_answers_a_long_walk_within_the_bar_of_sparks_formula_in_every_row() {
     let prices = walk(3000);
     let index: Vec<f64> = (0..3000).map(f64::from).collect();
     for (kind, width) in [

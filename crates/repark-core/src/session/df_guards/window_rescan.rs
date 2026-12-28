@@ -27,10 +27,14 @@ use datafusion::physical_expr::expressions::{Column, Literal};
 
 #[path = "window_rescan_counted.rs"]
 mod counted;
+#[path = "window_rescan_exact.rs"]
+mod exact;
 #[path = "window_rescan_moving.rs"]
 mod moving;
 #[path = "window_rescan_spark.rs"]
 mod spark;
+#[path = "window_rescan_states.rs"]
+mod states;
 
 use counted::{SlidingGuard, counts_valued_rows, guarded};
 use moving::{MovingFrameWindow, moving_kind};
@@ -62,7 +66,10 @@ pub struct RefillingFrameReScan;
 
 impl AnalyzerRule for RefillingFrameReScan {
     fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
-        let ansi = crate::spark_nullable::partition_pruning_ansi_from_options(config);
+        let ansi = config
+            .extensions
+            .get::<crate::spark_nullable::PartitionPruningAnsiConfig>()
+            .is_some_and(|carrier| carrier.enabled);
         plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Refilling, ansi))
             .data()
     }
@@ -113,7 +120,16 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, ansi: bool) -> Transf
     let Some(fields) = argument_fields(&window.params.args, schema) else {
         return Transformed::no(expr);
     };
-    let moving = moving_kind(aggregate, &fields, window.params.distinct);
+    let moving = moving_kind(
+        aggregate,
+        &fields,
+        window.params.distinct,
+        window
+            .params
+            .args
+            .iter()
+            .all(|arg| float_source(arg, schema)),
+    );
     let literals = argument_literals(&window.params.args);
     let refills = frame_can_refill(&window.params.window_frame);
     let fun = match (seat, moving) {
@@ -133,6 +149,7 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, ansi: bool) -> Transf
             kind,
             window.params.filter.is_some(),
             ansi,
+            &window.params.window_frame,
         )),
         (Seat::Refilling, None) if refills => WindowUDF::new_from_impl(ReScanAggregateWindow::new(
             Arc::clone(aggregate),
@@ -184,6 +201,17 @@ fn past_current_row(offset: &ScalarValue) -> bool {
     !offset.is_null()
         && ScalarValue::new_zero(&offset.data_type())
             .is_ok_and(|zero| offset.partial_cmp(&zero) == Some(Ordering::Greater))
+}
+
+fn float_source(arg: &Expr, schema: &DFSchema) -> bool {
+    let source = match arg {
+        Expr::Cast(cast) => cast.expr.as_ref(),
+        Expr::TryCast(cast) => cast.expr.as_ref(),
+        other => other,
+    };
+    source
+        .get_type(schema)
+        .is_ok_and(|data_type| data_type.is_floating())
 }
 
 fn argument_fields(args: &[Expr], schema: &DFSchema) -> Option<Vec<FieldRef>> {

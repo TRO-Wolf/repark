@@ -3,13 +3,9 @@ use std::ops::Range;
 use datafusion::arrow::array::{Array, ArrayRef, BooleanArray, Float64Array};
 use datafusion::common::{DataFusionError, Result as DataFusionResult};
 
-pub(super) const UNIT_ROUNDOFF: f64 = 1.0 / 9_007_199_254_740_992.0;
 pub(super) const SUM_HUGE: f64 = 1e300;
 pub(super) const HUGE: f64 = 1e150;
 pub(super) const SPARK_DIGITS_WIDTH: usize = 60;
-const SUM_BAR: f64 = 1e-12;
-const BAR: f64 = 1e-9;
-const MARGIN: f64 = 8.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(super) enum Moving {
@@ -40,8 +36,8 @@ pub(super) enum Family {
 impl Moving {
     pub(super) fn named(name: &str, arguments: usize) -> Option<Self> {
         let kind = match name {
-            "sum" => Self::Sum,
-            "avg" | "mean" => Self::Avg,
+            "sum" | "try_sum" => Self::Sum,
+            "avg" | "mean" | "try_avg" => Self::Avg,
             "var_pop" | "var_population" => Self::VarPop,
             "var" | "var_samp" | "var_sample" => Self::VarSamp,
             "stddev_pop" => Self::StddevPop,
@@ -58,6 +54,10 @@ impl Moving {
             _ => return None,
         };
         (kind.arguments() == arguments).then_some(kind)
+    }
+
+    pub(super) fn tried(name: &str) -> bool {
+        matches!(name, "try_sum" | "try_avg")
     }
 
     pub(super) fn arguments(self) -> usize {
@@ -84,13 +84,6 @@ impl Moving {
             Self::RegrSxy | Self::RegrSlope | Self::RegrIntercept | Self::RegrR2 | Self::Corr => {
                 Family::Pairs
             }
-        }
-    }
-
-    pub(super) fn bar(self) -> f64 {
-        match self {
-            Self::Sum | Self::Avg => SUM_BAR / MARGIN,
-            _ => BAR / MARGIN,
         }
     }
 
@@ -155,6 +148,24 @@ impl<'a> Columns<'a> {
                 .is_none_or(|mask| mask.is_valid(row) && mask.value(row))
     }
 
+    pub(super) fn len(&self) -> usize {
+        self.first.len()
+    }
+
+    #[inline]
+    pub(super) fn print(&self, row: usize) -> u64 {
+        let mut print = self.first.value(row).to_bits() ^ u64::from(self.first.is_valid(row));
+        if let Some(second) = self.second {
+            print = print.rotate_left(29)
+                ^ second.value(row).to_bits()
+                ^ (u64::from(second.is_valid(row)) << 1);
+        }
+        if let Some(mask) = self.filter {
+            print ^= u64::from(mask.is_valid(row) && mask.value(row)) << 2;
+        }
+        print
+    }
+
     #[inline]
     pub(super) fn first(&self, row: usize) -> f64 {
         self.first.value(row)
@@ -186,16 +197,16 @@ fn double(column: Option<&ArrayRef>) -> DataFusionResult<&Float64Array> {
 }
 
 #[derive(Debug, Clone, Copy, Default)]
-pub(super) struct PairAnswer {
-    pub(super) n: f64,
-    pub(super) c: f64,
-    pub(super) m2_first: f64,
-    pub(super) m2_second: f64,
-    pub(super) mean_first: f64,
-    pub(super) mean_second: f64,
+struct PairAnswer {
+    n: f64,
+    c: f64,
+    m2_first: f64,
+    m2_second: f64,
+    mean_first: f64,
+    mean_second: f64,
 }
 
-pub(super) fn answer_sum(kind: Moving, n: f64, sum: f64) -> Option<f64> {
+fn answer_sum(kind: Moving, n: f64, sum: f64) -> Option<f64> {
     if n == 0.0 {
         return None;
     }
@@ -205,7 +216,7 @@ pub(super) fn answer_sum(kind: Moving, n: f64, sum: f64) -> Option<f64> {
     })
 }
 
-pub(super) fn answer_moments(kind: Moving, n: f64, m2: f64) -> Option<f64> {
+fn answer_moments(kind: Moving, n: f64, m2: f64) -> Option<f64> {
     if n == 0.0 {
         return None;
     }
@@ -218,11 +229,7 @@ pub(super) fn answer_moments(kind: Moving, n: f64, m2: f64) -> Option<f64> {
     }
 }
 
-pub(super) fn answer_pairs(
-    kind: Moving,
-    pair: &PairAnswer,
-    ansi: bool,
-) -> DataFusionResult<Option<f64>> {
+fn answer_pairs(kind: Moving, pair: &PairAnswer, ansi: bool) -> DataFusionResult<Option<f64>> {
     match kind {
         Moving::RegrSxy => Ok((pair.n != 0.0).then_some(pair.c)),
         Moving::RegrSlope => Ok((pair.m2_second != 0.0).then(|| pair.c / pair.m2_second)),
@@ -250,17 +257,21 @@ pub(super) fn answer_pairs(
     }
 }
 
+pub(super) fn divide_by_zero(ansi: bool) -> DataFusionResult<Option<f64>> {
+    if ansi {
+        return Err(DataFusionError::Execution(
+            "[DIVIDE_BY_ZERO] Division by zero. Use try_divide to tolerate divisor being 0 \
+             and return NULL instead. If necessary set \"spark.sql.ansi.enabled\" to \"false\" \
+             to bypass this error. (ArithmeticException)"
+                .to_string(),
+        ));
+    }
+    Ok(None)
+}
+
 fn divide(numerator: f64, divisor: f64, ansi: bool) -> DataFusionResult<Option<f64>> {
     if divisor == 0.0 {
-        if ansi {
-            return Err(DataFusionError::Execution(
-                "[DIVIDE_BY_ZERO] Division by zero. Use try_divide to tolerate divisor being 0 \
-                 and return NULL instead. If necessary set \"spark.sql.ansi.enabled\" to \"false\" \
-                 to bypass this error. (ArithmeticException)"
-                    .to_string(),
-            ));
-        }
-        return Ok(None);
+        return divide_by_zero(ansi);
     }
     Ok(Some(numerator / divisor))
 }

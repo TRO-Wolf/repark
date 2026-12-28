@@ -312,16 +312,196 @@ async fn regr_count_over_a_frame_that_holds_no_row_answers_zero_as_spark_does() 
     assert_eq!(found, [Some(1.0), Some(0.0), Some(0.0)]);
 }
 
+const SPREADLESS: &str = "(VALUES (1, 1.0, 1.0), (2, 1.0, 2.0), (3, 2.0, 3.0)) AS t(i, y, x)";
+
 #[tokio::test]
-async fn corr_raises_divide_by_zero_where_a_frame_holds_no_spread_on_a_door_without_ansi_off() {
+async fn corr_answers_null_where_a_frame_holds_no_spread_on_a_session_without_the_ansi_carrier() {
     let session = ReparkSession::new().unwrap();
-    let query = "SELECT corr(y, x) OVER (ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) \
-                 AS r FROM (VALUES (1, 1.0, 1.0), (2, 1.0, 2.0), (3, 2.0, 3.0)) AS t(i, y, x)";
-    let refused = session.context().sql(query).await.unwrap().collect().await;
-    assert!(
-        refused.is_err_and(|error| error.to_string().contains("[DIVIDE_BY_ZERO]")),
-        "corr over a frame whose first column holds one value raises under ANSI"
+    let moving = answers(
+        session.context(),
+        &format!(
+            "SELECT corr(y, x) OVER (ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) \
+             AS r FROM {SPREADLESS} ORDER BY i"
+        ),
+    )
+    .await;
+    assert_eq!(moving, [None, None, Some(1.0)]);
+    let running = answers(
+        session.context(),
+        &format!(
+            "SELECT corr(y, x) OVER (ORDER BY i ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT \
+             ROW) AS r FROM {SPREADLESS} ORDER BY i"
+        ),
+    )
+    .await;
+    assert_eq!(running[..2], [None, None]);
+    let grouped = answers(
+        session.context(),
+        "SELECT corr(y, x) AS r FROM (VALUES (1, 1.0, 1.0), (2, 1.0, 2.0)) AS t(i, y, x)",
+    )
+    .await;
+    assert_eq!(grouped, [None]);
+}
+
+#[tokio::test]
+async fn corr_raises_divide_by_zero_where_a_frame_holds_no_spread_on_a_session_whose_ansi_carrier_is_on()
+ {
+    let query = format!(
+        "SELECT corr(y, x) OVER (ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS r \
+         FROM {SPREADLESS}"
     );
+    for (enabled, raises) in [(true, true), (false, false)] {
+        let session = ReparkSession::new().unwrap();
+        session
+            .context()
+            .state_ref()
+            .write()
+            .config_mut()
+            .options_mut()
+            .extensions
+            .insert(crate::spark_nullable::PartitionPruningAnsiConfig { enabled });
+        let found = session.context().sql(&query).await.unwrap().collect().await;
+        assert_eq!(
+            found.is_err_and(|error| error.to_string().contains("[DIVIDE_BY_ZERO]")),
+            raises,
+            "carrier enabled: {enabled}"
+        );
+    }
+}
+
+const A: f64 = 1e9 + 1.0 / 4_194_304.0;
+const B: f64 = 1e9 + 1.0 / 8_388_608.0;
+
+fn edge_context() -> SessionContext {
+    let session = ReparkSession::new().unwrap();
+    let context = session.context().clone();
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("i", DataType::Int32, false),
+        Field::new("x", DataType::Float64, false),
+        Field::new("y", DataType::Float64, false),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2, 3, 4, 5, 6])) as ArrayRef,
+            Arc::new(Float64Array::from(vec![A, B, A, B, A, B])) as ArrayRef,
+            Arc::new(Float64Array::from(vec![1.0, 2.0, 3.0, 5.0, 4.0, 9.0])) as ArrayRef,
+        ],
+    )
+    .unwrap();
+    context.register_batch("edge", batch).unwrap();
+    context
+}
+
+#[tokio::test]
+async fn the_edge_series_answers_its_exact_spread_where_spark_rounds_it_away() {
+    let context = edge_context();
+    let lift = 2f64.powi(-46);
+    for (call, exact) in [
+        (
+            "var_pop(x)",
+            [Some(0.0), Some(lift / 4.0), Some(2.0 / 9.0 * lift)],
+        ),
+        (
+            "var_samp(x)",
+            [None, Some(lift / 2.0), Some(1.0 / 3.0 * lift)],
+        ),
+        ("regr_slope(y, x)", [None, Some(-8_388_608.0), Some(0.0)]),
+        ("corr(x, y)", [None, Some(-1.0), Some(0.0)]),
+    ] {
+        let found = answers(
+            &context,
+            &format!(
+                "SELECT {call} OVER (ORDER BY i ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS r \
+                 FROM edge ORDER BY i"
+            ),
+        )
+        .await;
+        assert_eq!(
+            found[..3]
+                .iter()
+                .map(|value| value.map(f64::to_bits))
+                .collect::<Vec<_>>(),
+            exact
+                .iter()
+                .map(|value| value.map(f64::to_bits))
+                .collect::<Vec<_>>(),
+            "{call}"
+        );
+    }
+}
+
+fn uniform(rows: usize) -> Vec<f64> {
+    let mut seed: u64 = 0x5851_f42d_4c95_7f2d;
+    (0..rows)
+        .map(|_| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            let high = f64::from(u32::try_from(seed >> 43).unwrap());
+            let low = f64::from(u32::try_from((seed >> 11) & 0xffff_ffff).unwrap());
+            64.0 + (high * 2f64.powi(32) + low) / 2f64.powi(47)
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn a_frame_wider_than_the_old_cliff_answers_the_exact_sum_in_every_row() {
+    let rows = 95_000;
+    let width = 90_000;
+    let values = uniform(rows);
+    let session = ReparkSession::new().unwrap();
+    let context = session.context().clone();
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("p", DataType::Float64, false),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(
+                (0..i32::try_from(rows).unwrap()).collect::<Vec<_>>(),
+            )) as ArrayRef,
+            Arc::new(Float64Array::from(values.clone())) as ArrayRef,
+        ],
+    )
+    .unwrap();
+    context.register_batch("cliff", batch).unwrap();
+    let found = answers(
+        &context,
+        &format!(
+            "SELECT sum(p) OVER (ORDER BY id ROWS BETWEEN {} PRECEDING AND CURRENT ROW) AS r \
+             FROM cliff ORDER BY id",
+            width - 1
+        ),
+    )
+    .await;
+    let unit = 2f64.powi(46);
+    let mut prefix = vec![0i128];
+    for value in &values {
+        let scaled = value * unit;
+        assert!(scaled.fract() == 0.0);
+        prefix.push(prefix[prefix.len() - 1] + format!("{scaled:.0}").parse::<i128>().unwrap());
+    }
+    for (row, sum) in found.iter().enumerate() {
+        let start = (row + 1).saturating_sub(width);
+        let expected = if row < 60 {
+            values[start..=row]
+                .iter()
+                .fold(0.0, |total, value| total + value)
+        } else {
+            (prefix[row + 1] - prefix[start])
+                .to_string()
+                .parse::<f64>()
+                .unwrap()
+                / unit
+        };
+        assert_eq!(
+            sum.map(f64::to_bits),
+            Some(expected.to_bits()),
+            "row {row}: {sum:?} where the exact sum is {expected}"
+        );
+    }
 }
 
 #[tokio::test]

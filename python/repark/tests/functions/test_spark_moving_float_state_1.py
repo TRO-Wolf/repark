@@ -96,9 +96,13 @@ def test_a_moving_frame_answers_as_spark(
     assert _cell_agrees(found[mode][key], expected, exact(key)), (mode, key, found[mode][key])
 
 
+def test_the_two_modes_differ_only_where_corr_divides_by_zero() -> None:
+    assert [key for key in KEYS if SPARK["true"][key] != SPARK["false"][key]] == ["control/corr"]
+
+
 @pytest.mark.parametrize("key", KEYS)
 def test_a_moving_frame_answers_as_spark_on_the_native_door(
     native_found: dict[str, Any], key: str
 ) -> None:
-    expected = SPARK["true"][key]
+    expected = SPARK["false"][key]
     assert _cell_agrees(native_found[key], expected, exact(key)), (key, native_found[key])
