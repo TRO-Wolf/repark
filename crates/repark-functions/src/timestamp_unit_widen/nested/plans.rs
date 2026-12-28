@@ -49,8 +49,12 @@ fn settled(expr: Expr, schema: &DFSchema, instants: bool) -> Result<Transformed<
         if instant && !instants {
             return Ok(Transformed::no(node));
         }
-        crate::datetime::ntz_ltz_widen::instant_date_trunc(node, schema)
-            .transform_data(|node| Ok(crate::instant_ts::rewrite_cast_as_ntz(node, schema)))
+        crate::datetime::ntz_ltz_widen::instant_date_trunc(node, schema).transform_data(|node| {
+            if crate::spark_type_planner::is_written_ltz_cast(&node) {
+                return Ok(Transformed::no(node));
+            }
+            Ok(crate::instant_ts::rewrite_cast_as_ntz(node, schema))
+        })
     })
 }
 

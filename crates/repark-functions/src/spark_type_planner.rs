@@ -6,7 +6,7 @@ use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
 use datafusion::common::{DFSchema, Result};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::planner::TypePlanner;
-use datafusion::logical_expr::{Cast, Expr, ExprSchemable, LogicalPlan};
+use datafusion::logical_expr::{Cast, Expr, ExprSchemable, LogicalPlan, TryCast};
 use datafusion::optimizer::AnalyzerRule;
 use datafusion::prelude::SessionContext;
 use datafusion::sql::sqlparser::ast::{DataType as SqlDataType, TimezoneInfo};
@@ -14,6 +14,7 @@ use datafusion::sql::sqlparser::ast::{DataType as SqlDataType, TimezoneInfo};
 use crate::instant_ts::{is_ltz_timestamp, ltz_timestamp_type, ntz_timestamp_type};
 
 const TIMESTAMP_LTZ: &str = "timestamp_ltz";
+const WRITTEN_TIMESTAMP: &str = "timestamp";
 const TIMESTAMP_NS: &str = "timestamp_ns";
 const TIMESTAMPTZ_NS: &str = "timestamptz_ns";
 
@@ -70,9 +71,56 @@ fn planned_field(data_type: Option<DataType>) -> Option<FieldRef> {
     data_type.map(|data_type| Arc::new(Field::new("", data_type, true)) as FieldRef)
 }
 
+fn written_name(sql_type: &SqlDataType) -> &'static str {
+    match sql_type {
+        SqlDataType::Timestamp(None, TimezoneInfo::None) => WRITTEN_TIMESTAMP,
+        SqlDataType::Custom(name, modifiers)
+            if modifiers.is_empty() && name.to_string().eq_ignore_ascii_case(TIMESTAMP_LTZ) =>
+        {
+            TIMESTAMP_LTZ
+        }
+        _ => "",
+    }
+}
+
 impl TypePlanner for SparkTypePlanner {
     fn plan_type_field(&self, sql_type: &SqlDataType) -> Result<Option<FieldRef>> {
-        Ok(planned_field(planned_type(sql_type)))
+        Ok(planned_type(sql_type).map(|data_type| {
+            Arc::new(Field::new(written_name(sql_type), data_type, true)) as FieldRef
+        }))
+    }
+}
+
+#[must_use]
+pub fn written_type_field(spec: &str, data_type: DataType) -> FieldRef {
+    let spec = spec.trim();
+    let name = if !is_ltz_timestamp(&data_type) {
+        ""
+    } else if spec.eq_ignore_ascii_case(WRITTEN_TIMESTAMP) {
+        WRITTEN_TIMESTAMP
+    } else if spec.eq_ignore_ascii_case(TIMESTAMP_LTZ) {
+        TIMESTAMP_LTZ
+    } else {
+        ""
+    };
+    Arc::new(Field::new(name, data_type, true))
+}
+
+pub(crate) fn is_written_ltz(field: &Field) -> bool {
+    field.name() == TIMESTAMP_LTZ && is_ltz_timestamp(field.data_type())
+}
+
+pub(crate) fn is_written_field(field: &Field) -> bool {
+    (field.name() == TIMESTAMP_LTZ || field.name() == WRITTEN_TIMESTAMP)
+        && is_ltz_timestamp(field.data_type())
+}
+
+pub(crate) fn is_written_ltz_cast(expr: &Expr) -> bool {
+    match expr {
+        Expr::Cast(Cast { field, .. }) | Expr::TryCast(TryCast { field, .. }) => {
+            is_written_ltz(field)
+        }
+        _ => false,
     }
 }
 
@@ -118,6 +166,13 @@ pub(crate) fn planned_instant_cast(
     match source {
         DataType::Null => Some(retargeted(cast.expr.clone(), target, nullable)),
         DataType::Timestamp(TimeUnit::Nanosecond, _) => Some(*cast.expr.clone()),
+        DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View
+            if cast.field.name() == WRITTEN_TIMESTAMP =>
+        {
+            Some(crate::timestamp_ntz_cast::session_wall_cast(
+                *cast.expr.clone(),
+            ))
+        }
         _ => None,
     }
 }

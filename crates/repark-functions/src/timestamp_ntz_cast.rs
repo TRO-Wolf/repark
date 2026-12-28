@@ -1,8 +1,7 @@
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, LazyLock};
 
-use arrow::compute::kernels::cast_utils::string_to_datetime;
-use chrono::{DateTime, Utc};
+use chrono::DateTime;
 use datafusion::arrow::array::{Array, AsArray, TimestampMicrosecondArray};
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, Int64Type, TimeUnit};
 use datafusion::common::tree_node::{Transformed, TreeNode};
@@ -15,7 +14,6 @@ use datafusion::logical_expr::{
 
 use crate::ansi::spark_ansi_enabled_from_options;
 use crate::timestamp_cast::format_spark_timestamp_string;
-use crate::timestamp_ltz_ntz::wall_without_zone;
 
 pub use repark_common::udf_names::TIMESTAMP_NTZ_CAST_NAME;
 pub const TRY_TIMESTAMP_NTZ_CAST_NAME: &str = "__repark_try_cast_timestamp_ntz__";
@@ -49,6 +47,20 @@ pub fn fragment_timestamp_ntz_cast_udf() -> Arc<ScalarUDF> {
 pub fn timestamp_text_is_wall(text: &str) -> bool {
     crate::spark_string_timestamp::grammar::parse_timestamp_string(text)
         .is_some_and(|parsed| parsed.zone.is_none())
+}
+
+pub(crate) fn session_wall_cast(expr: Expr) -> Expr {
+    if let Expr::Literal(
+        ScalarValue::Utf8(Some(text))
+        | ScalarValue::LargeUtf8(Some(text))
+        | ScalarValue::Utf8View(Some(text)),
+        _,
+    ) = &expr
+        && let Some(wall) = parse_timestamp_ntz_wall(text)
+    {
+        return Expr::Literal(ScalarValue::TimestampMicrosecond(Some(wall), None), None);
+    }
+    timestamp_ntz_cast_expr(expr, false)
 }
 
 #[must_use]
@@ -215,11 +227,7 @@ fn is_ntz_cast_call(expr: &Expr) -> bool {
 
 #[must_use]
 pub fn parse_timestamp_ntz_wall(text: &str) -> Option<i64> {
-    let wall = wall_without_zone(text);
-    let parsed = string_to_datetime(&Utc, wall.trim()).ok()?;
-    parsed
-        .timestamp_nanos_opt()
-        .map(|nanos| nanos.div_euclid(1_000))
+    crate::spark_string_timestamp::string_to_wall_micros(text)
 }
 
 fn ntz_timestamp_type() -> DataType {
@@ -290,9 +298,8 @@ impl SparkTimestampNtzCast {
         }
     }
 
-    fn forces_null(&self, source: &DataType) -> bool {
-        self.fragment
-            && (is_string_source(source) || matches!(source, DataType::Date32 | DataType::Date64))
+    fn forces_null(source: &DataType) -> bool {
+        is_string_source(source) || matches!(source, DataType::Date32 | DataType::Date64)
     }
 }
 
@@ -342,7 +349,7 @@ impl ScalarUDFImpl for SparkTimestampNtzCast {
                     let arg = scalar.map_or_else(|| field.name().to_owned(), ToString::to_string);
                     return Err(cast_refusal(self.try_cast, &arg, field.data_type(), scalar));
                 }
-                field.is_nullable() || self.try_cast || self.forces_null(field.data_type())
+                field.is_nullable() || self.try_cast || Self::forces_null(field.data_type())
             }
             None => true,
         };
@@ -356,15 +363,13 @@ impl ScalarUDFImpl for SparkTimestampNtzCast {
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let ansi = spark_ansi_enabled_from_options(args.config_options.as_ref());
         let tolerate = self.try_cast || !ansi;
-        let single_of = if self.fragment {
-            crate::timestamp_ltz_ntz::ntz_fragment_single
-        } else {
-            crate::timestamp_ltz_ntz::ntz_single
-        };
         match args.args.first() {
-            Some(ColumnarValue::Array(array)) => single_of(array, &args, tolerate),
+            Some(ColumnarValue::Array(array)) => {
+                crate::timestamp_ltz_ntz::ntz_single(array, &args, tolerate)
+            }
             Some(ColumnarValue::Scalar(scalar)) => {
-                let single = single_of(&scalar.to_array()?, &args, tolerate)?;
+                let single =
+                    crate::timestamp_ltz_ntz::ntz_single(&scalar.to_array()?, &args, tolerate)?;
                 let arrays = ColumnarValue::values_to_arrays(std::slice::from_ref(&single))?;
                 Ok(ColumnarValue::Scalar(ScalarValue::try_from_array(
                     &arrays[0], 0,
@@ -409,6 +414,9 @@ fn literal_wall_name(arg: &Expr) -> String {
     let wall = match arg {
         Expr::Literal(ScalarValue::Int64(Some(micros)), _) => {
             DateTime::from_timestamp_micros(*micros).map(|utc| utc.naive_utc())
+        }
+        Expr::Literal(ScalarValue::Int32(Some(micros)), _) => {
+            DateTime::from_timestamp_micros(i64::from(*micros)).map(|utc| utc.naive_utc())
         }
         _ => None,
     };
@@ -495,7 +503,8 @@ impl ScalarUDFImpl for SparkTimestampNtzLiteral {
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         match args.args.first() {
             Some(ColumnarValue::Array(array)) => {
-                let ticks = array.as_primitive::<Int64Type>();
+                let ticks = datafusion::arrow::compute::cast(array.as_ref(), &DataType::Int64)?;
+                let ticks = ticks.as_primitive::<Int64Type>();
                 let mut builder = TimestampMicrosecondArray::builder(ticks.len());
                 for row in 0..ticks.len() {
                     if ticks.is_null(row) {
@@ -508,6 +517,9 @@ impl ScalarUDFImpl for SparkTimestampNtzLiteral {
             }
             Some(ColumnarValue::Scalar(ScalarValue::Int64(micros))) => Ok(ColumnarValue::Scalar(
                 ScalarValue::TimestampMicrosecond(*micros, None),
+            )),
+            Some(ColumnarValue::Scalar(ScalarValue::Int32(micros))) => Ok(ColumnarValue::Scalar(
+                ScalarValue::TimestampMicrosecond(micros.map(i64::from), None),
             )),
             Some(ColumnarValue::Scalar(other)) => Err(DataFusionError::Plan(format!(
                 "'{TIMESTAMP_NTZ_LITERAL_NAME}' expects an Int64 wall, got {other}"

@@ -614,13 +614,14 @@ pub(super) fn cast_to(expr: Expr, spec: &str, try_cast: bool) -> Result<Expr, St
         return Ok(repark_functions::temporal_ctor::day_time::day_time_cast_expr(expr, try_cast));
     }
     let data_type = parse_data_type(spec)?;
+    let field = repark_functions::spark_type_planner::written_type_field(spec, data_type);
     Ok(if try_cast {
-        Expr::TryCast(datafusion::logical_expr::TryCast::new(
+        Expr::TryCast(datafusion::logical_expr::TryCast::new_from_field(
             Box::new(expr),
-            data_type,
+            field,
         ))
     } else {
-        Expr::Cast(Cast::new(Box::new(expr), data_type))
+        Expr::Cast(Cast::new_from_field(Box::new(expr), field))
     })
 }
 

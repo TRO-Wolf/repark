@@ -1,4 +1,5 @@
 mod date_timestamp_seats;
+mod ntz_string_wall;
 mod spark_date_part;
 mod spark_string_date;
 mod spark_string_timestamp;

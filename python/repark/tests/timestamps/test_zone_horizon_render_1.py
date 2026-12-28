@@ -10,8 +10,6 @@ standard time. Every cell reads its expected answer from
 per zone.
 
 ``zone_horizon_render_1_residue.json`` lists the cells RePark still answers differently.
-Each either differs the same way in the 2099 control or belongs to a named class:
-the ``TIMESTAMP_NTZ`` literal and ``unix_timestamp`` stop at the nanosecond range (2262).
 A residue cell that starts to agree with Spark turns its zone's pin red, so the list
 cannot go stale.
 

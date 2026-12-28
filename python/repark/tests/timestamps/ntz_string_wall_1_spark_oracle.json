@@ -1,0 +1,3716 @@
+{
+ "cells": {
+  "literal_epoch_blt": {
+   "ansi": "false",
+   "group": "literal",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    false,
+    [
+     [
+      1,
+      "1970-01-01 00:00:00"
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "literal_epoch_def": {
+   "ansi": "false",
+   "group": "literal",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    false,
+    [
+     [
+      1,
+      "1970-01-01 00:00:00"
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "literal_epoch_rt": {
+   "ansi": "false",
+   "group": "literal",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    false,
+    [
+     [
+      1,
+      "1970-01-01 00:00:00"
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_array_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "array",
+   "session": "blt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_array_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "array",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_array_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "array",
+   "session": "rt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_case_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "case",
+   "session": "blt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_case_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "case",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_case_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "case",
+   "session": "rt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_coalesce_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "coalesce",
+   "session": "blt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_coalesce_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "coalesce",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_coalesce_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "coalesce",
+   "session": "rt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_date_case_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "date_case",
+   "session": "blt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 00:00:00",
+      1710046800000000
+     ],
+     [
+      1,
+      "2024-03-10 00:00:00",
+      1710046800000000
+     ],
+     [
+      2,
+      "2024-03-10 00:00:00",
+      1710046800000000
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_date_case_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "date_case",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 00:00:00",
+      1710046800000000
+     ],
+     [
+      1,
+      "2024-03-10 00:00:00",
+      1710046800000000
+     ],
+     [
+      2,
+      "2024-03-10 00:00:00",
+      1710046800000000
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_date_case_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "date_case",
+   "session": "rt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 00:00:00",
+      1710046800000000
+     ],
+     [
+      1,
+      "2024-03-10 00:00:00",
+      1710046800000000
+     ],
+     [
+      2,
+      "2024-03-10 00:00:00",
+      1710046800000000
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_in_list_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "in_list",
+   "session": "blt",
+   "spark": [
+    "boolean",
+    true,
+    [
+     [
+      0,
+      "true"
+     ],
+     [
+      1,
+      "false"
+     ],
+     [
+      2,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_in_list_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "in_list",
+   "session": "def",
+   "spark": [
+    "boolean",
+    true,
+    [
+     [
+      0,
+      "true"
+     ],
+     [
+      1,
+      "false"
+     ],
+     [
+      2,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_in_list_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "in_list",
+   "session": "rt",
+   "spark": [
+    "boolean",
+    true,
+    [
+     [
+      0,
+      "true"
+     ],
+     [
+      1,
+      "false"
+     ],
+     [
+      2,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_join_key_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "join_key",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 02:30:00"
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_join_key_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "join_key",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 02:30:00"
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_join_key_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "join_key",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 02:30:00"
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_ltz_cast_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "ltz_cast",
+   "session": "blt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      3,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      4,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      5,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      6,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_ltz_cast_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "ltz_cast",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      3,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      4,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      5,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      6,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_ltz_cast_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "ltz_cast",
+   "session": "rt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      3,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      4,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      5,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      6,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_string_compare_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "string_compare",
+   "session": "blt",
+   "spark": [
+    "boolean",
+    true,
+    [
+     [
+      0,
+      "true"
+     ],
+     [
+      1,
+      "false"
+     ],
+     [
+      2,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_string_compare_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "string_compare",
+   "session": "def",
+   "spark": [
+    "boolean",
+    true,
+    [
+     [
+      0,
+      "true"
+     ],
+     [
+      1,
+      "false"
+     ],
+     [
+      2,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_string_compare_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "string_compare",
+   "session": "rt",
+   "spark": [
+    "boolean",
+    true,
+    [
+     [
+      0,
+      "true"
+     ],
+     [
+      1,
+      "false"
+     ],
+     [
+      2,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_union_all_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "union_all",
+   "session": "blt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ],
+     [
+      10,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      11,
+      "2024-06-01 12:00:00",
+      1717257600000000
+     ],
+     [
+      12,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_union_all_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "union_all",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ],
+     [
+      10,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      11,
+      "2024-06-01 12:00:00",
+      1717257600000000
+     ],
+     [
+      12,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_union_all_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "union_all",
+   "session": "rt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      1,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      2,
+      null,
+      null
+     ],
+     [
+      10,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      11,
+      "2024-06-01 12:00:00",
+      1717257600000000
+     ],
+     [
+      12,
+      null,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_values_type_blt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "values_type",
+   "session": "blt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-06-01 12:00:00",
+      1717257600000000
+     ],
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_values_type_def": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "values_type",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-06-01 12:00:00",
+      1717257600000000
+     ],
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "mix_values_type_rt": {
+   "ansi": "false",
+   "group": "mix",
+   "mix": "values_type",
+   "session": "rt",
+   "spark": [
+    "timestamp",
+    true,
+    [
+     [
+      0,
+      "2024-06-01 12:00:00",
+      1717257600000000
+     ],
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_column_cast_blt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "column_cast",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_column_cast_blt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "column_cast",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_column_cast_def_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "column_cast",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_column_cast_def_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "column_cast",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_column_cast_rt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "column_cast",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_column_cast_rt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "column_cast",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_select_expr_blt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "select_expr",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_select_expr_blt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "select_expr",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_select_expr_def_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "select_expr",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_select_expr_def_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "select_expr",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_select_expr_rt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "select_expr",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_select_expr_rt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "select_expr",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_sql_blt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "sql",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_sql_blt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "sql",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_sql_def_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "sql",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_sql_def_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "sql",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_sql_rt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "sql",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_sql_rt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "sql",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_to_timestamp_ntz_blt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "to_timestamp_ntz",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_to_timestamp_ntz_blt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "to_timestamp_ntz",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_to_timestamp_ntz_def_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "to_timestamp_ntz",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_to_timestamp_ntz_def_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "to_timestamp_ntz",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_to_timestamp_ntz_rt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "to_timestamp_ntz",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_to_timestamp_ntz_rt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "to_timestamp_ntz",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_try_cast_blt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "try_cast",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_try_cast_blt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "try_cast",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_try_cast_def_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "try_cast",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_try_cast_def_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "try_cast",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_try_cast_rt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "try_cast",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_try_cast_rt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "try_cast",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_values_blt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "values",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_values_blt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "values",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_values_def_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "values",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_values_def_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "values",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_values_rt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "values",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_values_rt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "values",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_view_blt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "view",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_view_blt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "view",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_view_def_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "view",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_view_def_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "view",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_view_rt_ansi_false": {
+   "ansi": "false",
+   "group": "road",
+   "road": "view",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "road_view_rt_ansi_true": {
+   "ansi": "true",
+   "group": "road",
+   "road": "view",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    true,
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "store_ctas_timestamp_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "ctas",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_ctas_timestamp_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    [
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      3,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      4,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      5,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      6,
+      null,
+      null
+     ]
+    ]
+   ],
+   "store": "ctas",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_ctas_timestamp_ntz_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "ctas",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_ctas_timestamp_ntz_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "ctas",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_ctas_timestamp_ntz_rt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "ctas",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_insert_select_timestamp_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_select",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_insert_select_timestamp_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    [
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      3,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      4,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      5,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      6,
+      null,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_select",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_insert_select_timestamp_ntz_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_select",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_insert_select_timestamp_ntz_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_select",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_insert_select_timestamp_ntz_rt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_select",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_insert_values_timestamp_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_values",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_insert_values_timestamp_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    [
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      3,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      4,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      5,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      6,
+      null,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_values",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_insert_values_timestamp_ntz_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_values",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_insert_values_timestamp_ntz_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_values",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_insert_values_timestamp_ntz_rt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "insert_values",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_merge_timestamp_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "merge",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_merge_timestamp_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    [
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      3,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      4,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      5,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      6,
+      null,
+      null
+     ]
+    ]
+   ],
+   "store": "merge",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_merge_timestamp_ntz_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "merge",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_merge_timestamp_ntz_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "merge",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_merge_timestamp_ntz_rt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "merge",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_partition_timestamp_ntz_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ]
+    ]
+   ],
+   "store": "partition",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_partition_timestamp_ntz_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ]
+    ]
+   ],
+   "store": "partition",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_partition_timestamp_ntz_rt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ]
+    ]
+   ],
+   "store": "partition",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_save_as_table_timestamp_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "save_as_table",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_save_as_table_timestamp_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    [
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      3,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      4,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      5,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      6,
+      null,
+      null
+     ]
+    ]
+   ],
+   "store": "save_as_table",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_save_as_table_timestamp_ntz_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "save_as_table",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_save_as_table_timestamp_ntz_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "save_as_table",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_save_as_table_timestamp_ntz_rt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "save_as_table",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_write_to_timestamp_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "write_to",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_write_to_timestamp_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp",
+    [
+     [
+      1,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ],
+     [
+      3,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      4,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      5,
+      "2024-03-10 03:30:00",
+      1710055800000000
+     ],
+     [
+      6,
+      null,
+      null
+     ]
+    ]
+   ],
+   "store": "write_to",
+   "target": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "store_write_to_timestamp_ntz_blt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "blt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "write_to",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_write_to_timestamp_ntz_def": {
+   "ansi": "false",
+   "group": "store",
+   "session": "def",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "write_to",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  },
+  "store_write_to_timestamp_ntz_rt": {
+   "ansi": "false",
+   "group": "store",
+   "session": "rt",
+   "spark": [
+    "timestamp_ntz",
+    [
+     [
+      1,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      2,
+      "2024-11-03 01:30:00"
+     ],
+     [
+      3,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      4,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      5,
+      "2024-03-10 02:30:00"
+     ],
+     [
+      6,
+      null
+     ]
+    ]
+   ],
+   "store": "write_to",
+   "target": "TIMESTAMP_NTZ",
+   "zone": "America/New_York"
+  }
+ },
+ "spark_version": "4.1.2"
+}

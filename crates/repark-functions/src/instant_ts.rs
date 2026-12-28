@@ -28,7 +28,7 @@ use crate::spark_string_timestamp::{
     StringCastFailure, cast_columnar_strings_to_ltz, is_string_type, rewrite_string_try_cast,
     spark_string_literal,
 };
-use crate::spark_type_planner::planned_instant_cast;
+use crate::spark_type_planner::{is_written_ltz_cast, planned_instant_cast};
 use crate::timestamp_type::{SparkTimestampType, spark_timestamp_type_from_options};
 
 /// Spark's default `TIMESTAMP` / LTZ Arrow type — µs with a UTC annotation.
@@ -586,7 +586,7 @@ fn rewrite_cast(
     zone: Option<&str>,
     timestamp_type: SparkTimestampType,
 ) -> Transformed<Expr> {
-    if timestamp_type.is_ntz() {
+    if timestamp_type.is_ntz() && !is_written_ltz_cast(&expr) {
         return rewrite_cast_as_ntz(expr, schema);
     }
     if let Some(seamed) = crate::zone_seam::rewrite_zone_seam(&expr, schema) {
