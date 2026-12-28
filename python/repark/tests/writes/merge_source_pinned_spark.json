@@ -1,0 +1,2404 @@
+{
+ "engine": "spark 4.1.2 + iceberg-spark-runtime-4.1_2.13 1.11.0",
+ "runs": 20,
+ "rows": {
+  "plain-load|mor": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 266,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": 532,
+   "runs": [
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "plain-load|cow": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 319,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": 402,
+   "runs": [
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "plain-write|mor": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 75,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": null,
+   "runs": [
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "plain-write|cow": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 78,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": null,
+   "runs": [
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "frame-view-load|mor": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 298,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": 258,
+   "runs": [
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "frame-view-load|cow": {
+   "right_runs": 0,
+   "failed_runs": 20,
+   "thread": {
+    "done": 205,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": 172,
+   "runs": [
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    }
+   ]
+  },
+  "frame-view-write|mor": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 75,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": null,
+   "runs": [
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "frame-view-write|cow": {
+   "right_runs": 0,
+   "failed_runs": 20,
+   "thread": {
+    "done": 49,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": null,
+   "runs": [
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    }
+   ]
+  },
+  "filtered-frame-view-load|mor": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 325,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": 239,
+   "runs": [
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "filtered-frame-view-load|cow": {
+   "right_runs": 0,
+   "failed_runs": 20,
+   "thread": {
+    "done": 210,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": 139,
+   "runs": [
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    },
+    {
+     "right": false,
+     "error": "An error occurred while calling o39.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] The Spark SQL phase planning failed with an internal error. You hit a bug in Spark or the Spark plugins you use. Please, report this bug to the corresponding communities or vendors, and provide the full stac"
+    }
+   ]
+  },
+  "merge-into-load|mor": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 322,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": 221,
+   "runs": [
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "merge-into-load|cow": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 317,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": 208,
+   "runs": [
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "merge-into-write|mor": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 70,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": null,
+   "runs": [
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "merge-into-write|cow": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 70,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": null,
+   "runs": [
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "persistent-view-write|mor": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 2737,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": null,
+   "runs": [
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  },
+  "persistent-view-write|cow": {
+   "right_runs": 20,
+   "failed_runs": 0,
+   "thread": {
+    "done": 4287,
+    "errors": 0,
+    "first_error": null,
+    "alive": false
+   },
+   "other_process_commits": null,
+   "runs": [
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "second",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    },
+    {
+     "right": true,
+     "side": "first",
+     "ids_twice": 0,
+     "updated": 10,
+     "inserted": 20
+    }
+   ]
+  }
+ },
+ "forms": {
+  "merge-source-table|ansi=true": {
+   "sql": "MERGE INTO {t} t USING {src} AS u(id, k, s) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-source-table|ansi=false": {
+   "sql": "MERGE INTO {t} t USING {src} AS u(id, k, s) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-source-table-without-as|ansi=true": {
+   "sql": "MERGE INTO {t} t USING {src} u(id, k, s) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-source-table-without-as|ansi=false": {
+   "sql": "MERGE INTO {t} t USING {src} u(id, k, s) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-source-subquery|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT k, id, s FROM {src}) AS u(id, k, s) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-source-subquery|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT k, id, s FROM {src}) AS u(id, k, s) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-source-too-few|ansi=true": {
+   "sql": "MERGE INTO {t} t USING {src} AS u(id, k) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-source-too-few|ansi=false": {
+   "sql": "MERGE INTO {t} t USING {src} AS u(id, k) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-source-too-many|ansi=true": {
+   "sql": "MERGE INTO {t} t USING {src} AS u(id, k, s, extra) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-source-too-many|ansi=false": {
+   "sql": "MERGE INTO {t} t USING {src} AS u(id, k, s, extra) ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-target|ansi=true": {
+   "sql": "MERGE INTO {t} AS x(id, k, s) USING (SELECT k AS id, id AS k, s FROM {src}) AS u ON x.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "merge-target|ansi=false": {
+   "sql": "MERGE INTO {t} AS x(id, k, s) USING (SELECT k AS id, id AS k, s FROM {src}) AS u ON x.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in MERGE. SQLSTATE: 42601"
+   }
+  },
+  "update-target|ansi=true": {
+   "sql": "UPDATE {t} AS x(id, k, s) SET s = 'upd-old' WHERE x.id < 30",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in UPDATE. SQLSTATE: 42601"
+   }
+  },
+  "update-target|ansi=false": {
+   "sql": "UPDATE {t} AS x(id, k, s) SET s = 'upd-old' WHERE x.id < 30",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in UPDATE. SQLSTATE: 42601"
+   }
+  },
+  "delete-target|ansi=true": {
+   "sql": "DELETE FROM {t} AS x(id, k, s) WHERE x.id < 30",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in DELETE. SQLSTATE: 42601"
+   }
+  },
+  "delete-target|ansi=false": {
+   "sql": "DELETE FROM {t} AS x(id, k, s) WHERE x.id < 30",
+   "answer": {
+    "class": "ParseException",
+    "message": "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in DELETE. SQLSTATE: 42601"
+   }
+  },
+  "control-renamed-in-select|ansi=true": {
+   "sql": "MERGE INTO {t} t USING (SELECT k AS id, id AS k, s FROM {src}) AS u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "rows": 10020,
+    "updated": 10,
+    "inserted": 20
+   }
+  },
+  "control-renamed-in-select|ansi=false": {
+   "sql": "MERGE INTO {t} t USING (SELECT k AS id, id AS k, s FROM {src}) AS u ON t.id = u.id WHEN MATCHED THEN UPDATE SET s = concat('upd-', u.s) WHEN NOT MATCHED THEN INSERT (id, k, s) VALUES (u.id, u.k, concat('new-', u.s))",
+   "answer": {
+    "rows": 10020,
+    "updated": 10,
+    "inserted": 20
+   }
+  }
+ }
+}

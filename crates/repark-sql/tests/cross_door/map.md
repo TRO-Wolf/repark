@@ -13,29 +13,29 @@ that module's child. See [../map.md](../map.md).
 
 - `main.rs` — one `mod` line per module: `ansi_nested_ddl_oracle`, `ansi_update_subquery_refusal`, `cross_door`, `cross_door_int_overflow`, `empty_dml_shared_guard`, `eqdel_dropped_key_door`, `ice_tsns_type_planner_1_lattice`, `idless_toplevel_door`, `map_struct_key_subscript`, `map_struct_key_subscript_2`, `null_placement_door`, `session_timestamp_type_ansi_door`, `session_timezone_ansi_door`, `setop_reorder_common`, `signed_zero_dml`, `staged_publish_cleanup`, `struct_setop_recursive_kind`, `struct_setop_reorder_refusal`, `struct_setop_reorder_refusal_delta2`, `struct_setop_type_family_1`, `ta_toll`, `timestamp_cast_ansi_door`, `write_door_native`.
 
-- [struct_setop_reorder_refusal.rs](struct_setop_reorder_refusal.rs), [setop_reorder_common/](setop_reorder_common/map.md), [struct_setop_reorder_refusal_delta2.rs](struct_setop_reorder_refusal_delta2.rs), [struct_setop_type_family_1.rs](struct_setop_type_family_1.rs) — **STRUCT-SETOP-REORDER-REFUSAL-1 (2026-11-08):** the domain-table suite, ANSI/DataFusion/Spark on v2-cow (reordered operands refuse, controls answer, refusals persist nothing): four tests, shared harness (module-level `dead_code` allow: subset use per target).
-  Delta #2 (2026-11-09), native+ANSI read/insert: NULL-first unions, views, PREPARE, recursive CTE, row 12 (`STRUCT-SETOP-USER-CAST-OVERREFUSAL-1`), join-cast control, `STRUCT-USER-CAST-POSITIONAL-1_divergence`.
-  Item #5: `INTERSECT ALL` / `EXCEPT ALL` join refusals; **STRUCT-SETOP-TYPE-FAMILY-1 (2026-11-09):** the native `arrow_cast` pairs and recursive row, both forms. F-4: [struct_setop_recursive_kind.rs](struct_setop_recursive_kind.rs) (recursive `LargeListView`).
+- [struct_setop_reorder_refusal.rs](struct_setop_reorder_refusal.rs), [setop_reorder_common/](setop_reorder_common/map.md), [struct_setop_reorder_refusal_delta2.rs](struct_setop_reorder_refusal_delta2.rs), [struct_setop_type_family_1.rs](struct_setop_type_family_1.rs) — **STRUCT-SETOP-REORDER-REFUSAL-1:** the domain-table suite, ANSI/DataFusion/Spark on v2-cow (reordered operands refuse, controls answer, refusals persist nothing): four tests, shared harness (module-level `dead_code` allow: subset use per target).
+  Delta #2, native+ANSI read/insert: NULL-first unions, views, PREPARE, recursive CTE, row 12 (`STRUCT-SETOP-USER-CAST-OVERREFUSAL-1`), join-cast control, `STRUCT-USER-CAST-POSITIONAL-1_divergence`.
+  Item #5: `INTERSECT ALL` / `EXCEPT ALL` join refusals; **STRUCT-SETOP-TYPE-FAMILY-1:** the native `arrow_cast` pairs and recursive row, both forms. F-4: [struct_setop_recursive_kind.rs](struct_setop_recursive_kind.rs) (recursive `LargeListView`).
 
-- [signed_zero_dml.rs](signed_zero_dml.rs) — **SIGNED-ZERO-NORMALIZE-1 (2026-11-11):** P3/D1, Spark and DataFusion doors × three kinds: float-zero `DELETE` (five forms), `UPDATE`, `INSERT … SELECT`, CTAS, MERGE touch both zeros.
+- [signed_zero_dml.rs](signed_zero_dml.rs) — **SIGNED-ZERO-NORMALIZE-1:** P3/D1, Spark and DataFusion doors × three kinds: float-zero `DELETE` (five forms), `UPDATE`, `INSERT … SELECT`, CTAS, MERGE touch both zeros.
 
-- [empty_dml_shared_guard.rs](empty_dml_shared_guard.rs) — **EMPTY-DML-SHARED-GUARD-1 (2026-11-08):** the Step 0.3 empty-DML table on the ANSI, DataFusion and Spark doors over v2-cow, v2-mor and v3: rows, snapshot, files, v3 lineage, the `count` report; `RESIDUES` lists the cells outside the clause.
+- [empty_dml_shared_guard.rs](empty_dml_shared_guard.rs) — **EMPTY-DML-SHARED-GUARD-1:** the Step 0.3 empty-DML table on the ANSI, DataFusion and Spark doors over v2-cow, v2-mor and v3: rows, snapshot, files, v3 lineage, the `count` report; `RESIDUES` lists the cells outside the clause.
 
-- [map_struct_key_subscript.rs](map_struct_key_subscript.rs) and [map_struct_key_subscript_2.rs](map_struct_key_subscript_2.rs) — **MAP-STRUCT-KEY-SUBSCRIPT-1 (2026-11-01, AUD-016; rounds 1 to 4):** struct-key subscripts on each door against Spark 4.1.2: 29 tests first file, 9 second (signed zero and NaN, session zone, element casts, ANSI gate).
+- [map_struct_key_subscript.rs](map_struct_key_subscript.rs) and [map_struct_key_subscript_2.rs](map_struct_key_subscript_2.rs) — **MAP-STRUCT-KEY-SUBSCRIPT-1 (AUD-016; rounds 1 to 4):** struct-key subscripts on each door against Spark 4.1.2: 29 tests first file, 9 second (signed zero and NaN, session zone, element casts, ANSI gate).
 
-- `write_door_native.rs` — **WRITE-SPINE-1 step 2 (2026-10-25):** pins 1-4 and the WS2-20 pin: `every_value_writing_door_passes_the_stage`, `a_missing_kernel_refuses_on_every_routed_door`, `the_sink_guard_never_fires_on_a_routed_door`, `a_plain_update_from_add_months_stores_session_midnight` and `a_partition_overwrite_guards_an_integer_overflow_at_plan_time`.
+- `write_door_native.rs` — **WRITE-SPINE-1 step 2:** pins 1-4 and the WS2-20 pin: `every_value_writing_door_passes_the_stage`, `a_missing_kernel_refuses_on_every_routed_door`, `the_sink_guard_never_fires_on_a_routed_door`, `a_plain_update_from_add_months_stores_session_midnight` and `a_partition_overwrite_guards_an_integer_overflow_at_plan_time`.
 
-- `write_door_native.rs` — **WRITE-SPINE-1 step 2 fix round 2 (2026-10-25):** the two by-name resolution pins: `a_by_name_column_that_differs_only_in_case_resolves_to_its_target` (case-insensitive `resolve_target` fallback, mutant C2) and `a_by_name_frame_in_another_order_resolves_by_name_not_position` (by-name order, mutant C7); both drive `conform_table_frame` on a New York Spark session.
+- `write_door_native.rs` — **WRITE-SPINE-1 step 2:** the two by-name resolution pins: `a_by_name_column_that_differs_only_in_case_resolves_to_its_target` (case-insensitive `resolve_target` fallback, mutant C2) and `a_by_name_frame_in_another_order_resolves_by_name_not_position` (by-name order, mutant C7); both drive `conform_table_frame` on a New York Spark session.
 
-- [eqdel_dropped_key_door.rs](eqdel_dropped_key_door.rs) — **RP-62-EQDEL-REPIN-1 (2026-10-29, F-EQDEL-DROPPED-KEY-1 at fork `935cc55c`):** the dropped equality-delete key through both doors. Parquet survivors read back in same and fresh Spark and native sessions (`a_dropped_equality_delete_key_on_parquet_data_reads_back_the_survivors`, `a_dropped_and_re_added_equality_delete_key_on_parquet_data_reads_back_the_survivors`; red at `56aa8913`); Avro and ORC accept the survivors or a `DataInvalid` refusal (`..._on_avro_data_is_loud_or_correct`, `..._on_orc_data_is_loud_or_correct`).
+- [eqdel_dropped_key_door.rs](eqdel_dropped_key_door.rs) — **RP-62-EQDEL-REPIN-1 (F-EQDEL-DROPPED-KEY-1 at fork `935cc55c`):** the dropped equality-delete key through both doors. Parquet survivors read back in same and fresh Spark and native sessions (`a_dropped_equality_delete_key_on_parquet_data_reads_back_the_survivors`, `a_dropped_and_re_added_equality_delete_key_on_parquet_data_reads_back_the_survivors`; red at `56aa8913`); Avro and ORC accept the survivors or a `DataInvalid` refusal (`..._on_avro_data_is_loud_or_correct`, `..._on_orc_data_is_loud_or_correct`).
 
-- [idless_toplevel_door.rs](idless_toplevel_door.rs) — **RP-65-IDLESS-REPIN-1 (2026-11-03, fork `66901f02`):** an id-less arrow-written Parquet file admitted via `add_files`, mapping unset, through the Spark door and an adopted native session: the string/binary pair's reads, answered filters and refusals (`IN` names `=`), the loud narrowed decimal, mapped reads. Red at `56ff5545` except the reordered same-type mapping control.
+- [idless_toplevel_door.rs](idless_toplevel_door.rs) — **RP-65-IDLESS-REPIN-1 (fork `66901f02`):** an id-less arrow-written Parquet file admitted via `add_files`, mapping unset, through the Spark door and an adopted native session: the string/binary pair's reads, answered filters and refusals (`IN` names `=`), the loud narrowed decimal, mapped reads. Red at `56ff5545` except the reordered same-type mapping control.
 
-- [staged_publish_cleanup.rs](staged_publish_cleanup.rs) — **STAGED-PUBLISH-CLEANUP-1:** the native door's staged publishes (`pins: staged-publish-cleanup-1/C-001`). CORPUS-CHECKER-REPAIR-1 (2026-11-13): all 39 rows; helpers [staged_publish_faults/](staged_publish_cleanup/staged_publish_faults/map.md).
+- [staged_publish_cleanup.rs](staged_publish_cleanup.rs) — **STAGED-PUBLISH-CLEANUP-1:** the native door's staged publishes (`pins: staged-publish-cleanup-1/C-001`). CORPUS-CHECKER-REPAIR-1: all 39 rows; helpers [staged_publish_faults/](staged_publish_cleanup/staged_publish_faults/map.md).
 
-- [write_door_native.rs](write_door_native.rs) — **WRITE-SPINE-1 step 3a round 2 (2026-10-24, ruling C-009):** the doors no Python spelling executes, one test each, ANSI session, memory catalog, table partitioned by `k`: D15 `INSERT` under a session write conf, D16 `INSERT OVERWRITE … PARTITION (k = 0)`, D17 `CREATE TABLE … AS`, D18 `repark_iceberg::append`, D19 a two-arm `MERGE`, D20 `UPDATE` and `DELETE`, each reading the rows back. `_write_spine_1_doors.RUST_TESTS` names these functions; the Python enumeration test checks each exists here.
+- [write_door_native.rs](write_door_native.rs) — **WRITE-SPINE-1 step 3a (ruling C-009):** the doors no Python spelling executes, one test each, ANSI session, memory catalog, table partitioned by `k`: D15 `INSERT` under a session write conf, D16 `INSERT OVERWRITE … PARTITION (k = 0)`, D17 `CREATE TABLE … AS`, D18 `repark_iceberg::append`, D19 a two-arm `MERGE`, D20 `UPDATE` and `DELETE`, each reading the rows back. `_write_spine_1_doors.RUST_TESTS` names these functions; the Python enumeration test checks each exists here.
 
-- `ansi_nested_ddl_oracle.rs` — **ICE-NESTED-EVO-1 round 2 (2026-09-18, run 22b):** the ANSI door's twin of every recorded nested DDL cell, reading Spark's answers from
+- `ansi_nested_ddl_oracle.rs` — **ICE-NESTED-EVO-1 (run 22b):** the ANSI door's twin of every recorded nested DDL cell, reading Spark's answers from
   `python/repark-parity/fixtures/torture/data/ice_nested_evo_1/oracle.json`. The `cells` replay
   (inserts skipped, CREATE cells first — the recording's keys sort that way) compares every read's
   column names and types and every `DESCRIBE`'s types; the `schema_cells` replay compares the
@@ -46,21 +46,21 @@ that module's child. See [../map.md](../map.md).
   `sql_with(AnsiDialect)` (the only carrier of the v3 opt-in). The two double-quoted cells (`TO
   "x.y"`, `s."x.y"`) are string literals in Spark and refuse there; here `"x.y"` is a delimited
   identifier, so their twin is Spark's backtick cell (`rename_dotted`, `add_dotted_leaf`,
-  Q-22b-NEST-3). Red before round 2: 33 mismatching cells.
-  **Round 3 (2026-09-18, run 22b):** the three `COMMENT "…"` schema cells replay here too.
+  Q-22b-NEST-3). Red before: 33 mismatching cells.
+  **Round 3 (run 22b):** the three `COMMENT "…"` schema cells replay here too.
   Already green here before the V-001 fix (no double-quote refusal), so they pin behaviour,
   not the fix. `ctas_filtering_a_type_keyword_column_answers_spark_rows_on_the_ansi_door`
   replays the two CTAS cells with their inserts and compares Spark's rows. The `map` cell was
   red before V-002 (`map ( 5 AND map ) 0`). The `struct` cell must refuse with sqlparser's STRUCT-literal parse error (IDENT-STRUCT-KW-1), and it reports a mismatch the day it answers.
 
-- `ice_tsns_type_planner_1_lattice.rs` — **ICE-TSNS-TYPE-PLANNER-1 step 1 (2026-10-13):** planner and lattice pins on a Spark-door and an `AnsiDialect` session over one four-column batch: `written_type_names_plan_to_the_spark_types_on_both_doors`, `mixed_unit_positions_take_the_finest_unit_on_both_doors`, `join_keys_share_the_finest_unit_in_the_optimized_plan`, `equal_units_plan_no_cast_on_both_doors`, `the_ansi_door_plans_timestamp_as_the_wall_and_timestamptz_as_the_instant` (ruling 94), `an_aggregate_zero_takes_the_unit_of_its_array_elements` (M3), `a_union_distinct_over_tagged_fields_takes_the_finest_unit_on_both_doors` (M3), `a_widened_position_equals_its_written_nanosecond_cast_on_both_doors` (H7).
+- `ice_tsns_type_planner_1_lattice.rs` — **ICE-TSNS-TYPE-PLANNER-1 step 1:** planner and lattice pins on a Spark-door and an `AnsiDialect` session over one four-column batch: `written_type_names_plan_to_the_spark_types_on_both_doors`, `mixed_unit_positions_take_the_finest_unit_on_both_doors`, `join_keys_share_the_finest_unit_in_the_optimized_plan`, `equal_units_plan_no_cast_on_both_doors`, `the_ansi_door_plans_timestamp_as_the_wall_and_timestamptz_as_the_instant` (ruling 94), `an_aggregate_zero_takes_the_unit_of_its_array_elements` (M3), `a_union_distinct_over_tagged_fields_takes_the_finest_unit_on_both_doors` (M3), `a_widened_position_equals_its_written_nanosecond_cast_on_both_doors` (H7).
 
-- `ansi_update_subquery_refusal.rs` — **ICE-STRUCT-PAIRING-1 exception round (2026-10-15), owner
+- `ansi_update_subquery_refusal.rs` — **ICE-STRUCT-PAIRING-1 exception round, owner
   rulings 74(a) and 90(a):** the ANSI door's twin of
   `repark-spark/tests/update_subquery_refusal.rs`. CTAS-seeded tables; `UPDATE … SET col = (SELECT
   …)` and the subquery with its own `WHERE`, under `WHERE true`, an `IN` list and no `WHERE`, refuse
   with the ruling 90 text for a flat INT column and a struct column fed reordered and in order, the
-  rows unchanged. **Owner ruling 95 (2026-10-15):** every refused cell holds snapshot id and
+  rows unchanged. **Owner ruling 95:** every refused cell holds snapshot id and
   count, metadata location and `metadata/` file names unchanged, read through the session's catalog; `ruling_95_an_update_from_a_subquery_that_matches_no_row_refuses_on_the_ansi_door` adds
   `WHERE false` and `WHERE id BETWEEN 100 AND 200` for both columns (12 cells);
   `ruling_95_the_whole_refused_family_answers_one_text_on_both_doors` runs the 30-cell family on
@@ -68,7 +68,7 @@ that module's child. See [../map.md](../map.md).
   ` prefix, to the one ruling 90 text;
   `ruling_95_the_refusal_names_no_data_deleting_action_on_the_ansi_door` holds that the text names
   no data-deleting action.
-  **UPDATE-SET-SUBQUERY-WALK-1 (2026-10-15, owner rulings 99 (c) and 110):**
+  **UPDATE-SET-SUBQUERY-WALK-1 (owner rulings 99 (c) and 110):**
   `ruling_99_c_a_scalar_subquery_inside_the_set_expression_refuses_on_the_ansi_door` holds
   `SET v = 1 + (SELECT …)`, `COALESCE((SELECT …), 0)` and `CASE … THEN (SELECT …) END` under
   `WHERE true` to the ruling-90 text, seeded rows unchanged.
@@ -115,10 +115,10 @@ that module's child. See [../map.md](../map.md).
   side by side; the reason is the test's doc comment. Needs the `repark-spark` dev-dep — the only
   place either door may name the other; legal because the crate-DAG guard scopes layering to normal
   edges.
-  **TYPES-1 (2026-09-05):** the INSERT / ALTER / case-folding / time-travel setups declare
+  **TYPES-1:** the INSERT / ALTER / case-folding / time-travel setups declare
   `CAST(1 AS BIGINT)` so the chartered literal-width split (Spark `Int32`, ANSI `Int64`)
   does not move these catalog-behavior rows.
-  **SQL-LITERAL-TYPING-1 (2026-09-16):** ROWs 1 (CTAS content+schema) and 6 (MERGE
+  **SQL-LITERAL-TYPING-1:** ROWs 1 (CTAS content+schema) and 6 (MERGE
   result) join that spelling — their bodies declare `CAST(... AS BIGINT)` to keep
   testing CTAS/MERGE mechanics, not literal widths.
 
@@ -149,6 +149,8 @@ that module's child. See [../map.md](../map.md).
   both table modes (38 cells, `Star` not on the native door), one clock read per statement, an
   unheld Iceberg source read at one snapshot per pass on a session with a small memory bound, and
   a temp view replaced after an inner view was made, over SQL and DataFrame inner views.
+
+- [merge_source_pinned.rs](merge_source_pinned.rs), [merge_source_roads.rs](merge_source_roads.rs) — MERGE source pins: a commit between passes, a subquery in UPDATE or DELETE, a column list refused on both doors; temp views replaced between passes, a source reading its target, another catalog's source.
 
 - `null_placement_door.rs` — one test, `a_spark_door_session_built_as_a_user_builds_it_places_and_stores_null_as_spark`: a Spark door session built as a user builds it (`SparkDialect` and `SparkExtension`) refuses a sub-key `SET` of the NULL-placement key by name, places NULL first in an ascending sort and last in a descending one, keeps the first two rows of an `INSERT … ORDER BY k LIMIT 2` in that order, and a native ANSI session keeps DataFusion's placement (NULL last).
 

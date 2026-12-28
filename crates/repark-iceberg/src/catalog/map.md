@@ -98,6 +98,7 @@ Source comments retain only API and safety contracts; implementation narration i
   `a_snapshot_commit_refuses_at_the_catalog_for_a_handle_that_is_not_guarded` goes red if a
   fork repin changes that rendering. A `TableCommit::updates()` accessor in the fork would
   replace the match; that is a fork change and is not made here.
+  **Statement pin:** `load_table` and `load_view` answer from the statement's pin first (`pinned_table`, `pinned_view`), and a first answer is pinned (`pin_table`, `pin_view`); `table_exists` and `view_exists` answer true for a pinned name. So one statement reads one state of each source (`session_tables/statement.rs`).
   `begin_staged_create` is the one door to `StagedTableTransaction::begin_create`: a
   creation that carries the key gets the guarded `FileIO`, so a CTAS with the key writes no
   data file even without its entry check.

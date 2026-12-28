@@ -17,6 +17,7 @@ use repark_core::CatalogRegistry;
 
 use crate::{catalog_handle, name_parts};
 
+pub(crate) mod column_aliases;
 pub(crate) mod nested_assign;
 pub(crate) mod schema_evolution;
 mod stars;
@@ -49,11 +50,7 @@ pub(crate) async fn execute_merge_statement(
     merge: &datafusion::sql::sqlparser::ast::Merge,
     schema_evolution: bool,
 ) -> Result<DataFrame> {
-    if merge.output.is_some() {
-        return Err(DataFusionError::NotImplemented(
-            "MERGE OUTPUT/RETURNING clauses are not supported".to_string(),
-        ));
-    }
+    column_aliases::refuse_unsupported_merge(merge)?;
     let lowered;
     let merge = if crate::keyword_lower::has_empty_map_or_timestamp_ns_cast(merge) {
         let mut owned = merge.clone();
@@ -63,7 +60,7 @@ pub(crate) async fn execute_merge_statement(
     } else {
         merge
     };
-    execute_merge(
+    let statement = execute_merge(
         ctx,
         catalogs,
         &merge.table,
@@ -71,8 +68,8 @@ pub(crate) async fn execute_merge_statement(
         &merge.on,
         &merge.clauses,
         schema_evolution,
-    )
-    .await
+    );
+    repark_iceberg::catalog::session_tables::pinned_statement(None, statement).await
 }
 
 /// Route MERGE INTO: lower the AST to `MergeSpec`, resolve the Iceberg handle, and execute COW.

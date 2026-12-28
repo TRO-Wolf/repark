@@ -8,11 +8,13 @@ use datafusion::sql::sqlparser::ast::{
 };
 use iceberg::{NamespaceIdent, TableIdent};
 use repark_core::EngineContext;
+use repark_iceberg::catalog::session_tables::pinned_statement;
 use repark_iceberg::write::merge::{
     InsertAction, InsertClause, MatchedAction, MatchedClause, MergeSpec, NotMatchedBySourceAction,
     NotMatchedBySourceClause,
 };
 
+use crate::refusals;
 use crate::schema_ddl::{catalog_handle, name_parts};
 
 /// Oracle-style action sub-predicates are not Spark MERGE grammar.
@@ -37,6 +39,10 @@ const NON_LAST_NOT_MATCHED_BY_SOURCE_CLAUSE_OMIT_CONDITION: &str = "NON_LAST_NOT
 
 /// Lower and execute a parsed `MERGE INTO`.
 pub(crate) async fn execute_merge(cx: &EngineContext<'_>, merge: &Merge) -> Result<DataFrame> {
+    pinned_statement(None, merge_statement(cx, merge)).await
+}
+
+async fn merge_statement(cx: &EngineContext<'_>, merge: &Merge) -> Result<DataFrame> {
     if merge.output.is_some() {
         return Err(DataFusionError::NotImplemented(
             "MERGE OUTPUT/RETURNING clauses are not supported — the statement returns no rows. \
@@ -44,6 +50,8 @@ pub(crate) async fn execute_merge(cx: &EngineContext<'_>, merge: &Merge) -> Resu
                 .to_string(),
         ));
     }
+    refusals::refuse_column_aliases("MERGE", &merge.table)?;
+    refusals::refuse_column_aliases("MERGE", &merge.source)?;
     let (catalog_name, spec) = lower(&merge.table, &merge.source, &merge.on, &merge.clauses)?;
     repark_core::ungrouped_merge_condition_refusal(cx.ctx, &catalog_name, &spec)
         .await
