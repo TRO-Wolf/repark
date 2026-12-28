@@ -4,7 +4,7 @@
 
 The Iceberg write path: INSERT, INSERT OVERWRITE, CTAS/RTAS, MERGE, UPDATE and DELETE on both doors, DataFrame writers (`write`, `writeTo`), write options/session confs, ordering, concurrent commits.
 
-FACADE-TESTS-LAYOUT-1 (2026-10-19); rules in
+FACADE-TESTS-LAYOUT-1; rules in
 [../map.md](../map.md) "Layout".
 
 ## Contents
@@ -124,6 +124,7 @@ FACADE-TESTS-LAYOUT-1 (2026-10-19); rules in
 - [ice_write_df_1_spark_oracle.json](ice_write_df_1_spark_oracle.json) — The U7 writer oracle: recorded scoreboard observations and each probe shape's measured error or state; read by the `test_ice_write_df_*.py` files and `test_io_bucket_cluster_1.py`.
 - [ice_write_options_1_spark_oracle.json](ice_write_options_1_spark_oracle.json) — Spark oracle (52 cells) read by `test_ice_write_options_1.py`; re-derived by the three `_record_ice_write_options_*_oracle.py` recorders.
 - [u8_write_sql_spark_oracle.json](u8_write_sql_spark_oracle.json), [u8_write_sql_nested_spark_oracle.json](u8_write_sql_nested_spark_oracle.json) — Spark oracles read by `test_ice_write_sql_1.py`.
+- [test_spark_door_null_placement_1.py](test_spark_door_null_placement_1.py), [test_spark_door_error_text_1.py](test_spark_door_error_text_1.py), [cells](_spark_door_null_placement_1_cells.py), [recorder](_record_spark_door_null_placement_1.py), [oracle](spark_door_null_placement_1_spark_oracle.json) — Spark door NULL placement: a bare sort key places NULL as Spark 4.1.2 does in stored sort orders, COPY, `WITH ORDER`, aggregates, views, `sample` and `randomSplit`; `SET`/`RESET` of the key refused by name; refusal texts quote the user's words (20 Spark cells).
 
 ## Path expressions
 
@@ -142,18 +143,17 @@ The move put every file here one level down; these files had a path expression r
 | `test_ice_sorted_insert_1.py` | reads the root `fixtures/` one level up. |
 | `test_io_bucket_cluster_1.py` | reads the root `facade_reader_writer_oracle.json` one level up. |
 
-## PARITY-LIVE-RERECORD-1 (2026-10-20)
+## PARITY-LIVE-RERECORD-1
 
 `parity-live` nightly red on `test_live_oracle_fixture_reproduces`, with
-`meta-delete cells checked=72 drift=52`: first run `38529013387` (2026-10-14, main
-`d96028ee`), last run `39387205143` (2026-10-20, main `085d77e8`). Rows agreed;
+`meta-delete cells checked=72 drift=52`: first run `38529013387`, last run `39387205143` (main `085d77e8`). Rows agreed;
 counts differed.
 
 **Cause.** Nightly runs `pytest python/repark/tests` in one process,
 and every PySpark session shares the first live module's SparkContext.
 `getOrCreate` keeps that context's master. Test called recorder's `main` in-process,
 so recorder's `local[1]` request ignored. On `local[2]`, three-row seed
-`VALUES` writes two files; fixture on `local[1]` (2026-09-19),
+`VALUES` writes two files; fixture on `local[1]`,
 has one; later `total-data-files`/`deleted-data-files` one higher.
 Until `d96028ee`, first PySpark context was
 `test_applyinpandas_oracle.py` at `local[1]`; borrowed context matched.
@@ -161,7 +161,7 @@ Until `d96028ee`, first PySpark context was
 sorts before it, builds `local[2]` Iceberg session. Now first
 context is `local[2]`.
 
-2026-10-20, live env, zulu-17:
+Live env, zulu-17:
 
 - test alone: green, recorder master `local[1]`;
 - `parity/test_acceptance_cross_read_local.py` then this test: red, recorder
@@ -175,7 +175,7 @@ owns `local[1]` context; recorder raises on other masters. Comparison
 covers every recorded key, counts included. Fixture unchanged:
 Spark unchanged.
 
-## ICE-RESOURCE-BOUND-1 (U-11, 2026-10-26)
+## ICE-RESOURCE-BOUND-1 (U-11)
 
 - `test_ice_resource_bound_1.py` — v2/v3: ordered `writeTo(...).option(...).append()` refuses at 32 MiB, commits at 128 MiB; MoR MERGE at 100 % (key 0.002, 2 GiB) refuses; default commits; changelog `LIMIT 10` collect, `count(id)` to_arrow refuse at 32 MiB, answer at 2 GiB. Invalid values refuse at build (key named); runtime `conf.set` refuses. 4x/16x cells (4M/16M rows) only with `REPARK_RESOURCE_BOUND_SCALE=1` (`resource-bound-scale.yml`). Cost probe: `task/wo/ice-resource-bound-1/probe_cost.py` (`docs/perf/resource-bound-2026-10-26.md`), base vs head.
 

@@ -8,8 +8,9 @@ The **Spark SQL door** (tier 3): a statement
 router (`execute` / `execute_with_read_only` / `execute_static_overwrite`) parses with DataFusion's `sqlparser` (Databricks
 dialect + token-level normalisers for Spark-isms), intercepts the forms DataFusion cannot
 execute against Iceberg, and passes everything else through the Spark passthrough
-(`spark_ast` — ORDER BY null-placement defaults + eager analysis + eager DML/COPY commands +
-the G5b / G5b-R temporal-`RANGE` conformance call).
+(`spark_ast` — eager analysis + eager DML/COPY commands + the G5b / G5b-R temporal-`RANGE`
+conformance call; a bare sort key's NULL placement comes from the session's
+`datafusion.sql_parser.default_null_ordering` option (`nulls_min`), not from a rewrite).
 `SparkDialect` adapts the router to `repark_core::SqlDialect`; `SparkExtension` installs the
 `build()` registrations (function registry + analyzer rules + cardinality/`repark.sql.*`
 config) via `repark_core::SessionExtension`, and **composes `repark_ta::TaExtension`** for the
@@ -97,7 +98,7 @@ battery is under `tests/unit/` (navigation
 | Symptom | First check |
 |---|---|
 | Unexpected `NotImplemented` | Check the owning handler and its targeted refuse contract |
-| Spark ORDER BY nulls in the wrong place | The session must route through `SparkDialect` (plain `DataFusionDialect` keeps DF defaults) |
+| Spark ORDER BY nulls in the wrong place | The session must install `SparkExtension`, which sets `datafusion.sql_parser.default_null_ordering` to `nulls_min` (a session without it, such as a plain `DataFusionDialect` session, keeps DataFusion's `nulls_max`) |
 | Spark function unknown (`weekofyear`, …) | The session must install `SparkExtension` (register hook) |
 | `ta_ema`/`ta_adx`/… unknown | Same hook — `SparkExtension` composes `repark_ta::TaExtension`; a bare `SessionContext` has no TA UDFs |
 
