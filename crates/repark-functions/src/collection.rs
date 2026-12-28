@@ -142,7 +142,9 @@ pub fn create_map_udf() -> Arc<ScalarUDF> {
 }
 
 pub use create_map::SQL_MAP_NAME;
+pub(crate) use create_map::map_type as spark_map_type;
 pub use map_rewrite::SparkMapRewrite;
+pub(crate) use map_rewrite::settle_maps;
 pub use map_subscript::{
     SparkMapSubscript, insert_map_subscript_before_coercion, map_array_subscripts_as_lookups,
 };

@@ -108,6 +108,8 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("engine-documents", ("docs/engine/architecture.md", "docs/engine/map.md"), NEITHER),
 )
 
+VENDORED_OPERATORS = "vendor/iceberg-rust/crates/integrations/datafusion/src/"
+
 INVENTORY: tuple[tuple[str, dict[str, bool]], ...] = (
     ("docs/corpus/commit-cells-2026-11-04.jsonl", READS_AND_WHEEL),
     ("docs/corpus/hadoop-discovery-cells-2026-11-03.jsonl", READS_AND_WHEEL),
@@ -145,6 +147,7 @@ INVENTORY: tuple[tuple[str, dict[str, bool]], ...] = (
     ("task/ledgers/archive/2026-08/2026-08-31-v3-4-serve-lineage-columns-ledger.md", READS_ONLY),
     ("task/todo.md", READS_ONLY),
     ("vendor/iceberg-rust/PROVENANCE.md", BOTH),
+    *((path, BOTH) for path in guard._tracked_files(_REPO) if path.startswith(VENDORED_OPERATORS)),
 )
 
 MENTIONED: tuple[str, ...] = (

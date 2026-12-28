@@ -273,8 +273,12 @@ impl ExecutionPlan for ParallelProjectionExec {
         vec![true]
     }
 
+    fn required_input_distribution(&self) -> Vec<Distribution> {
+        vec![Distribution::UnspecifiedDistribution]
+    }
+
     fn benefits_from_input_partitioning(&self) -> Vec<bool> {
-        self.projection.benefits_from_input_partitioning()
+        vec![false]
     }
 
     fn with_new_children(

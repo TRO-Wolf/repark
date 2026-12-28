@@ -39,6 +39,15 @@ def _active_verbatim_flag() -> bool:
     return str(raw or "").strip().lower() in ("true", "1", "yes")
 
 
+def _ntz_session_fragment(sql: str, verbatim: bool) -> str:
+    from repark.spark.session.timestamp_type import is_default_timestamp_ntz
+
+    if not is_default_timestamp_ntz():
+        return sql
+    respelled = _native.ntz_session_fragment(sql, verbatim)
+    return sql if respelled is None else respelled
+
+
 def _current_catalog_name() -> str:
     """Session current catalog, or the facade default when none is active."""
     session = _active_session()

@@ -315,9 +315,11 @@ fn map_cast(function: &ScalarFunction, schema: &DFSchema) -> Option<Expr> {
 #[must_use]
 pub(crate) fn rewrite_zone_seam(expr: &Expr, schema: &DFSchema) -> Option<Expr> {
     match expr {
-        Expr::Cast(cast) => container_cast(&cast.expr, &cast.field, schema, false),
+        Expr::Cast(cast) => container_cast(&cast.expr, &cast.field, schema, false)
+            .or_else(|| coarse_wall_instant(&cast.expr, &cast.field, schema)),
         Expr::TryCast(cast) => container_cast(&cast.expr, &cast.field, schema, true)
-            .or_else(|| leaf_try_cast(cast, schema)),
+            .or_else(|| leaf_try_cast(cast, schema))
+            .or_else(|| coarse_wall_instant(&cast.expr, &cast.field, schema)),
         Expr::ScalarFunction(function)
             if function.func.name() == crate::cast_map::CAST_MAP_NAME =>
         {
@@ -325,6 +327,21 @@ pub(crate) fn rewrite_zone_seam(expr: &Expr, schema: &DFSchema) -> Option<Expr> 
         }
         _ => None,
     }
+}
+
+fn coarse_wall_instant(value: &Expr, field: &FieldRef, schema: &DFSchema) -> Option<Expr> {
+    let source = value.get_type(schema).ok()?;
+    let coarse = matches!(
+        source,
+        DataType::Timestamp(TimeUnit::Second | TimeUnit::Millisecond, None)
+    );
+    if !coarse || field.data_type() != &crate::instant_ts::ltz_timestamp_type() {
+        return None;
+    }
+    Some(Expr::ScalarFunction(ScalarFunction::new_udf(
+        crate::instant_ts::to_timestamp_udf(),
+        vec![value.clone()],
+    )))
 }
 
 fn masked(column: &ArrayRef, parent: Option<&NullBuffer>) -> Result<ArrayRef> {

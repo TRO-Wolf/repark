@@ -19,6 +19,9 @@ use datafusion::sql::sqlparser::ast::{
 
 pub(crate) mod consume;
 
+pub use crate::keyword_lower::{
+    lower_fragment_timestamp_ntz_casts, respell_ntz_session_timestamps,
+};
 pub use consume::{SparkValuesTyping, insert_values_typing_first};
 
 static VALUES_CELL_NAME: LazyLock<String> = LazyLock::new(|| {
@@ -149,6 +152,9 @@ pub async fn plan_marked_fragment(
     let mut statement = state.sql_to_statement(sql, &dialect)?;
     if let Some(refusal) = repark_core::PreExecute::regroup_fragment(&mut statement, &state) {
         return Err(refusal);
+    }
+    if let DfStatement::Statement(inner) = &mut statement {
+        lower_fragment_timestamp_ntz_casts(inner.as_mut());
     }
     if session_marks_values(&state) && mark_fragment_statement(&mut statement) {
         return Ok(None);

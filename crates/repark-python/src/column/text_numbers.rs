@@ -344,6 +344,7 @@ fn fragment_logical_expr(context: &SessionContext, sql: &str, schema: &DFSchema)
     let mut parsed = state.sql_to_expr_with_alias(sql, &dialect)?;
     repark_core::PreExecute::regroup_expr(&mut parsed.expr, &state).map_or(Ok(()), Err)?;
     repark_spark::values_marker::mark_fragment_cells(&mut parsed.expr);
+    repark_spark::values_marker::lower_fragment_timestamp_ntz_casts(&mut parsed.expr);
     state.create_logical_expr_from_sql_expr(parsed, schema)
 }
 

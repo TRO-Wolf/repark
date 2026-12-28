@@ -8,6 +8,7 @@ Only tests; `mod.rs` is the module manifest.
 ## Contents
 
 - `mod.rs` — module manifest.
+- `date_timestamp_seats.rs` — the seats of a date beside a timestamp, through the analyzer, the DataFrame API and SQL: a coarse wall (seconds or milliseconds) cast to `TIMESTAMP` is read in the session zone, a microsecond wall keeps its wall, a `date_trunc` beside a date compares instants under a `TIMESTAMP_NTZ` session, a wall in a map beside an instant is read in the session zone, and set-operation sides settle their casts before the widen (a zoned set side keeps Spark's rows). `table`, `context`, `columns` and `sql_columns` build the frames.
 - `spark_string_date.rs` — **DATE-STRING-PARSE-1 (2026-11-28):** pins the string→`DATE` rule in a
   UTC context over `Utf8` and dictionary columns: the offset never moves the date, short, padded and
   partial texts read the date, a lowercase `t` or a compact date has none, NULL without ANSI and
@@ -50,6 +51,7 @@ Only tests; `mod.rs` is the module manifest.
   as `Timestamp(µs, "UTC")`.
   A dictionary-encoded string column runs the kernel on every door, and the kernel battery
   pins the doubled-blank refusal (verification critic).
+- `spark_string_wall.rs` — a string read as a `TIMESTAMP_NTZ` wall: each of the 40 recorded Spark answers in `RECORDED` reads as Spark's wall through `string_to_wall_micros`, and a malformed string gives NULL, or raises `[CAST_INVALID_INPUT]` naming `TIMESTAMP_NTZ` through `cast_strings_to_walls`.
 - `zone_horizon_render.rs` — **ZONE-HORIZON-RENDER-1 (2026-10-08):** the horizon in real
   zones, against answers recorded on live Spark 4.1.2. 40 recorded instants (New York, Sydney,
   Lord Howe, Kolkata, UTC; 2099 controls, 2100, 2104, 2500, 9999; both sides of each
