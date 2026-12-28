@@ -58,7 +58,7 @@ mod update_fields;
 // --- The Session surface (v1 names, courtesy `Session` alias).
 pub use repark_common::java_case::{fold_b_equal, string_lower_equal};
 pub use session::read_postgres::{PostgresRead, PostgresTarget, READ_POSTGRES_SOURCE};
-pub use session::temp_views::CacheLevel;
+pub use session::temp_views::{CacheLevel, seal_planned, sealed_inner};
 pub use session::{
     DATAFUSION_CONFIG_PREFIX, ReparkSession, ReparkSession as Session, ReparkSessionBuilder,
     cast_shield_udf, frame_names, insert_struct_setop_after_coercion, is_not_in_subquery_refusal,
