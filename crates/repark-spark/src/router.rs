@@ -15,10 +15,10 @@ use crate::{
     alter, alter_write_order, build_ctas, call, column_move, create_table, describe_show,
     execute_alter_namespace, execute_append_with_options, execute_create_namespace, execute_ctas,
     execute_drop_namespace, execute_drop_table, execute_insert_overwrite, execute_truncate,
-    insert_arity, merge, metadata_tables, nested_column_ddl, parse_single_normalized,
-    passthrough_after_p11, ref_ddl, refuse_multi_statement_sql, refuse_read_only_dml_table_sql,
-    spark_ast, starts_with_branch_or_tag_ddl, starts_with_merge, time_travel,
-    try_parse_alter_namespace, try_parse_create_namespace, wap, write_to_branch,
+    insert_arity, merge, metadata_tables, nested_column_ddl, passthrough_after_p11, ref_ddl,
+    refuse_multi_statement_sql, refuse_read_only_dml_table_sql, spark_ast,
+    starts_with_branch_or_tag_ddl, starts_with_merge, time_travel, try_parse_alter_namespace,
+    try_parse_create_namespace, wap, write_to_branch,
 };
 
 mod comment_on_table;
@@ -337,7 +337,7 @@ async fn execute_inner(
         return frame;
     }
     // If we can't parse it to a single statement we recognise, let DataFusion have it.
-    let Some((statement, partitioning, clauses)) = parse_single_normalized(sql)? else {
+    let Some((statement, partitioning, clauses)) = spark_ast::parse_routed(sql)? else {
         write_options.refuse_if_non_empty("this INSERT form")?;
         return execute_unparsable_fallthrough(ctx, catalogs, sql).await;
     };

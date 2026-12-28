@@ -2614,6 +2614,14 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
   (`59d104d9`). The key `repark.changelog.max-source-fraction` (0.0625) is read at build; bound-
   ledger clause C-003 holds it. Carried on the format-v2 label (ICE-V2-LABEL-1).
 
+#### MERGE-SOURCE-HELD — DATED ROW 2026-12-25: a MERGE holds a source that can change under a bound of the pool and spills above it
+
+- **repark** — a MERGE whose source can change between two reads evaluates it once and holds its rows for every pass. The hold keeps the rows in memory up to `repark.merge.max-source-fraction` (default 0.10) times the memory pool's size and spills the rest through the runtime's disk manager; with the disk manager off it refuses in the family's text. The key is set when the session is built: a runtime `conf.set` of it refuses as build-time, as for the three keys above. Key 0 means no bound, and a pool with no finite limit means no bound. The hold is not charged to the pool, so it sits beside the pool, and each MERGE has a bound of its own.
+- **Apache Spark** — a merge-on-read MERGE reads its source once in one join and spills in execution memory; it has no such key.
+- **Pin** — `crates/repark-iceberg/src/write/resource_bound.rs` (`the_merge_source_bound_is_a_tenth_of_the_pool_and_reads_its_key`), `crates/repark-iceberg/src/write/merge/tests/source_hold.rs` (the spill under a small bound, the files gone after success, failure and cancellation, the refusal with the disk manager off) and `python/repark/tests/writes/test_merge_source_once.py` (set at build, refused at runtime, an invalid fraction refused at build).
+- **Rationale** — DATED ROW 2026-12-25: the fourth key of the family. A source that provably cannot change is not held and is not bounded by this key.
+- **Status as of 2026-12-25:** in the draft pull request #1726, not merged.
+
 #### ICE-RESOURCE-BOUND-1-CTX-LESS — DATED ROW 2026-10-26: the ctx-less public Rust APIs carry no pool and so no bound
 
 - **repark** — the public Rust functions `append`, `write_data_files`, `write_data_files_from_stream`, `write_partitioned_data_files` and `write_partitioned_data_files_from_stream` build `WriteConcurrency::default()`, which has no pool, so the ordered-input bound never fires through them. The `_with_concurrency` variants carry whatever bound the caller resolved.
@@ -12125,16 +12133,16 @@ the pin rather than obeying it.
 > `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_unquoted_interval_literal]`
 > (now equality). A fixed defect gets this dated note, never a live divergence row.
 
-### G5b-R4 — FOLLOWING-to-FOLLOWING frame includes the current row
-
-- **repark** — `INTERVAL '1' DAY FOLLOWING AND INTERVAL '2' DAY FOLLOWING` includes the
-  current row (sums 120 where Spark sums 90 on the recorded seed).
-- **Apache Spark** — the current row lies outside that frame. *(oracle: recorded.)*
-- **Pin** — `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_following_to_following_window]`
-- **Rationale** — BACKLOG (G5b-R). Range-search boundary. Still OPEN.
-  W-4 re-verified on this base: DF 54.1.0 still 120; Spark 4.1.2 is 90;
-  `sqlparser` 0.62 `WindowFrame` is `// TBD: EXCLUDE`; no dependency bump. Rust pin
-  `temporal_range_following_to_following_still_includes_current_row` still asserts 120.
+> **G5b-R4 — FOLLOWING-to-FOLLOWING frame — FIXED (2026-12-24, WR1 / #1719).**
+> `INTERVAL '1' DAY FOLLOWING AND INTERVAL '2' DAY FOLLOWING` sums 90 for id 3 as Spark does,
+> where it summed 120. The cause was not the range search: the frame of id 2 holds no row,
+> and DataFusion 54.1's sliding path kept the rows of the last frame that held rows. The
+> analyzer rule `refilling_frame_rescan` now evaluates a RANGE frame wholly before or after the
+> current row itself. Pins:
+> `crates/repark-spark/tests/unit/window_temporal_range.rs::temporal_range_following_to_following_answers_as_spark`
+> and
+> `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_following_to_following_window]`
+> (now equality).
 
 > **G5b-R5 — interval bound over a numeric order key — FIXED (2026-08-13, W-4 / #82).**
 > `INTERVAL 'n' UNIT` over a numeric order key is restated to unit-less `n` RANGE (unit
@@ -16073,39 +16081,77 @@ Shared roster pin for every heading:
   knob was accepted and ignored. Scope narrowed 2026-09-06 (round 2): the exactness
   claim holds on the pinned frame matrix (`FN-APPROXPCT-ORDER-1`).
 
-### WIN-SLIDE-FLOAT-1 — a retracting sliding `sum` / `avg` loses a summand Spark's re-scan keeps
+### WIN-SLIDE-FLOAT-1 — a moving frame's running state is not its rows: residue, NaN, ∞, cancellation and stale state, stored by INSERT
 
-- **repark** — DataFusion evaluates a sliding `sum` / `avg` by **retraction**: it adds the entering
-  rows to a running accumulator and subtracts the leaving ones. Catastrophic cancellation therefore
-  survives into the answer. On `v = [1e16, 1.0, 1.0, 1e16, 1.0, 1.0]` over
-  `ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`, `sum(v)` is
-  `(1e16, 1e16, 0.0, 1e16, 1e16, 0.0)` and `avg(v)` is
-  `(1e16, 5e15, 0.0, 5e15, 5e15, 0.0)`: the third frame is `[1.0, 1.0]`, but adding `1.0` to a
-  running `1e16` and then subtracting `1e16` leaves `0.0`.
-- **Apache Spark** — re-scans every frame, so the same cells are `2.0` and `1.0`:
-  `sum` `(1e16, 1e16, 2.0, 1e16, 1e16, 2.0)`, `avg` `(1e16, 5e15, 1.0, 5e15, 5e15, 1.0)`.
-  *(oracle: live PySpark 4.1.2, 2026-09-04.)*
-- **Pin** — `python/repark/tests/functions/test_win_slide_1.py::test_sliding_sum_and_avg_retract_where_spark_rescans`
-  (repark's current column AND that it differs from Spark's), with the oracle half in
-  `::test_live_spark_rescans_the_cancellation_fixture`.
-- **Controls, measured on the same fixture** — `min`, `max`, `count`, `stddev_pop`,
-  `stddev_samp`, `bit_and`, `bit_xor`, `covar_pop` are **bit-identical** on both engines
-  (`::test_the_cancellation_fixture_is_spark_equal_off_the_sum_path`), so the divergence is the
-  running-sum path and not the frame. `var_pop`, `var_samp` and `regr_avgx` retract too and drift
-  **within one ulp** (`2.4999999999999997e31` vs `2.5e31`), which the pin holds to a 1e-15 relative
-  bound rather than to bit-equality
-  (`::test_the_variance_family_drifts_within_one_ulp_on_the_cancellation_fixture`). Two names could
-  not be measured as controls here and are NOT claimed as such: Spark refuses `median` over any
-  window frame (`INVALID_WINDOW_SPEC_FOR_AGGREGATION_FUNC`), and Spark's ANSI `corr` of a column
-  with itself raises `DIVIDE_BY_ZERO` where repark answers NULL.
-- **Rationale** — BACKLOG, and **pre-existing**: this is DataFusion's sliding-accumulator path,
-  which WIN-SLIDE-1 deliberately left untouched, not the frame re-scan it added. It is filed
-  because WIN-SLIDE-1's own §7 argues the re-scan for `corr` / `covar` precisely on this
-  cancellation ground, and the same argument convicts `sum` / `avg`. The fix is to route these
-  through the frame re-scan as well, at the O(frame x rows) cost the rest of the thirteen already
-  pay — a deliberate speed-for-exactness trade that needs an owner ruling, not a silent flip.
-  The thirteen aggregates WIN-SLIDE-1 re-scans (including `corr`, `covar_pop`, `covar_samp`) carry
-  no such drift by construction.
+- **repark** — Over any frame that is not ever-expanding, DataFusion 54.1 evaluates an
+  aggregate that can retract by **retraction**. It adds the rows that enter to one accumulator
+  per partition, takes away the rows that leave, and never resets the error
+  (`datafusion-physical-expr-54.1.0/src/window/sliding_aggregate.rs:201–245`). Wherever
+  taking a row away does not undo adding it, the answer differs from Spark's with no error.
+  Measured against live Spark 4.1.2 on 6,480 cells (SQL, DataFrame and native doors; DOUBLE,
+  FLOAT, DECIMAL(18,4), DECIMAL(38,10), BIGINT, INT; eight moving frames and a running-total
+  control): 1,355 of 2,256 answered moving-frame SQL cells hold a row that is not Spark's, and
+  1,099 hold a row beyond 1e-9. By cause:
+  - **Residue of a large value that has left**: float `sum`/`avg`, and `avg` over BIGINT (a
+    double sum, `crates/repark-functions/src/aggregate.rs:384–452`). `sum` R1 after a 1e9:
+    `3.409999966621399` for `3.41`. `avg` R4 BIGINT after a 1e16: `156.8` for `156.2`.
+    `var_samp` R1 at row 229, long after the spike has left: `127.98555001330367` for `0.0`.
+  - **Cancellation over equal rows**: the variance family and `regr_*`. They answer nonzero,
+    negative (−2.1e-12 over prices) or NaN (`stddev` of a negative m2) where Spark answers 0.0, on every
+    input type, decimals and integers included (DataFusion computes them in Float64).
+  - **A NaN that has left stays; an ∞ that has left leaves NaN; an overflow to ∞ stays**:
+    `sum`, `avg`, the variance and regression families.
+  - **State not reset when the last valued row leaves**: the variance family is NaN for good,
+    `min` and `max` keep a stale value (783 DOUBLE rows), `bit_xor` answers 0 for NULL (1,564 rows).
+  - **Drift that grows with the rows taken away**: on one partition of 1e6 prices, `stddev_pop`
+    over 20 rows reaches 7.4e-7 relative at row 901,177 (3.9e-7 in the last 50,000-row bin,
+    5.5e-9 in the first). `sum` stays within 5.4e-14.
+  - **Stored**: INSERT … SELECT and CTAS into Iceberg store these values. Spark reads them back
+    from the same files: 246 nonzero rows for 0.0 over a flat stretch, 346 NaN rows after a NaN,
+    329 rows beyond 1e-9 after a spike.
+  - Exact today: `count`, `count_if`, `regr_count`, `bool_*`, `bit_and`, `bit_or`, `sum` and
+    `avg` over DECIMAL, `sum` over BIGINT and INT. `covar_pop` and `covar_samp` are re-scanned
+    with Spark's own update and are bit-equal.
+  - In the published 1.5.13 (identical in every value on the Spark door, the door it was run
+    on), and unchanged by #1719 outside its frame class.
+- **Apache Spark** — `SlidingWindowFunctionFrame` (`WindowFunctionFrame.scala:422–500`)
+  computes every frame afresh from its buffered rows (`processor.initialize`, `update` per
+  row, `evaluate`, 492–497), with a sequential sum and `CentralMomentAgg`'s update
+  (115–120). Its error does not carry from frame to frame. *(oracle: live PySpark 4.1.2,
+  2026-12-24/25, default settings, session zone UTC.)*
+- **Pin** — the September pins stay (`python/repark/tests/functions/test_win_slide_1.py`). The
+  build unit is to add the recorder `_record_spark_moving_float_state_1.py`: 22 statements, the
+  smallest of each cause, both ANSI modes, from `results/mv0/pins`. Today 4 of 22 pass on
+  the base and on #1719's wheel.
+- **Controls, corrected** — The September claim that `stddev_pop`/`stddev_samp` are
+  bit-identical and that the variance family drifts "within one ulp" holds on that one fixture
+  only. On ordinary prices the variance family answers NaN and negative values. After a spike it
+  answers 0.0 where Spark answers 0.1177, and stores it.
+  Three further corrections:
+  - Re-scanning with DataFusion's own accumulators, today's path for `corr` and the
+    covariances, is within 1e-12 of Spark but not bit-equal for `sum`, `avg`, the variance and
+    the regression families (52–94 % of rows bit-equal). Bit-equality needs Spark's update and
+    evaluate formulas inside the re-scan.
+  - `corr` re-scanned differs in the last bit.
+  - Under ANSI, Spark raises `DIVIDE_BY_ZERO` for `corr` over a frame with a constant argument
+    where repark answers NULL.
+  - −0.0 against 0.0 in `min`/`max` is a comparison rule, not retraction; it shows on the
+    running total too, and belongs in an entry of its own.
+- **Rationale** — BACKLOG, wrong stored data, pre-existing. Measured 2026-12-24/25 by a unit that
+  built nothing; its raw outputs are outside the tree, in the orchestrator's plan folder
+  (`results/mv0`). The cure that gives Spark's answer is to re-scan every moving frame of float
+  `sum`/`avg`, `avg` over integers, the variance family and `regr_*` with Spark's formulas, at
+  O(frame) per row; Spark pays the same order. It moves the W-0 Analytics cells (`sliding_sum`,
+  `sliding_avg`, 100-row frame) by +11 % to +19 %, is within 3 % at 5 and 20 rows a frame and
+  costs 17× at 10,000; a variance, measured with `covar_pop(x, x)` as a stand-in and so an upper
+  bound, costs 1.3× at 20 rows and 125× at 10,000. The bounded
+  alternative is a running state that starts afresh (a value that is not finite or far larger
+  than the rest leaves, the state is not finite, no value is left): no NaN, sign or stale-state
+  difference at O(1), within 1e-9 of Spark and within 1e-12 for `sum`/`avg`, but not Spark's bits.
+  **Decided 2026-12-25 by the orchestrator, inside the 3 % an agent may trade:** the bounded
+  repair for all of these functions on both doors, and Spark's bits wherever they cost at most
+  3 % (`sum`/`avg` over frames up to about 20 rows); the card is WINDOW-MOVING-FRAME-STATE-1.
+  Spark's bits in every frame are the owner's ruling.
 
 ### WIN-RANGE-DF-1 — DataFrame-door `rangeBetween` ignored its offsets unless the ORDER BY key was BIGINT — **FIXED 2026-09-04 (WIN-SLIDE-1)**
 

@@ -1,0 +1,3322 @@
+{
+ "control.explicit-top-n.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "control.explicit-top-n.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "control.explicit-top-n.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "control.explicit-top-n.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "control.explicit-top-n.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "control.explicit-top-n.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "control.explicit-top-n.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "control.explicit-top-n.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "control.explicit.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "control.explicit.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "control.explicit.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "control.explicit.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "control.explicit.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "control.explicit.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "control.explicit.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "control.explicit.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "control.no-order.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "control.no-order.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "control.no-order.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "control.no-order.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "control.no-order.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "control.no-order.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "control.no-order.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "control.no-order.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    3,
+    30
+   ],
+   [
+    4,
+    40
+   ]
+  ]
+ },
+ "frame.expr-window.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "frame.expr-window.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "frame.expr-window.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "frame.expr-window.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "frame.expr-window.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "frame.expr-window.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "frame.expr-window.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "frame.expr-window.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "frame.order-by-limit.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.order-by-limit.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.order-by-limit.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.order-by-limit.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.order-by-limit.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.order-by-limit.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.order-by-limit.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.order-by-limit.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-dedup.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-dedup.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-dedup.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-dedup.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-dedup.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-dedup.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-dedup.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-dedup.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-top-n.delete.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-top-n.delete.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-top-n.delete.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-top-n.delete.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-top-n.delete.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-top-n.delete.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-top-n.delete.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source-top-n.delete.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "frame.sql-source.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "frame.sql-source.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "frame.sql-source.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "frame.sql-source.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "frame.sql-source.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "frame.sql-source.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "frame.sql-source.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "frame.sql-source.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "insert-values.scalar.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    4
+   ],
+   [
+    103,
+    4
+   ],
+   [
+    104,
+    4
+   ]
+  ]
+ },
+ "insert-values.scalar.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    4
+   ],
+   [
+    103,
+    4
+   ],
+   [
+    104,
+    4
+   ]
+  ]
+ },
+ "insert-values.scalar.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    4
+   ],
+   [
+    103,
+    4
+   ],
+   [
+    104,
+    4
+   ]
+  ]
+ },
+ "insert-values.scalar.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    4
+   ],
+   [
+    103,
+    4
+   ],
+   [
+    104,
+    4
+   ]
+  ]
+ },
+ "insert-values.scalar.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    4
+   ],
+   [
+    103,
+    4
+   ],
+   [
+    104,
+    4
+   ]
+  ]
+ },
+ "insert-values.scalar.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    4
+   ],
+   [
+    103,
+    4
+   ],
+   [
+    104,
+    4
+   ]
+  ]
+ },
+ "insert-values.scalar.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    4
+   ],
+   [
+    103,
+    4
+   ],
+   [
+    104,
+    4
+   ]
+  ]
+ },
+ "insert-values.scalar.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    4
+   ],
+   [
+    103,
+    4
+   ],
+   [
+    104,
+    4
+   ]
+  ]
+ },
+ "nmbs-set.scalar.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "nmbs-set.scalar.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "nmbs-set.scalar.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "nmbs-set.scalar.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "nmbs-set.scalar.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "nmbs-set.scalar.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "nmbs-set.scalar.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "nmbs-set.scalar.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "set.scalar.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "set.scalar.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "set.scalar.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "set.scalar.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "set.scalar.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "set.scalar.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "set.scalar.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "set.scalar.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "source.dedup.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.dedup.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.dedup.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.dedup.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.dedup.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.dedup.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.dedup.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.dedup.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.lag.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "source.lag.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "source.lag.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "source.lag.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "source.lag.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "source.lag.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "source.lag.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "source.lag.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ]
+  ]
+ },
+ "source.named-window.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "source.named-window.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "source.named-window.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "source.named-window.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "source.named-window.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "source.named-window.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "source.named-window.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "source.named-window.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "source.row-number-desc.insert.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    3
+   ],
+   [
+    103,
+    2
+   ],
+   [
+    104,
+    1
+   ]
+  ]
+ },
+ "source.row-number-desc.insert.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    3
+   ],
+   [
+    103,
+    2
+   ],
+   [
+    104,
+    1
+   ]
+  ]
+ },
+ "source.row-number-desc.insert.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    3
+   ],
+   [
+    103,
+    2
+   ],
+   [
+    104,
+    1
+   ]
+  ]
+ },
+ "source.row-number-desc.insert.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    3
+   ],
+   [
+    103,
+    2
+   ],
+   [
+    104,
+    1
+   ]
+  ]
+ },
+ "source.row-number-desc.insert.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    3
+   ],
+   [
+    103,
+    2
+   ],
+   [
+    104,
+    1
+   ]
+  ]
+ },
+ "source.row-number-desc.insert.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    3
+   ],
+   [
+    103,
+    2
+   ],
+   [
+    104,
+    1
+   ]
+  ]
+ },
+ "source.row-number-desc.insert.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    3
+   ],
+   [
+    103,
+    2
+   ],
+   [
+    104,
+    1
+   ]
+  ]
+ },
+ "source.row-number-desc.insert.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ],
+   [
+    101,
+    4
+   ],
+   [
+    102,
+    3
+   ],
+   [
+    103,
+    2
+   ],
+   [
+    104,
+    1
+   ]
+  ]
+ },
+ "source.row-number.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "source.row-number.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "source.row-number.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "source.row-number.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "source.row-number.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "source.row-number.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "source.row-number.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "source.row-number.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ]
+ },
+ "source.running-sum.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    3,
+    60
+   ],
+   [
+    4,
+    100
+   ]
+  ]
+ },
+ "source.running-sum.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    3,
+    60
+   ],
+   [
+    4,
+    100
+   ]
+  ]
+ },
+ "source.running-sum.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    3,
+    60
+   ],
+   [
+    4,
+    100
+   ]
+  ]
+ },
+ "source.running-sum.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    3,
+    60
+   ],
+   [
+    4,
+    100
+   ]
+  ]
+ },
+ "source.running-sum.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    3,
+    60
+   ],
+   [
+    4,
+    100
+   ]
+  ]
+ },
+ "source.running-sum.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    3,
+    60
+   ],
+   [
+    4,
+    100
+   ]
+  ]
+ },
+ "source.running-sum.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    3,
+    60
+   ],
+   [
+    4,
+    100
+   ]
+  ]
+ },
+ "source.running-sum.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    3,
+    60
+   ],
+   [
+    4,
+    100
+   ]
+  ]
+ },
+ "source.top-n-desc.delete.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "source.top-n-desc.delete.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "source.top-n-desc.delete.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "source.top-n-desc.delete.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "source.top-n-desc.delete.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "source.top-n-desc.delete.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "source.top-n-desc.delete.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "source.top-n-desc.delete.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    -1
+   ],
+   [
+    2,
+    -1
+   ]
+  ]
+ },
+ "source.top-n.v2-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.top-n.v2-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.top-n.v2-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.top-n.v2-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.top-n.v3-cow.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.top-n.v3-cow.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.top-n.v3-mor.off": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ },
+ "source.top-n.v3-mor.on": {
+  "ok": true,
+  "rows": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    -1
+   ],
+   [
+    4,
+    -1
+   ]
+  ]
+ }
+}

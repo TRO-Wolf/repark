@@ -9,9 +9,9 @@ path of both doors; an `INSERT ... SELECT ... LIMIT` stored it. The published 1.
 of the third candidate (`416f7a286`) and repeated by the orchestrator on its release build. Raw outputs are
 outside the tree, in the orchestrator's plan folder (`results/w1/out`, `results/opt2`).
 
-**Status:** part 1 fixed by #1715 (`2fc2b6eaa`). Part 2 as first proposed is refuted by measurement. A second
-setting is right and as fast in the runs made so far; it is not swept, and the rule that would apply it is not
-designed.
+**Status:** part 1 fixed by #1715 (`2fc2b6eaa`). Part 2 as first proposed is refuted by measurement. The second
+setting was swept on 2026-12-25 and is not safe either: it answers a window over a window wrongly. A rule of
+RePark's own is designed and not built.
 
 ## Finding
 
@@ -66,7 +66,7 @@ against 0.06 s.
 
 `RESET` of the key by name returns DataFusion's default and the wrong values with it: card NAN-MINMAX-RESET-1.
 
-## Part 2 (the first proposal is refuted; a second one is right so far and not yet swept)
+## Part 2 (the first proposal is refuted; the second one was right in its first runs)
 
 The proposal was to keep the limit below the window and turn off only the copy under the repartition
 (`enable_window_limits` on, `enable_topk_repartition` off). The four frames above are right with it in 30 runs
@@ -105,5 +105,41 @@ On the default path OPT2 found no window, join, sort, scan, generator or stored-
 unlimited answer, in 16,686 cells and 333,720 runs on the wheel of the third candidate. Its only failing cells
 are the limited aggregation that drops groups whose `min` or `max` is NULL; the fix for that is in #1705, which
 is open.
+
+## Part 2, swept on 2026-12-25: the second setting is not safe either, and what replaces it
+
+A unit that does not compile (CURE1) gave the second setting the sweep it lacked, on the wheel of the third
+candidate, and read DataFusion 54.1.0 for the cause. Raw outputs are in the orchestrator's plan folder
+(`results/cure1`, `results/cure1-check`).
+
+**It removes this card's hazard.** With `enable_window_limits` on and `repartition_windows` off: no wrong cell in
+6,848 cells and 136,960 runs, and none in 1,000 runs of the two-file statement on the native door.
+
+**It has a defect of its own: a window over a window gets too few rows.** DataFusion's rule gives the sort below
+two stacked windows the larger of their two look-aheads, where it needs their sum.
+
+```
+SELECT id, sum(s1) OVER (ORDER BY id ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING) AS s2
+FROM (SELECT id, sum(x) OVER (ORDER BY id ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING) AS s1
+      FROM (VALUES (1, 1), (2, 1), (3, 1), (4, 1)) AS v(id, x)) z LIMIT 1
+```
+
+The answer is (1, 4). With the second setting it is (1, 3), in 48 of 48 runs of CURE1's wider probe on each door,
+and an `INSERT` of the statement into an Iceberg table stores (1, 3). DataFusion's default gives the same wrong
+value (45 of 48 runs on the native door, 39 of 48 on the Spark door), so **this shape is older than the guard and
+is in the published 1.5.13**: the orchestrator ran it on the 1.5.13 from PyPI, which answers (1, 3) where Spark
+4.1.2 answers (1, 4), and (1, 4), (2, 3) under `LIMIT 2` where Spark answers (1, 4), (2, 4). With the guard of
+part 1 `staging` answers as Spark. A cell with `lead` is right, because its frame stops the rule.
+
+**It cannot be a session value.** With `repartition_windows` off, a running sum, a rank and a moving average
+without any limit take 6.1 to 7.3 times as long (medians of 12 pairs on a release build), because the window then
+runs on one thread.
+
+**What replaces it, designed and not built:** a physical rule of RePark's own in the place of DataFusion's, which
+stays off. It lets a limit below a window only for ROWS frames whose ends are literal, adds the look-ahead over
+stacked windows, and gives the limited sort one stream (a merge with the fetch above per-partition sorts with the
+fetch). Measured with the setting that produces the same plan for one window: the limited moving sum over 60
+million rows at 0.18 of the guard's processor seconds, 0.39 s for 1.45 s on a loaded machine. Statements without a
+limit keep the parallel window.
 
 Up: [map.md](map.md).

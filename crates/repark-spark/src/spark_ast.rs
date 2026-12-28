@@ -11,7 +11,7 @@ use datafusion::logical_expr::expr::Alias;
 use datafusion::logical_expr::{Cast, Expr as DataFusionExpr, ExprSchemable, LogicalPlan, WriteOp};
 use datafusion::optimizer::AnalyzerRule;
 use datafusion::prelude::{DataFrame, SessionContext};
-use datafusion::sql::parser::{ResetStatement, Statement as DfStatement};
+use datafusion::sql::parser::{CopyToSource, ResetStatement, Statement as DfStatement};
 use datafusion::sql::sqlparser::ast::{
     DataType, Expr, NamedWindowExpr, OrderByExpr, OrderByKind, Query, SetExpr, Statement, VisitMut,
     VisitorMut, WindowType,
@@ -204,6 +204,10 @@ async fn execute_passthrough_inner(
     crate::collation::refuse_type_position_collation_in_sql(sql)?;
     let mut statement = Box::new(state.sql_to_statement(sql, &dialect)?);
     repark_iceberg::write::statement_writes::refuse_wrapped_write(&statement)?;
+    if let DfStatement::Statement(inner) = statement.as_mut() {
+        apply_pregate_rewrites_before_identity_dml(sql, inner, PregateStrictness::Strict)?;
+    }
+    apply_spark_order_by_defaults_to_parsed(statement.as_mut());
     let mut may_have_bare_range_bound = false;
     let mut insert_columns: Option<Vec<String>> = None;
     let mut preloaded: Option<Box<iceberg::table::Table>> = None;
@@ -211,7 +215,6 @@ async fn execute_passthrough_inner(
     let mut values_seat = false;
     match statement.as_mut() {
         DfStatement::Statement(inner) => {
-            apply_pregate_rewrites_before_identity_dml(sql, inner, PregateStrictness::Strict)?;
             if let Some(done) = try_execute_identity_dml(ctx, catalogs, inner).await? {
                 return Ok(done);
             }
@@ -590,6 +593,35 @@ pub(crate) fn apply_spark_order_by_defaults(statement: &mut Statement) {
     let mut visitor = OrderByDefaults;
     // The visitor's Break type is uninhabited — traversal always completes.
     let _ = statement.visit(&mut visitor);
+}
+
+type RoutedStatement = (
+    Statement,
+    Vec<crate::normalize::PartitionedByElement>,
+    crate::normalize::create_clauses::CreateClauses,
+);
+
+pub(crate) fn parse_routed(sql: &str) -> Result<Option<RoutedStatement>> {
+    let mut parsed = crate::normalize::parse_single_normalized(sql)?;
+    if let Some((statement, _, _)) = parsed.as_mut() {
+        apply_spark_order_by_defaults(statement);
+    }
+    Ok(parsed)
+}
+
+pub(crate) fn apply_spark_order_by_defaults_to_parsed(statement: &mut DfStatement) {
+    match statement {
+        DfStatement::Statement(inner) => apply_spark_order_by_defaults(inner),
+        DfStatement::Explain(explain) => {
+            apply_spark_order_by_defaults_to_parsed(explain.statement.as_mut());
+        }
+        DfStatement::CopyTo(copy) => {
+            if let CopyToSource::Query(query) = &mut copy.source {
+                let _ = query.visit(&mut OrderByDefaults);
+            }
+        }
+        DfStatement::CreateExternalTable(_) | DfStatement::Reset(_) => {}
+    }
 }
 
 /// The visitor covers query-level ORDER BY, named WINDOW clauses, and inline OVER ORDER BY.

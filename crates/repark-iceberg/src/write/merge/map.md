@@ -229,11 +229,15 @@ MERGE records an overwrite. Native MERGE skips empty changes.
   provider with one partition per file group (see the write map). Its row count lets the join
   build on the smaller side. `rewrite_plan_checked` in `insert.rs` turns off round-robin
   repartitioning, so a small source leaves each file's rows together.
-- `abort.rs` is gone (2026-12-22). It deleted the reported files after every commit error but
-  `CommitStateUnknown`. The attempt of `begin_write` holds every file it covered, and deletes them
+- `abort.rs` is gone. The attempt of `begin_write` holds every file it covered, and deletes them
   after a proven refusal only: a `CatalogCommitConflicts` from the catalog, or a failure before the
   request. A failed delete warns and never masks the error of the statement. Pins:
   `tests/occ_conflict.rs` (M14), `tests/commit_unknown.rs`, `../row_level_failure_tests.rs`.
+- `source_hold.rs` — a statement's MERGE source: `unchanging` decides from the plan whether it can
+  change (a leaf that is not an Iceberg provider or a memory table counts only with its own
+  unchanging plan; `min` and `max` are exempt only over types whose answer cannot depend on row
+  order), and `SourceHold` keeps a changing source in memory up to the byte bound, spilling a
+  partition's rest to a temp file; `frame_in` and `schema` serve it.
 - `not_matched_by_source.rs` — **DML-A:** `WHEN NOT MATCHED BY SOURCE` types, SQL
   fragments, pinned branch file listing, MOR work SQL. COW rewrite applies the arm
   through `rewrite_column` ELSE / combined DELETE.

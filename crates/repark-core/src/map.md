@@ -321,12 +321,12 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   column-side cast beside a bare literal whose value fits the native leaf type
   blocks, coercion still strips); binary comparisons canonicalize operand
   order with operator flips and `AND`/`OR` chains flatten and sort.
-- `plan_introspect.rs` — **DF-PLAN-INTROSPECT-1 (2026-09-14; follow-ups 2026-09-15,
-  rounds 1–4):** three plan kernels; `ReaderParse` hashes as input.
+- `plan_introspect.rs` — **DF-PLAN-INTROSPECT-1:** three plan kernels; `ReaderParse` hashes as input.
   `input_files` walks the built (never executed) physical plan and collects every
   `FileScanConfig` file-group entry behind a `DataSourceExec`, rendered as the
   object store names it (`file:///` for local paths, remote schemes unchanged) and
   de-duplicated in first-appearance order; a plan with no file scan answers empty.
+  It also descends into a sealed plan (`SealedPlanExec`), through `sealed_inner`.
   `semantic_hash` always analyzes first, then streams the analyzed plan into a
   process-seeded hasher with no intermediate string: output alias names are
   skipped, column names hash with hex runs of 8+ normalized to `#`, every column
@@ -351,9 +351,9 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   `same_semantics` compares the canonical analyzed-plan byte streams (never the
   32-bit fold alone). The fold keeps the low 32 bits of the digest as a signed
   int. Depth-200 chained-filter hash medians 0.0060s on the always-analyze build
-  (2026-09-15, release module, round 4). The Iceberg scan exec exposes table and snapshot
+  (release module). The Iceberg scan exec exposes table and snapshot
   only, never materialized data files, so Iceberg frames answer empty.
-  **S3-PATH-WRITE-1 re-verify (2026-09-28):** `plan_reads_s3_prefix` walks with
+  **S3-PATH-WRITE-1 re-verify:** `plan_reads_s3_prefix` walks with
   `apply_with_subqueries` (IN / EXISTS / scalar subqueries count as reads) and
   `scan_url_hits_prefix` compares the decoded `ListingTableUrl::prefix` plus
   the `object_store` bucket, so percent-encoded keys refuse self-overwrite. **TEMP-VIEW-SESSION-SETTINGS-1 part 2:** it and `write_table_source` read through a plan-carrying source.
