@@ -1,7 +1,10 @@
+use std::cmp::Ordering;
 use std::ops::Range;
 use std::sync::{Arc, Weak};
 
-use datafusion::arrow::array::{Array, ArrayRef};
+use datafusion::arrow::array::{Array, ArrayRef, make_comparator};
+use datafusion::arrow::buffer::BooleanBuffer;
+use datafusion::arrow::compute::SortOptions;
 use datafusion::arrow::compute::kernels::cmp::not_distinct;
 use datafusion::arrow::datatypes::{DataType, FieldRef};
 use datafusion::common::{Result as DataFusionResult, ScalarValue};
@@ -59,6 +62,81 @@ impl Lead {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Peer {
+    Start,
+    End,
+}
+
+impl Peer {
+    fn pruned(self, row: usize, range: &Range<usize>, keys: &[ArrayRef]) -> Option<usize> {
+        let rows = keys.first()?.len();
+        let at = match self {
+            Self::Start => range.start,
+            Self::End => range.end.checked_sub(1)?,
+        };
+        if at >= rows {
+            return None;
+        }
+        let alone = match self {
+            Self::Start => at + 1 >= rows || differ(keys, at, at + 1)?,
+            Self::End => at == 0 || differ(keys, at - 1, at)?,
+        };
+        if alone { row.checked_sub(at) } else { None }
+    }
+}
+
+fn exactly_ordered(data_type: &DataType) -> bool {
+    data_type.is_integer()
+        || matches!(
+            data_type,
+            DataType::Boolean
+                | DataType::Date32
+                | DataType::Date64
+                | DataType::Time32(_)
+                | DataType::Time64(_)
+                | DataType::Timestamp(_, _)
+                | DataType::Decimal32(_, _)
+                | DataType::Decimal64(_, _)
+                | DataType::Decimal128(_, _)
+                | DataType::Decimal256(_, _)
+                | DataType::Utf8
+                | DataType::LargeUtf8
+                | DataType::Utf8View
+        )
+}
+
+fn differ(keys: &[ArrayRef], left: usize, right: usize) -> Option<bool> {
+    for key in keys {
+        if !exactly_ordered(key.data_type()) {
+            return None;
+        }
+        let compare = make_comparator(key.as_ref(), key.as_ref(), SortOptions::default()).ok()?;
+        if compare(left, right) != Ordering::Equal {
+            return Some(true);
+        }
+    }
+    Some(false)
+}
+
+fn peers(frame: &WindowFrame) -> (Option<Peer>, Option<Peer>) {
+    if frame.units == WindowFrameUnits::Rows {
+        return (None, None);
+    }
+    let start = matches!(frame.start_bound, WindowFrameBound::CurrentRow);
+    let end = matches!(frame.end_bound, WindowFrameBound::CurrentRow);
+    let pick = |near: bool, far: bool| {
+        if near {
+            Some(Peer::End)
+        } else if far {
+            Some(Peer::Start)
+        } else {
+            None
+        }
+    };
+    (pick(end, start), pick(start, end))
+}
+
 fn offset(value: &ScalarValue) -> Option<usize> {
     match value.cast_to(&DataType::UInt64).ok()? {
         ScalarValue::UInt64(Some(rows)) => usize::try_from(rows).ok(),
@@ -82,27 +160,66 @@ fn ahead(value: &ScalarValue) -> Option<Lead> {
     }
 }
 
-fn ties(keys: &[ArrayRef]) -> Vec<u32> {
-    let rows = keys.first().map_or(0, Array::len);
-    let mut peers = vec![true; rows.saturating_sub(1)];
-    if rows > 1 {
+#[derive(Debug, Default)]
+struct Ties {
+    words: Vec<u64>,
+    ranks: Vec<u32>,
+    pairs: usize,
+}
+
+impl Ties {
+    fn of(keys: &[ArrayRef]) -> Self {
+        let rows = keys.first().map_or(0, Array::len);
+        if rows < 2 {
+            return Self::default();
+        }
+        let mut peers: Option<BooleanBuffer> = None;
         for key in keys {
             let Ok(same) = not_distinct(&key.slice(1, rows - 1), &key.slice(0, rows - 1)) else {
-                return Vec::new();
+                return Self::default();
             };
-            for (index, peer) in peers.iter_mut().enumerate() {
-                *peer &= same.value(index);
-            }
+            let same = same.values().clone();
+            peers = Some(match peers {
+                Some(prior) => &prior & &same,
+                None => same,
+            });
+        }
+        let Some(peers) = peers else {
+            return Self::default();
+        };
+        let chunks = peers.bit_chunks();
+        let mut words: Vec<u64> = chunks.iter().collect();
+        if chunks.remainder_len() > 0 {
+            words.push(chunks.remainder_bits());
+        }
+        let mut ranks = Vec::with_capacity(words.len() + 1);
+        let mut count = 0u32;
+        ranks.push(count);
+        for word in &words {
+            count += word.count_ones();
+            ranks.push(count);
+        }
+        Self {
+            words,
+            ranks,
+            pairs: rows - 1,
         }
     }
-    let mut prefix = Vec::with_capacity(rows);
-    prefix.push(0);
-    let mut count = 0;
-    for peer in peers {
-        count += u32::from(peer);
-        prefix.push(count);
+
+    fn rank(&self, pair: usize) -> u32 {
+        let (word, bit) = (pair / 64, pair % 64);
+        let below = if bit == 0 {
+            0
+        } else {
+            (self.words[word] & ((1u64 << bit) - 1)).count_ones()
+        };
+        self.ranks[word] + below
     }
-    prefix
+
+    fn tied(&self, range: &Range<usize>) -> bool {
+        let last = range.end - 1;
+        last <= self.pairs && range.start <= last && self.rank(last) > self.rank(range.start)
+    }
 }
 
 fn leads(frame: &WindowFrame) -> (Option<Lead>, Option<Lead>) {
@@ -131,6 +248,8 @@ pub(super) struct MovingFrameWindow {
     ansi: bool,
     forward: Option<Lead>,
     backward: Option<Lead>,
+    peer_forward: Option<Peer>,
+    peer_backward: Option<Peer>,
 }
 
 impl MovingFrameWindow {
@@ -142,6 +261,7 @@ impl MovingFrameWindow {
         frame: &WindowFrame,
     ) -> Self {
         let (forward, backward) = leads(frame);
+        let (peer_forward, peer_backward) = peers(frame);
         Self {
             aggregate,
             kind,
@@ -150,6 +270,8 @@ impl MovingFrameWindow {
             ansi,
             forward,
             backward,
+            peer_forward,
+            peer_backward,
         }
     }
 
@@ -204,13 +326,15 @@ struct MovingEvaluator<S: Running> {
     ansi: bool,
     reversed: bool,
     lead: Option<Lead>,
+    peer: Option<Peer>,
+    attempts: u8,
     calls: usize,
     held: Vec<Weak<dyn Array>>,
     pruned: Option<usize>,
     frame: Range<usize>,
     prints: [u64; 2],
     keyed: Vec<Weak<dyn Array>>,
-    ties: Vec<u32>,
+    ties: Ties,
     state: S,
     #[cfg(test)]
     rebuilds: usize,
@@ -228,13 +352,19 @@ impl<S: Running> MovingEvaluator<S> {
             } else {
                 window.forward
             },
+            peer: if reversed {
+                window.peer_backward
+            } else {
+                window.peer_forward
+            },
+            attempts: 0,
             calls: 0,
             held: Vec::new(),
             pruned: None,
             frame: 0..0,
             prints: [0; 2],
             keyed: Vec::new(),
-            ties: Vec::new(),
+            ties: Ties::default(),
             state: S::new(window.kind),
             #[cfg(test)]
             rebuilds: 0,
@@ -284,12 +414,9 @@ impl<S: Running> MovingEvaluator<S> {
         }
         if !same_columns(&self.keyed, keys) {
             self.keyed = keys.iter().map(Arc::downgrade).collect();
-            self.ties = ties(keys);
+            self.ties = Ties::of(keys);
         }
-        match (self.ties.get(range.end - 1), self.ties.get(range.start)) {
-            (Some(end), Some(start)) => end > start,
-            _ => false,
-        }
+        self.ties.tied(range)
     }
 
     fn follow(
@@ -299,16 +426,30 @@ impl<S: Running> MovingEvaluator<S> {
         row: usize,
         range: &Range<usize>,
     ) {
-        let inputs = &values[..values
+        let arguments = values
             .len()
-            .min(self.kind.arguments() + usize::from(self.filtered))];
-        let pruned = self
-            .lead
-            .and_then(|lead| lead.at(row).checked_sub(range.start));
-        if same_columns(&self.held, inputs) {
-            if pruned != self.pruned {
-                self.lead = None;
-                self.pruned = None;
+            .min(self.kind.arguments() + usize::from(self.filtered));
+        let inputs = &values[..arguments];
+        let same = same_columns(&self.held, inputs);
+        if !same {
+            self.attempts = 0;
+        }
+        let pruned = match (self.lead, self.peer) {
+            (Some(lead), _) => lead.at(row).checked_sub(range.start),
+            (None, Some(peer)) if self.attempts < 8 && (!same || self.pruned.is_none()) => {
+                self.attempts += 1;
+                peer.pruned(row, range, &values[arguments..])
+            }
+            _ => None,
+        };
+        if same {
+            if self.lead.is_some() {
+                if pruned != self.pruned {
+                    self.lead = None;
+                    self.pruned = None;
+                }
+            } else if self.pruned.is_none() {
+                self.pruned = pruned;
             }
             self.slide(columns, range);
             return;
@@ -418,3 +559,7 @@ mod tests;
 #[cfg(test)]
 #[path = "window_rescan_running_tests.rs"]
 mod running_tests;
+
+#[cfg(test)]
+#[path = "window_rescan_range_tests.rs"]
+mod range_tests;
