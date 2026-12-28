@@ -3,7 +3,9 @@ use std::ops::Range;
 
 use datafusion::common::Result as DataFusionResult;
 
-use super::exact::{Exact, PRODUCT_CELLS, PRODUCT_SCALE, SUM_CELLS, SUM_SCALE, Scaled, Wide};
+use super::exact::{
+    Exact, PRODUCT_CELLS, PRODUCT_SCALE, SUM_CELLS, SUM_SCALE, Scaled, Wide, comoment_window,
+};
 use super::spark::{Columns, HUGE, Moving, SUM_HUGE, divide_by_zero};
 
 pub(super) trait Running: Debug + Send + Sync + 'static {
@@ -113,6 +115,23 @@ fn comoment(
     out.difference(scaled, square);
 }
 
+fn finished(kind: Moving, rows: u64, cross: Scaled, second: Scaled, first: Scaled) -> f64 {
+    match kind {
+        Moving::RegrSxy => cross.over(Scaled::count(rows)).value(),
+        Moving::RegrSlope => cross.over(second).value(),
+        Moving::RegrR2 => cross.times(cross).over(second.times(first)).value(),
+        _ => cross.over(second.times(first).root()).value(),
+    }
+}
+
+fn agree(left: &DataFusionResult<Option<f64>>, right: &DataFusionResult<Option<f64>>) -> bool {
+    match (left, right) {
+        (Ok(left), Ok(right)) => left.map(f64::to_bits) == right.map(f64::to_bits),
+        (Err(_), Err(_)) => true,
+        _ => false,
+    }
+}
+
 #[derive(Debug, Default)]
 pub(super) struct SumState {
     rows: i64,
@@ -190,6 +209,23 @@ pub(super) struct MomentState {
     spread: Wide,
 }
 
+impl MomentState {
+    fn exact_spread(&mut self, rows: u64) -> Scaled {
+        self.sum.wide(SUM_SCALE, &mut self.total);
+        self.squares.wide(PRODUCT_SCALE, &mut self.power);
+        comoment(
+            rows,
+            &self.total,
+            &self.total,
+            &self.power,
+            &mut self.square,
+            &mut self.scaled,
+            &mut self.spread,
+        );
+        self.spread.scale()
+    }
+}
+
 impl Running for MomentState {
     fn new(_kind: Moving) -> Self {
         Self::default()
@@ -237,18 +273,20 @@ impl Running for MomentState {
         if self.loose != 0 {
             return Ok(Some(f64::NAN));
         }
-        self.sum.wide(SUM_SCALE, &mut self.total);
-        self.squares.wide(PRODUCT_SCALE, &mut self.power);
-        comoment(
-            rows,
-            &self.total,
-            &self.total,
-            &self.power,
-            &mut self.square,
-            &mut self.scaled,
-            &mut self.spread,
-        );
-        let spread = self.spread.scale();
+        let filtered = match (
+            self.sum.window(SUM_SCALE),
+            self.squares.window(PRODUCT_SCALE),
+        ) {
+            (Some(sum), Some(squares)) => comoment_window(rows, sum, sum, squares),
+            _ => None,
+        };
+        let spread = match filtered {
+            Some(spread) => {
+                debug_assert_eq!(spread, self.exact_spread(rows));
+                spread
+            }
+            None => self.exact_spread(rows),
+        };
         let count = Scaled::count(rows);
         let divisor = match kind {
             Moving::RegrSxx | Moving::RegrSyy => count,
@@ -391,6 +429,97 @@ impl PairState {
         }
     }
 
+    fn filtered(
+        &mut self,
+        kind: Moving,
+        ansi: bool,
+        rows: u64,
+    ) -> Option<DataFusionResult<Option<f64>>> {
+        let first = self.first.window(SUM_SCALE)?;
+        let second = self.second.window(SUM_SCALE)?;
+        let spread_second = if self.squares_second {
+            comoment_window(rows, second, second, self.seconds.window(PRODUCT_SCALE)?)?
+        } else {
+            Scaled::ZERO
+        };
+        let flat_second = self.squares_second && spread_second.is_zero();
+        if matches!(
+            kind,
+            Moving::RegrSlope | Moving::RegrIntercept | Moving::RegrR2
+        ) && flat_second
+        {
+            return Some(Ok(None));
+        }
+        let spread_first = if self.squares_first {
+            comoment_window(rows, first, first, self.firsts.window(PRODUCT_SCALE)?)?
+        } else {
+            Scaled::ZERO
+        };
+        let flat_first = self.squares_first && spread_first.is_zero();
+        if kind == Moving::RegrR2 && flat_first {
+            return Some(Ok(Some(1.0)));
+        }
+        if kind == Moving::Corr && (flat_first || flat_second) {
+            return Some(divide_by_zero(ansi));
+        }
+        let cross = comoment_window(rows, second, first, self.cross.window(PRODUCT_SCALE)?)?;
+        Some(Ok(Some(finished(
+            kind,
+            rows,
+            cross,
+            spread_second,
+            spread_first,
+        ))))
+    }
+
+    fn exact(
+        &mut self,
+        kind: Moving,
+        ansi: bool,
+        frame: &Frame<'_, '_>,
+        rows: u64,
+        loose: bool,
+    ) -> DataFusionResult<Option<f64>> {
+        self.first.wide(SUM_SCALE, &mut self.work.first);
+        self.second.wide(SUM_SCALE, &mut self.work.second);
+        let flat_second =
+            self.squares_second && !self.loose_second.any() && self.spread_second(rows);
+        if matches!(
+            kind,
+            Moving::RegrSlope | Moving::RegrIntercept | Moving::RegrR2
+        ) && flat_second
+        {
+            return Ok(None);
+        }
+        let flat_first = self.squares_first && !self.loose_first.any() && self.spread_first(rows);
+        if kind == Moving::RegrR2 && flat_first {
+            return Ok(Some(1.0));
+        }
+        if loose {
+            return Ok(Some(if kind == Moving::RegrSxy {
+                self.trailing(rows, frame)
+            } else {
+                f64::NAN
+            }));
+        }
+        if kind == Moving::Corr && (flat_first || flat_second) {
+            return divide_by_zero(ansi);
+        }
+        self.spread_cross(rows);
+        let cross = self.work.spread_cross.scale();
+        Ok(Some(if kind == Moving::RegrIntercept {
+            self.intercept(rows)
+        } else {
+            finished(
+                kind,
+                rows,
+                cross,
+                self.work.spread_second.scale(),
+                self.work.spread_first.scale(),
+            )
+        }))
+    }
+
     fn intercept(&mut self, rows: u64) -> f64 {
         let work = &mut self.work;
         work.square.product(&work.first, &work.spread_second);
@@ -470,55 +599,13 @@ impl Running for PairState {
             return Ok(None);
         }
         let loose = self.loose_first.any() || self.loose_second.any();
-        self.first.wide(SUM_SCALE, &mut self.work.first);
-        self.second.wide(SUM_SCALE, &mut self.work.second);
-        let flat_second =
-            self.squares_second && !self.loose_second.any() && self.spread_second(rows);
-        if matches!(
-            kind,
-            Moving::RegrSlope | Moving::RegrIntercept | Moving::RegrR2
-        ) && flat_second
+        if !loose
+            && kind != Moving::RegrIntercept
+            && let Some(answer) = self.filtered(kind, ansi, rows)
         {
-            return Ok(None);
+            debug_assert!(agree(&answer, &self.exact(kind, ansi, frame, rows, loose)));
+            return answer;
         }
-        let flat_first = self.squares_first && !self.loose_first.any() && self.spread_first(rows);
-        if kind == Moving::RegrR2 && flat_first {
-            return Ok(Some(1.0));
-        }
-        if loose {
-            return Ok(Some(if kind == Moving::RegrSxy {
-                self.trailing(rows, frame)
-            } else {
-                f64::NAN
-            }));
-        }
-        if kind == Moving::Corr && (flat_first || flat_second) {
-            return divide_by_zero(ansi);
-        }
-        self.spread_cross(rows);
-        let cross = self.work.spread_cross.scale();
-        Ok(Some(match kind {
-            Moving::RegrSxy => cross.over(Scaled::count(rows)).value(),
-            Moving::RegrSlope => cross.over(self.work.spread_second.scale()).value(),
-            Moving::RegrIntercept => self.intercept(rows),
-            Moving::RegrR2 => cross
-                .times(cross)
-                .over(
-                    self.work
-                        .spread_second
-                        .scale()
-                        .times(self.work.spread_first.scale()),
-                )
-                .value(),
-            _ => cross
-                .over(
-                    self.work
-                        .spread_second
-                        .scale()
-                        .times(self.work.spread_first.scale())
-                        .root(),
-                )
-                .value(),
-        }))
+        self.exact(kind, ansi, frame, rows, loose)
     }
 }

@@ -6,7 +6,10 @@
     clippy::float_cmp
 )]
 
-use super::{Exact, PRODUCT_CELLS, PRODUCT_SCALE, SUM_CELLS, SUM_SCALE, Wide};
+use super::{
+    Bounds, Exact, PRODUCT_CELLS, PRODUCT_SCALE, SUM_CELLS, SUM_SCALE, Wide, comoment_bounds,
+    comoment_window,
+};
 
 fn split(value: f64) -> (f64, f64) {
     let spread = 134_217_729.0 * value;
@@ -369,4 +372,206 @@ fn a_quotient_of_an_exact_sum_rounds_once() {
             );
         }
     }
+}
+
+fn at(value: i128, exponent: i64) -> Wide {
+    let offset = (exponent - PRODUCT_SCALE).rem_euclid(64) as u32;
+    let magnitude = value.unsigned_abs();
+    let low = magnitude << offset;
+    let high = if offset == 0 {
+        0
+    } else {
+        magnitude >> (128 - offset)
+    };
+    let mut wide = Wide {
+        negative: value < 0,
+        words: vec![low as u64, (low >> 64) as u64, high as u64],
+        exponent: exponent - i64::from(offset),
+    };
+    wide.trim();
+    wide
+}
+
+fn exact_spread(
+    rows: u64,
+    left: &mut Exact<SUM_CELLS>,
+    right: &mut Exact<SUM_CELLS>,
+    products: &mut Exact<PRODUCT_CELLS>,
+) -> Wide {
+    let (mut first, mut second, mut summed) = (Wide::default(), Wide::default(), Wide::default());
+    left.wide(SUM_SCALE, &mut first);
+    right.wide(SUM_SCALE, &mut second);
+    products.wide(PRODUCT_SCALE, &mut summed);
+    let (mut square, mut scaled, mut spread) = (Wide::default(), Wide::default(), Wide::default());
+    square.product(&first, &second);
+    scaled.scaled(&summed, rows);
+    spread.difference(&scaled, &square);
+    spread
+}
+
+fn sign_of(left: &Wide, right: &Wide) -> i32 {
+    let mut difference = Wide::default();
+    difference.difference(left, right);
+    difference.signum()
+}
+
+#[derive(Default)]
+struct Reach {
+    frames: usize,
+    decided: usize,
+    above: bool,
+    below: bool,
+}
+
+impl Reach {
+    fn check(
+        &mut self,
+        rows: u64,
+        left: &mut Exact<SUM_CELLS>,
+        right: &mut Exact<SUM_CELLS>,
+        products: &mut Exact<PRODUCT_CELLS>,
+        label: &str,
+    ) {
+        let (Some(first), Some(second), Some(summed)) = (
+            left.window(SUM_SCALE),
+            right.window(SUM_SCALE),
+            products.window(PRODUCT_SCALE),
+        ) else {
+            panic!("{label}: no window");
+        };
+        let Bounds {
+            low,
+            middle,
+            high,
+            exponent,
+        } = comoment_bounds(rows, first, second, summed);
+        let exact = exact_spread(rows, left, right, products);
+        assert!(low <= middle && middle <= high, "{label}");
+        assert!(
+            sign_of(&exact, &at(low, exponent)) >= 0,
+            "{label}: below the bound"
+        );
+        assert!(
+            sign_of(&at(high, exponent), &exact) >= 0,
+            "{label}: above the bound"
+        );
+        let mut doubled = Wide::default();
+        doubled.scaled(&exact, 2);
+        self.above |= high > middle && sign_of(&doubled, &at(middle + high, exponent)) > 0;
+        self.below |= low < middle && sign_of(&doubled, &at(middle + low, exponent)) < 0;
+        self.frames += 1;
+        if let Some(spread) = comoment_window(rows, first, second, summed) {
+            assert_eq!(spread, exact.scale(), "{label}");
+            self.decided += 1;
+        }
+    }
+}
+
+type Pick = fn(&mut Seeds) -> f64;
+
+fn narrow(seeds: &mut Seeds) -> f64 {
+    seeds.scaled(0, 2)
+}
+
+fn far(seeds: &mut Seeds) -> f64 {
+    1e9 + seeds.scaled(-30, 20)
+}
+
+fn stamp(seeds: &mut Seeds) -> f64 {
+    1.7e15 + (seeds.next() % 1_000_000) as f64 * 1e3
+}
+
+fn spanning(seeds: &mut Seeds) -> f64 {
+    seeds.scaled(-200, 400)
+}
+
+fn anything(seeds: &mut Seeds) -> f64 {
+    seeds.value()
+}
+
+fn slid(reach: &mut Reach, seed: u64, pick: Pick, other: Pick, label: &str) {
+    let mut seeds = Seeds::new(seed);
+    let firsts: Vec<f64> = (0..1200).map(|_| pick(&mut seeds)).collect();
+    let seconds: Vec<f64> = (0..1200).map(|_| other(&mut seeds)).collect();
+    let mut sum = Exact::<SUM_CELLS>::default();
+    let mut squares = Exact::<PRODUCT_CELLS>::default();
+    let mut other_sum = Exact::<SUM_CELLS>::default();
+    let mut cross = Exact::<PRODUCT_CELLS>::default();
+    let (mut start, mut end) = (0, 0);
+    for _ in 0..400 {
+        let next_end = (end + 1 + (seeds.next() % 9) as usize).min(firsts.len());
+        let next_start = (start + (seeds.next() % 8) as usize).min(next_end - 1);
+        for (index, taken) in (end..next_end)
+            .map(|index| (index, false))
+            .chain((start..next_start).map(|index| (index, true)))
+        {
+            let (value, paired) = (firsts[index], seconds[index]);
+            sum.add(value, taken);
+            squares.add_product(value, value, taken);
+            other_sum.add(paired, taken);
+            cross.add_product(paired, value, taken);
+        }
+        (start, end) = (next_start, next_end);
+        let rows = (end - start) as u64;
+        let label = format!("{label} seed {seed} frame {start}..{end}");
+        let mut same = sum.clone();
+        reach.check(rows, &mut sum, &mut same, &mut squares, &label);
+        reach.check(rows, &mut other_sum, &mut sum, &mut cross, &label);
+    }
+}
+
+#[test]
+fn the_bound_of_a_filtered_spread_holds_the_exact_spread_and_is_reached_past_its_half() {
+    let mut reach = Reach::default();
+    let kinds: [(Pick, &str); 5] = [
+        (narrow, "narrow"),
+        (far, "far"),
+        (stamp, "stamp"),
+        (spanning, "spanning"),
+        (anything, "anything"),
+    ];
+    for seed in 1..=6 {
+        for (pick, label) in kinds {
+            for (other, _) in kinds {
+                slid(&mut reach, seed, pick, other, label);
+            }
+        }
+    }
+    assert!(
+        reach.above && reach.below,
+        "the bound is never reached past its half"
+    );
+    assert!(
+        reach.decided * 100 >= reach.frames * 99,
+        "{} of {} frames decided",
+        reach.decided,
+        reach.frames
+    );
+}
+
+#[test]
+fn a_filtered_spread_that_cannot_tell_its_sign_leaves_the_frame_to_the_exact_finish() {
+    let mut seeds = Seeds::new(7);
+    let mut first = Exact::<SUM_CELLS>::default();
+    let mut second = Exact::<SUM_CELLS>::default();
+    let mut cross = Exact::<PRODUCT_CELLS>::default();
+    let constant = 3.0f64.sqrt();
+    for _ in 0..300 {
+        let value = seeds.scaled(-300, 600);
+        first.add(value, false);
+        second.add(constant, false);
+        cross.add_product(constant, value, false);
+    }
+    let (Some(left), Some(right), Some(products)) = (
+        second.window(SUM_SCALE),
+        first.window(SUM_SCALE),
+        cross.window(PRODUCT_SCALE),
+    ) else {
+        panic!("no window");
+    };
+    let bounds = comoment_bounds(300, left, right, products);
+    assert!(bounds.low < 0 && bounds.high > 0, "{bounds:?}");
+    assert_eq!(comoment_window(300, left, right, products), None);
+    let exact = exact_spread(300, &mut second, &mut first, &mut cross);
+    assert!(exact.is_zero());
 }

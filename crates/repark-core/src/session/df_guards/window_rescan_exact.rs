@@ -126,6 +126,53 @@ impl<const N: usize> Exact<N> {
         }
     }
 
+    pub(super) fn window(&mut self, scale: i64) -> Option<Window> {
+        self.settle();
+        if self.low > self.high {
+            return Some(Window::ZERO);
+        }
+        let high = self.high;
+        let top = self.cells[high];
+        let first = if high >= 1 {
+            self.cells[high - 1] as u64
+        } else {
+            0
+        };
+        let second = if high >= 2 {
+            self.cells[high - 2] as u64
+        } else {
+            0
+        };
+        let sticky = self.low + 2 < high;
+        let below = (u128::from(first) << 64) | u128::from(second);
+        let (upper, lower) = if top >= 0 {
+            (top as u128, below)
+        } else if sticky {
+            (!(top as u128), !below)
+        } else {
+            let (lower, carry) = (!below).overflowing_add(1);
+            ((!(top as u128)).wrapping_add(u128::from(carry)), lower)
+        };
+        if upper == 0 {
+            return None;
+        }
+        let width = 128 - upper.leading_zeros();
+        let (mantissa, dropped) = if width == 128 {
+            (upper, lower != 0)
+        } else {
+            (
+                (upper << (128 - width)) | (lower >> width),
+                lower & ((1u128 << width) - 1) != 0,
+            )
+        };
+        Some(Window {
+            negative: top < 0,
+            mantissa,
+            exponent: scale + 64 * (high as i64 - 2) + i64::from(width),
+            inexact: sticky || dropped,
+        })
+    }
+
     pub(super) fn wide(&mut self, scale: i64, out: &mut Wide) {
         out.words.clear();
         out.negative = false;
@@ -348,23 +395,176 @@ impl Wide {
         let Some((window, sticky, exponent)) = self.window() else {
             return Scaled::ZERO;
         };
-        let mut mantissa = (window >> 75) as u64;
-        let guard = (window >> 74) & 1 == 1;
-        let rest = sticky || window & ((1u128 << 74) - 1) != 0;
-        let mut exponent = exponent;
-        if guard && (rest || mantissa & 1 == 1) {
-            mantissa += 1;
-            if mantissa == 1u64 << 53 {
-                mantissa >>= 1;
-                exponent += 1;
-            }
-        }
-        let value = f64::from_bits((1023u64 << 52) | (mantissa & ((1u64 << 52) - 1)));
-        Scaled {
-            mantissa: if self.negative { -value } else { value },
-            exponent,
-        }
+        Scaled::rounded(window, sticky, exponent, self.negative)
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Window {
+    negative: bool,
+    mantissa: u128,
+    exponent: i64,
+    inexact: bool,
+}
+
+impl Window {
+    const ZERO: Window = Window {
+        negative: false,
+        mantissa: 0,
+        exponent: 0,
+        inexact: false,
+    };
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Term {
+    negative: bool,
+    magnitude: u128,
+    exponent: i64,
+    error: u128,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Bounds {
+    pub(super) low: i128,
+    pub(super) middle: i128,
+    pub(super) high: i128,
+    pub(super) exponent: i64,
+}
+
+#[inline]
+fn bound(dropped: bool, spill: bool) -> u128 {
+    u128::from(dropped) + u128::from(spill)
+}
+
+#[inline]
+fn times(left: u128, right: u64) -> (u128, u128) {
+    let low = u128::from(left as u64) * u128::from(right);
+    let high = u128::from((left >> 64) as u64) * u128::from(right);
+    let (sum, carry) = low.overflowing_add(high << 64);
+    ((high >> 64) + u128::from(carry), sum)
+}
+
+#[inline]
+fn product(left: u128, right: u128) -> (u128, u128) {
+    let (left_low, left_high) = (u128::from(left as u64), left >> 64);
+    let (right_low, right_high) = (u128::from(right as u64), right >> 64);
+    let (middle, middle_carry) = (left_low * right_high).overflowing_add(left_high * right_low);
+    let (low, low_carry) = (left_low * right_low).overflowing_add(middle << 64);
+    let high = left_high * right_high
+        + (middle >> 64)
+        + (u128::from(middle_carry) << 64)
+        + u128::from(low_carry);
+    (high, low)
+}
+
+#[inline]
+fn narrowed(negative: bool, high: u128, low: u128, exponent: i64, spill: bool) -> Term {
+    let bits = if high != 0 {
+        256 - high.leading_zeros()
+    } else {
+        128 - low.leading_zeros()
+    };
+    let shift = bits.saturating_sub(125);
+    let (magnitude, dropped) = if shift == 0 {
+        (low, false)
+    } else if shift < 128 {
+        (
+            (high << (128 - shift)) | (low >> shift),
+            low & ((1u128 << shift) - 1) != 0,
+        )
+    } else if shift == 128 {
+        (high, low != 0)
+    } else {
+        (
+            high >> (shift - 128),
+            low != 0 || high & ((1u128 << (shift - 128)) - 1) != 0,
+        )
+    };
+    Term {
+        negative,
+        magnitude,
+        exponent: exponent + i64::from(shift),
+        error: bound(dropped, spill),
+    }
+}
+
+#[inline]
+fn aligned(term: Term, exponent: i64) -> (i128, u128) {
+    let shift = exponent - term.exponent;
+    let (magnitude, error) = if shift == 0 {
+        (term.magnitude, term.error)
+    } else if shift >= 128 {
+        (
+            0,
+            u128::from(term.error != 0) + u128::from(term.magnitude != 0),
+        )
+    } else {
+        let mask = (1u128 << shift) - 1;
+        (
+            term.magnitude >> shift,
+            (term.error >> shift)
+                + u128::from(term.error & mask != 0)
+                + u128::from(term.magnitude & mask != 0),
+        )
+    };
+    let signed = magnitude as i128;
+    (if term.negative { -signed } else { signed }, error)
+}
+
+pub(super) fn comoment_bounds(rows: u64, left: Window, right: Window, products: Window) -> Bounds {
+    let scaled = (products.mantissa != 0).then(|| {
+        let (high, low) = times(products.mantissa, rows);
+        narrowed(
+            products.negative,
+            high,
+            low,
+            products.exponent,
+            products.inexact,
+        )
+    });
+    let square = (left.mantissa != 0 && right.mantissa != 0).then(|| {
+        let (high, low) = product(left.mantissa, right.mantissa);
+        narrowed(
+            left.negative != right.negative,
+            high,
+            low,
+            left.exponent + right.exponent,
+            left.inexact || right.inexact,
+        )
+    });
+    let exponent = match (scaled, square) {
+        (Some(scaled), Some(square)) => scaled.exponent.max(square.exponent),
+        (Some(term), None) | (None, Some(term)) => term.exponent,
+        (None, None) => 0,
+    };
+    let (minuend, minuend_error) = scaled.map_or((0, 0), |term| aligned(term, exponent));
+    let (subtrahend, subtrahend_error) = square.map_or((0, 0), |term| aligned(term, exponent));
+    let middle = minuend - subtrahend;
+    let (up, down) = (minuend_error as i128, subtrahend_error as i128);
+    let minuend_negative = scaled.is_some_and(|term| term.negative);
+    let subtrahend_negative = square.is_some_and(|term| term.negative);
+    Bounds {
+        low: middle
+            - if minuend_negative { up } else { 0 }
+            - if subtrahend_negative { 0 } else { down },
+        middle,
+        high: middle
+            + if minuend_negative { 0 } else { up }
+            + if subtrahend_negative { down } else { 0 },
+        exponent,
+    }
+}
+
+pub(super) fn comoment_window(
+    rows: u64,
+    left: Window,
+    right: Window,
+    products: Window,
+) -> Option<Scaled> {
+    let bounds = comoment_bounds(rows, left, right, products);
+    let low = Scaled::integer(bounds.low, bounds.exponent);
+    (low == Scaled::integer(bounds.high, bounds.exponent)).then_some(low)
 }
 
 fn round_window(window: u128, sticky: bool, exponent: i64) -> f64 {
@@ -422,6 +622,43 @@ impl Scaled {
 
     pub(super) fn count(value: u64) -> Scaled {
         Scaled::normal(value as f64, 0)
+    }
+
+    pub(super) fn is_zero(self) -> bool {
+        self.mantissa == 0.0
+    }
+
+    fn rounded(window: u128, sticky: bool, exponent: i64, negative: bool) -> Scaled {
+        let mut mantissa = (window >> 75) as u64;
+        let guard = (window >> 74) & 1 == 1;
+        let rest = sticky || window & ((1u128 << 74) - 1) != 0;
+        let mut exponent = exponent;
+        if guard && (rest || mantissa & 1 == 1) {
+            mantissa += 1;
+            if mantissa == 1u64 << 53 {
+                mantissa >>= 1;
+                exponent += 1;
+            }
+        }
+        let value = f64::from_bits((1023u64 << 52) | (mantissa & ((1u64 << 52) - 1)));
+        Scaled {
+            mantissa: if negative { -value } else { value },
+            exponent,
+        }
+    }
+
+    pub(super) fn integer(value: i128, exponent: i64) -> Scaled {
+        if value == 0 {
+            return Scaled::ZERO;
+        }
+        let magnitude = value.unsigned_abs();
+        let leading = magnitude.leading_zeros();
+        Scaled::rounded(
+            magnitude << leading,
+            false,
+            exponent + 127 - i64::from(leading),
+            value < 0,
+        )
     }
 
     #[inline]
