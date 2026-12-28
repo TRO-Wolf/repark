@@ -28,7 +28,15 @@ pub fn seal_planned(plan: Arc<dyn ExecutionPlan>) -> Arc<dyn ExecutionPlan> {
 }
 
 fn holds_a_limit(plan: &Arc<dyn ExecutionPlan>) -> bool {
-    limits_its_rows(plan) || plan.children().into_iter().any(holds_a_limit)
+    let mut pending = vec![plan];
+    while let Some(node) = pending.pop() {
+        if limits_its_rows(node) {
+            return true;
+        }
+        pending.extend(node.children());
+        pending.extend(sealed_inner(node.as_ref()));
+    }
+    false
 }
 
 fn limits_its_rows(node: &Arc<dyn ExecutionPlan>) -> bool {
@@ -36,7 +44,6 @@ fn limits_its_rows(node: &Arc<dyn ExecutionPlan>) -> bool {
         || node.is::<GlobalLimitExec>()
         || node.is::<LocalLimitExec>()
         || node.is::<PartitionedTopKExec>()
-        || sealed_inner(node.as_ref()).is_some_and(holds_a_limit)
 }
 
 #[must_use]
