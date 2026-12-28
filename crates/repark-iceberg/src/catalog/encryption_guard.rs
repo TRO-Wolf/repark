@@ -23,7 +23,9 @@ use super::service_error::{
     refused_request, says_absent, start_failure,
 };
 use super::service_names::ServiceNames;
-use super::session_tables::{Known, StatementLoads};
+use super::session_tables::{
+    Known, StatementLoads, pin_table, pin_view, pinned_table, pinned_view,
+};
 use crate::write::encryption::{EncryptedTableRefusal, carries_encryption_key};
 
 pub(crate) const METADATA_ONLY_UPDATES: [&str; 17] = [
@@ -634,15 +636,20 @@ impl Catalog for EncryptionGuardCatalog {
 
     async fn load_table(&self, table: &TableIdent) -> Result<Table> {
         self.named(|_| ServiceNames::absent_table(table))?;
-        match self.loads.known(self.address(), table) {
-            Some(Known::Present(held)) => return Ok(*held),
-            Some(Known::Absent) => return Err(absent_table(table)),
-            None => {}
+        if let Some(pinned) = pinned_table(self.address(), table) {
+            return Ok(pinned);
         }
-        let answer = self.inner.load_table(table).await;
-        self.noted_absent(table, &answer);
-        let answer = self.placed_load(table, answer);
-        self.kept(self.unlisted.loaded(table, answer))
+        let loaded = match self.loads.known(self.address(), table) {
+            Some(Known::Present(held)) => *held,
+            Some(Known::Absent) => return Err(absent_table(table)),
+            None => {
+                let answer = self.inner.load_table(table).await;
+                self.noted_absent(table, &answer);
+                let answer = self.placed_load(table, answer);
+                self.kept(self.unlisted.loaded(table, answer))?
+            }
+        };
+        Ok(pin_table(self.address(), table, loaded))
     }
 
     async fn drop_table(&self, table: &TableIdent) -> Result<()> {
@@ -655,6 +662,9 @@ impl Catalog for EncryptionGuardCatalog {
     async fn table_exists(&self, table: &TableIdent) -> Result<bool> {
         if self.named(|_| ServiceNames::absent_table(table)).is_err() {
             return Ok(false);
+        }
+        if pinned_table(self.address(), table).is_some() {
+            return Ok(true);
         }
         match self.loads.known(self.address(), table) {
             Some(Known::Present(_)) => return Ok(true),
@@ -741,7 +751,11 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn load_view(&self, view: &TableIdent) -> Result<View> {
-        self.inner.load_view(view).await
+        if let Some(pinned) = pinned_view(self.address(), view) {
+            return Ok(pinned);
+        }
+        let loaded = self.inner.load_view(view).await?;
+        Ok(pin_view(self.address(), view, loaded))
     }
 
     async fn drop_view(&self, view: &TableIdent) -> Result<()> {
@@ -749,6 +763,9 @@ impl Catalog for EncryptionGuardCatalog {
     }
 
     async fn view_exists(&self, view: &TableIdent) -> Result<bool> {
+        if pinned_view(self.address(), view).is_some() {
+            return Ok(true);
+        }
         self.inner.view_exists(view).await
     }
 

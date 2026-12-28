@@ -1,6 +1,8 @@
 //! The completed refuse set (design §2 Q7 / Q9).
 
 use datafusion::error::DataFusionError;
+use datafusion::sql::sqlparser::ast::{FromTable, Statement, TableFactor};
+use datafusion::sql::sqlparser::parser::ParserError;
 
 use crate::scan::{blank_out_quoted_and_comments, leading_keyword, word_spans};
 
@@ -94,6 +96,40 @@ fn verb_slot_after_table_name(scrubbed: &str, words: &[(usize, usize, &str)]) ->
         }
     }
     words.iter().position(|(start, _, _)| *start == pos)
+}
+
+pub(crate) fn refuse_column_aliases(
+    operation: &str,
+    factor: &TableFactor,
+) -> Result<(), DataFusionError> {
+    let alias = match factor {
+        TableFactor::Table { alias, .. } | TableFactor::Derived { alias, .. } => alias.as_ref(),
+        _ => None,
+    };
+    if alias.is_none_or(|alias| alias.columns.is_empty()) {
+        return Ok(());
+    }
+    Err(DataFusionError::SQL(
+        Box::new(ParserError::ParserError(format!(
+            "[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in {operation}. \
+             SQLSTATE: 42601"
+        ))),
+        None,
+    ))
+}
+
+pub(crate) fn refuse_dml_column_aliases(statement: &Statement) -> Result<(), DataFusionError> {
+    match statement {
+        Statement::Update(update) => refuse_column_aliases("UPDATE", &update.table.relation),
+        Statement::Delete(delete) => {
+            let (FromTable::WithFromKeyword(targets) | FromTable::WithoutKeyword(targets)) =
+                &delete.from;
+            targets
+                .iter()
+                .try_for_each(|target| refuse_column_aliases("DELETE", &target.relation))
+        }
+        _ => Ok(()),
+    }
 }
 
 #[cfg(test)]

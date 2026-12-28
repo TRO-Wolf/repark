@@ -8,7 +8,7 @@ FACADE-TESTS-LAYOUT-1; rules in
 [../map.md](../map.md) "Layout".
 
 ## Contents
-- [test_store_string_assign_1.py](test_store_string_assign_1.py), [part2](test_store_string_assign_1_part2.py), [update](test_store_string_assign_1_update.py), [cells](_store_string_assign_1.py), [oracle](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 556 `INSERT`, 58 `part2`, 440 `UPDATE` (G9-003, +96 d1, +60 r3).
+- [test_store_string_assign_1.py](test_store_string_assign_1.py), [part2](test_store_string_assign_1_part2.py), [update](test_store_string_assign_1_update.py), [cells](_store_string_assign_1.py), [oracle](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 556 `INSERT`, 58 `part2`, 440 `UPDATE` (G9-003).
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — CTAS under ``register_memory_catalog``.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1: 417 cells.
 - [signed_zero](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: `UPDATE`/`DELETE` with `v IN (w)`, `(w, 5.0D)`, `(5.0D, w)`, `NOT (v NOT IN (w))`, orders/`DOUBLE`/`FLOAT`/modes match Spark ±0/NaN; `=`/`SELECT` controls; `v IN (-0.0D)` partition over main.
@@ -45,7 +45,7 @@ FACADE-TESTS-LAYOUT-1; rules in
 - [test_ice_spark_table_1.py](test_ice_spark_table_1.py) — ICE-SPARK-TABLE-1 — RePark writes into a Spark-created Iceberg v2 CoW table.
 - [test_ice_struct_pairing_1.py](test_ice_struct_pairing_1.py) — ICE-STRUCT-PAIRING-1 compares UPDATE, MERGE and INSERT struct pairing to Spark. One xdist group shares one replay.
 - [test_ice_struct_pairing_1_exception.py](test_ice_struct_pairing_1_exception.py) — ICE-STRUCT-PAIRING-1 exception round: every recorded update-from-subquery cell answers or refuses like Spark.
-- [test_ice_struct_pairing_1_round3.py](test_ice_struct_pairing_1_round3.py) — ICE-STRUCT-PAIRING-1 round 3: round-3 cells, Spark-like. **WRITE-SPINE-1 step 2:** `test_the_partition_carve_out_refuses_with_the_workaround` holds 106 carve-out cells (step (2) evidence file).
+- [test_ice_struct_pairing_1_round3.py](test_ice_struct_pairing_1_round3.py) — ICE-STRUCT-PAIRING-1 round 3: round-3 cells, Spark-like. **WRITE-SPINE-1 step 2:** `test_the_partition_carve_out_refuses_with_the_workaround` holds 106 carve-out cells.
 - [test_ice_v3_write_default_1.py](test_ice_v3_write_default_1.py) — ICE-V3-WRITE-DEFAULT-1 — omitted columns fill from ``write_default`` on every write path.
 - [test_ice_wap_branch_1.py](test_ice_wap_branch_1.py) — WAP and branch MERGE, including divergent target snapshots.
 - [test_ice_write_df_1.py](test_ice_write_df_1.py) — U7 PR1 — DataFrame writer surface: ``save(name)``, ``bucketBy`` and ``output-spec-id``.
@@ -54,7 +54,7 @@ FACADE-TESTS-LAYOUT-1; rules in
 - [test_ice_write_df_2_doors.py](test_ice_write_df_2_doors.py) — U7 PR2 slice-2 round 3 — `isolation-level` door by door, and nested binding residues.
 - [test_ice_write_df_2_overwrite.py](test_ice_write_df_2_overwrite.py) — U7 PR2 slice 2 — ``DataFrameWriterV2.overwrite(condition)`` is Spark's overwrite by filter.
 - [test_ice_write_options_1.py](test_ice_write_options_1.py) — ICE-WRITE-OPTIONS-1 — DataFrame write options on Iceberg writes.
-- [test_ice_write_options_1_rebase.py](test_ice_write_options_1_rebase.py) — ICE-WRITE-OPTIONS-1 run 22b — write options across the paths main added under them.
+- [test_ice_write_options_1_rebase.py](test_ice_write_options_1_rebase.py) — ICE-WRITE-OPTIONS-1 — write options across paths main added under them.
 - [test_ice_write_options_rp_1.py](test_ice_write_options_rp_1.py) — ICE-WRITE-OPTIONS-RP-1 — a caller ``replace-partitions`` summary value wins.
 - [test_ice_write_refusals_1.py](test_ice_write_refusals_1.py) — U6 WRITE-REFUSALS — refusal parity on `write.spark.accept-any-schema` tables.
 - [test_ice_write_sql_1.py](test_ice_write_sql_1.py) — U8 WRITE-SQL PR1 and PR2 — REPLACE WHERE, INSERT PARTITION, bucketed INSERT, nested SET.
@@ -64,9 +64,10 @@ FACADE-TESTS-LAYOUT-1; rules in
 - [test_merge_insert_scope.py](test_merge_insert_scope.py) — MERGE ``WHEN NOT MATCHED`` source-only resolution scope.
 - [test_explain_dml_write_1.py](test_explain_dml_write_1.py) — EXPLAIN-DML-WRITE-1: on `repark.sql()` and Spark SQL, `EXPLAIN ANALYZE` and `PREPARE` of `DELETE`, `UPDATE`, `INSERT` and `MERGE` (plain, `IN (SELECT …)`, `VERBOSE`, `PREPARE` around `EXPLAIN ANALYZE`, parameterised `PREPARE`) refuse; hold rows/snapshots/files; `EXECUTE p` finds nothing; controls: `EXPLAIN` write, `EXPLAIN [ANALYZE] SELECT`, `df.explain("cost")`, bare `IN`. Iceberg seeds behind `IcebergTableScan`; `MERGE` on `repark.sql()`: DataFusion plan refusal.
 - [test_merge_into.py](test_merge_into.py) — R-MERGEINTO — ``DataFrame.mergeInto`` builder lowers to existing SQL MERGE.
-- [test_merge_scan_prune_semantics.py](test_merge_scan_prune_semantics.py) — MERGE scan-prune / residual-probe hardening — M1, M5, M6, M7 (r1 / r2 / r3 / r11).
+- [test_merge_scan_prune_semantics.py](test_merge_scan_prune_semantics.py) — MERGE scan-prune / residual-probe hardening — M1, M5, M6, M7.
 - [test_merge_semantics_audit.py](test_merge_semantics_audit.py) — MERGE-audit corpus — green pins for gap-map holes verified in the MERGE audit.
 - [test_merge_source_once.py](test_merge_source_once.py), [cases](_merge_source_once_cases.py), [recorder](_record_merge_source_once.py), [oracle](merge_source_once_spark.json) — MERGE reads its source once: the source-once corpus replayed on the Spark door in both table modes, ANSI on and off, against Spark 4.1.2's recorded answers.
+- [test_merge_source_pinned.py](test_merge_source_pinned.py), [cases](_merge_source_pinned_cases.py), [recorder](_record_merge_source_pinned.py), [oracle](merge_source_pinned_spark.json) — MERGE source pins: Spark 4.1.2 answers, both table modes, ANSI on and off; column lists refused.
 - [test_merge_store_assign.py](test_merge_store_assign.py) — MERGE INSERT/UPDATE ANSI store-assignment gate (audit M9 / BL-4, repros r13b/r13c).
 - [test_mw9_delete_granularity.py](test_mw9_delete_granularity.py) — MW-9: facade Spark `.sql()` honors `write.delete.granularity`.
 - [test_partition_value_audit.py](test_partition_value_audit.py) — Write-path partition-key VALUE audit — CTAS + INSERT vs live Spark 4.1.2 + Iceberg.
@@ -128,7 +129,7 @@ FACADE-TESTS-LAYOUT-1; rules in
 
 ## Path expressions
 
-The move put every file here one level down; these files had a path expression repointed and no other line changed. (a) names its own or a sibling's new path in a docstring or recorded string; (b) puts the tests root on `sys.path` for its root-helper import when run as a script; (c) repository-relative anchors gain one level (`parents[N]` to `parents[N+1]`).
+(a) names its own or a sibling's new path in a docstring or recorded string; (b) puts the tests root on `sys.path` for its root-helper import when run as a script; (c) repository-relative anchors gain one level (`parents[N]` to `parents[N+1]`).
 
 | file | change |
 |---|---|
@@ -146,7 +147,7 @@ The move put every file here one level down; these files had a path expression r
 ## PARITY-LIVE-RERECORD-1
 
 `parity-live` nightly red on `test_live_oracle_fixture_reproduces`, with
-`meta-delete cells checked=72 drift=52`: first run `38529013387`, last run `39387205143` (main `085d77e8`). Rows agreed;
+`meta-delete cells checked=72 drift=52`. Rows agreed;
 counts differed.
 
 **Cause.** Nightly runs `pytest python/repark/tests` in one process,

@@ -34,7 +34,7 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
     new one on `rename_table`, and every `load_table` (Q2 (b)). The race guard: a load reads the entry's epoch before
     it starts and records only if the epoch has not moved, so a load that began before a same-session commit cannot
     put the older table back. A plain reload of the same metadata location keeps the epoch; `refresh_load` (`REFRESH
-    TABLE`, `catalog.refreshTable`) moves it even when nothing changed, as Spark re-caches.
+    TABLE`, `catalog.refreshTable`) moves it even when nothing changed, as Spark re-caches. Inside a statement, `load_table` answers from the statement pin (`pinned_table`) before the session's state, `current_in_statement` does the same for a binding, and `catalog_key` is the key a catalog's pins are kept under: the guarded handle's address for a session decorator, else its own.
   - `capturing_schema`, applied once where `ReparkCatalogProvider` registers each fork schema (`present_fork_schema`,
     `unlisted_namespace_schema`), never in `schema()`: a repeated `schema()` returns the registered `Arc`, and a schema
     registered from outside (a memory schema under an Iceberg catalog, the Spark door's view wrapper) comes back as
@@ -80,6 +80,7 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
      refusal text from the map entry, from the shim and from a fresh load, on a data file and on a snapshot commit; the
      shim itself commits nothing) and `a_key_added_or_removed_by_a_same_session_commit_reaches_the_map_as_a_fresh_load`.
      The facade cells are the `enc_1` pairs of `python/repark/tests/iceberg/held_frame/`.
+- `statement.rs` — the statement pin (`StatementPins`, `pinned_statement`): for one statement, the first state each source table and view is bound to (`pin_table`, `pin_view`), the first resolution of each temporary-view name (`pin_temp_view`), and the target's road (`pin_road`, `load_written`), so a read of the target through its own source gets the table its scan is built from. The target is excluded by catalog and identifier (`written`).
 - `tests.rs` — over a memory catalog wrapped in a load-counting catalog under the guard: a commit through the decorated
   handle moves the state and the epoch; a load older than a commit does not put the older table back (the race
   guard); a plain reload keeps the epoch and a refresh load moves it; a load of another writer's commit (through the

@@ -77,7 +77,9 @@ pub(crate) use target_scan::{
     new_partition_sink, residual_join_key_filter,
 };
 
-use crate::catalog::session_tables::{StatementTables, current_statement, in_statement};
+use crate::catalog::session_tables::{
+    StatementTables, current_statement, in_statement, pin_road, pinned_statement,
+};
 use crate::catalog::uuid_presentation::{convert_uuid_column, presented_arrow_schema};
 #[cfg(test)]
 use crate::write::concurrency::WriteConcurrency;
@@ -124,10 +126,14 @@ async fn execute_merge_inner(
         static LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
         LOCK.lock().await
     };
+    let statement = pinned_statement(
+        Some((catalog, &spec.target)),
+        merge_statement(ctx, catalog, spec),
+    );
     if current_statement().is_some() {
-        return merge_statement(ctx, catalog, spec).await;
+        return statement.await;
     }
-    in_statement(StatementTables::new(), merge_statement(ctx, catalog, spec)).await
+    in_statement(StatementTables::new(), statement).await
 }
 
 async fn merge_statement(
@@ -160,6 +166,7 @@ async fn merge_statement(
     } else {
         table
     };
+    pin_road(catalog, &spec.target, &table);
 
     let write_schema =
         Arc::new(presented_arrow_schema(table.metadata().current_schema()).map_err(iceberg_err)?);
