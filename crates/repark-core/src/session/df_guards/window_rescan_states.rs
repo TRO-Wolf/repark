@@ -1,4 +1,5 @@
 use std::fmt::Debug;
+use std::ops::Range;
 
 use datafusion::common::Result as DataFusionResult;
 
@@ -14,7 +15,46 @@ pub(super) trait Running: Debug + Send + Sync + 'static {
 
     fn flagged(&self) -> bool;
 
-    fn answer(&mut self, kind: Moving, ansi: bool) -> DataFusionResult<Option<f64>>;
+    fn answer(
+        &mut self,
+        kind: Moving,
+        ansi: bool,
+        frame: &Frame<'_, '_>,
+    ) -> DataFusionResult<Option<f64>>;
+}
+
+pub(super) struct Frame<'a, 'b> {
+    pub(super) columns: &'a Columns<'b>,
+    pub(super) range: &'a Range<usize>,
+    pub(super) reversed: bool,
+}
+
+impl Frame<'_, '_> {
+    fn last_two(&self) -> Option<(usize, usize)> {
+        let mut found = [0; 2];
+        let mut count = 0;
+        let mut visit = |row: usize| {
+            if self.columns.valued(row) {
+                found[count] = row;
+                count += 1;
+            }
+            count == 2
+        };
+        if self.reversed {
+            for row in self.range.clone() {
+                if visit(row) {
+                    break;
+                }
+            }
+        } else {
+            for row in self.range.clone().rev() {
+                if visit(row) {
+                    break;
+                }
+            }
+        }
+        (count == 2).then_some((found[0], found[1]))
+    }
 }
 
 #[inline]
@@ -39,6 +79,10 @@ impl Loose {
         } else {
             self.down += sign;
         }
+    }
+
+    fn any(self) -> bool {
+        self.nan != 0 || self.up != 0 || self.down != 0
     }
 
     fn summed(self) -> Option<f64> {
@@ -109,7 +153,12 @@ impl Running for SumState {
         self.flagged != 0
     }
 
-    fn answer(&mut self, kind: Moving, _ansi: bool) -> DataFusionResult<Option<f64>> {
+    fn answer(
+        &mut self,
+        kind: Moving,
+        _ansi: bool,
+        _frame: &Frame<'_, '_>,
+    ) -> DataFusionResult<Option<f64>> {
         if self.rows == 0 {
             return Ok(None);
         }
@@ -173,7 +222,12 @@ impl Running for MomentState {
         self.flagged != 0
     }
 
-    fn answer(&mut self, kind: Moving, _ansi: bool) -> DataFusionResult<Option<f64>> {
+    fn answer(
+        &mut self,
+        kind: Moving,
+        _ansi: bool,
+        _frame: &Frame<'_, '_>,
+    ) -> DataFusionResult<Option<f64>> {
         let rows = self.rows.unsigned_abs();
         let sample = matches!(kind, Moving::VarSamp | Moving::StddevSamp);
         if rows == 0 || (sample && rows == 1) {
@@ -221,14 +275,15 @@ struct PairWork {
     spread_second: Wide,
     spread_cross: Wide,
     lean: Wide,
+    single: Wide,
 }
 
 #[derive(Debug, Default)]
 pub(super) struct PairState {
     rows: i64,
     flagged: i64,
-    loose_first: i64,
-    loose_second: i64,
+    loose_first: Loose,
+    loose_second: Loose,
     squares_first: bool,
     squares_second: bool,
     first: Exact<SUM_CELLS>,
@@ -284,6 +339,53 @@ impl PairState {
         );
     }
 
+    fn side(&mut self, rows: u64, value: f64, total: &Wide) -> i32 {
+        let mut single = Exact::<SUM_CELLS>::default();
+        single.add(value, false);
+        single.wide(SUM_SCALE, &mut self.work.single);
+        self.work.scaled.scaled(&self.work.single, rows);
+        self.work.lean.difference(&self.work.scaled, total);
+        self.work.lean.signum()
+    }
+
+    fn trailing(&mut self, rows: u64, frame: &Frame<'_, '_>) -> f64 {
+        let infinite = self.loose_first.up + self.loose_first.down;
+        if self.loose_first.nan != 0 || self.loose_second.any() || !(1..=2).contains(&infinite) {
+            return f64::NAN;
+        }
+        let Some((last, before)) = frame.last_two() else {
+            return f64::NAN;
+        };
+        let columns = frame.columns;
+        let (left_last, left_before) = (columns.first(last), columns.first(before));
+        let (right_last, right_before) = (columns.second(last), columns.second(before));
+        let sign = |value: f64| if value.is_sign_negative() { -1 } else { 1 };
+        let total = std::mem::take(&mut self.work.second);
+        let entered = if left_last.is_infinite() && left_before.is_finite() && infinite == 1 {
+            sign(left_last) * self.side(rows, right_last, &total)
+        } else if left_before.is_infinite()
+            && ((left_last.is_finite() && infinite == 1)
+                || (left_last.is_infinite() && sign(left_last) != sign(left_before)))
+        {
+            let after = -sign(left_before) * self.side(rows, right_last, &total);
+            let mut single = Exact::<SUM_CELLS>::default();
+            single.add(right_last, false);
+            single.wide(SUM_SCALE, &mut self.work.single);
+            let mut held = Wide::default();
+            held.difference(&total, &self.work.single);
+            let entered = sign(left_before) * self.side(rows - 1, right_before, &held);
+            if entered == after { entered } else { 0 }
+        } else {
+            0
+        };
+        self.work.second = total;
+        if entered == 0 {
+            f64::NAN
+        } else {
+            f64::from(entered) * f64::INFINITY
+        }
+    }
+
     fn intercept(&mut self, rows: u64) -> f64 {
         let work = &mut self.work;
         work.square.product(&work.first, &work.spread_second);
@@ -321,7 +423,7 @@ impl Running for PairState {
                 self.firsts.add_product(first, first, taken);
             }
         } else {
-            self.loose_first += sign;
+            self.loose_first.count(first, sign);
         }
         if second_fine {
             self.second.add(second, taken);
@@ -329,7 +431,7 @@ impl Running for PairState {
                 self.seconds.add_product(second, second, taken);
             }
         } else {
-            self.loose_second += sign;
+            self.loose_second.count(second, sign);
         }
         if first_fine && second_fine {
             self.cross.add_product(second, first, taken);
@@ -339,8 +441,8 @@ impl Running for PairState {
     fn clear(&mut self) {
         self.rows = 0;
         self.flagged = 0;
-        self.loose_first = 0;
-        self.loose_second = 0;
+        self.loose_first = Loose::default();
+        self.loose_second = Loose::default();
         self.first.clear();
         self.second.clear();
         self.firsts.clear();
@@ -352,15 +454,21 @@ impl Running for PairState {
         self.flagged != 0
     }
 
-    fn answer(&mut self, kind: Moving, ansi: bool) -> DataFusionResult<Option<f64>> {
+    fn answer(
+        &mut self,
+        kind: Moving,
+        ansi: bool,
+        frame: &Frame<'_, '_>,
+    ) -> DataFusionResult<Option<f64>> {
         let rows = self.rows.unsigned_abs();
         if rows == 0 || (kind == Moving::Corr && rows < 2) {
             return Ok(None);
         }
-        let loose = self.loose_first != 0 || self.loose_second != 0;
+        let loose = self.loose_first.any() || self.loose_second.any();
         self.first.wide(SUM_SCALE, &mut self.work.first);
         self.second.wide(SUM_SCALE, &mut self.work.second);
-        let flat_second = self.squares_second && self.loose_second == 0 && self.spread_second(rows);
+        let flat_second =
+            self.squares_second && !self.loose_second.any() && self.spread_second(rows);
         if matches!(
             kind,
             Moving::RegrSlope | Moving::RegrIntercept | Moving::RegrR2
@@ -368,12 +476,16 @@ impl Running for PairState {
         {
             return Ok(None);
         }
-        let flat_first = self.squares_first && self.loose_first == 0 && self.spread_first(rows);
+        let flat_first = self.squares_first && !self.loose_first.any() && self.spread_first(rows);
         if kind == Moving::RegrR2 && flat_first {
             return Ok(Some(1.0));
         }
         if loose {
-            return Ok(Some(f64::NAN));
+            return Ok(Some(if kind == Moving::RegrSxy {
+                self.trailing(rows, frame)
+            } else {
+                f64::NAN
+            }));
         }
         if kind == Moving::Corr && (flat_first || flat_second) {
             return divide_by_zero(ansi);

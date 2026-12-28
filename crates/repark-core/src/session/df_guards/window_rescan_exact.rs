@@ -185,6 +185,16 @@ impl Wide {
         self.words.is_empty()
     }
 
+    pub(super) fn signum(&self) -> i32 {
+        if self.is_zero() {
+            0
+        } else if self.negative {
+            -1
+        } else {
+            1
+        }
+    }
+
     pub(super) fn product(&mut self, left: &Wide, right: &Wide) {
         self.words.clear();
         self.words.resize(left.words.len() + right.words.len(), 0);
@@ -460,7 +470,7 @@ impl Scaled {
 
     pub(super) fn value(self) -> f64 {
         if self.mantissa == 0.0 || !self.mantissa.is_finite() {
-            return self.mantissa;
+            return self.mantissa + 0.0;
         }
         if self.exponent > 1023 {
             return f64::INFINITY.copysign(self.mantissa);
@@ -469,9 +479,9 @@ impl Scaled {
             return self.mantissa * power_of_two(self.exponent);
         }
         if self.exponent < -1076 {
-            return 0.0f64.copysign(self.mantissa);
+            return 0.0;
         }
-        self.mantissa * power_of_two(self.exponent + 1022) * power_of_two(-1022)
+        self.mantissa * power_of_two(self.exponent + 1022) * power_of_two(-1022) + 0.0
     }
 }
 

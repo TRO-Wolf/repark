@@ -757,3 +757,170 @@ fn an_answer_in_the_subnormal_range_is_rounded_once() {
         assert_eq!(found.map(f64::to_bits), Some(expected), "{fours}");
     }
 }
+
+const TRAIL_X: [f64; 12] = [3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0, 5.0, 3.0, 5.0, 8.0];
+const LEVEL_X: [f64; 12] = [2.0, 4.0, 3.0, 1.0, 5.0, 9.0, 2.0, 6.0, 5.0, 3.0, 5.0, 8.0];
+
+const SPARK_TRAILING: [(&str, &str, &str, &str); 32] = [
+    ("gap", "d3", "##nn++######", "##nnnn######"),
+    ("gap", "f3", "##+++n######", "##nnnn######"),
+    ("gap", "r3", "#####+++n###", "#####nnnn###"),
+    ("gap", "sh", "nnnnnn######", "nnnnnn######"),
+    ("level", "d3", "nn-#########", "nnn#########"),
+    ("level", "f3", "nnn#########", "nnn#########"),
+    ("level", "r3", "##nnnn######", "##nnnn######"),
+    ("level", "sh", "nnn#########", "nnn#########"),
+    ("lone", "d3", "##nn++######", "##nnnn######"),
+    ("lone", "f3", "##++nn######", "##nnnn######"),
+    ("lone", "r3", "#####++nn###", "#####nnnn###"),
+    ("lone", "sh", "nnnnnn######", "nnnnnn######"),
+    ("neg", "d3", "##nn--######", "##nnnn######"),
+    ("neg", "f3", "##--nn######", "##nnnn######"),
+    ("neg", "r3", "#####--nn###", "#####nnnn###"),
+    ("neg", "sh", "nnnnnn######", "nnnnnn######"),
+    ("pair", "d3", "##nnn++#####", "##nnnnn#####"),
+    ("pair", "f3", "##++nnn#####", "##nnnnn#####"),
+    ("pair", "r3", "#####++nnn##", "#####nnnnn##"),
+    ("pair", "sh", "nnnnnnn#####", "nnnnnnn#####"),
+    ("right", "d3", "##nnnn######", "##nnn-######"),
+    ("right", "f3", "##nnnn######", "##+nnn######"),
+    ("right", "r3", "#####nnnn###", "#####+nnn###"),
+    ("right", "sh", "nnnnnn######", "nnnnnn######"),
+    ("same", "d3", "##nnnn-#####", "##nnnnn#####"),
+    ("same", "f3", "##+nnnn#####", "##nnnnn#####"),
+    ("same", "r3", "#####+nnnn##", "#####nnnnn##"),
+    ("same", "sh", "nnnnnnn#####", "nnnnnnn#####"),
+    ("tail", "d3", "########nnnn", "########nnnn"),
+    ("tail", "f3", "########---n", "########nnnn"),
+    ("tail", "r3", "###########-", "###########n"),
+    ("tail", "sh", "-----------n", "nnnnnnnnnnnn"),
+];
+
+type Trail = (
+    &'static [f64; 12],
+    &'static [(usize, f64)],
+    &'static [(usize, Option<f64>)],
+);
+
+type Span = fn(usize, usize) -> Range<usize>;
+
+fn trail(name: &str) -> (Vec<Option<f64>>, Vec<Option<f64>>) {
+    let (xs, infinite, gaps): Trail = match name {
+        "lone" => (&TRAIL_X, &[(5, f64::INFINITY)], &[]),
+        "neg" => (&TRAIL_X, &[(5, f64::NEG_INFINITY)], &[]),
+        "pair" => (&TRAIL_X, &[(5, f64::INFINITY), (6, f64::NEG_INFINITY)], &[]),
+        "same" => (&TRAIL_X, &[(5, f64::INFINITY), (6, f64::INFINITY)], &[]),
+        "right" => (&TRAIL_X, &[], &[(5, Some(f64::INFINITY))]),
+        "gap" => (&TRAIL_X, &[(5, f64::INFINITY)], &[(6, None)]),
+        "tail" => (&TRAIL_X, &[(11, f64::NEG_INFINITY)], &[]),
+        _ => (&LEVEL_X, &[(2, f64::INFINITY)], &[]),
+    };
+    let mut first: Vec<Option<f64>> = (0..xs.len()).map(|row| Some(row as f64 + 1.0)).collect();
+    let mut second: Vec<Option<f64>> = xs.iter().copied().map(Some).collect();
+    for (row, value) in infinite {
+        first[*row] = Some(*value);
+    }
+    for (row, value) in gaps {
+        second[*row] = *value;
+    }
+    (first, second)
+}
+
+fn classed(answer: Option<f64>) -> char {
+    match answer {
+        None => 'N',
+        Some(value) if value.is_nan() => 'n',
+        Some(f64::INFINITY) => '+',
+        Some(f64::NEG_INFINITY) => '-',
+        Some(_) => '#',
+    }
+}
+
+fn trailed(frame: &str, columns: [&[Option<f64>]; 2], reversed: bool, rebuilt: bool) -> String {
+    let rows = columns[0].len();
+    let (window, span): (WindowFrame, Span) = match frame {
+        "r3" | "d3" => (
+            rows_between(before(3), WindowFrameBound::CurrentRow),
+            |row, _| row.saturating_sub(3)..row + 1,
+        ),
+        "f3" => (
+            rows_between(WindowFrameBound::CurrentRow, after(3)),
+            |row, rows| row..(row + 4).min(rows),
+        ),
+        _ => (
+            rows_between(
+                WindowFrameBound::CurrentRow,
+                WindowFrameBound::Following(ScalarValue::UInt64(None)),
+            ),
+            |row, rows| row..rows,
+        ),
+    };
+    let flipped = frame == "d3" || reversed;
+    let ordered: Vec<ArrayRef> = columns
+        .iter()
+        .map(|column| {
+            let mut column = column.to_vec();
+            if flipped {
+                column.reverse();
+            }
+            optional(&column)
+        })
+        .collect();
+    let mut moving = evaluator::<PairState>(Moving::RegrSxy, false, reversed, &window);
+    let mut found: Vec<char> = (0..rows)
+        .map(|row| {
+            let range = if reversed {
+                let original = span(rows - 1 - row, rows);
+                rows - original.end..rows - original.start
+            } else {
+                span(row, rows)
+            };
+            if rebuilt {
+                moving = evaluator::<PairState>(Moving::RegrSxy, false, reversed, &window);
+            }
+            classed(moving.answer(&ordered, &range).unwrap())
+        })
+        .collect();
+    if flipped {
+        found.reverse();
+    }
+    found.into_iter().collect()
+}
+
+#[test]
+fn a_regr_sxy_whose_first_column_ends_on_an_infinity_answers_sparks_infinity() {
+    for (name, frame, recorded, swapped) in SPARK_TRAILING {
+        let (first, second) = trail(name);
+        for reversed in [false, true] {
+            if reversed && !matches!(frame, "f3" | "sh") {
+                continue;
+            }
+            for rebuilt in [false, true] {
+                assert_eq!(
+                    trailed(frame, [&first, &second], reversed, rebuilt),
+                    recorded,
+                    "{name} {frame} reversed {reversed} rebuilt {rebuilt}"
+                );
+                assert_eq!(
+                    trailed(frame, [&second, &first], reversed, rebuilt),
+                    swapped,
+                    "{name} {frame} swapped, reversed {reversed} rebuilt {rebuilt}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_moment_or_pair_that_rounds_to_zero_answers_positive_zero() {
+    let tiny = f64::from_bits(1);
+    let first = valued(&[0.0, tiny, 0.0]);
+    let second = valued(&[tiny, 0.0, tiny]);
+    let frame = rows_between(before(1), WindowFrameBound::CurrentRow);
+    let mut sxy = evaluator::<PairState>(Moving::RegrSxy, false, false, &frame);
+    let values = [first, second];
+    for (row, span) in [0..1, 0..2, 1..3].into_iter().enumerate() {
+        let found = sxy.answer(&values, &span).unwrap();
+        assert_eq!(found.map(f64::to_bits), Some(0), "row {row}");
+    }
+}

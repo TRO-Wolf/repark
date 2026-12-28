@@ -12,7 +12,7 @@ use datafusion::logical_expr::{
 
 use super::same_columns;
 use super::spark::{Columns, Family, Moving, SPARK_DIGITS_WIDTH, spark_answer};
-use super::states::{MomentState, PairState, Running, SumState};
+use super::states::{Frame, MomentState, PairState, Running, SumState};
 
 pub(super) fn moving_kind(
     aggregate: &AggregateUDF,
@@ -231,7 +231,15 @@ impl<S: Running> MovingEvaluator<S> {
         if self.state.flagged() {
             return spark_answer(self.kind, &columns, range, self.reversed, self.ansi);
         }
-        self.state.answer(self.kind, self.ansi)
+        self.state.answer(
+            self.kind,
+            self.ansi,
+            &Frame {
+                columns: &columns,
+                range,
+                reversed: self.reversed,
+            },
+        )
     }
 
     fn follow(

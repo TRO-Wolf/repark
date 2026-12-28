@@ -22,7 +22,9 @@ EDGE_X = [A, B, A, B, A, B]
 EDGE_Y = [1.0, 2.0, 3.0, 5.0, 4.0, 9.0]
 
 
-def literal(value: float) -> str:
+def literal(value: float | None) -> str:
+    if value is None:
+        return "CAST(NULL AS DOUBLE)"
     if math.isnan(value):
         return "CAST('NaN' AS DOUBLE)"
     if math.isinf(value):
@@ -30,7 +32,7 @@ def literal(value: float) -> str:
     return f"{Decimal(value)}D"
 
 
-def values(columns: list[list[float]], names: str) -> str:
+def values(columns: list[list[float | None]], names: str) -> str:
     body = ", ".join(
         "(" + ", ".join([str(i + 1)] + [literal(column[i]) for column in columns]) + ")"
         for i in range(len(columns[0]))
@@ -42,6 +44,8 @@ EDGE = values([EDGE_X, EDGE_Y], "x, y")
 SPREADLESS = values([[1.0, 1.0, 2.0], [1.0, 2.0, 3.0]], "y, x")
 ABSORBED_X = [1e16] + [1.0] * 64 + [-1e16] + [2.5] * 64
 ABSORBED = values([ABSORBED_X], "x")
+TINY = 2.0**-1074
+UNDERFLOW = values([[0.0, TINY, 0.0], [TINY, 0.0, TINY]], "y, x")
 R1 = "ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW"
 R2 = "ORDER BY i ROWS BETWEEN 2 PRECEDING AND CURRENT ROW"
 R59 = "ORDER BY i ROWS BETWEEN 59 PRECEDING AND CURRENT ROW"
@@ -89,6 +93,36 @@ def probe(context: str, x: str, y: str) -> tuple[list[float], list[float]]:
 
 Call = tuple[str, str]
 Cell = tuple[str, list[Call], str, str]
+TRAIL_X = [3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0, 5.0, 3.0, 5.0, 8.0]
+LEVEL_X = [2.0, 4.0, 3.0, 1.0, 5.0, 9.0, 2.0, 6.0, 5.0, 3.0, 5.0, 8.0]
+TRAILS: dict[str, tuple[list[float], dict[int, float], dict[int, float | None]]] = {
+    "lone": (TRAIL_X, {5: INF}, {}),
+    "neg": (TRAIL_X, {5: -INF}, {}),
+    "pair": (TRAIL_X, {5: INF, 6: -INF}, {}),
+    "same": (TRAIL_X, {5: INF, 6: INF}, {}),
+    "right": (TRAIL_X, {}, {5: INF}),
+    "gap": (TRAIL_X, {5: INF}, {6: None}),
+    "tail": (TRAIL_X, {11: -INF}, {}),
+    "level": (LEVEL_X, {2: INF}, {}),
+}
+TRAIL_FRAMES = {
+    "r3": "ORDER BY i ROWS BETWEEN 3 PRECEDING AND CURRENT ROW",
+    "f3": "ORDER BY i ROWS BETWEEN CURRENT ROW AND 3 FOLLOWING",
+    "d3": "ORDER BY i DESC ROWS BETWEEN 3 PRECEDING AND CURRENT ROW",
+    "sh": "ORDER BY i ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING",
+}
+
+
+def trailing_cells() -> dict[str, Cell]:
+    cells: dict[str, Cell] = {}
+    for name, (xs, ys, gaps) in TRAILS.items():
+        second: list[float | None] = [gaps.get(row, xs[row]) for row in range(len(xs))]
+        first: list[float | None] = [ys.get(row, float(row + 1)) for row in range(len(xs))]
+        source = values([first, second], "y, x")
+        for frame, window in TRAIL_FRAMES.items():
+            calls = [("regr_sxy(y, x)", "sxy"), ("regr_sxy(x, y)", "swapped")]
+            cells[f"trailing/{name}/{frame}"] = ("bar", calls, window, source)
+    return cells
 
 
 def nonfinite_cells() -> dict[str, Cell]:
@@ -127,6 +161,8 @@ CELLS: dict[str, Cell] = {
     "try/float_sum_70": ("exact", [("try_sum(CAST(x AS FLOAT))", "r")], R69, ABSORBED),
     "try/float_avg_70": ("exact", [("try_avg(CAST(x AS FLOAT))", "r")], R69, ABSORBED),
     **nonfinite_cells(),
+    **trailing_cells(),
+    "underflow/sxy": ("bits", [("regr_sxy(y, x)", "sxy")], R1, UNDERFLOW),
 }
 TRIED = ("try_sum(", "try_avg(")
 
