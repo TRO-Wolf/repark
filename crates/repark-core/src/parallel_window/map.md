@@ -59,10 +59,12 @@ provider's cloned state would not be enough. The flag defaults to on; it has no 
 - `exec.rs` — `ParallelWindowExec`. Built from the `WindowAggExec` it replaces: the same input,
   expressions, `PlanProperties`, required ordering (captured from the source node), single
   partition distribution and `maintains_input_order`; `with_new_children` rebuilds through
-  `WindowAggExec::try_new` so the properties stay DataFusion's. **S2a (2026-10-05):** the
+  `WindowAggExec::try_new` so the properties stay DataFusion's, except for the two types the
+  partition-index arm below takes from its coalesce. **S2a (2026-10-05):** the
   `InputOrder::PartitionIndex` arm, built by `from_unordered_coalesce` from a `WindowAggExec`
-  over `CoalescePartitionsExec ← X`: the input is X itself, the plan properties stay the
-  coalesced window's (one output partition), the required input distribution is unspecified,
+  over `CoalescePartitionsExec ← X`: the input is X itself, the plan properties are the
+  coalesced window's (one output partition) with the evaluation and scheduling types of that
+  coalesce, the required input distribution is unspecified,
   there is no required ordering and input order is not maintained; `with_new_children` rebuilds
   the coalesced window around the new child. Execution spawns one `SpawnedTask` per X partition
   that collects it, then joins the tasks **in partition-index order**, so the window sees X's
