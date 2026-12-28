@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime as dt
 import json
 from collections.abc import Iterator
 from pathlib import Path
@@ -646,11 +647,6 @@ def test_f5_lossy_mixed_type_coercion_refuses_before_write_while_exact_widenings
                 "SELECT CAST(9007199254740992.0 AS DOUBLE) AS a",
             ),
             (
-                "SELECT CAST('2024-01-01' AS DATE) AS a UNION ALL "
-                "SELECT CAST('2024-01-01' AS DATE)",
-                "SELECT CAST('2024-01-01 00:00:00' AS TIMESTAMP) AS a",
-            ),
-            (
                 "SELECT named_struct('x', '01') AS a UNION ALL SELECT named_struct('x', '01')",
                 "SELECT named_struct('x', CAST(1 AS INT)) AS a",
             ),
@@ -713,6 +709,16 @@ def test_f5_lossy_mixed_type_coercion_refuses_before_write_while_exact_widenings
                 "(SELECT CAST(1.50 AS DECIMAL(10,2)) AS a)",
                 [(1.5,)],
                 "struct<a:double>",
+            ),
+            *(
+                (
+                    "(SELECT CAST('2024-01-01' AS DATE) AS a UNION ALL "
+                    f"SELECT CAST('2024-01-01' AS DATE)) {op} "
+                    "(SELECT CAST('2024-01-01 00:00:00' AS TIMESTAMP) AS a)",
+                    [(dt.datetime(2024, 1, 1, tzinfo=dt.UTC),)],
+                    "struct<a:timestamp>",
+                )
+                for op in OPS
             ),
         )
         for sql, expected_rows, expected_schema in allowed_cases:

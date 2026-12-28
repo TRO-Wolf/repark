@@ -7,11 +7,15 @@ use datafusion::error::{DataFusionError, Result as DataFusionResult};
 use datafusion::execution::TaskContext;
 use datafusion::logical_expr::JoinType;
 use datafusion::physical_optimizer::PhysicalOptimizerRule;
+use datafusion::physical_plan::coop::CooperativeExec;
 use datafusion::physical_plan::execution_plan::{PlanProperties, reset_plan_states};
+use datafusion::physical_plan::filter::FilterExec;
 use datafusion::physical_plan::joins::NestedLoopJoinExec;
 use datafusion::physical_plan::metrics::MetricsSet;
+use datafusion::physical_plan::projection::ProjectionExec;
 use datafusion::physical_plan::{
-    DisplayAs, DisplayFormatType, ExecutionPlan, ExecutionPlanProperties, SendableRecordBatchStream,
+    DisplayAs, DisplayFormatType, Distribution, ExecutionPlan, ExecutionPlanProperties,
+    SendableRecordBatchStream,
 };
 
 use crate::pool_refusals::{REFUSAL_CONTAINMENT_NOTE, pool_refusal_log};
@@ -106,6 +110,18 @@ impl ExecutionPlan for NljBuildSideExec {
         vec![&self.inner]
     }
 
+    fn required_input_distribution(&self) -> Vec<Distribution> {
+        vec![Distribution::SinglePartition]
+    }
+
+    fn benefits_from_input_partitioning(&self) -> Vec<bool> {
+        vec![false]
+    }
+
+    fn maintains_input_order(&self) -> Vec<bool> {
+        vec![true]
+    }
+
     fn with_new_children(
         self: Arc<Self>,
         children: Vec<Arc<dyn ExecutionPlan>>,
@@ -183,11 +199,12 @@ impl PhysicalOptimizerRule for NljBuildSideReset {
             else {
                 return Ok(Transformed::no(plan));
             };
-            if left.downcast_ref::<NljBuildSideExec>().is_some() {
-                return Ok(Transformed::no(plan));
-            }
-            let wrapped = Arc::new(NljBuildSideExec::new(left, policy)) as Arc<dyn ExecutionPlan>;
-            plan.with_new_children(vec![wrapped, right])
+            let left = match reset_build_side(&left) {
+                Some(reset) if reset.policy == policy => return Ok(Transformed::no(plan)),
+                Some(_) => with_policy(left, policy)?,
+                None => Arc::new(NljBuildSideExec::new(left, policy)) as Arc<dyn ExecutionPlan>,
+            };
+            plan.with_new_children(vec![left, right])
                 .map(Transformed::yes)
         })
         .data()
@@ -200,6 +217,42 @@ impl PhysicalOptimizerRule for NljBuildSideReset {
     fn schema_check(&self) -> bool {
         true
     }
+}
+
+fn reexecutes_statelessly(node: &Arc<dyn ExecutionPlan>) -> bool {
+    node.is::<ProjectionExec>() || node.is::<FilterExec>() || node.is::<CooperativeExec>()
+}
+
+fn reset_build_side(left: &Arc<dyn ExecutionPlan>) -> Option<&NljBuildSideExec> {
+    let mut cursor = left;
+    loop {
+        if let Some(reset) = cursor.downcast_ref::<NljBuildSideExec>() {
+            return Some(reset);
+        }
+        if !reexecutes_statelessly(cursor) {
+            return None;
+        }
+        let [child] = cursor.children().try_into().ok()?;
+        cursor = child;
+    }
+}
+
+fn with_policy(
+    node: Arc<dyn ExecutionPlan>,
+    policy: BuildSidePolicy,
+) -> DataFusionResult<Arc<dyn ExecutionPlan>> {
+    if let Some(reset) = node.downcast_ref::<NljBuildSideExec>() {
+        return Ok(Arc::new(NljBuildSideExec::new(
+            Arc::clone(&reset.inner),
+            policy,
+        )));
+    }
+    let children = node
+        .children()
+        .into_iter()
+        .map(|child| with_policy(Arc::clone(child), policy))
+        .collect::<DataFusionResult<Vec<_>>>()?;
+    node.with_new_children(children)
 }
 
 #[cfg(test)]
@@ -552,5 +605,83 @@ mod tests {
                 "every execute replays the rows"
             );
         }
+    }
+
+    #[test]
+    fn the_wrapper_states_one_partition_and_keeps_its_order() {
+        let wrapped = NljBuildSideExec::new(empty_input(), BuildSidePolicy::Spill);
+        assert!(matches!(
+            wrapped.required_input_distribution().as_slice(),
+            [Distribution::SinglePartition]
+        ));
+        assert_eq!(wrapped.benefits_from_input_partitioning(), vec![false]);
+        assert_eq!(wrapped.maintains_input_order(), vec![true]);
+    }
+
+    fn projected(input: Arc<dyn ExecutionPlan>) -> Arc<dyn ExecutionPlan> {
+        let column: Arc<dyn datafusion::physical_expr::PhysicalExpr> =
+            Arc::new(datafusion::physical_expr::expressions::Column::new("id", 0));
+        Arc::new(
+            ProjectionExec::try_new(
+                vec![datafusion::physical_plan::projection::ProjectionExpr {
+                    expr: column,
+                    alias: "id".to_string(),
+                }],
+                input,
+            )
+            .expect("a projection of the one column builds"),
+        )
+    }
+
+    fn join_over(left: Arc<dyn ExecutionPlan>, join_type: JoinType) -> Arc<dyn ExecutionPlan> {
+        Arc::new(
+            NestedLoopJoinExec::try_new(left, empty_input(), None, &join_type, None)
+                .expect("a filter-free nested-loop join builds"),
+        )
+    }
+
+    #[test]
+    fn the_rule_recognises_a_reset_build_side_under_a_projection() {
+        let reset = Arc::new(NljBuildSideExec::new(empty_input(), BuildSidePolicy::Spill));
+        let plan = join_over(projected(reset), JoinType::Inner);
+        let rewritten = NljBuildSideReset
+            .optimize(Arc::clone(&plan), &ConfigOptions::new())
+            .expect("the rule applies");
+        assert!(
+            Arc::ptr_eq(&rewritten, &plan),
+            "a build side already reset below a projection is not wrapped again"
+        );
+    }
+
+    #[test]
+    fn the_rule_refreshes_a_policy_the_join_no_longer_asks_for() {
+        let stale = Arc::new(NljBuildSideExec::new(empty_input(), BuildSidePolicy::Spill));
+        let schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int32, true)]));
+        let empty: Vec<Vec<arrow::array::RecordBatch>> = vec![Vec::new(); 4];
+        let right =
+            datafusion::physical_plan::test::TestMemoryExec::try_new_exec(&empty, schema, None)
+                .expect("a four-partition right side builds");
+        let plan: Arc<dyn ExecutionPlan> = Arc::new(
+            NestedLoopJoinExec::try_new(projected(stale), right, None, &JoinType::Left, None)
+                .expect("a left nested-loop join builds"),
+        );
+        let rewritten = NljBuildSideReset
+            .optimize(plan, &ConfigOptions::new())
+            .expect("the rule applies");
+        let join = rewritten
+            .downcast_ref::<NestedLoopJoinExec>()
+            .expect("the join survives the rule");
+        let projection = join.children()[0]
+            .downcast_ref::<ProjectionExec>()
+            .expect("the projection above the wrapper stays");
+        let wrapper = projection
+            .input()
+            .downcast_ref::<NljBuildSideExec>()
+            .expect("the wrapper stays one wrapper");
+        assert_eq!(wrapper.policy(), BuildSidePolicy::RefuseFallback);
+        assert!(
+            wrapper.inner.downcast_ref::<NljBuildSideExec>().is_none(),
+            "the refreshed wrapper wraps no wrapper"
+        );
     }
 }

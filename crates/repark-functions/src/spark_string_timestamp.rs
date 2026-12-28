@@ -36,19 +36,61 @@ pub(crate) fn string_to_timestamp_micros(
     instant::instant_micros(&parsed, zone, now)
 }
 
+#[must_use]
+pub(crate) fn string_to_wall_micros(text: &str) -> Option<i64> {
+    let parsed = grammar::parse_timestamp_string(text)?;
+    if parsed.just_time {
+        return None;
+    }
+    if let Some(zone_id) = parsed.zone {
+        zone::spark_zone_id(zone_id)?;
+    }
+    let wall = SparkZone::Offset(chrono::FixedOffset::east_opt(0)?);
+    instant::instant_micros(&parsed, wall, Utc::now())
+}
+
 fn spark_sql_string_value(text: &str) -> String {
     format!("'{}'", text.replace('\\', "\\\\").replace('\'', "\\'"))
 }
 
-#[must_use]
-pub(crate) fn cast_invalid_input_timestamp(text: &str) -> DataFusionError {
+fn cast_invalid_input(text: &str, target: &str) -> DataFusionError {
     DataFusionError::Execution(format!(
         "[CAST_INVALID_INPUT] The value {} of the type \"STRING\" cannot be cast to \
-         \"TIMESTAMP\" because it is malformed. Correct the value as per the syntax, or change \
+         \"{target}\" because it is malformed. Correct the value as per the syntax, or change \
          its target type. Use `try_cast` to tolerate malformed input and return NULL instead. \
          SQLSTATE: 22018",
         spark_sql_string_value(text)
     ))
+}
+
+#[must_use]
+pub(crate) fn cast_invalid_input_timestamp(text: &str) -> DataFusionError {
+    cast_invalid_input(text, "TIMESTAMP")
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub(crate) fn cast_strings_to_walls(
+    strings: &ArrayRef,
+    failure: StringCastFailure,
+) -> Result<ArrayRef> {
+    let texts = cast(strings.as_ref(), &DataType::Utf8)?;
+    let texts = texts.as_string::<i32>();
+    let mut builder = TimestampMicrosecondArray::builder(texts.len());
+    for row in 0..texts.len() {
+        if texts.is_null(row) {
+            builder.append_null();
+            continue;
+        }
+        let text = texts.value(row);
+        match string_to_wall_micros(text) {
+            Some(micros) => builder.append_value(micros),
+            None if failure == StringCastFailure::Raise => {
+                return Err(cast_invalid_input(text, "TIMESTAMP_NTZ"));
+            }
+            None => builder.append_null(),
+        }
+    }
+    Ok(Arc::new(builder.finish()))
 }
 
 #[must_use]

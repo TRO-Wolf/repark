@@ -56,6 +56,13 @@ impl SqlDialect for AnsiDialect {
                     .clone(),
             );
         }
+        for safe in [false, true] {
+            ctx.register_udf(
+                repark_functions::timestamp_ns_cast::nested_timestamp_ns_cast_udf(safe)
+                    .as_ref()
+                    .clone(),
+            );
+        }
     }
 
     async fn execute(

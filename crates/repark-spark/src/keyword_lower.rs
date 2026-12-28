@@ -158,6 +158,15 @@ pub(crate) fn lower_spark_keywords(statement: &mut Statement) {
     let _ = statement.visit(&mut KeywordLower);
 }
 
+pub fn lower_fragment_timestamp_ntz_casts<T: VisitMut>(node: &mut T) {
+    ntz_cast_lower::lower_fragment_ntz_casts(node);
+}
+
+#[must_use]
+pub fn respell_ntz_session_timestamps(sql: &str, keep_verbatim: bool) -> Option<String> {
+    ntz_cast_lower::respell_session_timestamps(sql, keep_verbatim)
+}
+
 struct TimestampNsCastLower {
     empty_maps: bool,
 }

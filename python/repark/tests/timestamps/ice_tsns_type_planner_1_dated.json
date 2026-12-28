@@ -1254,42 +1254,6 @@
    "owner": "H5 residue: a shape outside amendment 1's position table",
    "class": "residue"
   },
-  "position|nvl2|null|ns|America/New_York": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
-  "position|nvl2|null|ns|Asia/Kolkata": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
-  "position|nvl2|null|ns|UTC": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
-  "position|nvl2|null|tzns|America/New_York": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
-  "position|nvl2|null|tzns|Asia/Kolkata": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
-  "position|nvl2|null|tzns|UTC": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
   "position|nvl2|ts|ns|America/New_York": {
    "date": "2026-10-15",
    "ruling": "93",

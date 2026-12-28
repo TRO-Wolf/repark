@@ -1164,8 +1164,7 @@ scalars live under [`try_invert/`](try_invert/map.md).
   refusal text must not move. The kernel has one argument again: the nested form of folds 1 and 2
   (`timestamp_ns_cast/nested.rs`, `lineage.rs`, and `narrow.rs`, which only held a move) was
   removed by the split, and a nested `timestamp_ns` leaf is refused before any store by
-  `repark-iceberg/src/write/nested_ns_gate.rs`. Fold 1 changed this file without a line here,
-  which is what the map lockstep guard of the pull request reported once main was merged in.
+  `repark-iceberg/src/write/nested_ns_gate.rs`. This branch adds a new `timestamp_ns_cast/nested.rs` with the same name: a nested cast UDF.
 - `timestamp_ns_cast.rs` — **ICE-TSNS-SQL-1 (2026-09-17):** the embedded Spark-door casts
   `__repark_cast_timestamp_ns__` (→ `Timestamp(ns)`) and `__repark_cast_timestamptz_ns__`
   (→ `Timestamp(ns, "UTC")`), registered through `instant_ts::functions()` and reached only
