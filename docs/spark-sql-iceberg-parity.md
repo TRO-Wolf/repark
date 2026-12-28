@@ -2718,6 +2718,44 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
   Spark's multiset answer
   ([card](../task/roadmap/mid-term/sql-setop-all-multiset-1-card-2026-11-12.md)).
 
+### 2.9 DataFusion statement forms on the Spark door
+
+#### SPARK-DOOR-WITH-ORDER-1 — a key without a placement in `CREATE EXTERNAL TABLE … WITH ORDER` keeps DataFusion's placement on the Spark door — **DECLARED 2026-12-27 (NP1)**
+
+- **repark** — The Spark door accepts DataFusion's `CREATE EXTERNAL TABLE … WITH ORDER (k)`, a
+  declaration that the files are already sorted. It is reachable at default settings for `s3://` and
+  `s3a://` locations; a local location needs `repark.sql.allowLocalFilesystemDDL = true`. A key that
+  states no `NULLS FIRST` or `NULLS LAST` means what it meant before NP1, DataFusion's `nulls_max`:
+  `WITH ORDER (k)` and `WITH ORDER (k ASC)` declare `k ASC NULLS LAST`, and `WITH ORDER (k DESC)`
+  declares `k DESC NULLS FIRST`. It is the one bare key on the Spark door that does not take Spark's
+  rule (NULL first ascending, last descending): the door plans this statement with DataFusion's
+  default and does not change its text, so a refusal of it quotes only the user's words. A placement
+  that is written is taken as written. The door trusts the declaration and does not check the files.
+  A query whose `ORDER BY` the declaration satisfies is not sorted again, so a declaration that the
+  files do not hold gives the files' order. Over a file holding `[1, 2, 3, NULL, NULL]` declared
+  `WITH ORDER (k)`, `ORDER BY k` sorts to `[NULL, NULL, 1, 2, 3]` and `ORDER BY k NULLS LAST` answers
+  the file's order, which is sorted. Over a file holding `[NULL, NULL, 1, 2, 3]` declared
+  `WITH ORDER (k)`, `ORDER BY k NULLS LAST` answers the file's order; declare it
+  `WITH ORDER (k ASC NULLS FIRST)` instead, as for a file the door's own `COPY … ORDER BY k` writes.
+  The native `repark.sql()` door keeps DataFusion's `nulls_max`. On the Spark door the session places
+  every other bare key through DataFusion's `sql_parser.default_null_ordering = 'nulls_min'`. A `SET`,
+  `RESET` or `spark.conf.set` that gives the key another value is refused by name; the door applies
+  the statement to a copy of the session's options to see, so a sub-key that DataFusion applies to
+  the key, such as `default_null_ordering.x`, is refused too. A builder value of the key, in any
+  spelling, is dropped, and `spark.conf.get` answers `nulls_min`.
+- **Apache Spark** — Spark's grammar has no `WITH ORDER` clause: the statement fails with
+  `[PARSE_SYNTAX_ERROR] Syntax error at or near end of input` (`42601`). *(oracle: recorded — live
+  PySpark 4.1.2 with Iceberg 1.11.0 `local[2]`, 2026-12-27, both files above.)*
+- **Pin** —
+  `python/repark/tests/writes/test_spark_door_null_placement_1.py::test_a_with_order_key_without_a_placement_keeps_its_meaning_from_before`,
+  the three `test_a_create_external_table_refusal_quotes_*` pins of that file,
+  `crates/repark-spark/tests/unit/merge_null_order.rs::with_order_plans_a_key_without_a_placement_as_datafusion_does`
+  and `a_bare_with_order_over_a_file_sorted_nulls_last_is_sorted_for_either_placement`.
+- **Rationale** — DECLARED. The statement is a DataFusion form Spark does not have. A declaration
+  written before NP1 keeps its meaning (the ruling on NP1's review, F2), so files sorted with NULL
+  last answer sorted as they did. Whether the door should check a declaration against its files is
+  not decided.
+
 ## 3. Identifier resolution (DECLARED)
 
 ### ID-1 — quoted identifiers stay exact on the ANSI door, fold on the Spark door

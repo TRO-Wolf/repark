@@ -11,7 +11,7 @@ that module's child. See [../map.md](../map.md).
 
 ## Contents
 
-- `main.rs` — one `mod` line per module: `ansi_nested_ddl_oracle`, `ansi_update_subquery_refusal`, `cross_door`, `cross_door_int_overflow`, `empty_dml_shared_guard`, `eqdel_dropped_key_door`, `ice_tsns_type_planner_1_lattice`, `idless_toplevel_door`, `map_struct_key_subscript`, `map_struct_key_subscript_2`, `session_timestamp_type_ansi_door`, `session_timezone_ansi_door`, `setop_reorder_common`, `signed_zero_dml`, `staged_publish_cleanup`, `struct_setop_recursive_kind`, `struct_setop_reorder_refusal`, `struct_setop_reorder_refusal_delta2`, `struct_setop_type_family_1`, `ta_toll`, `timestamp_cast_ansi_door`, `write_door_native`.
+- `main.rs` — one `mod` line per module: `ansi_nested_ddl_oracle`, `ansi_update_subquery_refusal`, `cross_door`, `cross_door_int_overflow`, `empty_dml_shared_guard`, `eqdel_dropped_key_door`, `ice_tsns_type_planner_1_lattice`, `idless_toplevel_door`, `map_struct_key_subscript`, `map_struct_key_subscript_2`, `null_placement_door`, `session_timestamp_type_ansi_door`, `session_timezone_ansi_door`, `setop_reorder_common`, `signed_zero_dml`, `staged_publish_cleanup`, `struct_setop_recursive_kind`, `struct_setop_reorder_refusal`, `struct_setop_reorder_refusal_delta2`, `struct_setop_type_family_1`, `ta_toll`, `timestamp_cast_ansi_door`, `write_door_native`.
 
 - [struct_setop_reorder_refusal.rs](struct_setop_reorder_refusal.rs), [setop_reorder_common/](setop_reorder_common/map.md), [struct_setop_reorder_refusal_delta2.rs](struct_setop_reorder_refusal_delta2.rs), [struct_setop_type_family_1.rs](struct_setop_type_family_1.rs) — **STRUCT-SETOP-REORDER-REFUSAL-1 (2026-11-08):** the domain-table suite, ANSI/DataFusion/Spark on v2-cow (reordered operands refuse, controls answer, refusals persist nothing): four tests, shared harness (module-level `dead_code` allow: subset use per target).
   Delta #2 (2026-11-09), native+ANSI read/insert: NULL-first unions, views, PREPARE, recursive CTE, row 12 (`STRUCT-SETOP-USER-CAST-OVERREFUSAL-1`), join-cast control, `STRUCT-USER-CAST-POSITIONAL-1_divergence`.
@@ -149,6 +149,8 @@ that module's child. See [../map.md](../map.md).
   both table modes (38 cells, `Star` not on the native door), one clock read per statement, an
   unheld Iceberg source read at one snapshot per pass on a session with a small memory bound, and
   a temp view replaced after an inner view was made, over SQL and DataFrame inner views.
+
+- `null_placement_door.rs` — one test, `a_spark_door_session_built_as_a_user_builds_it_places_and_stores_null_as_spark`: a Spark door session built as a user builds it (`SparkDialect` and `SparkExtension`) refuses a sub-key `SET` of the NULL-placement key by name, places NULL first in an ascending sort and last in a descending one, keeps the first two rows of an `INSERT … ORDER BY k LIMIT 2` in that order, and a native ANSI session keeps DataFusion's placement (NULL last).
 
 ## Pointers
 

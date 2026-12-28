@@ -1,0 +1,1300 @@
+{
+ "stored.create_cluster_by": {
+  "files": null,
+  "rows": null,
+  "sort": null,
+  "steps": [
+   "refused",
+   "refused"
+  ]
+ },
+ "stored.create_sorted_by": {
+  "files": null,
+  "rows": null,
+  "sort": null,
+  "steps": [
+   "refused",
+   "refused"
+  ]
+ },
+ "stored.ctas_order_by": {
+  "files": {
+   "ordered": [],
+   "unordered": [
+    null,
+    null,
+    10,
+    20,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 0,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    }
+   ]
+  },
+  "steps": [
+   "ok"
+  ]
+ },
+ "stored.rdf_asc_nl": {
+  "files": {
+   "ordered": [],
+   "unordered": [
+    null,
+    null,
+    null,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 0,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.rdf_bare": {
+  "files": {
+   "ordered": [],
+   "unordered": [
+    null,
+    null,
+    null,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 0,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.rdf_desc": {
+  "files": {
+   "ordered": [],
+   "unordered": [
+    null,
+    null,
+    null,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 0,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.rdf_desc_nf": {
+  "files": {
+   "ordered": [],
+   "unordered": [
+    null,
+    null,
+    null,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 0,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.rdf_table": {
+  "files": {
+   "ordered": [
+    [
+     1,
+     [
+      null,
+      null,
+      null,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30
+     ]
+    ]
+   ],
+   "unordered": []
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 1,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    },
+    {
+     "fields": [
+      [
+       "k",
+       "identity",
+       "asc",
+       "nulls-first"
+      ]
+     ],
+     "order-id": 1
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.wo_asc": {
+  "files": {
+   "ordered": [
+    [
+     1,
+     [
+      null,
+      5,
+      15,
+      25
+     ]
+    ]
+   ],
+   "unordered": [
+    null,
+    null,
+    10,
+    20,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 1,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    },
+    {
+     "fields": [
+      [
+       "k",
+       "identity",
+       "asc",
+       "nulls-first"
+      ]
+     ],
+     "order-id": 1
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.wo_asc_nl": {
+  "files": {
+   "ordered": [
+    [
+     1,
+     [
+      5,
+      15,
+      25,
+      null
+     ]
+    ]
+   ],
+   "unordered": [
+    null,
+    null,
+    10,
+    20,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 1,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    },
+    {
+     "fields": [
+      [
+       "k",
+       "identity",
+       "asc",
+       "nulls-last"
+      ]
+     ],
+     "order-id": 1
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.wo_bare": {
+  "files": {
+   "ordered": [
+    [
+     1,
+     [
+      null,
+      5,
+      15,
+      25
+     ]
+    ]
+   ],
+   "unordered": [
+    null,
+    null,
+    10,
+    20,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 1,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    },
+    {
+     "fields": [
+      [
+       "k",
+       "identity",
+       "asc",
+       "nulls-first"
+      ]
+     ],
+     "order-id": 1
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.wo_desc": {
+  "files": {
+   "ordered": [
+    [
+     1,
+     [
+      25,
+      15,
+      5,
+      null
+     ]
+    ]
+   ],
+   "unordered": [
+    null,
+    null,
+    10,
+    20,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 1,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    },
+    {
+     "fields": [
+      [
+       "k",
+       "identity",
+       "desc",
+       "nulls-last"
+      ]
+     ],
+     "order-id": 1
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.wo_desc_nf": {
+  "files": {
+   "ordered": [
+    [
+     1,
+     [
+      null,
+      25,
+      15,
+      5
+     ]
+    ]
+   ],
+   "unordered": [
+    null,
+    null,
+    10,
+    20,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 1,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    },
+    {
+     "fields": [
+      [
+       "k",
+       "identity",
+       "desc",
+       "nulls-first"
+      ]
+     ],
+     "order-id": 1
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.wo_local": {
+  "files": {
+   "ordered": [
+    [
+     1,
+     [
+      null,
+      5,
+      15,
+      25
+     ]
+    ]
+   ],
+   "unordered": [
+    null,
+    null,
+    10,
+    20,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 1,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    },
+    {
+     "fields": [
+      [
+       "k",
+       "identity",
+       "asc",
+       "nulls-first"
+      ]
+     ],
+     "order-id": 1
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.wo_transform": {
+  "files": {
+   "ordered": [
+    [
+     1,
+     [
+      null,
+      25,
+      15,
+      5
+     ]
+    ]
+   ],
+   "unordered": [
+    null,
+    null,
+    10,
+    20,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 1,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    },
+    {
+     "fields": [
+      [
+       "id",
+       "bucket[4]",
+       "asc",
+       "nulls-first"
+      ],
+      [
+       "k",
+       "identity",
+       "desc",
+       "nulls-last"
+      ]
+     ],
+     "order-id": 1
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "stored.wo_two": {
+  "files": {
+   "ordered": [
+    [
+     1,
+     [
+      null,
+      5,
+      15,
+      25
+     ]
+    ]
+   ],
+   "unordered": [
+    null,
+    null,
+    10,
+    20,
+    30
+   ]
+  },
+  "rows": [
+   [
+    "1",
+    "30",
+    "a"
+   ],
+   [
+    "2",
+    null,
+    "b"
+   ],
+   [
+    "3",
+    "10",
+    null
+   ],
+   [
+    "4",
+    "20",
+    "d"
+   ],
+   [
+    "5",
+    null,
+    "e"
+   ],
+   [
+    "6",
+    null,
+    "f"
+   ],
+   [
+    "7",
+    "15",
+    "g"
+   ],
+   [
+    "8",
+    "5",
+    null
+   ],
+   [
+    "9",
+    "25",
+    "i"
+   ]
+  ],
+  "sort": {
+   "default-sort-order-id": 1,
+   "sort-orders": [
+    {
+     "fields": [],
+     "order-id": 0
+    },
+    {
+     "fields": [
+      [
+       "k",
+       "identity",
+       "asc",
+       "nulls-first"
+      ],
+      [
+       "s",
+       "identity",
+       "desc",
+       "nulls-last"
+      ]
+     ],
+     "order-id": 1
+    }
+   ]
+  },
+  "steps": [
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "view-road.alter-view.window": {
+  "answer": [
+   [
+    "1",
+    "1"
+   ],
+   [
+    "2",
+    "2"
+   ],
+   [
+    "3",
+    "3"
+   ],
+   [
+    "4",
+    "4"
+   ]
+  ]
+ },
+ "view-road.cache-table.top-n": {
+  "answer": [
+   [
+    "1"
+   ],
+   [
+    "2"
+   ]
+  ]
+ },
+ "view-road.temp-view.top-n-desc": {
+  "answer": [
+   [
+    "3"
+   ],
+   [
+    "4"
+   ]
+  ]
+ },
+ "view-road.view.top-n": {
+  "answer": [
+   [
+    "1"
+   ],
+   [
+    "2"
+   ]
+  ]
+ }
+}
