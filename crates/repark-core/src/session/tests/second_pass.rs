@@ -1,20 +1,35 @@
+use std::fmt;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
+use async_trait::async_trait;
 use datafusion::arrow::array::{Int64Array, RecordBatch};
-use datafusion::arrow::datatypes::{DataType, Field, Schema};
+use datafusion::arrow::datatypes::{DataType, Field, Schema, SchemaRef};
 use datafusion::arrow::util::display::array_value_to_string;
+use datafusion::catalog::{Session, TableProvider};
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::dataframe::DataFrameWriteOptions;
-use datafusion::datasource::MemTable;
-use datafusion::physical_plan::{ExecutionPlan, ExecutionPlanProperties, collect, displayable};
+use datafusion::datasource::{MemTable, TableType};
+use datafusion::error::Result;
+use datafusion::execution::TaskContext;
+use datafusion::logical_expr::Expr;
+use datafusion::physical_expr::EquivalenceProperties;
+use datafusion::physical_plan::execution_plan::{
+    Boundedness, EmissionType, PlanProperties, SchedulingType,
+};
+use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
+use datafusion::physical_plan::{
+    DisplayAs, DisplayFormatType, ExecutionPlan, ExecutionPlanProperties, Partitioning,
+    SendableRecordBatchStream, collect, displayable,
+};
 use datafusion::physical_planner::DefaultPhysicalPlanner;
 use datafusion::prelude::{ParquetReadOptions, SessionContext};
 use tempfile::TempDir;
 
 use crate::{ReparkSession, apply_stack};
 
-const HELD: [(&str, &str, &str); 8] = [
+const HELD: [(&str, &str, &str); 10] = [
     (
         "a scalar subquery",
         "SELECT id, (SELECT max(id) FROM t16) AS m FROM t16",
@@ -53,8 +68,19 @@ const HELD: [(&str, &str, &str); 8] = [
         "ParallelWindowExec",
     ),
     (
+        "an unordered window over a scan that does not yield by itself",
+        "SELECT id, first_value(id) OVER () AS f, last_value(id) OVER () AS l, \
+         nth_value(id, 20000) OVER () AS n FROM u4",
+        "ParallelWindowExec",
+    ),
+    (
         "two windows over one partition, projected",
         "SELECT first_value(id) OVER () + 1 AS f, last_value(id) OVER () * 2 AS l FROM t4",
+        "ParallelProjectionExec",
+    ),
+    (
+        "two windows over a scan that does not yield by itself, projected",
+        "SELECT first_value(id) OVER () + 1 AS f, last_value(id) OVER () * 2 AS l FROM u4",
         "ParallelProjectionExec",
     ),
 ];
@@ -95,23 +121,139 @@ async fn written(context: &SessionContext, dir: &Path, name: &str, files: i64, r
         .unwrap_or_else(|error| panic!("{name}: {error}"));
 }
 
-fn held_in_memory(context: &SessionContext, name: &str, parts: i64, rows: i64) {
+#[derive(Debug, Default)]
+struct Watch {
+    ticks: AtomicUsize,
+    spans: Mutex<Vec<(usize, usize)>>,
+}
+
+#[derive(Debug)]
+struct Uncooperative {
+    partitions: Vec<Vec<RecordBatch>>,
+    watch: Option<Arc<Watch>>,
+    properties: Arc<PlanProperties>,
+}
+
+impl DisplayAs for Uncooperative {
+    fn fmt_as(&self, _: DisplayFormatType, formatter: &mut fmt::Formatter) -> fmt::Result {
+        write!(formatter, "Uncooperative")
+    }
+}
+
+impl ExecutionPlan for Uncooperative {
+    fn name(&self) -> &'static str {
+        "Uncooperative"
+    }
+
+    fn properties(&self) -> &Arc<PlanProperties> {
+        &self.properties
+    }
+
+    fn children(&self) -> Vec<&Arc<dyn ExecutionPlan>> {
+        Vec::new()
+    }
+
+    fn with_new_children(
+        self: Arc<Self>,
+        _: Vec<Arc<dyn ExecutionPlan>>,
+    ) -> Result<Arc<dyn ExecutionPlan>> {
+        Ok(self)
+    }
+
+    fn execute(&self, partition: usize, _: Arc<TaskContext>) -> Result<SendableRecordBatchStream> {
+        let batches = self.partitions.get(partition).cloned().unwrap_or_default();
+        let last = batches.len().saturating_sub(1);
+        let watch = self.watch.clone();
+        let mut first = 0;
+        let read = batches.into_iter().enumerate().map(move |(index, batch)| {
+            if let Some(watch) = &watch {
+                let now = watch.ticks.load(Ordering::SeqCst);
+                if index == 0 {
+                    first = now;
+                }
+                if index == last {
+                    watch
+                        .spans
+                        .lock()
+                        .unwrap_or_else(|error| panic!("spans: {error}"))
+                        .push((first, now));
+                }
+            }
+            Ok(batch)
+        });
+        Ok(Box::pin(RecordBatchStreamAdapter::new(
+            Arc::clone(self.properties.eq_properties.schema()),
+            futures::stream::iter(read),
+        )))
+    }
+}
+
+#[derive(Debug)]
+struct UncooperativeTable {
+    schema: SchemaRef,
+    partitions: Vec<Vec<RecordBatch>>,
+    watch: Option<Arc<Watch>>,
+}
+
+#[async_trait]
+impl TableProvider for UncooperativeTable {
+    fn schema(&self) -> SchemaRef {
+        Arc::clone(&self.schema)
+    }
+
+    fn table_type(&self) -> TableType {
+        TableType::Base
+    }
+
+    async fn scan(
+        &self,
+        _: &dyn Session,
+        projection: Option<&Vec<usize>>,
+        _: &[Expr],
+        _: Option<usize>,
+    ) -> Result<Arc<dyn ExecutionPlan>> {
+        let columns: Vec<usize> = projection
+            .cloned()
+            .unwrap_or_else(|| (0..self.schema.fields().len()).collect());
+        let schema = Arc::new(self.schema.project(&columns)?);
+        let mut partitions = Vec::with_capacity(self.partitions.len());
+        for batches in &self.partitions {
+            let mut projected = Vec::with_capacity(batches.len());
+            for batch in batches {
+                projected.push(batch.project(&columns)?);
+            }
+            partitions.push(projected);
+        }
+        let properties = PlanProperties::new(
+            EquivalenceProperties::new(schema),
+            Partitioning::UnknownPartitioning(partitions.len()),
+            EmissionType::Incremental,
+            Boundedness::Bounded,
+        )
+        .with_scheduling_type(SchedulingType::NonCooperative);
+        Ok(Arc::new(Uncooperative {
+            partitions,
+            watch: self.watch.clone(),
+            properties: Arc::new(properties),
+        }))
+    }
+}
+
+fn numbered(parts: i64, batches: i64, rows: i64) -> (SchemaRef, Vec<Vec<RecordBatch>>) {
     let schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int64, false)]));
     let partitions = (0..parts)
         .map(|part| {
-            let low = part * rows + 1;
-            let ids = Int64Array::from_iter_values(low..low + rows);
-            vec![
-                RecordBatch::try_new(Arc::clone(&schema), vec![Arc::new(ids)])
-                    .unwrap_or_else(|error| panic!("{name}: {error}")),
-            ]
+            (0..batches)
+                .map(|batch| {
+                    let low = (part * batches + batch) * rows + 1;
+                    let ids = Int64Array::from_iter_values(low..low + rows);
+                    RecordBatch::try_new(Arc::clone(&schema), vec![Arc::new(ids)])
+                        .unwrap_or_else(|error| panic!("numbered: {error}"))
+                })
+                .collect()
         })
         .collect();
-    let table =
-        MemTable::try_new(schema, partitions).unwrap_or_else(|error| panic!("{name}: {error}"));
-    context
-        .register_table(name, Arc::new(table))
-        .unwrap_or_else(|error| panic!("{name}: {error}"));
+    (schema, partitions)
 }
 
 async fn sources() -> Sources {
@@ -122,7 +264,22 @@ async fn sources() -> Sources {
     let files = tempfile::tempdir().unwrap_or_else(|error| panic!("files: {error}"));
     written(session.context(), files.path(), "t16", 16, 2).await;
     written(session.context(), files.path(), "t4", 4, 20_000).await;
-    held_in_memory(session.context(), "m4", 4, 20_000);
+    let context = session.context();
+    let (schema, partitions) = numbered(4, 1, 20_000);
+    let held = MemTable::try_new(schema, partitions).unwrap_or_else(|error| panic!("m4: {error}"));
+    let (schema, partitions) = numbered(4, 200, 100);
+    let unheld = UncooperativeTable {
+        schema,
+        partitions,
+        watch: None,
+    };
+    let tables: [(&str, Arc<dyn TableProvider>); 2] =
+        [("m4", Arc::new(held)), ("u4", Arc::new(unheld))];
+    for (name, table) in tables {
+        context
+            .register_table(name, table)
+            .unwrap_or_else(|error| panic!("{name}: {error}"));
+    }
     Sources {
         session,
         _files: files,
@@ -199,15 +356,76 @@ async fn a_second_pass_keeps_the_plan_and_the_answer_of_each_operator_of_reparks
             holds(&first, operator),
             "{name}: the first pass makes {operator}"
         );
-        let second = second_pass(context, Arc::clone(&first));
-        assert_eq!(
-            text(&second),
-            text(&first),
-            "{name}: a second pass changes the plan"
-        );
         let once = rows(context, planned(context, sql).await).await;
-        let twice = rows(context, second_pass(context, planned(context, sql).await)).await;
-        assert_eq!(twice, once, "{name}: a second pass changes the answer");
+        let mut again = Arc::clone(&first);
+        for pass in 2..=3 {
+            again = second_pass(context, again);
+            assert_eq!(
+                text(&again),
+                text(&first),
+                "{name}: pass {pass} changes the plan"
+            );
+            let mut fresh = planned(context, sql).await;
+            for _ in 1..pass {
+                fresh = second_pass(context, fresh);
+            }
+            assert_eq!(
+                rows(context, fresh).await,
+                once,
+                "{name}: pass {pass} changes the answer"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_window_lets_other_tasks_run_while_it_reads_a_scan_that_does_not_yield() {
+    let sources = sources().await;
+    let context = sources.session.context();
+    let watch = Arc::new(Watch::default());
+    let (schema, partitions) = numbered(2, 1000, 1);
+    let table = UncooperativeTable {
+        schema,
+        partitions,
+        watch: Some(Arc::clone(&watch)),
+    };
+    context
+        .register_table("y2", Arc::new(table))
+        .unwrap_or_else(|error| panic!("y2: {error}"));
+    let sql = "SELECT id, first_value(id) OVER () AS f, last_value(id) OVER () AS l FROM y2";
+    let plan = planned(context, sql).await;
+    assert!(
+        holds(&plan, "ParallelWindowExec"),
+        "the first pass makes ParallelWindowExec"
+    );
+    let done = Arc::new(AtomicBool::new(false));
+    let ticker = tokio::spawn({
+        let watch = Arc::clone(&watch);
+        let done = Arc::clone(&done);
+        async move {
+            while !done.load(Ordering::SeqCst) {
+                watch.ticks.fetch_add(1, Ordering::SeqCst);
+                tokio::task::yield_now().await;
+            }
+        }
+    });
+    let answer = rows(context, plan).await;
+    done.store(true, Ordering::SeqCst);
+    ticker
+        .await
+        .unwrap_or_else(|error| panic!("ticker: {error}"));
+    assert_eq!(answer.len(), 2000, "the window reads every row");
+    let spans = watch
+        .spans
+        .lock()
+        .unwrap_or_else(|error| panic!("spans: {error}"))
+        .clone();
+    assert_eq!(spans.len(), 2, "each partition is read once");
+    for (first, last) in spans {
+        assert!(
+            last > first,
+            "another task runs while a partition of 1000 batches is read: ticks {first} to {last}"
+        );
     }
 }
 

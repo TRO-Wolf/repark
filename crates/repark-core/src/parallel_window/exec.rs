@@ -13,7 +13,10 @@ use datafusion::execution::TaskContext;
 use datafusion::physical_expr::window::WindowExpr;
 use datafusion::physical_expr_common::sort_expr::OrderingRequirements;
 use datafusion::physical_plan::coalesce_partitions::CoalescePartitionsExec;
-use datafusion::physical_plan::execution_plan::{CardinalityEffect, PlanProperties};
+use datafusion::physical_plan::coop::make_cooperative;
+use datafusion::physical_plan::execution_plan::{
+    CardinalityEffect, PlanProperties, SchedulingType,
+};
 use datafusion::physical_plan::metrics::{BaselineMetrics, ExecutionPlanMetricsSet, MetricsSet};
 use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
 use datafusion::physical_plan::windows::WindowAggExec;
@@ -63,13 +66,20 @@ impl ParallelWindowExec {
         source: Arc<dyn ExecutionPlan>,
         groups: Vec<Vec<usize>>,
     ) -> Self {
+        let merged = window.input().properties();
+        let properties = window
+            .properties()
+            .as_ref()
+            .clone()
+            .with_evaluation_type(merged.evaluation_type)
+            .with_scheduling_type(merged.scheduling_type);
         Self {
             input: source,
             window_expr: window.window_expr().to_vec(),
             groups,
             input_order: InputOrder::PartitionIndex,
             required_ordering: vec![None],
-            properties: Arc::clone(window.properties()),
+            properties: Arc::new(properties),
             metrics: ExecutionPlanMetricsSet::new(),
         }
     }
@@ -251,7 +261,10 @@ fn partition_index_stream(
     ));
     let tasks = (0..input.output_partitioning().partition_count())
         .map(|partition| {
-            let stream = input.execute(partition, Arc::clone(&context))?;
+            let mut stream = input.execute(partition, Arc::clone(&context))?;
+            if input.properties().scheduling_type != SchedulingType::Cooperative {
+                stream = make_cooperative(stream);
+            }
             Ok(SpawnedTask::spawn(stream.try_collect::<Vec<RecordBatch>>()))
         })
         .collect::<Result<Vec<_>>>()?;
