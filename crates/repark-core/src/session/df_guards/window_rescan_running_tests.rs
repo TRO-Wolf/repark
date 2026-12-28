@@ -924,3 +924,25 @@ fn a_moment_or_pair_that_rounds_to_zero_answers_positive_zero() {
         assert_eq!(found.map(f64::to_bits), Some(0), "row {row}");
     }
 }
+
+#[test]
+fn a_frame_over_tied_keys_answers_the_exact_sum_and_no_trailing_infinity() {
+    let frame = rows_between(before(2), WindowFrameBound::CurrentRow);
+    let x = valued(&[1e16, 1.0, -1e16]);
+    let tied: ArrayRef = Arc::new(datafusion::arrow::array::Int64Array::from(vec![7, 7, 7]));
+    let apart: ArrayRef = Arc::new(datafusion::arrow::array::Int64Array::from(vec![5, 6, 7]));
+    let mut sum = evaluator::<SumState>(Moving::Sum, false, false, &frame);
+    let found = sum.answer(&[Arc::clone(&x), tied], &(0..3)).unwrap();
+    assert_eq!(found, Some(1.0));
+    let mut sum = evaluator::<SumState>(Moving::Sum, false, false, &frame);
+    let found = sum.answer(&[Arc::clone(&x), apart], &(0..3)).unwrap();
+    assert_eq!(found, Some(0.0));
+    let first = valued(&[1.0, 2.0, f64::INFINITY]);
+    let second = valued(&[3.0, 1.0, 4.0]);
+    for (keys, expected) in [(vec![1, 2, 2], 'n'), (vec![1, 2, 3], '+')] {
+        let keys: ArrayRef = Arc::new(datafusion::arrow::array::Int64Array::from(keys));
+        let mut sxy = evaluator::<PairState>(Moving::RegrSxy, false, false, &frame);
+        let values = [Arc::clone(&first), Arc::clone(&second), keys];
+        assert_eq!(classed(sxy.answer(&values, &(0..3)).unwrap()), expected);
+    }
+}

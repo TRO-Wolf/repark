@@ -27,6 +27,7 @@ pub(super) struct Frame<'a, 'b> {
     pub(super) columns: &'a Columns<'b>,
     pub(super) range: &'a Range<usize>,
     pub(super) reversed: bool,
+    pub(super) tied: bool,
 }
 
 impl Frame<'_, '_> {
@@ -350,7 +351,11 @@ impl PairState {
 
     fn trailing(&mut self, rows: u64, frame: &Frame<'_, '_>) -> f64 {
         let infinite = self.loose_first.up + self.loose_first.down;
-        if self.loose_first.nan != 0 || self.loose_second.any() || !(1..=2).contains(&infinite) {
+        if frame.tied
+            || self.loose_first.nan != 0
+            || self.loose_second.any()
+            || !(1..=2).contains(&infinite)
+        {
             return f64::NAN;
         }
         let Some((last, before)) = frame.last_two() else {

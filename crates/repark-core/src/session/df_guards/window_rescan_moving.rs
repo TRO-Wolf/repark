@@ -2,6 +2,7 @@ use std::ops::Range;
 use std::sync::{Arc, Weak};
 
 use datafusion::arrow::array::{Array, ArrayRef};
+use datafusion::arrow::compute::kernels::cmp::not_distinct;
 use datafusion::arrow::datatypes::{DataType, FieldRef};
 use datafusion::common::{Result as DataFusionResult, ScalarValue};
 use datafusion::logical_expr::function::{PartitionEvaluatorArgs, WindowUDFFieldArgs};
@@ -79,6 +80,29 @@ fn ahead(value: &ScalarValue) -> Option<Lead> {
     } else {
         offset(value).map(Lead::Ahead)
     }
+}
+
+fn ties(keys: &[ArrayRef]) -> Vec<u32> {
+    let rows = keys.first().map_or(0, Array::len);
+    let mut peers = vec![true; rows.saturating_sub(1)];
+    if rows > 1 {
+        for key in keys {
+            let Ok(same) = not_distinct(&key.slice(1, rows - 1), &key.slice(0, rows - 1)) else {
+                return Vec::new();
+            };
+            for (index, peer) in peers.iter_mut().enumerate() {
+                *peer &= same.value(index);
+            }
+        }
+    }
+    let mut prefix = Vec::with_capacity(rows);
+    prefix.push(0);
+    let mut count = 0;
+    for peer in peers {
+        count += u32::from(peer);
+        prefix.push(count);
+    }
+    prefix
 }
 
 fn leads(frame: &WindowFrame) -> (Option<Lead>, Option<Lead>) {
@@ -185,6 +209,8 @@ struct MovingEvaluator<S: Running> {
     pruned: Option<usize>,
     frame: Range<usize>,
     prints: [u64; 2],
+    keyed: Vec<Weak<dyn Array>>,
+    ties: Vec<u32>,
     state: S,
     #[cfg(test)]
     rebuilds: usize,
@@ -207,6 +233,8 @@ impl<S: Running> MovingEvaluator<S> {
             pruned: None,
             frame: 0..0,
             prints: [0; 2],
+            keyed: Vec::new(),
+            ties: Vec::new(),
             state: S::new(window.kind),
             #[cfg(test)]
             rebuilds: 0,
@@ -224,13 +252,17 @@ impl<S: Running> MovingEvaluator<S> {
             return Ok(None);
         }
         let columns = Columns::new(self.kind, values, self.filtered)?;
-        if self.kind.keeps_spark_digits() && range.end - range.start <= SPARK_DIGITS_WIDTH {
+        if self.kind.keeps_spark_digits()
+            && range.end - range.start <= SPARK_DIGITS_WIDTH
+            && !self.tied(values, range)
+        {
             return spark_answer(self.kind, &columns, range, self.reversed, self.ansi);
         }
         self.follow(&columns, values, row, range);
         if self.state.flagged() {
             return spark_answer(self.kind, &columns, range, self.reversed, self.ansi);
         }
+        let tied = self.kind == Moving::RegrSxy && self.tied(values, range);
         self.state.answer(
             self.kind,
             self.ansi,
@@ -238,8 +270,26 @@ impl<S: Running> MovingEvaluator<S> {
                 columns: &columns,
                 range,
                 reversed: self.reversed,
+                tied,
             },
         )
+    }
+
+    fn tied(&mut self, values: &[ArrayRef], range: &Range<usize>) -> bool {
+        let keys = &values[values
+            .len()
+            .min(self.kind.arguments() + usize::from(self.filtered))..];
+        if keys.is_empty() || range.end - range.start < 2 {
+            return false;
+        }
+        if !same_columns(&self.keyed, keys) {
+            self.keyed = keys.iter().map(Arc::downgrade).collect();
+            self.ties = ties(keys);
+        }
+        match (self.ties.get(range.end - 1), self.ties.get(range.start)) {
+            (Some(end), Some(start)) => end > start,
+            _ => false,
+        }
     }
 
     fn follow(
