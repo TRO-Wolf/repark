@@ -225,6 +225,19 @@ fn a_sum_of_products_taken_away_and_added_is_exact() {
             fsum(&parts).to_bits(),
             "seed {seed}"
         );
+        let mut errors = Exact::<PRODUCT_CELLS>::default();
+        let mut lows = Vec::new();
+        for (left, right) in &pairs {
+            let (product, error) = two_product(*left, *right);
+            errors.add_product(*left, *right, false);
+            errors.add_product(-product, 1.0, false);
+            lows.push(error);
+        }
+        assert_eq!(
+            rounded(&mut errors, PRODUCT_SCALE).1.to_bits(),
+            fsum(&lows).to_bits(),
+            "seed {seed}: the low parts of the products"
+        );
     }
 }
 
