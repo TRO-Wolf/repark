@@ -1,9 +1,12 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use datafusion::arrow::array::{Int64Array, RecordBatch};
+use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use datafusion::arrow::util::display::array_value_to_string;
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::dataframe::DataFrameWriteOptions;
+use datafusion::datasource::MemTable;
 use datafusion::physical_plan::{ExecutionPlan, ExecutionPlanProperties, collect, displayable};
 use datafusion::physical_planner::DefaultPhysicalPlanner;
 use datafusion::prelude::{ParquetReadOptions, SessionContext};
@@ -11,7 +14,7 @@ use tempfile::TempDir;
 
 use crate::{ReparkSession, apply_stack};
 
-const HELD: [(&str, &str, &str); 7] = [
+const HELD: [(&str, &str, &str); 8] = [
     (
         "a scalar subquery",
         "SELECT id, (SELECT max(id) FROM t16) AS m FROM t16",
@@ -38,9 +41,15 @@ const HELD: [(&str, &str, &str); 7] = [
         "NljBuildSideExec",
     ),
     (
-        "an unordered window read in partition order",
+        "an unordered window over four files",
         "SELECT id, first_value(id) OVER () AS f, last_value(id) OVER () AS l, \
-         nth_value(id, 6000) OVER () AS n FROM t4",
+         nth_value(id, 20000) OVER () AS n FROM t4",
+        "ParallelWindowExec",
+    ),
+    (
+        "an unordered window over four partitions held in memory",
+        "SELECT id, first_value(id) OVER () AS f, last_value(id) OVER () AS l, \
+         nth_value(id, 20000) OVER () AS n FROM m4",
         "ParallelWindowExec",
     ),
     (
@@ -86,6 +95,25 @@ async fn written(context: &SessionContext, dir: &Path, name: &str, files: i64, r
         .unwrap_or_else(|error| panic!("{name}: {error}"));
 }
 
+fn held_in_memory(context: &SessionContext, name: &str, parts: i64, rows: i64) {
+    let schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int64, false)]));
+    let partitions = (0..parts)
+        .map(|part| {
+            let low = part * rows + 1;
+            let ids = Int64Array::from_iter_values(low..low + rows);
+            vec![
+                RecordBatch::try_new(Arc::clone(&schema), vec![Arc::new(ids)])
+                    .unwrap_or_else(|error| panic!("{name}: {error}")),
+            ]
+        })
+        .collect();
+    let table =
+        MemTable::try_new(schema, partitions).unwrap_or_else(|error| panic!("{name}: {error}"));
+    context
+        .register_table(name, Arc::new(table))
+        .unwrap_or_else(|error| panic!("{name}: {error}"));
+}
+
 async fn sources() -> Sources {
     let session = ReparkSession::builder()
         .target_partitions(16)
@@ -93,7 +121,8 @@ async fn sources() -> Sources {
         .unwrap_or_else(|error| panic!("session: {error}"));
     let files = tempfile::tempdir().unwrap_or_else(|error| panic!("files: {error}"));
     written(session.context(), files.path(), "t16", 16, 2).await;
-    written(session.context(), files.path(), "t4", 4, 5000).await;
+    written(session.context(), files.path(), "t4", 4, 20_000).await;
+    held_in_memory(session.context(), "m4", 4, 20_000);
     Sources {
         session,
         _files: files,
@@ -263,6 +292,6 @@ async fn a_second_pass_keeps_the_plan_and_the_answer_of_a_stack() {
     );
     let once = rows(context, stacked().await).await;
     let twice = rows(context, second_pass(context, stacked().await)).await;
-    assert_eq!(once.len(), 40_000, "two rows for each of 20000");
+    assert_eq!(once.len(), 160_000, "two rows for each of 80000");
     assert_eq!(twice, once, "a second pass changes the answer");
 }
