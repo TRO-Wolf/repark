@@ -7,6 +7,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
+use datafusion::arrow::array::RecordBatch;
 use datafusion::arrow::datatypes::DataType;
 use datafusion::error::Result as FusionResult;
 use datafusion::logical_expr::{
@@ -417,7 +418,7 @@ fn change_view(
 
 async fn read_view(session: &ReparkSession, view: &str) -> Result<Vec<Row>, String> {
     let batches = run(session, &format!("SELECT id, k, s FROM {view}")).await?;
-    let count: usize = batches.iter().map(|batch| batch.num_rows()).sum();
+    let count: usize = batches.iter().map(RecordBatch::num_rows).sum();
     if count == 0 {
         return Ok(Vec::new());
     }
@@ -546,7 +547,7 @@ async fn a_replaced_temp_view_is_found_old_or_new_and_never_missing() {
             .expect("b"),
     ];
     let done = Arc::new(AtomicBool::new(false));
-    let framer = {
+    let frame_thread = {
         let (session, done) = (session.clone(), Arc::clone(&done));
         std::thread::spawn(move || {
             for turn in 0..4_000 {
@@ -588,7 +589,7 @@ async fn a_replaced_temp_view_is_found_old_or_new_and_never_missing() {
             }
         }
     }
-    framer.join().expect("the frame replacer");
+    frame_thread.join().expect("the frame replacer");
     let replaced = sql.join().expect("the SQL replacer");
     assert!(
         looked > 1_000 && replaced > 10,
@@ -609,9 +610,12 @@ fn merged_over(target: &[Row]) -> Vec<Row> {
     sorted(
         target
             .iter()
-            .map(|row| match row.0 < 50 {
-                true => (row.0, row.1.clone(), format!("m{}", row.2)),
-                false => row.clone(),
+            .map(|row| {
+                if row.0 < 50 {
+                    (row.0, row.1.clone(), format!("m{}", row.2))
+                } else {
+                    row.clone()
+                }
             })
             .collect(),
     )
@@ -660,12 +664,12 @@ async fn a_source_that_reads_its_target_reads_the_snapshot_of_the_target_scan() 
                 };
                 match (snapshot, answer) {
                     (true, Ok(_)) => {
-                        if stored != over_scan && stored != merged_over(&with_append) {
-                            failures.push(format!("{cell}: two states of the target: {stored:?}"));
+                        if stored != over_scan {
+                            failures.push(format!(
+                                "{cell}: not the merge over the scan's snapshot: {stored:?}"
+                            ));
                         }
-                        if stored == over_scan
-                            && parent_operation(&session, &name).await.as_deref() != Some("Append")
-                        {
+                        if parent_operation(&session, &name).await.as_deref() != Some("Append") {
                             failures.push(format!("{cell}: the commit was not re-based"));
                         }
                     }
@@ -727,7 +731,7 @@ async fn the_native_doors_update_and_delete_read_one_source_state_while_a_thread
         std::thread::spawn(move || {
             let mut flips = 0_usize;
             while !stop.load(Ordering::SeqCst) {
-                let side = if flips % 2 == 0 {
+                let side = if flips.is_multiple_of(2) {
                     second_source()
                 } else {
                     first_source()
@@ -786,6 +790,80 @@ enum Ending {
 const DOUBLED: &str = "(SELECT v.id, v.k, v.s FROM {v} v JOIN ice.ns.{t} w ON w.id = nudge(v.id) \
                        UNION ALL SELECT v.id, v.k, v.s FROM {v} v)";
 
+fn ending_source(ending: Ending, view: &str, target: &str) -> String {
+    match ending {
+        Ending::Fails => DOUBLED.replace("{v}", view).replace("{t}", target),
+        _ => format!(
+            "(SELECT v.id, v.k, v.s FROM {view} v JOIN ice.ns.{target} w \
+             ON w.id = nudge(v.id))"
+        ),
+    }
+}
+
+async fn end_statement(
+    session: &ReparkSession,
+    ending: Ending,
+    statement: &str,
+    fired: &AtomicUsize,
+    gate: &AtomicBool,
+) -> String {
+    if ending != Ending::Dropped {
+        return match run(session, statement).await {
+            Ok(_) => "ended".to_string(),
+            Err(_) => "failed".to_string(),
+        };
+    }
+    let statement_run = run(session, statement);
+    tokio::pin!(statement_run);
+    let seen = loop {
+        tokio::select! {
+            biased;
+            answer = &mut statement_run => {
+                break format!("finished first: {}", answer.is_ok());
+            }
+            () = tokio::time::sleep(Duration::from_millis(2)) => {
+                if fired.load(Ordering::SeqCst) > 0 {
+                    break "dropped".to_string();
+                }
+            }
+        }
+    };
+    gate.store(true, Ordering::SeqCst);
+    seen
+}
+
+async fn newest_reads(
+    session: &ReparkSession,
+    view: &str,
+    target: &str,
+    newest_target: &[Row],
+) -> Vec<String> {
+    let here_view = read_view(session, view).await;
+    let here_target = rows(session, &format!("ice.ns.{target}"), NAMES).await;
+    let (other, name, table) = (session.clone(), view.to_string(), target.to_string());
+    let (there_view, there_target) = on_another_thread(move || {
+        blocking(async move {
+            (
+                read_view(&other, &name).await,
+                rows(&other, &format!("ice.ns.{table}"), NAMES).await,
+            )
+        })
+    });
+    let mut failures = Vec::new();
+    for (place, seen_view, seen_target) in [
+        ("here", here_view, here_target),
+        ("elsewhere", there_view, there_target),
+    ] {
+        if seen_view != Ok(sorted(second_source())) {
+            failures.push(format!("the view {place}: {seen_view:?}"));
+        }
+        if seen_target != newest_target {
+            failures.push(format!("the target {place}: {seen_target:?}"));
+        }
+    }
+    failures
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn after_a_pinned_statement_ends_fails_or_is_dropped_the_next_read_sees_the_newest_state() {
     let mut failures = Vec::new();
@@ -816,43 +894,13 @@ async fn after_a_pinned_statement_ends_fails_or_is_dropped_the_next_read_sees_th
                         }
                     }),
                 );
-                let source = match ending {
-                    Ending::Fails => DOUBLED.replace("{v}", &view).replace("{t}", &target),
-                    _ => format!(
-                        "(SELECT v.id, v.k, v.s FROM {view} v JOIN ice.ns.{target} w \
-                         ON w.id = nudge(v.id))"
-                    ),
-                };
+                let source = ending_source(ending, &view, &target);
                 let statement = format!(
                     "MERGE INTO ice.ns.{target} t USING {source} u ON t.id = u.id {UPSERT}"
                 );
                 let cell = format!("{door_kind:?} {ending:?} {round}");
                 cells += 1;
-                let outcome = match ending {
-                    Ending::Dropped => {
-                        let statement_run = run(&session, &statement);
-                        tokio::pin!(statement_run);
-                        let seen = loop {
-                            tokio::select! {
-                                biased;
-                                answer = &mut statement_run => {
-                                    break format!("finished first: {}", answer.is_ok());
-                                }
-                                () = tokio::time::sleep(Duration::from_millis(2)) => {
-                                    if fired.load(Ordering::SeqCst) > 0 {
-                                        break "dropped".to_string();
-                                    }
-                                }
-                            }
-                        };
-                        gate.store(true, Ordering::SeqCst);
-                        seen
-                    }
-                    _ => match run(&session, &statement).await {
-                        Ok(_) => "ended".to_string(),
-                        Err(_) => "failed".to_string(),
-                    },
-                };
+                let outcome = end_statement(&session, ending, &statement, &fired, &gate).await;
                 let wanted = match ending {
                     Ending::Ends => "ended",
                     Ending::Fails => "failed",
@@ -879,27 +927,8 @@ async fn after_a_pinned_statement_ends_fails_or_is_dropped_the_next_read_sees_th
                 }
                 newest_target.extend(tagged(30..=30, "t"));
                 let newest_target = sorted(newest_target);
-                let here_view = read_view(&session, &view).await;
-                let here_target = rows(&session, &format!("ice.ns.{target}"), NAMES).await;
-                let (other, name, table) = (session.clone(), view.clone(), target.clone());
-                let (there_view, there_target) = on_another_thread(move || {
-                    blocking(async move {
-                        (
-                            read_view(&other, &name).await,
-                            rows(&other, &format!("ice.ns.{table}"), NAMES).await,
-                        )
-                    })
-                });
-                for (place, seen_view, seen_target) in [
-                    ("here", here_view, here_target),
-                    ("elsewhere", there_view, there_target),
-                ] {
-                    if seen_view != Ok(sorted(second_source())) {
-                        failures.push(format!("{cell}: the view {place}: {seen_view:?}"));
-                    }
-                    if seen_target != newest_target {
-                        failures.push(format!("{cell}: the target {place}: {seen_target:?}"));
-                    }
+                for failure in newest_reads(&session, &view, &target, &newest_target).await {
+                    failures.push(format!("{cell}: {failure}"));
                 }
             }
         }
