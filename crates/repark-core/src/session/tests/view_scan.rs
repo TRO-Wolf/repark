@@ -12,7 +12,7 @@ use datafusion::physical_plan::{ExecutionPlan, ExecutionPlanProperties, collect}
 use datafusion::prelude::SessionContext;
 use tempfile::TempDir;
 
-use super::second_pass::{created, planned, run};
+use super::second_pass::{created, planned, run, text};
 use crate::ReparkSession;
 
 const FILES: i64 = 4;
@@ -221,4 +221,90 @@ async fn a_view_over_an_iceberg_table_hands_its_reader_the_scan_the_direct_read_
             );
         }
     }
+}
+
+const BODIES: [(&str, &str); 13] = [
+    ("a plain read", "SELECT id, k FROM SRC"),
+    ("a filter", "SELECT id, k FROM SRC WHERE k <> 3"),
+    (
+        "an equi join",
+        "SELECT a.id AS ai, b.k AS bi FROM SRC a JOIN OTHER b ON a.id = b.id",
+    ),
+    (
+        "a left equi join",
+        "SELECT a.id AS ai, b.k AS bi FROM SRC a LEFT JOIN OTHER b ON a.id = b.id + 32",
+    ),
+    (
+        "a full equi join",
+        "SELECT a.id AS ai, b.id AS bi FROM SRC a FULL JOIN OTHER b ON a.id = b.id + 32",
+    ),
+    (
+        "a left non-equi join",
+        "SELECT a.id AS ai, b.id AS bi FROM SRC a LEFT JOIN OTHER b ON a.id < b.id - 30",
+    ),
+    (
+        "a semi join",
+        "SELECT a.id AS ai, a.k AS bi FROM SRC a WHERE a.id IN (SELECT b.id FROM OTHER b WHERE b.k > 2)",
+    ),
+    (
+        "an aggregate",
+        "SELECT k, count(*) AS c FROM SRC GROUP BY k",
+    ),
+    (
+        "an ordered window",
+        "SELECT id, sum(id) OVER (ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS s \
+         FROM SRC",
+    ),
+    (
+        "an unordered window",
+        "SELECT id, first_value(id) OVER () AS f FROM SRC",
+    ),
+    ("a sort", "SELECT id, k FROM SRC ORDER BY id"),
+    ("a limit", "SELECT id, k FROM SRC ORDER BY id LIMIT 20"),
+    (
+        "a union",
+        "SELECT id, k FROM SRC UNION ALL SELECT id, k FROM OTHER",
+    ),
+];
+
+async fn handed(
+    context: &SessionContext,
+    name: &str,
+    limit: Option<usize>,
+) -> Arc<dyn ExecutionPlan> {
+    let provider = context
+        .table_provider(name)
+        .await
+        .unwrap_or_else(|error| panic!("{name}: {error}"));
+    provider
+        .scan(&context.state(), None, &[], limit)
+        .await
+        .unwrap_or_else(|error| panic!("{name}: {error}"))
+}
+
+#[tokio::test]
+async fn a_view_over_an_iceberg_table_hands_over_the_plan_a_view_of_it_hands_over() {
+    let sources = sources().await;
+    let context = sources.session.context();
+    let mut changed = Vec::new();
+    for (index, (name, body)) in BODIES.iter().enumerate() {
+        let body = body.replace("SRC", "ice.db.t").replace("OTHER", "ice.db.t");
+        let first = format!("level{index}");
+        viewed(context, &first, &body).await;
+        let mut previous = first;
+        for level in 2..=3 {
+            let next = format!("{previous}x");
+            viewed(context, &next, &format!("SELECT * FROM {previous}")).await;
+            let once = text(&handed(context, &previous, None).await);
+            let again = text(&handed(context, &next, None).await);
+            if once != again {
+                changed.push(format!(
+                    "{name}: level {level} hands over\n{again}\nwhere level {} hands over\n{once}",
+                    level - 1
+                ));
+            }
+            previous = next;
+        }
+    }
+    assert!(changed.is_empty(), "{}", changed.join("\n"));
 }

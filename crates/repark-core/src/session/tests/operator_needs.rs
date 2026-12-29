@@ -507,3 +507,51 @@ fn guard_the_session_runs_datafusions_rules_and_only_the_listed_rules_of_reparks
     );
     assert_eq!(named.len(), stock.len() + extra.len());
 }
+
+const JOIN_TYPES: [&str; 10] = [
+    "Inner",
+    "Left",
+    "Right",
+    "Full",
+    "LeftSemi",
+    "RightSemi",
+    "LeftAnti",
+    "RightAnti",
+    "LeftMark",
+    "RightMark",
+];
+
+#[test]
+fn the_build_side_policy_names_every_join_type_and_no_wildcard() {
+    let path = root().join("crates/repark-core/src/nlj_build_reset.rs");
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{error}"));
+    let start = text
+        .find("fn for_join(")
+        .unwrap_or_else(|| panic!("for_join is in nlj_build_reset.rs"));
+    let open = start
+        + text[start..]
+            .find('{')
+            .unwrap_or_else(|| panic!("for_join has a body"));
+    let body = &text[open..block_end(text.as_bytes(), open)];
+    assert!(
+        body.contains("match join_type"),
+        "for_join matches on the join type:\n{body}"
+    );
+    for pattern in ["_ =>", "matches!", "_ if", "other =>"] {
+        assert!(!body.contains(pattern), "for_join holds {pattern}:\n{body}");
+    }
+    let mut named: Vec<&str> = body
+        .split("JoinType::")
+        .skip(1)
+        .map(|rest| {
+            let end = rest
+                .find(|character: char| !character.is_ascii_alphanumeric())
+                .unwrap_or(rest.len());
+            &rest[..end]
+        })
+        .collect();
+    named.sort_unstable();
+    let mut every = JOIN_TYPES.to_vec();
+    every.sort_unstable();
+    assert_eq!(named, every, "for_join names each join type once:\n{body}");
+}
