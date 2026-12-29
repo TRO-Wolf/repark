@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::future::Future;
 use std::pin::Pin;
@@ -25,6 +25,7 @@ const PENDING_CAPACITY: usize = 256;
 thread_local! {
     static STATEMENT: RefCell<Option<Arc<StatementTables>>> = const { RefCell::new(None) };
     static PINS: RefCell<Option<Arc<StatementPins>>> = const { RefCell::new(None) };
+    static LOADING: Cell<Option<Loading>> = const { Cell::new(None) };
 }
 
 static PENDING: LazyLock<Mutex<VecDeque<String>>> = LazyLock::new(|| Mutex::new(VecDeque::new()));
@@ -138,15 +139,16 @@ impl StatementTables {
 }
 
 type HeldKey = (usize, TableIdent);
+type Kept = (Weak<StatementTables>, Table, Option<u64>);
 type TempViewPins = HashMap<usize, HashMap<String, Arc<dyn TableProvider>>>;
 
 #[derive(Debug, Default)]
 pub struct StatementLoads {
-    held: Mutex<HashMap<HeldKey, (Weak<StatementTables>, Table)>>,
+    held: Mutex<HashMap<HeldKey, Kept>>,
 }
 
 impl StatementLoads {
-    fn held(&self) -> MutexGuard<'_, HashMap<HeldKey, (Weak<StatementTables>, Table)>> {
+    fn held(&self) -> MutexGuard<'_, HashMap<HeldKey, Kept>> {
         self.held.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
@@ -159,8 +161,9 @@ impl StatementLoads {
         if statement.knows_absent(catalog, ident) {
             return Some(Known::Absent);
         }
-        self.named(&statement, catalog, ident)
-            .map(|table| Known::Present(Box::new(table)))
+        let (table, loaded_at) = self.named(&statement, catalog, ident)?;
+        answered_from(loaded_at);
+        Some(Known::Present(Box::new(table)))
     }
 
     fn named(
@@ -168,14 +171,14 @@ impl StatementLoads {
         statement: &Arc<StatementTables>,
         catalog: usize,
         ident: &TableIdent,
-    ) -> Option<Table> {
+    ) -> Option<(Table, Option<u64>)> {
         let handle = statement.handle(catalog, ident)?;
         let held = self.held();
-        let (holder, table) = held.get(&(address(statement), ident.clone()))?;
+        let (holder, table, loaded_at) = held.get(&(address(statement), ident.clone()))?;
         let owned = holder
             .upgrade()
             .is_some_and(|holder| Arc::ptr_eq(&holder, statement));
-        (owned && handle.names(table)).then(|| table.clone())
+        (owned && handle.names(table)).then(|| (table.clone(), *loaded_at))
     }
 
     pub fn keep(&self, catalog: usize, name: &str, table: &Table) {
@@ -184,10 +187,13 @@ impl StatementLoads {
         };
         let key = (address(&statement), table.identifier().clone());
         let mut held = self.held();
-        held.retain(|_, (owner, _)| owner.strong_count() > 0);
+        held.retain(|_, (owner, _, _)| owner.strong_count() > 0);
         if let Some(handle) = TableHandle::of(name, table) {
             statement.keep(catalog, handle);
-            held.insert(key, (Arc::downgrade(&statement), table.clone()));
+            held.insert(
+                key,
+                (Arc::downgrade(&statement), table.clone(), loading_epoch()),
+            );
         } else {
             statement.forget(catalog, table.identifier());
             held.remove(&key);
@@ -217,7 +223,7 @@ impl StatementLoads {
     pub fn tables_held(&self) -> usize {
         self.held()
             .values()
-            .filter(|(owner, _)| owner.strong_count() > 0)
+            .filter(|(owner, _, _)| owner.strong_count() > 0)
             .count()
     }
 }
@@ -346,6 +352,61 @@ pub fn pin_temp_view(
 
 fn address(statement: &Arc<StatementTables>) -> usize {
     Arc::as_ptr(statement).addr()
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Loading {
+    epoch: u64,
+    answered: Answered,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Answered {
+    Loaded,
+    Kept(Option<u64>),
+}
+
+fn loading_epoch() -> Option<u64> {
+    LOADING.with(|loading| loading.get().map(|loading| loading.epoch))
+}
+
+fn answered_from(loaded_at: Option<u64>) {
+    LOADING.with(|loading| {
+        if let Some(current) = loading.get() {
+            loading.set(Some(Loading {
+                answered: Answered::Kept(loaded_at),
+                ..current
+            }));
+        }
+    });
+}
+
+pub(super) struct AtEpoch<F> {
+    inner: F,
+    loading: Loading,
+}
+
+pub(super) fn at_epoch<F: Future + Unpin>(epoch: u64, inner: F) -> AtEpoch<F> {
+    AtEpoch {
+        inner,
+        loading: Loading {
+            epoch,
+            answered: Answered::Loaded,
+        },
+    }
+}
+
+impl<F: Future + Unpin> Future for AtEpoch<F> {
+    type Output = (F::Output, Answered);
+
+    fn poll(mut self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<Self::Output> {
+        let previous = LOADING.with(|loading| loading.replace(Some(self.loading)));
+        let polled = Pin::new(&mut self.inner).poll(context);
+        if let Some(loading) = LOADING.with(|loading| loading.replace(previous)) {
+            self.loading = loading;
+        }
+        polled.map(|output| (output, self.loading.answered))
+    }
 }
 
 pub fn notice(text: String) {

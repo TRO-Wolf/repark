@@ -27,6 +27,7 @@ pub mod statement;
 
 pub use conform::conformed;
 pub(crate) use statement::load_written;
+use statement::{Answered, at_epoch};
 pub use statement::{
     InStatement, Known, PinnedStatement, StatementGuard, StatementLoads, StatementPins,
     StatementTables, TableHandle, current_statement, enter_spanning_statement, enter_statement,
@@ -80,14 +81,13 @@ pub fn same_state(seen: &Table, table: &Table) -> bool {
 }
 
 fn supersedes(newer: &Table, table: &Table) -> bool {
+    let updated = table.metadata().last_updated_ms();
     newer.metadata().uuid() == table.metadata().uuid()
         && table.metadata_location().is_some_and(|location| {
             newer.metadata_location() != Some(location)
-                && newer
-                    .metadata()
-                    .metadata_log()
-                    .iter()
-                    .any(|earlier| earlier.metadata_file == location)
+                && newer.metadata().metadata_log().iter().any(|earlier| {
+                    earlier.metadata_file == location && earlier.timestamp_ms == updated
+                })
         })
 }
 
@@ -212,7 +212,6 @@ impl SessionTables {
         table: &HeldTable,
         before: u64,
         refresh: bool,
-        kept: bool,
     ) {
         let key = (catalog.to_string(), ident.clone());
         let mut seen = locked(&self.seen);
@@ -228,13 +227,7 @@ impl SessionTables {
                 }
                 return;
             }
-            Some(entry)
-                if !refresh
-                    && (entry.state.same_as(table.table())
-                        || (kept && entry.state.supersedes(table.table()))) =>
-            {
-                return;
-            }
+            Some(entry) if !refresh && entry.state.same_as(table.table()) => return,
             Some(entry) if !refresh => Some(entry.local),
             _ => None,
         };
@@ -837,10 +830,16 @@ impl Catalog for SessionTablesCatalog {
         } else {
             let refresh = REFRESHING.with(Cell::get);
             let before = self.tables.epoch(&self.name, ident);
-            let kept = EncryptionGuardCatalog::known(self.guarded.handle(), ident) == Some(true);
-            let held = HeldTable(self.inner().load_table(ident).await?);
-            self.tables
-                .observe(&self.name, ident, &held, before, refresh, kept);
+            let (answer, answered) = at_epoch(before, self.inner().load_table(ident)).await;
+            let held = HeldTable(answer?);
+            let since = match answered {
+                Answered::Loaded => Some(before),
+                Answered::Kept(loaded_at) => loaded_at,
+            };
+            if let Some(since) = since {
+                self.tables
+                    .observe(&self.name, ident, &held, since, refresh);
+            }
             held
         };
         RESOLVING.with(|current| {
@@ -876,7 +875,8 @@ impl Catalog for SessionTablesCatalog {
     }
 
     async fn table_exists(&self, ident: &TableIdent) -> Result<bool> {
-        self.inner().table_exists(ident).await
+        let before = self.tables.epoch(&self.name, ident);
+        at_epoch(before, self.inner().table_exists(ident)).await.0
     }
 
     async fn rename_table(&self, src: &TableIdent, dest: &TableIdent) -> Result<()> {

@@ -50,6 +50,7 @@ KINDS: dict[str, tuple[Callable[[Any], Any], Any, tuple[str, ...]]] = {
     "drop_create": (old_and_new, (0, 1), (*BY_NAME, "sql_view", "temp_view")),
 }
 BOTH_MODES = ("merge", "update", "delete")
+GUARDS = ("ctas_replace", "schema_change", "compaction")
 CASES = [(kind, mode) for kind in KINDS for mode in MODES if mode == "mor" or kind in BOTH_MODES]
 
 
@@ -201,7 +202,11 @@ def one_run(spark: Any, held: Held, kind: str, mode: str, run: int) -> list[tupl
         spark.sql(f"DROP VIEW IF EXISTS {temp_of(table)}")
 
 
-@pytest.mark.parametrize(("kind", "mode"), CASES, ids=[f"{kind}-{mode}" for kind, mode in CASES])
+@pytest.mark.parametrize(
+    ("kind", "mode"),
+    CASES,
+    ids=[f"guard-{kind}-{mode}" if kind in GUARDS else f"{kind}-{mode}" for kind, mode in CASES],
+)
 def test_a_read_after_the_sessions_commit_answers_it(spark: Any, kind: str, mode: str) -> None:
     held = Held(spark)
     try:

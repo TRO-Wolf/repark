@@ -8,7 +8,7 @@ use iceberg::io::LocalFsStorageFactory;
 use iceberg::memory::{MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder};
 use iceberg::spec::{NestedField, PrimitiveType, Schema, Type};
 use iceberg::table::Table;
-use iceberg::transaction::{ApplyTransactionAction, StagedTableTransaction, Transaction};
+use iceberg::transaction::{ApplyTransactionAction, Transaction};
 use iceberg::{
     Catalog, CatalogBuilder, Namespace, NamespaceIdent, Result, TableCommit, TableCreation,
     TableIdent,
@@ -17,8 +17,6 @@ use tempfile::TempDir;
 use tokio::sync::Notify;
 
 use super::*;
-use crate::catalog::builders::path_catalog;
-use crate::catalog::caches::{CatalogCaches, IcebergCacheSettings};
 use crate::write::EncryptedTableRefusal;
 
 const KEY: &str = "SEKRETKEYVAL9f3a7";
@@ -30,16 +28,54 @@ struct Gate {
     open: Notify,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Hold {
+    Load,
+    Commit,
+    Result,
+}
+
 #[derive(Debug)]
 struct Counted {
     inner: Arc<dyn Catalog>,
     loads: AtomicUsize,
-    held: Mutex<Option<Arc<Gate>>>,
+    held: Mutex<Option<(Hold, Arc<Gate>)>>,
 }
 
 impl Counted {
+    fn over(inner: Arc<dyn Catalog>) -> Self {
+        Self {
+            inner,
+            loads: AtomicUsize::new(0),
+            held: Mutex::new(None),
+        }
+    }
+
     fn loads(&self) -> usize {
         self.loads.load(Ordering::SeqCst)
+    }
+
+    fn hold(&self, hold: Hold) -> Arc<Gate> {
+        let gate = Arc::new(Gate::default());
+        *locked(&self.held) = Some((hold, Arc::clone(&gate)));
+        gate
+    }
+
+    async fn pass(&self, hold: Hold) {
+        let gate = {
+            let mut slot = locked(&self.held);
+            match slot.take() {
+                Some((at, gate)) if at == hold => Some(gate),
+                other => {
+                    *slot = other;
+                    None
+                }
+            }
+        };
+        if let Some(gate) = gate {
+            gate.reached.notify_one();
+            gate.open.notified().await;
+        }
     }
 }
 
@@ -94,6 +130,7 @@ impl Catalog for Counted {
 
     async fn load_table(&self, ident: &TableIdent) -> Result<Table> {
         self.loads.fetch_add(1, Ordering::SeqCst);
+        self.pass(Hold::Load).await;
         self.inner.load_table(ident).await
     }
 
@@ -114,12 +151,24 @@ impl Catalog for Counted {
     }
 
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
-        let gate = locked(&self.held).take();
-        if let Some(gate) = gate {
-            gate.reached.notify_one();
-            gate.open.notified().await;
-        }
-        self.inner.update_table(commit).await
+        self.pass(Hold::Commit).await;
+        let table = self.inner.update_table(commit).await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
+    }
+
+    async fn publish_create_table(&self, table: Table) -> Result<Table> {
+        self.inner.publish_create_table(table).await
+    }
+
+    async fn publish_replace_table(
+        &self,
+        table: Table,
+        expected_base_metadata_location: Option<String>,
+    ) -> Result<Table> {
+        self.inner
+            .publish_replace_table(table, expected_base_metadata_location)
+            .await
     }
 }
 
@@ -156,11 +205,7 @@ async fn bed_with(properties: &[(&str, &str)]) -> Bed {
             .await
             .expect("memory catalog"),
     );
-    let counted = Arc::new(Counted {
-        inner: raw,
-        loads: AtomicUsize::new(0),
-        held: Mutex::new(None),
-    });
+    let counted = Arc::new(Counted::over(raw));
     let namespace = NamespaceIdent::new("ns".to_string());
     counted
         .create_namespace(&namespace, HashMap::new())
@@ -405,7 +450,7 @@ async fn a_load_older_than_a_commit_does_not_put_the_older_table_back() {
     let stale = HeldTable(bed.session.load_table(&ident()).await.expect("load"));
     let before = tables.epoch("c", &ident());
     let committed = set_property(&bed.session, "v1").await;
-    tables.observe("c", &ident(), &stale, before, false, false);
+    tables.observe("c", &ident(), &stale, before, false);
     assert_eq!(
         location(tables.current("c", &ident())),
         committed.metadata_location().map(str::to_string)
@@ -417,8 +462,7 @@ async fn a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_
     let bed = bed().await;
     let tables = tables(&bed);
     let base = bed.session.load_table(&ident()).await.expect("load");
-    let gate = Arc::new(Gate::default());
-    *locked(&bed.counted.held) = Some(Arc::clone(&gate));
+    let gate = bed.counted.hold(Hold::Commit);
     let session = Arc::clone(&bed.session);
     let commit = tokio::spawn(async move { data_commit(session.as_ref(), &base).await });
     gate.reached.notified().await;
@@ -436,187 +480,6 @@ async fn a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_
     assert_eq!(
         location(tables.current("c", &ident())),
         committed.metadata_location().map(str::to_string)
-    );
-}
-
-struct HadoopBed {
-    _warehouse: TempDir,
-    _context: SessionContext,
-    raw: Arc<dyn Catalog>,
-    session: Arc<dyn Catalog>,
-    tables: Arc<SessionTables>,
-}
-
-fn plain_creation() -> TableCreation {
-    let schema = Schema::builder()
-        .with_schema_id(0)
-        .with_fields(vec![
-            NestedField::optional(1, "n", Type::Primitive(PrimitiveType::Int)).into(),
-        ])
-        .build()
-        .expect("schema");
-    TableCreation::builder()
-        .name("t".to_string())
-        .schema(schema)
-        .build()
-}
-
-async fn hadoop_bed() -> HadoopBed {
-    let warehouse = TempDir::new().expect("warehouse");
-    let root = warehouse.path();
-    let caches = CatalogCaches::new(IcebergCacheSettings::default());
-    let properties = HashMap::from([("metadata-naming".to_string(), "hadoop".to_string())]);
-    let raw: Arc<dyn Catalog> = Arc::new(
-        path_catalog(
-            root.to_str().expect("utf-8 path"),
-            root,
-            &caches,
-            properties,
-        )
-        .await
-        .expect("hadoop catalog"),
-    );
-    let namespace = NamespaceIdent::new("ns".to_string());
-    raw.create_namespace(&namespace, HashMap::new())
-        .await
-        .expect("namespace");
-    raw.create_table(&namespace, plain_creation())
-        .await
-        .expect("create");
-    let context = SessionContext::new_with_config(with_session_tables(SessionConfig::new()));
-    let guarded = EncryptionGuardCatalog::install(Arc::clone(&raw));
-    let (session, provider) = session_catalog_provider(&context, "c", guarded)
-        .await
-        .expect("decorated");
-    context.register_catalog("c", provider);
-    let tables = context
-        .state_ref()
-        .read()
-        .config()
-        .get_extension::<SessionTables>()
-        .expect("session tables");
-    HadoopBed {
-        _warehouse: warehouse,
-        _context: context,
-        raw,
-        session,
-        tables,
-    }
-}
-
-async fn written_data_commit(catalog: &dyn Catalog, table: &Table) -> Table {
-    let path = format!(
-        "{}/data/f{}.parquet",
-        table.metadata().location(),
-        table.metadata().snapshots().count()
-    );
-    table
-        .file_io()
-        .new_output(&path)
-        .expect("a data file")
-        .write(Bytes::from_static(b"x"))
-        .await
-        .expect("write the data file");
-    data_commit(catalog, table).await
-}
-
-fn answer_kept(tables: &SessionTables, older: &Table) {
-    let before = tables.epoch("c", &ident());
-    tables.observe(
-        "c",
-        &ident(),
-        &HeldTable(older.clone()),
-        before,
-        false,
-        true,
-    );
-}
-
-#[tokio::test]
-async fn a_newer_state_wins_when_it_points_at_older_or_other_data() {
-    let bed = hadoop_bed().await;
-    let created = bed.session.load_table(&ident()).await.expect("load");
-    let first = written_data_commit(bed.session.as_ref(), &created).await;
-    let second = written_data_commit(bed.session.as_ref(), &first).await;
-    let first_snapshot = first.metadata().current_snapshot_id().expect("a snapshot");
-    let tx = Transaction::new(&second);
-    let tx = tx
-        .manage_snapshots()
-        .rollback_to(first_snapshot)
-        .apply(tx)
-        .expect("rollback");
-    let rolled = tx.commit(bed.session.as_ref()).await.expect("roll back");
-    assert_eq!(
-        rolled.metadata().current_snapshot_id(),
-        Some(first_snapshot)
-    );
-    assert_eq!(
-        location(bed.tables.current("c", &ident())),
-        rolled.metadata_location().map(str::to_string)
-    );
-    answer_kept(&bed.tables, &second);
-    assert_eq!(
-        location(bed.tables.current("c", &ident())),
-        rolled.metadata_location().map(str::to_string)
-    );
-    let replaced = StagedTableTransaction::begin_replace(&rolled, plain_creation())
-        .await
-        .expect("stage a replace")
-        .commit(bed.session.as_ref())
-        .await
-        .expect("replace");
-    assert_eq!(replaced.metadata().uuid(), rolled.metadata().uuid());
-    assert_eq!(replaced.metadata().current_snapshot_id(), None);
-    assert_eq!(
-        location(bed.tables.current("c", &ident())),
-        replaced.metadata_location().map(str::to_string)
-    );
-    answer_kept(&bed.tables, &rolled);
-    assert_eq!(
-        location(bed.tables.current("c", &ident())),
-        replaced.metadata_location().map(str::to_string)
-    );
-    bed.raw.drop_table(&ident()).await.expect("drop");
-    let created_again = bed
-        .raw
-        .create_table(&NamespaceIdent::new("ns".to_string()), plain_creation())
-        .await
-        .expect("create again");
-    assert_ne!(created_again.metadata().uuid(), replaced.metadata().uuid());
-    assert!(
-        replaced
-            .metadata()
-            .metadata_log()
-            .iter()
-            .any(|entry| Some(entry.metadata_file.as_str()) == created_again.metadata_location())
-    );
-    answer_kept(&bed.tables, &created_again);
-    assert_eq!(
-        location(bed.tables.current("c", &ident())),
-        created_again.metadata_location().map(str::to_string)
-    );
-}
-
-#[tokio::test]
-async fn a_fresh_load_follows_the_catalog_when_its_pointer_moves_back() {
-    let bed = hadoop_bed().await;
-    let created = bed.session.load_table(&ident()).await.expect("load");
-    let first = written_data_commit(bed.session.as_ref(), &created).await;
-    let second = written_data_commit(bed.session.as_ref(), &first).await;
-    let first_file = first.metadata_location().expect("a metadata file");
-    let version = first_file
-        .rsplit_once("/v")
-        .and_then(|(_, name)| name.strip_suffix(".metadata.json"))
-        .expect("a hadoop metadata file name");
-    let newest = second.metadata_location().expect("a metadata file");
-    std::fs::remove_file(newest.trim_start_matches("file://")).expect("remove the newest file");
-    let hint = format!("{}/metadata/version-hint.text", first.metadata().location());
-    std::fs::write(hint.trim_start_matches("file://"), version).expect("point the hint back");
-    let loaded = bed.session.load_table(&ident()).await.expect("load");
-    assert_eq!(loaded.metadata_location(), Some(first_file));
-    assert_eq!(
-        location(bed.tables.current("c", &ident())),
-        Some(first_file.to_string())
     );
 }
 
@@ -724,7 +587,7 @@ async fn a_refresh_that_loses_the_race_guard_still_moves_refreshed() {
     let committed = set_property(&bed.session, "v1").await;
     let raced = tables.epoch("c", &ident());
     let local = tables.local_epoch("c", &ident());
-    tables.observe("c", &ident(), &stale, before, true, false);
+    tables.observe("c", &ident(), &stale, before, true);
     assert_eq!(tables.epoch("c", &ident()), raced);
     assert_eq!(
         location(tables.current("c", &ident())),
@@ -733,7 +596,7 @@ async fn a_refresh_that_loses_the_race_guard_still_moves_refreshed() {
     let after = tables.local_epoch("c", &ident());
     assert!(after.refreshed > local.changed);
     assert_eq!(after.changed, after.refreshed);
-    tables.observe("c", &ident(), &stale, before, false, false);
+    tables.observe("c", &ident(), &stale, before, false);
     assert_eq!(tables.local_epoch("c", &ident()), after);
 }
 
@@ -996,3 +859,5 @@ fn a_limit_passes_the_held_conform_node_to_the_scan_below_it() {
     assert_eq!(below.len(), 1);
     assert_eq!(below[0].fetch(), Some(2));
 }
+
+mod kept;
