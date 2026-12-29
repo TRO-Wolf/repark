@@ -42,6 +42,13 @@ static ZONE_SEAM: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkZoneSeam::new(false))));
 static TRY_ZONE_SEAM: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkZoneSeam::new(true))));
+static STABLE_ZONE_SEAM: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| {
+    Arc::new(ScalarUDF::from(SparkZoneSeam {
+        stable: true,
+        signature: Signature::any(2, Volatility::Stable),
+        ..SparkZoneSeam::new(false)
+    }))
+});
 
 #[must_use]
 pub fn zone_seam_udf(try_cast: bool) -> Arc<ScalarUDF> {
@@ -226,6 +233,14 @@ fn refusal(try_cast: bool, source: &DataType, target: &DataType) -> DataFusionEr
          {target})\" due to data type mismatch: cannot cast \"{source}\" to \"{target}\". \
          SQLSTATE: 42K09"
     ))
+}
+
+pub(crate) fn stable_seam_call(value: Expr, target: &DataType) -> Option<Expr> {
+    let carrier = ScalarValue::try_new_null(target).ok()?;
+    Some(Expr::ScalarFunction(ScalarFunction::new_udf(
+        Arc::clone(&STABLE_ZONE_SEAM),
+        vec![value, Expr::Literal(carrier, None)],
+    )))
 }
 
 pub(crate) fn seam_call(value: Expr, target: &DataType, try_cast: bool) -> Option<Expr> {
@@ -479,6 +494,7 @@ fn convert(
 #[derive(Debug)]
 struct SparkZoneSeam {
     try_cast: bool,
+    stable: bool,
     signature: Signature,
 }
 
@@ -486,6 +502,7 @@ impl SparkZoneSeam {
     fn new(try_cast: bool) -> Self {
         Self {
             try_cast,
+            stable: false,
             signature: Signature::any(2, Volatility::Volatile),
         }
     }
@@ -493,7 +510,7 @@ impl SparkZoneSeam {
 
 impl PartialEq for SparkZoneSeam {
     fn eq(&self, other: &Self) -> bool {
-        self.try_cast == other.try_cast
+        self.try_cast == other.try_cast && self.stable == other.stable
     }
 }
 

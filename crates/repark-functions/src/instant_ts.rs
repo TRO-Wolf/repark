@@ -93,6 +93,13 @@ pub(crate) fn arrow_grammar_to_timestamp_udf() -> Arc<ScalarUDF> {
     Arc::new(ScalarUDF::from(SparkToTimestamp::new(StringGrammar::Arrow)))
 }
 
+fn kept_nulls_to_timestamp_udf() -> Arc<ScalarUDF> {
+    Arc::new(ScalarUDF::from(SparkToTimestamp {
+        kept_nulls: true,
+        ..SparkToTimestamp::new(StringGrammar::Spark)
+    }))
+}
+
 fn cast_columnar_to_ltz(value: ColumnarValue) -> Result<ColumnarValue> {
     let target = ltz_timestamp_type();
     match value {
@@ -183,6 +190,7 @@ struct SparkToTimestamp {
     signature: Signature,
     inner: datafusion::functions::datetime::to_timestamp::ToTimestampFunc,
     grammar: StringGrammar,
+    kept_nulls: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -200,13 +208,14 @@ impl SparkToTimestamp {
             signature: Signature::variadic_any(Volatility::Stable),
             inner,
             grammar,
+            kept_nulls: false,
         }
     }
 }
 
 impl PartialEq for SparkToTimestamp {
     fn eq(&self, other: &Self) -> bool {
-        self.grammar == other.grammar
+        self.grammar == other.grammar && self.kept_nulls == other.kept_nulls
     }
 }
 
@@ -225,12 +234,19 @@ impl ScalarUDFImpl for SparkToTimestamp {
         Ok(ltz_timestamp_type())
     }
 
-    fn return_field_from_args(&self, _args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
-        Ok(Field::new(self.name(), ltz_timestamp_type(), true).into())
+    fn return_field_from_args(&self, args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
+        let nullable = match args.arg_fields {
+            [value] if self.kept_nulls && !is_string_type(value.data_type()) => value.is_nullable(),
+            _ => true,
+        };
+        Ok(Field::new(self.name(), ltz_timestamp_type(), nullable).into())
     }
 
     fn with_updated_config(&self, _config: &ConfigOptions) -> Option<ScalarUDF> {
-        Some(ScalarUDF::from(Self::new(self.grammar)))
+        Some(ScalarUDF::from(Self {
+            kept_nulls: self.kept_nulls,
+            ..Self::new(self.grammar)
+        }))
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -698,8 +714,13 @@ fn rewrite_cast(
                 if let Some(literal) = spark_string_literal(&cast.expr, zone) {
                     return Transformed::yes(literal);
                 }
+                let udf = if timestamp_type.is_ntz() && !is_string_type(&source) {
+                    kept_nulls_to_timestamp_udf()
+                } else {
+                    to_timestamp_udf()
+                };
                 return Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
-                    to_timestamp_udf(),
+                    udf,
                     vec![*cast.expr.clone()],
                 )));
             }

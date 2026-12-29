@@ -2,7 +2,7 @@ use std::cell::OnceCell;
 use std::sync::Arc;
 
 use datafusion::arrow::array::{RecordBatch, RecordBatchOptions};
-use datafusion::arrow::datatypes::Schema;
+use datafusion::arrow::datatypes::{DataType, Schema};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TreeNode};
 use datafusion::common::{DFSchema, ScalarValue};
@@ -21,6 +21,10 @@ const SESSION_CALENDAR: [&str; 5] = [
     TRY_TIMESTAMP_NTZ_CAST_NAME,
     "to_timestamp_ltz",
 ];
+
+const GAP_PROBES: [i64; 6] = [1, 2, 3, 6, 12, 25];
+const HOUR_MICROS: i64 = 3_600_000_000;
+const INSTANT_ZONE: &str = "UTC";
 
 pub(super) fn session_calendar(name: &str) -> bool {
     SESSION_CALENDAR.contains(&name)
@@ -45,6 +49,57 @@ impl<'a> Folds<'a> {
             props.config_options = Some(Arc::new(self.config.clone()));
             props
         })
+    }
+
+    pub(super) fn session_wall(&self, value: &ScalarValue) -> Option<Expr> {
+        let made = crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(
+            Expr::Literal(value.clone(), None),
+            false,
+        );
+        let ScalarValue::TimestampMicrosecond(Some(wall_value), _) = self.evaluate(&made)? else {
+            return None;
+        };
+        Some(Expr::Literal(
+            ScalarValue::TimestampMicrosecond(Some(wall_value), None),
+            None,
+        ))
+    }
+
+    pub(super) fn pre_images(&self, instant: i64, target: &DataType) -> Option<Vec<i64>> {
+        let wall_at = |at: i64| match self.session_wall(&ScalarValue::TimestampMicrosecond(
+            Some(at),
+            Some(INSTANT_ZONE.into()),
+        ))? {
+            Expr::Literal(ScalarValue::TimestampMicrosecond(Some(wall_value), None), _) => {
+                Some(wall_value)
+            }
+            _ => None,
+        };
+        let reads_back = |wall_value: i64| {
+            let literal = Expr::Literal(
+                ScalarValue::TimestampMicrosecond(Some(wall_value), None),
+                None,
+            );
+            let read = crate::zone_seam::seam_call(literal, target, false)?;
+            match self.evaluate(&read)? {
+                ScalarValue::TimestampMicrosecond(Some(read_back), _) => Some(read_back == instant),
+                _ => None,
+            }
+        };
+        let mut images = Vec::new();
+        let own = wall_at(instant)?;
+        if reads_back(own)? {
+            images.push(own);
+        }
+        for hours in GAP_PROBES {
+            let before = instant.checked_sub(hours.checked_mul(HOUR_MICROS)?)?;
+            let offset = wall_at(before)?.checked_sub(before)?;
+            let candidate = instant.checked_add(offset)?;
+            if !images.contains(&candidate) && reads_back(candidate)? {
+                images.push(candidate);
+            }
+        }
+        Some(images)
     }
 
     pub(crate) fn evaluate(&self, expr: &Expr) -> Option<ScalarValue> {

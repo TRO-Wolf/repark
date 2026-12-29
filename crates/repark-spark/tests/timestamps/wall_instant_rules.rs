@@ -290,6 +290,75 @@ async fn a_constant_that_comes_back_reaches_the_scan_as_a_plain_wall_literal() {
     assert!(!shown.contains("zone_seam"), "{shown}");
 }
 
+async fn optimized(session: &ReparkSession, sql: &str) -> String {
+    session
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"))
+        .into_optimized_plan()
+        .unwrap_or_else(|error| panic!("optimize `{sql}`: {error}"))
+        .display_indent()
+        .to_string()
+}
+
+#[tokio::test]
+async fn a_list_a_keyword_wall_and_a_constant_that_does_not_come_back_reach_the_scan() {
+    let session = session(vec![("t", rows())]);
+    for (sql, pushed) in [
+        (
+            "SELECT id FROM t WHERE n IN (TIMESTAMP_LTZ '2024-01-01 00:00:00 UTC', \
+             TIMESTAMP_LTZ '2024-01-01 00:00:00 UTC' + INTERVAL 10 SECONDS)",
+            "t.n = TimestampMicrosecond(1704049200000000, None) OR t.n = \
+             TimestampMicrosecond(1704049210000000, None)",
+        ),
+        (
+            "SELECT id FROM t WHERE l >= TIMESTAMP '2024-11-03 01:30:00'",
+            "t.l >= TimestampMicrosecond(1730611800000000, Some(\"UTC\"))",
+        ),
+        (
+            "SELECT id FROM t WHERE n = TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC'",
+            "t.n = TimestampMicrosecond(1730597400000000, None)",
+        ),
+    ] {
+        let shown = optimized(&session, sql).await;
+        assert!(shown.contains(pushed), "{sql}\n{shown}");
+    }
+    for sql in [
+        "SELECT id FROM t WHERE n < current_timestamp()",
+        "SELECT id FROM t WHERE n > current_timestamp() - INTERVAL 1000 DAYS",
+    ] {
+        let shown = optimized(&session, sql).await;
+        assert!(
+            shown.contains("Filter: t.n")
+                && !shown.contains("CASE")
+                && !shown.contains("zone_seam"),
+            "{sql}\n{shown}"
+        );
+    }
+    for (sql, expected) in [
+        (
+            "SELECT id FROM t WHERE n IN (TIMESTAMP_LTZ '2024-11-03 05:30:00 UTC', \
+             TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC')",
+            vec![3],
+        ),
+        (
+            "SELECT id FROM t WHERE l >= TIMESTAMP '2024-11-03 01:30:00'",
+            vec![3],
+        ),
+        (
+            "SELECT id FROM t WHERE n IN (TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC', \
+             TIMESTAMP_LTZ '2024-03-10 07:30:10 UTC')",
+            vec![1, 2],
+        ),
+        (
+            "SELECT id FROM t WHERE n = TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC'",
+            vec![],
+        ),
+    ] {
+        assert_eq!(ids(&session, sql).await, expected, "{sql}");
+    }
+}
+
 #[tokio::test]
 async fn a_null_wall_beside_an_instant_stays_null() {
     let schema = Arc::new(Schema::new(vec![
@@ -662,5 +731,32 @@ async fn a_join_of_a_wall_with_a_staged_call_keeps_its_hash_keys() {
             plan.contains("HashJoinExec") && !plan.contains("NestedLoopJoinExec"),
             "{sql}\n{plan}"
         );
+    }
+}
+
+#[tokio::test]
+async fn a_written_instant_cast_of_a_wall_is_null_only_where_the_wall_is() {
+    let session = session(vec![("t", staged_rows())]);
+    let constant =
+        "CAST(CAST(TIMESTAMP_NTZ '1900-01-01 00:00:00' AS TIMESTAMP_NTZ) AS TIMESTAMP_LTZ)";
+    let compared = format!(
+        "{constant} <= coalesce(CASE WHEN id > 10 THEN TIMESTAMP '2024-11-03 01:30:00' ELSE l END, \
+         coalesce(TRY_CAST(s AS TIMESTAMP), TIMESTAMP '2024-11-03 01:30:00'))"
+    );
+    for (expr, nullable) in [
+        (constant.to_owned(), false),
+        (compared, false),
+        ("CAST(n AS TIMESTAMP_LTZ)".to_owned(), false),
+        (
+            "CAST(CASE WHEN id > 1 THEN n END AS TIMESTAMP_LTZ)".to_owned(),
+            true,
+        ),
+    ] {
+        let sql = format!("SELECT {expr} AS c FROM t");
+        for batch in collected(&session, &sql).await {
+            let schema = batch.schema();
+            let field = schema.field_with_name("c").expect("c");
+            assert_eq!(field.is_nullable(), nullable, "{sql}");
+        }
     }
 }

@@ -322,6 +322,13 @@ fn made_wall(instant: &Expr) -> Expr {
     crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(instant.clone(), false)
 }
 
+fn stable_wall(instant: &Expr) -> Expr {
+    Expr::ScalarFunction(ScalarFunction::new_udf(
+        crate::timestamp_ntz_cast::fragment_timestamp_ntz_cast_udf(),
+        vec![instant.clone()],
+    ))
+}
+
 fn made_wall_source<'e>(wall: &'e Expr, schema: &DFSchema) -> Option<&'e Expr> {
     let mut wall = wall;
     while let Expr::Cast(cast) = wall {
@@ -410,7 +417,7 @@ fn judged(
         }
         let returned = match source {
             Some(source) => ordered(source, other.clone()),
-            None => ordered(wall, made_wall(other)),
+            None => ordered(wall, stable_wall(other)),
         };
         return exact_walls(
             returned,
@@ -423,20 +430,80 @@ fn judged(
     Some(match (returned, source) {
         (Some(_), Some(source)) => ordered(source, Expr::Literal(value, None)),
         (Some(wall_literal), None) => ordered(wall, wall_literal),
-        (None, _) => ordered(read.clone(), Expr::Literal(value, None)),
+        (None, _) => {
+            let instants = ordered(read.clone(), Expr::Literal(value.clone(), None));
+            match walls.folds.session_wall(&value) {
+                Some(wall_literal) if matches!(op, Operator::Eq | Operator::IsNotDistinctFrom) => {
+                    compared(
+                        compared(wall, Operator::Eq, wall_literal),
+                        Operator::And,
+                        instants,
+                    )
+                }
+                _ => instants,
+            }
+        }
     })
 }
 
-fn one_member_walls(in_list: &InList, walls: &Walls) -> Option<Expr> {
-    let [member] = in_list.list.as_slice() else {
-        return None;
-    };
+const LISTED_MEMBERS: usize = 32;
+
+fn listed_walls(in_list: &InList, walls: &Walls) -> Option<Expr> {
     if in_list.negated {
         return None;
     }
     let wall = read_back_wall(&in_list.expr, walls.schema)?;
-    made_wall_source(&wall, walls.schema)?;
-    compared_walls(&in_list.expr, Operator::Eq, member, walls)
+    if let [member] = in_list.list.as_slice() {
+        made_wall_source(&wall, walls.schema)?;
+        return compared_walls(&in_list.expr, Operator::Eq, member, walls);
+    }
+    let target = in_list.expr.get_type(walls.schema).ok()?;
+    if !is_ltz_timestamp(&target) || !wall.any_column_refs() || in_list.list.len() > LISTED_MEMBERS
+    {
+        return None;
+    }
+    let mut members: Vec<i64> = Vec::new();
+    let mut own: Vec<Expr> = Vec::new();
+    for member in &in_list.list {
+        let value = walls.folds.constant(member, walls.schema)?;
+        let ScalarValue::TimestampMicrosecond(Some(instant), _) = value.cast_to(&target).ok()?
+        else {
+            return None;
+        };
+        own.push(walls.folds.session_wall(&value)?);
+        for wall_value in walls.folds.pre_images(instant, &target)? {
+            if !members.contains(&wall_value) {
+                members.push(wall_value);
+            }
+        }
+    }
+    if members.is_empty() {
+        return Some(compared(
+            Expr::InList(InList::new(Box::new(wall), own, false)),
+            Operator::And,
+            Expr::InList(in_list.clone()),
+        ));
+    }
+    let list = members
+        .into_iter()
+        .map(|wall_value| {
+            Expr::Literal(
+                ScalarValue::TimestampMicrosecond(Some(wall_value), None),
+                None,
+            )
+        })
+        .collect();
+    Some(Expr::InList(InList::new(Box::new(wall), list, false)))
+}
+
+fn folded_read(read: Expr, value: &Expr, walls: &Walls) -> Expr {
+    if value.any_column_refs() {
+        return read;
+    }
+    match walls.folds.constant(&read, walls.schema) {
+        Some(instant) if !instant.is_null() => Expr::Literal(instant, None),
+        _ => read,
+    }
 }
 
 fn returning_wall(
@@ -467,7 +534,7 @@ fn returning_wall(
 
 fn exact_walls(walls: Expr, instant: &Expr, instants: Expr, schema: &DFSchema) -> Option<Expr> {
     let target = instant.get_type(schema).ok()?;
-    let read_back = crate::zone_seam::seam_call(made_wall(instant), &target, false)?;
+    let read_back = crate::zone_seam::stable_seam_call(stable_wall(instant), &target)?;
     when(compared(read_back, Operator::Eq, instant.clone()), walls)
         .otherwise(instants)
         .ok()
@@ -689,6 +756,7 @@ fn localize_wall(expr: Expr, walls: &Walls) -> Transformed<Expr> {
         }
         Expr::Cast(Cast { expr: value, field }) => {
             read_wall(value, field.data_type(), false, schema)
+                .map(|read| folded_read(read, value, walls))
                 .or_else(|| make_wall(value, field, false, schema))
         }
         Expr::TryCast(TryCast { expr: value, field }) => {
@@ -702,7 +770,7 @@ fn localize_wall(expr: Expr, walls: &Walls) -> Transformed<Expr> {
         }) => subtracted_walls(left, right, schema),
         Expr::BinaryExpr(BinaryExpr { left, op, right }) => compared_walls(left, *op, right, walls),
         Expr::Between(between) => between_walls(between, walls),
-        Expr::InList(in_list) => one_member_walls(in_list, walls),
+        Expr::InList(in_list) => listed_walls(in_list, walls),
         _ => None,
     };
     match localized {

@@ -67,6 +67,14 @@ impl Source<'_> {
     fn plain(&self) -> bool {
         self.projection.expr.iter().all(plain)
     }
+
+    fn makes_walls(&self) -> bool {
+        let input = self.projection.input.schema();
+        self.projection
+            .expr
+            .iter()
+            .any(|expr| super::made_wall_source(unaliased(expr), input).is_some())
+    }
 }
 
 fn unaliased(expr: &Expr) -> &Expr {
@@ -186,7 +194,7 @@ pub(super) fn pushed_filter(
     let LogicalPlan::Filter(filter) = &plan else {
         return Ok(Transformed::no(plan));
     };
-    let Some(source) = Source::of(filter.input.as_ref()) else {
+    let Some(source) = Source::of(filter.input.as_ref()).filter(Source::makes_walls) else {
         return Ok(Transformed::no(plan));
     };
     let definitions = source.definitions();
@@ -222,7 +230,7 @@ pub(super) fn merged_projection(plan: LogicalPlan) -> Result<Transformed<Logical
     let LogicalPlan::Projection(outer) = &plan else {
         return Ok(Transformed::no(plan));
     };
-    let Some(source) = Source::of(outer.input.as_ref()) else {
+    let Some(source) = Source::of(outer.input.as_ref()).filter(Source::makes_walls) else {
         return Ok(Transformed::no(plan));
     };
     let definitions = source.definitions();

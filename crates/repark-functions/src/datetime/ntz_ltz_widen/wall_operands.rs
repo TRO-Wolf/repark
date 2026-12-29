@@ -134,17 +134,7 @@ fn halves(between: &Between, schema: &DFSchema) -> Option<Expr> {
         between.low.as_ref(),
         between.high.as_ref(),
     ];
-    let mut walls = false;
-    let mut instants = false;
-    for operand in operands {
-        let data_type = operand.get_type(schema).ok()?;
-        if is_wall(operand, schema) || matches!(data_type, DataType::Timestamp(_, None)) {
-            walls = true;
-        } else if matches!(data_type, DataType::Timestamp(_, Some(_))) {
-            instants = true;
-        }
-    }
-    if !(walls && instants) || between.expr.is_volatile() {
+    if !wall_meets_instant(operands, schema)? || between.expr.is_volatile() {
         return None;
     }
     let subject_wall = is_wall(&between.expr, schema);
@@ -323,16 +313,29 @@ fn coalesced(function: &ScalarFunction, schema: &DFSchema) -> Option<Expr> {
     if !matches!(function.func.name(), "nvl" | "ifnull") || function.args.len() != 2 {
         return None;
     }
-    let timestamps = function.args.iter().any(|arg| {
-        arg.get_type(schema)
-            .is_ok_and(|data_type| matches!(data_type, DataType::Timestamp(_, _)))
-    });
-    timestamps.then(|| {
+    wall_meets_instant(&function.args, schema)?.then(|| {
         Expr::ScalarFunction(ScalarFunction::new_udf(
             datafusion::functions::core::coalesce(),
             function.args.clone(),
         ))
     })
+}
+
+fn wall_meets_instant<'e>(
+    operands: impl IntoIterator<Item = &'e Expr>,
+    schema: &DFSchema,
+) -> Option<bool> {
+    let mut walls = false;
+    let mut instants = false;
+    for operand in operands {
+        let data_type = operand.get_type(schema).ok()?;
+        if is_wall(operand, schema) || matches!(data_type, DataType::Timestamp(_, None)) {
+            walls = true;
+        } else if matches!(data_type, DataType::Timestamp(_, Some(_))) {
+            instants = true;
+        }
+    }
+    Some(walls && instants)
 }
 
 #[cfg(test)]
@@ -439,5 +442,32 @@ mod tests {
         let ctx = context(SparkTimestampType::Ntz, false);
         let sql = "SELECT n BETWEEN '2024-11-03 03:00:00 UTC' AND l FROM t";
         assert_eq!(answer(&ctx, sql).await, (DataType::Boolean, Some(false)));
+    }
+
+    async fn analyzed(ctx: &SessionContext, sql: &str) -> String {
+        let state = ctx.state();
+        let plan = state
+            .create_logical_plan(sql)
+            .await
+            .unwrap_or_else(|error| panic!("{sql}: {error}"));
+        crate::analyze_eagerly(&state, plan)
+            .unwrap_or_else(|error| panic!("{sql}: {error}"))
+            .display_indent()
+            .to_string()
+    }
+
+    #[tokio::test]
+    async fn only_a_wall_beside_an_instant_turns_nvl_into_coalesce() {
+        let ctx = context(SparkTimestampType::Ntz, false);
+        for (sql, coalesced) in [
+            ("SELECT nvl(n, l) FROM t", true),
+            ("SELECT ifnull(l, n) FROM t", true),
+            ("SELECT nvl(l, l) FROM t", false),
+            ("SELECT nvl(n, n) FROM t", false),
+            ("SELECT ifnull(l, l) FROM t", false),
+        ] {
+            let plan = analyzed(&ctx, sql).await;
+            assert_eq!(plan.contains("coalesce("), coalesced, "{sql}: {plan}");
+        }
     }
 }
