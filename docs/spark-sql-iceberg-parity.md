@@ -3260,6 +3260,25 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
   2026-09-25 and this unit reverted its draft change.
 - **Rationale** — BACKLOG, owned by the catalog unit.
 
+### E-DF-ALIAS-SESSION-NAMES — `DataFrame.alias` changes nothing a session name answers — **FIXED 2026-12-29 (AL1)**
+
+- **repark** — `df.alias("y")` makes `y` a qualifier of that frame's plan and nothing else:
+  `SELECT * FROM y`, `spark.table("y")`, `listTables()`, `tableExists("y")`, `DROP VIEW y` and
+  `INSERT INTO y` answer what the session holds, before and after the frame runs, joins or is
+  collected, and two frames with one alias answer their own rows. Before, the alias registered
+  the frame as the temporary view `y`: it replaced a view of that name, hid a table of that name
+  (an `INSERT INTO` it refused `EXPECT_TABLE_NOT_VIEW.NO_ALTERNATIVE`), was listed by
+  `listTables()` after the frame was gone, and a second frame's alias replaced the first one's.
+  SQL that names an alias as a relation (`spark.sql("SELECT * FROM y")`, `spark.table("y")`, a
+  subquery `FROM y` in `selectExpr`) now refuses as Spark does, with RePark's missing-table text
+  `Error during planning: table '…' not found`, which carries no `TABLE_OR_VIEW_NOT_FOUND` class
+  for any missing table. Residue: an alias must be a bare identifier; Spark accepts any string.
+- **Apache Spark** — the same answers, and `TABLE_OR_VIEW_NOT_FOUND` for SQL that names an alias.
+  *(oracle: recorded — PySpark 4.1.2 + Iceberg 1.11, 2026-12-29,
+  `python/repark/tests/resolution/dataframe_alias_session_names_spark.json`.)*
+- **Pin** — `python/repark/tests/resolution/test_dataframe_alias_session_names.py`.
+- **Rationale** — FIXED.
+
 ---
 
 ## 4. Type and value semantics (DECLARED)
