@@ -445,11 +445,11 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   build side under the join's current policy, and restores what the operators above need. The
   wrapper carries a `BuildSidePolicy` read off the join (`NljBuildSideExec` counts executes: first
   is the in-memory load, second always the fallback re-execute). `BuildSidePolicy::for_join`
-  refuses the fallback for 54.1's documented unsafe set (LEFT, LEFT SEMI, LEFT ANTI, LEFT MARK
-  past one right partition): the second execute returns `ResourcesExhausted` from the session's
-  recorded pool text plus `REFUSAL_CONTAINMENT_NOTE` (in `pool_refusals.rs`, shared with the
-  export reader), never a row. Every other shape spills, including single-right-partition
-  left-family joins; with no recorded refusal the wrapper spills rather than fabricate.
+  refuses the fallback for RIGHT, FULL, RIGHT SEMI, RIGHT ANTI, RIGHT MARK at any partition count,
+  and LEFT, LEFT SEMI, LEFT ANTI, LEFT MARK past one right partition. A refused second execute
+  returns `ResourcesExhausted` (recorded pool text and `REFUSAL_CONTAINMENT_NOTE`;
+  `pool_refusals.rs`, shared with the export reader), never a row. INNER and one-partition
+  left-family joins spill; with no recorded refusal the wrapper spills rather than fabricate.
   `metrics()` stays `None`. The counter is a lock-free `AcqRel` atomic (executes are sequential:
   the fallback runs only after the load resolves); `for_join` takes the one-byte `JoinType` by
   value and the test-only `policy()` getter is `#[cfg(test)]`.

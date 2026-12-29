@@ -3260,6 +3260,41 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
   2026-09-25 and this unit reverted its draft change.
 - **Rationale** — BACKLOG, owned by the catalog unit.
 
+### E-DF-ALIAS-SESSION-NAMES — `DataFrame.alias` changes nothing a session name answers — **FIXED 2026-12-29 (AL1)**
+
+- **repark** — `df.alias("y")` makes `y` a qualifier of that frame's plan and nothing else:
+  `SELECT * FROM y`, `spark.table("y")`, `listTables()`, `tableExists("y")`, `DROP VIEW y` and
+  `INSERT INTO y` answer what the session holds, before and after the frame runs, joins or is
+  collected, and two frames with one alias answer their own rows. Before, the alias registered
+  the frame as the temporary view `y`: it replaced a view of that name, hid a table of that name
+  (an `INSERT INTO` it refused `EXPECT_TABLE_NOT_VIEW.NO_ALTERNATIVE`), was listed by
+  `listTables()` after the frame was gone, and a second frame's alias replaced the first one's.
+  Stored data was wrong too: with a view `srcv` and a frame aliased `srcv`, `MERGE … USING srcv`,
+  `DELETE` and `UPDATE` with `IN (SELECT … FROM srcv)` and `INSERT … SELECT … FROM srcv` wrote the
+  frame's rows into the Iceberg target (5 of 5 cases of the review's probe; equal to Spark now).
+  A join on column names (`a.join(b, "k")`) made two aliases of its own and left two listed
+  views `_repark_jl_<hex>` and `_repark_jr_<hex>`; it leaves none now.
+  SQL that names an alias as a relation (`spark.sql("SELECT * FROM y")`, `spark.table("y")`, a
+  SQL join, a subquery `FROM y` in `selectExpr`) now refuses where Spark refuses
+  `TABLE_OR_VIEW_NOT_FOUND`, with the text RePark gives any missing relation, in three forms:
+  `Error during planning: table '<catalog>.<namespace>.y' not found` with no class (`spark.sql`,
+  `spark.table`, `INSERT INTO`); the same with `'datafusion.public.y'` from a `selectExpr`
+  subquery; and `[VIEW_NOT_FOUND]` from `DROP VIEW y`. The catalog calls (`cacheTable`,
+  `getTable`, `DESCRIBE`) carry `[TABLE_OR_VIEW_NOT_FOUND]`. One kind refuses where Spark
+  answers: an alias named like a table of the current namespace, read by a `selectExpr`
+  subquery (`t.alias("it").selectExpr("(SELECT max(x) FROM it) AS m")`): Spark reads the table,
+  RePark answered the frame's value before and refuses now, because a bare name in a
+  `selectExpr` subquery resolves only among temporary views (older, not this change's).
+  Residue: an alias must be a bare identifier; Spark accepts any string (of 13 spellings
+  measured RePark refuses 9: `'a b'`, `'a.b'`, `''`, `' '`, `'1x'`, a back-quoted name, `'x-y'`,
+  `'été'`, a name holding a back quote).
+- **Apache Spark** — the same answers, and `TABLE_OR_VIEW_NOT_FOUND` for SQL that names an alias
+  (`VIEW_NOT_FOUND` for `DROP VIEW` under an Iceberg catalog).
+  *(oracle: recorded — PySpark 4.1.2 + Iceberg 1.11, 2026-12-29,
+  `python/repark/tests/resolution/dataframe_alias_session_names_spark.json`.)*
+- **Pin** — `python/repark/tests/resolution/test_dataframe_alias_session_names.py`.
+- **Rationale** — FIXED.
+
 ---
 
 ## 4. Type and value semantics (DECLARED)
@@ -19109,6 +19144,11 @@ field NAME.
   the upstream-disabled path, with the genuine pool text only); LEFT, LEFT SEMI, LEFT ANTI
   and LEFT MARK past one right partition now refuse typed instead of emitting duplicated
   rows — see the NEVER-OOM-PANIC-1 row for the exact split and why.
+- **Round 3 (2026-12-28).** The sentence above that RIGHT, RIGHT SEMI/ANTI and FULL "keep
+  spilling" is superseded: their fallback loses its final right-side pass when the build side
+  ends on the batch that overflows its chunk, so RIGHT, FULL, RIGHT SEMI, RIGHT ANTI and
+  RIGHT MARK now refuse typed at every partition count; INNER and the one-partition left
+  family keep spilling — see the NEVER-OOM-PANIC-1 row's Round 3.
 
 ### NEVER-OOM-PANIC-1 — a tight pool never panics a nested-loop join: it spills or refuses typed — **FIXED 2026-09-16, NEVER-OOM-PANIC-1**
 
@@ -19141,6 +19181,29 @@ field NAME.
   with exactly one right partition (LEFT and LEFT ANTI at 8M/1 measured equal to unbounded;
   FULL past one right partition keeps refusing via the upstream-disabled path, with the
   genuine pool text and no disclosure).
+- **Round 3 — the last chunk (2026-12-28, RO3).** Round 2's sentence "Everything else
+  **spills**: INNER, RIGHT, RIGHT SEMI/ANTI (each right row lives in exactly one partition, so
+  per-partition emission is complete — measured equal to unbounded on count, sum and content
+  digest), FULL with one right partition, and every left-family join with exactly one right
+  partition" and ruling R-18b-1 ("INNER / RIGHT spill and are pinned by value") are superseded
+  for RIGHT, FULL, RIGHT SEMI, RIGHT ANTI and RIGHT MARK: they were measured at pools whose
+  chunks did not line up. DataFusion 54.1's fallback reads the spilled build side in chunks and
+  keeps the batch that overflows in the current chunk; when that batch is the build side's
+  last, the stream ends without the final right-side pass (`EmitGlobalRightUnmatched`, entered
+  only once the build side is known exhausted), so RIGHT and FULL lose their unmatched right
+  rows and RIGHT SEMI, RIGHT ANTI and RIGHT MARK their whole output. Through the door on
+  4,000 ids in 16 files, 40 pools from 1K to 128K × 1, 2 and 16 partitions × direct, SQL view,
+  frame view and view of a view, 13 queries, the base answered 1,377 of 6,240 cells short and
+  stored a short table in 1,816 of 1,896 CTAS, INSERT, `writeTo().append()` and MERGE
+  statements at the pools that lose rows. No build-side shape the wrapper can give avoids it,
+  so `BuildSidePolicy::for_join` now refuses the fallback of those five types at every
+  partition count with the same typed refusal and disclosure as the left family; a refused
+  write stores nothing. INNER at any partition count and the left family at one right
+  partition keep spilling: measured complete at every chunk boundary. The same sweep on the
+  head: 0 short, 0 long, 3,016 cells equal to unbounded and 3,224 refused by name; 847 cells
+  that answered rightly on the base, at pools whose chunks happen not to end on the overflow,
+  now refuse. A right-family nested-loop join whose build side does not fit the session's pool
+  refuses where it used to spill.
 - **Apache Spark** — a `BroadcastNestedLoopJoin` under a bounded driver heap either completes or
   raises; it does not answer with an engine-internal panic. *(oracle: documented — the claim here
   is the failure shape, not a value.)*
@@ -19162,11 +19225,23 @@ field NAME.
   round-1 head for LEFT; the NLJ group stays under 60 s);
   `nlj_tight_pool.rs` now pins the INNER spilled values and the LEFT typed refusal;
   `nlj_build_reset.rs` grew the 16-case policy matrix and the refuse-on-second-execute pins.
+- **Round 3 pins (2026-12-28)** — the Round 2 pin is corrected beside its measurement: at
+  8M/4 RIGHT, RIGHT SEMI and RIGHT ANTI answered 2,017, 63 and 1 rows, equal to unbounded at
+  that pool, and now refuse typed with the disclosure; at 8M/1 RIGHT, FULL, RIGHT SEMI and
+  RIGHT ANTI refuse and INNER, LEFT, LEFT ANTI and LEFT SEMI still answer equal to unbounded.
+  `test_never_oom_panic_1_a_build_side_ending_on_its_overflowing_batch_answers_whole_or_refuses`
+  reads seven join types and stores a RIGHT JOIN by CTAS and INSERT at boundary pools at 1 and
+  16 partitions (red on the base: at 16 partitions and 8K the RIGHT JOIN answered 7,997 of
+  7,998 rows). `nlj_build_reset/tests.rs` holds the 20-case policy matrix and one test per
+  join type whose build side ends on its overflowing batch: the five right-family tests are red
+  on the base, and the five INNER and left-family guards hold on both.
 - **Rationale** — FIXED 2026-09-16 by NEVER-OOM-PANIC-1, root fix for the H3-SPILL-NLJ-1
   race (owner ruling Q-17c-7). The H3-SPILL-NLJ-1 containment is retained for the other
   allow-listed fallback paths and is now defense-in-depth on this one.
   Round 2 (rulings R-18b-1/R-18b-2, critic L-201/L-202): the spill is kept only where the
   fallback is correct; the documented-unsafe shapes refuse typed instead of duplicating.
+  Round 3 (RO3): every join type whose fallback ends on a final right-side pass refuses typed,
+  because that pass is lost when the build side ends on the batch that overflows its chunk.
   pins: never-oom-panic-1/C-011, C-012
   pins: never-oom-panic-1/C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-008
 

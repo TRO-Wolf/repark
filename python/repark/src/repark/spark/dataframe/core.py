@@ -1923,11 +1923,7 @@ class DataFrame:
     select_expr = selectExpr
 
     def alias(self, alias: str) -> DataFrame:
-        """Return this frame registered under a SQL alias name (PySpark ``DataFrame.alias``).
-
-        Registers a replaceable temp view ``alias`` and returns a scan of it (Spark's
-        SubqueryAlias for joins/self-joins). Alias must be a bare SQL identifier.
-        """
+        """Return this frame with ``alias`` as its plan qualifier (PySpark ``DataFrame.alias``)."""
         self._ensure_alive()
         if not isinstance(alias, str) or alias.strip() == "":
             raise PySparkTypeError(f"alias must be a non-empty str, got {alias!r}")
@@ -1936,7 +1932,6 @@ class DataFrame:
             raise AnalysisException(
                 f"DataFrame.alias requires a bare SQL identifier, got {alias!r}"
             )
-        self._session.create_or_replace_temp_view(name, self._plan())
         from repark import _native
 
         parent_columns = self.columns
