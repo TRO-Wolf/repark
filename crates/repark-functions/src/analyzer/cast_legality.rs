@@ -6,7 +6,7 @@ use datafusion::logical_expr::Expr;
 
 /// Which keyword the user spelled; Spark echoes it inside `Cannot resolve "…"`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum CastKeyword {
+pub(crate) enum CastKeyword {
     Cast,
     TryCast,
 }
@@ -85,7 +85,7 @@ fn conversion_function(src: &DataType) -> &'static str {
 /// Refuse a denied cast with Spark's type names, class, remedy, and child expression.
 /// # Errors
 /// Plan error with Spark's `[DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION]` class when denied.
-pub(super) fn refuse_spark_illegal_cast(
+pub(crate) fn refuse_spark_illegal_cast(
     keyword: CastKeyword,
     inner: &Expr,
     src: &DataType,

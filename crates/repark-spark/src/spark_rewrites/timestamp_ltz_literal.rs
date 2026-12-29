@@ -13,14 +13,15 @@ pub(crate) fn plan_timestamp_ltz_literal_regions(tokens: &[TokenWithSpan]) -> Ve
             continue;
         }
         let next = skip_whitespace(tokens, index + 1);
-        if matches!(
-            tokens.get(next).map(|candidate| &candidate.token),
-            Some(Token::SingleQuotedString(_) | Token::DoubleQuotedString(_))
-        ) {
+        let Some(candidate) = tokens.get(next) else {
+            continue;
+        };
+        if let Token::SingleQuotedString(text) | Token::DoubleQuotedString(text) = &candidate.token
+        {
             regions.push(LiteralRegion {
                 start: with_span.span.start,
-                end: with_span.span.end,
-                replacement: "TIMESTAMP WITH TIME ZONE".to_string(),
+                end: candidate.span.end,
+                replacement: format!("CAST('{}' AS TIMESTAMP_LTZ)", text.replace('\'', "''")),
             });
         }
     }
@@ -54,15 +55,30 @@ mod tests {
     }
 
     #[test]
-    fn a_typed_ltz_literal_becomes_a_zoned_timestamp_literal() {
+    fn a_typed_ltz_literal_becomes_a_cast_to_timestamp_ltz() {
         assert_eq!(
             replaced("SELECT TIMESTAMP_LTZ '2024-01-01 00:00:00'"),
-            vec!["1:8-1:21=TIMESTAMP WITH TIME ZONE"]
+            vec!["1:8-1:43=CAST('2024-01-01 00:00:00' AS TIMESTAMP_LTZ)"]
         );
         assert_eq!(
             replaced("SELECT timestamp_ltz'2024-01-01'"),
-            vec!["1:8-1:21=TIMESTAMP WITH TIME ZONE"]
+            vec!["1:8-1:33=CAST('2024-01-01' AS TIMESTAMP_LTZ)"]
         );
+    }
+
+    #[test]
+    fn the_zoned_keyword_spelling_is_never_written_by_the_door() {
+        for sql in [
+            "SELECT TIMESTAMP_LTZ '2024-01-01 00:00:00'",
+            "SELECT TIMESTAMP_LTZ \"2024-01-01\" + INTERVAL 1 HOUR",
+        ] {
+            for region in replaced(sql) {
+                assert!(
+                    !region.to_ascii_uppercase().contains("WITH TIME ZONE"),
+                    "{region}"
+                );
+            }
+        }
     }
 
     #[test]

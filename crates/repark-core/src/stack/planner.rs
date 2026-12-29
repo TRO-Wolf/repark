@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use arrow::datatypes::FieldRef;
+use arrow::datatypes::{DataType, FieldRef};
 use async_trait::async_trait;
 use datafusion::common::Result;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
@@ -29,8 +29,17 @@ impl QueryPlanner for StackQueryPlanner {
             return Ok(plan);
         }
         let guarded = plan_empty_dml_as_no_op(logical_plan)?;
-        let defaulted = default_cast_fields(guarded.as_ref())?;
-        let shielded = shield_try_cast_plan(defaulted.as_ref())?;
+        let (fielded, tried) = cast_kinds(guarded.as_ref())?;
+        let defaulted = if fielded {
+            Cow::Owned(stripped(guarded.as_ref())?)
+        } else {
+            Cow::Borrowed(guarded.as_ref())
+        };
+        let shielded = if tried {
+            shield_try_cast_plan(defaulted.as_ref())?
+        } else {
+            Cow::Borrowed(defaulted.as_ref())
+        };
         let planner =
             DefaultPhysicalPlanner::with_extension_planners(vec![Arc::new(StackExtensionPlanner)]);
         planner
@@ -44,12 +53,40 @@ pub fn default_cast_fields(plan: &LogicalPlan) -> Result<Cow<'_, LogicalPlan>> {
     if !plan_has_fielded_cast(plan)? {
         return Ok(Cow::Borrowed(plan));
     }
+    stripped(plan).map(Cow::Owned)
+}
+
+fn stripped(plan: &LogicalPlan) -> Result<LogicalPlan> {
     plan.clone()
         .transform_up_with_subqueries(|node| {
             node.map_expressions(|expr| expr.transform_up(|expr| Ok(default_cast_field(expr))))
         })
         .data()
-        .map(Cow::Owned)
+}
+
+fn cast_kinds(plan: &LogicalPlan) -> Result<(bool, bool)> {
+    let mut fielded = false;
+    let mut tried = false;
+    plan.apply_with_subqueries(|node| {
+        node.apply_expressions(|expr| {
+            expr.apply(|node| {
+                match node {
+                    Expr::Cast(Cast { field, .. }) => fielded |= !is_default_cast_field(field),
+                    Expr::TryCast(TryCast { field, .. }) => {
+                        tried = true;
+                        fielded |= !is_default_cast_field(field);
+                    }
+                    _ => {}
+                }
+                Ok(if fielded && tried {
+                    TreeNodeRecursion::Stop
+                } else {
+                    TreeNodeRecursion::Continue
+                })
+            })
+        })
+    })?;
+    Ok((fielded, tried))
 }
 
 #[must_use]
@@ -82,6 +119,12 @@ fn plan_has_fielded_cast(plan: &LogicalPlan) -> Result<bool> {
 
 fn default_cast_field(expr: Expr) -> Transformed<Expr> {
     match expr {
+        Expr::Cast(cast)
+            if !is_default_cast_field(&cast.field)
+                && cast.field.data_type() == &DataType::Boolean =>
+        {
+            Transformed::yes(*cast.expr)
+        }
         Expr::Cast(cast) if !is_default_cast_field(&cast.field) => {
             let data_type = cast.field.data_type().clone();
             Transformed::yes(Expr::Cast(Cast::new(cast.expr, data_type)))

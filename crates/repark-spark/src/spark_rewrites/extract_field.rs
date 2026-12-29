@@ -120,7 +120,7 @@ mod tests {
     fn the_rewrite_keeps_the_other_canonical_regions() {
         assert_eq!(
             rewritten("SELECT extract(DAYOFWEEK FROM TIMESTAMP_LTZ '2020-12-31 00:00:00')"),
-            "SELECT date_part('DAYOFWEEK', TIMESTAMP WITH TIME ZONE '2020-12-31 00:00:00')"
+            "SELECT date_part('DAYOFWEEK', CAST('2020-12-31 00:00:00' AS TIMESTAMP_LTZ))"
         );
     }
 

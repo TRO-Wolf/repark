@@ -71,3 +71,15 @@ def spark_wrap_display_part(column: Column) -> str:
     ):
         return column._projection_name
     return spark_display_part(column)
+
+
+LTZ_CAST_TOKEN = "TIMESTAMP_LTZ"
+
+
+def cast_type_tokens(data_type: object, normalized: str, spark_type: str) -> tuple[str, str]:
+    """The engine spec and the SQL type token of a cast to ``data_type``."""
+    from repark.spark.types import TimestampType
+
+    if isinstance(data_type, TimestampType):
+        return "timestamp_ltz", LTZ_CAST_TOKEN
+    return normalized, spark_type

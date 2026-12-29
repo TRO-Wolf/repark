@@ -613,7 +613,11 @@ pub(super) fn cast_to(expr: Expr, spec: &str, try_cast: bool) -> Result<Expr, St
     if spec.trim() == "intervaldaytosecond" {
         return Ok(repark_functions::temporal_ctor::day_time::day_time_cast_expr(expr, try_cast));
     }
-    let data_type = parse_data_type(spec)?;
+    let data_type = if spec.trim() == "timestamp_ltz" {
+        parse_data_type("timestamp")?
+    } else {
+        parse_data_type(spec)?
+    };
     let field = repark_functions::spark_type_planner::written_type_field(spec, data_type);
     Ok(if try_cast {
         Expr::TryCast(datafusion::logical_expr::TryCast::new_from_field(

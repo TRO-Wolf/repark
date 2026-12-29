@@ -11,7 +11,7 @@ use datafusion::logical_expr::{BinaryExpr, Cast, Expr, ExprSchemable, LogicalPla
 use datafusion::optimizer::AnalyzerRule;
 
 /// G6-3 / G6-5 cast-legality deny matrix and refusal.
-mod cast_legality;
+pub(crate) mod cast_legality;
 mod like_escape;
 mod overlay;
 pub(crate) mod time_window;

@@ -556,3 +556,23 @@ fn transform_width(arguments: &[TermArgument], described: &str) -> Result<u32> {
             illegal_argument_error(format!("Unsupported width for transform: {described}"))
         })
 }
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use super::try_parse_write_order_ddl;
+
+    #[test]
+    fn a_long_values_statement_is_not_tokenized_as_write_order_ddl() {
+        let rows = vec!["(1, 'WRITE ORDERED BY', TIMESTAMP '2024-01-01 00:00:00')"; 100_000];
+        let sql = format!("INSERT INTO t VALUES {}", rows.join(", "));
+        let started = Instant::now();
+        assert!(try_parse_write_order_ddl(&sql).is_none());
+        assert!(
+            started.elapsed() < Duration::from_millis(50),
+            "{:?}",
+            started.elapsed()
+        );
+    }
+}

@@ -41,9 +41,7 @@ pub fn timestamp_ns_type(zoned: bool) -> DataType {
 
 fn planned_type(sql_type: &SqlDataType) -> Option<DataType> {
     match sql_type {
-        SqlDataType::Timestamp(None, TimezoneInfo::None | TimezoneInfo::WithTimeZone) => {
-            Some(ltz_timestamp_type())
-        }
+        SqlDataType::Timestamp(None, TimezoneInfo::None) => Some(ltz_timestamp_type()),
         SqlDataType::TimestampNtz(None) => Some(ntz_timestamp_type()),
         SqlDataType::Custom(name, modifiers) if modifiers.is_empty() => {
             let spelled = name.to_string();
@@ -65,7 +63,6 @@ fn ansi_planned_type(sql_type: &SqlDataType) -> Option<DataType> {
     match sql_type {
         SqlDataType::Timestamp(None, TimezoneInfo::None) => Some(ntz_timestamp_type()),
         SqlDataType::Timestamp(None, TimezoneInfo::Tz) => Some(ltz_timestamp_type()),
-        SqlDataType::Timestamp(None, TimezoneInfo::WithTimeZone) => None,
         _ => planned_type(sql_type),
     }
 }
@@ -77,7 +74,6 @@ fn planned_field(data_type: Option<DataType>) -> Option<FieldRef> {
 fn written_name(sql_type: &SqlDataType) -> &'static str {
     match sql_type {
         SqlDataType::Timestamp(None, TimezoneInfo::None) => WRITTEN_TIMESTAMP,
-        SqlDataType::Timestamp(None, TimezoneInfo::WithTimeZone) => TIMESTAMP_LTZ,
         SqlDataType::Custom(name, modifiers)
             if modifiers.is_empty() && name.to_string().eq_ignore_ascii_case(TIMESTAMP_LTZ) =>
         {
@@ -112,6 +108,10 @@ pub fn written_type_field(spec: &str, data_type: DataType) -> FieldRef {
 
 pub(crate) fn is_written_ltz(field: &Field) -> bool {
     field.name() == TIMESTAMP_LTZ && is_ltz_timestamp(field.data_type())
+}
+
+pub(crate) fn is_written_keyword(field: &Field) -> bool {
+    field.name() == WRITTEN_TIMESTAMP && is_ltz_timestamp(field.data_type())
 }
 
 pub(crate) fn is_written_field(field: &Field) -> bool {
@@ -332,23 +332,13 @@ mod tests {
         for sql_type in [
             SqlDataType::Date,
             SqlDataType::Timestamp(Some(3), TimezoneInfo::None),
+            SqlDataType::Timestamp(None, TimezoneInfo::WithTimeZone),
             SqlDataType::Timestamp(None, TimezoneInfo::Tz),
             SqlDataType::TimestampNtz(Some(6)),
             custom("timestamp_s"),
         ] {
             assert_eq!(planned(&sql_type), None, "{sql_type}");
         }
-    }
-
-    #[test]
-    fn the_zoned_spelling_plans_to_the_written_timestamp_ltz_instant() {
-        let zoned = SqlDataType::Timestamp(None, TimezoneInfo::WithTimeZone);
-        let field = SparkTypePlanner
-            .plan_type_field(&zoned)
-            .unwrap_or_else(|error| panic!("plan {zoned}: {error}"))
-            .unwrap_or_else(|| panic!("{zoned} is planned"));
-        assert_eq!(field.data_type(), &ltz_timestamp_type());
-        assert!(is_written_ltz(&field));
     }
 
     fn ansi_planned(sql_type: &SqlDataType) -> Option<DataType> {
@@ -374,13 +364,10 @@ mod tests {
             custom("timestamp_ns"),
             custom("timestamptz_ns"),
             SqlDataType::Timestamp(Some(3), TimezoneInfo::None),
+            SqlDataType::Timestamp(None, TimezoneInfo::WithTimeZone),
             SqlDataType::Date,
         ] {
             assert_eq!(ansi_planned(&sql_type), planned(&sql_type), "{sql_type}");
         }
-        assert_eq!(
-            ansi_planned(&SqlDataType::Timestamp(None, TimezoneInfo::WithTimeZone)),
-            None
-        );
     }
 }

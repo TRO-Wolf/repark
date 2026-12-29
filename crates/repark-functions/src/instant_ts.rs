@@ -9,7 +9,7 @@ use arrow::datatypes::TimestampMicrosecondType;
 use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, TimeUnit};
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
+use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::{DFSchema, Result, ScalarValue, exec_err, internal_err};
 use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
@@ -28,8 +28,10 @@ use crate::spark_string_timestamp::{
     StringCastFailure, cast_columnar_strings_to_ltz, is_string_type, rewrite_string_try_cast,
     spark_string_literal,
 };
-use crate::spark_type_planner::{is_written_ltz_cast, planned_instant_cast};
+use crate::spark_type_planner::{is_written_keyword, is_written_ltz_cast, planned_instant_cast};
 use crate::timestamp_type::{SparkTimestampType, spark_timestamp_type_from_options};
+
+const STAGED_FIELD: &str = "staged";
 
 /// Spark's default `TIMESTAMP` / LTZ Arrow type — µs with a UTC annotation.
 pub(crate) fn ltz_timestamp_type() -> DataType {
@@ -568,11 +570,33 @@ fn rewrite_plan(
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| {
-            rewrite_cast(node, &schema, zone, timestamp_type).transform_data(|typed| {
-                crate::timestamp_ns_cast::wall_kernel_by_target(typed, &schema)
-            })
-        })?;
+        let rewritten = expr.transform_down_up(
+            |node| {
+                if !(timestamp_type.is_ntz() && is_staged(&node)) {
+                    return Ok(Transformed::no(node));
+                }
+                let inside = node.transform_up(|node| {
+                    let cast = if is_written_ltz_cast(&node) && casts_text_literal(&node) {
+                        rewrite_cast(node, &schema, zone, timestamp_type)
+                    } else {
+                        staged_cast(node, &schema)
+                    };
+                    cast.transform_data(|typed| {
+                        crate::timestamp_ns_cast::wall_kernel_by_target(typed, &schema)
+                    })
+                })?;
+                Ok(Transformed::new(
+                    inside.data,
+                    inside.transformed,
+                    TreeNodeRecursion::Jump,
+                ))
+            },
+            |node| {
+                rewrite_cast(node, &schema, zone, timestamp_type).transform_data(|typed| {
+                    crate::timestamp_ns_cast::wall_kernel_by_target(typed, &schema)
+                })
+            },
+        )?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;
     let transformed = transformed
@@ -737,6 +761,10 @@ fn wrap_as_ltz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
 
 /// `spark.sql.timestampType=TIMESTAMP_NTZ`: bare `TIMESTAMP` literals / casts become naive µs.
 pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+    cast_as_ntz(expr, schema, false)
+}
+
+fn cast_as_ntz(expr: Expr, schema: &DFSchema, staged: bool) -> Transformed<Expr> {
     if let Expr::Cast(cast) = &expr {
         let targeting_naive_us = matches!(
             cast.field.data_type(),
@@ -760,7 +788,7 @@ pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<
                 .expr
                 .get_type(schema)
                 .is_ok_and(|data_type| is_ltz_timestamp(&data_type));
-            if child_is_ltz && !child_is_to_timestamp {
+            if child_is_ltz && !child_is_to_timestamp && !staged {
                 return Transformed::yes(session_wall(*cast.expr.clone(), false));
             }
             if child_is_to_timestamp || child_is_ltz {
@@ -776,10 +804,15 @@ pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<
                 DataType::Timestamp(unit, None) => *unit != TimeUnit::Nanosecond,
                 other => is_wall_clock_cast_source(other),
             };
-            if targeting_timestamp && !targeting_ns && is_ltz_timestamp(&source) {
+            if targeting_timestamp && !targeting_ns && is_ltz_timestamp(&source) && !staged {
+                let zoned_target =
+                    matches!(cast.field.data_type(), DataType::Timestamp(_, Some(_)));
+                if zoned_target && !is_written_keyword(&cast.field) {
+                    return Transformed::no(expr);
+                }
                 return Transformed::yes(session_wall(*cast.expr.clone(), false));
             }
-            if targeting_timestamp && !targeting_ns && wall {
+            if targeting_timestamp && !targeting_ns && (wall || is_ltz_timestamp(&source)) {
                 return wrap_as_ntz(*cast.expr.clone(), schema);
             }
             let source_is_int_or_null = source.is_integer() || matches!(source, DataType::Null);
@@ -788,11 +821,22 @@ pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<
             }
         }
     }
+    if staged {
+        return Transformed::no(expr);
+    }
     if let Expr::TryCast(cast) = &expr
-        && matches!(
-            cast.field.data_type(),
-            DataType::Timestamp(TimeUnit::Microsecond, _)
-        )
+        && is_written_keyword(&cast.field)
+        && cast
+            .expr
+            .get_type(schema)
+            .is_ok_and(|source| is_string_type(&source))
+    {
+        return Transformed::yes(crate::timestamp_ntz_cast::session_wall_try_cast(
+            *cast.expr.clone(),
+        ));
+    }
+    if let Expr::TryCast(cast) = &expr
+        && (cast.field.data_type() == &ntz_timestamp_type() || is_written_keyword(&cast.field))
         && cast
             .expr
             .get_type(schema)
@@ -811,6 +855,37 @@ fn wrap_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     let nullable = expr.nullable(schema).unwrap_or(true);
     let field = Arc::new(Field::new("ts", ntz_timestamp_type(), nullable));
     Transformed::yes(Expr::Cast(Cast::new_from_field(Box::new(expr), field)))
+}
+
+pub(crate) fn staged_comparison(comparison: Expr, schema: &DFSchema) -> Expr {
+    let nullable = comparison.nullable(schema).unwrap_or(true);
+    let field = Arc::new(Field::new(STAGED_FIELD, DataType::Boolean, nullable));
+    Expr::Cast(Cast::new_from_field(Box::new(comparison), field))
+}
+
+pub(crate) fn is_staged(expr: &Expr) -> bool {
+    matches!(expr, Expr::Cast(cast) if cast.field.name() == STAGED_FIELD
+        && cast.field.data_type() == &DataType::Boolean)
+}
+
+pub(crate) fn staged_cast(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+    if is_written_ltz_cast(&expr) && casts_text_literal(&expr) {
+        return Transformed::no(expr);
+    }
+    cast_as_ntz(expr, schema, true)
+}
+
+fn casts_text_literal(expr: &Expr) -> bool {
+    match expr {
+        Expr::Cast(Cast { expr, .. }) => matches!(
+            expr.as_ref(),
+            Expr::Literal(
+                ScalarValue::Utf8(_) | ScalarValue::LargeUtf8(_) | ScalarValue::Utf8View(_),
+                _
+            )
+        ),
+        _ => false,
+    }
 }
 
 #[cfg(test)]

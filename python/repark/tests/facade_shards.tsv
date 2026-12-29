@@ -584,6 +584,7 @@ python/repark/tests/timestamps/test_text_write_timestamp_zone_1.py	8	4.023
 python/repark/tests/timestamps/test_timestamp_cast_parity.py	4	0.321
 python/repark/tests/timestamps/test_timestamp_ltz_explicit_cast_1.py	1	0.567
 python/repark/tests/timestamps/test_timestamp_type.py	7	0.050
+python/repark/tests/timestamps/test_type_object_instant_1.py	7	0
 python/repark/tests/timestamps/test_tz_asof_1.py	3	2.856
 python/repark/tests/timestamps/test_u9_types_1.py	9	3.543
 python/repark/tests/timestamps/test_unix_timestamp_truncate_1.py	9	32.751

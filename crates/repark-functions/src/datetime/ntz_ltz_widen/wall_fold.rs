@@ -1,0 +1,217 @@
+use std::cell::OnceCell;
+use std::sync::Arc;
+
+use datafusion::arrow::array::{RecordBatch, RecordBatchOptions};
+use datafusion::arrow::datatypes::Schema;
+use datafusion::common::config::ConfigOptions;
+use datafusion::common::tree_node::{Transformed, TreeNode};
+use datafusion::common::{DFSchema, ScalarValue};
+use datafusion::logical_expr::execution_props::ExecutionProps;
+use datafusion::logical_expr::expr::{Case, ScalarFunction};
+use datafusion::logical_expr::{Expr, ExprSchemable, LogicalPlan, TypeSignature, Volatility};
+use datafusion::physical_expr::create_physical_expr;
+
+use crate::timestamp_ntz_cast::{TIMESTAMP_NTZ_CAST_NAME, TRY_TIMESTAMP_NTZ_CAST_NAME};
+use crate::zone_seam::{TRY_ZONE_SEAM_NAME, ZONE_SEAM_NAME};
+
+const SESSION_CALENDAR: [&str; 4] = [
+    ZONE_SEAM_NAME,
+    TRY_ZONE_SEAM_NAME,
+    TIMESTAMP_NTZ_CAST_NAME,
+    TRY_TIMESTAMP_NTZ_CAST_NAME,
+];
+
+pub(crate) struct Folds<'a> {
+    config: &'a ConfigOptions,
+    props: OnceCell<ExecutionProps>,
+}
+
+impl<'a> Folds<'a> {
+    pub(crate) fn new(config: &'a ConfigOptions) -> Self {
+        Self {
+            config,
+            props: OnceCell::new(),
+        }
+    }
+
+    fn props(&self) -> &ExecutionProps {
+        self.props.get_or_init(|| {
+            let mut props = ExecutionProps::new();
+            props.config_options = Some(Arc::new(self.config.clone()));
+            props
+        })
+    }
+
+    pub(crate) fn evaluate(&self, expr: &Expr) -> Option<ScalarValue> {
+        if !foldable(expr) {
+            return None;
+        }
+        let physical = create_physical_expr(expr, &DFSchema::empty(), self.props()).ok()?;
+        let batch = RecordBatch::try_new_with_options(
+            Arc::new(Schema::empty()),
+            vec![],
+            &RecordBatchOptions::new().with_row_count(Some(1)),
+        )
+        .ok()?;
+        let array = physical.evaluate(&batch).ok()?.into_array(1).ok()?;
+        ScalarValue::try_from_array(&array, 0).ok()
+    }
+
+    pub(crate) fn constant(&self, expr: &Expr, schema: &DFSchema) -> Option<ScalarValue> {
+        let folded = expr
+            .clone()
+            .transform_up(|node| {
+                let value = self
+                    .conditional(&node, schema)
+                    .and_then(|value| retyped(value, &node, schema));
+                Ok(match value {
+                    Some(value) => Transformed::yes(Expr::Literal(value, None)),
+                    None => Transformed::no(node),
+                })
+            })
+            .ok()?
+            .data;
+        self.evaluate(&folded)
+    }
+
+    fn conditional(&self, node: &Expr, schema: &DFSchema) -> Option<ScalarValue> {
+        match node {
+            Expr::ScalarFunction(function) => self.function_value(function),
+            Expr::Case(case) => self.case_value(case),
+            Expr::ScalarSubquery(subquery) => self.subquery_value(&subquery.subquery, schema),
+            _ => None,
+        }
+    }
+
+    fn function_value(&self, function: &ScalarFunction) -> Option<ScalarValue> {
+        match (function.func.name(), function.args.as_slice()) {
+            ("coalesce" | "nvl" | "ifnull", args) => self.first_present(args),
+            ("nvl2", [tested, present, absent]) => {
+                self.chosen(&tested.clone().is_not_null(), present, absent)
+            }
+            ("if", [condition, then, otherwise]) => self.chosen(condition, then, otherwise),
+            _ => None,
+        }
+    }
+
+    fn first_present(&self, args: &[Expr]) -> Option<ScalarValue> {
+        for arg in args {
+            let value = self.evaluate(arg)?;
+            if !value.is_null() {
+                return Some(value);
+            }
+        }
+        None
+    }
+
+    fn chosen(&self, condition: &Expr, then: &Expr, otherwise: &Expr) -> Option<ScalarValue> {
+        match self.evaluate(condition) {
+            Some(ScalarValue::Boolean(Some(true))) => self.evaluate(then),
+            Some(ScalarValue::Boolean(_)) => self.evaluate(otherwise),
+            Some(_) => None,
+            None if condition.is_volatile() => None,
+            None => self.same(&[then, otherwise]),
+        }
+    }
+
+    fn case_value(&self, case: &Case) -> Option<ScalarValue> {
+        let mut values = Vec::new();
+        for (when, then) in &case.when_then_expr {
+            let condition = match &case.expr {
+                Some(base) => base.as_ref().clone().eq(when.as_ref().clone()),
+                None => when.as_ref().clone(),
+            };
+            match self.evaluate(&condition) {
+                Some(ScalarValue::Boolean(Some(true))) => {
+                    values.push(then.as_ref());
+                    return self.same(&values);
+                }
+                Some(ScalarValue::Boolean(_)) => {}
+                Some(_) => return None,
+                None if condition.is_volatile() => return None,
+                None => values.push(then.as_ref()),
+            }
+        }
+        values.push(case.else_expr.as_deref()?);
+        self.same(&values)
+    }
+
+    fn same(&self, values: &[&Expr]) -> Option<ScalarValue> {
+        let (first, rest) = values.split_first()?;
+        let value = self.evaluate(first)?;
+        for other in rest {
+            if self.evaluate(other)? != value {
+                return None;
+            }
+        }
+        Some(value)
+    }
+
+    fn subquery_value(&self, plan: &LogicalPlan, schema: &DFSchema) -> Option<ScalarValue> {
+        match plan {
+            LogicalPlan::SubqueryAlias(alias) => self.subquery_value(&alias.input, schema),
+            LogicalPlan::Projection(projection) => {
+                let [expr] = projection.expr.as_slice() else {
+                    return None;
+                };
+                let LogicalPlan::EmptyRelation(empty) = projection.input.as_ref() else {
+                    return None;
+                };
+                if !empty.produce_one_row {
+                    return None;
+                }
+                self.constant(expr, empty.schema.as_ref())
+                    .or_else(|| self.constant(expr, schema))
+            }
+            _ => None,
+        }
+    }
+}
+
+fn retyped(value: ScalarValue, node: &Expr, schema: &DFSchema) -> Option<ScalarValue> {
+    let target = node.get_type(schema).ok()?;
+    if value.data_type() == target {
+        return Some(value);
+    }
+    value.cast_to(&target).ok()
+}
+
+fn foldable(expr: &Expr) -> bool {
+    !expr
+        .exists(|node| {
+            Ok(match node {
+                Expr::ScalarFunction(function) => !evaluable(function),
+                Expr::Literal(..)
+                | Expr::Alias(_)
+                | Expr::Cast(_)
+                | Expr::TryCast(_)
+                | Expr::BinaryExpr(_)
+                | Expr::Not(_)
+                | Expr::Negative(_)
+                | Expr::IsNull(_)
+                | Expr::IsNotNull(_)
+                | Expr::IsTrue(_)
+                | Expr::IsFalse(_)
+                | Expr::IsUnknown(_)
+                | Expr::IsNotTrue(_)
+                | Expr::IsNotFalse(_)
+                | Expr::IsNotUnknown(_)
+                | Expr::Between(_)
+                | Expr::Case(_)
+                | Expr::InList(_)
+                | Expr::Like(_)
+                | Expr::SimilarTo(_) => false,
+                _ => true,
+            })
+        })
+        .unwrap_or(true)
+}
+
+fn evaluable(function: &ScalarFunction) -> bool {
+    let signature = function.func.signature();
+    match signature.volatility {
+        Volatility::Immutable => true,
+        Volatility::Stable => !matches!(signature.type_signature, TypeSignature::Nullary),
+        Volatility::Volatile => SESSION_CALENDAR.contains(&function.func.name()),
+    }
+}

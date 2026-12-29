@@ -1,9 +1,10 @@
-pub(super) const KEPT: [&str; 61] = [
+pub(super) const KEPT: [&str; 62] = [
     "repark_frame_settings",
     "generator_alias_mark",
     "resolve_grouping_function",
     "spark_values_typing",
     "repark_insert_text_store",
+    "spark_wall_instant_operands",
     "spark_timestamp_unit_widen",
     "spark_fractional_division",
     "higher_order_preparation",

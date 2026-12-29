@@ -107,7 +107,8 @@ table: [ntz_session_twin_check.md](../../wo/datetime-pattern-parse-1/evidence/nt
 [test_datetime_pattern_parse_1.py](../../../python/repark/tests/timestamps/test_datetime_pattern_parse_1.py) with
 its Spark oracle: 123 TARGET cells (red on main, green on head), 205 PROTECTED cells (green on both; the §1
 controls, one default-session `TIMESTAMP_NTZ` store per form, and delta 1's F1 cells that main already answered as
-Spark does), and two twin pins (built NTZ, runtime NTZ) asserting head equals main's twin answer. Delta 1 adds 81:
+Spark does), and two twin pins (built NTZ, runtime NTZ) asserting the newly parsed text answers as its twin does and as the
+field `main_twin` records; in the built-NTZ pin that field holds Spark's `2024-06-15 12:34:56.5`. Delta 1 adds 81:
 `yyyyMMddHHmmssSSS` with 15, 16 and 17 digits and `yyyyMMddSSS` in all 8 functions in a default and a built-NTZ
 session (`to_timestamp` / `try_to_timestamp` there as a `TIMESTAMP_NTZ` store), with ANSI on (class only), the
 bounded `yyMMddHHmmssSSS` / `HHmmssSSS` chains, two `from_csv` cells where main equals Spark, and the unterminated

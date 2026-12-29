@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::{DataType, FieldRef};
-use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
+use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::{Column, DFSchema, JoinType, NullEquality, Result, TableReference};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::type_coercion::binary::type_union_resolution;
@@ -43,19 +43,42 @@ fn eventual(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
 }
 
 fn settled(expr: Expr, schema: &DFSchema, instants: bool) -> Result<Transformed<Expr>> {
-    expr.transform_up(|node| {
-        let instant = matches!(&node, Expr::Cast(cast) if cast.expr.get_type(schema)
-            .is_ok_and(|source| matches!(source, DataType::Timestamp(_, Some(_)))));
-        if instant && !instants {
-            return Ok(Transformed::no(node));
-        }
-        crate::datetime::ntz_ltz_widen::instant_date_trunc(node, schema).transform_data(|node| {
-            if crate::spark_type_planner::is_written_ltz_cast(&node) {
+    let is_instant = |node: &Expr| {
+        matches!(node, Expr::Cast(cast) if cast.expr.get_type(schema)
+            .is_ok_and(|source| matches!(source, DataType::Timestamp(_, Some(_)))))
+    };
+    expr.transform_down_up(
+        |node| {
+            if !crate::instant_ts::is_staged(&node) {
                 return Ok(Transformed::no(node));
             }
-            Ok(crate::instant_ts::rewrite_cast_as_ntz(node, schema))
-        })
-    })
+            let inside = node.transform_up(|node| {
+                if is_instant(&node) && !instants {
+                    return Ok(Transformed::no(node));
+                }
+                crate::datetime::ntz_ltz_widen::instant_date_trunc(node, schema)
+                    .transform_data(|node| Ok(crate::instant_ts::staged_cast(node, schema)))
+            })?;
+            Ok(Transformed::new(
+                inside.data,
+                inside.transformed,
+                TreeNodeRecursion::Jump,
+            ))
+        },
+        |node| {
+            if is_instant(&node) && !instants {
+                return Ok(Transformed::no(node));
+            }
+            crate::datetime::ntz_ltz_widen::instant_date_trunc(node, schema).transform_data(
+                |node| {
+                    if crate::spark_type_planner::is_written_ltz_cast(&node) {
+                        return Ok(Transformed::no(node));
+                    }
+                    Ok(crate::instant_ts::rewrite_cast_as_ntz(node, schema))
+                },
+            )
+        },
+    )
 }
 
 fn eventual_input(input: &Arc<LogicalPlan>) -> Result<Arc<LogicalPlan>> {

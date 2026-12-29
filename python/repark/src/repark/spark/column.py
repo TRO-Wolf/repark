@@ -937,15 +937,15 @@ class Column:
         Accepts a :mod:`repark.types` type object (e.g. ``StringType()``, ``DecimalType(10, 4)``) or
         a canonical type string (``"string"``, ``"int"``, ``"decimal(10,4)"``, …).
         """
-        engine_type = _engine_type_from_cast_arg(data_type)
-        normalized = _normalize_type_string(engine_type)
+        normalized = _normalize_type_string(_engine_type_from_cast_arg(data_type))
         spark_type = _spark_cast_type_name(normalized)
+        normalized, sql_type = _column_render.cast_type_tokens(data_type, normalized, spark_type)
         keep_child_sql = self._generator is not None
         parts = _native.PyColumnParts.cast(
             self._inner,
             (self.spark_wrap_display_part(), self.sql_expr_part(), self.join_sql_part()),
             normalized,
-            spark_type,
+            (spark_type, sql_type),
             "CAST",
             (not keep_child_sql, keep_child_sql),
         )
@@ -958,11 +958,11 @@ class Column:
         if self._generator is not None:
             previous = self._generator_cast
             if previous is None:
-                composed_cast: str | tuple[str, ...] = spark_type
+                composed_cast: str | tuple[str, ...] = sql_type
             elif isinstance(previous, str):
-                composed_cast = (previous, spark_type)
+                composed_cast = (previous, sql_type)
             else:
-                composed_cast = (*previous, spark_type)
+                composed_cast = (*previous, sql_type)
             return Column(
                 parts[0],
                 spark_display=parts[1],
@@ -1000,14 +1000,14 @@ class Column:
         ``NOT_DATATYPE_OR_STR`` (Apache ``test_cast_negative`` grammar; shared with cast).
         """
         self._reject_nested_generator("try_cast")
-        engine_type = _engine_type_from_cast_arg(data_type)
-        normalized = _normalize_type_string(engine_type)
+        normalized = _normalize_type_string(_engine_type_from_cast_arg(data_type))
         spark_type = _spark_cast_type_name(normalized)
+        normalized, sql_type = _column_render.cast_type_tokens(data_type, normalized, spark_type)
         parts = _native.PyColumnParts.cast(
             self._inner,
             (self.spark_display_part(), self.sql_expr_part(), self.join_sql_part()),
             normalized,
-            spark_type,
+            (spark_type, sql_type),
             "TRY_CAST",
             (True, False),
         )
@@ -1288,7 +1288,7 @@ def _require_allowlisted_spark_cast_token(spark_type: str) -> str:
     Used at generator unnest embed time so a poisoned ``_generator_cast`` cannot reshape
     ``SELECT``. Accepts only tokens emitted by :func:`_spark_cast_type_name`.
     """
-    if spark_type in _SPARK_CAST_SIMPLE_TOKENS:
+    if spark_type in _SPARK_CAST_SIMPLE_TOKENS or spark_type == _column_render.LTZ_CAST_TOKEN:
         return spark_type
     if _SPARK_DECIMAL_CAST_TOKEN_RE.fullmatch(spark_type) is not None:
         return spark_type

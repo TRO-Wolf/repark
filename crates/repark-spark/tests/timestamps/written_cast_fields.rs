@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::{DataType, TimeUnit};
@@ -425,4 +426,57 @@ async fn no_written_cast_field_reaches_the_physical_planner() {
             }
         }
     }
+}
+
+const KNOWN_FIELDS: [&str; 4] = ["staged", "timestamp", "timestamp_ltz", "ts"];
+
+const STAGED: [&str; 3] = [
+    "SELECT id FROM ice.ns.t WHERE n = to_timestamp('2024-03-10 02:30:00')",
+    "SELECT id FROM ice.ns.t WHERE n IN (make_timestamp(2024, 3, 10, 2, 30, 0), l)",
+    "SELECT id FROM ice.ns.t WHERE n BETWEEN to_timestamp('2024-01-01 00:00:00') AND l",
+];
+
+fn cast_field_names(plan: &LogicalPlan) -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    plan.apply_with_subqueries(|node| {
+        node.apply_expressions(|expr| {
+            expr.apply(|node| {
+                if let Expr::Cast(Cast { field, .. }) | Expr::TryCast(TryCast { field, .. }) = node
+                    && !is_default_cast_field(field)
+                {
+                    names.insert(field.name().clone());
+                }
+                Ok(TreeNodeRecursion::Continue)
+            })
+        })
+    })
+    .expect("walk");
+    names
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn every_cast_field_is_a_known_tag() {
+    let known: BTreeSet<String> = KNOWN_FIELDS.iter().map(|name| (*name).to_owned()).collect();
+    let mut seen = BTreeSet::new();
+    for built_ntz in [false, true] {
+        let warehouse = TempDir::new().expect("warehouse");
+        let session = session(built_ntz, "America/New_York", &warehouse).await;
+        for sql in STATEMENTS.iter().map(|(_, sql)| *sql).chain(STAGED) {
+            let Ok(frame) = session.sql(sql).await else {
+                continue;
+            };
+            let Ok(plan) = frame.into_optimized_plan() else {
+                continue;
+            };
+            seen.extend(cast_field_names(&plan));
+            let handed = default_cast_fields(&plan).expect("default fields");
+            assert!(cast_field_names(handed.as_ref()).is_empty(), "{sql}");
+        }
+    }
+    let unknown: Vec<&String> = seen.difference(&known).collect();
+    assert!(
+        unknown.is_empty(),
+        "unknown cast fields {unknown:?} in {seen:?}"
+    );
+    assert!(seen.contains("staged"), "{seen:?}");
 }

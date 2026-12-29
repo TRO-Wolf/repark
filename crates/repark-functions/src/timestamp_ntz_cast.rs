@@ -50,6 +50,14 @@ pub fn timestamp_text_is_wall(text: &str) -> bool {
 }
 
 pub(crate) fn session_wall_cast(expr: Expr) -> Expr {
+    session_wall_text(expr, false)
+}
+
+pub(crate) fn session_wall_try_cast(expr: Expr) -> Expr {
+    session_wall_text(expr, true)
+}
+
+fn session_wall_text(expr: Expr, try_cast: bool) -> Expr {
     if let Expr::Literal(
         ScalarValue::Utf8(Some(text))
         | ScalarValue::LargeUtf8(Some(text))
@@ -60,7 +68,7 @@ pub(crate) fn session_wall_cast(expr: Expr) -> Expr {
     {
         return Expr::Literal(ScalarValue::TimestampMicrosecond(Some(wall), None), None);
     }
-    timestamp_ntz_cast_expr(expr, false)
+    timestamp_ntz_cast_expr(expr, try_cast)
 }
 
 #[must_use]

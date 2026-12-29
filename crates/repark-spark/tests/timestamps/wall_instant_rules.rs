@@ -1,0 +1,557 @@
+use std::sync::Arc;
+
+use datafusion::arrow::array::{
+    Array, ArrayRef, AsArray, Int32Array, RecordBatch, StringArray, TimestampMicrosecondArray,
+};
+use datafusion::arrow::datatypes::{
+    DataType, Field, Int32Type, Schema, TimeUnit, TimestampMicrosecondType,
+};
+use repark_core::ReparkSession;
+use repark_functions::timestamp_type::SPARK_SQL_TIMESTAMP_TYPE_KEY;
+use repark_spark::{SparkDialect, SparkExtension};
+
+const GAP_WALL: i64 = 1_710_037_800_000_000;
+const GAP_FORWARD_WALL: i64 = 1_710_041_400_000_000;
+const AFTER_GAP: i64 = 1_710_057_600_000_000;
+const OVERLAP_WALL: i64 = 1_730_597_400_000_000;
+const OVERLAP_LATE: i64 = 1_730_615_400_000_000;
+const SUMMER_WALL: i64 = 1_717_243_200_000_000;
+const SUMMER_INSTANT: i64 = 1_717_257_600_000_000;
+const OVERLAP_EARLY: i64 = 1_730_611_800_000_000;
+const ZONE: &str = "America/New_York";
+const SPRING: i64 = 1_710_054_000;
+const AUTUMN: i64 = 1_730_613_600;
+
+fn instants(values: Vec<i64>, zone: &str) -> ArrayRef {
+    Arc::new(TimestampMicrosecondArray::from(values).with_timezone(zone))
+}
+
+fn zoned(zone: &str) -> DataType {
+    DataType::Timestamp(TimeUnit::Microsecond, Some(zone.into()))
+}
+
+fn rows() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), false),
+        Field::new("l", zoned("UTC"), false),
+        Field::new("p", zoned("+00:00"), false),
+        Field::new("q", zoned(ZONE), false),
+    ]));
+    let l = vec![AFTER_GAP, AFTER_GAP, OVERLAP_LATE, SUMMER_INSTANT];
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2, 3, 4])),
+            Arc::new(TimestampMicrosecondArray::from(vec![
+                GAP_WALL,
+                GAP_FORWARD_WALL,
+                OVERLAP_WALL,
+                SUMMER_WALL,
+            ])),
+            instants(l.clone(), "UTC"),
+            instants(l.clone(), "+00:00"),
+            instants(l, ZONE),
+        ],
+    )
+    .expect("rows")
+}
+
+async fn session(batches: Vec<(&str, RecordBatch)>) -> ReparkSession {
+    let session = ReparkSession::builder()
+        .with_sql_dialect(Arc::new(SparkDialect))
+        .with_extension(Arc::new(SparkExtension))
+        .config("spark.sql.session.timeZone", ZONE)
+        .config(SPARK_SQL_TIMESTAMP_TYPE_KEY, "TIMESTAMP_NTZ")
+        .config("spark.sql.ansi.enabled", "false")
+        .build()
+        .expect("session");
+    for (name, batch) in batches {
+        session
+            .context()
+            .register_batch(name, batch)
+            .expect("register");
+    }
+    session
+}
+
+async fn collected(session: &ReparkSession, sql: &str) -> Vec<RecordBatch> {
+    session
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"))
+        .collect()
+        .await
+        .unwrap_or_else(|error| panic!("run `{sql}`: {error}"))
+}
+
+async fn ids(session: &ReparkSession, sql: &str) -> Vec<i32> {
+    let mut ids = Vec::new();
+    for batch in collected(session, sql).await {
+        ids.extend(batch.column(0).as_primitive::<Int32Type>().iter().flatten());
+    }
+    ids.sort_unstable();
+    ids
+}
+
+#[tokio::test]
+async fn a_between_judges_its_constant_bound_by_walls_and_its_column_bound_by_instants() {
+    let session = session(vec![("t", rows())]).await;
+    assert_eq!(
+        ids(
+            &session,
+            "SELECT id FROM t WHERE n BETWEEN TIMESTAMP_LTZ '2024-03-10 07:15:00 UTC' AND l",
+        )
+        .await,
+        vec![2, 3, 4]
+    );
+    assert_eq!(
+        ids(
+            &session,
+            "SELECT id FROM t WHERE n NOT BETWEEN TIMESTAMP_LTZ '2024-03-10 07:15:00 UTC' AND l",
+        )
+        .await,
+        vec![1]
+    );
+}
+
+#[tokio::test]
+async fn instants_with_different_zone_spellings_stay_the_same_instants() {
+    let session = session(vec![("t", rows())]).await;
+    assert_eq!(
+        ids(
+            &session,
+            "SELECT id FROM t WHERE p = TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC'",
+        )
+        .await,
+        vec![3]
+    );
+    assert_eq!(
+        ids(&session, "SELECT id FROM t WHERE p = l AND q = l").await,
+        vec![1, 2, 3, 4]
+    );
+    assert_eq!(
+        ids(&session, "SELECT id FROM t WHERE coalesce(p, q) = l").await,
+        vec![1, 2, 3, 4]
+    );
+}
+
+#[tokio::test]
+async fn a_constant_spark_folds_is_compared_by_walls_when_it_comes_back() {
+    let session = session(vec![("t", rows())]).await;
+    for constant in [
+        "TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC'",
+        "coalesce(TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC', l)",
+        "if(id % 2 = 0, TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC', timestamp_seconds(1710055800))",
+        "CASE WHEN id > 2 THEN timestamp_micros(1710055800000000) \
+         ELSE TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC' END",
+        "(SELECT TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC')",
+    ] {
+        let sql = format!("SELECT id FROM t WHERE n = {constant}");
+        assert_eq!(ids(&session, &sql).await, vec![2], "{sql}");
+    }
+    assert_eq!(
+        ids(
+            &session,
+            "SELECT id FROM t WHERE n = TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC'",
+        )
+        .await,
+        Vec::<i32>::new()
+    );
+    assert_eq!(
+        ids(
+            &session,
+            "SELECT id FROM t WHERE n = coalesce(l, TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC')",
+        )
+        .await,
+        vec![4]
+    );
+}
+
+#[tokio::test]
+async fn a_set_operation_of_a_wall_and_an_instant_answers_instants() {
+    let session = session(vec![("t", rows())]).await;
+    let ltz = zoned("UTC");
+    for (sql, expected) in [
+        (
+            "SELECT n AS v FROM t INTERSECT SELECT l FROM t",
+            vec![SUMMER_INSTANT],
+        ),
+        (
+            "SELECT n AS v FROM t EXCEPT SELECT l FROM t",
+            vec![OVERLAP_EARLY, AFTER_GAP - 1_800_000_000],
+        ),
+    ] {
+        let batches = collected(&session, sql).await;
+        let mut values = Vec::new();
+        for batch in &batches {
+            assert_eq!(batch.schema().field(0).data_type(), &ltz, "{sql}");
+            let column = batch.column(0).as_primitive::<TimestampMicrosecondType>();
+            values.extend((0..column.len()).map(|index| column.value(index)));
+        }
+        values.sort_unstable();
+        let mut expected = expected;
+        expected.sort_unstable();
+        assert_eq!(values, expected, "{sql}");
+    }
+}
+
+fn offset_hours(instant_seconds: i64) -> i64 {
+    if (SPRING..AUTUMN).contains(&instant_seconds) {
+        4
+    } else {
+        5
+    }
+}
+
+fn clear_of_transitions(seconds: i64) -> bool {
+    [SPRING, AUTUMN]
+        .iter()
+        .all(|transition| (seconds - transition).abs() > 2 * 86_400)
+}
+
+fn samples(seed: &mut u64, count: usize) -> Vec<i64> {
+    let mut found = Vec::with_capacity(count);
+    while found.len() < count {
+        *seed = seed
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        let seconds = 1_704_067_200 + i64::try_from(*seed >> 40).expect("seconds") % 31_536_000;
+        if clear_of_transitions(seconds) {
+            found.push(seconds);
+        }
+    }
+    found
+}
+
+#[tokio::test]
+async fn away_from_the_gap_and_the_overlap_walls_and_instants_agree() {
+    let mut seed = 20_261_229;
+    let constants = samples(&mut seed, 12);
+    let mut walls: Vec<i64> = samples(&mut seed, 200)
+        .into_iter()
+        .map(|seconds| seconds * 1_000_000)
+        .collect();
+    for constant in &constants {
+        let wall = constant - offset_hours(*constant) * 3_600;
+        walls.extend([wall - 1, wall, wall + 1].map(|seconds| seconds * 1_000_000));
+    }
+    let count = i32::try_from(walls.len()).expect("count");
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), false),
+        Field::new("z", zoned("UTC"), true),
+    ]));
+    let absent: Vec<Option<i64>> = vec![None; walls.len()];
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from((0..count).collect::<Vec<_>>())),
+            Arc::new(TimestampMicrosecondArray::from(walls)),
+            Arc::new(TimestampMicrosecondArray::from(absent).with_timezone("UTC")),
+        ],
+    )
+    .expect("walls");
+    let session = session(vec![("r", batch)]).await;
+    for constant in constants {
+        let literal = format!("timestamp_seconds({constant})");
+        for op in ["=", "<>", "<", "<=", ">", ">=", "<=>"] {
+            let walls = format!("SELECT id FROM r WHERE n {op} {literal}");
+            let instants = format!(
+                "SELECT id FROM r WHERE CAST(n AS TIMESTAMP_LTZ) {op} coalesce(z, {literal})"
+            );
+            assert_eq!(
+                ids(&session, &walls).await,
+                ids(&session, &instants).await,
+                "{walls}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_constant_that_comes_back_reaches_the_scan_as_a_plain_wall_literal() {
+    let session = session(vec![("t", rows())]).await;
+    let plan = session
+        .sql("SELECT id FROM t WHERE n < TIMESTAMP_LTZ '2024-01-01 00:00:00 UTC'")
+        .await
+        .expect("plan")
+        .into_optimized_plan()
+        .expect("optimized");
+    let shown = plan.display_indent().to_string();
+    assert!(
+        shown.contains("t.n < TimestampMicrosecond(1704049200000000, None)"),
+        "{shown}"
+    );
+    assert!(!shown.contains("zone_seam"), "{shown}");
+}
+
+#[tokio::test]
+async fn a_null_wall_beside_an_instant_stays_null() {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), true),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1])),
+            Arc::new(TimestampMicrosecondArray::from(vec![None::<i64>])),
+        ],
+    )
+    .expect("nulls");
+    let session = session(vec![("u", batch)]).await;
+    let batches = collected(
+        &session,
+        "SELECT n = TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC' FROM u",
+    )
+    .await;
+    assert!(batches[0].column(0).is_null(0));
+}
+
+fn texts() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("s", DataType::Utf8, true),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2, 3])),
+            Arc::new(StringArray::from(vec![
+                Some("2024-03-10 02:30:00"),
+                Some("not-a-time"),
+                None,
+            ])),
+        ],
+    )
+    .expect("texts")
+}
+
+async fn walls_by_id(session: &ReparkSession, sql: &str) -> (DataType, Vec<(i32, Option<i64>)>) {
+    let mut found = Vec::new();
+    let mut kind = DataType::Null;
+    for batch in collected(session, sql).await {
+        kind = batch.column(1).data_type().clone();
+        let ids = batch.column(0).as_primitive::<Int32Type>();
+        let walls = batch.column(1).as_primitive::<TimestampMicrosecondType>();
+        for index in 0..batch.num_rows() {
+            found.push((
+                ids.value(index),
+                walls.is_valid(index).then(|| walls.value(index)),
+            ));
+        }
+    }
+    found.sort_unstable();
+    (kind, found)
+}
+
+async fn instants_of(session: &ReparkSession, sql: &str) -> Vec<i64> {
+    let mut values = Vec::new();
+    for batch in collected(session, sql).await {
+        let column = batch.column(0).as_primitive::<TimestampMicrosecondType>();
+        values.extend((0..column.len()).map(|index| column.value(index)));
+    }
+    values.sort_unstable();
+    values
+}
+
+#[tokio::test]
+async fn a_keyword_cast_of_a_mixture_takes_the_wall_of_its_instant() {
+    let session = session(vec![("t", rows())]).await;
+    let naive = DataType::Timestamp(TimeUnit::Microsecond, None);
+    assert_eq!(
+        walls_by_id(
+            &session,
+            "SELECT id, CAST(CASE WHEN id <> 2 THEN n ELSE l END AS TIMESTAMP) AS w FROM t",
+        )
+        .await,
+        (
+            naive,
+            vec![
+                (1, Some(GAP_FORWARD_WALL)),
+                (2, Some(AFTER_GAP - 4 * 3_600_000_000)),
+                (3, Some(OVERLAP_WALL)),
+                (4, Some(SUMMER_WALL)),
+            ]
+        )
+    );
+}
+
+#[tokio::test]
+async fn a_keyword_try_cast_of_text_is_a_wall() {
+    let session = session(vec![("u", texts())]).await;
+    let naive = DataType::Timestamp(TimeUnit::Microsecond, None);
+    assert_eq!(
+        walls_by_id(&session, "SELECT id, TRY_CAST(s AS TIMESTAMP) AS w FROM u").await,
+        (
+            naive.clone(),
+            vec![(1, Some(GAP_WALL)), (2, None), (3, None)]
+        )
+    );
+    let batches = collected(
+        &session,
+        "SELECT TRY_CAST('2024-03-10 02:30:00' AS TIMESTAMP) AS w, \
+         TRY_CAST('not-a-time' AS TIMESTAMP) AS x",
+    )
+    .await;
+    let w = batches[0]
+        .column(0)
+        .as_primitive::<TimestampMicrosecondType>();
+    let x = batches[0].column(1);
+    assert_eq!(w.data_type(), &naive);
+    assert_eq!(x.data_type(), &naive);
+    assert_eq!(w.value(0), GAP_WALL);
+    assert!(x.is_null(0));
+}
+
+#[tokio::test]
+async fn a_comparison_holding_to_timestamp_keeps_staging_road() {
+    let session = session(vec![("t", rows())]).await;
+    assert_eq!(
+        ids(
+            &session,
+            "SELECT id FROM t WHERE CASE WHEN id > 1 THEN coalesce(n, \
+             to_timestamp('2024-01-01 00:00:00')) ELSE n END <> TIMESTAMP_NTZ '2024-11-03 01:30:00'",
+        )
+        .await,
+        vec![1, 2, 4]
+    );
+    assert_eq!(
+        ids(
+            &session,
+            "SELECT id FROM t WHERE greatest(n, TIMESTAMP_LTZ '2024-01-01 00:00:00 UTC') \
+             IN (make_timestamp(2024, 6, 1, 12, 0, 0), n)",
+        )
+        .await,
+        vec![1, 2, 3, 4]
+    );
+}
+
+#[tokio::test]
+async fn a_set_operation_against_a_constant_compares_walls_where_spark_unwraps() {
+    let session = session(vec![("t", rows())]).await;
+    let gap_instant = AFTER_GAP - 1_800_000_000;
+    for (sql, expected) in [
+        (
+            "SELECT TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC' AS v EXCEPT SELECT n FROM t WHERE id <> 2",
+            vec![gap_instant],
+        ),
+        (
+            "SELECT TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC' AS v INTERSECT SELECT n FROM t WHERE id <> 2",
+            vec![],
+        ),
+        (
+            "SELECT n AS v FROM t WHERE id <> 2 INTERSECT SELECT TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC'",
+            vec![],
+        ),
+        (
+            "SELECT n AS v FROM t WHERE id <> 2 EXCEPT SELECT TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC'",
+            vec![SUMMER_INSTANT, OVERLAP_EARLY],
+        ),
+        (
+            "SELECT TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC' AS v EXCEPT SELECT n FROM t",
+            vec![],
+        ),
+        (
+            "SELECT TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC' AS v EXCEPT SELECT n FROM t",
+            vec![OVERLAP_LATE],
+        ),
+        (
+            "SELECT n AS v FROM t INTERSECT SELECT TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC'",
+            vec![],
+        ),
+    ] {
+        assert_eq!(instants_of(&session, sql).await, expected, "{sql}");
+    }
+}
+
+#[tokio::test]
+async fn a_staged_comparison_reads_its_written_instant_cast_as_staging_did() {
+    let session = session(vec![("t", rows())]).await;
+    assert_eq!(
+        ids(
+            &session,
+            "SELECT id FROM t WHERE CAST(n AS TIMESTAMP_LTZ) \
+             IN (n, coalesce(n, to_timestamp('2024-01-01 00:00:00')))",
+        )
+        .await,
+        vec![1, 2, 3, 4]
+    );
+}
+
+#[tokio::test]
+async fn a_numeric_cast_of_the_keyword_timestamp_is_refused_in_a_built_session() {
+    let session = session(vec![("t", rows())]).await;
+    for sql in [
+        "SELECT CAST(TIMESTAMP '2024-11-03 01:30:00' AS DOUBLE) AS a",
+        "SELECT CAST(CAST('2024-11-03 01:30:00' AS TIMESTAMP) AS BIGINT) AS a",
+        "SELECT TRY_CAST(CAST(n AS TIMESTAMP) AS BIGINT) AS a FROM t",
+    ] {
+        let refused = match session.sql(sql).await {
+            Ok(frame) => frame.collect().await.err().map(|error| error.to_string()),
+            Err(error) => Some(error.to_string()),
+        };
+        let message = refused.unwrap_or_else(|| panic!("`{sql}` answered"));
+        assert!(
+            message.contains("DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION"),
+            "{sql}: {message}"
+        );
+    }
+}
+
+fn far_rows() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), false),
+        Field::new("l", zoned("UTC"), false),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2])),
+            Arc::new(TimestampMicrosecondArray::from(vec![
+                OVERLAP_LATE,
+                16_738_315_200_000_000,
+            ])),
+            instants(vec![1_730_633_400_000_000, 16_738_329_600_000_000], "UTC"),
+        ],
+    )
+    .expect("far rows")
+}
+
+#[tokio::test]
+async fn a_between_with_a_string_bound_compares_the_wall_with_the_string_read_as_a_wall() {
+    let statements = [
+        "SELECT id FROM w WHERE n BETWEEN '2024-11-03 06:30:00' AND l",
+        "SELECT id FROM w WHERE n BETWEEN '2024-11-03 06:30:00 UTC' AND l",
+        "SELECT a.id FROM w a JOIN w b ON a.id = b.id AND a.n BETWEEN '2024-11-03 06:30:00' AND b.l",
+        "SELECT id FROM w WHERE CASE WHEN n BETWEEN '2024-11-03 06:30:00' AND l THEN 1 ELSE 0 END = 1",
+    ];
+    for ansi in ["false", "true"] {
+        let session = ReparkSession::builder()
+            .with_sql_dialect(Arc::new(SparkDialect))
+            .with_extension(Arc::new(SparkExtension))
+            .config("spark.sql.session.timeZone", ZONE)
+            .config(SPARK_SQL_TIMESTAMP_TYPE_KEY, "TIMESTAMP_NTZ")
+            .config("spark.sql.ansi.enabled", ansi)
+            .build()
+            .expect("session");
+        session
+            .context()
+            .register_batch("w", far_rows())
+            .expect("register");
+        for sql in statements {
+            assert_eq!(ids(&session, sql).await, vec![1, 2], "ansi {ansi}: {sql}");
+        }
+        assert_eq!(
+            ids(
+                &session,
+                "SELECT id FROM w WHERE n NOT BETWEEN '2024-11-03 06:30:00' AND l",
+            )
+            .await,
+            Vec::<i32>::new(),
+            "ansi {ansi}"
+        );
+    }
+}

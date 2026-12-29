@@ -10,4 +10,5 @@ mod timestamp_cast_seconds;
 mod timestamp_ns_nested_shapes;
 mod timestamp_ns_wall_doors;
 mod timestamptz_ns_wall_doors;
+mod wall_instant_rules;
 mod written_cast_fields;
