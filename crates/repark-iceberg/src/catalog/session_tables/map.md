@@ -33,7 +33,7 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
     `publish_replace_table` return, a drop marker on `drop_table`, a drop marker for the old name and no entry for the
     new one on `rename_table`, and every `load_table` (Q2 (b)). The race guard: a load reads the entry's epoch before
     it starts and records only if the epoch has not moved, so a load that began before a same-session commit cannot
-    put the older table back. A plain reload of the same metadata location keeps the epoch; `refresh_load` (`REFRESH
+    put the older table back. `supersedes` (the same table UUID, and the older table's metadata file listed in the newer state's metadata log) is the second guard: a load that is not a refresh, by a statement whose pin already holds the name (`kept`, from `EncryptionGuardCatalog::known`), records nothing over a superseding entry, and a recorded state that the entry supersedes leaves the entry's newer state in place, so a late commit result cannot put the older table back. A plain reload of the same metadata location keeps the epoch; `refresh_load` (`REFRESH
     TABLE`, `catalog.refreshTable`) moves it even when nothing changed, as Spark re-caches. Inside a statement, `load_table` answers from the statement pin (`pinned_table`) before the session's state, `current_in_statement` does the same for a binding, and `catalog_key` is the key a catalog's pins are kept under: the guarded handle's address for a session decorator, else its own.
   - `capturing_schema`, applied once where `ReparkCatalogProvider` registers each fork schema (`present_fork_schema`,
     `unlisted_namespace_schema`), never in `schema()`: a repeated `schema()` returns the registered `Arc`, and a schema
@@ -88,7 +88,7 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
   `changed`; an own property commit moves `changed` and not `data`, an own data commit (one appended file) both;
   after another writer's data commit and a fresh load, an own property commit keeps `data` and `refreshed`, and a
   refresh then moves both, carried by the next commit (G5); a refresh that loses the race guard still moves
-  `refreshed` and keeps the state and the epoch (G4); a drop records a drop marker; a provider resolved
+  `refreshed` and keeps the state and the epoch (G4); a one-shot gate on the counting catalog's next `update_table` (`held`), with the tests `a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_table_back`, `a_newer_state_wins_when_it_points_at_older_or_other_data` and `a_fresh_load_follows_the_catalog_when_its_pointer_moves_back` (the forward-only record); a drop records a drop marker; a provider resolved
   through the capturing schema carries its planning load; a provider built over the shim scans with no load on the
   counting catalog; and the ENC-1 tests above.
 
