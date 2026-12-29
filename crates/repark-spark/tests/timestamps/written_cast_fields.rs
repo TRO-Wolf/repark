@@ -478,5 +478,5 @@ async fn every_cast_field_is_a_known_tag() {
         unknown.is_empty(),
         "unknown cast fields {unknown:?} in {seen:?}"
     );
-    assert!(seen.contains("staged"), "{seen:?}");
+    assert!(!seen.contains("staged"), "{seen:?}");
 }

@@ -58,12 +58,16 @@ fn rows() -> RecordBatch {
 }
 
 fn session(batches: Vec<(&str, RecordBatch)>) -> ReparkSession {
+    session_with(batches, "false")
+}
+
+fn session_with(batches: Vec<(&str, RecordBatch)>, ansi: &str) -> ReparkSession {
     let session = ReparkSession::builder()
         .with_sql_dialect(Arc::new(SparkDialect))
         .with_extension(Arc::new(SparkExtension))
         .config("spark.sql.session.timeZone", ZONE)
         .config(SPARK_SQL_TIMESTAMP_TYPE_KEY, "TIMESTAMP_NTZ")
-        .config("spark.sql.ansi.enabled", "false")
+        .config("spark.sql.ansi.enabled", ansi)
         .build()
         .expect("session");
     for (name, batch) in batches {
@@ -552,6 +556,111 @@ async fn a_between_with_a_string_bound_compares_the_wall_with_the_string_read_as
             .await,
             Vec::<i32>::new(),
             "ansi {ansi}"
+        );
+    }
+}
+
+fn staged_rows() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), false),
+        Field::new("s", DataType::Utf8, false),
+        Field::new("l", zoned("UTC"), false),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2, 3])),
+            Arc::new(TimestampMicrosecondArray::from(vec![
+                SUMMER_WALL,
+                SUMMER_WALL,
+                OVERLAP_WALL,
+            ])),
+            Arc::new(StringArray::from(vec![
+                "2024-06-01 08:00:00",
+                "2024-06-01 12:00:00",
+                "2024-11-03 01:30:00",
+            ])),
+            instants(vec![0, 0, 0], "UTC"),
+        ],
+    )
+    .expect("staged rows")
+}
+
+async fn flagged(session: &ReparkSession, sql: &str) -> Vec<(i32, Option<bool>)> {
+    let mut rows = Vec::new();
+    for batch in collected(session, sql).await {
+        let ids = batch.column(0).as_primitive::<Int32Type>();
+        let flags = batch.column(1).as_boolean();
+        for row in 0..batch.num_rows() {
+            rows.push((
+                ids.value(row),
+                flags.is_valid(row).then(|| flags.value(row)),
+            ));
+        }
+    }
+    rows.sort_unstable();
+    rows
+}
+
+#[tokio::test]
+async fn a_staged_comparison_keeps_staging_road_however_often_it_is_planned() {
+    let session = session_with(Vec::new(), "true");
+    let frame = session
+        .context()
+        .read_batch(staged_rows())
+        .expect("frame of staged rows");
+    session
+        .create_or_replace_temp_view_from("t", &frame)
+        .expect("frame view");
+    collected(&session, "CREATE OR REPLACE TEMP VIEW v AS SELECT * FROM t").await;
+    collected(&session, "CREATE OR REPLACE TEMP VIEW w AS SELECT * FROM v").await;
+    for (predicate, staging) in [
+        ("n = to_timestamp(s)", vec![1]),
+        ("n IN (to_timestamp(s), l)", vec![1]),
+        ("n < to_timestamp('2024-06-01 09:00:00')", vec![1, 2]),
+    ] {
+        let table = ids(&session, &format!("SELECT id FROM t WHERE {predicate}")).await;
+        assert_eq!(table, staging, "{predicate}");
+        for view in ["v", "w"] {
+            let viewed = flagged(
+                &session,
+                &format!("SELECT id, ({predicate}) AS e FROM {view} WHERE {predicate}"),
+            )
+            .await;
+            let expected: Vec<(i32, Option<bool>)> =
+                staging.iter().map(|id| (*id, Some(true))).collect();
+            assert_eq!(viewed, expected, "{view}: {predicate}");
+        }
+    }
+}
+
+async fn physical_text(session: &ReparkSession, sql: &str) -> String {
+    let plan = session
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"))
+        .create_physical_plan()
+        .await
+        .unwrap_or_else(|error| panic!("physical `{sql}`: {error}"));
+    datafusion::physical_plan::displayable(plan.as_ref())
+        .indent(true)
+        .to_string()
+}
+
+#[tokio::test]
+async fn a_join_of_a_wall_with_a_staged_call_keeps_its_hash_keys() {
+    let session = session(vec![("a", staged_rows()), ("b", staged_rows())]);
+    for sql in [
+        "SELECT count(*) FROM a JOIN b ON a.n = to_timestamp(b.s)",
+        "SELECT count(*) FROM a LEFT JOIN b ON a.n = try_to_timestamp(b.s)",
+        "SELECT count(*) FROM a JOIN b ON to_timestamp(b.s) = a.n",
+        "SELECT count(*) FROM a WHERE EXISTS (SELECT 1 FROM b WHERE to_timestamp(b.s) = a.n)",
+    ] {
+        let plan = physical_text(&session, sql).await;
+        assert!(
+            plan.contains("HashJoinExec") && !plan.contains("NestedLoopJoinExec"),
+            "{sql}\n{plan}"
         );
     }
 }

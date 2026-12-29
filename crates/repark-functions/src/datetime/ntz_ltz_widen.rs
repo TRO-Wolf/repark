@@ -736,6 +736,13 @@ fn untagged(node: Expr, session_ntz: bool, schema: &DFSchema) -> Transformed<Exp
     }
 }
 
+fn unstaged(node: Expr) -> Transformed<Expr> {
+    match node {
+        Expr::Cast(cast) => Transformed::yes(*cast.expr),
+        other => Transformed::no(other),
+    }
+}
+
 fn shielded(node: Expr, localizes: bool, schema: &DFSchema) -> Result<Transformed<Expr>> {
     if !(localizes && is_staged(&node)) {
         return Ok(Transformed::no(node));
@@ -771,6 +778,9 @@ fn localize_node(
         let rewritten = expr.transform_down_up(
             |node| shielded(node, localizes, &schema),
             |node| {
+                if localizes && is_staged(&node) {
+                    return Ok(unstaged(node));
+                }
                 let node = if strips {
                     untagged(node, built_ntz, &schema)
                 } else {

@@ -223,6 +223,13 @@ fn is_wall(expr: &Expr, schema: &DFSchema) -> bool {
             .is_ok_and(|data_type| data_type == ntz_timestamp_type())
 }
 
+fn is_coerced_wall(expr: &Expr, schema: &DFSchema) -> bool {
+    matches!(expr, Expr::Cast(Cast { expr: wall, field })
+        if crate::instant_ts::is_ltz_timestamp(field.data_type())
+            && !crate::spark_type_planner::is_written_field(field)
+            && wall.get_type(schema).is_ok_and(|data_type| data_type == ntz_timestamp_type()))
+}
+
 fn refuse_numeric_keyword_casts(expr: &Expr) -> Result<TreeNodeRecursion> {
     expr.apply(|node| {
         let (keyword, inner, target) = match node {
@@ -302,7 +309,9 @@ fn staged(expr: Expr, strings: bool, schema: &DFSchema) -> Transformed<Expr> {
         return Transformed::no(expr);
     };
     if !operands.iter().any(|operand| holds_staging_call(operand))
-        || !operands.iter().any(|operand| is_wall(operand, schema))
+        || !operands
+            .iter()
+            .any(|operand| is_wall(operand, schema) || is_coerced_wall(operand, schema))
     {
         return Transformed::no(expr);
     }
