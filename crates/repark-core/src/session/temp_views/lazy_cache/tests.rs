@@ -3,6 +3,8 @@ use crate::CacheLevel;
 use arrow::array::{Array, Int32Array, RecordBatch};
 use arrow::datatypes::{DataType, Field, Schema};
 use datafusion::datasource::MemTable;
+use datafusion::execution::TaskContext;
+use datafusion::physical_plan::{ExecutionPlan, ExecutionPlanProperties};
 
 fn source(session: &ReparkSession, name: &str, rows: i32) {
     let schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int32, false)]));
@@ -173,4 +175,174 @@ async fn the_session_frees_with_a_filled_table_registered() {
     drop(frame);
     drop(session);
     assert!(weak.upgrade().is_none());
+}
+
+#[derive(Debug)]
+struct Staggered {
+    schema: arrow::datatypes::SchemaRef,
+    batches: Vec<RecordBatch>,
+    properties: Arc<datafusion::physical_plan::PlanProperties>,
+}
+
+impl datafusion::physical_plan::DisplayAs for Staggered {
+    fn fmt_as(
+        &self,
+        _: datafusion::physical_plan::DisplayFormatType,
+        formatter: &mut std::fmt::Formatter,
+    ) -> std::fmt::Result {
+        write!(formatter, "Staggered")
+    }
+}
+
+impl ExecutionPlan for Staggered {
+    fn name(&self) -> &'static str {
+        "Staggered"
+    }
+
+    fn properties(&self) -> &Arc<datafusion::physical_plan::PlanProperties> {
+        &self.properties
+    }
+
+    fn children(&self) -> Vec<&Arc<dyn ExecutionPlan>> {
+        Vec::new()
+    }
+
+    fn with_new_children(
+        self: Arc<Self>,
+        _: Vec<Arc<dyn ExecutionPlan>>,
+    ) -> datafusion::error::Result<Arc<dyn ExecutionPlan>> {
+        Ok(self)
+    }
+
+    fn execute(
+        &self,
+        partition: usize,
+        _: Arc<TaskContext>,
+    ) -> datafusion::error::Result<datafusion::execution::SendableRecordBatchStream> {
+        let batch = self.batches[partition].clone();
+        let later = self.batches.len() - partition;
+        let wait = std::time::Duration::from_millis(u64::try_from(later * 40).unwrap_or(0));
+        let stream = futures::stream::once(async move {
+            tokio::time::sleep(wait).await;
+            Ok(batch)
+        });
+        Ok(Box::pin(
+            datafusion::physical_plan::stream::RecordBatchStreamAdapter::new(
+                Arc::clone(&self.schema),
+                stream,
+            ),
+        ))
+    }
+}
+
+#[derive(Debug)]
+struct StaggeredTable {
+    schema: arrow::datatypes::SchemaRef,
+    batches: Vec<RecordBatch>,
+}
+
+#[async_trait::async_trait]
+impl datafusion::catalog::TableProvider for StaggeredTable {
+    fn schema(&self) -> arrow::datatypes::SchemaRef {
+        Arc::clone(&self.schema)
+    }
+
+    fn table_type(&self) -> datafusion::logical_expr::TableType {
+        datafusion::logical_expr::TableType::Base
+    }
+
+    async fn scan(
+        &self,
+        _: &dyn datafusion::catalog::Session,
+        projection: Option<&Vec<usize>>,
+        _: &[datafusion::logical_expr::Expr],
+        _: Option<usize>,
+    ) -> datafusion::error::Result<Arc<dyn ExecutionPlan>> {
+        let columns: Vec<usize> = projection
+            .cloned()
+            .unwrap_or_else(|| (0..self.schema.fields().len()).collect());
+        let schema = Arc::new(self.schema.project(&columns)?);
+        let batches = self
+            .batches
+            .iter()
+            .map(|batch| batch.project(&columns))
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        let properties = datafusion::physical_plan::PlanProperties::new(
+            datafusion::physical_expr::EquivalenceProperties::new(Arc::clone(&schema)),
+            datafusion::physical_plan::Partitioning::UnknownPartitioning(batches.len()),
+            datafusion::physical_plan::execution_plan::EmissionType::Incremental,
+            datafusion::physical_plan::execution_plan::Boundedness::Bounded,
+        );
+        Ok(Arc::new(Staggered {
+            schema,
+            batches,
+            properties: Arc::new(properties),
+        }))
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_cache_holds_its_rows_in_the_order_of_its_input_partitions() {
+    let session = ReparkSession::new().unwrap();
+    let schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int32, false)]));
+    let batches = (0..4)
+        .map(|part| {
+            RecordBatch::try_new(
+                Arc::clone(&schema),
+                vec![Arc::new(Int32Array::from(
+                    (part * 10..part * 10 + 10).collect::<Vec<i32>>(),
+                ))],
+            )
+            .expect("staggered fixture batch")
+        })
+        .collect();
+    session
+        .context()
+        .register_table(
+            session.temp_view_ref("staggered").expect("staggered ref"),
+            Arc::new(StaggeredTable { schema, batches }),
+        )
+        .expect("staggered registers");
+    let frame = lineage(&session, "staggered").await;
+    let physical = frame.clone().create_physical_plan().await.expect("plans");
+    assert_eq!(
+        physical.output_partitioning().partition_count(),
+        4,
+        "the frame reads four partitions, the last of which finishes first"
+    );
+    session
+        .register_lazy_cache_view(
+            "__repark_cache_s",
+            frame,
+            (None, None),
+            None,
+            None,
+            CacheLevel::Query,
+        )
+        .await
+        .expect("lazy cache registers");
+    let cached = lineage(&session, "__repark_cache_s").await;
+    for read in 0..2 {
+        let ids: Vec<i32> = cached
+            .clone()
+            .collect()
+            .await
+            .expect("the cache reads")
+            .iter()
+            .flat_map(|batch| {
+                batch
+                    .column(0)
+                    .as_any()
+                    .downcast_ref::<Int32Array>()
+                    .expect("id is Int32")
+                    .values()
+                    .to_vec()
+            })
+            .collect();
+        assert_eq!(
+            ids,
+            (0..40).collect::<Vec<i32>>(),
+            "read {read}: the cache hands its rows in the order of its input's partitions"
+        );
+    }
 }

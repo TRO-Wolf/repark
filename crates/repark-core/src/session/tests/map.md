@@ -55,7 +55,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   S3:** a gap wall into a timestamptz column refuses naming the column. **C-4 fold 4 item 3:** the
   gap pin names the column's Postgres type too.
 - `write_postgres_interval.rs` — **C-4 fold 4 item 1:** the interval carve-out pins at the
-  `shape_batch` chokepoint, in their own module (the shape file is at its ceiling): an engine
+  `shape_batch` chokepoint, in their own module: an engine
   `Interval` into an interval column stores as Arrow text, an interval into a text column still
   refuses with the store-assignment class.
 - `read_postgres.rs` — **C-3 fold 1:** a count of `3000000000` from the door's argument refuses as
@@ -96,18 +96,17 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   unchanged. `resolve` over `(id, Data, s)` under both rules: one hit, twins of one attribute (same
   and case-folded displays), two attributes under one name (same and case-folded displays), a
   written qualifier's hit and miss, a cast twin that reuses the name, and a missing id or a
-  display-count mismatch as an error. Mutations M1–M4 (the ledger's record) red these pins.
+  display-count mismatch as an error. Mutations M1–M4 red these pins.
   **ATTR-ID-1 S1b (VA1-4):** the join no-op pin first asserts the six joined ids are present and
-  distinct, so it cannot pass with every id missing. **ATTR-ID-1 S3a timing cut:**
+  distinct, so it cannot pass with every id missing. **ATTR-ID-1 S3a:**
   `plan_is_stamped_matches_what_stamp_would_change` asserts both directions of the mirror on every
   root shape the facade spawns: a stamped source, a bare source, a pure-column projection, a
   cast/literal projection, a Filter/Limit/Sort/Distinct/SubqueryAlias chain, a fresh Aggregate, a
   fresh `lag` Window whose copied ids are all native, a Filter over a bare Aggregate, a self-union,
   a union of two distinctly stamped frames, and a field-less `EmptyRelation`. Each shape asserts the
   predicate's answer and that `stamp` returns the plan unchanged exactly when the predicate reads
-  stamped. **ATTR-ID-1 S3e:** the six `resolve_*` tests move unchanged to `attr_id_resolve.rs` (the
-  file sat at the ceiling after the facade-qualifier argument joined every `resolve` call), and
-  every remaining `resolve` call passes `None` for it. **ATTR-ID-1 S4:** two `projection_source_ids`
+  stamped. **ATTR-ID-1 S3e:** the six `resolve_*` tests move unchanged to `attr_id_resolve.rs`, and every
+  remaining `resolve` call passes `None` for it. **ATTR-ID-1 S4:** two `projection_source_ids`
   pins: alias, single-column `coalesce`, the `IS NOT NULL` fill `CASE` and the equality replace
   `CASE` read their input id; multi-column `coalesce`, arithmetic and `upper` read none.
 - `attr_id_resolve.rs` — **ATTR-ID-1 S3e:** the moved `resolve_*` pins (one hit, twins of one
@@ -119,7 +118,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   grandchild key, the join source map (using, condition, semi, non-join), and the star positions
   over plan and facade qualifiers.
 - `case_bind.rs` — **ATTR-ID-1 S3e:** the 17 binder pins moved unchanged out of the inline
-  `case_bind.rs` test module (the file sat at its ceiling); imports switch from `super::` to
+  `case_bind.rs` test module; imports switch from `super::` to
   `crate::frame_names`, with `bind_names` through its widened `pub(crate)` path. **ATTR-ID-1 SJ-5
   F1:** three `free_sql_names` pins (verbatim spellings, alias/function/qualified skips,
   nested-scope and guard declines). **ATTR-ID-1 SJ-5 F2:** qualified idents collect with head parts;
@@ -137,7 +136,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   refusing unresolved on a join sort, leaving a miss and a qualified token untouched, and binding
   the outer query of `Exists`/`InSubquery` without entering the subplan. Mutation: skipping
   `resolve` on the filter path reds the 4 filter pins and leaves the sort/shape pins green. **Fold
-  SM-2c round B:** the Project-sort pin now asserts the input spelling (`v`, not the oldest engine),
+  SM-2c:** the Project-sort pin now asserts the input spelling (`v`, not the oldest engine),
   plus a case-mismatched respell pin, a pass-through pin for a non-unique input, an unresolved pin
   for twins meeting at a join, and a sourced-twin pin over a reminted input. **Fold SM-2d:** new
   pins leave the key unbound when no twin lineage runs through the nearest visible column, refuse
@@ -176,7 +175,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   `GROUP BY` and `HAVING` over a view do the same. Each shape re-stamps unchanged. A parquet file
   whose footer carries `repark.attr` (read with `skip_metadata(false)`; the default read drops field
   metadata) gets fresh native ids once, two reads share none, and the frame aggregates and runs.
-  Mutations M5, M6, M7 and M8 (the ledger's record) red these pins.
+  Mutations M5, M6, M7 and M8 red these pins.
 - `attr_id_verify.rs` — **ATTR-ID-1 S1b:** the S1 verifier's regression pins, ported with only
   `rustfmt` and one split (the self-join pin's semi-join and qualified-resolve tail is its own test,
   for clippy's length limit): `first_value`/`last_value` values, cast and negated keys, `lag`/`lead`
@@ -233,7 +232,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   `P_v_left_join_right_parent` and `I_window_f`. Refusals assert the names Spark prints with its
   `#<n>L` suffixes stripped; rewrite errors assert Spark's message byte for byte. Token pins: quoted
   spans are text, qualifiers parse, and a token without a frame field is loud. Mutations, each
-  reverted (records in the SJ-1b hand-back): the equality exemption removed (M-A3), the rewrite
+  reverted: the equality exemption removed (M-A3), the rewrite
   resolving by id (M-A4), right-first binding (M-A5). **ATTR-ID-1 SJ-2:**
   `x_f0_frameless_token_binds_by_id_and_never_flags` pins the `F0` contract — a frameless token
   parses, never flags ambiguity, binds by id, and still refuses loud when its id is missing.
@@ -255,31 +254,31 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   AWS): mode matrix, marker-last commit order, exists-any-object, overwrite delete-then-write,
   bucket-root refusal. **TEXT-WRITE-TIMESTAMP-ZONE-1:** the csv `dateFormat` leg moved to
   `temporal_write_options_are_honored_on_csv_path_write` (the option now succeeds).
-  **TEXT-WRITE-TIMESTAMP-ZONE-1 re-verify 3 fold:** a failing 400k-row NTZ JSON write keeps the key
-  set for overwrite-into-empty, append (bytes too) and partitioned overwrite. **Re-verify 4 fold:**
-  keys under the same, a sibling and an unrelated prefix survive a failing 400k-row append with
-  their bytes; a failing root append keeps a foreign prefix. **PARTITIONBY-NULL-WRITE-1:** NULL,
-  empty, `a:b` and `é` keys land where Spark 4.1.2 writes them.
+  **TEXT-WRITE-TIMESTAMP-ZONE-1:** a failing 400k-row NTZ JSON write keeps the key set for
+  overwrite-into-empty, append (bytes too) and partitioned overwrite. Keys under the same, a
+  sibling and an unrelated prefix survive a failing 400k-row append with their bytes; a failing
+  root append keeps a foreign prefix. **PARTITIONBY-NULL-WRITE-1:** NULL, empty, `a:b` and `é`
+  keys land where Spark 4.1.2 writes them.
 - `dynamic_overwrite_guard.rs` — PLAIN-DYNAMIC-OVERWRITE-GUARD-1: DYNAMIC refuses a partitioned `write_path`
   overwrite, objects intact, before bucket lookup.
 - `hidden_append.rs` — FILE-EXTENSION-FILTER-1: S3 appends beside hidden keys; overwrite.
 - `text_write_format.rs` — **TEXT-WRITE-TIMESTAMP-ZONE-1:** compiler/validator/renderer pins against
   the Spark oracle: every error class per pattern kind, DST-gap and LMT-seconds default renders, the
   offset-letter matrix, and the SELECT builder (star fast path, wrapping, partition skip, eager
-  rejection). **TEXT-WRITE-TIMESTAMP-ZONE-1 sink-format round:** the SELECT builder pins are now
+  rejection). **TEXT-WRITE-TIMESTAMP-ZONE-1:** the SELECT builder pins are now
   COPY-parts pins (plain format keep, sink format resolution with zone, partition skip, eager
   rejection, quote-only escaping, case twins); the wrapping-shape pins left with the UDF.
   **TEXT-WRITE-TIMESTAMP-ZONE-1 verifier fold:** quote-run, year-width, proleptic-year,
-  trailing-`]`-class, backslash-escape, and case-twin pins (52 total). **Re-verify:** `g`-padding,
+  trailing-`]`-class, backslash-escape, and case-twin pins (52 total). Also `g`-padding,
   no-LEGACY-clause, offset-cache, and scalar-vs-fast differential pins (56 in-module; the two
   temporary release probes left with the re-verify fold).
-- `text_write_format_cache.rs` — **TEXT-WRITE-TIMESTAMP-ZONE-1 re-verify 2:** the zone-offset cache
+- `text_write_format_cache.rs` — **TEXT-WRITE-TIMESTAMP-ZONE-1:** the zone-offset cache
   proves itself against direct chrono-tz lookups over all 597 bundled zones: every transition found
   by a 3-day scan of 1840-2100 (exact instants plus microsecond/second/hour/day neighbours, each
   queried after warming the cache days away on both sides), sampled years 1-9999, and a fixed-offset
   battery. Every resolve also holds the cached window at or under 15 minutes, so a reintroduced step
   search reds the suite structurally.
-- `text_write_sink_spike.rs` — **TEXT-WRITE-TIMESTAMP-ZONE-1 sink-format round:** step-0 spike for
+- `text_write_sink_spike.rs` — **TEXT-WRITE-TIMESTAMP-ZONE-1:** step-0 spike for
   wiring route (A). A test-only wrapping format factory, format, sink and serializer over CSV/JSON
   prove in DataFusion 54.1.0 that a custom `STORED AS` name resolves, custom OPTIONS keys reach
   `create` verbatim, part files keep the `.csv`/`.json` extension, and a serializer error surfaces
@@ -297,7 +296,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   separator, with a unique partition column dropped, for an empty frame, with temporal twins, a user
   column named like a generated one kept as written, and a repeat beside such a column. Expected
   bytes are the live Spark 4.1.2 cells in the unit ledger.
-- `text_write_sink.rs` — **TEXT-WRITE-TIMESTAMP-ZONE-1 sink-format round:** end-to-end pins for the
+- `text_write_sink.rs` — **TEXT-WRITE-TIMESTAMP-ZONE-1:** end-to-end pins for the
   sink serializer: zone-correct CSV/JSON bytes, user patterns, raw partition directory names, lazy
   and eager error identity, empty and all-null frames, the keep-partition-columns native
   pass-through against plain CSV, and the signed year-10000 render.
@@ -318,7 +317,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   `register_memory_catalog`. `uuid_metadata_name_check_rejects_near_misses` shows the checker
   refuses `v1`, gzip, short-version, upper-case, short and unhyphenated names. Mutation: force
   `hadoop` in the Memory arm whenever `metadata-naming` is present and the explicit-uuid pin goes
-  red. **Class sweep:** `memory_arm_forwards_only_metadata_naming_to_the_fork_builder` reads
+  red. `memory_arm_forwards_only_metadata_naming_to_the_fork_builder` reads
   `Catalog::properties()` on the registered handle. It is exactly `{metadata-naming: hadoop}` for
   `type=hadoop` and empty for `type=memory`, even with extra passthrough props (red when the arm
   forwards every spec prop). `memory_registration_keeps_fallback_root_and_local_write_root` pins the
@@ -357,7 +356,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
 - `namespace_create.rs` — `create_namespace` location-guard pins (G-6 Q1 / R-6).
 - `nlj_tight_pool.rs` — **NEVER-OOM-PANIC-1:** the tight-pool nested-loop-join loop pin. The plan
   shape is guarded (`NestedLoopJoinExec` in `EXPLAIN`), every iteration runs under an 8 MiB pool
-  with 4 partitions and proves its own tightness (the pool recorded a refusal). **Round 2:** two
+  with 4 partitions and proves its own tightness (the pool recorded a refusal). Two
   pins of three iterations — the INNER join asserts spilled values (`count(*)` 2016, `sum(id)`
   41664, or the typed refusal), the LEFT join asserts the typed `Resources exhausted … fair(`
   refusal (the fallback DataFusion documents as unsafe must not emit rows), never a panic payload.
@@ -417,7 +416,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   non-singleton subplan in `__repark_single_row` and leaves a zero-group `count(*)` aggregate
   untouched (count-bug compensation stays native), the lateral hoist lifts a `Subquery`-wrapped
   right projection onto the left input and refuses a correlated `Unnest`, and the
-  EXISTS-in-projection rewrite keeps the plan's field name. **Round-3:** the hoist keeps a
+  EXISTS-in-projection rewrite keeps the plan's field name. The hoist keeps a
   `SubqueryAlias` qualifier on its lifted outputs (`t.dbl` resolves in the rewritten schema, a
   still-correlated right keeps its `Subquery` marker under the alias), and the scalar guard strips a
   correlated `LIMIT 1` into `__repark_any_row` while an uncorrelated `LIMIT 1` stays untouched.
@@ -433,14 +432,19 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   and unchanged-plan pins for `../df_guards/ungrouped_subquery.rs`.; `not_in_subquery.rs` —
   **CONT1:** Spark 4.1.2 rows for the rewritten correlated `NOT IN`, the refusals of both cards, and
   the rule order.
-- `operator_needs.rs` — the inventory of RePark's operators and physical optimizer rules, each with
-  its file and what it needs of its input (a leaf, a statement of its own, or an inherited need with
-  its reason); the test that every operator with a child states what it needs of its input; the test
-  that the session runs DataFusion's rules in order and only the listed RePark rules.
-- `second_pass.rs` — the session's physical optimizer run again over plans that hold RePark's
-  operators (the `HELD` statements, a window over a scan that does not yield, each rule over its own
-  output, a non-equi join whose sides DataFusion swaps, a stack), requiring the same plan text and
-  the same rows.
+- `operator_needs.rs` — the table of RePark's operators and physical optimizer rules, each
+  with its file and the values it states for its input (a leaf, or an inherited value with
+  its reason); the test that every operator is listed and states those values; the test that
+  the session runs DataFusion's rules in order and only the listed RePark rules.
+- `second_pass.rs` — the session's physical optimizer run again, through a second to fourth
+  pass, over plans that hold RePark's operators (the `HELD` statements, a window over a scan
+  that does not yield, each rule over its own output, a non-equi join whose sides DataFusion
+  swaps, a stack, each write's stored rows), requiring the same rows and, where pinned, the
+  same plan text.
+- `swapped_build_side.rs` — six join forms over sixteen files keep their probe side on
+  sixteen partitions with only the build side wrapped, after two to four passes; a read of a
+  view over a swapped join answers as the direct read does; a forced fallback in a swapped
+  left join refuses typed and never re-executes the probe side.
 
 ## Pointers
 

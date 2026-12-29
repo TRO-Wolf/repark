@@ -366,7 +366,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   catalog guard raises it from inside a writer or a commit, wrapped by whatever layer was
   writing; without this step the class and the text would depend on that layer. With it
   every door maps to `NotImplemented` (`UnsupportedOperationException`) with the one text.
-- `error_map.rs` — **C-2d (2026-10-07):** `classify_external_tail` downcasts
+- `error_map.rs` — **C-2d:** `classify_external_tail` downcasts
   `repark_connect::ConnectError` to `EngineErrorKind::Connect`; `engine_err` takes the class from
   `From<ConnectError>` (`Config`, `NotImplemented`, else `DataFusion`) and flattens the
   `Context` chain into one line (`database source `<name>`: <error>`), so a Python message
@@ -384,7 +384,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   the direct `iceberg_err` fold; an unstamped `CommitStateUnknown` kind maps to the same
   variant with `operation_id: None`), wrappers peeled iteratively (bounded,
   `MAX_ERROR_PEEL_DEPTH`), everything else → base `Error::DataFusion`. Postgres/excel folds are
-  deferred with their crates. **ICE-BRANCH-OPS-1 (2026-09-17):** `Configuration` →
+  deferred with their crates. **ICE-BRANCH-OPS-1:** `Configuration` →
   `IllegalArgument` (Spark raises it for invalid procedure arguments and option values;
   previously fell into the base class). Also `resolve_s3_region_override` (dual-key S3 read-region
   override; identical values collapse, different values fail loud naming both keys).
@@ -410,9 +410,9 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   `join_condition_refusals` wrap to the bare `[CONDITION] … SQLSTATE: 42K0E` payload (gated on
   the rule name and join heads): the facade answers Spark's class.
   `struct_refusal_message` (2026-11-10) peels the struct rule schema wrap, plan prefixes.
-- [unknown_routine.rs](unknown_routine.rs) — **UNRESOLVED-ROUTINE-1 (2026-09-16):** the blanket reshape
+- [unknown_routine.rs](unknown_routine.rs) — **UNRESOLVED-ROUTINE-1:** the blanket reshape
   (see [../map.md](../map.md)).
-  **Remediation round 1 (2026-09-16):** token-based call-site matching (see
+  Token-based call-site matching (see
   [../map.md](../map.md)).
 - `pool_refusals.rs` — **H3-SPILL-RESIDUE-1 (2026-09-06):** `PoolRefusalLog` (a refusal counter
   plus the engine's own last refusal text), `RefusalRecordingPool` (a `MemoryPool` decorator that
@@ -425,34 +425,34 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   `expect("partition not used yet")`. repark cannot patch the dependency, so it reports the
   refusal that caused the panic instead of a bug report. The decorator is the only way to see a
   refusal from outside DataFusion — the pool trait has no hook.
-  **NEVER-OOM-PANIC-1 (2026-09-16):** `nlj_build_reset.rs` now removes the nested-loop-join
+  **NEVER-OOM-PANIC-1:** `nlj_build_reset.rs` now removes the nested-loop-join
   double-execute at the root, so this path spills (or refuses typed) and no longer reaches
   the containment; the log stays as the tightness proof and the containment stays for the
   other allow-listed fallback paths.
-  **Round 2 (2026-09-16):** also home to `REFUSAL_CONTAINMENT_NOTE`, moved here from the
+  Also home to `REFUSAL_CONTAINMENT_NOTE`, moved here from the
   export reader so the fallback refusal and the containment rewrite share one string.
-- `nlj_build_reset.rs` — **NEVER-OOM-PANIC-1 (2026-09-16):** the physical-optimizer rule
-  `NljBuildSideReset` (appended last, so the enforcer's `RepartitionExec` is already under
-  the build side) plus the wrapper exec `NljBuildSideExec`. The rule wraps each
+- `nlj_build_reset.rs` (+ `nlj_build_reset/tests.rs`) — **NEVER-OOM-PANIC-1:** the
+  physical-optimizer rule `NljBuildSideReset` (appended last, so the enforcer's `RepartitionExec`
+  is already under the build side) plus the wrapper exec `NljBuildSideExec`. The rule wraps each
   `NestedLoopJoinExec` left child once (idempotent); the wrapper's `execute` runs a
-  `reset_plan_states` clone of its child, so the OOM fallback's second `execute(0)` meets
-  fresh `RepartitionExec` channels and spills instead of hitting
-  `expect("partition not used yet")` and poisoning the shared once-future. Properties,
-  schema, partitioning, fetch and limit-pushdown support delegate to the inner plan;
-  `metrics` is `None` (per-execute clones own theirs). A child count other than one is an
-  `Internal` error, pinned. Wired in
-  `session/df_guards.rs::context_with_df_54_1_rule_guards`.
-  **Round 2 (2026-09-16):** the wrapper carries a `BuildSidePolicy` read off the join
-  (`NljBuildSideExec` counts executes: first is the in-memory load, second always the
-  fallback re-execute). `BuildSidePolicy::for_join` refuses the fallback for 54.1's
-  documented unsafe set (LEFT, LEFT SEMI, LEFT ANTI, LEFT MARK past one right partition):
-  the second execute returns `ResourcesExhausted` from the session's recorded pool text
-  plus `REFUSAL_CONTAINMENT_NOTE` (in `pool_refusals.rs`, shared with the export reader),
-  never a row. Every other shape spills, including single-right-partition left-family
-  joins; with no recorded refusal the wrapper spills rather than fabricate. `metrics()`
-  stays `None` (residue R-02). The counter is a lock-free `AcqRel` atomic (executes are
-  sequential: the fallback runs only after the load resolves); `for_join` takes the
-  one-byte `JoinType` by value and the test-only `policy()` getter is `#[cfg(test)]`.
+  `reset_plan_states` clone of its child, so the OOM fallback's second `execute(0)` meets fresh
+  `RepartitionExec` channels and spills instead of hitting `expect("partition not used yet")` and
+  poisoning the shared once-future. Properties, schema, partitioning, fetch and limit-pushdown
+  support delegate to the inner plan; `metrics` is `None` (per-execute clones own theirs). A child
+  count other than one is an `Internal` error, pinned. Wired in
+  `session/df_guards.rs::context_with_df_54_1_rule_guards`. When a later pass swaps the join's
+  sides, the rule takes the wrapper and its coalesce or merge off the probe side, wraps the new
+  build side under the join's current policy, and restores what the operators above need. The
+  wrapper carries a `BuildSidePolicy` read off the join (`NljBuildSideExec` counts executes: first
+  is the in-memory load, second always the fallback re-execute). `BuildSidePolicy::for_join`
+  refuses the fallback for 54.1's documented unsafe set (LEFT, LEFT SEMI, LEFT ANTI, LEFT MARK
+  past one right partition): the second execute returns `ResourcesExhausted` from the session's
+  recorded pool text plus `REFUSAL_CONTAINMENT_NOTE` (in `pool_refusals.rs`, shared with the
+  export reader), never a row. Every other shape spills, including single-right-partition
+  left-family joins; with no recorded refusal the wrapper spills rather than fabricate.
+  `metrics()` stays `None`. The counter is a lock-free `AcqRel` atomic (executes are sequential:
+  the fallback runs only after the load resolves); `for_join` takes the one-byte `JoinType` by
+  value and the test-only `policy()` getter is `#[cfg(test)]`.
 - `catalog_config.rs` — the `spark.sql.catalog.<name>.*` → `Vec<CatalogSpec { name, kind,
   props }>` parser (`parse_catalog_specs`, pure/AWS-free). Both prefixes share one keyspace
   (cross-spelling duplicates collapse when identical, fail loud otherwise). Rules: bare
@@ -465,7 +465,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   latter is absent). Fail-loud `Error::Config` naming the exact key. Registration policy: Glue
   `RequireExplicitLocation`; S3 Tables `ServiceManagedLocation`; memory keeps the temp
   fallback. `CatalogSpec` hand-written `Debug` redacts secret-like prop values.
-  **CATALOG-1 (2026-09-26):** a block whose kind comes only from `type=memory`, or that sets
+  **CATALOG-1:** a block whose kind comes only from `type=memory`, or that sets
   both `type` and `catalog-impl`, resolves to `CatalogKind::Refused` carrying Spark's refusal
   text (`catalog_config/refusal.rs`: `CatalogRefusal`, the `repark.sql.catalogExtensions`
   opt-in read, the raw-value message builders). The opt-in restores the old memory kind and
@@ -473,10 +473,10 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   consts; the parse pins live in
   [catalog_config/refusal_tests.rs](catalog_config/map.md); the file drops 1006 → 965 and
   its size row retires.
-  **ICE-CATALOG-SESSION-1 S7 (2026-09-20):** `kind_from_type` + `kind_from_catalog_impl`
+  **ICE-CATALOG-SESSION-1 S7:** `kind_from_type` + `kind_from_catalog_impl`
   move to `catalog_kind.rs` (1028 → 1007, ratcheted); the accepted sets gain `hadoop` and
   `InMemoryCatalog` (both → `Memory`), with the refusal texts updated.
-  **PR-B hadoop naming (2026-09-24):** the `type` arm records a trimmed, case-insensitive
+  **PR-B hadoop naming:** the `type` arm records a trimmed, case-insensitive
   `hadoop` value on the block. `into_spec` then adds `metadata-naming=hadoop` to the spec props
   through `catalog_kind::with_type_naming`, unless the user set `metadata-naming` explicitly.
   An explicit value passes through verbatim, and the fork validates it. `type=memory`,
@@ -484,10 +484,10 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   nothing. `kind_from_bare_catalog_value` moved to `catalog_kind.rs` so the file stays under
   its baseline (1007 → 1006, ratcheted). The unit pins are in
   [catalog_config/hadoop_naming_tests.rs](catalog_config/map.md).
-  **REVIEW-FIX-5 (2026-09-10):** `prop_key_is_secret` is `pub` (re-exported at the crate
+  **REVIEW-FIX-5:** `prop_key_is_secret` is `pub` (re-exported at the crate
   root) so `DESCRIBE TABLE EXTENDED` redacts through the same predicate; no second
   predicate exists.
-  **REVIEW-FIX-5 D-5 (2026-09-10):** the file carries no `//` comments; the moved reasons
+  **REVIEW-FIX-5 D-5:** the file carries no `//` comments; the moved reasons
   live here. `prop_key_is_secret` folds hyphens and dots to underscores so dotted and
   hyphenated keys share needles, then strips underscores so camelCase and one-word keys
   share them with snake_case; the substring cover reaches `aws_secret_access_key`,
@@ -503,7 +503,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   camelCase and one-word spellings, `privateKey` plus OAuth `bearer`, and the
   `basic.auth.user.info` blob; the kind matrix pins the `repark.sql.catalog.m = memory`
   synonym of the bare Spark spelling.
-  **SOURCE-URL-REDACT-1 (2026-10-06):** `prop_key_is_secret` moved to `repark-common::redaction` and is re-exported
+  **SOURCE-URL-REDACT-1:** `prop_key_is_secret` moved to `repark-common::redaction` and is re-exported
   here unchanged; the `CatalogSpec` `Debug` masks through `redact_value`, so a password inside
   a `uri` / `url` value is masked too, and the `type` / `catalog-impl` unrecognized-value
   refusal echoes the value through `mask_value_credentials`.
@@ -1029,7 +1029,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   **FNP-8 (2026-09-07):** the analyzer hook takes the core-owned guarded rule list (identity by
   default). The Spark door puts one HOF preparation rule before the
   first default type-coercion pass.
-- `catalog_kind.rs` — **ICE-CATALOG-SESSION-1 S7 (2026-09-20):** short-form kind
+- `catalog_kind.rs` — **ICE-CATALOG-SESSION-1 S7:** short-form kind
   resolution, moved out of `catalog_config.rs` (`kind_from_type` with the `hadoop` →
   `Memory` arm, `kind_from_catalog_impl` with the `InMemoryCatalog` → `Memory` arm,
   plus the two alias unit pins).

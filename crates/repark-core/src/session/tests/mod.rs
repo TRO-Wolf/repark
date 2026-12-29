@@ -39,6 +39,7 @@ mod session;
 mod session_catalog;
 mod skipping_limit;
 mod subquery;
+mod swapped_build_side;
 mod text_write_format;
 mod text_write_format_cache;
 mod text_write_sink;
