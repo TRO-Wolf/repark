@@ -20,7 +20,7 @@ pub(crate) fn plan_timestamp_ltz_literal_regions(tokens: &[TokenWithSpan]) -> Ve
             regions.push(LiteralRegion {
                 start: with_span.span.start,
                 end: with_span.span.end,
-                replacement: "TIMESTAMP".to_string(),
+                replacement: "TIMESTAMP WITH TIME ZONE".to_string(),
             });
         }
     }
@@ -54,14 +54,14 @@ mod tests {
     }
 
     #[test]
-    fn a_typed_ltz_literal_becomes_a_timestamp_literal() {
+    fn a_typed_ltz_literal_becomes_a_zoned_timestamp_literal() {
         assert_eq!(
             replaced("SELECT TIMESTAMP_LTZ '2024-01-01 00:00:00'"),
-            vec!["1:8-1:21=TIMESTAMP"]
+            vec!["1:8-1:21=TIMESTAMP WITH TIME ZONE"]
         );
         assert_eq!(
             replaced("SELECT timestamp_ltz'2024-01-01'"),
-            vec!["1:8-1:21=TIMESTAMP"]
+            vec!["1:8-1:21=TIMESTAMP WITH TIME ZONE"]
         );
     }
 

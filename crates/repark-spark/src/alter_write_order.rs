@@ -75,6 +75,9 @@ pub(crate) fn verbatim_write_order_sql(sql: &str) -> Option<std::borrow::Cow<'_,
 }
 
 pub(crate) fn try_parse_write_order_ddl(sql: &str) -> Option<Result<WriteOrderDdl>> {
+    if !repark_iceberg::write::alter::starts_with_alter(sql) {
+        return None;
+    }
     let significant = tokenize_significant(sql)?;
     if significant.len() < 4 {
         return None;

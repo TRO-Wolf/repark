@@ -3,30 +3,15 @@ use std::sync::Arc;
 use datafusion::arrow::datatypes::{DataType, TimeUnit};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
-use datafusion::common::{Column, DFSchema, Result};
-use datafusion::logical_expr::expr::{Between, Case, Cast, InList, ScalarFunction, TryCast};
+use datafusion::common::{DFSchema, Result};
+use datafusion::logical_expr::expr::{Between, Cast, ScalarFunction, TryCast};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
-use datafusion::logical_expr::{
-    BinaryExpr, Distinct, Expr, ExprSchemable, LogicalPlan, Operator, Projection, Union,
-};
+use datafusion::logical_expr::{BinaryExpr, Expr, ExprSchemable, LogicalPlan, Operator, when};
 use datafusion::optimizer::AnalyzerRule;
 
 use crate::instant_ts::is_ltz_timestamp;
 use crate::spark_type_planner::is_written_field;
 use crate::timestamp_type::spark_timestamp_type_from_options;
-
-const MIXING_FUNCTIONS: [&str; 10] = [
-    "coalesce",
-    "nvl",
-    "ifnull",
-    "nvl2",
-    "nullif",
-    "if",
-    "greatest",
-    "least",
-    "make_array",
-    "array",
-];
 
 #[derive(Debug, Default)]
 pub(crate) struct SparkNtzLtzWiden;
@@ -126,63 +111,8 @@ fn localize_date_trunc(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     )))
 }
 
-struct Scope<'a> {
-    schema: &'a DFSchema,
-    inputs: &'a [LogicalPlan],
-}
-
 fn naive_micros() -> DataType {
     DataType::Timestamp(TimeUnit::Microsecond, None)
-}
-
-fn holds_instant_wall(plan: &LogicalPlan, column: &Column) -> bool {
-    let Ok(index) = plan.schema().index_of_column(column) else {
-        return false;
-    };
-    match plan {
-        LogicalPlan::Projection(projection) => {
-            let mut defined = &projection.expr[index];
-            while let Expr::Alias(alias) = defined {
-                defined = alias.expr.as_ref();
-            }
-            let beneath = projection.input.schema();
-            if let Some(inner) = naive_column(defined, beneath) {
-                return holds_instant_wall(&projection.input, inner);
-            }
-            matches!(defined, Expr::Cast(cast) if cast.field.data_type() == &naive_micros()
-                && cast.expr.get_type(beneath).is_ok_and(|source| is_ltz_timestamp(&source)))
-        }
-        LogicalPlan::SubqueryAlias(_)
-        | LogicalPlan::Filter(_)
-        | LogicalPlan::Sort(_)
-        | LogicalPlan::Limit(_)
-        | LogicalPlan::Distinct(Distinct::All(_)) => {
-            let Some(input) = plan.inputs().into_iter().next() else {
-                return false;
-            };
-            let (qualifier, field) = input.schema().qualified_field(index);
-            holds_instant_wall(input, &Column::new(qualifier.cloned(), field.name()))
-        }
-        _ => false,
-    }
-}
-
-fn naive_column<'a>(mut expr: &'a Expr, schema: &DFSchema) -> Option<&'a Column> {
-    loop {
-        match expr {
-            Expr::Column(column) => return Some(column),
-            Expr::Cast(cast)
-                if cast.field.data_type() == &naive_micros()
-                    && cast
-                        .expr
-                        .get_type(schema)
-                        .is_ok_and(|source| source == naive_micros()) =>
-            {
-                expr = cast.expr.as_ref();
-            }
-            _ => return None,
-        }
-    }
 }
 
 fn is_null_operand(mut expr: &Expr) -> bool {
@@ -196,154 +126,238 @@ fn is_null_operand(mut expr: &Expr) -> bool {
     }
 }
 
-fn localized_operand(expr: &Expr, scope: &Scope<'_>) -> Option<Expr> {
-    let Expr::Cast(cast) = expr else {
-        return None;
-    };
-    if !is_ltz_timestamp(cast.field.data_type()) {
+fn read_wall(wall: &Expr, target: &DataType, try_cast: bool, schema: &DFSchema) -> Option<Expr> {
+    if !is_ltz_timestamp(target) || is_null_operand(wall) {
         return None;
     }
-    if is_null_operand(&cast.expr) {
+    if !wall
+        .get_type(schema)
+        .is_ok_and(|source| source == naive_micros())
+    {
         return None;
     }
-    if let Expr::Cast(wall) = cast.expr.as_ref()
-        && wall.field.data_type() == &naive_micros()
-        && wall
+    if let Expr::Cast(parsed) = wall
+        && parsed.field.data_type() == &naive_micros()
+        && parsed
             .expr
-            .get_type(scope.schema)
+            .get_type(schema)
             .is_ok_and(|source| crate::spark_string_timestamp::is_string_type(&source))
     {
         return Some(Expr::ScalarFunction(ScalarFunction::new_udf(
             crate::instant_ts::to_timestamp_udf(),
-            vec![*wall.expr.clone()],
+            vec![*parsed.expr.clone()],
         )));
     }
-    if let Some(column) = naive_column(&cast.expr, scope.schema)
-        && scope
-            .inputs
-            .iter()
-            .any(|input| holds_instant_wall(input, column))
+    crate::zone_seam::seam_call(wall.clone(), target, try_cast)
+}
+
+fn make_wall(instant: &Expr, target: &DataType, try_cast: bool, schema: &DFSchema) -> Option<Expr> {
+    if target != &naive_micros() || is_null_operand(instant) {
+        return None;
+    }
+    if !instant
+        .get_type(schema)
+        .is_ok_and(|source| is_ltz_timestamp(&source))
     {
         return None;
     }
-    localized_instant(expr, scope.schema)
+    Some(crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(
+        instant.clone(),
+        try_cast,
+    ))
 }
 
-fn localize_operand(operand: &mut Expr, scope: &Scope<'_>) -> bool {
-    match localized_operand(operand, scope) {
-        Some(instant) => {
-            *operand = instant;
-            true
+fn zone_leaves_differ(source: &DataType, target: &DataType) -> Option<bool> {
+    match (source, target) {
+        (DataType::Struct(sources), DataType::Struct(targets))
+            if sources.len() == targets.len() =>
+        {
+            let mut differ = false;
+            for (source, target) in sources.iter().zip(targets.iter()) {
+                differ |= zone_leaves_differ(source.data_type(), target.data_type())?;
+            }
+            Some(differ)
         }
-        None => false,
+        (DataType::List(source), DataType::List(target))
+        | (DataType::LargeList(source), DataType::LargeList(target))
+        | (DataType::Map(source, _), DataType::Map(target, _)) => {
+            zone_leaves_differ(source.data_type(), target.data_type())
+        }
+        (DataType::FixedSizeList(source, size), DataType::FixedSizeList(target, other))
+            if size == other =>
+        {
+            zone_leaves_differ(source.data_type(), target.data_type())
+        }
+        (source, target) if source == target => Some(false),
+        (source, target)
+            if (source == &naive_micros() && is_ltz_timestamp(target))
+                || (is_ltz_timestamp(source) && target == &naive_micros()) =>
+        {
+            Some(true)
+        }
+        _ => None,
     }
 }
 
-fn localize_operands<'a>(
-    operands: impl IntoIterator<Item = &'a mut Expr>,
-    scope: &Scope<'_>,
-) -> bool {
-    let mut moved = false;
-    for operand in operands {
-        moved |= localize_operand(operand, scope);
-    }
-    moved
+fn seamed_container(value: &Expr, target: &DataType, schema: &DFSchema) -> bool {
+    let Ok(source) = value.get_type(schema) else {
+        return false;
+    };
+    let container = matches!(
+        source,
+        DataType::Struct(_)
+            | DataType::List(_)
+            | DataType::LargeList(_)
+            | DataType::FixedSizeList(_, _)
+            | DataType::Map(_, _)
+    );
+    container && zone_leaves_differ(&source, target).unwrap_or(false)
 }
 
-fn localize_mix(expr: Expr, scope: &Scope<'_>) -> Transformed<Expr> {
-    let mut expr = expr;
-    let moved = match &mut expr {
-        Expr::Case(Case {
-            expr: base,
-            when_then_expr,
-            else_expr,
-        }) => {
-            let pairs = when_then_expr
-                .iter_mut()
-                .flat_map(|(when, then)| [when.as_mut(), then.as_mut()]);
-            let ends = base.iter_mut().chain(else_expr.iter_mut()).map(Box::as_mut);
-            localize_operands(pairs.chain(ends), scope)
+fn subtracted_walls(left: &Expr, right: &Expr, schema: &DFSchema) -> Option<Expr> {
+    let left_type = left.get_type(schema).ok()?;
+    let right_type = right.get_type(schema).ok()?;
+    let wall =
+        |instant: &Expr| crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(instant.clone(), false);
+    let (left, right) = if is_ltz_timestamp(&left_type) && right_type == naive_micros() {
+        (wall(left), right.clone())
+    } else if left_type == naive_micros() && is_ltz_timestamp(&right_type) {
+        (left.clone(), wall(right))
+    } else {
+        return None;
+    };
+    Some(Expr::BinaryExpr(BinaryExpr::new(
+        Box::new(left),
+        Operator::Minus,
+        Box::new(right),
+    )))
+}
+
+fn read_back_wall(expr: &Expr, schema: &DFSchema) -> Option<Expr> {
+    let Expr::ScalarFunction(function) = expr else {
+        return None;
+    };
+    if !matches!(
+        function.func.name(),
+        crate::zone_seam::ZONE_SEAM_NAME
+            | crate::zone_seam::TRY_ZONE_SEAM_NAME
+            | "to_timestamp"
+            | "try_to_timestamp"
+    ) {
+        return None;
+    }
+    let wall = function.args.first()?;
+    (wall.get_type(schema).ok()? == naive_micros()).then(|| wall.clone())
+}
+
+fn is_instant_constant(expr: &Expr, schema: &DFSchema) -> bool {
+    expr.get_type(schema)
+        .is_ok_and(|source| is_ltz_timestamp(&source))
+        && !expr.any_column_refs()
+        && !expr.is_volatile()
+        && !expr
+            .exists(|node| {
+                Ok(matches!(
+                    node,
+                    Expr::ScalarSubquery(_) | Expr::Exists(_) | Expr::InSubquery(_)
+                ))
+            })
+            .unwrap_or(true)
+}
+
+fn made_wall(instant: &Expr) -> Expr {
+    crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(instant.clone(), false)
+}
+
+fn compared(left: Expr, op: Operator, right: Expr) -> Expr {
+    Expr::BinaryExpr(BinaryExpr::new(Box::new(left), op, Box::new(right)))
+}
+
+fn compared_walls(left: &Expr, op: Operator, right: &Expr, schema: &DFSchema) -> Option<Expr> {
+    if !matches!(
+        op,
+        Operator::Eq
+            | Operator::NotEq
+            | Operator::Lt
+            | Operator::LtEq
+            | Operator::Gt
+            | Operator::GtEq
+            | Operator::IsDistinctFrom
+            | Operator::IsNotDistinctFrom
+    ) {
+        return None;
+    }
+    let instants = compared(left.clone(), op, right.clone());
+    if let Some(wall) = read_back_wall(left, schema)
+        && is_instant_constant(right, schema)
+    {
+        return exact_walls(
+            compared(wall, op, made_wall(right)),
+            right,
+            instants,
+            schema,
+        );
+    }
+    let wall = read_back_wall(right, schema)?;
+    if !is_instant_constant(left, schema) {
+        return None;
+    }
+    exact_walls(compared(made_wall(left), op, wall), left, instants, schema)
+}
+
+fn exact_walls(walls: Expr, instant: &Expr, instants: Expr, schema: &DFSchema) -> Option<Expr> {
+    let target = instant.get_type(schema).ok()?;
+    let read_back = crate::zone_seam::seam_call(made_wall(instant), &target, false)?;
+    when(compared(read_back, Operator::Eq, instant.clone()), walls)
+        .otherwise(instants)
+        .ok()
+}
+
+fn between_walls(between: &Between, schema: &DFSchema) -> Option<Expr> {
+    let low = compared_walls(&between.expr, Operator::GtEq, &between.low, schema)?;
+    let high = compared_walls(&between.expr, Operator::LtEq, &between.high, schema)?;
+    let within = compared(low, Operator::And, high);
+    Some(if between.negated {
+        Expr::Not(Box::new(within))
+    } else {
+        within
+    })
+}
+
+fn localize_wall(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+    let localized = match &expr {
+        Expr::Cast(Cast { expr: value, field })
+            if seamed_container(value, field.data_type(), schema) =>
+        {
+            crate::zone_seam::rewrite_zone_seam(&expr, schema)
         }
-        Expr::ScalarFunction(function) if MIXING_FUNCTIONS.contains(&function.func.name()) => {
-            localize_operands(function.args.iter_mut(), scope)
+        Expr::TryCast(TryCast { expr: value, field })
+            if seamed_container(value, field.data_type(), schema) =>
+        {
+            crate::zone_seam::rewrite_zone_seam(&expr, schema)
         }
-        Expr::InList(InList {
-            expr: probe, list, ..
-        }) => localize_operands(
-            std::iter::once(probe.as_mut()).chain(list.iter_mut()),
-            scope,
-        ),
-        Expr::Between(Between {
-            expr: probe,
-            low,
-            high,
-            ..
-        }) => localize_operands([probe.as_mut(), low.as_mut(), high.as_mut()], scope),
+        Expr::Cast(Cast { expr: value, field }) => {
+            read_wall(value, field.data_type(), false, schema)
+                .or_else(|| make_wall(value, field.data_type(), false, schema))
+        }
+        Expr::TryCast(TryCast { expr: value, field }) => {
+            read_wall(value, field.data_type(), true, schema)
+                .or_else(|| make_wall(value, field.data_type(), true, schema))
+        }
         Expr::BinaryExpr(BinaryExpr {
             left,
-            op:
-                Operator::Eq
-                | Operator::NotEq
-                | Operator::Lt
-                | Operator::LtEq
-                | Operator::Gt
-                | Operator::GtEq
-                | Operator::IsDistinctFrom
-                | Operator::IsNotDistinctFrom,
+            op: Operator::Minus,
             right,
-        }) => localize_operands([left.as_mut(), right.as_mut()], scope),
-        _ => false,
+        }) => subtracted_walls(left, right, schema),
+        Expr::BinaryExpr(BinaryExpr { left, op, right }) => {
+            compared_walls(left, *op, right, schema)
+        }
+        Expr::Between(between) => between_walls(between, schema),
+        _ => None,
     };
-    Transformed::new_transformed(expr, moved)
-}
-
-fn localize_union(union: Union) -> Result<Transformed<LogicalPlan>> {
-    let mut moved = false;
-    let mut inputs = Vec::with_capacity(union.inputs.len());
-    for input in union.inputs {
-        let LogicalPlan::Projection(projection) = input.as_ref() else {
-            inputs.push(input);
-            continue;
-        };
-        let beneath = [projection.input.as_ref().clone()];
-        let scope = Scope {
-            schema: projection.input.schema(),
-            inputs: &beneath,
-        };
-        let name_preserver = NamePreserver::new_for_projection();
-        let mut changed = false;
-        let mut exprs = Vec::with_capacity(projection.expr.len());
-        for expr in &projection.expr {
-            let saved_name = name_preserver.save(expr);
-            let mut column = match expr {
-                Expr::Alias(alias) => alias.expr.as_ref().clone(),
-                other => other.clone(),
-            };
-            if localize_operand(&mut column, &scope) {
-                changed = true;
-                exprs.push(saved_name.restore(column));
-            } else {
-                exprs.push(expr.clone());
-            }
-        }
-        if changed {
-            moved = true;
-            inputs.push(Arc::new(LogicalPlan::Projection(Projection::try_new(
-                exprs,
-                Arc::clone(&projection.input),
-            )?)));
-        } else {
-            inputs.push(input);
-        }
-    }
-    let plan = LogicalPlan::Union(Union {
-        inputs,
-        schema: union.schema,
-    });
-    if moved {
-        plan.recompute_schema().map(Transformed::yes)
-    } else {
-        Ok(Transformed::no(plan))
+    match localized {
+        Some(localized) => Transformed::yes(localized),
+        None => Transformed::no(expr),
     }
 }
 
@@ -373,46 +387,28 @@ fn untagged(node: Expr, session_ntz: bool, schema: &DFSchema) -> Transformed<Exp
 }
 
 fn localize_node(plan: LogicalPlan, built_ntz: bool) -> Result<Transformed<LogicalPlan>> {
-    if built_ntz && let LogicalPlan::Union(union) = plan {
-        return localize_union(union);
-    }
-    let session_ntz = built_ntz;
     let values = matches!(plan, LogicalPlan::Values(_));
-    let strips = !(session_ntz && values);
-    let built_ntz = built_ntz && !values;
-    let joined = built_ntz && matches!(plan, LogicalPlan::Join(_));
+    let strips = !(built_ntz && values);
+    let localizes = built_ntz && !values;
     let mut schema = DFSchema::empty();
     for input in plan.inputs() {
         schema.merge(input.schema());
     }
-    let inputs: Vec<LogicalPlan> = if built_ntz {
-        plan.inputs().into_iter().cloned().collect()
-    } else {
-        Vec::new()
-    };
-    let scope = Scope {
-        schema: &schema,
-        inputs: &inputs,
-    };
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
         let rewritten = expr.transform_up(|node| {
             let node = if strips {
-                untagged(node, session_ntz, &schema)
+                untagged(node, built_ntz, &schema)
             } else {
                 Transformed::no(node)
             };
             let node = node.transform_data(|node| Ok(localize_date_trunc(node, &schema)))?;
-            if built_ntz {
-                node.transform_data(|node| Ok(localize_mix(node, &scope)))
+            if localizes {
+                node.transform_data(|node| Ok(localize_wall(node, &schema)))
             } else {
                 Ok(node)
             }
-        })?;
-        let rewritten = rewritten.transform_data(|mut key| {
-            let moved = joined && localize_operand(&mut key, &scope);
-            Ok(Transformed::new_transformed(key, moved))
         })?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;

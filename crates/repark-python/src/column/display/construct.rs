@@ -94,6 +94,14 @@ pub(super) fn lit_timestamp_micros(micros: i64, text: &str) -> (PyColumn, String
     )
 }
 
+pub(super) fn lit_timestamp_ntz(micros: i64, text: &str) -> (PyColumn, String) {
+    let wall = ScalarValue::TimestampMicrosecond(Some(micros), None);
+    (
+        PyColumn::from_expr(lit(wall)),
+        wrap_keyword_literal("TIMESTAMP_NTZ", text),
+    )
+}
+
 pub(super) fn lit_date(text: &str) -> (PyColumn, String) {
     let inner = PyColumn::from_expr(Expr::Cast(Cast::new(Box::new(lit(text)), DataType::Date32)));
     (inner, wrap_keyword_literal("DATE", text))

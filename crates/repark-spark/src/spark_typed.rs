@@ -87,8 +87,10 @@ fn fold_expr(expr: Expr) -> Transformed<Expr> {
 pub struct SparkProjectionDisplay;
 
 impl AnalyzerRule for SparkProjectionDisplay {
-    fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> Result<LogicalPlan> {
-        rewrite_projection_display(plan)
+    fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
+        let built_ntz =
+            repark_functions::timestamp_type::spark_timestamp_type_from_options(config).is_ntz();
+        rewrite_projection_display(plan, built_ntz)
     }
 
     fn name(&self) -> &'static str {
@@ -96,7 +98,7 @@ impl AnalyzerRule for SparkProjectionDisplay {
     }
 }
 
-fn rewrite_projection_display(plan: LogicalPlan) -> Result<LogicalPlan> {
+fn rewrite_projection_display(plan: LogicalPlan, built_ntz: bool) -> Result<LogicalPlan> {
     let LogicalPlan::Projection(mut projection) = plan else {
         return Ok(plan);
     };
@@ -116,9 +118,11 @@ fn rewrite_projection_display(plan: LogicalPlan) -> Result<LogicalPlan> {
             Expr::Alias(alias) => alias.expr.as_ref(),
             other => other,
         };
-        let display = spark_display(&without_nonnull(crate::struct_position::without_relabels(
-            inner,
-        ))?);
+        let shown = without_nonnull(crate::struct_position::without_relabels(inner))?;
+        let display = match built_ntz.then(|| rewritten_cast_display(&name, &shown)) {
+            Some(Some(display)) => display,
+            _ => spark_display(&shown),
+        };
         if display == name {
             continue;
         }
@@ -137,6 +141,33 @@ fn rewrite_projection_display(plan: LogicalPlan) -> Result<LogicalPlan> {
             })
     } else {
         Ok(LogicalPlan::Projection(projection))
+    }
+}
+
+fn rewritten_cast_display(name: &str, shown: &Expr) -> Option<String> {
+    let saved = clean_spark_display(name);
+    if saved.contains('(') {
+        return None;
+    }
+    match shown {
+        Expr::ScalarFunction(function)
+            if matches!(
+                function.func.name(),
+                "to_timestamp"
+                    | "try_to_timestamp"
+                    | repark_functions::timestamp_ntz_cast::TIMESTAMP_NTZ_CAST_NAME
+                    | repark_functions::timestamp_ntz_cast::TRY_TIMESTAMP_NTZ_CAST_NAME
+                    | repark_functions::zone_seam::ZONE_SEAM_NAME
+                    | repark_functions::zone_seam::TRY_ZONE_SEAM_NAME
+            ) =>
+        {
+            match function.args.first() {
+                Some(Expr::Literal(ScalarValue::TimestampMicrosecond(..), _)) => Some(saved),
+                first => first.map(spark_display),
+            }
+        }
+        Expr::Literal(ScalarValue::TimestampMicrosecond(..), _) => Some(saved),
+        _ => None,
     }
 }
 
