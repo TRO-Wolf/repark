@@ -5256,7 +5256,7 @@
    "fn": "to_timestamp",
    "kind": "TWIN",
    "main_twin": [
-    "2024-06-15 16:34:56.5"
+    "2024-06-15 12:34:56.5"
    ],
    "op": "store_ntz",
    "pat": "yyyy-MM-dd HH:mm:ss.SSSSSS",
