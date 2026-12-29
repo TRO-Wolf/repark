@@ -10,6 +10,12 @@ pub(super) const PRODUCT_CELLS: usize = 70;
 pub(super) const SUM_SCALE: i64 = -1074;
 pub(super) const PRODUCT_SCALE: i64 = -2148;
 const LOW_WORD: i128 = (1i128 << 64) - 1;
+const HALF_UNIT: f64 = 1.0 / 9_007_199_254_740_992.0;
+const SPILL_SLACK: f64 = 1.0 + 1.0 / 1_048_576.0;
+const BOUND_SLACK: f64 = 1.0 + 1.0 / 1_099_511_627_776.0;
+const FLOOR: f64 = f64::from_bits(23 << 52);
+const SPLITTER: f64 = 134_217_729.0;
+pub(super) const NEAR_STEPS: u64 = 1 << 31;
 
 #[inline]
 fn parts(value: f64) -> (bool, u64, u32) {
@@ -414,6 +420,181 @@ impl Window {
         exponent: 0,
         inexact: false,
     };
+
+    pub(super) fn near(self) -> Option<Near> {
+        if self.mantissa == 0 {
+            return Some(Near::default());
+        }
+        if !(-1033..=880).contains(&self.exponent) {
+            return None;
+        }
+        let truncated = (self.mantissa >> 11) as i128;
+        let high = truncated as f64;
+        let low = (truncated - high as i128) as f64;
+        let unit = power_of_two(self.exponent + 11);
+        let sign = if self.negative { -1.0 } else { 1.0 };
+        Some(Near {
+            high: sign * (high * unit),
+            low: sign * (low * unit),
+            spill: power_of_two(self.exponent + 75),
+        })
+    }
+}
+
+#[inline]
+fn two_sum(left: f64, right: f64) -> (f64, f64) {
+    let sum = left + right;
+    let back = sum - left;
+    (sum, (left - (sum - back)) + (right - back))
+}
+
+#[inline]
+fn halves(value: f64) -> (f64, f64) {
+    let spread = SPLITTER * value;
+    let high = spread - (spread - value);
+    (high, value - high)
+}
+
+#[inline]
+fn two_product(left: f64, right: f64) -> (f64, f64) {
+    let product = left * right;
+    let (left_high, left_low) = halves(left);
+    let (right_high, right_low) = halves(right);
+    (
+        product,
+        ((left_high * right_high - product) + left_high * right_low + left_low * right_high)
+            + left_low * right_low,
+    )
+}
+
+#[inline]
+fn two_square(value: f64) -> (f64, f64) {
+    let product = value * value;
+    let (high, low) = halves(value);
+    (
+        product,
+        ((high * high - product) + 2.0 * (high * low)) + low * low,
+    )
+}
+
+#[inline]
+pub(super) fn near_value(value: f64) -> bool {
+    ((value.to_bits() >> 52) & 0x7ff).wrapping_sub(623) < 800 || value == 0.0
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub(super) struct Near {
+    high: f64,
+    low: f64,
+    spill: f64,
+}
+
+impl Near {
+    #[inline]
+    pub(super) fn add(&mut self, value: f64, taken: bool) {
+        let (sum, error) = two_sum(self.high, if taken { -value } else { value });
+        self.high = sum;
+        self.low += error;
+        self.spill += self.low.abs();
+    }
+
+    #[inline]
+    pub(super) fn add_square(&mut self, value: f64, taken: bool) {
+        let (product, residue) = two_square(value);
+        self.carry(product, residue, taken);
+    }
+
+    #[inline]
+    pub(super) fn add_product(&mut self, left: f64, right: f64, taken: bool) {
+        let (product, residue) = two_product(left, right);
+        self.carry(product, residue, taken);
+    }
+
+    #[inline]
+    fn carry(&mut self, product: f64, residue: f64, taken: bool) {
+        let (product, residue) = if taken {
+            (-product, -residue)
+        } else {
+            (product, residue)
+        };
+        let (sum, error) = two_sum(self.high, product);
+        self.high = sum;
+        let carried = error + residue;
+        self.low += carried;
+        self.spill += carried.abs() + self.low.abs();
+    }
+
+    #[inline]
+    fn error(self) -> f64 {
+        self.spill * HALF_UNIT * SPILL_SLACK
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct NearBounds {
+    pub(super) middle: f64,
+    pub(super) rest: f64,
+    pub(super) bound: f64,
+}
+
+#[inline]
+pub(super) fn near_bounds(rows: u64, left: Near, right: Near, products: Near) -> NearBounds {
+    let count = rows as f64;
+    let (left_high, left_low) = two_sum(left.high, left.low);
+    let (right_high, right_low) = two_sum(right.high, right.low);
+    let (products_high, products_low) = two_sum(products.high, products.low);
+    let (scaled, scaled_error) = two_product(count, products_high);
+    let scaled_low = count * products_low;
+    let (square, square_error) = two_product(left_high, right_high);
+    let first_cross = left_high * right_low;
+    let second_cross = left_low * right_high;
+    let cross = first_cross + second_cross;
+    let (middle, middle_error) = two_sum(scaled, -square);
+    let minuend = scaled_error + scaled_low;
+    let subtrahend = square_error + cross;
+    let lower = minuend - subtrahend;
+    let rest = middle_error + lower;
+    let (left_error, right_error) = (left.error(), right.error());
+    let rounded = scaled_low.abs()
+        + first_cross.abs()
+        + second_cross.abs()
+        + cross.abs()
+        + minuend.abs()
+        + subtrahend.abs()
+        + lower.abs()
+        + rest.abs();
+    let carried = count * products.error()
+        + left_error * (right_high.abs() + right_low.abs() + right_error)
+        + right_error * (left_high.abs() + left_low.abs());
+    NearBounds {
+        middle,
+        rest,
+        bound: (rounded * HALF_UNIT + left_low.abs() * right_low.abs() + carried + FLOOR)
+            * BOUND_SLACK,
+    }
+}
+
+#[inline]
+pub(super) fn near_comoment(rows: u64, left: Near, right: Near, products: Near) -> Option<Scaled> {
+    let NearBounds {
+        middle,
+        rest,
+        bound,
+    } = near_bounds(rows, left, right, products);
+    let (value, residue) = two_sum(middle, rest);
+    let bits = value.to_bits();
+    let exponent = ((bits >> 52) & 0x7ff) as i64 - 1023;
+    if !(-800..1000).contains(&exponent) || !bound.is_finite() {
+        return None;
+    }
+    let away = power_of_two(exponent - 53);
+    let toward = if bits & ((1u64 << 52) - 1) == 0 {
+        0.5 * away
+    } else {
+        away
+    };
+    let outward = if value > 0.0 { residue } else { -residue };
+    (outward + bound < away && bound - outward < toward).then(|| Scaled::normal(value, 0))
 }
 
 #[derive(Debug, Clone, Copy)]

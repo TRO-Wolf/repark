@@ -7,8 +7,8 @@
 )]
 
 use super::{
-    Bounds, Exact, PRODUCT_CELLS, PRODUCT_SCALE, SUM_CELLS, SUM_SCALE, Wide, comoment_bounds,
-    comoment_window,
+    Bounds, Exact, Near, NearBounds, PRODUCT_CELLS, PRODUCT_SCALE, SUM_CELLS, SUM_SCALE, Wide,
+    comoment_bounds, comoment_window, near_bounds, near_comoment, near_value,
 };
 
 fn split(value: f64) -> (f64, f64) {
@@ -574,4 +574,286 @@ fn a_filtered_spread_that_cannot_tell_its_sign_leaves_the_frame_to_the_exact_fin
     assert_eq!(comoment_window(300, left, right, products), None);
     let exact = exact_spread(300, &mut second, &mut first, &mut cross);
     assert!(exact.is_zero());
+}
+
+fn at_products(values: &[f64]) -> Wide {
+    let mut exact = Exact::<PRODUCT_CELLS>::default();
+    for &value in values {
+        exact.add_product(value, 1.0, false);
+    }
+    let mut wide = Wide::default();
+    exact.wide(PRODUCT_SCALE, &mut wide);
+    wide
+}
+
+fn at_sums(values: &[f64]) -> Wide {
+    let mut exact = Exact::<SUM_CELLS>::default();
+    for &value in values {
+        exact.add(value, false);
+    }
+    let mut wide = Wide::default();
+    exact.wide(SUM_SCALE, &mut wide);
+    wide
+}
+
+fn magnitude(mut wide: Wide) -> Wide {
+    wide.negative = false;
+    wide
+}
+
+fn near_holds<const N: usize>(near: Near, exact: &mut Exact<N>, scale: i64, label: &str) {
+    let mut held = Wide::default();
+    exact.wide(scale, &mut held);
+    let mut gap = Wide::default();
+    if scale == SUM_SCALE {
+        gap.difference(&held, &at_sums(&[near.high, near.low]));
+        assert!(
+            sign_of(&at_sums(&[near.error()]), &magnitude(gap)) >= 0,
+            "{label}: a near sum outside its bound"
+        );
+    } else {
+        gap.difference(&held, &at_products(&[near.high, near.low]));
+        assert!(
+            sign_of(&at_products(&[near.error()]), &magnitude(gap)) >= 0,
+            "{label}: a near sum of products outside its bound"
+        );
+    }
+}
+
+#[derive(Default)]
+struct NearReach {
+    frames: usize,
+    decided: usize,
+    reseeded: usize,
+    past_half: bool,
+    worst: f64,
+}
+
+impl NearReach {
+    fn check(
+        &mut self,
+        rows: u64,
+        sums: [&mut Exact<SUM_CELLS>; 2],
+        products: &mut Exact<PRODUCT_CELLS>,
+        [near_left, near_right, near_products]: [Near; 3],
+        label: &str,
+    ) -> bool {
+        let NearBounds {
+            middle,
+            rest,
+            bound,
+        } = near_bounds(rows, near_left, near_right, near_products);
+        let [left, right] = sums;
+        let exact = exact_spread(rows, left, right, products);
+        let mut gap = Wide::default();
+        gap.difference(&exact, &at_products(&[middle, rest]));
+        let gap = magnitude(gap);
+        let bound_wide = at_products(&[bound]);
+        assert!(
+            sign_of(&bound_wide, &gap) >= 0,
+            "{label}: the exact spread is outside the bound"
+        );
+        let mut doubled = Wide::default();
+        doubled.scaled(&gap, 2);
+        self.past_half |= sign_of(&doubled, &bound_wide) > 0;
+        self.worst = self.worst.max(gap.rounded() / bound);
+        self.frames += 1;
+        match near_comoment(rows, near_left, near_right, near_products) {
+            Some(spread) => {
+                assert_eq!(spread, exact.scale(), "{label}");
+                self.decided += 1;
+                true
+            }
+            None => false,
+        }
+    }
+}
+
+fn decimal(seeds: &mut Seeds) -> f64 {
+    let thousandths = 288_000.0 + (seeds.next() % 12_000) as f64;
+    thousandths / 1000.0
+}
+
+fn hundredths(seeds: &mut Seeds) -> f64 {
+    (100 + seeds.next() % 100) as f64 / 100.0
+}
+
+fn reseeded<const N: usize>(exact: &mut Exact<N>, scale: i64) -> Near {
+    exact
+        .window(scale)
+        .and_then(super::Window::near)
+        .expect("a window of a sum of values near enough")
+}
+
+fn near_slid(reach: &mut NearReach, seed: u64, pick: Pick, other: Pick, label: &str) {
+    let mut seeds = Seeds::new(seed);
+    let firsts: Vec<f64> = (0..1200).map(|_| pick(&mut seeds)).collect();
+    let seconds: Vec<f64> = (0..1200).map(|_| other(&mut seeds)).collect();
+    let frames = schedule(&mut seeds, firsts.len(), 0);
+    near_frames(
+        reach,
+        &frames,
+        &firsts,
+        &seconds,
+        &format!("{label} seed {seed}"),
+    );
+}
+
+fn schedule(seeds: &mut Seeds, rows: usize, width: usize) -> Vec<(usize, usize)> {
+    match width {
+        0 => {
+            let (mut start, mut end) = (0, 0);
+            (0..400)
+                .map(|_| {
+                    end = (end + 1 + (seeds.next() % 9) as usize).min(rows);
+                    start = (start + (seeds.next() % 8) as usize).min(end - 1);
+                    (start, end)
+                })
+                .collect()
+        }
+        usize::MAX => (0..rows).map(|start| (start, rows)).collect(),
+        width => (1..=rows)
+            .map(|end| (end.saturating_sub(width), end))
+            .collect(),
+    }
+}
+
+fn near_spiked(reach: &mut NearReach, seed: u64, spike: f64) {
+    let mut seeds = Seeds::new(seed);
+    let mut firsts: Vec<f64> = (0..1200).map(|_| hundredths(&mut seeds)).collect();
+    let mut seconds: Vec<f64> = (0..1200).map(|_| hundredths(&mut seeds)).collect();
+    firsts[100] = spike;
+    seconds[150] = spike;
+    for width in [0, 2, 5, 7, 60, 200, usize::MAX] {
+        let frames = schedule(&mut seeds, firsts.len(), width);
+        near_frames(
+            reach,
+            &frames,
+            &firsts,
+            &seconds,
+            &format!("spike {spike:e} seed {seed} width {width}"),
+        );
+    }
+}
+
+fn near_frames(
+    reach: &mut NearReach,
+    frames: &[(usize, usize)],
+    firsts: &[f64],
+    seconds: &[f64],
+    label: &str,
+) {
+    if !firsts.iter().chain(seconds).all(|value| near_value(*value)) {
+        return;
+    }
+    let mut sum = Exact::<SUM_CELLS>::default();
+    let mut squares = Exact::<PRODUCT_CELLS>::default();
+    let mut other_sum = Exact::<SUM_CELLS>::default();
+    let mut cross = Exact::<PRODUCT_CELLS>::default();
+    let (mut near_sum, mut near_squares, mut near_other, mut near_cross) = (
+        Near::default(),
+        Near::default(),
+        Near::default(),
+        Near::default(),
+    );
+    let (mut start, mut end) = (0, 0);
+    for &(next_start, next_end) in frames {
+        for (index, taken) in (end..next_end)
+            .map(|index| (index, false))
+            .chain((start..next_start).map(|index| (index, true)))
+        {
+            let (value, paired) = (firsts[index], seconds[index]);
+            sum.add(value, taken);
+            squares.add_product(value, value, taken);
+            other_sum.add(paired, taken);
+            cross.add_product(paired, value, taken);
+            near_sum.add(value, taken);
+            near_squares.add_square(value, taken);
+            near_other.add(paired, taken);
+            near_cross.add_product(paired, value, taken);
+        }
+        (start, end) = (next_start, next_end);
+        let rows = (end - start) as u64;
+        let label = format!("{label} frame {start}..{end}");
+        near_holds(near_sum, &mut sum, SUM_SCALE, &label);
+        near_holds(near_squares, &mut squares, PRODUCT_SCALE, &label);
+        near_holds(near_other, &mut other_sum, SUM_SCALE, &label);
+        near_holds(near_cross, &mut cross, PRODUCT_SCALE, &label);
+        let mut same = sum.clone();
+        let moment = reach.check(
+            rows,
+            [&mut sum, &mut same],
+            &mut squares,
+            [near_sum, near_sum, near_squares],
+            &label,
+        );
+        let paired = reach.check(
+            rows,
+            [&mut other_sum, &mut sum],
+            &mut cross,
+            [near_other, near_sum, near_cross],
+            &label,
+        );
+        if !(moment && paired) {
+            near_sum = reseeded(&mut sum, SUM_SCALE);
+            near_squares = reseeded(&mut squares, PRODUCT_SCALE);
+            near_other = reseeded(&mut other_sum, SUM_SCALE);
+            near_cross = reseeded(&mut cross, PRODUCT_SCALE);
+            reach.reseeded += 1;
+        }
+    }
+}
+
+#[test]
+fn the_bound_of_a_near_spread_holds_the_exact_spread_and_is_reached_past_its_half() {
+    let mut reach = NearReach::default();
+    let kinds: [(Pick, &str); 7] = [
+        (narrow, "narrow"),
+        (far, "far"),
+        (stamp, "stamp"),
+        (spanning, "spanning"),
+        (anything, "anything"),
+        (decimal, "decimal"),
+        (hundredths, "hundredths"),
+    ];
+    for seed in 1..=6 {
+        for (pick, label) in kinds {
+            for (other, _) in kinds {
+                near_slid(&mut reach, seed, pick, other, label);
+            }
+        }
+        for spike in [1e9, 1e15] {
+            near_spiked(&mut reach, seed, spike);
+        }
+    }
+    assert!(
+        reach.past_half,
+        "the bound is never reached past its half: at most {}",
+        reach.worst
+    );
+    assert!(
+        reach.decided * 10 >= reach.frames * 7,
+        "{} of {} frames decided",
+        reach.decided,
+        reach.frames
+    );
+    assert!(reach.reseeded > 0, "no frame was re-seeded");
+}
+
+#[test]
+fn a_value_enters_a_near_sum_only_where_no_rounding_of_it_can_be_subnormal_or_overflow() {
+    for value in [0.0, -0.0, 1.0, -3.5, 2f64.powi(-400), -2f64.powi(399) * 1.5] {
+        assert!(near_value(value), "{value:e}");
+    }
+    for value in [
+        2f64.powi(-401),
+        f64::MIN_POSITIVE,
+        f64::from_bits(1),
+        2f64.powi(400),
+        1e150,
+        f64::INFINITY,
+        f64::NAN,
+    ] {
+        assert!(!near_value(value), "{value:e}");
+    }
 }

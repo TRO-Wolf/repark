@@ -4,7 +4,8 @@ use std::ops::Range;
 use datafusion::common::Result as DataFusionResult;
 
 use super::exact::{
-    Exact, PRODUCT_CELLS, PRODUCT_SCALE, SUM_CELLS, SUM_SCALE, Scaled, Wide, comoment_window,
+    Exact, NEAR_STEPS, Near, PRODUCT_CELLS, PRODUCT_SCALE, SUM_CELLS, SUM_SCALE, Scaled, Wide,
+    Window, comoment_window, near_comoment, near_value,
 };
 use super::spark::{Columns, HUGE, Moving, SUM_HUGE, divide_by_zero};
 
@@ -63,6 +64,61 @@ impl Frame<'_, '_> {
 #[inline]
 fn signed(taken: bool) -> i64 {
     if taken { -1 } else { 1 }
+}
+
+const NEAR_MISSES: u8 = 8;
+
+#[derive(Debug, Clone, Copy)]
+struct Quick {
+    on: bool,
+    steps: u64,
+    misses: u8,
+}
+
+impl Default for Quick {
+    fn default() -> Self {
+        Self {
+            on: true,
+            steps: 0,
+            misses: 0,
+        }
+    }
+}
+
+impl Quick {
+    #[inline]
+    fn takes(&mut self, within: bool) -> bool {
+        if !self.on {
+            return false;
+        }
+        if !within {
+            self.on = false;
+            return false;
+        }
+        self.steps += 1;
+        true
+    }
+
+    #[inline]
+    fn ready(self, rows: u64) -> bool {
+        self.on && self.steps < NEAR_STEPS && rows < NEAR_STEPS
+    }
+
+    #[inline]
+    fn count(&mut self, decided: bool) {
+        if decided {
+            self.misses = 0;
+        } else {
+            self.misses += 1;
+            if self.misses >= NEAR_MISSES {
+                self.on = false;
+            }
+        }
+    }
+}
+
+fn near_of(window: Option<Window>) -> Option<Near> {
+    window.and_then(Window::near)
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -202,6 +258,9 @@ pub(super) struct MomentState {
     loose: i64,
     sum: Exact<SUM_CELLS>,
     squares: Exact<PRODUCT_CELLS>,
+    quick: Quick,
+    near_sum: Near,
+    near_squares: Near,
     total: Wide,
     power: Wide,
     square: Wide,
@@ -224,6 +283,29 @@ impl MomentState {
         );
         self.spread.scale()
     }
+
+    fn quick_spread(&mut self, rows: u64) -> Option<Scaled> {
+        if !self.quick.ready(rows) {
+            return None;
+        }
+        let spread = near_comoment(rows, self.near_sum, self.near_sum, self.near_squares);
+        self.quick.count(spread.is_some());
+        spread
+    }
+
+    fn reseed(&mut self) {
+        if !self.quick.on {
+            return;
+        }
+        if let (Some(sum), Some(squares)) = (
+            near_of(self.sum.window(SUM_SCALE)),
+            near_of(self.squares.window(PRODUCT_SCALE)),
+        ) {
+            self.near_sum = sum;
+            self.near_squares = squares;
+            self.quick.steps = 0;
+        }
+    }
 }
 
 impl Running for MomentState {
@@ -242,6 +324,10 @@ impl Running for MomentState {
             }
             self.sum.add(value, taken);
             self.squares.add_product(value, value, taken);
+            if self.quick.takes(near_value(value)) {
+                self.near_sum.add(value, taken);
+                self.near_squares.add_square(value, taken);
+            }
         } else {
             self.loose += sign;
         }
@@ -253,6 +339,9 @@ impl Running for MomentState {
         self.loose = 0;
         self.sum.clear();
         self.squares.clear();
+        self.quick = Quick::default();
+        self.near_sum = Near::default();
+        self.near_squares = Near::default();
     }
 
     fn flagged(&self) -> bool {
@@ -273,19 +362,26 @@ impl Running for MomentState {
         if self.loose != 0 {
             return Ok(Some(f64::NAN));
         }
-        let filtered = match (
-            self.sum.window(SUM_SCALE),
-            self.squares.window(PRODUCT_SCALE),
-        ) {
-            (Some(sum), Some(squares)) => comoment_window(rows, sum, sum, squares),
-            _ => None,
-        };
-        let spread = match filtered {
-            Some(spread) => {
-                debug_assert_eq!(spread, self.exact_spread(rows));
-                spread
-            }
-            None => self.exact_spread(rows),
+        let spread = if let Some(spread) = self.quick_spread(rows) {
+            debug_assert_eq!(spread, self.exact_spread(rows));
+            spread
+        } else {
+            let filtered = match (
+                self.sum.window(SUM_SCALE),
+                self.squares.window(PRODUCT_SCALE),
+            ) {
+                (Some(sum), Some(squares)) => comoment_window(rows, sum, sum, squares),
+                _ => None,
+            };
+            let spread = match filtered {
+                Some(spread) => {
+                    debug_assert_eq!(spread, self.exact_spread(rows));
+                    spread
+                }
+                None => self.exact_spread(rows),
+            };
+            self.reseed();
+            spread
         };
         let count = Scaled::count(rows);
         let divisor = match kind {
@@ -330,6 +426,13 @@ pub(super) struct PairState {
     firsts: Exact<PRODUCT_CELLS>,
     seconds: Exact<PRODUCT_CELLS>,
     cross: Exact<PRODUCT_CELLS>,
+    quick_kind: bool,
+    quick: Quick,
+    near_first: Near,
+    near_second: Near,
+    near_firsts: Near,
+    near_seconds: Near,
+    near_cross: Near,
     work: PairWork,
 }
 
@@ -520,6 +623,59 @@ impl PairState {
         }))
     }
 
+    fn quick_answer(&mut self, kind: Moving, rows: u64) -> Option<f64> {
+        if !self.quick.ready(rows) {
+            return None;
+        }
+        let found = self.quick_parts(kind, rows);
+        self.quick.count(found.is_some());
+        found
+    }
+
+    fn quick_parts(&self, kind: Moving, rows: u64) -> Option<f64> {
+        let spread_second = if self.squares_second {
+            near_comoment(rows, self.near_second, self.near_second, self.near_seconds)?
+        } else {
+            Scaled::ZERO
+        };
+        let spread_first = if self.squares_first {
+            near_comoment(rows, self.near_first, self.near_first, self.near_firsts)?
+        } else {
+            Scaled::ZERO
+        };
+        let cross = near_comoment(rows, self.near_second, self.near_first, self.near_cross)?;
+        Some(finished(kind, rows, cross, spread_second, spread_first))
+    }
+
+    fn reseed(&mut self) {
+        if !self.quick.on {
+            return;
+        }
+        let first = near_of(self.first.window(SUM_SCALE));
+        let second = near_of(self.second.window(SUM_SCALE));
+        let cross = near_of(self.cross.window(PRODUCT_SCALE));
+        let firsts = if self.squares_first {
+            near_of(self.firsts.window(PRODUCT_SCALE))
+        } else {
+            Some(Near::default())
+        };
+        let seconds = if self.squares_second {
+            near_of(self.seconds.window(PRODUCT_SCALE))
+        } else {
+            Some(Near::default())
+        };
+        if let (Some(first), Some(second), Some(cross), Some(firsts), Some(seconds)) =
+            (first, second, cross, firsts, seconds)
+        {
+            self.near_first = first;
+            self.near_second = second;
+            self.near_cross = cross;
+            self.near_firsts = firsts;
+            self.near_seconds = seconds;
+            self.quick.steps = 0;
+        }
+    }
+
     fn intercept(&mut self, rows: u64) -> f64 {
         let work = &mut self.work;
         work.square.product(&work.first, &work.spread_second);
@@ -537,6 +693,11 @@ impl Running for PairState {
         Self {
             squares_first: matches!(kind, Moving::RegrR2 | Moving::Corr),
             squares_second: !matches!(kind, Moving::RegrSxy),
+            quick_kind: kind != Moving::RegrIntercept,
+            quick: Quick {
+                on: kind != Moving::RegrIntercept,
+                ..Quick::default()
+            },
             ..Self::default()
         }
     }
@@ -551,24 +712,42 @@ impl Running for PairState {
         if (first_fine && first.abs() > HUGE) || (second_fine && second.abs() > HUGE) {
             self.flagged += sign;
         }
+        let near = self
+            .quick
+            .takes((!first_fine || near_value(first)) && (!second_fine || near_value(second)));
         if first_fine {
             self.first.add(first, taken);
+            if near {
+                self.near_first.add(first, taken);
+            }
             if self.squares_first {
                 self.firsts.add_product(first, first, taken);
+                if near {
+                    self.near_firsts.add_square(first, taken);
+                }
             }
         } else {
             self.loose_first.count(first, sign);
         }
         if second_fine {
             self.second.add(second, taken);
+            if near {
+                self.near_second.add(second, taken);
+            }
             if self.squares_second {
                 self.seconds.add_product(second, second, taken);
+                if near {
+                    self.near_seconds.add_square(second, taken);
+                }
             }
         } else {
             self.loose_second.count(second, sign);
         }
         if first_fine && second_fine {
             self.cross.add_product(second, first, taken);
+            if near {
+                self.near_cross.add_product(second, first, taken);
+            }
         }
     }
 
@@ -582,6 +761,15 @@ impl Running for PairState {
         self.firsts.clear();
         self.seconds.clear();
         self.cross.clear();
+        self.quick = Quick {
+            on: self.quick_kind,
+            ..Quick::default()
+        };
+        self.near_first = Near::default();
+        self.near_second = Near::default();
+        self.near_firsts = Near::default();
+        self.near_seconds = Near::default();
+        self.near_cross = Near::default();
     }
 
     fn flagged(&self) -> bool {
@@ -599,12 +787,18 @@ impl Running for PairState {
             return Ok(None);
         }
         let loose = self.loose_first.any() || self.loose_second.any();
-        if !loose
-            && kind != Moving::RegrIntercept
-            && let Some(answer) = self.filtered(kind, ansi, rows)
-        {
-            debug_assert!(agree(&answer, &self.exact(kind, ansi, frame, rows, loose)));
-            return answer;
+        if !loose && kind != Moving::RegrIntercept {
+            if let Some(value) = self.quick_answer(kind, rows) {
+                let answer = Ok(Some(value));
+                debug_assert!(agree(&answer, &self.exact(kind, ansi, frame, rows, loose)));
+                return answer;
+            }
+            let filtered = self.filtered(kind, ansi, rows);
+            self.reseed();
+            if let Some(answer) = filtered {
+                debug_assert!(agree(&answer, &self.exact(kind, ansi, frame, rows, loose)));
+                return answer;
+            }
         }
         self.exact(kind, ansi, frame, rows, loose)
     }
