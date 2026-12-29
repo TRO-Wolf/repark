@@ -1,10 +1,10 @@
 # map — repark-sql/src
 
-MAP-COLUMN-PANIC-NATIVE-DOOR-1 (2026-10-21) and MAP-STRUCT-KEY-SUBSCRIPT-1 (2026-11-01): `dialect.rs`'s `AnsiDialect::configure_analyzer_rules` seats `SparkMapSubscript` before `type_coercion`, then pushes `SparkMapRewrite` (as `NativeDoorTypes` does), so a non-constant `map(...)` goes to the Spark per-row kernel instead of panicking, and a struct-key subscript reads Spark's value. A repeated or NULL key raises Spark's `[DUPLICATED_MAP_KEY]` / `[NULL_MAP_KEY]` text; a literal map with distinct keys stays on DataFusion's constructor. Pins: `tests/ansi_door_map_column.rs` and `tests/map_struct_key_subscript.rs`.
+MAP-COLUMN-PANIC-NATIVE-DOOR-1 and MAP-STRUCT-KEY-SUBSCRIPT-1: `dialect.rs`'s `AnsiDialect::configure_analyzer_rules` seats `SparkMapSubscript` before `type_coercion`, then pushes `SparkMapRewrite` (as `NativeDoorTypes` does), so a non-constant `map(...)` goes to the Spark per-row kernel instead of panicking, and a struct-key subscript reads Spark's value. A repeated or NULL key raises Spark's `[DUPLICATED_MAP_KEY]` / `[NULL_MAP_KEY]` text; a literal map with distinct keys stays on DataFusion's constructor. Pins: `tests/ansi_door_map_column.rs` and `tests/map_struct_key_subscript.rs`.
 
 ICE-MIXED-CASE-1 (2026-09-17): the ANSI door stays exact — `merge.rs`/`router.rs` force `case_insensitive = false` on the MERGE spec so only the Spark door folds case.
 
-CC-4 (2026-08-30): remaining banner files condensed to the one-line rule
+CC-4: remaining banner files condensed to the one-line rule
 
 CC-2 closing-critic remediation: safety and
 accuracy contracts restored in condensed form (see the unit ledger's findings dispositions).
@@ -23,28 +23,28 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
 ## Contents
 
 - `lib.rs` — manifest: module list, `pub use dialect::AnsiDialect`, `pub use router::execute`.
-- `router.rs` — **ICE-SESSION-WRITE-CONF-1 round 4 (2026-09-20):** `delegate` is
+- `router.rs` — **ICE-SESSION-WRITE-CONF-1 round 4:** `delegate` is
   `delegate_plan` plus execute, so the session-conf INSERT arm can take the delegated PLAN and
   execute only its input. One planner, two endings.
-- [`session_insert.rs`](session_insert.rs) — **ICE-SESSION-WRITE-CONF-1 round 8 (2026-09-20):**
+- [`session_insert.rs`](session_insert.rs) — **ICE-SESSION-WRITE-CONF-1 round 8:**
   the owned append sets `WriterStagingOverrides::fork_insert_dictionary_rule`, so the INSERT
   a session conf owns writes the same Parquet layout the fork's insert exec writes without
   one. Every other RePark write keeps Java's `parquet.enable.dictionary` default.
 - [`session_write_conf.rs`](session_write_conf.rs) — **ICE-SESSION-WRITE-CONF-1 round 4
-  (2026-09-20):** `native_static_partition_overwrite_*` pins that the native door's
+ :** `native_static_partition_overwrite_*` pins that the native door's
   static `INSERT OVERWRITE … PARTITION` shares the Spark door's collision oracle — the
   engine value where the filter removes files, a stamp where it removes none.
-- [`create_table.rs`](create_table.rs) — **ICE-SESSION-WRITE-CONF-1 round 1 (2026-09-19):**
+- [`create_table.rs`](create_table.rs) — **ICE-SESSION-WRITE-CONF-1 round 1:**
   CTAS stages its query with the resolved session codec and, when the session sets snapshot
   properties, publishes through a transaction that carries the merged summary instead of the
   staged transaction's unstamped commit. A `CREATE TABLE` with no query resolves nothing, so a
   bogus session codec still refuses at the first write and not at DDL.
   **WO U9-TYPES-1 PR2 (2026-09-26):** `iceberg_v3_named_primitive` maps `VOID` to Iceberg
   `unknown` on the ANSI door's CREATE.
-  **IPI-51 (2026-09-20):** the already-exists arm renders `[TABLE_OR_VIEW_ALREADY_EXISTS]` /
+  **IPI-51:** the already-exists arm renders `[TABLE_OR_VIEW_ALREADY_EXISTS]` /
   `SQLSTATE: 42P07` through `repark_common::spark_error` with a per-part-backticked
   `relationName`.
-  **IPI-51 PR8 (2026-09-21):** `column_def_schema` stamps Spark's
+  **IPI-51 PR8:** `column_def_schema` stamps Spark's
   `[UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED]` / `0A000` as `DataFusionError::Plan`
   when `geospatial_sql_type` names `GEOMETRY` / `GEOGRAPHY` (bare, `(srid)`,
   case-folded), ahead of the `SELECT CAST` fallback; other types keep the CAST arm
@@ -70,19 +70,19 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
   CREATE lands under `{warehouse}/repark_ansi_ctas/…`, not the process temp dir.
 - `insert_overwrite.rs` — **DML-B:** `INSERT OVERWRITE … PARTITION (…)` static/dynamic;
   whole-table stays Q9.
-  ICE-OVERWRITE-MODE-1 (2026-09-19): the native door plans through the same
+  ICE-OVERWRITE-MODE-1: the native door plans through the same
   `repark_iceberg::write::plan_overwrite` as the Spark door, with the session
   `partitionOverwriteMode` (no writer options here): static-mode `PARTITION (k)` replaces the
   whole table (`commit_overwrite_replace_all`), mixed lists are accepted, a non-partition
   column refuses `NON_PARTITION_COLUMN`.
-  ICE-SESSION-WRITE-CONF-1 round 3 (2026-09-19): the three commit arms take the
+  ICE-SESSION-WRITE-CONF-1 round 3: the three commit arms take the
   `*_with_summary` variants and the staging takes the resolved session overrides, so a session
   snapshot property and the session codec reach `INSERT OVERWRITE … PARTITION` on the native
   door exactly as they do on the Spark door's arm in `repark-spark/src/insert_overwrite.rs`.
   Staging and commit moved into `stage_partition_overwrite` / `commit_partition_overwrite`
   because the extra layering pushed `execute_partition_overwrite` past clippy's
   `too_many_lines`; the split is along the same seam the Spark door already uses.
-  ICE-V3-WRITE-DEFAULT-1 round 5 (2026-09-17): both PARTITION arms fill omitted
+  ICE-V3-WRITE-DEFAULT-1 round 5: both PARTITION arms fill omitted
   write-defaults through the shared `overwrite_source_with_defaults`; the dynamic arm
   no longer writes NULL for a defaulted column.
 - `insert_arity.rs` — **IPI-51 PR9 (2026-09-21):** the short-VALUES arity intercept,
@@ -120,12 +120,12 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
 - `partition_overwrite.rs` — **test-only DML-B pins** for the ANSI PARTITION forms
   (static overwrite/delete, two-key AND + incomplete-static, string/NULL, dynamic
   `replace-partitions=true`, empty-dynamic refuse) and the remaining Q9 whole-table refuse.
-  ICE-OVERWRITE-MODE-1 (2026-09-19): `door_with_mode` installs the session mode; the dynamic
+  ICE-OVERWRITE-MODE-1: `door_with_mode` installs the session mode; the dynamic
   and empty-dynamic pins run in dynamic mode, and three native cells pin static-mode
   whole-table replace plus wipe, the mixed list in both modes, and `NON_PARTITION_COLUMN`.
-  Round 2 (2026-09-19): the empty dynamic `PARTITION (id)` pin now asserts no commit (the
+  Round 2: the empty dynamic `PARTITION (id)` pin now asserts no commit (the
   snapshot list and every row unchanged).
-- `router.rs` — **ICE-META-DELETE-1 (2026-09-19):** `execute_identity_or_delegate` runs the
+- `router.rs` — **ICE-META-DELETE-1:** `execute_identity_or_delegate` runs the
   shared metadata-delete decision (`repark_iceberg::write::meta_delete`) before the identity
   allow-list, after the MoR multi-spec guard, so the ANSI door answers a whole-file DELETE with
   the same one `delete` snapshot the Spark door does. The door stays EXACT: it passes
@@ -136,23 +136,23 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
   route can actually answer, and the cheap G3-E8 subquery valve still fires first.
 - `router.rs` — the statement router (text guards → pre-parse stage → parse → G15 collation
   (**V3-4:** `prepare_lineage_sql` after time travel; composed statements refuse `V3-ROWID-2`;
-  **ICE-V3-WRITE-DEFAULT-1 (2026-09-17):** short `INSERT INTO t (cols)` fills omitted
+  **ICE-V3-WRITE-DEFAULT-1:** short `INSERT INTO t (cols)` fills omitted
   columns from `write_default` before delegation, pins ice-v3-write-default-1/C-004;
   the marker pass hands its loaded table through `delegate`, so the fill pass never
   reloads)
   valve → match → the MoR DML valve → delegate) and the delegation path that carries the SEC-02
   guard. Delegation
   covers reads, the fork's metadata tables, and `INSERT`/`DELETE`/`UPDATE` via the fork's
-  `TableProvider` (ADR-0003). `DELETE`/`UPDATE` share a NAMED arm on the way to delegation:
+  `TableProvider` (ADR-0003). `commit_identity_dml` runs an identity `DELETE` or `UPDATE` inside `pinned_statement` on its target. `DELETE`/`UPDATE` share a NAMED arm on the way to delegation:
   allow-listed uncorrelated `DELETE … IN` / `NOT IN (SELECT …)`, `[NOT] EXISTS` ±
   correlation, correlated IN, identity `UPDATE … IN`, and a three-part
   `DELETE … WHERE <scalar comparison>` call `execute_predicate_dml`; every other subquery
   `WHERE` still hits G3-E8 then BUG-001
   (cheap-first). Tests: [router/map.md](router/map.md).
-  **CAST-MAP-SPELL-1 (2026-09-19):** the pre-parse stage runs
+  **CAST-MAP-SPELL-1:** the pre-parse stage runs
   `repark_functions::cast_map::rewrite_map_casts` after `rewrite_set_properties`, so a
   `CAST` / `TRY_CAST` naming `MAP<…>` reaches the parser as the shared cast UDF call.
-  **ICE-LIST-NULL-2 (2026-09-19):** the three-part comparison arm declines through
+  **ICE-LIST-NULL-2:** the three-part comparison arm declines through
   `plain::plain_identity_needs_fork` after loading the target — a non-primitive
   selection falls through to the fork delegate.
   **EXPLAIN-DML-WRITE-1 (2026-10-21, rulings 136, 138, 140 to 142):** `execute_time_travelled`
@@ -195,9 +195,9 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
   `on_session_built` installs integer overflow so a bare `ReparkSession` + this
   dialect raises without Python, and **LOG1P-1** `spark_log1p::register` so ANSI
   SQL `log1p` / `expm1` resolve. In-module tests.
-  **CAST-MAP-SPELL-1 (2026-09-19):** `on_session_built` also registers
+  **CAST-MAP-SPELL-1:** `on_session_built` also registers
   `cast_map::register`, the UDFs the router's map-cast rewrite calls.
-  **WO NTZ-1 verifier fold (2026-09-28):** it also registers the non-try NTZ cast
+  **WO NTZ-1 verifier fold:** it also registers the non-try NTZ cast
   UDF, which the shared UPDATE/MERGE wall-cast wrap emits for naive targets.
 - `guards.rs` — the guard set: multi-statement refuse (quote-aware, FIRST), P11 read-only
   catalog DML (generic message), write-to-branch, the BUG-001 MoR valve (async wrapper over the
@@ -241,7 +241,7 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
   `repark_iceberg::catalog::begin_staged_create`.
 - `sniff.rs` — the error-path wrong-door sniff (Q10/G3): on parse/plan FAILURE, name the token,
   the native equivalent, and the Spark door. Tests: [sniff/map.md](sniff/map.md).
-  **ICE-RTAS-BYNAME-1 (2026-09-17):** the composite arm steers `INSERT … BY NAME`
+  **ICE-RTAS-BYNAME-1:** the composite arm steers `INSERT … BY NAME`
   (before the source only) to the Spark door; a post-source `ORDER BY name` never steers.
 - `scan.rs` — ANSI-quoting-aware SQL text scanning: the one place the door reads raw text.
   Blanks string-literal / quoted-identifier / comment CONTENT so the guards and the sniff cannot
@@ -359,7 +359,7 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
   opt-in now also reads the typed `ReparkSqlConfig` (as `alter.rs` does): DataFusion 54
   lists an extension's entries without its `repark.sql.` prefix, so the key scan alone never
   saw a Spark-extended session's opt-in and `WITH (format_version = '3')` refused there.
-- `merge.rs` — `MERGE INTO` → `repark_iceberg::write::merge::MergeSpec`; refuses EXISTS-OVER-AGGREGATE-1 conditions before write.
+- `merge.rs` — `MERGE INTO` → `repark_iceberg::write::merge::MergeSpec`; refuses EXISTS-OVER-AGGREGATE-1 conditions before write. `execute_merge` runs the MERGE inside `pinned_statement`.
   ANSI MERGE keeps `commit_branch: None` (dotted write-to-branch is Spark-door only, RP-5).
   Execution is the shared RePark-owned executor, never the fork `TableProvider`. No star forms
   (parse-level absent here); OUTPUT/RETURNING refuses. Oracle sub-predicates,
@@ -421,7 +421,7 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
   pins: ipi-51/W-UPDATE-TYPE-ERR
 - `refusals.rs` — the completed refuse set (Q7/Q9): `INSERT OVERWRITE`, `CALL`,
   `ALTER TABLE … EXECUTE` (pre-parse recognizer). Every message names a
-  replacement and, where the design gives one, a trigger. Tests: [refusals/map.md](refusals/map.md).
+  replacement and, where the design gives one, a trigger. A column list on a MERGE, UPDATE or DELETE target or source is refused (`refuse_column_aliases`, `refuse_dml_column_aliases`). Tests: [refusals/map.md](refusals/map.md).
 - `matrix.rs` (`#[cfg(test)]`) — this door's disposition of every `repark_common::surfaces` ID,
   with the compile-run audit that fails on an unmapped surface (Q13/G2). **47 tested / 3
   deliberately absent** (Q3 partitioning, Q9

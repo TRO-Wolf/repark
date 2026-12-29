@@ -21,15 +21,15 @@ use repark_spark::{SparkDialect, SparkExtension};
 use repark_sql::AnsiDialect;
 use tempfile::TempDir;
 
-type Row = (i32, String, String);
+pub(super) type Row = (i32, String, String);
 
-const COW: &str = "copy-on-write";
-const MOR: &str = "merge-on-read";
+pub(super) const COW: &str = "copy-on-write";
+pub(super) const MOR: &str = "merge-on-read";
 const SNAPSHOTS: usize = 12;
 const SPILL_POOL: usize = 32 * 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Door {
+pub(super) enum Door {
     Spark,
     Native,
 }
@@ -81,14 +81,14 @@ impl Door {
     }
 }
 
-async fn run(session: &ReparkSession, sql: &str) -> Result<Vec<RecordBatch>, String> {
+pub(super) async fn run(session: &ReparkSession, sql: &str) -> Result<Vec<RecordBatch>, String> {
     match session.sql(sql).await {
         Ok(frame) => frame.collect().await.map_err(|error| error.to_string()),
         Err(error) => Err(error.to_string()),
     }
 }
 
-async fn door(door: Door, warehouse: &TempDir) -> ReparkSession {
+pub(super) async fn door(door: Door, warehouse: &TempDir) -> ReparkSession {
     prepared(door.session(), door, warehouse).await
 }
 
@@ -108,7 +108,7 @@ fn text_column(batch: &RecordBatch, index: usize) -> StringArray {
     column.as_string::<i32>().clone()
 }
 
-async fn rows(session: &ReparkSession, table: &str, names: [&str; 3]) -> Vec<Row> {
+pub(super) async fn rows(session: &ReparkSession, table: &str, names: [&str; 3]) -> Vec<Row> {
     let [id, first, second] = names;
     let batches = run(
         session,
@@ -141,7 +141,7 @@ fn arrow_schema(names: [&str; 3]) -> SchemaRef {
     ]))
 }
 
-fn batch_of(names: [&str; 3], rows: &[Row]) -> RecordBatch {
+pub(super) fn batch_of(names: [&str; 3], rows: &[Row]) -> RecordBatch {
     RecordBatch::try_new(
         arrow_schema(names),
         vec![
@@ -159,7 +159,7 @@ fn batch_of(names: [&str; 3], rows: &[Row]) -> RecordBatch {
     .expect("batch")
 }
 
-async fn create_target(
+pub(super) async fn create_target(
     session: &ReparkSession,
     name: &str,
     mode: &str,
@@ -252,7 +252,7 @@ fn register_shifting(session: &ReparkSession, name: &str) -> Arc<AtomicUsize> {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Shape {
+pub(super) enum Shape {
     Update,
     Delete,
     Insert,
@@ -317,7 +317,7 @@ impl Shape {
         format!("MERGE INTO {target} t USING {source} u ON {on} {clauses}")
     }
 
-    fn expected(self, target: &[Row], source: &[Row]) -> Vec<Row> {
+    pub(super) fn expected(self, target: &[Row], source: &[Row]) -> Vec<Row> {
         let held: BTreeSet<i32> = target.iter().map(|row| row.0).collect();
         let by_id = |id: i32| source.iter().find(|row| row.0 == id);
         let updated = |row: &Row| match by_id(row.0) {

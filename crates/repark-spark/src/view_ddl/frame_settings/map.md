@@ -61,7 +61,7 @@ decision (recording the live ones then). With no memo in scope it reads the live
   Iceberg scan (`V2TableRefreshUtil`), run inside the reader-parse rule after its parse decision, so once per
   optimisation of every action. For each scan whose provider carries a binding (`session_tables::binding`, the
   planning load captured at resolution) it decides the table once per `(catalog, identifier)` per plan: the open
-  own-plan memo's table if it holds one, else the session's current state, which it then records in the memo. The same
+  own-plan memo's table if it holds one, else the session's current state (`current_in_statement`: the open statement's pin first), which it then records in the memo. The same
   metadata location keeps the scan as it is; a dropped table raises `TABLE_OR_VIEW_NOT_FOUND`; another table UUID
   raises `INCOMPATIBLE_TABLE_CHANGE_AFTER_ANALYSIS.TABLE_ID_MISMATCH` (not inside a view); a held column that is gone
   or has another type or nullability, by name, raises `….COLUMNS_MISMATCH` (inside a view

@@ -31,9 +31,11 @@ sits at its line ceiling.
   - **Execution:** the fill and the pass-through run their physical planning and collection inside a future that
     re-enters the chosen memo on every poll and on a stack grown to the twin's depth. The fill applies
     `repark.cache.max_bytes` and `max_total_bytes` through the shared `drain_budgeted` (refusals are
-    IllegalArgument, with the old text). Batches pass tighten provenance, conform and the attribute-id strip, and
-    are sorted to the declared order if the fill's plan did not deliver it. `LazyCacheExec` reports unknown
-    statistics, so no count is answered from an empty template.
+    IllegalArgument, with the old text). A fill of several partitions runs one task a partition, with
+    file-stream work stealing off, and keeps the batches in the input's partition order. Batches pass
+    tighten provenance, conform and the attribute-id strip, and are sorted to the declared order if the
+    fill's plan did not deliver it. `LazyCacheExec` reports unknown statistics, so no count is answered
+    from an empty template.
   - `cache_budget::buffer_set_of` counts a filled table's batches with the `MemTable` caches.
   - **ICE-HELD-FRAME-SNAPSHOT-1 unit 2 (2026-11-21): the fill follows the session's commits.** A fill records, for
     each Iceberg table its plan read (the lineage's bound scans at registration, and every scan the fill's memo

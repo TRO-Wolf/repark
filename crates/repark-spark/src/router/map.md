@@ -1,6 +1,6 @@
 # map — repark-spark/src/router
 
-CC-3 (2026-08-30): comments condensed; banners removed (D-001).
+CC-3: comments condensed; banners removed (D-001).
 
 ## Purpose
 
@@ -10,16 +10,16 @@ P11 read-only threading pins.
 Location translation: owned/borrowed byte equality.
 Lib-root battery: `../tests/`
 (`crate::tests`; see [map.md](../../tests/unit/map.md)).
-**IPI-26/27 round 2 (2026-09-20):** pre-parse intercepts
+**IPI-26/27 round 2:** pre-parse intercepts
 (`lib.rs` ceiling).
 
 ## Contents
 
-- `door_tag.rs` — **WRITE-SPINE-1 step 3a round 2 (2026-10-24, Q2/Q4/Q5):** `WriteDoorRecord` (`Mutex<Vec<WriteDoor>>`); `SparkExtension` (`with_write_door_record`): `clear` at `execute_in_session`, `record`, `enter` (`tracing`), `last_write_doors` (as `repark_spark::write_door::last_write_doors`). D5/D3 `REPLACE WHERE`/`BY NAME`, D6 CTAS, D3 `execute_insert_routed`, D4 `execute_insert_overwrite`, D2 append, D1 route; D10 `spark_ast.rs` `execute_predicate_dml` `UPDATE`; round 3 Q9 `Dml` `Update` (`record_planned_update`), D7/D8/D9 `../merge/nested_assign.rs`; `CALL` via `router::execute` clears/records. Pins: `../../tests/write_door_record.rs`.
+- `door_tag.rs` — **WRITE-SPINE-1 step 3a round 2 (Q2/Q4/Q5):** `WriteDoorRecord` (`Mutex<Vec<WriteDoor>>`); `SparkExtension` (`with_write_door_record`): `clear` at `execute_in_session`, `record`, `enter` (`tracing`), `last_write_doors` (as `repark_spark::write_door::last_write_doors`). D5/D3 `REPLACE WHERE`/`BY NAME`, D6 CTAS, D3 `execute_insert_routed`, D4 `execute_insert_overwrite`, D2 append, D1 route; D10 `spark_ast.rs` `execute_predicate_dml` `UPDATE`; round 3 Q9 `Dml` `Update` (`record_planned_update`), D7/D8/D9 `../merge/nested_assign.rs`; `CALL` via `router::execute` clears/records. Pins: `../../tests/write_door_record.rs`.
 
-- `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), reverted RP-61 (2026-10-28):** `execute_delete`/`execute_update`: no check (`refuse_unreadable_delete_format`, `repark_writer_takes`, `3d24ad40`); encryption `catalog_ops.rs` (BUG-001). (`repark.sql()`) carded NATIVE-DOOR-DELETE-FORMAT-1.
-- `delete_update.rs` — **ENC-1 round 2 (2026-10-09):** DELETE/UPDATE from `../router.rs` (1000-line ceiling): refuse `encryption.key-id`; ObjectName-only (BUG-001). **C-4 merge (2026-10-10):** `execute_update`: `update.rs` upsert check after P11 (`CONNECT-DECL-pg-write-upsert`). pins: enc-1/C-005, c-4/C-013
-- `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert` (U6 `execute_insert_routed`) aliases repeats (`__repark_col_<n>`) in `SELECT` (PARTITION); `PreparedInsert.owned_append`. Round 3 (2026-09-25): raw→PARTITION. Round 4 (2026-09-25, V-003): `*`+named aliases. Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally` (Postgres): UNNAMED; Iceberg skip. **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** `rewrite_positional_insert`→`void_type::refuse_insert_source_types` refuses `-NULL`, STRING; `router.rs` 1000-line ceiling. **Fold 2026-09-29 (RT-1..RT-3):** `-NULL` only; STRING base.
+- `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1, reverted RP-61:** `execute_delete`/`execute_update`: no check (`refuse_unreadable_delete_format`, `repark_writer_takes`, `3d24ad40`); encryption `catalog_ops.rs` (BUG-001). (`repark.sql()`) carded NATIVE-DOOR-DELETE-FORMAT-1.
+- `delete_update.rs` — **ENC-1 round 2:** DELETE/UPDATE from `../router.rs` (1000-line ceiling): refuse `encryption.key-id`; ObjectName-only (BUG-001). **C-4 merge:** `execute_update`: `update.rs` upsert check after P11 (`CONNECT-DECL-pg-write-upsert`). A DELETE or UPDATE whose predicate is allowed runs its passthrough inside `pinned_statement` on its written target (`passthrough_pinned`); a column list on that target is refused (`refuse_column_aliases`). pins: enc-1/C-005, c-4/C-013
+- `insert_positional.rs` — **U8 WRITE-SQL PR1:** `prepare_positional_insert` (U6 `execute_insert_routed`) aliases repeats (`__repark_col_<n>`) in `SELECT` (PARTITION); `PreparedInsert.owned_append`. Round 3: raw→PARTITION. Round 4 (V-003): `*`+named aliases. Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3:** `alias_source_positionally` (Postgres): UNNAMED; Iceberg skip. **WO STORE-TS-TO-NUMERIC-1:** `rewrite_positional_insert`→`void_type::refuse_insert_source_types` refuses `-NULL`, STRING; `router.rs` 1000-line ceiling. **Fold 2026-09-29 (RT-1..RT-3):** `-NULL` only; STRING base.
 
 - `tests.rs` — `#[cfg(test)] mod tests;` in `../router.rs`.
   **MW-6:** CALL covers procedures, incl. `register_table`.
@@ -48,8 +48,8 @@ Lib-root battery: `../tests/`
 - `shadow/settings/tests/regions.rs`, `shadow/settings/tests/spark_offsets.tsv` — listed-region offsets at 24 instants vs Spark; 590 regions, 13 `SystemV/*` ruleless.
 - `shadow/types.rs` — Arrow to engine types. NS1: Arrow nanos → engine nanos type; `holds_nanos` finds at any depth.
 - `shadow/tests.rs` — mode as written, any case: builder conf, running session, env default (child).
-- `comment_on_table.rs` — **IPI-26/27 round 2 (2026-09-20):** `COMMENT ON TABLE t IS 'lit'`/`IS NULL` intercept (`DatabricksDialect`); sets/unsets `comment` as `SET TBLPROPERTIES` (cell `D-COMMENT-ON`). Door: [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
-- `hive_change_column.rs` — **IPI-26/27 round 2 (2026-09-20); rename refusal (2026-09-21):** Hive `ALTER TABLE t CHANGE` intercept (`SparkSqlDialect`); rename (`old` != `new`) refused `[PARSE_SYNTAX_ERROR]`/SQLSTATE 42601; applies `UpdateColumnType`/`UpdateColumnDoc` (cell `D-X-CHANGE-COLUMN-TYPE`). Door: [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py) and [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
+- `comment_on_table.rs` — **IPI-26/27 round 2:** `COMMENT ON TABLE t IS 'lit'`/`IS NULL` intercept (`DatabricksDialect`); sets/unsets `comment` as `SET TBLPROPERTIES` (cell `D-COMMENT-ON`). Door: [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
+- `hive_change_column.rs` — **IPI-26/27 round 2; rename refusal:** Hive `ALTER TABLE t CHANGE` intercept (`SparkSqlDialect`); rename (`old` != `new`) refused `[PARSE_SYNTAX_ERROR]`/SQLSTATE 42601; applies `UpdateColumnType`/`UpdateColumnDoc` (cell `D-X-CHANGE-COLUMN-TYPE`). Door: [test_ice_change_column_rename_1.py](../../../../python/repark/tests/iceberg/test_ice_change_column_rename_1.py) and [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
 - `table_props_ddl.rs` — **IPI-26/27 round 4 (2026-09-21, `D-SET-LOCATION`):** `ALTER TABLE <cat.ns.tbl> SET LOCATION '<literal>'` intercept (`DatabricksDialect` claims after `SET LOCATION`; `SET/UNSET TBLPROPERTIES`/other ALTER pass; malformed tail refuses). Moves location via `repark_iceberg::write::set_location::set_table_location` behind `parsed_ddl("ALTER TABLE")`, then invalidates namespace. Inline pins; door pins: [ice_ddl_clauses_1.rs](../../tests/unit/ice_ddl_clauses_1.rs), [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py).
 - `pg_insert.rs` — **C-4 step 2 (2026-10-09):** Postgres-target INSERT routing here
   (router child: `../router.rs` at line ceiling, `../lib.rs` at
