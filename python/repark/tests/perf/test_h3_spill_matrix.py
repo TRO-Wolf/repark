@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -458,7 +459,8 @@ def _run_join_values(pool: str, partitions: int) -> dict:
     return json.loads(tail[-1])
 
 
-_JOIN_VALUE_EQUAL = frozenset({"inner", "right", "rsemi", "ranti"})
+_JOIN_VALUE_EQUAL = frozenset({"inner"})
+_FINAL_RIGHT_PASS = ("right", "full", "rsemi", "ranti")
 
 
 def _assert_typed_join_refusal(cell: dict, *, disclosure: bool) -> None:
@@ -491,12 +493,14 @@ def test_never_oom_panic_1_tight_pool_join_values_match_or_refuse_typed() -> Non
                 tight["types"][name],
                 wide["types"][name],
             )
-    for name in ("left", "anti", "semi"):
+    for name in ("left", "anti", "semi", "right", "rsemi", "ranti"):
         _assert_typed_join_refusal(tight["types"][name], disclosure=True)
         assert wide["types"][name]["outcome"] == "ok", (name, wide["types"][name])
     _assert_typed_join_refusal(tight["types"]["full"], disclosure=False)
     assert wide["types"]["full"]["outcome"] == "ok", wide["types"]["full"]
-    for name in ("left", "anti"):
+    for name in _FINAL_RIGHT_PASS:
+        _assert_typed_join_refusal(single["types"][name], disclosure=True)
+    for name in ("inner", "left", "anti", "semi"):
         assert single["types"][name]["outcome"] == "ok", (name, single["types"][name])
         for key in ("n", "s", "digest"):
             assert single["types"][name][key] == wide["types"][name][key], (
@@ -505,6 +509,158 @@ def test_never_oom_panic_1_tight_pool_join_values_match_or_refuse_typed() -> Non
                 single["types"][name],
                 wide["types"][name],
             )
+
+
+_BOUNDARY_WORKER = """
+import json, os, sys
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+root, partitions, pools, warehouse = sys.argv[1], sys.argv[2], sys.argv[3].split(","), sys.argv[4]
+os.makedirs(root, exist_ok=True)
+for part in range(16):
+    ids = list(range(part * 250 + 1, part * 250 + 251))
+    pq.write_table(
+        pa.table(
+            {"id": pa.array(ids, pa.int32()), "k": pa.array([i % 7 for i in ids], pa.int32())}
+        ),
+        os.path.join(root, "part-%03d.parquet" % part),
+    )
+from repark.spark import SparkSession
+
+spark = (
+    SparkSession.builder.config("repark.target.partitions", partitions)
+    .config("spark.sql.shuffle.partitions", partitions)
+    .config("spark.sql.catalog.rw", "org.apache.iceberg.spark.SparkCatalog")
+    .config("spark.sql.catalog.rw.type", "hadoop")
+    .config("spark.sql.catalog.rw.warehouse", warehouse)
+    .getOrCreate()
+)
+spark.read.parquet(root).createOrReplaceTempView("t")
+band = "a.id < b.id AND b.id <= a.id + 2"
+bodies = {
+    "inner": "SELECT a.id AS ai, b.id AS bi FROM t a JOIN t b ON " + band,
+    "left": "SELECT a.id AS ai, b.id AS bi FROM t a LEFT JOIN t b ON " + band,
+    "right": "SELECT a.id AS ai, b.id AS bi FROM t a RIGHT JOIN t b ON " + band,
+    "full": "SELECT a.id AS ai, b.id AS bi FROM t a FULL JOIN t b ON " + band,
+    "rsemi": "SELECT b.id AS ai, b.k AS bi FROM t a RIGHT SEMI JOIN t b ON " + band,
+    "ranti": "SELECT b.id AS ai, b.k AS bi FROM t a RIGHT ANTI JOIN t b ON " + band,
+    "rmark": "SELECT a.id AS ai, a.k AS bi FROM t a WHERE EXISTS (SELECT 1 FROM t b WHERE "
+    + band
+    + ") OR a.k = 3",
+}
+check = (
+    "SELECT count(*) AS c, count(ai) AS na, count(bi) AS nb, sum(CAST(ai AS BIGINT)) AS sa, "
+    "sum(CAST(bi AS BIGINT)) AS sb, sum(CAST(hash(ai, bi) AS BIGINT)) AS h FROM (%s) q"
+)
+
+
+def answer(sql):
+    return [None if value is None else int(value) for value in spark.sql(check % sql).collect()[0]]
+
+
+def stored(table):
+    root_dir = os.path.join(warehouse, "db", table)
+    if not os.path.isdir(root_dir):
+        return None
+    files = sorted(
+        os.path.relpath(os.path.join(where, name), root_dir)
+        for where, _, names in os.walk(root_dir)
+        for name in names
+    )
+    return files
+
+
+spark.sql("CREATE NAMESPACE IF NOT EXISTS rw.db").collect()
+tags = {pool: pool.replace(".", "_").lower() for pool in pools}
+for tag in tags.values():
+    spark.sql("CREATE TABLE rw.db.kept_%s (ai INT, bi INT) USING iceberg" % tag).collect()
+    spark.sql("INSERT INTO rw.db.kept_%s VALUES (-1, -1)" % tag).collect()
+out = {"unlimited": {name: answer(body) for name, body in bodies.items()}}
+out["cells"], out["writes"] = {}, {}
+for pool in pools:
+    spark.conf.set("datafusion.runtime.memory_limit", pool)
+    for name, body in bodies.items():
+        try:
+            out["cells"][pool + "|" + name] = {"outcome": "ok", "answer": answer(body)}
+        except BaseException as error:
+            out["cells"][pool + "|" + name] = {
+                "outcome": "error",
+                "message": (type(error).__name__ + ": " + str(error))[:900],
+            }
+    tag = tags[pool]
+    for form, table, statement in (
+        ("ctas", "made_" + tag, "CREATE TABLE rw.db.made_%s USING iceberg AS %s"),
+        ("insert", "kept_" + tag, "INSERT INTO rw.db.kept_%s %s"),
+    ):
+        before = stored(table)
+        try:
+            spark.sql(statement % (tag, bodies["right"])).collect()
+            write = {"outcome": "ok"}
+        except BaseException as error:
+            message = (type(error).__name__ + ": " + str(error))[:900]
+            write = {"outcome": "error", "message": message}
+        write["before"], write["after"] = before, stored(table)
+        out["writes"][pool + "|" + form] = write
+spark.conf.set("datafusion.runtime.memory_limit", "1G")
+for key, write in out["writes"].items():
+    pool, form = key.split("|")
+    if write["outcome"] == "ok":
+        table = ("made_" if form == "ctas" else "kept_") + tags[pool]
+        write["stored"] = answer("SELECT ai, bi FROM rw.db.%s WHERE ai IS NULL OR ai <> -1" % table)
+print(json.dumps(out))
+"""
+
+
+def _run_boundary(tmp_path: Path, partitions: int, pools: str) -> dict:
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            _BOUNDARY_WORKER,
+            str(tmp_path / "data"),
+            str(partitions),
+            pools,
+            str(tmp_path / "warehouse"),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=900,
+        check=False,
+    )
+    tail = completed.stdout.strip().splitlines()
+    assert tail, completed.stderr[-2000:]
+    return json.loads(tail[-1])
+
+
+_BOUNDARY_POOLS: tuple[tuple[int, str], ...] = ((1, "5K,14K,31K,10K,20K"), (16, "8K,20K"))
+_BOUNDARY_SPILLS = frozenset({"inner", "left"})
+
+
+@pytest.mark.parametrize(("partitions", "pools"), _BOUNDARY_POOLS)
+def test_never_oom_panic_1_a_build_side_ending_on_its_overflowing_batch_answers_whole_or_refuses(
+    tmp_path: Path, partitions: int, pools: str
+) -> None:
+    result = _run_boundary(tmp_path, partitions, pools)
+    for key, cell in result["cells"].items():
+        name = key.split("|")[1]
+        expected = result["unlimited"][name]
+        if cell["outcome"] == "ok":
+            assert cell["answer"] == expected, (partitions, key, cell, expected)
+            continue
+        assert not (partitions == 1 and name in _BOUNDARY_SPILLS), (partitions, key, cell)
+        _assert_typed_join_refusal(cell, disclosure=name != "full" or partitions == 1)
+    for key, write in result["writes"].items():
+        if write["outcome"] == "ok":
+            assert write["stored"] == result["unlimited"]["right"], (partitions, key, write)
+            continue
+        lowered = write["message"].lower()
+        assert "resources exhausted" in lowered, (partitions, key, write)
+        assert "fair(" in lowered, (partitions, key, write)
+        assert "the bounded memory pool refused this plan" in write["message"], (key, write)
+        assert "panic" not in lowered, (partitions, key, write)
+        assert write["after"] == write["before"], (partitions, key, write)
 
 
 def test_h3_spill_collect_1_an_address_space_ceiling_makes_collect_raise_memory_error() -> None:

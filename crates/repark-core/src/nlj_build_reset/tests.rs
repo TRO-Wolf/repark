@@ -228,7 +228,7 @@ fn wrapped_policy(plan: Arc<dyn ExecutionPlan>) -> BuildSidePolicy {
 }
 
 #[test]
-fn the_rule_refuses_only_the_left_family_past_one_right_partition() {
+fn the_rule_refuses_every_final_right_pass_and_the_left_family_past_one_right_partition() {
     use BuildSidePolicy::{RefuseFallback, Spill};
     let cases = [
         (JoinType::Inner, 1, Spill),
@@ -241,12 +241,16 @@ fn the_rule_refuses_only_the_left_family_past_one_right_partition() {
         (JoinType::LeftAnti, 4, RefuseFallback),
         (JoinType::LeftMark, 1, Spill),
         (JoinType::LeftMark, 4, RefuseFallback),
-        (JoinType::Right, 4, Spill),
-        (JoinType::RightSemi, 4, Spill),
-        (JoinType::RightAnti, 4, Spill),
-        (JoinType::RightMark, 4, Spill),
-        (JoinType::Full, 1, Spill),
-        (JoinType::Full, 4, Spill),
+        (JoinType::Right, 1, RefuseFallback),
+        (JoinType::Right, 4, RefuseFallback),
+        (JoinType::RightSemi, 1, RefuseFallback),
+        (JoinType::RightSemi, 4, RefuseFallback),
+        (JoinType::RightAnti, 1, RefuseFallback),
+        (JoinType::RightAnti, 4, RefuseFallback),
+        (JoinType::RightMark, 1, RefuseFallback),
+        (JoinType::RightMark, 4, RefuseFallback),
+        (JoinType::Full, 1, RefuseFallback),
+        (JoinType::Full, 4, RefuseFallback),
     ];
     for (join_type, right_partitions, expected) in cases {
         assert_eq!(
@@ -666,4 +670,317 @@ fn the_rule_takes_off_a_round_robin_above_the_join_once_the_join_has_its_partiti
     assert_eq!(rewritten.output_partitioning().partition_count(), 4);
     assert_eq!(count_named(&rewritten, "RepartitionExec"), 0);
     assert!(Arc::ptr_eq(&reset(Arc::clone(&rewritten)), &rewritten));
+}
+
+const BUILD_BATCHES: usize = 16;
+const BATCH_ROWS: i32 = 64;
+const BAND_ROWS: i32 = 1024;
+
+fn band_schema(name: &str) -> Arc<Schema> {
+    Arc::new(Schema::new(vec![Field::new(name, DataType::Int32, true)]))
+}
+
+fn band_ids(name: &str, from: i32, to: i32) -> Vec<arrow::array::RecordBatch> {
+    (from..to)
+        .step_by(usize::try_from(BATCH_ROWS).expect("a positive batch size"))
+        .map(|start| {
+            arrow::array::RecordBatch::try_new(
+                band_schema(name),
+                vec![Arc::new(Int32Array::from_iter_values(
+                    start..(start + BATCH_ROWS).min(to),
+                )) as _],
+            )
+            .expect("an id batch builds")
+        })
+        .collect()
+}
+
+fn band_filter() -> datafusion::physical_plan::joins::utils::JoinFilter {
+    use datafusion::common::{JoinSide, ScalarValue};
+    use datafusion::logical_expr::Operator;
+    use datafusion::physical_expr::PhysicalExpr;
+    use datafusion::physical_expr::expressions::{BinaryExpr, Column, Literal};
+    use datafusion::physical_plan::joins::utils::{ColumnIndex, JoinFilter};
+    let build: Arc<dyn PhysicalExpr> = Arc::new(Column::new("a", 0));
+    let probe: Arc<dyn PhysicalExpr> = Arc::new(Column::new("b", 1));
+    let two: Arc<dyn PhysicalExpr> = Arc::new(Literal::new(ScalarValue::Int32(Some(2))));
+    let above: Arc<dyn PhysicalExpr> = Arc::new(BinaryExpr::new(
+        Arc::clone(&build),
+        Operator::Lt,
+        Arc::clone(&probe),
+    ));
+    let reach: Arc<dyn PhysicalExpr> = Arc::new(BinaryExpr::new(build, Operator::Plus, two));
+    let within: Arc<dyn PhysicalExpr> = Arc::new(BinaryExpr::new(probe, Operator::LtEq, reach));
+    JoinFilter::new(
+        Arc::new(BinaryExpr::new(above, Operator::And, within)),
+        vec![
+            ColumnIndex {
+                index: 0,
+                side: JoinSide::Left,
+            },
+            ColumnIndex {
+                index: 0,
+                side: JoinSide::Right,
+            },
+        ],
+        Arc::new(Schema::new(vec![
+            Field::new("a", DataType::Int32, true),
+            Field::new("b", DataType::Int32, true),
+        ])),
+    )
+}
+
+fn band_join(join_type: JoinType, probe_partitions: i32) -> Arc<dyn ExecutionPlan> {
+    let build = datafusion::physical_plan::test::TestMemoryExec::try_new_exec(
+        &[band_ids("a", 1, BAND_ROWS + 1)],
+        band_schema("a"),
+        None,
+    )
+    .expect("the build side builds");
+    let share = BAND_ROWS / probe_partitions;
+    let probes: Vec<_> = (0..probe_partitions)
+        .map(|part| band_ids("b", 1 + part * share, 1 + (part + 1) * share))
+        .collect();
+    let probe = datafusion::physical_plan::test::TestMemoryExec::try_new_exec(
+        &probes,
+        band_schema("b"),
+        None,
+    )
+    .expect("the probe side builds");
+    let join = Arc::new(
+        NestedLoopJoinExec::try_new(build, probe, Some(band_filter()), &join_type, None)
+            .expect("the band join builds"),
+    );
+    NljBuildSideReset
+        .optimize(join, &ConfigOptions::new())
+        .expect("the rule applies")
+}
+
+async fn spilled_batch_bytes() -> usize {
+    use datafusion::execution::runtime_env::RuntimeEnvBuilder;
+    use datafusion::physical_plan::SpillManager;
+    use datafusion::physical_plan::metrics::{ExecutionPlanMetricsSet, SpillMetrics};
+    let manager = SpillManager::new(
+        RuntimeEnvBuilder::new()
+            .build_arc()
+            .expect("a spill runtime builds"),
+        SpillMetrics::new(&ExecutionPlanMetricsSet::new(), 0),
+        band_schema("a"),
+    );
+    let file = manager
+        .spill_record_batch_and_finish(&band_ids("a", 1, BATCH_ROWS + 1), "band")
+        .expect("one batch spills")
+        .expect("a spilled batch leaves a file");
+    let mut read = manager
+        .read_spill_as_stream(file, None)
+        .expect("the spill file reads back");
+    read.next()
+        .await
+        .expect("the file holds the batch")
+        .expect("the batch decodes")
+        .get_array_memory_size()
+}
+
+fn chunk_batches(share: usize, batch: usize) -> usize {
+    (share / batch + 1).max(2)
+}
+
+fn ends_on_its_overflowing_batch(pool: usize, batch: usize, bitmaps: usize) -> bool {
+    let first = chunk_batches(pool, batch);
+    let later = chunk_batches(pool - bitmaps, batch);
+    first <= BUILD_BATCHES && (BUILD_BATCHES - first).is_multiple_of(later)
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct BandAnswer {
+    rows: usize,
+    columns: Vec<(usize, i64)>,
+}
+
+fn band_answer(batches: &[arrow::array::RecordBatch]) -> BandAnswer {
+    use arrow::array::{Array, AsArray};
+    use arrow::datatypes::Int32Type;
+    let width = batches
+        .first()
+        .map_or(0, arrow::array::RecordBatch::num_columns);
+    let mut columns = vec![(0, 0); width];
+    for batch in batches {
+        for (slot, column) in columns.iter_mut().zip(batch.columns()) {
+            slot.0 += column.len() - column.null_count();
+            slot.1 += match column.data_type() {
+                DataType::Int32 => column
+                    .as_primitive::<Int32Type>()
+                    .iter()
+                    .flatten()
+                    .map(i64::from)
+                    .sum::<i64>(),
+                DataType::Boolean => column
+                    .as_boolean()
+                    .iter()
+                    .flatten()
+                    .filter(|marked| *marked)
+                    .map(|_| 1)
+                    .sum::<i64>(),
+                other => panic!("the band join yields no {other} column"),
+            };
+        }
+    }
+    BandAnswer {
+        rows: batches
+            .iter()
+            .map(arrow::array::RecordBatch::num_rows)
+            .sum(),
+        columns,
+    }
+}
+
+async fn band_run(
+    join_type: JoinType,
+    probe_partitions: i32,
+    pool: Option<usize>,
+) -> (DataFusionResult<BandAnswer>, u64) {
+    use datafusion::execution::memory_pool::{FairSpillPool, MemoryPool};
+    use datafusion::execution::runtime_env::RuntimeEnvBuilder;
+
+    use crate::pool_refusals::{PoolRefusalLog, RefusalRecordingPool};
+    let log = Arc::new(PoolRefusalLog::default());
+    let mut runtime = RuntimeEnvBuilder::new();
+    if let Some(bytes) = pool {
+        let bounded: Arc<dyn MemoryPool> = Arc::new(RefusalRecordingPool::new(
+            Arc::new(FairSpillPool::new(bytes)),
+            Arc::clone(&log),
+        ));
+        runtime = runtime.with_memory_pool(bounded);
+    }
+    let context = Arc::new(
+        TaskContext::default().with_runtime(runtime.build_arc().expect("a runtime builds")),
+    );
+    let outcome =
+        datafusion::physical_plan::collect(band_join(join_type, probe_partitions), context)
+            .await
+            .map(|batches| band_answer(&batches));
+    (outcome, log.refusals())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Under {
+    Whole,
+    Refused,
+    WholeOrRefused,
+}
+
+async fn band_cases(join_type: JoinType, one: Under, sixteen: Under) {
+    let batch = spilled_batch_bytes().await;
+    let bitmaps =
+        usize::try_from((BAND_ROWS / BATCH_ROWS) * (BATCH_ROWS / 8)).expect("a positive count");
+    let eights = 7 * batch + bitmaps + (batch - bitmaps) / 2;
+    let twos = batch + batch / 2;
+    for (pool, partitions, under) in [(eights, 1, one), (twos, 1, one), (twos, 16, sixteen)] {
+        assert!(
+            ends_on_its_overflowing_batch(pool, batch, bitmaps),
+            "{join_type:?}: a pool of {pool} bytes must end the build side on its overflowing batch"
+        );
+        let (unlimited, _) = band_run(join_type, partitions, None).await;
+        let unlimited = unlimited.expect("the unlimited join answers");
+        let (outcome, refusals) = band_run(join_type, partitions, Some(pool)).await;
+        let case = format!("{join_type:?} at {partitions} probe partitions under {pool} bytes");
+        assert!(
+            refusals >= 1,
+            "{case}: the pool must refuse the build side, or the case proves nothing"
+        );
+        match outcome {
+            Ok(answer) => assert!(
+                under != Under::Refused && answer == unlimited,
+                "{case}: answered {answer:?}, the unlimited answer is {unlimited:?}"
+            ),
+            Err(error) => {
+                let message = error.to_string();
+                assert!(
+                    under != Under::Whole,
+                    "{case}: must answer in full, refused: {message}"
+                );
+                assert!(
+                    message.to_lowercase().contains("resources exhausted")
+                        && message.contains("fair("),
+                    "{case}: the refusal is the pool's typed refusal, got: {message}"
+                );
+            }
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_right_join_whose_build_side_ends_on_its_overflowing_batch_answers_whole_or_refuses() {
+    band_cases(
+        JoinType::Right,
+        Under::WholeOrRefused,
+        Under::WholeOrRefused,
+    )
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_full_join_whose_build_side_ends_on_its_overflowing_batch_answers_whole_or_refuses() {
+    band_cases(JoinType::Full, Under::WholeOrRefused, Under::WholeOrRefused).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_right_semi_join_whose_build_side_ends_on_its_overflowing_batch_answers_whole_or_refuses()
+{
+    band_cases(
+        JoinType::RightSemi,
+        Under::WholeOrRefused,
+        Under::WholeOrRefused,
+    )
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_right_anti_join_whose_build_side_ends_on_its_overflowing_batch_answers_whole_or_refuses()
+{
+    band_cases(
+        JoinType::RightAnti,
+        Under::WholeOrRefused,
+        Under::WholeOrRefused,
+    )
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_right_mark_join_whose_build_side_ends_on_its_overflowing_batch_answers_whole_or_refuses()
+{
+    band_cases(
+        JoinType::RightMark,
+        Under::WholeOrRefused,
+        Under::WholeOrRefused,
+    )
+    .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn guard_an_inner_join_whose_build_side_ends_on_its_overflowing_batch_spills_whole() {
+    band_cases(JoinType::Inner, Under::Whole, Under::Whole).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn guard_a_left_join_whose_build_side_ends_on_its_overflowing_batch_spills_whole_alone() {
+    band_cases(JoinType::Left, Under::Whole, Under::Refused).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn guard_a_left_semi_join_whose_build_side_ends_on_its_overflowing_batch_spills_whole_alone()
+{
+    band_cases(JoinType::LeftSemi, Under::Whole, Under::Refused).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn guard_a_left_anti_join_whose_build_side_ends_on_its_overflowing_batch_spills_whole_alone()
+{
+    band_cases(JoinType::LeftAnti, Under::Whole, Under::Refused).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn guard_a_left_mark_join_whose_build_side_ends_on_its_overflowing_batch_spills_whole_alone()
+{
+    band_cases(JoinType::LeftMark, Under::Whole, Under::Refused).await;
 }
