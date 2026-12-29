@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +13,15 @@ from repark import ReparkSession
 from repark.spark import functions
 
 _CELLS: dict[str, Any] = json.loads(recorder.ORACLE_PATH.read_text(encoding="utf-8"))["cells"]
+
+
+@pytest.fixture(autouse=True)
+def _utc_process_zone(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    monkeypatch.setenv("TZ", "UTC")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
 
 
 def _open(cell: dict[str, Any], warehouse: Path) -> ReparkSession:

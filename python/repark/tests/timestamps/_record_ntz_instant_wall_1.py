@@ -6,6 +6,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -363,6 +364,8 @@ def main() -> int:
     from pyspark.sql import functions
 
     kind = sys.argv[sys.argv.index("--kind") + 1]
+    os.environ["TZ"] = "UTC"
+    time.tzset()
     stored = json.loads(ORACLE_PATH.read_text(encoding="utf-8")) if ORACLE_PATH.exists() else {}
     with tempfile.TemporaryDirectory() as warehouse:
         spark = _spark(kind, warehouse)
