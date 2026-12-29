@@ -12,8 +12,13 @@ use datafusion::logical_expr::{
     SetMonotonicity, Signature,
 };
 
-pub(super) fn counts_valued_rows(aggregate: &AggregateUDF, distinct: bool) -> bool {
-    !distinct && matches!(aggregate.name(), "min" | "max" | "bit_xor")
+pub(super) fn counts_valued_rows(aggregate: &AggregateUDF, distinct: bool, filtered: bool) -> bool {
+    !distinct
+        && match aggregate.name() {
+            "min" | "bit_xor" => true,
+            "max" => filtered,
+            _ => false,
+        }
 }
 
 pub(super) fn guarded(aggregate: &AggregateUDF) -> bool {

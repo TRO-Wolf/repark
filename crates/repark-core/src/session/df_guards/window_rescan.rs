@@ -159,7 +159,11 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, ansi: bool) -> Transf
             true,
         )),
         (Seat::Refilling, None) if !guarded(aggregate) => {
-            let counts = counts_valued_rows(aggregate, window.params.distinct);
+            let counts = counts_valued_rows(
+                aggregate,
+                window.params.distinct,
+                window.params.filter.is_some(),
+            );
             let over_no_rows =
                 answer_over_no_rows(aggregate, &literals, &fields, window.params.distinct);
             if !counts && over_no_rows.is_none() {

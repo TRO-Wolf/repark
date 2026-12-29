@@ -38,13 +38,18 @@ async fn walk_context(batch_size: usize) -> SessionContext {
         ))
         .await
         .unwrap();
+    context.register_batch("walk", walk_batch()).unwrap();
+    context
+}
+
+fn walk_batch() -> RecordBatch {
     let schema = Arc::new(Schema::new(vec![
         Field::new("id", DataType::Int32, false),
         Field::new("g", DataType::Int64, false),
         Field::new("p", DataType::Float64, true),
     ]));
     let ids: Vec<i32> = (0..i32::try_from(ROWS).unwrap()).collect();
-    let batch = RecordBatch::try_new(
+    RecordBatch::try_new(
         schema,
         vec![
             Arc::new(Int32Array::from(ids.clone())) as ArrayRef,
@@ -56,9 +61,7 @@ async fn walk_context(batch_size: usize) -> SessionContext {
             Arc::new(Float64Array::from(walk())) as ArrayRef,
         ],
     )
-    .unwrap();
-    context.register_batch("walk", batch).unwrap();
-    context
+    .unwrap()
 }
 
 async fn answers(context: &SessionContext, query: &str) -> Vec<Option<f64>> {
@@ -165,6 +168,11 @@ async fn a_double_aggregate_over_a_moving_frame_is_planned_as_the_moving_frame_w
         (
             "max(p)",
             "ROWS BETWEEN 4 PRECEDING AND CURRENT ROW",
+            "aggregate:max:Max",
+        ),
+        (
+            "max(p) FILTER (WHERE p > 50)",
+            "ROWS BETWEEN 4 PRECEDING AND CURRENT ROW",
             "aggregate:max:SlidingGuard",
         ),
         (
@@ -197,6 +205,44 @@ async fn a_double_aggregate_over_a_moving_frame_is_planned_as_the_moving_frame_w
             planned(&context, call, frame).await,
             vec![seat.to_string()],
             "{call} {frame}"
+        );
+    }
+}
+
+async fn shown(context: &SessionContext, query: &str) -> String {
+    let frame = context.sql(query).await.unwrap();
+    let logical = frame.clone().into_optimized_plan().unwrap();
+    let physical = frame.create_physical_plan().await.unwrap();
+    format!(
+        "{}\n{}",
+        logical.display_indent(),
+        displayable(physical.as_ref()).indent(true)
+    )
+}
+
+#[tokio::test]
+async fn max_min_and_count_over_a_moving_frame_plan_the_text_and_the_aggregates_datafusion_plans() {
+    let repark = walk_context(8192).await;
+    let plain = SessionContext::new_with_config(repark.copied_config());
+    plain.register_batch("walk", walk_batch()).unwrap();
+    let frame = "ROWS BETWEEN 99 PRECEDING AND CURRENT ROW";
+    for (call, seat) in [
+        ("max(p)", "aggregate:max:Max"),
+        ("count(p)", "aggregate:count:Count"),
+        ("min(p)", "aggregate:min:SlidingGuard"),
+    ] {
+        let query =
+            format!("SELECT {call} OVER (PARTITION BY g ORDER BY id {frame}) AS r FROM walk");
+        assert_eq!(
+            shown(&repark, &query).await,
+            shown(&plain, &query).await,
+            "{call}"
+        );
+        assert_eq!(planned(&repark, call, frame).await, [seat], "{call}");
+        assert_eq!(
+            planned(&plain, call, frame).await,
+            [seat.replace("SlidingGuard", "Min")],
+            "{call}"
         );
     }
 }
