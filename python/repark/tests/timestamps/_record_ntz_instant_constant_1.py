@@ -38,6 +38,11 @@ WALLS: list[str | None] = [
 ]
 AT_UTC = "TIMESTAMP '2024-11-03 06:00:00 UTC'"
 AT_OFFSET = "TIMESTAMP '2024-11-03 11:00:00+05:30'"
+OV1 = "TIMESTAMP_LTZ '2024-11-03 05:30:00 UTC'"
+OV2 = "TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC'"
+ORD = "TIMESTAMP_LTZ '2024-01-15 13:00:00 UTC'"
+W = "CAST(l AS TIMESTAMP)"
+SUB = f"(SELECT id, {W} AS w FROM src) x"
 CLASS = re.compile(r"\[([A-Z][A-Z0-9_]+(?:\.[A-Z0-9_]+)*)\]")
 READS: dict[str, tuple[str, str]] = {
     "kw_where_utc": ("sql", f"SELECT id FROM src WHERE l >= {AT_UTC}"),
@@ -54,6 +59,31 @@ READS: dict[str, tuple[str, str]] = {
         "SELECT id FROM src WHERE l >= TIMESTAMP '2024-11-03 06:00:00 Foo/Bar'",
     ),
     "kw_bad_text": ("sql", "SELECT TIMESTAMP 'abc' AS v"),
+    "cast_eq": ("sql", f"SELECT id FROM src WHERE {W} = {OV1}"),
+    "cast_ge_flipped": ("sql", f"SELECT id FROM src WHERE {OV1} >= {W}"),
+    "cast_in_one": ("sql", f"SELECT id FROM src WHERE {W} IN ({OV1})"),
+    "cast_in_two": ("sql", f"SELECT id FROM src WHERE {W} IN ({OV1}, {ORD})"),
+    "cast_between": ("sql", f"SELECT id FROM src WHERE {W} BETWEEN {OV1} AND {OV2}"),
+    "cast_projected": ("sql", f"SELECT id, {W} = {OV1} AS e FROM src"),
+    "cast_projected_between": ("sql", f"SELECT id, {W} BETWEEN {OV1} AND {OV2} AS e FROM src"),
+    "cast_aggregate_filter": (
+        "sql",
+        f"SELECT count(*) FILTER (WHERE {W} BETWEEN {OV1} AND {OV2}) AS c FROM src",
+    ),
+    "cast_twice": ("sql", f"SELECT id FROM src WHERE CAST({W} AS TIMESTAMP) = {OV1}"),
+    "cast_to_ltz": (
+        "sql",
+        f"SELECT id FROM src WHERE {W} = to_timestamp_ltz('2024-11-03 05:30:00 UTC')",
+    ),
+    "sub_where": ("sql", f"SELECT id FROM {SUB} WHERE w = {OV1}"),
+    "sub_where_between": ("sql", f"SELECT id FROM {SUB} WHERE w BETWEEN {OV1} AND {OV2}"),
+    "cte_where": (
+        "sql",
+        f"WITH x AS (SELECT id, {W} AS w FROM src) "
+        f"SELECT id FROM x WHERE w >= {OV1} AND w <= {OV2}",
+    ),
+    "sub_projected": ("sql", f"SELECT id, w = {OV1} AS e FROM {SUB}"),
+    "sub_projected_twice": ("sql", f"SELECT id, w >= {OV1} AND w <= {OV2} AS e FROM {SUB}"),
 }
 STORES: dict[str, str] = {
     "kw_delete": f"DELETE FROM sc.ns.d WHERE l >= {AT_UTC}",
@@ -61,6 +91,12 @@ STORES: dict[str, str] = {
     "kw_merge": (
         "MERGE INTO sc.ns.d t USING (SELECT id FROM src) x "
         f"ON t.id = x.id AND t.l < {AT_UTC} WHEN MATCHED THEN UPDATE SET k = 2"
+    ),
+    "cast_delete": f"DELETE FROM sc.ns.d WHERE {W} = {OV1}",
+    "cast_update": f"UPDATE sc.ns.d SET k = 1 WHERE {W} IN ({OV1})",
+    "cast_merge": (
+        "MERGE INTO sc.ns.d t USING (SELECT id FROM src) x "
+        f"ON t.id = x.id AND CAST(t.l AS TIMESTAMP) >= {OV1} WHEN MATCHED THEN UPDATE SET k = 2"
     ),
 }
 

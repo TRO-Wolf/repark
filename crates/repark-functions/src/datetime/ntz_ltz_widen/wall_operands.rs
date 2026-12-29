@@ -62,12 +62,21 @@ fn operands_node(plan: LogicalPlan, strings: bool) -> Result<Transformed<Logical
     for input in plan.inputs() {
         schema.merge(input.schema());
     }
+    let projection = matches!(plan, LogicalPlan::Projection(_));
+    let aggregate = matches!(plan, LogicalPlan::Aggregate(_));
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
+        let kept = hoisted_between(projection, aggregate, &expr, &schema);
         let rewritten = expr.transform_down_up(
             |node| Ok(staged(node, strings, &schema)),
-            |node| Ok(operand(node, strings, &schema)),
+            |node| {
+                Ok(if kept.as_ref() == Some(&node) {
+                    Transformed::no(node)
+                } else {
+                    operand(node, strings, &schema)
+                })
+            },
         )?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;
@@ -76,6 +85,34 @@ fn operands_node(plan: LogicalPlan, strings: bool) -> Result<Transformed<Logical
     } else {
         Ok(transformed)
     }
+}
+
+fn hoisted_between(
+    projection: bool,
+    aggregate: bool,
+    expr: &Expr,
+    schema: &DFSchema,
+) -> Option<Expr> {
+    let peeled = match expr {
+        Expr::Alias(alias) => alias.expr.as_ref(),
+        other => other,
+    };
+    let between = match peeled {
+        Expr::Between(_) if projection => peeled,
+        Expr::AggregateFunction(function) if aggregate => function.params.filter.as_deref()?,
+        _ => return None,
+    };
+    let Expr::Between(parts) = between else {
+        return None;
+    };
+    let strings = [parts.low.as_ref(), parts.high.as_ref()]
+        .into_iter()
+        .any(|bound| {
+            bound
+                .get_type(schema)
+                .is_ok_and(|bound| crate::spark_string_timestamp::is_string_type(&bound))
+        });
+    (!strings).then(|| between.clone())
 }
 
 fn operand(expr: Expr, strings: bool, schema: &DFSchema) -> Transformed<Expr> {

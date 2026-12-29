@@ -4,7 +4,7 @@ use datafusion::arrow::datatypes::{DataType, Field, TimeUnit};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::{Column, DFSchema, NullEquality, Result, ScalarValue};
-use datafusion::logical_expr::expr::{Between, Cast, ScalarFunction, TryCast};
+use datafusion::logical_expr::expr::{Between, Cast, InList, ScalarFunction, TryCast};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::{
     BinaryExpr, Distinct, Expr, ExprSchemable, Filter, Join, JoinType, LogicalPlan, Operator,
@@ -19,10 +19,13 @@ use wall_fold::Folds;
 
 mod wall_fold;
 pub mod wall_operands;
+mod wall_sources;
 
+#[derive(Clone, Copy)]
 struct Walls<'a> {
     schema: &'a DFSchema,
     folds: &'a Folds<'a>,
+    hoisted: bool,
 }
 
 #[derive(Debug, Default)]
@@ -40,7 +43,21 @@ impl AnalyzerRule for SparkNtzLtzWiden {
         let mut set_operations = false;
         let plan = plan
             .transform_up_with_subqueries(|node| {
-                let localized = localize_node(node, built_ntz, &folds)?;
+                let sourced = if built_ntz {
+                    let pushed = wall_sources::pushed_filter(node, &|plan| {
+                        localize_node(plan, built_ntz, &folds).data()
+                    })?;
+                    if pushed.transformed {
+                        return Ok(pushed);
+                    }
+                    wall_sources::merged_projection(pushed.data)?
+                } else {
+                    Transformed::no(node)
+                };
+                let merged = sourced.transformed;
+                let localized = localize_node(sourced.data, built_ntz, &folds)?;
+                let localized =
+                    Transformed::new_transformed(localized.data, localized.transformed || merged);
                 if !built_ntz {
                     return Ok(localized);
                 }
@@ -305,6 +322,37 @@ fn made_wall(instant: &Expr) -> Expr {
     crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(instant.clone(), false)
 }
 
+fn made_wall_source<'e>(wall: &'e Expr, schema: &DFSchema) -> Option<&'e Expr> {
+    let mut wall = wall;
+    while let Expr::Cast(cast) = wall {
+        if !cast
+            .expr
+            .get_type(schema)
+            .is_ok_and(|source| &source == cast.field.data_type())
+        {
+            return None;
+        }
+        wall = cast.expr.as_ref();
+    }
+    let Expr::ScalarFunction(function) = wall else {
+        return None;
+    };
+    if !matches!(
+        function.func.name(),
+        crate::timestamp_ntz_cast::TIMESTAMP_NTZ_CAST_NAME
+            | crate::timestamp_ntz_cast::TRY_TIMESTAMP_NTZ_CAST_NAME
+    ) {
+        return None;
+    }
+    let [source] = function.args.as_slice() else {
+        return None;
+    };
+    source
+        .get_type(schema)
+        .is_ok_and(|source| is_ltz_timestamp(&source))
+        .then_some(source)
+}
+
 fn compared(left: Expr, op: Operator, right: Expr) -> Expr {
     Expr::BinaryExpr(BinaryExpr::new(Box::new(left), op, Box::new(right)))
 }
@@ -353,22 +401,42 @@ fn judged(
     if !is_ltz_timestamp(&target) || !wall.any_column_refs() {
         return None;
     }
+    let source = made_wall_source(&wall, walls.schema)
+        .filter(|_| !walls.hoisted)
+        .cloned();
     let Some(value) = walls.folds.constant(other, walls.schema) else {
         if !is_instant_constant(other, walls.schema) {
             return None;
         }
+        let returned = match source {
+            Some(source) => ordered(source, other.clone()),
+            None => ordered(wall, made_wall(other)),
+        };
         return exact_walls(
-            ordered(wall, made_wall(other)),
+            returned,
             other,
             ordered(read.clone(), other.clone()),
             walls.schema,
         );
     };
     let (value, returned) = returning_wall(&value, &target, walls.folds)?;
-    Some(match returned {
-        Some(wall_literal) => ordered(wall, wall_literal),
-        None => ordered(read.clone(), Expr::Literal(value, None)),
+    Some(match (returned, source) {
+        (Some(_), Some(source)) => ordered(source, Expr::Literal(value, None)),
+        (Some(wall_literal), None) => ordered(wall, wall_literal),
+        (None, _) => ordered(read.clone(), Expr::Literal(value, None)),
     })
+}
+
+fn one_member_walls(in_list: &InList, walls: &Walls) -> Option<Expr> {
+    let [member] = in_list.list.as_slice() else {
+        return None;
+    };
+    if in_list.negated {
+        return None;
+    }
+    let wall = read_back_wall(&in_list.expr, walls.schema)?;
+    made_wall_source(&wall, walls.schema)?;
+    compared_walls(&in_list.expr, Operator::Eq, member, walls)
 }
 
 fn returning_wall(
@@ -409,6 +477,10 @@ fn between_walls(between: &Between, walls: &Walls) -> Option<Expr> {
     if between.expr.is_volatile() {
         return None;
     }
+    let walls = &Walls {
+        hoisted: true,
+        ..*walls
+    };
     let low = compared_walls(&between.expr, Operator::GtEq, &between.low, walls);
     let high = compared_walls(&between.expr, Operator::LtEq, &between.high, walls);
     if low.is_none() && high.is_none() {
@@ -630,6 +702,7 @@ fn localize_wall(expr: Expr, walls: &Walls) -> Transformed<Expr> {
         }) => subtracted_walls(left, right, schema),
         Expr::BinaryExpr(BinaryExpr { left, op, right }) => compared_walls(left, *op, right, walls),
         Expr::Between(between) => between_walls(between, walls),
+        Expr::InList(in_list) => one_member_walls(in_list, walls),
         _ => None,
     };
     match localized {
@@ -693,6 +766,7 @@ fn localize_node(
         let walls = Walls {
             schema: &schema,
             folds,
+            hoisted: false,
         };
         let rewritten = expr.transform_down_up(
             |node| shielded(node, localizes, &schema),

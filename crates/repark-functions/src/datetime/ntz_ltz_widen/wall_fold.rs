@@ -14,12 +14,17 @@ use datafusion::physical_expr::create_physical_expr;
 use crate::timestamp_ntz_cast::{TIMESTAMP_NTZ_CAST_NAME, TRY_TIMESTAMP_NTZ_CAST_NAME};
 use crate::zone_seam::{TRY_ZONE_SEAM_NAME, ZONE_SEAM_NAME};
 
-const SESSION_CALENDAR: [&str; 4] = [
+const SESSION_CALENDAR: [&str; 5] = [
     ZONE_SEAM_NAME,
     TRY_ZONE_SEAM_NAME,
     TIMESTAMP_NTZ_CAST_NAME,
     TRY_TIMESTAMP_NTZ_CAST_NAME,
+    "to_timestamp_ltz",
 ];
+
+pub(super) fn session_calendar(name: &str) -> bool {
+    SESSION_CALENDAR.contains(&name)
+}
 
 pub(crate) struct Folds<'a> {
     config: &'a ConfigOptions,
