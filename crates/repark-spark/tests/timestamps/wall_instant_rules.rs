@@ -57,7 +57,7 @@ fn rows() -> RecordBatch {
     .expect("rows")
 }
 
-async fn session(batches: Vec<(&str, RecordBatch)>) -> ReparkSession {
+fn session(batches: Vec<(&str, RecordBatch)>) -> ReparkSession {
     let session = ReparkSession::builder()
         .with_sql_dialect(Arc::new(SparkDialect))
         .with_extension(Arc::new(SparkExtension))
@@ -96,7 +96,7 @@ async fn ids(session: &ReparkSession, sql: &str) -> Vec<i32> {
 
 #[tokio::test]
 async fn a_between_judges_its_constant_bound_by_walls_and_its_column_bound_by_instants() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     assert_eq!(
         ids(
             &session,
@@ -117,7 +117,7 @@ async fn a_between_judges_its_constant_bound_by_walls_and_its_column_bound_by_in
 
 #[tokio::test]
 async fn instants_with_different_zone_spellings_stay_the_same_instants() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     assert_eq!(
         ids(
             &session,
@@ -138,7 +138,7 @@ async fn instants_with_different_zone_spellings_stay_the_same_instants() {
 
 #[tokio::test]
 async fn a_constant_spark_folds_is_compared_by_walls_when_it_comes_back() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     for constant in [
         "TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC'",
         "coalesce(TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC', l)",
@@ -170,7 +170,7 @@ async fn a_constant_spark_folds_is_compared_by_walls_when_it_comes_back() {
 
 #[tokio::test]
 async fn a_set_operation_of_a_wall_and_an_instant_answers_instants() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     let ltz = zoned("UTC");
     for (sql, expected) in [
         (
@@ -252,7 +252,7 @@ async fn away_from_the_gap_and_the_overlap_walls_and_instants_agree() {
         ],
     )
     .expect("walls");
-    let session = session(vec![("r", batch)]).await;
+    let session = session(vec![("r", batch)]);
     for constant in constants {
         let literal = format!("timestamp_seconds({constant})");
         for op in ["=", "<>", "<", "<=", ">", ">=", "<=>"] {
@@ -271,7 +271,7 @@ async fn away_from_the_gap_and_the_overlap_walls_and_instants_agree() {
 
 #[tokio::test]
 async fn a_constant_that_comes_back_reaches_the_scan_as_a_plain_wall_literal() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     let plan = session
         .sql("SELECT id FROM t WHERE n < TIMESTAMP_LTZ '2024-01-01 00:00:00 UTC'")
         .await
@@ -300,7 +300,7 @@ async fn a_null_wall_beside_an_instant_stays_null() {
         ],
     )
     .expect("nulls");
-    let session = session(vec![("u", batch)]).await;
+    let session = session(vec![("u", batch)]);
     let batches = collected(
         &session,
         "SELECT n = TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC' FROM u",
@@ -358,7 +358,7 @@ async fn instants_of(session: &ReparkSession, sql: &str) -> Vec<i64> {
 
 #[tokio::test]
 async fn a_keyword_cast_of_a_mixture_takes_the_wall_of_its_instant() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     let naive = DataType::Timestamp(TimeUnit::Microsecond, None);
     assert_eq!(
         walls_by_id(
@@ -380,7 +380,7 @@ async fn a_keyword_cast_of_a_mixture_takes_the_wall_of_its_instant() {
 
 #[tokio::test]
 async fn a_keyword_try_cast_of_text_is_a_wall() {
-    let session = session(vec![("u", texts())]).await;
+    let session = session(vec![("u", texts())]);
     let naive = DataType::Timestamp(TimeUnit::Microsecond, None);
     assert_eq!(
         walls_by_id(&session, "SELECT id, TRY_CAST(s AS TIMESTAMP) AS w FROM u").await,
@@ -407,7 +407,7 @@ async fn a_keyword_try_cast_of_text_is_a_wall() {
 
 #[tokio::test]
 async fn a_comparison_holding_to_timestamp_keeps_staging_road() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     assert_eq!(
         ids(
             &session,
@@ -430,7 +430,7 @@ async fn a_comparison_holding_to_timestamp_keeps_staging_road() {
 
 #[tokio::test]
 async fn a_set_operation_against_a_constant_compares_walls_where_spark_unwraps() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     let gap_instant = AFTER_GAP - 1_800_000_000;
     for (sql, expected) in [
         (
@@ -468,7 +468,7 @@ async fn a_set_operation_against_a_constant_compares_walls_where_spark_unwraps()
 
 #[tokio::test]
 async fn a_staged_comparison_reads_its_written_instant_cast_as_staging_did() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     assert_eq!(
         ids(
             &session,
@@ -482,7 +482,7 @@ async fn a_staged_comparison_reads_its_written_instant_cast_as_staging_did() {
 
 #[tokio::test]
 async fn a_numeric_cast_of_the_keyword_timestamp_is_refused_in_a_built_session() {
-    let session = session(vec![("t", rows())]).await;
+    let session = session(vec![("t", rows())]);
     for sql in [
         "SELECT CAST(TIMESTAMP '2024-11-03 01:30:00' AS DOUBLE) AS a",
         "SELECT CAST(CAST('2024-11-03 01:30:00' AS TIMESTAMP) AS BIGINT) AS a",
