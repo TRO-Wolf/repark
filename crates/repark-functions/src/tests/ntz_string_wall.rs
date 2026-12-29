@@ -243,3 +243,103 @@ async fn an_ntz_literal_beside_the_epoch_is_a_wall() {
     let column = first_column(&ctx, "SELECT __repark_timestamp_ntz__(-1) AS v").await;
     assert_eq!(ticks(&column), vec![Some(-1)]);
 }
+
+#[test]
+fn a_typed_timestamp_literal_is_an_instant_exactly_where_spark_reads_a_valid_zone() {
+    use crate::timestamp_ntz_cast::{TimestampLiteralText, timestamp_literal_text};
+    let kept = [
+        "2024-11-03 06:00:00",
+        "2024-11-03",
+        "2024-11-03T06:00:00",
+        "2024-11-03 06:00",
+        "now",
+        "today",
+        "epoch",
+        "T06:00:00Z",
+    ];
+    let instants = [
+        "2024-11-03 06:00:00 UTC",
+        "2024-11-03 06:00:00UTC",
+        "2024-11-03 06:00:00 GMT",
+        "2024-11-03 06:00:00 UT",
+        "2024-11-03 06:00:00Z",
+        "2024-11-03 06:00:00 Z",
+        "2024-11-03 06:00:00.123456Z",
+        "2024-11-03 06:00:00.5Z",
+        "2024-11-03T06:00:00Z",
+        "2024-11-03T06:00:00.123Z",
+        "2024-11-03 06:00:00+00:00",
+        "2024-11-03 06:00:00 +00:00",
+        "2024-11-03 06:00:00+05:30",
+        "2024-11-03 06:00:00 +05:30",
+        "2024-11-03 06:00:00-08:00",
+        "2024-11-03 06:00:00 -08:00",
+        "2024-11-03 06:00:00+0530",
+        "2024-11-03 06:00:00+05",
+        "2024-11-03 06:00:00+5",
+        "2024-11-03 06:00:00+05:30:15",
+        "2024-11-03T06:00:00+05:30",
+        "2024-11-03 06:00:00 GMT+05:30",
+        "2024-11-03 06:00:00 GMT-8",
+        "2024-11-03 06:00:00 UTC+01:00",
+        "2024-11-03 06:00:00 UT+01:00",
+        "2024-11-03 06:00:00GMT+05:30",
+        "2024-11-03 06:00:00 America/New_York",
+        "2024-11-03 06:00:00America/New_York",
+        "2024-11-03 06:00:00 Asia/Kolkata",
+        "2024-11-03 06:00:00 Etc/GMT+5",
+        "2024-11-03 06:00:00 EST",
+        "2024-11-03 06:00:00 PST",
+        "2024-11-03 06:00:00 IST",
+        "2024-11-03 06:00:00 CET",
+        "2024-11-03 06:00:00 JST",
+        "  2024-11-03 06:00:00 UTC  ",
+        "2024-11-03 06:00:00.123456 UTC",
+        "2024-11-03 06:00:00.123456+05:30",
+        "2024-11-03T06:00:00.5-03:30",
+    ];
+    let invalid_zones = [
+        ("2024-11-03 06:00:00 utc", "utc"),
+        ("2024-11-03 06:00:00z", "z"),
+        ("2024-11-03 06:00:00 america/new_york", "america/new_york"),
+        ("2024-11-03 06:00:00 Foo/Bar", "Foo/Bar"),
+        ("2024-11-03 06:00:00 XYZ", "XYZ"),
+        ("2024-11-03 06:00:00[UTC]", "[UTC]"),
+    ];
+    let unreadable = [
+        "2024-11-03 06:00 UTC",
+        "2024-11-03 UTC",
+        "2024-11-03Z",
+        "abc",
+        "",
+        "06:00:00",
+    ];
+    for text in kept {
+        assert_eq!(
+            timestamp_literal_text(text),
+            TimestampLiteralText::Kept,
+            "{text}"
+        );
+    }
+    for text in instants {
+        assert_eq!(
+            timestamp_literal_text(text),
+            TimestampLiteralText::Instant,
+            "{text}"
+        );
+    }
+    for (text, zone) in invalid_zones {
+        assert_eq!(
+            timestamp_literal_text(text),
+            TimestampLiteralText::InvalidZone(zone),
+            "{text}"
+        );
+    }
+    for text in unreadable {
+        assert_eq!(
+            timestamp_literal_text(text),
+            TimestampLiteralText::Unreadable,
+            "{text}"
+        );
+    }
+}

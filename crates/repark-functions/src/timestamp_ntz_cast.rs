@@ -49,6 +49,52 @@ pub fn timestamp_text_is_wall(text: &str) -> bool {
         .is_some_and(|parsed| parsed.zone.is_none())
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TimestampLiteralText<'text> {
+    Kept,
+    Instant,
+    InvalidZone(&'text str),
+    Unreadable,
+}
+
+const SPECIAL_TIMESTAMP_WORDS: [&str; 5] = ["epoch", "now", "today", "yesterday", "tomorrow"];
+
+#[must_use]
+pub fn timestamp_literal_text(text: &str) -> TimestampLiteralText<'_> {
+    let trimmed = text.trim_matches(|character: char| character <= ' ' || character == '\u{7f}');
+    let Some(parsed) = crate::spark_string_timestamp::grammar::parse_timestamp_string(text) else {
+        let first = trimmed.split(' ').next().unwrap_or("");
+        if SPECIAL_TIMESTAMP_WORDS
+            .iter()
+            .any(|word| first.eq_ignore_ascii_case(word))
+        {
+            return TimestampLiteralText::Kept;
+        }
+        return TimestampLiteralText::Unreadable;
+    };
+    if parsed.just_time {
+        return if parsed.zone.is_none() && !trimmed.starts_with(['T', 't']) {
+            TimestampLiteralText::Unreadable
+        } else {
+            TimestampLiteralText::Kept
+        };
+    }
+    match parsed.zone {
+        None => TimestampLiteralText::Kept,
+        Some(zone) if crate::spark_string_timestamp::zone::spark_zone_id(zone).is_some() => {
+            TimestampLiteralText::Instant
+        }
+        Some(zone) => {
+            TimestampLiteralText::InvalidZone(zone.trim_matches(|character: char| character <= ' '))
+        }
+    }
+}
+
+#[must_use]
+pub fn invalid_timestamp_literal_zone(zone: &str) -> DataFusionError {
+    crate::temporal_ctor::invalid_timezone(zone)
+}
+
 pub(crate) fn session_wall_cast(expr: Expr) -> Expr {
     session_wall_text(expr, false)
 }

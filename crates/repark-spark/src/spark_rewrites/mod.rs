@@ -473,11 +473,17 @@ fn parse_syntax_error(near: &str) -> DataFusionError {
 pub(crate) fn plan_keyword_regions(
     tokens: &[TokenWithSpan],
     sql: &str,
+    built: bool,
 ) -> Result<Vec<LiteralRegion>> {
     let mut regions = plan_drop_temporary_regions(tokens)?;
     regions.extend(timestamp_ltz_literal::plan_timestamp_ltz_literal_regions(
         tokens,
     ));
+    if built {
+        regions.extend(timestamp_ltz_literal::plan_built_timestamp_literal_regions(
+            tokens, sql,
+        )?);
+    }
     regions.extend(timestamp_ntz_literal::plan_timestamp_ntz_literal_regions(
         tokens, sql,
     )?);

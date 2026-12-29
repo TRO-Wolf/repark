@@ -48,6 +48,14 @@ def _ntz_session_fragment(sql: str, verbatim: bool) -> str:
     return sql if respelled is None else respelled
 
 
+def _expr_inner(sql: str, verbatim: bool) -> Any:
+    from repark.spark.session.timestamp_type import is_built_timestamp_ntz
+
+    return _native.PyColumn.sql(
+        _ntz_session_fragment(sql, verbatim), verbatim, is_built_timestamp_ntz()
+    )
+
+
 def _current_catalog_name() -> str:
     """Session current catalog, or the facade default when none is active."""
     session = _active_session()

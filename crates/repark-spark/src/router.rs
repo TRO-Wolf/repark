@@ -115,10 +115,10 @@ pub(crate) async fn execute_on_old_route<S: std::hash::BuildHasher>(
     }
     // Canonicalize once at the Spark SQL front door so later tokenizers cannot process escapes again.
     // Translate downstream parser locations back to the caller's SQL before returning an error.
-    let verbatim = write_options.effective_verbatim(ctx);
+    let (verbatim, built) = write_options.door_flags(ctx);
     let canonical = crate::alter_write_order::verbatim_write_order_sql(sql)
         .map_or_else(
-            || crate::spark_literals::canonicalize_verbatim(sql, verbatim),
+            || crate::spark_literals::canonicalize_session(sql, verbatim, built),
             Ok,
         )
         .map_err(|error| crate::show_table_extended::refusal_or(sql, error))?;
@@ -270,13 +270,14 @@ async fn execute_time_travelled(
     if let Some(original) = original_for_locations
         .and_then(|original| original_sql_for_locations(original, sql, sql_storage.as_ref()))
     {
-        let verbatim = write_options.effective_verbatim(ctx);
+        let (verbatim, built) = write_options.door_flags(ctx);
         result.map_err(|error| {
-            crate::spark_literals::translate_downstream_error_verbatim(
+            crate::spark_literals::translate_downstream_error_session(
                 original,
                 sql_storage.as_ref(),
                 error,
                 verbatim,
+                built,
             )
         })
     } else {

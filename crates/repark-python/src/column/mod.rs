@@ -39,10 +39,11 @@ pub use levels::PyColumn;
 use window::{OverSpec, build_over_expression};
 
 impl PyColumn {
-    async fn plan_sql_text(sql: &str, keep_verbatim: bool) -> PyResult<Expr> {
+    async fn plan_sql_text(sql: &str, keep_verbatim: bool, built: bool) -> PyResult<Expr> {
         repark_spark::refuse_sql_fragment(sql).map_err(crate::datafusion_to_py_err)?;
-        let canonical = repark_spark::spark_literals::canonicalize_verbatim(sql, keep_verbatim)
-            .map_err(crate::datafusion_to_py_err)?;
+        let canonical =
+            repark_spark::spark_literals::canonicalize_session(sql, keep_verbatim, built)
+                .map_err(crate::datafusion_to_py_err)?;
         let canonical = repark_core::minus_all_as_except_all(
             datafusion::config::Dialect::Databricks,
             canonical.as_ref(),
@@ -231,13 +232,14 @@ impl PyColumn {
     /// Returns `ParseException` for invalid SQL and `AnalysisException` for unresolved columns.
     /// This path bypasses the Spark SQL router, so it applies the parse-altitude valves here.
     #[staticmethod]
-    pub fn sql(sql: &str, keep_verbatim: bool) -> PyResult<Self> {
+    #[pyo3(signature = (sql, keep_verbatim, built = false))]
+    pub fn sql(sql: &str, keep_verbatim: bool, built: bool) -> PyResult<Self> {
         fenced!("Column.sql", {
             let grown = crate::deep_stack::sql_drive_grown(sql);
             let runtime = crate::session::shared_runtime()?;
             let expr = crate::deep_stack::block_on_grown_if(
                 &runtime,
-                Self::plan_sql_text(sql, keep_verbatim),
+                Self::plan_sql_text(sql, keep_verbatim, built),
                 grown,
             )?;
             Ok(Self::from_sql_text(expr))

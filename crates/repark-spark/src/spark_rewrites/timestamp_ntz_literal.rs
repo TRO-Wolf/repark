@@ -47,15 +47,31 @@ pub(crate) fn plan_timestamp_ntz_literal_regions(
 }
 
 fn invalid_literal(sql: &str, word: Location, end: Location, text: &str) -> DataFusionError {
+    invalid_typed_literal(sql, word, end, "TIMESTAMP_NTZ", text)
+}
+
+pub(super) fn invalid_typed_literal(
+    sql: &str,
+    word: Location,
+    end: Location,
+    kind: &str,
+    text: &str,
+) -> DataFusionError {
     DataFusionError::SQL(
         Box::new(ParserError::ParserError(invalid_literal_message(
-            sql, word, end, text,
+            sql, word, end, kind, text,
         ))),
         None,
     )
 }
 
-fn invalid_literal_message(sql: &str, word: Location, end: Location, text: &str) -> String {
+fn invalid_literal_message(
+    sql: &str,
+    word: Location,
+    end: Location,
+    kind: &str,
+    text: &str,
+) -> String {
     let starts = line_starts(sql);
     let offset = byte_offset(&starts, sql, word).unwrap_or(0);
     let end_offset = byte_offset(&starts, sql, end).unwrap_or(offset);
@@ -75,7 +91,7 @@ fn invalid_literal_message(sql: &str, word: Location, end: Location, text: &str)
         .map_or(0, |span| span.chars().count());
     let caret = format!("{}{}", " ".repeat(caret_pad), "^".repeat(width));
     format!(
-        "[INVALID_TYPED_LITERAL] The value of the typed literal \"TIMESTAMP_NTZ\" is invalid: \
+        "[INVALID_TYPED_LITERAL] The value of the typed literal \"{kind}\" is invalid: \
          '{text}'. SQLSTATE: 42604\n== SQL (line {line_number}, position {column}) \
          ==\n{shown}\n{caret}",
         line_number = word.line,

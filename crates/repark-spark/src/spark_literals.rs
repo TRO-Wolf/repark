@@ -15,6 +15,9 @@ use datafusion::sql::sqlparser::tokenizer::{Location, Token, TokenWithSpan, Toke
 mod unescape;
 
 pub mod built_fragment;
+pub use built_fragment::{
+    built_from_options, built_session, canonicalize_session, translate_downstream_error_session,
+};
 
 pub(crate) use unescape::unescape_spark_literal;
 
@@ -106,24 +109,7 @@ pub fn canonicalize(sql: &str) -> Result<Cow<'_, str>> {
 
 #[allow(clippy::missing_errors_doc)]
 pub fn canonicalize_verbatim(sql: &str, keep_verbatim: bool) -> Result<Cow<'_, str>> {
-    if !sql.as_bytes().contains(&b'\'')
-        && !sql.as_bytes().contains(&b'"')
-        && !sql.as_bytes().contains(&b'\\')
-        && !sql_may_have_numeric_suffix(sql)
-        && !sql_may_have_zero_x_hex(sql)
-        && !sql_may_have_drop_temporary(sql)
-        && !sql_may_have_fromless_delete(sql)
-        && !sql_may_have_wildcard_exclude(sql)
-        && !sql_may_have_insert_partition(sql)
-        && !crate::spark_rewrites::create_options::sql_may_have_create_options(sql)
-        && !crate::spark_rewrites::extract_field::sql_may_have_extract(sql)
-    {
-        return Ok(Cow::Borrowed(sql));
-    }
-    match canonical_rewrite(sql, keep_verbatim)? {
-        Some(rewrite) => Ok(Cow::Owned(rewrite.sql)),
-        None => Ok(Cow::Borrowed(sql)),
-    }
+    canonicalize_session(sql, keep_verbatim, false)
 }
 
 fn sql_may_have_insert_partition(sql: &str) -> bool {
@@ -207,17 +193,7 @@ pub fn translate_downstream_error_verbatim(
     error: DataFusionError,
     keep_verbatim: bool,
 ) -> DataFusionError {
-    let Ok(Some(planned)) = canonical_rewrite(original, keep_verbatim) else {
-        return error;
-    };
-    if planned.sql != canonical {
-        return error;
-    }
-    let rewrite = apply_regions(original, &planned.regions, true);
-    if rewrite.sql != canonical {
-        return error;
-    }
-    translate_parser_error(error, &rewrite)
+    translate_downstream_error_session(original, canonical, error, keep_verbatim, false)
 }
 
 fn translate_parser_error(error: DataFusionError, rewrite: &CanonicalRewrite) -> DataFusionError {
@@ -275,7 +251,11 @@ fn translate_datafusion_span(
     Some(DataFusionSpan::new(start.into(), end.into()))
 }
 
-fn canonical_rewrite(sql: &str, keep_verbatim: bool) -> Result<Option<CanonicalRewrite>> {
+fn canonical_rewrite(
+    sql: &str,
+    keep_verbatim: bool,
+    built: bool,
+) -> Result<Option<CanonicalRewrite>> {
     // `with_unescape(false)` keeps the raw between-quote text so this module applies Spark's rules.
     let tokens = Tokenizer::new(&SparkLexDialect(GenericDialect {}), sql)
         .with_unescape(false)
@@ -291,7 +271,9 @@ fn canonical_rewrite(sql: &str, keep_verbatim: bool) -> Result<Option<CanonicalR
         &tokens, sql,
     ));
     crate::spark_rewrites::refuse_fromless_delete(&tokens)?;
-    regions.extend(crate::spark_rewrites::plan_keyword_regions(&tokens, sql)?);
+    regions.extend(crate::spark_rewrites::plan_keyword_regions(
+        &tokens, sql, built,
+    )?);
     crate::spark_rewrites::refuse_wildcard_exclude(&tokens)?;
     regions.extend(crate::spark_rewrites::extract_field::plan_extract_field_regions(&tokens));
     crate::spark_rewrites::plan_struct_field_regions(&tokens, sql, &mut regions);

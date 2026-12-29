@@ -89,7 +89,7 @@ pub(crate) fn plan_error(text: String) -> DataFusionError {
     DataFusionError::Plan(text)
 }
 
-fn invalid_timezone(zone: &str) -> DataFusionError {
+pub(crate) fn invalid_timezone(zone: &str) -> DataFusionError {
     exec_error(format!(
         "[INVALID_TIMEZONE] The timezone: {zone} is invalid. The timezone must be either a \
          region-based zone ID or a zone offset. Region IDs must have the form 'area/city', such \

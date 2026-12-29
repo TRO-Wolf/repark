@@ -568,6 +568,7 @@ python/repark/tests/timestamps/test_ntz_1.py	5	1.805
 python/repark/tests/timestamps/test_ntz_7_verify.py	9	0.073
 python/repark/tests/timestamps/test_ntz_8_verify.py	9	0.431
 python/repark/tests/timestamps/test_ntz_9_verify.py	8	0.398
+python/repark/tests/timestamps/test_ntz_instant_constant_1.py	7	0
 python/repark/tests/timestamps/test_ntz_instant_wall_1.py	7	0
 python/repark/tests/timestamps/test_ntz_ltz_widening_1.py	4	0.288
 python/repark/tests/timestamps/test_ntz_store_doors_1.py	6	29.196
