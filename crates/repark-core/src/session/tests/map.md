@@ -411,6 +411,9 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   sentinel `-1.0`: empty-frame pin separates "fresh accumulator"/"aggregate default". Mutation:
   probing `accumulator` not `create_sliding_accumulator`,
   `a_retractable_aggregate_keeps_datafusions_sliding_accumulator` reds.
+- `window_moving.rs` — plans and answers of the moving-frame window through a session: a double
+  aggregate plans as the moving window, `max`, `min` and `count` plan as plain DataFusion does, and
+  the NULL, corr, wide-frame and bounded-execution cases answer.
 - `subquery.rs` — **DF-SUBQUERY-1:** plan-level pins for the three
   [../df_guards/subquery.rs](../df_guards/subquery.rs) rules — the scalar guard wraps a
   non-singleton subplan in `__repark_single_row` and leaves a zero-group `count(*)` aggregate
