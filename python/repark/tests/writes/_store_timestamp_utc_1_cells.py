@@ -89,7 +89,7 @@ def build_cells() -> dict[str, Cell]:
                         cells.append(Cell(zone, ansi, "ltz", door, source, target, value, False))
     for ansi in ANSI:
         for door in GAP_DOORS:
-            cells.append(Cell("ny", ansi, "ntz", door, "LTZ", "STRING", "gap", True))
+            cells.append(Cell("ny", ansi, "ntz", door, "LTZ", "STRING", "gap", False))
     return {cell_key(cell): cell for cell in cells}
 
 
