@@ -16007,7 +16007,14 @@ not re-scanning, and `WIN-SLIDE-FLOAT-1` measures where the two part company on 
 The fallback is by capability, not by name: a newly
 registered aggregate with no `retract_batch` gets it automatically
 (`crates/repark-core/src/session/tests/window_rescan.rs`).
-`FILTER (WHERE ...)` and `DISTINCT` ride through the re-scan and are pinned; the `IGNORE NULLS`
+`FILTER (WHERE ...)` rides through the re-scan and is pinned. `DISTINCT` rides through it only on
+the native door, and only where its answer is right: since WD1 (2026-12-29) the Spark door refuses
+every DISTINCT window aggregate by Spark's `DISTINCT_WINDOW_FUNCTION_UNSUPPORTED` through SQL,
+`F.expr` and `selectExpr` (the DataFrame API's `over()` drops the DISTINCT, so
+`F.count_distinct(c).over(w)` answers `count(c)`), and the native door refuses by name `sum`, `min`
+and two-argument `count` with DISTINCT over any frame but the whole partition, and the aggregates whose
+window ignores DISTINCT (`corr`, `covar_pop`, `covar_samp`, `regr_*`, `nth_value`,
+`approx_percentile_cont`) over every frame. The `IGNORE NULLS`
 flag DataFusion's SQL dialect accepts on an aggregate (Spark does not, outside
 `first` / `last` / `nth_value`) is carried into the accumulator's arguments unchanged. An empty
 frame answers a fresh accumulator's `evaluate()` (so `collect_list` answers `[]` and

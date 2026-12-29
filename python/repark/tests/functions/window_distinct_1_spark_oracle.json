@@ -1,0 +1,5109 @@
+{
+ "modes": {
+  "false": {
+   "api/countDistinct/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/countDistinct/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/countDistinct/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/countDistinct/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct_two/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct_two/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct_two/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct_two/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/fexpr": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/in_when": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/kept_approx_count_distinct/growing": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      3
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "api/kept_approx_count_distinct/moving": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "api/kept_approx_count_distinct/range": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      0
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "api/kept_approx_count_distinct/whole": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      11,
+      3
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "api/kept_collect_set/growing": {
+    "rows": [
+     [
+      1,
+      [
+       1
+      ]
+     ],
+     [
+      2,
+      [
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1
+      ]
+     ],
+     [
+      4,
+      [
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      6,
+      [
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      8,
+      [
+       7
+      ]
+     ],
+     [
+      9,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       7
+      ]
+     ],
+     [
+      11,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "api/kept_collect_set/moving": {
+    "rows": [
+     [
+      1,
+      [
+       1
+      ]
+     ],
+     [
+      2,
+      [
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1
+      ]
+     ],
+     [
+      4,
+      [
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       2
+      ]
+     ],
+     [
+      6,
+      [
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       2
+      ]
+     ],
+     [
+      8,
+      []
+     ],
+     [
+      9,
+      [
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       7
+      ]
+     ],
+     [
+      11,
+      [
+       5
+      ]
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "api/kept_collect_set/range": {
+    "rows": [
+     [
+      1,
+      [
+       1
+      ]
+     ],
+     [
+      2,
+      [
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1
+      ]
+     ],
+     [
+      4,
+      [
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       2
+      ]
+     ],
+     [
+      6,
+      [
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       2
+      ]
+     ],
+     [
+      8,
+      []
+     ],
+     [
+      9,
+      [
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       7
+      ]
+     ],
+     [
+      11,
+      []
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "api/kept_collect_set/whole": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      2,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      4,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      6,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      8,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      9,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      11,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "api/kept_group_count_distinct": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "api/kept_plain_window": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      14
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      7
+     ],
+     [
+      10,
+      7
+     ],
+     [
+      11,
+      5
+     ],
+     [
+      12,
+      12
+     ]
+    ]
+   },
+   "api/select_expr": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/with_column": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "cache/frame": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "cache/window_over_cache": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/cte": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/filter": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "edge/first_value_ignore_nulls": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/ignore_nulls": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "edge/in_expression": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/kept/approx_count_distinct": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "edge/kept/collect_set": {
+    "rows": [
+     [
+      1,
+      [
+       1
+      ]
+     ],
+     [
+      2,
+      [
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1
+      ]
+     ],
+     [
+      4,
+      [
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       2
+      ]
+     ],
+     [
+      6,
+      [
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       2
+      ]
+     ],
+     [
+      8,
+      []
+     ],
+     [
+      9,
+      [
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       7
+      ]
+     ],
+     [
+      11,
+      [
+       5
+      ]
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "edge/kept/global_count_distinct": {
+    "rows": [
+     [
+      0,
+      4
+     ]
+    ]
+   },
+   "edge/kept/group_sum_distinct": {
+    "rows": [
+     [
+      1,
+      8
+     ],
+     [
+      2,
+      12
+     ]
+    ]
+   },
+   "edge/kept/plain_min": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      7
+     ],
+     [
+      11,
+      5
+     ],
+     [
+      12,
+      5
+     ]
+    ]
+   },
+   "edge/kept/plain_sum": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      14
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      7
+     ],
+     [
+      10,
+      7
+     ],
+     [
+      11,
+      5
+     ],
+     [
+      12,
+      12
+     ]
+    ]
+   },
+   "edge/kept/select_distinct_window": {
+    "rows": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      26
+     ]
+    ]
+   },
+   "edge/kept/size_collect_set": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "edge/kept/window_over_distinct_aggregate": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   },
+   "edge/lag": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "edge/named_window": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/nth_value": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "edge/order_by": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/scalar_subquery": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/subquery": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "view/body": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "view/from_frame": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   }
+  },
+  "true": {
+   "api/countDistinct/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/countDistinct/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/countDistinct/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/countDistinct/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct_two/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct_two/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct_two/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/count_distinct_two/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/fexpr": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/in_when": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/kept_approx_count_distinct/growing": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      3
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "api/kept_approx_count_distinct/moving": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "api/kept_approx_count_distinct/range": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      0
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "api/kept_approx_count_distinct/whole": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      11,
+      3
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "api/kept_collect_set/growing": {
+    "rows": [
+     [
+      1,
+      [
+       1
+      ]
+     ],
+     [
+      2,
+      [
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1
+      ]
+     ],
+     [
+      4,
+      [
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      6,
+      [
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      8,
+      [
+       7
+      ]
+     ],
+     [
+      9,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       7
+      ]
+     ],
+     [
+      11,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "api/kept_collect_set/moving": {
+    "rows": [
+     [
+      1,
+      [
+       1
+      ]
+     ],
+     [
+      2,
+      [
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1
+      ]
+     ],
+     [
+      4,
+      [
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       2
+      ]
+     ],
+     [
+      6,
+      [
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       2
+      ]
+     ],
+     [
+      8,
+      []
+     ],
+     [
+      9,
+      [
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       7
+      ]
+     ],
+     [
+      11,
+      [
+       5
+      ]
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "api/kept_collect_set/range": {
+    "rows": [
+     [
+      1,
+      [
+       1
+      ]
+     ],
+     [
+      2,
+      [
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1
+      ]
+     ],
+     [
+      4,
+      [
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       2
+      ]
+     ],
+     [
+      6,
+      [
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       2
+      ]
+     ],
+     [
+      8,
+      []
+     ],
+     [
+      9,
+      [
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       7
+      ]
+     ],
+     [
+      11,
+      []
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "api/kept_collect_set/whole": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      2,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      4,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      6,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      8,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      9,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       5,
+       7
+      ]
+     ],
+     [
+      11,
+      [
+       1,
+       2,
+       5
+      ]
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "api/kept_group_count_distinct": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   },
+   "api/kept_plain_window": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      14
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      7
+     ],
+     [
+      10,
+      7
+     ],
+     [
+      11,
+      5
+     ],
+     [
+      12,
+      12
+     ]
+    ]
+   },
+   "api/select_expr": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/with_column": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "cache/frame": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "cache/window_over_cache": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/cte": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/filter": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "edge/first_value_ignore_nulls": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/ignore_nulls": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "edge/in_expression": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/kept/approx_count_distinct": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "edge/kept/collect_set": {
+    "rows": [
+     [
+      1,
+      [
+       1
+      ]
+     ],
+     [
+      2,
+      [
+       7
+      ]
+     ],
+     [
+      3,
+      [
+       1
+      ]
+     ],
+     [
+      4,
+      [
+       7
+      ]
+     ],
+     [
+      5,
+      [
+       2
+      ]
+     ],
+     [
+      6,
+      [
+       7
+      ]
+     ],
+     [
+      7,
+      [
+       2
+      ]
+     ],
+     [
+      8,
+      []
+     ],
+     [
+      9,
+      [
+       2,
+       5
+      ]
+     ],
+     [
+      10,
+      [
+       7
+      ]
+     ],
+     [
+      11,
+      [
+       5
+      ]
+     ],
+     [
+      12,
+      [
+       5,
+       7
+      ]
+     ]
+    ]
+   },
+   "edge/kept/global_count_distinct": {
+    "rows": [
+     [
+      0,
+      4
+     ]
+    ]
+   },
+   "edge/kept/group_sum_distinct": {
+    "rows": [
+     [
+      1,
+      8
+     ],
+     [
+      2,
+      12
+     ]
+    ]
+   },
+   "edge/kept/plain_min": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      7
+     ],
+     [
+      11,
+      5
+     ],
+     [
+      12,
+      5
+     ]
+    ]
+   },
+   "edge/kept/plain_sum": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      14
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      8,
+      null
+     ],
+     [
+      9,
+      7
+     ],
+     [
+      10,
+      7
+     ],
+     [
+      11,
+      5
+     ],
+     [
+      12,
+      12
+     ]
+    ]
+   },
+   "edge/kept/select_distinct_window": {
+    "rows": [
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      26
+     ]
+    ]
+   },
+   "edge/kept/size_collect_set": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      2
+     ]
+    ]
+   },
+   "edge/kept/window_over_distinct_aggregate": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   },
+   "edge/lag": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "edge/named_window": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/nth_value": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "edge/order_by": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/scalar_subquery": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "edge/subquery": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/approx_count_distinct/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/avg/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/collect_set/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/count_two/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/first_value/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/max/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/min/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "fexpr/sum/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/approx_count_distinct/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/avg/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/collect_set/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/count_two/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/first_value/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/max/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/min/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "selectexpr/sum/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/approx_count_distinct/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/avg/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/collect_set/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/count_two/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/first_value/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/max/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/min/vts/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/v/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vd/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/following": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "sql/sum/vdec/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "view/body": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "view/from_frame": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   }
+  }
+ },
+ "spark": "4.1.2"
+}

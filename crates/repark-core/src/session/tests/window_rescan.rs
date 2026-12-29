@@ -6,7 +6,7 @@ use datafusion::arrow::array::{
 use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, Float64Type, Schema};
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
-use datafusion::common::{Result as DataFusionResult, ScalarValue};
+use datafusion::common::{DataFusionError, Result as DataFusionResult, ScalarValue};
 use datafusion::logical_expr::function::{AccumulatorArgs, StateFieldsArgs};
 use datafusion::logical_expr::{
     Accumulator, AggregateUDF, AggregateUDFImpl, Expr, LogicalPlan, Signature, Volatility,
@@ -524,34 +524,40 @@ async fn a_frame_that_holds_no_row_answers_what_the_aggregate_answers_over_no_ro
     assert_spark_answers(
         "",
         "2 PRECEDING AND 1 PRECEDING",
-        &[
-            (
-                "sum(DISTINCT CAST(x AS BIGINT))",
-                [
-                    None,
-                    Some(1.0),
-                    None,
-                    Some(10.0),
-                    Some(21.0),
-                    None,
-                    Some(30.0),
-                ],
-            ),
-            (
-                "regr_count(x, x)",
-                [
-                    Some(0.0),
-                    Some(1.0),
-                    Some(0.0),
-                    Some(1.0),
-                    Some(2.0),
-                    Some(0.0),
-                    Some(1.0),
-                ],
-            ),
-        ],
+        &[(
+            "regr_count(x, x)",
+            [
+                Some(0.0),
+                Some(1.0),
+                Some(0.0),
+                Some(1.0),
+                Some(2.0),
+                Some(0.0),
+                Some(1.0),
+            ],
+        )],
     )
     .await;
+    let context = gap_context(8192).await;
+    let query = gap_query(
+        "sum(DISTINCT CAST(x AS BIGINT))",
+        "",
+        "2 PRECEDING AND 1 PRECEDING",
+    );
+    let refused = context
+        .sql(&query)
+        .await
+        .unwrap()
+        .collect()
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(refused.find_root(), DataFusionError::NotImplemented(message)
+        if message.starts_with(
+            "sum(DISTINCT ...) OVER (... RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING)"
+        )),
+        "{query}: {refused}"
+    );
 }
 
 async fn values_numbers(aggregate: &str, rows: &str) -> Vec<Option<f64>> {

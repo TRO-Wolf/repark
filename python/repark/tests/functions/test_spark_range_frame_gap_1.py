@@ -59,21 +59,19 @@ DECIMAL_ERROR = (
     "carrying NUMERIC_VALUE_OUT_OF_RANGE where Spark raises ArithmeticException carrying "
     "NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION, on the base as well"
 )
-NULL_ONLY_DISTINCT = (
-    "DataFusion's sliding distinct sum answers 0 over a frame whose rows are all NULL, where the "
-    "sum is NULL; older, on the base as well, also in ROWS frames and frames that hold the "
-    "current row"
-)
+NATIVE_REFUSED: dict[str, str] = {
+    f"native/sum_distinct.int/{frame}/{order}": (
+        "UnsupportedOperationException:This feature is not implemented: sum(DISTINCT ...) OVER "
+        f"(... {FRAMES[frame][0]}) is refused"
+    )
+    for frame in FRAMES
+    for order in ORDERS
+}
 DEPARTS: dict[str, str] = {
     **{
         f"sql/array_agg/{frame}/{order}": EMPTY_LIST
         for frame in ("before", "after")
         for order in ("asc", "desc")
-    },
-    **{
-        f"{door}/sum_distinct.int/{cell}": NULL_ONLY_DISTINCT
-        for door in ("sql", "native")
-        for cell in ("before/asc", "after/desc")
     },
     "zone/America/New_York/ts-days-before": CALENDAR_DAY,
     "zone/America/New_York/ts-days-refill": CALENDAR_DAY,
@@ -93,7 +91,7 @@ def _marks(key: str, mode: str = "") -> Any:
 
 def _reference(key: str) -> str:
     door, _, rest = key.partition("/")
-    if door not in ("sql", "native"):
+    if door != "native":
         return key
     fid, _, tail = rest.partition("/")
     return f"sql/{DISTINCT_TWINS.get(fid, fid)}/{tail}"
@@ -204,7 +202,7 @@ def test_spark_refuses_each_distinct_window_whose_values_are_distinct_in_every_g
         for group in {row["g"] for row in rows}:
             values = [row[column] for row in rows if row["g"] == group and row[column] is not None]
             assert len(values) == len(set(values)), (column, group)
-    twins = [key for key in KEYS if key.startswith("sql/") and _reference(key) != key]
+    twins = [key for key in KEYS if key.startswith("sql/") and key.split("/")[1] in DISTINCT_TWINS]
     assert len(twins) == len(DISTINCT_TWINS) * len(FRAMES) * len(ORDERS)
     for mode in ANSI_MODES:
         for key in twins:
@@ -219,6 +217,11 @@ def test_a_cell_answers_as_spark(found: dict[str, dict[str, Any]], mode: str, ke
 
 @pytest.mark.parametrize("key", NATIVE_CASES)
 def test_a_native_door_cell_answers_as_spark(native_found: dict[str, Any], key: str) -> None:
+    if key in NATIVE_REFUSED:
+        refused = native_found[key]
+        assert isinstance(refused, dict), (key, refused)
+        assert refused.get("error", "").startswith(NATIVE_REFUSED[key]), (key, refused)
+        return
     expected = SPARK["true"][_reference(key)]
     assert _close(native_found[key], expected), (key, native_found[key], expected)
 

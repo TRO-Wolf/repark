@@ -76,8 +76,18 @@ impl SqlDialect for SparkDialect {
     fn owns_minus_all_rewrite(&self) -> bool {
         true
     }
+
+    fn configure_analyzer_rules(
+        &self,
+        rules: Vec<std::sync::Arc<dyn datafusion::optimizer::AnalyzerRule + Send + Sync>>,
+    ) -> datafusion::error::Result<
+        Vec<std::sync::Arc<dyn datafusion::optimizer::AnalyzerRule + Send + Sync>>,
+    > {
+        distinct_window::insert_after_coercion(rules)
+    }
 }
 
+mod distinct_window;
 pub mod engine_shadow;
 
 #[cfg(test)]
