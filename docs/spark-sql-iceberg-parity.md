@@ -16043,7 +16043,7 @@ The fallback is by capability, not by name: a newly
 registered aggregate with no `retract_batch` gets it automatically
 (`crates/repark-core/src/session/tests/window_rescan.rs`).
 `FILTER (WHERE ...)` rides through the re-scan and is pinned. `DISTINCT` rides through it only on
-the native door, and only where its answer is right: since WD1 (2026-12-29) the Spark door refuses
+the native door, and only where its answer is right: since #1742 (2026-12-29) the Spark door refuses
 every DISTINCT window aggregate by Spark's `DISTINCT_WINDOW_FUNCTION_UNSUPPORTED` through SQL,
 `F.expr` and `selectExpr` (the DataFrame API's `over()` drops the DISTINCT, so
 `F.count_distinct(c).over(w)` answers `count(c)`), and the native door refuses by name `sum`, `min`

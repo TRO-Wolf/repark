@@ -47,8 +47,8 @@ and 5.6 at 10,000; a trade above 3 % is the owner's.
 - RePark answers where Spark refuses: `median` over a frame, an aggregate with FILTER and OVER, and a GROUPS
   frame. `count(DISTINCT x) OVER` answered too, and after #1719 so did three `sum(DISTINCT x)` cells over a DOUBLE
   that failed before with an execution error that names no refusal. A DISTINCT window's answer is not always right:
-  over a frame that rows leave, `sum(DISTINCT x)` over integers and `min(DISTINCT x)` answer wrong values (WD1,
-  2026-12-29). Since WD1 the Spark door refuses every DISTINCT window aggregate by Spark's
+  over a frame that rows leave, `sum(DISTINCT x)` over integers and `min(DISTINCT x)` answer wrong values (#1742,
+  2026-12-29). Since #1742 the Spark door refuses every DISTINCT window aggregate by Spark's
   `DISTINCT_WINDOW_FUNCTION_UNSUPPORTED` through SQL, `F.expr` and `selectExpr`; `F.count_distinct(c).over(w)` still
   answers, as `count(c)`.
 - RePark refuses 26 function expressions with OVER where Spark answers, most of them as an unresolved routine:
