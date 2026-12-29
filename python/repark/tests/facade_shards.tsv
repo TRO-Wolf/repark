@@ -293,6 +293,7 @@ python/repark/tests/iceberg/test_v3_statement_coverage.py	9	4.362
 python/repark/tests/iceberg/test_v3_upgrade.py	7	0.153
 python/repark/tests/iceberg/test_v3e3_fixtures.py	2	0.233
 python/repark/tests/iceberg/test_v3e4_refs_time_travel.py	3	0.139
+python/repark/tests/iceberg/test_view_read_same_bytes_1.py	7	4.140
 python/repark/tests/iceberg/test_zero_partition_merge_1.py	2	29.123
 python/repark/tests/io/test_applyinpandas.py	1	0.633
 python/repark/tests/io/test_applyinpandas_oracle.py	7	0.000
