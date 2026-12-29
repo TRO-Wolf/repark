@@ -36,7 +36,15 @@ impl BuildSidePolicy {
             join_type,
             JoinType::Left | JoinType::LeftSemi | JoinType::LeftAnti | JoinType::LeftMark
         );
-        if left_family && right_partitions > 1 {
+        let final_right_pass = matches!(
+            join_type,
+            JoinType::Right
+                | JoinType::Full
+                | JoinType::RightSemi
+                | JoinType::RightAnti
+                | JoinType::RightMark
+        );
+        if final_right_pass || (left_family && right_partitions > 1) {
             Self::RefuseFallback
         } else {
             Self::Spill
