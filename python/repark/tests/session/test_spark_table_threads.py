@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import gc
 import sys
 import threading
 from collections.abc import Callable, Iterator
@@ -611,3 +612,56 @@ def test_first_use_of_a_session_from_threads_keeps_every_conf_value_tombstone_an
         finally:
             fresh.stop()
     assert lost == []
+
+
+def _claim_from_a_thread_that_dies(session: ReparkSession, frame: Any) -> threading.Thread:
+    def claim() -> None:
+        held = threading.Lock()
+        held.acquire()
+        pending = session._alive_token.setdefault("catalog_frames_unpersisting", {})
+        pending[frame] = (threading.current_thread(), held)
+
+    claimant = threading.Thread(target=claim)
+    claimant.start()
+    claimant.join(_JOIN_SECONDS)
+    return claimant
+
+
+def test_is_cached_of_a_frame_claimed_by_a_thread_that_died_answers_as_with_no_claim(
+    table_session: ReparkSession,
+) -> None:
+    (frame,) = _stale_view_frames(table_session, 1, (0,))
+    claimant = _claim_from_a_thread_that_dies(table_session, frame)
+    answers: list[bool] = []
+
+    def ask() -> None:
+        answers.append(table_session.catalog.isCached("tv"))
+        answers.append(table_session.catalog.isCached("tv"))
+
+    asker = threading.Thread(target=ask, daemon=True)
+    asker.start()
+    asker.join(_JOIN_SECONDS)
+    hung = asker.is_alive()
+    table_session._alive_token.get("catalog_frames_unpersisting", {}).pop(frame, None)
+    assert claimant.is_alive() is False
+    assert hung is False
+    assert answers == [False, False]
+    assert frame.is_cached is False
+
+
+def test_short_lived_views_of_many_names_leave_a_bounded_registry_of_cached_frames(
+    table_session: ReparkSession,
+) -> None:
+    for number in range(600):
+        name = f"g{number}"
+        table_session.table("hc.ns.t").createOrReplaceTempView(name)
+        frame = table_session.table(name)
+        frame.cache()
+        frame.count()
+        frame.unpersist()
+        table_session.catalog.dropTempView(name)
+        del frame
+    gc.collect()
+    tables = table_session._alive_token.get("catalog_table_cached_frames") or {}
+    assert len(tables) < 200
+

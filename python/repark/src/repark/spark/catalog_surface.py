@@ -295,6 +295,9 @@ def _unpersist_stale(
 
     lock = _state_lock(token)
     pending = _token_slot(token, _UNPERSISTING_KEY, dict)
+    entry = pending.get(frame)
+    if entry is not None and _claimed_by_a_live_thread(lock, pending, frame, entry):
+        return
     claim = (threading.current_thread(), threading.Lock())
     claim[1].acquire()
     claimed = False
@@ -341,16 +344,18 @@ def _claim_to_await(
         return None
     held = None
     for frame, entry in claims:
-        owner, claim = entry
-        if id(frame) not in wanted:
-            continue
-        if owner.is_alive():
-            held = claim
-            continue
-        with lock:
-            if pending.get(frame) is entry:
-                del pending[frame]
+        if id(frame) in wanted and _claimed_by_a_live_thread(lock, pending, frame, entry):
+            held = entry[1]
     return held
+
+
+def _claimed_by_a_live_thread(lock: Any, pending: dict[Any, Any], frame: Any, entry: Any) -> bool:
+    if entry[0].is_alive():
+        return True
+    with lock:
+        if pending.get(frame) is entry:
+            del pending[frame]
+    return False
 
 
 def _pop_cached_entry(
