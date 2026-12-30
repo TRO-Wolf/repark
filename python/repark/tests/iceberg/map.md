@@ -4,7 +4,7 @@
 
 Iceberg table format: catalogs, namespaces, DDL, schema evolution, metadata tables and columns, time travel, branches, tags, maintenance procedures, views, scans, pruning, format v3 (deletion vectors, row lineage, upgrade).
 
-Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live in [../map.md](../map.md) "Layout".
+Part of FACADE-TESTS-LAYOUT-1 (2026-10-19); its rules are in [../map.md](../map.md) "Layout".
 
 ## Contents
 
@@ -22,13 +22,13 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_ice_column_reorder_1_truth.json](test_ice_column_reorder_1_truth.json) — Recorded truth read by `test_ice_column_reorder_1.py`; re-derived by `_record_ice_column_reorder_1.py`.
 - [test_ice_count_fold_1.py](test_ice_count_fold_1.py) — ICE-COUNT-FOLD-1 — count(*) folds from Iceberg statistics with names and types unchanged.
 - [test_ice_ddl_alter_2.py](test_ice_ddl_alter_2.py) — Facade pins for `ALTER COLUMN … COMMENT`.
-- [test_ice_ddl_clauses_1.py](test_ice_ddl_clauses_1.py) — IPI-26 + IPI-27 round 1 — the two silent rewrite bugs in the Spark door.
+- [test_ice_ddl_clauses_1.py](test_ice_ddl_clauses_1.py) — IPI-26 + IPI-27 round 1 — two silent rewrite bugs in the Spark door.
 - [test_ice_drop_ns_1.py](test_ice_drop_ns_1.py) — ICE-DROP-NS-1 — ``DROP NAMESPACE`` on a non-empty namespace refuses like Spark.
 - [test_ice_error_conditions_1.py](test_ice_error_conditions_1.py) — ICE-ERROR-CONDITIONS-1: the `[CONDITION]` and SQLSTATE parsers that attach Spark error conditions to engine errors.
 - [test_ice_hadoop_vn_1.py](test_ice_hadoop_vn_1.py) — ICE-HADOOP-VN-1 — a stale Hadoop `vN` writer raises loud and loses nothing.
-- [test_ice_idless_struct_1.py](test_ice_idless_struct_1.py), [test_ice_idless_late_file_1.py](test_ice_idless_late_file_1.py) — ICE-NESTED-DDL-1 / RP-64 — an id-less Parquet file reads struct children by id (shapes a–i, two filter pins); fix round 1: a late id-less file reads values (pins j–o, control n), red on `ee592dcf`, green on `56ff5545`.
+- [test_ice_idless_struct_1.py](test_ice_idless_struct_1.py), [test_ice_idless_late_file_1.py](test_ice_idless_late_file_1.py) — ICE-NESTED-DDL-1 / RP-64 — an id-less Parquet file reads struct children by id (shapes a–i, two filter pins); fix 1: a late id-less file reads values (pins j–o, control n), red on `ee592dcf`, green on `56ff5545`.
 - [test_ice_idless_toplevel_1.py](test_ice_idless_toplevel_1.py) — RP-65 — an unmapped id-less top-level string/binary pair reads, answers null tests, `!=` and prefixes, refuses `=` and `>`.
-- [test_ice_metadata_cols_1.py](test_ice_metadata_cols_1.py) — IPI-20 PR-1 — the Spark door serves the metadata columns ``_file`` … ``_deleted``.
+- [test_ice_metadata_cols_1.py](test_ice_metadata_cols_1.py) — IPI-20 PR-1 — the Spark door serves metadata columns ``_file`` … ``_deleted``.
 - [test_ice_mixed_case_1.py](test_ice_mixed_case_1.py) — ICE-MIXED-CASE-1 — the Spark door resolves mixed-case columns case-insensitively.
 - [test_ice_mt_as_of_1.py](test_ice_mt_as_of_1.py) — xo55-mt R1 — the Spark door serves ``VERSION AS OF`` on Iceberg metadata tables.
 - [test_ice_mt_describe_1.py](test_ice_mt_describe_1.py) — md-r1 — DESCRIBE on an Iceberg metadata table answers one row per column.
@@ -50,7 +50,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_ice_system_functions_1.py](test_ice_system_functions_1.py) — IPI-29 system functions rounds 1-3 — the catalog-qualified system-function pins.
 - [test_ice_tt_resolve_1.py](test_ice_tt_resolve_1.py) — ICE-TT-RESOLVE-1 — Spark's time-travel resolution on every door.
 - [test_ice_tt_resolve_1_tt2.py](test_ice_tt_resolve_1_tt2.py) — ICE-TT-RESOLVE-1 TT2 critic cells — offline pins on the two-snapshot shape.
-- [test_ice_typed_partition_refusals.py](test_ice_typed_partition_refusals.py) — D-X-PARTITIONED-COLDEF refusals beside `test_ice_ddl_alter_2.py` (kept under the 1000-line cap).
+- [test_ice_typed_partition_refusals.py](test_ice_typed_partition_refusals.py) — D-X-PARTITIONED-COLDEF refusals beside `test_ice_ddl_alter_2.py` (under the 1000-line cap).
 - [test_ice_views_1.py](test_ice_views_1.py) — IPI-40 views PR1 battery — the catalog door and the read path.
 - [test_ice_views_2_describe.py](test_ice_views_2_describe.py) — IPI-40 views PR2 battery — DESCRIBE on an Iceberg view.
 - [test_ice_views_3_alter.py](test_ice_views_3_alter.py) — IPI-40 views PR3 battery — ALTER VIEW on an Iceberg view.
@@ -59,7 +59,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_ice_views_6_temp.py](test_ice_views_6_temp.py) — IPI-40 views PR6a1 battery — SQL ``CREATE [OR REPLACE] TEMPORARY VIEW``.
 - [test_ice_views_6_temp_errors.py](test_ice_views_6_temp_errors.py) — IPI-40 views PR6 error-path battery — every temp-view refusal, complete text.
 - [test_iceberg_hygiene.py](test_iceberg_hygiene.py) — R-ICEBERG-HYGIENE oracles — column-def CREATE + ref DDL time-travel pins.
-- [test_iceberg_load_path.py](test_iceberg_load_path.py) — R-DF-LOAD-PATH / R-DF-LOAD-METADATA-JSON — ``format("iceberg").load(<path>)`` reads. Hadoop hint pins (2026-10-28, 10-29): after a committed `DELETE` on `type=hadoop`, a stale hint or gzip-named newer metadata reads the newest rows (ICE-HADOOP-GZIP-METADATA-1, ICE-HADOOP-HINT-WINDOW-1). Merge facts: the sidecar.
+- [test_iceberg_load_path.py](test_iceberg_load_path.py) — R-DF-LOAD-PATH / R-DF-LOAD-METADATA-JSON — ``format("iceberg").load(<path>)`` reads. Hadoop hint pins (2026-10-28/29): after a committed `DELETE` on `type=hadoop`, a stale hint or gzip-named newer metadata reads the newest rows (ICE-HADOOP-GZIP-METADATA-1, ICE-HADOOP-HINT-WINDOW-1). Merge facts: the sidecar.
 - [test_local_drop_recreate_stale_write_1.py](test_local_drop_recreate_stale_write_1.py) — LOCAL-DROP-RECREATE-STALE-WRITE-1 — a Hadoop drop and recreate reads and writes the new table, three reads a cell; live Spark reads the six wrong-write rows.
 - [test_maintenance_call.py](test_maintenance_call.py) — R-MAINTENANCE-CALL oracle — Spark ``CALL catalog.system.<proc>(…)``.
 - [test_maintenance_policy_1.py](test_maintenance_policy_1.py) — `run_maintenance` policy surface: dry-run default, override kwargs, refusal without a policy.
@@ -81,7 +81,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_time_travel.py](test_time_travel.py) — Oracle — snapshot / timestamp / branch / tag reads.
 - [test_u11_edge_partition_field.py](test_u11_edge_partition_field.py) — E-CASE-PARTITION-FIELD facade pins: partition sources bind case-sensitively.
 - [test_u5_alter_ddl.py](test_u5_alter_ddl.py) — nested struct/list/map-value TYPE promotions read the current Iceberg metadata file and the SQL DESCRIBE type.
-- [test_v3_cow_dml.py](test_v3_cow_dml.py) — V3 facade `.sql()` v3 DML pins: UPDATE, sequential COW DELETE, and MERGE keep `_row_id`.
+- [test_v3_cow_dml.py](test_v3_cow_dml.py) — V3 facade `.sql()` DML pins: UPDATE, sequential COW DELETE, and MERGE keep `_row_id`.
 - [test_v3_create_opt_in.py](test_v3_create_opt_in.py) — V3-2: CREATE/CTAS format-version=3 behind ``repark.sql.allowCreateFormatVersion3``.
 - [test_update_schema_batch_mismatch_1.py](test_update_schema_batch_mismatch_1.py) — UPDATE-SCHEMA-BATCH-MISMATCH-1: a two-file `UPDATE` answers in any batch order; [test_zero_partition_merge_1.py](test_zero_partition_merge_1.py) — ZERO-PARTITION-MERGE-1: two zero partitions, 19 doors, summary count; live = Spark's.
 - [test_v3_dv_compaction.py](test_v3_dv_compaction.py) — V3-5: facade rewrite_data_files drops in-scope v3 deletion vectors.
@@ -95,6 +95,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_v3_upgrade.py](test_v3_upgrade.py) — V3-10: in-place v2 to v3 upgrade through ALTER TABLE on the facade door.
 - [test_v3e3_fixtures.py](test_v3e3_fixtures.py) — V3E-3: facade reads of Spark-written partitioned v3 DV and equality-delete fixtures.
 - [test_v3e4_refs_time_travel.py](test_v3e4_refs_time_travel.py) — V3E-4: facade refs, time travel over DVs, expire/orphans on format-v3.
+- [test_view_read_same_bytes_1.py](test_view_read_same_bytes_1.py) — multi-process pin: an unordered window through every view road over an Iceberg table answers the direct read in each fresh process.
 - [_record_branch_ops_1.py](_record_branch_ops_1.py) — Spark oracle recorder for ICE-BRANCH-OPS-1.
 - [_record_ice_column_reorder_1.py](_record_ice_column_reorder_1.py) — Record the ICE-COLUMN-REORDER-1 Spark oracle into test_ice_column_reorder_1_truth.json.
 - [_record_ice_drop_ns_1_oracle.py](_record_ice_drop_ns_1_oracle.py) — Record or re-check the ICE-DROP-NS-1 Spark oracle cells, live PySpark 4.1.2.
@@ -116,35 +117,35 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [_v3_statement_coverage_repark.py](_v3_statement_coverage_repark.py) — V3-COV measured matrix — the repark half, recorded 2026-09-03.
 - [_v3_statement_coverage_spark.py](_v3_statement_coverage_spark.py) — V3-COV measured matrix — the live Spark 4.1.2 + Iceberg 1.11.0 half, recorded 2026-09-03.
 - [branch_ops_1_truth.json](branch_ops_1_truth.json) — Recorded truth read by `test_ice_branch_ops_1.py`.
-- [ice_catalog_session_1_oracle.json](ice_catalog_session_1_oracle.json) — Recorded Spark oracle (11 cells) read by `test_ice_catalog_session_1.py`.
-- [ice_changelog_1_spark_oracle.json](ice_changelog_1_spark_oracle.json) — Recorded Spark oracle read by `test_ice_changelog_1.py`.
-- [ice_drop_ns_1_spark_oracle.json](ice_drop_ns_1_spark_oracle.json) — Recorded Spark oracle read by `test_ice_drop_ns_1.py`; re-derived by `_record_ice_drop_ns_1_oracle.py`.
-- [ice_hadoop_vn_1_spark_oracle.json](ice_hadoop_vn_1_spark_oracle.json) — Recorded Spark oracle read by `test_ice_hadoop_vn_1.py`; re-derived by `_record_ice_hadoop_vn_1.py`.
-- [ice_mixed_case_1_spark_oracle.json](ice_mixed_case_1_spark_oracle.json) — Recorded Spark oracle (21 cells) read by `test_ice_mixed_case_1.py`; re-derived by `_record_ice_mixed_case_1.py`.
-- [ice_nan_pushdown_1_oracle.json](ice_nan_pushdown_1_oracle.json) — Recorded Spark oracle read by `test_ice_nan_pushdown_1.py`; re-derived by `_record_ice_nan_pushdown_1.py`.
-- [ice_procs_route_1_spark_oracle.json](ice_procs_route_1_spark_oracle.json) — Recorded Spark oracle read by `test_ice_procs_route_1.py`; re-derived by `_record_ice_procs_route_1_oracle.py`.
-- [ice_rdf_options_1_spark_oracle.json](ice_rdf_options_1_spark_oracle.json) — Recorded Spark oracle read by `test_ice_rdf_options_1.py`; re-derived by `_record_rdf_options_1_oracle.py`.
+- [ice_catalog_session_1_oracle.json](ice_catalog_session_1_oracle.json) — Recorded Spark oracle (11 cells) for `test_ice_catalog_session_1.py`.
+- [ice_changelog_1_spark_oracle.json](ice_changelog_1_spark_oracle.json) — Recorded Spark oracle for `test_ice_changelog_1.py`.
+- [ice_drop_ns_1_spark_oracle.json](ice_drop_ns_1_spark_oracle.json) — Recorded Spark oracle for `test_ice_drop_ns_1.py`; re-derived by `_record_ice_drop_ns_1_oracle.py`.
+- [ice_hadoop_vn_1_spark_oracle.json](ice_hadoop_vn_1_spark_oracle.json) — Recorded Spark oracle for `test_ice_hadoop_vn_1.py`; re-derived by `_record_ice_hadoop_vn_1.py`.
+- [ice_mixed_case_1_spark_oracle.json](ice_mixed_case_1_spark_oracle.json) — Recorded Spark oracle (21 cells) for `test_ice_mixed_case_1.py`; re-derived by `_record_ice_mixed_case_1.py`.
+- [ice_nan_pushdown_1_oracle.json](ice_nan_pushdown_1_oracle.json) — Recorded Spark oracle for `test_ice_nan_pushdown_1.py`; re-derived by `_record_ice_nan_pushdown_1.py`.
+- [ice_procs_route_1_spark_oracle.json](ice_procs_route_1_spark_oracle.json) — Recorded Spark oracle for `test_ice_procs_route_1.py`; re-derived by `_record_ice_procs_route_1_oracle.py`.
+- [ice_rdf_options_1_spark_oracle.json](ice_rdf_options_1_spark_oracle.json) — Recorded Spark oracle for `test_ice_rdf_options_1.py`; re-derived by `_record_rdf_options_1_oracle.py`.
 - [ice_rdf_sort_parse_1_spark_oracle.json](ice_rdf_sort_parse_1_spark_oracle.json) — Recorded Spark oracle for `test_ice_rdf_sort_parse_1.py`; re-derived by `_record_ice_rdf_sort_parse_1_oracle.py`.
 - [ice_replace_columns_1_spark_oracle.json](ice_replace_columns_1_spark_oracle.json) — Recorded Spark oracle (34 cells) for `test_ice_replace_columns_1.py`; re-derived by `_record_ice_replace_columns_1_oracle.py`.
-- [ice_rm_deletes_1_spark_oracle.json](ice_rm_deletes_1_spark_oracle.json) and [ice_rm_deletes_1_spark_oracle2.json](ice_rm_deletes_1_spark_oracle2.json) — Recorded Spark oracles read by `test_ice_rm_deletes_1.py`.
+- [ice_rm_deletes_1_spark_oracle.json](ice_rm_deletes_1_spark_oracle.json) and [ice_rm_deletes_1_spark_oracle2.json](ice_rm_deletes_1_spark_oracle2.json) — Recorded Spark oracles for `test_ice_rm_deletes_1.py`.
 - [ice_tt_resolve_1_spark_oracle.json](ice_tt_resolve_1_spark_oracle.json) — Recorded Spark oracle (115 cells) for `test_ice_tt_resolve_1.py`, `test_ice_tt_resolve_1_tt2.py`; re-derived by `_record_ice_tt_resolve_1_oracle.py`.
-- [rp32_rdf_cow_bytes_spark_oracle.json](rp32_rdf_cow_bytes_spark_oracle.json) — Recorded Spark oracle (6 cells), kept for the record (no test loads it); re-derived by `_record_rp32_rdf_cow_bytes.py`.
-- [v3_multiarg_1_spark_oracle.json](v3_multiarg_1_spark_oracle.json) — Recorded Spark oracle read by `test_v3_multiarg_1.py`; re-derived by `_record_v3_multiarg_1.py`.
+- [rp32_rdf_cow_bytes_spark_oracle.json](rp32_rdf_cow_bytes_spark_oracle.json) — Recorded Spark oracle (6 cells), kept on record (no test loads it); re-derived by `_record_rp32_rdf_cow_bytes.py`.
+- [v3_multiarg_1_spark_oracle.json](v3_multiarg_1_spark_oracle.json) — Recorded Spark oracle for `test_v3_multiarg_1.py`; re-derived by `_record_v3_multiarg_1.py`.
 
 ## Path expressions
 
-The move put every file here one level below the old flat directory. These files had a path expression repointed in the same unit and no other line changed ("new path": names its own or a sibling's new path in a docstring or recorded string):
+The move put every file one level below the old flat directory. Files below had a path expression repointed in the same unit, no other line changed ("new path": its own or a sibling's, in a docstring or recorded string):
 
 | file | change |
 |---|---|
-| `_record_branch_ops_1.py`, `_record_ice_drop_ns_1_oracle.py`, `_record_ice_procs_route_1_oracle.py`, `_record_ice_replace_columns_1_oracle.py`, `_record_ice_tt_resolve_1_oracle.py`, `_record_v3_multiarg_1.py` | new path; puts the tests root on `sys.path` when run as a script. |
-| `_record_ice_column_reorder_1.py` | its usage block sets `PYTHONPATH=python/repark/tests` for the root-helper import; new path. |
-| `_record_ice_hadoop_vn_1.py` | new path; puts the tests root on `sys.path` when run as a script; anchors gain one level (`parents[N]` to `parents[N+1]`). |
-| `_record_ice_mixed_case_1.py`, `test_ice_mixed_case_1.py` | new path; anchors gain one level (`parents[N]` to `parents[N+1]`). |
-| `_record_ice_nan_pushdown_1.py`, `_record_ice_page_prune_1.py`, `test_ice_nan_pushdown_1.py`, `test_ice_page_prune_1.py` | reads the root `fixtures/` one level up. Recorders: new path; the second sets `PYTHONPATH`. |
-| `_record_ice_promote_read_1.py` | puts the tests root on `sys.path` when run as a script; anchors gain one level (`parents[N]` to `parents[N+1]`). |
+| `_record_branch_ops_1.py`, `_record_ice_drop_ns_1_oracle.py`, `_record_ice_procs_route_1_oracle.py`, `_record_ice_replace_columns_1_oracle.py`, `_record_ice_tt_resolve_1_oracle.py`, `_record_v3_multiarg_1.py` | new path; tests root on `sys.path` when run as a script. |
+| `_record_ice_column_reorder_1.py` | its usage sets `PYTHONPATH=python/repark/tests` for the root-helper import; new path. |
+| `_record_ice_hadoop_vn_1.py` | new path; tests root on `sys.path` when run as a script; anchors `parents[N]` to `parents[N+1]`. |
+| `_record_ice_mixed_case_1.py`, `test_ice_mixed_case_1.py` | new path; anchors `parents[N]` to `parents[N+1]`. |
+| `_record_ice_nan_pushdown_1.py`, `_record_ice_page_prune_1.py`, `test_ice_nan_pushdown_1.py`, `test_ice_page_prune_1.py` | reads root `fixtures/` one level up. Recorders: new path; the second sets `PYTHONPATH`. |
+| `_record_ice_promote_read_1.py` | tests root on `sys.path` when run as a script; anchors `parents[N]` to `parents[N+1]`. |
 | `_record_ice_rdf_sort_parse_1_oracle.py` | new path. |
-| `_record_rdf_options_1_oracle.py`, `test_ice_hadoop_vn_1.py`, `_record_ice_nested_evo_1.py`, `test_mw8_runbook.py`, `test_rp3_c009_write_default.py`, `test_rp4_c004_to_branch.py`, `test_sql_harden_cutover.py`, `test_v3_lineage_columns.py`, `test_v3_live_oracle.py`, `test_v3e3_fixtures.py`, `test_v3e4_refs_time_travel.py` | anchors gain one level (`parents[N]` to `parents[N+1]`). |
+| `_record_rdf_options_1_oracle.py`, `test_ice_hadoop_vn_1.py`, `_record_ice_nested_evo_1.py`, `test_mw8_runbook.py`, `test_rp3_c009_write_default.py`, `test_rp4_c004_to_branch.py`, `test_sql_harden_cutover.py`, `test_v3_lineage_columns.py`, `test_v3_live_oracle.py`, `test_v3e3_fixtures.py`, `test_v3e4_refs_time_travel.py` | anchors `parents[N]` to `parents[N+1]`. |
 
 ## Pointers
 

@@ -367,7 +367,7 @@ async fn cached(session: &ReparkSession) {
         .unwrap_or_else(|error| panic!("c4: {error}"));
 }
 
-async fn run(session: &ReparkSession, sql: &str) {
+pub(super) async fn run(session: &ReparkSession, sql: &str) {
     session
         .sql(sql)
         .await
@@ -377,7 +377,7 @@ async fn run(session: &ReparkSession, sql: &str) {
         .unwrap_or_else(|error| panic!("{sql}: {error}"));
 }
 
-async fn created(session: &ReparkSession, root: &Path, name: &str) {
+pub(super) async fn created(session: &ReparkSession, root: &Path, name: &str) {
     let handle = session
         .catalogs_snapshot()
         .get("ice")

@@ -346,3 +346,157 @@ async fn the_cache_holds_its_rows_in_the_order_of_its_input_partitions() {
         );
     }
 }
+
+#[derive(Debug)]
+struct StealWatch {
+    batches: Vec<RecordBatch>,
+    properties: Arc<datafusion::physical_plan::PlanProperties>,
+    seen: Arc<std::sync::Mutex<Vec<bool>>>,
+}
+
+impl datafusion::physical_plan::DisplayAs for StealWatch {
+    fn fmt_as(
+        &self,
+        _: datafusion::physical_plan::DisplayFormatType,
+        formatter: &mut std::fmt::Formatter,
+    ) -> std::fmt::Result {
+        write!(formatter, "StealWatch")
+    }
+}
+
+impl ExecutionPlan for StealWatch {
+    fn name(&self) -> &'static str {
+        "StealWatch"
+    }
+
+    fn properties(&self) -> &Arc<datafusion::physical_plan::PlanProperties> {
+        &self.properties
+    }
+
+    fn children(&self) -> Vec<&Arc<dyn ExecutionPlan>> {
+        Vec::new()
+    }
+
+    fn with_new_children(
+        self: Arc<Self>,
+        _: Vec<Arc<dyn ExecutionPlan>>,
+    ) -> datafusion::error::Result<Arc<dyn ExecutionPlan>> {
+        Ok(self)
+    }
+
+    fn execute(
+        &self,
+        partition: usize,
+        context: Arc<TaskContext>,
+    ) -> datafusion::error::Result<datafusion::execution::SendableRecordBatchStream> {
+        self.seen.lock().expect("the watch records").push(
+            context
+                .session_config()
+                .options()
+                .execution
+                .enable_file_stream_work_stealing,
+        );
+        let batch = self.batches[partition].clone();
+        Ok(Box::pin(
+            datafusion::physical_plan::stream::RecordBatchStreamAdapter::new(
+                batch.schema(),
+                futures::stream::iter([Ok(batch)]),
+            ),
+        ))
+    }
+}
+
+#[derive(Debug)]
+struct StealWatchTable {
+    schema: arrow::datatypes::SchemaRef,
+    batches: Vec<RecordBatch>,
+    seen: Arc<std::sync::Mutex<Vec<bool>>>,
+}
+
+#[async_trait::async_trait]
+impl datafusion::catalog::TableProvider for StealWatchTable {
+    fn schema(&self) -> arrow::datatypes::SchemaRef {
+        Arc::clone(&self.schema)
+    }
+
+    fn table_type(&self) -> datafusion::logical_expr::TableType {
+        datafusion::logical_expr::TableType::Base
+    }
+
+    async fn scan(
+        &self,
+        _: &dyn datafusion::catalog::Session,
+        _: Option<&Vec<usize>>,
+        _: &[datafusion::logical_expr::Expr],
+        _: Option<usize>,
+    ) -> datafusion::error::Result<Arc<dyn ExecutionPlan>> {
+        let properties = datafusion::physical_plan::PlanProperties::new(
+            datafusion::physical_expr::EquivalenceProperties::new(Arc::clone(&self.schema)),
+            datafusion::physical_plan::Partitioning::UnknownPartitioning(self.batches.len()),
+            datafusion::physical_plan::execution_plan::EmissionType::Incremental,
+            datafusion::physical_plan::execution_plan::Boundedness::Bounded,
+        );
+        Ok(Arc::new(StealWatch {
+            batches: self.batches.clone(),
+            properties: Arc::new(properties),
+            seen: Arc::clone(&self.seen),
+        }))
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_fill_reads_every_partition_with_file_work_stealing_off() {
+    let session = ReparkSession::new().unwrap();
+    let schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int32, false)]));
+    let batches = (0..4)
+        .map(|part| {
+            RecordBatch::try_new(
+                Arc::clone(&schema),
+                vec![Arc::new(Int32Array::from(
+                    (part * 10..part * 10 + 10).collect::<Vec<i32>>(),
+                ))],
+            )
+            .expect("watched fixture batch")
+        })
+        .collect();
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    session
+        .context()
+        .register_table(
+            session.temp_view_ref("watched").expect("watched ref"),
+            Arc::new(StealWatchTable {
+                schema,
+                batches,
+                seen: Arc::clone(&seen),
+            }),
+        )
+        .expect("watched registers");
+    let frame = lineage(&session, "watched").await;
+    frame.clone().collect().await.expect("the frame reads");
+    assert_eq!(
+        std::mem::take(&mut *seen.lock().expect("the watch reads")),
+        vec![true; 4],
+        "a read of the session keeps file work stealing on"
+    );
+    session
+        .register_lazy_cache_view(
+            "__repark_cache_w",
+            frame,
+            (None, None),
+            None,
+            None,
+            CacheLevel::Query,
+        )
+        .await
+        .expect("lazy cache registers");
+    lineage(&session, "__repark_cache_w")
+        .await
+        .collect()
+        .await
+        .expect("the cache reads");
+    assert_eq!(
+        std::mem::take(&mut *seen.lock().expect("the watch reads")),
+        vec![false; 4],
+        "the fill reads each of its four partitions with file work stealing off"
+    );
+}

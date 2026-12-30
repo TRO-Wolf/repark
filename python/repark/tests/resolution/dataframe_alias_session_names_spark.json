@@ -1,0 +1,1141 @@
+{
+ "card_probe": {
+  "after alias collect": {
+   "rows": [
+    [
+     1,
+     "view"
+    ]
+   ]
+  },
+  "after alias join": {
+   "rows": [
+    [
+     1,
+     "view"
+    ]
+   ]
+  },
+  "after alias only": {
+   "rows": [
+    [
+     1,
+     "view"
+    ]
+   ]
+  },
+  "before": {
+   "rows": [
+    [
+     1,
+     "view"
+    ]
+   ]
+  },
+  "listed": {
+   "value": [
+    "u",
+    "y"
+   ]
+  },
+  "table y": {
+   "rows": [
+    [
+     1,
+     "view"
+    ]
+   ]
+  }
+ },
+ "engine": "spark 4.1.2 + iceberg-spark-runtime-4.1_2.13 1.11.0",
+ "names": {
+  "cached-view|alias": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "rows": [
+     [
+      1,
+      "cached"
+     ]
+    ]
+   },
+   "drop": {
+    "value": "done"
+   },
+   "exists": {
+    "value": true
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "INTERNAL_ERROR",
+    "text": "An error occurred while calling o36.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] Found the unresolved operator: 'InsertIntoStatement LogicalRDD [id#"
+   },
+   "listed": {
+    "value": [
+     "y"
+    ]
+   },
+   "select": {
+    "rows": [
+     [
+      1,
+      "cached"
+     ]
+    ]
+   },
+   "table": {
+    "rows": [
+     [
+      1,
+      "cached"
+     ]
+    ]
+   }
+  },
+  "cached-view|collected": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "rows": [
+     [
+      1,
+      "cached"
+     ]
+    ]
+   },
+   "drop": {
+    "value": "done"
+   },
+   "exists": {
+    "value": true
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "INTERNAL_ERROR",
+    "text": "An error occurred while calling o36.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] Found the unresolved operator: 'InsertIntoStatement LogicalRDD [id#"
+   },
+   "listed": {
+    "value": [
+     "y"
+    ]
+   },
+   "select": {
+    "rows": [
+     [
+      1,
+      "cached"
+     ]
+    ]
+   },
+   "table": {
+    "rows": [
+     [
+      1,
+      "cached"
+     ]
+    ]
+   }
+  },
+  "dropped-view|alias": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "before drop": {
+    "rows": [
+     [
+      1,
+      "dropme"
+     ]
+    ]
+   },
+   "drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `spark_catalog`.`default`.`y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you"
+   },
+   "exists": {
+    "value": false
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "listed": {
+    "value": []
+   },
+   "select": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "table": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "user drop": {
+    "value": true
+   }
+  },
+  "dropped-view|collected": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "before drop": {
+    "rows": [
+     [
+      1,
+      "dropme"
+     ]
+    ]
+   },
+   "drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `spark_catalog`.`default`.`y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you"
+   },
+   "exists": {
+    "value": false
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "listed": {
+    "value": []
+   },
+   "select": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "table": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "user drop": {
+    "value": true
+   }
+  },
+  "global-temp-view|alias": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `spark_catalog`.`default`.`y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you"
+   },
+   "exists": {
+    "value": false
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "listed": {
+    "value": []
+   },
+   "select": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "table": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   }
+  },
+  "global-temp-view|collected": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `spark_catalog`.`default`.`y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you"
+   },
+   "exists": {
+    "value": false
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "listed": {
+    "value": []
+   },
+   "select": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "table": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   }
+  },
+  "iceberg-table|alias": {
+   "after drop": {
+    "rows": [
+     [
+      1,
+      "table"
+     ],
+     [
+      9,
+      "inserted"
+     ]
+    ]
+   },
+   "after insert": {
+    "rows": [
+     [
+      1,
+      "table"
+     ],
+     [
+      9,
+      "inserted"
+     ]
+    ]
+   },
+   "drop": {
+    "refused": "VIEW_NOT_FOUND",
+    "text": "[VIEW_NOT_FOUND] The view db.y cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name with a schema, ve"
+   },
+   "exists": {
+    "value": true
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "value": "done"
+   },
+   "listed": {
+    "value": [
+     "y"
+    ]
+   },
+   "select": {
+    "rows": [
+     [
+      1,
+      "table"
+     ]
+    ]
+   },
+   "table": {
+    "rows": [
+     [
+      1,
+      "table"
+     ]
+    ]
+   }
+  },
+  "iceberg-table|collected": {
+   "after drop": {
+    "rows": [
+     [
+      1,
+      "table"
+     ],
+     [
+      9,
+      "inserted"
+     ]
+    ]
+   },
+   "after insert": {
+    "rows": [
+     [
+      1,
+      "table"
+     ],
+     [
+      9,
+      "inserted"
+     ]
+    ]
+   },
+   "drop": {
+    "refused": "VIEW_NOT_FOUND",
+    "text": "[VIEW_NOT_FOUND] The view db.y cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name with a schema, ve"
+   },
+   "exists": {
+    "value": true
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "value": "done"
+   },
+   "listed": {
+    "value": [
+     "y"
+    ]
+   },
+   "select": {
+    "rows": [
+     [
+      1,
+      "table"
+     ]
+    ]
+   },
+   "table": {
+    "rows": [
+     [
+      1,
+      "table"
+     ]
+    ]
+   }
+  },
+  "nothing|alias": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `spark_catalog`.`default`.`y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you"
+   },
+   "exists": {
+    "value": false
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "listed": {
+    "value": []
+   },
+   "select": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "table": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   }
+  },
+  "nothing|collected": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `spark_catalog`.`default`.`y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you"
+   },
+   "exists": {
+    "value": false
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "listed": {
+    "value": []
+   },
+   "select": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "table": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   }
+  },
+  "other-frame-alias|alias": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `spark_catalog`.`default`.`y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you"
+   },
+   "exists": {
+    "value": false
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "held frame": {
+    "rows": [
+     [
+      "second"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "listed": {
+    "value": []
+   },
+   "select": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "table": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   }
+  },
+  "other-frame-alias|collected": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `spark_catalog`.`default`.`y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you"
+   },
+   "exists": {
+    "value": false
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "held frame": {
+    "rows": [
+     [
+      "second"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "listed": {
+    "value": []
+   },
+   "select": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "table": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   }
+  },
+  "parquet-table|alias": {
+   "after drop": {
+    "rows": [
+     [
+      1,
+      "table"
+     ],
+     [
+      9,
+      "inserted"
+     ]
+    ]
+   },
+   "after insert": {
+    "rows": [
+     [
+      1,
+      "table"
+     ],
+     [
+      9,
+      "inserted"
+     ]
+    ]
+   },
+   "drop": {
+    "refused": "WRONG_COMMAND_FOR_OBJECT_TYPE",
+    "text": "[WRONG_COMMAND_FOR_OBJECT_TYPE] The operation DROP VIEW requires a VIEW. But spark_catalog.default.y is a MANAGED. Use DROP TABLE instead. SQLSTATE: 42809"
+   },
+   "exists": {
+    "value": true
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "value": "done"
+   },
+   "listed": {
+    "value": [
+     "y"
+    ]
+   },
+   "select": {
+    "rows": [
+     [
+      1,
+      "table"
+     ]
+    ]
+   },
+   "table": {
+    "rows": [
+     [
+      1,
+      "table"
+     ]
+    ]
+   }
+  },
+  "parquet-table|collected": {
+   "after drop": {
+    "rows": [
+     [
+      1,
+      "table"
+     ],
+     [
+      9,
+      "inserted"
+     ]
+    ]
+   },
+   "after insert": {
+    "rows": [
+     [
+      1,
+      "table"
+     ],
+     [
+      9,
+      "inserted"
+     ]
+    ]
+   },
+   "drop": {
+    "refused": "WRONG_COMMAND_FOR_OBJECT_TYPE",
+    "text": "[WRONG_COMMAND_FOR_OBJECT_TYPE] The operation DROP VIEW requires a VIEW. But spark_catalog.default.y is a MANAGED. Use DROP TABLE instead. SQLSTATE: 42809"
+   },
+   "exists": {
+    "value": true
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "value": "done"
+   },
+   "listed": {
+    "value": [
+     "y"
+    ]
+   },
+   "select": {
+    "rows": [
+     [
+      1,
+      "table"
+     ]
+    ]
+   },
+   "table": {
+    "rows": [
+     [
+      1,
+      "table"
+     ]
+    ]
+   }
+  },
+  "temp-view|alias": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "rows": [
+     [
+      1,
+      "view"
+     ]
+    ]
+   },
+   "drop": {
+    "value": "done"
+   },
+   "exists": {
+    "value": true
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "INTERNAL_ERROR",
+    "text": "An error occurred while calling o36.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] Found the unresolved operator: 'InsertIntoStatement LogicalRDD [id#"
+   },
+   "listed": {
+    "value": [
+     "y"
+    ]
+   },
+   "select": {
+    "rows": [
+     [
+      1,
+      "view"
+     ]
+    ]
+   },
+   "table": {
+    "rows": [
+     [
+      1,
+      "view"
+     ]
+    ]
+   }
+  },
+  "temp-view|collected": {
+   "after drop": {
+    "refused": "TABLE_OR_VIEW_NOT_FOUND",
+    "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+   },
+   "after insert": {
+    "rows": [
+     [
+      1,
+      "view"
+     ]
+    ]
+   },
+   "drop": {
+    "value": "done"
+   },
+   "exists": {
+    "value": true
+   },
+   "frame": {
+    "rows": [
+     [
+      "other"
+     ]
+    ]
+   },
+   "insert": {
+    "refused": "INTERNAL_ERROR",
+    "text": "An error occurred while calling o36.sql. : org.apache.spark.SparkException: [INTERNAL_ERROR] Found the unresolved operator: 'InsertIntoStatement LogicalRDD [id#"
+   },
+   "listed": {
+    "value": [
+     "y"
+    ]
+   },
+   "select": {
+    "rows": [
+     [
+      1,
+      "view"
+     ]
+    ]
+   },
+   "table": {
+    "rows": [
+     [
+      1,
+      "view"
+     ]
+    ]
+   }
+  }
+ },
+ "settings": "defaults, local[2]",
+ "two_frames_one_thread": {
+  "control sql": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  },
+  "control subquery": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  },
+  "first|col": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|expr": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|filter": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|item": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|join": {
+   "rows": []
+  },
+  "first|select-expr": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|star": {
+   "rows": [
+    [
+     1,
+     "first"
+    ]
+   ]
+  },
+  "first|string": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|subquery": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  },
+  "listed": {
+   "value": [
+    "p",
+    "q"
+   ]
+  },
+  "second|col": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|expr": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|filter": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|item": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|join": {
+   "rows": [
+    [
+     "second",
+     "first"
+    ]
+   ]
+  },
+  "second|select-expr": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|star": {
+   "rows": [
+    [
+     2,
+     "second"
+    ]
+   ]
+  },
+  "second|string": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|subquery": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  },
+  "sql": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  }
+ },
+ "two_frames_two_threads": {
+  "control sql": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  },
+  "control subquery": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  },
+  "failures": {
+   "value": []
+  },
+  "first|col": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|expr": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|filter": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|item": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|join": {
+   "rows": []
+  },
+  "first|select-expr": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|star": {
+   "rows": [
+    [
+     1,
+     "first"
+    ]
+   ]
+  },
+  "first|string": {
+   "rows": [
+    [
+     "first"
+    ]
+   ]
+  },
+  "first|subquery": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  },
+  "second|col": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|expr": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|filter": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|item": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|join": {
+   "rows": [
+    [
+     "second",
+     "first"
+    ]
+   ]
+  },
+  "second|select-expr": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|star": {
+   "rows": [
+    [
+     2,
+     "second"
+    ]
+   ]
+  },
+  "second|string": {
+   "rows": [
+    [
+     "second"
+    ]
+   ]
+  },
+  "second|subquery": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  },
+  "sql": {
+   "refused": "TABLE_OR_VIEW_NOT_FOUND",
+   "text": "[TABLE_OR_VIEW_NOT_FOUND] The table or view `y` cannot be found. Verify the spelling and correctness of the schema and catalog. If you did not qualify the name "
+  }
+ }
+}
