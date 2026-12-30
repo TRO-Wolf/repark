@@ -59,7 +59,7 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
     a view. `rebound_provider` builds the fork's public `IcebergTableProvider::try_new` over a one-table shim catalog that
     serves only the decided table, polled once (it completes without I/O), so the re-bound scan makes no catalog call
     (Fable's Q9 carrier).
-  - **The frozen epoch signature** (Q8, for TEMP-VIEW-CACHE-LAZY-PARSE-1 A1 and unit 2):
+  - **The frozen epoch signature** (for TEMP-VIEW-CACHE-LAZY-PARSE-1 A1 and unit 2):
     `repark_iceberg::catalog::session_tables::table_epoch(config: &SessionConfig, catalog: &str, ident: &TableIdent)
     -> Option<u64>` (`None` when the session has no table state; `Some(0)` for a table it has not seen), and
     `SessionTables::epoch(&self, catalog: &str, ident: &TableIdent) -> u64`. It moves on every same-session commit, drop,
