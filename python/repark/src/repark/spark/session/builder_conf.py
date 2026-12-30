@@ -192,19 +192,21 @@ class RuntimeConfig:
     def _store(self) -> dict[str, str]:
         token = self._session._alive_token
         store = token.get("runtime_conf")
-        if not isinstance(store, dict):
-            store = {}
-            token["runtime_conf"] = store
-        return store
+        if isinstance(store, dict):
+            return store
+        from repark.spark.dataframe.cache_handle import _token_slot
+
+        return _token_slot(token, "runtime_conf", dict)
 
     def _unset_keys(self) -> set[str]:
         """Keys explicitly :meth:`unset` (tombstones over builder snapshot fallback)."""
         token = self._session._alive_token
         tomb = token.get("runtime_conf_unset")
-        if not isinstance(tomb, set):
-            tomb = set()
-            token["runtime_conf_unset"] = tomb
-        return tomb
+        if isinstance(tomb, set):
+            return tomb
+        from repark.spark.dataframe.cache_handle import _token_slot
+
+        return _token_slot(token, "runtime_conf_unset", set)
 
     def set(self, key: str, value: str | int | bool) -> None:
         """Set a configuration property (coerced to ``str``).
