@@ -8698,11 +8698,18 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   2026-09-16 (SUBQ-CELLS-1): the six wanted cells are measured and pinned.
   pins: df-subquery-1/C-001..C-007
 
-### E-DF-SESSION-THREADS — `spark.table` and the catalog from several threads of one session raise no Python internal error — **FIXED 2026-12-30 (ST1, ST2)**
+### E-DF-SESSION-THREADS — `spark.table` and the catalog from several threads of one session raise no Python internal error — **FIXED 2026-12-30 (ST1, ST2, ST3)**
 
 - **repark** — Threads of one session that call `spark.table`, `spark.read.table`, `isCached`,
-  `uncacheTable`, `refreshTable`, `clearCache`, `getFunction`, `semanticHash`, `sameSemantics` or
-  `spark.conf.getAll` at once get answers that one serial order of the calls gives. Before, in every
+  `uncacheTable`, `refreshTable`, `clearCache`, `getFunction`, `functionExists`, `semanticHash`,
+  `sameSemantics`, `spark.conf`, `newSession()` or `spark.sql` at once raise no Python internal
+  error from a walk of the session's dictionaries. Their answers are ones a serial order of the
+  calls gives, with two exceptions: code inside an unpersist that the walk started (an override of
+  `DataFrame.unpersist`, or a finalizer) that asks `isCached` of the same table reads the frame as
+  still cached, where `staging` answers False after a nested second unpersist; and after two
+  seconds `isCached` stops waiting for another thread's unpersist and answers False for that
+  frame, whose own flag may read True until the unpersist ends. A claim left by a thread that has
+  died counts as no claim. Before, in every
   release since v1.4.2, a walk over a dictionary or set of the session raised
   `RuntimeError: dictionary changed size during iteration` (or `Set changed size during iteration`)
   when another thread added an entry: the review's probe raised on 736 of 2,400 `spark.table` calls
@@ -8718,10 +8725,20 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   inside an unpersist that the walk started waits for no other thread's claim: `isCached` from
   inside two such unpersists answers on both threads, where `staging` raised `RecursionError` in
   40 of 40 rounds. `newSession()` beside `getOrCreate()` raised `AttributeError` on 29 of 2,400
-  calls and `getOrCreate()` returned another session on 1,174 of 1,200 (0 and 0 now). A first use
+  calls and `getOrCreate()` returned another session on 1,174 of 1,200 (0 and 0 now). Beside
+  `builder.config(k, v).getOrCreate()`, `newSession()` raised `RuntimeError` on 981 of 4,419 calls
+  of the previous head at 1 µs (`staging` 6,092 of 31,020; 0 of 36,000 now), and `spark.sql` beside
+  `udf.register` or `udtf.register` raised on 174 and 183 of 1,200 calls on `staging` (0 now). A first use
   of a session from 8 threads lost `conf.set` values, `conf.unset` tombstones and UDTF
   registrations (17, 30 and 21 in three runs at 1 µs; 0 in 20 now).
-  Residue: `clearCache` drops cache views by name prefix, so a `cache()` in another thread whose
+  Residue: `getOrCreate()` beside `stop()` re-reads the process pointer after its check and raises
+  `AttributeError` (53 of 1,280 calls at 1 µs; `staging` 43), and `newSession()` writes back the
+  pointer it read, undoing another thread's change; the artifact directory and the profiler
+  collector are made by get, create and store (192 temporary directories left in 40 rounds of 8
+  threads; `staging` 179); a `conf.unset` on another thread between a check and a read of the same
+  key can raise `KeyError`; UDTFs are not listed by the catalog; the free-threaded build is not
+  verified;
+  `clearCache` drops cache views by name prefix, so a `cache()` in another thread whose
   view is registered but not yet bound can raise a named `AnalysisException`
   (`table '__repark_cache_…' not found`); job tags are shared by the threads of a session, where
   PySpark keeps them per thread; two threads that `unpersist()` one frame at once can both release
