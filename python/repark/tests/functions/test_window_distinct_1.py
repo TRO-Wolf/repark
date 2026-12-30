@@ -19,21 +19,7 @@ ORACLE: dict[str, Any] = json.loads(
 SPARK: dict[str, dict[str, Any]] = ORACLE["modes"]
 KEYS = sorted(SPARK[cells.ANSI_MODES[0]])
 CLASS = "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
-MIN_KEEPS_DEPARTED = (
-    "a moving min keeps a departed value over a frame whose rows are all NULL, where Spark "
-    "answers NULL; on the base as well, the frame guard of #1733 repairs it"
-)
-DEPARTS: dict[str, str] = {"edge/kept/plain_min": MIN_KEEPS_DEPARTED}
-CASES = [
-    pytest.param(
-        mode,
-        key,
-        id=f"{mode}-{key}",
-        marks=pytest.mark.xfail(strict=True, reason=DEPARTS[key]) if key in DEPARTS else (),
-    )
-    for mode in cells.ANSI_MODES
-    for key in KEYS
-]
+CASES = [pytest.param(mode, key, id=f"{mode}-{key}") for mode in cells.ANSI_MODES for key in KEYS]
 
 
 @pytest.fixture(scope="module")
