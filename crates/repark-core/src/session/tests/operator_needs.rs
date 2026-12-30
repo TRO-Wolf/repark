@@ -507,3 +507,135 @@ fn guard_the_session_runs_datafusions_rules_and_only_the_listed_rules_of_reparks
     );
     assert_eq!(named.len(), stock.len() + extra.len());
 }
+
+const JOIN_TYPES: [&str; 10] = [
+    "Inner",
+    "Left",
+    "Right",
+    "Full",
+    "LeftSemi",
+    "RightSemi",
+    "LeftAnti",
+    "RightAnti",
+    "LeftMark",
+    "RightMark",
+];
+
+fn arm_patterns(arms: &str) -> Vec<String> {
+    let bytes = arms.as_bytes();
+    let mut patterns = Vec::new();
+    let mut depth = 0_usize;
+    let mut start = 0;
+    let mut at = 0;
+    while at < bytes.len() {
+        match bytes[at] {
+            b'"' => {
+                at += 1;
+                while at < bytes.len() && bytes[at] != b'"' {
+                    at += if bytes[at] == b'\\' { 2 } else { 1 };
+                }
+            }
+            b'\'' if at + 2 < bytes.len() && bytes[at + 2] == b'\'' => at += 2,
+            b'\'' if at + 1 < bytes.len() && bytes[at + 1] == b'\\' => {
+                at += 2;
+                while at < bytes.len() && bytes[at] != b'\'' {
+                    at += 1;
+                }
+            }
+            b'{' | b'(' | b'[' => depth += 1,
+            b')' | b']' => depth = depth.saturating_sub(1),
+            b'}' => {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    start = at + 1;
+                }
+            }
+            b',' if depth == 0 => start = at + 1,
+            b'=' if depth == 0 && bytes.get(at + 1) == Some(&b'>') => {
+                patterns.push(arms[start..at].trim().to_string());
+                at += 1;
+            }
+            _ => {}
+        }
+        at += 1;
+    }
+    patterns
+}
+
+fn join_types_of(pattern: &str) -> Option<Vec<String>> {
+    let compact: String = pattern
+        .chars()
+        .filter(|character| !character.is_whitespace())
+        .collect();
+    compact
+        .split('|')
+        .map(|alternative| {
+            alternative
+                .strip_prefix("JoinType::")
+                .filter(|name| JOIN_TYPES.contains(name))
+                .map(str::to_string)
+        })
+        .collect()
+}
+
+#[test]
+fn the_build_side_policy_names_every_join_type_and_no_wildcard() {
+    let path = root().join("crates/repark-core/src/nlj_build_reset.rs");
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{error}"));
+    let start = text
+        .find("fn for_join(")
+        .unwrap_or_else(|| panic!("for_join is in nlj_build_reset.rs"));
+    let open = start
+        + text[start..]
+            .find('{')
+            .unwrap_or_else(|| panic!("for_join has a body"));
+    let body = &text[open..block_end(text.as_bytes(), open)];
+    assert!(
+        body.contains("match join_type"),
+        "for_join matches on the join type:\n{body}"
+    );
+    for pattern in ["_ =>", "matches!", "_ if", "other =>"] {
+        assert!(!body.contains(pattern), "for_join holds {pattern}:\n{body}");
+    }
+    let mut named: Vec<&str> = body
+        .split("JoinType::")
+        .skip(1)
+        .map(|rest| {
+            let end = rest
+                .find(|character: char| !character.is_ascii_alphanumeric())
+                .unwrap_or(rest.len());
+            &rest[..end]
+        })
+        .collect();
+    named.sort_unstable();
+    let mut every = JOIN_TYPES.to_vec();
+    every.sort_unstable();
+    assert_eq!(named, every, "for_join names each join type once:\n{body}");
+    let matched = body
+        .find("match join_type")
+        .unwrap_or_else(|| panic!("for_join matches on the join type:\n{body}"));
+    let arms_open = matched
+        + body[matched..]
+            .find('{')
+            .unwrap_or_else(|| panic!("the match has arms:\n{body}"));
+    let arms_close = block_end(body.as_bytes(), arms_open).saturating_sub(1);
+    let patterns = arm_patterns(&body[arms_open + 1..arms_close]);
+    let other: Vec<&String> = patterns
+        .iter()
+        .filter(|pattern| join_types_of(pattern).is_none())
+        .collect();
+    assert!(
+        other.is_empty(),
+        "an arm of for_join holds more than JoinType names: {other:?}\n{body}"
+    );
+    let mut armed: Vec<String> = patterns
+        .iter()
+        .filter_map(|pattern| join_types_of(pattern))
+        .flatten()
+        .collect();
+    armed.sort_unstable();
+    assert_eq!(
+        armed, every,
+        "the arms of for_join name each join type once:\n{body}"
+    );
+}
