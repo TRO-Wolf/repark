@@ -213,10 +213,7 @@ fn share_unit(
         .enumerate()
         .map(|(index, data_type)| unit_of(index, data_type))
         .collect();
-    let hinted = dates
-        .then(|| hinted_types(&operands, &types, schema))
-        .flatten();
-    let Some(target) = SharedTarget::of(hinted.as_deref().unwrap_or(&types), &units, dates) else {
+    let Some(target) = SharedTarget::of(&types, &units, dates) else {
         return Ok(Transformed::no(operands));
     };
     let mut widened = Vec::with_capacity(operands.len());
@@ -227,41 +224,6 @@ fn share_unit(
         }
     }
     Ok(Transformed::yes(widened))
-}
-
-fn hinted_types(operands: &[Expr], types: &[DataType], schema: &DFSchema) -> Option<Vec<DataType>> {
-    if types
-        .iter()
-        .any(|data_type| timestamp_zone(data_type).is_some())
-        || !types.iter().any(joins_a_zoned_timestamp)
-    {
-        return None;
-    }
-    let mut hinted = types.to_vec();
-    let mut found = false;
-    for (operand, data_type) in operands.iter().zip(hinted.iter_mut()) {
-        if let DataType::Timestamp(unit, None) = data_type
-            && let Some(zone) = case_zone(operand, schema)
-        {
-            *data_type = DataType::Timestamp(*unit, Some(zone));
-            found = true;
-        }
-    }
-    found.then_some(hinted)
-}
-
-fn case_zone(operand: &Expr, schema: &DFSchema) -> Option<Arc<str>> {
-    let Expr::Case(case) = operand else {
-        return None;
-    };
-    case.when_then_expr
-        .iter()
-        .map(|(_, then)| then.as_ref())
-        .chain(case.else_expr.as_deref())
-        .find_map(|branch| match branch.get_type(schema) {
-            Ok(DataType::Timestamp(_, Some(zone))) => Some(zone),
-            _ => case_zone(branch, schema),
-        })
 }
 
 fn scalar_unit(_index: usize, data_type: &DataType) -> Option<TimeUnit> {

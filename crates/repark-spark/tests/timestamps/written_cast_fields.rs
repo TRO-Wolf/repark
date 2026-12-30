@@ -646,27 +646,3 @@ async fn walls_and_instants_far_from_1970_keep_microseconds_in_a_built_session()
         assert_eq!(read, FAR_INSTANTS.map(Some).to_vec(), "ansi={ansi}");
     }
 }
-
-#[tokio::test]
-async fn text_beside_a_case_that_becomes_an_instant_keeps_microseconds() {
-    let sql = "SELECT id, CASE WHEN id > 3 THEN nvl(CAST(d AS TIMESTAMP_NTZ), \
-               TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC') ELSE CASE WHEN id > 1 THEN \
-               TRY_CAST(s AS TIMESTAMP_NTZ) ELSE to_timestamp_ltz(n) END END AS v FROM w";
-    let mut answers = Vec::new();
-    for ansi in ["false", "true"] {
-        let session = far_session(false, ansi);
-        let rows = timestamp_columns(&session, sql).await;
-        let read: Vec<Option<i64>> = rows.iter().map(|(_, cells)| cells[0].1).collect();
-        assert_eq!(
-            read[..3],
-            [
-                Some(1_705_323_600_000_000),
-                Some(16_738_329_600_000_000),
-                Some(253_402_318_799_000_000),
-            ],
-            "ansi={ansi}"
-        );
-        answers.push(read);
-    }
-    assert_eq!(answers[0], answers[1]);
-}
