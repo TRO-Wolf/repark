@@ -129,17 +129,6 @@ pub(crate) fn nullable_literal(literal: Expr) -> Expr {
         return literal;
     };
     let data_type = value.data_type();
-    if matches!(data_type, DataType::Timestamp(_, Some(_))) {
-        let field = std::sync::Arc::new(datafusion::arrow::datatypes::Field::new(
-            crate::spark_type_planner::TIMESTAMP_LTZ,
-            data_type,
-            true,
-        ));
-        return Expr::TryCast(TryCast {
-            expr: Box::new(literal),
-            field,
-        });
-    }
     Expr::TryCast(TryCast::new(Box::new(literal), data_type))
 }
 

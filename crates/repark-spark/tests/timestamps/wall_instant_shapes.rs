@@ -17,6 +17,7 @@ const OVERLAP_WALL: i64 = 1_730_597_400_000_000;
 const OVERLAP_LATE: i64 = 1_730_615_400_000_000;
 const SUMMER_WALL: i64 = 1_717_243_200_000_000;
 const SUMMER_INSTANT: i64 = 1_717_257_600_000_000;
+const ZONED_TEXT_INSTANT: i64 = 1_710_055_800_000_000;
 
 fn rows() -> RecordBatch {
     let schema = Arc::new(Schema::new(vec![
@@ -388,4 +389,66 @@ async fn a_folded_try_cast_of_zoned_text_keeps_its_instant_when_analysed_again()
         once.display_indent().to_string(),
         "{sql}"
     );
+}
+
+#[tokio::test]
+async fn a_folded_try_cast_of_zoned_text_stores_its_instant_through_every_write() {
+    let session = built("false");
+    let warehouse = tempfile::TempDir::new().expect("warehouse");
+    session
+        .register_memory_catalog("ice", warehouse.path().to_str().expect("path"))
+        .await
+        .expect("catalog");
+    let select = "SELECT id, coalesce(TRY_CAST('2024-03-10 07:30:00 UTC' AS TIMESTAMP_LTZ), \
+                  TIMESTAMP_NTZ '2024-11-03 01:30:00') AS v FROM t";
+    let frame = session
+        .sql(select)
+        .await
+        .unwrap_or_else(|error| panic!("plan `{select}`: {error}"));
+    session
+        .create_or_replace_temp_view_from("w", &frame)
+        .expect("view");
+    for sql in [
+        "CREATE NAMESPACE ice.ns".to_string(),
+        format!("CREATE TABLE ice.ns.created USING iceberg AS {select}"),
+        format!("CREATE TABLE ice.ns.inserted USING iceberg AS {select} LIMIT 0"),
+        format!("INSERT INTO ice.ns.inserted {select}"),
+        format!(
+            "CREATE TABLE ice.ns.merged USING iceberg AS SELECT * FROM ({select}) x \
+             WHERE id % 2 = 0"
+        ),
+        format!(
+            "MERGE INTO ice.ns.merged AS tgt USING ({select}) AS src ON tgt.id = src.id \
+             WHEN MATCHED THEN UPDATE SET v = src.v WHEN NOT MATCHED THEN INSERT *"
+        ),
+        "CREATE TABLE ice.ns.written USING iceberg AS SELECT * FROM w".to_string(),
+    ] {
+        collected(&session, &sql).await;
+    }
+    for table in ["created", "inserted", "merged", "written"] {
+        let sql = format!("SELECT id, v FROM ice.ns.{table} ORDER BY id");
+        let mut stored = Vec::new();
+        for batch in collected(&session, &sql).await {
+            let schema = batch.schema();
+            let field = schema.field(1);
+            assert!(
+                matches!(
+                    field.data_type(),
+                    DataType::Timestamp(TimeUnit::Microsecond, Some(_))
+                ),
+                "{sql}: {field:?}"
+            );
+            assert!(field.is_nullable(), "{sql}");
+            let ids = batch.column(0).as_primitive::<Int32Type>();
+            let values = batch.column(1).as_primitive::<TimestampMicrosecondType>();
+            stored.extend(ids.iter().zip(values.iter()));
+        }
+        assert_eq!(
+            stored,
+            (1..=4)
+                .map(|id| (Some(id), Some(ZONED_TEXT_INSTANT)))
+                .collect::<Vec<_>>(),
+            "{sql}"
+        );
+    }
 }

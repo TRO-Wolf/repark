@@ -123,7 +123,7 @@ pub fn wall_kernel_input(source: &DataType) -> Option<&DataType> {
 
 #[must_use]
 pub fn ltz_instant_cast_sql(expr_sql: &str) -> String {
-    format!("CAST(({expr_sql}) AS TIMESTAMP)")
+    format!("CAST(({expr_sql}) AS TIMESTAMP_LTZ)")
 }
 
 #[must_use]
