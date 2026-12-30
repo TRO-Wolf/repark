@@ -155,6 +155,7 @@ pub struct Ticks {
 #[derive(Debug, Clone)]
 struct Entry {
     epoch: u64,
+    state_epoch: u64,
     local: LocalEpoch,
     state: TableState,
 }
@@ -171,6 +172,12 @@ impl SessionTables {
         locked(&self.seen)
             .get(&(catalog.to_string(), ident.clone()))
             .map_or(0, |entry| entry.epoch)
+    }
+
+    fn state_epoch(&self, catalog: &str, ident: &TableIdent) -> u64 {
+        locked(&self.seen)
+            .get(&(catalog.to_string(), ident.clone()))
+            .map_or(0, |entry| entry.state_epoch)
     }
 
     #[must_use]
@@ -237,10 +244,15 @@ impl SessionTables {
             data: epoch,
             refreshed: if refresh { epoch } else { 0 },
         });
+        let state_epoch = seen
+            .get(&key)
+            .filter(|entry| entry.state.same_as(table.table()))
+            .map_or(epoch, |entry| entry.state_epoch);
         seen.insert(
             key,
             Entry {
                 epoch,
+                state_epoch,
                 local,
                 state: TableState::Live(table.clone()),
             },
@@ -267,19 +279,23 @@ impl SessionTables {
                 refreshed: entry.local.refreshed,
             },
         );
-        let state = match (seen.get(&key), state) {
+        let (state, state_epoch) = match (seen.get(&key), state) {
             (Some(entry), TableState::Live(table))
-                if since.is_some_and(|since| entry.epoch != since)
+                if since.is_some_and(|since| entry.state_epoch != since)
                     && entry.state.supersedes(table.table()) =>
             {
-                entry.state.clone()
+                (entry.state.clone(), entry.state_epoch)
             }
-            (_, state) => state,
+            (Some(entry), TableState::Live(table)) if entry.state.same_as(table.table()) => {
+                (TableState::Live(table), entry.state_epoch)
+            }
+            (_, state) => (state, epoch),
         };
         seen.insert(
             key,
             Entry {
                 epoch,
+                state_epoch,
                 local,
                 state,
             },
@@ -824,7 +840,7 @@ impl Catalog for SessionTablesCatalog {
         namespace: &NamespaceIdent,
         creation: TableCreation,
     ) -> Result<Table> {
-        let since = self.tables.epoch(
+        let since = self.tables.state_epoch(
             &self.name,
             &TableIdent::new(namespace.clone(), creation.name.clone()),
         );
@@ -897,7 +913,7 @@ impl Catalog for SessionTablesCatalog {
     }
 
     async fn register_table(&self, ident: &TableIdent, metadata_location: String) -> Result<Table> {
-        let since = self.tables.epoch(&self.name, ident);
+        let since = self.tables.state_epoch(&self.name, ident);
         let table = self
             .inner()
             .register_table(ident, metadata_location)
@@ -906,13 +922,13 @@ impl Catalog for SessionTablesCatalog {
     }
 
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
-        let since = self.tables.epoch(&self.name, commit.identifier());
+        let since = self.tables.state_epoch(&self.name, commit.identifier());
         let table = self.inner().update_table(commit).await?;
         Ok(self.recorded(table, since))
     }
 
     async fn publish_create_table(&self, table: Table) -> Result<Table> {
-        let since = self.tables.epoch(&self.name, table.identifier());
+        let since = self.tables.state_epoch(&self.name, table.identifier());
         let table = self.inner().publish_create_table(table).await?;
         Ok(self.recorded(table, since))
     }
@@ -922,7 +938,7 @@ impl Catalog for SessionTablesCatalog {
         table: Table,
         expected_base_metadata_location: Option<String>,
     ) -> Result<Table> {
-        let since = self.tables.epoch(&self.name, table.identifier());
+        let since = self.tables.state_epoch(&self.name, table.identifier());
         let table = self
             .inner()
             .publish_replace_table(table, expected_base_metadata_location)

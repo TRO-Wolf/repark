@@ -153,7 +153,10 @@ impl Catalog for Counted {
     }
 
     async fn register_table(&self, ident: &TableIdent, location: String) -> Result<Table> {
-        self.inner.register_table(ident, location).await
+        self.pass(Hold::Commit).await;
+        let table = self.inner.register_table(ident, location).await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
     }
 
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
