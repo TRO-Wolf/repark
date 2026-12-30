@@ -364,3 +364,28 @@ async fn a_coalesce_over_a_try_cast_of_zoned_text_keeps_its_nullability_in_a_def
         assert!(!frame.schema().field(1).is_nullable(), "{sql}");
     }
 }
+
+#[tokio::test]
+async fn a_folded_try_cast_of_zoned_text_keeps_its_instant_when_analysed_again() {
+    let session = built("false");
+    let state = session.context().state();
+    let analyzed = |plan| {
+        state
+            .analyzer()
+            .execute_and_check(plan, state.config_options(), |_, _| {})
+            .expect("analysis")
+    };
+    let sql = "SELECT id, coalesce(TRY_CAST('2024-03-10 07:30:00 UTC' AS TIMESTAMP_LTZ), \
+               TIMESTAMP_NTZ '2024-11-03 01:30:00') AS c FROM t";
+    let frame = session
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"));
+    let once = analyzed(frame.logical_plan().clone());
+    let twice = analyzed(once.clone());
+    assert_eq!(
+        twice.display_indent().to_string(),
+        once.display_indent().to_string(),
+        "{sql}"
+    );
+}
