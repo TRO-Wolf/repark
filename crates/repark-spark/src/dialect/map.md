@@ -18,6 +18,9 @@ survive the session error fold; the TRUNCATE probe pins
 - `engine_shadow.rs` — the `spark.repark.engine.shadow` setting (`off` | `bind`; `rows` refused)
   and `.dir`, defaults from `REPARK_ENGINE_SHADOW[_DIR]`; `SparkDialect` (`../dialect.rs`) passes
   the statement's origin and original text to `router::shadow::execute_said`.
+- `distinct_window.rs` — `SparkDistinctWindow` (`spark_distinct_window`), seated after `type_coercion` by `insert_after_coercion`:
+  refuses every window function written with DISTINCT, by Spark's error class (naming FILTER or IGNORE NULLS when one is the reason).
+- `distinct_window/` — the unit tests of that rule, in [its own map](distinct_window/map.md).
 
 ## Pointers
 
