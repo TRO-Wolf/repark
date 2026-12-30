@@ -25,7 +25,7 @@ _LIVE: weakref.WeakSet[Any] = weakref.WeakSet()
 def _state_lock(token: dict[str, Any]) -> Any:
     lock = token.get(_STATE_LOCK_KEY)
     if lock is None:
-        lock = token.setdefault(_STATE_LOCK_KEY, threading.Condition(threading.RLock()))
+        lock = token.setdefault(_STATE_LOCK_KEY, threading.RLock())
     return lock
 
 

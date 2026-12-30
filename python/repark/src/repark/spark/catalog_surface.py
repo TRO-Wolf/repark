@@ -53,6 +53,7 @@ _FRAME_TOKENS_KEY = "catalog_frame_cache_tokens"
 _VIEW_REGISTRATIONS_KEY = "catalog_view_registrations"
 _TABLE_CACHED_FRAMES_KEY = "catalog_table_cached_frames"
 _UNPERSISTING_KEY = "catalog_frames_unpersisting"
+_CLAIM_RECHECK_SECONDS = 0.05
 _BUILTIN_CLASS_NAME = "repark.builtin"
 _UDF_CLASS_NAME = "repark.python_udf"
 _UNKNOWN_TOKEN = object()
@@ -288,35 +289,60 @@ def _unpersist_stale(
     from repark.spark.dataframe.cache_handle import _state_lock, _token_slot
 
     lock = _state_lock(token)
-    with lock:
-        if frame_tokens.get(frame) is not baseline:
-            return
-        del frame_tokens[frame]
-        pending = _token_slot(token, _UNPERSISTING_KEY, weakref.WeakKeyDictionary)
-        pending[frame] = threading.get_ident()
+    pending = _token_slot(token, _UNPERSISTING_KEY, dict)
+    claim = (threading.current_thread(), threading.Lock())
+    claim[1].acquire()
+    claimed = False
     try:
+        with lock:
+            if frame in pending or frame_tokens.get(frame) is not baseline:
+                return
+            pending[frame] = claim
+            claimed = True
         frame.unpersist()
-    except BaseException:
         with lock:
-            frame_tokens.setdefault(frame, baseline)
-        raise
+            if frame_tokens.get(frame) is baseline:
+                del frame_tokens[frame]
     finally:
-        with lock:
+        if claimed:
             pending.pop(frame, None)
-            lock.notify_all()
+            claim[1].release()
 
 
 def _await_unpersists(token: dict[str, Any], frames: list[Any]) -> None:
     pending = token.get(_UNPERSISTING_KEY)
-    if not isinstance(pending, weakref.WeakKeyDictionary) or not frames:
+    if not pending or not frames:
         return
     from repark.spark.dataframe.cache_handle import _state_lock
 
-    own = (None, threading.get_ident())
     lock = _state_lock(token)
-    with lock:
-        while any(pending.get(frame) not in own for frame in frames):
-            lock.wait()
+    if lock._is_owned():
+        return
+    wanted = {id(frame) for frame in frames}
+    me = threading.current_thread()
+    while True:
+        held = _claim_to_await(lock, pending, wanted, me)
+        if held is None:
+            return
+        if held.acquire(True, _CLAIM_RECHECK_SECONDS):
+            held.release()
+
+
+def _claim_to_await(
+    lock: Any, pending: dict[Any, Any], wanted: set[int], me: threading.Thread
+) -> Any:
+    held = None
+    for frame, entry in tuple(pending.items()):
+        owner, claim = entry
+        if id(frame) not in wanted or owner is me:
+            continue
+        if owner.is_alive():
+            held = claim
+            continue
+        with lock:
+            if pending.get(frame) is entry:
+                del pending[frame]
+    return held
 
 
 def _pop_cached_entry(
