@@ -91,6 +91,10 @@ impl Moving {
         matches!(self, Self::Sum | Self::Avg)
     }
 
+    pub(super) fn keeps_near_spark_digits(self) -> bool {
+        matches!(self, Self::Corr | Self::RegrR2)
+    }
+
     fn reads_second(self) -> bool {
         matches!(self, Self::RegrAvgx | Self::RegrSxx)
     }
