@@ -13,6 +13,12 @@ from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+from _spark_aggregate_frame_values_1_frames import (
+    WRITE_SCHEMA,
+    WRITE_SELECT,
+    frame_cells,
+    frame_tables,
+)
 from _spark_aggregate_frame_values_1_limits import limit_cells, limit_tables
 from _spark_aggregate_frame_values_1_nan import nan_cells, nan_tables
 from _spark_aggregate_frame_values_1_stat import stat_cells, stat_tables
@@ -160,6 +166,7 @@ def tables() -> dict[str, pa.Table]:
     found.update(nan_tables())
     found.update(stat_tables())
     found.update(limit_tables())
+    found.update(frame_tables())
     return found
 
 
@@ -821,6 +828,7 @@ def cells() -> list[Cell]:
         + nan_cells()
         + stat_cells()
         + limit_cells()
+        + frame_cells()
     )
 
 
@@ -850,6 +858,7 @@ WRITES: dict[str, tuple[str, str]] = {
     ),
     "join": ("k INT, a STRING, b STRING", "SELECT * FROM sw2_join_rows"),
     "stat": ("c DOUBLE, v DOUBLE, q DOUBLE", "SELECT * FROM sw2_stat_rows"),
+    "frame_gap": (WRITE_SCHEMA, WRITE_SELECT),
 }
 
 
