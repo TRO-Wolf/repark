@@ -186,6 +186,7 @@ pub(crate) fn rewrite_string_try_cast(
     expr: &Expr,
     schema: &DFSchema,
     zone: Option<&str>,
+    built_ntz: bool,
 ) -> Option<Expr> {
     let Expr::TryCast(try_cast) = expr else {
         return None;
@@ -205,6 +206,12 @@ pub(crate) fn rewrite_string_try_cast(
                 vec![*try_cast.expr.clone()],
             ))
         },
-        crate::timestamp_ntz_cast::nullable_literal,
+        |literal| {
+            if built_ntz {
+                crate::timestamp_ntz_cast::nullable_literal(literal)
+            } else {
+                literal
+            }
+        },
     ))
 }

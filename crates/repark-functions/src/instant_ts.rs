@@ -682,7 +682,7 @@ fn rewrite_cast(
     if let Some(seamed) = crate::zone_seam::rewrite_zone_seam(&expr, schema) {
         return Transformed::yes(seamed);
     }
-    if let Some(rewritten) = rewrite_string_try_cast(&expr, schema, zone) {
+    if let Some(rewritten) = rewrite_string_try_cast(&expr, schema, zone, timestamp_type.is_ntz()) {
         return Transformed::yes(rewritten);
     }
     if let Expr::Cast(cast) = &expr {

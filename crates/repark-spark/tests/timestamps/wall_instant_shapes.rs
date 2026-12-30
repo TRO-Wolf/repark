@@ -271,3 +271,96 @@ async fn a_try_cast_of_zoned_text_to_an_instant_stays_nullable() {
         }
     }
 }
+
+#[tokio::test]
+async fn a_select_expr_name_shows_the_comparison_and_not_an_internal_call() {
+    let session = built("false");
+    session
+        .context()
+        .register_batch("__repark_selx_1", rows())
+        .expect("register");
+    for (sql, tail) in [
+        (
+            "SELECT id, n > current_timestamp() - INTERVAL 800 DAYS FROM __repark_selx_1",
+            None,
+        ),
+        ("SELECT id, n > l FROM __repark_selx_1", Some(".n > l)")),
+        (
+            "SELECT id, n > TIMESTAMP_LTZ '2024-01-01 00:00:00 UTC' FROM __repark_selx_1",
+            Some(".n > TIMESTAMP '2023-12-31 19:00:00')"),
+        ),
+    ] {
+        let frame = session
+            .sql(sql)
+            .await
+            .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"));
+        let name = frame.schema().field(1).name().clone();
+        assert!(
+            !name.contains("__repark_wall_bound__") && !name.contains("__repark_zone_seam__"),
+            "{sql}: {name}"
+        );
+        assert!(name.starts_with('('), "{sql}: {name}");
+        if let Some(tail) = tail {
+            assert!(name.ends_with(tail), "{sql}: {name}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_cast_of_rendered_timestamp_text_keeps_its_input_nullability_in_a_default_session() {
+    let sql = "SELECT id, CAST(nvl(nvl(make_timestamp_ntz(2024, 3, 10, 2, 30, 0), \
+               TRY_CAST(l AS TIMESTAMP)), TIMESTAMP '2024-09-08 03:30:00.000000 GMT') \
+               AS TIMESTAMP_NTZ) AS c FROM t";
+    for ansi in ["false", "true"] {
+        let session = ReparkSession::builder()
+            .with_sql_dialect(Arc::new(SparkDialect))
+            .with_extension(Arc::new(SparkExtension))
+            .config("spark.sql.session.timeZone", "America/New_York")
+            .config("spark.sql.ansi.enabled", ansi)
+            .build()
+            .expect("session");
+        session
+            .context()
+            .register_batch("t", rows())
+            .expect("register");
+        let frame = session
+            .sql(sql)
+            .await
+            .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"));
+        assert!(!frame.schema().field(1).is_nullable(), "{sql}");
+        let mut walls = Vec::new();
+        for batch in frame
+            .collect()
+            .await
+            .unwrap_or_else(|error| panic!("run `{sql}`: {error}"))
+        {
+            let column = batch.column(1).as_primitive::<TimestampMicrosecondType>();
+            walls.extend(column.iter());
+        }
+        assert_eq!(walls, vec![Some(GAP_FORWARD_WALL); 4], "{sql}");
+    }
+}
+
+#[tokio::test]
+async fn a_coalesce_over_a_try_cast_of_zoned_text_keeps_its_nullability_in_a_default_session() {
+    let sql = "SELECT id, coalesce(TRY_CAST('2024-03-10 07:30:00 UTC' AS TIMESTAMP_LTZ), \
+               TIMESTAMP_NTZ '2024-11-03 01:30:00') AS c FROM t";
+    for ansi in ["false", "true"] {
+        let session = ReparkSession::builder()
+            .with_sql_dialect(Arc::new(SparkDialect))
+            .with_extension(Arc::new(SparkExtension))
+            .config("spark.sql.session.timeZone", "America/New_York")
+            .config("spark.sql.ansi.enabled", ansi)
+            .build()
+            .expect("session");
+        session
+            .context()
+            .register_batch("t", rows())
+            .expect("register");
+        let frame = session
+            .sql(sql)
+            .await
+            .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"));
+        assert!(!frame.schema().field(1).is_nullable(), "{sql}");
+    }
+}
