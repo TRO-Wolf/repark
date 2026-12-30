@@ -331,10 +331,13 @@ def _await_unpersists(token: dict[str, Any], frames: list[Any]) -> None:
 def _claim_to_await(
     lock: Any, pending: dict[Any, Any], wanted: set[int], me: threading.Thread
 ) -> Any:
+    claims = tuple(pending.items())
+    if any(entry[0] is me for _, entry in claims):
+        return None
     held = None
-    for frame, entry in tuple(pending.items()):
+    for frame, entry in claims:
         owner, claim = entry
-        if id(frame) not in wanted or owner is me:
+        if id(frame) not in wanted:
             continue
         if owner.is_alive():
             held = claim
