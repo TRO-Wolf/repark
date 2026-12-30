@@ -16048,9 +16048,12 @@ sliding `max` or `min` with FILTER keeps a value once no row of a moving frame p
 review, 2026-12-30); #1733 is the open unit for those. `DISTINCT` rides through it only on the
 native door, and only where its answer is right: since #1742 (2026-12-29) the Spark door refuses
 every DISTINCT window aggregate by Spark's `DISTINCT_WINDOW_FUNCTION_UNSUPPORTED` through SQL,
-`F.expr` and `selectExpr` (the DataFrame API's `over()` drops the DISTINCT, so
-`F.count_distinct(c).over(w)` answers and writes `count(c)`, while `F.collect_set(c).over(w)`
-answers Spark's set), and the native door refuses by name `sum`, `min`, `percentile_cont` and
+`F.expr`, `selectExpr` and, since its third round (2026-12-30), the DataFrame API's `over()`,
+which carries the aggregate's DISTINCT and FILTER into the window: `F.count_distinct(c).over(w)`
+and `F.expr("sum(DISTINCT v)").over(w)` refuse and write nothing (69 API cells per ANSI mode
+answered where Spark refuses, now 0), an aggregate FILTER under `over()` answers as the same SQL
+text does, and `F.collect_set(c).over(w)` answers Spark's set. The native door refuses by name
+`sum`, `min`, `percentile_cont` and
 two-argument `count` with DISTINCT and `max` with DISTINCT and FILTER over any frame but the whole
 partition, and the aggregates whose window ignores DISTINCT (`corr`, `covar_pop`, `covar_samp`,
 `regr_*`, `nth_value`, `approx_percentile_cont`) over every frame: none of 4,625 native DISTINCT
