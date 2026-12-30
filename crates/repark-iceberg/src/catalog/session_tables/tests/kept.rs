@@ -399,3 +399,28 @@ async fn a_statement_that_created_a_table_does_not_put_the_created_state_back() 
         Some(TableState::Live(held)) if same_state(held.table(), &other)
     ));
 }
+
+#[tokio::test]
+async fn a_register_of_an_earlier_file_after_another_handle_dropped_the_table_is_recorded() {
+    let bed = hadoop_bed().await;
+    let first = bed.session.load_table(&ident()).await.expect("load");
+    let newest = written_states(&bed, 2).await;
+    assert!(holds(&bed.tables, &newest));
+    assert!(lists(&newest, &first));
+    let aside = TempDir::new().expect("a folder outside the table");
+    let copy = aside.path().join("v1.metadata.json");
+    let first_file = first.metadata_location().expect("a metadata file");
+    std::fs::copy(first_file.trim_start_matches("file://"), &copy)
+        .expect("copy the first metadata file");
+    bed.raw
+        .drop_table(&ident())
+        .await
+        .expect("another handle drops the table");
+    let registered = bed
+        .session
+        .register_table(&ident(), copy.to_str().expect("utf-8 path").to_string())
+        .await
+        .expect("the session registers the first file");
+    assert!(same_state(&registered, &first));
+    assert!(holds(&bed.tables, &registered));
+}

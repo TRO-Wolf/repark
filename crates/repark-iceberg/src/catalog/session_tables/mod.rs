@@ -247,7 +247,7 @@ impl SessionTables {
         );
     }
 
-    fn record(&self, catalog: &str, ident: &TableIdent, state: TableState) {
+    fn record(&self, catalog: &str, ident: &TableIdent, state: TableState, since: Option<u64>) {
         let epoch = self.tick();
         let key = (catalog.to_string(), ident.clone());
         let mut seen = locked(&self.seen);
@@ -268,7 +268,10 @@ impl SessionTables {
             },
         );
         let state = match (seen.get(&key), state) {
-            (Some(entry), TableState::Live(table)) if entry.state.supersedes(table.table()) => {
+            (Some(entry), TableState::Live(table))
+                if since.is_some_and(|since| entry.epoch != since)
+                    && entry.state.supersedes(table.table()) =>
+            {
                 entry.state.clone()
             }
             (_, state) => state,
@@ -733,11 +736,12 @@ impl SessionTablesCatalog {
         Arc::as_ptr(self.guarded.handle()).cast::<()>().addr()
     }
 
-    fn recorded(&self, table: Table) -> Table {
+    fn recorded(&self, table: Table, since: u64) -> Table {
         self.tables.record(
             &self.name,
             table.identifier(),
             TableState::Live(HeldTable(table.clone())),
+            Some(since),
         );
         table
     }
@@ -820,8 +824,12 @@ impl Catalog for SessionTablesCatalog {
         namespace: &NamespaceIdent,
         creation: TableCreation,
     ) -> Result<Table> {
+        let since = self.tables.epoch(
+            &self.name,
+            &TableIdent::new(namespace.clone(), creation.name.clone()),
+        );
         let table = self.inner().create_table(namespace, creation).await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn load_table(&self, ident: &TableIdent) -> Result<Table> {
@@ -869,7 +877,8 @@ impl Catalog for SessionTablesCatalog {
             }
         };
         if gone {
-            self.tables.record(&self.name, ident, TableState::Dropped);
+            self.tables
+                .record(&self.name, ident, TableState::Dropped, None);
         }
         outcome
     }
@@ -881,27 +890,31 @@ impl Catalog for SessionTablesCatalog {
 
     async fn rename_table(&self, src: &TableIdent, dest: &TableIdent) -> Result<()> {
         self.inner().rename_table(src, dest).await?;
-        self.tables.record(&self.name, src, TableState::Dropped);
+        self.tables
+            .record(&self.name, src, TableState::Dropped, None);
         self.tables.forget(&self.name, dest);
         Ok(())
     }
 
     async fn register_table(&self, ident: &TableIdent, metadata_location: String) -> Result<Table> {
+        let since = self.tables.epoch(&self.name, ident);
         let table = self
             .inner()
             .register_table(ident, metadata_location)
             .await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
+        let since = self.tables.epoch(&self.name, commit.identifier());
         let table = self.inner().update_table(commit).await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn publish_create_table(&self, table: Table) -> Result<Table> {
+        let since = self.tables.epoch(&self.name, table.identifier());
         let table = self.inner().publish_create_table(table).await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn publish_replace_table(
@@ -909,11 +922,12 @@ impl Catalog for SessionTablesCatalog {
         table: Table,
         expected_base_metadata_location: Option<String>,
     ) -> Result<Table> {
+        let since = self.tables.epoch(&self.name, table.identifier());
         let table = self
             .inner()
             .publish_replace_table(table, expected_base_metadata_location)
             .await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn list_views(&self, namespace: &NamespaceIdent) -> Result<Vec<TableIdent>> {
