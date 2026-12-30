@@ -188,6 +188,7 @@ pub(super) trait SparkFloat: Copy + PartialEq + PartialOrd {
     const HIGHEST: Self;
     fn nan(self) -> bool;
     fn canonical(self) -> Self;
+    fn scalar(value: Option<Self>) -> ScalarValue;
 }
 
 impl SparkFloat for f64 {
@@ -201,6 +202,10 @@ impl SparkFloat for f64 {
     fn canonical(self) -> Self {
         if self.is_nan() { Self::NAN } else { self }
     }
+
+    fn scalar(value: Option<Self>) -> ScalarValue {
+        ScalarValue::Float64(value)
+    }
 }
 
 impl SparkFloat for f32 {
@@ -213,6 +218,10 @@ impl SparkFloat for f32 {
 
     fn canonical(self) -> Self {
         if self.is_nan() { Self::NAN } else { self }
+    }
+
+    fn scalar(value: Option<Self>) -> ScalarValue {
+        ScalarValue::Float32(value)
     }
 }
 
@@ -288,14 +297,13 @@ where
     }
 
     fn state(&mut self) -> Result<Vec<ScalarValue>> {
-        Ok(vec![ScalarValue::new_primitive::<T>(
-            self.current,
-            &self.data_type,
-        )?])
+        Ok(vec![<T::Native as SparkFloat>::scalar(self.current)])
     }
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
-        ScalarValue::new_primitive::<T>(self.current.map(SparkFloat::canonical), &self.data_type)
+        Ok(<T::Native as SparkFloat>::scalar(
+            self.current.map(SparkFloat::canonical),
+        ))
     }
 
     fn size(&self) -> usize {
@@ -539,17 +547,15 @@ where
     }
 
     fn state(&mut self) -> Result<Vec<ScalarValue>> {
-        Ok(vec![ScalarValue::new_primitive::<T>(
+        Ok(vec![<T::Native as SparkFloat>::scalar(
             self.window.front().map(|(_, value)| *value),
-            &self.data_type,
-        )?])
+        )])
     }
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
-        ScalarValue::new_primitive::<T>(
+        Ok(<T::Native as SparkFloat>::scalar(
             self.window.front().map(|(_, value)| value.canonical()),
-            &self.data_type,
-        )
+        ))
     }
 
     fn size(&self) -> usize {
