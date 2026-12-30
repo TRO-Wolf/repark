@@ -8,7 +8,7 @@ use datafusion::logical_expr::expr::{Between, Cast, InList, ScalarFunction, TryC
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::{
     BinaryExpr, Distinct, Expr, ExprSchemable, Filter, Join, JoinType, LogicalPlan, Operator,
-    Projection, when,
+    Projection,
 };
 use datafusion::optimizer::AnalyzerRule;
 
@@ -322,13 +322,6 @@ fn made_wall(instant: &Expr) -> Expr {
     crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(instant.clone(), false)
 }
 
-fn stable_wall(instant: &Expr) -> Expr {
-    Expr::ScalarFunction(ScalarFunction::new_udf(
-        crate::timestamp_ntz_cast::fragment_timestamp_ntz_cast_udf(),
-        vec![instant.clone()],
-    ))
-}
-
 fn made_wall_source<'e>(wall: &'e Expr, schema: &DFSchema) -> Option<&'e Expr> {
     let mut wall = wall;
     while let Expr::Cast(cast) = wall {
@@ -415,16 +408,14 @@ fn judged(
         if !is_instant_constant(other, walls.schema) {
             return None;
         }
-        let returned = match source {
-            Some(source) => ordered(source, other.clone()),
-            None => ordered(wall, stable_wall(other)),
-        };
-        return exact_walls(
-            returned,
-            other,
-            ordered(read.clone(), other.clone()),
-            walls.schema,
-        );
+        return Some(wall_fold::bound_call(
+            op,
+            wall_left,
+            source,
+            wall,
+            read.clone(),
+            other.clone(),
+        ));
     };
     let (value, returned) = returning_wall(&value, &target, walls.folds)?;
     Some(match (returned, source) {
@@ -530,14 +521,6 @@ fn returning_wall(
         return None;
     };
     Some((value, (read_back == instant).then_some(wall_literal)))
-}
-
-fn exact_walls(walls: Expr, instant: &Expr, instants: Expr, schema: &DFSchema) -> Option<Expr> {
-    let target = instant.get_type(schema).ok()?;
-    let read_back = crate::zone_seam::stable_seam_call(stable_wall(instant), &target)?;
-    when(compared(read_back, Operator::Eq, instant.clone()), walls)
-        .otherwise(instants)
-        .ok()
 }
 
 fn between_walls(between: &Between, walls: &Walls) -> Option<Expr> {

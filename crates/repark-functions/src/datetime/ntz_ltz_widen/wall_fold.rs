@@ -5,11 +5,16 @@ use datafusion::arrow::array::{RecordBatch, RecordBatchOptions};
 use datafusion::arrow::datatypes::{DataType, Schema};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TreeNode};
-use datafusion::common::{DFSchema, ScalarValue};
+use datafusion::common::{DFSchema, DataFusionError, Result, ScalarValue};
 use datafusion::logical_expr::execution_props::ExecutionProps;
 use datafusion::logical_expr::expr::{Case, ScalarFunction};
-use datafusion::logical_expr::{Expr, ExprSchemable, LogicalPlan, TypeSignature, Volatility};
+use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
+use datafusion::logical_expr::{
+    BinaryExpr, ColumnarValue, Expr, ExprSchemable, LogicalPlan, Operator, ScalarFunctionArgs,
+    ScalarUDF, ScalarUDFImpl, Signature, TypeSignature, Volatility,
+};
 use datafusion::physical_expr::create_physical_expr;
+use datafusion::physical_expr_common::datum::apply_cmp;
 
 use crate::timestamp_ntz_cast::{TIMESTAMP_NTZ_CAST_NAME, TRY_TIMESTAMP_NTZ_CAST_NAME};
 use crate::zone_seam::{TRY_ZONE_SEAM_NAME, ZONE_SEAM_NAME};
@@ -25,6 +30,7 @@ const SESSION_CALENDAR: [&str; 5] = [
 const GAP_PROBES: [i64; 6] = [1, 2, 3, 6, 12, 25];
 const HOUR_MICROS: i64 = 3_600_000_000;
 const INSTANT_ZONE: &str = "UTC";
+const WALL_BOUND_NAME: &str = "__repark_wall_bound__";
 
 pub(super) fn session_calendar(name: &str) -> bool {
     SESSION_CALENDAR.contains(&name)
@@ -225,6 +231,109 @@ impl<'a> Folds<'a> {
             }
             _ => None,
         }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct WallBound {
+    op: Operator,
+    wall_left: bool,
+    made: bool,
+    signature: Signature,
+}
+
+pub(super) fn bound_call(
+    op: Operator,
+    wall_left: bool,
+    source: Option<Expr>,
+    wall: Expr,
+    read: Expr,
+    bound: Expr,
+) -> Expr {
+    let bounded = WallBound {
+        op,
+        wall_left,
+        made: source.is_some(),
+        signature: Signature::any(3, Volatility::Stable),
+    };
+    Expr::ScalarFunction(ScalarFunction::new_udf(
+        Arc::new(ScalarUDF::new_from_impl(bounded)),
+        vec![source.unwrap_or(wall), read, bound],
+    ))
+}
+
+impl WallBound {
+    fn ordered(&self, side: Expr, other: Expr) -> Expr {
+        let (left, right) = if self.wall_left {
+            (side, other)
+        } else {
+            (other, side)
+        };
+        Expr::BinaryExpr(BinaryExpr::new(Box::new(left), self.op, Box::new(right)))
+    }
+
+    fn decided(&self, args: &[Expr], info: &SimplifyContext) -> Option<Expr> {
+        let [side, read, bound] = args else {
+            return None;
+        };
+        let folds = Folds::new(info.config_options());
+        let value = match bound {
+            Expr::Literal(value, _) => value.clone(),
+            other => folds.evaluate(other)?,
+        };
+        let (instant, wall) = super::returning_wall(&value, &value.data_type(), &folds)?;
+        let (operand, literal) = match wall {
+            Some(_) if self.made => (side, Expr::Literal(instant, None)),
+            Some(wall) => (side, wall),
+            None => (read, Expr::Literal(instant, None)),
+        };
+        Some(self.ordered(operand.clone(), literal_as(literal, operand, info)?))
+    }
+}
+
+fn literal_as(literal: Expr, operand: &Expr, info: &SimplifyContext) -> Option<Expr> {
+    let Expr::Literal(value, _) = literal else {
+        return None;
+    };
+    let data_type = info.get_data_type(operand).ok()?;
+    if value.data_type() == data_type {
+        return Some(Expr::Literal(value, None));
+    }
+    Some(Expr::Literal(value.cast_to(&data_type).ok()?, None))
+}
+
+impl ScalarUDFImpl for WallBound {
+    fn name(&self) -> &str {
+        WALL_BOUND_NAME
+    }
+
+    fn signature(&self) -> &Signature {
+        &self.signature
+    }
+
+    fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
+        Ok(DataType::Boolean)
+    }
+
+    fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        let [_, read, bound] = args.args.as_slice() else {
+            return Err(DataFusionError::Internal(format!(
+                "'{}' expects a wall, its reading and a bound",
+                self.name()
+            )));
+        };
+        if self.wall_left {
+            apply_cmp(self.op, read, bound)
+        } else {
+            apply_cmp(self.op, bound, read)
+        }
+    }
+
+    fn simplify(&self, args: Vec<Expr>, info: &SimplifyContext) -> Result<ExprSimplifyResult> {
+        Ok(match self.decided(&args, info) {
+            Some(expr) => ExprSimplifyResult::Simplified(expr),
+            None => ExprSimplifyResult::Original(args),
+        })
     }
 }
 

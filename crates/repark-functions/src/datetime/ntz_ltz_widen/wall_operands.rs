@@ -6,6 +6,7 @@ use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, Tr
 use datafusion::common::{DFSchema, Result, plan_err};
 use datafusion::logical_expr::expr::{Between, Cast, InList, ScalarFunction, TryCast};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
+use datafusion::logical_expr::type_coercion::binary::comparison_coercion;
 use datafusion::logical_expr::{BinaryExpr, Expr, ExprSchemable, LogicalPlan, Operator};
 use datafusion::optimizer::AnalyzerRule;
 
@@ -122,7 +123,13 @@ fn hoisted_between(
                 .get_type(schema)
                 .is_ok_and(|bound| crate::spark_string_timestamp::is_string_type(&bound))
         });
-    (!strings).then_some(between)
+    let subject = parts.expr.get_type(schema).ok()?;
+    let compared = |bound: &Expr| {
+        let bound = bound.get_type(schema).ok()?;
+        comparison_coercion(&subject, &bound)
+    };
+    let alike = compared(parts.low.as_ref()) == compared(parts.high.as_ref());
+    (!strings && alike).then_some(between)
 }
 
 fn coalesced_fallbacks(expr: &Expr, schema: &DFSchema) -> Option<Expr> {
@@ -541,6 +548,25 @@ mod tests {
                     assert!(!plan.contains("coalesce("), "{ansi}: {sql}: {plan}");
                 }
             }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_hoisted_between_with_a_wall_bound_and_an_instant_bound_judges_each_half() {
+        let ctx = context(SparkTimestampType::Ntz, false);
+        let subject = "n - INTERVAL '238 days' + INTERVAL '150 minutes'";
+        let between = format!(
+            "{subject} BETWEEN l - INTERVAL '365 days' AND CAST('2024-03-10 02:30:00' AS TIMESTAMP_NTZ)"
+        );
+        for sql in [
+            format!("SELECT {between} AS b FROM t"),
+            format!("SELECT ({between}) IS TRUE AS b FROM t"),
+        ] {
+            assert_eq!(
+                answer(&ctx, &sql).await,
+                (DataType::Boolean, Some(false)),
+                "{sql}"
+            );
         }
     }
 

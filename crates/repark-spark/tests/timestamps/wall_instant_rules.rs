@@ -295,6 +295,39 @@ async fn a_constant_that_comes_back_reaches_the_scan_as_a_plain_wall_literal() {
     assert!(!shown.contains("zone_seam"), "{shown}");
 }
 
+#[tokio::test]
+async fn a_bound_relative_to_now_is_held_once_and_a_second_analysis_leaves_it() {
+    let session = session(vec![("t", rows())]);
+    let state = session.context().state();
+    let analyzed = |plan| {
+        state
+            .analyzer()
+            .execute_and_check(plan, state.config_options(), |_, _| {})
+            .expect("analysis")
+    };
+    for sql in [
+        "SELECT id FROM t WHERE n > current_timestamp() - INTERVAL 800 DAYS",
+        "SELECT id FROM t WHERE current_timestamp() <= n",
+    ] {
+        let frame = session.sql(sql).await.expect("plan");
+        let once = analyzed(frame.logical_plan().clone());
+        let twice = analyzed(once.clone());
+        let shown = once.display_indent().to_string();
+        assert_eq!(twice.display_indent().to_string(), shown, "{sql}");
+        assert!(!shown.contains("CASE"), "{sql}\n{shown}");
+        assert_eq!(
+            shown.matches("__repark_wall_bound__").count(),
+            1,
+            "{sql}\n{shown}"
+        );
+        assert_eq!(
+            shown.matches("current_timestamp()").count(),
+            1,
+            "{sql}\n{shown}"
+        );
+    }
+}
+
 async fn optimized(session: &ReparkSession, sql: &str) -> String {
     session
         .sql(sql)

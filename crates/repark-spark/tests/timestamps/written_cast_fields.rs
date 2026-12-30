@@ -1,7 +1,12 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use datafusion::arrow::datatypes::{DataType, TimeUnit};
+use datafusion::arrow::array::{
+    Array, AsArray, Date32Array, Int32Array, RecordBatch, StringArray, TimestampMicrosecondArray,
+};
+use datafusion::arrow::datatypes::{
+    DataType, Field, Int32Type, Int64Type, Schema, TimeUnit, TimestampMicrosecondType,
+};
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::logical_expr::expr::{Cast, TryCast};
 use datafusion::logical_expr::{Expr, LogicalPlan, col};
@@ -479,4 +484,189 @@ async fn every_cast_field_is_a_known_tag() {
         "unknown cast fields {unknown:?} in {seen:?}"
     );
     assert!(!seen.contains("staged"), "{seen:?}");
+}
+
+const FAR_WALLS: [i64; 4] = [
+    1_705_305_600_000_000,
+    16_738_315_200_000_000,
+    253_402_300_799_000_000,
+    -62_135_596_800_000_000,
+];
+const FAR_INSTANTS: [i64; 4] = [
+    1_705_323_600_000_000,
+    16_738_329_600_000_000,
+    253_402_300_799_000_000,
+    -62_135_510_400_000_000,
+];
+
+fn far_rows() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), false),
+        Field::new("d", DataType::Date32, false),
+        Field::new(
+            "l",
+            DataType::Timestamp(TimeUnit::Microsecond, Some("UTC".into())),
+            false,
+        ),
+        Field::new("s", DataType::Utf8, false),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2, 3, 4])),
+            Arc::new(TimestampMicrosecondArray::from(FAR_WALLS.to_vec())),
+            Arc::new(Date32Array::from(vec![
+                19_737, 193_730, 2_932_896, -719_162,
+            ])),
+            Arc::new(TimestampMicrosecondArray::from(FAR_INSTANTS.to_vec()).with_timezone("UTC")),
+            Arc::new(StringArray::from(vec![
+                "2024-01-15 08:00:00",
+                "2500-06-01 12:00:00",
+                "9999-12-31 23:59:59",
+                "0001-01-01 00:00:00",
+            ])),
+        ],
+    )
+    .expect("far rows")
+}
+
+fn built_far_session(ansi: &str) -> ReparkSession {
+    far_session(true, ansi)
+}
+
+fn far_session(built_ntz: bool, ansi: &str) -> ReparkSession {
+    let mut builder = ReparkSession::builder()
+        .with_sql_dialect(Arc::new(SparkDialect))
+        .with_extension(Arc::new(SparkExtension))
+        .config("spark.sql.session.timeZone", "America/New_York")
+        .config("spark.sql.ansi.enabled", ansi);
+    if built_ntz {
+        builder = builder.config(SPARK_SQL_TIMESTAMP_TYPE_KEY, "TIMESTAMP_NTZ");
+    }
+    let session = builder.build().expect("session");
+    session
+        .context()
+        .register_batch("w", far_rows())
+        .expect("register");
+    session
+}
+
+async fn far_batches(session: &ReparkSession, sql: &str) -> Vec<RecordBatch> {
+    session
+        .sql(sql)
+        .await
+        .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"))
+        .collect()
+        .await
+        .unwrap_or_else(|error| panic!("run `{sql}`: {error}"))
+}
+
+async fn timestamp_columns(
+    session: &ReparkSession,
+    sql: &str,
+) -> Vec<(i32, Vec<(DataType, Option<i64>)>)> {
+    let mut rows = Vec::new();
+    for batch in far_batches(session, sql).await {
+        let ids = batch.column(0).as_primitive::<Int32Type>();
+        for row in 0..batch.num_rows() {
+            let mut cells = Vec::new();
+            for column in batch.columns().iter().skip(1) {
+                let value = if matches!(column.data_type(), DataType::Timestamp(_, _)) {
+                    let values = column.as_primitive::<TimestampMicrosecondType>();
+                    values.is_valid(row).then(|| values.value(row))
+                } else {
+                    let values = column.as_primitive::<Int64Type>();
+                    values.is_valid(row).then(|| values.value(row))
+                };
+                cells.push((column.data_type().clone(), value));
+            }
+            rows.push((ids.value(row), cells));
+        }
+    }
+    rows.sort_by_key(|(id, _)| *id);
+    rows
+}
+
+#[tokio::test]
+async fn a_keyword_try_cast_takes_the_road_of_cast_in_a_built_session() {
+    let wall = DataType::Timestamp(TimeUnit::Microsecond, None);
+    let spark_first_row = [
+        ("n", 1_705_305_600_000_000),
+        ("d", 1_705_276_800_000_000),
+        ("l", 1_705_305_600_000_000),
+        ("s", 1_705_305_600_000_000),
+    ];
+    for ansi in ["false", "true"] {
+        let session = built_far_session(ansi);
+        for (source, spark) in spark_first_row {
+            let sql = format!(
+                "SELECT id, CAST({source} AS TIMESTAMP) AS c, TRY_CAST({source} AS TIMESTAMP) AS t \
+                 FROM w"
+            );
+            let rows = timestamp_columns(&session, &sql).await;
+            assert_eq!(rows.len(), 4, "{sql}");
+            for (id, cells) in &rows {
+                assert_eq!(cells[0].0, wall, "{sql} row {id} ansi={ansi}");
+                assert_eq!(cells[1], cells[0], "{sql} row {id} ansi={ansi}");
+            }
+            assert_eq!(rows[0].1[1].1, Some(spark), "{sql} ansi={ansi}");
+        }
+        let seconds = timestamp_columns(
+            &session,
+            "SELECT id, unix_timestamp(TRY_CAST(n AS TIMESTAMP)) AS u FROM w WHERE id = 1",
+        )
+        .await;
+        assert_eq!(seconds[0].1[0].1, Some(1_705_305_600), "ansi={ansi}");
+    }
+}
+
+#[tokio::test]
+async fn walls_and_instants_far_from_1970_keep_microseconds_in_a_built_session() {
+    let wall = DataType::Timestamp(TimeUnit::Microsecond, None);
+    for ansi in ["false", "true"] {
+        let session = built_far_session(ansi);
+        let rows = timestamp_columns(
+            &session,
+            "SELECT id, unix_micros(CAST(coalesce(greatest(n, n), CASE WHEN id > 3 THEN \
+             CAST(d AS TIMESTAMP) ELSE l END) AS TIMESTAMP_LTZ)) AS c0, \
+             unix_micros(CAST(n AS TIMESTAMP_LTZ)) AS c1, CAST(n AS TIMESTAMP_NTZ) AS c2 FROM w",
+        )
+        .await;
+        assert_eq!(rows.len(), 4, "ansi={ansi}");
+        for (index, (id, cells)) in rows.iter().enumerate() {
+            assert_eq!(cells[0].1, cells[1].1, "row {id} ansi={ansi}");
+            assert_eq!(cells[2], (wall.clone(), Some(FAR_WALLS[index])), "row {id}");
+        }
+        assert_eq!(rows[0].1[0].1, Some(1_705_323_600_000_000), "ansi={ansi}");
+        assert_eq!(rows[1].1[0].1, Some(16_738_329_600_000_000), "ansi={ansi}");
+        assert_eq!(rows[2].1[0].1, Some(253_402_318_799_000_000), "ansi={ansi}");
+        let instants = timestamp_columns(&session, "SELECT id, to_timestamp(l) AS v FROM w").await;
+        let read: Vec<Option<i64>> = instants.iter().map(|(_, cells)| cells[0].1).collect();
+        assert_eq!(read, FAR_INSTANTS.map(Some).to_vec(), "ansi={ansi}");
+    }
+}
+
+#[tokio::test]
+async fn text_beside_a_case_that_becomes_an_instant_keeps_microseconds() {
+    let sql = "SELECT id, CASE WHEN id > 3 THEN nvl(CAST(d AS TIMESTAMP_NTZ), \
+               TIMESTAMP_LTZ '2024-11-03 06:30:00 UTC') ELSE CASE WHEN id > 1 THEN \
+               TRY_CAST(s AS TIMESTAMP_NTZ) ELSE to_timestamp_ltz(n) END END AS v FROM w";
+    let mut answers = Vec::new();
+    for ansi in ["false", "true"] {
+        let session = far_session(false, ansi);
+        let rows = timestamp_columns(&session, sql).await;
+        let read: Vec<Option<i64>> = rows.iter().map(|(_, cells)| cells[0].1).collect();
+        assert_eq!(
+            read[..3],
+            [
+                Some(1_705_323_600_000_000),
+                Some(16_738_329_600_000_000),
+                Some(253_402_318_799_000_000),
+            ],
+            "ansi={ansi}"
+        );
+        answers.push(read);
+    }
+    assert_eq!(answers[0], answers[1]);
 }

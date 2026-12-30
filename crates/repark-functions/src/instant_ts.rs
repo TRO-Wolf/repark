@@ -16,7 +16,7 @@ use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion::logical_expr::{
     Cast, ColumnarValue, Expr, ExprSchemable, LogicalPlan, ReturnFieldArgs, ScalarFunctionArgs,
-    ScalarUDF, ScalarUDFImpl, Signature, Union, Volatility,
+    ScalarUDF, ScalarUDFImpl, Signature, TryCast, Union, Volatility,
 };
 use datafusion::optimizer::AnalyzerRule;
 
@@ -264,6 +264,12 @@ fn invoke_single(spark: &SparkToTimestamp, args: ScalarFunctionArgs) -> Result<C
         && let Some(localized) = try_localize_date_or_ntz(&args.args[0], zone)?
     {
         return Ok(localized);
+    }
+    if let [value] = args.args.as_slice()
+        && let DataType::Timestamp(unit, Some(_)) = value.data_type()
+        && unit != TimeUnit::Nanosecond
+    {
+        return cast_columnar_to_ltz(value.clone());
     }
     let ansi = crate::ansi::spark_ansi_enabled_from_options(args.config_options.as_ref());
     if spark.grammar == StringGrammar::Spark
@@ -865,7 +871,27 @@ fn cast_as_ntz(expr: Expr, schema: &DFSchema, staged: bool) -> Transformed<Expr>
     {
         return Transformed::yes(session_wall(*cast.expr.clone(), true));
     }
+    if let Expr::TryCast(cast) = &expr
+        && is_written_keyword(&cast.field)
+        && cast
+            .expr
+            .get_type(schema)
+            .is_ok_and(|source| is_wall_try_cast_source(&source))
+    {
+        return Transformed::yes(Expr::TryCast(TryCast::new(
+            cast.expr.clone(),
+            ntz_timestamp_type(),
+        )));
+    }
     Transformed::no(expr)
+}
+
+fn is_wall_try_cast_source(data_type: &DataType) -> bool {
+    match data_type {
+        DataType::Timestamp(unit, None) => *unit != TimeUnit::Nanosecond,
+        DataType::Date32 | DataType::Date64 | DataType::Null => true,
+        _ => false,
+    }
 }
 
 fn session_wall(instant: Expr, try_cast: bool) -> Expr {
