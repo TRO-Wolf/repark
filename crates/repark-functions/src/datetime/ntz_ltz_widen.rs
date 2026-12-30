@@ -316,6 +316,7 @@ fn is_instant_constant(expr: &Expr, schema: &DFSchema) -> bool {
     expr.get_type(schema)
         .is_ok_and(|source| is_ltz_timestamp(&source))
         && !expr.any_column_refs()
+        && !expr.contains_outer()
         && !expr.is_volatile()
         && !expr
             .exists(|node| {
@@ -446,20 +447,16 @@ fn judged(
     })
 }
 
-const LISTED_MEMBERS: usize = 32;
-
 fn listed_walls(in_list: &InList, walls: &Walls) -> Option<Expr> {
     if in_list.negated {
         return None;
     }
     let wall = read_back_wall(&in_list.expr, walls.schema)?;
     if let [member] = in_list.list.as_slice() {
-        made_wall_source(&wall, walls.schema)?;
         return compared_walls(&in_list.expr, Operator::Eq, member, walls);
     }
     let target = in_list.expr.get_type(walls.schema).ok()?;
-    if !is_ltz_timestamp(&target) || !wall.any_column_refs() || in_list.list.len() > LISTED_MEMBERS
-    {
+    if !is_ltz_timestamp(&target) || !wall.any_column_refs() {
         return None;
     }
     let mut members: Vec<i64> = Vec::new();
