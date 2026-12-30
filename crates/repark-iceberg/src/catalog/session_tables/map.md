@@ -13,7 +13,11 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
   - `SessionTables`, a session-config extension (`with_session_tables`, installed by the Spark door's
     `frame_settings::install`): `(catalog name, identifier) → (epoch, Live(HeldTable) | Dropped)`. The epoch is a session
     counter taken at each change, so entries are ordered by what the session observed, never by another writer's
-    `last-updated-ms` (Fable's Q2 change). **Unit 2 delta 1 (F1):** each entry also carries a `LocalEpoch`
+    `last-updated-ms` (Fable's Q2 change). Beside `epoch` each entry has `state_epoch`, the tick at which its table
+    state last changed: it moves when a write changes the state, or writes a drop marker over a drop marker (`record` has
+    no same-state case for `Dropped`), and stays when `record` keeps the entry's state instead of the result, when it writes
+    a result equal to the state held, and when a refresh's `observe` writes the state held. `epoch` still moves on every
+    write. **Unit 2 delta 1 (F1):** each entry also carries a `LocalEpoch`
     (`local_epoch`): `changed`, the tick of the last same-session commit, drop, create, rename or refresh, and
     `refreshed`, the tick of the last refresh. A load that sees another writer's state moves the epoch and the state,
     and carries the local epoch unchanged; a new entry starts with `changed` at its tick. The lazy cache reads it, so
@@ -36,10 +40,10 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
     put the older table back. `supersedes` (the same table UUID, and the older table's metadata file listed in the
     newer state's metadata log with the result's `last-updated-ms` as its `timestamp-ms`) is checked only in `record()`.
     Each of `update_table`, `create_table`, `register_table`, `publish_create_table` and `publish_replace_table` reads the
-    record's epoch for its name before its inner call. `record` keeps the entry instead of the result only if the entry was
-    recorded during that call (its epoch differs from the one read) and the entry supersedes the result, so two commit
-    results that arrive out of order cannot put the older table back; a record that has not moved since before the call
-    is replaced by the result. A load's answer from the statement memory is recorded under the epoch
+    entry's `state_epoch` for its name (not `epoch`) before its inner call. `record` keeps the entry's state instead of
+    the result only if the entry's `state_epoch` differs from the one read and the entry supersedes the result, so two
+    commit results that arrive out of order cannot put the older table back; an entry whose `state_epoch` has not moved
+    since the read is replaced by the result. A load's answer from the statement memory is recorded under the epoch
     alone, never through `supersedes` (`statement.rs`). A plain reload of the same metadata location keeps the epoch;
     `refresh_load` (`REFRESH
     TABLE`, `catalog.refreshTable`) moves it even when nothing changed, as Spark re-caches. Inside a statement, `load_table` answers from the statement pin (`pinned_table`) before the session's state, `current_in_statement` does the same for a binding, and `catalog_key` is the key a catalog's pins are kept under: the guarded handle's address for a session decorator, else its own.
@@ -102,8 +106,8 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
   refresh then moves both, carried by the next commit (G5); a refresh that loses the race guard still moves
   `refreshed` and keeps the state and the epoch (G4); a one-shot gate (`held`) on the counting catalog, one of
   `Hold::{Load, Loaded, Commit, Result}`: `Load` on the next `load_table`, `Loaded` after that load has answered, `Commit`
-  before the next `update_table` runs, `Result` after it has (`Commit` and `Result` also hold `create_table` and
-  `publish_replace_table`), with the test `a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_table_back` (the
+  before the next `update_table` runs, `Result` after it has (`Commit` and `Result` also hold `register_table` and
+  `publish_create_table`, as they hold `create_table` and `publish_replace_table`), with the test `a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_table_back` (the
   forward-only record); a drop records a drop marker; a provider resolved
   through the capturing schema carries its planning load; a provider built over the shim scans with no load on the
   counting catalog; and the ENC-1 tests above.
@@ -135,5 +139,11 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
   commit's state in the record), and
   `a_create_result_is_recorded_over_a_drop_marker_that_a_drop_finding_nothing_left_during_it` (a create's result replaces a
   drop marker that a drop recorded during the create, although that drop found nothing to remove).
+- `tests/kept/during.rs` — a child module of `kept.rs` (`mod during;`): eleven tests over `kept`'s Hadoop bed of writes
+  that land during another call. Three record a register of an earlier file while a write that brings nothing newer lands
+  during it (a result of the state held, a held-back result, a refresh of the state held); three keep a later commit's
+  result when a register, replace or published-create result arrives after it; two record a commit over a load of its own
+  state, or a refresh of its base, recorded during it; one records a commit retried after a conflict; one holds two session
+  handles of one catalog name; one refuses a register over the live table.
 
 Up: [../map.md](../map.md).
