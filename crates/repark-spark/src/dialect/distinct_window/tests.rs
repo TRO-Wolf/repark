@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use datafusion::arrow::array::{BooleanArray, Int64Array, RecordBatch};
+use datafusion::arrow::array::{BooleanArray, Date32Array, Int64Array, RecordBatch};
 use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use repark_core::{ReparkSession, SqlDialect};
 
@@ -11,14 +11,14 @@ const V: [Option<i64>; 12] = [
     None,
     None,
     Some(2),
-    None,
+    Some(2),
     None,
     Some(3),
     None,
     Some(5),
-    Some(6),
+    Some(5),
     None,
-    Some(4),
+    Some(2),
 ];
 
 const FRAMES: [&str; 6] = [
@@ -44,6 +44,7 @@ fn session() -> ReparkSession {
         Field::new("o", DataType::Int64, false),
         Field::new("v", DataType::Int64, true),
         Field::new("fl", DataType::Boolean, false),
+        Field::new("dt", DataType::Date32, false),
     ]));
     let batch = RecordBatch::try_new(
         schema,
@@ -54,6 +55,10 @@ fn session() -> ReparkSession {
             Arc::new(Int64Array::from(V.to_vec())),
             Arc::new(BooleanArray::from(vec![
                 true, false, false, true, true, false, false, true, true, true, false, false,
+            ])),
+            Arc::new(Date32Array::from(vec![
+                19_724, 19_724, 19_725, 19_726, 19_726, 19_726, 19_728, 19_729, 19_729, 19_731,
+                19_732, 19_732,
             ])),
         ],
     )
@@ -130,7 +135,7 @@ async fn every_distinct_window_aggregate_refuses_by_sparks_class_on_every_frame(
 }
 
 #[tokio::test]
-async fn the_refusal_names_the_window_as_spark_prints_it() {
+async fn the_refusal_names_the_window_as_spark_prints_it_with_offsets_as_written() {
     let session = session();
     let cases = [
         (
@@ -139,7 +144,15 @@ async fn the_refusal_names_the_window_as_spark_prints_it() {
         ),
         (
             "SELECT i, count(DISTINCT v) OVER (PARTITION BY g ORDER BY o RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) AS r FROM t".to_string(),
-            "\"count(DISTINCT v) OVER (PARTITION BY g ORDER BY o ASC NULLS FIRST RANGE BETWEEN (- 1) FOLLOWING AND CURRENT ROW)\"",
+            "\"count(DISTINCT v) OVER (PARTITION BY g ORDER BY o ASC NULLS FIRST RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)\"",
+        ),
+        (
+            "SELECT i, sum(DISTINCT v) OVER (ORDER BY o RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING) AS r FROM t".to_string(),
+            "\"sum(DISTINCT v) OVER (ORDER BY o ASC NULLS FIRST RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING)\"",
+        ),
+        (
+            "SELECT i, count(DISTINCT v) OVER (PARTITION BY g ORDER BY dt RANGE BETWEEN INTERVAL '2' DAY PRECEDING AND CURRENT ROW) AS r FROM t".to_string(),
+            "\"count(DISTINCT v) OVER (PARTITION BY g ORDER BY dt ASC NULLS FIRST RANGE BETWEEN INTERVAL '2' DAY PRECEDING AND CURRENT ROW)\"",
         ),
         (
             "SELECT i, max(DISTINCT v) OVER (PARTITION BY g) AS r FROM t".to_string(),
@@ -248,22 +261,22 @@ async fn only_the_distinct_window_refuses_and_its_twins_keep_their_answers() {
     assert_eq!(
         plain,
         [
-            "1|1", "2|1", "3|", "4|2", "5|2", "6|", "7|3", "8|3", "9|5", "10|11", "11|6", "12|4"
+            "1|1", "2|1", "3|", "4|2", "5|4", "6|2", "7|3", "8|3", "9|5", "10|10", "11|5", "12|2"
         ]
     );
     let kept = [
-        ("SELECT count(DISTINCT v) AS r FROM t", vec!["6"]),
+        ("SELECT count(DISTINCT v) AS r FROM t", vec!["4"]),
         (
             "SELECT g, count(DISTINCT v) AS r FROM t GROUP BY g ORDER BY g",
-            vec!["0|3", "1|3"],
+            vec!["0|2", "1|4"],
         ),
         (
             "SELECT g, sum(count(DISTINCT v)) OVER (ORDER BY g) AS r FROM t GROUP BY g ORDER BY g",
-            vec!["0|3", "1|6"],
+            vec!["0|2", "1|6"],
         ),
         (
             "SELECT DISTINCT g, sum(v) OVER (PARTITION BY g) AS r FROM t ORDER BY g",
-            vec!["0|12", "1|9"],
+            vec!["0|9", "1|11"],
         ),
     ];
     for (sql, expected) in kept {
@@ -276,7 +289,7 @@ async fn only_the_distinct_window_refuses_and_its_twins_keep_their_answers() {
         assert_eq!(
             answer(&session, &sql).await,
             [
-                "1|1", "2|1", "3|0", "4|1", "5|1", "6|0", "7|1", "8|1", "9|1", "10|2", "11|1",
+                "1|1", "2|1", "3|0", "4|1", "5|1", "6|1", "7|1", "8|1", "9|1", "10|1", "11|1",
                 "12|1"
             ],
             "{sql}"

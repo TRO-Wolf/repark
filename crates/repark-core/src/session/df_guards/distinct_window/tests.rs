@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use datafusion::arrow::array::{Int64Array, RecordBatch};
+use datafusion::arrow::array::{Date32Array, Int64Array, RecordBatch};
 use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use datafusion::error::DataFusionError;
 
@@ -11,14 +11,14 @@ const V: [Option<i64>; 12] = [
     None,
     None,
     Some(2),
-    None,
+    Some(2),
     None,
     Some(3),
     None,
     Some(5),
-    Some(6),
+    Some(5),
     None,
-    Some(4),
+    Some(2),
 ];
 
 const W: [Option<i64>; 12] = [
@@ -60,6 +60,7 @@ fn session() -> ReparkSession {
         Field::new("o", DataType::Int64, false),
         Field::new("v", DataType::Int64, true),
         Field::new("w", DataType::Int64, true),
+        Field::new("dt", DataType::Date32, false),
     ]));
     let batch = RecordBatch::try_new(
         schema,
@@ -69,6 +70,10 @@ fn session() -> ReparkSession {
             Arc::new(Int64Array::from(vec![1, 1, 2, 3, 3, 3, 5, 6, 6, 8, 9, 9])),
             Arc::new(Int64Array::from(V.to_vec())),
             Arc::new(Int64Array::from(W.to_vec())),
+            Arc::new(Date32Array::from(vec![
+                19_724, 19_724, 19_725, 19_726, 19_726, 19_726, 19_728, 19_729, 19_729, 19_731,
+                19_732, 19_732,
+            ])),
         ],
     )
     .expect("fixture batch");
@@ -159,7 +164,7 @@ async fn sum_and_min_with_distinct_refuse_on_every_frame_but_the_whole_partition
             "SELECT i, {function}(DISTINCT v) OVER (ORDER BY i ROWS BETWEEN UNBOUNDED PRECEDING \
              AND UNBOUNDED FOLLOWING) AS r FROM t ORDER BY i"
         );
-        let expected = if function == "sum" { "21" } else { "1" };
+        let expected = if function == "sum" { "11" } else { "1" };
         let rows = answered(&session, &whole).await;
         assert!(
             rows.len() == 12
@@ -246,21 +251,22 @@ async fn a_right_pair_keeps_answering_while_its_wrong_twin_refuses() {
         (
             "count(DISTINCT v)",
             [
-                "1|1", "2|1", "3|0", "4|1", "5|1", "6|0", "7|1", "8|1", "9|1", "10|2", "11|1",
+                "1|1", "2|1", "3|0", "4|1", "5|1", "6|1", "7|1", "8|1", "9|1", "10|1", "11|1",
                 "12|1",
             ],
         ),
         (
             "max(DISTINCT v)",
             [
-                "1|1", "2|1", "3|", "4|2", "5|2", "6|", "7|3", "8|3", "9|5", "10|6", "11|6", "12|4",
+                "1|1", "2|1", "3|", "4|2", "5|2", "6|2", "7|3", "8|3", "9|5", "10|5", "11|5",
+                "12|2",
             ],
         ),
         (
             "avg(DISTINCT v)",
             [
-                "1|1.0", "2|1.0", "3|", "4|2.0", "5|2.0", "6|", "7|3.0", "8|3.0", "9|5.0",
-                "10|5.5", "11|6.0", "12|4.0",
+                "1|1.0", "2|1.0", "3|", "4|2.0", "5|2.0", "6|2.0", "7|3.0", "8|3.0", "9|5.0",
+                "10|5.0", "11|5.0", "12|2.0",
             ],
         ),
     ];
@@ -280,18 +286,22 @@ async fn a_distinct_aggregate_outside_a_window_and_a_window_without_distinct_are
     .await;
     assert!(wrong.starts_with("min(DISTINCT ...)"), "{wrong}");
     let kept = [
-        ("SELECT sum(DISTINCT v) AS r FROM t", vec!["21"]),
+        ("SELECT sum(DISTINCT v) AS r FROM t", vec!["11"]),
         (
             "SELECT g, sum(DISTINCT v) AS r FROM t GROUP BY g ORDER BY g",
-            vec!["0|12", "1|9"],
+            vec!["0|7", "1|11"],
+        ),
+        (
+            "SELECT g, count(DISTINCT v) AS r FROM t GROUP BY g ORDER BY g",
+            vec!["0|2", "1|4"],
         ),
         (
             "SELECT g, regr_count(DISTINCT v, w) AS r FROM t GROUP BY g ORDER BY g",
-            vec!["0|3", "1|3"],
+            vec!["0|3", "1|4"],
         ),
         (
             "SELECT g, sum(count(DISTINCT v)) OVER (ORDER BY g) AS r FROM t GROUP BY g ORDER BY g",
-            vec!["0|3", "1|6"],
+            vec!["0|2", "1|6"],
         ),
     ];
     for (sql, expected) in kept {
@@ -303,6 +313,136 @@ async fn a_distinct_aggregate_outside_a_window_and_a_window_without_distinct_are
     )
     .await;
     assert_eq!(plain.len(), 12, "{plain:?}");
+}
+
+#[tokio::test]
+async fn percentile_cont_and_quantile_cont_with_distinct_refuse_on_every_frame_but_the_whole_partition()
+ {
+    let session = session();
+    let calls = [
+        ("percentile_cont", "percentile_cont(DISTINCT v, 0.5)"),
+        ("quantile_cont", "quantile_cont(DISTINCT v, 0.25)"),
+        (
+            "percentile_cont",
+            "percentile_cont(DISTINCT v, 0.5) FILTER (WHERE w > 1)",
+        ),
+    ];
+    for (written, call) in calls {
+        for frame in NOT_WHOLE {
+            for partition in ["", "PARTITION BY g "] {
+                let sql = format!("SELECT i, {call} OVER ({partition}{frame}) AS r FROM t");
+                let message = refused(&session, &sql).await;
+                let unit = frame.split_whitespace().nth(3).expect("frame unit");
+                assert!(
+                    message
+                        .starts_with(&format!("{written}(DISTINCT ...) OVER (... {unit} BETWEEN"))
+                        && message.contains("its moving DISTINCT state answers wrong values"),
+                    "{sql}: {message}"
+                );
+            }
+        }
+        let whole = format!(
+            "SELECT i, {call} OVER (PARTITION BY g ORDER BY i ROWS BETWEEN UNBOUNDED PRECEDING \
+             AND UNBOUNDED FOLLOWING) AS r FROM t"
+        );
+        let frame = session
+            .sql(&whole)
+            .await
+            .expect("the whole partition plans");
+        assert!(
+            frame.create_physical_plan().await.is_ok(),
+            "{whole}: the guard must let the whole partition through"
+        );
+    }
+}
+
+#[tokio::test]
+async fn max_with_distinct_and_filter_refuses_on_every_frame_but_the_whole_partition() {
+    let session = session();
+    for frame in NOT_WHOLE {
+        for partition in ["", "PARTITION BY g "] {
+            let sql = format!(
+                "SELECT i, max(DISTINCT v) FILTER (WHERE w > 1) OVER ({partition}{frame}) AS r FROM t"
+            );
+            let message = refused(&session, &sql).await;
+            assert!(
+                message.starts_with("max(DISTINCT ...) OVER (...")
+                    && message.contains("keeps a value that FILTER excludes"),
+                "{sql}: {message}"
+            );
+        }
+    }
+    let whole = "SELECT g, max(DISTINCT v) FILTER (WHERE w > 1) OVER (PARTITION BY g ORDER BY i \
+                 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS r FROM t ORDER BY i";
+    let rows = answered(&session, whole).await;
+    assert_eq!(
+        rows,
+        [
+            "1|3", "0|5", "1|3", "0|5", "1|3", "0|5", "1|3", "0|5", "1|3", "0|5", "1|3", "0|5"
+        ],
+        "{whole}"
+    );
+    let unfiltered = answered(
+        &session,
+        &format!("SELECT i, max(DISTINCT v) OVER ({MOVING}) AS r FROM t ORDER BY i"),
+    )
+    .await;
+    assert_eq!(unfiltered.len(), 12, "{unfiltered:?}");
+}
+
+#[tokio::test]
+async fn the_refusal_names_the_function_as_written_and_its_offset_as_written() {
+    let session = session();
+    let cases = [
+        (
+            "SELECT i, covar(DISTINCT v, w) OVER (PARTITION BY g) AS r FROM t",
+            "covar(DISTINCT ...) OVER (... ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED \
+             FOLLOWING) is refused",
+        ),
+        (
+            "SELECT i, covar_samp(DISTINCT v, w) OVER (PARTITION BY g) AS r FROM t",
+            "covar_samp(DISTINCT ...) OVER (... ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED \
+             FOLLOWING) is refused",
+        ),
+        (
+            "SELECT i, quantile_cont(DISTINCT v, 0.25) OVER (ORDER BY i ROWS BETWEEN 2 PRECEDING \
+             AND 1 FOLLOWING) FROM t",
+            "quantile_cont(DISTINCT ...) OVER (... ROWS BETWEEN 2 PRECEDING AND 1 FOLLOWING) is \
+             refused",
+        ),
+        (
+            "SELECT i, sum(DISTINCT v) OVER (PARTITION BY g ORDER BY dt RANGE BETWEEN INTERVAL \
+             '2' DAY PRECEDING AND CURRENT ROW) AS r FROM t",
+            "sum(DISTINCT ...) OVER (... RANGE BETWEEN INTERVAL '2' DAY PRECEDING AND CURRENT \
+             ROW) is refused",
+        ),
+        (
+            "SELECT i, sum(DISTINCT v) OVER (ORDER BY o RANGE BETWEEN 2 PRECEDING AND 1 \
+             PRECEDING) AS r FROM t",
+            "sum(DISTINCT ...) OVER (... RANGE BETWEEN 2 PRECEDING AND 1 PRECEDING) is refused",
+        ),
+    ];
+    for (sql, head) in cases {
+        let message = refused(&session, sql).await;
+        assert!(message.starts_with(head), "{sql}: {message}");
+    }
+}
+
+#[test]
+fn an_interval_offset_prints_as_sql_writes_it() {
+    let cases = [
+        ((0, 2, 0), "INTERVAL '2' DAY"),
+        ((3, 0, 0), "INTERVAL '3' MONTH"),
+        ((24, 0, 0), "INTERVAL '2' YEAR"),
+        ((0, 0, 7_200_000_000_000), "INTERVAL '2' HOUR"),
+        ((0, 0, 90_000_000_000), "INTERVAL '90' SECOND"),
+        ((0, 0, 1_500_000_000), "INTERVAL '1.5' SECOND"),
+        ((1, 2, 0), "INTERVAL '1 MONTH 2 DAY'"),
+        ((0, 0, 0), "INTERVAL '0' DAY"),
+    ];
+    for ((months, days, nanos), written) in cases {
+        assert_eq!(super::interval_text(months, days, nanos), written);
+    }
 }
 
 #[test]

@@ -24,10 +24,6 @@ API_DROPS_DISTINCT = (
     "plan carries the DISTINCT this door refuses and the frame answers count(c) where Spark "
     "refuses; on the base as well"
 )
-SET_KEEPS_DUPLICATES = (
-    "F.collect_set(c).over(w) loses its DISTINCT the same way and keeps duplicate values where "
-    "Spark answers a set; on the base as well"
-)
 MIN_KEEPS_DEPARTED = (
     "a moving min keeps a departed value over a frame whose rows are all NULL, where Spark "
     "answers NULL; on the base as well, the frame guard of #1733 repairs it"
@@ -43,10 +39,6 @@ DEPARTS: dict[str, str] = {
         + ["api/with_column", "api/in_when", "view/from_frame", "cache/frame"]
         + ["cache/window_over_cache"],
         API_DROPS_DISTINCT,
-    ),
-    **dict.fromkeys(
-        [f"api/kept_collect_set/{frame}" for frame in ("whole", "growing", "moving")],
-        SET_KEEPS_DUPLICATES,
     ),
     "edge/kept/plain_min": MIN_KEEPS_DEPARTED,
 }

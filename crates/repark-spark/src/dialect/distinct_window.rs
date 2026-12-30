@@ -26,6 +26,12 @@ const SPARK_WINDOW_FUNCTIONS: &[&str] = &[
     "row_number",
 ];
 
+const NANOS: [(i64, &str); 3] = [
+    (3_600_000_000_000, "HOUR"),
+    (60_000_000_000, "MINUTE"),
+    (1_000_000_000, "SECOND"),
+];
+
 const SPARK_NAMES: &[(&str, &str)] = &[
     ("approx_distinct", "approx_count_distinct"),
     ("array_agg", "collect_list"),
@@ -116,10 +122,7 @@ fn window_text(name: &str, function: &WindowFunction) -> String {
         partition: &partition,
         order: &order,
         unit,
-        bounds: [
-            bound_text(&frame.start_bound, ranged),
-            bound_text(&frame.end_bound, ranged),
-        ],
+        bounds: [bound_text(&frame.start_bound), bound_text(&frame.end_bound)],
     });
     groups_text(named, frame)
 }
@@ -134,7 +137,7 @@ fn groups_text(named: String, frame: &WindowFrame) -> String {
     }
 }
 
-fn bound_text(bound: &WindowFrameBound, ranged: bool) -> BoundText {
+fn bound_text(bound: &WindowFrameBound) -> BoundText {
     match bound {
         WindowFrameBound::CurrentRow => BoundText::Edge(Edge::CurrentRow),
         WindowFrameBound::Preceding(value) if value.is_null() => {
@@ -143,11 +146,59 @@ fn bound_text(bound: &WindowFrameBound, ranged: bool) -> BoundText {
         WindowFrameBound::Following(value) if value.is_null() => {
             BoundText::Edge(Edge::UnboundedFollowing)
         }
-        WindowFrameBound::Preceding(value) if ranged => {
-            BoundText::Following(format!("(- {})", literal_text(value)))
-        }
-        WindowFrameBound::Preceding(value) => BoundText::Preceding(literal_text(value)),
-        WindowFrameBound::Following(value) => BoundText::Following(literal_text(value)),
+        WindowFrameBound::Preceding(value) => BoundText::Preceding(offset_text(value)),
+        WindowFrameBound::Following(value) => BoundText::Following(offset_text(value)),
+    }
+}
+
+fn offset_text(value: &ScalarValue) -> String {
+    match value {
+        ScalarValue::IntervalMonthDayNano(Some(interval)) => interval_text(
+            i64::from(interval.months),
+            i64::from(interval.days),
+            interval.nanoseconds,
+        ),
+        ScalarValue::IntervalDayTime(Some(interval)) => interval_text(
+            0,
+            i64::from(interval.days),
+            i64::from(interval.milliseconds).saturating_mul(1_000_000),
+        ),
+        ScalarValue::IntervalYearMonth(Some(months)) => interval_text(i64::from(*months), 0, 0),
+        other => literal_text(other),
+    }
+}
+
+fn interval_text(months: i64, days: i64, nanos: i64) -> String {
+    let mut parts = Vec::new();
+    if months != 0 && months % 12 == 0 {
+        parts.push((months / 12).to_string() + " YEAR");
+    } else if months != 0 {
+        parts.push(months.to_string() + " MONTH");
+    }
+    if days != 0 {
+        parts.push(days.to_string() + " DAY");
+    }
+    if nanos != 0 {
+        let unit = NANOS
+            .iter()
+            .find(|(size, _)| nanos % size == 0)
+            .map(|(size, unit)| format!("{} {unit}", nanos / size));
+        parts.push(unit.unwrap_or_else(|| {
+            let fraction = format!("{:09}", (nanos % 1_000_000_000).abs());
+            format!(
+                "{}.{} SECOND",
+                nanos / 1_000_000_000,
+                fraction.trim_end_matches('0')
+            )
+        }));
+    }
+    match parts.as_slice() {
+        [] => "INTERVAL '0' DAY".to_string(),
+        [one] => match one.split_once(' ') {
+            Some((count, unit)) => format!("INTERVAL '{count}' {unit}"),
+            None => format!("INTERVAL '{one}'"),
+        },
+        many => format!("INTERVAL '{}'", many.join(" ")),
     }
 }
 

@@ -187,6 +187,25 @@ def api_cells(functions: Any, window: Any) -> dict[str, Callable[[Any], Any]]:
         out[f"kept_collect_set/{name}"] = lambda df, w=over: df.select(
             "i", functions.sort_array(functions.collect_set("v").over(w)).alias("r")
         )
+    sets = {
+        **frames,
+        "shrinking": window.partitionBy("g")
+        .orderBy("i")
+        .rowsBetween(window.currentRow, window.unboundedFollowing),
+        "following": window.orderBy("i").rowsBetween(2, 3),
+        "default": window.partitionBy("g").orderBy("o"),
+    }
+    for name, over in sets.items():
+        if name not in frames:
+            out[f"kept_collect_set/{name}"] = lambda df, w=over: df.select(
+                "i", functions.sort_array(functions.collect_set("v").over(w)).alias("r")
+            )
+        out[f"kept_collect_set_double/{name}"] = lambda df, w=over: df.select(
+            "i", functions.sort_array(functions.collect_set("vd").over(w)).alias("r")
+        )
+        out[f"kept_size_collect_set/{name}"] = lambda df, w=over: df.select(
+            "i", functions.size(functions.collect_set("v").over(w)).alias("r")
+        )
     out["with_column"] = lambda df: df.withColumn(
         "r", functions.count_distinct("v").over(moving)
     ).select("i", "r")
@@ -238,6 +257,12 @@ def measure(session: Any, functions: Any, window: Any, data: str, mode: str) -> 
         ).createOrReplaceTempView("wd1_frame")
         return session.sql("SELECT * FROM wd1_frame")
 
+    def view_from_set() -> Any:
+        frame.select(
+            "i", functions.sort_array(functions.collect_set("v").over(moving)).alias("r")
+        ).createOrReplaceTempView("wd1_set")
+        return session.sql("SELECT * FROM wd1_set")
+
     def cached() -> Any:
         held = frame.select("i", functions.count_distinct("v").over(moving).alias("r")).cache()
         held.count()
@@ -250,6 +275,7 @@ def measure(session: Any, functions: Any, window: Any, data: str, mode: str) -> 
 
     found["view/body"] = answer(view_body)
     found["view/from_frame"] = answer(view_from_frame)
+    found["view/kept_collect_set_from_frame"] = answer(view_from_set)
     found["cache/frame"] = answer(cached)
     found["cache/window_over_cache"] = answer(over_cache)
     return found
