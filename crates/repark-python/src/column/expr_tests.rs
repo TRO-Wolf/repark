@@ -523,7 +523,6 @@ fn expr_context_defers_zoneless_timestamp_literals_and_folds_zoned_text() {
     for sql in [
         "TIMESTAMP '2024-01-01 02:00:00Z'",
         "TIMESTAMP '2024-01-01 02:00:00+00:00'",
-        "TRY_CAST('2024-01-01 02:00:00Z' AS TIMESTAMP)",
     ] {
         let column = PyColumn::sql(sql, false, false).expect(sql);
         match column.expr() {
@@ -532,6 +531,30 @@ fn expr_context_defers_zoneless_timestamp_literals_and_folds_zoned_text() {
                 assert_eq!(zone.as_ref(), "UTC", "{sql}");
             }
             other => panic!("{sql}: expected folded UTC TimestampMicrosecond, got {other:?}"),
+        }
+    }
+    let sql = "TRY_CAST('2024-01-01 02:00:00Z' AS TIMESTAMP)";
+    let column = PyColumn::sql(sql, false, false).expect(sql);
+    match column.expr() {
+        Expr::TryCast(try_cast) => {
+            assert_eq!(
+                try_cast.field.data_type(),
+                &DataType::Timestamp(
+                    datafusion::arrow::datatypes::TimeUnit::Microsecond,
+                    Some("UTC".into())
+                ),
+                "{sql}"
+            );
+            match try_cast.expr.as_ref() {
+                Expr::Literal(ScalarValue::TimestampMicrosecond(Some(micros), Some(zone)), _) => {
+                    assert_eq!(*micros, 1_704_074_400_000_000, "{sql}");
+                    assert_eq!(zone.as_ref(), "UTC", "{sql}");
+                }
+                other => panic!("{sql}: expected folded UTC TimestampMicrosecond, got {other:?}"),
+            }
+        }
+        other => {
+            panic!("{sql}: expected a nullable folded UTC TimestampMicrosecond, got {other:?}")
         }
     }
 }

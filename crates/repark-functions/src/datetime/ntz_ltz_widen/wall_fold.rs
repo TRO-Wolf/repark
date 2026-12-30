@@ -242,6 +242,15 @@ struct WallBound {
     signature: Signature,
 }
 
+#[must_use]
+pub fn wall_bound_parts(function: &ScalarFunction) -> Option<(Operator, bool, &Expr, &Expr)> {
+    let bounded = function.func.inner().downcast_ref::<WallBound>()?;
+    let [_, read, bound] = function.args.as_slice() else {
+        return None;
+    };
+    Some((bounded.op, bounded.wall_left, read, bound))
+}
+
 pub(super) fn bound_call(
     op: Operator,
     wall_left: bool,

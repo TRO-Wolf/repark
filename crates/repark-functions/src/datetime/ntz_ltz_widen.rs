@@ -18,6 +18,8 @@ use crate::timestamp_type::spark_timestamp_type_from_options;
 use wall_fold::Folds;
 
 mod wall_fold;
+
+pub use wall_fold::wall_bound_parts;
 mod wall_keys;
 pub mod wall_operands;
 mod wall_sources;

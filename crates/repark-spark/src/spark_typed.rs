@@ -9,12 +9,15 @@ use datafusion::error::DataFusionError;
 use datafusion::logical_expr::expr::Alias;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::{
-    ColumnarValue, Expr, LogicalPlan, Operator, ScalarUDF, ScalarUDFImpl, Signature, Volatility,
+    BinaryExpr, ColumnarValue, Expr, LogicalPlan, Operator, ScalarUDF, ScalarUDFImpl, Signature,
+    Volatility,
 };
 use datafusion::logical_expr::{ReturnFieldArgs, ScalarFunctionArgs};
 use datafusion::optimizer::AnalyzerRule;
+use repark_functions::datetime::ntz_ltz_widen::wall_bound_parts;
 use repark_functions::decimal_cast::SPARK_NONNULL_NAME;
 use repark_functions::java_double::{java_double_text, java_float_text};
+use repark_functions::zone_seam::ZONE_SEAM_NAME;
 
 pub const SPARK_AS_NAME: &str = "__repark_spark_as__";
 
@@ -313,6 +316,25 @@ fn spark_display_inner(expr: &Expr) -> String {
         {
             format!("-{}", spark_display(&function.args[0]))
         }
+        Expr::ScalarFunction(function)
+            if function.func.name() == ZONE_SEAM_NAME && !function.args.is_empty() =>
+        {
+            spark_display(&function.args[0])
+        }
+        Expr::ScalarFunction(function)
+            if let Some((op, wall_left, read, bound)) = wall_bound_parts(function) =>
+        {
+            let (left, right) = if wall_left {
+                (read, bound)
+            } else {
+                (bound, read)
+            };
+            spark_display_inner(&Expr::BinaryExpr(BinaryExpr::new(
+                Box::new(left.clone()),
+                op,
+                Box::new(right.clone()),
+            )))
+        }
         Expr::Cast(cast) => match cast.expr.as_ref() {
             Expr::Literal(scalar, _)
                 if matches!(
@@ -453,8 +475,25 @@ fn literal_spark(scalar: &ScalarValue) -> String {
         ScalarValue::Float64(Some(value)) => java_double_text(*value),
         ScalarValue::Decimal128(Some(value), _, scale) => decimal_literal_text(*value, *scale),
         ScalarValue::Boolean(Some(value)) => value.to_string(),
+        ScalarValue::TimestampMicrosecond(Some(micros), None) => {
+            wall_literal_text(*micros).unwrap_or_else(|| scalar.to_string())
+        }
         other => other.to_string(),
     }
+}
+
+fn wall_literal_text(micros: i64) -> Option<String> {
+    let wall = datafusion::arrow::temporal_conversions::timestamp_us_to_datetime(micros)?;
+    let fraction = micros.rem_euclid(1_000_000);
+    let whole = wall.format("%Y-%m-%d %H:%M:%S");
+    if fraction == 0 {
+        return Some(format!("TIMESTAMP '{whole}'"));
+    }
+    let digits = format!("{fraction:06}");
+    Some(format!(
+        "TIMESTAMP '{whole}.{}'",
+        digits.trim_end_matches('0')
+    ))
 }
 
 #[derive(Debug)]

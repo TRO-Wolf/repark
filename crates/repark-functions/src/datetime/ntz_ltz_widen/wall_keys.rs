@@ -21,7 +21,7 @@ enum Key {
 
 enum Keyed {
     Kept,
-    Pair(Expr, Expr),
+    Pair(Box<(Expr, Expr)>),
     Pushed,
 }
 
@@ -53,9 +53,9 @@ fn joined(join: Join, folds: &Folds) -> Result<Transformed<LogicalPlan>> {
             join.join_type,
             folds,
         )? {
-            Keyed::Pair(left_key, right_key) => {
+            Keyed::Pair(pair) => {
                 changed = true;
-                (left_key, right_key)
+                *pair
             }
             Keyed::Pushed => {
                 changed = true;
@@ -152,8 +152,9 @@ fn conjuncts(
             continue;
         };
         match keyed(one, other, left, right, join_type, folds)? {
-            Keyed::Pair(one, other) => {
+            Keyed::Pair(pair) => {
                 rewritten = true;
+                let (one, other) = *pair;
                 parts.push(compared(one, Operator::Eq, other));
             }
             Keyed::Pushed => {
@@ -213,11 +214,11 @@ fn keyed(
             folds,
         )? {
             Some(Key::Pair(made, constant)) => {
-                return Ok(if made_left {
-                    Keyed::Pair(made, constant)
+                return Ok(Keyed::Pair(Box::new(if made_left {
+                    (made, constant)
                 } else {
-                    Keyed::Pair(constant, made)
-                });
+                    (constant, made)
+                })));
             }
             Some(Key::Pushed(made_left, plan)) => {
                 if made_left {
