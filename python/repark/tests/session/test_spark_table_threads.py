@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import sys
 import threading
 from collections.abc import Callable, Iterator
@@ -10,6 +11,7 @@ import pytest
 
 from repark import ReparkSession
 from repark.errors import PySparkException
+from repark.spark.functions import udtf
 
 _ROWS = [(1, "a"), (2, "b")]
 _JOIN_SECONDS = 120.0
@@ -338,54 +340,274 @@ def test_is_cached_of_an_entry_read_by_every_thread_raises_no_python_internal_er
     assert race.calls == 160
 
 
-class _Uncached:
-    is_cached = False
-
-
-class _ChangedInsideTheLock(dict):
-    def __init__(self, lock: Any, change: Callable[[Any], None]) -> None:
-        super().__init__()
-        self.lock = lock
+class _ChangedByAnotherThread:
+    def __init__(self, change: Callable[[], Any]) -> None:
         self.change = change
-        self.changed = False
-        self.fresh: Any = None
 
-    def get(self, key: Any, default: Any = None) -> Any:
-        value = super().get(key, default)
-        if not self.changed and self.lock._is_owned():
-            self.changed = True
-            self.change(self)
-        return value
+    @property
+    def is_cached(self) -> bool:
+        other = threading.Thread(target=self.change, daemon=True)
+        other.start()
+        other.join(_JOIN_SECONDS)
+        return False
 
 
-def _stale_entry_changed_inside_the_lock(
-    session: ReparkSession, change: Callable[[Any], None]
-) -> _ChangedInsideTheLock:
-    from repark.spark.dataframe.cache_handle import _state_lock
-
+def _stale_entry_changed_by_another_thread(
+    session: ReparkSession, change: Callable[[], Any]
+) -> dict[str, Any]:
     session.catalog.cacheTable("hc.ns.t")
-    token = session._alive_token
-    cached = _ChangedInsideTheLock(_state_lock(token), change)
-    cached.fresh = token["catalog_cached_tables"]["hc.ns.t"]
-    cached["hc.ns.t"] = (_Uncached(), cached.fresh[1], cached.fresh[2])
-    token["catalog_cached_tables"] = cached
+    cached = session._alive_token["catalog_cached_tables"]
+    fresh = cached["hc.ns.t"]
+    cached["hc.ns.t"] = (_ChangedByAnotherThread(change), fresh[1], fresh[2])
     return cached
 
 
 def test_is_cached_of_an_entry_cleared_by_another_thread_raises_no_python_internal_error(
     table_session: ReparkSession,
 ) -> None:
-    cached = _stale_entry_changed_inside_the_lock(table_session, dict.clear)
-    table_session.catalog.isCached("hc.ns.t")
-    assert cached.changed
+    race = _Race(table_session)
+    cached = _stale_entry_changed_by_another_thread(table_session, table_session.catalog.clearCache)
+    race.call(lambda: table_session.catalog.isCached("hc.ns.t"))
+    assert race.internal == []
+    assert race.other == []
+    assert race.calls == 1
+    assert "hc.ns.t" not in cached
 
 
 def test_is_cached_of_an_entry_cached_again_by_another_thread_keeps_the_new_entry(
     table_session: ReparkSession,
 ) -> None:
-    cached = _stale_entry_changed_inside_the_lock(
-        table_session, lambda table: dict.__setitem__(table, "hc.ns.t", table.fresh)
+    _stale_entry_changed_by_another_thread(
+        table_session, lambda: table_session.catalog.cacheTable("hc.ns.t")
     )
     table_session.catalog.isCached("hc.ns.t")
-    assert cached.changed
-    assert dict.get(cached, "hc.ns.t") is cached.fresh
+    assert table_session.catalog.isCached("hc.ns.t") is True
+
+
+@contextlib.contextmanager
+def _unpersist_hook(hook: Callable[[Any], None]) -> Iterator[None]:
+    from repark.spark.dataframe import DataFrame
+
+    original = DataFrame.unpersist
+
+    def hooked(self: Any, blocking: bool = False) -> Any:
+        hook(self)
+        return original(self, blocking)
+
+    DataFrame.unpersist = hooked
+    try:
+        yield
+    finally:
+        DataFrame.unpersist = original
+
+
+def _stale_view_frames(session: ReparkSession, made: int, cached: tuple[int, ...]) -> list[Any]:
+    session.table("hc.ns.t").createOrReplaceTempView("tv")
+    frames = [session.table("tv") for _ in range(made)]
+    for index in cached:
+        frames[index].cache()
+        frames[index].count()
+    session.table("hc.ns.t").createOrReplaceTempView("tv")
+    return frames
+
+
+def test_two_walks_of_a_stale_frame_unpersist_it_once(table_session: ReparkSession) -> None:
+    race = _Race(table_session)
+    (stale,) = _stale_view_frames(table_session, 1, (0,))
+    entered: list[int] = []
+    others: list[threading.Thread] = []
+
+    def hook(frame: Any) -> None:
+        if frame is not stale:
+            return
+        entered.append(threading.get_ident())
+        if len(entered) == 1:
+            other = threading.Thread(
+                target=race.call, args=(lambda: table_session.table("tv"),), daemon=True
+            )
+            others.append(other)
+            other.start()
+            other.join(_JOIN_SECONDS)
+
+    with _unpersist_hook(hook):
+        first = threading.Thread(
+            target=race.call, args=(lambda: table_session.table("tv"),), daemon=True
+        )
+        first.start()
+        first.join(_JOIN_SECONDS)
+    assert not first.is_alive()
+    assert [other.is_alive() for other in others] == [False]
+    assert race.internal == []
+    assert race.other == []
+    assert len(entered) == 1
+    assert stale.is_cached is False
+
+
+class _Claimant(threading.Thread):
+    def __init__(self, target: Callable[[], Any], asked: threading.Event) -> None:
+        super().__init__(target=target, daemon=True)
+        self.asked = asked
+
+    def is_alive(self) -> bool:
+        if threading.current_thread() is not self:
+            self.asked.set()
+        return super().is_alive()
+
+
+def test_is_cached_beside_a_walk_that_is_unpersisting_the_frame_answers_false(
+    table_session: ReparkSession,
+) -> None:
+    race = _Race(table_session)
+    (stale,) = _stale_view_frames(table_session, 1, (0,))
+    asked = threading.Event()
+    answers: list[Any] = []
+    askers: list[threading.Thread] = []
+
+    def ask() -> None:
+        answers.append(race.call(lambda: table_session.catalog.isCached("tv")))
+        asked.set()
+
+    def hook(frame: Any) -> None:
+        if frame is stale and not askers:
+            asker = threading.Thread(target=ask, daemon=True)
+            askers.append(asker)
+            asker.start()
+            asked.wait(_JOIN_SECONDS)
+
+    with _unpersist_hook(hook):
+        walker = _Claimant(lambda: race.call(lambda: table_session.table("tv")), asked)
+        walker.start()
+        walker.join(_JOIN_SECONDS)
+        for asker in askers:
+            asker.join(_JOIN_SECONDS)
+    assert threading.Thread.is_alive(walker) is False
+    assert [asker.is_alive() for asker in askers] == [False]
+    assert race.internal == []
+    assert race.other == []
+    assert answers == [False]
+
+
+def test_is_cached_from_inside_two_unpersists_of_the_walk_answers_on_both_threads(
+    table_session: ReparkSession,
+) -> None:
+    race = _Race(table_session)
+    frames = _stale_view_frames(table_session, 2, (0, 1))
+    barrier = threading.Barrier(2, timeout=_JOIN_SECONDS)
+    answers: list[Any] = []
+
+    def hook(frame: Any) -> None:
+        if any(frame is mine for mine in frames):
+            barrier.wait()
+            answers.append(race.call(lambda: table_session.catalog.isCached("tv")))
+
+    with _unpersist_hook(hook):
+        walkers = [
+            threading.Thread(
+                target=race.call, args=(lambda: table_session.table("tv"),), daemon=True
+            )
+            for _ in range(2)
+        ]
+        hung = _run(walkers)
+    assert hung == []
+    assert race.internal == []
+    assert race.other == []
+    assert answers == [True, True]
+    assert [frame.is_cached for frame in frames] == [False, False]
+
+
+def test_the_staleness_walk_unpersists_a_views_frames_in_the_order_they_were_made(
+    table_session: ReparkSession,
+) -> None:
+    frames = _stale_view_frames(table_session, 3, (2, 0, 1))
+    order: list[int] = []
+
+    def hook(frame: Any) -> None:
+        order.extend(index for index, mine in enumerate(frames) if mine is frame)
+
+    with _unpersist_hook(hook):
+        table_session.table("tv")
+    assert order == [0, 1, 2]
+    assert [frame.is_cached for frame in frames] == [False, False, False]
+
+
+def test_get_or_create_beside_new_session_returns_the_active_session(
+    table_session: ReparkSession,
+) -> None:
+    seen: list[Any] = []
+    real_config = ReparkSession.Builder.config
+
+    def config(self: Any, *args: Any, **kwargs: Any) -> Any:
+        if not seen:
+            seen.append(None)
+            asker = threading.Thread(
+                target=lambda: seen.append(ReparkSession.builder.getOrCreate()), daemon=True
+            )
+            asker.start()
+            asker.join(_JOIN_SECONDS)
+        return real_config(self, *args, **kwargs)
+
+    ReparkSession.Builder.config = config
+    try:
+        child = table_session.newSession()
+    finally:
+        ReparkSession.Builder.config = real_config
+    try:
+        assert len(seen) == 2
+        assert seen[1] is table_session
+        assert child is not table_session
+        assert ReparkSession.getActiveSession() is table_session
+    finally:
+        for other in {id(session): session for session in (child, *seen[1:])}.values():
+            if other is not table_session:
+                other.stop()
+
+
+@udtf(returnType="x: int")
+class _OneRow:
+    def eval(self) -> Iterator[tuple[int]]:
+        yield (1,)
+
+
+def _first_conf_use(session: ReparkSession, barrier: threading.Barrier, index: int) -> None:
+    barrier.wait()
+    session.udf.register(f"first_use_udf_{index}", str)
+    session.conf.set(f"spark.repark.first.k{index}", "v")
+    session.conf.unset(f"spark.repark.first.u{index}")
+    session.udtf.register(f"first_use_udtf_{index}", _OneRow)
+
+
+def _conf_lost_on_first_use(session: ReparkSession, threads: int) -> list[str]:
+    barrier = threading.Barrier(threads, timeout=_JOIN_SECONDS)
+    workers = [
+        threading.Thread(target=_first_conf_use, args=(session, barrier, index), daemon=True)
+        for index in range(threads)
+    ]
+    assert _run(workers) == []
+    registry = session._alive_token.get("udtf_registry") or {}
+    lost = []
+    for index in range(threads):
+        if session.conf.get(f"spark.repark.first.k{index}", None) != "v":
+            lost.append(f"value {index}")
+        if session.conf.get(f"spark.repark.first.u{index}", None) is not None:
+            lost.append(f"unset {index}")
+        if f"first_use_udtf_{index}" not in registry:
+            lost.append(f"udtf {index}")
+    return lost
+
+
+def test_first_use_of_a_session_from_threads_keeps_every_conf_value_tombstone_and_udtf(
+    table_session: ReparkSession,
+) -> None:
+    threads = 8
+    builder = ReparkSession.builder
+    for index in range(threads):
+        builder = builder.config(f"spark.repark.first.u{index}", "builder")
+    assert builder.getOrCreate() is table_session
+    lost = []
+    for _ in range(300):
+        fresh = table_session.newSession()
+        try:
+            lost += _conf_lost_on_first_use(fresh, threads)
+        finally:
+            fresh.stop()
+    assert lost == []
