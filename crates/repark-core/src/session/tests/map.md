@@ -432,10 +432,11 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   and unchanged-plan pins for `../df_guards/ungrouped_subquery.rs`.; `not_in_subquery.rs` —
   **CONT1:** Spark 4.1.2 rows for the rewritten correlated `NOT IN`, the refusals of both cards, and
   the rule order.
-- `operator_needs.rs` — the table of RePark's operators and physical optimizer rules, each
-  with its file and the values it states for its input (a leaf, or an inherited value with
-  its reason); the test that every operator is listed and states those values; the test that
-  the session runs DataFusion's rules in order and only the listed RePark rules.
+- `operator_needs.rs` — RePark's operators and physical rules, each with its file and the values
+  it states for its input (a leaf, or an inherited value and its reason); the test that every
+  operator is listed with its values; the test that the session runs DataFusion's rules in order
+  and only the listed RePark rules; `the_build_side_policy_names_every_join_type_and_no_wildcard`:
+  each arm of `for_join`'s `match` holds `JoinType` names alone, the ten once each, no wildcard.
 - `second_pass.rs` — the session's physical optimizer run again, through a second to fourth
   pass, over plans that hold RePark's operators (the `HELD` statements, a window over a scan
   that does not yield, each rule over its own output, a non-equi join whose sides DataFusion
@@ -445,6 +446,10 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
   sixteen partitions with only the build side wrapped, after two to four passes; a read of a
   view over a swapped join answers as the direct read does; a forced fallback in a swapped
   left join refuses typed and never re-executes the probe side.
+- `view_scan.rs` — three tests over an Iceberg table: a view, a view of a view and a filtered
+  view hand the reader the direct read's plan and rows; a view of a view hands over its inner
+  view's plan, over thirteen bodies; via the reader, a Parquet predicate is copied once more per
+  level, and a LIMIT body's seal takes in the reader's wrapper; no answer moves.
 
 ## Pointers
 
