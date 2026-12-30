@@ -305,12 +305,11 @@ def _assert_plain_refusal(session: ReparkSession, key: str) -> None:
 
 
 def _assert_func_upper(session: ReparkSession, key: str) -> None:
-    """Run the UPPER leg asserting Spark's rows with RePark's name (S2)."""
     step = _ORACLE[key]
     session.conf.set("spark.sql.caseSensitive", "true" if step["case_sensitive"] else "false")
     frame = session.sql(_sql_of(step))
     assert _rows(frame) == step["spark"]["rows"], key
-    assert frame.dtypes[0][0] == "upper(sc.ns.t.Data)", key
+    assert frame.dtypes[0][0] == step["spark"]["cols"][0][0], key
 
 
 def _assert_struct_refusal(session: ReparkSession, key: str) -> None:

@@ -37,6 +37,7 @@ _SQL_VALUE_CELLS = [
 _SQL_REFUSAL_CELLS = ["select_value", "range_zero_step"]
 _DATAFRAME_CELLS = ["spark_range_n", "spark_range_a_b", "spark_range_a_b_step"]
 _DOORS = ["facade", "native"]
+_SUM_ID_NAMES = {"facade": "sum(id)", "native": "sum(range().id)"}
 _SPARK_TYPE_NAMES = {"int64": "bigint"}
 
 
@@ -79,16 +80,15 @@ def test_sql_range_cell_answers_recorded_schema_and_rows(
 
 
 @pytest.mark.parametrize("door", _DOORS)
-def test_sql_sum_cell_answers_rows_with_qualified_display_name(
+def test_sql_sum_cell_answers_rows_with_spark_name_on_the_facade_door(
     spark: ReparkSession, door: str
 ) -> None:
-    """sum(id) answers 45 nullable; the name keeps the systemic range() qualifier leak."""
     expected = _CELLS["sum_id"]
     table = run_on_door(spark, door, expected["sql"])
     assert rows_as_lists(table) == expected["rows"]
     assert [field.nullable for field in table.schema] == expected["nullable"]
     assert [str(field.type) for field in table.schema] == ["int64"]
-    assert [field.name for field in table.schema] == ["sum(range().id)"]
+    assert [field.name for field in table.schema] == [_SUM_ID_NAMES[door]]
 
 
 @pytest.mark.parametrize("cell_id", _SQL_REFUSAL_CELLS)
