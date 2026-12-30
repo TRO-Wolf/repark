@@ -6231,9 +6231,7 @@ still open is `isModifiable`.
   - Spark's grouped hash aggregate stores its sum buffer per row, so a grouped sum that passes 38 digits inside one
     partition and comes back answers NULL or raises on Spark; RePark answers (the ruled unbounded running sum; owner ruling (a), 2026-11-17, card AVG-GROUPED-SUM-STICKY-1, not label-blocking);
   - ANSI on, a window `avg` past `Decimal(38, 4)` raises `NUMERIC_VALUE_OUT_OF_RANGE` as a bare `PySparkException`, without Spark's `.WITH_SUGGESTION` (the same condition; text only);
-  - `avg(DISTINCT x)` or `mean(DISTINCT x)` beside another aggregate refuses (AVG-DISTINCT-MIXED-1, S3); the DataFrame API's
-    `groupBy().agg(F.expr("avg(DISTINCT v)").alias("r"))` refuses alone, because the alias stops DataFusion's
-    single-DISTINCT rewrite (measured 2026-12-30, 10 cells per form; not repaired); `avg(d / 3)`
+  - `avg(DISTINCT x)` or `mean(DISTINCT x)` beside another aggregate refuses (AVG-DISTINCT-MIXED-1, S3); `avg(d / 3)`
     rounds at RePark's wider quotient scale (DECIMAL-DIVIDE-LITERAL-1, S1); `avg(d38_10 * 3)` raises Arrow's overflow
     (its S2 card); a bare aggregate in a DataFrame `select(F.expr(…))` refuses (FEXPR-COUNT-STAR-AGG-1, S3);
   - the native `repark.sql()` door keeps DataFusion's truncating `Avg` and division (NATIVE-DECIMAL-AVG-DIVIDE-1, S2);
@@ -16065,12 +16063,7 @@ cells answers wrong on the release or CI wheel (916 on the base's release wheel)
 flag DataFusion's SQL dialect accepts on an aggregate (Spark does not, outside
 `first` / `last` / `nth_value`) is carried into the accumulator's arguments unchanged. An empty
 frame answers a fresh accumulator's `evaluate()` (so `collect_list` answers `[]` and
-`approx_count_distinct` answers `0`), never the aggregate's `default_value`. A growing frame is
-among the frames refused: DataFusion evaluates it in reverse, as a frame that rows leave, when its
-input arrives in the opposite order, and there its DISTINCT state answered wrong (measured
-2026-12-30; since #1745 the refusal says so). `array_agg(DISTINCT v) IGNORE NULLS` also answers
-under GROUP BY on both roads where Spark refuses `FUNCTION_WITH_UNSUPPORTED_SYNTAX` (measured
-2026-12-30, not repaired).
+`approx_count_distinct` answers `0`), never the aggregate's `default_value`.
 *(oracle: live PySpark 4.1.2, 2026-09-04; the refusal half is the W-0 live RePark probe,
 2026-08-31.)*
 
@@ -16079,23 +16072,6 @@ Shared roster pin for every heading:
 (the frozen refuse set is now empty) and
 `python/repark-parity/tests/test_w0_window_bench.py::test_every_rescanned_name_has_a_fixed_registry_row`.
 
-
-### FILTER-NOT-BOOLEAN-1, CONCAT-WS-ARRAY-1, FIRST-VALUE-IGNORENULLS-1 (2026-12-30, #1745)
-
-- **FILTER-NOT-BOOLEAN-1 — FIXED.** An aggregate `FILTER (WHERE p)` whose `p` is not BOOLEAN (a NULL
-  literal, a number, a string, `'true'`, a NULL-typed or numeric column, `v + 1`) ended in an internal error
-  or a worker panic on both doors (810 of 810 measured cells). The Spark door now refuses it as Spark 4.1.2
-  does, `[INVALID_AGGREGATE_FILTER.NOT_BOOLEAN]` with Spark's text, in GROUP BY, global, HAVING, subquery
-  and window aggregates, before any DISTINCT window refusal; the native door refuses it by name. Nothing
-  is written on a refused write (6 forms by 11 write paths).
-- **CONCAT-WS-ARRAY-1 — FIXED on the SQL roads.** Spark joins an array argument's elements and skips NULL
-  elements and NULL arrays; RePark printed the array's text. Spark-door SQL, `F.expr` and `selectExpr`
-  now join as Spark does (48 cells a mode equal). Still unlike Spark: the DataFrame API's `F.concat_ws`
-  over an array prints its text (32 of 34 measured cells); the native door's SQL keeps DataFusion's
-  `concat_ws`.
-- **FIRST-VALUE-IGNORENULLS-1 — FIXED.** `F.first_value` / `F.last_value` take every `ignoreNulls` form
-  PySpark takes (`lit(True)`, `expr("true")`, the keyword) and refuse any other column by Spark's
-  `_LEGACY_ERROR_TEMP_1210` (160 of 208 cells differed).
 ### WIN-SLIDE-approx_count_distinct — `approx_count_distinct` over a sliding frame refuses — **FIXED 2026-09-04 (WIN-SLIDE-1)**
 
 - **repark** — **FIXED 2026-09-04 (WIN-SLIDE-1).** `approx_count_distinct(vi)` answers Spark's column over every

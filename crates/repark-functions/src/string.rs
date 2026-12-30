@@ -18,8 +18,6 @@ use datafusion::logical_expr::{
     TypeSignature, Volatility,
 };
 
-mod concat_ws;
-pub use concat_ws::concat_ws_udf;
 mod format_number;
 pub use format_number::{call_format_number, format_number_udf};
 mod mask;
@@ -31,7 +29,6 @@ pub fn functions() -> Vec<Arc<ScalarUDF>> {
     vec![
         substring_udf(),
         concat_udf(),
-        concat_ws_udf(),
         crate::spark_reverse::reverse_udf(),
         crate::spark_split::split_udf(),
         crate::spark_length::bit_length_udf(),
