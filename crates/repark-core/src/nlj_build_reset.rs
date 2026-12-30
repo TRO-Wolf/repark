@@ -32,22 +32,20 @@ pub(crate) enum BuildSidePolicy {
 
 impl BuildSidePolicy {
     pub(crate) fn for_join(join_type: JoinType, right_partitions: usize) -> Self {
-        let left_family = matches!(
-            join_type,
-            JoinType::Left | JoinType::LeftSemi | JoinType::LeftAnti | JoinType::LeftMark
-        );
-        let final_right_pass = matches!(
-            join_type,
+        match join_type {
+            JoinType::Inner => Self::Spill,
+            JoinType::Left | JoinType::LeftSemi | JoinType::LeftAnti | JoinType::LeftMark => {
+                if right_partitions > 1 {
+                    Self::RefuseFallback
+                } else {
+                    Self::Spill
+                }
+            }
             JoinType::Right
-                | JoinType::Full
-                | JoinType::RightSemi
-                | JoinType::RightAnti
-                | JoinType::RightMark
-        );
-        if final_right_pass || (left_family && right_partitions > 1) {
-            Self::RefuseFallback
-        } else {
-            Self::Spill
+            | JoinType::Full
+            | JoinType::RightSemi
+            | JoinType::RightAnti
+            | JoinType::RightMark => Self::RefuseFallback,
         }
     }
 }
