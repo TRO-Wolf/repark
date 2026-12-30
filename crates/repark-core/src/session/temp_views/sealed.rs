@@ -1,9 +1,11 @@
 use std::fmt;
 use std::sync::Arc;
 
+use datafusion::common::tree_node::{Transformed, TreeNode};
 use datafusion::common::{Statistics, internal_err};
 use datafusion::error::Result;
 use datafusion::execution::TaskContext;
+use datafusion::physical_plan::coop::CooperativeExec;
 use datafusion::physical_plan::execution_plan::reset_plan_states;
 use datafusion::physical_plan::limit::{GlobalLimitExec, LocalLimitExec};
 use datafusion::physical_plan::metrics::MetricsSet;
@@ -21,10 +23,33 @@ struct SealedPlanExec {
 
 #[must_use]
 pub fn seal_planned(plan: Arc<dyn ExecutionPlan>) -> Arc<dyn ExecutionPlan> {
-    if plan.is::<SealedPlanExec>() || !holds_a_limit(&plan) {
+    if plan.is::<SealedPlanExec>() {
         return plan;
     }
-    Arc::new(SealedPlanExec { inner: plan })
+    if holds_a_limit(&plan) {
+        return Arc::new(SealedPlanExec { inner: plan });
+    }
+    without_its_own_yield_wrappers(plan)
+}
+
+fn without_its_own_yield_wrappers(plan: Arc<dyn ExecutionPlan>) -> Arc<dyn ExecutionPlan> {
+    let wrapped = plan
+        .exists(|node| Ok(node.is::<CooperativeExec>()))
+        .unwrap_or(false);
+    if !wrapped {
+        return plan;
+    }
+    Arc::clone(&plan)
+        .transform_up(|node| {
+            let input = node
+                .downcast_ref::<CooperativeExec>()
+                .map(|wrapper| Arc::clone(wrapper.input()));
+            Ok(match input {
+                Some(input) => Transformed::yes(input),
+                None => Transformed::no(node),
+            })
+        })
+        .map_or(plan, |unwrapped| unwrapped.data)
 }
 
 fn holds_a_limit(plan: &Arc<dyn ExecutionPlan>) -> bool {
