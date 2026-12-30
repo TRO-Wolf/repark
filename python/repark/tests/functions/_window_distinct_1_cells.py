@@ -66,6 +66,21 @@ KEPT = {
     ),
     "select_distinct_window": "SELECT DISTINCT g AS i, sum(v) OVER (PARTITION BY g) AS r FROM t",
 }
+DISTINCT_EXPRS = {
+    "sum": "sum(DISTINCT v)",
+    "count": "count(DISTINCT v)",
+    "avg": "avg(DISTINCT v)",
+    "min": "min(DISTINCT v)",
+    "array_agg": "array_agg(DISTINCT v)",
+    "filter": "sum(DISTINCT v) FILTER (WHERE fl)",
+}
+FILTERED = {
+    "sum": "sum(v) FILTER (WHERE fl)",
+    "count": "count(v) FILTER (WHERE fl)",
+    "count_rows": "count(*) FILTER (WHERE fl)",
+    "avg": "avg(vd) FILTER (WHERE fl)",
+}
+API_FRAMES = ("whole", "growing", "moving", "range")
 PREFIXES = ("Error during planning: ", "datafusion engine error: ", "SQL error: ")
 CONDITION = re.compile(r"^\[([A-Z][A-Z0-9_]*(?:\.[A-Z][A-Z0-9_]*)*)\]")
 
@@ -160,18 +175,26 @@ def answer(build: Callable[[], Any]) -> dict[str, Any]:
         return {"error": outcome(error)}
 
 
-def api_cells(functions: Any, window: Any) -> dict[str, Callable[[Any], Any]]:
-    moving = window.partitionBy("g").orderBy("i").rowsBetween(-1, 0)
-    whole = window.partitionBy("g")
-    growing = (
-        window.partitionBy("g")
+def api_frames(window: Any) -> dict[str, Any]:
+    return {
+        "whole": window.partitionBy("g"),
+        "growing": window.partitionBy("g")
         .orderBy("i")
-        .rowsBetween(window.unboundedPreceding, window.currentRow)
-    )
-    ranged = window.partitionBy("g").orderBy("o").rangeBetween(-1, 0)
-    frames = {"whole": whole, "growing": growing, "moving": moving, "range": ranged}
+        .rowsBetween(window.unboundedPreceding, window.currentRow),
+        "moving": window.partitionBy("g").orderBy("i").rowsBetween(-1, 0),
+        "range": window.partitionBy("g").orderBy("o").rangeBetween(-1, 0),
+    }
+
+
+def api_cells(functions: Any, window: Any) -> dict[str, Callable[[Any], Any]]:
+    frames = api_frames(window)
+    moving = frames["moving"]
     out: dict[str, Callable[[Any], Any]] = {}
     for name, over in frames.items():
+        for call, text in DISTINCT_EXPRS.items():
+            out[f"expr_distinct_{call}/{name}"] = lambda df, w=over, text=text: df.select(
+                "i", functions.expr(text).over(w).alias("r")
+            )
         out[f"count_distinct/{name}"] = lambda df, w=over: df.select(
             "i", functions.count_distinct("v").over(w).alias("r")
         )
@@ -279,3 +302,48 @@ def measure(session: Any, functions: Any, window: Any, data: str, mode: str) -> 
     found["cache/frame"] = answer(cached)
     found["cache/window_over_cache"] = answer(over_cache)
     return found
+
+
+def measure_filters(
+    session: Any, functions: Any, window: Any, data: str, mode: str
+) -> dict[str, Any]:
+    session.conf.set("spark.sql.ansi.enabled", mode)
+    frame = session.read.parquet(data)
+    frame.createOrReplaceTempView("t")
+    found: dict[str, Any] = {}
+    for name, text in FILTERED.items():
+        for key, over in api_frames(window).items():
+            found[f"filter/api/{name}/{key}"] = answer(
+                lambda text=text, over=over: frame.select(
+                    "i", functions.expr(text).over(over).alias("r")
+                )
+            )
+            found[f"filter/sql/{name}/{key}"] = answer(
+                lambda text=text, key=key: session.sql(
+                    f"SELECT i, {text} OVER ({FRAMES[key]}) AS r FROM t"
+                )
+            )
+    return found
+
+
+def filtered_truth(name: str, key: str) -> list[list[Any]]:
+    table_rows = table().to_pylist()
+    found: list[list[Any]] = []
+    for row in table_rows:
+        peers = sorted((peer for peer in table_rows if peer["g"] == row["g"]), key=lambda p: p["i"])
+        at = [peer["i"] for peer in peers].index(row["i"])
+        members = {
+            "whole": peers,
+            "growing": peers[: at + 1],
+            "moving": peers[max(at - 1, 0) : at + 1],
+            "range": [peer for peer in peers if row["o"] - 1 <= peer["o"] <= row["o"]],
+        }[key]
+        passing = [peer for peer in members if peer["fl"]]
+        values = [peer["v"] for peer in passing if peer["v"] is not None]
+        if name == "sum":
+            found.append([row["i"], sum(values) if values else None])
+        elif name == "count":
+            found.append([row["i"], len(values)])
+        else:
+            found.append([row["i"], len(passing)])
+    return sorted(found, key=lambda pair: pair[0])

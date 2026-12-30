@@ -19,29 +19,11 @@ ORACLE: dict[str, Any] = json.loads(
 SPARK: dict[str, dict[str, Any]] = ORACLE["modes"]
 KEYS = sorted(SPARK[cells.ANSI_MODES[0]])
 CLASS = "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
-API_DROPS_DISTINCT = (
-    "the DataFrame API's over() builds its window from the aggregate without the DISTINCT, so no "
-    "plan carries the DISTINCT this door refuses and the frame answers count(c) where Spark "
-    "refuses; on the base as well"
-)
 MIN_KEEPS_DEPARTED = (
     "a moving min keeps a departed value over a frame whose rows are all NULL, where Spark "
     "answers NULL; on the base as well, the frame guard of #1733 repairs it"
 )
-API_FRAMES = ("whole", "growing", "moving", "range")
-DEPARTS: dict[str, str] = {
-    **dict.fromkeys(
-        [
-            f"api/{helper}/{frame}"
-            for helper in ("count_distinct", "countDistinct", "count_distinct_two")
-            for frame in API_FRAMES
-        ]
-        + ["api/with_column", "api/in_when", "view/from_frame", "cache/frame"]
-        + ["cache/window_over_cache"],
-        API_DROPS_DISTINCT,
-    ),
-    "edge/kept/plain_min": MIN_KEEPS_DEPARTED,
-}
+DEPARTS: dict[str, str] = {"edge/kept/plain_min": MIN_KEEPS_DEPARTED}
 CASES = [
     pytest.param(
         mode,
@@ -65,7 +47,10 @@ def found(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[str, dict[s
         .getOrCreate()
     )
     answers = {
-        mode: cells.measure(session, spark_functions, Window, data, mode)
+        mode: {
+            **cells.measure(session, spark_functions, Window, data, mode),
+            **cells.measure_filters(session, spark_functions, Window, data, mode),
+        }
         for mode in cells.ANSI_MODES
     }
     session.stop()
@@ -92,3 +77,16 @@ def test_a_cell_answers_or_refuses_as_spark(
     found: dict[str, dict[str, Any]], mode: str, key: str
 ) -> None:
     assert found[mode][key] == SPARK[mode][key], (mode, key, found[mode][key], SPARK[mode][key])
+
+
+@pytest.mark.parametrize("mode", cells.ANSI_MODES)
+def test_a_filter_inside_the_aggregate_answers_over_as_the_sql_road_does(
+    found: dict[str, dict[str, Any]], mode: str
+) -> None:
+    for name in cells.FILTERED:
+        for frame in cells.API_FRAMES:
+            api = found[mode][f"filter/api/{name}/{frame}"]
+            assert api == found[mode][f"filter/sql/{name}/{frame}"], (mode, name, frame, api)
+            assert "rows" in api, (mode, name, frame, api)
+            if name != "avg":
+                assert api["rows"] == cells.filtered_truth(name, frame), (mode, name, frame)

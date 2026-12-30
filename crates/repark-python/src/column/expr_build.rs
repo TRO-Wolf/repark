@@ -492,6 +492,8 @@ pub(super) fn window_from_aggregate(
         agg.params.args.clone(),
     );
     window.params.null_treatment = agg.params.null_treatment;
+    window.params.distinct = agg.params.distinct && !collects_a_set;
+    window.params.filter.clone_from(&agg.params.filter);
     Expr::from(window)
 }
 

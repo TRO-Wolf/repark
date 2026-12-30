@@ -37,6 +37,78 @@
    "api/count_distinct_two/whole": {
     "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
    },
+   "api/expr_distinct_array_agg/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_array_agg/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_array_agg/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_array_agg/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_avg/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_avg/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_avg/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_avg/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_count/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_count/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_count/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_count/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_filter/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "api/expr_distinct_filter/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "api/expr_distinct_filter/range": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "api/expr_distinct_filter/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "api/expr_distinct_min/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_min/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_min/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_min/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_sum/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_sum/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_sum/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_sum/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
    "api/fexpr": {
     "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
    },
@@ -3836,6 +3908,78 @@
     "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
    },
    "api/count_distinct_two/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_array_agg/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_array_agg/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_array_agg/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_array_agg/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_avg/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_avg/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_avg/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_avg/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_count/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_count/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_count/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_count/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_filter/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "api/expr_distinct_filter/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "api/expr_distinct_filter/range": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "api/expr_distinct_filter/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1030"
+   },
+   "api/expr_distinct_min/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_min/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_min/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_min/whole": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_sum/growing": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_sum/moving": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_sum/range": {
+    "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+   },
+   "api/expr_distinct_sum/whole": {
     "error": "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
    },
    "api/fexpr": {
