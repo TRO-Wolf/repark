@@ -180,6 +180,7 @@ python/repark/tests/functions/test_ta_with_indicators.py	7	0.345
 python/repark/tests/functions/test_two_door_kernel_parity.py	9	0.097
 python/repark/tests/functions/test_unresolved_routine_1.py	8	0.332
 python/repark/tests/functions/test_win_slide_1.py	2	3.556
+python/repark/tests/functions/test_window_distinct_1.py	7	0
 python/repark/tests/functions/test_window_parity.py	2	1.077
 python/repark/tests/iceberg/held_frame/test_ice_held_frame_snapshot_1.py	3	4.349
 python/repark/tests/iceberg/held_frame/test_ice_held_frame_snapshot_1_cache_levels.py	9	1.629
