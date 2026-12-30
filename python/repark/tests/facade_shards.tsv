@@ -489,6 +489,7 @@ python/repark/tests/session/test_session_range.py	2	0.143
 python/repark/tests/session/test_session_surface_1.py	8	0.252
 python/repark/tests/session/test_set_ansi_runtime_1.py	8	0.281
 python/repark/tests/session/test_show_namespaces.py	7	0.166
+python/repark/tests/session/test_spark_table_threads.py	9	0
 python/repark/tests/session/test_temp_view_cache_lazy_parse_1.py	7	11.276
 python/repark/tests/session/test_temp_view_frame_reader_parse_1.py	9	6.614
 python/repark/tests/session/test_temp_view_reader_lineage.py	2	0.518
