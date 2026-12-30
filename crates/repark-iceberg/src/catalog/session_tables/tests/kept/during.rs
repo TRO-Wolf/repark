@@ -326,3 +326,80 @@ async fn a_register_of_an_earlier_file_over_the_live_table_is_refused_and_leaves
     assert!(refused.is_err());
     assert!(holds(&bed.tables, &newest));
 }
+
+#[tokio::test]
+async fn a_register_result_that_arrives_after_a_later_commit_rewrote_the_held_states_file_name_leaves_the_later_one()
+ {
+    let bed = hadoop_bed().await;
+    let first = bed.session.load_table(&ident()).await.expect("load");
+    let aside = TempDir::new().expect("a folder outside the table");
+    let copy = aside.path().join("v1.metadata.json");
+    let first_file = first.metadata_location().expect("a metadata file");
+    std::fs::copy(first_file.trim_start_matches("file://"), &copy)
+        .expect("copy the first metadata file");
+    let second = written_data_commit(bed.session.as_ref(), &first).await;
+    assert!(holds(&bed.tables, &second));
+    bed.raw
+        .drop_table(&ident())
+        .await
+        .expect("another handle drops the table");
+    let gate = bed.raw.hold(Hold::Result);
+    let session = Arc::clone(&bed.session);
+    let path = copy.to_str().expect("utf-8 path").to_string();
+    let registering = tokio::spawn(async move { session.register_table(&ident(), path).await });
+    gate.reached.notified().await;
+    let current = bed
+        .raw
+        .load_table(&ident())
+        .await
+        .expect("the registered table");
+    let other = written_data_commit(bed.raw.as_ref(), &current).await;
+    assert_eq!(other.metadata_location(), second.metadata_location());
+    assert_eq!(other.metadata().uuid(), second.metadata().uuid());
+    assert_ne!(
+        other.metadata().last_updated_ms(),
+        second.metadata().last_updated_ms()
+    );
+    let loaded = bed
+        .session
+        .load_table(&ident())
+        .await
+        .expect("a load of the other handle's commit");
+    assert!(same_state(&loaded, &other));
+    assert!(holds(&bed.tables, &other));
+    gate.open.notify_one();
+    let registered = registering
+        .await
+        .expect("the register")
+        .expect("registered");
+    assert!(same_state(&registered, &first));
+    assert!(lists(&other, &registered));
+    assert!(holds(&bed.tables, &other));
+}
+
+#[tokio::test]
+async fn a_commit_result_that_arrives_after_a_refresh_recorded_a_later_commit_leaves_the_later_one()
+{
+    let bed = bed().await;
+    let tables = tables(&bed);
+    let base = bed.session.load_table(&ident()).await.expect("load");
+    let gate = bed.counted.hold(Hold::Result);
+    let session = Arc::clone(&bed.session);
+    let commit = tokio::spawn(async move { data_commit(session.as_ref(), &base).await });
+    gate.reached.notified().await;
+    let current = bed
+        .counted
+        .load_table(&ident())
+        .await
+        .expect("the applied commit");
+    let other = data_commit(bed.counted.as_ref(), &current).await;
+    let refreshed = refresh_load(&bed.session, &ident())
+        .await
+        .expect("a refresh of the other handle's commit");
+    assert!(same_state(&refreshed, &other));
+    assert!(holds(&tables, &other));
+    gate.open.notify_one();
+    let committed = commit.await.expect("the commit");
+    assert!(lists(&other, &committed));
+    assert!(holds(&tables, &other));
+}
