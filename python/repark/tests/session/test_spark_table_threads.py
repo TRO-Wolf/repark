@@ -4,6 +4,7 @@ import contextlib
 import gc
 import sys
 import threading
+import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -486,6 +487,53 @@ def test_is_cached_beside_a_walk_that_is_unpersisting_the_frame_answers_false(
     assert race.internal == []
     assert race.other == []
     assert answers == [False]
+
+
+def test_is_cached_beside_an_unpersist_waiting_for_the_askers_lock_answers_false_in_time(
+    table_session: ReparkSession,
+) -> None:
+    race = _Race(table_session)
+    (stale,) = _stale_view_frames(table_session, 1, (0,))
+    user_lock = threading.Lock()
+    holding = threading.Event()
+    inside = threading.Event()
+    got: list[bool] = []
+    answers: list[Any] = []
+    waited: list[float] = []
+    walker = threading.Thread(
+        target=race.call, args=(lambda: table_session.table("tv"),), daemon=True
+    )
+
+    def hook(frame: Any) -> None:
+        if frame is stale and threading.current_thread() is walker:
+            inside.set()
+            got.append(user_lock.acquire(timeout=30))
+            if got[-1]:
+                user_lock.release()
+
+    def ask() -> None:
+        with user_lock:
+            holding.set()
+            inside.wait(_JOIN_SECONDS)
+            started = time.monotonic()
+            answers.append(race.call(lambda: table_session.catalog.isCached("tv")))
+            waited.append(time.monotonic() - started)
+
+    with _unpersist_hook(hook):
+        asker = threading.Thread(target=ask, daemon=True)
+        asker.start()
+        holding.wait(_JOIN_SECONDS)
+        walker.start()
+        asker.join(_JOIN_SECONDS)
+        walker.join(_JOIN_SECONDS)
+    assert not asker.is_alive()
+    assert not walker.is_alive()
+    assert race.internal == []
+    assert race.other == []
+    assert answers == [False]
+    assert waited[0] < 15
+    assert got == [True]
+    assert stale.is_cached is False
 
 
 def test_is_cached_from_inside_two_unpersists_of_the_walk_answers_on_both_threads(

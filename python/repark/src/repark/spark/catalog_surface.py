@@ -8,6 +8,7 @@ from __future__ import annotations
 import itertools
 import re
 import threading
+import time
 import warnings
 import weakref
 from operator import itemgetter
@@ -56,6 +57,7 @@ _VIEW_REGISTRATIONS_KEY = "catalog_view_registrations"
 _TABLE_CACHED_FRAMES_KEY = "catalog_table_cached_frames"
 _UNPERSISTING_KEY = "catalog_frames_unpersisting"
 _CLAIM_RECHECK_SECONDS = 0.05
+_CLAIM_WAIT_SECONDS = 2.0
 _TABLES_BOUND_KEY = "catalog_table_cached_frames_bound"
 _TABLES_FLOOR = 64
 _FRAME_ORDER = itertools.count()
@@ -317,36 +319,39 @@ def _unpersist_stale(
             claim[1].release()
 
 
-def _await_unpersists(token: dict[str, Any], frames: list[Any]) -> None:
+def _await_unpersists(token: dict[str, Any], frames: list[Any]) -> set[int]:
     pending = token.get(_UNPERSISTING_KEY)
     if not pending or not frames:
-        return
+        return set()
     from repark.spark.dataframe.cache_handle import _state_lock
 
     lock = _state_lock(token)
     if lock._is_owned():
-        return
+        return set()
     wanted = {id(frame) for frame in frames}
     me = threading.current_thread()
+    deadline = time.monotonic() + _CLAIM_WAIT_SECONDS
     while True:
-        held = _claim_to_await(lock, pending, wanted, me)
-        if held is None:
-            return
-        if held.acquire(True, _CLAIM_RECHECK_SECONDS):
-            held.release()
+        held = _claims_to_await(lock, pending, wanted, me)
+        left = deadline - time.monotonic()
+        if not held or left <= 0:
+            return set(held)
+        claim = next(iter(held.values()))
+        if claim.acquire(True, min(_CLAIM_RECHECK_SECONDS, left)):
+            claim.release()
 
 
-def _claim_to_await(
+def _claims_to_await(
     lock: Any, pending: dict[Any, Any], wanted: set[int], me: threading.Thread
-) -> Any:
+) -> dict[int, Any]:
     claims = tuple(pending.items())
     if any(entry[0] is me for _, entry in claims):
-        return None
-    held = None
-    for frame, entry in claims:
-        if id(frame) in wanted and _claimed_by_a_live_thread(lock, pending, frame, entry):
-            held = entry[1]
-    return held
+        return {}
+    return {
+        id(frame): entry[1]
+        for frame, entry in claims
+        if id(frame) in wanted and _claimed_by_a_live_thread(lock, pending, frame, entry)
+    }
 
 
 def _claimed_by_a_live_thread(lock: Any, pending: dict[Any, Any], frame: Any, entry: Any) -> bool:
@@ -729,9 +734,9 @@ def is_cached(catalog: Catalog, table_name: str) -> bool:
         from repark.spark.dataframe.cache_handle import _live_items
 
         frames = [frame for frame, identity in _live_items(identities) if identity[0] == resolved]
-        _await_unpersists(token, frames)
+        claimed = _await_unpersists(token, frames)
         for frame in frames:
-            if frame.is_cached:
+            if frame.is_cached and id(frame) not in claimed:
                 return True
     return False
 
