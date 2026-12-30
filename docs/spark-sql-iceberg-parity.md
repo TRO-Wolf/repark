@@ -16042,14 +16042,19 @@ not re-scanning, and `WIN-SLIDE-FLOAT-1` measures where the two part company on 
 The fallback is by capability, not by name: a newly
 registered aggregate with no `retract_batch` gets it automatically
 (`crates/repark-core/src/session/tests/window_rescan.rs`).
-`FILTER (WHERE ...)` rides through the re-scan and is pinned. `DISTINCT` rides through it only on
-the native door, and only where its answer is right: since #1742 (2026-12-29) the Spark door refuses
+`FILTER (WHERE ...)` rides through the re-scan and is pinned for the re-scanned aggregates, but a
+sliding `max` or `min` with FILTER keeps a value once no row of a moving frame passes the filter
+(9 and 10 wrong rows of 42 over `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`, measured in #1742's
+review, 2026-12-30); #1733 is the open unit for those. `DISTINCT` rides through it only on the
+native door, and only where its answer is right: since #1742 (2026-12-29) the Spark door refuses
 every DISTINCT window aggregate by Spark's `DISTINCT_WINDOW_FUNCTION_UNSUPPORTED` through SQL,
 `F.expr` and `selectExpr` (the DataFrame API's `over()` drops the DISTINCT, so
-`F.count_distinct(c).over(w)` answers `count(c)`), and the native door refuses by name `sum`, `min`
-and two-argument `count` with DISTINCT over any frame but the whole partition, and the aggregates whose
-window ignores DISTINCT (`corr`, `covar_pop`, `covar_samp`, `regr_*`, `nth_value`,
-`approx_percentile_cont`) over every frame. The `IGNORE NULLS`
+`F.count_distinct(c).over(w)` answers and writes `count(c)`, while `F.collect_set(c).over(w)`
+answers Spark's set), and the native door refuses by name `sum`, `min`, `percentile_cont` and
+two-argument `count` with DISTINCT and `max` with DISTINCT and FILTER over any frame but the whole
+partition, and the aggregates whose window ignores DISTINCT (`corr`, `covar_pop`, `covar_samp`,
+`regr_*`, `nth_value`, `approx_percentile_cont`) over every frame: none of 4,625 native DISTINCT
+cells answers wrong on the release or CI wheel (916 on the base's release wheel). The `IGNORE NULLS`
 flag DataFusion's SQL dialect accepts on an aggregate (Spark does not, outside
 `first` / `last` / `nth_value`) is carried into the accumulator's arguments unchanged. An empty
 frame answers a fresh accumulator's `evaluate()` (so `collect_list` answers `[]` and
