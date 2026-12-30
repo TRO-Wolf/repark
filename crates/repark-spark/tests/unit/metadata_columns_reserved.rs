@@ -508,7 +508,7 @@ async fn reserved_word_positions_follow_spark() {
         "SELECT count(*) FROM ice.ns.ndel WHERE id > 0 AND _spec_id = 0",
     )
     .await;
-    assert_eq!(field_names(&rows), vec!["count(*)"], "B10");
+    assert_eq!(field_names(&rows), vec!["count(1)"], "B10");
     assert_eq!(i64s(&rows, 0), vec![2], "B10");
     assert_eq!(
         plan_error(&session, "SELECT _deleted(id) FROM ice.ns.ndel").await,

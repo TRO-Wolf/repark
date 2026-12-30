@@ -273,7 +273,7 @@ async fn not_projecting_deleted_still_filters_mor_rows() {
     assert_eq!(field_names(&rows), vec!["id"], "field names");
     assert_eq!(i64s(&rows, 0), vec![2, 3, 4], "R-MC-DELETED-NOPROJ");
     let rows = batches(&session, "SELECT count(*) FROM ice.ns.t").await;
-    assert_eq!(field_names(&rows), vec!["count(*)"], "field names");
+    assert_eq!(field_names(&rows), vec!["count(1)"], "field names");
     assert_eq!(i64s(&rows, 0), vec![3], "R-MC-DELETED-NOPROJ");
 }
 
@@ -359,7 +359,7 @@ async fn deleted_predicates_reapply_above_the_scan() {
         "SELECT count(*) FROM ice.ns.t WHERE _deleted IS NOT NULL",
     )
     .await;
-    assert_eq!(field_names(&rows), vec!["count(*)"], "field names");
+    assert_eq!(field_names(&rows), vec!["count(1)"], "field names");
     assert_eq!(i64s(&rows, 0), vec![3], "R-MC-DELETED-PRED-ONLY");
 }
 
@@ -411,10 +411,7 @@ async fn deleted_column_in_expressions_order_and_group() {
     .await;
     assert_eq!(
         field_names(&rows),
-        vec![
-            "id",
-            "CASE WHEN t._deleted THEN Utf8(\"D\") ELSE Utf8(\"L\") END"
-        ],
+        vec!["id", "CASE WHEN _deleted THEN D ELSE L END"],
         "field names"
     );
     assert_eq!(
@@ -440,7 +437,7 @@ async fn deleted_column_in_expressions_order_and_group() {
     .await;
     assert_eq!(
         field_names(&rows),
-        vec!["_deleted", "count(*)"],
+        vec!["_deleted", "count(1)"],
         "field names"
     );
     assert_eq!(

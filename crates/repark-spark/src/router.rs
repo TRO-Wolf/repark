@@ -433,7 +433,7 @@ async fn execute_inner(
         Statement::ShowColumns { show_options, .. } => {
             crate::use_ddl::execute_show_columns(ctx, catalogs, show_options).await
         }
-        _ => spark_ast::execute_passthrough(ctx, catalogs, sql).await,
+        _ => spark_ast::execute_read(ctx, catalogs, sql, &statement, write_options).await,
     }
 }
 

@@ -8,7 +8,7 @@ use datafusion::sql::sqlparser::ast::{
 };
 
 pub(crate) const SORT_SUBQUERY_ALIAS: &str = "__repark_sort";
-const SEL_PREFIX: &str = "__repark_sort_sel_";
+pub(crate) const SEL_PREFIX: &str = "__repark_sort_sel_";
 const KEY_PREFIX: &str = "__repark_sort_key_";
 
 pub(crate) fn rewrite_statement(statement: &mut Statement) -> bool {

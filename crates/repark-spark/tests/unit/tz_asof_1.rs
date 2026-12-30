@@ -416,14 +416,14 @@ async fn projected_keys_stars_and_unions_keep_todays_names() {
         "SELECT count(*) FROM ice.sales.y GROUP BY s ORDER BY s",
     )
     .await;
-    assert_eq!(field_names(&rows), vec!["count(*)".to_string()]);
+    assert_eq!(field_names(&rows), vec!["count(1)".to_string()]);
     let rows = batches(
         &ctx,
         &catalogs,
         "SELECT CAST(ts AS STRING) FROM ice.sales.y",
     )
     .await;
-    assert_eq!(field_names(&rows), vec!["ice.sales.y.ts".to_string()]);
+    assert_eq!(field_names(&rows), vec!["ts".to_string()]);
 }
 
 #[tokio::test]

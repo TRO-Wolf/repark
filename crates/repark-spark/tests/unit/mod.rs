@@ -157,6 +157,7 @@ mod show_tblproperties_routing;
 mod sort_order_parse;
 mod spark_dialect;
 mod spark_string_literals;
+mod sql_column_names;
 mod string_literal_escape_1;
 mod subscript_dot_access;
 mod temp_view_alter;
