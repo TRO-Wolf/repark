@@ -8698,7 +8698,7 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   2026-09-16 (SUBQ-CELLS-1): the six wanted cells are measured and pinned.
   pins: df-subquery-1/C-001..C-007
 
-### E-DF-SESSION-THREADS — `spark.table` and the catalog from several threads of one session raise no Python internal error — **FIXED 2026-12-30 (ST1)**
+### E-DF-SESSION-THREADS — `spark.table` and the catalog from several threads of one session raise no Python internal error — **FIXED 2026-12-30 (ST1, ST2)**
 
 - **repark** — Threads of one session that call `spark.table`, `spark.read.table`, `isCached`,
   `uncacheTable`, `refreshTable`, `clearCache`, `getFunction`, `semanticHash`, `sameSemantics` or
@@ -8712,15 +8712,26 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   identities, cache baselines, table-level marks, cache handles, a job tag; 150 of 1,600
   identities in one run), so a cached frame could miss its staleness check. No stored data was
   wrong: each error came before a frame existed. The staleness walk of `spark.table` now visits the
-  cached frames of the table it resolves, not every live frame of the session.
+  cached frames of the table it resolves, in the order the frames were made, not every live frame
+  of the session. The session's lock is a C `RLock`, so an interrupt (an asynchronous exception, as
+  a notebook's stop raises) that lands while a thread waits for it leaves it free, and a thread
+  inside an unpersist that the walk started waits for no other thread's claim: `isCached` from
+  inside two such unpersists answers on both threads, where `staging` raised `RecursionError` in
+  40 of 40 rounds. `newSession()` beside `getOrCreate()` raised `AttributeError` on 29 of 2,400
+  calls and `getOrCreate()` returned another session on 1,174 of 1,200 (0 and 0 now). A first use
+  of a session from 8 threads lost `conf.set` values, `conf.unset` tombstones and UDTF
+  registrations (17, 30 and 21 in three runs at 1 µs; 0 in 20 now).
   Residue: `clearCache` drops cache views by name prefix, so a `cache()` in another thread whose
   view is registered but not yet bound can raise a named `AnalysisException`
   (`table '__repark_cache_…' not found`); job tags are shared by the threads of a session, where
-  PySpark keeps them per thread.
+  PySpark keeps them per thread; two threads that `unpersist()` one frame at once can both release
+  its cache view, so the session's count of cache views falls one too low.
 - **Apache Spark** — the same calls from 8 threads raise nothing (0 of 2,400 at 1 µs, 0 of 24,000
-  at the default interval, 0 of 800 catalog calls).
+  at the default interval, 0 of 800 catalog calls, 0 of 800 `newSession()` beside `getOrCreate()`,
+  which answers the parent session).
   *(oracle: measured, not recorded — PySpark 4.1.2 + Iceberg 1.11, 2026-12-30.)*
-- **Pin** — `python/repark/tests/session/test_spark_table_threads.py`.
+- **Pin** — `python/repark/tests/session/test_spark_table_threads.py`,
+  `python/repark/tests/session/test_session_lock_survives_an_interrupt.py`.
 - **Rationale** — FIXED.
 
 ---
