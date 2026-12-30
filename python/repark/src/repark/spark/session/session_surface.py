@@ -43,8 +43,7 @@ _MEMORY_PROFILER_WARNING = (
 def _job_tags(session: ReparkSession) -> set[str]:
     tags = session._alive_token.get("job_tags")
     if tags is None:
-        tags = set()
-        session._alive_token["job_tags"] = tags
+        tags = session._alive_token.setdefault("job_tags", set())
     return tags
 
 

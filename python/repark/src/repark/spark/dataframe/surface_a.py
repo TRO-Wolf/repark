@@ -271,7 +271,7 @@ def _transpose_max_values(frame: DataFrame) -> int:
     key = "spark.sql.transposeMaxValues"
     tombs = token.get("runtime_conf_unset")
     if isinstance(tombs, (set, frozenset, list, tuple)) and any(
-        str(item).casefold() == key.casefold() for item in tombs
+        str(item).casefold() == key.casefold() for item in tuple(tombs)
     ):
         return 500
     for source in ("runtime_conf", "builder_config"):

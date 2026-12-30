@@ -84,11 +84,11 @@ def _catalog_extensions_entry(
     store: Mapping[str, str], builder: Mapping[str, str | None], tombs: set[str]
 ) -> tuple[str, str] | None:
     """The effective ``repark.sql.catalogExtensions`` entry, if set (any key case)."""
-    lowered_tombs = {tomb.lower() for tomb in tombs}
-    for key, value in store.items():
+    lowered_tombs = {tomb.lower() for tomb in tuple(tombs)}
+    for key, value in tuple(store.items()):
         if key.lower() == _CATALOG_EXTENSIONS_KEY_LOWER:
             return key, value
-    for key, value in builder.items():
+    for key, value in tuple(builder.items()):
         if (
             value is not None
             and key.lower() == _CATALOG_EXTENSIONS_KEY_LOWER
@@ -344,7 +344,9 @@ class RuntimeConfig:
         rides along so the engine parses the block under the same opt-in.
         """
         store = {
-            key: value for key, value in self._store().items() if key not in self._unset_keys()
+            key: value
+            for key, value in tuple(self._store().items())
+            if key not in self._unset_keys()
         }
         block = _late_catalog_block_keys(store, name)
         forwarded = _catalog_extensions_entry(
@@ -415,11 +417,11 @@ class RuntimeConfig:
 
     def _display_style_is_unset(self) -> bool:
         """True when ``repark.display.style`` was :meth:`unset` (case-insensitive tomb)."""
-        return any(tomb.lower() == _DISPLAY_STYLE_KEY for tomb in self._unset_keys())
+        return any(tomb.lower() == _DISPLAY_STYLE_KEY for tomb in tuple(self._unset_keys()))
 
     def _display_int_is_unset(self, canonical: str) -> bool:
         """True when a ``repark.display.*`` int key was :meth:`unset` (case-insensitive tomb)."""
-        return any(tomb.lower() == canonical for tomb in self._unset_keys())
+        return any(tomb.lower() == canonical for tomb in tuple(self._unset_keys()))
 
     def unset(self, key: str) -> None:
         """Remove a configuration property (runtime store + builder-fallback tombstone).
@@ -520,10 +522,10 @@ class RuntimeConfig:
         self._session._ensure_alive()
         tomb = self._unset_keys()
         merged: dict[str, str] = dict(_SQLCONF_DEFAULTS)
-        for key, value in self._session._builder_config.items():
+        for key, value in tuple(self._session._builder_config.items()):
             if value is not None and key not in tomb:
                 merged[key] = value
-        for key, value in self._store().items():
+        for key, value in tuple(self._store().items()):
             if key not in tomb:
                 merged[key] = value
         merged[_RETAINED_CACHE_BYTES_KEY] = _retained_cache_bytes_value(self._session)

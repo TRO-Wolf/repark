@@ -248,16 +248,17 @@ class Catalog:
 
         # Shared prefix SSOT (lazy import avoids catalog↔dataframe cycle at module load).
         from repark.spark.dataframe import _CACHE_VIEW_PREFIX
+        from repark.spark.dataframe.cache_handle import _live
 
         token = self._session._alive_token
         handles = token.get("cache_view_handles")
         if isinstance(handles, weakref.WeakSet):
-            for handle in list(handles):
+            for handle in _live(handles):
                 handle.release()
         registry = token.get("cache_frames")
         if isinstance(registry, weakref.WeakSet):
             # Snapshot: unpersist mutates marks; WeakSet iteration tolerates removals.
-            for frame in list(registry):
+            for frame in _live(registry):
                 frame.unpersist()
             registry.clear()
         cached_tables = token.get("catalog_cached_tables")
