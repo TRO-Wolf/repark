@@ -1,6 +1,525 @@
 {
  "modes": {
   "false": {
+   "filter/boolean_column/api_global": {
+    "rows": [
+     [
+      6
+     ]
+    ]
+   },
+   "filter/boolean_column/api_group": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "filter/boolean_column/select_expr": {
+    "rows": [
+     [
+      6
+     ]
+    ]
+   },
+   "filter/boolean_column/sql_global": {
+    "rows": [
+     [
+      6
+     ]
+    ]
+   },
+   "filter/boolean_column/sql_group": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "filter/comparison/api_global": {
+    "rows": [
+     [
+      19
+     ]
+    ]
+   },
+   "filter/comparison/api_group": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "filter/comparison/select_expr": {
+    "rows": [
+     [
+      19
+     ]
+    ]
+   },
+   "filter/comparison/sql_global": {
+    "rows": [
+     [
+      19
+     ]
+    ]
+   },
+   "filter/comparison/sql_group": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "filter/double_column/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/int/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int_column/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/null/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null_column/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/string/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string_column/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_true/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/sum/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/typed_null/api_global": {
+    "rows": [
+     [
+      null
+     ]
+    ]
+   },
+   "filter/typed_null/api_group": {
+    "rows": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "filter/typed_null/select_expr": {
+    "rows": [
+     [
+      null
+     ]
+    ]
+   },
+   "filter/typed_null/sql_global": {
+    "rows": [
+     [
+      null
+     ]
+    ]
+   },
+   "filter/typed_null/sql_group": {
+    "rows": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "filter/zero/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
    "ignore_nulls/first_value/column/group": {
     "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
@@ -2163,6 +2682,525 @@
    }
   },
   "true": {
+   "filter/boolean_column/api_global": {
+    "rows": [
+     [
+      6
+     ]
+    ]
+   },
+   "filter/boolean_column/api_group": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "filter/boolean_column/select_expr": {
+    "rows": [
+     [
+      6
+     ]
+    ]
+   },
+   "filter/boolean_column/sql_global": {
+    "rows": [
+     [
+      6
+     ]
+    ]
+   },
+   "filter/boolean_column/sql_group": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "filter/comparison/api_global": {
+    "rows": [
+     [
+      19
+     ]
+    ]
+   },
+   "filter/comparison/api_group": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "filter/comparison/select_expr": {
+    "rows": [
+     [
+      19
+     ]
+    ]
+   },
+   "filter/comparison/sql_global": {
+    "rows": [
+     [
+      19
+     ]
+    ]
+   },
+   "filter/comparison/sql_group": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   },
+   "filter/double_column/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/double_column/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "d"
+   },
+   "filter/int/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "1"
+   },
+   "filter/int_column/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/int_column/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "v"
+   },
+   "filter/null/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "NULL"
+   },
+   "filter/null_column/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/null_column/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "n"
+   },
+   "filter/string/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x"
+   },
+   "filter/string_column/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_column/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "s"
+   },
+   "filter/string_true/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/string_true/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "true"
+   },
+   "filter/sum/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/sum/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(v + 1)"
+   },
+   "filter/typed_null/api_global": {
+    "rows": [
+     [
+      null
+     ]
+    ]
+   },
+   "filter/typed_null/api_group": {
+    "rows": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "filter/typed_null/select_expr": {
+    "rows": [
+     [
+      null
+     ]
+    ]
+   },
+   "filter/typed_null/sql_global": {
+    "rows": [
+     [
+      null
+     ]
+    ]
+   },
+   "filter/typed_null/sql_group": {
+    "rows": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "filter/zero/api_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/api_over": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_distinct_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_moving_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
+   "filter/zero/sql_window": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "0"
+   },
    "ignore_nulls/first_value/column/group": {
     "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },

@@ -7,6 +7,7 @@ from typing import Any
 
 ANSI_MODES = ("false", "true")
 CONDITION = re.compile(r"^\[([A-Z0-9_.]+)\]")
+FILTER_EXPRESSION = re.compile(r'The FILTER expression "(.*)" in an aggregate function is invalid')
 PREFIXES = ("Error during planning: ", "datafusion engine error: ", "SQL error: ")
 ROWS = [
     (1, 1, None, True),
@@ -18,6 +19,33 @@ ROWS = [
     (7, 2, 8, False),
 ]
 SCHEMA = "i bigint, g bigint, v bigint, b boolean"
+FILTER_ROWS = [
+    (1, 1, 5, 1.5, "a", True),
+    (2, 1, 5, None, None, False),
+    (3, 1, 7, 2.0, "zz", None),
+    (4, 2, 1, -0.5, "", True),
+    (5, 2, None, 3.0, "a", True),
+    (6, 3, 2, 4.0, "b", False),
+]
+FILTER_SCHEMA = "i bigint, g bigint, v bigint, d double, s string, f boolean"
+NOT_BOOLEAN = {
+    "null": "NULL",
+    "int": "1",
+    "zero": "0",
+    "string": "'x'",
+    "string_true": "'true'",
+    "int_column": "v",
+    "string_column": "s",
+    "double_column": "d",
+    "null_column": "n",
+    "sum": "v + 1",
+}
+BOOLEAN = {
+    "boolean_column": "f",
+    "comparison": "v > 1",
+    "typed_null": "CAST(NULL AS BOOLEAN)",
+}
+MOVING = "PARTITION BY g ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW"
 
 
 def condition(error: Exception) -> str | None:
@@ -54,6 +82,9 @@ def answer(build: Callable[[], Any]) -> dict[str, Any]:
         frame = build()
         collected = [render(list(row)) for row in frame.collect()]
     except Exception as error:
+        found = FILTER_EXPRESSION.search(str(error))
+        if found:
+            return {"error": outcome(error), "filterExpr": found.group(1)}
         return {"error": outcome(error)}
     return {"rows": sorted(collected, key=repr)}
 
@@ -103,9 +134,51 @@ def ignore_nulls_cells(functions: Any, window: Any, frame: Any) -> dict[str, Cal
     return out
 
 
+def filter_cells(
+    session: Any, functions: Any, window: Any, frame: Any
+) -> dict[str, Callable[[], Any]]:
+    out: dict[str, Callable[[], Any]] = {}
+    for name, predicate in {**NOT_BOOLEAN, **BOOLEAN}.items():
+        count = f"count(v) FILTER (WHERE {predicate})"
+        total = f"sum(v) FILTER (WHERE {predicate})"
+        forms: dict[str, Callable[[], Any]] = {
+            "sql_global": lambda total=total: session.sql(f"SELECT {total} AS r FROM ft"),
+            "sql_group": lambda count=count: session.sql(
+                f"SELECT g, {count} AS r FROM ft GROUP BY g"
+            ),
+            "api_group": lambda count=count: frame.groupBy("g").agg(
+                functions.expr(count).alias("r")
+            ),
+            "api_global": lambda total=total: frame.agg(functions.expr(total).alias("r")),
+            "select_expr": lambda total=total: frame.selectExpr(f"{total} AS r"),
+        }
+        if name in NOT_BOOLEAN:
+            forms["sql_window"] = lambda total=total: session.sql(
+                f"SELECT i, {total} OVER (PARTITION BY g) AS r FROM ft"
+            )
+            forms["sql_moving_window"] = lambda total=total: session.sql(
+                f"SELECT i, {total} OVER ({MOVING}) AS r FROM ft"
+            )
+            forms["sql_distinct_window"] = lambda predicate=predicate: session.sql(
+                f"SELECT i, sum(DISTINCT v) FILTER (WHERE {predicate}) OVER ({MOVING}) AS r FROM ft"
+            )
+            forms["api_over"] = lambda total=total: frame.select(
+                "i", functions.expr(total).over(window.partitionBy("g")).alias("r")
+            )
+        for form, build in forms.items():
+            out[f"filter/{name}/{form}"] = build
+    return out
+
+
 def measure(session: Any, functions: Any, window: Any, mode: str) -> dict[str, Any]:
     session.conf.set("spark.sql.ansi.enabled", mode)
     frame = session.createDataFrame(ROWS, SCHEMA)
-    return {
-        key: answer(build) for key, build in ignore_nulls_cells(functions, window, frame).items()
+    filtered = session.createDataFrame(FILTER_ROWS, FILTER_SCHEMA).withColumn(
+        "n", functions.lit(None)
+    )
+    filtered.createOrReplaceTempView("ft")
+    cells = {
+        **ignore_nulls_cells(functions, window, frame),
+        **filter_cells(session, functions, window, filtered),
     }
+    return {key: answer(build) for key, build in cells.items()}

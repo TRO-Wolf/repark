@@ -1,12 +1,13 @@
 use std::sync::Arc;
 
+use datafusion::arrow::datatypes::DataType;
 use datafusion::arrow::util::display::array_value_to_string;
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
-use datafusion::common::{DataFusionError, Result, ScalarValue};
+use datafusion::common::{DFSchema, DataFusionError, Result, ScalarValue};
 use datafusion::logical_expr::expr::{NullTreatment, WindowFunction};
 use datafusion::logical_expr::{
-    Expr, LogicalPlan, WindowFrame, WindowFrameBound, WindowFrameUnits,
+    Expr, ExprSchemable, LogicalPlan, WindowFrame, WindowFrameBound, WindowFrameUnits,
 };
 use datafusion::optimizer::AnalyzerRule;
 use repark_analyzer::{BoundText, Edge, FrameUnit, WindowName, WindowRefusal, WindowRules};
@@ -32,6 +33,12 @@ const NANOS: [(i64, &str); 3] = [
     (1_000_000_000, "SECOND"),
 ];
 
+const SPARK_OPERATORS: &[(&str, &str)] = &[
+    ("__repark_spark_int_add__", "+"),
+    ("__repark_spark_int_mul__", "*"),
+    ("__repark_spark_int_sub__", "-"),
+];
+
 const SPARK_NAMES: &[(&str, &str)] = &[
     ("approx_distinct", "approx_count_distinct"),
     ("array_agg", "collect_list"),
@@ -43,25 +50,63 @@ pub(crate) struct SparkDistinctWindow;
 
 impl AnalyzerRule for SparkDistinctWindow {
     fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> Result<LogicalPlan> {
+        let mut distinct = None;
         plan.apply_with_subqueries(|node| {
-            if let LogicalPlan::Window(window) = node {
-                for expr in &window.window_expr {
-                    expr.apply(|inner| match inner {
-                        Expr::WindowFunction(function) if function.params.distinct => {
-                            Err(refusal(function))
-                        }
-                        _ => Ok(TreeNodeRecursion::Continue),
-                    })?;
+            match node {
+                LogicalPlan::Aggregate(aggregate) => {
+                    for expr in &aggregate.aggr_expr {
+                        boolean_filters(expr, aggregate.input.schema())?;
+                    }
                 }
+                LogicalPlan::Window(window) => {
+                    for expr in &window.window_expr {
+                        boolean_filters(expr, window.input.schema())?;
+                        if distinct.is_none() {
+                            expr.apply(|inner| match inner {
+                                Expr::WindowFunction(function) if function.params.distinct => {
+                                    distinct = Some(refusal(function));
+                                    Ok(TreeNodeRecursion::Stop)
+                                }
+                                _ => Ok(TreeNodeRecursion::Continue),
+                            })?;
+                        }
+                    }
+                }
+                _ => {}
             }
             Ok(TreeNodeRecursion::Continue)
         })?;
-        Ok(plan)
+        match distinct {
+            Some(error) => Err(error),
+            None => Ok(plan),
+        }
     }
 
     fn name(&self) -> &'static str {
         "spark_distinct_window"
     }
+}
+
+fn boolean_filters(expr: &Expr, schema: &DFSchema) -> Result<()> {
+    expr.apply(|inner| {
+        let filter = match inner {
+            Expr::AggregateFunction(function) => function.params.filter.as_deref(),
+            Expr::WindowFunction(function) => function.params.filter.as_deref(),
+            _ => None,
+        };
+        match filter {
+            Some(filter) if filter.get_type(schema)? != DataType::Boolean => {
+                Err(DataFusionError::Plan(format!(
+                    "[INVALID_AGGREGATE_FILTER.NOT_BOOLEAN] The FILTER expression \"{}\" in an \
+                     aggregate function is invalid. Expected a FILTER expression of the BOOLEAN \
+                     type. SQLSTATE: 42903",
+                    expr_text(filter)
+                )))
+            }
+            _ => Ok(TreeNodeRecursion::Continue),
+        }
+    })
+    .map(|_| ())
 }
 
 pub(crate) fn insert_after_coercion(
@@ -211,7 +256,15 @@ fn expr_text(expr: &Expr) -> String {
         Expr::Alias(alias) => expr_text(&alias.expr),
         Expr::ScalarFunction(call) => {
             let arguments: Vec<String> = call.args.iter().map(expr_text).collect();
-            format!("{}({})", call.name(), arguments.join(", "))
+            match (
+                SPARK_OPERATORS
+                    .iter()
+                    .find(|(name, _)| *name == call.name()),
+                arguments.as_slice(),
+            ) {
+                (Some((_, operator)), [left, right]) => format!("({left} {operator} {right})"),
+                _ => format!("{}({})", call.name(), arguments.join(", ")),
+            }
         }
         Expr::BinaryExpr(binary) => format!(
             "({} {} {})",

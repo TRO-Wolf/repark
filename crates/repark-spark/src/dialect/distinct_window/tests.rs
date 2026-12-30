@@ -323,3 +323,62 @@ fn the_rule_sits_after_type_coercion_and_before_the_sliding_rescan() {
         "{names:?}"
     );
 }
+
+#[tokio::test]
+async fn a_filter_that_is_not_boolean_refuses_by_sparks_class_before_any_distinct_window() {
+    let session = session();
+    for (predicate, written) in [
+        ("NULL", "NULL"),
+        ("1", "1"),
+        ("0", "0"),
+        ("'x'", "x"),
+        ("'true'", "true"),
+        ("v", "v"),
+        ("dt", "dt"),
+        ("v + 1", "(v + 1)"),
+    ] {
+        let expected = format!(
+            "[INVALID_AGGREGATE_FILTER.NOT_BOOLEAN] The FILTER expression \"{written}\" in an \
+             aggregate function is invalid. Expected a FILTER expression of the BOOLEAN type. \
+             SQLSTATE: 42903"
+        );
+        for sql in [
+            format!("SELECT sum(v) FILTER (WHERE {predicate}) AS r FROM t"),
+            format!("SELECT g, count(*) FILTER (WHERE {predicate}) AS r FROM t GROUP BY g"),
+            format!(
+                "SELECT g, max(v) FILTER (WHERE fl) AS m, sum(v) FILTER (WHERE {predicate}) AS r \
+                 FROM t GROUP BY g HAVING sum(v) > 0"
+            ),
+            format!(
+                "SELECT g, count(DISTINCT v) FILTER (WHERE {predicate}) AS r FROM t GROUP BY g"
+            ),
+            format!("SELECT (SELECT sum(v) FILTER (WHERE {predicate}) FROM t) AS r"),
+            format!(
+                "SELECT i, sum(v) FILTER (WHERE {predicate}) OVER (PARTITION BY g) AS r FROM t"
+            ),
+            format!("SELECT i, sum(v) FILTER (WHERE {predicate}) OVER ({MOVING}) AS r FROM t"),
+            format!(
+                "SELECT i, sum(DISTINCT v) FILTER (WHERE {predicate}) OVER ({MOVING}) AS r FROM t"
+            ),
+            format!(
+                "SELECT i, sum(DISTINCT v) OVER ({MOVING}) AS q, sum(v) FILTER (WHERE \
+                 {predicate}) OVER ({MOVING}) AS r FROM t"
+            ),
+        ] {
+            assert_eq!(refusal(&session, &sql).await, expected, "{sql}");
+        }
+    }
+    for (sql, expected) in [
+        ("SELECT sum(v) FILTER (WHERE fl) AS r FROM t", vec!["15"]),
+        (
+            "SELECT count(*) FILTER (WHERE CAST(NULL AS BOOLEAN)) AS r FROM t",
+            vec!["0"],
+        ),
+        (
+            "SELECT g, sum(v) FILTER (WHERE v > 1) AS r FROM t GROUP BY g ORDER BY g",
+            vec!["0|9", "1|10"],
+        ),
+    ] {
+        assert_eq!(answer(&session, sql).await, expected, "{sql}");
+    }
+}
