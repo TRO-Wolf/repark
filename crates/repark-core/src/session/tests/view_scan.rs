@@ -8,11 +8,11 @@ use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::datasource::{TableType, ViewTable};
 use datafusion::error::Result;
 use datafusion::logical_expr::{Expr, LogicalPlan, TableProviderFilterPushDown};
-use datafusion::physical_plan::{ExecutionPlan, ExecutionPlanProperties, collect};
+use datafusion::physical_plan::{ExecutionPlan, ExecutionPlanProperties, collect, displayable};
 use datafusion::prelude::SessionContext;
 use tempfile::TempDir;
 
-use super::second_pass::{created, planned, run, text};
+use super::second_pass::{created, planned, run, text, written};
 use crate::ReparkSession;
 
 const FILES: i64 = 4;
@@ -76,7 +76,7 @@ impl TableProvider for PlannedView {
 
 struct Sources {
     session: ReparkSession,
-    _files: TempDir,
+    files: TempDir,
 }
 
 async fn sources() -> Sources {
@@ -119,10 +119,7 @@ async fn sources() -> Sources {
     ] {
         viewed(session.context(), name, body).await;
     }
-    Sources {
-        session,
-        _files: files,
-    }
+    Sources { session, files }
 }
 
 async fn viewed(context: &SessionContext, name: &str, body: &str) {
@@ -283,7 +280,7 @@ async fn handed(
 }
 
 #[tokio::test]
-async fn a_view_over_an_iceberg_table_hands_over_the_plan_a_view_of_it_hands_over() {
+async fn a_view_of_a_view_over_an_iceberg_table_hands_over_the_plan_a_view_hands_its_reader() {
     let sources = sources().await;
     let context = sources.session.context();
     let mut changed = Vec::new();
@@ -307,4 +304,128 @@ async fn a_view_over_an_iceberg_table_hands_over_the_plan_a_view_of_it_hands_ove
         }
     }
     assert!(changed.is_empty(), "{}", changed.join("\n"));
+}
+
+const PREDICATE: &str = "id@0 % 3 = 0";
+
+#[derive(Clone, Copy)]
+enum Again {
+    CopiesThePredicate,
+    SealsTheWrapper,
+}
+
+const LEVELLED: [(&str, &str, bool, Again); 2] = [
+    (
+        "a Parquet read with a pushed predicate",
+        "SELECT id, k FROM p4",
+        false,
+        Again::CopiesThePredicate,
+    ),
+    (
+        "an Iceberg limit",
+        "SELECT id, k FROM ice.db.t ORDER BY id LIMIT 20",
+        true,
+        Again::SealsTheWrapper,
+    ),
+];
+
+fn opened(plan: &Arc<dyn ExecutionPlan>, depth: usize, into: &mut String) {
+    let line = displayable(plan.as_ref()).one_line().to_string();
+    into.push_str(&"  ".repeat(depth));
+    into.push_str(line.trim_end());
+    into.push('\n');
+    for child in plan
+        .children()
+        .into_iter()
+        .chain(crate::sealed_inner(plan.as_ref()))
+    {
+        opened(child, depth + 1, into);
+    }
+}
+
+fn shown(plan: &Arc<dyn ExecutionPlan>) -> String {
+    let mut text = String::new();
+    opened(plan, 0, &mut text);
+    text
+}
+
+fn sealed(text: &str) -> String {
+    let root = text.lines().next().unwrap_or_default();
+    let mut expected = format!("SealedPlanExec: {root}\n");
+    for line in text.lines() {
+        expected.push_str("  ");
+        expected.push_str(line);
+        expected.push('\n');
+    }
+    expected
+}
+
+fn copies(text: &str) -> usize {
+    text.lines()
+        .filter(|line| line.contains("DataSourceExec"))
+        .map(|line| line.matches(PREDICATE).count())
+        .sum()
+}
+
+fn planned_again(again: Again, level: usize, previous: &str) -> String {
+    match again {
+        Again::CopiesThePredicate => previous.replacen(
+            &format!("predicate={PREDICATE}"),
+            &format!("predicate={PREDICATE} AND {PREDICATE}"),
+            1,
+        ),
+        Again::SealsTheWrapper if level == 2 => sealed(previous),
+        Again::SealsTheWrapper => previous.to_string(),
+    }
+}
+
+#[tokio::test]
+async fn a_view_of_a_view_copies_a_predicate_or_seals_the_reader_s_wrapper_and_moves_no_answer() {
+    let sources = sources().await;
+    let context = sources.session.context();
+    written(context, sources.files.path(), "p4", FILES, ROWS).await;
+    for (index, (name, body, ordered, again)) in LEVELLED.into_iter().enumerate() {
+        let reading = |source: &str| format!("SELECT id, k FROM {source} WHERE id % 3 = 0");
+        let direct = planned(context, &reading(&format!("({body}) d"))).await;
+        let rows = answer(context, direct, ordered).await;
+        assert!(!rows.is_empty(), "{name}: the direct read has rows");
+        let mut source = format!("read{index}");
+        viewed(context, &source, body).await;
+        let mut previous = String::new();
+        for level in 1..=3 {
+            if level > 1 {
+                let next = format!("{source}x");
+                viewed(context, &next, &format!("SELECT * FROM {source}")).await;
+                source = next;
+            }
+            let plan = planned(context, &reading(&source)).await;
+            let text = shown(&plan);
+            match again {
+                Again::CopiesThePredicate => assert_eq!(
+                    copies(&text),
+                    level + 1,
+                    "{name}: level {level} reads the predicate once more than the level before:\n{text}"
+                ),
+                Again::SealsTheWrapper if level == 1 => assert!(
+                    text.starts_with("CooperativeExec\n  SealedPlanExec: "),
+                    "{name}: level 1 wraps the seal:\n{text}"
+                ),
+                Again::SealsTheWrapper => {}
+            }
+            if level > 1 {
+                assert_eq!(
+                    text,
+                    planned_again(again, level, &previous),
+                    "{name}: level {level} plans what level {} plans, changed in its one known way",
+                    level - 1
+                );
+            }
+            assert_eq!(
+                answer(context, plan, ordered).await,
+                rows,
+                "{name}: level {level} answers the direct read's rows"
+            );
+            previous = text;
+        }
+    }
 }
