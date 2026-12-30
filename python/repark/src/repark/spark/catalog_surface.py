@@ -6,6 +6,7 @@ pins: catalog-surface-1/C-001, C-002, C-003, C-004, C-005, C-006, C-009
 from __future__ import annotations
 
 import re
+import threading
 import warnings
 import weakref
 from types import MethodType
@@ -291,8 +292,8 @@ def _unpersist_stale(
         if frame_tokens.get(frame) is not baseline:
             return
         del frame_tokens[frame]
-        pending = _token_slot(token, _UNPERSISTING_KEY, weakref.WeakSet)
-        pending.add(frame)
+        pending = _token_slot(token, _UNPERSISTING_KEY, weakref.WeakKeyDictionary)
+        pending[frame] = threading.get_ident()
     try:
         frame.unpersist()
     except BaseException:
@@ -301,19 +302,20 @@ def _unpersist_stale(
         raise
     finally:
         with lock:
-            pending.discard(frame)
+            pending.pop(frame, None)
             lock.notify_all()
 
 
 def _await_unpersists(token: dict[str, Any], frames: list[Any]) -> None:
     pending = token.get(_UNPERSISTING_KEY)
-    if not isinstance(pending, weakref.WeakSet) or not frames:
+    if not isinstance(pending, weakref.WeakKeyDictionary) or not frames:
         return
     from repark.spark.dataframe.cache_handle import _state_lock
 
+    own = (None, threading.get_ident())
     lock = _state_lock(token)
     with lock:
-        while any(frame in pending for frame in frames):
+        while any(pending.get(frame) not in own for frame in frames):
             lock.wait()
 
 
