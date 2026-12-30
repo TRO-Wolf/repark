@@ -139,11 +139,13 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
   commit's state in the record), and
   `a_create_result_is_recorded_over_a_drop_marker_that_a_drop_finding_nothing_left_during_it` (a create's result replaces a
   drop marker that a drop recorded during the create, although that drop found nothing to remove).
-- `tests/kept/during.rs` — a child module of `kept.rs` (`mod during;`): eleven tests over `kept`'s Hadoop bed of writes
-  that land during another call. Three record a register of an earlier file while a write that brings nothing newer lands
-  during it (a result of the state held, a held-back result, a refresh of the state held); three keep a later commit's
-  result when a register, replace or published-create result arrives after it; two record a commit over a load of its own
-  state, or a refresh of its base, recorded during it; one records a commit retried after a conflict; one holds two session
-  handles of one catalog name; one refuses a register over the live table.
+- `tests/kept/during.rs` — a child module of `kept.rs` (`mod during;`): thirteen tests over writes that land during another
+  call, six on `kept`'s Hadoop bed (`hadoop_bed()`) and seven on the memory bed (`bed()` of `tests.rs`). Three record a register
+  of an earlier file while a write that brings nothing newer lands during it (a result of the state held, a held-back result,
+  a refresh of the state held); four keep a later commit's result when a register, replace or published-create result arrives
+  after it (one register of them after a later commit rewrote the held state's file name); two record a commit over a load of
+  its own state, or a refresh of its base, recorded during it; one records a commit retried after a conflict; one holds two
+  session handles of one catalog name; one refuses a register over the live table; one keeps the later commit when a commit's
+  own result arrives after a refresh has recorded that later commit.
 
 Up: [../map.md](../map.md).
