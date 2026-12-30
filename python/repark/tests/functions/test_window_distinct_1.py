@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import _window_distinct_1_cells as cells
+import pytest
+
+from repark import ReparkSession
+from repark.spark import functions as spark_functions
+from repark.spark.session import _reset_active_session_for_tests
+from repark.spark.window import Window
+
+ORACLE: dict[str, Any] = json.loads(
+    Path(__file__).with_name("window_distinct_1_spark_oracle.json").read_text(encoding="utf-8")
+)
+SPARK: dict[str, dict[str, Any]] = ORACLE["modes"]
+KEYS = sorted(SPARK[cells.ANSI_MODES[0]])
+CLASS = "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
+CASES = [pytest.param(mode, key, id=f"{mode}-{key}") for mode in cells.ANSI_MODES for key in KEYS]
+
+
+@pytest.fixture(scope="module")
+def found(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[str, dict[str, Any]]]:
+    root = tmp_path_factory.mktemp("window-distinct-1")
+    data = cells.write(root / "data")
+    _reset_active_session_for_tests()
+    session = (
+        ReparkSession.builder.appName("test-window-distinct-1")
+        .config("spark.sql.session.timeZone", "UTC")
+        .getOrCreate()
+    )
+    answers = {
+        mode: {
+            **cells.measure(session, spark_functions, Window, data, mode),
+            **cells.measure_filters(session, spark_functions, Window, data, mode),
+        }
+        for mode in cells.ANSI_MODES
+    }
+    session.stop()
+    _reset_active_session_for_tests()
+    yield answers
+
+
+def test_the_oracle_is_spark_4_1_2_and_holds_every_cell_in_both_modes() -> None:
+    assert ORACLE["spark"] == "4.1.2"
+    for mode in cells.ANSI_MODES:
+        assert sorted(SPARK[mode]) == KEYS
+
+
+def test_spark_answers_no_distinct_window_aggregate_and_names_most_by_the_class() -> None:
+    for mode in cells.ANSI_MODES:
+        refused = [key for key in KEYS if "error" in SPARK[mode][key]]
+        kept = [key for key in KEYS if "kept" in key]
+        assert set(KEYS) - set(refused) == set(kept), (mode, set(KEYS) - set(refused) - set(kept))
+        assert sum(SPARK[mode][key] == {"error": CLASS} for key in refused) > len(refused) // 2
+
+
+@pytest.mark.parametrize(("mode", "key"), CASES)
+def test_a_cell_answers_or_refuses_as_spark(
+    found: dict[str, dict[str, Any]], mode: str, key: str
+) -> None:
+    assert found[mode][key] == SPARK[mode][key], (mode, key, found[mode][key], SPARK[mode][key])
+
+
+@pytest.mark.parametrize("mode", cells.ANSI_MODES)
+def test_a_filter_inside_the_aggregate_answers_over_as_the_sql_road_does(
+    found: dict[str, dict[str, Any]], mode: str
+) -> None:
+    for name in cells.FILTERED:
+        for frame in cells.API_FRAMES:
+            api = found[mode][f"filter/api/{name}/{frame}"]
+            assert api == found[mode][f"filter/sql/{name}/{frame}"], (mode, name, frame, api)
+            assert "rows" in api, (mode, name, frame, api)
+            if name != "avg":
+                assert api["rows"] == cells.filtered_truth(name, frame), (mode, name, frame)

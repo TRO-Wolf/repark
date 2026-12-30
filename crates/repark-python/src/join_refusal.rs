@@ -8,6 +8,9 @@ const NOT_BOOLEAN_CONDITION: &str = "JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE";
 const NOT_BOOLEAN_PREFIX: &str = "[JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE] The join condition \"";
 const NOT_BOOLEAN_MIDDLE: &str = "\" has the invalid type \"";
 const NOT_BOOLEAN_SUFFIX: &str = "\", expected \"BOOLEAN\". SQLSTATE: 42K0E";
+const WINDOW_FILTER_CONDITION: &str = "_LEGACY_ERROR_TEMP_1030";
+const WINDOW_FILTER_MESSAGE: &str =
+    "Window aggregate function with filter predicate is not supported yet.";
 
 #[allow(clippy::needless_pass_by_value)]
 #[must_use]
@@ -34,6 +37,9 @@ pub(crate) fn analysis_py_err(message: String) -> PyErr {
 }
 
 fn refusal_params(message: &str) -> Option<(&'static str, Vec<(&'static str, String)>)> {
+    if message == WINDOW_FILTER_MESSAGE {
+        return Some((WINDOW_FILTER_CONDITION, Vec::new()));
+    }
     if let Some(rest) = message.strip_prefix(NONDET_PREFIX)
         && let Some(expr) = rest.strip_suffix(NONDET_SUFFIX)
     {
