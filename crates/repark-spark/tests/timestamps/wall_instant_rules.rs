@@ -4,7 +4,7 @@ use datafusion::arrow::array::{
     Array, ArrayRef, AsArray, Int32Array, RecordBatch, StringArray, TimestampMicrosecondArray,
 };
 use datafusion::arrow::datatypes::{
-    DataType, Field, Int32Type, Schema, TimeUnit, TimestampMicrosecondType,
+    DataType, Field, Int32Type, Int64Type, Schema, TimeUnit, TimestampMicrosecondType,
 };
 use repark_core::ReparkSession;
 use repark_functions::timestamp_type::SPARK_SQL_TIMESTAMP_TYPE_KEY;
@@ -62,10 +62,14 @@ fn session(batches: Vec<(&str, RecordBatch)>) -> ReparkSession {
 }
 
 fn session_with(batches: Vec<(&str, RecordBatch)>, ansi: &str) -> ReparkSession {
+    session_in(ZONE, batches, ansi)
+}
+
+fn session_in(zone: &str, batches: Vec<(&str, RecordBatch)>, ansi: &str) -> ReparkSession {
     let session = ReparkSession::builder()
         .with_sql_dialect(Arc::new(SparkDialect))
         .with_extension(Arc::new(SparkExtension))
-        .config("spark.sql.session.timeZone", ZONE)
+        .config("spark.sql.session.timeZone", zone)
         .config(SPARK_SQL_TIMESTAMP_TYPE_KEY, "TIMESTAMP_NTZ")
         .config("spark.sql.ansi.enabled", ansi)
         .build()
@@ -757,6 +761,117 @@ async fn a_written_instant_cast_of_a_wall_is_null_only_where_the_wall_is() {
             let schema = batch.schema();
             let field = schema.field_with_name("c").expect("c");
             assert_eq!(field.is_nullable(), nullable, "{sql}");
+        }
+    }
+}
+
+fn walls_and_instants(rows: [(i32, i64, i64); 3]) -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), false),
+        Field::new("l", zoned("UTC"), false),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(rows.map(|row| row.0).to_vec())),
+            Arc::new(TimestampMicrosecondArray::from(
+                rows.map(|row| row.1).to_vec(),
+            )),
+            instants(rows.map(|row| row.2).to_vec(), "UTC"),
+        ],
+    )
+    .expect("walls and instants")
+}
+
+async fn counted(session: &ReparkSession, sql: &str) -> i64 {
+    let batches = collected(session, sql).await;
+    batches[0].column(0).as_primitive::<Int64Type>().value(0)
+}
+
+#[tokio::test]
+async fn a_between_over_a_wall_column_judges_each_half_in_a_projection_and_a_filter() {
+    let rows = [
+        (1, 1_710_037_800_000_000, 1_710_053_999_000_000),
+        (3, 1_712_454_300_000_000, 1_730_611_800_000_000),
+        (5, 1_710_037_800_000_000, 1_712_414_700_000_000),
+    ];
+    let low = "TIMESTAMP_LTZ '2024-03-10 06:00:00 UTC'";
+    let high = "TIMESTAMP_LTZ '2024-03-10 08:00:00 UTC'";
+    for ansi in ["false", "true"] {
+        let session = session_in(
+            "America/St_Johns",
+            vec![("t", walls_and_instants(rows))],
+            ansi,
+        );
+        for (expr, spark) in [
+            (format!("n NOT BETWEEN {low} AND l"), [true, false, true]),
+            (format!("n BETWEEN {low} AND l"), [false, true, false]),
+            (
+                format!("(n BETWEEN {low} AND {high})"),
+                [false, false, false],
+            ),
+        ] {
+            let flags = flagged(&session, &format!("SELECT id, {expr} AS b FROM t")).await;
+            let expected = vec![
+                (1, Some(spark[0])),
+                (3, Some(spark[1])),
+                (5, Some(spark[2])),
+            ];
+            assert_eq!(flags, expected, "{ansi}: {expr}");
+        }
+        for (negated, spark) in [("", 1), ("NOT ", 2)] {
+            let sql = format!(
+                "SELECT count(*) FILTER (WHERE n {negated}BETWEEN {low} AND l) AS c FROM t"
+            );
+            assert_eq!(counted(&session, &sql).await, spark, "{ansi}: {sql}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_wall_beside_nvl_of_an_instant_constant_compares_as_beside_coalesce() {
+    let rows = [
+        (47, -764_123_400_000_000, -764_146_800_000_000),
+        (48, -764_123_400_000_000, -764_143_200_000_000),
+        (51, -764_125_200_000_001, -764_145_000_000_000),
+    ];
+    let last = "TIMESTAMP_LTZ '1945-10-14 17:29:59.999999 UTC'";
+    let second = "TIMESTAMP_LTZ '1945-10-14 18:00:00 UTC'";
+    let after = "TIMESTAMP_LTZ '1945-10-14 19:00:00 UTC'";
+    for ansi in ["false", "true"] {
+        let session = session_in("Asia/Kolkata", vec![("t", walls_and_instants(rows))], ansi);
+        for (expr, spark) in [
+            (
+                format!("TRY_CAST(l AS TIMESTAMP) > nvl({last}, l)"),
+                [false, true, true],
+            ),
+            (
+                format!("ifnull({last}, l) < CAST(l AS TIMESTAMP)"),
+                [false, true, true],
+            ),
+            (format!("n > nvl({last}, l)"), [false, false, false]),
+        ] {
+            let flags = flagged(&session, &format!("SELECT id, {expr} AS c FROM t")).await;
+            let expected = vec![
+                (47, Some(spark[0])),
+                (48, Some(spark[1])),
+                (51, Some(spark[2])),
+            ];
+            assert_eq!(flags, expected, "{ansi}: {expr}");
+        }
+        for (predicate, spark) in [
+            (
+                format!("CAST(l AS TIMESTAMP) IN (nvl({second}, l), {after})"),
+                Vec::<i32>::new(),
+            ),
+            (
+                format!("TRY_CAST(l AS TIMESTAMP) BETWEEN nvl({last}, l) AND {after}"),
+                vec![48, 51],
+            ),
+        ] {
+            let sql = format!("SELECT id FROM t WHERE {predicate}");
+            assert_eq!(ids(&session, &sql).await, spark, "{ansi}: {predicate}");
         }
     }
 }

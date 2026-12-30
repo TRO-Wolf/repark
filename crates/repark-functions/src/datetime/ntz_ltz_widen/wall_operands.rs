@@ -105,6 +105,12 @@ fn hoisted_between(
     let Expr::Between(parts) = between else {
         return None;
     };
+    if matches!(
+        parts.expr.as_ref(),
+        Expr::Column(_) | Expr::OuterReferenceColumn(..) | Expr::Literal(..)
+    ) {
+        return None;
+    }
     let strings = [parts.low.as_ref(), parts.high.as_ref()]
         .into_iter()
         .any(|bound| {
@@ -118,7 +124,11 @@ fn hoisted_between(
 fn operand(expr: Expr, strings: bool, schema: &DFSchema) -> Transformed<Expr> {
     let rewritten = match &expr {
         Expr::Between(between) => halves(between, schema),
-        Expr::InList(in_list) if strings => compared_as_strings(in_list, schema),
+        Expr::InList(in_list) => strings
+            .then(|| compared_as_strings(in_list, schema))
+            .flatten()
+            .or_else(|| listed_fallbacks(in_list, schema)),
+        Expr::BinaryExpr(binary) if is_comparison(binary.op) => compared_fallbacks(binary, schema),
         Expr::ScalarFunction(function) => coalesced(function, schema),
         _ => None,
     };
@@ -140,9 +150,9 @@ fn halves(between: &Between, schema: &DFSchema) -> Option<Expr> {
     let subject_wall = is_wall(&between.expr, schema);
     let half = |op: Operator, bound: &Expr| {
         Expr::BinaryExpr(BinaryExpr::new(
-            between.expr.clone(),
+            Box::new(as_coalesce(&between.expr)),
             op,
-            Box::new(typed_bound(bound, subject_wall, schema)),
+            Box::new(typed_bound(&as_coalesce(bound), subject_wall, schema)),
         ))
     };
     let within = Expr::BinaryExpr(BinaryExpr::new(
@@ -321,6 +331,75 @@ fn coalesced(function: &ScalarFunction, schema: &DFSchema) -> Option<Expr> {
     })
 }
 
+fn unaliased(expr: &Expr) -> &Expr {
+    match expr {
+        Expr::Alias(alias) => unaliased(&alias.expr),
+        other => other,
+    }
+}
+
+fn is_null_fallback(expr: &Expr) -> bool {
+    matches!(unaliased(expr), Expr::ScalarFunction(function)
+        if matches!(function.func.name(), "nvl" | "ifnull") && function.args.len() == 2)
+}
+
+fn as_coalesce(expr: &Expr) -> Expr {
+    match expr {
+        Expr::Alias(alias) => {
+            let mut alias = alias.clone();
+            alias.expr = Box::new(as_coalesce(&alias.expr));
+            Expr::Alias(alias)
+        }
+        Expr::ScalarFunction(function) if is_null_fallback(expr) => {
+            Expr::ScalarFunction(ScalarFunction::new_udf(
+                datafusion::functions::core::coalesce(),
+                function.args.clone(),
+            ))
+        }
+        other => other.clone(),
+    }
+}
+
+fn fallback_arguments<'e>(operands: impl IntoIterator<Item = &'e Expr>) -> Option<Vec<&'e Expr>> {
+    let mut fallbacks = false;
+    let mut arguments = Vec::new();
+    for operand in operands {
+        match unaliased(operand) {
+            Expr::ScalarFunction(function) if is_null_fallback(operand) => {
+                fallbacks = true;
+                arguments.extend(function.args.iter());
+            }
+            _ => arguments.push(operand),
+        }
+    }
+    fallbacks.then_some(arguments)
+}
+
+fn compared_fallbacks(binary: &BinaryExpr, schema: &DFSchema) -> Option<Expr> {
+    let arguments = fallback_arguments([binary.left.as_ref(), binary.right.as_ref()])?;
+    if !wall_meets_instant(arguments, schema)? {
+        return None;
+    }
+    Some(Expr::BinaryExpr(BinaryExpr::new(
+        Box::new(as_coalesce(&binary.left)),
+        binary.op,
+        Box::new(as_coalesce(&binary.right)),
+    )))
+}
+
+fn listed_fallbacks(in_list: &InList, schema: &DFSchema) -> Option<Expr> {
+    let arguments =
+        fallback_arguments(std::iter::once(in_list.expr.as_ref()).chain(in_list.list.iter()))?;
+    if !wall_meets_instant(arguments, schema)? {
+        return None;
+    }
+    Some(Expr::InList(InList::new(
+        Box::new(as_coalesce(&in_list.expr)),
+        in_list.list.iter().map(as_coalesce).collect(),
+        in_list.negated,
+    )))
+}
+
 fn wall_meets_instant<'e>(
     operands: impl IntoIterator<Item = &'e Expr>,
     schema: &DFSchema,
@@ -465,6 +544,21 @@ mod tests {
             ("SELECT nvl(l, l) FROM t", false),
             ("SELECT nvl(n, n) FROM t", false),
             ("SELECT ifnull(l, l) FROM t", false),
+        ] {
+            let plan = analyzed(&ctx, sql).await;
+            assert_eq!(plan.contains("coalesce("), coalesced, "{sql}: {plan}");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_nvl_compared_with_a_wall_turns_into_coalesce() {
+        let ctx = context(SparkTimestampType::Ntz, false);
+        for (sql, coalesced) in [
+            ("SELECT n > nvl(l, l) FROM t", true),
+            ("SELECT ifnull(l, l) = n FROM t", true),
+            ("SELECT n IN (nvl(l, l), l) FROM t", true),
+            ("SELECT id FROM t WHERE n BETWEEN ifnull(l, l) AND l", true),
+            ("SELECT l > nvl(l, l) FROM t", false),
         ] {
             let plan = analyzed(&ctx, sql).await;
             assert_eq!(plan.contains("coalesce("), coalesced, "{sql}: {plan}");
