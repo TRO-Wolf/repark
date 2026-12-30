@@ -25,6 +25,7 @@ pub fn min_spark_udaf() -> Arc<AggregateUDF> {
     Arc::new(AggregateUDF::new_from_impl(SparkExtreme {
         kind: Kind::Min,
         inner: min_udaf(),
+        reversed: false,
     }))
 }
 
@@ -33,6 +34,7 @@ pub fn max_spark_udaf() -> Arc<AggregateUDF> {
     Arc::new(AggregateUDF::new_from_impl(SparkExtreme {
         kind: Kind::Max,
         inner: max_udaf(),
+        reversed: false,
     }))
 }
 
@@ -49,12 +51,20 @@ impl Kind {
             Self::Max => Ordering::Greater,
         }
     }
+
+    fn replaces<F: SparkFloat>(self, reversed: bool, value: F, held: F) -> bool {
+        match spark_order(value, held) {
+            Ordering::Equal => reversed,
+            order => order == self.wanted(),
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Hash)]
 struct SparkExtreme {
     kind: Kind,
     inner: Arc<AggregateUDF>,
+    reversed: bool,
 }
 
 fn is_float(data_type: &DataType) -> bool {
@@ -102,10 +112,12 @@ impl AggregateUDFImpl for SparkExtreme {
         match acc_args.return_field.data_type() {
             DataType::Float64 => Ok(Box::new(FloatExtreme::<Float64Type>::new(
                 self.kind,
+                self.reversed,
                 DataType::Float64,
             ))),
             DataType::Float32 => Ok(Box::new(FloatExtreme::<Float32Type>::new(
                 self.kind,
+                self.reversed,
                 DataType::Float32,
             ))),
             _ => self.inner.accumulator(acc_args),
@@ -123,10 +135,12 @@ impl AggregateUDFImpl for SparkExtreme {
         match args.return_field.data_type() {
             DataType::Float64 => Ok(Box::new(FloatExtremeGroups::<Float64Type>::new(
                 self.kind,
+                self.reversed,
                 DataType::Float64,
             ))),
             DataType::Float32 => Ok(Box::new(FloatExtremeGroups::<Float32Type>::new(
                 self.kind,
+                self.reversed,
                 DataType::Float32,
             ))),
             _ => self.inner.create_groups_accumulator(args),
@@ -137,10 +151,12 @@ impl AggregateUDFImpl for SparkExtreme {
         match args.return_field.data_type() {
             DataType::Float64 => Ok(Box::new(FloatExtremeFrame::<Float64Type>::new(
                 self.kind,
+                self.reversed,
                 DataType::Float64,
             ))),
             DataType::Float32 => Ok(Box::new(FloatExtremeFrame::<Float32Type>::new(
                 self.kind,
+                self.reversed,
                 DataType::Float32,
             ))),
             data_type => {
@@ -175,7 +191,11 @@ impl AggregateUDFImpl for SparkExtreme {
     }
 
     fn reverse_expr(&self) -> ReversedUDAF {
-        ReversedUDAF::NotSupported
+        ReversedUDAF::Reversed(Arc::new(AggregateUDF::new_from_impl(Self {
+            kind: self.kind,
+            inner: Arc::clone(&self.inner),
+            reversed: !self.reversed,
+        })))
     }
 
     fn set_monotonicity(&self, data_type: &DataType) -> SetMonotonicity {
@@ -256,6 +276,7 @@ fn typed(array: &ArrayRef, data_type: &DataType) -> Result<ArrayRef> {
 #[derive(Debug)]
 struct FloatExtreme<T: ArrowPrimitiveType + std::fmt::Debug> {
     kind: Kind,
+    reversed: bool,
     data_type: DataType,
     current: Option<T::Native>,
 }
@@ -264,9 +285,10 @@ impl<T: ArrowPrimitiveType + std::fmt::Debug> FloatExtreme<T>
 where
     T::Native: SparkFloat,
 {
-    fn new(kind: Kind, data_type: DataType) -> Self {
+    fn new(kind: Kind, reversed: bool, data_type: DataType) -> Self {
         Self {
             kind,
+            reversed,
             data_type,
             current: None,
         }
@@ -276,7 +298,7 @@ where
         let array = typed(array, &self.data_type)?;
         for value in array.as_primitive::<T>().iter().flatten() {
             match self.current {
-                Some(current) if spark_order(value, current) != self.kind.wanted() => {}
+                Some(current) if !self.kind.replaces(self.reversed, value, current) => {}
                 _ => self.current = Some(value),
             }
         }
@@ -313,6 +335,7 @@ where
 
 struct FloatExtremeGroups<T: ArrowPrimitiveType> {
     kind: Kind,
+    reversed: bool,
     data_type: DataType,
     values: Vec<T::Native>,
     seen: BooleanBufferBuilder,
@@ -322,9 +345,10 @@ impl<T: ArrowPrimitiveType + Send> FloatExtremeGroups<T>
 where
     T::Native: SparkFloat,
 {
-    fn new(kind: Kind, data_type: DataType) -> Self {
+    fn new(kind: Kind, reversed: bool, data_type: DataType) -> Self {
         Self {
             kind,
+            reversed,
             data_type,
             values: Vec::new(),
             seen: BooleanBufferBuilder::new(0),
@@ -350,19 +374,24 @@ where
         let array = typed(values, &self.data_type)?;
         let array = array.as_primitive::<T>();
         let valid = filtered_nulls(opt_filter, array);
-        match self.kind {
-            Kind::Min => self.walk(
-                group_indices,
-                array.values(),
-                valid.as_ref(),
-                &below::<T::Native>,
-            ),
-            Kind::Max => self.walk(
-                group_indices,
-                array.values(),
-                valid.as_ref(),
-                &above::<T::Native>,
-            ),
+        let numbers = array.values();
+        match (self.kind, self.reversed) {
+            (Kind::Min, false) => {
+                self.walk(group_indices, numbers, valid.as_ref(), &below::<T::Native>);
+            }
+            (Kind::Max, false) => {
+                self.walk(group_indices, numbers, valid.as_ref(), &above::<T::Native>);
+            }
+            (Kind::Min, true) => {
+                self.walk(group_indices, numbers, valid.as_ref(), &|value, held| {
+                    !above(value, held)
+                });
+            }
+            (Kind::Max, true) => {
+                self.walk(group_indices, numbers, valid.as_ref(), &|value, held| {
+                    !below(value, held)
+                });
+            }
         }
         Ok(())
     }
@@ -479,6 +508,7 @@ where
 #[derive(Debug)]
 struct FloatExtremeFrame<T: ArrowPrimitiveType + std::fmt::Debug> {
     kind: Kind,
+    reversed: bool,
     data_type: DataType,
     window: VecDeque<(u64, T::Native)>,
     pushed: u64,
@@ -489,9 +519,10 @@ impl<T: ArrowPrimitiveType + std::fmt::Debug> FloatExtremeFrame<T>
 where
     T::Native: SparkFloat,
 {
-    fn new(kind: Kind, data_type: DataType) -> Self {
+    fn new(kind: Kind, reversed: bool, data_type: DataType) -> Self {
         Self {
             kind,
+            reversed,
             data_type,
             window: VecDeque::new(),
             pushed: 0,
@@ -510,7 +541,7 @@ where
             while self
                 .window
                 .back()
-                .is_some_and(|(_, last)| spark_order(value, *last) == self.kind.wanted())
+                .is_some_and(|(_, last)| self.kind.replaces(self.reversed, value, *last))
             {
                 self.window.pop_back();
             }
@@ -626,6 +657,59 @@ mod tests {
             .collect()
     }
 
+    fn column(values: impl Iterator<Item = Option<f64>>) -> ArrayRef {
+        Arc::new(Float64Array::from(values.collect::<Vec<_>>()))
+    }
+
+    fn answered(accumulator: &mut dyn Accumulator) -> Result<Option<u64>> {
+        match accumulator.evaluate()? {
+            ScalarValue::Float64(value) => Ok(value.map(f64::to_bits)),
+            other => datafusion::common::internal_err!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_reversed_extreme_fed_a_frame_backwards_answers_the_value_spark_meets_first() -> Result<()>
+    {
+        let rows = [
+            Some(0.0),
+            Some(-0.0),
+            Some(0.0),
+            None,
+            Some(-0.0),
+            Some(f64::NAN),
+        ];
+        for kind in [Kind::Min, Kind::Max] {
+            for start in 0..rows.len() {
+                for end in start + 1..=rows.len() {
+                    let backward = || column(rows[start..end].iter().rev().copied());
+                    let mut forward =
+                        FloatExtreme::<Float64Type>::new(kind, false, DataType::Float64);
+                    forward.update_batch(&[column(rows[start..end].iter().copied())])?;
+                    let expected = answered(&mut forward)?;
+                    let mut plain = FloatExtreme::<Float64Type>::new(kind, true, DataType::Float64);
+                    plain.update_batch(&[backward()])?;
+                    let mut frame =
+                        FloatExtremeFrame::<Float64Type>::new(kind, true, DataType::Float64);
+                    let passed = column(rows[end..].iter().rev().copied());
+                    frame.update_batch(&[Arc::clone(&passed)])?;
+                    frame.update_batch(&[backward()])?;
+                    frame.retract_batch(&[passed])?;
+                    let mut grouped =
+                        FloatExtremeGroups::<Float64Type>::new(kind, true, DataType::Float64);
+                    grouped.update_batch(&[backward()], &vec![0; end - start], None, 1)?;
+                    let found = [
+                        answered(&mut plain)?,
+                        answered(&mut frame)?,
+                        bits(&grouped.evaluate(EmitTo::All)?)[0],
+                    ];
+                    assert_eq!(found, [expected; 3], "{kind:?} over rows {start}..{end}");
+                }
+            }
+        }
+        Ok(())
+    }
+
     #[test]
     fn grouped_float_extremes_keep_spark_order_across_partial_emits() -> Result<()> {
         let payload = f64::from_bits(0x7ff0_0000_0000_0001);
@@ -641,7 +725,7 @@ mod tests {
         ]));
         let groups = [0, 1, 2, 3, 1, 4, 4, 4];
         let filter = BooleanArray::from(vec![true, true, true, true, true, true, true, false]);
-        let mut max = FloatExtremeGroups::<Float64Type>::new(Kind::Max, DataType::Float64);
+        let mut max = FloatExtremeGroups::<Float64Type>::new(Kind::Max, false, DataType::Float64);
         max.update_batch(&[Arc::clone(&values)], &groups, Some(&filter), 5)?;
         let first = max.evaluate(EmitTo::First(2))?;
         let rest = max.evaluate(EmitTo::All)?;
@@ -656,7 +740,7 @@ mod tests {
             bits(&rest),
             vec![Some(f64::NAN.to_bits()), None, Some(f64::NAN.to_bits())]
         );
-        let mut min = FloatExtremeGroups::<Float64Type>::new(Kind::Min, DataType::Float64);
+        let mut min = FloatExtremeGroups::<Float64Type>::new(Kind::Min, false, DataType::Float64);
         min.update_batch(&[values], &groups, Some(&filter), 5)?;
         let state = min.state(EmitTo::All)?;
         min.merge_batch(&state, &[0, 1, 2, 3, 4], None, 5)?;

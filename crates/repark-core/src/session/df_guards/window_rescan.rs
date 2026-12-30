@@ -445,6 +445,18 @@ impl WindowUDFImpl for ReScanAggregateWindow {
     fn reverse_expr(&self) -> ReversedUDWF {
         match self.aggregate.reverse_udf() {
             ReversedUDAF::Identical if self.reversible => ReversedUDWF::Identical,
+            ReversedUDAF::Reversed(reversed)
+                if self.reversible
+                    && self.aggregate.inner().order_sensitivity().is_insensitive() =>
+            {
+                ReversedUDWF::Reversed(Arc::new(WindowUDF::new_from_impl(Self::new(
+                    reversed,
+                    self.distinct,
+                    self.literals.clone(),
+                    self.filtered,
+                    true,
+                ))))
+            }
             _ => ReversedUDWF::NotSupported,
         }
     }

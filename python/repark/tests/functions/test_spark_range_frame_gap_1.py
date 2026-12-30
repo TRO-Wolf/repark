@@ -45,10 +45,6 @@ KEYS: list[str] = sorted(
 )
 NATIVE_KEYS: list[str] = [cell["key"] for cell in native_cells()]
 REFUSED_DISTINCT = "AnalysisException:DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"
-EMPTY_LIST = (
-    "RG0's O7 and O8: SQL array_agg answers NULL over a frame that holds no row and keeps a NULL "
-    "element, where Spark answers [] and drops it"
-)
 CALENDAR_DAY = (
     "a DAY bound over a TIMESTAMP key is 24 hours on RePark and a calendar day in the session "
     "zone on Spark, so frames differ across New York's DST change, also for frames that hold "
@@ -68,11 +64,6 @@ NATIVE_REFUSED: dict[str, str] = {
     for order in ORDERS
 }
 DEPARTS: dict[str, str] = {
-    **{
-        f"sql/array_agg/{frame}/{order}": EMPTY_LIST
-        for frame in ("before", "after")
-        for order in ("asc", "desc")
-    },
     "zone/America/New_York/ts-days-before": CALENDAR_DAY,
     "zone/America/New_York/ts-days-refill": CALENDAR_DAY,
 }
