@@ -34,9 +34,12 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
     new one on `rename_table`, and every `load_table` (Q2 (b)). The race guard: a load reads the entry's epoch before
     it starts and records only if the epoch has not moved, so a load that began before a same-session commit cannot
     put the older table back. `supersedes` (the same table UUID, and the older table's metadata file listed in the
-    newer state's metadata log with the result's `last-updated-ms` as its `timestamp-ms`) guards only `record()`: a
-    recorded state that the entry supersedes leaves the entry's newer state in place, so two commit results that arrive
-    out of order cannot put the older table back. A load's answer from the statement memory is recorded under the epoch
+    newer state's metadata log with the result's `last-updated-ms` as its `timestamp-ms`) is checked only in `record()`.
+    Each of `update_table`, `create_table`, `register_table`, `publish_create_table` and `publish_replace_table` reads the
+    record's epoch for its name before its inner call. `record` keeps the entry instead of the result only if the entry was
+    recorded during that call (its epoch differs from the one read) and the entry supersedes the result, so two commit
+    results that arrive out of order cannot put the older table back; a record that has not moved since before the call
+    is replaced by the result. A load's answer from the statement memory is recorded under the epoch
     alone, never through `supersedes` (`statement.rs`). A plain reload of the same metadata location keeps the epoch;
     `refresh_load` (`REFRESH
     TABLE`, `catalog.refreshTable`) moves it even when nothing changed, as Spark re-caches. Inside a statement, `load_table` answers from the statement pin (`pinned_table`) before the session's state, `current_in_statement` does the same for a binding, and `catalog_key` is the key a catalog's pins are kept under: the guarded handle's address for a session decorator, else its own.
@@ -98,21 +101,39 @@ so a held frame can be re-bound at execution as Spark 4.1.2 re-binds it (`V2Tabl
   after another writer's data commit and a fresh load, an own property commit keeps `data` and `refreshed`, and a
   refresh then moves both, carried by the next commit (G5); a refresh that loses the race guard still moves
   `refreshed` and keeps the state and the epoch (G4); a one-shot gate (`held`) on the counting catalog, one of
-  `Hold::{Load, Commit, Result}`: `Load` on the next `load_table`, `Commit` before the next `update_table` runs, `Result`
-  after it has, with the test `a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_table_back` (the
+  `Hold::{Load, Loaded, Commit, Result}`: `Load` on the next `load_table`, `Loaded` after that load has answered, `Commit`
+  before the next `update_table` runs, `Result` after it has (`Commit` and `Result` also hold `create_table` and
+  `publish_replace_table`), with the test `a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_table_back` (the
   forward-only record); a drop records a drop marker; a provider resolved
   through the capturing schema carries its planning load; a provider built over the shim scans with no load on the
   counting catalog; and the ENC-1 tests above.
 - `tests/kept.rs` — the kept-table tests (`mod kept;` in `tests.rs`) over a Hadoop bed (`hadoop_bed`, a Hadoop-layout
   warehouse on disk) or the memory bed of `tests.rs`, with the gated counting catalog: a kept table that another
-  writer's commits push out of a one-entry metadata log (the review's F1,
-  `a_kept_table_stays_out_after_another_writer_pushed_it_out_of_a_one_entry_log`); two tests of a repeated file name
-  (F2), `a_commit_is_recorded_when_a_kept_table_of_a_removed_file_answers_during_it` and
-  `a_commit_is_recorded_over_a_record_whose_log_names_its_rewritten_file`; a kept table of a dropped and re-created
-  table (F4), `a_kept_table_of_a_dropped_table_does_not_come_back_over_the_table_created_after_it`; the out-of-order
-  results branch, `a_commit_result_that_arrives_after_a_later_commits_result_leaves_the_later_one`; two statement-memory
-  tests, `a_spanning_statement_records_the_table_its_existence_check_loaded` and
-  `a_statement_that_created_a_table_does_not_put_the_created_state_back`; and two tests moved from `tests.rs`,
-  `a_newer_state_wins_when_it_points_at_older_or_other_data` and `a_fresh_load_follows_the_catalog_when_its_pointer_moves_back`.
+  writer's commits push out of a one-entry metadata log stays out
+  (`a_kept_table_stays_out_after_another_writer_pushed_it_out_of_a_one_entry_log`); a commit is recorded when it writes a
+  metadata file under a name the catalog had removed, while a kept table answers during it
+  (`a_commit_is_recorded_when_a_kept_table_of_a_removed_file_answers_during_it`); a commit is recorded over a record whose
+  metadata log lists the commit's file with a timestamp other than the commit's own
+  (`a_commit_is_recorded_over_a_record_whose_log_names_its_rewritten_file`); a kept table of a dropped and re-created
+  table does not come back over the table created after it
+  (`a_kept_table_of_a_dropped_table_does_not_come_back_over_the_table_created_after_it`); a commit result that arrives
+  after a later commit's result leaves the later one (`a_commit_result_that_arrives_after_a_later_commits_result_leaves_the_later_one`);
+  two statement-memory tests, `a_spanning_statement_records_the_table_its_existence_check_loaded` and
+  `a_statement_that_created_a_table_does_not_put_the_created_state_back`; two tests moved from `tests.rs`,
+  `an_answer_loaded_before_a_rollback_or_a_replace_stays_out_and_a_table_created_again_goes_in` (an answer loaded before a
+  rollback or a replace stays out of the record, and a table created again after a drop goes in) and
+  `a_fresh_load_follows_the_catalog_when_its_pointer_moves_back`; and six further tests:
+  `a_register_of_an_earlier_file_after_another_handle_dropped_the_table_is_recorded` (a register of an earlier metadata file,
+  after another handle dropped the table, is recorded),
+  `a_table_kept_across_a_rollback_or_a_replace_does_not_come_back` (a statement's kept table across a rollback or a replace
+  does not put its older state back over the state each one recorded),
+  `a_commit_result_is_recorded_over_an_older_result_that_arrived_during_its_call` (a commit's result replaces an older
+  commit's result that arrived during its call),
+  `a_commit_is_recorded_over_a_removed_state_that_a_load_recorded_during_it` (a commit's result replaces a later state that
+  a load recorded during the commit, after the pointer had moved back past it),
+  `a_create_result_that_arrives_after_a_later_commits_result_leaves_the_later_one` (a late create result leaves a later
+  commit's state in the record), and
+  `a_create_result_is_recorded_over_a_drop_marker_that_a_drop_finding_nothing_left_during_it` (a create's result replaces a
+  drop marker that a drop recorded during the create, although that drop found nothing to remove).
 
 Up: [../map.md](../map.md).
