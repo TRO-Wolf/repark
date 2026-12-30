@@ -167,7 +167,10 @@ impl Catalog for Counted {
     }
 
     async fn publish_create_table(&self, table: Table) -> Result<Table> {
-        self.inner.publish_create_table(table).await
+        self.pass(Hold::Commit).await;
+        let table = self.inner.publish_create_table(table).await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
     }
 
     async fn publish_replace_table(
