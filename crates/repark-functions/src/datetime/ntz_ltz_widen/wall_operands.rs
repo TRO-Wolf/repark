@@ -111,6 +111,10 @@ fn hoisted_between(
     ) {
         return None;
     }
+    let between = coalesced_fallbacks(between, schema)?;
+    let Expr::Between(parts) = &between else {
+        return None;
+    };
     let strings = [parts.low.as_ref(), parts.high.as_ref()]
         .into_iter()
         .any(|bound| {
@@ -118,17 +122,29 @@ fn hoisted_between(
                 .get_type(schema)
                 .is_ok_and(|bound| crate::spark_string_timestamp::is_string_type(&bound))
         });
-    (!strings).then(|| between.clone())
+    (!strings).then_some(between)
+}
+
+fn coalesced_fallbacks(expr: &Expr, schema: &DFSchema) -> Option<Expr> {
+    expr.clone()
+        .transform_up(|node| {
+            let rewritten = match &node {
+                Expr::ScalarFunction(function) => coalesced(function, schema),
+                _ => None,
+            };
+            Ok(match rewritten {
+                Some(rewritten) => Transformed::yes(rewritten),
+                None => Transformed::no(node),
+            })
+        })
+        .data()
+        .ok()
 }
 
 fn operand(expr: Expr, strings: bool, schema: &DFSchema) -> Transformed<Expr> {
     let rewritten = match &expr {
         Expr::Between(between) => halves(between, schema),
-        Expr::InList(in_list) => strings
-            .then(|| compared_as_strings(in_list, schema))
-            .flatten()
-            .or_else(|| listed_fallbacks(in_list, schema)),
-        Expr::BinaryExpr(binary) if is_comparison(binary.op) => compared_fallbacks(binary, schema),
+        Expr::InList(in_list) if strings => compared_as_strings(in_list, schema),
         Expr::ScalarFunction(function) => coalesced(function, schema),
         _ => None,
     };
@@ -150,9 +166,9 @@ fn halves(between: &Between, schema: &DFSchema) -> Option<Expr> {
     let subject_wall = is_wall(&between.expr, schema);
     let half = |op: Operator, bound: &Expr| {
         Expr::BinaryExpr(BinaryExpr::new(
-            Box::new(as_coalesce(&between.expr)),
+            between.expr.clone(),
             op,
-            Box::new(typed_bound(&as_coalesce(bound), subject_wall, schema)),
+            Box::new(typed_bound(bound, subject_wall, schema)),
         ))
     };
     let within = Expr::BinaryExpr(BinaryExpr::new(
@@ -323,81 +339,20 @@ fn coalesced(function: &ScalarFunction, schema: &DFSchema) -> Option<Expr> {
     if !matches!(function.func.name(), "nvl" | "ifnull") || function.args.len() != 2 {
         return None;
     }
-    wall_meets_instant(&function.args, schema)?.then(|| {
+    let mut timestamps = false;
+    for argument in &function.args {
+        match argument.get_type(schema).ok()? {
+            DataType::Timestamp(_, _) => timestamps = true,
+            DataType::Null => {}
+            _ => return None,
+        }
+    }
+    timestamps.then(|| {
         Expr::ScalarFunction(ScalarFunction::new_udf(
             datafusion::functions::core::coalesce(),
             function.args.clone(),
         ))
     })
-}
-
-fn unaliased(expr: &Expr) -> &Expr {
-    match expr {
-        Expr::Alias(alias) => unaliased(&alias.expr),
-        other => other,
-    }
-}
-
-fn is_null_fallback(expr: &Expr) -> bool {
-    matches!(unaliased(expr), Expr::ScalarFunction(function)
-        if matches!(function.func.name(), "nvl" | "ifnull") && function.args.len() == 2)
-}
-
-fn as_coalesce(expr: &Expr) -> Expr {
-    match expr {
-        Expr::Alias(alias) => {
-            let mut alias = alias.clone();
-            alias.expr = Box::new(as_coalesce(&alias.expr));
-            Expr::Alias(alias)
-        }
-        Expr::ScalarFunction(function) if is_null_fallback(expr) => {
-            Expr::ScalarFunction(ScalarFunction::new_udf(
-                datafusion::functions::core::coalesce(),
-                function.args.clone(),
-            ))
-        }
-        other => other.clone(),
-    }
-}
-
-fn fallback_arguments<'e>(operands: impl IntoIterator<Item = &'e Expr>) -> Option<Vec<&'e Expr>> {
-    let mut fallbacks = false;
-    let mut arguments = Vec::new();
-    for operand in operands {
-        match unaliased(operand) {
-            Expr::ScalarFunction(function) if is_null_fallback(operand) => {
-                fallbacks = true;
-                arguments.extend(function.args.iter());
-            }
-            _ => arguments.push(operand),
-        }
-    }
-    fallbacks.then_some(arguments)
-}
-
-fn compared_fallbacks(binary: &BinaryExpr, schema: &DFSchema) -> Option<Expr> {
-    let arguments = fallback_arguments([binary.left.as_ref(), binary.right.as_ref()])?;
-    if !wall_meets_instant(arguments, schema)? {
-        return None;
-    }
-    Some(Expr::BinaryExpr(BinaryExpr::new(
-        Box::new(as_coalesce(&binary.left)),
-        binary.op,
-        Box::new(as_coalesce(&binary.right)),
-    )))
-}
-
-fn listed_fallbacks(in_list: &InList, schema: &DFSchema) -> Option<Expr> {
-    let arguments =
-        fallback_arguments(std::iter::once(in_list.expr.as_ref()).chain(in_list.list.iter()))?;
-    if !wall_meets_instant(arguments, schema)? {
-        return None;
-    }
-    Some(Expr::InList(InList::new(
-        Box::new(as_coalesce(&in_list.expr)),
-        in_list.list.iter().map(as_coalesce).collect(),
-        in_list.negated,
-    )))
 }
 
 fn wall_meets_instant<'e>(
@@ -536,14 +491,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn only_a_wall_beside_an_instant_turns_nvl_into_coalesce() {
+    async fn an_nvl_of_timestamps_turns_into_coalesce() {
         let ctx = context(SparkTimestampType::Ntz, false);
         for (sql, coalesced) in [
             ("SELECT nvl(n, l) FROM t", true),
             ("SELECT ifnull(l, n) FROM t", true),
-            ("SELECT nvl(l, l) FROM t", false),
-            ("SELECT nvl(n, n) FROM t", false),
-            ("SELECT ifnull(l, l) FROM t", false),
+            ("SELECT nvl(l, l) FROM t", true),
+            ("SELECT nvl(n, n) FROM t", true),
+            ("SELECT ifnull(l, l) FROM t", true),
+            ("SELECT nvl(NULL, n) FROM t", true),
+            ("SELECT nvl(l, '2024-11-03 01:00:00') FROM t", false),
+            ("SELECT nvl(id, id) FROM t", false),
         ] {
             let plan = analyzed(&ctx, sql).await;
             assert_eq!(plan.contains("coalesce("), coalesced, "{sql}: {plan}");
@@ -558,10 +516,46 @@ mod tests {
             ("SELECT ifnull(l, l) = n FROM t", true),
             ("SELECT n IN (nvl(l, l), l) FROM t", true),
             ("SELECT id FROM t WHERE n BETWEEN ifnull(l, l) AND l", true),
-            ("SELECT l > nvl(l, l) FROM t", false),
+            ("SELECT l > nvl(l, l) FROM t", true),
         ] {
             let plan = analyzed(&ctx, sql).await;
             assert_eq!(plan.contains("coalesce("), coalesced, "{sql}: {plan}");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_nvl_holding_text_beside_a_wall_keeps_its_plan() {
+        let text = "'2024-11-03 01:00:00'";
+        for ansi in [false, true] {
+            let ctx = context(SparkTimestampType::Ntz, ansi);
+            for predicate in [
+                format!("n > nvl(l, {text})"),
+                format!("n IN (ifnull(l, {text}), l)"),
+                format!("n BETWEEN nvl(l, {text}) AND l"),
+            ] {
+                for sql in [
+                    format!("SELECT {predicate} AS b FROM t"),
+                    format!("SELECT id FROM t WHERE {predicate}"),
+                ] {
+                    let plan = analyzed(&ctx, &sql).await;
+                    assert!(!plan.contains("coalesce("), "{ansi}: {sql}: {plan}");
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_hoisted_between_reads_an_nvl_of_timestamps_as_coalesce() {
+        let ctx = context(SparkTimestampType::Ntz, false);
+        for fallback in ["nvl", "ifnull", "coalesce"] {
+            let between = format!("TRY_CAST(l AS TIMESTAMP) BETWEEN {fallback}(l, l) AND l");
+            for sql in [
+                format!("SELECT {between} AS b FROM t"),
+                format!("SELECT count(*) FILTER (WHERE {between}) AS c FROM t"),
+            ] {
+                let plan = analyzed(&ctx, &sql).await;
+                assert!(plan.contains(" BETWEEN "), "{sql}: {plan}");
+            }
         }
     }
 }

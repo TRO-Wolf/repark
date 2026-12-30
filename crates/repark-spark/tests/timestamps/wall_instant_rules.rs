@@ -9,6 +9,7 @@ use datafusion::arrow::datatypes::{
 use repark_core::ReparkSession;
 use repark_functions::timestamp_type::SPARK_SQL_TIMESTAMP_TYPE_KEY;
 use repark_spark::{SparkDialect, SparkExtension};
+use tempfile::TempDir;
 
 const GAP_WALL: i64 = 1_710_037_800_000_000;
 const GAP_FORWARD_WALL: i64 = 1_710_041_400_000_000;
@@ -873,5 +874,63 @@ async fn a_wall_beside_nvl_of_an_instant_constant_compares_as_beside_coalesce() 
             let sql = format!("SELECT id FROM t WHERE {predicate}");
             assert_eq!(ids(&session, &sql).await, spark, "{ansi}: {predicate}");
         }
+    }
+}
+
+#[tokio::test]
+async fn an_nvl_of_timestamps_types_and_stores_as_coalesce_in_a_built_session() {
+    let constant = "SELECT DISTINCT TIMESTAMP '2024-11-03 01:30:00' > \
+                    CAST(nvl(make_timestamp_ntz(2024, 3, 10, 2, 30, 0), \
+                    TIMESTAMP_NTZ '1900-01-01 00:00:00') AS TIMESTAMP_NTZ) AS k FROM t";
+    let mut written = vec![AFTER_GAP, AFTER_GAP, OVERLAP_LATE, SUMMER_INSTANT];
+    written.sort_unstable();
+    for ansi in ["false", "true"] {
+        let session = session_with(vec![("t", rows())], ansi);
+        let batches = collected(&session, constant).await;
+        assert!(
+            !batches[0].schema().field(0).is_nullable(),
+            "{ansi}: {constant}"
+        );
+        let flags: Vec<Option<bool>> = batches
+            .iter()
+            .flat_map(|batch| batch.column(0).as_boolean().iter().collect::<Vec<_>>())
+            .collect();
+        assert_eq!(flags, vec![Some(true)], "{ansi}: {constant}");
+        let warehouse = TempDir::new().expect("warehouse");
+        session
+            .register_memory_catalog("ice", warehouse.path().to_str().expect("path"))
+            .await
+            .expect("catalog");
+        collected(&session, "CREATE NAMESPACE ice.ns").await;
+        collected(
+            &session,
+            "CREATE TABLE ice.ns.w USING iceberg AS SELECT id, nvl(l, l) AS v FROM t",
+        )
+        .await;
+        let read = collected(&session, "SELECT v FROM ice.ns.w").await;
+        let stored = read[0].schema().field(0).data_type().clone();
+        assert!(
+            matches!(stored, DataType::Timestamp(TimeUnit::Microsecond, Some(_))),
+            "{ansi}: {stored}"
+        );
+        assert_eq!(
+            instants_of(&session, "SELECT v FROM ice.ns.w").await,
+            written,
+            "{ansi}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_wall_beside_nvl_of_text_answers_where_it_stands() {
+    let text = "'2024-11-03 01:00:00'";
+    for ansi in ["false", "true"] {
+        let rows = [1, 2, 3].map(|id| (id, OVERLAP_WALL, OVERLAP_EARLY));
+        let session = session_with(vec![("t", walls_and_instants(rows))], ansi);
+        let sql = format!("SELECT id, n > nvl(l, {text}) AS c FROM t");
+        let spark = vec![(1, Some(false)), (2, Some(false)), (3, Some(false))];
+        assert_eq!(flagged(&session, &sql).await, spark, "{ansi}");
+        let sql = format!("SELECT id FROM t WHERE n <= nvl(l, {text})");
+        assert_eq!(ids(&session, &sql).await, vec![1, 2, 3], "{ansi}");
     }
 }
