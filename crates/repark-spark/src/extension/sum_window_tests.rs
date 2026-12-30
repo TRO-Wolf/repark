@@ -119,8 +119,30 @@ fn retracts(expr: &Expr, schema: &datafusion::common::DFSchema) -> Result<bool, 
     Ok(accumulator.supports_retract_batch())
 }
 
+fn reads_a_double(expr: &Expr, schema: &datafusion::common::DFSchema) -> bool {
+    let Expr::WindowFunction(window) = expr else {
+        return false;
+    };
+    window
+        .params
+        .args
+        .first()
+        .and_then(|arg| arg.get_type(schema).ok())
+        == Some(DataType::Float64)
+}
+
+fn takes_the_moving_frame_window(expr: &Expr) -> bool {
+    let Expr::WindowFunction(window) = expr else {
+        return false;
+    };
+    let WindowFunctionDefinition::WindowUDF(udwf) = &window.fun else {
+        return false;
+    };
+    udwf.name() == "sum" && format!("{:?}", udwf.inner()).starts_with("MovingFrameWindow")
+}
+
 #[tokio::test]
-async fn every_sum_arm_stays_a_retracting_aggregate_window_in_both_ansi_modes() {
+async fn exact_sum_arms_retract_and_a_double_one_takes_the_moving_frame_window_in_both_modes() {
     let arms = [
         "sum(d10)",
         "sum(d38)",
@@ -145,8 +167,17 @@ async fn every_sum_arm_stays_a_retracting_aggregate_window_in_both_ansi_modes() 
             .expect("analyze and optimize");
         let windows = window_functions(&plan);
         assert_eq!(windows.len(), arms.len(), "{plan}");
+        let doubles = windows
+            .iter()
+            .filter(|(expr, schema)| reads_a_double(expr, schema))
+            .count();
+        assert_eq!(doubles, 1, "{plan}");
         for (expr, schema) in &windows {
-            assert_eq!(retracts(expr, schema), Ok(true), "ansi {ansi}: {expr}");
+            if reads_a_double(expr, schema) {
+                assert!(takes_the_moving_frame_window(expr), "ansi {ansi}: {expr}");
+            } else {
+                assert_eq!(retracts(expr, schema), Ok(true), "ansi {ansi}: {expr}");
+            }
         }
     }
 }

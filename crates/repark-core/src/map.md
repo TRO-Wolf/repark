@@ -450,9 +450,10 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   returns `ResourcesExhausted` (recorded pool text and `REFUSAL_CONTAINMENT_NOTE`;
   `pool_refusals.rs`, shared with the export reader), never a row. INNER and one-partition
   left-family joins spill; with no recorded refusal the wrapper spills rather than fabricate.
-  `metrics()` stays `None`. The counter is a lock-free `AcqRel` atomic (executes are sequential:
-  the fallback runs only after the load resolves); `for_join` takes the one-byte `JoinType` by
-  value and the test-only `policy()` getter is `#[cfg(test)]`.
+  The counter is a lock-free `AcqRel` atomic (executes are sequential:
+  the fallback runs only after the load resolves); `for_join` is one exhaustive `match` with no
+  wildcard and takes the one-byte `JoinType` by value
+  and the test-only `policy()` getter is `#[cfg(test)]`.
 - `catalog_config.rs` — the `spark.sql.catalog.<name>.*` → `Vec<CatalogSpec { name, kind,
   props }>` parser (`parse_catalog_specs`, pure/AWS-free). Both prefixes share one keyspace
   (cross-spelling duplicates collapse when identical, fail loud otherwise). Rules: bare
