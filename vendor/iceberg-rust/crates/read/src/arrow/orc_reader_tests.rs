@@ -388,6 +388,17 @@ fn test_batch_size_splits_rows() {
 }
 
 #[test]
+fn an_empty_projection_returns_the_row_count_of_every_batch() {
+    let schema = schema_of(vec![]);
+    for batch_size in [1024, 2, 1] {
+        let batches = read_orc_data_bytes(fixture_bytes(), &schema, batch_size)
+            .expect("decode with no column");
+        assert!(batches.iter().all(|batch| batch.num_columns() == 0));
+        assert_eq!(batches.iter().map(RecordBatch::num_rows).sum::<usize>(), 3);
+    }
+}
+
+#[test]
 fn test_zero_batch_size_errors() {
     let schema = schema_of(vec![NestedField::required(1, "id", prim(PrimitiveType::Long))]);
     let err = read_orc_data_bytes(fixture_bytes(), &schema, 0).expect_err("batch_size 0 must error");

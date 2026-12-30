@@ -1,0 +1,59 @@
+{
+  "causes": {
+    "nullability": "RePark marks a CASE of two structs nullable where Spark proves it non-null. Older: the same CASE over a microsecond zoned column in both branches, without a DATE, is nullable on the base wheel.",
+    "render": "RePark renders a timestamp inside a container as ISO text (a T between date and time, and a Z after a TIMESTAMP) and leaves a null element out. Older: an array of a TIMESTAMP_NTZ literal and a null, without a DATE, renders so on the base wheel."
+  },
+  "cells": {
+    "dtclass.fam-w-naive-ms-far-container-default.on.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-naive-ms-far-container-ntz-rt.on.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-naive-s-far-container-default.on.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-naive-s-far-container-ntz-rt.on.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-zoned-ms-utc-far-container-built.off.Kolkata": [
+      "nullability"
+    ],
+    "dtclass.fam-w-zoned-ms-utc-far-container-default.off.Kolkata": [
+      "nullability"
+    ],
+    "dtclass.fam-w-zoned-ms-utc-far-container-ntz-rt.off.Kolkata": [
+      "nullability"
+    ],
+    "dtclass.fam-w-zoned-ms-utc-near-container-built.off.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-zoned-ms-utc-near-container-default.off.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-zoned-ms-utc-near-container-ntz-rt.off.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-zoned-s-utc-far-container-built.off.Kolkata": [
+      "nullability"
+    ],
+    "dtclass.fam-w-zoned-s-utc-far-container-default.off.Kolkata": [
+      "nullability"
+    ],
+    "dtclass.fam-w-zoned-s-utc-far-container-ntz-rt.off.Kolkata": [
+      "nullability"
+    ],
+    "dtclass.fam-w-zoned-s-utc-near-container-built.off.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-zoned-s-utc-near-container-default.off.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-zoned-s-utc-near-container-ntz-rt.off.Kolkata": [
+      "render"
+    ],
+    "dtclass.fam-w-zoned-us-utc-date-trunc-far-container-built.on.Kolkata": [
+      "render"
+    ]
+  }
+}

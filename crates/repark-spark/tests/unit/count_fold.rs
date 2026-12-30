@@ -226,7 +226,7 @@ async fn count_star_with_a_filter_scans_and_answers() {
 }
 
 #[tokio::test]
-async fn count_star_over_a_limit_subquery_scans_and_answers() {
+async fn count_star_over_a_limit_subquery_folds_and_answers() {
     let wh = TempDir::new().unwrap();
     let session = spark_session(&wh).await;
     seed(&session, "t", "").await;
@@ -234,7 +234,14 @@ async fn count_star_over_a_limit_subquery_scans_and_answers() {
         &session,
         "SELECT count(*) FROM (SELECT * FROM ice.sales.t LIMIT 5) AS s",
         5,
-        false,
+        true,
+    )
+    .await;
+    assert_count(
+        &session,
+        "SELECT count(*) FROM (SELECT * FROM ice.sales.t LIMIT 5 OFFSET 10) AS s",
+        TOTAL - 10,
+        true,
     )
     .await;
 }

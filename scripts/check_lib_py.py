@@ -60,7 +60,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Extract a cohesive method family behind re-export bindings.",
     ),
     "python/repark/src/repark/spark/dataframe/core.py": (
-        3435,
+        3430,
         "The DataFrame facade still combines many plan-building method families.",
         "Extract one existing method region when a charter changes that responsibility.",
     ),
@@ -135,7 +135,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Split indicator families while keeping oracle comparisons.",
     ),
     "python/repark/tests/functions/test_window_parity.py": (
-        1422,
+        1407,
         "Window parity frames and functions share one module.",
         "Split frame semantics from ranking and analytic function families.",
     ),

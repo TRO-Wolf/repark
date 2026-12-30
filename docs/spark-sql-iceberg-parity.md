@@ -2614,6 +2614,14 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
   (`59d104d9`). The key `repark.changelog.max-source-fraction` (0.0625) is read at build; bound-
   ledger clause C-003 holds it. Carried on the format-v2 label (ICE-V2-LABEL-1).
 
+#### MERGE-SOURCE-HELD — DATED ROW 2026-12-25: a MERGE holds a source that can change under a bound of the pool and spills above it
+
+- **repark** — a MERGE whose source can change between two reads evaluates it once and holds its rows for every pass. The hold keeps the rows in memory up to `repark.merge.max-source-fraction` (default 0.10) times the memory pool's size and spills the rest through the runtime's disk manager; with the disk manager off it refuses in the family's text. The key is set when the session is built: a runtime `conf.set` of it refuses as build-time, as for the three keys above. Key 0 means no bound, and a pool with no finite limit means no bound. The hold is not charged to the pool, so it sits beside the pool, and each MERGE has a bound of its own.
+- **Apache Spark** — a merge-on-read MERGE reads its source once in one join and spills in execution memory; it has no such key.
+- **Pin** — `crates/repark-iceberg/src/write/resource_bound.rs` (`the_merge_source_bound_is_a_tenth_of_the_pool_and_reads_its_key`), `crates/repark-iceberg/src/write/merge/tests/source_hold.rs` (the spill under a small bound, the files gone after success, failure and cancellation, the refusal with the disk manager off) and `python/repark/tests/writes/test_merge_source_once.py` (set at build, refused at runtime, an invalid fraction refused at build).
+- **Rationale** — DATED ROW 2026-12-25: the fourth key of the family. A source that provably cannot change is not held and is not bounded by this key.
+- **Status as of 2026-12-25:** in the draft pull request #1726, not merged.
+
 #### ICE-RESOURCE-BOUND-1-CTX-LESS — DATED ROW 2026-10-26: the ctx-less public Rust APIs carry no pool and so no bound
 
 - **repark** — the public Rust functions `append`, `write_data_files`, `write_data_files_from_stream`, `write_partitioned_data_files` and `write_partitioned_data_files_from_stream` build `WriteConcurrency::default()`, which has no pool, so the ordered-input bound never fires through them. The `_with_concurrency` variants carry whatever bound the caller resolved.
@@ -2693,12 +2701,19 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
   `[UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE]` (`SQLSTATE: 0A000`), while distinct forms keep
   main's top-level left refusal. When a multiset key's cast back from DataFusion's coerced key type
   to the left output type is not lossless (such as `STRING` left against numeric, `DATE` or
-  `TIMESTAMP`, lossy `INT`/`BIGINT` against `FLOAT`/`DOUBLE`, `DATE`/`TIMESTAMP` narrowing, or
-  nested containers), `setop_all_multiset` refuses during analysis before any write with
-  `AnalysisException` naming `SETOP-MIXED-TYPE-COERCION-1` (lossless widenings such as `INT`/`BIGINT`,
-  `FLOAT`/`DOUBLE` and Spark-door `DECIMAL`/`DOUBLE` keep answering). The native door's persistent
-  view, CTAS into Iceberg (`NATIVE-CTAS-ICEBERG-REFUSE-1`) and `MERGE` shapes keep their own
-  refusals.
+  `TIMESTAMP`, lossy `INT`/`BIGINT` against `FLOAT`/`DOUBLE`, `DATE`/`TIMESTAMP` narrowing on the
+  native door, or nested containers), `setop_all_multiset` refuses during analysis before any write
+  with `AnalysisException` naming `SETOP-MIXED-TYPE-COERCION-1` (lossless widenings such as
+  `INT`/`BIGINT`, `FLOAT`/`DOUBLE`, Spark-door `DECIMAL`/`DOUBLE`, and on the Spark door a `DATE`
+  beside a `TIMESTAMP` or `TIMESTAMP_NTZ`, which widens to the timestamp type first, keep
+  answering). The native door's persistent view, CTAS into Iceberg (`NATIVE-CTAS-ICEBERG-REFUSE-1`)
+  and `MERGE` shapes keep their own refusals. *(PR #1716, 2026-12-28: in a session that sets or is
+  built with `spark.sql.timestampType=TIMESTAMP_NTZ`, some of those `DATE` set operations that
+  staging refused now answer another type or other rows than Spark's: a cast to `TIMESTAMP` or
+  `to_timestamp` there stays `TIMESTAMP` (card TIMESTAMP-TYPE-RUNTIME-SET-1), a zoned column cast
+  to `TIMESTAMP` in a built session (cause O4, no card), a New York gap string read as
+  `TIMESTAMP_NTZ` in a built session (card NTZ-CAST-DST-GAP-1). Counts and pins are in row
+  NESTED-DATE-TIMESTAMP-1.)*
 - **Apache Spark** — `INTERSECT ALL` keeps each row at the smaller of the two sides'
   multiplicities (`1, 2, 2`); `EXCEPT ALL` and its synonym `MINUS ALL` subtract the right side's
   count (`1, 1, 4`). *(oracle: recorded PySpark 4.1.2 with Iceberg 1.11.0, 2026-11-23,
@@ -2709,6 +2724,44 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
 - **Rationale** — FIXED under the owner ruling of 2026-11-22: replace the declared refusal with
   Spark's multiset answer
   ([card](../task/roadmap/mid-term/sql-setop-all-multiset-1-card-2026-11-12.md)).
+
+### 2.9 DataFusion statement forms on the Spark door
+
+#### SPARK-DOOR-WITH-ORDER-1 — a key without a placement in `CREATE EXTERNAL TABLE … WITH ORDER` keeps DataFusion's placement on the Spark door — **DECLARED 2026-12-27 (NP1)**
+
+- **repark** — The Spark door accepts DataFusion's `CREATE EXTERNAL TABLE … WITH ORDER (k)`, a
+  declaration that the files are already sorted. It is reachable at default settings for `s3://` and
+  `s3a://` locations; a local location needs `repark.sql.allowLocalFilesystemDDL = true`. A key that
+  states no `NULLS FIRST` or `NULLS LAST` means what it meant before NP1, DataFusion's `nulls_max`:
+  `WITH ORDER (k)` and `WITH ORDER (k ASC)` declare `k ASC NULLS LAST`, and `WITH ORDER (k DESC)`
+  declares `k DESC NULLS FIRST`. It is the one bare key on the Spark door that does not take Spark's
+  rule (NULL first ascending, last descending): the door plans this statement with DataFusion's
+  default and does not change its text, so a refusal of it quotes only the user's words. A placement
+  that is written is taken as written. The door trusts the declaration and does not check the files.
+  A query whose `ORDER BY` the declaration satisfies is not sorted again, so a declaration that the
+  files do not hold gives the files' order. Over a file holding `[1, 2, 3, NULL, NULL]` declared
+  `WITH ORDER (k)`, `ORDER BY k` sorts to `[NULL, NULL, 1, 2, 3]` and `ORDER BY k NULLS LAST` answers
+  the file's order, which is sorted. Over a file holding `[NULL, NULL, 1, 2, 3]` declared
+  `WITH ORDER (k)`, `ORDER BY k NULLS LAST` answers the file's order; declare it
+  `WITH ORDER (k ASC NULLS FIRST)` instead, as for a file the door's own `COPY … ORDER BY k` writes.
+  The native `repark.sql()` door keeps DataFusion's `nulls_max`. On the Spark door the session places
+  every other bare key through DataFusion's `sql_parser.default_null_ordering = 'nulls_min'`. A `SET`,
+  `RESET` or `spark.conf.set` that gives the key another value is refused by name; the door applies
+  the statement to a copy of the session's options to see, so a sub-key that DataFusion applies to
+  the key, such as `default_null_ordering.x`, is refused too. A builder value of the key, in any
+  spelling, is dropped, and `spark.conf.get` answers `nulls_min`.
+- **Apache Spark** — Spark's grammar has no `WITH ORDER` clause: the statement fails with
+  `[PARSE_SYNTAX_ERROR] Syntax error at or near end of input` (`42601`). *(oracle: recorded — live
+  PySpark 4.1.2 with Iceberg 1.11.0 `local[2]`, 2026-12-27, both files above.)*
+- **Pin** —
+  `python/repark/tests/writes/test_spark_door_null_placement_1.py::test_a_with_order_key_without_a_placement_keeps_its_meaning_from_before`,
+  the three `test_a_create_external_table_refusal_quotes_*` pins of that file,
+  `crates/repark-spark/tests/unit/merge_null_order.rs::with_order_plans_a_key_without_a_placement_as_datafusion_does`
+  and `a_bare_with_order_over_a_file_sorted_nulls_last_is_sorted_for_either_placement`.
+- **Rationale** — DECLARED. The statement is a DataFusion form Spark does not have. A declaration
+  written before NP1 keeps its meaning (the ruling on NP1's review, F2), so files sorted with NULL
+  last answer sorted as they did. Whether the door should check a declaration against its files is
+  not decided.
 
 ## 3. Identifier resolution (DECLARED)
 
@@ -3206,6 +3259,41 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
 - **Pin** — none in U11-EDGE-1; the orchestrator moved the cell to the catalog unit on
   2026-09-25 and this unit reverted its draft change.
 - **Rationale** — BACKLOG, owned by the catalog unit.
+
+### E-DF-ALIAS-SESSION-NAMES — `DataFrame.alias` changes nothing a session name answers — **FIXED 2026-12-29 (AL1)**
+
+- **repark** — `df.alias("y")` makes `y` a qualifier of that frame's plan and nothing else:
+  `SELECT * FROM y`, `spark.table("y")`, `listTables()`, `tableExists("y")`, `DROP VIEW y` and
+  `INSERT INTO y` answer what the session holds, before and after the frame runs, joins or is
+  collected, and two frames with one alias answer their own rows. Before, the alias registered
+  the frame as the temporary view `y`: it replaced a view of that name, hid a table of that name
+  (an `INSERT INTO` it refused `EXPECT_TABLE_NOT_VIEW.NO_ALTERNATIVE`), was listed by
+  `listTables()` after the frame was gone, and a second frame's alias replaced the first one's.
+  Stored data was wrong too: with a view `srcv` and a frame aliased `srcv`, `MERGE … USING srcv`,
+  `DELETE` and `UPDATE` with `IN (SELECT … FROM srcv)` and `INSERT … SELECT … FROM srcv` wrote the
+  frame's rows into the Iceberg target (5 of 5 cases of the review's probe; equal to Spark now).
+  A join on column names (`a.join(b, "k")`) made two aliases of its own and left two listed
+  views `_repark_jl_<hex>` and `_repark_jr_<hex>`; it leaves none now.
+  SQL that names an alias as a relation (`spark.sql("SELECT * FROM y")`, `spark.table("y")`, a
+  SQL join, a subquery `FROM y` in `selectExpr`) now refuses where Spark refuses
+  `TABLE_OR_VIEW_NOT_FOUND`, with the text RePark gives any missing relation, in three forms:
+  `Error during planning: table '<catalog>.<namespace>.y' not found` with no class (`spark.sql`,
+  `spark.table`, `INSERT INTO`); the same with `'datafusion.public.y'` from a `selectExpr`
+  subquery; and `[VIEW_NOT_FOUND]` from `DROP VIEW y`. The catalog calls (`cacheTable`,
+  `getTable`, `DESCRIBE`) carry `[TABLE_OR_VIEW_NOT_FOUND]`. One kind refuses where Spark
+  answers: an alias named like a table of the current namespace, read by a `selectExpr`
+  subquery (`t.alias("it").selectExpr("(SELECT max(x) FROM it) AS m")`): Spark reads the table,
+  RePark answered the frame's value before and refuses now, because a bare name in a
+  `selectExpr` subquery resolves only among temporary views (older, not this change's).
+  Residue: an alias must be a bare identifier; Spark accepts any string (of 13 spellings
+  measured RePark refuses 9: `'a b'`, `'a.b'`, `''`, `' '`, `'1x'`, a back-quoted name, `'x-y'`,
+  `'été'`, a name holding a back quote).
+- **Apache Spark** — the same answers, and `TABLE_OR_VIEW_NOT_FOUND` for SQL that names an alias
+  (`VIEW_NOT_FOUND` for `DROP VIEW` under an Iceberg catalog).
+  *(oracle: recorded — PySpark 4.1.2 + Iceberg 1.11, 2026-12-29,
+  `python/repark/tests/resolution/dataframe_alias_session_names_spark.json`.)*
+- **Pin** — `python/repark/tests/resolution/test_dataframe_alias_session_names.py`.
+- **Rationale** — FIXED.
 
 ---
 
@@ -4355,6 +4443,17 @@ still open is `isModifiable`.
   #1124 (`c91f69c5`). The zone-seam and GATE-RETIRE-1 status lines above record their changes to
   this row (#1139 at `3bc2915a`, #1187 at `cf6641a4`). Carried on the format-v2 label
   (ICE-V2-LABEL-1).
+- **Status 2026-12-28 (PR #1716, not merged; the orchestrator's decision):** a further door reaches
+  this refusal. `writeTo().append()` of `create_map(lit('k'), to_timestamp(s), lit('j'), d)` into an
+  existing `MAP<STRING, TIMESTAMP_NTZ>` column, in New York or Kolkata, is refused with
+  `INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST` in 12 of 12 appends (the default session, a
+  session that sets `TIMESTAMP_NTZ` at run time and one built with it, ANSI on and off). Staging
+  stored all 12, because its nanosecond coercion typed the map's values `TIMESTAMP_NTZ`; the PR
+  types them `TIMESTAMP`, as Spark does in the default session (in the other two sessions Spark
+  types them `TIMESTAMP_NTZ`: card TIMESTAMP-TYPE-RUNTIME-SET-1). Spark casts and stores all 12.
+  No wrong data is stored. Accepted as part of the trade in row NESTED-DATE-TIMESTAMP-1, which the
+  owner may reverse. Pin: `python/repark/tests/timestamps/test_date_timestamp_class_1_named.py`
+  holds the 12 refusals beside Spark's stored rows, so it fails the day an append is stored.
 
 ### ICE-TSNS-SQL-1-R-012 — FIXED 2026-10-16 (ICE-TSNS-TYPE-PLANNER-1, `c7121437`, PR #1082), measured and pinned 2026-10-26 (ICE-TSNS-UPDATE-RANGE-CLASS-1): `UPDATE` with no `WHERE` reports an out-of-range `TIMESTAMP` literal as INSERT does
 
@@ -5212,6 +5311,83 @@ still open is `isModifiable`.
   `Timestamp(Nanosecond, _)` arm dividing by nanoseconds per hour, matching its
   `transform_literal` and the `Day` / `Month` / `Year` array transforms. RePark takes it
   at this fork repin.
+
+### NESTED-DATE-TIMESTAMP-1 — a `DATE` beside a `TIMESTAMP` or `TIMESTAMP_NTZ` takes Spark's type and value, inside an array, struct or map too — **FIXED 2026-12-28 on the Spark door for the cells below (PR #1716, not merged)**
+
+- **repark** — Before (staging `7510a01e2`): a `DATE` beside a timestamp in `CASE`, `coalesce`,
+  `if`, `greatest`, a comparison, `UNION ALL`, a set operation, or inside an array, struct or map
+  was widened through DataFusion's nanosecond coercion, so the value was typed `timestamp_ns`, or
+  the statement was refused. After (head of PR #1716, which holds staging `b0981383f`): the
+  `DATE` widens to the timestamp type at microseconds, a naive leaf to `TIMESTAMP_NTZ` and a
+  zoned one to `TIMESTAMP`, and a naive seconds or milliseconds wall is stored unshifted; in a
+  session built with
+  `TIMESTAMP_NTZ` a set side behind an alias or a projection settles its cast before the widen,
+  and `date_trunc` beside a `DATE` compares instants; a string cast to `TIMESTAMP_NTZ` inside an
+  `F.expr` fragment is read with Spark's grammar to its wall. Of 66,552 measured cells with a
+  Spark reference, 37,524 answer as Spark (staging 26,424).
+- **Apache Spark** — widens the `DATE` to the timestamp beside it, at microseconds:
+  `TIMESTAMP_NTZ` beside a wall (midnight as a wall), `TIMESTAMP` beside an instant (midnight in
+  the session zone). *(oracle: recorded — live PySpark 4.1.2 with Iceberg 1.11.0, 2026-12-28:
+  `date_timestamp_class_1_spark_oracle.jsonl.gz`, `date_timestamp_class_1_named_spark_oracle.jsonl.gz`
+  and `date_timestamp_class_store_1_spark_oracle.json` under `python/repark/tests/timestamps/`.)*
+- **Still unlike Spark** (counts from the review of head `146db4427` on its hosted wheel, whose
+  tree is the merged head's):
+  - a map of `to_timestamp(s)` beside a `DATE` in a session that sets or is built with
+    `TIMESTAMP_NTZ` is `map<string,timestamp>`, where Spark's is `map<string,timestamp_ntz>`:
+    8 cells, by type in UTC and by type and raw value in Kolkata. Staging matched Spark's type
+    only through its nanosecond coercion, the same coercion that stores the New York gap row
+    `02:30` as `03:30`. The `writeTo().append()` of that map into a `MAP<STRING, TIMESTAMP_NTZ>`
+    table outside UTC is refused in 12 of 12 appends that staging stored (row
+    ICE-TSNS-SQL-1-R-011). Both are a trade of card TIMESTAMP-TYPE-RUNTIME-SET-1, the
+    orchestrator's decision of 2026-12-28: the mechanism moves 160 cells onto Spark and 8 off,
+    and stores no wrong data;
+  - `CAST(ntz_ms AS TIMESTAMP)` and `CAST(ntz_s AS TIMESTAMP)` (SQL, `selectExpr`, `Column.cast`)
+    in a session that sets `TIMESTAMP_NTZ` at run time are typed `timestamp` where Spark types
+    `timestamp_ntz` (card TIMESTAMP-TYPE-RUNTIME-SET-1): 36 cells. They print Spark's walls,
+    except the gap row in New York and St John's (`03:30` for `02:30`); staging read the wall as
+    UTC and printed that instant in the zone. Not counted against this row: what is printed moved
+    onto Spark, 280 cells of the mechanism onto Spark and 0 off;
+  - 508 cells that staging refused answer another type or other rows than Spark's: 372 where a
+    session that sets `TIMESTAMP_NTZ` keeps `TIMESTAMP` and `to_timestamp` as `TIMESTAMP`, and a
+    built session keeps `to_timestamp` so (card TIMESTAMP-TYPE-RUNTIME-SET-1); 64 where a zoned
+    column cast to `TIMESTAMP` meets a `DATE` in `EXCEPT ALL` or `INTERSECT ALL` in a built
+    session (cause O4, no card); 72 where a built session's SQL door or `to_timestamp_ntz` reads
+    the gap string `2024-03-10 02:30:00` as `03:30` in New York and St John's (card
+    NTZ-CAST-DST-GAP-1). On the previous head `ef815ef9a` there were 1,772;
+  - in a session built with `TIMESTAMP_NTZ` in New York, the string `2024-03-10 02:30:00` cast to
+    `TIMESTAMP_NTZ` through the SQL door, `selectExpr`, `Column.cast`, a SQL view and `VALUES`
+    gives or stores `03:30`, where Spark keeps `02:30`; staging does the same, and the `F.expr`
+    fragment now gives `02:30` (card NTZ-CAST-DST-GAP-1; the SQL door keeps staging's route
+    because of the mixed `VALUES` typing behind the #1445 pin);
+  - in a session built with `TIMESTAMP_NTZ`, writing `CAST(ntz_ms AS TIMESTAMP)` into a
+    `TIMESTAMP` column fails in 8 of 8 writes with DataFusion's internal error `cannot convert text
+    Timestamp(µs) into byte Timestamp(µs, "UTC")`, where staging stored wrong values in 8 of 8 and
+    Spark stores them (card NTZ-LTZ-WRITE-REFUSAL-1);
+  - the fragment cast `CAST(ts_us AS TIMESTAMP_NTZ) < TIMESTAMP_NTZ '…'` in a filter is pushed
+    into the Parquet scan without a pruning predicate, so every row group is read: 3.9 times
+    staging's time at 16 processors and 33 times at 1, on 10 million rows. Staging's pruned scan
+    answers 514,846 rows where Spark and the PR answer 520,607;
+  - a seconds or milliseconds value outside the microsecond range beside a `DATE` raises an
+    unclassed Arrow overflow (`Overflow happened on: 9223372036855 * 1000000`) in both ANSI modes,
+    where staging raised `CAST_OVERFLOW` with ANSI on and answered NULL with it off; with ANSI on,
+    `CAST(ntz_s AS TIMESTAMP)` of such a value answers NULL where staging raised. No Spark
+    reference: Spark's Parquet reader refuses to read such a value;
+  - a timestamp inside a container renders as ISO text, a CASE of two structs is nullable, and
+    `EXCEPT ALL` takes its right side's nullability, as on staging without a `DATE`.
+- **Pin** — `python/repark/tests/timestamps/test_date_timestamp_class_1.py` (132 families, 241
+  cells), `test_date_timestamp_class_store_1.py` (24 stored tables read back as Spark reads its
+  own files), and `test_date_timestamp_class_1_named.py`, which holds the 8 map cells, the 36
+  runtime-set casts, 29 families of the 508 and the 12 refused appends as named differences:
+  each keeps today's answer beside Spark's recorded one, so it fails the day a difference closes
+  and asks for the cell to move to the Spark side. Earlier rounds:
+  `test_nested_date_timestamp_1.py`, `test_fexpr_ntz_cast_date_1.py`,
+  `test_fexpr_ntz_cast_store_1.py`; Rust `crates/repark-functions/src/tests/date_timestamp_seats.rs`,
+  `spark_string_wall.rs` and `crates/repark-spark/tests/timestamps/nested_date_timestamp.rs`.
+- **Rationale** — the orchestrator's rulings of 2026-12-28 on the review of head `146db4427`:
+  the 36 runtime-set casts are not a difference; the 8 map cells and the 12 appends are accepted
+  as a trade of TIMESTAMP-TYPE-RUNTIME-SET-1, and the owner may reverse it; the built-session gap
+  wall, the internal error, the missing pruning bound, the 508 cells and the overflow are named
+  here and carded, not repaired by the PR.
 
 ### CAST-TS-STRING-1 — `CAST(<string> AS TIMESTAMP)` follows Spark's `stringToTimestamp` — **FIXED 2026-09-19**
 
@@ -10772,6 +10948,14 @@ the pin rather than obeying it.
 > emits a zoneless `TIMESTAMP '…'` of the UTC wall (`functions.py` is out of this PR's grant).
 > B-TZ-4 string-cast render landed in `#90`. `TimestampType.toInternal`/`fromInternal` use the session
 > zone (Q12), not the host.
+>
+> **Dated note (2026-12-28, PR #1716, not merged):** a naive seconds or milliseconds column cast to
+> `TIMESTAMP` (`CAST`, `TRY_CAST`, `Column.cast`, `to_timestamp`) reads its wall in the session zone,
+> as a microsecond column already did and as Spark does; staging read it as UTC in 10 of the 18
+> cells of card NTZ-COARSE-UNIT-CAST-UTC-1, and the PR in none. In a session that sets
+> `spark.sql.timestampType=TIMESTAMP_NTZ` at run time the cast is still typed `TIMESTAMP`
+> (card TIMESTAMP-TYPE-RUNTIME-SET-1). **Pins:** the `o1d-*` and `o1b-*` families of
+> `python/repark/tests/timestamps/test_date_timestamp_class_1.py`.
 
 > **B-TZ-4 — `CAST(TIMESTAMP AS STRING)` is Spark's session-zone space-separated Arrow `string` —
 > FIXED (2026-08-13, V-3 / #90).** repark now emits `Utf8` (`string`), space-separated wall in
@@ -12132,16 +12316,16 @@ the pin rather than obeying it.
 > `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_unquoted_interval_literal]`
 > (now equality). A fixed defect gets this dated note, never a live divergence row.
 
-### G5b-R4 — FOLLOWING-to-FOLLOWING frame includes the current row
-
-- **repark** — `INTERVAL '1' DAY FOLLOWING AND INTERVAL '2' DAY FOLLOWING` includes the
-  current row (sums 120 where Spark sums 90 on the recorded seed).
-- **Apache Spark** — the current row lies outside that frame. *(oracle: recorded.)*
-- **Pin** — `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_following_to_following_window]`
-- **Rationale** — BACKLOG (G5b-R). Range-search boundary. Still OPEN.
-  W-4 re-verified on this base: DF 54.1.0 still 120; Spark 4.1.2 is 90;
-  `sqlparser` 0.62 `WindowFrame` is `// TBD: EXCLUDE`; no dependency bump. Rust pin
-  `temporal_range_following_to_following_still_includes_current_row` still asserts 120.
+> **G5b-R4 — FOLLOWING-to-FOLLOWING frame — FIXED (2026-12-24, WR1 / #1719).**
+> `INTERVAL '1' DAY FOLLOWING AND INTERVAL '2' DAY FOLLOWING` sums 90 for id 3 as Spark does,
+> where it summed 120. The cause was not the range search: the frame of id 2 holds no row,
+> and DataFusion 54.1's sliding path kept the rows of the last frame that held rows. The
+> analyzer rule `refilling_frame_rescan` now evaluates a RANGE frame wholly before or after the
+> current row itself. Pins:
+> `crates/repark-spark/tests/unit/window_temporal_range.rs::temporal_range_following_to_following_answers_as_spark`
+> and
+> `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_following_to_following_window]`
+> (now equality).
 
 > **G5b-R5 — interval bound over a numeric order key — FIXED (2026-08-13, W-4 / #82).**
 > `INTERVAL 'n' UNIT` over a numeric order key is restated to unit-less `n` RANGE (unit
@@ -15860,13 +16044,30 @@ For an aggregate window function over a frame DataFusion would evaluate with ret
 probes `create_sliding_accumulator`; when that accumulator cannot retract, the aggregate is wrapped
 as a `WindowUDF` whose `PartitionEvaluator` re-evaluates the frame per output row into a **fresh**
 accumulator — Spark's own `AggregateWindowFunction` strategy, at Spark's O(frame x rows) cost.
-Retractable aggregates (`sum`, `avg`, `min`, `max`, `count`, the `stddev` / `var` family) keep
-DataFusion's sliding accumulator untouched — which is a decision, not a free lunch: retraction is
-not re-scanning, and `WIN-SLIDE-FLOAT-1` measures where the two part company on floating point.
+Retractable aggregates whose state is exact (`count`, `sum` over DECIMAL and integers, `avg` over
+DECIMAL, `min`, `max`) keep DataFusion's sliding accumulator. Retraction is not re-scanning on floating
+point: the float ones `WIN-SLIDE-FLOAT-1` names take a moving-frame window of RePark's own.
 The fallback is by capability, not by name: a newly
 registered aggregate with no `retract_batch` gets it automatically
 (`crates/repark-core/src/session/tests/window_rescan.rs`).
-`FILTER (WHERE ...)` and `DISTINCT` ride through the re-scan and are pinned; the `IGNORE NULLS`
+`FILTER (WHERE ...)` rides through the re-scan and is pinned for the re-scanned aggregates, but a
+sliding `max` or `min` with FILTER keeps a value once no row of a moving frame passes the filter
+(9 and 10 wrong rows of 42 over `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`, measured in #1742's
+review, 2026-12-30, before #1733 merged; not measured since). `DISTINCT` rides through it only on the
+native door, and only where its answer is right: since #1742 (2026-12-29) the Spark door refuses
+every DISTINCT window aggregate by Spark's `DISTINCT_WINDOW_FUNCTION_UNSUPPORTED` through SQL,
+`F.expr`, `selectExpr` and, since its third round (2026-12-30), the DataFrame API's `over()`,
+which carries the aggregate's DISTINCT and FILTER into the window: `F.count_distinct(c).over(w)`
+and `F.expr("sum(DISTINCT v)").over(w)` refuse and write nothing (69 API cells per ANSI mode
+answered where Spark refuses, now 0), an aggregate FILTER under `over()` answers as the same SQL
+text does, and `F.collect_set(c).over(w)` answers Spark's set. One `F.expr` text still answers
+under `over()` where Spark refuses: `array_agg(DISTINCT v) IGNORE NULLS`, read as `F.collect_set`
+(24 cells, older; Spark and the SQL road refuse it). The native door refuses by name
+`sum`, `min`, `percentile_cont` and
+two-argument `count` with DISTINCT and `max` with DISTINCT and FILTER over any frame but the whole
+partition, and the aggregates whose window ignores DISTINCT (`corr`, `covar_pop`, `covar_samp`,
+`regr_*`, `nth_value`, `approx_percentile_cont`) over every frame: none of 4,625 native DISTINCT
+cells answers wrong on the release or CI wheel (916 on the base's release wheel). The `IGNORE NULLS`
 flag DataFusion's SQL dialect accepts on an aggregate (Spark does not, outside
 `first` / `last` / `nth_value`) is carried into the accumulator's arguments unchanged. An empty
 frame answers a fresh accumulator's `evaluate()` (so `collect_list` answers `[]` and
@@ -16080,39 +16281,74 @@ Shared roster pin for every heading:
   knob was accepted and ignored. Scope narrowed 2026-09-06 (round 2): the exactness
   claim holds on the pinned frame matrix (`FN-APPROXPCT-ORDER-1`).
 
-### WIN-SLIDE-FLOAT-1 — a retracting sliding `sum` / `avg` loses a summand Spark's re-scan keeps
+### WIN-SLIDE-FLOAT-1 — a moving frame's running state is not its rows: residue, NaN, ∞, cancellation and stale state, stored by INSERT — **REPAIRED 2026-12-27 (MF1) and 2026-12-28 (MF2): one exact running state**
 
-- **repark** — DataFusion evaluates a sliding `sum` / `avg` by **retraction**: it adds the entering
-  rows to a running accumulator and subtracts the leaving ones. Catastrophic cancellation therefore
-  survives into the answer. On `v = [1e16, 1.0, 1.0, 1e16, 1.0, 1.0]` over
-  `ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`, `sum(v)` is
-  `(1e16, 1e16, 0.0, 1e16, 1e16, 0.0)` and `avg(v)` is
-  `(1e16, 5e15, 0.0, 5e15, 5e15, 0.0)`: the third frame is `[1.0, 1.0]`, but adding `1.0` to a
-  running `1e16` and then subtracting `1e16` leaves `0.0`.
-- **Apache Spark** — re-scans every frame, so the same cells are `2.0` and `1.0`:
-  `sum` `(1e16, 1e16, 2.0, 1e16, 1e16, 2.0)`, `avg` `(1e16, 5e15, 1.0, 5e15, 5e15, 1.0)`.
-  *(oracle: live PySpark 4.1.2, 2026-09-04.)*
-- **Pin** — `python/repark/tests/functions/test_win_slide_1.py::test_sliding_sum_and_avg_retract_where_spark_rescans`
-  (repark's current column AND that it differs from Spark's), with the oracle half in
-  `::test_live_spark_rescans_the_cancellation_fixture`.
-- **Controls, measured on the same fixture** — `min`, `max`, `count`, `stddev_pop`,
-  `stddev_samp`, `bit_and`, `bit_xor`, `covar_pop` are **bit-identical** on both engines
-  (`::test_the_cancellation_fixture_is_spark_equal_off_the_sum_path`), so the divergence is the
-  running-sum path and not the frame. `var_pop`, `var_samp` and `regr_avgx` retract too and drift
-  **within one ulp** (`2.4999999999999997e31` vs `2.5e31`), which the pin holds to a 1e-15 relative
-  bound rather than to bit-equality
-  (`::test_the_variance_family_drifts_within_one_ulp_on_the_cancellation_fixture`). Two names could
-  not be measured as controls here and are NOT claimed as such: Spark refuses `median` over any
-  window frame (`INVALID_WINDOW_SPEC_FOR_AGGREGATION_FUNC`), and Spark's ANSI `corr` of a column
-  with itself raises `DIVIDE_BY_ZERO`, as repark does since 2026-12-24 (SW2).
-- **Rationale** — BACKLOG, and **pre-existing**: this is DataFusion's sliding-accumulator path,
-  which WIN-SLIDE-1 deliberately left untouched, not the frame re-scan it added. It is filed
-  because WIN-SLIDE-1's own §7 argues the re-scan for `corr` / `covar` precisely on this
-  cancellation ground, and the same argument convicts `sum` / `avg`. The fix is to route these
-  through the frame re-scan as well, at the O(frame x rows) cost the rest of the thirteen already
-  pay — a deliberate speed-for-exactness trade that needs an owner ruling, not a silent flip.
-  The thirteen aggregates WIN-SLIDE-1 re-scans (including `corr`, `covar_pop`, `covar_samp`) carry
-  no such drift by construction.
+- **repark** — **REPAIRED 2026-12-28 (MF2).** Over every frame that is not ever-expanding, with
+  ROWS, RANGE or GROUPS bounds, with and without `FILTER` and `PARTITION BY`, on the Spark door and
+  on the native door, float `sum` and `avg`, `try_sum` and `try_avg` over DOUBLE or FLOAT, `avg`
+  over integers, `var_pop`, `var_samp`, `stddev_pop`, `stddev_samp`, the `regr_*` family and
+  `corr` are evaluated by a moving-frame window of RePark's own
+  (`crates/repark-core/src/session/df_guards/window_rescan_moving.rs`), seated by
+  `refilling_frame_rescan`, the analyzer rule before `scalar_nullable`'s. One running state per
+  partition holds exact fixed-point sums of the column and of x·x, y·y and x·y
+  (`window_rescan_exact.rs`, `window_rescan_states.rs`): a row that leaves the frame is taken away
+  exactly. `sum` is the exact sum correctly rounded; `avg` the exact sum over the count, rounded
+  once; the spreads n·Σx² − (Σx)², n·Σy² − (Σy)², n·Σxy − Σx·Σy are exact, and the moments and
+  pairs are finished from them in doubles with an exponent of their own, within 4 units in the
+  last place and not correctly rounded: of the 4,631,435 rows of the second review's differential
+  where such an answer differs from Spark's inside the bar, Spark's is the nearer to the exact
+  value in 286,593. NaN, +∞ and −∞ are counted and answer by Spark's rules, recorded from Spark
+  4.1.2, including `regr_sxy`'s infinity while the first column's only infinity is among the
+  frame's last two rows. Spark's own order stays for `sum` and `avg` over a frame of at most 60
+  rows without tied ORDER BY keys, where it gives Spark's bits, and for a frame holding a value
+  above 1e300 (a sum) or 1e150 (a moment or pair). Nothing else is read again. `min`, `max` and
+  `bit_xor` keep DataFusion's sliding loop and answer NULL once no valued row is left;
+  `regr_count` answers 0 over a frame that holds no row. `corr` raises `DIVIDE_BY_ZERO` with ANSI
+  on where a frame holds no spread and answers NULL with it off; the native door, which has no
+  ANSI carrier, answers NULL, as its grouped and running `corr` do.
+  **What stays:**
+  - Where Spark's own arithmetic rounds a spread away or keeps a sum's rounding, RePark answers
+    the exact value: on the review's edge series (x = A, B, A with A = 1e9 + 2^-22, B = 1e9 +
+    2^-23) `var_pop` is (2/9)·2^-46, `regr_slope` and `corr` are 0, where Spark answers
+    2.368e-15, −8388608 and −0.3536. These cells differ from Spark's by more than the bar and are
+    nearer the exact value.
+  - Over tied ORDER BY keys the order among peers is DataFusion's: a `sum` or `avg` of at most 60
+    rows answers the exact sum there, not Spark's digits, and `regr_sxy`'s trailing infinity is
+    not given.
+  - GROUPS frames and `FILTER (WHERE …)` on a window aggregate: Spark 4.1.2 refuses both
+    (`PARSE_SYNTAX_ERROR` for GROUPS; "Window aggregate function with filter predicate is not
+    supported yet."), and RePark's Spark door answers both from the exact state.
+  - `regr_avgx` and `regr_avgy` over DECIMAL: Spark averages the decimal and rounds it to four
+    more digits of scale, RePark answers a DOUBLE; on the running total too, a difference of
+    result type, not of the frame's state. On the native door `avg` over DECIMAL rounds as
+    DataFusion does, on the running total too.
+  - −0.0 against 0.0 in `min`/`max` is a comparison rule, not retraction, and belongs in an
+    entry of its own.
+  - `EXPLAIN` does not show which path a frame takes.
+  - Price: the final head's cells, on GitHub's release wheels against `staging`'s, are in the
+    pull request.
+- **Apache Spark** — `SlidingWindowFunctionFrame` (`WindowFunctionFrame.scala:422–500`)
+  computes every frame afresh from its buffered rows (`processor.initialize`, `update` per
+  row, `evaluate`, 492–497), with a sequential sum and `CentralMomentAgg`'s update
+  (115–120). Its error does not carry from frame to frame, but each frame's own rounding does:
+  a spread of values equal in their leading digits is rounded away. *(oracle: live PySpark
+  4.1.2, 2026-12-24/25, 2026-12-27 and 2026-12-28, default settings, session zone UTC.)*
+- **Pin** — `python/repark/tests/functions/test_spark_moving_float_state_1.py` (MV0's 22
+  statements, both ANSI modes, both doors) and `test_spark_moving_float_state_2.py`, its recorder
+  `_record_spark_moving_float_state_2.py` and oracle `spark_moving_float_state_2_spark_oracle.json`
+  (168 cells: the native door's `corr`, the edge series against its exact values, `try_sum` and
+  `try_avg` over DOUBLE and FLOAT at 60 and 70 rows, 120 placements of NaN and ∞, 32 trailing
+  infinities of `regr_sxy`, an underflow, and a frame of 95,000 rows against its exact sum).
+  Rust: `window_rescan_running_tests.rs`, `window_rescan_exact_tests.rs` (the merge of two states
+  equals the state of their rows; a state with rows taken away equals one built afresh),
+  `window_rescan_moving_tests.rs` and `crates/repark-core/src/session/tests/window_moving.rs`.
+- **Rationale** — REPAIRED. History: MF1 (2026-12-27) answered from two stacks of float partial
+  states with a re-scan in Spark's order past an error estimate; its review found the estimate
+  was not a bound, a re-scan cliff past about 79,240 rows and the native door's `corr` raising.
+  MF2 replaced the stacks with the exact state. Measured 2026-12-24/25 by MV0, a unit that built
+  nothing (raw outputs in the orchestrator's plan folder, `results/mv0`): 1,355 of 2,256 answered
+  moving-frame SQL cells held a row that was not Spark's and 1,099 a row beyond 1e-9; INSERT and
+  CTAS stored 246 nonzero rows for 0.0, 346 rows wrong after a spike and 346 NaN after a NaN.
 
 ### WIN-RANGE-DF-1 — DataFrame-door `rangeBetween` ignored its offsets unless the ORDER BY key was BIGINT — **FIXED 2026-09-04 (WIN-SLIDE-1)**
 
@@ -18952,6 +19188,11 @@ field NAME.
   the upstream-disabled path, with the genuine pool text only); LEFT, LEFT SEMI, LEFT ANTI
   and LEFT MARK past one right partition now refuse typed instead of emitting duplicated
   rows — see the NEVER-OOM-PANIC-1 row for the exact split and why.
+- **Round 3 (2026-12-28).** The sentence above that RIGHT, RIGHT SEMI/ANTI and FULL "keep
+  spilling" is superseded: their fallback loses its final right-side pass when the build side
+  ends on the batch that overflows its chunk, so RIGHT, FULL, RIGHT SEMI, RIGHT ANTI and
+  RIGHT MARK now refuse typed at every partition count; INNER and the one-partition left
+  family keep spilling — see the NEVER-OOM-PANIC-1 row's Round 3.
 
 ### NEVER-OOM-PANIC-1 — a tight pool never panics a nested-loop join: it spills or refuses typed — **FIXED 2026-09-16, NEVER-OOM-PANIC-1**
 
@@ -18984,6 +19225,29 @@ field NAME.
   with exactly one right partition (LEFT and LEFT ANTI at 8M/1 measured equal to unbounded;
   FULL past one right partition keeps refusing via the upstream-disabled path, with the
   genuine pool text and no disclosure).
+- **Round 3 — the last chunk (2026-12-28, RO3).** Round 2's sentence "Everything else
+  **spills**: INNER, RIGHT, RIGHT SEMI/ANTI (each right row lives in exactly one partition, so
+  per-partition emission is complete — measured equal to unbounded on count, sum and content
+  digest), FULL with one right partition, and every left-family join with exactly one right
+  partition" and ruling R-18b-1 ("INNER / RIGHT spill and are pinned by value") are superseded
+  for RIGHT, FULL, RIGHT SEMI, RIGHT ANTI and RIGHT MARK: they were measured at pools whose
+  chunks did not line up. DataFusion 54.1's fallback reads the spilled build side in chunks and
+  keeps the batch that overflows in the current chunk; when that batch is the build side's
+  last, the stream ends without the final right-side pass (`EmitGlobalRightUnmatched`, entered
+  only once the build side is known exhausted), so RIGHT and FULL lose their unmatched right
+  rows and RIGHT SEMI, RIGHT ANTI and RIGHT MARK their whole output. Through the door on
+  4,000 ids in 16 files, 40 pools from 1K to 128K × 1, 2 and 16 partitions × direct, SQL view,
+  frame view and view of a view, 13 queries, the base answered 1,377 of 6,240 cells short and
+  stored a short table in 1,816 of 1,896 CTAS, INSERT, `writeTo().append()` and MERGE
+  statements at the pools that lose rows. No build-side shape the wrapper can give avoids it,
+  so `BuildSidePolicy::for_join` now refuses the fallback of those five types at every
+  partition count with the same typed refusal and disclosure as the left family; a refused
+  write stores nothing. INNER at any partition count and the left family at one right
+  partition keep spilling: measured complete at every chunk boundary. The same sweep on the
+  head: 0 short, 0 long, 3,016 cells equal to unbounded and 3,224 refused by name; 847 cells
+  that answered rightly on the base, at pools whose chunks happen not to end on the overflow,
+  now refuse. A right-family nested-loop join whose build side does not fit the session's pool
+  refuses where it used to spill.
 - **Apache Spark** — a `BroadcastNestedLoopJoin` under a bounded driver heap either completes or
   raises; it does not answer with an engine-internal panic. *(oracle: documented — the claim here
   is the failure shape, not a value.)*
@@ -19005,11 +19269,23 @@ field NAME.
   round-1 head for LEFT; the NLJ group stays under 60 s);
   `nlj_tight_pool.rs` now pins the INNER spilled values and the LEFT typed refusal;
   `nlj_build_reset.rs` grew the 16-case policy matrix and the refuse-on-second-execute pins.
+- **Round 3 pins (2026-12-28)** — the Round 2 pin is corrected beside its measurement: at
+  8M/4 RIGHT, RIGHT SEMI and RIGHT ANTI answered 2,017, 63 and 1 rows, equal to unbounded at
+  that pool, and now refuse typed with the disclosure; at 8M/1 RIGHT, FULL, RIGHT SEMI and
+  RIGHT ANTI refuse and INNER, LEFT, LEFT ANTI and LEFT SEMI still answer equal to unbounded.
+  `test_never_oom_panic_1_a_build_side_ending_on_its_overflowing_batch_answers_whole_or_refuses`
+  reads seven join types and stores a RIGHT JOIN by CTAS and INSERT at boundary pools at 1 and
+  16 partitions (red on the base: at 16 partitions and 8K the RIGHT JOIN answered 7,997 of
+  7,998 rows). `nlj_build_reset/tests.rs` holds the 20-case policy matrix and one test per
+  join type whose build side ends on its overflowing batch: the five right-family tests are red
+  on the base, and the five INNER and left-family guards hold on both.
 - **Rationale** — FIXED 2026-09-16 by NEVER-OOM-PANIC-1, root fix for the H3-SPILL-NLJ-1
   race (owner ruling Q-17c-7). The H3-SPILL-NLJ-1 containment is retained for the other
   allow-listed fallback paths and is now defense-in-depth on this one.
   Round 2 (rulings R-18b-1/R-18b-2, critic L-201/L-202): the spill is kept only where the
   fallback is correct; the documented-unsafe shapes refuse typed instead of duplicating.
+  Round 3 (RO3): every join type whose fallback ends on a final right-side pass refuses typed,
+  because that pass is lost when the build side ends on the batch that overflows its chunk.
   pins: never-oom-panic-1/C-011, C-012
   pins: never-oom-panic-1/C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-008
 

@@ -35,14 +35,18 @@ pins.
 - [test_casesens_1.py](test_casesens_1.py) — WO CASESENS-1 slice 1: nested scopes keep the written spelling; MERGE folds its source.
 - [test_casesens_2.py](test_casesens_2.py) — WO CASESENS-2 slice 1: bare DataFrame names resolve in Rust.
 - [test_cs2p1_alias_qualifier.py](test_cs2p1_alias_qualifier.py) — R-CS2P-1: DataFrame-alias qualifiers keep their case and bind under both case rules.
+- [test_dataframe_alias_session_names.py](test_dataframe_alias_session_names.py) — `DataFrame.alias` changes no session-name answer, equal to the recorded Spark 4.1.2 answers.
 - [test_fa_5_duplicate_csv.py](test_fa_5_duplicate_csv.py) — FA-5: CSV writes of frames with exact-duplicate display names match the live Spark 4.1.2 cells (header, rows, options).
 - [test_perf_attr_stamp_2_o1.py](test_perf_attr_stamp_2_o1.py) — STAMP-2 O1: the facade pins for the per-handle executable twin.
 - [test_stamp_2_r5p6_1.py](test_stamp_2_r5p6_1.py) — STAMP-2 R5P6: `fillna` over twin, star, appended, union and self-join frames answers the same on the native route as on the forced SQL route.
 - [test_stamp_2_r5p6_2.py](test_stamp_2_r5p6_2.py) — STAMP-2 R5P6: the H1 join door's differential pins.
 - [test_u11_edge_case_select.py](test_u11_edge_case_select.py) — E-CASE-SELECT facade pins: SELECT output columns keep the query spelling.
+- [_dataframe_alias_session_names_cases.py](_dataframe_alias_session_names_cases.py) — The cases the pin and its recorder share: the card probe, two-frame runs, a name beside an alias per view kind.
+- [_record_dataframe_alias_session_names.py](_record_dataframe_alias_session_names.py) — Recorder: re-derives the Spark answers from live PySpark into the JSON; `engine` names the version.
 - [_sm2_shared.py](_sm2_shared.py) — Session/join builders plus refusal-shape and no-`__repark_`-bytes helpers for the fold's pin files.
 - [casesens_1_spark_oracle.json](casesens_1_spark_oracle.json) — Recorded Spark oracle read by `test_casesens_1.py`, `test_casesens_2.py`.
 - [casesens_2_spark_oracle.json](casesens_2_spark_oracle.json) — Recorded Spark oracle read by `test_casesens_2.py`.
+- [dataframe_alias_session_names_spark.json](dataframe_alias_session_names_spark.json) — Recorded Spark 4.1.2 answers read by `test_dataframe_alias_session_names.py`.
 
 ## Path expressions
 

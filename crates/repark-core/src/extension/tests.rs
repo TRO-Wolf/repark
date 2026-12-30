@@ -141,12 +141,14 @@ async fn default_hooks_are_noops_and_build_succeeds_without_extension() {
     let coercion = coercion + 1;
     expected.insert(coercion + 1, "struct_setop_names".to_string());
     expected.insert(coercion + 2, "setop_all_multiset".to_string());
+    expected.push("distinct_window_guard".to_string());
     expected.push("sliding_frame_rescan".to_string());
     expected.push("repark_float_decimal_store".to_string());
     expected.push("repark_optimizer_seat_config".to_string());
     expected.push("repark_preserve_xor".to_string());
     expected.push("signed_zero_literals".to_string());
     expected.push("repark_cast_shield".to_string());
+    expected.push("refilling_frame_rescan".to_string());
     expected.push("repark_scalar_subquery_nullability".to_string());
     assert_eq!(installed, expected);
     let frame = session

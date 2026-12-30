@@ -30,6 +30,7 @@ use crate::timestamp_cast::parse_session_zone;
 use repark_common::zone_horizon::wall_at_instant;
 use values_evidence::Evidence;
 
+pub use nested::nested_timestamp_ns_cast_udf;
 pub use repark_common::udf_names::{
     NARROW_TIMESTAMP_NS_NAME, TIMESTAMP_NS_CAST_NAME, TIMESTAMPTZ_NS_CAST_NAME,
 };
@@ -64,7 +65,7 @@ pub fn wall_kernel_by_target(expr: Expr, schema: &DFSchema) -> Result<Transforme
     match &expr {
         Expr::Cast(cast) => {
             let Some(zoned) = timestamp_ns_target(cast.field.data_type()) else {
-                return Ok(Transformed::no(expr));
+                return nested::guard(expr, schema);
             };
             match cast.expr.get_type(schema) {
                 Ok(source) if &source != cast.field.data_type() => Ok(Transformed::yes(
@@ -78,8 +79,11 @@ pub fn wall_kernel_by_target(expr: Expr, schema: &DFSchema) -> Result<Transforme
                 "TRY_CAST to {} is not supported; CAST to it raises on a value it cannot hold",
                 target_name(zoned)
             ),
-            None => Ok(Transformed::no(expr)),
+            None => nested::guard(expr, schema),
         },
+        Expr::ScalarFunction(function) if function.func.name() == "arrow_cast" => {
+            nested::guard(expr, schema)
+        }
         _ => Ok(Transformed::no(expr)),
     }
 }
@@ -407,15 +411,19 @@ impl Conversion {
     ) -> Result<Option<i64>> {
         match nanos {
             Some(nanos) => Ok(Some(nanos)),
-            None if self.ansi => Err(DataFusionError::Execution(format!(
-                "[CAST_OVERFLOW] The value {value} of the type \"{source}\" cannot be cast to \
-                 \"{target}\" due to an overflow. Use `try_cast` to tolerate overflow and return \
-                 NULL instead. SQLSTATE: 22003",
-                target = target_name(self.zoned)
-            ))),
+            None if self.ansi => Err(overflow_error(value, source, self.zoned)),
             None => Ok(None),
         }
     }
+}
+
+fn overflow_error(value: impl Display, source: &str, zoned: bool) -> DataFusionError {
+    DataFusionError::Execution(format!(
+        "[CAST_OVERFLOW] The value {value} of the type \"{source}\" cannot be cast to \
+         \"{target}\" due to an overflow. Use `try_cast` to tolerate overflow and return NULL \
+         instead. SQLSTATE: 22003",
+        target = target_name(zoned)
+    ))
 }
 
 const fn nanos_per_tick(unit: TimeUnit) -> i64 {
@@ -978,6 +986,7 @@ fn values_cell_needs_rewrite(cell: &Expr) -> bool {
         && interesting
 }
 
+mod nested;
 mod values_evidence;
 
 #[cfg(test)]

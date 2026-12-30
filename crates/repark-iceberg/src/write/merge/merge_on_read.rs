@@ -14,6 +14,7 @@ use tracing::Instrument;
 
 use super::insert::{insert_plan_checked, update_stream_checked};
 use super::merge_sql::MergeSql;
+use super::source_hold::MergeSource;
 use super::{
     MergeSpec, MergeTarget, commit_row_delta_on_ref_with_partitions, drain_partition_sink,
     not_matched_by_source, require_non_null_i64, skip_cardinality, strict_cast,
@@ -36,9 +37,10 @@ pub(super) async fn plan_and_commit_mor(
         snapshot_id,
         partitions,
         conflict_filter,
+        source,
         ..
     } = target;
-    let (table, write_schema, snapshot_id) = (*table, *write_schema, *snapshot_id);
+    let (table, write_schema, snapshot_id, source) = (*table, *write_schema, *snapshot_id, *source);
     let (pairs, data_files, snapshot_extra, staging) = async {
         let concurrency = concurrency_from_ctx(ctx);
         let mut budget = UpdatedRowsBudget::new(&concurrency.resource_bounds);
@@ -50,6 +52,7 @@ pub(super) async fn plan_and_commit_mor(
         } else {
             let (pairs, update_batches) = matched_work_mor(
                 ctx,
+                source,
                 sql,
                 write_schema,
                 skip_cardinality(spec),
@@ -63,6 +66,7 @@ pub(super) async fn plan_and_commit_mor(
         if not_matched_by_source::is_present(spec) {
             let (nmbs_pairs, nmbs_updates) = matched_work_mor(
                 ctx,
+                source,
                 sql,
                 write_schema,
                 true,
@@ -75,7 +79,7 @@ pub(super) async fn plan_and_commit_mor(
         }
         for index in 0..spec.not_matched.len() {
             let insert_sql = sql.insert_sql(index, table, write_schema)?;
-            rows.push(insert_plan_checked(ctx, &insert_sql, write_schema).await?);
+            rows.push(insert_plan_checked(ctx, source, &insert_sql, write_schema).await?);
         }
         let data_files = write.write_new_rows(rows).await?;
         Ok::<_, DataFusionError>((pairs, data_files, snapshot_extra, staging))
@@ -113,6 +117,7 @@ pub(super) async fn plan_and_commit_mor(
 
 async fn matched_work_mor(
     ctx: &SessionContext,
+    source: &MergeSource,
     sql: &MergeSql<'_>,
     write_schema: &SchemaRef,
     skip_cardinality: bool,
@@ -122,7 +127,7 @@ async fn matched_work_mor(
     Vec<crate::write::position_delete::PositionDeletePair>,
     Vec<RecordBatch>,
 )> {
-    let mut stream = update_stream_checked(ctx, sql, work_sql, write_schema).await?;
+    let mut stream = update_stream_checked(ctx, source, sql, work_sql, write_schema).await?;
     let mut path_intern: HashMap<String, usize> = HashMap::new();
     let mut unique_paths: Vec<std::sync::Arc<str>> = Vec::new();
     let mut seen_pair: HashSet<(usize, i64)> = HashSet::new();

@@ -812,3 +812,336 @@ a first partition that ends the others after any batch.
 - **One plan executed twice at once** would share one gate, as two concurrent executions of one
   `DataSourceExec` share its file queue. Nothing in the tree does it; a plan executed again after
   the last has ended gets a new gate.
+
+## 11. Winning back what the scan limit cost, December 24
+
+Section 10's limit left ten statements slower than before it (the card
+ICEBERG-SCAN-LIMIT-FOLLOW-UPS-1 of 24 December), and a read that needs no column failed on ORC and
+Avro data files (the card ICEBERG-EMPTY-PROJECTION-ORC-AVRO-1). The reasons below are why each
+change of #1718 is shaped as it is.
+
+### A read that needs no column, on ORC and Avro
+
+The Parquet reader returns batches with no columns and a row count when a statement needs no column
+(`SELECT count(*)`, `SELECT 1`). The ORC and Avro readers built their batches with
+`RecordBatch::try_new`, which refuses a batch with neither a column nor a row count, so every such
+statement on those formats failed. Both now build the batch with the row count given, on every path
+that reaches them: the whole-file read, the deletes and the residual applied after it, and the cap.
+
+### A count over a limit is answered from statistics again
+
+`AggregateStatistics` answers `count(*)` from an exact row count and runs before `LimitPushdown`.
+The provider's `scan` received the limit and the scan, holding it, reported its row count as
+unknown, so the count over a limit lost its constant plan. The provider now leaves the limit that
+arrives through `scan` off the scan: the scan reports the table's exact count, `GlobalLimitExec`
+turns it into `min(rows - skip, fetch)` through `Statistics::with_fetch`, the count is answered
+without a scan, and `LimitPushdown` still hands the scan its cap through `with_fetch` where a scan
+runs. On one processor, where the scan has one partition, the count is a constant too; before #1711
+it scanned there (`GlobalLimitExec` over a scan of `N=1`). Two nodes had relied on the limit
+arriving through `scan`: the held conform node over a session table now passes a limit through to
+the scan below it (`supports_limit_pushdown`), and the distributed scan spec now applies its limit
+with `with_fetch`.
+
+### A limit that cannot be filled does not wait
+
+The other partitions started once the first had looked at 65,536 rows without filling the cap, but
+the gate checked that only when the first partition returned `Pending`. A read that filters after
+decoding loops inside one poll until it has a batch, so it returned `Pending` about once a row
+group, and a limit that could not be filled waited most of a row group. The first partition's read
+metrics now carry a watch: the poll that adds the rows that reach the threshold opens the gate at
+once.
+
+Opening at 65,536 rows for every cap then started the others on statements that the first partition
+fills after a longer look. On `l16` the key 155190 appears 25 times in 59,986,052 rows; in four of
+the 16 files its first row lies inside the first row group of 1,048,576 rows, at 111,915 to 704,361.
+A `LIMIT 1` on it read 42 MB where it had read 4 MB after #1711 and took 1.15 times as long on 16
+processors. So the rows the first partition may look at alone scale with the cap: 1,048,576, the
+rows of a row group of the default size, divided by the cap, and never fewer than 65,536. A `LIMIT
+1` waits for one row group, as it did after #1711; a cap of 16 or more waits for 65,536 rows, so a
+`LIMIT 100` that cannot be filled starts the others almost at once. What is given up: a `LIMIT 1` to
+`LIMIT 15` that cannot be filled still waits for up to one row group of the first partition, as
+after #1711.
+
+### The fixed cost on a table with deletes
+
+On the table with position deletes, the first partition of a small limit spent its time loading its
+position deletes: inflating the delete files and inserting each position into the data file's bitmap
+one at a time. The parse now collects each run of rows that name one data file, sorts and dedups it,
+and appends it in one call, then joins it to what the file already has.
+
+### Rows that a delete removes are rows looked at
+
+Rows removed by a position delete, a deletion vector or an equality delete now count toward the
+threshold. The Avro and ORC reads and the Parquet read that projects `_pos` now record what the
+deletes and the residual remove, each row once, by the first thing that removed it. The Parquet read
+counts a file's position deletes when it opens the file, for the whole task; a first partition whose
+task has as many deleted rows as its threshold, 65,536 at a cap of 16 or more, therefore opens the
+gate when it opens that file, even if its first batch would have filled the cap. No file of the
+timing tables has more than 40,280.
+
+### What the small-limit test pins
+
+The test that pinned `files_opened == 1` pinned the gate's schedule. Its replacement pins what a
+user is promised, exactly the rows asked for and each a distinct row of the table, and two bounds of
+the gate that hold under any schedule: no partition of one run returns more than the cap, and the
+run opens no more files than it has partitions (1 to 8 of 16 files on eight partitions).
+
+### One gate for each run
+
+The gate lived on the plan node, so two runs of one physical plan at the same time shared it, and
+the first partition of one run could fill its cap and end every partition of the other with no rows.
+The slot now keeps one gate for each run, found by the task context the run executes its partitions
+with (`Arc::ptr_eq`, held weakly, pruned when either is gone). Partitions executed with different
+task contexts each lead a gate of their own and read as a scan without a gate does. Through SQL, two
+concurrent `collect` calls of one plan returned every row even before the change, because local
+reads finish inside a partition's first poll and each partition then leads a fresh gate; the loss
+shows when one plan's partitions are executed for two runs at once, which the test does. Its cost,
+in user instructions a statement on 16 processors, is within what an ungated count varies by: +0.009
+% on `SELECT * … LIMIT 10`, +0.03 % on a filtered `LIMIT 10`, +0.0002 % on the limit that cannot be
+filled, against +0.02 % on `count(*)` of the table with deletes.
+
+### Measured
+
+| Item | Value |
+|---|---|
+| Before #1711 | `staging` `72c87ec10`, artifact `timing-wheel-manylinux-x86_64` of run 51637233694, SHA-256 `ae3e7916d1a807403e3e092fee7d2d8f2ed2fe74ed0ff1d7f9adc7fecbc85db7` |
+| After #1711 | `0333c31d4`, the same artifact of run 51651369705, SHA-256 `219fa51a8a3fc8a0d71aaee6ae004f22c92a2ea6613ca3eba9ff877a55d206f8` |
+| Now | `702fa77b6` merged with `staging` `8186612f0` as `7c1da69b4`, the same artifact of run 51697103633, SHA-256 `197833d22ab7ae20be3feb4bd232670261c6ebf84980726112ef8547abcf9e04` |
+| Host | as above; one processor is 16, sixteen are 16 to 31 |
+| Tables | `l1`, `l16`, `mor_pos`, `mor_dv` and `mor_eq`, the layouts of the table at the top of this document |
+| Runs | one process for each wheel, every statement run once in each before it is timed; then adjacent pairs, the order of the two wheels alternating from pair to pair. Each side of a pair is the best of three runs (one for `show()`), and its megabytes are `rchar` of that run. A ratio is the median of the pairs' ratios; a time or a size is the median over the pairs, and the time now is that of the pairs against before. 12 pairs a statement, 24 for the fifteen timed again |
+| Load | 9.1 to 18.9 on sixteen processors, 3.6 to 18.2 on one |
+
+The card's ten statements, on the processor count the card names and on the other:
+
+| Statement | Processors | Before ms | After ms | Now ms | Now / before | Now / after | Before MB | After MB | Now MB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `SELECT count(*) FROM (SELECT * FROM t LIMIT 100)`, table of one file | 1 | 5.04 | 5.03 | 4.76 | 0.941 | 0.946 | 0.00 | 0.00 | 0.00 |
+| `SELECT count(*) FROM (SELECT * FROM t LIMIT 100)`, table of one file (card) | 16 | 7.48 | 8.28 | 7.39 | 0.983 | 0.883 | 0.00 | 0.00 | 0.00 |
+| `SELECT _pos, l_orderkey … LIMIT 10` (card) | 1 | 5.15 | 5.17 | 5.14 | 1.004 | 1.003 | 1.08 | 1.08 | 1.08 |
+| `SELECT _pos, l_orderkey … LIMIT 10` | 16 | 9.65 | 9.78 | 8.64 | 0.948 | 0.988 | 17.18 | 17.18 | 17.18 |
+| `SELECT count(*) FROM (SELECT * FROM t LIMIT 10)` | 1 | 5.11 | 5.14 | 4.83 | 0.939 | 0.946 | 0.00 | 0.00 | 0.00 |
+| `SELECT count(*) FROM (SELECT * FROM t LIMIT 10)` (card) | 16 | 4.80 | 7.15 | 4.80 | 1.000 | 0.787 | 0.00 | 0.00 | 0.00 |
+| `SELECT count(*) FROM (SELECT * FROM t LIMIT 100)` | 1 | 5.11 | 5.14 | 4.83 | 0.948 | 0.944 | 0.00 | 0.00 | 0.00 |
+| `SELECT count(*) FROM (SELECT * FROM t LIMIT 100)` (card) | 16 | 7.50 | 8.30 | 7.42 | 0.976 | 0.892 | 0.00 | 0.00 | 0.00 |
+| `limit(100).count()` | 1 | 2.96 | 3.03 | 2.75 | 0.925 | 0.917 | 0.00 | 0.00 | 0.00 |
+| `limit(100).count()` (card) | 16 | 4.33 | 5.26 | 4.22 | 0.995 | 0.821 | 0.00 | 0.00 | 0.00 |
+| `SELECT count(*)` | 1 | 2.77 | 2.81 | 2.75 | 0.986 | 0.982 | 0.00 | 0.00 | 0.00 |
+| `SELECT count(*)` (card) | 16 | 4.28 | 4.26 | 4.25 | 0.993 | 1.004 | 0.00 | 0.00 | 0.00 |
+| `SELECT l_partkey … WHERE l_partkey = 155190 LIMIT 100` (25 rows) | 1 | 917.49 | 917.45 | 920.62 | 1.003 | 1.001 | 230.04 | 230.04 | 230.04 |
+| `SELECT l_partkey … WHERE l_partkey = 155190 LIMIT 100` (25 rows) (card) | 16 | 95.55 | 109.27 | 95.76 | 0.998 | 0.869 | 230.04 | 230.04 | 230.04 |
+| `SELECT count(*)`, table with position deletes | 1 | 71.84 | 72.16 | 53.77 | 0.746 | 0.745 | 1.68 | 1.68 | 1.68 |
+| `SELECT count(*)`, table with position deletes (card) | 16 | 20.65 | 21.49 | 17.29 | 0.813 | 0.859 | 2.25 | 2.25 | 2.25 |
+| `SELECT l_orderkey … LIMIT 10`, table with position deletes | 1 | 8.49 | 7.91 | 6.37 | 0.746 | 0.805 | 1.13 | 0.25 | 0.25 |
+| `SELECT l_orderkey … LIMIT 10`, table with position deletes (card) | 16 | 11.83 | 11.63 | 10.08 | 0.869 | 0.878 | 14.87 | 0.21 | 0.21 |
+| `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 AND l_discount >= 0.05 LIMIT 5000`, table with position deletes | 1 | 29.76 | 25.41 | 24.04 | 0.807 | 0.944 | 2.16 | 2.16 | 2.16 |
+| `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 AND l_discount >= 0.05 LIMIT 5000`, table with position deletes (card) | 16 | 26.69 | 28.73 | 25.69 | 0.956 | 0.969 | 36.97 | 36.97 | 36.97 |
+
+Every one is at or under 1.05 times its time before #1711 and reads no more. The count over a limit
+is a constant again, as before #1711. The limit that cannot be filled takes its time of before #1711
+and reads the same 230.04 MB. The three statements on the table with position deletes take 0.75 to
+0.96 times their time before #1711, most of it from the parse of the delete files: on point 3's own
+wheel, in 24 pairs on sixteen processors, `count(*)` took 0.771 and `LIMIT 10` 0.801 times their
+time before #1711.
+
+All 78 statements, the card's and the 53 that #1711 made faster among them:
+
+| Against | Statements | Faster | Within 5 % | Slower |
+|---|---:|---:|---:|---:|
+| before #1711 | 78 | 61 | 17 | 0 |
+| after #1711 | 78 | 36 | 42 | 0 |
+| after #1711, the 53 it made faster | 53 | | | 0 |
+
+Every pair's two answers are equal. The first fifteen statements on sixteen processors ran beside an
+unpinned build, so they were timed again in 24 pairs, and the second run is the one in these tables.
+
+What is slower, though by less than 5 %: against after #1711, `show()` of 20 rows on sixteen
+processors (1.037 on `l16`, 1.036 on `mor_pos`), `SELECT * … LIMIT 10` on `mor_eq` (1.032) and the
+count over a limit on `mor_dv` (1.024) on sixteen; against before it, `show()` on one processor
+(1.017 on `mor_pos`, 1.012 on `l16`). No statement reads more than after #1711 but by the schedule:
+the small limits on `mor_pos` read 5.18 or 5.77 MB by which file the first partition opens, on both
+builds, so the median of `take(5)` is 5.46 MB after and 5.74 MB now.
+
+Every statement, on one processor and then on sixteen; Set marks the card's ten and the 53 that
+#1711 made faster:
+
+| Table | Statement | Processors | Before ms | After ms | Now ms | Now / before | Now / after | Before MB | After MB | Now MB | Set |
+|---|---|---:|---:|---:|---:|---|---|---:|---:|---:|---|
+| `l16` | `SELECT * … WHERE l_quantity < 24 LIMIT 10` | 1 | 54.02 | 17.18 | 17.07 | 0.316, faster | 0.993, within 5 % | 29.58 | 6.50 | 6.50 | #1711 faster |
+| `l16` | `SELECT * … WHERE l_quantity = 7 LIMIT 10` | 1 | 171.09 | 17.04 | 16.95 | 0.099, faster | 1.001, within 5 % | 29.58 | 6.50 | 6.50 | #1711 faster |
+| `l16` | `SELECT * … WHERE l_quantity = 1 AND l_discount = 0.10 AND l_tax = 0.08 LIMIT 3` | 1 | 96.14 | 18.04 | 17.97 | 0.188, faster | 0.996, within 5 % | 30.47 | 6.50 | 6.50 | #1711 faster |
+| `l16` | `SELECT l_orderkey … WHERE l_partkey = 155190 LIMIT 1` | 1 | 48.07 | 9.67 | 9.61 | 0.200, faster | 0.999, within 5 % | 9.62 | 5.09 | 5.09 | #1711 faster |
+| `l16` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 LIMIT 10` | 1 | 20.79 | 6.70 | 6.58 | 0.319, faster | 1.000, within 5 % | 2.33 | 0.94 | 0.94 | #1711 faster |
+| `l16` | `SELECT l_quantity … WHERE l_quantity = 7 LIMIT 10` | 1 | 10.98 | 4.14 | 4.05 | 0.373, faster | 0.990, within 5 % | 1.48 | 0.79 | 0.79 | #1711 faster |
+| `l16` | `SELECT l_partkey … WHERE l_partkey = 155190 LIMIT 1` | 1 | 34.13 | 7.28 | 7.25 | 0.213, faster | 1.002, within 5 % | 7.52 | 4.01 | 4.01 | #1711 faster |
+| `l16` | `SELECT l_partkey, l_quantity … WHERE l_partkey = 155190 AND l_quantity > 0 LIMIT 1` | 1 | 41.80 | 8.45 | 8.48 | 0.202, faster | 1.005, within 5 % | 8.99 | 4.80 | 4.80 | #1711 faster |
+| `l16` | `SELECT l_partkey … WHERE l_partkey = 155190 LIMIT 100` | 1 | 917.49 | 917.45 | 920.62 | 1.003, within 5 % | 1.001, within 5 % | 230.04 | 230.04 | 230.04 |  |
+| `l16` | `SELECT l_quantity … WHERE l_quantity < 24 LIMIT 10` | 1 | 5.20 | 4.35 | 4.17 | 0.825, faster | 1.003, within 5 % | 0.79 | 0.79 | 0.79 | #1711 faster |
+| `l16` | `SELECT * … LIMIT 10` | 1 | 29.19 | 16.06 | 15.98 | 0.548, faster | 0.996, within 5 % | 28.79 | 5.71 | 5.71 | #1711 faster |
+| `l16` | `SELECT * … LIMIT 10` | 1 | 29.28 | 15.86 | 15.96 | 0.547, faster | 1.012, within 5 % | 28.79 | 5.71 | 5.71 | #1711 faster |
+| `l16` | `SELECT l_orderkey … LIMIT 10` | 1 | 4.92 | 4.28 | 4.21 | 0.852, faster | 1.011, within 5 % | 1.08 | 0.14 | 0.14 | #1711 faster |
+| `l16` | `SELECT * … LIMIT 1000` | 1 | 36.68 | 23.65 | 23.69 | 0.644, faster | 0.999, within 5 % | 28.79 | 5.71 | 5.71 | #1711 faster |
+| `l16` | `show()` of 20 rows | 1 | 9,118.59 | 9,477.93 | 9,168.43 | 1.012, within 5 % | 0.969, within 5 % | 1,679.05 | 1,655.96 | 1,655.96 |  |
+| `l16` | `limit(10).toPandas()` | 1 | 28.14 | 15.16 | 15.20 | 0.540, faster | 1.001, within 5 % | 28.79 | 5.71 | 5.71 | #1711 faster |
+| `l16` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 LIMIT 10` | 1 | 20.48 | 6.56 | 6.52 | 0.319, faster | 0.998, within 5 % | 2.33 | 0.94 | 0.94 | #1711 faster |
+| `l16` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 AND l_discount >= 0.05 LIMIT 5000` | 1 | 24.21 | 21.29 | 21.16 | 0.874, faster | 0.996, within 5 % | 2.33 | 2.33 | 2.33 | #1711 faster |
+| `l16` | `take(5)` | 1 | 27.13 | 14.52 | 14.50 | 0.535, faster | 0.997, within 5 % | 28.79 | 5.71 | 5.71 | #1711 faster |
+| `l16` | `SELECT count(*) …` | 1 | 2.77 | 2.81 | 2.75 | 0.986, within 5 % | 0.982, within 5 % | 0.00 | 0.00 | 0.00 |  |
+| `mor_pos` | `SELECT * … LIMIT 10` | 1 | 32.69 | 19.46 | 17.91 | 0.549, faster | 0.923, faster | 24.00 | 5.24 | 5.24 | #1711 faster |
+| `mor_pos` | `SELECT l_orderkey … LIMIT 10` | 1 | 8.49 | 7.91 | 6.37 | 0.746, faster | 0.805, faster | 1.13 | 0.25 | 0.25 | #1711 faster |
+| `mor_pos` | `SELECT * … LIMIT 1000` | 1 | 39.93 | 27.04 | 25.55 | 0.639, faster | 0.946, faster | 24.00 | 5.24 | 5.24 | #1711 faster |
+| `mor_pos` | `show()` of 20 rows | 1 | 9,919.58 | 10,409.34 | 10,122.02 | 1.017, within 5 % | 0.969, within 5 % | 1,677.37 | 1,658.60 | 1,658.60 |  |
+| `mor_pos` | `limit(10).toPandas()` | 1 | 33.75 | 19.75 | 17.93 | 0.535, faster | 0.904, faster | 24.00 | 5.24 | 5.24 | #1711 faster |
+| `mor_pos` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 LIMIT 10` | 1 | 33.39 | 11.44 | 9.67 | 0.289, faster | 0.860, faster | 2.16 | 0.91 | 0.91 | #1711 faster |
+| `mor_pos` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 AND l_discount >= 0.05 LIMIT 5000` | 1 | 29.76 | 25.41 | 24.04 | 0.807, faster | 0.944, faster | 2.16 | 2.16 | 2.16 | #1711 faster |
+| `mor_pos` | `take(5)` | 1 | 32.17 | 18.76 | 16.84 | 0.521, faster | 0.901, faster | 24.00 | 5.24 | 5.24 | #1711 faster |
+| `mor_pos` | `SELECT count(*) …` | 1 | 71.84 | 72.16 | 53.77 | 0.746, faster | 0.745, faster | 1.68 | 1.68 | 1.68 |  |
+| `l16` | `SELECT count(*) FROM (SELECT * … LIMIT 100)` | 1 | 5.11 | 5.14 | 4.83 | 0.948, faster | 0.944, faster | 0.00 | 0.00 | 0.00 |  |
+| `l16` | `limit(100).count()` | 1 | 2.96 | 3.03 | 2.75 | 0.925, faster | 0.917, faster | 0.00 | 0.00 | 0.00 |  |
+| `l16` | `SELECT count(*) FROM (SELECT * … LIMIT 10)` | 1 | 5.11 | 5.14 | 4.83 | 0.939, faster | 0.946, faster | 0.00 | 0.00 | 0.00 |  |
+| `l16` | `SELECT _pos, l_orderkey … LIMIT 10` | 1 | 5.15 | 5.17 | 5.14 | 1.004, within 5 % | 1.003, within 5 % | 1.08 | 1.08 | 1.08 | card |
+| `mor_dv` | `SELECT * … WHERE l_quantity < 24 LIMIT 10` | 1 | 82.71 | 18.81 | 18.63 | 0.225, faster | 0.995, within 5 % | 24.58 | 5.82 | 5.82 | #1711 faster |
+| `mor_dv` | `SELECT * … LIMIT 10` | 1 | 31.09 | 17.12 | 17.05 | 0.547, faster | 1.003, within 5 % | 23.93 | 5.17 | 5.17 | #1711 faster |
+| `mor_pos` | `SELECT * … LIMIT 10` | 1 | 33.16 | 19.56 | 18.14 | 0.550, faster | 0.927, faster | 24.00 | 5.24 | 5.24 | #1711 faster |
+| `mor_eq` | `SELECT * … LIMIT 10` | 1 | 185.90 | 189.65 | 186.06 | 1.002, within 5 % | 0.991, within 5 % | 30.77 | 30.77 | 30.77 |  |
+| `mor_dv` | `SELECT count(*) FROM (SELECT * … LIMIT 100)` | 1 | 6.24 | 6.28 | 6.23 | 0.998, within 5 % | 1.008, within 5 % | 0.04 | 0.04 | 0.04 |  |
+| `l1` | `SELECT count(*) FROM (SELECT * … LIMIT 100)` | 1 | 5.04 | 5.03 | 4.76 | 0.941, faster | 0.946, faster | 0.00 | 0.00 | 0.00 |  |
+| `l16` | `SELECT * … WHERE l_quantity < 24 LIMIT 10` | 16 | 80.64 | 25.20 | 22.33 | 0.284, faster | 0.972, within 5 % | 296.23 | 6.48 | 6.48 | #1711 faster |
+| `l16` | `SELECT * … WHERE l_quantity = 7 LIMIT 10` | 16 | 115.90 | 24.89 | 23.78 | 0.201, faster | 0.932, faster | 432.75 | 6.48 | 6.48 | #1711 faster |
+| `l16` | `SELECT * … WHERE l_quantity = 1 AND l_discount = 0.10 AND l_tax = 0.08 LIMIT 3` | 16 | 150.16 | 25.94 | 23.58 | 0.154, faster | 0.862, faster | 445.69 | 6.48 | 6.48 | #1711 faster |
+| `l16` | `SELECT l_orderkey … WHERE l_partkey = 155190 LIMIT 1` | 16 | 31.51 | 18.85 | 18.03 | 0.529, faster | 0.922, faster | 116.11 | 5.09 | 5.09 | #1711 faster |
+| `l16` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 LIMIT 10` | 16 | 33.09 | 8.32 | 8.23 | 0.248, faster | 0.982, within 5 % | 28.79 | 0.94 | 0.94 | #1711 faster |
+| `l16` | `SELECT l_quantity … WHERE l_quantity = 7 LIMIT 10` | 16 | 7.39 | 5.53 | 5.38 | 0.713, faster | 0.986, within 5 % | 11.52 | 0.80 | 0.80 | #1711 faster |
+| `l16` | `SELECT l_partkey … WHERE l_partkey = 155190 LIMIT 1` | 16 | 23.04 | 14.01 | 12.36 | 0.555, faster | 0.891, faster | 92.83 | 4.01 | 4.01 | #1711 faster |
+| `l16` | `SELECT l_partkey, l_quantity … WHERE l_partkey = 155190 AND l_quantity > 0 LIMIT 1` | 16 | 27.05 | 14.66 | 13.26 | 0.493, faster | 0.983, within 5 % | 108.67 | 4.80 | 4.80 | #1711 faster |
+| `l16` | `SELECT l_partkey … WHERE l_partkey = 155190 LIMIT 100` | 16 | 95.55 | 109.27 | 95.76 | 0.998, within 5 % | 0.869, faster | 230.04 | 230.04 | 230.04 | card |
+| `l16` | `SELECT l_quantity … WHERE l_quantity < 24 LIMIT 10` | 16 | 6.35 | 5.56 | 5.46 | 0.878, faster | 0.972, within 5 % | 10.73 | 0.80 | 0.80 | #1711 faster |
+| `l16` | `SELECT * … LIMIT 10` | 16 | 52.89 | 22.86 | 21.41 | 0.401, faster | 0.925, faster | 337.38 | 5.69 | 5.69 | #1711 faster |
+| `l16` | `SELECT * … LIMIT 10` | 16 | 51.11 | 22.68 | 21.33 | 0.398, faster | 0.896, faster | 320.57 | 5.69 | 5.69 | #1711 faster |
+| `l16` | `SELECT l_orderkey … LIMIT 10` | 16 | 7.79 | 6.33 | 6.33 | 0.784, faster | 1.005, within 5 % | 16.70 | 0.14 | 0.14 | #1711 faster |
+| `l16` | `SELECT * … LIMIT 1000` | 16 | 60.54 | 36.05 | 30.77 | 0.510, faster | 0.889, faster | 421.23 | 5.69 | 5.68 | #1711 faster |
+| `l16` | `show()` of 20 rows | 16 | 1,214.01 | 1,172.49 | 1,176.09 | 0.957, within 5 % | 1.037, within 5 % | 2,071.49 | 1,655.94 | 1,655.94 |  |
+| `l16` | `limit(10).toPandas()` | 16 | 53.18 | 23.53 | 21.04 | 0.404, faster | 0.821, faster | 380.53 | 5.69 | 5.68 | #1711 faster |
+| `l16` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 LIMIT 10` | 16 | 33.35 | 8.45 | 7.92 | 0.237, faster | 0.955, within 5 % | 25.18 | 0.94 | 0.94 | #1711 faster |
+| `l16` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 AND l_discount >= 0.05 LIMIT 5000` | 16 | 23.75 | 23.53 | 23.34 | 0.978, within 5 % | 0.978, within 5 % | 34.95 | 34.95 | 34.95 |  |
+| `l16` | `take(5)` | 16 | 51.28 | 23.45 | 20.04 | 0.408, faster | 0.796, faster | 330.31 | 5.69 | 5.69 | #1711 faster |
+| `l16` | `SELECT count(*) …` | 16 | 4.28 | 4.26 | 4.25 | 0.993, within 5 % | 1.004, within 5 % | 0.00 | 0.00 | 0.00 | card |
+| `mor_pos` | `SELECT * … LIMIT 10` | 16 | 57.14 | 28.68 | 22.91 | 0.408, faster | 0.771, faster | 296.83 | 5.75 | 5.77 | #1711 faster |
+| `mor_pos` | `SELECT l_orderkey … LIMIT 10` | 16 | 11.83 | 11.63 | 10.08 | 0.869, faster | 0.878, faster | 14.87 | 0.21 | 0.21 | card |
+| `mor_pos` | `SELECT * … LIMIT 1000` | 16 | 62.50 | 42.04 | 38.44 | 0.603, faster | 0.785, faster | 438.24 | 5.77 | 5.77 | #1711 faster |
+| `mor_pos` | `show()` of 20 rows | 16 | 1,436.71 | 1,385.72 | 1,386.46 | 0.972, within 5 % | 1.036, within 5 % | 2,092.80 | 1,660.31 | 1,660.31 |  |
+| `mor_pos` | `limit(10).toPandas()` | 16 | 56.78 | 29.33 | 23.13 | 0.388, faster | 0.815, faster | 339.99 | 5.77 | 5.76 | #1711 faster |
+| `mor_pos` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 LIMIT 10` | 16 | 64.01 | 14.19 | 12.18 | 0.190, faster | 0.836, faster | 17.36 | 1.02 | 0.92 | #1711 faster |
+| `mor_pos` | `SELECT l_quantity, l_discount, l_orderkey … WHERE l_quantity < 24 AND l_discount >= 0.05 LIMIT 5000` | 16 | 26.69 | 28.73 | 25.69 | 0.956, within 5 % | 0.969, within 5 % | 36.97 | 36.97 | 36.97 | card |
+| `mor_pos` | `take(5)` | 16 | 54.87 | 26.33 | 21.87 | 0.390, faster | 0.838, faster | 323.17 | 5.46 | 5.74 | #1711 faster |
+| `mor_pos` | `SELECT count(*) …` | 16 | 20.65 | 21.49 | 17.29 | 0.813, faster | 0.859, faster | 2.25 | 2.25 | 2.25 | card |
+| `l16` | `SELECT count(*) FROM (SELECT * … LIMIT 100)` | 16 | 7.50 | 8.30 | 7.42 | 0.976, within 5 % | 0.892, faster | 0.00 | 0.00 | 0.00 | card |
+| `l16` | `limit(100).count()` | 16 | 4.33 | 5.26 | 4.22 | 0.995, within 5 % | 0.821, faster | 0.00 | 0.00 | 0.00 | card |
+| `l16` | `SELECT count(*) FROM (SELECT * … LIMIT 10)` | 16 | 4.80 | 7.15 | 4.80 | 1.000, within 5 % | 0.787, faster | 0.00 | 0.00 | 0.00 | card |
+| `l16` | `SELECT _pos, l_orderkey … LIMIT 10` | 16 | 9.65 | 9.78 | 8.64 | 0.948, faster | 0.988, within 5 % | 17.18 | 17.18 | 17.18 | #1711 faster |
+| `mor_dv` | `SELECT * … WHERE l_quantity < 24 LIMIT 10` | 16 | 156.70 | 28.08 | 26.08 | 0.164, faster | 0.975, within 5 % | 401.75 | 6.51 | 6.51 | #1711 faster |
+| `mor_dv` | `SELECT * … LIMIT 10` | 16 | 53.40 | 25.72 | 21.76 | 0.411, faster | 0.834, faster | 283.59 | 5.72 | 5.71 | #1711 faster |
+| `mor_pos` | `SELECT * … LIMIT 10` | 16 | 56.43 | 28.98 | 23.67 | 0.407, faster | 0.813, faster | 298.66 | 5.48 | 5.46 | #1711 faster |
+| `mor_eq` | `SELECT * … LIMIT 10` | 16 | 436.95 | 241.79 | 244.49 | 0.544, faster | 1.032, within 5 % | 389.50 | 30.77 | 30.77 | #1711 faster |
+| `mor_dv` | `SELECT count(*) FROM (SELECT * … LIMIT 100)` | 16 | 10.88 | 9.80 | 9.85 | 0.899, faster | 1.024, within 5 % | 0.70 | 0.03 | 0.03 |  |
+| `l1` | `SELECT count(*) FROM (SELECT * … LIMIT 100)` | 16 | 7.48 | 8.28 | 7.39 | 0.983, within 5 % | 0.883, faster | 0.00 | 0.00 | 0.00 | card |
+
+The plans on sixteen processors, before #1711, after it and now:
+
+- `SELECT count(*) FROM (SELECT * FROM l16 LIMIT 100)`: before, `ProjectionExec: expr=[100 as
+  count(*)]` over `PlaceholderRowExec`; after, `AggregateExec` over `CoalescePartitionsExec:
+  fetch=100` over `IcebergTableScan projection:[] predicate:[] N=15 fetch=100`, which reads 1.05 MB;
+  now as before.
+- `SELECT l_partkey … WHERE l_partkey = 155190 LIMIT 100`, 25 rows: `N=16` with no fetch, then `N=16
+  fetch=100` after and now; `EXPLAIN ANALYZE` shows `files_opened=24`, `rows_decoded=59.99 M` and
+  `rows_emitted=25` on all three, and `bytes_read` of 238.4, 236.3 and 238.4 M.
+- `SELECT l_orderkey FROM mor_pos LIMIT 10`: before, `N=16` with no fetch, 9 files, 14.27 MB, 4,096
+  rows emitted, 171.0 K rows removed by position deletes; after, `N=16 fetch=10`, one file, 656.8
+  KB, 10 rows, 21.18 K removed; now, `N=16 fetch=10`, one file, 657.9 KB, 10 rows, 29.43 K removed.
+  The file after and now differ by the schedule, as the megabytes above do.
+- The plans of all 33 distinct statements are the same now as on the wheel of the first commit of
+  part B.
+
+### TPC-H
+
+All 22 queries at scale 10 over Iceberg tables written by the wheel of after #1711 into one
+warehouse that both wheels read, on processors 16 to 31 and 48 to 63, five adjacent pairs a query
+whose order alternates; a time is the median over the pairs, a ratio the median of the pairs'
+ratios, the processor ratio the same for the process's processor seconds. Load 13.9 to 30.1.
+
+| Query | After s | Now s | Ratio | Processor ratio | Rows |
+|---|---:|---:|---:|---:|---:|
+| Q01 | 0.614 | 0.591 | 0.963 | 0.990 | 4 |
+| Q02 | 0.827 | 0.826 | 1.011 | 0.969 | 100 |
+| Q03 | 0.566 | 0.622 | 1.098 | 1.024 | 10 |
+| Q04 | 0.360 | 0.258 | 0.694 | 0.948 | 5 |
+| Q05 | 0.891 | 0.895 | 1.030 | 1.000 | 5 |
+| Q06 | 0.188 | 0.181 | 0.965 | 0.884 | 1 |
+| Q07 | 3.260 | 3.201 | 1.053 | 1.019 | 4 |
+| Q08 | 1.170 | 1.119 | 0.957 | 1.008 | 2 |
+| Q09 | 1.608 | 1.605 | 1.089 | 1.009 | 175 |
+| Q10 | 1.389 | 1.383 | 1.007 | 0.975 | 20 |
+| Q11 | 0.387 | 0.455 | 1.266 | 1.071 | 0 |
+| Q12 | 0.694 | 0.581 | 0.800 | 0.965 | 2 |
+| Q13 | 0.677 | 0.752 | 1.184 | 1.037 | 45 |
+| Q14 | 0.347 | 0.294 | 0.821 | 0.945 | 1 |
+| Q15 | 0.914 | 0.934 | 1.032 | 1.009 | 1 |
+| Q16 | 0.692 | 0.705 | 1.073 | 0.951 | 27,840 |
+| Q17 | 1.837 | 1.905 | 0.943 | 0.972 | 1 |
+| Q18 | 7.267 | 7.777 | 1.042 | 1.002 | 100 |
+| Q19 | 0.522 | 0.535 | 0.920 | 0.974 | 1 |
+| Q20 | 0.810 | 0.795 | 0.965 | 1.005 | 1,804 |
+| Q21 | 2.730 | 2.715 | 1.009 | 0.996 | 100 |
+| Q22 | 0.898 | 0.801 | 0.847 | 0.953 | 7 |
+| geometric mean of the ratios | | | 0.981 | | |
+| sum of the medians | 28.65 | 28.93 | 1.010 | | |
+
+The geometric mean is 0.981 and every query returns the same number of rows on both wheels. Q11 and
+Q13 were above 1.10, so they were run again in 12 pairs at a load of 13.2 to 15.8: Q11 1.097 (0.393
+against 0.411 s), Q13 1.080 (0.542 against 0.568 s), with processor ratios of 0.999 and 1.006. The
+plans of all 22 queries are the same on both wheels, 87 Iceberg scans and none with a fetch: no
+TPC-H query has a limit that reaches a scan, and none reads a table with deletes. Q11's text keeps
+the fraction 0.0001 of scale 1, so it returns no row at scale 10 on either wheel.
+
+### Correctness
+
+- **The limit differential** (`tests/scan_limit_differential.rs`) at its default seeds: seeds 1 to
+  5, 4 tables of 71 data files with one Avro and one ORC file each and position deletes or deletion
+  vectors and equality deletes in every table, 28 filters, 4,328 limited queries and 5,434,069 rows
+  checked, 880 capped scans on each partition count; and 8 ORC and Avro tables with 3,884 counts and
+  rows of a read that needs no column, 390 scans with an empty projection on each partition count.
+  Every answer has `min(limit, qualifying − offset)` rows, every row qualifies and no row is
+  deleted. Five planted defects are each caught at the first seed, every tracked file touched before
+  each build and each planted test binary checksummed: the cap counted before the equality deletes,
+  the cap counted before the filter applied after decoding, a partition that stops one row early,
+  and this section's two, other partitions that never start once the gate opens and a first
+  partition that counts the rows a delete removed as rows it returned.
+- **The scan differential** (`tests/scan_differential.rs`) at its default seeds: seeds 1 to 13, 12
+  tables of 62 data files, 480 filters (138 applied only in the reader), 4,587,550 rows compared.
+  Its three planted defects (the `IS NOT NULL` guard dropped, a piece twice as long, the row-group
+  base of the position deletes not advanced) are each caught at the first seed.
+- **Each added test fails on a build that lacks its change or breaks it** (the parse of a speed-up
+  keeps every answer, so its test fails on the parse without its sort): the ORC and Avro counts with
+  no column (part A); the count over a limit answered from statistics; the watch that opens the gate
+  within the poll that reaches the rows; the parse of positions out of order, repeated and split
+  across batches; each removed row counted once by what removed it first, on Avro, ORC and Parquet
+  with `_pos`; a first partition that passes 70,000 deleted rows lets the other read; a small
+  limit's rows and the files it opens; two runs of one plan, each with every row it asks for; and
+  the rows a first partition may look at alone for each cap.
+- **Repeats**: the nine lead-gate tests, the four read-metrics tests and the eight tests of
+  `tests/parallel_small_scan.rs` passed 200 times of 200 on disk and 200 times of 200 on tmpfs. No
+  test this section adds asserts a duration; one asserts a bound on the files opened, read after the
+  partitions of one run are drained.
+
+### Left
+
+- **A `LIMIT 1` to `LIMIT 15` that cannot be filled** waits for up to one row group of the first
+  partition before the others start, as after #1711.
+- **A Parquet read counts its file's position deletes when it opens the file**, for the whole task:
+  a first partition whose task has as many deleted rows as its threshold (65,536 at a cap of 16 or
+  more) opens the gate at once. No timing table has a data file with more than 40,280.
+- **An offset is still skipped above the scan**, as section 10 says.
+- **`show()` of 20 rows reads 1.66 GB** after #1711 and now, and 1.68 to 2.09 GB before it, where a
+  `LIMIT 10` reads 5.7 MB; this section did not look into why.
+- Section 10's last item, one plan executed twice at once sharing one gate, is fixed by the gate for
+  each run.

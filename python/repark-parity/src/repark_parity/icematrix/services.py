@@ -36,6 +36,7 @@ OFFLINE = {
     "AWS_ACCESS_KEY_ID": "key",
     "AWS_SECRET_ACCESS_KEY": "secret",
 }
+CONFIG_FILE_ENV = "REPARK_CONFIG"
 
 
 class BucketPath(PosixPath):
@@ -168,17 +169,22 @@ def spark_service_session(module: Any, service: Any, jars: str) -> Any:
     return session
 
 
+def _offline_name(name: str) -> bool:
+    return name.startswith("AWS_") or name == CONFIG_FILE_ENV
+
+
 @contextlib.contextmanager
 def offline(service: Any) -> Iterator[None]:
-    """Give AWS clients fake credentials, and the stand-in as the endpoint they fall back to."""
-    kept = {name: value for name, value in os.environ.items() if name.startswith("AWS_")}
+    """Give AWS clients fake credentials and the stand-in as fallback; read no repark.toml."""
+    kept = {name: value for name, value in os.environ.items() if _offline_name(name)}
     for name in kept:
         del os.environ[name]
     os.environ.update(OFFLINE, AWS_ENDPOINT_URL=service.fallback_url)
+    os.environ[CONFIG_FILE_ENV] = ""
     try:
         yield
     finally:
-        for name in [name for name in os.environ if name.startswith("AWS_")]:
+        for name in [name for name in os.environ if _offline_name(name)]:
             del os.environ[name]
         os.environ.update(kept)
 

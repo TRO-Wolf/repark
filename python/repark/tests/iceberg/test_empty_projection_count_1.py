@@ -8,7 +8,9 @@ import pyarrow as pa
 import pytest
 from test_v3_lineage_columns import _PART_DV_DEST, _PART_DV_SRC, _materialize
 
+import repark
 from repark import ReparkSession
+from repark._native import PyReparkSession
 from repark.spark.session import _reset_active_session_for_tests
 
 
@@ -358,3 +360,104 @@ def test_plain_counts_unchanged(spark: Any) -> None:
         "table => 'ns.epc1_plain', changelog_view => 'v_epc1_clv')"
     )
     assert _count_value(spark.sql("SELECT COUNT(*) FROM v_epc1_clv")) == 5
+
+
+_DELETE_KINDS = {"none": ("2", False), "position": ("2", True), "vector": ("3", True)}
+
+
+@pytest.fixture
+def doors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
+    _reset_active_session_for_tests()
+    config = {
+        "spark.sql.catalog.hd": "org.apache.iceberg.spark.SparkCatalog",
+        "spark.sql.catalog.hd.type": "hadoop",
+        "spark.sql.catalog.hd.warehouse": str(tmp_path / "hd"),
+        "repark.sql.allowCreateFormatVersion3": "true",
+    }
+    builder = ReparkSession.builder.appName("test-empty-projection-formats")
+    for key, value in config.items():
+        builder = builder.config(key, value)
+    session = builder.getOrCreate()
+    session.sql("CREATE NAMESPACE hd.ns")
+    monkeypatch.setattr(repark, "_ANSI_NATIVE", PyReparkSession.native(config=config))
+    yield session
+    session.stop()
+    _reset_active_session_for_tests()
+
+
+def _rows_table(session: Any, file_format: str, deletes: str) -> tuple[str, int]:
+    version, deleted = _DELETE_KINDS[deletes]
+    table = f"hd.ns.epc_{file_format}_{deletes}"
+    session.sql(
+        f"CREATE TABLE {table} (id BIGINT, s STRING) USING iceberg TBLPROPERTIES ("
+        f"'format-version'='{version}', 'write.format.default'='{file_format}', "
+        "'write.delete.mode'='merge-on-read')"
+    )
+    for start in (0, 10, 20):
+        values = ", ".join(f"({row}, 's{row}')" for row in range(start, start + 10))
+        session.sql(f"INSERT INTO {table} VALUES {values}")
+    if deleted:
+        session.sql(f"DELETE FROM {table} WHERE id % 3 = 0")
+    formats = session.sql(f"SELECT DISTINCT file_format FROM {table}.data_files").to_arrow()
+    assert formats.column(0).to_pylist() == [file_format.upper()]
+    delete_files = _count_value(session.sql(f"SELECT COUNT(*) FROM {table}.delete_files"))
+    assert (delete_files > 0) == deleted
+    return table, 20 if deleted else 30
+
+
+def _spark_door_answers(session: Any, table: str) -> dict[str, int]:
+    return {
+        "count": _count_value(session.sql(f"SELECT COUNT(*) FROM {table}")),
+        "one": session.sql(f"SELECT 1 FROM {table}").to_arrow().num_rows,
+        "count_over_limit": _count_value(
+            session.sql(f"SELECT COUNT(*) FROM (SELECT * FROM {table} LIMIT 2)")
+        ),
+        "count_over_wide_limit": _count_value(
+            session.sql(f"SELECT COUNT(*) FROM (SELECT * FROM {table} LIMIT 1000)")
+        ),
+        "limit_group_count": _count_value(session.table(table).limit(5).groupBy().count()),
+        "wide_limit_group_count": _count_value(session.table(table).limit(1000).groupBy().count()),
+        "frame_count": session.table(table).count(),
+        "filtered_count": _count_value(session.sql(f"SELECT COUNT(*) FROM {table} WHERE id > 1")),
+    }
+
+
+def _native_door_answers(table: str) -> dict[str, int]:
+    return {
+        "count": _count_value(repark.sql(f"SELECT COUNT(*) FROM {table}")),
+        "one": repark.sql(f"SELECT 1 FROM {table}").to_arrow().num_rows,
+        "count_over_limit": _count_value(
+            repark.sql(f"SELECT COUNT(*) FROM (SELECT * FROM {table} LIMIT 2) AS limited")
+        ),
+        "count_over_wide_limit": _count_value(
+            repark.sql(f"SELECT COUNT(*) FROM (SELECT * FROM {table} LIMIT 1000) AS limited")
+        ),
+        "filtered_count": _count_value(repark.sql(f"SELECT COUNT(*) FROM {table} WHERE id > 1")),
+    }
+
+
+@pytest.mark.parametrize("deletes", list(_DELETE_KINDS))
+@pytest.mark.parametrize("file_format", ["orc", "avro"])
+def test_a_read_that_needs_no_column_answers_on_every_data_file_format(
+    doors: Any, file_format: str, deletes: str
+) -> None:
+    for each_format in (file_format, "parquet"):
+        table, live = _rows_table(doors, each_format, deletes)
+        filtered = live - 2 if deletes == "none" else live - 1
+        assert _spark_door_answers(doors, table) == {
+            "count": live,
+            "one": live,
+            "count_over_limit": 2,
+            "count_over_wide_limit": live,
+            "limit_group_count": 5,
+            "wide_limit_group_count": live,
+            "frame_count": live,
+            "filtered_count": filtered,
+        }, each_format
+        assert _native_door_answers(table) == {
+            "count": live,
+            "one": live,
+            "count_over_limit": 2,
+            "count_over_wide_limit": live,
+            "filtered_count": filtered,
+        }, each_format

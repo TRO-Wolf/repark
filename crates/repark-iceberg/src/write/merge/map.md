@@ -1,14 +1,14 @@
 # map — repark-iceberg/src/write/merge/
 
-ICE-TSNS-FLOOR-DOORS-1 guard (2026-10-14, provisional): `cast_one_batch_to_write_schema` asks `conform::refuse_coarser_timestamp` before `convert_uuid_column`, so the merge staging cast cannot coarsen a top-level timestamp (internal error naming the column).
+ICE-TSNS-FLOOR-DOORS-1 guard (provisional): `cast_one_batch_to_write_schema` asks `conform::refuse_coarser_timestamp` before `convert_uuid_column`, so the merge staging cast cannot coarsen a top-level timestamp (internal error naming the column).
 
 MERGE-MOD-SPLIT-1 (owner, 2026-10-12): `mod.rs` splits at its planned boundary into `merge_sql.rs`, `copy_on_write.rs` and `merge_on_read.rs`; a move with no behaviour change, and `mod.rs` leaves the file-size exception table. An older entry below that names `mod.rs` describes the file as it was on that entry's date; the Contents rows for the three new files say where each item lives now.
 
-ICE-MIXED-CASE-1 (2026-09-17): the MERGE executor carries the door's case-sensitivity flag on the spec (`mod.rs`, `insert.rs`, `not_matched_by_source.rs`); UPDATE SET rejects case-insensitive duplicate targets instead of first-winning.
+ICE-MIXED-CASE-1: the MERGE executor carries the door's case-sensitivity flag on the spec (`mod.rs`, `insert.rs`, `not_matched_by_source.rs`); UPDATE SET rejects case-insensitive duplicate targets instead of first-winning.
 
-ICE-MIXED-CASE-1 round 5 (2026-09-17, Q-20b-2): the four write-side twin-check sites delegate to the shared `resolve_write_column` helper (`../name_resolution.rs`); `mod.rs` 1782 → 1780.
+ICE-MIXED-CASE-1 round 5 (Q-20b-2): the four write-side twin-check sites delegate to the shared `resolve_write_column` helper (`../name_resolution.rs`); `mod.rs` 1782 → 1780.
 
-CC-3 (2026-08-30): comments condensed to one line; banners removed; truncated comments rewritten as complete sentences (D-001). Wrapped-line fragments rewritten as complete sentences (D-002).
+CC-3: comments condensed to one line; banners removed; truncated comments rewritten as complete sentences (D-001). Wrapped-line fragments rewritten as complete sentences (D-002).
 
 CC-2 closing-critic remediation: review-round label narration swept from prose; safety and
 accuracy contracts restored in condensed form (see the unit ledger's findings dispositions).
@@ -21,7 +21,7 @@ MERGE records an overwrite. Native MERGE skips empty changes.
 ## Contents
 
 - `snapshot_commit.rs` — snapshot-producing MERGE commits (`to_branch` when `MergeSpec.commit_branch` is set).
-  **ICE-OCC-SCOPED-1 (2026-09-17):** the three commit sites (`commit_overwrite_on_ref`'s
+  **ICE-OCC-SCOPED-1:** the three commit sites (`commit_overwrite_on_ref`'s
   add-only and delete+add arms, `commit_row_delta_kind_on_ref`) no longer hard-code
   `Predicate::AlwaysTrue`. They take a `CommitScope { isolation, conflict_filter }` as a parameter
   (`RowDeltaPolicy` now carries `kind` + `scope`) and hand `scope.conflict_filter` to the fork's
@@ -87,8 +87,8 @@ MERGE records an overwrite. Native MERGE skips empty changes.
   Plan and pure-move proof:
   [task/wo/merge-mod-split-1/](../../../../../task/wo/merge-mod-split-1/map.md).
 - `mod.rs` — types, `execute_merge`, plan helpers, the batch-sink family; the SQL builders and
-  the copy-on-write and merge-on-read arms live in the three files of the row above.
-  **ICE-OCC-SCOPED-1 (2026-09-17):** `MergeTarget` carries the MERGE's `conflict_filter`,
+  the copy-on-write and merge-on-read arms live in the three files of the row above. `execute_merge` runs the statement inside `pinned_statement`, keyed by the target's catalog and identifier, and `merge_statement` records the target's road with `pin_road`.
+  **ICE-OCC-SCOPED-1:** `MergeTarget` carries the MERGE's `conflict_filter`,
   computed once in `execute_merge` by `merge_conflict_filter`: the target-only conjuncts of the
   `ON` condition (`../conflict_filter.rs` `from_merge_on`), or `AlwaysTrue` whenever a
   `WHEN NOT MATCHED BY SOURCE` clause is present, because that clause reads every target row
@@ -202,18 +202,18 @@ MERGE records an overwrite. Native MERGE skips empty changes.
   `commit_row_delta_on_ref_with_partitions` carry the scan's partition map to the DV close. The
   bare `commit_row_delta_kind` / `commit_row_delta_on_ref` wrappers have no production caller
   left and are `#[cfg(test)]`, so the OCC batteries keep their existing spellings.
-- `target_scan.rs` — **ICE-EVO-DML-1 (2026-09-17):** every execute plans the pinned
+- `target_scan.rs` — **ICE-EVO-DML-1:** every execute plans the pinned
   snapshot with the fork's `project_current_schema()` and reads the planned tasks with
   `ArrowReaderBuilder` (the `to_arrow()` route is gone; plans stay cached per stream). When the
   pinned snapshot's schema is not the current schema — `ADD COLUMN`, `RENAME COLUMN`, a type
   promotion with no write since — the tasks read under the current schema by field id, so
   MERGE, identity DELETE / UPDATE, the affected-file rewrite and the COW scratch stop refusing
   `Column … not found in table` and stop reading a swapped name's other field. Round 1 did the
-  re-point locally (`catalog::current_schema_scan`); round 2 (2026-09-17) deleted it for the
+  re-point locally (`catalog::current_schema_scan`); round 2 deleted it for the
   fork API now that F-EVO-SCAN-1 (#289) owns the semantics. The projection also widens a
   single-era promoted column before `conform_scan_batch` sees it (measured: the
   `promoted_scan` table pin stays green with the conform widening bypassed).
-  **ICE-OCC-SCOPED-1 (2026-09-17):** now also holds `residual_join_key_filter`
+  **ICE-OCC-SCOPED-1:** now also holds `residual_join_key_filter`
   (PERF-04's join-key bounds pushed onto the target scan), moved verbatim from `mod.rs`. It is the
   SCAN residual, derived from the SOURCE's key range; it is never the conflict filter, which only
   ever holds target-only predicates.
@@ -229,11 +229,15 @@ MERGE records an overwrite. Native MERGE skips empty changes.
   provider with one partition per file group (see the write map). Its row count lets the join
   build on the smaller side. `rewrite_plan_checked` in `insert.rs` turns off round-robin
   repartitioning, so a small source leaves each file's rows together.
-- `abort.rs` is gone (2026-12-22). It deleted the reported files after every commit error but
-  `CommitStateUnknown`. The attempt of `begin_write` holds every file it covered, and deletes them
+- `abort.rs` is gone. The attempt of `begin_write` holds every file it covered, and deletes them
   after a proven refusal only: a `CatalogCommitConflicts` from the catalog, or a failure before the
   request. A failed delete warns and never masks the error of the statement. Pins:
   `tests/occ_conflict.rs` (M14), `tests/commit_unknown.rs`, `../row_level_failure_tests.rs`.
+- `source_hold.rs` — a statement's MERGE source: `unchanging` decides from the plan whether it can
+  change (a leaf that is not an Iceberg provider or a memory table counts only with its own
+  unchanging plan; `min` and `max` are exempt only over types whose answer cannot depend on row
+  order), and `SourceHold` keeps a changing source in memory up to the byte bound, spilling a
+  partition's rest to a temp file; `frame_in` and `schema` serve it.
 - `not_matched_by_source.rs` — **DML-A:** `WHEN NOT MATCHED BY SOURCE` types, SQL
   fragments, pinned branch file listing, MOR work SQL. COW rewrite applies the arm
   through `rewrite_column` ELSE / combined DELETE.
@@ -257,7 +261,7 @@ MERGE records an overwrite. Native MERGE skips empty changes.
   commit one file per partition value — `write_new_data_files_from_stream` still selects this
   serial writer for V3 lineage tables and the shared partitioned stream funnel otherwise, and
   the funnel routes one value to one writer. Row semantics and `_row_id` carry are unchanged.
-  **ICE-SORTED-INSERT-1 (2026-09-17):** both MERGE writer sites stamp the
+  **ICE-SORTED-INSERT-1:** both MERGE writer sites stamp the
   table's default sort order id through `distribution::stamp` — the lineage
   fanout and the unpartitioned writer in `mod.rs`.
   **ICE-SORTED-INSERT-1 round 3 (2026-09-17):** the stamp alone was a false claim

@@ -9,8 +9,8 @@ here and is re-exported in one line.
 ## Contents
 
 - `sort_key_projection.rs` — **WO TZ-ASOF-1 (2026-09-26):** `rewrite_statement`
-  runs in `../spark_ast.rs` after the ORDER BY null-placement defaults and before the
-  lowering rewrites. When a single-`SELECT` query (DISTINCT or not) carries an `ORDER BY`
+  runs in `../spark_ast.rs` before the lowering rewrites.
+  When a single-`SELECT` query (DISTINCT or not) carries an `ORDER BY`
   key that is not projected — bare and compound identifiers resolved against select
   aliases first, then select-list column references, then (unqualified keys only) the
   select items' Spark display names, with ordinals always projected —

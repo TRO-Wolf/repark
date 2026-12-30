@@ -1,6 +1,6 @@
 # RePark status
 
-Updated December 24, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
+Updated December 25, 2026 · [Product goals](PROJECT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
 
 ## Current milestone
 
@@ -44,20 +44,54 @@ on all twenty. Nothing is published and no label changes. Both candidates hold t
 the expected verdict in all 923 M0 cases; of the 358 branch scripts 342 give Spark's
 result, both engines refuse 16, and none differs.
 The [candidate check](docs/cutover/candidate-2026-12-24.md) records what was run,
-what differs from Spark and which defects are open. The
-[first check](docs/cutover/candidate-2026-12-23.md) records the
-[six acceptance runs on AWS](docs/cutover/candidate-2026-12-23.md#after-the-promotion-six-acceptance-runs-on-main)
-on the first candidate. Five passed. The first is red in one leg: 42 S3 Tables cases of
-the commit-unknown drills fail on a table listing that the test's own gate refuses.
-#1664 removes that listing and is in the second candidate; no acceptance run has run it
-yet. `7681a8f07` and v1.5.13 can skip branch-only rows
+what differs from Spark, which defects are open, and the
+[acceptance runs on AWS](docs/cutover/candidate-2026-12-24.md#after-the-promotion-the-acceptance-runs-on-main)
+on this candidate. The nightly run is green, with the 42 S3 Tables cases of the
+commit-unknown drills that failed on the first candidate. Of six more runs four are
+green. The flat matrix on Glue is red in two of 886 cells: a `DELETE` that matches no
+row commits a snapshot where Spark commits none, and no row differs. The stand-in
+assumptions leg failed through a fault of its own test and asked AWS nothing; #1713
+repairs it. The [first check](docs/cutover/candidate-2026-12-23.md) records the first
+candidate. `7681a8f07` and v1.5.13 can skip branch-only rows
 during a copy-on-write MERGE with unmatched-source actions. Keep affected writes
 paused or on verified Spark for released builds, including during rollback.
 
-**A statement that keeps many S3 files open does not end**, on both candidates and so on
-`main`. On the S3 stand-in an INSERT into a table of 192 bucket partitions did not end in
+**`staging` holds the fourth candidate, `67aea8425`, and the release owner approved its
+promotion on December 25.** It adds 24 merges to `main`: the sixteen of the third candidate,
+which was not promoted, and eight since, of which #1718 and #1723 change product code.
+[Its check](docs/cutover/candidate-2026-12-25.md) passes: no test fails, no count of equal
+cells falls and no new difference from Spark appears. Four regressions from the batch are
+open, and the approval names them; [AGENTS.md](AGENTS.md#who-decides) lets an agent promote
+only when none is open, and that rule stands for the next candidate. Three are of speed. Two
+are each the price of a fix in the next paragraph. Of the third, the ten limited statements
+recorded after #1711 are cured by #1718; its review measured one more that stays slower than
+before #1711, a `LIMIT 1` that no row can fill, at 1.2 times (medians of 24 pairs: 80.6 ms
+for 66.5 ms on 16 processors). The fourth is of error text: #1723 changed the messages of 16
+statements, and 12 of them now quote the statement with a `NULLS FIRST` or `NULLS LAST` the
+user did not write; its repair is in review (unit NP1). `main` has held these merges since
+the promotion of December 25 (#1729), and the acceptance set has run from it on AWS.
+A promotion publishes nothing.
+
+**Three shortcuts of the query planner give wrong values without an error, in v1.5.13
+and on `main`.** Each is a default of the pinned DataFusion. A hash join dropped NULL
+keys of `INTERSECT`, `EXCEPT` and null-safe joins over Parquet files (#1714). A window
+value under a `LIMIT` without `ORDER BY` lost rows of its frame, also through
+`row_number`, `rank` and `lag` of the DataFrame API, and an `INSERT ... SELECT ... LIMIT`
+stored it (#1715). `GROUP BY ... ORDER BY min(x) ... LIMIT n` drops groups whose minimum
+or maximum is NULL (#1705, open). The first two are fixed in the third and fourth candidates. A check
+of limited statements on each (windows, aggregates, joins, sorts, scans, generators
+and stored rows; 16,686 cells on both doors) found no other answer with a row that the
+unlimited statement lacks. On a
+released build, set `datafusion.optimizer.enable_join_dynamic_filter_pushdown`,
+`datafusion.optimizer.enable_window_limits` and
+`datafusion.optimizer.enable_topk_aggregation` to `false` in every session. The
+[cards of December 24](task/roadmap/mid-term/cards-2026-12-24/map.md) hold the
+measurements.
+
+**A statement that keeps many S3 files open does not end**, on both earlier candidates
+and so on `main`. On the S3 stand-in an INSERT into a table of 192 bucket partitions did not end in
 90 seconds; with 96 it took less than two. It is not measured on AWS. #1688 fixes it on
-`staging`, where the same INSERT takes 0.2 seconds, and is in neither candidate.
+`staging`, where the same INSERT takes 0.2 seconds, and is in the third candidate.
 
 **Keep affected DataFrame decimal filters on Spark for released builds.** With `d` set to
 `DECIMAL(10,2) 0.30` or `DOUBLE 0.3`, `F.expr("d = 0.1 + 0.2")` lost the
@@ -68,14 +102,59 @@ control matched. [#1661](docs/design/fexpr-decimal-literal-2026-12-22.md) fixes
 the defect on `staging` from its merge on. Every released build up to v1.5.13 still
 has it. Preserve inputs and replay suspect filters on a separate target.
 
-**Two more defects store wrong values, in v1.5.13, on `main` and on `staging`.** A DATE
+**Three more defects store wrong values, in v1.5.13, on `main` and on `staging`.** A window
+aggregate over a RANGE frame that lies wholly before or wholly after the current row, such
+as the sum of the seven days before a row, keeps rows of earlier frames once a frame has
+held no row: over the keys 1, 2, 10, 11, 12 a `sum` over `RANGE BETWEEN 2 PRECEDING AND
+1 PRECEDING` answers 11 and 22 at the last two rows, where Spark answers 10 and 21. An
+INSERT stores it. The owner rated
+its [card](task/roadmap/mid-term/cards-2026-12-15/window-range-null-row-1-card-2026-12-15.md)
+S2 on Dec 15 on one narrow shape; the measurement of Dec 24 shows it with no NULL, at gaps
+in the order key wider than the frame (entry 17 of the
+[third check](docs/cutover/candidate-2026-12-24-third.md#open-defects)). None of 66 settings,
+set one after another, avoids it; its repair is #1719, in review. A DATE
 joined with a TIMESTAMP inside an array, struct or map (`CASE`, `if`, `coalesce`,
 `array_union`, `UNION ALL`) becomes a nanosecond timestamp, and on a release build
 a date outside 1677 to 2262 wraps: `DATE '9999-12-31'` was stored as 1816-03-29.
 A decimal of about 17 or more significant digits stored into a DOUBLE column by a
 filtered UPDATE, a MERGE or an INSERT OVERWRITE can be off in its last digit.
-Neither is rated or fixed. Keep such writes on Spark. Both are measured in the
+#1716, which is open, repairs the first of these two; the second is not fixed. Keep such writes
+on Spark. Both are measured in the
 [candidate check](docs/cutover/candidate-2026-12-23.md#open-defects).
+
+**Seven more, and one limitation by contract, were measured on December 24 and 25, in v1.5.13 and on the third candidate or
+`staging`, each with no error.** The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) hold the
+measurements. A MERGE evaluates the query in its `USING` clause once for each of its passes, up
+to five times, where Spark reads it once for a merge-on-read table. If a later read returns
+other rows, a row whose id is already in the target is inserted again, or updates are lost. A
+`LIMIT` without `ORDER BY` is such a source on more than one processor. So is a Postgres table
+that another connection writes to during the MERGE (right in 0 of 10 runs, 4,334 to 9,000 ids
+stored twice in each) and a folder that gains files. A plain Iceberg table as the source is
+right. The repair, a source read once and held, is in review (#1726). A MERGE whose source ranks or sorts
+by a column that holds a NULL stored other rows than Spark; #1723 repaired it on `staging`. A
+MERGE, and an UPDATE or DELETE with a predicate, do not get the rewrites the Spark door gives
+other statements: a window in a MERGE with a number as RANGE bound over a DATE key stores other
+rows than Spark, and `timestampdiff('DAY', …)` writes where Spark refuses. A
+temporary view made by `CREATE TEMP VIEW … AS` whose query holds a `LIMIT` gives a statement
+that sorts, filters, counts or joins it more rows than its limit, wherever more than one
+partition is read below the limit; an INSERT … SELECT, a CTAS with an ORDER BY or a MERGE from it
+stores them. A timestamp column without a zone in seconds or milliseconds, as a Parquet file
+from another tool can hold, is read as UTC when it is cast to TIMESTAMP, where Spark reads it in
+the session zone; an INSERT stores it. A moving window
+frame keeps the residue of a value that has left it: after an extreme value, a NaN or an
+infinity, a moving `sum`, `avg`, standard deviation or regression over floats is wrong on every
+later row, and a deviation over equal values is not zero; of the 2,256 moving-frame statements
+measured, 1,099 hold a row that differs from Spark's by more than one part in a billion, and an
+INSERT stores them (#1733, in review, repairs it). A RANGE frame bound of a day counts 24 hours
+where Spark counts a calendar day, so it is wrong after a clock change in the session zone.
+`ta_stddev`, `ta_var` and the Bollinger bands equal TA-Lib 0.4.0 to the bit, its wrong values
+after an extreme value or a NaN included; that is their contract. Until the repairs: cache the
+source of a MERGE and run an action on it first, or write it into a table first, unless it is a
+plain Iceberg table; write a source that holds a RANGE frame over a date into a table first;
+cast a timestamp in seconds or milliseconds to TIMESTAMP_NTZ before TIMESTAMP;
+make a view that holds a `LIMIT` with `createOrReplaceTempView` on a
+DataFrame; and keep moving statistics over floats that can hold an extreme value, a NaN or an
+infinity on Spark.
 
 The [staging review](docs/cutover/staging-review-2026-12-21.md) fixed grouping
 and XOR writes in #1645. The follow-up CI-profile wheel passed all 565
@@ -133,8 +212,8 @@ Prior data remains unassessed. No release or label change follows from this run.
 |---|---|---|
 | Scheduled jobs migrated | No verified numerator or agreed denominator yet | Confirm the [inventory](docs/cutover/inventory.md), then qualify one silver job with output, runtime, peak memory and retry evidence. |
 | Workload replay | `5f46c4e85` candidate, 2,022/2,510 cells equal | Recheck the release revision. Require stored-row equality and classify every difference. |
-| Spark compatibility | 9,835/16,645 equal in a replay of the same corpus after the Spark-door dates fixes, December 24, not filed as a scoreboard; 594 cells answer another value. On `e3f459418`, December 23, it was 9,506 and 874. The [December 13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md) had 9,408. The 1,397 silent ANSI-on differences were counted December 1. | Remeasure on the same corpus before comparing. |
-| Iceberg parity | The second candidate (`e6f3a0eb8`): 827/844 Spark-answerable cells equal out of 983 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells; 1 different, 16 refused; six nanosecond cells moved to the 139 that Spark cannot answer. The first candidate (`04e1841b5`): 820/850; 13 different, 17 refused | Count refusals and Spark-unanswerable cells separately. |
+| Spark compatibility | 9,835/16,645 equal in replays of the same corpus on the third candidate (`416f7a286`, December 24) and on the fourth's product code (`ac6f6498d`, December 25), not filed as scoreboards; 594 cells answer another value. On `e3f459418`, December 23, it was 9,506 and 874. The [December 13 scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-13-fa9be10e.md) had 9,408. The 1,397 silent ANSI-on differences were counted December 1. | Remeasure on the same corpus before comparing. |
+| Iceberg parity | The fourth candidate's product code (`ac6f6498d`), the third candidate (`416f7a286`) and the second (`e6f3a0eb8`): 827/844 Spark-answerable cells equal out of 983 [matrix](python/repark-parity/src/repark_parity/icematrix/map.md) cells; 1 different, 16 refused; six nanosecond cells moved to the 139 that Spark cannot answer. The first candidate (`04e1841b5`): 820/850; 13 different, 17 refused | Count refusals and Spark-unanswerable cells separately. |
 | Owned engine | `c620832cf` bound 28,755/40,150 user statements, excluding 30,051 internal scans. Zero of four statement groups serving results. | Track routing, equality, fallback and latency per group. |
 
 The other three [historical measures](docs/history/delivery-2026-12-18.md) have
@@ -154,13 +233,21 @@ Only **Now** is in progress. Revisit these dependencies when the evidence change
 [AGENTS.md](AGENTS.md#who-decides) lets an agent decide some things and report them here,
 each with the rule it used and how to undo it: a fix started, a refusal added, a promotion,
 a cleanup, a rule written down, a trade of speed for safety. Routine tests, measurements
-and documents are not listed. The last ten stay; older rows move to `docs/history/`.
+and documents are not listed. The last ten stay; older rows are in
+[docs/history/agent-decisions.md](docs/history/agent-decisions.md).
 
 | Date | Decision | Rule used | To undo |
 |---|---|---|---|
-| Dec 24 | Two sentences of "Who decides" differ from the approved text, and both are narrower. "Ask only where this section says so" reads "Ask about what is the owner's, and about anything this section does not name". The 3 % trade is "measured and bounded as the performance posture says". | The proposal's own explanation: what the list does not name stays a question to the owner. A card's lower ceiling is a filed rule. | Restore the two approved sentences. |
-| Dec 24 | `AGENTS.md` states the title rule and the rule on naming another project's issue. | Writing a rule the owner has stated into the documents. | Delete the two sentences. |
-| Dec 24 | `AGENTS.md` keeps "ask before a change that cannot be undone". It leaves to the owner every change to "Who decides", to the Safety list, to the promotion terms and to what the AWS workflow does in AWS, and every AWS dispatch outside the acceptance set. | Two independent reviews of #1709: the removed sentences left these uncovered. | Delete or loosen the lines under Safety. |
+| Dec 29 | MF1–MF4 (#1733): float `sum`/`avg`/`try_*`, integer `avg`, the variance family, `regr_*` and `corr` over moving frames take an exact running state (fixed-point sums; NaN and ∞ counted by Spark's rules); no re-scan for accuracy; a spread is decided by running double-doubles with a bound, then a bounded window, then big integers. Spark's order stays for `sum`/`avg` over ≤60 untied rows and past 1e300 (1e150 for moments). Native `corr` answers NULL; with no valued row `min`/`bit_xor` and a filtered `max` answer NULL, `regr_count` 0; a plain `max` plans as DataFusion's. | The fix of a measured defect, wrong stored data; of a slowdown against a recorded baseline; the orchestrator's rulings. | Revert #1733. |
+| Dec 27 | Reported, not changed: DECIMAL `regr_avgx`/`regr_avgy` and the native door's DECIMAL `avg` round unlike Spark, on a running total too. | Its output format is the owner's. | Nothing to undo. |
+| Dec 28 | #1716: a second or millisecond wall beside a DATE widens to a microsecond wall; the SQL door's string cast to TIMESTAMP_NTZ keeps staging's road (the #1445 pin), so only `F.expr` fragments read Spark's grammar; 8 map cells typed `timestamp` and 12 appends refused by name, which staging matched only through its nanosecond coercion, are traded for card TIMESTAMP-TYPE-RUNTIME-SET-1: the orchestrator's call, the owner may reverse it. | The fix of a measured defect: wrong stored data. | Revert the PR; route `ntz_single`'s string arm to `cast_strings_to_walls`. |
+| Dec 28 | #1735: RePark's operators state what they need of their input, so a view's plan keeps its meaning on the reader's second pass; the seal is not widened. A window that takes a coalesce's place yields for its input; the seal's walk keeps its own stack. Left: a view over a non-equi join whose sides are swapped runs on one partition (right rows; 345 ms for 125 direct). | The fix of a measured defect, wrong stored rows (976 for 61). | Revert #1735. |
+| Dec 28 | #1734: one statement reads one state of each source: tables, views, temporary views (the first resolution of a name is the statement's) and the target read through its own source, which gets the target scan's snapshot. The target, the conflict check, the commit and the retry are untouched. A column list on a MERGE source or target is refused as Spark refuses it, four own-name forms included. | The fix of a measured defect, ids stored twice; a refusal by name where the reference refuses. | Revert #1734. |
+| Dec 28 | #1737: when a reader's pass swaps a nested-loop join's sides, the wrapper moves to the new build side with the join's current policy, and the probe side keeps its partitions. A cache is filled one task a partition, file work stealing off, and hands its rows in partition order. The class test omits three plans an older round-robin still moves. | The fix of a measured cost and of answers that differed between processes. | Revert #1737. |
+| Dec 28 | #1739: a nested-loop join whose fallback ends on a final right-side pass (RIGHT, FULL, RIGHT SEMI, RIGHT ANTI, RIGHT MARK) refuses by name when its build side outgrows the pool: DataFusion 54.1 lost that pass when the build side ended on a chunk's overflowing batch. 847 sweep cells that answered rightly now refuse. | A refusal by name where data would be lost. | Revert #1739. |
+| Dec 29 | #1740: `DataFrame.alias` registers nothing in the session: the alias lives in the frame's plan (its `SubqueryAlias`, there since #647), so it no longer replaces or hides a view or table of its name, is not listed, and ends with its frame. A join on column names no longer leaves two listed views. SQL that named an alias as a table refuses, as Spark does, with RePark's missing-table text (no Spark class); one kind refuses where Spark answers: an alias named like a table, read by a `selectExpr` subquery (wrong before). | The fix of a measured defect: wrong stored data (MERGE, DELETE, UPDATE and INSERT … SELECT through an alias named like a view wrote the frame's rows into Iceberg tables), wrong answers, and a refused INSERT where Spark inserts. | Revert #1740. |
+| Dec 29 | #1742: on the Spark door a DISTINCT window aggregate refuses by Spark's class, `over()` included (69 API cells a mode answered; none now, nothing written). The native door refuses by name each DISTINCT window aggregate it answered wrong (916 cells; 0 now). Left: an ORDER BY inside the aggregate; `array_agg(DISTINCT v) IGNORE NULLS` as `F.expr` text answers where Spark refuses. | A refusal by name where the reference refuses or data would be lost. | Revert #1742. |
+| Dec 29 | #1741: a temporary view over an Iceberg table hands its reader its plan without the cooperative wrappers of its own pass, so the reader plans over the bare scan what the direct read plans. An order-dependent statement read or stored through a view road gives what the direct read gives: one answer where the direct read has one (`first_value`, `last_value`, `nth_value`, `ta_sma`, `ta_ema` over an empty window), and the direct read's own variation where it varies (`row_number`, `collect_list`, `LIMIT n` and `first()` without order, a plain unordered read: older, on both wheels, as Spark varies). Cost: a window over a view at 16 processors runs 1.061 to 1.071 of `staging`'s time (1.096 at 4), a trade above 3 % for the owner. Left: a view of a view still changes the reader's plan (96 of 390 and 157 of 480 statements, as on `staging`), with no answer moved. | The fix of a measured defect: wrong stored data; the trade above 3 % is the owner's. | Revert #1741. |
 
 <!-- closed-campaigns -->
 
@@ -169,9 +256,11 @@ and documents are not listed. The last ten stay; older rows move to `docs/histor
 The [grouping protections](python/repark-parity/bench/writepath/grouping-sets-2026-12-19.md)
 are temporary. Equivalent keys and alias collisions still need full Spark behavior.
 See the [previous issue inventory](docs/history/delivery-2026-12-18.md#known-correctness-issues)
-and the registry for current scope. Eleven defects measured on the two candidates have no
-registry row yet; the [second check](docs/cutover/candidate-2026-12-24.md#open-defects)
-lists them and says which the second candidate closes.
+and the registry for current scope. The
+[fourth check](docs/cutover/candidate-2026-12-25.md#open-defects) lists 26 defects
+measured on the four candidates and says which are closed; most have no registry row yet.
+The [cards of December 25](task/roadmap/mid-term/cards-2026-12-25/map.md) hold the newest
+but two, which have no card yet.
 
 | Registry | Scope |
 |---|---|

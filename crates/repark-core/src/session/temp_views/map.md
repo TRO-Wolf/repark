@@ -31,9 +31,11 @@ sits at its line ceiling.
   - **Execution:** the fill and the pass-through run their physical planning and collection inside a future that
     re-enters the chosen memo on every poll and on a stack grown to the twin's depth. The fill applies
     `repark.cache.max_bytes` and `max_total_bytes` through the shared `drain_budgeted` (refusals are
-    IllegalArgument, with the old text). Batches pass tighten provenance, conform and the attribute-id strip, and
-    are sorted to the declared order if the fill's plan did not deliver it. `LazyCacheExec` reports unknown
-    statistics, so no count is answered from an empty template.
+    IllegalArgument, with the old text). A fill of several partitions runs one task a partition, with
+    file-stream work stealing off, and keeps the batches in the input's partition order. Batches pass
+    tighten provenance, conform and the attribute-id strip, and are sorted to the declared order if the
+    fill's plan did not deliver it. `LazyCacheExec` reports unknown statistics, so no count is answered
+    from an empty template.
   - `cache_budget::buffer_set_of` counts a filled table's batches with the `MemTable` caches.
   - **ICE-HELD-FRAME-SNAPSHOT-1 unit 2 (2026-11-21): the fill follows the session's commits.** A fill records, for
     each Iceberg table its plan read (the lineage's bound scans at registration, and every scan the fill's memo
@@ -56,5 +58,6 @@ sits at its line ceiling.
     acting frame's memo at their current state (Spark fixes the frame's own plan there). A memo that holds a table
     whose data differs from what the cache would serve reads the lineage under that memo (the pass-through) and
     keeps nothing; one that holds none reads the cache, and `adopt` gives it the fill's tables.
+- `sealed.rs` — `SealedPlanExec`, a leaf that hands a temporary view's planned plan to its reader so that the reader's optimizer cannot enter it; `seal_planned`, which returns a sealed plan as it is, seals a plan that holds a limit, and hands any other plan over with its `CooperativeExec` yield wrappers taken off (unchanged when it has none); the predicate `holds_a_limit` (an operator that reports a fetch, a limit operator, a window top-n, a nested seal); `sealed_inner`; a sealed plan reports inexact statistics. Its tests pin the pass-through, each limit form, nesting, the statistics and the files under a seal.
 
 Up: [../map.md](../map.md).

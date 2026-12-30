@@ -27,7 +27,9 @@ use crate::java_datetime::{
     FormatPlan, compile_java_pattern, parse_wall_or_null, plan_format_column,
 };
 use crate::session_time_zone::{SessionTimeZoneConfig, session_time_zone_from_options};
-use crate::spark_string_timestamp::{StringCastFailure, cast_columnar_strings_to_ltz};
+use crate::spark_string_timestamp::{
+    StringCastFailure, cast_columnar_strings_to_ltz, cast_strings_to_walls,
+};
 use crate::timestamp_type::spark_timestamp_type_from_options;
 
 #[must_use]
@@ -462,6 +464,24 @@ pub(crate) fn ntz_single(
             ))?;
             Ok(ColumnarValue::Array(unlocalize_to_walls(&arrays[0], zone)?))
         }
+    }
+}
+
+pub(crate) fn ntz_fragment_single(
+    input: &ArrayRef,
+    args: &ScalarFunctionArgs,
+    tolerate: bool,
+) -> Result<ColumnarValue> {
+    match input.data_type() {
+        DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View => {
+            let failure = if tolerate {
+                StringCastFailure::Null
+            } else {
+                StringCastFailure::Raise
+            };
+            Ok(ColumnarValue::Array(cast_strings_to_walls(input, failure)?))
+        }
+        _ => ntz_single(input, args, tolerate),
     }
 }
 

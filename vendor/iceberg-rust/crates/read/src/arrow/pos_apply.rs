@@ -46,6 +46,7 @@ pub(super) fn apply_pos_aware_batch(
     deletes: BatchDeleteInputs<'_>,
     residual_predicate: Option<&BoundPredicate>,
     include_deleted: bool,
+    removed: Option<(&ReadMetrics, ReadCounter)>,
 ) -> Result<RecordBatch> {
     let row_count = batch.num_rows();
     let batch_base = *absolute_pos;
@@ -66,7 +67,7 @@ pub(super) fn apply_pos_aware_batch(
     );
     *absolute_pos = absolute_pos.saturating_add(row_count as u64);
     if !include_deleted {
-        let mask = survival_mask(
+        let masks = survival_masks(
             &batch,
             row_count,
             batch_base,
@@ -75,7 +76,10 @@ pub(super) fn apply_pos_aware_batch(
             deletes.eq_delete_predicate,
             deletes.eq_delete_sets,
         )?;
-        return match mask {
+        if let Some((metrics, positional_counter)) = removed {
+            masks.count_removed(row_count, metrics, positional_counter)?;
+        }
+        return match masks.combined()? {
             None => Ok(transformed),
             Some(mask) => filter_record_batch(&transformed, &mask).map_err(|e| {
                 Error::new(
@@ -258,6 +262,59 @@ pub(super) fn selected_groups_start_ordinal(
         .sum()
 }
 
+struct SurvivalMasks {
+    positional: Option<BooleanArray>,
+    residual: Option<BooleanArray>,
+    eq_delete: Option<BooleanArray>,
+}
+
+impl SurvivalMasks {
+    fn combined(self) -> Result<Option<BooleanArray>> {
+        let combined = combine_masks(self.positional, self.residual)?;
+        combine_masks(combined, self.eq_delete)
+    }
+
+    fn count_removed(
+        &self,
+        num_rows: usize,
+        metrics: &ReadMetrics,
+        positional_counter: ReadCounter,
+    ) -> Result<()> {
+        let kept = |mask: Option<&BooleanArray>| mask.map_or(num_rows, BooleanArray::true_count);
+        let after_positional = kept(self.positional.as_ref());
+        let deletes = combine_masks(self.positional.clone(), self.eq_delete.clone())?;
+        let after_deletes = kept(deletes.as_ref());
+        let after_all = kept(combine_masks(deletes, self.residual.clone())?.as_ref());
+        metrics.add_usize(
+            positional_counter,
+            num_rows.saturating_sub(after_positional),
+        );
+        metrics.add_usize(
+            ReadCounter::RowsRemovedEqualityDeletes,
+            after_positional.saturating_sub(after_deletes),
+        );
+        metrics.add_usize(
+            ReadCounter::RowsRemovedResidual,
+            after_deletes.saturating_sub(after_all),
+        );
+        Ok(())
+    }
+}
+
+fn combine_masks(a: Option<BooleanArray>, b: Option<BooleanArray>) -> Result<Option<BooleanArray>> {
+    match (a, b) {
+        (None, None) => Ok(None),
+        (Some(m), None) | (None, Some(m)) => Ok(Some(m)),
+        (Some(x), Some(y)) => Ok(Some(and(&x, &y).map_err(|e| {
+            Error::new(
+                ErrorKind::Unexpected,
+                "Failed to combine merge-on-read delete masks for a data batch",
+            )
+            .with_source(e)
+        })?)),
+    }
+}
+
 pub(super) fn survival_mask(
     batch: &RecordBatch,
     num_rows: usize,
@@ -267,6 +324,27 @@ pub(super) fn survival_mask(
     eq_delete_predicate: Option<&BoundPredicate>,
     eq_delete_sets: Option<&[EqDeleteKeySet]>,
 ) -> Result<Option<BooleanArray>> {
+    survival_masks(
+        batch,
+        num_rows,
+        batch_base,
+        positional_deletes,
+        residual_predicate,
+        eq_delete_predicate,
+        eq_delete_sets,
+    )?
+    .combined()
+}
+
+fn survival_masks(
+    batch: &RecordBatch,
+    num_rows: usize,
+    batch_base: u64,
+    positional_deletes: Option<&Arc<DeleteVector>>,
+    residual_predicate: Option<&BoundPredicate>,
+    eq_delete_predicate: Option<&BoundPredicate>,
+    eq_delete_sets: Option<&[EqDeleteKeySet]>,
+) -> Result<SurvivalMasks> {
     let positional_mask: Option<BooleanArray> = match positional_deletes {
         Some(deletes) => {
             if deletes.is_empty() {
@@ -295,22 +373,11 @@ pub(super) fn survival_mask(
 
     let eq_delete_mask = eq_delete_keep_mask(batch, num_rows, eq_delete_predicate, eq_delete_sets)?;
 
-    let combine =
-        |a: Option<BooleanArray>, b: Option<BooleanArray>| -> Result<Option<BooleanArray>> {
-            match (a, b) {
-                (None, None) => Ok(None),
-                (Some(m), None) | (None, Some(m)) => Ok(Some(m)),
-                (Some(x), Some(y)) => Ok(Some(and(&x, &y).map_err(|e| {
-                    Error::new(
-                        ErrorKind::Unexpected,
-                        "Failed to combine merge-on-read delete masks for a data batch",
-                    )
-                    .with_source(e)
-                })?)),
-            }
-        };
-    let combined = combine(positional_mask, residual_mask)?;
-    combine(combined, eq_delete_mask)
+    Ok(SurvivalMasks {
+        positional: positional_mask,
+        residual: residual_mask,
+        eq_delete: eq_delete_mask,
+    })
 }
 
 pub(super) fn eq_delete_keep_mask(
@@ -381,7 +448,7 @@ mod test {
         selected_groups_start_ordinal,
     };
     use crate::arrow::equality_delete_set::EqDeleteKeySet;
-    use crate::arrow::read_metrics::ReadMetrics;
+    use crate::arrow::read_metrics::{ReadCounter, ReadMetrics};
     use crate::arrow::record_batch_transformer::RecordBatchTransformerBuilder;
 
     fn id_field_with_id() -> Field {
@@ -629,6 +696,7 @@ mod test {
             },
             None,
             true,
+            None,
         )
         .expect("include_deleted pos-aware apply succeeds");
         assert_eq!(out.num_rows(), 3);
@@ -638,5 +706,53 @@ mod test {
             (30, false)
         ]);
         assert_eq!(absolute_pos, 3);
+    }
+
+    #[test]
+    fn pos_aware_counts_each_removed_row_once_by_what_removed_it_first() {
+        let batch = batch_without_deleted(vec![10, 20, 30, 40, 50, 60]);
+        let mut transformer = RecordBatchTransformerBuilder::new(snapshot_schema(), &[1]).build();
+        let deletes = Arc::new(DeleteVector::new(RoaringTreemap::from_iter([0, 1])));
+        let set = EqDeleteKeySet::try_build(
+            vec![(1, "id".to_string(), PrimitiveType::Long)],
+            vec![vec![Some(Datum::long(20))], vec![Some(Datum::long(50))]],
+        )
+        .expect("eq-delete key set builds");
+        let residual = Reference::new("id")
+            .greater_than(Datum::long(30))
+            .bind(snapshot_schema(), false)
+            .expect("residual binds");
+        for counter in [
+            ReadCounter::RowsRemovedPositionDeletes,
+            ReadCounter::RowsRemovedDeletionVectors,
+        ] {
+            let metrics = ReadMetrics::default();
+            let mut absolute_pos = 0;
+            let out = apply_pos_aware_batch(
+                batch.clone(),
+                &mut transformer,
+                &mut absolute_pos,
+                BatchDeleteInputs {
+                    positional_deletes: Some(&deletes),
+                    eq_delete_predicate: None,
+                    eq_delete_sets: Some(std::slice::from_ref(&set)),
+                },
+                Some(&residual),
+                false,
+                Some((&metrics, counter)),
+            )
+            .expect("pos-aware apply succeeds");
+            assert_eq!(id_list(&out), vec![40, 60]);
+            assert_eq!(metrics.get(counter), 2, "{counter:?}");
+            assert_eq!(metrics.get(ReadCounter::RowsRemovedEqualityDeletes), 1);
+            assert_eq!(metrics.get(ReadCounter::RowsRemovedResidual), 1);
+            assert_eq!(
+                metrics.sum(&[
+                    ReadCounter::RowsRemovedPositionDeletes,
+                    ReadCounter::RowsRemovedDeletionVectors,
+                ]),
+                2
+            );
+        }
     }
 }

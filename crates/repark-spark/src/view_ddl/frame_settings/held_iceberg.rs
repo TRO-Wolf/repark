@@ -172,7 +172,7 @@ fn decide(bound: &Binding, key: &str, memo: Option<&ReaderParseMemo>) -> Decided
     if let Some(held) = memo.and_then(|memo| memo.held_table(key)) {
         return Decided::Live(held);
     }
-    match bound.current() {
+    match bound.current_in_statement() {
         Some(TableState::Live(table)) => {
             if let Some(memo) = memo {
                 memo.hold_table(key, table.clone());
@@ -387,7 +387,10 @@ impl TableProvider for HeldView {
         filters: &[Expr],
         limit: Option<usize>,
     ) -> Result<Arc<dyn ExecutionPlan>> {
-        self.view.scan(state, projection, filters, limit).await
+        self.view
+            .scan(state, projection, filters, limit)
+            .await
+            .map(repark_core::seal_planned)
     }
 }
 

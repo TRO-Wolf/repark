@@ -152,7 +152,7 @@ impl TableProvider for IcebergStaticTableProvider {
         state: &dyn Session,
         projection: Option<&Vec<usize>>,
         filters: &[Expr],
-        limit: Option<usize>,
+        _limit: Option<usize>,
     ) -> DFResult<Arc<dyn ExecutionPlan>> {
         let mut knobs = crate::physical_plan::scan::scan_knobs_from_context(&state.task_ctx());
         knobs.uuid_as_string = self.uuid_as_string;
@@ -171,7 +171,7 @@ impl TableProvider for IcebergStaticTableProvider {
                 self.schema.clone(),
                 projection,
                 filters,
-                limit,
+                None,
                 knobs,
             )
             .await?,

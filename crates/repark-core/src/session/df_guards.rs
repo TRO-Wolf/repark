@@ -20,6 +20,7 @@ pub(crate) mod attr_id;
 pub(crate) mod attr_lineage;
 pub mod case_bind;
 mod cast_shield;
+mod distinct_window;
 pub use cast_shield::cast_shield_udf;
 mod constant_keys;
 pub(crate) mod duplicate_names;
@@ -238,12 +239,14 @@ pub(super) fn finish_session_build(
     context.add_analyzer_rule(Arc::new(xor::PreserveXor));
     signed_zero::install_literal_seat(context, extension.signed_zero_policy());
     context.add_analyzer_rule(Arc::new(cast_shield::CastShieldRule));
+    context.add_analyzer_rule(Arc::new(window_rescan::RefillingFrameReScan));
     context.add_analyzer_rule(scalar_nullable::analyzer_rule());
 }
 
 pub(super) fn analyzer_rules_with_df_54_1_rule_guards()
 -> DataFusionResult<Vec<Arc<dyn AnalyzerRule + Send + Sync>>> {
     let rules = window_rescan::analyzer_rules_with_sliding_rescan();
+    let rules = distinct_window::insert_before_sliding_rescan(rules)?;
     let rules = struct_setop::insert_struct_setop_after_coercion(rules)?;
     crate::pre_execute::insert_multiset_set_operations(rules)
 }

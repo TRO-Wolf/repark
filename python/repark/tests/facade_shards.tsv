@@ -169,6 +169,9 @@ python/repark/tests/functions/test_sem3_string_idx.py	3	0.072
 python/repark/tests/functions/test_sem4_regex_group_index_message.py	4	0.083
 python/repark/tests/functions/test_sem6_substr_zero_width_null.py	7	0.116
 python/repark/tests/functions/test_sliding_avg_parity.py	1	0.040
+python/repark/tests/functions/test_spark_moving_float_state_1.py	8	0
+python/repark/tests/functions/test_spark_moving_float_state_2.py	7	0
+python/repark/tests/functions/test_spark_range_frame_gap_1.py	8	0
 python/repark/tests/functions/test_sql_explode_1.py	3	8.271
 python/repark/tests/functions/test_ta.py	1	1.353
 python/repark/tests/functions/test_ta_series.py	1	1.834
@@ -178,6 +181,7 @@ python/repark/tests/functions/test_ta_with_indicators.py	7	0.345
 python/repark/tests/functions/test_two_door_kernel_parity.py	9	0.097
 python/repark/tests/functions/test_unresolved_routine_1.py	8	0.332
 python/repark/tests/functions/test_win_slide_1.py	2	3.556
+python/repark/tests/functions/test_window_distinct_1.py	7	0
 python/repark/tests/functions/test_window_parity.py	2	1.077
 python/repark/tests/iceberg/held_frame/test_ice_held_frame_snapshot_1.py	3	4.349
 python/repark/tests/iceberg/held_frame/test_ice_held_frame_snapshot_1_cache_levels.py	9	1.629
@@ -293,6 +297,7 @@ python/repark/tests/iceberg/test_v3_statement_coverage.py	9	4.362
 python/repark/tests/iceberg/test_v3_upgrade.py	7	0.153
 python/repark/tests/iceberg/test_v3e3_fixtures.py	2	0.233
 python/repark/tests/iceberg/test_v3e4_refs_time_travel.py	3	0.139
+python/repark/tests/iceberg/test_view_read_same_bytes_1.py	7	4.140
 python/repark/tests/iceberg/test_zero_partition_merge_1.py	2	29.123
 python/repark/tests/io/test_applyinpandas.py	1	0.633
 python/repark/tests/io/test_applyinpandas_oracle.py	7	0.000
@@ -393,7 +398,10 @@ python/repark/tests/parity/test_pr_245_revalidation.py	8	0.069
 python/repark/tests/parity/test_pyspark_compat_smoke.py	7	0.000
 python/repark/tests/parity/test_stale_append_harness.py	6	0.274
 python/repark/tests/parity/test_stand_in_assumptions_cleanup.py	5	0.009
+python/repark/tests/parity/test_stand_in_assumptions_entry.py	8	0
 python/repark/tests/parity/test_stand_in_assumptions_local.py	7	6.061
+python/repark/tests/parity/test_stand_in_assumptions_masks.py	8	0
+python/repark/tests/parity/test_stand_in_assumptions_reads.py	8	0
 python/repark/tests/parity/test_v3_acceptance_local.py	5	0.510
 python/repark/tests/perf/test_cache_persist.py	8	1.222
 python/repark/tests/perf/test_dynflatten_bed_gate.py	2	0.074
@@ -447,6 +455,7 @@ python/repark/tests/resolution/test_case_insensitive_conform.py	1	0.106
 python/repark/tests/resolution/test_casesens_1.py	5	3.837
 python/repark/tests/resolution/test_casesens_2.py	5	0.986
 python/repark/tests/resolution/test_cs2p1_alias_qualifier.py	6	0.597
+python/repark/tests/resolution/test_dataframe_alias_session_names.py	7	4.600
 python/repark/tests/resolution/test_fa_5_duplicate_csv.py	4	1.022
 python/repark/tests/resolution/test_perf_attr_stamp_2_o1.py	4	0.863
 python/repark/tests/resolution/test_stamp_2_r5p6_1.py	6	1.352
@@ -535,14 +544,20 @@ python/repark/tests/sql/test_struct_compare_by_position_1.py	6	22.657
 python/repark/tests/sql/test_struct_compare_seat_family_1.py	6	33.250
 python/repark/tests/sql/test_struct_setop_reorder_refusal_1.py	3	31.950
 python/repark/tests/sql/test_struct_setop_type_family_1.py	5	10.906
+python/repark/tests/sql/test_temp_view_keeps_limit_1.py	4	15.000
 python/repark/tests/sql/test_three_valued_logic_parity.py	6	0.105
 python/repark/tests/sql/test_try_cast_nonnull_field_1.py	2	4.361
 python/repark/tests/timestamps/test_cast_ts_string_1.py	9	10.460
 python/repark/tests/timestamps/test_current_date_session_zone_1.py	6	0.402
 python/repark/tests/timestamps/test_date_part_session_zone_1.py	2	7.789
 python/repark/tests/timestamps/test_date_string_parse_1.py	9	4.137
+python/repark/tests/timestamps/test_date_timestamp_class_1.py	8	0
+python/repark/tests/timestamps/test_date_timestamp_class_1_named.py	8	0
+python/repark/tests/timestamps/test_date_timestamp_class_store_1.py	8	0
 python/repark/tests/timestamps/test_datetime_pattern_parse_1.py	5	4.271
 python/repark/tests/timestamps/test_extract_field_aliases_1.py	6	95.631
+python/repark/tests/timestamps/test_fexpr_ntz_cast_date_1.py	8	0
+python/repark/tests/timestamps/test_fexpr_ntz_cast_store_1.py	8	0
 python/repark/tests/timestamps/test_ice_ntz_nested_refuse_1.py	4	7.425
 python/repark/tests/timestamps/test_ice_tsns_coercion_1.py	7	1.246
 python/repark/tests/timestamps/test_ice_tsns_floor_doors_1.py	2	255.336
@@ -554,6 +569,7 @@ python/repark/tests/timestamps/test_ice_tstzns_wall_1.py	7	34.222
 python/repark/tests/timestamps/test_lit_naive_datetime_1.py	3	3.489
 python/repark/tests/timestamps/test_ltz_stacked_sign_1.py	6	0.559
 python/repark/tests/timestamps/test_ltz_store_int_1.py	8	0.294
+python/repark/tests/timestamps/test_nested_date_timestamp_1.py	8	0
 python/repark/tests/timestamps/test_ns_truthup_1.py	1	0.693
 python/repark/tests/timestamps/test_ntz_1.py	5	1.805
 python/repark/tests/timestamps/test_ntz_7_verify.py	9	0.073
@@ -690,6 +706,9 @@ python/repark/tests/writes/test_merge_insert_scope.py	7	0.244
 python/repark/tests/writes/test_merge_into.py	5	0.875
 python/repark/tests/writes/test_merge_scan_prune_semantics.py	7	0.507
 python/repark/tests/writes/test_merge_semantics_audit.py	1	0.422
+python/repark/tests/writes/test_merge_source_null_order_1.py	8	0
+python/repark/tests/writes/test_merge_source_once.py	8	82.065
+python/repark/tests/writes/test_merge_source_pinned.py	4	79.567
 python/repark/tests/writes/test_merge_store_assign.py	8	0.514
 python/repark/tests/writes/test_mw9_delete_granularity.py	6	0.146
 python/repark/tests/writes/test_native_dataframe_write_silent_1.py	9	133.135
@@ -703,6 +722,8 @@ python/repark/tests/writes/test_profiles1_table_properties.py	2	0.308
 python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py	4	1.703
 python/repark/tests/writes/test_repark_sql_update_subquery_where_1_spark_door.py	6	0.803
 python/repark/tests/writes/test_signed_zero_update_in_list_1.py	3	8.146
+python/repark/tests/writes/test_spark_door_error_text_1.py	8	0
+python/repark/tests/writes/test_spark_door_null_placement_1.py	8	0
 python/repark/tests/writes/test_standard_grouping_keys.py	4	9.144
 python/repark/tests/writes/test_store_string_assign_1.py	8	46.523
 python/repark/tests/writes/test_store_string_assign_1_part2.py	3	3.745

@@ -20,6 +20,7 @@ nulls on cancellation and uses DataFusion coercion for mixed integer widths.
   Design note:
   [../map.md](../map.md); pins `../tests/window_rescan.rs`,
   `python/repark/tests/functions/test_win_slide_1.py`.
+- [window_rescan_tests.rs](window_rescan_tests.rs) — unit tests of `window_rescan.rs`: RANGE frames that refill, and restarts.
 - `attr_id.rs` — **ATTR-ID-1 S1 (2026-09-30):** attribute identity as a function of the plan.
   Every plan output field carries one attribute id in its metadata under
   `repark.attr`; design and rulings in the ledger,

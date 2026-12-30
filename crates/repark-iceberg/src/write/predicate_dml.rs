@@ -217,8 +217,7 @@ pub async fn execute_predicate_dml(
     if spec.assignments.is_some() {
         return execute_identity_update(ctx, catalog, spec).await;
     }
-    let table = catalog
-        .load_table(&spec.target)
+    let table = crate::catalog::session_tables::load_written(catalog, &spec.target)
         .await
         .map_err(iceberg_err)?;
     crate::write::refuse_encrypted_table(&table)?;
@@ -295,8 +294,7 @@ async fn execute_identity_update(
     let assignments = spec.assignments.as_ref().ok_or_else(|| {
         DataFusionError::Internal("execute_identity_update requires SET assignments".to_string())
     })?;
-    let table = catalog
-        .load_table(&spec.target)
+    let table = crate::catalog::session_tables::load_written(catalog, &spec.target)
         .await
         .map_err(iceberg_err)?;
     crate::write::refuse_encrypted_table(&table)?;

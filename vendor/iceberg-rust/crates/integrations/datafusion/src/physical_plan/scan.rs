@@ -448,7 +448,7 @@ impl ExecutionPlan for IcebergTableScan {
                 partition,
             );
             if let Some(cap) = self.limit.filter(|_| n > 1) {
-                let gated = GatedStream::new(clocked, self.lead.join(), read_metrics, cap);
+                let gated = GatedStream::new(clocked, self.lead.join(&context), read_metrics, cap);
                 return Ok(Box::pin(RecordBatchStreamAdapter::new(
                     self.schema(),
                     gated,

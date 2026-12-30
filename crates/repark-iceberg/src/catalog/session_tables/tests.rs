@@ -733,3 +733,42 @@ async fn a_key_added_or_removed_by_a_same_session_commit_reaches_the_map_as_a_fr
         .await
         .expect("an unkeyed table commits");
 }
+
+#[test]
+fn a_limit_passes_the_held_conform_node_to_the_scan_below_it() {
+    use datafusion::arrow::array::Int32Array;
+    use datafusion::arrow::datatypes::{DataType, Field, Schema as ArrowSchema};
+    use datafusion::arrow::record_batch::RecordBatch;
+    use datafusion::config::ConfigOptions;
+    use datafusion::datasource::memory::MemorySourceConfig;
+    use datafusion::physical_optimizer::PhysicalOptimizerRule;
+    use datafusion::physical_optimizer::limit_pushdown::LimitPushdown;
+    use datafusion::physical_plan::ExecutionPlan;
+    use datafusion::physical_plan::limit::GlobalLimitExec;
+
+    let source_schema = Arc::new(ArrowSchema::new(vec![Field::new(
+        "id",
+        DataType::Int32,
+        false,
+    )]));
+    let batch = RecordBatch::try_new(
+        Arc::clone(&source_schema),
+        vec![Arc::new(Int32Array::from(vec![1, 2, 3, 4]))],
+    )
+    .expect("batch");
+    let source = MemorySourceConfig::try_new_exec(&[vec![batch]], source_schema, None)
+        .expect("memory source");
+    let held = Arc::new(ArrowSchema::new(vec![
+        Field::new("id", DataType::Int32, false)
+            .with_metadata(HashMap::from([("held".to_string(), "yes".to_string())])),
+    ]));
+    let plan: Arc<dyn ExecutionPlan> =
+        Arc::new(GlobalLimitExec::new(conformed(source, held), 0, Some(2)));
+    let optimized = LimitPushdown::new()
+        .optimize(plan, &ConfigOptions::new())
+        .expect("limit pushdown");
+    assert_eq!(optimized.name(), "HeldIcebergConformExec");
+    let below = optimized.children();
+    assert_eq!(below.len(), 1);
+    assert_eq!(below[0].fetch(), Some(2));
+}

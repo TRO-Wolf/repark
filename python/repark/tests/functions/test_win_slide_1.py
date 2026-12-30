@@ -290,11 +290,6 @@ FLOAT_CANCEL_ROWS: Final[tuple[tuple[Any, ...], ...]] = (
 
 CANCEL_FRAME: Final[str] = "ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW"
 
-REPARK_CANCEL_GOLDEN: Final[dict[str, tuple[Any, ...]]] = {
-    "sum": (1e16, 1e16, 0.0, 1e16, 1e16, 0.0),
-    "avg": (1e16, 5000000000000000.0, 0.0, 5000000000000000.0, 5000000000000000.0, 0.0),
-}
-
 SPARK_CANCEL_GOLDEN: Final[dict[str, tuple[Any, ...]]] = {
     "sum": (1e16, 1e16, 2.0, 1e16, 1e16, 2.0),
     "avg": (1e16, 5000000000000000.0, 1.0, 5000000000000000.0, 5000000000000000.0, 1.0),
@@ -618,17 +613,14 @@ def test_live_spark_reproduces_the_frame_shape_pins(spark_engine) -> None:
 
 
 @pytest.mark.parametrize("aggregate", ["sum", "avg"])
-def test_sliding_sum_and_avg_retract_where_spark_rescans(repark_engine, aggregate) -> None:
-    """WIN-SLIDE-FLOAT-1: repark's retracting sum/avg lose a summand Spark's re-scan keeps."""
+def test_a_moving_sum_and_avg_keep_the_summand_spark_keeps(repark_engine, aggregate) -> None:
     _cancel_fixture(repark_engine).createOrReplaceTempView("win_slide_1_cancel")
     rows = _sql_window_values(repark_engine, "win_slide_1_cancel", f"{aggregate}(v)", CANCEL_FRAME)
-    assert _rows_same(rows, REPARK_CANCEL_GOLDEN[aggregate], aggregate)
-    assert not _rows_same(rows, SPARK_CANCEL_GOLDEN[aggregate], aggregate)
+    assert tuple(rows) == SPARK_CANCEL_GOLDEN[aggregate]
 
 
 @pytest.mark.parametrize("aggregate", sorted(CANCEL_EQUAL_EXPRESSIONS))
 def test_the_cancellation_fixture_is_spark_equal_off_the_sum_path(repark_engine, aggregate) -> None:
-    """WIN-SLIDE-FLOAT-1 control: the divergence is the running-sum path, not the frame."""
     _cancel_fixture(repark_engine).createOrReplaceTempView("win_slide_1_cancel")
     rows = _sql_window_values(
         repark_engine, "win_slide_1_cancel", CANCEL_EQUAL_EXPRESSIONS[aggregate], CANCEL_FRAME
@@ -640,7 +632,6 @@ def test_the_cancellation_fixture_is_spark_equal_off_the_sum_path(repark_engine,
 def test_the_variance_family_drifts_within_one_ulp_on_the_cancellation_fixture(
     repark_engine, aggregate
 ) -> None:
-    """WIN-SLIDE-FLOAT-1 control: var/regr retract too, but bounded, not answer-destroying."""
     _cancel_fixture(repark_engine).createOrReplaceTempView("win_slide_1_cancel")
     rows = _sql_window_values(
         repark_engine,

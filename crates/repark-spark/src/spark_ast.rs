@@ -12,10 +12,7 @@ use datafusion::logical_expr::{Cast, Expr as DataFusionExpr, ExprSchemable, Logi
 use datafusion::optimizer::AnalyzerRule;
 use datafusion::prelude::{DataFrame, SessionContext};
 use datafusion::sql::parser::{ResetStatement, Statement as DfStatement};
-use datafusion::sql::sqlparser::ast::{
-    DataType, Expr, NamedWindowExpr, OrderByExpr, OrderByKind, Query, SetExpr, Statement, VisitMut,
-    VisitorMut, WindowType,
-};
+use datafusion::sql::sqlparser::ast::{DataType, Expr, Statement, VisitMut, VisitorMut};
 
 use crate::void_type::refuse_insert_void_values;
 use crate::{local_fs_ddl, window_range};
@@ -152,7 +149,6 @@ pub(crate) fn apply_pregate_rewrites_after_identity_dml(
         }
     };
     run(crate::refuse_dml_subquery_predicate_in_statement(statement))?;
-    apply_spark_order_by_defaults(statement);
     run(crate::time_window::wrap_time_window_grouping(statement).map(|_| ()))?;
     let mut sort_rewrite_fired = false;
     if allow_sort_rewrite && case_insensitive {
@@ -204,6 +200,9 @@ async fn execute_passthrough_inner(
     crate::collation::refuse_type_position_collation_in_sql(sql)?;
     let mut statement = Box::new(state.sql_to_statement(sql, &dialect)?);
     repark_iceberg::write::statement_writes::refuse_wrapped_write(&statement)?;
+    if let DfStatement::Statement(inner) = statement.as_mut() {
+        apply_pregate_rewrites_before_identity_dml(sql, inner, PregateStrictness::Strict)?;
+    }
     let mut may_have_bare_range_bound = false;
     let mut insert_columns: Option<Vec<String>> = None;
     let mut preloaded: Option<Box<iceberg::table::Table>> = None;
@@ -211,7 +210,6 @@ async fn execute_passthrough_inner(
     let mut values_seat = false;
     match statement.as_mut() {
         DfStatement::Statement(inner) => {
-            apply_pregate_rewrites_before_identity_dml(sql, inner, PregateStrictness::Strict)?;
             if let Some(done) = try_execute_identity_dml(ctx, catalogs, inner).await? {
                 return Ok(done);
             }
@@ -252,6 +250,7 @@ async fn execute_passthrough_inner(
     if crate::values_marker::session_marks_values(&state) {
         crate::values_marker::mark_df_statement(statement.as_mut());
     }
+    crate::extension::place_declared_file_order(&mut state, &statement);
     let plan = crate::insert_values_source::plan_values_insert(
         &state,
         *statement,
@@ -259,6 +258,7 @@ async fn execute_passthrough_inner(
         values_seat,
     )
     .await?;
+    crate::extension::refuse_null_ordering_change(&state, &plan)?;
     crate::router::door_tag::record_planned_update(ctx, &plan);
     // G5b: a unit-less RANGE offset over datetime is Spark refusal or DAYS, never silent MONTHS.
     let plan = if may_have_bare_range_bound {
@@ -556,7 +556,6 @@ async fn conform_temporal_range_frames(
     }
 }
 
-/// Re-parse, re-apply Spark ORDER BY defaults + R1 quoting, run `rewrite`, re-plan.
 async fn restate_range_frames_and_replan(
     state: &SessionState,
     sql: &str,
@@ -565,7 +564,6 @@ async fn restate_range_frames_and_replan(
 ) -> Result<LogicalPlan> {
     let mut restated = state.sql_to_statement(sql, dialect)?;
     if let DfStatement::Statement(inner) = &mut restated {
-        apply_spark_order_by_defaults(inner);
         // Keep the BINARY→BYTEA rewrite in lockstep: this re-parse starts from the original SQL.
         rewrite_binary_casts(inner);
         crate::bare_unit::rewrite_bare_datetime_units(inner)?;
@@ -583,64 +581,6 @@ async fn restate_range_frames_and_replan(
         crate::spark_door_case_insensitive(state.config().options()),
     )
     .await
-}
-
-/// Inject Spark null-placement defaults into every ORDER BY whose placement is unspecified.
-pub(crate) fn apply_spark_order_by_defaults(statement: &mut Statement) {
-    let mut visitor = OrderByDefaults;
-    // The visitor's Break type is uninhabited — traversal always completes.
-    let _ = statement.visit(&mut visitor);
-}
-
-/// The visitor covers query-level ORDER BY, named WINDOW clauses, and inline OVER ORDER BY.
-struct OrderByDefaults;
-
-impl VisitorMut for OrderByDefaults {
-    type Break = std::convert::Infallible;
-
-    fn post_visit_query(&mut self, query: &mut Query) -> ControlFlow<Self::Break> {
-        if let Some(order_by) = &mut query.order_by
-            && let OrderByKind::Expressions(expressions) = &mut order_by.kind
-        {
-            expressions.iter_mut().for_each(apply_default);
-        }
-        apply_to_set_expr(&mut query.body);
-        ControlFlow::Continue(())
-    }
-
-    fn post_visit_expr(&mut self, expr: &mut Expr) -> ControlFlow<Self::Break> {
-        if let Expr::Function(function) = expr
-            && let Some(WindowType::WindowSpec(spec)) = &mut function.over
-        {
-            spec.order_by.iter_mut().for_each(apply_default);
-        }
-        ControlFlow::Continue(())
-    }
-}
-
-/// Fix the named `WINDOW w AS (…)` clauses of the `SELECT` nodes in a query body.
-fn apply_to_set_expr(body: &mut SetExpr) {
-    match body {
-        SetExpr::Select(select) => {
-            for window in &mut select.named_window {
-                if let NamedWindowExpr::WindowSpec(spec) = &mut window.1 {
-                    spec.order_by.iter_mut().for_each(apply_default);
-                }
-            }
-        }
-        SetExpr::SetOperation { left, right, .. } => {
-            apply_to_set_expr(left);
-            apply_to_set_expr(right);
-        }
-        _ => {}
-    }
-}
-
-/// Spark's default: ascending → NULLS FIRST, descending → NULLS LAST.
-fn apply_default(order_by: &mut OrderByExpr) {
-    if order_by.options.nulls_first.is_none() {
-        order_by.options.nulls_first = Some(order_by.options.asc.unwrap_or(true));
-    }
 }
 
 /// Rewrite every `CAST` / `TRY_CAST` / `::BINARY` target to `BYTEA`.
@@ -672,7 +612,7 @@ mod tests {
 
     use datafusion::arrow::array::{Array, BinaryArray, Int32Array, RecordBatch, UInt64Array};
     use datafusion::arrow::datatypes::{DataType, Field, Schema};
-    use datafusion::prelude::SessionContext;
+    use datafusion::prelude::{SessionConfig, SessionContext};
 
     use repark_core::CatalogRegistry;
 
@@ -680,7 +620,9 @@ mod tests {
 
     /// A context whose `v` table carries.
     fn ctx() -> (SessionContext, CatalogRegistry) {
-        let ctx = SessionContext::new();
+        let ctx = SessionContext::new_with_config(crate::extension::apply_spark_null_ordering(
+            SessionConfig::new(),
+        ));
         for rule in repark_functions::analyzer_rules() {
             ctx.add_analyzer_rule(rule);
         }
@@ -737,7 +679,6 @@ mod tests {
         );
     }
 
-    /// An explicit NULLS FIRST / NULLS LAST always wins over the injected default.
     #[tokio::test]
     async fn explicit_null_placement_is_honoured() {
         let (ctx, catalogs) = ctx();

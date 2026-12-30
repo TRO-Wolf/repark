@@ -93,7 +93,7 @@ use arrow_array::cast::AsArray;
 use arrow_array::types::{Decimal128Type, TimestampNanosecondType};
 use arrow_array::{
     Array, ArrayRef, BinaryArray, Decimal128Array, Int64Array, NullArray, RecordBatch,
-    Time64MicrosecondArray, TimestampMicrosecondArray,
+    RecordBatchOptions, Time64MicrosecondArray, TimestampMicrosecondArray,
 };
 use arrow_schema::{DataType, Schema as ArrowSchema, TimeUnit};
 use bytes::Bytes;
@@ -377,7 +377,12 @@ impl ProjectionPlan {
             arrays.push(array);
         }
 
-        RecordBatch::try_new(arrow_schema.clone(), arrays).map_err(|e| {
+        RecordBatch::try_new_with_options(
+            arrow_schema.clone(),
+            arrays,
+            &RecordBatchOptions::new().with_row_count(Some(num_rows)),
+        )
+        .map_err(|e| {
             Error::new(
                 ErrorKind::DataInvalid,
                 "Failed to assemble Arrow RecordBatch from decoded ORC columns",

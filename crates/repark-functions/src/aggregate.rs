@@ -73,6 +73,11 @@ pub fn sum_udaf() -> Arc<AggregateUDF> {
     spark_sum::sum_udaf()
 }
 
+#[must_use]
+pub fn collect_set_udaf() -> Arc<AggregateUDF> {
+    datafusion_spark::function::aggregate::collect_set()
+}
+
 /// Spark `try_avg` — decimal overflow yields NULL; interval input refuses (FNP-11).
 #[must_use]
 pub fn try_avg_udaf() -> Arc<AggregateUDF> {

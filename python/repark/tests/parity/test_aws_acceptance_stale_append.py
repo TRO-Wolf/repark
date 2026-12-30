@@ -73,13 +73,52 @@ VISIBILITY_READS = ("same_session", "same_session_after_refresh", "new_session")
 HEAD_CHARS = 300
 TABLE_HEAD_CHARS = 120
 PY4J_PREAMBLE = "An error occurred while calling"
+ARN_COLON = r"(?::|%(?:25)*3A)"
+KEY_ID_HEADS = "AKIA|ASIA|AIDA|AGPA|ANPA|ANVA|APKA|ABIA|ACCA|AIPA"
+CREDENTIAL_ENV = (
+    ("AWS_ACCESS_KEY_ID", "<access-key-id>"),
+    ("AWS_SECRET_ACCESS_KEY", "<secret>"),
+    ("AWS_SESSION_TOKEN", "<token>"),
+)
+CREDENTIAL_MIN = 16
 MASKS: tuple[tuple[re.Pattern[str], str], ...] = (
     (
-        re.compile(r"arn(?::|%3A)aws[a-z-]*(?::|%3A)([a-z0-9-]+)(?::|%3A)[^\s'\"]*", re.IGNORECASE),
+        re.compile(
+            rf"arn{ARN_COLON}aws[a-z-]*{ARN_COLON}([a-z0-9-]+){ARN_COLON}[^\s'\"]*", re.IGNORECASE
+        ),
         r"<\1-arn>",
     ),
     (re.compile(r"assumed-role/[^\s'\"]+"), "assumed-role/<role>"),
-    (re.compile(r"\bAROA[A-Z0-9]{12,}(?::[^\s'\"]+)?"), "<role-id>"),
+    (re.compile(r"(?<![\w-])role/[\w+=,.@/-]+"), "role/<role>"),
+    (re.compile(r"(?<![A-Za-z0-9])AROA[A-Z0-9]{12,}(?::[^\s'\"]+)?"), "<role-id>"),
+    (
+        re.compile(rf"(?<![A-Za-z0-9])(?:{KEY_ID_HEADS})[A-Z0-9]{{16,}}(?![A-Za-z0-9])"),
+        "<access-key-id>",
+    ),
+    (
+        re.compile(r"(x-amz-security-token\s*[:=]\s*)[^\s'\"&,;]+", re.IGNORECASE),
+        r"\1<token>",
+    ),
+    (
+        re.compile(
+            r"((?:aws_)?session_?token\\?[\"']?\s*[:=]\s*\\?[\"']?)[^\s'\"&,;\\]+", re.IGNORECASE
+        ),
+        r"\1<token>",
+    ),
+    (
+        re.compile(
+            r"((?:aws_)?secret_?access_?key\\?[\"']?\s*[:=]\s*\\?[\"']?)[^\s'\"&,;\\]+",
+            re.IGNORECASE,
+        ),
+        r"\1<secret>",
+    ),
+    (
+        re.compile(
+            r"(?<![A-Za-z0-9+/=])(?=[A-Za-z0-9+/]*[0-9])(?=[A-Za-z0-9+/]*[A-Z])"
+            r"(?=[A-Za-z0-9+/]*[a-z])[A-Za-z0-9+/]{100,}={0,2}"
+        ),
+        "<token>",
+    ),
     (
         re.compile(
             r"(?<![\w.-])[a-z0-9][a-z0-9.-]*(\.s3(?:express)?[.-](?:[a-z0-9-]+\.)*amazonaws\.com)"
@@ -99,6 +138,8 @@ MASKS: tuple[tuple[re.Pattern[str], str], ...] = (
     ),
     (re.compile(r"\b(s3a?)://[^/\s'\"]+"), r"\1://<bucket>"),
     (re.compile(r"(\(Bucket:\s*)[^)\s'\"]+"), r"\1<bucket>"),
+    (re.compile(r"(?<!\d)\d{12}(?!\d)"), "<ACCOUNT>"),
+    (re.compile(r"(?<![\d-])\d{4}-\d{4}-\d{4}(?![\d-])"), "<ACCOUNT>"),
 )
 
 MEASURES = pytest.mark.skipif(
@@ -177,6 +218,10 @@ def table_names(target: Target, cell: Cell, engine: str) -> tuple[str, str]:
 
 
 def masked(text: str) -> str:
+    for name, label in CREDENTIAL_ENV:
+        value = os.environ.get(name, "")
+        if len(value) >= CREDENTIAL_MIN:
+            text = text.replace(value, label)
     for pattern, replacement in MASKS:
         text = pattern.sub(replacement, text)
     return mask_account_ids(text)

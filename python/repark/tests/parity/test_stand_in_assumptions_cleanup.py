@@ -9,7 +9,14 @@ from typing import Any
 
 import pytest
 from _acceptance import ACCEPTANCE_NAMESPACE, LEG_ENV, RUN_ATTEMPT_ENV, RUN_ID_ENV, run_table_prefix
-from test_aws_acceptance_stand_in_assumptions import NAMES, leg_tables, written
+from test_aws_acceptance_stand_in_assumptions import (
+    CELLS,
+    NAMES,
+    TOKENS_STEM,
+    VERSIONS_STEM,
+    leg_tables,
+    written,
+)
 
 SCRIPT = Path(__file__).resolve().parents[4] / "scripts" / "aws_acceptance_cleanup.py"
 WAREHOUSE = "s3://example-scratch/wh"
@@ -119,7 +126,18 @@ def environment(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_every_name_the_leg_can_create_carries_its_run_prefix_for_the_cleanup() -> None:
     prefix = run_table_prefix(RUN)
     ours = leg_tables(prefix)
-    assert len(ours["s3tables"]) == len(NAMES) + 1
+    assert len(ours["s3tables"]) == len(NAMES) + 2
+    assert ours["glue"][1:] == [f"{prefix}{VERSIONS_STEM}"]
+    assert ours["s3tables"][-1] == f"{prefix}{TOKENS_STEM}"
+    assert {cell.name for cell in CELLS} == {
+        "names",
+        "drop",
+        "capitals",
+        "versions",
+        "tokens",
+        "refused",
+        "absent",
+    }
     leads = {written(name, prefix)[0] for name in NAMES}
     assert {"_", "7", "t"} == leads
     for name in every_spelling([*ours["s3tables"], *ours["glue"]]):
