@@ -450,6 +450,7 @@ python/repark/tests/resolution/test_case_insensitive_conform.py	1	0.106
 python/repark/tests/resolution/test_casesens_1.py	5	3.837
 python/repark/tests/resolution/test_casesens_2.py	5	0.986
 python/repark/tests/resolution/test_cs2p1_alias_qualifier.py	6	0.597
+python/repark/tests/resolution/test_dataframe_alias_session_names.py	7	4.600
 python/repark/tests/resolution/test_fa_5_duplicate_csv.py	4	1.022
 python/repark/tests/resolution/test_perf_attr_stamp_2_o1.py	4	0.863
 python/repark/tests/resolution/test_stamp_2_r5p6_1.py	6	1.352
