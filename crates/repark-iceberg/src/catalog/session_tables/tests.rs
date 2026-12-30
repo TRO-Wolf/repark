@@ -31,6 +31,7 @@ struct Gate {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Hold {
     Load,
+    Loaded,
     Commit,
     Result,
 }
@@ -125,13 +126,18 @@ impl Catalog for Counted {
         namespace: &NamespaceIdent,
         creation: TableCreation,
     ) -> Result<Table> {
-        self.inner.create_table(namespace, creation).await
+        self.pass(Hold::Commit).await;
+        let table = self.inner.create_table(namespace, creation).await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
     }
 
     async fn load_table(&self, ident: &TableIdent) -> Result<Table> {
         self.loads.fetch_add(1, Ordering::SeqCst);
         self.pass(Hold::Load).await;
-        self.inner.load_table(ident).await
+        let table = self.inner.load_table(ident).await?;
+        self.pass(Hold::Loaded).await;
+        Ok(table)
     }
 
     async fn drop_table(&self, ident: &TableIdent) -> Result<()> {
@@ -166,9 +172,13 @@ impl Catalog for Counted {
         table: Table,
         expected_base_metadata_location: Option<String>,
     ) -> Result<Table> {
-        self.inner
+        self.pass(Hold::Commit).await;
+        let table = self
+            .inner
             .publish_replace_table(table, expected_base_metadata_location)
-            .await
+            .await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
     }
 }
 

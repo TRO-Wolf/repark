@@ -85,12 +85,13 @@ async fn written_data_commit(catalog: &dyn Catalog, table: &Table) -> Table {
     data_commit(catalog, table).await
 }
 
-fn answer_kept(tables: &SessionTables, older: &Table, loaded_at: u64) {
+fn answer_loaded_at(tables: &SessionTables, older: &Table, loaded_at: u64) {
     tables.observe("c", &ident(), &HeldTable(older.clone()), loaded_at, false);
 }
 
 #[tokio::test]
-async fn a_newer_state_wins_when_it_points_at_older_or_other_data() {
+async fn an_answer_loaded_before_a_rollback_or_a_replace_stays_out_and_a_table_created_again_goes_in()
+ {
     let bed = hadoop_bed().await;
     let created = bed.session.load_table(&ident()).await.expect("load");
     let first = written_data_commit(bed.session.as_ref(), &created).await;
@@ -113,7 +114,7 @@ async fn a_newer_state_wins_when_it_points_at_older_or_other_data() {
         rolled.metadata_location().map(str::to_string)
     );
     let rolled_loaded_at = bed.tables.epoch("c", &ident());
-    answer_kept(&bed.tables, &second, second_loaded_at);
+    answer_loaded_at(&bed.tables, &second, second_loaded_at);
     assert_eq!(
         location(bed.tables.current("c", &ident())),
         rolled.metadata_location().map(str::to_string)
@@ -130,7 +131,7 @@ async fn a_newer_state_wins_when_it_points_at_older_or_other_data() {
         location(bed.tables.current("c", &ident())),
         replaced.metadata_location().map(str::to_string)
     );
-    answer_kept(&bed.tables, &rolled, rolled_loaded_at);
+    answer_loaded_at(&bed.tables, &rolled, rolled_loaded_at);
     assert_eq!(
         location(bed.tables.current("c", &ident())),
         replaced.metadata_location().map(str::to_string)
@@ -149,7 +150,7 @@ async fn a_newer_state_wins_when_it_points_at_older_or_other_data() {
             .iter()
             .any(|entry| Some(entry.metadata_file.as_str()) == created_again.metadata_location())
     );
-    answer_kept(&bed.tables, &created_again, bed.tables.epoch("c", &ident()));
+    answer_loaded_at(&bed.tables, &created_again, bed.tables.epoch("c", &ident()));
     assert_eq!(
         location(bed.tables.current("c", &ident())),
         created_again.metadata_location().map(str::to_string)
@@ -292,6 +293,11 @@ async fn a_commit_is_recorded_when_a_kept_table_of_a_removed_file_answers_during
         .expect("the statement keeps the newest state");
     assert!(same_state(&kept, &newest));
     point_back_to_the_third_state(&newest);
+    let third = bed
+        .raw
+        .load_table(&ident())
+        .await
+        .expect("the catalog's third state");
     let above = Arc::new(Counted::over(Arc::clone(&bed.session)));
     let gate = above.hold(Hold::Commit);
     let writer = Arc::clone(&above);
@@ -301,6 +307,7 @@ async fn a_commit_is_recorded_when_a_kept_table_of_a_removed_file_answers_during
         .await
         .expect("the statement's next load during the commit");
     assert!(same_state(&again, &kept));
+    assert!(holds(&bed.tables, &third));
     gate.open.notify_one();
     let committed = commit.await.expect("the commit");
     assert!(
@@ -423,4 +430,191 @@ async fn a_register_of_an_earlier_file_after_another_handle_dropped_the_table_is
         .expect("the session registers the first file");
     assert!(same_state(&registered, &first));
     assert!(holds(&bed.tables, &registered));
+}
+
+fn holds_at(tables: &SessionTables, named: &TableIdent, table: &Table) -> bool {
+    matches!(
+        tables.current("c", named),
+        Some(TableState::Live(held)) if same_state(held.table(), table)
+    )
+}
+
+async fn rolled_back(catalog: &dyn Catalog, table: &Table, snapshot: i64) -> Table {
+    let tx = Transaction::new(table);
+    let tx = tx
+        .manage_snapshots()
+        .rollback_to(snapshot)
+        .apply(tx)
+        .expect("rollback");
+    tx.commit(catalog).await.expect("roll back")
+}
+
+async fn replaced(catalog: &dyn Catalog, table: &Table) -> Table {
+    StagedTableTransaction::begin_replace(table, plain_creation())
+        .await
+        .expect("stage a replace")
+        .commit(catalog)
+        .await
+        .expect("replace")
+}
+
+#[tokio::test]
+async fn a_table_kept_across_a_rollback_or_a_replace_does_not_come_back() {
+    let bed = bed().await;
+    let tables = tables(&bed);
+    let created = bed.session.load_table(&ident()).await.expect("load");
+    let first = data_commit(bed.session.as_ref(), &created).await;
+    let second = data_commit(bed.session.as_ref(), &first).await;
+    let snapshot = first.metadata().current_snapshot_id().expect("a snapshot");
+    let gate = bed.counted.hold(Hold::Commit);
+    let session = Arc::clone(&bed.session);
+    let base = second.clone();
+    let rolling = tokio::spawn(async move { rolled_back(session.as_ref(), &base, snapshot).await });
+    gate.reached.notified().await;
+    let statement = StatementTables::new();
+    let kept = in_statement(Arc::clone(&statement), bed.session.load_table(&ident()))
+        .await
+        .expect("a load while the rollback is under way");
+    assert!(same_state(&kept, &second));
+    gate.open.notify_one();
+    let rolled = rolling.await.expect("the rollback");
+    assert_eq!(rolled.metadata().current_snapshot_id(), Some(snapshot));
+    let again = in_statement(statement, bed.session.load_table(&ident()))
+        .await
+        .expect("the statement's next load");
+    assert!(same_state(&again, &second));
+    assert!(holds(&tables, &rolled));
+    let gate = bed.counted.hold(Hold::Commit);
+    let session = Arc::clone(&bed.session);
+    let base = rolled.clone();
+    let replacing = tokio::spawn(async move { replaced(session.as_ref(), &base).await });
+    gate.reached.notified().await;
+    let statement = StatementTables::new();
+    let kept = in_statement(Arc::clone(&statement), bed.session.load_table(&ident()))
+        .await
+        .expect("a load while the replace is under way");
+    assert!(same_state(&kept, &rolled));
+    gate.open.notify_one();
+    let replacement = replacing.await.expect("the replace");
+    assert_eq!(replacement.metadata().uuid(), rolled.metadata().uuid());
+    assert_eq!(replacement.metadata().current_snapshot_id(), None);
+    let again = in_statement(statement, bed.session.load_table(&ident()))
+        .await
+        .expect("the statement's next load");
+    assert!(same_state(&again, &rolled));
+    assert!(holds(&tables, &replacement));
+}
+
+#[tokio::test]
+async fn a_commit_result_is_recorded_over_an_older_result_that_arrived_during_its_call() {
+    let bed = bed().await;
+    let tables = tables(&bed);
+    let base = bed.session.load_table(&ident()).await.expect("load");
+    let late = bed.counted.hold(Hold::Result);
+    let session = Arc::clone(&bed.session);
+    let older = tokio::spawn(async move { data_commit(session.as_ref(), &base).await });
+    late.reached.notified().await;
+    let inside = bed.counted.hold(Hold::Commit);
+    let session = Arc::clone(&bed.session);
+    let newer = tokio::spawn(async move { set_property(&session, "newer").await });
+    inside.reached.notified().await;
+    late.open.notify_one();
+    let older = older.await.expect("the older commit");
+    assert!(holds(&tables, &older));
+    inside.open.notify_one();
+    let newer = newer.await.expect("the newer commit");
+    assert!(lists(&newer, &older));
+    assert!(holds(&tables, &newer));
+}
+
+#[tokio::test]
+async fn a_commit_is_recorded_over_a_removed_state_that_a_load_recorded_during_it() {
+    let bed = hadoop_bed().await;
+    let third = written_states(&bed, 2).await;
+    let fourth = written_data_commit(bed.raw.as_ref(), &third).await;
+    let fifth = written_data_commit(bed.raw.as_ref(), &fourth).await;
+    assert!(holds(&bed.tables, &third));
+    let loaded = bed.raw.hold(Hold::Loaded);
+    let session = Arc::clone(&bed.session);
+    let reader = tokio::spawn(async move { session.load_table(&ident()).await });
+    loaded.reached.notified().await;
+    point_back_to_the_third_state(&fifth);
+    let applied = bed.raw.hold(Hold::Result);
+    let session = Arc::clone(&bed.session);
+    let base = third.clone();
+    let commit = tokio::spawn(async move { written_data_commit(session.as_ref(), &base).await });
+    applied.reached.notified().await;
+    loaded.open.notify_one();
+    let read = reader.await.expect("the reader").expect("a load");
+    assert!(same_state(&read, &fifth));
+    assert!(holds(&bed.tables, &fifth));
+    applied.open.notify_one();
+    let committed = commit.await.expect("the commit");
+    let listed = fifth
+        .metadata()
+        .metadata_log()
+        .iter()
+        .find(|entry| Some(entry.metadata_file.as_str()) == committed.metadata_location())
+        .expect("the removed state's log names the commit's file");
+    assert_ne!(listed.timestamp_ms, committed.metadata().last_updated_ms());
+    assert!(holds(&bed.tables, &committed));
+}
+
+#[tokio::test]
+async fn a_create_result_that_arrives_after_a_later_commits_result_leaves_the_later_one() {
+    let bed = bed().await;
+    let tables = tables(&bed);
+    let named = TableIdent::from_strs(["ns", "u"]).expect("ident");
+    let mut creation = plain_creation();
+    creation.name = "u".to_string();
+    let gate = bed.counted.hold(Hold::Result);
+    let session = Arc::clone(&bed.session);
+    let create = tokio::spawn(async move {
+        session
+            .create_table(&NamespaceIdent::new("ns".to_string()), creation)
+            .await
+    });
+    gate.reached.notified().await;
+    let loaded = bed
+        .session
+        .load_table(&named)
+        .await
+        .expect("a load of the created table");
+    let later = data_commit(bed.session.as_ref(), &loaded).await;
+    assert!(holds_at(&tables, &named, &later));
+    gate.open.notify_one();
+    let created = create.await.expect("the create").expect("created");
+    assert!(lists(&later, &created));
+    assert!(holds_at(&tables, &named, &later));
+}
+
+#[tokio::test]
+async fn a_create_result_is_recorded_over_a_drop_marker_that_a_drop_finding_nothing_left_during_it()
+{
+    let bed = bed().await;
+    let tables = tables(&bed);
+    bed.session
+        .drop_table(&ident())
+        .await
+        .expect("the session drops the table");
+    let gate = bed.counted.hold(Hold::Commit);
+    let session = Arc::clone(&bed.session);
+    let create = tokio::spawn(async move {
+        session
+            .create_table(ident().namespace(), plain_creation())
+            .await
+    });
+    gate.reached.notified().await;
+    let before = tables.epoch("c", &ident());
+    assert!(bed.session.drop_table(&ident()).await.is_err());
+    assert!(tables.epoch("c", &ident()) > before);
+    gate.open.notify_one();
+    let created = create.await.expect("the create").expect("created");
+    assert!(
+        bed.counted
+            .table_exists(&ident())
+            .await
+            .expect("the catalog's answer")
+    );
+    assert!(holds(&tables, &created));
 }
