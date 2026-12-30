@@ -58,6 +58,6 @@ sits at its line ceiling.
     acting frame's memo at their current state (Spark fixes the frame's own plan there). A memo that holds a table
     whose data differs from what the cache would serve reads the lineage under that memo (the pass-through) and
     keeps nothing; one that holds none reads the cache, and `adopt` gives it the fill's tables.
-- `sealed.rs` — `SealedPlanExec`, a leaf that hands a temporary view's planned plan to its reader so that the reader's optimizer cannot enter it; `seal_planned`, which seals a planned plan only when it holds a limit and returns any other plan unchanged; the predicate `holds_a_limit` (an operator that reports a fetch, a limit operator, a window top-n, a nested seal); `sealed_inner`; a sealed plan reports inexact statistics. Its tests pin the pass-through, each limit form, nesting, the statistics and the files under a seal.
+- `sealed.rs` — `SealedPlanExec`, a leaf that hands a temporary view's planned plan to its reader so that the reader's optimizer cannot enter it; `seal_planned`, which returns a sealed plan as it is, seals a plan that holds a limit, and hands any other plan over with its `CooperativeExec` yield wrappers taken off (unchanged when it has none); the predicate `holds_a_limit` (an operator that reports a fetch, a limit operator, a window top-n, a nested seal); `sealed_inner`; a sealed plan reports inexact statistics. Its tests pin the pass-through, each limit form, nesting, the statistics and the files under a seal.
 
 Up: [../map.md](../map.md).

@@ -635,7 +635,7 @@ def _run_boundary(tmp_path: Path, partitions: int, pools: str) -> dict:
 
 
 _BOUNDARY_POOLS: tuple[tuple[int, str], ...] = ((1, "5K,14K,31K,10K,20K"), (16, "8K,20K"))
-_BOUNDARY_SPILLS = frozenset({"inner", "left"})
+_BOUNDARY_ANSWERS: dict[str, frozenset[int]] = {"inner": frozenset({1, 16}), "left": frozenset({1})}
 
 
 @pytest.mark.parametrize(("partitions", "pools"), _BOUNDARY_POOLS)
@@ -649,7 +649,7 @@ def test_never_oom_panic_1_a_build_side_ending_on_its_overflowing_batch_answers_
         if cell["outcome"] == "ok":
             assert cell["answer"] == expected, (partitions, key, cell, expected)
             continue
-        assert not (partitions == 1 and name in _BOUNDARY_SPILLS), (partitions, key, cell)
+        assert partitions not in _BOUNDARY_ANSWERS.get(name, frozenset()), (partitions, key, cell)
         _assert_typed_join_refusal(cell, disclosure=name != "full" or partitions == 1)
     for key, write in result["writes"].items():
         if write["outcome"] == "ok":

@@ -25,6 +25,20 @@ use datafusion::optimizer::{Analyzer, AnalyzerRule};
 use datafusion::physical_expr::PhysicalExpr;
 use datafusion::physical_expr::expressions::{Column, Literal};
 
+#[path = "window_rescan_counted.rs"]
+mod counted;
+#[path = "window_rescan_exact.rs"]
+mod exact;
+#[path = "window_rescan_moving.rs"]
+mod moving;
+#[path = "window_rescan_spark.rs"]
+mod spark;
+#[path = "window_rescan_states.rs"]
+mod states;
+
+use counted::{SlidingGuard, counts_valued_rows, guarded};
+use moving::{MovingFrameWindow, moving_kind};
+
 pub(super) fn analyzer_rules_with_sliding_rescan()
 -> Vec<Arc<dyn AnalyzerRule + Send + Sync + 'static>> {
     let mut rules = Analyzer::new().rules;
@@ -37,7 +51,7 @@ pub struct SlidingFrameReScan;
 
 impl AnalyzerRule for SlidingFrameReScan {
     fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Sliding))
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Sliding, false))
             .data()
     }
 
@@ -51,8 +65,12 @@ impl AnalyzerRule for SlidingFrameReScan {
 pub struct RefillingFrameReScan;
 
 impl AnalyzerRule for RefillingFrameReScan {
-    fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Refilling))
+    fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
+        let ansi = config
+            .extensions
+            .get::<crate::spark_nullable::PartitionPruningAnsiConfig>()
+            .is_some_and(|carrier| carrier.enabled);
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Refilling, ansi))
             .data()
     }
 
@@ -68,7 +86,11 @@ enum Seat {
     Refilling,
 }
 
-fn rewrite_plan(plan: LogicalPlan, seat: Seat) -> DataFusionResult<Transformed<LogicalPlan>> {
+fn rewrite_plan(
+    plan: LogicalPlan,
+    seat: Seat,
+    ansi: bool,
+) -> DataFusionResult<Transformed<LogicalPlan>> {
     if !matches!(plan, LogicalPlan::Window(_)) {
         return Ok(Transformed::no(plan));
     }
@@ -79,13 +101,13 @@ fn rewrite_plan(plan: LogicalPlan, seat: Seat) -> DataFusionResult<Transformed<L
     let preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved = preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema, seat)))?;
+        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema, seat, ansi)))?;
         Ok(rewritten.update_data(|node| saved.restore(node)))
     })?;
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
-fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat) -> Transformed<Expr> {
+fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, ansi: bool) -> Transformed<Expr> {
     let Expr::WindowFunction(ref window) = expr else {
         return Transformed::no(expr);
     };
@@ -98,27 +120,69 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat) -> Transformed<Expr> 
     let Some(fields) = argument_fields(&window.params.args, schema) else {
         return Transformed::no(expr);
     };
-    let literals = argument_literals(&window.params.args);
-    let rewrites = match seat {
-        Seat::Sliding => needs_frame_rescan(aggregate, &literals, &fields, window.params.distinct),
-        Seat::Refilling => frame_can_refill(&window.params.window_frame),
-    };
-    if !rewrites {
-        return Transformed::no(expr);
-    }
-    let wrapper = ReScanAggregateWindow::new(
-        Arc::clone(aggregate),
+    let moving = moving_kind(
+        aggregate,
+        &fields,
         window.params.distinct,
-        literals,
-        window.params.filter.is_some(),
-        seat == Seat::Refilling,
+        window
+            .params
+            .args
+            .iter()
+            .all(|arg| float_source(arg, schema)),
     );
+    let literals = argument_literals(&window.params.args);
+    let refills = frame_can_refill(&window.params.window_frame);
+    let fun = match (seat, moving) {
+        (Seat::Sliding, None)
+            if needs_frame_rescan(aggregate, &literals, &fields, window.params.distinct) =>
+        {
+            WindowUDF::new_from_impl(ReScanAggregateWindow::new(
+                Arc::clone(aggregate),
+                window.params.distinct,
+                literals,
+                window.params.filter.is_some(),
+                false,
+            ))
+        }
+        (Seat::Refilling, Some(kind)) => WindowUDF::new_from_impl(MovingFrameWindow::new(
+            Arc::clone(aggregate),
+            kind,
+            window.params.filter.is_some(),
+            ansi,
+            &window.params.window_frame,
+        )),
+        (Seat::Refilling, None) if refills => WindowUDF::new_from_impl(ReScanAggregateWindow::new(
+            Arc::clone(aggregate),
+            window.params.distinct,
+            literals,
+            window.params.filter.is_some(),
+            true,
+        )),
+        (Seat::Refilling, None) if !guarded(aggregate) => {
+            let counts = counts_valued_rows(
+                aggregate,
+                window.params.distinct,
+                window.params.filter.is_some(),
+            );
+            let over_no_rows =
+                answer_over_no_rows(aggregate, &literals, &fields, window.params.distinct);
+            if !counts && over_no_rows.is_none() {
+                return Transformed::no(expr);
+            }
+            let mut rewritten = window.as_ref().clone();
+            rewritten.fun =
+                WindowFunctionDefinition::AggregateUDF(Arc::new(AggregateUDF::new_from_impl(
+                    SlidingGuard::new(Arc::clone(aggregate), counts, over_no_rows),
+                )));
+            return Transformed::yes(Expr::WindowFunction(Box::new(rewritten)));
+        }
+        _ => return Transformed::no(expr),
+    };
     let mut rewritten = window.as_ref().clone();
     if let Some(predicate) = rewritten.params.filter.take() {
         rewritten.params.args.push(*predicate);
     }
-    rewritten.fun =
-        WindowFunctionDefinition::WindowUDF(Arc::new(WindowUDF::new_from_impl(wrapper)));
+    rewritten.fun = WindowFunctionDefinition::WindowUDF(Arc::new(fun));
     Transformed::yes(Expr::WindowFunction(Box::new(rewritten)))
 }
 
@@ -141,6 +205,17 @@ fn past_current_row(offset: &ScalarValue) -> bool {
     !offset.is_null()
         && ScalarValue::new_zero(&offset.data_type())
             .is_ok_and(|zero| offset.partial_cmp(&zero) == Some(Ordering::Greater))
+}
+
+fn float_source(arg: &Expr, schema: &DFSchema) -> bool {
+    let source = match arg {
+        Expr::Cast(cast) => cast.expr.as_ref(),
+        Expr::TryCast(cast) => cast.expr.as_ref(),
+        other => other,
+    };
+    source
+        .get_type(schema)
+        .is_ok_and(|data_type| data_type.is_floating())
 }
 
 fn argument_fields(args: &[Expr], schema: &DFSchema) -> Option<Vec<FieldRef>> {
@@ -234,6 +309,23 @@ fn build_sliding_accumulator(
         distinct,
         ignore_nulls,
     ))
+}
+
+fn answer_over_no_rows(
+    aggregate: &AggregateUDF,
+    literals: &[Option<ScalarValue>],
+    fields: &[FieldRef],
+    distinct: bool,
+) -> Option<ScalarValue> {
+    let exprs = synthetic_expressions(literals, fields);
+    let schema = Schema::new(fields.to_vec());
+    let fresh = build_accumulator(aggregate, fields, &exprs, &schema, distinct, false)
+        .ok()?
+        .evaluate()
+        .ok()?;
+    let returned = aggregate.return_field(fields).ok()?;
+    let answered = aggregate.default_value(returned.data_type()).ok()?;
+    (fresh != answered).then_some(fresh)
 }
 
 fn needs_frame_rescan(

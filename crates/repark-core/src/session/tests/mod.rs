@@ -45,6 +45,8 @@ mod text_write_format_cache;
 mod text_write_sink;
 mod text_write_sink_spike;
 mod ungrouped_subquery;
+mod view_scan;
+mod window_moving;
 mod window_rescan;
 #[cfg(feature = "postgres")]
 mod write_postgres;
