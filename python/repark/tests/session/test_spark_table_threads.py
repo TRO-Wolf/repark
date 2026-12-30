@@ -665,3 +665,62 @@ def test_short_lived_views_of_many_names_leave_a_bounded_registry_of_cached_fram
     tables = table_session._alive_token.get("catalog_table_cached_frames") or {}
     assert len(tables) < 200
 
+
+def _configure_branch_or_read(race: _Race, role: int, index: int, calls: int) -> None:
+    for step in range(calls):
+        key = f"spark.repark.threads.k{index}x{step}"
+        if role == 0:
+            race.call(lambda key=key: ReparkSession.builder.config(key, "v").getOrCreate())
+        elif role == 1:
+            child = race.call(race.session.newSession)
+            if child is not None:
+                race.call(child.stop)
+        else:
+            race.call(lambda: race.session.conf.get("repark.display.max_rows"))
+
+
+def test_new_session_and_display_reads_beside_builder_config_raise_no_python_internal_error(
+    table_session: ReparkSession,
+) -> None:
+    assert ReparkSession.builder.getOrCreate() is table_session
+    race = _Race(table_session)
+    workers = [
+        threading.Thread(
+            target=_configure_branch_or_read, args=(race, role, index, 60), daemon=True
+        )
+        for index, role in enumerate([0, 0, 0, 1, 1, 2, 2, 2])
+    ]
+    hung = _run(workers)
+    assert hung == []
+    assert race.internal == []
+    assert race.other == []
+    assert race.calls == 600
+    assert ReparkSession.getActiveSession() is table_session
+
+
+def _register_or_query(race: _Race, role: int, index: int, calls: int) -> None:
+    for step in range(calls):
+        name = f"threads_{index}_{step}"
+        if role == 0:
+            race.call(lambda name=name: race.session.udf.register(name, str))
+        elif role == 1:
+            race.call(lambda name=name: race.session.udtf.register(name, _OneRow))
+        else:
+            race.call(lambda: race.session.sql("SELECT 1 AS x"))
+
+
+def test_spark_sql_beside_udf_and_udtf_register_raises_no_python_internal_error(
+    table_session: ReparkSession,
+) -> None:
+    table_session.udf.register("threads_seed_udf", str)
+    table_session.udtf.register("threads_seed_udtf", _OneRow)
+    race = _Race(table_session)
+    workers = [
+        threading.Thread(target=_register_or_query, args=(race, role, index, 60), daemon=True)
+        for index, role in enumerate([0, 0, 1, 1, 2, 2, 2, 2])
+    ]
+    hung = _run(workers)
+    assert hung == []
+    assert race.internal == []
+    assert race.other == []
+    assert race.calls == 480

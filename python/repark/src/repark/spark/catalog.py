@@ -609,7 +609,7 @@ class Catalog:
             return False
         registry = self._session._udf_registry()
         short_lower = short.lower()
-        return any(key.lower() == short_lower for key in registry)
+        return any(key.lower() == short_lower for key in tuple(registry))
 
     functionExists = function_exists  # noqa: N815 — PySpark camelCase
 

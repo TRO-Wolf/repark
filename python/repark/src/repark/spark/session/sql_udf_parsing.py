@@ -329,7 +329,7 @@ def _parse_simple_sql_udf_call(
 
     registered_name: str | None = None
 
-    for key in registry:
+    for key in tuple(registry):
         if key.lower() == func_name.lower():
             registered_name = key
 

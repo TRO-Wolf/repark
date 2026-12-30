@@ -115,7 +115,7 @@ class ReparkSession:
         if isinstance(store, dict):
             for existing in list(store):
                 if existing.lower() == _DISPLAY_STYLE_KEY:
-                    del store[existing]
+                    store.pop(existing, None)
             store[_DISPLAY_STYLE_KEY] = style
         tomb = self._alive_token.get("runtime_conf_unset")
         if isinstance(tomb, set):
@@ -1222,7 +1222,7 @@ class ReparkSession:
         previous = _sf._active_session
         try:
             builder = ReparkSession.builder
-            for key, value in self._builder_config.items():
+            for key, value in tuple(self._builder_config.items()):
                 builder = builder.config(key, value)
             builder._fresh = True
             return builder.getOrCreate()

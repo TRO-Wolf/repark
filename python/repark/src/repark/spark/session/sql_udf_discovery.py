@@ -33,7 +33,7 @@ def _sql_collect_registry_udf_hits(
 
     seen_spans: set[tuple[int, int]] = set()
 
-    for registered_name in registry:
+    for registered_name in tuple(registry):
         pattern = re.compile(
             rf"(?<![\w.])({re.escape(registered_name)})\s*\(",
             re.IGNORECASE,
@@ -64,7 +64,7 @@ def _sql_collect_registry_udf_hits(
 
             canonical = registered_name
 
-            for key in registry:
+            for key in tuple(registry):
                 if key.lower() == matched_raw.lower():
                     canonical = key
 
@@ -89,7 +89,7 @@ def _sql_find_registry_udf_calls(
 
     seen: set[tuple[int, int]] = set()
 
-    for registered_name in registry:
+    for registered_name in tuple(registry):
         pattern = re.compile(
             rf"(?<![\w.])({re.escape(registered_name)})\s*\(",
             re.IGNORECASE,
@@ -129,7 +129,7 @@ def _sql_find_registry_udf_calls(
 
             canonical = registered_name
 
-            for key in registry:
+            for key in tuple(registry):
                 if key.lower() == raw_name.lower():
                     canonical = key
 

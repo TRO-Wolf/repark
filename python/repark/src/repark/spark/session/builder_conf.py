@@ -293,7 +293,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == _DISPLAY_STYLE_KEY:
-                    del store[existing]
+                    store.pop(existing, None)
             store[_DISPLAY_STYLE_KEY] = style
             self._session._alive_token["display_style"] = style
             _sync_display_style_into_builder_config(self._session._builder_config, style)
@@ -306,7 +306,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == canonical:
-                    del store[existing]
+                    store.pop(existing, None)
             store[canonical] = str(parsed)
             self._session._alive_token[_display_token_key(canonical)] = parsed
             _sync_display_int_into_builder_config(self._session._builder_config, canonical, parsed)
@@ -320,7 +320,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == lowered:
-                    del store[existing]
+                    store.pop(existing, None)
             store[key] = text
             return
         self._unset_keys().discard(key)
@@ -464,7 +464,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == _DISPLAY_STYLE_KEY:
-                    del store[existing]
+                    store.pop(existing, None)
             # Canonical tomb (case-insensitive get/getAll honor via _display_style_is_unset).
             tombs = self._unset_keys()
             for existing in list(tombs):
@@ -484,7 +484,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == canonical:
-                    del store[existing]
+                    store.pop(existing, None)
             tombs = self._unset_keys()
             for existing in list(tombs):
                 if existing.lower() == canonical:

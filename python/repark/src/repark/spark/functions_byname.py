@@ -322,7 +322,7 @@ def _resolve_routine(name: str, label: str, cols: tuple[Any, ...]) -> Any:
                 entry = registry.get(folded)
             if isinstance(entry, dict) and "udf" in entry:
                 return entry["udf"](*cols)
-            for key, candidate_entry in registry.items():
+            for key, candidate_entry in tuple(registry.items()):
                 if (
                     key.lower() == folded
                     and isinstance(candidate_entry, dict)
