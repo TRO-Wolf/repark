@@ -3,11 +3,13 @@ use std::sync::Arc;
 use datafusion::arrow::datatypes::DataType;
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
-use datafusion::common::{DFSchema, Result, plan_err};
-use datafusion::logical_expr::expr::{Between, Cast, InList, ScalarFunction, TryCast};
+use datafusion::common::{Column, DFSchema, Result, ScalarValue, plan_err};
+use datafusion::logical_expr::expr::{Between, Case, Cast, InList, ScalarFunction, TryCast};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::type_coercion::binary::comparison_coercion;
-use datafusion::logical_expr::{BinaryExpr, Expr, ExprSchemable, LogicalPlan, Operator};
+use datafusion::logical_expr::{
+    BinaryExpr, Expr, ExprSchemable, LogicalPlan, Operator, Projection, Window,
+};
 use datafusion::optimizer::AnalyzerRule;
 
 use crate::analyzer::cast_legality::{CastKeyword, refuse_spark_illegal_cast};
@@ -45,8 +47,15 @@ impl AnalyzerRule for SparkWallInstantOperands {
             return Ok(plan);
         }
         let strings = !spark_ansi_enabled_from_options(config);
-        plan.transform_up_with_subqueries(|node| operands_node(node, strings))
-            .data()
+        plan.transform_up_with_subqueries(|node| match windowed_keys(node, strings)? {
+            Transformed {
+                data,
+                transformed: false,
+                ..
+            } => operands_node(data, strings),
+            moved => Ok(moved),
+        })
+        .data()
     }
 
     fn name(&self) -> &'static str {
@@ -86,6 +95,80 @@ fn operands_node(plan: LogicalPlan, strings: bool) -> Result<Transformed<Logical
     } else {
         Ok(transformed)
     }
+}
+
+fn windowed_keys(plan: LogicalPlan, strings: bool) -> Result<Transformed<LogicalPlan>> {
+    let LogicalPlan::Window(window) = &plan else {
+        return Ok(Transformed::no(plan));
+    };
+    let schema = window.input.schema();
+    let mut keys: Vec<(Expr, String)> = Vec::new();
+    let mut exprs = Vec::with_capacity(window.window_expr.len());
+    let mut changed = false;
+    for expr in &window.window_expr {
+        let name = expr.schema_name().to_string();
+        let keyed = expr.clone().transform(|node| {
+            let Expr::WindowFunction(mut function) = node else {
+                return Ok(Transformed::no(node));
+            };
+            let mut moved = false;
+            for key in &mut function.params.partition_by {
+                if let Some(column) = key_column(key, &mut keys, strings, schema) {
+                    *key = column;
+                    moved = true;
+                }
+            }
+            for sort in &mut function.params.order_by {
+                if let Some(column) = key_column(&sort.expr, &mut keys, strings, schema) {
+                    sort.expr = column;
+                    moved = true;
+                }
+            }
+            Ok(Transformed::new_transformed(
+                Expr::WindowFunction(function),
+                moved,
+            ))
+        })?;
+        changed |= keyed.transformed;
+        exprs.push(keyed.data.alias_if_changed(name)?);
+    }
+    if !changed {
+        return Ok(Transformed::no(plan));
+    }
+    let mut below: Vec<Expr> = schema
+        .iter()
+        .map(|(qualifier, field)| Expr::Column(Column::from((qualifier, field))))
+        .collect();
+    below.extend(keys.into_iter().map(|(key, name)| key.alias(name)));
+    let below = LogicalPlan::Projection(Projection::try_new(below, Arc::clone(&window.input))?);
+    let below = operands_node(below, strings)?.data;
+    let windowed = LogicalPlan::Window(Window::try_new(exprs, Arc::new(below))?);
+    let windowed = operands_node(windowed, strings)?.data;
+    let above = window
+        .schema
+        .iter()
+        .map(|(qualifier, field)| Expr::Column(Column::from((qualifier, field))))
+        .collect();
+    Ok(Transformed::yes(LogicalPlan::Projection(
+        Projection::try_new(above, Arc::new(windowed))?,
+    )))
+}
+
+fn key_column(
+    key: &Expr,
+    keys: &mut Vec<(Expr, String)>,
+    strings: bool,
+    schema: &DFSchema,
+) -> Option<Expr> {
+    let operands = comparison_operands(key, strings, schema)?;
+    if !wall_meets_instant(operands, schema)? {
+        return None;
+    }
+    let name = key.schema_name().to_string();
+    if !keys.iter().any(|(_, known)| known == &name) {
+        keys.push((key.clone(), name.clone()));
+    }
+    Some(Expr::Column(Column::new_unqualified(name)))
 }
 
 fn hoisted_between(
@@ -152,13 +235,62 @@ fn operand(expr: Expr, strings: bool, schema: &DFSchema) -> Transformed<Expr> {
     let rewritten = match &expr {
         Expr::Between(between) => halves(between, schema),
         Expr::InList(in_list) if strings => compared_as_strings(in_list, schema),
-        Expr::ScalarFunction(function) => coalesced(function, schema),
+        Expr::ScalarFunction(function) => {
+            coalesced(function, schema).or_else(|| nulled(function, schema))
+        }
         _ => None,
     };
     match rewritten {
         Some(rewritten) => Transformed::yes(rewritten),
         None => Transformed::no(expr),
     }
+}
+
+fn nulled(function: &ScalarFunction, schema: &DFSchema) -> Option<Expr> {
+    let [first, second] = function.args.as_slice() else {
+        return None;
+    };
+    if function.func.name() != "nullif"
+        || !is_wall(first, schema)
+        || !second
+            .get_type(schema)
+            .is_ok_and(|data_type| matches!(data_type, DataType::Timestamp(_, Some(_))))
+    {
+        return None;
+    }
+    Some(Expr::Case(Case::new(
+        None,
+        vec![(
+            Box::new(first.clone().eq(second.clone())),
+            Box::new(Expr::Literal(ScalarValue::Null, None)),
+        )],
+        Some(Box::new(first.clone())),
+    )))
+}
+
+fn holds_text(expr: &Expr, schema: &DFSchema) -> bool {
+    let fallback = |node: &Expr| {
+        matches!(node, Expr::ScalarFunction(function)
+            if matches!(function.func.name(), "nvl" | "ifnull"))
+    };
+    fallback(expr)
+        && expr
+            .exists(|node| {
+                Ok(fallback(node)
+                    && node.apply_children(|argument| {
+                        Ok(
+                            if argument
+                                .get_type(schema)
+                                .is_ok_and(|data_type| is_string_type(&data_type))
+                            {
+                                TreeNodeRecursion::Stop
+                            } else {
+                                TreeNodeRecursion::Continue
+                            },
+                        )
+                    })? == TreeNodeRecursion::Stop)
+            })
+            .unwrap_or(false)
 }
 
 fn halves(between: &Between, schema: &DFSchema) -> Option<Expr> {
@@ -325,7 +457,7 @@ fn comparison_operands<'a>(
 }
 
 fn staged(expr: Expr, strings: bool, schema: &DFSchema) -> Transformed<Expr> {
-    if is_staged(&expr) {
+    if is_staged(&expr) || holds_text(&expr, schema) {
         return Transformed::new(expr, false, TreeNodeRecursion::Jump);
     }
     let Some(operands) = comparison_operands(&expr, strings, schema) else {

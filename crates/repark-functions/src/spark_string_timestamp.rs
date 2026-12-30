@@ -199,11 +199,13 @@ pub(crate) fn rewrite_string_try_cast(
         return None;
     }
     Some(
-        spark_string_literal(&try_cast.expr, zone).unwrap_or_else(|| {
-            Expr::ScalarFunction(ScalarFunction::new_udf(
-                crate::timestamp_ltz_ntz::try_to_timestamp_udf(),
-                vec![*try_cast.expr.clone()],
-            ))
-        }),
+        spark_string_literal(&try_cast.expr, zone)
+            .map(crate::timestamp_ntz_cast::nullable_literal)
+            .unwrap_or_else(|| {
+                Expr::ScalarFunction(ScalarFunction::new_udf(
+                    crate::timestamp_ltz_ntz::try_to_timestamp_udf(),
+                    vec![*try_cast.expr.clone()],
+                ))
+            }),
     )
 }

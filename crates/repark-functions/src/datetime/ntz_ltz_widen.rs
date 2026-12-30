@@ -18,6 +18,7 @@ use crate::timestamp_type::spark_timestamp_type_from_options;
 use wall_fold::Folds;
 
 mod wall_fold;
+mod wall_keys;
 pub mod wall_operands;
 mod wall_sources;
 
@@ -41,6 +42,13 @@ impl AnalyzerRule for SparkNtzLtzWiden {
         let built_ntz = spark_timestamp_type_from_options(config).is_ntz();
         let folds = Folds::new(config);
         let mut set_operations = false;
+        let plan = if built_ntz {
+            let using = plan.transform_up_with_subqueries(wall_keys::using_output)?;
+            set_operations |= using.transformed;
+            using.data
+        } else {
+            plan
+        };
         let plan = plan
             .transform_up_with_subqueries(|node| {
                 let sourced = if built_ntz {
@@ -67,9 +75,10 @@ impl AnalyzerRule for SparkNtzLtzWiden {
                     let instants = keyed.data;
                     let instants = set_operation_instants(instants)?;
                     set_operations |= instants.transformed || keys;
+                    let joined = wall_keys::constant_join_keys(instants.data, &folds)?;
                     Ok(Transformed::new_transformed(
-                        instants.data,
-                        instants.transformed || keys,
+                        joined.data,
+                        joined.transformed || instants.transformed || keys,
                     ))
                 })
             })
@@ -838,6 +847,9 @@ fn localize_node(
                     Transformed::no(node)
                 };
                 let node = node.transform_data(|node| Ok(localize_date_trunc(node, &schema)))?;
+                let node = node.transform_data(|node| {
+                    Ok(crate::timestamp_ntz_cast::rendered_text_cast(node))
+                })?;
                 if localizes {
                     node.transform_data(|node| Ok(localize_wall(node, &walls)))
                 } else {

@@ -6,7 +6,7 @@ use datafusion::arrow::array::{Array, AsArray, TimestampMicrosecondArray};
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, Int64Type, TimeUnit};
 use datafusion::common::tree_node::{Transformed, TreeNode};
 use datafusion::common::{DFSchema, DataFusionError, Result, ScalarValue};
-use datafusion::logical_expr::expr::{Alias, ScalarFunction};
+use datafusion::logical_expr::expr::{Alias, ScalarFunction, TryCast};
 use datafusion::logical_expr::{
     ColumnarValue, DmlStatement, Expr, ExprSchemable, LogicalPlan, Projection, ReturnFieldArgs,
     ScalarFunctionArgs, ScalarUDF, ScalarUDFImpl, Signature, Values, Volatility,
@@ -26,6 +26,8 @@ static TRY_TIMESTAMP_NTZ_CAST: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzCast::new(true))));
 static FRAGMENT_TIMESTAMP_NTZ_CAST: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzCast::fragment())));
+static RENDERED_TIMESTAMP_NTZ_CAST: LazyLock<Arc<ScalarUDF>> =
+    LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzCast::rendered())));
 static TIMESTAMP_NTZ_LITERAL: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzLiteral::new())));
 
@@ -112,9 +114,57 @@ fn session_wall_text(expr: Expr, try_cast: bool) -> Expr {
     ) = &expr
         && let Some(wall) = parse_timestamp_ntz_wall(text)
     {
-        return Expr::Literal(ScalarValue::TimestampMicrosecond(Some(wall), None), None);
+        let literal = Expr::Literal(ScalarValue::TimestampMicrosecond(Some(wall), None), None);
+        return if try_cast {
+            nullable_literal(literal)
+        } else {
+            literal
+        };
     }
     timestamp_ntz_cast_expr(expr, try_cast)
+}
+
+pub(crate) fn nullable_literal(literal: Expr) -> Expr {
+    let Expr::Literal(value, _) = &literal else {
+        return literal;
+    };
+    let data_type = value.data_type();
+    Expr::TryCast(TryCast::new(Box::new(literal), data_type))
+}
+
+pub(crate) fn rendered_text_cast(expr: Expr) -> Transformed<Expr> {
+    let Expr::ScalarFunction(function) = &expr else {
+        return Transformed::no(expr);
+    };
+    let plain = function
+        .func
+        .inner()
+        .downcast_ref::<SparkTimestampNtzCast>()
+        .is_some_and(|cast| !cast.try_cast && !cast.fragment && !cast.rendered);
+    let [text] = function.args.as_slice() else {
+        return Transformed::no(expr);
+    };
+    let fallback = matches!(text, Expr::ScalarFunction(inner)
+        if matches!(inner.func.name(), "nvl" | "ifnull" | "coalesce"));
+    if !plain || !fallback || !rendered_timestamp_text(text) {
+        return Transformed::no(expr);
+    }
+    Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
+        Arc::clone(&RENDERED_TIMESTAMP_NTZ_CAST),
+        vec![text.clone()],
+    )))
+}
+
+fn rendered_timestamp_text(expr: &Expr) -> bool {
+    match expr {
+        Expr::ScalarFunction(function) => match function.func.name() {
+            "__repark_timestamp_to_string__" => true,
+            "nvl" | "ifnull" | "coalesce" => function.args.iter().all(rendered_timestamp_text),
+            _ => false,
+        },
+        Expr::Literal(value, _) => value.is_null(),
+        _ => false,
+    }
 }
 
 #[must_use]
@@ -332,6 +382,7 @@ fn cast_refusal(
 struct SparkTimestampNtzCast {
     try_cast: bool,
     fragment: bool,
+    rendered: bool,
     signature: Signature,
 }
 
@@ -340,7 +391,15 @@ impl SparkTimestampNtzCast {
         Self {
             try_cast,
             fragment: false,
+            rendered: false,
             signature: Signature::any(1, Volatility::Volatile),
+        }
+    }
+
+    fn rendered() -> Self {
+        Self {
+            rendered: true,
+            ..Self::new(false)
         }
     }
 
@@ -359,7 +418,9 @@ impl SparkTimestampNtzCast {
 
 impl PartialEq for SparkTimestampNtzCast {
     fn eq(&self, other: &Self) -> bool {
-        self.try_cast == other.try_cast && self.fragment == other.fragment
+        self.try_cast == other.try_cast
+            && self.fragment == other.fragment
+            && self.rendered == other.rendered
     }
 }
 
@@ -403,7 +464,9 @@ impl ScalarUDFImpl for SparkTimestampNtzCast {
                     let arg = scalar.map_or_else(|| field.name().to_owned(), ToString::to_string);
                     return Err(cast_refusal(self.try_cast, &arg, field.data_type(), scalar));
                 }
-                field.is_nullable() || self.try_cast || Self::forces_null(field.data_type())
+                field.is_nullable()
+                    || self.try_cast
+                    || (!self.rendered && Self::forces_null(field.data_type()))
             }
             None => true,
         };
