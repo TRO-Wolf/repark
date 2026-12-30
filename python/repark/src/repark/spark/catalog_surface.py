@@ -5,10 +5,12 @@ pins: catalog-surface-1/C-001, C-002, C-003, C-004, C-005, C-006, C-009
 
 from __future__ import annotations
 
+import itertools
 import re
 import threading
 import warnings
 import weakref
+from operator import itemgetter
 from types import MethodType
 from typing import TYPE_CHECKING, Any, NoReturn
 
@@ -54,6 +56,9 @@ _VIEW_REGISTRATIONS_KEY = "catalog_view_registrations"
 _TABLE_CACHED_FRAMES_KEY = "catalog_table_cached_frames"
 _UNPERSISTING_KEY = "catalog_frames_unpersisting"
 _CLAIM_RECHECK_SECONDS = 0.05
+_TABLES_BOUND_KEY = "catalog_table_cached_frames_bound"
+_TABLES_FLOOR = 64
+_FRAME_ORDER = itertools.count()
 _BUILTIN_CLASS_NAME = "repark.builtin"
 _UDF_CLASS_NAME = "repark.python_udf"
 _UNKNOWN_TOKEN = object()
@@ -267,10 +272,10 @@ def _drop_stale_identity_frames(
     members = tables.get(resolved)
     if members is None:
         return
-    from repark.spark.dataframe.cache_handle import _held_by_table_fill, _live
+    from repark.spark.dataframe.cache_handle import _held_by_table_fill, _live_items
 
     current: Any = _UNSET
-    for frame in _live(members):
+    for frame, _ in sorted(_live_items(members), key=itemgetter(1)):
         baseline = frame_tokens.get(frame)
         if baseline is None or not frame.is_cached or _held_by_table_fill(frame):
             continue
@@ -373,17 +378,28 @@ def _note_frame_cached(frame: DataFrame) -> None:
     identity = identities.get(frame)
     if identity is None:
         return
-    resolved, kind = identity
+    resolved, kind, order = identity
     from repark.spark.dataframe.cache_handle import _state_lock, _token_slot
 
     baseline = _cache_identity_token(frame._session, token, resolved, kind)
-    with _state_lock(token):
+    lock = _state_lock(token)
+    outermost = not lock._is_owned()
+    with lock:
         _token_slot(token, _FRAME_TOKENS_KEY, weakref.WeakKeyDictionary)[frame] = baseline
         tables = _token_slot(token, _TABLE_CACHED_FRAMES_KEY, dict)
         members = tables.get(resolved)
         if members is None:
+            if outermost and len(tables) >= token.get(_TABLES_BOUND_KEY, _TABLES_FLOOR):
+                _drop_empty_tables(token, tables)
             members = tables[resolved] = weakref.WeakKeyDictionary()
-        members[frame] = kind
+        members[frame] = order
+
+
+def _drop_empty_tables(token: dict[str, Any], tables: dict[str, Any]) -> None:
+    for name, members in tuple(tables.items()):
+        if not members:
+            del tables[name]
+    token[_TABLES_BOUND_KEY] = max(_TABLES_FLOOR, 2 * len(tables))
 
 
 def _note_view_registered(inner: Any, token: dict[str, Any], name: str, registration: Any) -> None:
@@ -457,7 +473,7 @@ def session_table(session: ReparkSession, table_name: str) -> DataFrame:
                 frame.unpersist()
     _drop_stale_identity_frames(inner, token, resolved, kind)
     frame = DataFrame(inner.sql_built(f"SELECT * FROM {scan_ref}"), inner, token)
-    _frame_identities(token)[frame] = (resolved, kind)
+    _frame_identities(token)[frame] = (resolved, kind, next(_FRAME_ORDER))
     if held is not None or scan_ref == _sql_table_ref(resolved):
         _note_source(frame, "table", table_name, held=held)
     if kind == "table":
