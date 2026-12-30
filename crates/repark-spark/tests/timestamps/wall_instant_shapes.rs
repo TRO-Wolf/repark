@@ -478,12 +478,32 @@ fn zoned_text() -> RecordBatch {
     .expect("zoned text")
 }
 
-fn ansi_session_of_kind(kind: &str) -> ReparkSession {
+fn written_text() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("s", DataType::Utf8, true),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1001, 1011, 1028, 1999])),
+            Arc::new(StringArray::from(vec![
+                Some("2024-03-10 02:30:00.000000"),
+                Some(""),
+                Some("2024-13-01 00:00:00"),
+                None,
+            ])),
+        ],
+    )
+    .expect("written text")
+}
+
+fn session_of_kind(kind: &str, ansi: &str) -> ReparkSession {
     let mut builder = ReparkSession::builder()
         .with_sql_dialect(Arc::new(SparkDialect))
         .with_extension(Arc::new(SparkExtension))
         .config("spark.sql.session.timeZone", "America/New_York")
-        .config("spark.sql.ansi.enabled", "true");
+        .config("spark.sql.ansi.enabled", ansi);
     if kind == "built" {
         builder = builder.config(SPARK_SQL_TIMESTAMP_TYPE_KEY, "TIMESTAMP_NTZ");
     }
@@ -493,6 +513,25 @@ fn ansi_session_of_kind(kind: &str) -> ReparkSession {
         .register_batch("u", zoned_text())
         .expect("register");
     session
+        .context()
+        .register_batch("v", written_text())
+        .expect("register");
+    session
+}
+
+async fn texts(session: &ReparkSession, sql: &str) -> Vec<Option<String>> {
+    let mut values = Vec::new();
+    for batch in collected(session, sql).await {
+        let column =
+            datafusion::arrow::compute::cast(batch.column(1), &DataType::Utf8).expect("text");
+        values.extend(
+            column
+                .as_string::<i32>()
+                .iter()
+                .map(|value| value.map(str::to_string)),
+        );
+    }
+    values
 }
 
 #[tokio::test]
@@ -535,7 +574,7 @@ async fn text_beside_a_wall_keeps_microseconds_in_nvl2_and_case_in_default_and_b
             ],
         ),
     ];
-    let texts = [
+    let rendered = [
         (
             tested,
             [
@@ -558,7 +597,7 @@ async fn text_beside_a_wall_keeps_microseconds_in_nvl2_and_case_in_default_and_b
         ),
     ];
     for kind in ["default", "built"] {
-        let session = ansi_session_of_kind(kind);
+        let session = session_of_kind(kind, "true");
         for (expr, expected) in &walls {
             let sql = format!("SELECT id, {expr} AS c FROM u ORDER BY id");
             let mut values = Vec::new();
@@ -573,19 +612,9 @@ async fn text_beside_a_wall_keeps_microseconds_in_nvl2_and_case_in_default_and_b
             }
             assert_eq!(values, expected.to_vec(), "{kind}: {sql}");
         }
-        for (expr, expected) in &texts {
+        for (expr, expected) in &rendered {
             let sql = format!("SELECT id, CAST({expr} AS STRING) AS c FROM u ORDER BY id");
-            let mut values = Vec::new();
-            for batch in collected(&session, &sql).await {
-                let column = datafusion::arrow::compute::cast(batch.column(1), &DataType::Utf8)
-                    .expect("text");
-                values.extend(
-                    column
-                        .as_string::<i32>()
-                        .iter()
-                        .map(|value| value.map(str::to_string)),
-                );
-            }
+            let values = texts(&session, &sql).await;
             let expected: Vec<Option<String>> = expected
                 .iter()
                 .map(|value| value.map(str::to_string))
@@ -634,6 +663,24 @@ async fn stored_instants(
         values.extend(column.iter());
     }
     values
+}
+
+#[tokio::test]
+async fn nvl_of_text_and_a_wall_keeps_the_text_as_written_with_ansi_off() {
+    let sql = "SELECT id, nvl(s, TIMESTAMP_NTZ '2024-11-03 00:59:59') AS c FROM v ORDER BY id";
+    let expected: Vec<Option<String>> = [
+        "2024-03-10 02:30:00.000000",
+        "",
+        "2024-13-01 00:00:00",
+        "2024-11-03 00:59:59",
+    ]
+    .iter()
+    .map(|value| Some((*value).to_string()))
+    .collect();
+    for kind in ["default", "built"] {
+        let session = session_of_kind(kind, "false");
+        assert_eq!(texts(&session, sql).await, expected, "{kind}: {sql}");
+    }
 }
 
 #[tokio::test]

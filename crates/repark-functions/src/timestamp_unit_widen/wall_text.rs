@@ -8,9 +8,6 @@ use datafusion::logical_expr::{Expr, ExprSchemable, LogicalPlan};
 
 use crate::timestamp_type::SparkTimestampTypeConfig;
 
-const SHARED: [&str; 3] = ["coalesce", "nvl", "ifnull"];
-const SHARED_AFTER_FIRST: [&str; 2] = ["nvl2", "if"];
-
 const fn is_text(data_type: &DataType) -> bool {
     matches!(
         data_type,
@@ -61,29 +58,13 @@ fn keep_plan_walls(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     }
 }
 
-fn shared_from(name: &str) -> Option<usize> {
-    if SHARED
-        .iter()
-        .any(|shared| name.eq_ignore_ascii_case(shared))
-    {
-        Some(0)
-    } else if SHARED_AFTER_FIRST
-        .iter()
-        .any(|shared| name.eq_ignore_ascii_case(shared))
-    {
-        Some(1)
-    } else {
-        None
-    }
-}
-
 fn keep_walls(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     match expr {
         Expr::ScalarFunction(ScalarFunction { func, args }) => {
-            let Some(first) = shared_from(func.name()) else {
+            if !func.name().eq_ignore_ascii_case("nvl2") {
                 return Transformed::no(Expr::ScalarFunction(ScalarFunction { func, args }));
-            };
-            texts_as_walls(args, first, schema)
+            }
+            texts_as_walls(args, 1, schema)
                 .update_data(|args| Expr::ScalarFunction(ScalarFunction { func, args }))
         }
         Expr::Case(Case {
