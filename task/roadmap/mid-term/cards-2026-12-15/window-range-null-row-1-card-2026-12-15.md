@@ -156,7 +156,8 @@ whatever the ANSI setting (X4); `i DIV 5` inside a nested subquery under a windo
 (X5); `variance`, `first`, `last`, `any_value`, `every`, `some`, `std`, `kurtosis` and `mode` do not resolve there
 (X6); interval averages and sums fail or answer wrong (X7); and the Spark door answers an aggregate with FILTER in a
 window, which Spark refuses (X8). Frames outside the class keep O1 to O5. `sum(DISTINCT x)` over a DOUBLE in a frame
-of the class now answers where it failed with an execution error; Spark refuses it by name. Two findings of the unit
+of the class then answered where it failed with an execution error; Spark refuses it by name, and since #1742
+(2026-12-29) so does the Spark door. Two findings of the unit
 have cards of 25 December: a DAY bound over a TIMESTAMP key is 24 hours on RePark and a calendar day on Spark, so New
 York's daylight-saving change moves frames, also frames that hold the current row
 ([card](../cards-2026-12-25/window-range-day-bound-zone-1-card-2026-12-25.md)); and the retracting variance and

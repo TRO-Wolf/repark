@@ -604,3 +604,179 @@ fn the_native_door_answers_a_zero_count_for_an_empty_dml() {
         assert_eq!(seat_column(&batches), vec!["a", "b", "c"]);
     });
 }
+
+const GROUPED_ROWS: &str = "SELECT * FROM VALUES (1, 1, 7, true), (1, 2, 7, false), \
+     (1, 3, 5, true), (2, 4, 4, false), (2, 5, 4, true) AS t(g, i, v, f)";
+
+fn over_g(column: &crate::column::PyColumn) -> crate::column::PyColumn {
+    let partition = crate::column::PyColumn::from_expr(datafusion::prelude::col("g"));
+    column
+        .over(
+            vec![partition],
+            Vec::new(),
+            Vec::new(),
+            Vec::new(),
+            None,
+            None,
+            None,
+        )
+        .expect("over() builds the window")
+}
+
+fn windows_of(column: &crate::column::PyColumn) -> Vec<(String, bool, Option<String>)> {
+    use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
+    let mut found = Vec::new();
+    column
+        .expr()
+        .apply(|node| {
+            if let datafusion::logical_expr::Expr::WindowFunction(window) = node {
+                found.push((
+                    window.fun.name().to_string(),
+                    window.params.distinct,
+                    window.params.filter.as_ref().map(ToString::to_string),
+                ));
+            }
+            Ok(TreeNodeRecursion::Continue)
+        })
+        .expect("the walk completes");
+    found
+}
+
+fn parsed(text: &str) -> crate::column::PyColumn {
+    crate::column::PyColumn::sql(text, false).expect("the expression parses")
+}
+
+#[test]
+fn over_keeps_the_distinct_and_the_filter_of_a_window_it_rebuilds() {
+    Python::attach(|_py| {
+        let distinct = parsed("count(DISTINCT v) OVER (ORDER BY i)");
+        assert_eq!(
+            windows_of(&over_g(&distinct)),
+            vec![("count".to_string(), true, None)]
+        );
+        let filtered = parsed("sum(v) FILTER (WHERE f) OVER (ORDER BY i)");
+        assert_eq!(
+            windows_of(&over_g(&filtered)),
+            vec![("sum".to_string(), false, Some("f".to_string()))]
+        );
+    });
+}
+
+#[test]
+fn over_carries_the_distinct_and_the_filter_of_an_aggregate_into_its_window() {
+    Python::attach(|_py| {
+        let value = crate::column::PyColumn::from_expr(datafusion::prelude::col("v"));
+        let counted = crate::column::PyColumn::count_aggregate(vec![value], true)
+            .expect("count(DISTINCT v) builds");
+        assert_eq!(
+            windows_of(&over_g(&counted)),
+            vec![("count".to_string(), true, None)]
+        );
+        assert_eq!(
+            windows_of(&over_g(&parsed("sum(DISTINCT v)"))),
+            vec![("sum".to_string(), true, None)]
+        );
+        assert_eq!(
+            windows_of(&over_g(&parsed("sum(v) FILTER (WHERE f)"))),
+            vec![("sum".to_string(), false, Some("f".to_string()))]
+        );
+        assert_eq!(
+            windows_of(&over_g(&parsed("sum(v)"))),
+            vec![("sum".to_string(), false, None)]
+        );
+    });
+}
+
+#[test]
+fn over_builds_collect_set_as_the_set_function_without_distinct() {
+    Python::attach(|_py| {
+        let value = crate::column::PyColumn::from_expr(datafusion::prelude::col("v"));
+        let set = value
+            .aggregate("collect_set", false)
+            .expect("collect_set builds");
+        assert_eq!(
+            windows_of(&over_g(&set)),
+            vec![("collect_set".to_string(), false, None)]
+        );
+        let list = value
+            .aggregate("collect_list", false)
+            .expect("collect_list builds");
+        assert_eq!(
+            windows_of(&over_g(&list)),
+            vec![("array_agg".to_string(), false, None)]
+        );
+    });
+}
+
+#[test]
+fn the_spark_door_refuses_a_distinct_window_built_by_over_and_answers_its_filter() {
+    use arrow::array::AsArray;
+    use arrow::datatypes::Int64Type;
+    Python::attach(|py| {
+        let session =
+            PyReparkSession::new(py, None, None, None, None, None).expect("session builds");
+        let rows = session.sql(py, GROUPED_ROWS).expect("the rows plan");
+        let value = crate::column::PyColumn::from_expr(datafusion::prelude::col("v"));
+        let counted = crate::column::PyColumn::count_aggregate(vec![value.clone()], true)
+            .expect("count(DISTINCT v) builds");
+        let Err(refused) = rows
+            .select(vec![over_g(&counted)])
+            .and_then(|frame| frame.count(py))
+        else {
+            panic!("count(DISTINCT v) built through over() must refuse as its SQL text does")
+        };
+        assert!(
+            refused
+                .to_string()
+                .contains("DISTINCT_WINDOW_FUNCTION_UNSUPPORTED"),
+            "the refusal carries Spark's class; got: {refused}"
+        );
+        let set = value
+            .aggregate("collect_set", false)
+            .expect("collect_set builds");
+        let frame = rows
+            .select(vec![
+                crate::column::PyColumn::from_expr(datafusion::prelude::col("i")),
+                over_g(&parsed("sum(v) FILTER (WHERE f)")),
+                over_g(&set),
+            ])
+            .expect("the windows select");
+        let batches = frame
+            .runtime_handle()
+            .block_on(frame.inner().clone().collect())
+            .expect("the windows answer");
+        let wide = |array: &arrow::array::ArrayRef| {
+            arrow::compute::cast(array, &arrow::datatypes::DataType::Int64).expect("widens")
+        };
+        let mut answered = Vec::new();
+        for batch in &batches {
+            let ids = wide(batch.column(0));
+            let sums = wide(batch.column(1));
+            let sets = batch.column(2).as_list::<i32>();
+            for row in 0..batch.num_rows() {
+                let mut members: Vec<i64> = wide(&sets.value(row))
+                    .as_primitive::<Int64Type>()
+                    .iter()
+                    .flatten()
+                    .collect();
+                members.sort_unstable();
+                answered.push((
+                    ids.as_primitive::<Int64Type>().value(row),
+                    sums.as_primitive::<Int64Type>().value(row),
+                    members,
+                ));
+            }
+        }
+        answered.sort_unstable();
+        assert_eq!(
+            answered,
+            vec![
+                (1, 12, vec![5, 7]),
+                (2, 12, vec![5, 7]),
+                (3, 12, vec![5, 7]),
+                (4, 4, vec![4]),
+                (5, 4, vec![4]),
+            ]
+        );
+    });
+}

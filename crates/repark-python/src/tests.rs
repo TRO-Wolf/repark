@@ -986,6 +986,11 @@ fn to_py_err_attaches_condition_and_params_to_join_refusals() {
             ])
         );
         assert_eq!(message, not_boolean);
+        let filter = "Window aggregate function with filter predicate is not supported yet.";
+        let (condition, params, _) =
+            spark_error_parts(py, &to_py_err(Error::Analysis(filter.to_string())));
+        assert_eq!(condition, "_LEGACY_ERROR_TEMP_1030");
+        assert!(params.is_empty());
         let foreign = to_py_err(Error::Analysis(
             "[UNRESOLVED_COLUMN.WITH_SUGGESTION] cannot resolve x. SQLSTATE: 42703".to_string(),
         ));

@@ -19,7 +19,7 @@ with a star.
 | `d & 1` over a DECIMAL or a DOUBLE * | raises `DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES` | 1 |
 | `least(a, '2')` with an INT `a` * | raises `DATATYPE_MISMATCH.DATA_DIFF_TYPES` | 2 |
 | a `QUALIFY` clause | refuses | answers |
-| `count(DISTINCT v) OVER (...)` | refuses | answers |
+| `count(DISTINCT v) OVER (...)` | refuses | answered; refuses by Spark's class since #1742 (2026-12-29), but `F.count_distinct(v).over(w)` answers `count(v)` |
 | a named window extended with a frame, `OVER (w ROWS ...)` | refuses | answers |
 | a window function in ORDER BY | refuses | answers |
 
