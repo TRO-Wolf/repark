@@ -46,6 +46,32 @@ BOOLEAN = {
     "typed_null": "CAST(NULL AS BOOLEAN)",
 }
 MOVING = "PARTITION BY g ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW"
+ARRAY_ROWS = [
+    (1, 1, "a", "p,q", ["x", None, "y"], [1, 2]),
+    (2, 1, None, "", [], []),
+    (3, 1, "zz", None, None, None),
+    (4, 2, "", "r", [None], [None]),
+    (5, 2, "a", ",", ["", "b"], [3]),
+    (6, 3, None, None, [None, None], [None, 4]),
+]
+ARRAY_SCHEMA = "i bigint, g bigint, s string, s2 string, arr array<string>, ai array<bigint>"
+CONCAT_WS = {
+    "array": "concat_ws('|', arr)",
+    "array_beside_strings": "concat_ws('|', 'p', arr, s)",
+    "array_twice": "concat_ws('-', arr, arr)",
+    "array_built": "concat_ws('|', array(s, 'k', s))",
+    "split": "concat_ws('/', split(s2, ','))",
+    "null_separator": "concat_ws(CAST(NULL AS STRING), arr)",
+    "empty_separator": "concat_ws('', arr, s)",
+    "null_array": "concat_ws('|', CAST(NULL AS ARRAY<STRING>))",
+    "empty_array": "concat_ws('|', CAST(array() AS ARRAY<STRING>))",
+    "separator_alone": "concat_ws('|')",
+    "null_separator_alone": "concat_ws(CAST(NULL AS STRING))",
+    "integer_array": "concat_ws('|', ai)",
+    "null_argument": "concat_ws('|', arr, NULL, s)",
+    "integers": "concat_ws('|', i, g)",
+    "strings": "concat_ws('|', s, s2, 'k')",
+}
 
 
 def condition(error: Exception) -> str | None:
@@ -170,6 +196,31 @@ def filter_cells(
     return out
 
 
+def concat_ws_cells(session: Any, functions: Any, frame: Any) -> dict[str, Callable[[], Any]]:
+    out: dict[str, Callable[[], Any]] = {}
+    for name, call in CONCAT_WS.items():
+        out[f"concat_ws/{name}/sql"] = lambda call=call: session.sql(
+            f"SELECT i, {call} AS r FROM ta"
+        )
+        out[f"concat_ws/{name}/expr"] = lambda call=call: frame.select(
+            "i", functions.expr(call).alias("r")
+        )
+        out[f"concat_ws/{name}/select_expr"] = lambda call=call: frame.selectExpr(
+            "i", f"{call} AS r"
+        )
+    out["concat_ws/group/sql"] = lambda: session.sql(
+        "SELECT g, concat_ws('|', sort_array(collect_list(s))) AS r FROM ta GROUP BY g"
+    )
+    out["concat_ws/window/sql"] = lambda: session.sql(
+        "SELECT i, concat_ws('|', sort_array(collect_set(s) OVER (PARTITION BY g ORDER BY i))) "
+        "AS r FROM ta"
+    )
+    out["concat_ws/filter/sql"] = lambda: session.sql(
+        "SELECT i FROM ta WHERE concat_ws('|', arr) = 'x|y'"
+    )
+    return out
+
+
 def measure(session: Any, functions: Any, window: Any, mode: str) -> dict[str, Any]:
     session.conf.set("spark.sql.ansi.enabled", mode)
     frame = session.createDataFrame(ROWS, SCHEMA)
@@ -177,8 +228,11 @@ def measure(session: Any, functions: Any, window: Any, mode: str) -> dict[str, A
         "n", functions.lit(None)
     )
     filtered.createOrReplaceTempView("ft")
+    arrays = session.createDataFrame(ARRAY_ROWS, ARRAY_SCHEMA)
+    arrays.createOrReplaceTempView("ta")
     cells = {
         **ignore_nulls_cells(functions, window, frame),
         **filter_cells(session, functions, window, filtered),
+        **concat_ws_cells(session, functions, arrays),
     }
     return {key: answer(build) for key, build in cells.items()}
