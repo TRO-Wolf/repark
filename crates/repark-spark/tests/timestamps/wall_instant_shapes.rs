@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use datafusion::arrow::array::{
-    Array, AsArray, Int32Array, RecordBatch, TimestampMicrosecondArray,
+    Array, AsArray, Int32Array, RecordBatch, StringArray, TimestampMicrosecondArray,
 };
 use datafusion::arrow::datatypes::{
     DataType, Field, Int32Type, Int64Type, Schema, TimeUnit, TimestampMicrosecondType,
@@ -18,6 +18,10 @@ const OVERLAP_LATE: i64 = 1_730_615_400_000_000;
 const SUMMER_WALL: i64 = 1_717_243_200_000_000;
 const SUMMER_INSTANT: i64 = 1_717_257_600_000_000;
 const ZONED_TEXT_INSTANT: i64 = 1_710_055_800_000_000;
+const AUTUMN_WALL: i64 = 1_730_595_599_000_000;
+const ZONED_TEXT_WALL: i64 = 1_710_043_200_000_000;
+const GREGORIAN_START: i64 = -12_219_292_800_000_000;
+const LAST_YEAR_WALL: i64 = 253_402_191_000_000_000;
 
 fn rows() -> RecordBatch {
     let schema = Arc::new(Schema::new(vec![
@@ -450,5 +454,264 @@ async fn a_folded_try_cast_of_zoned_text_stores_its_instant_through_every_write(
                 .collect::<Vec<_>>(),
             "{sql}"
         );
+    }
+}
+
+fn zoned_text() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("z", DataType::Utf8, true),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1001, 1002, 1029, 1033, 1999])),
+            Arc::new(StringArray::from(vec![
+                Some("2024-03-10 04:00:00-03:30"),
+                Some("2024-02-30 10:00:00"),
+                Some("1582-10-15 00:00:00+00:00"),
+                Some("9999-12-30 17:30:00+05:30"),
+                None,
+            ])),
+        ],
+    )
+    .expect("zoned text")
+}
+
+fn ansi_session_of_kind(kind: &str) -> ReparkSession {
+    let mut builder = ReparkSession::builder()
+        .with_sql_dialect(Arc::new(SparkDialect))
+        .with_extension(Arc::new(SparkExtension))
+        .config("spark.sql.session.timeZone", "America/New_York")
+        .config("spark.sql.ansi.enabled", "true");
+    if kind == "built" {
+        builder = builder.config(SPARK_SQL_TIMESTAMP_TYPE_KEY, "TIMESTAMP_NTZ");
+    }
+    let session = builder.build().expect("session");
+    session
+        .context()
+        .register_batch("u", zoned_text())
+        .expect("register");
+    session
+}
+
+#[tokio::test]
+async fn text_beside_a_wall_keeps_microseconds_in_nvl2_and_case_in_default_and_built_sessions() {
+    let try_cast = "TRY_CAST(z AS TIMESTAMP_NTZ)";
+    let wall = "TIMESTAMP_NTZ '2024-11-03 00:59:59'";
+    let text = "'2024-03-10 02:30:00'";
+    let tested = format!("nvl2({try_cast}, {wall}, {text})");
+    let case =
+        format!("CASE WHEN id % 3 = 0 THEN {try_cast} WHEN id % 3 = 1 THEN {text} ELSE {wall} END");
+    let walls = [
+        (
+            tested.clone(),
+            [
+                Some(AUTUMN_WALL),
+                Some(GAP_WALL),
+                Some(AUTUMN_WALL),
+                Some(AUTUMN_WALL),
+                Some(GAP_WALL),
+            ],
+        ),
+        (
+            format!("nvl2({wall}, {try_cast}, {text})"),
+            [
+                Some(ZONED_TEXT_WALL),
+                None,
+                Some(GREGORIAN_START),
+                Some(LAST_YEAR_WALL),
+                None,
+            ],
+        ),
+        (
+            case.clone(),
+            [
+                Some(AUTUMN_WALL),
+                None,
+                Some(GREGORIAN_START),
+                Some(GAP_WALL),
+                Some(GAP_WALL),
+            ],
+        ),
+    ];
+    let texts = [
+        (
+            tested,
+            [
+                Some("2024-11-03 00:59:59"),
+                Some("2024-03-10 02:30:00"),
+                Some("2024-11-03 00:59:59"),
+                Some("2024-11-03 00:59:59"),
+                Some("2024-03-10 02:30:00"),
+            ],
+        ),
+        (
+            case,
+            [
+                Some("2024-11-03 00:59:59"),
+                None,
+                Some("1582-10-15 00:00:00"),
+                Some("2024-03-10 02:30:00"),
+                Some("2024-03-10 02:30:00"),
+            ],
+        ),
+    ];
+    for kind in ["default", "built"] {
+        let session = ansi_session_of_kind(kind);
+        for (expr, expected) in &walls {
+            let sql = format!("SELECT id, {expr} AS c FROM u ORDER BY id");
+            let mut values = Vec::new();
+            for batch in collected(&session, &sql).await {
+                assert_eq!(
+                    batch.schema().field(1).data_type(),
+                    &DataType::Timestamp(TimeUnit::Microsecond, None),
+                    "{kind}: {sql}"
+                );
+                let column = batch.column(1).as_primitive::<TimestampMicrosecondType>();
+                values.extend(column.iter());
+            }
+            assert_eq!(values, expected.to_vec(), "{kind}: {sql}");
+        }
+        for (expr, expected) in &texts {
+            let sql = format!("SELECT id, CAST({expr} AS STRING) AS c FROM u ORDER BY id");
+            let mut values = Vec::new();
+            for batch in collected(&session, &sql).await {
+                let column = datafusion::arrow::compute::cast(batch.column(1), &DataType::Utf8)
+                    .expect("text");
+                values.extend(
+                    column
+                        .as_string::<i32>()
+                        .iter()
+                        .map(|value| value.map(str::to_string)),
+                );
+            }
+            let expected: Vec<Option<String>> = expected
+                .iter()
+                .map(|value| value.map(str::to_string))
+                .collect();
+            assert_eq!(values, expected, "{kind}: {sql}");
+        }
+    }
+}
+
+fn new_york_session(kind: &str) -> ReparkSession {
+    if kind == "built" {
+        return built("false");
+    }
+    let session = ReparkSession::builder()
+        .with_sql_dialect(Arc::new(SparkDialect))
+        .with_extension(Arc::new(SparkExtension))
+        .config("spark.sql.session.timeZone", "America/New_York")
+        .build()
+        .expect("session");
+    session
+        .context()
+        .register_batch("t", rows())
+        .expect("register");
+    session
+}
+
+async fn stored_instants(
+    session: &ReparkSession,
+    table: &str,
+    statement: &str,
+) -> Vec<Option<i64>> {
+    let start = "TIMESTAMP_LTZ '2000-01-01 00:00:00 UTC'";
+    for sql in [
+        format!("CREATE TABLE {table} (id INT, v TIMESTAMP_LTZ) USING iceberg"),
+        format!(
+            "INSERT INTO {table} VALUES (1, {start}), (2, {start}), (3, {start}), (4, {start})"
+        ),
+        statement.replace("{table}", table),
+    ] {
+        collected(session, &sql).await;
+    }
+    let read = format!("SELECT id, v FROM {table} ORDER BY id");
+    let mut values = Vec::new();
+    for batch in collected(session, &read).await {
+        let column = batch.column(1).as_primitive::<TimestampMicrosecondType>();
+        values.extend(column.iter());
+    }
+    values
+}
+
+#[tokio::test]
+async fn merge_and_update_store_a_wall_a_date_or_an_instant_into_an_instant_column_as_spark() {
+    let cases: [(&str, &str, [i64; 4]); 6] = [
+        (
+            "merge_wall",
+            "MERGE INTO {table} AS tgt USING t AS src ON tgt.id = src.id WHEN MATCHED THEN UPDATE SET v = src.n",
+            [
+                1_710_055_800_000_000,
+                1_710_055_800_000_000,
+                1_730_611_800_000_000,
+                1_717_257_600_000_000,
+            ],
+        ),
+        (
+            "merge_instant",
+            "MERGE INTO {table} AS tgt USING t AS src ON tgt.id = src.id WHEN MATCHED THEN UPDATE SET v = src.l",
+            [
+                1_710_057_600_000_000,
+                1_710_057_600_000_000,
+                1_730_615_400_000_000,
+                1_717_257_600_000_000,
+            ],
+        ),
+        (
+            "merge_date",
+            "MERGE INTO {table} AS tgt USING t AS src ON tgt.id = src.id WHEN MATCHED THEN UPDATE SET v = CAST(src.n AS DATE)",
+            [
+                1_710_046_800_000_000,
+                1_710_046_800_000_000,
+                1_730_606_400_000_000,
+                1_717_214_400_000_000,
+            ],
+        ),
+        (
+            "update_wall",
+            "UPDATE {table} SET v = TIMESTAMP_NTZ '2024-03-10 03:30:00' WHERE id >= 2",
+            [
+                946_684_800_000_000,
+                1_710_055_800_000_000,
+                1_710_055_800_000_000,
+                1_710_055_800_000_000,
+            ],
+        ),
+        (
+            "update_date",
+            "UPDATE {table} SET v = DATE '2024-03-10' WHERE id >= 2",
+            [
+                946_684_800_000_000,
+                1_710_046_800_000_000,
+                1_710_046_800_000_000,
+                1_710_046_800_000_000,
+            ],
+        ),
+        (
+            "update_instant",
+            "UPDATE {table} SET v = TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC' WHERE id >= 2",
+            [
+                946_684_800_000_000,
+                1_710_055_800_000_000,
+                1_710_055_800_000_000,
+                1_710_055_800_000_000,
+            ],
+        ),
+    ];
+    for kind in ["default", "built"] {
+        let session = new_york_session(kind);
+        let warehouse = tempfile::TempDir::new().expect("warehouse");
+        session
+            .register_memory_catalog("ice", warehouse.path().to_str().expect("path"))
+            .await
+            .expect("catalog");
+        collected(&session, "CREATE NAMESPACE ice.ns").await;
+        for (name, statement, expected) in &cases {
+            let table = format!("ice.ns.{name}");
+            let stored = stored_instants(&session, &table, statement).await;
+            assert_eq!(stored, expected.map(Some).to_vec(), "{kind}: {statement}");
+        }
     }
 }

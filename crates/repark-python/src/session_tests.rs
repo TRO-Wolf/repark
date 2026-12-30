@@ -643,7 +643,7 @@ fn windows_of(column: &crate::column::PyColumn) -> Vec<(String, bool, Option<Str
 }
 
 fn parsed(text: &str) -> crate::column::PyColumn {
-    crate::column::PyColumn::sql(text, false).expect("the expression parses")
+    crate::column::PyColumn::sql(text, false, false).expect("the expression parses")
 }
 
 #[test]

@@ -16,6 +16,7 @@ use datafusion::optimizer::AnalyzerRule;
 use crate::timestamp_type::spark_timestamp_type_from_options;
 
 mod nested;
+mod wall_text;
 
 pub(crate) use nested::{
     SparkNestedDatetimeWiden, common_datetime_type, install_datetime_operands,
@@ -50,6 +51,7 @@ impl AnalyzerRule for SparkTimestampUnitWiden {
     fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
         let mut retyped = false;
         let hint = !spark_timestamp_type_from_options(config).is_ntz();
+        let plan = wall_text::keep_walls_on_the_spark_door(plan, config)?;
         plan.transform_up_with_subqueries(|node| widen_node(node, &mut retyped, hint))
             .data()
     }
