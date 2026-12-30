@@ -489,11 +489,21 @@ pub(super) fn is_duplicated_expr(receiver: Expr) -> PyResult<Expr> {
 pub(super) fn window_from_aggregate(
     agg: &datafusion::logical_expr::expr::AggregateFunction,
 ) -> Expr {
+    let collects_a_set = agg.params.distinct
+        && agg.params.null_treatment == Some(NullTreatment::IgnoreNulls)
+        && agg.func.name() == array_agg_udaf().name();
+    let function = if collects_a_set {
+        repark_functions::aggregate::collect_set_udaf()
+    } else {
+        std::sync::Arc::clone(&agg.func)
+    };
     let mut window = WindowFunction::new(
-        WindowFunctionDefinition::AggregateUDF(std::sync::Arc::clone(&agg.func)),
+        WindowFunctionDefinition::AggregateUDF(function),
         agg.params.args.clone(),
     );
     window.params.null_treatment = agg.params.null_treatment;
+    window.params.distinct = agg.params.distinct && !collects_a_set;
+    window.params.filter.clone_from(&agg.params.filter);
     Expr::from(window)
 }
 

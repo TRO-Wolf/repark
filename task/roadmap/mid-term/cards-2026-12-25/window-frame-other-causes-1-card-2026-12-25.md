@@ -44,9 +44,17 @@ and 5.6 at 10,000; a trade above 3 % is the owner's.
 
 ## Beside the wrong values
 
-- RePark answers where Spark refuses: `median` over a frame, `count(DISTINCT x) OVER`, an aggregate with FILTER
-  and OVER, and a GROUPS frame. After #1719 three `sum(DISTINCT x)` cells over a DOUBLE answer as well; they failed
-  before with an execution error that names no refusal.
+- RePark answers where Spark refuses: `median` over a frame, an aggregate with FILTER and OVER, and a GROUPS
+  frame. `count(DISTINCT x) OVER` answered too, and after #1719 so did three `sum(DISTINCT x)` cells over a DOUBLE
+  that failed before with an execution error that names no refusal. A DISTINCT window's answer is not always right:
+  over a frame that rows leave, `sum(DISTINCT x)` over integers, `min(DISTINCT x)`, `percentile_cont(DISTINCT x, p)`,
+  two-argument `count(DISTINCT …)` and `max(DISTINCT x) FILTER (…)` answer wrong values, and so do plain `max` and
+  `min` with FILTER (#1742 and its review, 2026-12-29 and 30). Since #1742 the Spark door refuses every DISTINCT
+  window aggregate by Spark's `DISTINCT_WINDOW_FUNCTION_UNSUPPORTED` through SQL, `F.expr`, `selectExpr` and the
+  DataFrame API's `over()`, and the native door refuses the wrong DISTINCT pairs by name; no unit repairs them
+  (#1733's guard leaves DISTINCT out). `F.count_distinct(c).over(w)` and `F.expr("sum(DISTINCT v)").over(w)`
+  refuse and write nothing; `F.collect_set(c).over(w)` answers Spark's set; the `F.expr` text
+  `array_agg(DISTINCT v) IGNORE NULLS` under `over()` answers a set where Spark refuses.
 - RePark refuses 26 function expressions with OVER where Spark answers, most of them as an unresolved routine:
   `variance`, `std`, `every`, `any`, `some`, `first`, `last`, `max_by` and others.
 

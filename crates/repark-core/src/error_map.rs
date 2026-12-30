@@ -42,6 +42,8 @@ const ARITHMETIC_OVERFLOW_HEAD: &str = "[ARITHMETIC_OVERFLOW]";
 const CAST_OVERFLOW_IN_TABLE_INSERT_HEAD: &str = "[CAST_OVERFLOW_IN_TABLE_INSERT]";
 const CAUSED_BY_SEPARATOR: &str = "\ncaused by\n";
 const COERCION_FAILED_MARKER: &str = "user-defined coercion failed with: ";
+const DISTINCT_WINDOW_GUARD_HEADER: &str = "distinct_window_guard\ncaused by\n";
+const DISTINCT_WINDOW_RULE_HEADER: &str = "spark_distinct_window\ncaused by\n";
 const GROUPING_MISMATCH_HEAD: &str = "[GROUPING_ID_COLUMN_MISMATCH]";
 const GROUPING_UNSUPPORTED_HEAD: &str = "[UNSUPPORTED_GROUPING_EXPRESSION]";
 const JOIN_NONDET_HEAD: &str = "[INVALID_NON_DETERMINISTIC_EXPRESSIONS]";
@@ -66,6 +68,15 @@ fn coercion_refusal_message(display: &str) -> Option<String> {
         return None;
     }
     rest.get(..state_start + SQLSTATE_LEN).map(str::to_string)
+}
+
+fn distinct_window_refusal_message(display: &str) -> Option<String> {
+    let rest = display.strip_prefix(DISTINCT_WINDOW_RULE_HEADER)?;
+    Some(
+        rest.strip_prefix(PLAN_DISPLAY_PREFIX)
+            .unwrap_or(rest)
+            .to_string(),
+    )
 }
 
 fn grouping_refusal_message(display: &str) -> Option<String> {
@@ -247,11 +258,18 @@ pub fn engine_err(err: DataFusionError) -> Error {
                     .or_else(|| coercion_refusal_message(&display))
                     .or_else(|| join_refusal_message(&display))
                     .or_else(|| struct_refusal_message(&display))
+                    .or_else(|| distinct_window_refusal_message(&display))
                     .unwrap_or(display),
             )
         }
         EngineErrorKind::ArithmeticOverflow(message) => Error::Arithmetic(message.to_string()),
-        EngineErrorKind::Unsupported => Error::NotImplemented(err.to_string()),
+        EngineErrorKind::Unsupported => {
+            let display = err.to_string();
+            Error::NotImplemented(match display.strip_prefix(DISTINCT_WINDOW_GUARD_HEADER) {
+                Some(rest) => rest.to_string(),
+                None => display,
+            })
+        }
         EngineErrorKind::IllegalArgument => Error::IllegalArgument(err.to_string()),
         EngineErrorKind::IllegalArgumentMarked(marker) => Error::IllegalArgument(marker.0.clone()),
         EngineErrorKind::NumberFormatMarked(marker) => Error::NumberFormat(marker.0.clone()),
@@ -594,6 +612,38 @@ mod tests {
         let error = engine_err(wrapped);
         assert!(
             matches!(error, Error::Analysis(text) if text.contains("spark_expr_semantics\ncaused by\n"))
+        );
+    }
+
+    #[test]
+    fn a_distinct_window_refusal_leaves_its_rule_header_behind() {
+        for payload in [
+            "[DISTINCT_WINDOW_FUNCTION_UNSUPPORTED] Distinct window functions are not supported: \
+             \"sum(DISTINCT v) OVER (ORDER BY i ASC NULLS FIRST ROWS BETWEEN 1 PRECEDING AND \
+             CURRENT ROW)\". SQLSTATE: 0A000",
+            "Window aggregate function with filter predicate is not supported yet.",
+        ] {
+            let wrapped = DataFusionError::Context(
+                "spark_distinct_window".to_string(),
+                Box::new(DataFusionError::Plan(payload.to_string())),
+            );
+            let error = engine_err(wrapped);
+            assert!(
+                matches!(&error, Error::Analysis(text) if text == payload),
+                "{error:?}"
+            );
+        }
+        let payload = "sum(DISTINCT ...) OVER (... ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) is \
+             refused";
+        let wrapped = DataFusionError::Context(
+            "distinct_window_guard".to_string(),
+            Box::new(DataFusionError::NotImplemented(payload.to_string())),
+        );
+        let error = engine_err(wrapped);
+        assert!(
+            matches!(&error, Error::NotImplemented(text)
+                if *text == format!("This feature is not implemented: {payload}")),
+            "{error:?}"
         );
     }
 

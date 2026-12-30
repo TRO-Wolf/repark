@@ -1,4 +1,4 @@
-pub(super) const KEPT: [&str; 62] = [
+pub(super) const KEPT: [&str; 64] = [
     "repark_frame_settings",
     "generator_alias_mark",
     "resolve_grouping_function",
@@ -17,8 +17,10 @@ pub(super) const KEPT: [&str; 62] = [
     "spark_string_integral_cast",
     "spark_extract_date_part",
     "repark_scalar_subquery_nullability",
+    "spark_distinct_window",
     "struct_setop_names",
     "setop_all_multiset",
+    "distinct_window_guard",
     "sliding_frame_rescan",
     "repark_insert_store_assignment",
     "spark_negate_null_decimal",

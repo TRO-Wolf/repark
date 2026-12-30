@@ -80,10 +80,20 @@ fn build_over_expression_inner(expr: &Expr, spec: OverSpec) -> PyResult<Expr> {
         .map_err(|err| {
             crate::AnalysisException::new_err(crate::exceptions::mask_user_visible(err))
         })?;
+    let (distinct, filter) = match &window_expr {
+        Expr::WindowFunction(window) => (window.params.distinct, window.params.filter.clone()),
+        _ => (false, None),
+    };
     let mut builder = window_expr
         .partition_by(partitions)
         .order_by(orderings)
         .null_treatment(inner_null_treatment(target));
+    if distinct {
+        builder = builder.distinct();
+    }
+    if let Some(filter) = filter {
+        builder = builder.filter(*filter);
+    }
     if let Some(units_text) = frame_units.as_deref() {
         let start = frame_start.ok_or_else(|| {
             PyValueError::new_err(crate::exceptions::mask_user_visible(
