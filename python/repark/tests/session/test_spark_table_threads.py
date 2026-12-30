@@ -282,11 +282,11 @@ def test_conf_get_all_beside_conf_set_raises_no_python_internal_error(
 
 
 def _cache_or_hash(race: _Race, role: int, calls: int) -> None:
-    kept = []
+    kept: list[Any] = []
     for _ in range(calls):
         if role == 0:
             frame = race.session.range(3)
-            kept.append(frame)
+            kept = [*kept[-24:], frame]
             race.call(frame.cache)
         else:
             race.call(lambda: race.session.range(1).semanticHash())
