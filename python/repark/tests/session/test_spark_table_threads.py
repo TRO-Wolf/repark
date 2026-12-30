@@ -336,3 +336,56 @@ def test_is_cached_of_an_entry_read_by_every_thread_raises_no_python_internal_er
     assert race.internal == []
     assert race.other == []
     assert race.calls == 160
+
+
+class _Uncached:
+    is_cached = False
+
+
+class _ChangedInsideTheLock(dict):
+    def __init__(self, lock: Any, change: Callable[[Any], None]) -> None:
+        super().__init__()
+        self.lock = lock
+        self.change = change
+        self.changed = False
+        self.fresh: Any = None
+
+    def get(self, key: Any, default: Any = None) -> Any:
+        value = super().get(key, default)
+        if not self.changed and self.lock._is_owned():
+            self.changed = True
+            self.change(self)
+        return value
+
+
+def _stale_entry_changed_inside_the_lock(
+    session: ReparkSession, change: Callable[[Any], None]
+) -> _ChangedInsideTheLock:
+    from repark.spark.dataframe.cache_handle import _state_lock
+
+    session.catalog.cacheTable("hc.ns.t")
+    token = session._alive_token
+    cached = _ChangedInsideTheLock(_state_lock(token), change)
+    cached.fresh = token["catalog_cached_tables"]["hc.ns.t"]
+    cached["hc.ns.t"] = (_Uncached(), cached.fresh[1], cached.fresh[2])
+    token["catalog_cached_tables"] = cached
+    return cached
+
+
+def test_is_cached_of_an_entry_cleared_by_another_thread_raises_no_python_internal_error(
+    table_session: ReparkSession,
+) -> None:
+    cached = _stale_entry_changed_inside_the_lock(table_session, dict.clear)
+    table_session.catalog.isCached("hc.ns.t")
+    assert cached.changed
+
+
+def test_is_cached_of_an_entry_cached_again_by_another_thread_keeps_the_new_entry(
+    table_session: ReparkSession,
+) -> None:
+    cached = _stale_entry_changed_inside_the_lock(
+        table_session, lambda table: dict.__setitem__(table, "hc.ns.t", table.fresh)
+    )
+    table_session.catalog.isCached("hc.ns.t")
+    assert cached.changed
+    assert dict.get(cached, "hc.ns.t") is cached.fresh

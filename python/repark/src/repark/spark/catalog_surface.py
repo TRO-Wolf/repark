@@ -327,8 +327,12 @@ def _pop_cached_entry(
     with _state_lock(token):
         if cached.get(resolved) is not entry:
             return False
-        del cached[resolved]
-        return True
+        popped = cached.pop(resolved, None)
+        if popped is entry:
+            return True
+        if popped is not None:
+            cached.setdefault(resolved, popped)
+        return False
 
 
 def _note_frame_cached(frame: DataFrame) -> None:
