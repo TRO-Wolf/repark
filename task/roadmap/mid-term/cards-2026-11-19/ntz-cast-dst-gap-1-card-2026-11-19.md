@@ -45,4 +45,22 @@ The shift also reaches the cast in a `DELETE` predicate. In the NTZ-DELETE-ZONE-
 each of the 40 removes exactly the rows its own `SELECT` twin matches (40 of 40), and every twin is an hour late
 against Spark's, so they stay wrong until this card is fixed. The rating is unchanged.
 
+## Append (2026-12-31): in a session built with `TIMESTAMP_NTZ` the SQL door moves the gap wall
+
+Measured by the records agent (`claude-opus-5-5`) on the CI wheel of `staging` `b305724ef`, against Spark 4.1.2 live; raw outputs are outside the tree. From the draft update of the closing round of #1716, after finding R1 of the review of #1716 at `146db4427`
+(`review/1716-146db4427.md` in the orchestrator's plan folder).
+
+- Session built with `spark.sql.timestampType=TIMESTAMP_NTZ` (Spark: set at run time), zone America/New_York,
+  `s = '2024-03-10 02:30:00'`: `SELECT rid, CAST(s AS TIMESTAMP_NTZ) AS v FROM strs` answers `2024-03-10 03:30:00`
+  (`timestamp_ntz`), where Spark answers `2024-03-10 02:30:00`.
+- The review's roads in a built session (the SQL door, `selectExpr`, `Column.cast`, a SQL view read by a frame, and a
+  stored `VALUES` insert into a `TIMESTAMP_NTZ` column) gave 03:30 on `staging` `7510a01e2` and on #1716's head where
+  Spark gives 02:30; `F.expr` gives 02:30 on the head. In the default session the SQL door gives 02:30. The pin of
+  #1445 holds Spark's own 03:30 for a mixed LTZ and NTZ `VALUES` column, which RePark reaches through two compensating
+  wrongs.
+- The review of #1716 rates this reach (its R1) S0 as wrong stored data in a built session; the card's S1 is the
+  owner's (ruling of 2026-11-19) and stands until the owner rates the reach.
+- First step: type a mixed LTZ and NTZ `VALUES` column as `TIMESTAMP_LTZ`, as Spark does, then route the SQL door's NTZ
+  string arm to the wall grammar and record the #1445 pin's neighbours again.
+
 Up: [map.md](map.md).
