@@ -730,7 +730,7 @@ fn case_rows() -> RecordBatch {
 }
 
 #[tokio::test]
-async fn a_case_of_text_and_an_instant_compared_with_a_wall_answers_as_spark_in_every_kind() {
+async fn a_case_of_text_and_an_instant_compared_with_a_wall_answers_as_spark_built_or_not() {
     let column = "CASE WHEN id % 3 = 0 THEN NULL WHEN id % 3 = 1 THEN '2024-11-03 05:30:00-03:30' ELSE l END = n";
     let constants = "CASE WHEN id % 3 = 0 THEN '2024-10-27 00:30:00 Europe/Berlin' WHEN id % 3 = 1 THEN '2024-03-31 01:00:00+00:00' ELSE TIMESTAMP_LTZ '2024-03-31 01:00:00 Europe/Berlin' END = n - INTERVAL '45' MINUTE";
     for (ansi, expected) in [
@@ -765,5 +765,47 @@ async fn a_case_of_text_and_an_instant_compared_with_a_wall_answers_as_spark_in_
                 assert_eq!(flags, expected, "{ansi}: {sql}");
             }
         }
+    }
+}
+
+#[tokio::test]
+async fn text_beside_a_timestamp_in_a_list_of_dates_compares_as_text_with_ansi_off_built_or_not() {
+    let listed = [
+        "SELECT id FROM t WHERE CASE WHEN id = 4 THEN 'not a time' ELSE n END \
+         IN (DATE '2024-03-10', DATE '2024-11-03')",
+        "SELECT id FROM t WHERE CASE WHEN id = 4 THEN CAST(NULL AS STRING) \
+         ELSE CAST(n AS TIMESTAMP_LTZ) END IN (DATE '2024-03-10', DATE '2024-11-03')",
+    ];
+    for session in [default_kind("false"), built("false")] {
+        for sql in listed {
+            assert_eq!(ids(&session, sql).await, Vec::<i32>::new(), "{sql}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_delete_whose_condition_holds_text_beside_a_wall_in_a_list_of_dates_keeps_spark_rows() {
+    for session in [default_kind("false"), built("false")] {
+        let warehouse = tempfile::TempDir::new().expect("warehouse");
+        session
+            .register_memory_catalog("ice", warehouse.path().to_str().expect("path"))
+            .await
+            .expect("catalog");
+        collected(&session, "CREATE NAMESPACE ice.ns").await;
+        collected(
+            &session,
+            "CREATE TABLE ice.ns.d USING iceberg AS SELECT id, n FROM t",
+        )
+        .await;
+        collected(
+            &session,
+            "DELETE FROM ice.ns.d WHERE CASE WHEN id = 4 THEN 'not a time' ELSE n END \
+             IN (DATE '2024-03-10', DATE '2024-11-03')",
+        )
+        .await;
+        assert_eq!(
+            ids(&session, "SELECT id FROM ice.ns.d").await,
+            vec![1, 2, 3, 4]
+        );
     }
 }

@@ -58,6 +58,13 @@ def _session(warehouse: Path, ansi: str, built: bool) -> ReparkSession:
     return session
 
 
+def _kind_session(warehouse: Path, ansi: str, kind: str) -> ReparkSession:
+    session = _session(warehouse, ansi, built=kind == "built")
+    if kind == "run-time-set":
+        session.conf.set("spark.sql.timestampType", "TIMESTAMP_NTZ")
+    return session
+
+
 def _ids(session: ReparkSession, sql: str) -> list[int]:
     return [row[0] for row in session.sql(sql).collect()]
 
@@ -230,15 +237,15 @@ _CASE_CONSTANTS = (
 )
 
 
-@pytest.mark.parametrize("built", [True, False])
+@pytest.mark.parametrize("kind", ["default", "run-time-set", "built"])
 @pytest.mark.parametrize(
     ("ansi", "expected"),
     [("false", [False, True, False, False]), ("true", [True, False, False, False])],
 )
 def test_a_case_of_text_and_an_instant_compared_with_a_wall_answers_as_spark(
-    ansi: str, expected: list[bool], built: bool, tmp_path: Path
+    ansi: str, expected: list[bool], kind: str, tmp_path: Path
 ) -> None:
-    session = _session(tmp_path, ansi, built=built)
+    session = _kind_session(tmp_path, ansi, kind)
     try:
         schema = types.StructType(
             [
@@ -252,5 +259,24 @@ def test_a_case_of_text_and_an_instant_compared_with_a_wall_answers_as_spark(
         rows = frame.select("id", functions.expr(_CASE_COLUMN).alias("c")).orderBy("id").collect()
         assert [row[1] for row in rows] == expected
         assert [row[1] for row in session.sql(_CASE_CONSTANTS).collect()] == [False] * 4
+    finally:
+        session.stop()
+
+
+@pytest.mark.parametrize("kind", ["default", "run-time-set", "built"])
+def test_text_beside_a_timestamp_in_a_list_of_dates_compares_as_text_with_ansi_off(
+    kind: str, tmp_path: Path
+) -> None:
+    session = _kind_session(tmp_path, "false", kind)
+    try:
+        listed = (
+            "CASE WHEN id = 4 THEN 'not a time' ELSE n END "
+            "IN (DATE '2024-03-10', DATE '2024-11-03')"
+        )
+        assert _ids(session, f"SELECT id FROM t WHERE {listed}") == []
+        session.sql("CREATE NAMESPACE IF NOT EXISTS sc.db")
+        session.sql("CREATE TABLE sc.db.d USING iceberg AS SELECT id, n FROM t").collect()
+        session.sql(f"DELETE FROM sc.db.d WHERE {listed}").collect()
+        assert _ids(session, "SELECT id FROM sc.db.d ORDER BY id") == [1, 2, 3, 4]
     finally:
         session.stop()

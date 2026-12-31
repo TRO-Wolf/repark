@@ -194,9 +194,14 @@ fn keep_walls(expr: Expr, schema: &DFSchema, ansi: bool, render: bool) -> Transf
             expr,
             list,
             negated,
-        }) if ansi => {
+        }) if ansi || render => {
             let operands = std::iter::once(*expr).chain(list).collect();
-            compared(operands, schema, ansi).update_data(|operands| {
+            let listed = if ansi {
+                compared(operands, schema, ansi)
+            } else {
+                listed_as_text(operands, schema)
+            };
+            listed.update_data(|operands| {
                 let mut operands = operands.into_iter();
                 let expr = operands
                     .next()
@@ -266,6 +271,51 @@ fn rendered_beside_a_wall(operands: Vec<Expr>, schema: &DFSchema) -> Transformed
                 }
             })
             .collect(),
+    )
+}
+
+fn listed_as_text(operands: Vec<Expr>, schema: &DFSchema) -> Transformed<Vec<Expr>> {
+    let mut types = Vec::with_capacity(operands.len());
+    for operand in &operands {
+        match operand.get_type(schema) {
+            Ok(data_type) if is_text(&data_type) || renders_as_spark_text(&data_type) => {
+                types.push(data_type);
+            }
+            _ => return Transformed::no(operands),
+        }
+    }
+    if types.iter().all(is_text)
+        || !operands
+            .iter()
+            .any(|operand| holds_a_rendering(operand, schema))
+    {
+        return Transformed::no(operands);
+    }
+    Transformed::yes(
+        operands
+            .into_iter()
+            .zip(&types)
+            .map(|(operand, data_type)| {
+                if is_text(data_type) {
+                    operand
+                } else {
+                    Expr::Cast(Cast::new(Box::new(operand), DataType::Utf8))
+                }
+            })
+            .collect(),
+    )
+}
+
+const fn renders_as_spark_text(data_type: &DataType) -> bool {
+    matches!(
+        data_type,
+        DataType::Null
+            | DataType::Int8
+            | DataType::Int16
+            | DataType::Int32
+            | DataType::Int64
+            | DataType::Date32
+            | DataType::Timestamp(_, _)
     )
 }
 
