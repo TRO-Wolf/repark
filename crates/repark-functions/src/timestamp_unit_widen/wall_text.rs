@@ -32,7 +32,11 @@ pub(super) fn keep_walls_on_the_spark_door(
     let ansi = spark_ansi_enabled_from_options(config);
     let mut retyped = false;
     plan.transform_up_with_subqueries(|node| {
-        let walled = keep_plan_walls(node, ansi)?;
+        let unrendered = (!ansi).then(|| node.clone());
+        let walled = match (keep_plan_walls(node, ansi, !ansi), unrendered) {
+            (Err(_), Some(unrendered)) => keep_plan_walls(unrendered, ansi, false)?,
+            (walled, _) => walled?,
+        };
         retyped |= walled.transformed;
         if walled.transformed || !retyped {
             return Ok(walled);
@@ -42,7 +46,11 @@ pub(super) fn keep_walls_on_the_spark_door(
     .data()
 }
 
-fn keep_plan_walls(plan: LogicalPlan, ansi: bool) -> Result<Transformed<LogicalPlan>> {
+fn keep_plan_walls(
+    plan: LogicalPlan,
+    ansi: bool,
+    render: bool,
+) -> Result<Transformed<LogicalPlan>> {
     let mut shared = false;
     plan.apply_expressions(|expr| {
         shared = expr.exists(|node| Ok(shares_a_value(node, ansi)))?;
@@ -62,7 +70,7 @@ fn keep_plan_walls(plan: LogicalPlan, ansi: bool) -> Result<Transformed<LogicalP
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
-        let rewritten = walls_up(expr, &schema, ansi, !ansi)?;
+        let rewritten = walls_up(expr, &schema, ansi, render)?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;
     if transformed.transformed {
