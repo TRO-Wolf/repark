@@ -3,9 +3,9 @@ use std::sync::Arc;
 use datafusion::arrow::datatypes::DataType;
 use datafusion::arrow::util::display::array_value_to_string;
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
-use datafusion::common::{DFSchema, DataFusionError, Result, ScalarValue};
-use datafusion::logical_expr::expr::{NullTreatment, WindowFunction};
+use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
+use datafusion::common::{Column, DFSchema, DataFusionError, Result, ScalarValue};
+use datafusion::logical_expr::expr::{Case, NullTreatment, ScalarFunction, WindowFunction};
 use datafusion::logical_expr::{
     Expr, ExprSchemable, LogicalPlan, WindowFrame, WindowFrameBound, WindowFrameUnits,
 };
@@ -14,6 +14,8 @@ use repark_analyzer::{BoundText, Edge, FrameUnit, WindowName, WindowRefusal, Win
 use repark_semantics_spark::SPARK_WINDOWS;
 
 const TAKES_IGNORE_NULLS: &[&str] = &["any_value", "first", "first_value", "last", "last_value"];
+
+const NON_DETERMINISTIC: &[&str] = &["rand", "randn", "randstr", "shuffle", "uniform", "uuid"];
 
 const SPARK_WINDOW_FUNCTIONS: &[&str] = &[
     "cume_dist",
@@ -34,6 +36,10 @@ const NANOS: [(i64, &str); 3] = [
 ];
 
 const SPARK_OPERATORS: &[(&str, &str)] = &[
+    ("__repark_spark_decimal_add__", "+"),
+    ("__repark_spark_decimal_div__", "/"),
+    ("__repark_spark_decimal_mul__", "*"),
+    ("__repark_spark_decimal_sub__", "-"),
     ("__repark_spark_int_add__", "+"),
     ("__repark_spark_int_mul__", "*"),
     ("__repark_spark_int_sub__", "-"),
@@ -50,36 +56,21 @@ pub(crate) struct SparkDistinctWindow;
 
 impl AnalyzerRule for SparkDistinctWindow {
     fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> Result<LogicalPlan> {
-        let mut distinct = None;
+        refuse_filters(&plan)?;
         plan.apply_with_subqueries(|node| {
-            match node {
-                LogicalPlan::Aggregate(aggregate) => {
-                    for expr in &aggregate.aggr_expr {
-                        boolean_filters(expr, aggregate.input.schema())?;
-                    }
-                }
-                LogicalPlan::Window(window) => {
-                    for expr in &window.window_expr {
-                        boolean_filters(expr, window.input.schema())?;
-                        if distinct.is_none() {
-                            expr.apply(|inner| match inner {
-                                Expr::WindowFunction(function) if function.params.distinct => {
-                                    distinct = Some(refusal(function));
-                                    Ok(TreeNodeRecursion::Stop)
-                                }
-                                _ => Ok(TreeNodeRecursion::Continue),
-                            })?;
+            if let LogicalPlan::Window(window) = node {
+                for expr in &window.window_expr {
+                    expr.apply(|inner| match inner {
+                        Expr::WindowFunction(function) if function.params.distinct => {
+                            Err(refusal(function))
                         }
-                    }
+                        _ => Ok(TreeNodeRecursion::Continue),
+                    })?;
                 }
-                _ => {}
             }
             Ok(TreeNodeRecursion::Continue)
         })?;
-        match distinct {
-            Some(error) => Err(error),
-            None => Ok(plan),
-        }
+        Ok(plan)
     }
 
     fn name(&self) -> &'static str {
@@ -87,26 +78,103 @@ impl AnalyzerRule for SparkDistinctWindow {
     }
 }
 
-fn boolean_filters(expr: &Expr, schema: &DFSchema) -> Result<()> {
+fn refuse_filters(plan: &LogicalPlan) -> Result<()> {
+    for input in plan.inputs() {
+        refuse_filters(input)?;
+    }
+    match plan {
+        LogicalPlan::Aggregate(aggregate) => {
+            for expr in &aggregate.aggr_expr {
+                filters(expr, aggregate.input.schema())?;
+            }
+        }
+        LogicalPlan::Window(window) => {
+            for expr in &window.window_expr {
+                filters(expr, window.input.schema())?;
+            }
+        }
+        _ => {}
+    }
+    plan.apply_subqueries(|subquery| refuse_filters(subquery).map(|()| TreeNodeRecursion::Continue))
+        .map(|_| ())
+}
+
+fn filters(expr: &Expr, schema: &DFSchema) -> Result<()> {
     expr.apply(|inner| {
         let filter = match inner {
             Expr::AggregateFunction(function) => function.params.filter.as_deref(),
             Expr::WindowFunction(function) => function.params.filter.as_deref(),
             _ => None,
         };
-        match filter {
-            Some(filter) if filter.get_type(schema)? != DataType::Boolean => {
-                Err(DataFusionError::Plan(format!(
-                    "[INVALID_AGGREGATE_FILTER.NOT_BOOLEAN] The FILTER expression \"{}\" in an \
-                     aggregate function is invalid. Expected a FILTER expression of the BOOLEAN \
-                     type. SQLSTATE: 42903",
-                    expr_text(filter)
-                )))
-            }
-            _ => Ok(TreeNodeRecursion::Continue),
-        }
+        let Some(filter) = filter else {
+            return Ok(TreeNodeRecursion::Continue);
+        };
+        let refused = if filter.exists(|part| {
+            Ok(matches!(part, Expr::ScalarFunction(call) if NON_DETERMINISTIC.contains(&call.name())))
+        })? {
+            ("NON_DETERMINISTIC", "a deterministic FILTER expression")
+        } else if filter.get_type(schema)? != DataType::Boolean {
+            ("NOT_BOOLEAN", "a FILTER expression of the BOOLEAN type")
+        } else {
+            return Ok(TreeNodeRecursion::Continue);
+        };
+        Err(DataFusionError::Plan(format!(
+            "[INVALID_AGGREGATE_FILTER.{}] The FILTER expression \"{}\" in an aggregate \
+             function is invalid. Expected {}. SQLSTATE: 42903",
+            refused.0,
+            filter_text(filter),
+            refused.1
+        )))
     })
     .map(|_| ())
+}
+
+fn filter_text(expr: &Expr) -> String {
+    let (inner, field) = match expr {
+        Expr::Cast(cast) => (cast.expr.as_ref(), &cast.field),
+        Expr::TryCast(cast) => (cast.expr.as_ref(), &cast.field),
+        other => return expr_text(other),
+    };
+    let written = match inner {
+        Expr::Literal(
+            ScalarValue::Utf8(Some(text))
+            | ScalarValue::Utf8View(Some(text))
+            | ScalarValue::LargeUtf8(Some(text)),
+            _,
+        ) => Some(text),
+        _ => None,
+    };
+    match (field.data_type(), written) {
+        (DataType::Date32, Some(text)) => format!("DATE '{text}'"),
+        (DataType::Timestamp(_, Some(_)), Some(text)) => format!("TIMESTAMP '{text}'"),
+        (DataType::Timestamp(_, None), Some(text)) => format!("TIMESTAMP_NTZ '{text}'"),
+        (data_type, _) => match spark_type(data_type) {
+            Some(name) => format!("CAST({} AS {name})", expr_text(inner)),
+            None => expr_text(inner),
+        },
+    }
+}
+
+fn spark_type(data_type: &DataType) -> Option<String> {
+    let name = match data_type {
+        DataType::Boolean => "BOOLEAN",
+        DataType::Int8 => "TINYINT",
+        DataType::Int16 => "SMALLINT",
+        DataType::Int32 => "INT",
+        DataType::Int64 => "BIGINT",
+        DataType::Float32 => "FLOAT",
+        DataType::Float64 => "DOUBLE",
+        DataType::Utf8 | DataType::Utf8View | DataType::LargeUtf8 => "STRING",
+        DataType::Binary | DataType::BinaryView | DataType::LargeBinary => "BINARY",
+        DataType::Date32 => "DATE",
+        DataType::Timestamp(_, Some(_)) => "TIMESTAMP",
+        DataType::Timestamp(_, None) => "TIMESTAMP_NTZ",
+        DataType::Decimal128(precision, scale) => {
+            return Some(format!("DECIMAL({precision},{scale})"));
+        }
+        _ => return None,
+    };
+    Some(name.to_string())
 }
 
 pub(crate) fn insert_after_coercion(
@@ -254,17 +322,29 @@ fn expr_text(expr: &Expr) -> String {
         Expr::Cast(cast) => expr_text(&cast.expr),
         Expr::TryCast(cast) => expr_text(&cast.expr),
         Expr::Alias(alias) => expr_text(&alias.expr),
-        Expr::ScalarFunction(call) => {
-            let arguments: Vec<String> = call.args.iter().map(expr_text).collect();
-            match (
-                SPARK_OPERATORS
-                    .iter()
-                    .find(|(name, _)| *name == call.name()),
-                arguments.as_slice(),
-            ) {
-                (Some((_, operator)), [left, right]) => format!("({left} {operator} {right})"),
-                _ => format!("{}({})", call.name(), arguments.join(", ")),
-            }
+        Expr::OuterReferenceColumn(_, column) => column.name.clone(),
+        Expr::ScalarFunction(call) => call_text(call),
+        Expr::AggregateFunction(function) => {
+            let name = function.func.name().to_ascii_lowercase();
+            let spark_name = SPARK_NAMES
+                .iter()
+                .find(|(ours, _)| *ours == name)
+                .map_or(name.as_str(), |(_, spark)| *spark);
+            let arguments: Vec<String> = function.params.args.iter().map(expr_text).collect();
+            let distinct = if function.params.distinct {
+                "DISTINCT "
+            } else {
+                ""
+            };
+            format!("{spark_name}({distinct}{})", arguments.join(", "))
+        }
+        Expr::Case(case) => case_text(case),
+        Expr::IsNull(inner) => format!("({} IS NULL)", expr_text(inner)),
+        Expr::IsNotNull(inner) => format!("({} IS NOT NULL)", expr_text(inner)),
+        Expr::Negative(inner) => format!("(- {})", expr_text(inner)),
+        Expr::Not(inner) => format!("(NOT {})", expr_text(inner)),
+        Expr::ScalarSubquery(subquery) if subquery.outer_ref_columns.is_empty() => {
+            "scalarsubquery()".to_string()
         }
         Expr::BinaryExpr(binary) => format!(
             "({} {} {})",
@@ -272,7 +352,71 @@ fn expr_text(expr: &Expr) -> String {
             binary.op,
             expr_text(&binary.right)
         ),
-        other => other.schema_name().to_string(),
+        other => unqualified_text(other),
+    }
+}
+
+fn call_text(call: &ScalarFunction) -> String {
+    let name = call.name();
+    let arguments: Vec<String> = call.args.iter().map(expr_text).collect();
+    if let Some((_, operator)) = SPARK_OPERATORS.iter().find(|(ours, _)| *ours == name)
+        && let [left, right] = arguments.as_slice()
+    {
+        return format!("({left} {operator} {right})");
+    }
+    match (name, call.args.as_slice(), arguments.as_slice()) {
+        (
+            "get_field",
+            [
+                _,
+                Expr::Literal(
+                    ScalarValue::Utf8(Some(field))
+                    | ScalarValue::Utf8View(Some(field))
+                    | ScalarValue::LargeUtf8(Some(field)),
+                    _,
+                ),
+            ],
+            [base, _],
+        ) => format!("{base}.{field}"),
+        (internal, _, _) if internal.starts_with("__repark_") => arguments.join(", "),
+        _ => format!("{name}({})", arguments.join(", ")),
+    }
+}
+
+fn case_text(case: &Case) -> String {
+    let mut parts = vec!["CASE".to_string()];
+    for (when, then) in &case.when_then_expr {
+        let condition = match &case.expr {
+            Some(base) => format!("({} = {})", expr_text(base), expr_text(when)),
+            None => expr_text(when),
+        };
+        parts.push(format!("WHEN {condition} THEN {}", expr_text(then)));
+    }
+    if let Some(otherwise) = &case.else_expr {
+        parts.push(format!("ELSE {}", expr_text(otherwise)));
+    }
+    parts.push("END".to_string());
+    parts.join(" ")
+}
+
+fn unqualified_text(expr: &Expr) -> String {
+    let bare = expr.clone().transform(|part| {
+        Ok(match part {
+            Expr::Column(column) | Expr::OuterReferenceColumn(_, column) => {
+                Transformed::yes(Expr::Column(Column::new_unqualified(column.name)))
+            }
+            Expr::ScalarFunction(call) if call.name().starts_with("__repark_") => Transformed::yes(
+                call.args
+                    .into_iter()
+                    .next()
+                    .unwrap_or(Expr::Literal(ScalarValue::Null, None)),
+            ),
+            other => Transformed::no(other),
+        })
+    });
+    match bare {
+        Ok(done) => done.data.schema_name().to_string(),
+        Err(_) => String::new(),
     }
 }
 

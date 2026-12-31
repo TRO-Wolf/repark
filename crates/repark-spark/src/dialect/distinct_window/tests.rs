@@ -382,3 +382,108 @@ async fn a_filter_that_is_not_boolean_refuses_by_sparks_class_before_any_distinc
         assert_eq!(answer(&session, sql).await, expected, "{sql}");
     }
 }
+
+fn filter_refusal(condition: &str, written: &str) -> String {
+    let expected = if condition == "NON_DETERMINISTIC" {
+        "a deterministic FILTER expression"
+    } else {
+        "a FILTER expression of the BOOLEAN type"
+    };
+    format!(
+        "[INVALID_AGGREGATE_FILTER.{condition}] The FILTER expression \"{written}\" in an \
+         aggregate function is invalid. Expected {expected}. SQLSTATE: 42903"
+    )
+}
+
+#[tokio::test]
+async fn a_filter_refusal_names_the_predicate_spark_names_as_spark_writes_it() {
+    let session = session();
+    for (predicate, written) in [
+        ("CAST(v AS STRING)", "CAST(v AS STRING)"),
+        ("CAST(1.5 AS DOUBLE)", "CAST(1.5 AS DOUBLE)"),
+        ("DATE'2024-01-01'", "DATE '2024-01-01'"),
+        (
+            "CASE WHEN t.v > 4 THEN 1 ELSE 0 END",
+            "CASE WHEN (v > 4) THEN 1 ELSE 0 END",
+        ),
+        ("max(v)", "max(v)"),
+    ] {
+        for sql in [
+            format!("SELECT sum(v) FILTER (WHERE {predicate}) AS r FROM t"),
+            format!("SELECT g, count(v) FILTER (WHERE {predicate}) AS r FROM t GROUP BY g"),
+        ] {
+            assert_eq!(
+                refusal(&session, &sql).await,
+                filter_refusal("NOT_BOOLEAN", written),
+                "{sql}"
+            );
+        }
+    }
+    for (sql, condition, written) in [
+        (
+            "SELECT sum(v) FILTER (WHERE st.x) AS r FROM (SELECT v, named_struct('x', i) AS st \
+             FROM t) q",
+            "NOT_BOOLEAN",
+            "st.x",
+        ),
+        (
+            "SELECT sum(r) FILTER (WHERE 1) AS a FROM (SELECT g, sum(v) FILTER (WHERE 'x') AS r \
+             FROM t GROUP BY g) q",
+            "NOT_BOOLEAN",
+            "x",
+        ),
+        (
+            "SELECT g, sum(v) FILTER (WHERE 'x') AS r, count(g) FILTER (WHERE 1) OVER () AS c \
+             FROM t GROUP BY g",
+            "NOT_BOOLEAN",
+            "x",
+        ),
+        (
+            "SELECT (SELECT sum(v) FILTER (WHERE 'x') FROM t) AS a, sum(v) FILTER (WHERE 1) AS b \
+             FROM t",
+            "NOT_BOOLEAN",
+            "1",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE 1) AS r FROM t WHERE v IN (SELECT max(v) FILTER (WHERE \
+             'x') FROM t)",
+            "NOT_BOOLEAN",
+            "x",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE rand(1)) AS r FROM t",
+            "NON_DETERMINISTIC",
+            "rand(1)",
+        ),
+        (
+            "SELECT g, count(v) FILTER (WHERE rand(1) > 0.5) AS r FROM t GROUP BY g",
+            "NON_DETERMINISTIC",
+            "(rand(1) > 0.5)",
+        ),
+        (
+            "SELECT i, sum(DISTINCT v) OVER (PARTITION BY g) AS a, sum(v) FILTER (WHERE rand(3) \
+             > 0.5) OVER (PARTITION BY g) AS b FROM t",
+            "NON_DETERMINISTIC",
+            "(rand(3) > 0.5)",
+        ),
+    ] {
+        assert_eq!(
+            refusal(&session, sql).await,
+            filter_refusal(condition, written),
+            "{sql}"
+        );
+    }
+    for (sql, expected) in [
+        (
+            "SELECT count(*) FILTER (WHERE dt < current_date()) AS r FROM t",
+            vec!["12"],
+        ),
+        (
+            "SELECT count(*) FILTER (WHERE CAST(dt AS TIMESTAMP) > TIMESTAMP '2024-01-03 \
+             00:00:00') AS r FROM t",
+            vec!["9"],
+        ),
+    ] {
+        assert_eq!(answer(&session, sql).await, expected, "{sql}");
+    }
+}
