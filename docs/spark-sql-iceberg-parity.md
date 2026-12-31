@@ -16157,27 +16157,50 @@ Shared roster pin for every heading:
   no file, table or changed row (28 write cells by seven paths).
 - Of several such FILTERs it names the one Spark resolves first: the lower operator's; an operator's own
   aggregates before the subqueries in its expressions; a subquery inside a FILTER before that FILTER; of two
-  windows, the first written; a FILTER that is not BOOLEAN before a BOOLEAN non-deterministic one, which
-  Spark resolves a round later, but a select list's non-deterministic FILTER before a HAVING's.
-- The predicate is written as Spark writes it for a column, a literal, an arithmetic operator, a cast, a
-  cast RePark plans as its own function (`CAST(d AS INT)`, `CAST(s AS DOUBLE)`), `TRY_CAST`, a string
-  under a cast, a DATE, TIMESTAMP_NTZ or binary literal, a struct field, a CASE and an aggregate, and a
-  window's FILTER over an aggregate's output names the aggregate (`sum(sum(v)) FILTER (WHERE count(v))
-  OVER ()` names `count(v)` from SQL, a view and `selectExpr`). No FILTER refusal carries an internal name
-  or a table qualifier. Of the review kit's 831 cells a run that Spark refuses by a FILTER class, RePark
-  gives Spark's class and text in 605, Spark's class with another text in 145, and another refusal in 81
-  (an `F.expr` text the API road does not take, a window over GROUP BY refused on its grouping first).
+  windows, the first written, two in one select item left to right; a FILTER that is not BOOLEAN before a
+  non-deterministic one that is BOOLEAN or whose random value goes through a comparison or arithmetic
+  operator (`CASE WHEN rand(1) > 0.5 THEN 1 END`, `rand(1) + 1`), which Spark resolves a round later, after
+  that operator's coercion; under a HAVING, the select list's FILTERs in that order and the HAVING's own
+  aggregates after them.
+- But for the shapes the list below names, the predicate is written as Spark writes it for a column, a
+  literal, an arithmetic operator, a cast, a cast RePark plans as its own function (`CAST(d AS INT)`,
+  `CAST(s AS DOUBLE)`), `TRY_CAST`, a string under a cast, a DATE, TIMESTAMP or TIMESTAMP_NTZ literal (a
+  fraction without its trailing zeros, as Spark writes it), a binary literal, a struct field, a CASE and an
+  aggregate, `grouping(g)` among them; a window's FILTER over an
+  aggregate's output names the aggregate (`sum(sum(v)) FILTER (WHERE count(v)) OVER ()` names `count(v)`
+  from SQL, a view and `selectExpr`). No FILTER refusal carries RePark's internal name of a function. Two
+  texts still show DataFusion's own: IN, BETWEEN and LIKE under a CASE and a lambda print its literal syntax
+  (`v IN Int32(1), Int32(2)`, `x + Int32(1)`), and a correlated scalar subquery prints its aggregate with
+  its table (`max(u.v)`, where Spark writes `scalarsubquery(g)`). Of the second review's kit's 943 cells a
+  run that Spark refuses by a FILTER class (831 in its group of predicates that are not BOOLEAN), RePark
+  gives Spark's class and text in 695 (605), Spark's class with another text in 161 (145), and another
+  refusal in 87 (81: an `F.expr` text the API road does not take, a window over GROUP BY refused on its
+  grouping first).
 - Left as named differences of the text (cells a run of those 145): `1L`, `1.5D`, `1e3`,
   `CAST('2024-01-01' AS DATE)` and the timestamp twin plan as the casts or typed literals they equal, so
   RePark cannot write them as written (30); a cast Spark adds inside another expression (12); an operator or
   function RePark names otherwise: `||` for `concat`, `BIT_XOR`, `length`, `nvl`, `if`, `round(d)`, an
   array, map or struct access (54); BETWEEN, IN and LIKE under a CASE (18); interval literals (18); a
   window function inside the FILTER (6); a scalar subquery (3); through `F.expr` on the API road,
-  `CAST(dt AS TIMESTAMP_NTZ)` written `dt` (2) and, over a window, `- v` written `v` (2). Also left:
+  `CAST(dt AS TIMESTAMP_NTZ)` written `dt` (2) and, over a window, `- v` written `v` (2). In the third
+  review's kit (679 cells a run, counts a mode): `1Y`, `1S`, `1.5BD` and `1.5F` written `CAST(1 AS
+  TINYINT)`, `CAST(1 AS SMALLINT)`, `CAST(1.5 AS DECIMAL(2,1))` and `CAST(1.5 AS FLOAT)` (8);
+  `CAST(dec AS DECIMAL(5,1))` of a decimal, planned as RePark's own narrowing function, written `dec` (7);
+  `dec + 1` at DECIMAL(38,10) written `CAST((dec + 1) AS DECIMAL(38,9))` (2); a cast the statement writes
+  inside a CASE or an arithmetic operator, dropped (`CASE WHEN b THEN CAST(v AS STRING) END` written
+  `CASE WHEN b THEN v END`, 10); an aggregate's own FILTER inside a window's FILTER, dropped (`count(v)
+  FILTER (WHERE (v > 0))` written `count(v)`, 1); the correlated scalar subquery (2) and the lambda (2)
+  above; IN, BETWEEN and LIKE under a CASE (8). Also left:
   HAVING and ORDER BY (Spark writes `tempresolvedcolumn(…)`), a correlated column (Spark writes
   `outer(ft.v)`), and a column written in another case than its schema's. Of the order: two FILTERs Spark
   resolves in one operator that RePark plans in two (a window over an aggregate, written first), and a
-  missing column beside the FILTER in its operator, which RePark names first (both refuse). `EXPLAIN` of a
+  missing column beside the FILTER in its operator, which RePark names first (both refuse). Spark waits a
+  round for any coercion or seed a FILTER needs, which RePark's plan no longer shows; of 25 statements
+  measured against Spark 4.1.2, 5 differ, as they did before: a BOOLEAN non-deterministic FILTER that needs
+  none (`rand(1) IS NULL`, `rand(1) > 0.5D`), which Spark names at once and RePark after a FILTER that is
+  not BOOLEAN; `uuid()` under a test inside a CASE and a random value beside a part Spark coerces (`CASE
+  WHEN v > 0 THEN rand(1) END`), the other way round; and a HAVING whose select list holds a window
+  function, taken in written order. `EXPLAIN` of a
   statement with such a FILTER raises the refusal, as RePark raises on `EXPLAIN` for every analysis refusal,
   where Spark answers rows carrying it. The native door refuses a non-BOOLEAN FILTER by name; its message
   still begins with DataFusion's `distinct_window_guard` wrapper line, which the error map strips only for
