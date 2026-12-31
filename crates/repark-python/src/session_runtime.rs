@@ -533,9 +533,18 @@ impl repark_core::SessionExtension for NativeDoorTypes {
         Vec<std::sync::Arc<dyn datafusion::optimizer::AnalyzerRule + Send + Sync>>,
     > {
         let rules = repark_functions::analyzer_rules_with_timestamp_unit_widen(rules)?;
-        let mut rules = repark_functions::collection::insert_map_subscript_before_coercion(rules)?;
+        let rules = repark_functions::collection::insert_map_subscript_before_coercion(rules)?;
+        let rules =
+            repark_functions::aggregate::collect_nulls::insert_native_collect_list_before_coercion(
+                rules,
+            )?;
+        let rules = repark_functions::aggregate::native_distinct::insert_native_distinct_kernels_before_coercion(rules)?;
+        let mut rules = repark_functions::string::insert_native_concat_ws_before_coercion(rules)?;
         rules.push(std::sync::Arc::new(
             repark_functions::collection::SparkMapRewrite,
+        ));
+        rules.push(std::sync::Arc::new(
+            repark_functions::aggregate::native_distinct::NativeDistinctAggregateGuard,
         ));
         Ok(rules)
     }

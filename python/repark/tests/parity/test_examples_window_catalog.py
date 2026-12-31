@@ -34,16 +34,15 @@ def spark() -> Iterator[ReparkSession]:
 
 
 def test_window_default_frame_tie_peers(spark: ReparkSession) -> None:
-    """sum over Window.orderBy with tied keys runs per-row; Spark shares peer sums (EX-WIN-1)."""
     frame = spark.createDataFrame(TIED_ROWS, ["g", "k", "v"])
     spec = Window.orderBy("k")
     sums = {
         (row[0], row[1]): row[3] for row in frame.withColumn("cs", F.sum("v").over(spec)).collect()
     }
     assert sums == {
-        ("a", 1): 10.0,
-        ("a", 2): 80.0,
-        ("a", 3): 170.0,
+        ("a", 1): 60.0,
+        ("a", 2): 140.0,
+        ("a", 3): 240.0,
         ("b", 1): 60.0,
         ("b", 2): 140.0,
         ("b", 3): 240.0,

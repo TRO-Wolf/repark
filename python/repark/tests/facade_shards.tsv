@@ -75,6 +75,7 @@ python/repark/tests/dataframe/test_row.py	8	0.017
 python/repark/tests/dataframe/test_row_tuple_1.py	2	0.025
 python/repark/tests/dataframe/test_select_global_agg.py	8	0.867
 python/repark/tests/dataframe/test_select_naming.py	2	0.303
+python/repark/tests/dataframe/test_spark_aggregate_frame_values_1.py	8	0
 python/repark/tests/dataframe/test_t0_df_regions_import_freeze.py	5	0.002
 python/repark/tests/dataframe/test_t3_ux_polish.py	3	0.169
 python/repark/tests/dataframe/test_t7_census_r6.py	3	0.039
@@ -168,6 +169,9 @@ python/repark/tests/functions/test_sem3_string_idx.py	3	0.072
 python/repark/tests/functions/test_sem4_regex_group_index_message.py	4	0.083
 python/repark/tests/functions/test_sem6_substr_zero_width_null.py	7	0.116
 python/repark/tests/functions/test_sliding_avg_parity.py	1	0.040
+python/repark/tests/functions/test_spark_collect_nulls_clause_1.py	9	0
+python/repark/tests/functions/test_spark_concat_ws_array_1.py	5	0
+python/repark/tests/functions/test_spark_distinct_aggregates_1.py	3	0
 python/repark/tests/functions/test_spark_moving_float_state_1.py	8	0
 python/repark/tests/functions/test_spark_moving_float_state_2.py	7	0
 python/repark/tests/functions/test_spark_range_frame_gap_1.py	8	0
@@ -519,6 +523,7 @@ python/repark/tests/sql/test_fuzz_smoke.py	8	0.000
 python/repark/tests/sql/test_ident_dialect_1.py	3	220.915
 python/repark/tests/sql/test_ident_dialect_doors.py	4	2.486
 python/repark/tests/sql/test_join_filter_null_keys_1.py	8	0
+python/repark/tests/sql/test_limited_min_max_aggregation_1.py	8	0
 python/repark/tests/sql/test_listview_inner_join_key_1.py	5	46.117
 python/repark/tests/sql/test_make_dt_interval_overflow_1.py	2	11.792
 python/repark/tests/sql/test_native_ctas_iceberg_refuse_1.py	6	5.273

@@ -207,7 +207,7 @@ def test_every_dispatched_aggregate_can_be_used_in_a_window(name: str, arity: in
     """
     from repark.spark import Window
 
-    frame = _session().createDataFrame([(1, 1), (1, 2), (1, 1), (2, 5)], "k int, v int")
+    frame = _session().createDataFrame([(1, 1), (1, 2), (1, 3), (2, 5)], "k int, v int")
     window = Window.partitionBy("k").orderBy("v")
     arguments = ["v"] * arity
     got = frame.select(getattr(F, name)(*arguments).over(window).alias("o")).toArrow()

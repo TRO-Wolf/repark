@@ -16,6 +16,7 @@ use repark_common::Error;
 use crate::dialect::SqlDialect;
 use crate::extension::SessionExtension;
 
+mod aggregate_limit;
 pub(crate) mod attr_id;
 pub(crate) mod attr_lineage;
 pub mod case_bind;
@@ -207,6 +208,7 @@ pub(super) fn context_with_df_54_1_rule_guards(
         .with_physical_optimizer_rule(Arc::new(crate::nlj_build_reset::NljBuildSideReset))
         .with_physical_optimizer_rule(Arc::new(crate::parallel_window::ParallelWindowRule))
         .with_physical_optimizer_rule(Arc::new(crate::parallel_window::ParallelProjectionRule))
+        .with_physical_optimizer_rule(Arc::new(aggregate_limit::KeysAloneKeepTheirLimit))
         .build();
     let context = SessionContext::new_with_state(state);
     if let Some(seat) = &seat {

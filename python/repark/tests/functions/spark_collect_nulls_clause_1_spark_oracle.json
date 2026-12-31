@@ -1,0 +1,490 @@
+{
+ "modes": {
+  "false": {
+   "api/group/collect_list": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "api/group/collect_set": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "api/over/collect_list": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "api/over/collect_set": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "expr/group/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/group/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/group/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/over/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/over/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/over/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "select_expr/global/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "select_expr/global/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "select_expr/global/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/global/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/global/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/global/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/group/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/group/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/group/array_agg_plain": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "sql/group/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/group/collect_set": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "sql/over/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/over/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/over/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   }
+  },
+  "true": {
+   "api/group/collect_list": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "api/group/collect_set": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "api/over/collect_list": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "api/over/collect_set": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "expr/group/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/group/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/group/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/over/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/over/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "expr/over/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "select_expr/global/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "select_expr/global/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "select_expr/global/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/global/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/global/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/global/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/group/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/group/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/group/array_agg_plain": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "sql/group/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/group/collect_set": {
+    "rows": [
+     [
+      1,
+      [
+       1,
+       4
+      ]
+     ],
+     [
+      2,
+      [
+       5
+      ]
+     ],
+     [
+      3,
+      []
+     ]
+    ]
+   },
+   "sql/over/array_agg": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/over/array_agg_distinct": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   },
+   "sql/over/collect_list": {
+    "error": "AnalysisException:INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX"
+   }
+  }
+ },
+ "recorded": "2026-12-31",
+ "spark": "4.1.2"
+}

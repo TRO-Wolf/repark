@@ -109,22 +109,16 @@ def test_null_cells_are_ignored(spark: ReparkSession) -> None:
         assert door("x", [0.0, 0.5, 1.0], 0.0) == [1.0, 1.0, 3.0]
 
 
-def test_all_null_column_answers_nan_per_probability(spark: ReparkSession) -> None:
-    """C-002: an all-NULL column answers NaN per probability on both doors."""
+def test_all_null_column_answers_an_empty_list(spark: ReparkSession) -> None:
     frame = spark.sql("SELECT CAST(NULL AS DOUBLE) AS n FROM (VALUES (1), (2)) t(y)")
     for door in (frame.approxQuantile, frame.stat.approxQuantile):
-        answered = door("n", [0.25, 0.5], 0.0)
-        assert len(answered) == 2
-        assert all(math.isnan(value) for value in answered)
+        assert door("n", [0.25, 0.5], 0.0) == []
 
 
-def test_empty_frame_answers_nan_per_probability(spark: ReparkSession) -> None:
-    """C-002: an empty frame answers NaN per probability on both doors."""
+def test_empty_frame_answers_an_empty_list(spark: ReparkSession) -> None:
     frame = spark.sql("SELECT * FROM (SELECT CAST(1.0 AS DOUBLE) AS x) WHERE 1 = 0")
     for door in (frame.approxQuantile, frame.stat.approxQuantile):
-        answered = door("x", [0.25, 0.5], 0.0)
-        assert len(answered) == 2
-        assert all(math.isnan(value) for value in answered)
+        assert door("x", [0.25, 0.5], 0.0) == []
 
 
 def test_integer_decimal_and_float_columns(spark: ReparkSession) -> None:
@@ -237,11 +231,13 @@ def test_validation_order_and_error_contract(spark: ReparkSession) -> None:
         assert caught_seq.value.getErrorClass() == "VALUE_OUT_OF_BOUND"
 
 
-def test_relative_error_is_validated_but_ignored(spark: ReparkSession) -> None:
-    """C-002: relativeError shapes the errors, never the answers, on both doors."""
+def test_relative_error_shapes_the_answers_as_spark(spark: ReparkSession) -> None:
     frame = _xy_frame(spark)
     for door in (frame.approxQuantile, frame.stat.approxQuantile):
-        assert door(["x", "y"], [0.25, 0.5, 0.75], 0.0) == door(["x", "y"], [0.25, 0.5, 0.75], 0.5)
+        exact = door(["x", "y"], [0.25, 0.5, 0.75], 0.0)
+        assert exact == [[250.0, 500.0, 750.0], [500.0, 1000.0, 1500.0]]
+        coarse = door(["x", "y"], [0.25, 0.5, 0.75], 0.5)
+        assert coarse == [[1.0, 1.0, 1000.0], [2.0, 2.0, 2000.0]]
 
 
 def test_result_shape_is_nested_float_lists(spark: ReparkSession) -> None:

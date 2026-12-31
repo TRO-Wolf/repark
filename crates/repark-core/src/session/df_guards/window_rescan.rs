@@ -50,8 +50,9 @@ pub(super) fn analyzer_rules_with_sliding_rescan()
 pub struct SlidingFrameReScan;
 
 impl AnalyzerRule for SlidingFrameReScan {
-    fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Sliding, false))
+    fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
+        let door = Door::of(config);
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Sliding, door))
             .data()
     }
 
@@ -66,11 +67,8 @@ pub struct RefillingFrameReScan;
 
 impl AnalyzerRule for RefillingFrameReScan {
     fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
-        let ansi = config
-            .extensions
-            .get::<crate::spark_nullable::PartitionPruningAnsiConfig>()
-            .is_some_and(|carrier| carrier.enabled);
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Refilling, ansi))
+        let door = Door::of(config);
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Refilling, door))
             .data()
     }
 
@@ -86,10 +84,31 @@ enum Seat {
     Refilling,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Door {
+    Native,
+    Spark { ansi: bool },
+}
+
+impl Door {
+    fn of(config: &ConfigOptions) -> Self {
+        config
+            .extensions
+            .get::<crate::spark_nullable::PartitionPruningAnsiConfig>()
+            .map_or(Self::Native, |carrier| Self::Spark {
+                ansi: carrier.enabled,
+            })
+    }
+
+    fn ansi(self) -> bool {
+        matches!(self, Self::Spark { ansi: true })
+    }
+}
+
 fn rewrite_plan(
     plan: LogicalPlan,
     seat: Seat,
-    ansi: bool,
+    door: Door,
 ) -> DataFusionResult<Transformed<LogicalPlan>> {
     if !matches!(plan, LogicalPlan::Window(_)) {
         return Ok(Transformed::no(plan));
@@ -101,13 +120,13 @@ fn rewrite_plan(
     let preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved = preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema, seat, ansi)))?;
+        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema, seat, door)))?;
         Ok(rewritten.update_data(|node| saved.restore(node)))
     })?;
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
-fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, ansi: bool) -> Transformed<Expr> {
+fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, door: Door) -> Transformed<Expr> {
     let Expr::WindowFunction(ref window) = expr else {
         return Transformed::no(expr);
     };
@@ -144,11 +163,30 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, ansi: bool) -> Transf
                 false,
             ))
         }
+        (Seat::Sliding, None)
+            if door != Door::Native
+                && spark::lists_rows_between_offsets(
+                    aggregate,
+                    &fields,
+                    &window.params.window_frame,
+                ) =>
+        {
+            WindowUDF::new_from_impl(ReScanAggregateWindow {
+                frames: Frames::Afresh,
+                ..ReScanAggregateWindow::new(
+                    Arc::clone(aggregate),
+                    window.params.distinct,
+                    literals,
+                    window.params.filter.is_some(),
+                    false,
+                )
+            })
+        }
         (Seat::Refilling, Some(kind)) => WindowUDF::new_from_impl(MovingFrameWindow::new(
             Arc::clone(aggregate),
             kind,
             window.params.filter.is_some(),
-            ansi,
+            door,
             &window.params.window_frame,
         )),
         (Seat::Refilling, None) if refills => WindowUDF::new_from_impl(ReScanAggregateWindow::new(
@@ -352,7 +390,14 @@ struct ReScanAggregateWindow {
     literals: Vec<Option<ScalarValue>>,
     filtered: bool,
     reversible: bool,
+    frames: Frames,
     planned: Planned,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Frames {
+    Slid,
+    Afresh,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -385,6 +430,7 @@ impl ReScanAggregateWindow {
             literals,
             filtered,
             reversible,
+            frames: Frames::Slid,
             planned: Planned::default(),
         }
     }
@@ -436,7 +482,7 @@ impl WindowUDFImpl for ReScanAggregateWindow {
             self.aggregate_fields(args.input_fields()),
             args.ignore_nulls(),
         )?;
-        if plan.slides {
+        if plan.slides && self.frames == Frames::Slid {
             return Ok(Box::new(SlidingFrameEvaluator::new(plan)));
         }
         Ok(Box::new(FrameReScanEvaluator { plan }))
@@ -445,6 +491,18 @@ impl WindowUDFImpl for ReScanAggregateWindow {
     fn reverse_expr(&self) -> ReversedUDWF {
         match self.aggregate.reverse_udf() {
             ReversedUDAF::Identical if self.reversible => ReversedUDWF::Identical,
+            ReversedUDAF::Reversed(reversed)
+                if self.reversible
+                    && self.aggregate.inner().order_sensitivity().is_insensitive() =>
+            {
+                ReversedUDWF::Reversed(Arc::new(WindowUDF::new_from_impl(Self::new(
+                    reversed,
+                    self.distinct,
+                    self.literals.clone(),
+                    self.filtered,
+                    true,
+                ))))
+            }
             _ => ReversedUDWF::NotSupported,
         }
     }

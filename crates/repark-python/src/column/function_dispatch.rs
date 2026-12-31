@@ -3,15 +3,13 @@
 use std::sync::Arc;
 
 use datafusion::functions_aggregate::bit_and_or_xor::{bit_and_udaf, bit_or_udaf, bit_xor_udaf};
-use datafusion::functions_aggregate::correlation::corr_udaf;
 use datafusion::functions_aggregate::covariance::{covar_pop_udaf, covar_samp_udaf};
 use datafusion::functions_aggregate::first_last::{first_value_udaf, last_value_udaf};
 use datafusion::functions_aggregate::grouping::grouping_udaf;
 use datafusion::functions_aggregate::median::median_udaf;
-use datafusion::functions_aggregate::min_max::{max_udaf, min_udaf};
 use datafusion::functions_aggregate::regr::{
-    regr_avgx_udaf, regr_avgy_udaf, regr_intercept_udaf, regr_r2_udaf, regr_slope_udaf,
-    regr_sxx_udaf, regr_sxy_udaf, regr_syy_udaf,
+    regr_avgx_udaf, regr_avgy_udaf, regr_intercept_udaf, regr_slope_udaf, regr_sxx_udaf,
+    regr_sxy_udaf, regr_syy_udaf,
 };
 use datafusion::functions_aggregate::stddev::{stddev_pop_udaf, stddev_udaf};
 use datafusion::functions_aggregate::string_agg::string_agg_udaf;
@@ -21,6 +19,7 @@ use datafusion::logical_expr::{AggregateUDF, Expr, Operator, binary_expr, lit};
 use datafusion::scalar::ScalarValue;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use repark_functions::aggregate::spark_distinct::honouring;
 
 mod dispatch_json;
 mod dispatch_spark;
@@ -103,7 +102,7 @@ fn call_scalar_expr_inner(name: &str, exprs: Vec<Expr>) -> PyResult<Expr> {
         }
         "concat_ws" => {
             need_at_least(1)?;
-            expr_fn::concat_ws(exprs[0].clone(), exprs[1..].to_vec())
+            repark_functions::string::concat_ws_udf().call(exprs.clone())
         }
         "regexp_replace" => {
             need_at_least(3)?;
@@ -943,14 +942,14 @@ pub(super) fn unary_aggregate_udaf(kind: &str) -> PyResult<Arc<AggregateUDF>> {
         "try_sum" => repark_functions::aggregate::try_sum_udaf(),
         "avg" => repark_functions::aggregate::avg_udaf(),
         "try_avg" => repark_functions::aggregate::try_avg_udaf(),
-        "min" => min_udaf(),
-        "max" => max_udaf(),
+        "min" => repark_functions::aggregate::spark_extreme::min_spark_udaf(),
+        "max" => repark_functions::aggregate::spark_extreme::max_spark_udaf(),
         "first" => first_value_udaf(),
         "last" => last_value_udaf(),
-        "stddev" | "stddev_samp" => stddev_udaf(),
-        "stddev_pop" => stddev_pop_udaf(),
-        "variance" | "var_samp" => var_samp_udaf(),
-        "var_pop" => var_pop_udaf(),
+        "stddev" | "stddev_samp" => honouring(stddev_udaf()),
+        "stddev_pop" => honouring(stddev_pop_udaf()),
+        "variance" | "var_samp" => honouring(var_samp_udaf()),
+        "var_pop" => honouring(var_pop_udaf()),
         "median" => median_udaf(),
         "bit_and" => bit_and_udaf(),
         "bit_or" => bit_or_udaf(),
@@ -973,18 +972,18 @@ pub(super) use super::expr_build::cast_unsigned_count_to_signed;
 
 pub(super) fn nary_aggregate_udaf(kind: &str) -> PyResult<Arc<AggregateUDF>> {
     let udaf = match kind {
-        "corr" => corr_udaf(),
-        "covar_pop" => covar_pop_udaf(),
-        "covar_samp" | "covar" => covar_samp_udaf(),
-        "regr_avgx" => regr_avgx_udaf(),
-        "regr_avgy" => regr_avgy_udaf(),
+        "corr" => repark_functions::aggregate::spark_pearson::corr_spark_udaf(),
+        "covar_pop" => honouring(covar_pop_udaf()),
+        "covar_samp" | "covar" => honouring(covar_samp_udaf()),
+        "regr_avgx" => honouring(regr_avgx_udaf()),
+        "regr_avgy" => honouring(regr_avgy_udaf()),
         "regr_count" => repark_functions::spark_result_types::regr_count_signed_udaf(),
-        "regr_intercept" => regr_intercept_udaf(),
-        "regr_r2" => regr_r2_udaf(),
-        "regr_slope" => regr_slope_udaf(),
-        "regr_sxx" => regr_sxx_udaf(),
-        "regr_sxy" => regr_sxy_udaf(),
-        "regr_syy" => regr_syy_udaf(),
+        "regr_intercept" => honouring(regr_intercept_udaf()),
+        "regr_r2" => repark_functions::aggregate::spark_pearson::regr_r2_spark_udaf(),
+        "regr_slope" => honouring(regr_slope_udaf()),
+        "regr_sxx" => honouring(regr_sxx_udaf()),
+        "regr_sxy" => honouring(regr_sxy_udaf()),
+        "regr_syy" => honouring(regr_syy_udaf()),
         "string_agg" | "listagg" => string_agg_udaf(),
         "grouping_id" => repark_functions::aggregate::grouping_id_udaf(),
         other_kind => {

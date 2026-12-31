@@ -209,3 +209,29 @@ def _pivot_aggregate_input(
                 f"(got {name!r}); compound expressions, literals, and CAST are not supported yet"
             ) from bind_error
     return F.col(inner)
+
+
+def _pivot_first_types(probe: DataFrame, width: int) -> bool:
+    from repark.spark.types import (
+        BooleanType,
+        ByteType,
+        DecimalType,
+        DoubleType,
+        FloatType,
+        IntegerType,
+        LongType,
+        ShortType,
+    )
+
+    supported = (
+        BooleanType,
+        ByteType,
+        ShortType,
+        IntegerType,
+        LongType,
+        FloatType,
+        DoubleType,
+        DecimalType,
+    )
+    measures = probe.schema.fields[-width:]
+    return all(isinstance(field.dataType, supported) for field in measures)

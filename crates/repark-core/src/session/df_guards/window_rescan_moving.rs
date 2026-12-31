@@ -14,9 +14,26 @@ use datafusion::logical_expr::{
     WindowFrameBound, WindowFrameUnits, WindowUDF, WindowUDFImpl,
 };
 
-use super::same_columns;
 use super::spark::{Columns, Family, Moving, SPARK_DIGITS_WIDTH, spark_answer};
 use super::states::{Frame, MomentState, PairState, Running, SumState};
+use super::{Door, same_columns};
+
+const NEAR_SPARK_ULPS: u64 = 16;
+
+fn ulps_apart(first: f64, second: f64) -> Option<u64> {
+    if !first.is_finite() || !second.is_finite() {
+        return None;
+    }
+    let key = |value: f64| {
+        let bits = value.to_bits();
+        if bits >> 63 == 0 {
+            bits | (1 << 63)
+        } else {
+            !bits
+        }
+    };
+    Some(key(first).abs_diff(key(second)))
+}
 
 pub(super) fn moving_kind(
     aggregate: &AggregateUDF,
@@ -246,6 +263,7 @@ pub(super) struct MovingFrameWindow {
     signature: Signature,
     filtered: bool,
     ansi: bool,
+    near_spark: Option<u64>,
     forward: Option<Lead>,
     backward: Option<Lead>,
     peer_forward: Option<Peer>,
@@ -257,7 +275,7 @@ impl MovingFrameWindow {
         aggregate: Arc<AggregateUDF>,
         kind: Moving,
         filtered: bool,
-        ansi: bool,
+        door: Door,
         frame: &WindowFrame,
     ) -> Self {
         let (forward, backward) = leads(frame);
@@ -267,7 +285,9 @@ impl MovingFrameWindow {
             kind,
             signature: Signature::variadic_any(Volatility::Immutable),
             filtered,
-            ansi,
+            ansi: door.ansi(),
+            near_spark: (matches!(door, Door::Spark { .. }) && kind.keeps_near_spark_digits())
+                .then_some(NEAR_SPARK_ULPS),
             forward,
             backward,
             peer_forward,
@@ -325,6 +345,7 @@ struct MovingEvaluator<S: Running> {
     filtered: bool,
     ansi: bool,
     reversed: bool,
+    near_spark: Option<u64>,
     lead: Option<Lead>,
     peer: Option<Peer>,
     attempts: u8,
@@ -347,6 +368,7 @@ impl<S: Running> MovingEvaluator<S> {
             filtered: window.filtered,
             ansi: window.ansi,
             reversed,
+            near_spark: window.near_spark,
             lead: if reversed {
                 window.backward
             } else {
@@ -393,7 +415,7 @@ impl<S: Running> MovingEvaluator<S> {
             return spark_answer(self.kind, &columns, range, self.reversed, self.ansi);
         }
         let tied = self.kind == Moving::RegrSxy && self.tied(values, range);
-        self.state.answer(
+        let exact = self.state.answer(
             self.kind,
             self.ansi,
             &Frame {
@@ -402,7 +424,17 @@ impl<S: Running> MovingEvaluator<S> {
                 reversed: self.reversed,
                 tied,
             },
-        )
+        )?;
+        if let Some(bound) = self.near_spark
+            && range.end - range.start <= SPARK_DIGITS_WIDTH
+            && let Some(exact_value) = exact
+            && !self.tied(values, range)
+            && let Ok(Some(spark)) = spark_answer(self.kind, &columns, range, self.reversed, false)
+            && ulps_apart(spark, exact_value).is_some_and(|apart| apart <= bound)
+        {
+            return Ok(Some(spark));
+        }
+        Ok(exact)
     }
 
     fn tied(&mut self, values: &[ArrayRef], range: &Range<usize>) -> bool {

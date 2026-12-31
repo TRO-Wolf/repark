@@ -12,6 +12,7 @@ use datafusion::common::ScalarValue;
 use datafusion::functions_aggregate::sum::sum_udaf;
 use datafusion::logical_expr::{WindowFrame, WindowFrameBound, WindowFrameUnits};
 
+use super::super::Door;
 use super::super::spark::{Columns, Family, Moving, SPARK_DIGITS_WIDTH, spark_answer};
 use super::super::states::{MomentState, PairState, Running, SumState};
 use super::{MovingEvaluator, MovingFrameWindow};
@@ -43,7 +44,7 @@ fn evaluator<S: Running>(
     frame: &WindowFrame,
 ) -> MovingEvaluator<S> {
     MovingEvaluator::new(
-        &MovingFrameWindow::new(sum_udaf(), kind, false, ansi, frame),
+        &MovingFrameWindow::new(sum_udaf(), kind, false, Door::Spark { ansi }, frame),
         reversed,
     )
 }

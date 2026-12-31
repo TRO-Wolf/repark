@@ -14,6 +14,7 @@ use datafusion::functions_aggregate::array_agg::array_agg_udaf;
 use datafusion::functions_aggregate::average::avg_udaf;
 use datafusion::functions_aggregate::bit_and_or_xor::{bit_or_udaf, bit_xor_udaf};
 use datafusion::functions_aggregate::count::count_udaf;
+use datafusion::functions_aggregate::first_last::first_value_udaf;
 use datafusion::functions_aggregate::min_max::{max_udaf, min_udaf};
 use datafusion::functions_aggregate::regr::{regr_count_udaf, regr_r2_udaf, regr_slope_udaf};
 use datafusion::functions_aggregate::stddev::{stddev_pop_udaf, stddev_udaf};
@@ -984,6 +985,10 @@ fn a_wrapper_from_the_refilling_seat_reverses_as_an_aggregate_whose_answer_ignor
     ));
     assert!(matches!(
         reversal(array_agg_udaf(), true),
+        ReversedUDWF::NotSupported
+    ));
+    assert!(matches!(
+        reversal(first_value_udaf(), true),
         ReversedUDWF::NotSupported
     ));
     assert!(matches!(

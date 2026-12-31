@@ -26,7 +26,8 @@ MIXED = {
 
 def ruled(session: Any, root: str) -> dict[str, Any]:
     found = {
-        f"mixed/{f}": cells.attempt(lambda q=q: session.sql(q).collect()) for f, q in MIXED.items()
+        f"mixed/{f}": cells.attempt(lambda q=q: cells.answer_of(session.sql(q)))
+        for f, q in MIXED.items()
     }
     frame = session.table("t").where("g = 9")
     found["fexpr/mean"] = cells.attempt(lambda: frame.select(sf.expr("mean(c10_2)")).collect())
@@ -95,13 +96,12 @@ def test_a_cell_answers_as_spark(measured: tuple[str, dict[str, Any]], key: str)
 
 
 @pytest.mark.parametrize("function", cells.FUNCTIONS)
-def test_distinct_beside_another_aggregate_refuses(
+def test_distinct_beside_another_aggregate_answers_as_spark(
     measured: tuple[str, dict[str, Any]], function: str
 ) -> None:
-    _, found = measured
-    refusal = found[f"mixed/{function}"]
-    assert isinstance(refusal, str), refusal
-    assert "DistinctAvgAccumulator" in refusal, refusal
+    mode, found = measured
+    key = f"mixed/{function}"
+    assert_as_spark(found[key], ORACLE["cells"][mode][key], key)
 
 
 def test_bare_fexpr_mean_reaches_the_spark_averager(measured: tuple[str, dict[str, Any]]) -> None:

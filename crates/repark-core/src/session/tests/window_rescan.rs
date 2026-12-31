@@ -5,13 +5,18 @@ use datafusion::arrow::array::{
 };
 use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, Float64Type, Schema};
+use datafusion::arrow::util::pretty::pretty_format_batches;
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::common::{DataFusionError, Result as DataFusionResult, ScalarValue};
-use datafusion::logical_expr::function::{AccumulatorArgs, StateFieldsArgs};
+use datafusion::logical_expr::function::{
+    AccumulatorArgs, PartitionEvaluatorArgs, StateFieldsArgs,
+};
 use datafusion::logical_expr::{
     Accumulator, AggregateUDF, AggregateUDFImpl, Expr, LogicalPlan, Signature, Volatility,
     WindowFunctionDefinition,
 };
+use datafusion::physical_expr::PhysicalExpr;
+use datafusion::physical_expr::expressions::Column;
 use datafusion::physical_plan::displayable;
 use datafusion::prelude::SessionContext;
 
@@ -792,4 +797,104 @@ async fn a_window_over_an_input_sorted_the_other_way_is_reversed_and_answers_as_
         shown.contains("frame: RANGE BETWEEN 1 FOLLOWING AND 2 FOLLOWING"),
         "{shown}"
     );
+}
+
+fn door_context(ansi: Option<bool>) -> SessionContext {
+    let context = probe_context();
+    if let Some(enabled) = ansi {
+        context
+            .state_ref()
+            .write()
+            .config_mut()
+            .options_mut()
+            .extensions
+            .insert(crate::spark_nullable::PartitionPruningAnsiConfig { enabled });
+    }
+    context
+}
+
+fn frame_evaluators(plan: &LogicalPlan) -> Vec<String> {
+    let fields: Vec<FieldRef> = vec![Arc::new(Field::new("v", DataType::Float64, true))];
+    let exprs: Vec<Arc<dyn PhysicalExpr>> = vec![Arc::new(Column::new("v", 0))];
+    let mut found = Vec::new();
+    plan.apply_with_subqueries(|node| {
+        if let LogicalPlan::Window(window) = node {
+            for expr in &window.window_expr {
+                expr.apply(|inner| {
+                    if let Expr::WindowFunction(function) = inner
+                        && let WindowFunctionDefinition::WindowUDF(udwf) = &function.fun
+                    {
+                        let args = PartitionEvaluatorArgs::new(&exprs, &fields, false, false);
+                        let evaluator = udwf.partition_evaluator_factory(args).unwrap();
+                        let shown = format!("{evaluator:?}");
+                        found.push(shown.split([' ', '{']).next().unwrap().to_string());
+                    }
+                    Ok(TreeNodeRecursion::Continue)
+                })
+                .unwrap();
+            }
+        }
+        Ok(TreeNodeRecursion::Continue)
+    })
+    .unwrap();
+    found
+}
+
+#[tokio::test]
+async fn a_list_over_rows_between_two_offsets_is_built_afresh_for_each_frame_on_the_spark_door() {
+    for frame in [
+        "ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW",
+        "ORDER BY id ROWS BETWEEN 2 PRECEDING AND 1 PRECEDING",
+        "ORDER BY id ROWS BETWEEN 1 PRECEDING AND 2 FOLLOWING",
+        "ORDER BY id ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING",
+    ] {
+        let query =
+            format!("SELECT id, array_agg(v) OVER ({frame}) AS w FROM winslide_probe ORDER BY id");
+        let native = door_context(None).sql(&query).await.unwrap();
+        let native_plan = native.clone().into_optimized_plan().unwrap();
+        assert_eq!(
+            window_function_kinds(&native_plan),
+            vec!["aggregate:array_agg".to_string()],
+            "{frame}"
+        );
+        let expected = pretty_format_batches(&native.collect().await.unwrap())
+            .unwrap()
+            .to_string();
+        for ansi in [false, true] {
+            let spark = door_context(Some(ansi)).sql(&query).await.unwrap();
+            let plan = spark.clone().into_optimized_plan().unwrap();
+            assert_eq!(
+                window_function_kinds(&plan),
+                vec!["rescan:array_agg".to_string()],
+                "{frame}"
+            );
+            assert_eq!(
+                frame_evaluators(&plan),
+                vec!["FrameReScanEvaluator".to_string()],
+                "{frame}"
+            );
+            let found = pretty_format_batches(&spark.collect().await.unwrap())
+                .unwrap()
+                .to_string();
+            assert_eq!(found, expected, "{frame}, ANSI {ansi}");
+        }
+    }
+    for frame in [
+        "ORDER BY id ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING",
+        "ORDER BY id ROWS BETWEEN 2 PRECEDING AND UNBOUNDED FOLLOWING",
+        "ORDER BY id RANGE BETWEEN 1 PRECEDING AND CURRENT ROW",
+    ] {
+        let query = format!("SELECT array_agg(v) OVER ({frame}) AS w FROM winslide_probe");
+        let plan = door_context(Some(false))
+            .sql(&query)
+            .await
+            .unwrap()
+            .into_optimized_plan()
+            .unwrap();
+        assert_eq!(
+            window_function_kinds(&plan),
+            vec!["aggregate:array_agg".to_string()],
+            "{frame}"
+        );
+    }
 }
