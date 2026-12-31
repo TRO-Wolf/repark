@@ -307,7 +307,9 @@ fn halves(between: &Between, schema: &DFSchema) -> Option<Expr> {
         between.low.as_ref(),
         between.high.as_ref(),
     ];
-    if !wall_meets_instant(operands, schema)? || between.expr.is_volatile() {
+    if !wall_meets_instant(operands, schema)?
+        || (between.expr.is_volatile() && !super::wall_fold::cast_volatile_only(&between.expr))
+    {
         return None;
     }
     let subject_wall = is_wall(&between.expr, schema);
@@ -336,6 +338,12 @@ fn typed_bound(bound: &Expr, subject_wall: bool, schema: &DFSchema) -> Expr {
         .is_ok_and(|data_type| is_string_type(&data_type));
     if subject_wall && text {
         crate::timestamp_ntz_cast::session_wall_cast(bound.clone())
+    } else if subject_wall
+        && bound
+            .get_type(schema)
+            .is_ok_and(|data_type| data_type == DataType::Date32)
+    {
+        Expr::Cast(Cast::new(Box::new(bound.clone()), ntz_timestamp_type()))
     } else {
         bound.clone()
     }

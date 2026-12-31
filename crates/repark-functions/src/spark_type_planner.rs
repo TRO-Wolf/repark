@@ -6,6 +6,7 @@ use datafusion::common::config::ConfigOptions;
 use datafusion::common::metadata::FieldMetadata;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
 use datafusion::common::{DFSchema, Result};
+use datafusion::logical_expr::expr::GroupingSet;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::planner::TypePlanner;
 use datafusion::logical_expr::{Cast, Expr, ExprSchemable, LogicalPlan, TryCast, Union};
@@ -336,6 +337,46 @@ fn rewrite_cast(expr: Expr, schema: &DFSchema, naive_seconds: bool) -> Transform
         Some(planned) => Transformed::yes(planned),
         None => Transformed::no(expr),
     }
+}
+
+pub(crate) fn member_names(expr: &Expr) -> Option<Vec<String>> {
+    let Expr::GroupingSet(set) = expr else {
+        return None;
+    };
+    let members: Vec<&Expr> = match set {
+        GroupingSet::Rollup(members) | GroupingSet::Cube(members) => members.iter().collect(),
+        GroupingSet::GroupingSets(sets) => sets.iter().flatten().collect(),
+    };
+    Some(
+        members
+            .iter()
+            .map(|member| member.schema_name().to_string())
+            .collect(),
+    )
+}
+
+pub(crate) fn named_members(expr: Expr, names: &[String]) -> Expr {
+    let Expr::GroupingSet(set) = expr else {
+        return expr;
+    };
+    let mut remaining = names.iter();
+    let mut renamed = |member: Expr| match remaining.next() {
+        Some(name) if &member.schema_name().to_string() != name => member.alias(name),
+        _ => member,
+    };
+    Expr::GroupingSet(match set {
+        GroupingSet::Rollup(members) => {
+            GroupingSet::Rollup(members.into_iter().map(&mut renamed).collect())
+        }
+        GroupingSet::Cube(members) => {
+            GroupingSet::Cube(members.into_iter().map(&mut renamed).collect())
+        }
+        GroupingSet::GroupingSets(sets) => GroupingSet::GroupingSets(
+            sets.into_iter()
+                .map(|set| set.into_iter().map(&mut renamed).collect())
+                .collect(),
+        ),
+    })
 }
 
 #[cfg(test)]

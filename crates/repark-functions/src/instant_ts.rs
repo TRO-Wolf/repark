@@ -596,6 +596,7 @@ fn rewrite_plan(
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
+        let members = crate::spark_type_planner::member_names(&expr);
         let rewritten = expr.transform_down_up(
             |node| {
                 if !(timestamp_type.is_ntz() && is_staged(&node)) {
@@ -623,7 +624,12 @@ fn rewrite_plan(
                 })
             },
         )?;
-        Ok(rewritten.update_data(|node| saved_name.restore(node)))
+        Ok(match members {
+            Some(names) => {
+                rewritten.update_data(|node| crate::spark_type_planner::named_members(node, &names))
+            }
+            None => rewritten.update_data(|node| saved_name.restore(node)),
+        })
     })?;
     let transformed = transformed
         .map_data(LogicalPlan::recompute_schema)?
@@ -681,7 +687,14 @@ fn rewrite_cast(
     timestamp_type: SparkTimestampType,
 ) -> Transformed<Expr> {
     if timestamp_type.is_ntz() && !is_written_ltz_cast(&expr) {
-        return rewrite_cast_as_ntz(expr, schema);
+        let walled = rewrite_cast_as_ntz(expr, schema);
+        if walled.transformed {
+            return walled;
+        }
+        return match instant_day(&walled.data, schema) {
+            Some(day) => Transformed::yes(day),
+            None => walled,
+        };
     }
     if let Some(seamed) = crate::zone_seam::rewrite_zone_seam(&expr, schema) {
         return Transformed::yes(seamed);
@@ -791,6 +804,24 @@ fn wrap_as_ltz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     let nullable = expr.nullable(schema).unwrap_or(true);
     let field = Arc::new(Field::new("ts", ltz_timestamp_type(), nullable));
     Transformed::yes(Expr::Cast(Cast::new_from_field(Box::new(expr), field)))
+}
+
+fn instant_day(expr: &Expr, schema: &DFSchema) -> Option<Expr> {
+    let Expr::TryCast(cast) = expr else {
+        return None;
+    };
+    let instant = cast
+        .expr
+        .get_type(schema)
+        .is_ok_and(|source| is_ltz_timestamp(&source));
+    if !instant || cast.field.data_type() != &DataType::Date32 {
+        return None;
+    }
+    let day = crate::zone_seam::rewrite_zone_seam(expr, schema)?;
+    Some(Expr::ScalarFunction(ScalarFunction::new_udf(
+        crate::decimal_cast::spark_decimal_cast_nullable_udf(),
+        vec![day],
+    )))
 }
 
 /// `spark.sql.timestampType=TIMESTAMP_NTZ`: bare `TIMESTAMP` literals / casts become naive µs.

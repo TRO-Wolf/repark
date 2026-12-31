@@ -11,6 +11,7 @@ mod timestamp_ns_nested_shapes;
 mod timestamp_ns_wall_doors;
 mod timestamptz_ns_wall_doors;
 mod wall_instant_clauses;
+mod wall_instant_keys;
 mod wall_instant_rules;
 mod wall_instant_shapes;
 mod written_cast_fields;

@@ -202,10 +202,12 @@ fn read_wall(wall: &Expr, target: &DataType, try_cast: bool, schema: &DFSchema) 
     if !is_ltz_timestamp(target) || is_null_operand(wall) {
         return None;
     }
-    if !wall
-        .get_type(schema)
-        .is_ok_and(|source| source == naive_micros())
-    {
+    let source = wall.get_type(schema).ok()?;
+    if source == DataType::Timestamp(TimeUnit::Nanosecond, None) {
+        let micros = Expr::Cast(Cast::new(Box::new(wall.clone()), naive_micros()));
+        return crate::zone_seam::seam_call(micros, target, try_cast);
+    }
+    if source != naive_micros() {
         return None;
     }
     if let Expr::Cast(parsed) = wall

@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use datafusion::common::tree_node::{Transformed, TreeNode};
 use datafusion::common::{Column, NullEquality, Result, ScalarValue};
+use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::utils::{conjunction, split_conjunction};
 use datafusion::logical_expr::{
     BinaryExpr, Distinct, Expr, Filter, Join, JoinConstraint, JoinType, LogicalPlan, Operator,
@@ -138,11 +139,20 @@ fn conjuncts(
     let mut parts = Vec::new();
     let mut rewritten = false;
     for part in split_conjunction(predicate) {
+        let (nonnull, inner) = match part {
+            Expr::ScalarFunction(function)
+                if function.func.name() == crate::decimal_cast::SPARK_NONNULL_NAME
+                    && function.args.len() == 1 =>
+            {
+                (Some(function), &function.args[0])
+            }
+            other => (None, other),
+        };
         let Expr::BinaryExpr(BinaryExpr {
             left: one,
-            op: Operator::Eq,
+            op: op @ (Operator::Eq | Operator::IsNotDistinctFrom),
             right: other,
-        }) = part
+        }) = inner
         else {
             parts.push(part.clone());
             continue;
@@ -155,7 +165,14 @@ fn conjuncts(
             Keyed::Pair(pair) => {
                 rewritten = true;
                 let (one, other) = *pair;
-                parts.push(compared(one, Operator::Eq, other));
+                let pair = compared(one, *op, other);
+                parts.push(match nonnull {
+                    Some(function) => Expr::ScalarFunction(ScalarFunction::new_udf(
+                        Arc::clone(&function.func),
+                        vec![pair],
+                    )),
+                    None => pair,
+                });
             }
             Keyed::Pushed => {
                 rewritten = true;
@@ -243,7 +260,18 @@ fn one_way(
     join_type: JoinType,
     folds: &Folds,
 ) -> Result<Option<Key>> {
-    let Some(value) = key_constant(constant, constant_plan, folds) else {
+    let union = pushable(join_type, made_left)
+        && single_column(constant)
+            .and_then(|column| {
+                constant_plan
+                    .schema()
+                    .qualified_field_from_column(column)
+                    .ok()
+            })
+            .is_some_and(|(_, field)| is_ltz_timestamp(field.data_type()));
+    let Some(value) = key_constant(constant, constant_plan, folds, false)
+        .or_else(|| union.then(|| key_constant(constant, constant_plan, folds, true))?)
+    else {
         return Ok(None);
     };
     if !is_ltz_timestamp(&value.data_type()) {
@@ -284,10 +312,10 @@ fn pushable(join_type: JoinType, made_left: bool) -> bool {
     }
 }
 
-fn key_constant(key: &Expr, plan: &LogicalPlan, folds: &Folds) -> Option<ScalarValue> {
+fn key_constant(key: &Expr, plan: &LogicalPlan, folds: &Folds, union: bool) -> Option<ScalarValue> {
     let column = single_column(key)?;
     let index = plan.schema().index_of_column(column).ok()?;
-    let value = propagated(plan, index, folds)?;
+    let value = propagated(plan, index, folds, union)?;
     let column = column.clone();
     let substituted = key
         .clone()
@@ -304,13 +332,23 @@ fn key_constant(key: &Expr, plan: &LogicalPlan, folds: &Folds) -> Option<ScalarV
     folds.constant(&substituted, plan.schema())
 }
 
-fn propagated(plan: &LogicalPlan, index: usize, folds: &Folds) -> Option<ScalarValue> {
+fn propagated(plan: &LogicalPlan, index: usize, folds: &Folds, union: bool) -> Option<ScalarValue> {
     match plan {
-        LogicalPlan::SubqueryAlias(alias) => propagated(&alias.input, index, folds),
-        LogicalPlan::Filter(filter) => propagated(&filter.input, index, folds),
-        LogicalPlan::Sort(sort) => propagated(&sort.input, index, folds),
-        LogicalPlan::Distinct(Distinct::All(input)) => propagated(input, index, folds),
-        LogicalPlan::Limit(limit) => propagated(&limit.input, index, folds),
+        LogicalPlan::SubqueryAlias(alias) => propagated(&alias.input, index, folds, union),
+        LogicalPlan::Filter(filter) => propagated(&filter.input, index, folds, union),
+        LogicalPlan::Sort(sort) => propagated(&sort.input, index, folds, union),
+        LogicalPlan::Distinct(Distinct::All(input)) => propagated(input, index, folds, union),
+        LogicalPlan::Limit(limit) => propagated(&limit.input, index, folds, union),
+        LogicalPlan::Union(inputs) if union => {
+            let mut values = inputs
+                .inputs
+                .iter()
+                .map(|input| propagated(input, index, folds, union));
+            let first = values.next()??;
+            values
+                .all(|value| value.as_ref() == Some(&first))
+                .then_some(first)
+        }
         LogicalPlan::Aggregate(aggregate) => {
             if aggregate
                 .group_expr
@@ -319,11 +357,15 @@ fn propagated(plan: &LogicalPlan, index: usize, folds: &Folds) -> Option<ScalarV
             {
                 return None;
             }
-            let Expr::Column(column) = aggregate.group_expr.get(index)?.clone().unalias() else {
-                return None;
-            };
-            let inner = aggregate.input.schema().index_of_column(&column).ok()?;
-            propagated(&aggregate.input, inner, folds)
+            match aggregate.group_expr.get(index)?.clone().unalias() {
+                Expr::Column(column) => {
+                    let inner = aggregate.input.schema().index_of_column(&column).ok()?;
+                    propagated(&aggregate.input, inner, folds, union)
+                }
+                expr => folds
+                    .constant(&expr, aggregate.input.schema())
+                    .filter(|value| !value.is_null()),
+            }
         }
         LogicalPlan::Projection(projection) => {
             if over_values(&projection.input) {
@@ -332,7 +374,7 @@ fn propagated(plan: &LogicalPlan, index: usize, folds: &Folds) -> Option<ScalarV
             match projection.expr.get(index)?.clone().unalias() {
                 Expr::Column(column) => {
                     let inner = projection.input.schema().index_of_column(&column).ok()?;
-                    propagated(&projection.input, inner, folds)
+                    propagated(&projection.input, inner, folds, union)
                 }
                 expr => folds
                     .constant(&expr, projection.input.schema())
