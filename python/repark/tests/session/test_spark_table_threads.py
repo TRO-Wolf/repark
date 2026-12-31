@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import _thread
 import contextlib
 import gc
 import sys
@@ -17,6 +18,7 @@ from repark.spark.functions import udtf
 
 _ROWS = [(1, "a"), (2, "b")]
 _JOIN_SECONDS = 120.0
+_WAIT = 10.0
 _INTERNAL = (RuntimeError, KeyError, AttributeError, TypeError)
 
 
@@ -695,6 +697,181 @@ def test_is_cached_of_a_frame_claimed_by_a_thread_that_died_answers_as_with_no_c
     assert hung is False
     assert answers == [False, False]
     assert frame.is_cached is False
+
+
+class _Gate(threading.Thread):
+    def __init__(self, held_in_check: threading.Event, other_inside: threading.Event) -> None:
+        super().__init__(target=lambda: None)
+        self.held_in_check = held_in_check
+        self.other_inside = other_inside
+
+    def is_alive(self) -> bool:
+        if threading.current_thread().name == "first-walker":
+            self.held_in_check.set()
+            self.other_inside.wait(_WAIT)
+        return False
+
+
+def test_a_dead_claim_replaced_by_another_walker_is_unpersisted_once(
+    table_session: ReparkSession,
+) -> None:
+    from repark.spark.dataframe import DataFrame
+
+    table_session.table("hc.ns.t").createOrReplaceTempView("tv")
+    frame = table_session.table("tv")
+    frame.cache()
+    frame.count()
+    table_session.table("hc.ns.t").createOrReplaceTempView("tv")
+    held_in_check, other_inside, first_done = (
+        threading.Event(),
+        threading.Event(),
+        threading.Event(),
+    )
+    gate = _Gate(held_in_check, other_inside)
+    gate.start()
+    gate.join(_WAIT)
+    claim_lock = threading.Lock()
+    claim_lock.acquire()
+    table_session._alive_token.setdefault("catalog_frames_unpersisting", {})[frame] = (
+        gate,
+        claim_lock,
+    )
+    calls: list[str] = []
+    errors: list[BaseException] = []
+    original = DataFrame.unpersist
+
+    def hooked(self: Any, blocking: bool = False) -> Any:
+        if self is frame:
+            calls.append(threading.current_thread().name)
+            if threading.current_thread().name == "second-walker":
+                other_inside.set()
+                first_done.wait(_WAIT)
+        return original(self, blocking)
+
+    def walk(done: threading.Event | None) -> None:
+        try:
+            table_session.table("tv")
+        except BaseException as error:
+            errors.append(error)
+        finally:
+            if done is not None:
+                done.set()
+
+    first = threading.Thread(target=walk, args=(first_done,), name="first-walker", daemon=True)
+    second = threading.Thread(target=walk, args=(None,), name="second-walker", daemon=True)
+    DataFrame.unpersist = hooked
+    try:
+        first.start()
+        held_in_check.wait(_WAIT)
+        second.start()
+        first.join(_WAIT * 3)
+        second.join(_WAIT * 3)
+    finally:
+        DataFrame.unpersist = original
+        table_session._alive_token.get("catalog_frames_unpersisting", {}).pop(frame, None)
+    assert not first.is_alive()
+    assert not second.is_alive()
+    assert errors == []
+    assert len(calls) == 1
+    assert frame.is_cached is False
+
+
+class _AliveToTheWalkOnly(threading.Thread):
+    def __init__(self, in_wait: threading.Event, other_inside: threading.Event) -> None:
+        super().__init__(target=lambda: None)
+        self.in_wait = in_wait
+        self.other_inside = other_inside
+        self.asked = 0
+
+    def is_alive(self) -> bool:
+        if threading.current_thread().name != "asker":
+            return False
+        self.asked += 1
+        if self.asked == 1:
+            return True
+        self.in_wait.set()
+        self.other_inside.wait(_WAIT)
+        return False
+
+
+def test_is_cached_beside_a_walk_that_replaced_a_dead_claim_answers_false(
+    table_session: ReparkSession,
+) -> None:
+    race = _Race(table_session)
+    (stale,) = _stale_view_frames(table_session, 1, (0,))
+    in_wait, other_inside, answered = threading.Event(), threading.Event(), threading.Event()
+    owner = _AliveToTheWalkOnly(in_wait, other_inside)
+    owner.start()
+    owner.join(_JOIN_SECONDS)
+    held = threading.Lock()
+    held.acquire()
+    pending = table_session._alive_token.setdefault("catalog_frames_unpersisting", {})
+    pending[stale] = (owner, held)
+    answers: list[Any] = []
+
+    def hook(frame: Any) -> None:
+        if frame is stale and threading.current_thread().name == "walker":
+            other_inside.set()
+            answered.wait(_JOIN_SECONDS)
+
+    def ask() -> None:
+        answers.append(race.call(lambda: table_session.catalog.isCached("tv")))
+        answered.set()
+
+    def walk() -> None:
+        in_wait.wait(_JOIN_SECONDS)
+        race.call(lambda: table_session.table("tv"))
+
+    asker = threading.Thread(target=ask, name="asker", daemon=True)
+    walker = threading.Thread(target=walk, name="walker", daemon=True)
+    with _unpersist_hook(hook):
+        walker.start()
+        asker.start()
+        asker.join(_JOIN_SECONDS)
+        walker.join(_JOIN_SECONDS)
+    left = pending.pop(stale, None)
+    assert not asker.is_alive()
+    assert not walker.is_alive()
+    assert race.internal == []
+    assert race.other == []
+    assert answers == [False]
+    assert left is None
+    assert stale.is_cached is False
+
+
+def test_is_cached_of_a_frame_claimed_by_a_thread_threading_did_not_start_answers_as_with_no_claim(
+    table_session: ReparkSession,
+) -> None:
+    (stale,) = _stale_view_frames(table_session, 1, (0,))
+    pending = table_session._alive_token.setdefault("catalog_frames_unpersisting", {})
+    planted = threading.Event()
+    owners: list[threading.Thread] = []
+
+    def claim() -> None:
+        held = threading.Lock()
+        held.acquire()
+        owners.append(threading.current_thread())
+        pending[stale] = (owners[0], held)
+        planted.set()
+
+    _thread.start_new_thread(claim, ())
+    planted.wait(_JOIN_SECONDS)
+    answers: list[bool] = []
+
+    def ask() -> None:
+        answers.append(table_session.catalog.isCached("tv"))
+        answers.append(table_session.catalog.isCached("tv"))
+
+    asker = threading.Thread(target=ask, daemon=True)
+    asker.start()
+    asker.join(_JOIN_SECONDS)
+    hung = asker.is_alive()
+    left = pending.pop(stale, None)
+    assert isinstance(owners[0], threading._DummyThread)
+    assert hung is False
+    assert answers == [False, False]
+    assert left is None
+    assert stale.is_cached is False
 
 
 def test_short_lived_views_of_many_names_leave_a_bounded_registry_of_cached_frames(

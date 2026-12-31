@@ -347,15 +347,19 @@ def _claims_to_await(
     claims = tuple(pending.items())
     if any(entry[0] is me for _, entry in claims):
         return {}
-    return {
-        id(frame): entry[1]
-        for frame, entry in claims
-        if id(frame) in wanted and _claimed_by_a_live_thread(lock, pending, frame, entry)
-    }
+    held: dict[int, Any] = {}
+    for frame, entry in claims:
+        if id(frame) not in wanted:
+            continue
+        while entry is not None and not _claimed_by_a_live_thread(lock, pending, frame, entry):
+            entry = pending.get(frame)
+        if entry is not None:
+            held[id(frame)] = entry[1]
+    return held
 
 
 def _claimed_by_a_live_thread(lock: Any, pending: dict[Any, Any], frame: Any, entry: Any) -> bool:
-    if entry[0].is_alive():
+    if not isinstance(entry[0], threading._DummyThread) and entry[0].is_alive():
         return True
     with lock:
         if pending.get(frame) is entry:
