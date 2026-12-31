@@ -18,6 +18,7 @@ const PAIRS: &str = "(VALUES \
     (1, CAST('NaN' AS DOUBLE), CAST('1.0' AS DOUBLE)), \
     (1, -CAST('NaN' AS DOUBLE), CAST('1.0' AS DOUBLE)), \
     (1, CAST('3.0' AS DOUBLE), CAST(NULL AS DOUBLE)), \
+    (1, CAST(NULL AS DOUBLE), CAST('7.0' AS DOUBLE)), \
     (1, CAST('4.0' AS DOUBLE), CAST('2.0' AS DOUBLE)), \
     (2, CAST('1.0' AS DOUBLE), CAST('1.0' AS DOUBLE)), \
     (2, CAST('1.0' AS DOUBLE), CAST('1.0' AS DOUBLE)), \
