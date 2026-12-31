@@ -1,8 +1,10 @@
+use std::cmp::Ordering;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use arrow::array::{Array, ArrayRef, AsArray, PrimitiveArray};
+use arrow::array::{Array, ArrayRef, AsArray, Float64Array, PrimitiveArray};
 use arrow::datatypes::{DataType, Field, FieldRef, Float32Type, Float64Type, Schema};
+use datafusion::common::utils::SingleRowListArrayBuilder;
 use datafusion::common::{Result, ScalarValue, internal_datafusion_err, plan_err};
 use datafusion::logical_expr::function::{
     AccumulatorArgs, AggregateFunctionSimplification, StateFieldsArgs,
@@ -65,6 +67,11 @@ fn keyed(
     if key == Key::Refused {
         return refused(udaf.name());
     }
+    let doubles = args
+        .expr_fields
+        .iter()
+        .all(|field| field.data_type() == &DataType::Float64)
+        && (args.expr_fields.len() == 2 || (args.expr_fields.len() == 1 && key == Key::Rows));
     Ok(Box::new(DistinctRows {
         udaf,
         key,
@@ -77,8 +84,37 @@ fn keyed(
         ignore_nulls: args.ignore_nulls,
         is_reversed: args.is_reversed,
         seen: HashSet::new(),
+        pairs: doubles.then(Pairs::default),
         bytes: 0,
     }))
+}
+
+type Pair = [Option<u64>; 2];
+
+type Pairs = datafusion::common::HashSet<Pair>;
+
+fn bits(column: Option<&&Float64Array>, row: usize) -> Option<u64> {
+    column
+        .filter(|column| column.is_valid(row))
+        .map(|column| column.value(row).to_bits())
+}
+
+fn pair_column(pairs: &[Pair], index: usize) -> Float64Array {
+    pairs
+        .iter()
+        .map(|pair| pair[index].map(f64::from_bits))
+        .collect()
+}
+
+fn pair_order(left: &Pair, right: &Pair) -> Ordering {
+    left.iter()
+        .zip(right)
+        .map(|(left, right)| match (left, right) {
+            (Some(left), Some(right)) => f64::from_bits(*left).total_cmp(&f64::from_bits(*right)),
+            (left, right) => left.is_some().cmp(&right.is_some()),
+        })
+        .find(|order| order.is_ne())
+        .unwrap_or(Ordering::Equal)
 }
 
 fn normalized(array: &ArrayRef) -> ArrayRef {
@@ -213,6 +249,7 @@ struct DistinctRows {
     ignore_nulls: bool,
     is_reversed: bool,
     seen: HashSet<Vec<ScalarValue>>,
+    pairs: Option<Pairs>,
     bytes: usize,
 }
 
@@ -265,6 +302,75 @@ impl DistinctRows {
             .map(Some)
     }
 
+    fn insert_pairs(&mut self, columns: &[ArrayRef]) -> Result<()> {
+        let doubles = columns
+            .iter()
+            .map(|column| {
+                column.as_primitive_opt::<Float64Type>().ok_or_else(|| {
+                    internal_datafusion_err!(
+                        "{} keeps DISTINCT doubles, got {}",
+                        self.name,
+                        column.data_type()
+                    )
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let side = match self.key {
+            Key::First => Some(0),
+            Key::Second => Some(1),
+            Key::Rows | Key::Refused => None,
+        };
+        let Some(pairs) = self.pairs.as_mut() else {
+            return Ok(());
+        };
+        let rows = doubles.first().map_or(0, Array::len);
+        for row in 0..rows {
+            let pair = match side {
+                None => [bits(doubles.first(), row), bits(doubles.get(1), row)],
+                Some(side) => {
+                    if doubles.iter().any(|column| column.is_null(row)) {
+                        continue;
+                    }
+                    let value = bits(doubles.get(side), row);
+                    [value, value]
+                }
+            };
+            pairs.insert(pair);
+        }
+        Ok(())
+    }
+
+    fn sorted_pairs(&self) -> Vec<Pair> {
+        let mut pairs: Vec<Pair> = self
+            .pairs
+            .iter()
+            .flat_map(|pairs| pairs.iter().copied())
+            .collect();
+        pairs.sort_by(pair_order);
+        pairs
+    }
+
+    fn evaluate_pairs(&self) -> Result<ScalarValue> {
+        let pairs = self.sorted_pairs();
+        let formula = Formula::of(self.udaf.name());
+        if formula != Formula::Inner && self.return_field.data_type() == &DataType::Float64 {
+            let side = usize::from(self.key == Key::Second);
+            let values: Vec<f64> = pairs
+                .iter()
+                .filter_map(|pair| pair[side].map(f64::from_bits))
+                .collect();
+            return Ok(ScalarValue::Float64(formula.answer(&values)));
+        }
+        let mut inner = self.inner()?;
+        if !pairs.is_empty() {
+            let columns: Vec<ArrayRef> = (0..self.expr_fields.len())
+                .map(|index| Arc::new(pair_column(&pairs, index)) as ArrayRef)
+                .collect();
+            inner.update_batch(&columns)?;
+        }
+        inner.evaluate()
+    }
+
     fn column(&self, tuples: &[&Vec<ScalarValue>], index: usize) -> Result<Vec<ScalarValue>> {
         tuples
             .iter()
@@ -285,6 +391,9 @@ impl DistinctRows {
 impl Accumulator for DistinctRows {
     fn update_batch(&mut self, values: &[ArrayRef]) -> Result<()> {
         let columns: Vec<ArrayRef> = values.iter().map(normalized).collect();
+        if self.pairs.is_some() {
+            return self.insert_pairs(&columns);
+        }
         let rows = columns.first().map_or(0, Array::len);
         for row in 0..rows {
             let Some(tuple) = self.tuple(&columns, row)? else {
@@ -317,12 +426,26 @@ impl Accumulator for DistinctRows {
                 continue;
             }
             let values: Vec<ArrayRef> = lists.iter().map(|list| list.value(row)).collect();
-            self.update_batch(&values)?;
+            if self.pairs.is_some() {
+                self.insert_pairs(&values)?;
+            } else {
+                self.update_batch(&values)?;
+            }
         }
         Ok(())
     }
 
     fn state(&mut self) -> Result<Vec<ScalarValue>> {
+        if let Some(pairs) = &self.pairs {
+            let pairs: Vec<Pair> = pairs.iter().copied().collect();
+            return Ok((0..self.expr_fields.len())
+                .map(|index| {
+                    SingleRowListArrayBuilder::new(Arc::new(pair_column(&pairs, index)))
+                        .with_nullable(true)
+                        .build_list_scalar()
+                })
+                .collect());
+        }
         let tuples = self.sorted();
         self.expr_fields
             .iter()
@@ -338,6 +461,9 @@ impl Accumulator for DistinctRows {
     }
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
+        if self.pairs.is_some() {
+            return self.evaluate_pairs();
+        }
         let tuples = self.sorted();
         let formula = Formula::of(self.udaf.name());
         if formula != Formula::Inner && self.return_field.data_type() == &DataType::Float64 {
@@ -370,6 +496,9 @@ impl Accumulator for DistinctRows {
         std::mem::size_of_val(self)
             + self.bytes
             + self.seen.capacity() * std::mem::size_of::<Vec<ScalarValue>>()
+            + self.pairs.as_ref().map_or(0, |pairs| {
+                pairs.capacity() * (std::mem::size_of::<Pair>() + 1)
+            })
     }
 }
 

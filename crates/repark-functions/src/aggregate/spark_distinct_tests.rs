@@ -1,9 +1,16 @@
 use std::sync::Arc;
 
+use arrow::array::{ArrayRef, Float64Array};
+use arrow::datatypes::{DataType, Field, FieldRef, Schema};
 use arrow::record_batch::RecordBatch;
 use datafusion::common::ScalarValue;
 use datafusion::execution::SessionStateBuilder;
+use datafusion::functions_aggregate::covariance::covar_pop_udaf;
+use datafusion::logical_expr::Accumulator;
+use datafusion::logical_expr::function::AccumulatorArgs;
 use datafusion::optimizer::{Analyzer, AnalyzerRule};
+use datafusion::physical_expr::PhysicalExpr;
+use datafusion::physical_expr::expressions::Column;
 use datafusion::prelude::SessionContext;
 
 use super::native_distinct::{
@@ -289,4 +296,85 @@ async fn a_distinct_mean_or_spread_over_infinite_or_huge_values_answers_by_spark
             "{call}"
         );
     }
+}
+
+fn distinct_covariance() -> Box<dyn Accumulator> {
+    let fields: Vec<FieldRef> = vec![
+        Arc::new(Field::new("y", DataType::Float64, true)),
+        Arc::new(Field::new("x", DataType::Float64, true)),
+    ];
+    let schema = Schema::new(fields.clone());
+    let exprs: Vec<Arc<dyn PhysicalExpr>> =
+        vec![Arc::new(Column::new("y", 0)), Arc::new(Column::new("x", 1))];
+    let udaf = covar_pop_udaf();
+    let return_field = udaf.return_field(&fields).expect("a field");
+    let args = AccumulatorArgs {
+        return_field,
+        schema: &schema,
+        ignore_nulls: false,
+        order_bys: &[],
+        is_reversed: false,
+        name: "covar_pop",
+        is_distinct: true,
+        exprs: &exprs,
+        expr_fields: &fields,
+    };
+    super::spark_distinct::accumulator(udaf, &args).expect("an accumulator")
+}
+
+fn pair_columns(rows: std::ops::Range<usize>) -> Vec<ArrayRef> {
+    let ys: Vec<Option<f64>> = rows
+        .clone()
+        .map(|row| match row {
+            4096 => Some(-0.0),
+            4097 => Some(0.0),
+            4098 => None,
+            row => Some(f64::from(u16::try_from(row % 2048).expect("small")) * 0.5),
+        })
+        .collect();
+    let xs: Vec<Option<f64>> = rows
+        .map(|row| match row {
+            4096 | 4097 => Some(1.0),
+            4098 => Some(5.0),
+            row => Some(f64::from(u16::try_from(row % 1024).expect("small"))),
+        })
+        .collect();
+    vec![
+        Arc::new(Float64Array::from(ys)),
+        Arc::new(Float64Array::from(xs)),
+    ]
+}
+
+#[test]
+fn a_distinct_pair_aggregate_over_doubles_keeps_a_small_typed_set_and_merges_to_one_answer() {
+    let mut whole = distinct_covariance();
+    whole.update_batch(&pair_columns(0..4099)).expect("update");
+    let mut first = distinct_covariance();
+    first.update_batch(&pair_columns(0..2000)).expect("update");
+    let mut second = distinct_covariance();
+    second
+        .update_batch(&pair_columns(2000..4099))
+        .expect("update");
+    let mut merged = distinct_covariance();
+    for part in [&mut first, &mut second] {
+        let states: Vec<ArrayRef> = part
+            .state()
+            .expect("a state")
+            .iter()
+            .map(|state| state.to_array().expect("an array"))
+            .collect();
+        merged.merge_batch(&states).expect("merge");
+    }
+    let answer = whole.evaluate().expect("evaluate");
+    let ScalarValue::Float64(Some(value)) = answer else {
+        panic!("covar_pop answered {answer:?}");
+    };
+    assert_eq!(merged.evaluate().expect("evaluate"), answer);
+    assert_eq!(value.to_bits(), 0x40e5_6297_b089_7ee5, "{value:?}");
+    let distinct_pairs = 2048 + 2;
+    assert!(
+        whole.size() < distinct_pairs * 80,
+        "{} bytes for {distinct_pairs} pairs",
+        whole.size()
+    );
 }
