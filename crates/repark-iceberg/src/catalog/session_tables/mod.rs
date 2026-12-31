@@ -27,6 +27,7 @@ pub mod statement;
 
 pub use conform::conformed;
 pub(crate) use statement::load_written;
+use statement::{Answered, at_epoch};
 pub use statement::{
     InStatement, Known, PinnedStatement, StatementGuard, StatementLoads, StatementPins,
     StatementTables, TableHandle, current_statement, enter_spanning_statement, enter_statement,
@@ -79,6 +80,17 @@ pub fn same_state(seen: &Table, table: &Table) -> bool {
         && seen.metadata().last_updated_ms() == table.metadata().last_updated_ms()
 }
 
+fn supersedes(newer: &Table, table: &Table) -> bool {
+    let updated = table.metadata().last_updated_ms();
+    newer.metadata().uuid() == table.metadata().uuid()
+        && table.metadata_location().is_some_and(|location| {
+            newer.metadata_location() != Some(location)
+                && newer.metadata().metadata_log().iter().any(|earlier| {
+                    earlier.metadata_file == location && earlier.timestamp_ms == updated
+                })
+        })
+}
+
 #[must_use]
 pub fn same_data(seen: &Table, current: &Table) -> bool {
     let (seen, current) = (seen.metadata(), current.metadata());
@@ -112,6 +124,13 @@ impl TableState {
         }
     }
 
+    fn supersedes(&self, table: &Table) -> bool {
+        match self {
+            Self::Live(seen) => supersedes(seen.table(), table),
+            Self::Dropped => false,
+        }
+    }
+
     fn same_data_as(&self, state: &TableState) -> bool {
         match (self, state) {
             (Self::Live(seen), Self::Live(table)) => same_data(seen.table(), table.table()),
@@ -136,6 +155,7 @@ pub struct Ticks {
 #[derive(Debug, Clone)]
 struct Entry {
     epoch: u64,
+    state_epoch: u64,
     local: LocalEpoch,
     state: TableState,
 }
@@ -152,6 +172,12 @@ impl SessionTables {
         locked(&self.seen)
             .get(&(catalog.to_string(), ident.clone()))
             .map_or(0, |entry| entry.epoch)
+    }
+
+    fn state_epoch(&self, catalog: &str, ident: &TableIdent) -> u64 {
+        locked(&self.seen)
+            .get(&(catalog.to_string(), ident.clone()))
+            .map_or(0, |entry| entry.state_epoch)
     }
 
     #[must_use]
@@ -218,17 +244,22 @@ impl SessionTables {
             data: epoch,
             refreshed: if refresh { epoch } else { 0 },
         });
+        let state_epoch = seen
+            .get(&key)
+            .filter(|entry| entry.state.same_as(table.table()))
+            .map_or(epoch, |entry| entry.state_epoch);
         seen.insert(
             key,
             Entry {
                 epoch,
+                state_epoch,
                 local,
                 state: TableState::Live(table.clone()),
             },
         );
     }
 
-    fn record(&self, catalog: &str, ident: &TableIdent, state: TableState) {
+    fn record(&self, catalog: &str, ident: &TableIdent, state: TableState, since: Option<u64>) {
         let epoch = self.tick();
         let key = (catalog.to_string(), ident.clone());
         let mut seen = locked(&self.seen);
@@ -248,10 +279,23 @@ impl SessionTables {
                 refreshed: entry.local.refreshed,
             },
         );
+        let (state, state_epoch) = match (seen.get(&key), state) {
+            (Some(entry), TableState::Live(table))
+                if since.is_some_and(|since| entry.state_epoch != since)
+                    && entry.state.supersedes(table.table()) =>
+            {
+                (entry.state.clone(), entry.state_epoch)
+            }
+            (Some(entry), TableState::Live(table)) if entry.state.same_as(table.table()) => {
+                (TableState::Live(table), entry.state_epoch)
+            }
+            (_, state) => (state, epoch),
+        };
         seen.insert(
             key,
             Entry {
                 epoch,
+                state_epoch,
                 local,
                 state,
             },
@@ -708,11 +752,12 @@ impl SessionTablesCatalog {
         Arc::as_ptr(self.guarded.handle()).cast::<()>().addr()
     }
 
-    fn recorded(&self, table: Table) -> Table {
+    fn recorded(&self, table: Table, since: u64) -> Table {
         self.tables.record(
             &self.name,
             table.identifier(),
             TableState::Live(HeldTable(table.clone())),
+            Some(since),
         );
         table
     }
@@ -795,8 +840,12 @@ impl Catalog for SessionTablesCatalog {
         namespace: &NamespaceIdent,
         creation: TableCreation,
     ) -> Result<Table> {
+        let since = self.tables.state_epoch(
+            &self.name,
+            &TableIdent::new(namespace.clone(), creation.name.clone()),
+        );
         let table = self.inner().create_table(namespace, creation).await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn load_table(&self, ident: &TableIdent) -> Result<Table> {
@@ -805,9 +854,16 @@ impl Catalog for SessionTablesCatalog {
         } else {
             let refresh = REFRESHING.with(Cell::get);
             let before = self.tables.epoch(&self.name, ident);
-            let held = HeldTable(self.inner().load_table(ident).await?);
-            self.tables
-                .observe(&self.name, ident, &held, before, refresh);
+            let (answer, answered) = at_epoch(before, self.inner().load_table(ident)).await;
+            let held = HeldTable(answer?);
+            let since = match answered {
+                Answered::Loaded => Some(before),
+                Answered::Kept(loaded_at) => loaded_at,
+            };
+            if let Some(since) = since {
+                self.tables
+                    .observe(&self.name, ident, &held, since, refresh);
+            }
             held
         };
         RESOLVING.with(|current| {
@@ -837,38 +893,44 @@ impl Catalog for SessionTablesCatalog {
             }
         };
         if gone {
-            self.tables.record(&self.name, ident, TableState::Dropped);
+            self.tables
+                .record(&self.name, ident, TableState::Dropped, None);
         }
         outcome
     }
 
     async fn table_exists(&self, ident: &TableIdent) -> Result<bool> {
-        self.inner().table_exists(ident).await
+        let before = self.tables.epoch(&self.name, ident);
+        at_epoch(before, self.inner().table_exists(ident)).await.0
     }
 
     async fn rename_table(&self, src: &TableIdent, dest: &TableIdent) -> Result<()> {
         self.inner().rename_table(src, dest).await?;
-        self.tables.record(&self.name, src, TableState::Dropped);
+        self.tables
+            .record(&self.name, src, TableState::Dropped, None);
         self.tables.forget(&self.name, dest);
         Ok(())
     }
 
     async fn register_table(&self, ident: &TableIdent, metadata_location: String) -> Result<Table> {
+        let since = self.tables.state_epoch(&self.name, ident);
         let table = self
             .inner()
             .register_table(ident, metadata_location)
             .await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
+        let since = self.tables.state_epoch(&self.name, commit.identifier());
         let table = self.inner().update_table(commit).await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn publish_create_table(&self, table: Table) -> Result<Table> {
+        let since = self.tables.state_epoch(&self.name, table.identifier());
         let table = self.inner().publish_create_table(table).await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn publish_replace_table(
@@ -876,11 +938,12 @@ impl Catalog for SessionTablesCatalog {
         table: Table,
         expected_base_metadata_location: Option<String>,
     ) -> Result<Table> {
+        let since = self.tables.state_epoch(&self.name, table.identifier());
         let table = self
             .inner()
             .publish_replace_table(table, expected_base_metadata_location)
             .await?;
-        Ok(self.recorded(table))
+        Ok(self.recorded(table, since))
     }
 
     async fn list_views(&self, namespace: &NamespaceIdent) -> Result<Vec<TableIdent>> {
