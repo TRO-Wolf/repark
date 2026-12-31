@@ -179,8 +179,8 @@ fn keep_walls(expr: Expr, schema: &DFSchema, ansi: bool, render: bool) -> Transf
             walled.update_data(|args| Expr::ScalarFunction(ScalarFunction { func, args }))
         }
         Expr::Case(case) => case_walls(case, schema, render),
-        Expr::BinaryExpr(BinaryExpr { left, op, right }) if ansi && compares(op) => {
-            texts_as_walls(vec![*left, *right], 0, schema, compared_wall).update_data(|operands| {
+        Expr::BinaryExpr(BinaryExpr { left, op, right }) if (ansi || render) && compares(op) => {
+            compared(vec![*left, *right], schema, ansi).update_data(|operands| {
                 let mut operands = operands.into_iter();
                 match (operands.next(), operands.next()) {
                     (Some(left), Some(right)) => {
@@ -196,7 +196,7 @@ fn keep_walls(expr: Expr, schema: &DFSchema, ansi: bool, render: bool) -> Transf
             negated,
         }) if ansi => {
             let operands = std::iter::once(*expr).chain(list).collect();
-            texts_as_walls(operands, 0, schema, compared_wall).update_data(|operands| {
+            compared(operands, schema, ansi).update_data(|operands| {
                 let mut operands = operands.into_iter();
                 let expr = operands
                     .next()
@@ -209,8 +209,8 @@ fn keep_walls(expr: Expr, schema: &DFSchema, ansi: bool, render: bool) -> Transf
             negated,
             low,
             high,
-        }) if ansi => texts_as_walls(vec![*expr, *low, *high], 0, schema, compared_wall)
-            .update_data(|operands| {
+        }) if ansi || render => {
+            compared(vec![*expr, *low, *high], schema, ansi).update_data(|operands| {
                 let mut operands = operands.into_iter();
                 let mut next = || {
                     Box::new(
@@ -221,9 +221,94 @@ fn keep_walls(expr: Expr, schema: &DFSchema, ansi: bool, render: bool) -> Transf
                 };
                 let (expr, low, high) = (next(), next(), next());
                 Expr::Between(Between::new(expr, negated, low, high))
-            }),
+            })
+        }
         other => Transformed::no(other),
     }
+}
+
+fn compared(operands: Vec<Expr>, schema: &DFSchema, ansi: bool) -> Transformed<Vec<Expr>> {
+    if !ansi {
+        return rendered_beside_a_wall(operands, schema);
+    }
+    if operands.iter().any(|operand| {
+        operand
+            .get_type(schema)
+            .is_ok_and(|data_type| is_text(&data_type))
+            && holds_an_instant(operand, schema)
+    }) {
+        return Transformed::no(operands);
+    }
+    texts_as_walls(operands, 0, schema, compared_wall)
+}
+
+fn rendered_beside_a_wall(operands: Vec<Expr>, schema: &DFSchema) -> Transformed<Vec<Expr>> {
+    let beside_a_wall = operands.iter().any(|operand| {
+        operand
+            .get_type(schema)
+            .is_ok_and(|data_type| matches!(data_type, DataType::Timestamp(_, None)))
+    });
+    if !beside_a_wall
+        || !operands
+            .iter()
+            .any(|operand| holds_a_rendering(operand, schema))
+    {
+        return Transformed::no(operands);
+    }
+    Transformed::yes(
+        operands
+            .into_iter()
+            .map(|operand| {
+                if holds_a_rendering(&operand, schema) {
+                    compared_wall(operand)
+                } else {
+                    operand
+                }
+            })
+            .collect(),
+    )
+}
+
+fn shared_results(expr: &Expr) -> Option<Vec<&Expr>> {
+    match crate::timestamp_ntz_cast::unaliased(expr) {
+        Expr::Case(case) => Some(
+            case.when_then_expr
+                .iter()
+                .map(|(_, then)| then.as_ref())
+                .chain(case.else_expr.as_deref())
+                .collect(),
+        ),
+        Expr::ScalarFunction(function) if is_fallback_name(function.func.name()) => {
+            Some(function.args.iter().collect())
+        }
+        Expr::ScalarFunction(function) if function.func.name().eq_ignore_ascii_case("nvl2") => {
+            Some(function.args.iter().skip(1).collect())
+        }
+        _ => None,
+    }
+}
+
+fn holds_a_rendering(expr: &Expr, schema: &DFSchema) -> bool {
+    shared_results(expr).is_some_and(|results| {
+        results.into_iter().any(|result| {
+            matches!(result, Expr::Cast(cast)
+            if cast.field.data_type() == &DataType::Utf8
+                && cast.expr.get_type(schema).is_ok_and(|data_type| {
+                    matches!(data_type, DataType::Timestamp(_, _))
+                }))
+        })
+    })
+}
+
+fn holds_an_instant(expr: &Expr, schema: &DFSchema) -> bool {
+    shared_results(expr).is_some_and(|results| {
+        results.into_iter().any(|result| {
+            result
+                .get_type(schema)
+                .is_ok_and(|data_type| matches!(data_type, DataType::Timestamp(_, Some(_))))
+                || holds_an_instant(result, schema)
+        })
+    })
 }
 
 fn compared_wall(text: Expr) -> Expr {
@@ -330,25 +415,10 @@ fn rendered_walls(operands: &[Expr], schema: &DFSchema) -> Option<Vec<Expr>> {
 }
 
 fn spark_text(expr: &Expr, schema: &DFSchema) -> bool {
-    let expr = crate::timestamp_ntz_cast::unaliased(expr);
-    let operands: Vec<&Expr> = match expr {
-        Expr::Case(case) => case
-            .when_then_expr
-            .iter()
-            .map(|(_, then)| then.as_ref())
-            .chain(case.else_expr.as_deref())
-            .collect(),
-        Expr::ScalarFunction(function) if is_fallback_name(function.func.name()) => {
-            function.args.iter().collect()
-        }
-        Expr::ScalarFunction(function) if function.func.name().eq_ignore_ascii_case("nvl2") => {
-            function.args.iter().skip(1).collect()
-        }
-        _ => {
-            return expr
-                .get_type(schema)
-                .is_ok_and(|data_type| is_text(&data_type));
-        }
+    let Some(operands) = shared_results(expr) else {
+        return crate::timestamp_ntz_cast::unaliased(expr)
+            .get_type(schema)
+            .is_ok_and(|data_type| is_text(&data_type));
     };
     let mut text = false;
     for operand in operands {

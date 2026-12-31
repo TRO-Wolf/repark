@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from repark import ReparkSession
-from repark.spark import types
+from repark.spark import functions, types
 
 _UTC = dt.UTC
 _GAP = dt.datetime(2024, 3, 10, 2, 30)
@@ -209,5 +209,48 @@ def test_a_cast_of_an_ifnull_with_a_literal_first_is_not_null_outside_a_built_se
         )
         assert frame.schema["c"].nullable is False
         assert [row[0] for row in frame.collect()] == [_GAP] * 4
+    finally:
+        session.stop()
+
+
+_CASE_ROWS = [
+    (2, dt.datetime(2024, 3, 10, 2, 0), dt.datetime(2024, 3, 10, 7, 0, tzinfo=_UTC)),
+    (8, dt.datetime(2024, 11, 3, 1, 0), dt.datetime(2024, 11, 3, 6, 0, tzinfo=_UTC)),
+    (61, dt.datetime(1, 1, 1, 0, 0), dt.datetime(1, 1, 2, 12, 0, tzinfo=_UTC)),
+    (70, dt.datetime(9999, 12, 30, 12, 0), dt.datetime(9999, 12, 30, 12, 0, tzinfo=_UTC)),
+]
+_CASE_COLUMN = (
+    "CASE WHEN id % 3 = 0 THEN NULL WHEN id % 3 = 1 THEN '2024-11-03 05:30:00-03:30' ELSE l END = n"
+)
+_CASE_CONSTANTS = (
+    "SELECT id, CASE WHEN id % 3 = 0 THEN '2024-10-27 00:30:00 Europe/Berlin' "
+    "WHEN id % 3 = 1 THEN '2024-03-31 01:00:00+00:00' "
+    "ELSE TIMESTAMP_LTZ '2024-03-31 01:00:00 Europe/Berlin' END "
+    "= n - INTERVAL '45' MINUTE AS c FROM w ORDER BY id"
+)
+
+
+@pytest.mark.parametrize("built", [True, False])
+@pytest.mark.parametrize(
+    ("ansi", "expected"),
+    [("false", [False, True, False, False]), ("true", [True, False, False, False])],
+)
+def test_a_case_of_text_and_an_instant_compared_with_a_wall_answers_as_spark(
+    ansi: str, expected: list[bool], built: bool, tmp_path: Path
+) -> None:
+    session = _session(tmp_path, ansi, built=built)
+    try:
+        schema = types.StructType(
+            [
+                types.StructField("id", types.IntegerType(), False),
+                types.StructField("n", types.TimestampNTZType(), True),
+                types.StructField("l", types.TimestampType(), True),
+            ]
+        )
+        frame = session.createDataFrame(_CASE_ROWS, schema)
+        frame.createOrReplaceTempView("w")
+        rows = frame.select("id", functions.expr(_CASE_COLUMN).alias("c")).orderBy("id").collect()
+        assert [row[1] for row in rows] == expected
+        assert [row[1] for row in session.sql(_CASE_CONSTANTS).collect()] == [False] * 4
     finally:
         session.stop()

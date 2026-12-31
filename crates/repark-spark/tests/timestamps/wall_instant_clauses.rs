@@ -694,3 +694,76 @@ async fn a_union_of_text_and_a_written_instant_is_an_instant_with_ansi_on_outsid
         "{sql}"
     );
 }
+
+fn case_rows() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), true),
+        Field::new(
+            "l",
+            DataType::Timestamp(TimeUnit::Microsecond, Some("UTC".into())),
+            true,
+        ),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![2, 8, 61, 70])),
+            Arc::new(TimestampMicrosecondArray::from(vec![
+                1_710_036_000_000_000,
+                1_730_595_600_000_000,
+                -62_135_596_800_000_000,
+                253_402_171_200_000_000,
+            ])),
+            Arc::new(
+                TimestampMicrosecondArray::from(vec![
+                    1_710_054_000_000_000,
+                    1_730_613_600_000_000,
+                    -62_135_467_200_000_000,
+                    253_402_171_200_000_000,
+                ])
+                .with_timezone("UTC"),
+            ),
+        ],
+    )
+    .expect("rows")
+}
+
+#[tokio::test]
+async fn a_case_of_text_and_an_instant_compared_with_a_wall_answers_as_spark_in_every_kind() {
+    let column = "CASE WHEN id % 3 = 0 THEN NULL WHEN id % 3 = 1 THEN '2024-11-03 05:30:00-03:30' ELSE l END = n";
+    let constants = "CASE WHEN id % 3 = 0 THEN '2024-10-27 00:30:00 Europe/Berlin' WHEN id % 3 = 1 THEN '2024-03-31 01:00:00+00:00' ELSE TIMESTAMP_LTZ '2024-03-31 01:00:00 Europe/Berlin' END = n - INTERVAL '45' MINUTE";
+    for (ansi, expected) in [
+        (
+            "false",
+            vec![Some(false), Some(true), Some(false), Some(false)],
+        ),
+        (
+            "true",
+            vec![Some(true), Some(false), Some(false), Some(false)],
+        ),
+    ] {
+        for session in [default_kind(ansi), built(ansi)] {
+            session
+                .context()
+                .register_batch("w", case_rows())
+                .expect("register");
+            for (expr, expected) in [
+                (column, expected.clone()),
+                (constants, vec![Some(false); 4]),
+            ] {
+                let sql = format!("SELECT id, {expr} AS c FROM w ORDER BY id");
+                let mut flags = Vec::new();
+                for batch in collected(&session, &sql).await {
+                    let column = batch
+                        .column(1)
+                        .as_any()
+                        .downcast_ref::<BooleanArray>()
+                        .expect("flags");
+                    flags.extend(column.iter());
+                }
+                assert_eq!(flags, expected, "{ansi}: {sql}");
+            }
+        }
+    }
+}
