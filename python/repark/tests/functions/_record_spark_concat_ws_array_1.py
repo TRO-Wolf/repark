@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from collections.abc import Callable
@@ -11,14 +12,35 @@ from typing import Any
 FIXTURE = Path(__file__).resolve().parent / "spark_concat_ws_array_1_spark_oracle.json"
 ANSI_MODES: tuple[str, ...] = ("true", "false")
 ROWS = [
-    (1, 1, "a", "p,q", ["x", None, "y"], [1, 2]),
-    (2, 1, None, "", [], []),
-    (3, 1, "zz", None, None, None),
-    (4, 2, "", "r", [None], [None]),
-    (5, 2, "a", ",", ["", "b"], [3]),
-    (6, 3, None, None, [None, None], [None, 4]),
+    (1, 1, "a", "p,q", ["x", None, "y"], [1, 2], [1.5, 1.0e20, None, -0.0], [1.5, 1.0e20]),
+    (2, 1, None, "", [], [], [], []),
+    (3, 1, "zz", None, None, None, None, None),
+    (4, 2, "", "r", [None], [None], [math.nan, math.inf, -math.inf], [math.nan, -math.inf]),
+    (
+        5,
+        2,
+        "a",
+        ",",
+        ["", "b"],
+        [3],
+        [1.0e7, 9999999.0, 0.001, 9.0e-4, 123456789.125],
+        [1.0e7, 0.1, 9.0e-4],
+    ),
+    (
+        6,
+        3,
+        None,
+        None,
+        [None, None],
+        [None, 4],
+        [1.0e-300, 5e-324, None, 0.0],
+        [None, -0.0, 3.4e38],
+    ),
 ]
-SCHEMA = "i bigint, g bigint, s string, s2 string, arr array<string>, ai array<bigint>"
+SCHEMA = (
+    "i bigint, g bigint, s string, s2 string, arr array<string>, ai array<bigint>, "
+    "ad array<double>, af array<float>"
+)
 CALLS = {
     "array": "concat_ws('|', arr)",
     "array_beside_strings": "concat_ws('|', 'p', arr, s)",
@@ -35,6 +57,9 @@ CALLS = {
     "null_argument": "concat_ws('|', arr, NULL, s)",
     "integers": "concat_ws('|', i, g)",
     "strings": "concat_ws('|', s, s2, 'k')",
+    "double_array": "concat_ws('|', ad)",
+    "float_array": "concat_ws('|', af)",
+    "numbers_beside_strings": "concat_ws('-', s, ad, af)",
 }
 Build = Callable[[Any, Any, Any], Any]
 
@@ -47,6 +72,8 @@ def _api(functions: Any) -> dict[str, Callable[[], Any]]:
         "integer_array": lambda: functions.concat_ws("|", "ai"),
         "separator_alone": lambda: functions.concat_ws("|"),
         "strings": lambda: functions.concat_ws("|", "s", "s2", functions.lit("k")),
+        "double_array": lambda: functions.concat_ws("|", "ad"),
+        "float_array": lambda: functions.concat_ws("|", "af"),
     }
 
 

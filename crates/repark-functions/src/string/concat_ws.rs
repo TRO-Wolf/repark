@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use datafusion::arrow::array::{Array, ArrayRef, AsArray, StringBuilder};
-use datafusion::arrow::datatypes::{DataType, Field};
+use datafusion::arrow::array::{Array, ArrayRef, AsArray, ListArray, StringBuilder};
+use datafusion::arrow::datatypes::{DataType, Field, Float32Type, Float64Type};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
 use datafusion::common::{Result, ScalarValue, plan_err};
@@ -34,6 +34,42 @@ fn is_list(data_type: &DataType) -> bool {
 
 fn joins_its_own_way(arg_types: &[DataType]) -> bool {
     arg_types.len() < 2 || arg_types.iter().any(is_list)
+}
+
+fn list_type(data_type: &DataType) -> DataType {
+    let element = match data_type {
+        DataType::List(field) | DataType::LargeList(field) | DataType::FixedSizeList(field, _) => {
+            field.data_type()
+        }
+        _ => &DataType::Utf8,
+    };
+    let element = match element {
+        DataType::Float32 | DataType::Float64 => element.clone(),
+        _ => DataType::Utf8,
+    };
+    DataType::List(Arc::new(Field::new_list_field(element, true)))
+}
+
+fn java_text(array: ArrayRef) -> Result<ArrayRef> {
+    let DataType::List(field) = array.data_type() else {
+        return Ok(array);
+    };
+    let list = array.as_list::<i32>();
+    let values: ArrayRef = match field.data_type() {
+        DataType::Float64 => Arc::new(crate::java_double::java_double_strings(
+            list.values().as_primitive::<Float64Type>(),
+        )),
+        DataType::Float32 => Arc::new(crate::java_double::java_float_strings(
+            list.values().as_primitive::<Float32Type>(),
+        )),
+        _ => return Ok(array),
+    };
+    Ok(Arc::new(ListArray::try_new(
+        Arc::new(Field::new_list_field(DataType::Utf8, true)),
+        list.offsets().clone(),
+        values,
+        list.nulls().cloned(),
+    )?))
 }
 
 fn text_type(data_type: &DataType) -> DataType {
@@ -85,7 +121,7 @@ fn joined(args: &[ColumnarValue], rows: usize) -> Result<ColumnarValue> {
     let rows = if scalar { 1 } else { rows };
     let arrays = args
         .iter()
-        .map(|arg| arg.to_array(rows))
+        .map(|arg| arg.to_array(rows).and_then(java_text))
         .collect::<Result<Vec<_>>>()?;
     let mut builder = StringBuilder::with_capacity(rows, rows * 8);
     let mut parts = Vec::new();
@@ -138,7 +174,7 @@ impl ScalarUDFImpl for SparkConcatWs {
             .iter()
             .map(|data_type| {
                 if is_list(data_type) {
-                    DataType::List(Arc::new(Field::new_list_field(DataType::Utf8, true)))
+                    list_type(data_type)
                 } else {
                     text_type(data_type)
                 }
@@ -217,7 +253,9 @@ pub fn insert_native_concat_ws_before_coercion(
 mod tests {
     use std::sync::Arc;
 
-    use datafusion::arrow::array::{Array, ListBuilder, StringBuilder};
+    use datafusion::arrow::array::{
+        Array, Float32Builder, Float64Builder, ListBuilder, StringBuilder,
+    };
     use datafusion::arrow::record_batch::RecordBatch;
     use datafusion::prelude::SessionContext;
 
@@ -315,6 +353,74 @@ mod tests {
             ("SELECT concat_ws(',', 'a', NULL, 'b', 2)", some(&["a,b,2"])),
         ] {
             assert_eq!(texts(&ctx, sql).await, expected, "{sql}");
+        }
+    }
+
+    fn install_numbers(ctx: &SessionContext) {
+        let mut doubles = ListBuilder::new(Float64Builder::new());
+        doubles.values().append_slice(&[
+            1.5,
+            1e20,
+            1e7,
+            9_999_999.0,
+            0.001,
+            0.0009,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            -0.0,
+            0.0,
+        ]);
+        doubles.values().append_null();
+        doubles
+            .values()
+            .append_slice(&[123_456_789.125, 1e-300, f64::from_bits(1)]);
+        doubles.append(true);
+        let mut floats = ListBuilder::new(Float32Builder::new());
+        floats.values().append_slice(&[
+            1.5,
+            1e20,
+            1e7,
+            0.1,
+            0.0009,
+            f32::NAN,
+            f32::NEG_INFINITY,
+            -0.0,
+        ]);
+        floats.values().append_null();
+        floats.values().append_value(f32::MAX);
+        floats.append(true);
+        let batch = RecordBatch::try_from_iter([
+            ("ad", Arc::new(doubles.finish()) as Arc<dyn Array>),
+            ("af", Arc::new(floats.finish()) as Arc<dyn Array>),
+        ])
+        .expect("batch");
+        ctx.register_batch("numbers", batch).expect("register");
+    }
+
+    #[tokio::test]
+    async fn an_array_of_doubles_or_floats_is_joined_in_spark_s_text_of_each_number() {
+        let ctx = context();
+        install_numbers(&ctx);
+        let doubles = "1.5|1.0E20|1.0E7|9999999.0|0.001|9.0E-4|NaN|Infinity|-Infinity|-0.0|0.0|\
+                       1.23456789125E8|1.0E-300|4.9E-324";
+        let floats = "1.5|1.0E20|1.0E7|0.1|9.0E-4|NaN|-Infinity|-0.0|3.4028235E38";
+        for (sql, expected) in [
+            (
+                "SELECT concat_ws('|', ad) FROM numbers",
+                doubles.to_string(),
+            ),
+            ("SELECT concat_ws('|', af) FROM numbers", floats.to_string()),
+            (
+                "SELECT concat_ws('|', 'a', ad, af) FROM numbers",
+                format!("a|{doubles}|{floats}"),
+            ),
+            (
+                "SELECT concat_ws('|', arrow_cast(make_array(1e20, 0.5), 'LargeList(Float64)'))",
+                "1.0E20|0.5".to_string(),
+            ),
+        ] {
+            assert_eq!(texts(&ctx, sql).await, vec![Some(expected)], "{sql}");
         }
     }
 
