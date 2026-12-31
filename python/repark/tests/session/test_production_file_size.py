@@ -252,7 +252,7 @@ EXPECTED_SYMBOL_HASHES = {
     "_parse_jdbc_int_option": ("d7c7ef7c127a54d0030f51a55020be27381931910e9908462ff6c2eb3d3fa4eb"),
     "_parse_schema_ddl": ("411bee151c2f82cb5c627b3cc176782513eb0e2231be45f1c651078781c8d472"),
     "_parse_simple_sql_udf_call": (
-        "50f36e7c91a615a258fabda9751bb66429264a3d49e87adfc00a0804119f5d4d"
+        "e3ef723a411e7ccdf744ee9daa47fe998cc3fdcec1c2160a29e08706875335c4"
     ),
     "_parse_table_identifier_segments": (
         "9cade66f0422a9360878fb94a5247a412ecf8e94444080673d21e95aa0a63828"
@@ -322,10 +322,10 @@ EXPECTED_SYMBOL_HASHES = {
         "8321a35e2be5ee9a8cf14c6f45fc1a97de9215dbe646969e5452ddb620c14c89"
     ),
     "_sql_collect_registry_udf_hits": (
-        "587e97d355706e88eabbb224e892896dfa3bd1990e9f23dc3f0500b1d77da421"
+        "aeec6b66abb6e7217f65c9574d85c0f029056accdab599759ac451d97375c424"
     ),
     "_sql_find_registry_udf_calls": (
-        "332d5d9c491c9eafd0577da79e5d0299fb878205908cb5646c77d3e08b6bd6d1"
+        "d691619d6fbafe68beff94276b5b8b0fc6b65a380dedb5ca5bd8ba6455e947a2"
     ),
     "_sql_literal": ("714e8b7794873796e8808c8990e40825926ed8410e280609ec251587d663164b"),
     "_sql_mask_strings_and_comments": (
@@ -369,7 +369,7 @@ EXPECTED_SYMBOL_HASHES = {
         "2aca58bde81ceb539ba3bb0d1ceaaf4932fb9dc1511a14beeed3812567952e04"
     ),
     "_sync_display_style_into_builder_config": (
-        "a9bb3ca992f74ca72c0df9a86ecedfa4f3f823f1fd03492925b50039c5a83f94"
+        "e008ef34c378b766699bb77f6df59eff603d1c926e6bdf0ffce3a2aaccba319e"
     ),
     "_to_str": ("0f0153e803cb1aeaee5f39310973385c3c3b5c9a9d9f8288c43d4fb7b72855ea"),
     "_try_rewrite_select_list_python_udfs": (

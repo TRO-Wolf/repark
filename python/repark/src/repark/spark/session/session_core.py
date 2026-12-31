@@ -115,7 +115,7 @@ class ReparkSession:
         if isinstance(store, dict):
             for existing in list(store):
                 if existing.lower() == _DISPLAY_STYLE_KEY:
-                    del store[existing]
+                    store.pop(existing, None)
             store[_DISPLAY_STYLE_KEY] = style
         tomb = self._alive_token.get("runtime_conf_unset")
         if isinstance(tomb, set):
@@ -1217,25 +1217,16 @@ class ReparkSession:
         Always builds a **new** engine handle (unlike :meth:`Builder.getOrCreate`) and does
         **not** steal the process active session — the caller stays active until an action
         on the new session promotes it (Spark parity).
-
-        Active-session restore uses ``try``/``finally`` so ``BaseException``
-        (``KeyboardInterrupt`` / ``SystemExit``) cannot leave the process pointer on the
-        half-built session after ``getOrCreate`` cleared it.
         """
         self._ensure_alive()
-        # Force a fresh build: clear active so getOrCreate does not reuse self.
         previous = _sf._active_session
-        _sf._active_session = None
-        new: ReparkSession | None = None
         try:
             builder = ReparkSession.builder
-            for key, value in self._builder_config.items():
+            for key, value in tuple(self._builder_config.items()):
                 builder = builder.config(key, value)
-            new = builder.getOrCreate()
-            return new
+            builder._fresh = True
+            return builder.getOrCreate()
         finally:
-            # Always restore prior active — including BaseException paths. getOrCreate
-            # may have registered ``new`` as active; newSession must not steal it.
             _sf._active_session = previous
 
     def __enter__(self) -> ReparkSession:
@@ -1432,8 +1423,7 @@ class ReparkSession:
         self._ensure_alive()
         registry = self._alive_token.get("udtf_registry")
         if registry is None:
-            registry = {}
-            self._alive_token["udtf_registry"] = registry
+            registry = self._alive_token.setdefault("udtf_registry", {})
         return registry  # type: ignore[return-value]
 
     @property
@@ -1907,13 +1897,14 @@ class ReparkSession:
     class Builder:
         """The ``ReparkSession.builder`` chain (``.config(...).appName(...).getOrCreate()``)."""
 
-        __slots__ = ("_config", "_config_file")
+        __slots__ = ("_config", "_config_file", "_fresh")
 
         def __init__(self) -> None:
             """Start with an empty config map."""
             # Values may be ``None`` (Spark ``to_str(None)``); native path strips them.
             self._config: dict[str, str | None] = {}
             self._config_file: str | None = None
+            self._fresh = False
 
         def config(
             self,
@@ -2087,7 +2078,8 @@ class ReparkSession:
             # apply on reuse (display style is runtime-mutable, not fixed at engine build).
             display_style = self._resolve_display_style()
 
-            if _sf._active_session is not None and _sf._active_session._inner is not None:
+            active = None if self._fresh else _sf._active_session
+            if active is not None and active._inner is not None:
                 # PySpark parity on the notebook path: Spark instantiates catalogs lazily per
                 # name, so a catalog configured by a LATER builder works against the
                 # already-active session. Register NEW `spark.sql.catalog.*` names onto the live
@@ -2225,7 +2217,8 @@ class ReparkSession:
             _apply_builder_datafusion_conf(session, self._config)
             if _native.auto_session_catalog_wanted(native_config):
                 session._register_auto_memory_catalog()
-            _sf._active_session = session
+            if not self._fresh:
+                _sf._active_session = session
             return session
 
         # PySpark spells this ``getOrCreate``; expose both.

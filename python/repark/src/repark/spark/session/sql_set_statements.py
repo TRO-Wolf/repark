@@ -281,7 +281,7 @@ def _read_frame(session: ReparkSession, key: str) -> DataFrame:
 def _listing_frame(session: ReparkSession, *, verbose: bool) -> DataFrame:
     """Answer ``SET`` / ``SET -v`` — one row per runtime-set key, sorted by key."""
     rows = sorted(
-        (key, _redact_conf_value(key, value)) for key, value in session.conf._store().items()
+        (key, _redact_conf_value(key, value)) for key, value in tuple(session.conf._store().items())
     )
     if verbose:
         return _verbose_frame(session, rows)

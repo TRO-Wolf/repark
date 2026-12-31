@@ -548,7 +548,7 @@ class UDTFRegistration:
         name_lower = name.lower()
         for existing in list(registry.keys()):
             if existing.lower() == name_lower and existing != name:
-                del registry[existing]
+                registry.pop(existing, None)
         registry[name] = f
         if f._name is None or f._name == getattr(f.func, "__name__", "udtf"):
             f._name = name
@@ -834,7 +834,7 @@ def try_sql_registered_udtf(session: Any, query: str) -> Any | None:
         return None
 
     # Case-insensitive registry keys for table-factor scans.
-    registry_by_lower = {key.lower(): (key, value) for key, value in registry.items()}
+    registry_by_lower = {key.lower(): (key, value) for key, value in tuple(registry.items())}
 
     match = _FROM_UDTF_SQL_RE.match(body)
     if match is not None:
@@ -869,7 +869,7 @@ def try_sql_registered_udtf(session: Any, query: str) -> Any | None:
         # FROM other_name(...) — not our UDTF; fall through.
 
     # LATERAL … name( anywhere (lateral is always a table-factor construct).
-    for name in registry:
+    for name in tuple(registry):
         if re.search(rf"(?is)\bLATERAL\s+{re.escape(name)}\s*\(", body):
             raise UnsupportedOperationException(
                 f"spark.sql LATERAL … {name}(…): {_LATERAL_BLOCKED_MESSAGE}"
@@ -878,7 +878,7 @@ def try_sql_registered_udtf(session: Any, query: str) -> Any | None:
     # (JOIN / multi-FROM / trailing clauses). Do **not** match SELECT-list
     from_region = _sql_from_clause_region(body)
     if from_region:
-        for name in registry:
+        for name in tuple(registry):
             if not _registered_udtf_in_from_region(name, from_region):
                 continue
             raise UnsupportedOperationException(

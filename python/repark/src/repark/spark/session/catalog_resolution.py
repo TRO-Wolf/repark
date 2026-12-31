@@ -209,6 +209,6 @@ def _sync_display_style_into_builder_config(builder_config: dict[str, str], styl
 
     for key in list(builder_config):
         if key.lower() == _DISPLAY_STYLE_KEY:
-            del builder_config[key]
+            builder_config.pop(key, None)
 
     builder_config[_DISPLAY_STYLE_KEY] = style
