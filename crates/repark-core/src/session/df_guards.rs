@@ -16,6 +16,7 @@ use repark_common::Error;
 use crate::dialect::SqlDialect;
 use crate::extension::SessionExtension;
 
+mod aggregate_limit;
 pub(crate) mod attr_id;
 pub(crate) mod attr_lineage;
 pub mod case_bind;
@@ -170,7 +171,6 @@ pub(super) fn apply_df_54_1_config_guards(config: &mut SessionConfig) {
     optimizer.enable_physical_uncorrelated_scalar_subquery = false;
     optimizer.enable_aggregate_dynamic_filter_pushdown = false;
     optimizer.enable_join_dynamic_filter_pushdown = false;
-    optimizer.enable_topk_aggregation = false;
     optimizer.enable_window_limits = false;
     config.options_mut().execution.max_spill_file_size_bytes = 0;
 }
@@ -208,6 +208,7 @@ pub(super) fn context_with_df_54_1_rule_guards(
         .with_physical_optimizer_rule(Arc::new(crate::nlj_build_reset::NljBuildSideReset))
         .with_physical_optimizer_rule(Arc::new(crate::parallel_window::ParallelWindowRule))
         .with_physical_optimizer_rule(Arc::new(crate::parallel_window::ParallelProjectionRule))
+        .with_physical_optimizer_rule(Arc::new(aggregate_limit::KeysAloneKeepTheirLimit))
         .build();
     let context = SessionContext::new_with_state(state);
     if let Some(seat) = &seat {

@@ -402,7 +402,15 @@ async fn guarded_rule_list_is_stock_datafusion_in_order_then_the_repark_rules() 
     let stock = PhysicalOptimizer::new();
     let stock: Vec<&str> = stock.rules.iter().map(|rule| rule.name()).collect();
     assert_eq!(installed[..stock.len()], stock[..]);
-    assert_eq!(installed.len(), stock.len() + 3);
+    assert_eq!(
+        installed[stock.len()..],
+        [
+            "nlj_build_side_reset",
+            "parallel_window",
+            "parallel_projection",
+            "keys_alone_keep_their_limit"
+        ]
+    );
     assert_eq!(
         stock
             .iter()
@@ -451,7 +459,7 @@ async fn seal_reports_its_limit_and_neither_runs_nor_takes_a_child() {
 async fn a_limited_min_or_max_order_keeps_every_group_whose_value_is_null() {
     let session = ReparkSession::new().unwrap();
     let options = session.context().copied_config().options().clone();
-    assert!(!options.optimizer.enable_topk_aggregation);
+    assert!(options.optimizer.enable_topk_aggregation);
     let rows: Vec<String> = (0..40)
         .flat_map(|group| {
             (0..3).map(move |row| {
@@ -501,5 +509,54 @@ async fn a_limited_min_or_max_order_keeps_every_group_whose_value_is_null() {
             .map(|batch| batch.column(1).null_count())
             .sum();
         assert_eq!((found, empty), (kept, nulls), "{order}");
+    }
+}
+
+#[tokio::test]
+async fn a_key_shape_keeps_its_limit_and_places_the_null_key_by_its_order() {
+    use datafusion::arrow::array::AsArray;
+    use datafusion::arrow::datatypes::Int64Type;
+    let keys = |batches: Vec<datafusion::arrow::array::RecordBatch>| -> Vec<Option<i64>> {
+        batches
+            .iter()
+            .flat_map(|batch| {
+                batch
+                    .column(0)
+                    .as_primitive::<Int64Type>()
+                    .iter()
+                    .collect::<Vec<_>>()
+            })
+            .collect()
+    };
+    let session = ReparkSession::new().unwrap();
+    let rows: Vec<String> = (0..30)
+        .map(|row| {
+            if row % 7 == 0 {
+                format!("(CAST(NULL AS INT), {row})")
+            } else {
+                format!("({}, {row})", row % 9)
+            }
+        })
+        .collect();
+    let source = format!("(VALUES {}) AS t(k, i)", rows.join(", "));
+    for order in [
+        "ASC NULLS FIRST",
+        "ASC NULLS LAST",
+        "DESC NULLS FIRST",
+        "DESC NULLS LAST",
+    ] {
+        for shape in [
+            format!("SELECT k FROM {source} GROUP BY k ORDER BY k {order}"),
+            format!("SELECT DISTINCT k FROM {source} ORDER BY k {order}"),
+        ] {
+            let limited = format!("{shape} LIMIT 3");
+            let frame = session.sql(&limited).await.unwrap();
+            let physical = frame.clone().create_physical_plan().await.unwrap();
+            let plan = displayable(physical.as_ref()).indent(true).to_string();
+            assert!(plan.contains("lim=[3]"), "{limited}: {plan}");
+            let all = keys(session.sql(&shape).await.unwrap().collect().await.unwrap());
+            let found = keys(frame.collect().await.unwrap());
+            assert_eq!(found, all[..3].to_vec(), "{limited}");
+        }
     }
 }

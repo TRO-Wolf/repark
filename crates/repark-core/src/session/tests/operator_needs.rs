@@ -237,6 +237,11 @@ pub(super) const RULES: &[(&str, &str, &str)] = &[
         "parallel_projection",
     ),
     (
+        "KeysAloneKeepTheirLimit",
+        "crates/repark-core/src/session/df_guards/aggregate_limit.rs",
+        "keys_alone_keep_their_limit",
+    ),
+    (
         "SkipSafeEnforceSorting",
         "crates/repark-core/src/session/df_guards/skipping_limit.rs",
         "EnforceSorting",
