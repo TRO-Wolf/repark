@@ -3311,7 +3311,25 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
   `writeTo().create()` store the names without it. Before, every such name was DataFusion's text.
   Still DataFusion's: windows, `WITHIN GROUP`, a function reached under more than one registered
   name (`trim`, `substring`, `nvl`, `length`, `stddev`, `struct`), a cast inside a call, a name two
-  items would share, names inside a subquery or a union branch, and DataFrame-API names.
+  items would share, names inside a subquery or a union branch (a root `SELECT *` over a CTE
+  among them), and DataFrame-API names. Where the display rule names an item (the `selectExpr`
+  view), a comparison of a TIMESTAMP_NTZ value with a TIMESTAMP value keeps that rule's name:
+  staging's `(to_timestamp(n) > l)` where Spark says `(n > l)`, and the wall-instant work's own
+  name once that work is merged.
+  A MERGE with `UPDATE SET *` / `INSERT *` from a subquery (also through `SELECT * FROM <cte>`)
+  and `INSERT … BY NAME` of the same select take back a table such a CTAS, `writeTo().create()`
+  or `saveAsTable` made: an item the table holds under the pass's name and not under the
+  planned one is read by that name. An explicit
+  ``INSERT (k, `upper(s)`) VALUES (src.k, src.`upper(s)`)`` from such a MERGE source still
+  refuses, where Spark answers. At
+  `spark.sql.caseSensitive=false` a column inside a generated name keeps the spelling the
+  statement typed (`Upper(NAME)` is `upper(NAME)`), also under the sort-key rewrite; an item
+  that types one column two ways keeps the planned name.
+  **Upgrade note:** a table an earlier RePark created that way holds DataFusion's names
+  (`upper(datafusion.public.u.s)`); a by-name append of the same `spark.sql` select
+  (`INSERT … BY NAME`, a MERGE star, `writeTo().append()`, `saveAsTable(mode="append")`) refuses,
+  naming the missing column. Recreate the table, or alias the select's columns to the stored
+  names.
   Closed by it on `spark.sql` and `selectExpr`, while the native door and the DataFrame API
   keep their names: the name residues of FNP-6D (the bitmap aggregate's view qualifier),
   RANGE-TVF-ID-1 (`sum(range().id)`), RANGE-TVF-ID-2 and E-CASE-SELECT (`count(*)`), and
