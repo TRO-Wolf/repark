@@ -16083,14 +16083,33 @@ Shared roster pin for every heading:
 ### FILTER-NOT-BOOLEAN-1, FIRST-VALUE-IGNORENULLS-1 (2026-12-30, #1745)
 
 - **FILTER-NOT-BOOLEAN-1 — FIXED.** An aggregate `FILTER (WHERE p)` whose `p` is not BOOLEAN (a NULL
-  literal, a number, a string, `'true'`, a NULL-typed or numeric column, `v + 1`) ended in an internal error
-  or a worker panic on both doors (810 of 810 measured cells). The Spark door now refuses it as Spark 4.1.2
-  does, `[INVALID_AGGREGATE_FILTER.NOT_BOOLEAN]` with Spark's text, in GROUP BY, global, HAVING, subquery
-  and window aggregates, before any DISTINCT window refusal; the native door refuses it by name. Nothing
-  is written on a refused write (6 forms by 11 write paths).
+  literal, a number, a string, `'true'`, a NULL-typed or numeric column, `v + 1`) failed on `staging`
+  `88f891a6d` in all 810 measured cells: 770 in an internal error or a worker panic (600 and 170), 40 in
+  another error (`Schema: no field`, 20; `over() applies only to a window or aggregate`, 20). The Spark door
+  now refuses it as Spark 4.1.2 does, `[INVALID_AGGREGATE_FILTER.NOT_BOOLEAN]` with Spark's message parameter
+  `filterExpr`, in GROUP BY, global, HAVING, subquery and window aggregates, before any DISTINCT window
+  refusal. Of two such FILTERs it names the one Spark names: the lower operator's, and an operator's own
+  aggregates before the subqueries in its expressions. A non-deterministic FILTER (`rand`, `randn`,
+  `randstr`, `uniform`, `uuid` or `shuffle` inside it, BOOLEAN or not) refuses
+  `[INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC]` first, as Spark does. The predicate is written as Spark
+  writes it for a column, a literal, an arithmetic operator, a cast, a double cast, a DATE literal, a struct
+  field, a CASE and an aggregate, and never with an internal name. Left as named differences of the text: a
+  cast inside another expression, `||` (Spark writes `concat`), a function RePark names otherwise, and HAVING
+  and ORDER BY (Spark writes `tempresolvedcolumn(…)`); of the order: two FILTERs Spark resolves in one
+  operator that RePark plans in two (a window over an aggregate, written first). `EXPLAIN` of such a
+  statement raises the refusal, as RePark raises on `EXPLAIN` for every analysis refusal, where Spark answers
+  rows carrying it. The native door refuses a non-BOOLEAN FILTER by name; its message still begins with
+  DataFusion's `distinct_window_guard` wrapper line, which the error map strips only for the DISTINCT
+  refusals. Nothing is written on a refused write (6 forms by 11 write paths).
 - **FIRST-VALUE-IGNORENULLS-1 — FIXED.** `F.first_value` / `F.last_value` take every `ignoreNulls` form
-  PySpark takes (`lit(True)`, `expr("true")`, the keyword) and refuse any other column by Spark's
-  `_LEGACY_ERROR_TEMP_1210` (160 of 208 cells differed).
+  PySpark takes (`None`, a bool, the keyword, an enum, `lit(True)`, `expr("true")`) and refuse a column
+  that is not a bare boolean literal, an aliased literal among them, by Spark's `_LEGACY_ERROR_TEMP_1210`
+  (160 of 208 cells differed on `staging`). Left: a string or a column reference (`"true"`, `col("true")`)
+  refuses 1210 when the call is built; Spark resolves the column first, so on a frame without such a column
+  it refuses `UNRESOLVED_COLUMN.WITH_SUGGESTION` (both refuse).
+- DISTINCT dropped by `regr_*`, `corr` and `covar_*` (GROUP BY, global, `F.expr`) is #1705's; that pull
+  request repairs it.
+
 ### WIN-SLIDE-approx_count_distinct — `approx_count_distinct` over a sliding frame refuses — **FIXED 2026-09-04 (WIN-SLIDE-1)**
 
 - **repark** — **FIXED 2026-09-04 (WIN-SLIDE-1).** `approx_count_distinct(vi)` answers Spark's column over every
