@@ -849,6 +849,37 @@ pub(super) async fn asof_rendered(
         .to_string()
 }
 
+pub(super) async fn values_of(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    sql: &str,
+) -> Vec<String> {
+    let batches = execute(ctx, catalogs, sql)
+        .await
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    let mut values: Vec<String> = batches
+        .iter()
+        .flat_map(|batch| {
+            (0..batch.num_rows()).map(move |row| {
+                batch
+                    .columns()
+                    .iter()
+                    .map(|column| {
+                        datafusion::arrow::util::display::array_value_to_string(column, row)
+                            .unwrap()
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            })
+        })
+        .collect();
+    values.sort();
+    values
+}
+
 pub(super) fn enable_case_sensitive(ctx: &SessionContext) {
     set_case_sensitive(ctx, true);
 }

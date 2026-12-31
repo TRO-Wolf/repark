@@ -480,43 +480,87 @@ async fn stored_names(catalogs: &CatalogRegistry, table: &str) -> Vec<String> {
         .collect()
 }
 
-const ROUND_TRIPS: [(&str, &str, &[&str]); 4] = [
+async fn trip_setup(wh: &TempDir) -> (SessionContext, CatalogRegistry) {
+    let (ctx, catalogs) = setup(wh).await;
+    register_source(&ctx, "later", &[(1, "d"), (2, "e"), (3, "f")]);
+    (ctx, catalogs)
+}
+
+fn trip_text(select: &str, from: &str, cut: &str) -> String {
+    select.replace("{from}", from).replace("{cut}", cut)
+}
+
+const ROUND_TRIPS: [(&str, &str, &[&str], [&str; 3]); 9] = [
     (
-        "SELECT id, count(*) FROM src WHERE {cut} GROUP BY id",
-        "SELECT id, count(*) FROM src WHERE {cut} GROUP BY id",
+        "SELECT id, count(*) FROM {from} WHERE {cut} GROUP BY id",
+        "SELECT id, count(*) FROM {from} WHERE {cut} GROUP BY id",
         &["id", "count(1)"],
+        ["1, 1", "2, 1", "3, 1"],
     ),
     (
-        "SELECT id, CASE WHEN id > 1 THEN 'big' ELSE 'small' END FROM src WHERE {cut}",
-        "SELECT id, CASE WHEN id > 1 THEN 'big' ELSE 'small' END FROM src WHERE {cut}",
+        "SELECT id, CASE WHEN id > 1 THEN 'big' ELSE 'small' END FROM {from} WHERE {cut}",
+        "SELECT id, CASE WHEN id > 1 THEN 'big' ELSE 'small' END FROM {from} WHERE {cut}",
         &["id", "CASE WHEN (id > 1) THEN big ELSE small END"],
+        ["1, small", "2, big", "3, big"],
     ),
     (
-        "SELECT id, id + 1 FROM src WHERE {cut}",
-        "SELECT id, id + 1 FROM src WHERE {cut}",
+        "SELECT id, id + 1 FROM {from} WHERE {cut}",
+        "SELECT id, id + 1 FROM {from} WHERE {cut}",
         &["id", "(id + 1)"],
+        ["1, 2", "2, 3", "3, 4"],
     ),
     (
-        "SELECT id, upper(name) FROM src WHERE {cut}",
-        "WITH c AS (SELECT id, upper(name) FROM src WHERE {cut}) SELECT * FROM c",
+        "SELECT id, upper(name) FROM {from} WHERE {cut}",
+        "WITH c AS (SELECT id, upper(name) FROM {from} WHERE {cut}) SELECT * FROM c",
         &["id", "upper(name)"],
+        ["1, D", "2, E", "3, F"],
+    ),
+    (
+        "SELECT id, upper(NAME) FROM {from} WHERE {cut}",
+        "SELECT id, upper(NAME) FROM {from} WHERE {cut}",
+        &["id", "upper(NAME)"],
+        ["1, D", "2, E", "3, F"],
+    ),
+    (
+        "SELECT *, upper(name) FROM (SELECT id, name FROM {from} WHERE {cut}) x",
+        "SELECT *, upper(name) FROM (SELECT id, name FROM {from} WHERE {cut}) x",
+        &["id", "name", "upper(name)"],
+        ["1, d, D", "2, e, E", "3, f, F"],
+    ),
+    (
+        "SELECT x.*, upper(x.name) FROM (SELECT id, name FROM {from} WHERE {cut}) x",
+        "SELECT x.*, upper(x.name) FROM (SELECT id, name FROM {from} WHERE {cut}) x",
+        &["id", "name", "upper(name)"],
+        ["1, d, D", "2, e, E", "3, f, F"],
+    ),
+    (
+        "SELECT *, upper(name) FROM (SELECT id, name FROM {from} WHERE {cut}) x",
+        "WITH c AS (SELECT id, name FROM {from} WHERE {cut}) SELECT *, upper(name) FROM c",
+        &["id", "name", "upper(name)"],
+        ["1, d, D", "2, e, E", "3, f, F"],
+    ),
+    (
+        "SELECT *, id + 1 FROM {from} WHERE {cut}",
+        "SELECT *, id + 1 FROM {from} WHERE {cut}",
+        &["id", "name", "(id + 1)"],
+        ["1, d, 2", "2, e, 3", "3, f, 4"],
     ),
 ];
 
 #[tokio::test]
 async fn a_table_a_ctas_made_takes_its_select_back_by_merge_star() {
     let wh = TempDir::new().unwrap();
-    let (ctx, catalogs) = setup(&wh).await;
-    for (index, (made, merged, names)) in ROUND_TRIPS.iter().enumerate() {
+    let (ctx, catalogs) = trip_setup(&wh).await;
+    for (index, (made, merged, names, merged_values)) in ROUND_TRIPS.iter().enumerate() {
         let table = format!("trip_merge_{index}");
-        let first = made.replace("{cut}", "id <= 2");
+        let first = trip_text(made, "src", "id <= 2");
         run(
             &ctx,
             &catalogs,
             &format!("CREATE TABLE ice.sales.{table} AS {first}"),
         )
         .await;
-        let again = merged.replace("{cut}", "id >= 1");
+        let again = trip_text(merged, "later", "id >= 1");
         run(
             &ctx,
             &catalogs,
@@ -528,24 +572,31 @@ async fn a_table_a_ctas_made_takes_its_select_back_by_merge_star() {
         .await;
         assert_eq!(stored_names(&catalogs, &table).await, *names, "{merged}");
         let read = format!("SELECT * FROM ice.sales.{table}");
-        assert_eq!(rows(&ctx, &catalogs, &read).await, 3, "{merged}");
+        assert_eq!(
+            values_of(&ctx, &catalogs, &read).await,
+            *merged_values,
+            "{merged}"
+        );
     }
 }
 
 #[tokio::test]
 async fn a_table_a_ctas_made_takes_its_select_back_by_name() {
     let wh = TempDir::new().unwrap();
-    let (ctx, catalogs) = setup(&wh).await;
-    for (index, (made, _, names)) in ROUND_TRIPS.iter().take(3).enumerate() {
+    let (ctx, catalogs) = trip_setup(&wh).await;
+    let trips = ROUND_TRIPS
+        .iter()
+        .filter(|(made, merged, ..)| made == merged);
+    for (index, (made, _, names, _)) in trips.enumerate() {
         let table = format!("trip_name_{index}");
-        let first = made.replace("{cut}", "id <= 2");
+        let first = trip_text(made, "src", "id <= 2");
         run(
             &ctx,
             &catalogs,
             &format!("CREATE TABLE ice.sales.{table} AS {first}"),
         )
         .await;
-        let again = made.replace("{cut}", "id >= 1");
+        let again = trip_text(made, "later", "id >= 1");
         run(
             &ctx,
             &catalogs,
@@ -553,8 +604,12 @@ async fn a_table_a_ctas_made_takes_its_select_back_by_name() {
         )
         .await;
         assert_eq!(stored_names(&catalogs, &table).await, *names, "{made}");
+        let mut expected = values_of(&ctx, &catalogs, &first).await;
+        expected.extend(values_of(&ctx, &catalogs, &again).await);
+        expected.sort();
         let read = format!("SELECT * FROM ice.sales.{table}");
-        assert_eq!(rows(&ctx, &catalogs, &read).await, 5, "{made}");
+        assert_eq!(values_of(&ctx, &catalogs, &read).await, expected, "{made}");
+        assert_eq!(expected.len(), 5, "{made}");
     }
 }
 
@@ -588,8 +643,16 @@ async fn a_table_holding_the_planned_name_still_takes_the_select_back() {
         run(&ctx, &catalogs, &statement).await;
         assert_eq!(stored_names(&catalogs, &table).await, planned, "{writer}");
         let read = format!("SELECT * FROM ice.sales.{table}");
-        let expected = if writer == "merge" { 3 } else { 5 };
-        assert_eq!(rows(&ctx, &catalogs, &read).await, expected, "{writer}");
+        let expected: &[&str] = if writer == "merge" {
+            &["1, 1", "2, 1", "3, 1"]
+        } else {
+            &["1, 1", "1, 1", "2, 1", "2, 1", "3, 1"]
+        };
+        assert_eq!(
+            values_of(&ctx, &catalogs, &read).await,
+            expected,
+            "{writer}"
+        );
     }
 }
 

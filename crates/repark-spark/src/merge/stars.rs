@@ -154,13 +154,24 @@ pub(super) async fn take_target_names(
             .map(|field| field.name().clone())
             .collect()
     };
-    let (Ok(planned), Ok(spark)) = (
-        crate::spark_ast::execute_passthrough(ctx, catalogs, &text).await,
-        crate::spark_ast::execute_named_query(ctx, catalogs, &text).await,
-    ) else {
+    let Ok(planned) = crate::spark_ast::execute_passthrough(ctx, catalogs, &text)
+        .await
+        .map(names)
+    else {
         return Ok(());
     };
-    let (planned, spark) = (names(planned), names(spark));
+    if fields
+        .iter()
+        .all(|field| planned.iter().any(|name| name.to_lowercase() == *field))
+    {
+        return Ok(());
+    }
+    let Ok(spark) = crate::spark_ast::execute_named_query(ctx, catalogs, &text)
+        .await
+        .map(names)
+    else {
+        return Ok(());
+    };
     if !alias_held_names(select, &planned, &spark, &fields) {
         return Ok(());
     }
@@ -178,21 +189,19 @@ fn alias_held_names(
     spark: &[String],
     fields: &[String],
 ) -> bool {
-    if planned.len() != select.projection.len() || spark.len() != planned.len() {
+    let Some(positions) = item_positions(&select.projection, planned.len()) else {
+        return false;
+    };
+    if spark.len() != planned.len() {
         return false;
     }
     let holds = |name: &str| fields.contains(&name.to_lowercase());
-    let taken: Vec<bool> = planned
-        .iter()
-        .zip(spark)
-        .zip(&select.projection)
-        .map(|((planned, spark), item)| {
-            matches!(item, SelectItem::UnnamedExpr(_))
-                && planned != spark
-                && !holds(planned)
-                && holds(spark)
-        })
-        .collect();
+    let mut taken = vec![false; planned.len()];
+    for (item, position) in select.projection.iter().zip(&positions) {
+        if let (SelectItem::UnnamedExpr(_), Some(at)) = (item, *position) {
+            taken[at] = planned[at] != spark[at] && !holds(&planned[at]) && holds(&spark[at]);
+        }
+    }
     let finals: Vec<String> = planned
         .iter()
         .zip(spark)
@@ -200,15 +209,18 @@ fn alias_held_names(
         .map(|((planned, spark), taken)| (if *taken { spark } else { planned }).to_lowercase())
         .collect();
     let mut changed = false;
-    for (index, item) in select.projection.iter_mut().enumerate() {
-        let unique = finals.iter().filter(|name| **name == finals[index]).count() == 1;
+    for (item, position) in select.projection.iter_mut().zip(positions) {
+        let Some(at) = position else {
+            continue;
+        };
+        let unique = finals.iter().filter(|name| **name == finals[at]).count() == 1;
         if let SelectItem::UnnamedExpr(expr) = item
-            && taken[index]
+            && taken[at]
             && unique
         {
             *item = SelectItem::ExprWithAlias {
                 expr: expr.clone(),
-                alias: Ident::with_quote('`', spark[index].clone()),
+                alias: Ident::with_quote('`', spark[at].clone()),
             };
             changed = true;
         }
@@ -216,9 +228,31 @@ fn alias_held_names(
     changed
 }
 
+fn item_positions(items: &[SelectItem], width: usize) -> Option<Vec<Option<usize>>> {
+    let first = items.iter().position(wildcard);
+    let last = items.iter().rposition(wildcard);
+    let stars = items.iter().filter(|item| wildcard(item)).count();
+    if items.len() - stars > width || (first.is_none() && items.len() != width) {
+        return None;
+    }
+    let at = |index: usize| match (first, last) {
+        (Some(first), _) if index < first => Some(index),
+        (_, Some(last)) if index > last => Some(width + index - items.len()),
+        (None, _) => Some(index),
+        _ => None,
+    };
+    Some(
+        items
+            .iter()
+            .enumerate()
+            .map(|(index, item)| if wildcard(item) { None } else { at(index) })
+            .collect(),
+    )
+}
+
 fn items_select(query: &mut Query) -> Option<(String, &mut Select)> {
     if let SetExpr::Select(select) = query.body.as_ref()
-        && items_only(select)
+        && aliasable(select)
     {
         let text = query.to_string();
         let SetExpr::Select(select) = query.body.as_mut() else {
@@ -241,16 +275,24 @@ fn items_select(query: &mut Query) -> Option<(String, &mut Select)> {
     let SetExpr::Select(select) = with.cte_tables.get_mut(index)?.query.body.as_mut() else {
         return None;
     };
-    items_only(select).then_some((text, select))
+    aliasable(select).then_some((text, select))
 }
 
-fn items_only(select: &Select) -> bool {
+fn aliasable(select: &Select) -> bool {
     select.projection.iter().all(|item| {
-        matches!(
-            item,
-            SelectItem::UnnamedExpr(_) | SelectItem::ExprWithAlias { .. }
-        )
-    })
+        wildcard(item)
+            || matches!(
+                item,
+                SelectItem::UnnamedExpr(_) | SelectItem::ExprWithAlias { .. }
+            )
+    }) && !select.projection.iter().all(wildcard)
+}
+
+fn wildcard(item: &SelectItem) -> bool {
+    matches!(
+        item,
+        SelectItem::Wildcard(_) | SelectItem::QualifiedWildcard(..)
+    )
 }
 
 fn star_over_cte(query: &Query) -> Option<usize> {
