@@ -465,3 +465,127 @@ fn the_guard_sits_right_before_the_sliding_rescan() {
         "{names:?}"
     );
 }
+
+#[tokio::test]
+async fn a_filter_that_is_not_boolean_refuses_by_name_before_any_distinct_window() {
+    let session = session();
+    for (predicate, shown, found) in [
+        ("NULL", "NULL", "Null"),
+        ("1", "Int64(1)", "Int64"),
+        ("'x'", "Utf8(\"x\")", "Utf8"),
+        ("v", "t.v", "Int64"),
+        ("dt", "t.dt", "Date32"),
+        ("v + 1", "t.v + Int64(1)", "Int64"),
+    ] {
+        for (call, sql) in [
+            (
+                "sum",
+                format!("SELECT sum(v) FILTER (WHERE {predicate}) AS r FROM t"),
+            ),
+            (
+                "count",
+                format!("SELECT g, count(*) FILTER (WHERE {predicate}) AS r FROM t GROUP BY g"),
+            ),
+            (
+                "count",
+                format!(
+                    "SELECT g, count(DISTINCT v) FILTER (WHERE {predicate}) AS r FROM t GROUP BY g"
+                ),
+            ),
+            (
+                "sum",
+                format!(
+                    "SELECT i, sum(v) FILTER (WHERE {predicate}) OVER (PARTITION BY g) AS r FROM t"
+                ),
+            ),
+            (
+                "sum",
+                format!(
+                    "SELECT i, sum(DISTINCT v) FILTER (WHERE {predicate}) OVER ({MOVING}) AS r \
+                     FROM t"
+                ),
+            ),
+            (
+                "sum",
+                format!(
+                    "SELECT i, min(DISTINCT v) OVER ({MOVING}) AS q, sum(v) FILTER (WHERE \
+                     {predicate}) OVER ({MOVING}) AS r FROM t"
+                ),
+            ),
+        ] {
+            let message = match outcome(&session, &sql).await {
+                Outcome::Failed(message) => message,
+                Outcome::Rows(rows) => panic!("{sql}: expected a refusal, got rows {rows:?}"),
+                Outcome::Refused(message) => {
+                    panic!("{sql}: expected the FILTER refusal, got {message}")
+                }
+            };
+            assert!(
+                message.ends_with(&format!(
+                    "{call}(...) FILTER (WHERE {shown}) is refused: the FILTER predicate is \
+                     {found}, and an aggregate FILTER takes a BOOLEAN predicate"
+                )),
+                "{sql}: {message}"
+            );
+        }
+    }
+    for (sql, expected) in [
+        ("SELECT sum(v) FILTER (WHERE v > 1) AS r FROM t", vec!["19"]),
+        (
+            "SELECT count(*) FILTER (WHERE CAST(NULL AS BOOLEAN)) AS r FROM t",
+            vec!["0"],
+        ),
+        (
+            "SELECT g, sum(v) FILTER (WHERE v > 1) AS r FROM t GROUP BY g ORDER BY g",
+            vec!["0|9", "1|10"],
+        ),
+    ] {
+        assert_eq!(answered(&session, sql).await, expected, "{sql}");
+    }
+}
+
+#[tokio::test]
+async fn a_growing_frame_is_refused_for_what_is_true_of_it() {
+    let session = session();
+    let growing = "ORDER BY i ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW";
+    for (call, reason) in [
+        (
+            "sum(DISTINCT v)",
+            "a growing frame is evaluated in reverse, as a frame that rows leave, when its input \
+             arrives in the opposite order, and there its moving DISTINCT state answers wrong \
+             values; over the whole partition it answers",
+        ),
+        (
+            "max(DISTINCT v) FILTER (WHERE v > 1)",
+            "a growing frame is evaluated in reverse, as a frame that rows leave, when its input \
+             arrives in the opposite order, and there its moving state keeps a value that FILTER \
+             excludes once no row of the frame passes the filter; over the whole partition it \
+             answers",
+        ),
+    ] {
+        let sql = format!("SELECT i, {call} OVER ({growing}) AS r FROM t");
+        let message = refused(&session, &sql).await;
+        let name = call.split('(').next().unwrap_or_default();
+        assert_eq!(
+            message,
+            format!(
+                "{name}(DISTINCT ...) OVER (... ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) \
+                 is refused: {reason}"
+            ),
+            "{sql}"
+        );
+    }
+    let shrinking = refused(
+        &session,
+        "SELECT i, sum(DISTINCT v) OVER (ORDER BY i ROWS BETWEEN CURRENT ROW AND UNBOUNDED \
+         FOLLOWING) AS r FROM t",
+    )
+    .await;
+    assert!(
+        shrinking.ends_with(
+            "is refused: its moving DISTINCT state answers wrong values as rows leave the frame; \
+             over the whole partition it answers"
+        ),
+        "{shrinking}"
+    );
+}

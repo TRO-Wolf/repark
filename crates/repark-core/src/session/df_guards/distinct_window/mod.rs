@@ -1,11 +1,12 @@
 use std::sync::Arc;
 
+use datafusion::arrow::datatypes::DataType;
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
-use datafusion::common::{DataFusionError, Result as DataFusionResult, ScalarValue};
+use datafusion::common::{DFSchema, DataFusionError, Result as DataFusionResult, ScalarValue};
 use datafusion::logical_expr::expr::WindowFunction;
 use datafusion::logical_expr::{
-    Expr, LogicalPlan, WindowFrame, WindowFrameBound, WindowFunctionDefinition,
+    Expr, ExprSchemable, LogicalPlan, WindowFrame, WindowFrameBound, WindowFunctionDefinition,
 };
 use datafusion::optimizer::AnalyzerRule;
 
@@ -39,37 +40,82 @@ pub(crate) struct DistinctWindowGuard;
 
 impl AnalyzerRule for DistinctWindowGuard {
     fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
+        let mut distinct = None;
         plan.apply_with_subqueries(|node| {
-            if let LogicalPlan::Window(window) = node {
-                let inputs = window.input.schema().fields().len();
-                for (index, expr) in window.window_expr.iter().enumerate() {
-                    expr.apply(|inner| match inner {
-                        Expr::WindowFunction(function) if function.params.distinct => {
-                            match refusal(function) {
-                                Some(reason) => {
-                                    let output = window.schema.fields().get(inputs + index);
-                                    let name = written_name(
-                                        &plan,
-                                        output.map(|field| field.name().as_str()),
-                                        function,
-                                    );
-                                    Err(refused(function, reason, &name))
-                                }
-                                None => Ok(TreeNodeRecursion::Continue),
-                            }
-                        }
-                        _ => Ok(TreeNodeRecursion::Continue),
-                    })?;
+            match node {
+                LogicalPlan::Aggregate(aggregate) => {
+                    for expr in &aggregate.aggr_expr {
+                        boolean_filters(expr, aggregate.input.schema())?;
+                    }
                 }
+                LogicalPlan::Window(window) => {
+                    let inputs = window.input.schema().fields().len();
+                    for (index, expr) in window.window_expr.iter().enumerate() {
+                        boolean_filters(expr, window.input.schema())?;
+                        if distinct.is_some() {
+                            continue;
+                        }
+                        expr.apply(|inner| match inner {
+                            Expr::WindowFunction(function) if function.params.distinct => {
+                                match refusal(function) {
+                                    Some(reason) => {
+                                        let output = window.schema.fields().get(inputs + index);
+                                        let name = written_name(
+                                            &plan,
+                                            output.map(|field| field.name().as_str()),
+                                            function,
+                                        );
+                                        distinct = Some(refused(function, reason, &name));
+                                        Ok(TreeNodeRecursion::Stop)
+                                    }
+                                    None => Ok(TreeNodeRecursion::Continue),
+                                }
+                            }
+                            _ => Ok(TreeNodeRecursion::Continue),
+                        })?;
+                    }
+                }
+                _ => {}
             }
             Ok(TreeNodeRecursion::Continue)
         })?;
-        Ok(plan)
+        match distinct {
+            Some(error) => Err(error),
+            None => Ok(plan),
+        }
     }
 
     fn name(&self) -> &'static str {
         "distinct_window_guard"
     }
+}
+
+fn boolean_filters(expr: &Expr, schema: &DFSchema) -> DataFusionResult<()> {
+    expr.apply(|inner| {
+        let (name, filter) = match inner {
+            Expr::AggregateFunction(function) => {
+                (function.func.name(), function.params.filter.as_deref())
+            }
+            Expr::WindowFunction(function) => (function.fun.name(), function.params.filter.as_deref()),
+            _ => return Ok(TreeNodeRecursion::Continue),
+        };
+        match filter {
+            Some(filter) => {
+                let found = filter.get_type(schema)?;
+                if found == DataType::Boolean {
+                    Ok(TreeNodeRecursion::Continue)
+                } else {
+                    Err(DataFusionError::Plan(format!(
+                        "{name}(...) FILTER (WHERE {}) is refused: the FILTER predicate is {found}, \
+                         and an aggregate FILTER takes a BOOLEAN predicate",
+                        filter.schema_name()
+                    )))
+                }
+            }
+            None => Ok(TreeNodeRecursion::Continue),
+        }
+    })
+    .map(|_| ())
 }
 
 pub(crate) fn insert_before_sliding_rescan(
@@ -93,14 +139,28 @@ fn refusal(function: &WindowFunction) -> Option<&'static str> {
     let params = &function.params;
     let frame = &params.window_frame;
     let whole = frame.start_bound.is_unbounded() && frame.end_bound.is_unbounded();
+    let growing = frame.start_bound.is_unbounded() && !whole;
     let moving_state =
         MOVING_STATE.contains(&name.as_str()) || (name == "count" && params.args.len() > 1);
     if IGNORES_DISTINCT.contains(&name.as_str()) {
         Some("the window computes it over every row of the frame and ignores DISTINCT")
+    } else if moving_state && growing {
+        Some(
+            "a growing frame is evaluated in reverse, as a frame that rows leave, when its \
+             input arrives in the opposite order, and there its moving DISTINCT state answers \
+             wrong values; over the whole partition it answers",
+        )
     } else if moving_state && !whole {
         Some(
             "its moving DISTINCT state answers wrong values as rows leave the frame; \
              over the whole partition it answers",
+        )
+    } else if name == "max" && params.filter.is_some() && growing {
+        Some(
+            "a growing frame is evaluated in reverse, as a frame that rows leave, when its \
+             input arrives in the opposite order, and there its moving state keeps a value that \
+             FILTER excludes once no row of the frame passes the filter; over the whole \
+             partition it answers",
         )
     } else if name == "max" && params.filter.is_some() && !whole {
         Some(

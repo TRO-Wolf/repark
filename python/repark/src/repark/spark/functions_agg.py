@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import enum
 import warnings
 from typing import Any
 
@@ -10,14 +11,50 @@ from repark.spark.functions import col, count, first, last, lit, max, min
 from repark.spark.functions_expr import approx_count_distinct, stddev, when
 
 
-def first_value(col: Column | str, ignorenulls: bool = False) -> Column:
+def _ignore_nulls(name: str, flag: bool | Column | str | None) -> bool:
+    if isinstance(flag, enum.Enum):
+        flag = flag.value
+    if flag is None:
+        return False
+    if isinstance(flag, bool):
+        return flag
+    column = flag if isinstance(flag, Column) else col(flag)
+    written = column.sql_expr_part().strip().lower()
+    if written in ("true", "false") and not column._stable_name:
+        return written == "true"
+    from repark.spark.dataframe.writer_layout import _raise_analysis
+
+    _raise_analysis(
+        f"The second argument in {name} should be a boolean literal.",
+        "_LEGACY_ERROR_TEMP_1210",
+        {"funcName": name},
+    )
+
+
+def first_value(
+    col: Column | str,
+    ignoreNulls: bool | Column | None = None,
+    *,
+    ignorenulls: bool | None = None,
+) -> Column:
     """First value in a group (PySpark ``functions.first_value``; alias of ``first``)."""
-    return first(col, ignorenulls)
+    flag = ignorenulls if ignoreNulls is None else ignoreNulls
+    if flag is None or flag is True or flag is False:
+        return first(col, flag is True)
+    return first(col, _ignore_nulls("first", flag))
 
 
-def last_value(col: Column | str, ignorenulls: bool = False) -> Column:
+def last_value(
+    col: Column | str,
+    ignoreNulls: bool | Column | None = None,
+    *,
+    ignorenulls: bool | None = None,
+) -> Column:
     """Last value in a group (PySpark ``functions.last_value``; alias of ``last``)."""
-    return last(col, ignorenulls)
+    flag = ignorenulls if ignoreNulls is None else ignoreNulls
+    if flag is None or flag is True or flag is False:
+        return last(col, flag is True)
+    return last(col, _ignore_nulls("last", flag))
 
 
 def std(col: Column | str) -> Column:
