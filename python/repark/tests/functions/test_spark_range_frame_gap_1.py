@@ -17,6 +17,7 @@ from _record_spark_range_frame_gap_1 import (
     ORDERS,
     RESIDUE_WRITES,
     REVERSED,
+    REVERSED_TIES,
     STORES,
     TABLES,
     WRITES,
@@ -112,7 +113,8 @@ CASES = [
     for key in KEYS
 ]
 NATIVE_CASES = [pytest.param(key, id=key, marks=_marks(key)) for key in NATIVE_KEYS]
-PLAN_CASES = [pytest.param(door, name, id=f"{door}-{name}") for door in DOORS for name in REVERSED]
+REVERSALS = {**REVERSED, **REVERSED_TIES}
+PLAN_CASES = [pytest.param(door, name, id=f"{door}-{name}") for door in DOORS for name in REVERSALS]
 
 
 @pytest.fixture(scope="module")
@@ -154,21 +156,25 @@ def native_found(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
 
 @pytest.fixture(scope="module")
 def plans(tmp_path_factory: pytest.TempPathFactory) -> dict[str, dict[str, str]]:
-    path = tmp_path_factory.mktemp("spark-range-frame-gap-1-plans") / "pin.parquet"
-    pq.write_table(TABLES["pin"](), path)
+    root = tmp_path_factory.mktemp("spark-range-frame-gap-1-plans")
+    paths = {name: root / f"{name}.parquet" for name in ("pin", "ties")}
+    for name, path in paths.items():
+        pq.write_table(TABLES[name](), path)
     _reset_active_session_for_tests()
     session = ReparkSession.builder.appName("test-spark-range-frame-gap-1-plans").getOrCreate()
-    session.read.parquet(str(path)).createOrReplaceTempView("pin")
+    for name, path in paths.items():
+        session.read.parquet(str(path)).createOrReplaceTempView(name)
     spark = {
         name: _physical(
             [(row[0], row[1]) for row in session.sql(f"EXPLAIN {reversed_sql(name)}").collect()]
         )
-        for name in REVERSED
+        for name in REVERSALS
     }
     session.stop()
     _reset_active_session_for_tests()
     native = PyReparkSession.native()
-    native.create_or_replace_temp_view("pin", native.read_parquet(str(path)))
+    for name, path in paths.items():
+        native.create_or_replace_temp_view(name, native.read_parquet(str(path)))
     native_plans = {
         name: _physical(
             [
@@ -176,7 +182,7 @@ def plans(tmp_path_factory: pytest.TempPathFactory) -> dict[str, dict[str, str]]
                 for row in pa.table(native.sql(f"EXPLAIN {reversed_sql(name)}")).to_pylist()
             ]
         )
-        for name in REVERSED
+        for name in REVERSALS
     }
     return {"spark": spark, "native": native_plans}
 
@@ -223,5 +229,5 @@ def test_a_window_over_an_input_sorted_the_other_way_is_reversed_without_a_sort_
 ) -> None:
     plan = plans[door][name]
     sorts = [line.strip() for line in plan.splitlines() if "SortExec" in line]
-    frame = FRAMES[FLIPPED[REVERSED[name][1]]][0]
+    frame = FRAMES[FLIPPED[REVERSALS[name][1]]][0]
     assert len(sorts) == 1 and "TopK" in sorts[0] and f"frame: {frame}" in plan, (door, name, plan)

@@ -51,6 +51,7 @@ EDGE_GROUPS = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3]
 EDGE_KEYS = [1, 2, 3, 4, 5, 1, 2, 3, 4, 1, 2, 3, 4, 5]
 EDGE_VALUES = [1.0, INFINITY, 2.0, 3.0, 4.0, 1e308, 1e308, 1.0, 5.0, INFINITY, None, None, 5.0, 7.0]
 RESIDUE_VALUES = [1048576.0, 0.3, None, None, 0.001, 0.002, None, None]
+TIES = [0.0, -0.0, 1.0, -0.0, 0.0, None]
 
 Build = Callable[[Any], Any]
 
@@ -116,6 +117,16 @@ def edge_table() -> pa.Table:
     )
 
 
+def ties_table() -> pa.Table:
+    return pa.table(
+        {
+            "id": pa.array(range(1, len(TIES) + 1), pa.int32()),
+            "v": pa.array(range(1, len(TIES) + 1), pa.int64()),
+            "x": pa.array(TIES, pa.float64()),
+        }
+    )
+
+
 def residue_table() -> pa.Table:
     return pa.table(
         {
@@ -131,6 +142,7 @@ TABLES: dict[str, Callable[[], pa.Table]] = {
     "big": big_table,
     "edge": edge_table,
     "residue": residue_table,
+    "ties": ties_table,
 }
 FUNCTIONS: dict[str, tuple[str, Build | None]] = {
     "sum.int": ("sum(i)", lambda f: f.sum("i")),
@@ -262,6 +274,10 @@ REVERSED = {
     "min-before": ("min(x)", "before"),
     "min-after": ("min(x)", "after"),
 }
+REVERSED_TIES = {
+    "max-tie-before": ("max(x)", "before"),
+    "min-tie-before": ("min(x)", "before"),
+}
 STORES = {
     "overflow-decimal": (
         "(v INT, s DECIMAL(38,0), a DECIMAL(38,4))",
@@ -305,10 +321,13 @@ def edge_sql(name: str) -> str:
 
 
 def reversed_sql(name: str) -> str:
-    call, frame_id = REVERSED[name]
+    tied = name in REVERSED_TIES
+    call, frame_id = (REVERSED_TIES if tied else REVERSED)[name]
     window = f"ORDER BY v ASC NULLS FIRST {FRAMES[frame_id][0]}"
-    source = "(SELECT id, v, x FROM pin ORDER BY v DESC NULLS LAST LIMIT 100) AS sd"
-    return f"SELECT id, {call} OVER ({window}) AS r FROM {source}"
+    value = f"CAST({call} OVER ({window}) AS STRING)" if tied else f"{call} OVER ({window})"
+    table = "ties" if tied else "pin"
+    source = f"(SELECT id, v, x FROM {table} ORDER BY v DESC NULLS LAST LIMIT 100) AS sd"
+    return f"SELECT id, {value} AS r FROM {source}"
 
 
 def residue_sql(call: str) -> str:
@@ -343,7 +362,7 @@ def cells() -> list[dict[str, Any]]:
         found.append({"key": f"sql/overflow/{name}", "sql": overflow_sql(name)})
     for name in EDGES:
         found.append({"key": f"sql/edge/{name}", "sql": edge_sql(name)})
-    for name in REVERSED:
+    for name in (*REVERSED, *REVERSED_TIES):
         found.append({"key": f"sql/reverse/{name}", "sql": f"{reversed_sql(name)} ORDER BY id"})
     for name, (call, twin) in RESIDUES.items():
         cell = {"key": f"sql/residue/{name}", "sql": residue_sql(call)}
@@ -535,7 +554,7 @@ def record(path: Path, scratch: Path, jar: str) -> None:
     session.sparkContext.setLogLevel("OFF")
     document = {
         "spark": session.version,
-        "recorded": "2026-12-25",
+        "recorded": "2026-12-31",
         "settings": {
             "spark.sql.session.timeZone": ["UTC", *ZONES],
             "spark.sql.ansi.enabled": list(ANSI_MODES),

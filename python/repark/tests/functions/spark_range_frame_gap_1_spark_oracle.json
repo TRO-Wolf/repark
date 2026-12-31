@@ -19691,6 +19691,38 @@
      "float"
     ]
    },
+   "sql/reverse/max-tie-before": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      "0.0"
+     ],
+     [
+      3,
+      "0.0"
+     ],
+     [
+      4,
+      "1.0"
+     ],
+     [
+      5,
+      "1.0"
+     ],
+     [
+      6,
+      "-0.0"
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "str"
+    ]
+   },
    "sql/reverse/min-after": {
     "rows": [
      [
@@ -19817,6 +19849,38 @@
     "types": [
      "NoneType",
      "float"
+    ]
+   },
+   "sql/reverse/min-tie-before": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      "0.0"
+     ],
+     [
+      3,
+      "0.0"
+     ],
+     [
+      4,
+      "-0.0"
+     ],
+     [
+      5,
+      "-0.0"
+     ],
+     [
+      6,
+      "-0.0"
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "str"
     ]
    },
    "sql/reverse/sum-after": {
@@ -43710,6 +43774,38 @@
      "float"
     ]
    },
+   "sql/reverse/max-tie-before": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      "0.0"
+     ],
+     [
+      3,
+      "0.0"
+     ],
+     [
+      4,
+      "1.0"
+     ],
+     [
+      5,
+      "1.0"
+     ],
+     [
+      6,
+      "-0.0"
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "str"
+    ]
+   },
    "sql/reverse/min-after": {
     "rows": [
      [
@@ -43836,6 +43932,38 @@
     "types": [
      "NoneType",
      "float"
+    ]
+   },
+   "sql/reverse/min-tie-before": {
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      "0.0"
+     ],
+     [
+      3,
+      "0.0"
+     ],
+     [
+      4,
+      "-0.0"
+     ],
+     [
+      5,
+      "-0.0"
+     ],
+     [
+      6,
+      "-0.0"
+     ]
+    ],
+    "types": [
+     "NoneType",
+     "str"
     ]
    },
    "sql/reverse/sum-after": {
@@ -48056,7 +48184,7 @@
    }
   }
  },
- "recorded": "2026-12-25",
+ "recorded": "2026-12-31",
  "settings": {
   "spark.sql.ansi.enabled": [
    "true",
