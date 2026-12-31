@@ -16417,8 +16417,9 @@ Shared roster pin for every heading:
 
 ### DISTINCT-PAIR-AGG-1 — `corr`, `covar_*`, the `regr_*` family, `stddev`, `variance` and `percentile_approx` ignored DISTINCT in GROUP BY — **REPAIRED 2026-12-31 (#1705)**
 
-- **repark** — On the Spark door each keeps its distinct input tuples, -0.0 and NaN folded, and feeds them to its
-  kernel in sorted order (`crates/repark-functions/src/aggregate/spark_distinct.rs`); `regr_avgx` and `regr_sxx` keep x
+- **repark** — On the Spark door each keeps its distinct input tuples, -0.0 and NaN folded (over DOUBLE arguments as a
+  set of the folded values' bits), and feeds them to its kernel in sorted order
+  (`crates/repark-functions/src/aggregate/spark_distinct.rs`); `regr_avgx` and `regr_sxx` keep x
   alone, `regr_avgy` and `regr_syy` y alone. With a DOUBLE result, `regr_avgx`, `regr_avgy`, `regr_sxx`, `regr_syy`,
   `var_samp`, `var_pop`, `stddev` and `stddev_pop` take Spark's own formulas over the distinct values (a mean is a sum
   over a count, the moments Spark's update and its merge into an empty buffer), so an infinity or values near 1e300
@@ -16471,9 +16472,13 @@ Shared roster pin for every heading:
 ### LIMITED-AGG-KEY-SHAPE-1 — `GROUP BY k ORDER BY k LIMIT n` and `SELECT DISTINCT k ORDER BY k LIMIT n` lost their limited aggregation — **REPAIRED 2026-12-31 (#1705)**
 
 - **repark** — Limited aggregation is back at its default; a physical rule after every stock rule
-  (`crates/repark-core/src/session/df_guards/aggregate_limit.rs`) clears the limit on each aggregate whose aggregate
-  list is not empty, so `min` and `max` under ORDER BY … LIMIT keep every NULL group, also when a session sets the
-  option, and the key shape keeps `lim=[n]` with the NULL key placed by its order.
+  (`crates/repark-core/src/session/df_guards/aggregate_limit.rs`) clears the limit of each aggregate that can answer
+  NULL (a filter, or an argument that can be NULL), so `min` and `max` under ORDER BY … LIMIT keep every NULL group,
+  also when a session sets the option; over arguments that cannot be NULL the limit stays, and the key shape keeps
+  `lim=[n]` with the NULL key placed by its order. On the Spark door a GROUP BY `min` or `max` over any type but FLOAT
+  and DOUBLE runs the engine's own function (`crates/repark-functions/src/aggregate/spark_extreme.rs`), which names its
+  sort direction, so its top-N keeps the limit as on the native door; a float `min` or `max` keeps Spark's order and no
+  limit.
 
 ### WIN-RANGE-DF-1 — DataFrame-door `rangeBetween` ignored its offsets unless the ORDER BY key was BIGINT — **FIXED 2026-09-04 (WIN-SLIDE-1)**
 
