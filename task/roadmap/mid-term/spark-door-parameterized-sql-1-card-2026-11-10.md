@@ -20,3 +20,15 @@
 **Status:** filed 2026-11-10, S3, not dispatched.
 
 **Close:** each clause answers as Spark does, or an owner ruling declines it.
+
+## Append (2026-12-31): `args=` still raises `TypeError`
+
+Measured by the records agent (`claude-opus-5-5`) on the CI wheel of `staging` `b305724ef`, against Spark 4.1.2 live; raw outputs are outside the tree. The review of #1745 at `b2880fcad` (`review/1745-b2880fcad.md` in the orchestrator's plan folder, "Known points")
+and unit WD6 (`handback/wd6.md`, section 11, item 3) met it on both wheels.
+
+- `spark.sql("SELECT :v + 1 AS x", args={"v": 5})` and `spark.sql("SELECT ? + 1 AS x", args=[5])`: `staging`
+  `b305724ef` raises `TypeError: ReparkSession.sql() got an unexpected keyword argument 'args'`; Spark 4.1.2 at its
+  default settings answers `[(6,)]` to each.
+- A note on the reference: in a Spark session with the Iceberg 1.11.0 runtime's session extensions both calls raise
+  `[UNBOUND_SQL_PARAMETER]` on Spark itself (measured the same day), so this card's reference comes from a session
+  without them.

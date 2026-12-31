@@ -26,3 +26,21 @@ The step-0 grid of STORE-TIMESTAMP-UTC-1, on the cells above.
 ## Not measured
 
 Non-Iceberg tables; target types outside the grid; the stored values on the `ok` cells; a cause.
+
+## Append (2026-12-31): in a session built with `TIMESTAMP_NTZ` the write reaches the refusal with a DataFusion internal error
+
+Measured by the records agent (`claude-opus-5-5`) on the CI wheel of `staging` `b305724ef`, against Spark 4.1.2 live; raw outputs are outside the tree. From the draft update of the closing round of #1716, after finding R4 of the review of #1716 at `146db4427`
+(`review/1716-146db4427.md` in the orchestrator's plan folder).
+
+- Built session, zone America/New_York; `ntz_ms` a `timestamp[ms]` column without zone (2024-03-10 01:59:59.25,
+  03:00, 2024-11-03 01:30:00.5, 2024-03-10 02:30): `CREATE TABLE hc.db.lt25 (rid INT, v TIMESTAMP_LTZ) USING iceberg`,
+  then `INSERT INTO hc.db.lt25 SELECT rid, CAST(ntz_ms AS TIMESTAMP) AS v FROM z25`.
+- Spark 4.1.2 stores 4 rows and reads them in New York as `2024-03-10 01:59:59.25`, `03:00:00`,
+  `2024-11-03 01:30:00.5` and `2024-03-10 03:30:00`.
+- `staging` `b305724ef` refuses: `datafusion engine error: Internal error: cannot convert text Timestamp(µs) into byte
+  Timestamp(µs, "UTC"). This issue was likely caused by a bug in DataFusion's code …`; nothing is stored.
+- The review: `staging` `7510a01e2` stored the wall read as UTC on the same 8 writes (2 roads × 2 zones × 2 ANSI
+  modes); #1716's head refused all 8 with this text; in the default and run-time-set sessions the head stores Spark's
+  values. By its reading the seat is `vendor/iceberg-rust/crates/integrations/datafusion/src/table/uuid_text.rs`.
+- First step: store an NTZ value into a `TIMESTAMP_LTZ` column in a built session as the session-zone instant, the
+  rule the default session follows, and give the refusal that remains a name.

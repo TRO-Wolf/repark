@@ -122,3 +122,21 @@ PR.
 - **Q-E2 — refuse, never evict.** Chosen as the polars-like behaviour: a materialized result lives
   exactly as long as the objects that hold it, and a limit raises a named error instead of silently
   dropping something still held. EAGER-BUDGET-1 runs as seeded in the run-11 report with D-1 refuse.
+
+## Append (2026-12-31): `listTables()` and `SHOW VIEWS` list internal names, and the checkpoint name outlives its frame
+
+Measured by the records agent (`claude-opus-5-5`) on the CI wheel of `staging` `b305724ef`, against Spark 4.1.2 live; raw outputs are outside the tree. From the draft update of the records clerk (`claude-sonnet-5-5`) of 2026-12-30, after finding F5 (S4) and section
+5 of the review of #1740 at `78bb1b016` (`review/1740-78bb1b016.md` in the orchestrator's plan folder) and unit AL1
+(`handback/al1.md`, "Found on the way").
+
+- `df = spark.range(3); df.cache(); df.count()`: `spark.catalog.listTables()` lists `__repark_cache_<hex>`.
+- `spark.range(2).localCheckpoint()`, counted: the listing adds `__repark_ckpt_<hex>`, and after `del` of the frame
+  and `gc.collect()` the name is still listed.
+- `SHOW VIEWS` lists both, and a `__repark_cdf_<hex>` for a `createDataFrame` frame.
+- Spark 4.1.2 lists none of these for the same calls.
+- By the review: the listing hides only `__repark_cdf_`, `__repark_mia_` and `__repark_tt_`
+  (`_is_hidden_list_tables_name`); no user name collides with these uuid names, but a loop that drops every listed
+  temporary view drops the cache and checkpoint names. AL1 counts the cache name in 8 of its 188 head cells unlike
+  Spark.
+- Repair: after `cache()`, and after `localCheckpoint()` and its collection, `listTables()` lists no internal name;
+  whether the listing hides them or each name goes with its frame is open.
