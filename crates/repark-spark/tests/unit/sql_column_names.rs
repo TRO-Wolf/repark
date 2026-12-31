@@ -740,6 +740,7 @@ enum Root {
     Kept,
     Renamed,
     Refused,
+    Widened,
 }
 
 #[derive(Debug, Default)]
@@ -789,6 +790,13 @@ impl datafusion::optimizer::AnalyzerRule for SeesTheRoot {
                     datafusion::logical_expr::Projection::try_new(items, projection.input)?;
                 Ok(datafusion::logical_expr::LogicalPlan::Projection(renamed))
             }
+            Root::Widened => {
+                let mut items = projection.expr;
+                items.push(datafusion::logical_expr::lit(1).alias("widened"));
+                let widened =
+                    datafusion::logical_expr::Projection::try_new(items, projection.input)?;
+                Ok(datafusion::logical_expr::LogicalPlan::Projection(widened))
+            }
         }
     }
 
@@ -797,33 +805,53 @@ impl datafusion::optimizer::AnalyzerRule for SeesTheRoot {
     }
 }
 
-async fn seen(root: Root) -> (Vec<String>, Vec<bool>, usize) {
+async fn seen(root: Root, from: &str) -> (Vec<String>, Vec<bool>, usize) {
     let wh = TempDir::new().unwrap();
     let (ctx, catalogs) = setup(&wh).await;
+    let source = ctx.table_provider("src").await.unwrap();
+    ctx.register_table("__repark_selx_1", source).unwrap();
+    ctx.add_analyzer_rule(Arc::new(crate::spark_typed::SparkProjectionDisplay));
     let rule = Arc::new(SeesTheRoot {
         root,
         ..SeesTheRoot::default()
     });
     ctx.add_analyzer_rule(Arc::clone(&rule) as _);
-    let frame = user_frame(&ctx, &catalogs, "SELECT id, id + 1, upper(name) FROM src").await;
+    let sql = format!("SELECT id, id + 1, upper(name) FROM {from}");
+    let frame = user_frame(&ctx, &catalogs, &sql).await;
     let marked = rule.marked.load(std::sync::atomic::Ordering::SeqCst);
     (field_names(&frame), marks(&frame), marked)
 }
 
 #[tokio::test]
 async fn the_analyzer_reads_the_statement_before_it_is_named() {
-    let (names, marked, seen_marked) = seen(Root::Kept).await;
+    for from in ["src", "__repark_selx_1"] {
+        let (names, marked, seen_marked) = seen(Root::Kept, from).await;
+        assert_eq!(names, ["id", "(id + 1)", "upper(name)"], "{from}");
+        assert_eq!(marked, [false, true, true], "{from}");
+        assert_eq!(seen_marked, 0, "{from}");
+    }
+}
+
+#[tokio::test]
+async fn a_root_the_analyzer_renames_takes_sparks_names_after_one_analysis() {
+    let (names, marked, seen_marked) = seen(Root::Renamed, "src").await;
     assert_eq!(names, ["id", "(id + 1)", "upper(name)"]);
     assert_eq!(marked, [false, true, true]);
     assert_eq!(seen_marked, 0);
 }
 
 #[tokio::test]
-async fn a_root_the_analyzer_renames_or_refuses_unnamed_is_named_before_it_is_analyzed() {
-    for root in [Root::Renamed, Root::Refused] {
-        let (names, marked, seen_marked) = seen(root).await;
-        assert_eq!(names, ["id", "(id + 1)", "upper(name)"], "{root:?}");
-        assert_eq!(marked, [false, true, true], "{root:?}");
-        assert_eq!(seen_marked, 2, "{root:?}");
-    }
+async fn a_root_the_analyzer_widens_is_named_before_it_is_analyzed() {
+    let (names, marked, seen_marked) = seen(Root::Widened, "src").await;
+    assert_eq!(names, ["id", "(id + 1)", "upper(name)", "widened"]);
+    assert_eq!(marked, [false, true, true, false]);
+    assert_eq!(seen_marked, 2);
+}
+
+#[tokio::test]
+async fn a_root_that_analyzes_only_when_named_is_named_before_it_is_analyzed() {
+    let (names, marked, seen_marked) = seen(Root::Refused, "src").await;
+    assert_eq!(names, ["id", "(id + 1)", "upper(name)"]);
+    assert_eq!(marked, [false, true, true]);
+    assert_eq!(seen_marked, 2);
 }

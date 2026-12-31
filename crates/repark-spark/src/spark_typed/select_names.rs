@@ -285,10 +285,7 @@ pub(crate) struct Items {
     typed: Vec<Vec<String>>,
 }
 
-struct Chosen {
-    names: Vec<String>,
-    chosen: Vec<Option<(String, bool)>>,
-}
+type Chosen = Vec<Option<(String, bool)>>;
 
 pub(crate) fn analyze_named(plan: LogicalPlan, naming: Naming<'_>) -> Result<LogicalPlan> {
     let analyze = |plan| repark_functions::analyze_eagerly(naming.state, plan);
@@ -408,12 +405,7 @@ fn retarget(expr: Expr, renamed: &Renamed) -> Result<Transformed<Expr>> {
 
 fn rename_projection(projection: Projection, chosen: &Chosen) -> Result<(LogicalPlan, Renamed)> {
     if passes_through(&projection) {
-        let Projection {
-            expr,
-            input,
-            schema,
-            ..
-        } = projection;
+        let (expr, input, schema) = (projection.expr, projection.input, projection.schema);
         let (input, renamed) = rename_root(Arc::unwrap_or_clone(input), chosen)?;
         if renamed.is_empty() {
             let plan = Projection::try_new_with_schema(expr, Arc::new(input), schema)?;
@@ -426,37 +418,21 @@ fn rename_projection(projection: Projection, chosen: &Chosen) -> Result<(Logical
         let plan = Projection::try_new(expr, Arc::new(input))?;
         return Ok((LogicalPlan::Projection(plan), renamed));
     }
-    let fits = projection.expr.len() == chosen.names.len()
-        && projection.schema.fields().len() == chosen.names.len()
-        && projection
-            .schema
-            .fields()
-            .iter()
-            .zip(&chosen.names)
-            .all(|(field, name)| field.name() == name);
-    if !fits {
+    if projection.expr.len() != chosen.len() {
         return Ok((LogicalPlan::Projection(projection), Renamed::new()));
     }
-    let Projection {
-        expr,
-        input,
-        schema,
-        ..
-    } = projection;
-    let derivable = expr.iter().zip(&chosen.chosen).all(|(item, choice)| {
+    let (expr, input, schema) = (projection.expr, projection.input, projection.schema);
+    let derivable = expr.iter().zip(chosen).all(|(item, choice)| {
         choice.is_none() || !matches!(item, Expr::Alias(alias) if alias.metadata.is_some())
     });
     let mut renamed = Renamed::new();
     let mut items = Vec::with_capacity(expr.len());
     let mut fields = Vec::with_capacity(expr.len());
-    let picks = chosen.names.iter().zip(&chosen.chosen);
-    for ((item, (qualifier, field)), (name, choice)) in
-        expr.into_iter().zip(schema.iter()).zip(picks)
-    {
+    for ((item, (qualifier, field)), choice) in expr.into_iter().zip(schema.iter()).zip(chosen) {
         if let Some((spark, computed)) = choice {
             let metadata = computed.then(marks::auto_alias_metadata);
             fields.push((None, marks::renamed_field(field, spark, metadata.as_ref())));
-            renamed.insert(name.clone(), spark.clone());
+            renamed.insert(field.name().clone(), spark.clone());
             let inner = match item {
                 Expr::Alias(alias) => *alias.expr,
                 other => other,
@@ -518,10 +494,7 @@ fn chosen_items(projection: &Projection, naming: Naming<'_>) -> Option<Chosen> {
             })
             .collect(),
     );
-    chosen
-        .iter()
-        .any(Option::is_some)
-        .then_some(Chosen { names, chosen })
+    chosen.iter().any(Option::is_some).then_some(chosen)
 }
 
 fn settle(names: &[String], chosen: Vec<Option<(String, bool)>>) -> Vec<Option<(String, bool)>> {
