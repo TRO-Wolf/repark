@@ -26,7 +26,9 @@ CASES = [
         mode,
         key,
         id=f"{mode}-{key}",
-        marks=pytest.mark.xfail(strict=True, reason=PLAIN_FORM) if key.endswith("/array_agg") else (),
+        marks=pytest.mark.xfail(strict=True, reason=PLAIN_FORM)
+        if key.endswith("/array_agg")
+        else (),
     )
     for mode in ANSI_MODES
     for key in KEYS

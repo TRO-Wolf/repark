@@ -38,7 +38,9 @@ NATIVE_CALLS: dict[str, tuple[str, Callable[[], Any]]] = {
     ),
 }
 NATIVE_CASES = [
-    pytest.param(name, road, id=f"{name}-{road}") for name in NATIVE_CALLS for road in ("expr", "api")
+    pytest.param(name, road, id=f"{name}-{road}")
+    for name in NATIVE_CALLS
+    for road in ("expr", "api")
 ]
 
 

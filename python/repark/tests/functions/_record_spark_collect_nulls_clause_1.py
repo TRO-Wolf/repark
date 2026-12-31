@@ -36,9 +36,7 @@ def cells() -> dict[str, Build]:
         found[f"expr/over/{name}"] = lambda s, t, fn, w, c=call: t.select(
             "g", fn.expr(c).over(w.partitionBy("g")).alias("r")
         )
-        found[f"select_expr/global/{name}"] = lambda s, t, fn, w, c=call: t.selectExpr(
-            f"{c} AS r"
-        )
+        found[f"select_expr/global/{name}"] = lambda s, t, fn, w, c=call: t.selectExpr(f"{c} AS r")
     found["api/group/collect_set"] = lambda s, t, fn, w: t.groupBy("g").agg(
         fn.collect_set("v").alias("r")
     )
