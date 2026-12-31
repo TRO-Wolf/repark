@@ -22,6 +22,13 @@ NATIVE_CELLS: dict[str, tuple[str, str, bool, bool, int, int]] = {
     "max desc at the door's default, limit 4": ("max", "DESC", True, True, 4, 0),
     "min desc nulls last, limit 3 offset 29": ("min", "DESC NULLS LAST", True, False, 3, 29),
 }
+WITHOUT_NULLS = "(SELECT id % 400 AS k, id AS i FROM range(1000)) AS q"
+LIMITED_CELLS: dict[str, tuple[str, str]] = {
+    "max of a bigint": ("max(i)", "DESC"),
+    "min of a bigint": ("min(i)", "ASC"),
+    "max of a string": ("max(CAST(i AS STRING))", "DESC"),
+    "min of a string": ("min(CAST(i AS STRING))", "ASC"),
+}
 PLAN_QUERIES: list[str] = [
     f"SELECT k, min(i) AS m FROM {SOURCE} GROUP BY k ORDER BY m LIMIT 4",
     f"SELECT k, max(i) AS m FROM {SOURCE} GROUP BY k ORDER BY m DESC LIMIT 4",
@@ -77,3 +84,23 @@ def test_no_aggregation_of_either_door_carries_a_limit_for_min_or_max(
         plan = "\n".join(str(row[-1]) for row in spark.sql(f"EXPLAIN {query}").collect())
     assert "AggregateExec" in plan, plan
     assert "lim=[" not in plan, plan
+
+
+@pytest.mark.parametrize("name", list(LIMITED_CELLS))
+@pytest.mark.parametrize("door", ["native", "spark"])
+def test_a_top_n_by_min_or_max_over_a_column_without_nulls_keeps_its_limit_on_either_door(
+    spark: ReparkSession, door: str, name: str
+) -> None:
+    aggregate, order = LIMITED_CELLS[name]
+    ordered = f"SELECT k, {aggregate} AS m FROM {WITHOUT_NULLS} GROUP BY k ORDER BY m {order}"
+    query = f"{ordered} LIMIT 7"
+    if door == "native":
+        plan = str(repark.sql(f"EXPLAIN {query}").to_arrow().to_pylist())
+        found = repark.sql(query).to_arrow().to_pylist()
+        whole = repark.sql(ordered).to_arrow().to_pylist()
+    else:
+        plan = "\n".join(str(row[-1]) for row in spark.sql(f"EXPLAIN {query}").collect())
+        found = [row.asDict() for row in spark.sql(query).collect()]
+        whole = [row.asDict() for row in spark.sql(ordered).collect()]
+    assert "lim=[7]" in plan, plan
+    assert found == whole[:7], (found, whole[:7])

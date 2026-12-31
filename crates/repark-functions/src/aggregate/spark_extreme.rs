@@ -12,6 +12,7 @@ use datafusion::logical_expr::expr::{AggregateFunction, AggregateFunctionParams}
 use datafusion::logical_expr::function::{
     AccumulatorArgs, AggregateFunctionSimplification, StateFieldsArgs,
 };
+use datafusion::logical_expr::simplify::SimplifyContext;
 use datafusion::logical_expr::utils::AggregateOrderSensitivity;
 use datafusion::logical_expr::{
     Accumulator, AggregateUDF, AggregateUDFImpl, EmitTo, Expr, GroupsAccumulator, ReversedUDAF,
@@ -171,7 +172,27 @@ impl AggregateUDFImpl for SparkExtreme {
     }
 
     fn simplify(&self) -> Option<AggregateFunctionSimplification> {
-        Some(drop_distinct())
+        let engine = Arc::clone(&self.inner);
+        Some(Box::new(
+            move |function: AggregateFunction, context: &SimplifyContext| {
+                let plain = function.params.args.iter().all(|argument| {
+                    context
+                        .get_data_type(argument)
+                        .is_ok_and(|data_type| !is_float(&data_type))
+                });
+                Ok(Expr::AggregateFunction(AggregateFunction {
+                    func: if plain {
+                        Arc::clone(&engine)
+                    } else {
+                        function.func
+                    },
+                    params: AggregateFunctionParams {
+                        distinct: false,
+                        ..function.params
+                    },
+                }))
+            },
+        ))
     }
 
     fn is_descending(&self) -> Option<bool> {

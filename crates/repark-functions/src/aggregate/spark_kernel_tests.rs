@@ -1,6 +1,10 @@
-use arrow::array::Array;
+use std::sync::Arc;
+
+use arrow::array::{Array, Float32Array, Float64Array, Int64Array, StringArray};
+use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
 use datafusion::common::ScalarValue;
+use datafusion::physical_plan::displayable;
 use datafusion::prelude::SessionContext;
 
 fn cell(value: &ScalarValue) -> String {
@@ -549,5 +553,70 @@ async fn corr_with_a_zero_divisor_raises_with_ansi_on_and_answers_null_with_it_o
         )
         .await;
         assert_eq!(answers, Ok(vec!["NULL | NULL | 1.0".to_string()]), "{ansi}");
+    }
+}
+
+fn extremes_context() -> SessionContext {
+    let ctx = SessionContext::new();
+    crate::register_all(&ctx);
+    let rows: Vec<i64> = (0..120).collect();
+    let values: Vec<i64> = rows.iter().map(|row| row * 37 % 120).collect();
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("k", DataType::Int64, false),
+        Field::new("i", DataType::Int64, false),
+        Field::new("s", DataType::Utf8, false),
+        Field::new("d", DataType::Float64, false),
+        Field::new("f", DataType::Float32, false),
+    ]));
+    let columns: Vec<arrow::array::ArrayRef> = vec![
+        Arc::new(Int64Array::from_iter_values(
+            rows.iter().map(|row| row % 40),
+        )),
+        Arc::new(Int64Array::from(values.clone())),
+        Arc::new(StringArray::from_iter_values(
+            values.iter().map(|value| format!("v{value:03}")),
+        )),
+        Arc::new(Float64Array::from_iter_values(
+            values
+                .iter()
+                .map(|value| f64::from(u8::try_from(*value).expect("small"))),
+        )),
+        Arc::new(Float32Array::from_iter_values(
+            values
+                .iter()
+                .map(|value| f32::from(u8::try_from(*value).expect("small"))),
+        )),
+    ];
+    let batch = RecordBatch::try_new(schema, columns).expect("a batch");
+    ctx.register_batch("extremes", batch).expect("registered");
+    ctx
+}
+
+#[tokio::test]
+async fn a_top_n_by_spark_min_or_max_of_a_column_without_nulls_keeps_its_limit_unless_it_is_a_float()
+ {
+    let ctx = extremes_context();
+    for (column, limited) in [("i", true), ("s", true), ("d", false), ("f", false)] {
+        for (kind, order) in [("max", "DESC"), ("min", "ASC")] {
+            let ordered = format!(
+                "SELECT k, {kind}({column}) AS m FROM extremes GROUP BY k ORDER BY m {order}"
+            );
+            let frame = ctx.sql(&format!("{ordered} LIMIT 3")).await.expect("plan");
+            let physical = frame
+                .clone()
+                .create_physical_plan()
+                .await
+                .expect("a physical plan");
+            let shown = displayable(physical.as_ref()).indent(true).to_string();
+            assert_eq!(
+                shown.contains("lim=[3]"),
+                limited,
+                "{kind}({column})\n{shown}"
+            );
+            let whole = ctx.sql(&ordered).await.expect("plan");
+            let whole = render(&whole.collect().await.expect("execute"));
+            let top = render(&frame.collect().await.expect("execute"));
+            assert_eq!(top, whole[..3].to_vec(), "{kind}({column})");
+        }
     }
 }
