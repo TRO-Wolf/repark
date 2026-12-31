@@ -74,7 +74,38 @@ NATIVE_CELLS: dict[str, tuple[str, Callable[[Any], Any]]] = {
             native_functions.expr("array_agg(v) IGNORE NULLS").alias("r")
         ),
     ),
+    "distinct/group": (
+        f"SELECT g, stddev(DISTINCT v) AS r, count(v) AS n FROM ({NATIVE_BASE}) t GROUP BY g",
+        lambda frame: frame.groupBy("g").agg(
+            native_functions.expr("stddev(DISTINCT v)").alias("r"),
+            native_functions.count("v").alias("n"),
+        ),
+    ),
+    "distinct/global": (
+        f"SELECT stddev(DISTINCT v) AS r, count(v) AS n FROM ({NATIVE_BASE}) t",
+        lambda frame: frame.agg(
+            native_functions.expr("stddev(DISTINCT v)").alias("r"),
+            native_functions.count("v").alias("n"),
+        ),
+    ),
+    "distinct/over": (
+        f"SELECT g, o, stddev(DISTINCT v) OVER (PARTITION BY g) AS r FROM ({NATIVE_BASE}) t",
+        lambda frame: frame.select(
+            "g",
+            "o",
+            native_functions.expr("stddev(DISTINCT v)").over(Window.partitionBy("g")).alias("r"),
+        ),
+    ),
+    "distinct/two": (
+        f"SELECT g, var_samp(DISTINCT v) AS r, var_pop(DISTINCT o) AS q FROM ({NATIVE_BASE}) t "
+        "GROUP BY g",
+        lambda frame: frame.groupBy("g").agg(
+            native_functions.expr("var_samp(DISTINCT v)").alias("r"),
+            native_functions.expr("var_pop(DISTINCT o)").alias("q"),
+        ),
+    ),
 }
+NATIVE_REFUSALS = {"distinct/group", "distinct/global", "distinct/over"}
 
 
 @pytest.fixture(scope="module")
@@ -108,5 +139,5 @@ def test_a_collect_with_the_nulls_clause_answers_or_refuses_as_spark(
 def test_the_native_api_road_answers_what_native_sql_answers(name: str) -> None:
     sql, api = NATIVE_CELLS[name]
     expected = answer(lambda: repark.sql(sql))
-    assert "rows" in expected, expected
+    assert ("error" in expected) == (name in NATIVE_REFUSALS), expected
     assert answer(lambda: api(repark.sql(NATIVE_BASE))) == expected, name

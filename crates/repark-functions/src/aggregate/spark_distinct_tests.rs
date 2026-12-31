@@ -2,9 +2,13 @@ use std::sync::Arc;
 
 use arrow::record_batch::RecordBatch;
 use datafusion::common::ScalarValue;
+use datafusion::execution::SessionStateBuilder;
+use datafusion::optimizer::{Analyzer, AnalyzerRule};
 use datafusion::prelude::SessionContext;
 
-use super::native_distinct::NativeDistinctAggregateGuard;
+use super::native_distinct::{
+    NativeDistinctAggregateGuard, insert_native_distinct_kernels_before_coercion,
+};
 
 const PAIRS: &str = "(VALUES \
     (1, CAST('1.0' AS DOUBLE), CAST('2.0' AS DOUBLE)), \
@@ -192,4 +196,60 @@ async fn the_native_guard_refuses_each_aggregate_that_ignores_distinct_by_name()
         .await,
         vec!["3 | 4"]
     );
+}
+
+async fn outcome(ctx: &SessionContext, sql: &str) -> Result<Vec<String>, String> {
+    let frame = ctx.sql(sql).await.map_err(|error| error.to_string())?;
+    let batches = frame.collect().await.map_err(|error| error.to_string())?;
+    Ok(render(&batches))
+}
+
+fn spark_kernels_under(rules: Vec<Arc<dyn AnalyzerRule + Send + Sync>>) -> SessionContext {
+    let ctx = SessionContext::new_with_state(
+        SessionStateBuilder::new()
+            .with_default_features()
+            .with_analyzer_rules(rules)
+            .build(),
+    );
+    crate::register_all(&ctx);
+    ctx
+}
+
+#[tokio::test]
+async fn the_native_rule_gives_back_the_engine_s_own_kernel_for_a_distinct_aggregate() {
+    let native = SessionContext::new();
+    let swapped = spark_kernels_under(
+        insert_native_distinct_kernels_before_coercion(Analyzer::new().rules)
+            .expect("native rules"),
+    );
+    let kept = spark_kernels_under(Analyzer::new().rules);
+    for (sql, refused) in [
+        (
+            format!(
+                "SELECT g, stddev(DISTINCT y) AS r, count(y) AS n FROM {PAIRS} GROUP BY g ORDER BY g"
+            ),
+            true,
+        ),
+        (
+            format!(
+                "SELECT g, stddev(DISTINCT y) OVER (PARTITION BY g) AS r FROM {PAIRS} ORDER BY g"
+            ),
+            true,
+        ),
+        (
+            format!(
+                "SELECT g, var_samp(DISTINCT y) AS r, var_pop(DISTINCT x) AS q FROM {PAIRS} \
+                 GROUP BY g ORDER BY g"
+            ),
+            false,
+        ),
+    ] {
+        let expected = outcome(&native, &sql).await;
+        assert_eq!(expected.is_err(), refused, "{sql}: {expected:?}");
+        assert_eq!(outcome(&swapped, &sql).await, expected, "{sql}");
+        if refused {
+            let kept = outcome(&kept, &sql).await;
+            assert!(kept.is_ok(), "{sql}: {kept:?}");
+        }
+    }
 }

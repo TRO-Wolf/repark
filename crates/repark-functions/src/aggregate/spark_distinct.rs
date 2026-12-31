@@ -310,6 +310,12 @@ pub fn honouring(inner: Arc<AggregateUDF>) -> Arc<AggregateUDF> {
     Arc::new(AggregateUDF::new_from_impl(SparkDistinct { inner, key }))
 }
 
+pub(crate) fn engine_kernel(udaf: &AggregateUDF) -> Option<Arc<AggregateUDF>> {
+    udaf.inner()
+        .downcast_ref::<SparkDistinct>()
+        .map(|wrapper| Arc::clone(&wrapper.inner))
+}
+
 #[derive(Debug, PartialEq, Eq, Hash)]
 struct SparkDistinct {
     inner: Arc<AggregateUDF>,
