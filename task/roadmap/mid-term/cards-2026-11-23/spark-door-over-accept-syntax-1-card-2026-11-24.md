@@ -86,4 +86,14 @@ cells whose value equals Spark on main and not on head are two of those `F.expr`
   `DROP TEMPORARY VARIABLE IF EXISTS v` refuses; `SELECT *, a + 1` and `2 * exclude` type `bigint`
   (Spark `int`).
 
+## Append (2026-12-31): `F.expr("<expression> AS <name>")` refuses with a `ParseException`
+
+Measured by the records agent (`claude-opus-5-5`) on the CI wheel of `staging` `b305724ef`, against Spark 4.1.2 live; raw outputs are outside the tree. From the draft update of the records clerk (`claude-sonnet-5-5`) of 2026-12-30, after unit AL1
+(`handback/al1.md` in the orchestrator's plan folder, "The bar" line 3 and "Found on the way").
+
+- `spark.range(2).select(F.expr("id + 1 AS e"))`: Spark 4.1.2 answers a column `e` holding 1 and 2; `staging`
+  `b305724ef` refuses `ParseException: SQL error: ParserError("Expected: ), found: AS at Line: 1, Column: 16")`.
+- AL1: 9 of its 300 generated statements refuse so, identical on its base and head. This card's bullet "`F.expr`
+  takes no alias" gave no text and is not among the seats its branch fixed.
+
 Up: [map.md](map.md).

@@ -5,9 +5,13 @@ pins: catalog-surface-1/C-001, C-002, C-003, C-004, C-005, C-006, C-009
 
 from __future__ import annotations
 
+import itertools
 import re
+import threading
+import time
 import warnings
 import weakref
+from operator import itemgetter
 from types import MethodType
 from typing import TYPE_CHECKING, Any, NoReturn
 
@@ -50,6 +54,13 @@ _CACHED_TABLES_KEY = "catalog_cached_tables"
 _FRAME_IDENTITIES_KEY = "catalog_table_frame_identities"
 _FRAME_TOKENS_KEY = "catalog_frame_cache_tokens"
 _VIEW_REGISTRATIONS_KEY = "catalog_view_registrations"
+_TABLE_CACHED_FRAMES_KEY = "catalog_table_cached_frames"
+_UNPERSISTING_KEY = "catalog_frames_unpersisting"
+_CLAIM_RECHECK_SECONDS = 0.05
+_CLAIM_WAIT_SECONDS = 2.0
+_TABLES_BOUND_KEY = "catalog_table_cached_frames_bound"
+_TABLES_FLOOR = 64
+_FRAME_ORDER = itertools.count()
 _BUILTIN_CLASS_NAME = "repark.builtin"
 _UDF_CLASS_NAME = "repark.python_udf"
 _UNKNOWN_TOKEN = object()
@@ -210,26 +221,24 @@ def _partition_source_columns(inner: Any, token: dict[str, Any], resolved: str) 
 
 
 def _cached_tables(token: dict[str, Any]) -> dict[str, Any]:
-    cached = token.get(_CACHED_TABLES_KEY)
-    if not isinstance(cached, dict):
-        cached = {}
-        token[_CACHED_TABLES_KEY] = cached
-    return cached
+    from repark.spark.dataframe.cache_handle import _token_slot
+
+    return _token_slot(token, _CACHED_TABLES_KEY, dict)
 
 
 def _frame_identities(token: dict[str, Any]) -> weakref.WeakKeyDictionary[Any, str]:
-    identities = token.get(_FRAME_IDENTITIES_KEY)
-    if not isinstance(identities, weakref.WeakKeyDictionary):
-        identities = weakref.WeakKeyDictionary()
-        token[_FRAME_IDENTITIES_KEY] = identities
-    return identities
+    from repark.spark.dataframe.cache_handle import _token_slot
+
+    return _token_slot(token, _FRAME_IDENTITIES_KEY, weakref.WeakKeyDictionary)
 
 
 def _unpersist_identity_frames(token: dict[str, Any], resolved: str) -> None:
     identities = token.get(_FRAME_IDENTITIES_KEY)
     if not isinstance(identities, weakref.WeakKeyDictionary):
         return
-    for frame, identity in list(identities.items()):
+    from repark.spark.dataframe.cache_handle import _live_items
+
+    for frame, identity in _live_items(identities):
         if identity[0] == resolved:
             frame.unpersist()
 
@@ -258,27 +267,120 @@ def _token_matches(kind: str, stored: Any, current: Any) -> bool:
 def _drop_stale_identity_frames(
     inner: Any, token: dict[str, Any], resolved: str, kind: str
 ) -> None:
-    identities = token.get(_FRAME_IDENTITIES_KEY)
-    if not isinstance(identities, weakref.WeakKeyDictionary):
-        return
+    tables = token.get(_TABLE_CACHED_FRAMES_KEY)
     frame_tokens = token.get(_FRAME_TOKENS_KEY)
-    from repark.spark.dataframe.cache_handle import _held_by_table_fill
+    if not isinstance(tables, dict) or not isinstance(frame_tokens, weakref.WeakKeyDictionary):
+        return
+    members = tables.get(resolved)
+    if members is None:
+        return
+    from repark.spark.dataframe.cache_handle import _held_by_table_fill, _live_items
 
     current: Any = _UNSET
-    for frame, identity in list(identities.items()):
-        if identity[0] != resolved or not frame.is_cached or _held_by_table_fill(frame):
-            continue
-        baseline = None
-        if isinstance(frame_tokens, weakref.WeakKeyDictionary):
-            baseline = frame_tokens.get(frame)
-        if baseline is None:
+    for frame, _ in sorted(_live_items(members), key=itemgetter(1)):
+        baseline = frame_tokens.get(frame)
+        if baseline is None or not frame.is_cached or _held_by_table_fill(frame):
             continue
         if current is _UNSET:
             current = _cache_identity_token(inner, token, resolved, kind)
         if not _token_matches(kind, baseline, current):
-            frame.unpersist()
-            if isinstance(frame_tokens, weakref.WeakKeyDictionary):
-                frame_tokens.pop(frame, None)
+            _unpersist_stale(token, frame_tokens, frame, baseline)
+
+
+def _unpersist_stale(
+    token: dict[str, Any],
+    frame_tokens: weakref.WeakKeyDictionary[Any, Any],
+    frame: Any,
+    baseline: Any,
+) -> None:
+    from repark.spark.dataframe.cache_handle import _state_lock, _token_slot
+
+    lock = _state_lock(token)
+    pending = _token_slot(token, _UNPERSISTING_KEY, dict)
+    entry = pending.get(frame)
+    if entry is not None and _claimed_by_a_live_thread(lock, pending, frame, entry):
+        return
+    claim = (threading.current_thread(), threading.Lock())
+    claim[1].acquire()
+    claimed = False
+    try:
+        with lock:
+            if frame in pending or frame_tokens.get(frame) is not baseline:
+                return
+            pending[frame] = claim
+            claimed = True
+        frame.unpersist()
+        with lock:
+            if frame_tokens.get(frame) is baseline:
+                del frame_tokens[frame]
+    finally:
+        if claimed:
+            pending.pop(frame, None)
+            claim[1].release()
+
+
+def _await_unpersists(token: dict[str, Any], frames: list[Any]) -> set[int]:
+    pending = token.get(_UNPERSISTING_KEY)
+    if not pending or not frames:
+        return set()
+    from repark.spark.dataframe.cache_handle import _state_lock
+
+    lock = _state_lock(token)
+    if lock._is_owned():
+        return set()
+    wanted = {id(frame) for frame in frames}
+    me = threading.current_thread()
+    deadline = time.monotonic() + _CLAIM_WAIT_SECONDS
+    while True:
+        held = _claims_to_await(lock, pending, wanted, me)
+        left = deadline - time.monotonic()
+        if not held or left <= 0:
+            return set(held)
+        claim = next(iter(held.values()))
+        if claim.acquire(True, min(_CLAIM_RECHECK_SECONDS, left)):
+            claim.release()
+
+
+def _claims_to_await(
+    lock: Any, pending: dict[Any, Any], wanted: set[int], me: threading.Thread
+) -> dict[int, Any]:
+    claims = tuple(pending.items())
+    if any(entry[0] is me for _, entry in claims):
+        return {}
+    held: dict[int, Any] = {}
+    for frame, entry in claims:
+        if id(frame) not in wanted:
+            continue
+        while entry is not None and not _claimed_by_a_live_thread(lock, pending, frame, entry):
+            entry = pending.get(frame)
+        if entry is not None:
+            held[id(frame)] = entry[1]
+    return held
+
+
+def _claimed_by_a_live_thread(lock: Any, pending: dict[Any, Any], frame: Any, entry: Any) -> bool:
+    if not isinstance(entry[0], threading._DummyThread) and entry[0].is_alive():
+        return True
+    with lock:
+        if pending.get(frame) is entry:
+            del pending[frame]
+    return False
+
+
+def _pop_cached_entry(
+    token: dict[str, Any], cached: dict[str, Any], resolved: str, entry: Any
+) -> bool:
+    from repark.spark.dataframe.cache_handle import _state_lock
+
+    with _state_lock(token):
+        if cached.get(resolved) is not entry:
+            return False
+        popped = cached.pop(resolved, None)
+        if popped is entry:
+            return True
+        if popped is not None:
+            cached.setdefault(resolved, popped)
+        return False
 
 
 def _note_frame_cached(frame: DataFrame) -> None:
@@ -290,12 +392,28 @@ def _note_frame_cached(frame: DataFrame) -> None:
     identity = identities.get(frame)
     if identity is None:
         return
-    resolved, kind = identity
-    frame_tokens = token.get(_FRAME_TOKENS_KEY)
-    if not isinstance(frame_tokens, weakref.WeakKeyDictionary):
-        frame_tokens = weakref.WeakKeyDictionary()
-        token[_FRAME_TOKENS_KEY] = frame_tokens
-    frame_tokens[frame] = _cache_identity_token(frame._session, token, resolved, kind)
+    resolved, kind, order = identity
+    from repark.spark.dataframe.cache_handle import _state_lock, _token_slot
+
+    baseline = _cache_identity_token(frame._session, token, resolved, kind)
+    lock = _state_lock(token)
+    outermost = not lock._is_owned()
+    with lock:
+        _token_slot(token, _FRAME_TOKENS_KEY, weakref.WeakKeyDictionary)[frame] = baseline
+        tables = _token_slot(token, _TABLE_CACHED_FRAMES_KEY, dict)
+        members = tables.get(resolved)
+        if members is None:
+            if outermost and len(tables) >= token.get(_TABLES_BOUND_KEY, _TABLES_FLOOR):
+                _drop_empty_tables(token, tables)
+            members = tables[resolved] = weakref.WeakKeyDictionary()
+        members[frame] = order
+
+
+def _drop_empty_tables(token: dict[str, Any], tables: dict[str, Any]) -> None:
+    for name, members in tuple(tables.items()):
+        if not members:
+            del tables[name]
+    token[_TABLES_BOUND_KEY] = max(_TABLES_FLOOR, 2 * len(tables))
 
 
 def _note_view_registered(inner: Any, token: dict[str, Any], name: str, registration: Any) -> None:
@@ -303,10 +421,9 @@ def _note_view_registered(inner: Any, token: dict[str, Any], name: str, registra
     home = _temp_view_home_ref(inner, name)
     if not home:
         return
-    registrations = token.get(_VIEW_REGISTRATIONS_KEY)
-    if not isinstance(registrations, dict):
-        registrations = {}
-        token[_VIEW_REGISTRATIONS_KEY] = registrations
+    from repark.spark.dataframe.cache_handle import _token_slot
+
+    registrations = _token_slot(token, _VIEW_REGISTRATIONS_KEY, dict)
     registrations[_join_table_identifier_segments(list(home))] = registration
 
 
@@ -359,19 +476,18 @@ def session_table(session: ReparkSession, table_name: str) -> DataFrame:
         if entry is not None:
             frame, entry_kind, stored_token = entry
             if not frame.is_cached or frame._cache_view is None:
-                cached.pop(resolved, None)
+                _pop_cached_entry(token, cached, resolved, entry)
             elif _token_matches(
                 entry_kind,
                 stored_token,
                 _cache_identity_token(inner, token, resolved, entry_kind),
             ):
                 scan_ref, held = frame._cache_view, frame._lineage_inner
-            else:
-                cached.pop(resolved, None)
+            elif _pop_cached_entry(token, cached, resolved, entry):
                 frame.unpersist()
     _drop_stale_identity_frames(inner, token, resolved, kind)
     frame = DataFrame(inner.sql_built(f"SELECT * FROM {scan_ref}"), inner, token)
-    _frame_identities(token)[frame] = (resolved, kind)
+    _frame_identities(token)[frame] = (resolved, kind, next(_FRAME_ORDER))
     if held is not None or scan_ref == _sql_table_ref(resolved):
         _note_source(frame, "table", table_name, held=held)
     if kind == "table":
@@ -510,7 +626,7 @@ def get_function(catalog: Catalog, function_name: str) -> Any:
     session._ensure_alive()
     function_name = _require_str(function_name, "functionName")
     short = function_name.split(".")[-1]
-    for key in session._udf_registry():
+    for key in tuple(session._udf_registry()):
         if key.split(".")[-1].lower() == short.lower():
             return Function(
                 name=key.split(".")[-1],
@@ -607,21 +723,24 @@ def is_cached(catalog: Catalog, table_name: str) -> bool:
         if entry is not None:
             frame, entry_kind, stored_token = entry
             if not frame.is_cached:
-                del cached[resolved]
+                _pop_cached_entry(token, cached, resolved, entry)
             elif _token_matches(
                 entry_kind,
                 stored_token,
                 _cache_identity_token(inner, token, resolved, entry_kind),
             ):
                 return True
-            else:
-                cached.pop(resolved, None)
+            elif _pop_cached_entry(token, cached, resolved, entry):
                 frame.unpersist()
     _drop_stale_identity_frames(inner, token, resolved, kind)
     identities = token.get(_FRAME_IDENTITIES_KEY)
     if isinstance(identities, weakref.WeakKeyDictionary):
-        for frame, identity in list(identities.items()):
-            if identity[0] == resolved and frame.is_cached:
+        from repark.spark.dataframe.cache_handle import _live_items
+
+        frames = [frame for frame, identity in _live_items(identities) if identity[0] == resolved]
+        claimed = _await_unpersists(token, frames)
+        for frame in frames:
+            if frame.is_cached and id(frame) not in claimed:
                 return True
     return False
 

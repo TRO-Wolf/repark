@@ -569,7 +569,7 @@ def _sync_display_int_into_builder_config(
     """Collapse case-variant aliases onto the canonical int display key."""
     for existing in list(builder_config):
         if existing.lower() == canonical:
-            del builder_config[existing]
+            builder_config.pop(existing, None)
     builder_config[canonical] = str(value)
 
 
@@ -580,7 +580,7 @@ def _builder_display_int(
 ) -> int:
     """Resolve one int display key from a builder map (last case-insensitive hit wins)."""
     raw: str | None = None
-    for key, value in builder_config.items():
+    for key, value in tuple(builder_config.items()):
         if key.lower() == canonical:
             raw = value
     if raw is None:
@@ -632,7 +632,7 @@ def _reuse_display_ints(
         if isinstance(store, dict):
             for existing in list(store):
                 if existing.lower() == canonical:
-                    del store[existing]
+                    store.pop(existing, None)
             store[canonical] = str(parsed)
         unset_keys.discard(canonical)
 

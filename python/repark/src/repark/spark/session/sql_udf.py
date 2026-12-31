@@ -111,7 +111,7 @@ class UDFRegistration:
         name_lower = name.lower()
         for existing in list(registry.keys()):
             if existing.lower() == name_lower and existing != name:
-                del registry[existing]
+                registry.pop(existing, None)
         registry[name] = {
             "func": user_defined._user_func,
             "return_type_sql": user_defined._return_type_sql,
